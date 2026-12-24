@@ -2,6 +2,7 @@
       *> id: 1985-GR-III_2-p143
       *> rules: [1985-GR-III.2-p143]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1985:III.2 p143 ((section preamble)). An output test: the

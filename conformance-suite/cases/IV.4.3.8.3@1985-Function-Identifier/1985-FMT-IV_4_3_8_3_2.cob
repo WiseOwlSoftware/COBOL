@@ -2,6 +2,7 @@
       *> id: 1985-FMT-IV_4_3_8_3_2
       *> rules: [1985-FMT-IV.4.3.8.3.2]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1985:IV.4.3.8.3.2 (Function-Identifier). An output test: the

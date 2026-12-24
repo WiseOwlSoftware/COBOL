@@ -36,7 +36,8 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
     /// specified in the associated rules" (the clause's own exception, <see cref="WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.Classify"/>)
     /// and the host limit (COBOL2427, which <c>IntegerOperandPass</c> raises for a literal pre-bind and which a
     /// constant can only meet here, where its value is known). Null (reported) for a non-integer, a negative or zero-
-    /// where-nonzero, an over-limit or an unknown constant-name.</summary>
+    /// where-nonzero, an over-limit or an unknown constant-name, and for a written literal <c>IntegerOperandPass</c> refused, which
+    /// recovers as such a constant does.</summary>
     /// <param name="operand">The operand node of the clause that prints the <c>integer-n</c>.</param>
     /// <param name="where">The construct as the calling site names it, for a diagnostic.</param>
     internal int? IntegerOperandValue(Core.IntegerOperandContext operand, string where) =>
@@ -47,7 +48,9 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
     /// the operand's integer as digits, the literal as written or the constant's canonical integer, with every refusal
     /// of <see cref="IntegerOperandValue"/> except the host limit, which a full-width slot does not have.</summary>
     internal string? IntegerOperandText(Core.IntegerOperandContext operand, string where) =>
-        operand.integerLiteral() is { } il ? il.Digits() : ConstantIntegerText(operand, operand.cobolWord(), where);
+        operand.integerLiteral() is not { } il ? ConstantIntegerText(operand, operand.cobolWord(), where)
+            : WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.ValueRefused(il, edition.DialectLevel) ? null
+            : il.Digits();
 
     /// <summary>The value of a BARE <c>dataReference</c> that names a constant (<see cref="ConstantEntryBinder.ConstantOf"/>) where the
     /// format prints "data-name-1 or integer-1" (LINAGE, ISO §2023:13.18.34.2) — the grammar cannot tell the constant-name

@@ -43,7 +43,7 @@ public sealed class RepositoryRoundTripCorpusTests
             .SelectMany(e => e.Value.Values.Where(t => t.Expect == "accept" && t.Translates && SuiteProfile.WiseOwl.Applies(t)
                                                        && !(t.Build?.TakeWhile(s => s.File is not null).Any() ?? false))
                 .Select(t => (Edition: int.Parse(e.Key, System.Globalization.CultureInfo.InvariantCulture), Test: t)))
-            .Select(c => (c.Edition, c.Test.Id, Path.Combine(SuiteManifest.Root, c.Test.Source),
+            .Select(c => (c.Edition, c.Test.Id, SuiteSource.PathOf(c.Test),
                 InitialReferenceFormatOption.TryParse(c.Test.SourceFormat, out var format) ? format
                     : throw new InvalidOperationException($"{c.Test.Id}: source-format '{c.Test.SourceFormat}'"),
                 !c.Test.Options.TryGetValue("conformance-checking", out string? checking) || checking != "off"))

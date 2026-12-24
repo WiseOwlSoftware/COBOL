@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: variable length item not allowed here", "cause": "gnucobol-nonconformance", "citation": "§2002:13.9.3 GR5"}
+{"verdict": "FAIL", "bucket": "compile: variable length item not allowed here", "cause": "gnucobol-nonconformance", "citation": "§2002:13.9.3 GR5", "defects": ["PB8507"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: variable length item not allowed here"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: variable length item not allowed here"}}}

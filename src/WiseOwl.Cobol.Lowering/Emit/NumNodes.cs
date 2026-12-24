@@ -46,6 +46,9 @@ internal readonly struct NumNodes(EmitBuilder b)
     public EmitExpr S(string value) => b.Constant(Str, value);
     /// <summary>The <see cref="CobolRounding"/> member <paramref name="mode"/>.</summary>
     public EmitExpr Mode(CobolRounding mode) => b.Constant(RuntimeRefs.Types.CobolRounding, (int)mode);
+    /// <summary><c>CobolFloat.OperandChecked</c>: an SDIDI (<paramref name="dec"/>) or an exact value as the operand of a checked binary64 operation.</summary>
+    public EmitExpr RealOperandChecked(EmitExpr value, bool dec, EmitExpr taken) =>
+        b.Call(dec ? RuntimeRefs.CobolFloat.OperandChecked_CobolDec_SizeChecks : RuntimeRefs.CobolFloat.OperandChecked_CobolExact_SizeChecks, null, value, taken);
     /// <summary>The <see cref="SizeChecks"/> union <paramref name="checks"/>.</summary>
     public EmitExpr Checks(SizeChecks checks) => b.Constant(RuntimeRefs.Types.SizeChecks, (int)checks);
     /// <summary>The checks the run time enables (<c>ExceptionState.SizeChecksEnabled</c>), read where the statement runs.</summary>
@@ -372,6 +375,22 @@ internal readonly struct NumNodes(EmitBuilder b)
             ('/', true) => b.Call(RuntimeRefs.CobolFloat.DivChecked, null, x, y, taken!),
             _ => throw new InvalidOperationException($"no binary64 operator '{op}'"),
         };
+    /// <summary><c>CobolFloat.Multiply</c> / <c>Divide</c>: a binary64 product or quotient of which an operand is an exact value.</summary>
+    public EmitExpr FloatOfExact(char op, EmitExpr x, EmitExpr y, EmitExpr taken) =>
+        b.Call((op, x.Type is PrimitiveType, y.Type is PrimitiveType) switch
+        {
+            ('*', true, false) => RuntimeRefs.CobolFloat.Multiply_Double_CobolExact_SizeChecks,
+            ('*', false, true) => RuntimeRefs.CobolFloat.Multiply_CobolExact_Double_SizeChecks,
+            ('*', false, false) => RuntimeRefs.CobolFloat.Multiply_CobolExact_CobolExact_SizeChecks,
+            ('/', true, false) => RuntimeRefs.CobolFloat.Divide_Double_CobolExact_SizeChecks,
+            ('/', false, true) => RuntimeRefs.CobolFloat.Divide_CobolExact_Double_SizeChecks,
+            ('/', false, false) => RuntimeRefs.CobolFloat.Divide_CobolExact_CobolExact_SizeChecks,
+            _ => throw new InvalidOperationException($"no binary64 operator '{op}' over an exact operand"),
+        }, null, x, y, taken);
+    /// <summary><c>CobolPower.Binary64</c> of an exact base.</summary>
+    public EmitExpr Binary64PowOfExact(EmitExpr value, EmitExpr exponent, EmitExpr taken) =>
+        b.Call(exponent.Type is PrimitiveType ? RuntimeRefs.CobolPower.Binary64_CobolExact_Double_SizeChecks
+            : RuntimeRefs.CobolPower.Binary64_CobolExact_CobolExact_SizeChecks, null, value, exponent, taken);
     /// <summary>The negation of a binary64 value.</summary>
     public EmitExpr FloatNegate(EmitExpr real) => b.Unary(UnaryOp.Negate, real);
     /// <summary><c>CobolPower.Binary64</c> or <c>Binary64Checked</c>.</summary>

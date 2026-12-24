@@ -1,1 +1,1 @@
-{"verdict": "NOT APPLICABLE"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected Literal, expecting SEQUENTIAL", "cause": "non-portable-test", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected Literal, expecting SEQUENTIAL"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected Literal, expecting SEQUENTIAL"}}}

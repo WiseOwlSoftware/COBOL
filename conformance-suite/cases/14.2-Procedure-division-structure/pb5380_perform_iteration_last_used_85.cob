@@ -2,6 +2,7 @@
       *> id: pb5380_perform_iteration_last_used_85
       *> rules: [FMT-14.2.1]
       *> accept: [85]
+      *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5380 - 1985 XVI.1.4.3 puts an independent segment in

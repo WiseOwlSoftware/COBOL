@@ -2,6 +2,7 @@
       *> id: g85_bf05_05
       *> rules: [1989-FMT-A.2.24.2]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       * §1989:A.2.24.2 - FUNCTION MEAN ( { argument-1 } ... ): one, two

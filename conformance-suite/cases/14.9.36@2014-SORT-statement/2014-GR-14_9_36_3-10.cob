@@ -2,7 +2,7 @@
       *> id: 2014-GR-14_9_36_3-10
       *> rules: [2014-GR-14.9.36.3-10, 2014-GR-14.6.12.1.5-T14.118]
       *> accept: [2014]
-      *> requires: [2014-A.3-40]
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
       *> §2014:14.9.36.3 GR10 (SORT statement). An output test: the

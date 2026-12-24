@@ -7,7 +7,7 @@
       *>    2014-GR-14.9.47.3-15]
       *> accept: [85, 2002, 2014]
       *> portable: unverified
-      *> requires: [2002-B.3-21, 2014-A.3-31]
+      *> requires: [A.3-37]
       *> source-format: fixed
       *>---
       *> kb/Work PB1190 -- a WRITE with an ADVANCING phrase on a RECORD

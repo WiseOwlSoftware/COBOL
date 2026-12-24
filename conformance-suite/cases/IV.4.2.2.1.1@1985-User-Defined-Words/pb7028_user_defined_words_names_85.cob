@@ -4,6 +4,7 @@
       *>    1985-SR-IV.4.2.2.1.1-L2.10, 1985-SR-IV.4.2.2.1.1-L2.11,
       *>    1985-SR-IV.4.2.2.1.1-L2.13]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *> output-file: {name: pb7028udp.txt, expected: pb7028_user_defined_words_names_85.exp}
       *>---

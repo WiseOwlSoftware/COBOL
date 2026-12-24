@@ -2,6 +2,7 @@
       *> id: pb5086_multiple_file_reel_legal_85
       *> rules: []
       *> accept: [85]
+      *> requires: [A.3-34, multiple-file-tape-removed-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5086 - the X3.23-1985 multiple file reel rules, from

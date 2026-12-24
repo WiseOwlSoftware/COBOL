@@ -2,6 +2,7 @@
       *> id: pb5683_print_close_ends_the_line_85
       *> rules: [1985-GR-VII.4.7.4-13]
       *> accept: [85]
+      *> requires: [A.3-34, A.3-37]
       *> source-format: fixed
       *> output-file: {name: pb5683p.dat, expected: pb5683_print_close_ends_the_line_85.exp}
       *>---

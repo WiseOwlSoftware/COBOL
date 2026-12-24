@@ -135,7 +135,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     {
         var truthWord = literal.GetText().ToUpperInvariant();
         ReportNotACondition(truthWord, $"the word {truthWord}, which is written only as an EVALUATE selection subject or "
-            + "selection object (ISO §2023:14.9.13.3 SR7b)");
+            + $"selection object ({ctx.Edition.Edition.CiteRule("§1985:VI.6.13.3 SR6b", "§2023:14.9.13.3 SR7b", y2002: "§2002:14.8.12.2 SR7b", y2014: "§2014:14.9.12.2 SR7b")})");
         return truthWord;
     }
 
@@ -256,9 +256,14 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
                     y2002: "(ISO §2002:8.8.4.1.5; its format is condition-name-1)",
                     y2014: "(ISO §2014:8.8.4.1.5; its format is condition-name-1)");
         else if (dref is { } dd && ctx.Refs.Probe(dd) is { } probe)
+        {
+            // An entry whose level-number was refused may be the condition-name entry the condition needs.
+            if (probe.Item.LevelRefused && ctx.Edition.NoteCauseReportedAtEntry(probe.Item))
+                return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"condition '{text}'");
             what = $"data item '{probe.Item.WrittenName ?? probe.Item.CobolName ?? text}'"
                 + (probe.OperandCategory is null ? ""
                     : $" of category {(probe.Item.OperandPic is { } pic ? ItemCategory.CategoryName(pic) : ItemCategory.CategoryName(probe.OperandCategory.Value))}");
+        }
         else if (dref is { } undefined && !host.SendingId.NamesTemporary(undefined))   // a function without the word FUNCTION is a function reference
         {
             // A word that names nothing is the resolver's own diagnostic (COBOL1639), not a second one here —

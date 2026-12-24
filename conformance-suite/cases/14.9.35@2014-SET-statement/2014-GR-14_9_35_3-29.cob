@@ -2,7 +2,7 @@
       *> id: 2014-GR-14_9_35_3-29
       *> rules: [2014-GR-14.9.35.3-29]
       *> accept: [2014]
-      *> requires: [2014-A.3-40, 2014-A.4.3, 2014-A.4.11]
+      *> requires: [A.3-46, A.4.4, A.4.12]
       *> source-format: fixed
       *>---
       *> §2014:14.9.35.3 GR29 (SET statement). An output test: the

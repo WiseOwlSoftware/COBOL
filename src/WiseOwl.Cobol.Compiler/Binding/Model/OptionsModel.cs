@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Runtime;
-
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
@@ -92,6 +92,10 @@ public static class ArithmeticModes
     /// for an argument that is greater than 31 digits is the 32nd digit" (§2014:15.86.3 RV1). Its 32-digit standard intermediate data
     /// item is the value's carrier, not the argument's limit (not 34, STANDARD-DECIMAL's cap).</para>
     ///
+    /// <para>At COBOL-85, which has native arithmetic alone, the cap is 18: "The total number of digits in argument-1 must not
+    /// exceed 18" (§1989:A.2.29.3 AR2 of NUMVAL, §1989:A.2.30.3 AR3 of NUMVAL-C). No other function of the 1989 module limits
+    /// the digits of an argument.</para>
+    ///
     /// <para>⛔ <see cref="ArithmeticMode.StandardBinary"/>'s 35 is UNREACHABLE and is written down anyway. The
     /// mode is declined at bind (<c>OptionsBinder.ArithmeticOf</c> → COBOL0806), so no compilation can carry
     /// it this far — but a table with a hole is a table that answers a question it has never been asked, and the
@@ -99,9 +103,9 @@ public static class ArithmeticModes
     /// cap. Recording the spec's real value keeps the double defence honest: the mode is rejected, AND if it
     /// ever were not, this lane would not quietly emit the wrong number.
     /// <c>ArithmeticModeTableTests</c> asserts the table is exhaustive over the enum.</para></summary>
-    public static int NumvalDigitCap(ArithmeticMode mode) => mode switch
+    public static int NumvalDigitCap(ArithmeticMode mode, int edition) => mode switch
     {
-        ArithmeticMode.Native => 31,            // §2023:15.93.4 RV1b sub-note 2
+        ArithmeticMode.Native => EditionInfo.Of(edition).MaxDigits,   // 18 at COBOL-85, 31 later: §1989:A.2.29.3 AR2, §1989:A.2.30.3 AR3; §2023:15.93.4 RV1b sub-note 2
         ArithmeticMode.Standard => 31,          // §2002:15.54.2 AR1, §2014:15.86.3 RV1 NOTE 2 (see the remark above)
         ArithmeticMode.StandardBinary => 35,    // §2023:15.93.4 RV1b sub-note 3 — unreachable; declined at bind
         ArithmeticMode.StandardDecimal => 34,   // §2023:15.93.4 RV1b sub-note 4
@@ -186,7 +190,7 @@ public static class ArithmeticModes
         _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "no TEST-NUMVAL-F capacity for this mode"),
     };
 
-    /// <summary>The cap the runtime assumes when the emitted call omits the argument — the native one. Kept
+    /// <summary>The cap the runtime assumes when the emitted call omits the argument — the native one from 2002. Kept
     /// beside the table so "which value means omit" cannot drift away from "what the table says native is".</summary>
     public const int DefaultDigitCap = 31;
 

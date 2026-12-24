@@ -2,6 +2,7 @@
       *> id: pb5801_linage_level66_85
       *> rules: [1985-SR-VII.3.7.3-1]
       *> accept: [85]
+      *> requires: [A.3-37]
       *> source-format: fixed
       *>---
       *> kb/Work PB5801. §1985:VII.3.7.3 SR1: "Data-name-1, data-name-2,

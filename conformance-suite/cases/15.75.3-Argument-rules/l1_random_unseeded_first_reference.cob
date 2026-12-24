@@ -3,6 +3,7 @@
       *> rules: [AR-15.75.3-4, RV-15.6-T21.69, RV-15.75.1-p1,
       *>    2014-AR-15.70.2-4, 2014-AR-15.70.2-5]
       *> accept: {from: 85}
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> ISO §2023:15.75.3 AR4 — RANDOM's UNSEEDED FIRST reference in the run

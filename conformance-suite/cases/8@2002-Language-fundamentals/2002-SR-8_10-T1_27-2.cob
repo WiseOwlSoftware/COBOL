@@ -2,7 +2,7 @@
       *> id: 2002-SR-8_10-T1_27-2
       *> rules: [2002-SR-8.10-T1.27, 2014-SR-8.10-T1.36]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.8]
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2002:8.10 Table 1 row 27 (Language fundamentals). An output

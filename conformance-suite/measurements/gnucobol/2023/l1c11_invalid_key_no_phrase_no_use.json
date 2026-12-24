@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 9.1.14-Invalid-key-condition", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.35.4 GR23"}
+{"verdict": "FAIL", "bucket": "output: 9.1.14-Invalid-key-condition", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.35.4 GR23", "defects": ["PB8732"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 9.1.14-Invalid-key-condition"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 9.1.14-Invalid-key-condition"}}}

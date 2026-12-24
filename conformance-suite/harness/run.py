@@ -448,12 +448,12 @@ class Run:
         name = entry["id"] if self.adapter.name_limit is None else entry["id"][:self.adapter.name_limit]
         source = name + self.adapter.source_extension
         work.mkdir(parents=True)
-        text = (self.root / entry["source"]).read_bytes().decode("latin-1")
         try:
-            staged_text = implementor_names.substitute(text, entry["source-format"], self.adapter.implementor_names)
+            staged_source = implementor_names.staged((self.root / entry["source"]).read_bytes(), entry["source-format"],
+                                                     self.adapter.implementor_names)
         except ValueError as e:
             raise HarnessError(f"its source cannot hold the adapter's implementor-names: {e}") from None
-        (work / source).write_bytes(staged_text.encode("latin-1"))
+        (work / source).write_bytes(staged_source)
         for declared in entry["files"]:
             staged = self.staged(entry, declared)
             if staged == source:
@@ -490,7 +490,7 @@ class Run:
     def operation(self, op: str, edition: str, entry: dict[str, Any], work: Path, source: str,
                   program: str) -> Step:
         values = self.placeholders(edition, entry, work, source, program)
-        template = self.adapter.commands[op]
+        template = self.adapter.arguments(op, edition)
         argv = tuple(fill(a, values) for a in template) if template is not None else None
         # Only the program's run reads the test's declared input (§3.1 `stdin`); a compile always sees it closed.
         stdin = (self.root / entry["stdin"]).read_bytes() if op == "run" and "stdin" in entry else None
@@ -551,23 +551,9 @@ class Run:
 
     # ── one test ──
 
-    def not_applicable(self, edition: str, entry: dict[str, Any]) -> str | None:
-        if edition not in self.profile.editions:
-            return f"the {self.profile.compiler} profile does not support {edition}"
-        missing = [r for r in entry["requires"] if not self.profile.claims(r)]
-        if missing:
-            return f"it requires {', '.join(missing)}, which the profile does not claim"
-        unnamed = implementor_names.missing(entry.get("implementor-names", ()), self.adapter.implementor_names)
-        if unnamed:
-            return f"it writes {', '.join(unnamed)}, for which the adapter supplies no name of the compiler's (§3.3)"
-        reserved = sorted(set(entry.get("words", ())) & self.profile.extra_reserved_words.get(edition, frozenset()))
-        if reserved:
-            return f"it uses {', '.join(reserved)}, which the compiler reserves beyond the standard (ISO 4.2.10)"
-        return None
-
     def run_test(self, edition: str, entry: dict[str, Any]) -> Result:
         start = time.monotonic()
-        verdict, reason = NOT_APPLICABLE, self.not_applicable(edition, entry)
+        verdict, reason = NOT_APPLICABLE, self.profile.declines(edition, entry, self.adapter.implementor_names)
         if reason is None:
             work = self.work / edition / entry["id"]
             try:
@@ -883,6 +869,9 @@ def main(argv: list[str], root: Path = SUITE) -> int:
     ap.add_argument("--adapters", type=Path, metavar="DIR",
                     help="the directory holding the adapter (and the hook it names) instead of conformance-suite/adapters: "
                          "a run that replays recorded observations through an adapter's hook (kb/Work PB6829)")
+    ap.add_argument("--version", metavar="VERSION",
+                    help="the build this run is of, when it is not the one the record is of (`3.3-dev r5825`): the profile's "
+                         "claims of its release line apply too, and the run is compared with no baseline")
     ap.add_argument("--set", action="append", default=[], metavar="NAME=VALUE",
                     help="override one of the adapter's variables (repeatable)")
     ap.add_argument("--editions", help="comma-separated editions to run (default: every suite the generator wrote)")
@@ -920,6 +909,7 @@ def _run(args: argparse.Namespace, root: Path) -> int:
     profile, problems = config.load_profile(root / "profiles" / f"{adapter.profile}.json")
     if profile is None:
         raise UsageError("; ".join(problems))
+    profile = profile.at(args.version or "")
     unmapped = [e for e in profile.editions if e not in adapter.editions]
     if unmapped:
         raise UsageError(f"the profile supports {', '.join(unmapped)}, which the adapter's editions do not map")
@@ -931,6 +921,8 @@ def _run(args: argparse.Namespace, root: Path) -> int:
         variables[name] = value
     if args.record_baseline and args.test:
         raise UsageError("--record-baseline records a whole run; it cannot be combined with --test")
+    if args.record_baseline and args.version:
+        raise UsageError("--record-baseline records the version the record is of; --version names another")
     if args.record_baseline and args.population:
         raise UsageError("--record-baseline records the per-edition suites; --population runs tests they do not hold")
     only = set(args.test) if args.test else None
@@ -942,7 +934,8 @@ def _run(args: argparse.Namespace, root: Path) -> int:
         raise UsageError(f"the profile states no value of Annex A.1 item(s) {', '.join(map(str, unstated))}, "
                          f"which tests of these suites depend on")
     baseline_path = config.baseline_dir(root, adapter.compiler)
-    baseline, problems = config.load_baseline(root, adapter.compiler)
+    # The baseline is of the version the record is of, so another version's run is compared with none.
+    baseline, problems = (None, []) if args.version else config.load_baseline(root, adapter.compiler)
     if problems:
         raise UsageError("; ".join(problems))
     with tempfile.TemporaryDirectory(prefix="conformance-") as scratch:
@@ -1532,6 +1525,23 @@ def _self_test(rc: int) -> int:
         check("arm: a hook that declines an operation the adapter has no command for is NO VERDICT, naming it",
               [(t["verdict"], "declined" in t["reason"]) for t in doc.get("tests", [])] == [(NO_VERDICT, True)], doc.get("tests"))
 
+        # The arguments of an edition (`edition-options`): its compiles and flag checks get them where the template says so, another
+        # edition's get none, and an adapter whose template never asks for them is refused.
+        plain = _stub_adapter("optioned", stub, editions={"85": "85", "2023": "23"}, **{"edition-options": {"85": ["-w=63", "-c"]}})
+        optioned = {**plain, "compile": [*plain["compile"], "{edition-options}"], "flag": [*plain["flag"], "{edition-options}"]}
+        (root / "adapters" / "optioned.json").write_text(json.dumps(optioned), encoding="utf-8", newline="\n")
+        loaded, problems = config.load_adapter(root / "adapters" / "optioned.json")
+        check("arm: an edition's own arguments reach its compile and its flag check, and no other edition's",
+              loaded is not None and [loaded.arguments(op, e)[-3:] for op in ("compile", "flag") for e in ("85", "2023")]
+              == [("{program}", "-w=63", "-c"), ("compile", "{source}", "{program}"),
+                  ("{program}", "-w=63", "-c"), ("flag", "{source}", "{program}")], (problems, loaded and loaded.arguments("compile", "2023")))
+        (root / "adapters" / "optioned.json").write_text(json.dumps({**plain, "edition-options": {"85": ["-c"], "2002": ["{x}"]}}),
+                                                        encoding="utf-8", newline="\n")
+        _, problems = config.load_adapter(root / "adapters" / "optioned.json")
+        check("arm: arguments no template asks for, of an edition the adapter does not run, or with a placeholder are refused",
+              [s in "\n".join(problems) for s in ("compile has no {edition-options}", "flag has no {edition-options}",
+                                                  "names the edition '2002'", "uses {x}")] == [True] * 4, problems)
+
         # The warm compile worker (kb/Work PB6808): the same verdicts as cold processes, a worker that dies ends only its request,
         # and a control is compiled once per run.
         server = root / "stubserver.py"
@@ -1685,6 +1695,17 @@ def _self_test(rc: int) -> int:
         check("arm: a run over suites holding no test is a usage error (2), never GREEN",
               quiet(whole + ["--editions", "2014"]) == 2)
         (root / "suites" / "2014" / "manifest.json").write_text("{not json", encoding="utf-8", newline="\n")
+        check("arm: a run of another version records no baseline (2)", quiet(whole + ["--version", "3.3.0", "--record-baseline"]) == 2)
+        # Another version: the claims of its release line apply, and no baseline of the record's version is compared with it.
+        lined = {**profile, "versions": {"3.3": {"A.4.11": "planted"}}}
+        (root / "profiles" / "stub.json").write_text(json.dumps(lined), encoding="utf-8", newline="\n")
+        at = {}
+        for v in ("3.2.0", "3.3.0"):
+            _, doc = results_of(quiet(small + ["--test", "needs-module", "--version", v]))
+            at[v] = [t["verdict"] for t in doc.get("tests", [])]
+        (root / "profiles" / "stub.json").write_text(json.dumps(profile), encoding="utf-8", newline="\n")
+        check("arm: a claim of a release line makes its tests apply to a build of that line only",
+              at == {"3.2.0": [NOT_APPLICABLE], "3.3.0": [PASS]}, at)
         check("arm: an unreadable manifest is a usage error (2)", quiet(whole + ["--editions", "2014"]) == 2)
         shutil.rmtree(root / "suites" / "2014")
 
@@ -1693,7 +1714,7 @@ def _self_test(rc: int) -> int:
                                                      "implementor-names": {"SUITE-COMPUTER": "-HOST"}})
         (root / "adapters" / "bad.json").write_text(json.dumps(bad_adapter), encoding="utf-8", newline="\n")
         (root / "profiles" / "lax.json").write_text(json.dumps(
-            {"compiler": "lax", "editions": ["2002", "85"], "modules": {"A.4.99": "x", "A.3-1": "y", "2014-A.4.3": "z"},
+            {"compiler": "lax", "editions": ["2002", "85"], "modules": {"A.4.99": "x", "A.3-1": "y"},
              "implementor-defined": {"9": "three"}}), encoding="utf-8", newline="\n")
         (root / "baselines" / "orphan" / "85").mkdir(parents=True)
         (root / "baselines" / "orphan" / "85" / "ghost.json").write_text(json.dumps({"verdict": "MAYBE"}), encoding="utf-8",
@@ -1708,9 +1729,7 @@ def _self_test(rc: int) -> int:
         for needle in ("adapters/bad.json: compile uses {nope}", "adapters/bad.json: diagnostic is a regular expression",
                        "adapters/bad.json: implementor-names: SUITE-COMPUTER is a computer-name",
                        "profiles/lax.json: editions are listed in ascending order",
-                       "profiles/lax.json: A.4.99 is no optional module an edition's text lists",
-                       "profiles/lax.json: modules names A.4.<n>",
-                       "profiles/lax.json: 2014-A.4.3 is no optional module an edition's text lists, or is the same element as one of 2023",
+                       "profiles/lax.json: A.4.99 is not an Annex A.4 module", "profiles/lax.json: modules names A.4.",
                        "profiles/lax.json: item 9 is 'three'", "baselines/orphan/85/ghost.json: 'MAYBE'",
                        "baselines/orphan: a baseline of 'orphan', which has no adapter",
                        "baselines/retired.json: a file where a record of one file per test belongs"):

@@ -2,7 +2,7 @@
       *> id: g2clo07_with_lock_releases_locks
       *> rules: [2002-GR-14.8.6.3-9, 2014-GR-14.9.6.3-9]
       *> accept: [2002, 2014]
-      *> requires: [2002-B.3-24, 2002-B.3-28, 2014-A.4.6]
+      *> requires: [A.4.7]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,7 +2,7 @@
       *> id: pb592_binary_usage_range_bounds
       *> rules: [DOC-A.1-206, 2014-DOC-A.1-188]
       *> accept: [2002, 2014]
-      *> requires: [2002-B.3-4, 2014-A.3-10]
+      *> requires: [A.3-16]
       *> source-format: fixed
       *> portable: unverified
       *>---

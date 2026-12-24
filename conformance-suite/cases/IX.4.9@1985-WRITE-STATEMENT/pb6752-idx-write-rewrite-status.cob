@@ -2,6 +2,7 @@
       *> id: pb6752-idx-write-rewrite-status
       *> rules: [1985-SR-IX.4.9.3-2]
       *> accept: [85]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> kb/Work PB6752 - a contained program WRITEs and REWRITEs a

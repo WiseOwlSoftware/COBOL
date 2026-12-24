@@ -25,22 +25,12 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// argument typed <c>double</c> or <c>float</c> is never folded (a transcendental function is the C library's of the machine that runs it, and the
 /// compiling machine need not be that one); (5) the literal carries the call's declared C# type, so every consumer sees the type it saw before.
 /// Any construct this fold does not recognise leaves the call as it is.</para>
-/// <para>The switch <c>WISEOWL_COBOL_FOLD</c> is <c>off</c> (no fold: the differential test's baseline) or <c>trace</c> (every decision to standard error).</para>
 /// </summary>
 internal static class ConstantFold
 {
-    private enum Mode { On, Off, Trace }
-
     /// <summary>A fold switched off for the current async flow only (<see cref="Disabled"/>), so a test that compiles a program both ways does not
     /// change what a parallel test compiles.</summary>
     private static readonly AsyncLocal<bool> s_disabledHere = new();
-
-    private static readonly Mode s_mode = Environment.GetEnvironmentVariable("WISEOWL_COBOL_FOLD")?.Trim().ToLowerInvariant() switch   // not a compilation input: a developer switch (off, trace) that exists to diff the fold; // not a COBOL word: a switch value
-    {
-        "off" or "0" => Mode.Off,
-        "trace" => Mode.Trace,
-        _ => Mode.On,
-    };
 
     private static readonly string[] s_cultures = ["", "tr-TR", "th-TH"];
 
@@ -53,8 +43,8 @@ internal static class ConstantFold
     /// <summary>The number of calls examined and left as run-time calls in this process.</summary>
     internal static long Declined => Interlocked.Read(ref s_declined);
 
-    /// <summary>Is the fold on? (Not under <c>WISEOWL_COBOL_FOLD=off</c>, nor inside <see cref="Disabled"/>.)</summary>
-    internal static bool Enabled => s_mode != Mode.Off && !s_disabledHere.Value;
+    /// <summary>Is the fold on? (Not inside <see cref="Disabled"/>.)</summary>
+    internal static bool Enabled => !s_disabledHere.Value;
 
     /// <summary>The scope inside which this async flow compiles without the fold: the baseline of the differential test
     /// (<c>ConstantFoldDifferentialTests</c>).</summary>
@@ -75,34 +65,25 @@ internal static class ConstantFold
     {
         if (!Enabled) return call;
         FoldedValue? folded = null;
-        string? reason = null;
-        string? callText = ConstantHoles.TextOf(call);
-        if (callText is null) reason = "an argument is not a constant";
-        else
+        if (ConstantHoles.TextOf(call) is { } callText)   // null: an argument is not a constant
         {
             try
             {
                 var node = ConstantExpressionParser.Parse(callText);
-                bool constant = RunUnit.TryRunAmbientFree(() =>
-                {
-                    try { folded = EvaluateAcrossCultures(node); }
-                    catch (FoldDeclined d) { reason = d.Message; throw; }
-                });
-                if (!constant && reason is null) reason = "the body touched the run unit or raised";
+                // A body that touched the run unit or raised is no constant, whatever it computed first.
+                if (!RunUnit.TryRunAmbientFree(() => folded = EvaluateAcrossCultures(node))) folded = null;
             }
-            catch (FoldDeclined d)
+            catch (FoldDeclined)
             {
-                reason = d.Message;
+                folded = null;
             }
         }
-        if (folded is { } value && reason is null && Constant(b, value.Value, value.Type) is { } literal)
+        if (folded is { } value && Constant(b, value.Value, value.Type) is { } literal)
         {
             Interlocked.Increment(ref s_folded);
-            if (s_mode == Mode.Trace) Console.Error.WriteLine($"FOLD   {callText} => {value.Text}");
             return literal;
         }
         Interlocked.Increment(ref s_declined);
-        if (s_mode == Mode.Trace) Console.Error.WriteLine($"KEEP   {callText}   ({reason ?? "the result has no constant node"})");
         return call;
     }
 

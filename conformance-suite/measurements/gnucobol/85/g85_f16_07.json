@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: IX.4.6@1985-REWRITE-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§1985:IX.4.6.4 GR16"}
+{"verdict": "FAIL", "bucket": "output: IX.4.6@1985-REWRITE-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§1985:IX.4.6.4 GR16", "defects": ["PB8731"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: IX.4.6@1985-REWRITE-STATEMENT"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: IX.4.6@1985-REWRITE-STATEMENT"}}}

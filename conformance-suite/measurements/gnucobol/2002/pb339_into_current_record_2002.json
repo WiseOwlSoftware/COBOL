@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.18.32-JUSTIFIED", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.29.3 GR4b"}
+{"verdict": "FAIL", "bucket": "output: 13.18.32-JUSTIFIED", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.29.3 GR4b", "defects": ["PB8797"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.18.32-JUSTIFIED"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.18.32-JUSTIFIED"}}}

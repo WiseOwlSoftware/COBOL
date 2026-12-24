@@ -2,7 +2,7 @@
       *> id: w85_pb7024_binary_capacity
       *> rules: [1985-GR-VI.5.14.4-3]
       *> accept: [85, 2002]
-      *> requires: [2002-B.3-3]
+      *> requires: [A.3-15]
       *> source-format: fixed
       *>---
       *> kb/Work PB7024: the portable witness of USAGE IS BINARY. The

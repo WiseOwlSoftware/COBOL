@@ -2,7 +2,7 @@
       *> id: pb5069_external_padding_agrees
       *> rules: [GR-12.4.5.3-1]
       *> accept: [85, 2002]
-      *> requires: [2002-B.3-9]
+      *> requires: [padding-character-removed-2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB5069 - 1985:VII.2.7.4 GR6: "all PADDING CHARACTER clauses in the run unit which are associated with that

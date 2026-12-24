@@ -2,6 +2,7 @@
       *> id: pb5291_debug_section_is_comment_without_mode_85
       *> rules: [1985-GR-XV.2.1.3-2]
       *> accept: [85]
+      *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5291. §1985:XV.2.1.3 GR2: without WITH DEBUGGING

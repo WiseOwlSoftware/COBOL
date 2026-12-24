@@ -2,6 +2,7 @@
       *> id: 1985-FMT-X_4_3_2
       *> rules: [1985-FMT-X.4.3.2]
       *> accept: [85]
+      *> requires: [A.3-15]
       *> source-format: fixed
       *>---
       *> §1985:X.4.3.2 (THE DATA DESCRIPTION ENTRY IN THE INTER-PROGRAM

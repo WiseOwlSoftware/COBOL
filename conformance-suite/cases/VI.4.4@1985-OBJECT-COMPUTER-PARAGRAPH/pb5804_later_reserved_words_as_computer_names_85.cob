@@ -3,6 +3,7 @@
       *> rules: [1985-SR-VI.4.3.3-1, 1985-SR-VI.4.4.3-1,
       *>     1985-SR-XVI.2.2.3-1]
       *> accept: [85]
+      *> requires: [segment-limit-removed-2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

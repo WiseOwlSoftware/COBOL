@@ -2,6 +2,7 @@
       *> id: w85_pb7035_numval_decimal_point_comma
       *> rules: [1989-AR-A.2.29.3-3]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> 85-only witness (kb/Work PB7035): §1989:A.2.29.3 AR3 "If the

@@ -2,6 +2,7 @@
       *> id: 1989-RV-A_2_11_3-1
       *> rules: [1989-RV-A.2.11.3-1]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.11.3 RV1 (THE CURRENT-DATE FUNCTION). An output test:

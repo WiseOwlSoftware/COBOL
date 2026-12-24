@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: TYPEDEF STRONG is not implemented [-Wpending]", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: TYPEDEF STRONG is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2002:8.5.1.5.5 p1", "defects": ["PB3916"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: TYPEDEF STRONG is not implemented [-Wpending]"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: TYPEDEF STRONG is not implemented [-Wpending]"}}}

@@ -2,7 +2,7 @@
       *> id: l1c20_occurs_dynamic_clauses_per_occurrence
       *> rules: [GR-13.18.38.4-1, 2014-GR-13.18.38.3-1]
       *> accept: [2014]
-      *> requires: [2014-A.4.3]
+      *> requires: [A.4.4]
       *> source-format: fixed
       *> portable: unverified
       *>---

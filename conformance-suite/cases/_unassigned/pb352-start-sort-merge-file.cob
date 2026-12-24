@@ -5,18 +5,14 @@
 *> portable: unverified
 *>---
 *> ISO 1989:2023 9.1.19 - "The only statements that may reference a sort file are the RELEASE,
-*> RETURN, and SORT statements" (13.4.6.3 SR3/SR4 say it as a syntax rule). START was the ONE keyed
-*> verb that did not run the shared sort-merge screen, so an SD whose SELECT carried ORGANIZATION
-*> INDEXED accepted a START and then ran against a connector that was never registered.
+*> RETURN, and SORT statements" (13.4.6.3 SR3/SR4 say it as a syntax rule), so a START statement
+*> may not name the file of a sort-merge file description entry.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. P352SDST.
 ENVIRONMENT DIVISION.
 INPUT-OUTPUT SECTION.
 FILE-CONTROL.
-    SELECT SDF ASSIGN TO "p352sdst.dat"
-        ORGANIZATION IS INDEXED
-        ACCESS MODE IS DYNAMIC
-        RECORD KEY IS SD-KEY.
+    SELECT SDF ASSIGN TO "p352sdst.dat".
 DATA DIVISION.
 FILE SECTION.
 SD SDF.

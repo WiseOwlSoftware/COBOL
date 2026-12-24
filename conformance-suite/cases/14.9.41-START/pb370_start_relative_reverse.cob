@@ -3,7 +3,7 @@
       *> rules: [GR-14.9.41.4-9, 2002-GR-14.8.37.3-9, 2014-DOC-A.3-33,
       *>    2014-GR-14.9.37.3-9]
       *> accept: [2002, 2014]
-      *> requires: [2002-B.3-25, 2014-A.3-33]
+      *> requires: [A.3-39]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.41.4 GR9 (RELATIVE FILES) - the START comparison is

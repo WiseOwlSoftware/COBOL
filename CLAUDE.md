@@ -21,8 +21,11 @@ branches others use. A Mythos or Fable dispatch needs the owner's approval for t
 ## How to build it
 1. **The ISO spec (`specs/ISO_COBOL_2023.md`; 1985 in `specs/ANSI_COBOL_1985.md`) defines correct behavior.** Derive
    the expected result from the clause before reading code, and cite it (`§2023:8.4.2.3.4 GR1b`; check with
-   `python scripts/spec/cite.py --check`). NIST and the GnuCOBOL differential are regression nets, not authority. For
-   implementor latitude: spec → GnuCOBOL → IBM/Micro Focus, recorded in `docs/conformance/`.
+   `python scripts/spec/cite.py --check`). NIST and the GnuCOBOL differential are regression nets, not authority:
+   another compiler agreeing with ours is no evidence of conformance, and a difference sends us back to the clause.
+   Where the standard leaves something to the implementor, choose a reasonable definition: weigh users' expectations,
+   existing programs of GnuCOBOL, IBM and Micro Focus, the fit with .NET and our design, and consistency with our other
+   choices. Consider aligning with GnuCOBOL; it is no absolute rule. Record choice and reason in `docs/conformance/`.
 2. **Fix the root cause**, completely, and look for its siblings. No workarounds, and never change valid COBOL to avoid
    a compiler bug. There is no backward compatibility to keep: a rename changes every caller.
 3. **Prefer the design that stays supportable**, and re-design when the work shows it is needed. The architectural

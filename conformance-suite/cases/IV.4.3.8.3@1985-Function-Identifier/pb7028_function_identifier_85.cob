@@ -3,6 +3,7 @@
       *> rules: [1985-FMT-IV.4.3.8.3.2, 1985-GR-IV.4.3.4-p3,
       *>    1985-SR-IV.4.3.8.3.3-4]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB7028: §1985:IV.4.3.4 p3 (cite.py: OK): "An

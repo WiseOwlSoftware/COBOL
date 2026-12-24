@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: VIII.3.2@1985-FILE-DESCRIPTION-ENTRY", "cause": "gnucobol-nonconformance", "citation": "§1985:VII.3.8.4 GR12"}
+{"verdict": "FAIL", "bucket": "output: VIII.3.2@1985-FILE-DESCRIPTION-ENTRY", "cause": "gnucobol-nonconformance", "citation": "§1985:VII.3.8.4 GR12", "defects": ["PB8798"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: VIII.3.2@1985-FILE-DESCRIPTION-ENTRY"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: VIII.3.2@1985-FILE-DESCRIPTION-ENTRY"}}}

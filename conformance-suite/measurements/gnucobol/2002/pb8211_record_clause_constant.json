@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected Identifier, expecting Literal", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected Identifier, expecting Literal", "cause": "gnucobol-nonconformance", "citation": "§2002:13.9.2 SR2", "defects": ["PB8508"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected Identifier, expecting Literal"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected Identifier, expecting Literal"}}}

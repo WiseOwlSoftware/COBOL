@@ -6,7 +6,7 @@
       *> portable: unverified
       *>---
       *> §2014:7.2.2.3 GR13: library text that indirectly copies itself
-      *> is refused (CBL3621, reported in the library text).
+      *> is refused (COBOL3621, reported in the library text).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. BAD.
        DATA DIVISION.

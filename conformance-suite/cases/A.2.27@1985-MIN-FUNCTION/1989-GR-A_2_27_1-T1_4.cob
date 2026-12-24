@@ -2,6 +2,7 @@
       *> id: 1989-GR-A_2_27_1-T1_4
       *> rules: [1989-GR-A.2.27.1-T1.4]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.27.1 Table 1 row 4 (THE MIN FUNCTION). An output

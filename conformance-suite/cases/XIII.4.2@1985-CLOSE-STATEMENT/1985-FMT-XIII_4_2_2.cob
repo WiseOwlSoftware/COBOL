@@ -2,6 +2,7 @@
       *> id: 1985-FMT-XIII_4_2_2
       *> rules: [1985-FMT-XIII.4.2.2]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.4.2.2 (THE CLOSE STATEMENT). An output test: the

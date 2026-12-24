@@ -2,7 +2,7 @@
 *> id: pb318_open_extend_sequential_access
 *> rules: [SR-14.9.27.3-2, 2014-SR-14.9.26.2-2]
 *> accept: [2002, 2014]
-*> requires: [2002-B.3-18, 2014-A.3-28]
+*> requires: [A.3-34]
 *> source-format: free
 *>---
       *> OPEN EXTEND KEYS ON THE ACCESS MODE, NOT THE ORGANIZATION (kb/Work PB318).

@@ -2,6 +2,7 @@
       *> id: g85_bf39_01
       *> rules: [1989-AR-A.2.20.3-2]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.20.3 AR2 - LOG with arguments that satisfy

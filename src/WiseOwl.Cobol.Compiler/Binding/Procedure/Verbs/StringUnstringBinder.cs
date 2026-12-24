@@ -238,7 +238,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         // field's PICTURE, or an intrinsic's §2023:15.2 result category.
         if (UnstringSenderCategory(source) is { } badCat)
             return Reject($"UNSTRING sender '{senderText}' is category {badCat} "
-                + $"(identifier-1 shall reference a data item of category alphanumeric or national, {ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.48.3 SR2", y2002: "§2002:14.8.44.2 SR2", y2014: "§2014:14.9.44.2 SR2")})");
+                + $"(identifier-1 shall reference a data item of category {UnstringCategories}, {ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.48.3 SR2", y2002: "§2002:14.8.44.2 SR2", y2014: "§2014:14.9.44.2 SR2")})");
         if (source is BoundFieldOperand { Place: var sentPlace } && IsVariableLengthGroup(sentPlace))
             return Reject($"UNSTRING sender '{senderText}' {UnstringVariableLengthOffence()}");
 
@@ -264,9 +264,9 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
                 if (UnstringSenderCategory(v) is { } badDelim)
                     return Reject(v is BoundFieldOperand or BoundComputedOperand or BoundNumericLiteral { FunctionValue: true }   // a folded function is an identifier (SR2), not a literal
                         ? $"UNSTRING delimiter '{delimText}' is category {badDelim} (identifier-2 and identifier-3 shall "
-                          + $"reference data items of category alphanumeric or national, {ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.48.3 SR2", y2002: "§2002:14.8.44.2 SR2", y2014: "§2014:14.9.44.2 SR2")})"
+                          + $"reference data items of category {UnstringCategories}, {ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.48.3 SR2", y2002: "§2002:14.8.44.2 SR2", y2014: "§2014:14.9.44.2 SR2")})"
                         : $"UNSTRING delimiter '{delimText}' is a {badDelim} literal (literal-1 and literal-2 shall be "
-                          + $"literals of the category alphanumeric or national, {ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.48.3 SR1", y2002: "§2002:14.8.44.2 SR1", y2014: "§2014:14.9.44.2 SR1")})");
+                          + $"{ctx.Edition.Edition.Choose("nonnumeric literals", "literals of the category alphanumeric or national")}, {ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.48.3 SR1", y2002: "§2002:14.8.44.2 SR1", y2014: "§2014:14.9.44.2 SR1")})");
                 if (v is BoundFieldOperand { Place: var delimPlace } && IsVariableLengthGroup(delimPlace))
                     return Reject($"UNSTRING delimiter '{delimText}' {UnstringVariableLengthOffence()}");
                 // ⛔ A FIGURATIVE ALL-LITERAL IS THE ALL PHRASE ONLY WHEN THE WORD ALL IS WRITTEN. The grammar
@@ -330,7 +330,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
                 // category rule, not SR4's receiver list.
                 if (d5 is not null && Sr2OffendingCategory(d5) is { } badD5)
                     return Reject($"UNSTRING DELIMITER IN '{WrittenSource.Of(drefs[next])}' is category {badD5} "
-                        + "(identifier-5 shall reference a data item of category alphanumeric or national, "
+                        + $"(identifier-5 shall reference a data item of category {UnstringCategories}, "
                         + $"{ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.48.3 SR2", y2002: "§2002:14.8.44.2 SR2", y2014: "§2014:14.9.44.2 SR2")})");
                 if (d5 is not null && IsVariableLengthGroup(d5))
                     return Reject($"UNSTRING DELIMITER IN '{WrittenSource.Of(drefs[next])}' {UnstringVariableLengthOffence()}");
@@ -552,7 +552,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         // (AlgebraicRanges.CounterRegisterUsage), so SR1's "usage display or national" refuses them as it refuses a
         // declared BINARY item. The binder carries the register as a computed operand (it is runtime state), which
         // the field arm above never sees; LINAGE-COUNTER's PIC 9(d) is usage display and passes.
-        BoundComputedOperand when Validation.StatementValidation.CounterOutsideDisplay(op) is { } counter => counter + "; " + UsageRequirement(edition),
+        BoundComputedOperand when Validation.StatementValidation.CounterOutsideDisplay(op, edition) is { } counter => counter + "; " + UsageRequirement(edition),
         _ => null,
     };
 
@@ -682,6 +682,9 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
     /// <summary>A STRING / UNSTRING syntax-rule violation: reported at BIND (COBOL1651 — the compile fails) and
     /// staged loud as the backstop the caller returns (the stage alone would let illegal source compile
     /// clean and die at run time). ONE helper, so no rule site can forget the diagnostic half again.</summary>
+    /// <summary>The categories SR2 admits in the edition in force: COBOL-85 has no category national.</summary>
+    private string UnstringCategories => ctx.Edition.Edition.Choose("alphanumeric", "alphanumeric or national");
+
     private BoundStatement Reject(string message)
     {
         return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StringUnstringOperandRule, message);

@@ -2,6 +2,7 @@
       *> id: g85_f16_04
       *> rules: [1985-GR-IX.1.3.4-3, 1985-GR-IX.1.3.4-L2.3]
       *> accept: [85]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> §1985:IX.1.3.4 GR3 - the invalid key class: the statement is

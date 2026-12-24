@@ -2,6 +2,7 @@
       *> id: 1985-GR-VII_3_7_4-2
       *> rules: [1985-GR-VII.3.7.4-2]
       *> accept: [85]
+      *> requires: [A.3-37]
       *> source-format: fixed
       *>---
       *> §1985:VII.3.7.4 GR2 (THE LINAGE CLAUSE). An output test: the

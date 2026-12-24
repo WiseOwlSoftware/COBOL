@@ -2,6 +2,7 @@
       *> id: pb9112_saved_next_group_line_counter_85
       *> rules: [1985-GR-XIII.3.10.8-3]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB9112 - LINE-COUNTER while a body group is placed after a

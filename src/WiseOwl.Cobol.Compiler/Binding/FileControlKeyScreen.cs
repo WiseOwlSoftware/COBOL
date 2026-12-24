@@ -52,6 +52,7 @@ internal static class FileControlKeyScreen
         foreach (var required in RequiredClauses)
         {
             if ((required.ScreenedOn & kind) == 0 || !required.Applies(file) || required.Written(file)) continue;
+            if (required.Role is { } key) NoteRefusal(file, new FileKeyOperand(key, required.Face, null, null, file.EntryAt, edition.Edition));
             using var at = edition.At(file.EntryAt);   // the ABSENCE of a clause has nothing but the entry to point at
             edition.Error(DiagnosticCatalog.FileControlClauseRequired,
                 $"{required.KindFace}file '{file.DisplayName}' has no {required.Face} clause ("
@@ -70,19 +71,41 @@ internal static class FileControlKeyScreen
         FileModel file, EditionContext edition, ImmutableArray<FileControlKeyRule> rules, FileKinds kind, FileKeyRole role)
     {
         if (!HasApplicableRule(rules, file, kind, role)) return;   // a relative entry never enumerates a RECORD KEY
+        // The entry's clauses belong to entries of different organizations, and a report said so: which key clauses it should have is not known.
+        bool contradicted = file.KindUndecided;
         foreach (var op in FileKeyOperands.Operands(file, role, edition.Edition))
         {
             if (op is { Item: null, Refused: true }) continue;
             foreach (var rule in rules)
             {
                 if (rule.Role != role || (rule.ScreenedOn & kind) == 0 || !rule.Applies(file) || !rule.Violated(file, op)) continue;
+                NoteRefusal(file, op);
+                if (contradicted && role is not (FileKeyRole.Entry or FileKeyRole.ClauseBeyondAssign)) break;
                 using var _ = edition.At(file.ClauseOrEntryAt(op.At));
                 edition.Error(rule.Diagnostic, rule.Message(file, op));
-                // A refused RELATIVE KEY item is no key the file's statements may be judged against:
-                // START's SR4/SR5 identity would otherwise tell the program to name the very item this rule refuses.
-                if (role == FileKeyRole.RelativeKey && op.Name is not null) file.RelativeKeyRefused = true;
+                if (role is not FileKeyRole.Entry) break;   // a refused operand is judged by no further rule; each entry row is about another clause
             }
         }
+    }
+
+    /// <summary>What a refusal of <paramref name="op"/> leaves undecided for the rules that ask about the file elsewhere. A refused or missing key is no
+    /// key a statement may be judged against (START's SR5 identity and READ's SR11 would tell the program to name the very item
+    /// refused); a key clause the entry's organization does not have, or a sort-merge file's entry in the format of another file, leaves the
+    /// kind of file undecided (<see cref="FileModel.KindUndecided"/>).</summary>
+    private static void NoteRefusal(FileModel file, FileKeyOperand op)
+    {
+        switch (op.Role)
+        {
+            case FileKeyRole.PrimeRecordKey: file.RecordKeyRefused = true; break;
+            case FileKeyRole.AlternateRecordKey: file.AlternateKeyNames[op.Ordinal].Refused = true; break;
+            case FileKeyRole.RelativeKey: file.RelativeKeyRefused = true; break;
+        }
+        file.KindUndecided |= op.Role switch
+        {
+            FileKeyRole.PrimeRecordKey or FileKeyRole.AlternateRecordKey => file.Organization != FileOrganization.Indexed,
+            FileKeyRole.RelativeKey => file.Organization != FileOrganization.Relative,
+            _ => file.IsSortMerge && SpecifiesFormatOfAnotherFile(file),
+        };
     }
 
     /// <summary>The one <see cref="FileKinds"/> member this entry IS. A file described by a sort-merge file

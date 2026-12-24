@@ -2,7 +2,7 @@
       *> id: g2002_cd_record_usage_representation
       *> rules: [2002-SR-13.16.58.2-12, 2002-GR-13.16.58.3-2, 2002-GR-13.16.58.3-4, 2002-GR-13.16.58.3-6, 2002-GR-13.16.58.3-7, 2002-GR-13.16.58.3-8, 2002-GR-13.16.58.3-9]
       *> accept: [2002]
-      *> requires: [2002-B.3-3, 2002-B.3-6, communication-facility-removed-2014]
+      *> requires: [A.3-15, A.3-23, communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

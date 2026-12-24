@@ -8,7 +8,7 @@
 *> kb/Work PB8112. "A bit group item matches an elementary bit data item described with the same number of boolean
 *> positions" (§2002:14.7.1.2.1, §2014:14.8.1.2.1, §2023:14.8.2.3.2,
 *> "Additionally" b)): 7 positions of B16 do not conform to a bit group of 8. The control with 8 positions is
-*> pb8112_slice_into_bit_national_group_by_name at 2002 and pb8112_slice_into_bit_national_group_no_match from 2014.
+*> pb8112_slice_into_bit_national_group_by_name at 2002 and pb8112_slice_into_bit_national_group from 2014.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. P8112C.
 ENVIRONMENT DIVISION.

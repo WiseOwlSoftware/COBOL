@@ -2,7 +2,7 @@
       *> id: 2002-SR-13_16_14_2-12
       *> rules: [2002-SR-13.16.14.2-12]
       *> accept: [2002]
-      *> requires: [2002-B.3-1]
+      *> requires: [A.4.2]
       *> source-format: fixed
       *>---
       *> §2002:13.16.14.2 SR12 (COLUMN clause). An output test: the

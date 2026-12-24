@@ -70,6 +70,17 @@ public static class HostFile
     /// or the host cannot tell. It opens nothing another handle could refuse, or be refused by.</summary>
     internal static PhysicalFileIdentity? IdentityAt(string hostPath) => HostFileIdentity.At(hostPath);
 
+    /// <summary>⛔ HOW MANY BYTES THE PHYSICAL FILE <paramref name="hostPath"/> NAMES HOLDS. A name that is a symbolic link names the file
+    /// at its end, where <see cref="FileInfo.Length"/> answers for the link itself: the length of its text on Linux and macOS, 0 on
+    /// Windows. It takes no handle, so it is refused by no other handle and refuses none. Throws <see cref="FileNotFoundException"/>
+    /// when the name, or the link, names no file.</summary>
+    internal static long LengthOf(string hostPath)
+    {
+        FileSystemInfo named = new FileInfo(hostPath);
+        if (named.LinkTarget is not null) named = named.ResolveLinkTarget(returnFinalTarget: true) ?? named;
+        return ((FileInfo)named).Length;
+    }
+
     /// <summary>Probe the physical file at <paramref name="hostPath"/>, distinguishing §2023:9.1.13.6 GR5's
     /// ABSENT from §2023:14.9.27.4 GR3's PRESENT-but-unauthorized. Never throws for either of those two.
     /// <para>The probe is <c>File.GetAttributes</c> rather than <c>File.Exists</c> precisely because its
@@ -82,6 +93,8 @@ public static class HostFile
     /// gave, so the OPEN path is unchanged; DELETE FILE on a directory moves from a factually wrong '37'
     /// ("insufficient authority") to §2023:14.9.10.4 GR14's '05', the successful completion for a file that is not
     /// there.</para>
+    /// <para>A SYMBOLIC LINK whose target does not exist (<see cref="MissingTarget"/>) names no present file either; an OPEN that creates the
+    /// file creates the target (<see cref="CreatedAt"/>).</para>
     /// <para>A path the host will not accept as a file name at all — too long for it
     /// (<see cref="PathTooLongException"/>), or malformed (<see cref="ArgumentException"/>,
     /// <see cref="NotSupportedException"/>) — likewise names no present file. That is a statement about the
@@ -96,7 +109,8 @@ public static class HostFile
     {
         try
         {
-            return File.GetAttributes(hostPath).HasFlag(FileAttributes.Directory)
+            var attributes = File.GetAttributes(hostPath);
+            return attributes.HasFlag(FileAttributes.Directory) || attributes.HasFlag(FileAttributes.ReparsePoint) && MissingTarget(hostPath) is not null
                 ? FilePresence.Absent : FilePresence.Present;
         }
         catch (FileNotFoundException) { return FilePresence.Absent; }              // §2023:9.1.13.6 GR5
@@ -106,6 +120,17 @@ public static class HostFile
         catch (ArgumentException) { return FilePresence.Absent; }                  // not a file name the host takes
         catch (NotSupportedException) { return FilePresence.Absent; }
     }
+
+    /// <summary>The path of the file the symbolic link <paramref name="hostPath"/> names, at the end of its links, when there is none; null when the
+    /// path is no link, or names a file or a directory. A loop of links is the host's <see cref="IOException"/>.</summary>
+    private static string? MissingTarget(string hostPath) =>
+        new FileInfo(hostPath) is { LinkTarget: not null } link && link.ResolveLinkTarget(returnFinalTarget: true) is { } target && !Path.Exists(target.FullName)
+            ? target.FullName : null;
+
+    /// <summary>The path a handle opened with <paramref name="mode"/> is taken at. ⛔ A CREATION THAT REFUSES A FILE ALREADY THERE
+    /// (<see cref="FileMode.CreateNew"/>) IS MADE AT THE END OF THE LINKS: the host takes the link itself for that file, though it names none.</summary>
+    private static string CreatedAt(string hostPath, FileMode mode) =>
+        mode == FileMode.CreateNew ? MissingTarget(hostPath) ?? hostPath : hostPath;
 
     /// <summary>Whether the operating environment permits WRITE operations on the PRESENT physical file at
     /// <paramref name="hostPath"/> — the question §2023:14.9.27.4 GR16 and §2023:9.1.13.6 GR6a price at '37'.
@@ -415,7 +440,7 @@ public static class HostFile
     /// one place to size (§2023:12.4.5.14.3 GR1); the areas are always the reader's.</para></summary>
     public static FileStream OpenConnectorStream(string hostPath, FileMode mode, FileAccess access,
         FileShare share, FileOptions options = FileOptions.None) =>
-        new(hostPath, mode, access, share, bufferSize: 1, options);
+        new(CreatedAt(hostPath, mode), mode, access, share, bufferSize: 1, options);
 
     /// <summary>A RELATIVE or INDEXED connector's own long-lived handle — its §2023:9.1.15 file lock, the handle the keyed
     /// store engine's pages travel through (<c>Store.RunUnitPageMedium</c>), and the handle its
@@ -428,7 +453,7 @@ public static class HostFile
     /// <paramref name="share"/> is <see cref="FileConnector.HostShare"/>, the posture <see cref="FileLockPosture"/>
     /// derived.</summary>
     public static FileStream OpenConnectorStore(string hostPath, FileMode mode, FileAccess access, FileShare share) =>
-        new(hostPath, mode, access, share, bufferSize: 1, FileOptions.None);
+        new(CreatedAt(hostPath, mode), mode, access, share, bufferSize: 1, FileOptions.None);
 
     /// <summary>The handle a Table 19 COLUMN is published through where the host's locks belong to a HANDLE and the
     /// file lock is its share mode (<see cref="HandleColumnLockHost"/>): a READ handle that admits every
@@ -458,7 +483,7 @@ public static class HostFile
     /// <see cref="FileOptions.SequentialScan"/> because every one of these is a single
     /// forward pass over the whole file.</summary>
     public static FileStream OpenAuxiliary(string hostPath, FileMode mode, FileAccess access) =>
-        new(hostPath, mode, access, FileShare.ReadWrite, 4096, FileOptions.SequentialScan);
+        new(CreatedAt(hostPath, mode), mode, access, FileShare.ReadWrite, 4096, FileOptions.SequentialScan);
 
     /// <summary>⛔ THE SIXTH ROLE: a TRANSIENT file of a sequential file's transaction journal in the file's lock directory
     /// (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2.4) — the RECORD <c>txn-&lt;id&gt;.journal</c> and the
@@ -566,7 +591,7 @@ public static class HostFile
     /// literal here: a writer whose record locks are published to other run units through this
     /// handle reads as well as writes (<c>SequentialConnector.HostAccess</c>).</para></summary>
     public static Stream OpenConnectorWriteStream(string hostPath, FileMode mode, FileAccess access, FileShare share) =>
-        WriteStreamOf(mode, share, (hostMode, options) => new FileStream(hostPath, hostMode, access,
+        WriteStreamOf(mode, share, (hostMode, options) => new FileStream(CreatedAt(hostPath, hostMode), hostMode, access,
             share, bufferSize: 1, options));
 
     /// <summary>⛔ THE ONE DECISION OF <see cref="OpenConnectorWriteStream"/> — the repositioning <see cref="SharedAppendStream"/>

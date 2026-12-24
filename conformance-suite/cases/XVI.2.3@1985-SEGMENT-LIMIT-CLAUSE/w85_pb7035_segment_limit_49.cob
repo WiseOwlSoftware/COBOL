@@ -2,6 +2,7 @@
       *> id: w85_pb7035_segment_limit_49
       *> rules: [1985-SR-XVI.2.3.3-1]
       *> accept: [85]
+      *> requires: [segment-limit-removed-2002, segment-numbers-removed-2002]
       *> source-format: fixed
       *>---
       *> 85-only witness (kb/Work PB7035): a segment-limit at the end

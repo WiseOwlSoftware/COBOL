@@ -2,6 +2,7 @@
       *> id: g85_f06_03
       *> rules: [1985-GR-XVI.2.2.4-1]
       *> accept: [85]
+      *> requires: [segment-limit-removed-2002, segment-numbers-removed-2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

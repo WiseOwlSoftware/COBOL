@@ -278,6 +278,7 @@ internal sealed class StatementValidation(DataBinder data)
         if (file is not null)
         {
             data.State.ResolvedOperands.RecordFile(written, file);   // the file this operand names
+            if (data.Edition.NoteCauseReportedAtEntry(file)) return false;   // reported where the file is described
             return (admitsReportFile || ScreenReportFileReference(file, verb, statementRule))
                 && ScreenImplicitLinkageFileOperands(file, verb, written);
         }
@@ -754,6 +755,8 @@ internal sealed class StatementValidation(DataBinder data)
                     y2014: "Condition-name-1 shall be associated with a conditional variable") + "\" (" + SetConditionRule(data.Edition.Edition) + "), "
                 + "so this operand is not admitted in Format 4. Set the switch through Format 3 — "
                 + "SET <mnemonic-name> TO ON or OFF (SR5).");
+        else if (data.Edition.NoteCauseReportedAtEntry(data.UnplacedEntryNamed(name)))
+            return false;   // the entry may be the condition-name entry the statement needs: its level-number was refused
         else if (name is not null && WrongCategoryOf(name, qualifiers, declared, isProcedureName) is { } category)
             // ⛔ THE NAME IDENTIFIES A RESOURCE, AND IT IS NOT ONE THIS FORMAT TAKES. §1985:IV.4.3.8 asks that a reference
             // identify a resource (COBOL1639's rule); this one does, so "identifies no resource" would be false and would send the user to
@@ -998,7 +1001,11 @@ internal sealed class StatementValidation(DataBinder data)
                     + "alone; to send part of a record, use the FROM phrase or a MOVE.");
                 return false;
             }
-        if (data.Symbols.Files.FileWhoseRecordIs(record.Item) is { } owner) { file = Recorded(owner); return true; }
+        if (data.Symbols.Files.FileWhoseRecordIs(record.Item) is { } owner) 
+        {
+            file = Recorded(owner);
+            return !data.Edition.NoteCauseReportedAtEntry(owner);   // (reported where the file is described)
+        }
         if (data.State.Inherited.ContainerLocalFiles.FirstOrDefault(f => f.HoldsRecord(record.Item)) is { } hiddenFile)
         {
             // The containing-program rule begins at 2002 (§2002:13.16.25.2 SR3). COBOL-85 has none: a global name "may be
@@ -1151,6 +1158,7 @@ internal sealed class StatementValidation(DataBinder data)
         // SR2, first sentence — the OCCURS clause and its INDEXED phrase. Reported FIRST and alone: SR2's second
         // sentence and SR3 are both about "the level for which the SEARCH is applicable", which a non-table has
         // not got, so screening them against one would name a level that does not exist.
+        if (!table.IsTable && data.Edition.NoteCauseReportedAtEntry(table.OccurrencesUndecidedBy)) return null;
         if (!table.IsTable)
         {
             Identifier1(verb, written, $"'{table.DisplayName}' is not a table — {SearchOccursQuote} "
@@ -1457,24 +1465,31 @@ internal sealed class StatementValidation(DataBinder data)
     {
         if (IsInspectElementaryCharacterItem(p)) return true;
         data.Edition.Error(DiagnosticCatalog.InspectOperandRule, $"INSPECT operand '{refText}' shall reference an elementary item "
-            + "described implicitly or explicitly as usage display or national " + InspectOperandUsageCitation);
+            + InspectOperandUsageWords + " " + InspectOperandUsageCitation);
         return false;
     }
 
+    /// <summary>SR2's words for the usage: COBOL-85 has usage display alone ("described, implicitly or explicitly, as USAGE IS DISPLAY").</summary>
+    private string InspectOperandUsageWords => data.Edition.Edition.Choose("described, implicitly or explicitly, as USAGE IS DISPLAY",
+        "described implicitly or explicitly as usage display or national");
+
     /// <summary>What keeps a counter register out of a position that admits "an elementary item described implicitly or explicitly as usage display or
     /// national" (INSPECT SR1 and SR2, STRING SR1): the usage of the register's implicit description, PAGE-COUNTER's and LINE-COUNTER's binary integer
-    /// (determination D-COUNTER-REGISTERS, docs/conformance/3). Null for LINAGE-COUNTER, which is usage display, and for any other operand.</summary>
-    internal static string? CounterOutsideDisplay(BoundOperand operand) =>
+    /// (determination D-COUNTER-REGISTERS, docs/conformance/3). The usage is named from COBOL-2002, whose word BINARY-LONG is. Null for LINAGE-COUNTER, which is
+    /// usage display, and for any other operand.</summary>
+    internal static string? CounterOutsideDisplay(BoundOperand operand, EditionInfo edition) =>
         operand is BoundComputedOperand { Expr: var register } && AlgebraicRanges.CounterRegisterIsUsageDisplay(register) is false
-            ? $"is a counter register, an unsigned integer item of USAGE {UsageFamilies.UsageWord(AlgebraicRanges.CounterRegisterUsage(register)!.Value)}, which has no character image"
+            ? "is a counter register, an unsigned integer item of "
+                + edition.Choose("a binary usage", $"USAGE {UsageFamilies.UsageWord(AlgebraicRanges.CounterRegisterUsage(register)!.Value)}")
+                + ", which has no character image"
             : null;
 
     /// <summary>SR2's counter-register half (<see cref="CounterOutsideDisplay"/>).</summary>
     public bool CheckInspectCounterUsage(BoundOperand register, string refText)
     {
-        if (CounterOutsideDisplay(register) is not { } reason) return true;
+        if (CounterOutsideDisplay(register, data.Edition.Edition) is not { } reason) return true;
         data.Edition.Error(DiagnosticCatalog.InspectOperandRule, $"INSPECT operand '{refText}' {reason}; it shall reference an elementary item "
-            + "described implicitly or explicitly as usage display or national " + InspectOperandUsageCitation);
+            + InspectOperandUsageWords + " " + InspectOperandUsageCitation);
         return false;
     }
 
@@ -1487,7 +1502,7 @@ internal sealed class StatementValidation(DataBinder data)
     {
         if (!IntrinsicArgumentRules.FunctionIsNotDisplayOrNational(function, out var category)) return true;
         data.Edition.Error(DiagnosticCatalog.InspectOperandRule, $"INSPECT operand '{refText}' is {IntrinsicArgumentRules.FunctionUsageReason(category, data.Edition.Edition)}, "
-            + "so it is not an elementary item described implicitly or explicitly as usage display or national " + InspectOperandUsageCitation);
+            + "so it is not an elementary item " + InspectOperandUsageWords + " " + InspectOperandUsageCitation);
         return false;
     }
 
@@ -2022,10 +2037,10 @@ internal sealed class StatementValidation(DataBinder data)
     /// sequential retrieval (format 2, the random one, carries INVALID KEY), so a READ of a dynamic-access file that writes
     /// either phrase is a sequential read and must write NEXT. COBOL-2002 and later imply the NEXT phrase from those
     /// phrases (§2023:14.9.30.3 SR9), so the requirement is the 1985 dialect's alone, and <c>KeyedIoBinder.BindRead</c> binds the READ as the implied
-    /// NEXT it reads either way, the refusal being reported beside it. Returns true when the statement conforms.</summary>
-    public bool CheckReadDynamicNextWritten(FileModel file, bool atEnd, bool notAtEnd, bool next)
+    /// NEXT it reads either way, the refusal being reported beside it. A PREVIOUS phrase written in NEXT's place is the edition gate's (COBOL0900). Returns true when the statement conforms.</summary>
+    public bool CheckReadDynamicNextWritten(FileModel file, bool atEnd, bool notAtEnd, bool next, bool previous)
     {
-        if (!data.Edition.Edition.DynamicReadWritesNext || file.AccessMode != FileAccessMode.Dynamic || next || !(atEnd || notAtEnd))
+        if (!data.Edition.Edition.DynamicReadWritesNext || file.AccessMode != FileAccessMode.Dynamic || next || previous || !(atEnd || notAtEnd))
             return true;
         // Each organization's rule is quoted as its own module prints it: the indexed SR5 has a comma the relative SR3 lacks.
         string rule = file.Organization == FileOrganization.Indexed
@@ -2656,8 +2671,8 @@ internal sealed class StatementValidation(DataBinder data)
                     + "its value's text");
                 break;
             case RelationComparabilityBreach.NumericAgainstCharacter:
-                data.Edition.Error(DiagnosticCatalog.RelationNumericNotInteger, "a numeric operand compared with an "
-                    + "operand of class alphanumeric, alphabetic or national shall be "
+                data.Edition.Error(DiagnosticCatalog.RelationNumericNotInteger, "a numeric operand compared with an operand of class "
+                    + data.Edition.Edition.Choose("alphanumeric or alphabetic", "alphanumeric, alphabetic or national") + " shall be "
                     // At COBOL-85 the words are the rule's own (quoted beside its citation below), never 2023's in quotation marks.
                     + data.Edition.Edition.Cite("an integer literal or an integer numeric data item of usage display",
                         NumericIntegerAgainstCharacterWords, y2002: NumericIntegerAgainstCharacterWords, y2014: NumericIntegerAgainstCharacterWords)
@@ -2665,7 +2680,7 @@ internal sealed class StatementValidation(DataBinder data)
                     + data.Edition.Edition.Cite(
                         "§1985:VI.6.3.1.1.2: \"If one of the operands is specified as numeric, it must be an integer data item or an integer literal\", "
                         + "and \"Numeric and nonnumeric operands may be compared only when their usage is the same\") — a non-integer, "
-                        + "COMPUTATIONAL, packed or floating-point operand has no defined comparison with it",
+                        + $"COMPUTATIONAL{data.Edition.Edition.Choose("", ", packed or floating-point")} operand has no defined comparison with it",
                         "ISO §2023:8.8.4.2.5; §2023:8.8.4.2.1 GR6 is the only such pair the standard defines) — a non-integer, "
                         + "COMPUTATIONAL, packed, floating-point, arithmetic-expression or numeric, integer or index function-identifier "
                         + "operand (§2023:15.2 states no usage for the item such a function returns) has no defined comparison with it",
@@ -2755,7 +2770,7 @@ internal sealed class StatementValidation(DataBinder data)
         {
             PredefinedNullRule.Report(data.Edition, "a relation comparing NULL with NULL, which has no data-item operand "
                 + "for NULL to be associated with (SR1 admits it only \"depending upon the associated data item's "
-                + "class\") — compare a pointer, object-reference or message-tag data item with NULL —");
+                + $"class\") — compare {data.Edition.Edition.Choose("a pointer or object-reference", "a pointer, object-reference or message-tag", y2002: "a pointer or object-reference", y2014: "a pointer or object-reference")} data item with NULL —");
             return;
         }
         var lc = NullReading(left, right);

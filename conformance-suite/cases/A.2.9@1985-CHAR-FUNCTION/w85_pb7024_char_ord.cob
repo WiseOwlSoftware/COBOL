@@ -4,6 +4,7 @@
       *>    1989-AR-A.2.9.3-1, 1989-AR-A.2.9.3-2, 1989-GR-A.2.31.1-p1,
       *>    1989-FMT-A.2.31.2, 1989-AR-A.2.31.3-1, 1989-RV-A.2.31.4-1]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.9.1 p1 CHAR "returns a one-character alphanumeric

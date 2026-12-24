@@ -2,6 +2,7 @@
       *> id: pb8560_move_sign_of_the_sender_2002
       *> rules: [2002-GR-14.8.24.3-4]
       *> accept: [2002]
+      *> requires: [A.3-15, A.3-23]
       *> source-format: fixed
       *> portable: unverified
       *>---

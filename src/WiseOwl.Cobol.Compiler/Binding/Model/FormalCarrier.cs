@@ -45,4 +45,14 @@ public closed record FormalCarrier
         /// <inheritdoc/>
         public override RootSegment Root(OmittedFormalGuard? guard, DataItem item) => LocalRootSegment.CarrierPointerTo(Carrier, item, guard);
     }
+
+    /// <summary>⛔ THE TEMPORARY OF A FUNCTION'S RESULT, no formal parameter: the runtime's <c>FunctionResult</c>, reached through its carrier as a formal's storage is. It is the
+    /// storage of a numeric temporary whose function is not one this compilation group compiles, so what the function holds its returning item as is not known here
+    /// (<see cref="ActivationCrossing.HoldsAnyCharacters"/>; kb/Work PB9207). The carrier stands where the temporary's own field or local would, under its name.</summary>
+    public sealed record Result : FormalCarrier
+    {
+        /// <inheritdoc/>
+        public override RootSegment Root(OmittedFormalGuard? guard, DataItem item) =>
+            item.ActivationLocal is { } local ? LocalRootSegment.CarrierPointerTo(local, item, guard) : RootFieldSegment.CarrierPointerTo(new Member(item.ClrName), item, guard);
+    }
 }

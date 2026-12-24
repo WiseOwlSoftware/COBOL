@@ -343,6 +343,33 @@ internal sealed record ArgSchema(ArgRule[] Positions, ArgRule? Tail, CrossArgRul
         return Positions.Length + operand + 1;
     }
 
+    /// <summary>⛔ THE ARGUMENT LIST A TABLE(ALL) WRITES, FOR EVERY POSITION RULE. "The effect is as if each table element associated
+    /// with that subscript position were specified" (§2023:15.3), so an operand over a fixed number of elements stands at that many
+    /// positions and moves each later operand along: the third element of <c>TRIM (V (ALL))</c> is an argument-2, as V (3) written out
+    /// is. Each position is an operand index of <see cref="At"/>. The elements past the declared positions are under one rule, the
+    /// tail's, and give one entry. An operand whose number of elements is a run-time value stands at one position, that of the
+    /// element its reference must have; the run time asks the rest.</summary>
+    public static IEnumerable<(BoundOperand Operand, int Position)> WrittenOut(ArgSchema? schema, IReadOnlyList<BoundOperand> args)
+    {
+        int declared = schema?.OperandCount ?? 0;
+        long position = 0;
+        foreach (var operand in args)
+        {
+            long end = position + (ElementsOf(operand) ?? 1);
+            for (long at = position; at < end; at++)
+            {
+                yield return (operand, (int)at);
+                if (at >= declared) break;
+            }
+            position = end;
+        }
+    }
+
+    /// <summary>The number of arguments <paramref name="operand"/> stands for: the elements a table(ALL) refers to, null when their
+    /// number is a run-time value (<see cref="TableAllPlace.StaticCount"/>); one for any other operand.</summary>
+    public static long? ElementsOf(BoundOperand operand) =>
+        operand is BoundFieldOperand { Place: TableAllPlace all } ? all.StaticCount : 1;
+
     /// <summary>The number of DECLARED operand positions — the declared positions that are no name.</summary>
     public int OperandCount
     {
@@ -701,7 +728,7 @@ internal static partial class IntrinsicArgumentRules
     }
 
     /// <summary>The classes an operand can present, spelled for a diagnostic (<see cref="CandidateClasses"/>).</summary>
-    internal static string DescribeClasses(BoundOperand op) => Describe(CandidateClasses(op));
+    internal static string DescribeClasses(BoundOperand op, EditionInfo edition) => Describe(CandidateClasses(op), edition);
 
     /// <summary>The strongly-typed group an operand denotes, or null — a whole data item (a reference-modified view
     /// denotes none, §2023:8.4.3.3.4 GR6: it is an elementary alphanumeric item).</summary>
@@ -1252,7 +1279,7 @@ internal static partial class IntrinsicArgumentRules
             // right: `FUNCTION MAX(SPACE "A")` is two alphanumeric arguments (§2023:15.59.3 AR2 — the same class).
             // The clause is the ROW's (for MAX it is §2023:15.59.3 AR1, never §2023:15.71.3).
             return candidates.All(Tables.PolymorphicExcluded.Contains)
-                ? $"is of class {Describe(candidates)}, which {EditionInfo.Designated(IntrinsicCitations.Clause(edition, function, rule.Clause))} excludes from a MAX/MIN-family argument list"
+                ? $"is of class {Describe(candidates, edition)}, which {EditionInfo.Designated(IntrinsicCitations.Clause(edition, function, rule.Clause))} excludes from a MAX/MIN-family argument list"
                 : null;
         }
 
@@ -1261,10 +1288,10 @@ internal static partial class IntrinsicArgumentRules
         if (candidates.Any(c => ok.Contains(c) || (alphabeticStandsAsAlphanumeric && c == CobolClass.Alphabetic))) return null;
 
         string wanted = Wanted(ok, edition);
-        string byClass = $"is of class {Describe(candidates)}; {EditionInfo.Designated(IntrinsicCitations.ArgumentTypes(edition))} requires class {wanted}";
+        string byClass = $"is of class {Describe(candidates, edition)}; {EditionInfo.Designated(IntrinsicCitations.ArgumentTypes(edition))} requires class {wanted}";
         foreach (var p in rule.Predicates)
             if (p.Kind == ArgPredicateKind.CharacterCategory)
-                return p.Words(edition, stated: $"is of class {Describe(candidates)}, and shall be of category {wanted}", otherwise: byClass);
+                return p.Words(edition, stated: $"is of class {Describe(candidates, edition)}, and shall be of category {wanted}", otherwise: byClass);
         return byClass;
     }
 
@@ -1875,9 +1902,9 @@ internal static partial class IntrinsicArgumentRules
         && System.Numerics.BigInteger.Abs(sig) % System.Numerics.BigInteger.Pow(10, -exp10) != 0;
 
     /// <summary>The operand's class for a diagnostic — the one it has, or the choice it offers.</summary>
-    private static string Describe(CobolClass[] candidates) => candidates.Length == 1
+    private static string Describe(CobolClass[] candidates, EditionInfo edition) => candidates.Length == 1
         ? Name(candidates[0])
-        : string.Join(" or ", candidates.Select(Name));
+        : string.Join(" or ", candidates.Where(c => edition.HasClassNational || c is not (CobolClass.National or CobolClass.Boolean)).Select(Name));
 
     /// <summary>Why this argument LIST violates the schema's cross-argument rule, or <see langword="null"/>.</summary>
     /// <remarks>
@@ -1894,20 +1921,18 @@ internal static partial class IntrinsicArgumentRules
     /// message, and an argument of a class the function does take is not at fault for disagreeing with it (kb/Work PB9125).
     /// </para>
     /// </remarks>
-    public static string? CrossViolation(ArgSchema schema, IReadOnlyList<BoundOperand> args, IReadOnlySet<int> refusedPositions, EditionInfo edition,
-        IntrinsicFunction function)
+    public static string? CrossViolation(ArgSchema schema, IReadOnlyList<(BoundOperand Operand, int Position)> args, IReadOnlySet<int> refusedPositions,
+        EditionInfo edition, IntrinsicFunction function)
     {
         if (schema.Cross == CrossArgRule.None || args.Count < 2) return null;
 
-        IEnumerable<int> governed = schema.Cross == CrossArgRule.AllSameClass
-            ? Enumerable.Range(0, args.Count)
-            : schema.MatchedPositions(args.Count);
+        HashSet<int>? governed = schema.Cross == CrossArgRule.AllSameClass ? null : [.. schema.MatchedPositions(args[^1].Position + 1)];
 
         CobolClass[]? common = null;
-        foreach (int i in governed)
+        foreach (var (operand, i) in args)
         {
-            if (i >= args.Count || refusedPositions.Contains(i)) continue;
-            var cs = CandidateClasses(args[i]);
+            if (governed?.Contains(i) is false || refusedPositions.Contains(i)) continue;
+            var cs = CandidateClasses(operand);
             if (cs.Length == 0) continue;                       // not statically decidable — contributes nothing
             // ⛔ TWO NORMALIZATIONS, AND THEY ARE DIFFERENT THINGS — conflating them into the one-case fold
             // would make ten catalogued functions inherit it. See
@@ -1917,9 +1942,9 @@ internal static partial class IntrinsicArgumentRules
             common = common is null ? cs : [.. common.Intersect(cs)];
             if (common.Length == 0)
                 return schema.Cross == CrossArgRule.AllSameClass
-                    ? $"argument-{schema.NumberOf(i)} is of class {Describe(cs)}, which cannot agree with the earlier "
+                    ? $"argument-{schema.NumberOf(i)} is of class {Describe(cs, edition)}, which cannot agree with the earlier "
                       + $"arguments; {EditionInfo.Designated(IntrinsicCitations.Clause(edition, function, schema.CrossClause))} requires all arguments to be of the same class"
-                    : $"argument-{schema.NumberOf(i)} is of class {Describe(cs)}, which cannot agree with argument-1; "
+                    : $"argument-{schema.NumberOf(i)} is of class {Describe(cs, edition)}, which cannot agree with argument-1; "
                       + $"{EditionInfo.Designated(IntrinsicCitations.Clause(edition, function, schema.CrossClause))} requires it to be of the same class as argument-1";
         }
         return null;

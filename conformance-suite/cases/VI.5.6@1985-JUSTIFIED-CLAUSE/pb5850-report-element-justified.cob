@@ -2,6 +2,7 @@
       *> id: pb5850-report-element-justified
       *> rules: [1985-SR-VI.5.6.3-1]
       *> accept: [85, 2002]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *> output-file: {name: pb5850j.txt, expected: pb5850-report-element-justified.exp}
       *>---

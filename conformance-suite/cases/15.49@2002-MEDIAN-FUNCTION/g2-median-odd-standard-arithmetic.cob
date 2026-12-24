@@ -2,7 +2,7 @@
       *> id: g2-median-odd-standard-arithmetic
       *> rules: [2002-RV-15.49.3-1, 2014-RV-15.57.3-1]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.2]
+      *> requires: [arithmetic-standard-2002]
       *> source-format: fixed
       *>---
       *> §2002:15.49.3 RV1 - for an odd number of occurrences "at least

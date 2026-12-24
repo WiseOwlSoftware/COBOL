@@ -3,7 +3,7 @@
       *> rules: [2014-GR-12.4.4.11.3-3, 2014-GR-9.1.7.3-p4]
       *> accept: [2014]
       *> portable: unverified
-      *> requires: [2014-A.3-34]
+      *> requires: [A.3-40]
       *> source-format: fixed
       *>---
       *> §2014:12.4.4.11.3 GR3 (RECORD KEY clause). An output test: the

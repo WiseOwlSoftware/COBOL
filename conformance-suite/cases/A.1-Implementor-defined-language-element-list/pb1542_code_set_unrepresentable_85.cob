@@ -2,7 +2,7 @@
       *> id: pb1542_code_set_unrepresentable_85
       *> rules: [DOC-A.1-110, DOC-A.1-187, 2014-DOC-A.1-167]
       *> accept: [85, 2002, 2014]
-      *> requires: [2002-B.3-11, 2002-B.3-16, 2002-B.3-19, 2014-A.3-21, 2014-A.3-26, 2014-A.3-29]
+      *> requires: [A.3-27, A.3-32, A.3-35, intrinsic-function-module]
       *> source-format: fixed
       *> portable: unverified
       *>---

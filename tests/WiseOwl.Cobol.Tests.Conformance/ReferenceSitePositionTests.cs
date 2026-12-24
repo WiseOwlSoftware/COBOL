@@ -243,7 +243,7 @@ public sealed class ReferenceSitePositionTests
     [InlineData("PB1629D7", "COBOL0856", "       01 TD7 TYPEDEF.\n          02 N PIC 9.\n          02 D PIC X OCCURS 1 TO 5 DEPENDING ON N.\n          02 Z PIC X.\n", "       01 R TYPE TD7.\n")]
     [InlineData("PB1629D8", "COBOL0856", "       01 HD8.\n          02 N PIC 9.\n          02 D PIC X OCCURS 1 TO 5 DEPENDING ON N.\n          02 Z PIC X.\n", "       01 R SAME AS HD8.\n")]
     // SR20: the counter lies inside the table's own range, both inside the copied description.
-    [InlineData("PB1629D9", "COBOL0857", "       01 TD9 TYPEDEF.\n          02 D OCCURS 1 TO 5 DEPENDING ON N.\n             03 N PIC 9.\n", "       01 R TYPE TD9.\n")]
+    [InlineData("PB1629D9", "COBOL0857", "       01 TD9 TYPEDEF.\n          02 D PIC X OCCURS 1 TO 5 DEPENDING ON N.\n          02 N PIC 9.\n", "       01 R TYPE TD9.\n")]
     // §2023:8.4.2.2.3 SR1: the counter is ambiguous among members of the one copied description.
     [InlineData("PB1629DC", "COBOL1639", "       01 TDC TYPEDEF.\n          02 G1.\n             03 N PIC 9.\n          02 G2.\n             03 N PIC 9.\n          02 D PIC X OCCURS 1 TO 5 DEPENDING ON N.\n", "       01 R TYPE TDC.\n")]
     [InlineData("PB1629DD", "COBOL1639", "       01 HDD.\n          02 G1.\n             03 N PIC 9.\n          02 G2.\n             03 N PIC 9.\n          02 D PIC X OCCURS 1 TO 5 DEPENDING ON N.\n", "       01 R SAME AS HDD.\n")]

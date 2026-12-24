@@ -3,7 +3,7 @@
       *> rules: [GR-12.4.5.7.4-4, 2002-GR-12.3.4.6.3-4,
       *>    2014-GR-12.4.4.6.3-4]
       *> accept: [2002, 2014]
-      *> requires: [2002-B.3-27, 2014-A.3-35]
+      *> requires: [A.3-41]
       *> source-format: fixed
       *>---
       *> ISO §2023:12.4.5.7.4 GR4 - with no alphabet-name-1 in the file

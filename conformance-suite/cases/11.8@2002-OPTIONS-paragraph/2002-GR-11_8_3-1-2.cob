@@ -2,7 +2,7 @@
       *> id: 2002-GR-11_8_3-1-2
       *> rules: [2002-GR-11.8.3-1, 2014-GR-11.9.3-1, 2014-GR-11.9-p1]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.2]
+      *> requires: [arithmetic-standard-2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

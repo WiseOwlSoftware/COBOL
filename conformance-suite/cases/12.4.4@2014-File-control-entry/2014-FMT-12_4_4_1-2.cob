@@ -3,7 +3,7 @@
       *> rules: [2014-FMT-12.4.4.1, 2014-SR-8.10-T1.42,
       *>    2014-FMT-12.4.4.8.1, 2014-FMT-12.4.4.9.1]
       *> accept: [2014]
-      *> requires: [2014-A.4.6]
+      *> requires: [A.4.7]
       *> source-format: fixed
       *> portable: unverified
       *>---

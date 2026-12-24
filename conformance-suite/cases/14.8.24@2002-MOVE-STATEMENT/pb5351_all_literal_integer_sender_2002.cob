@@ -2,7 +2,7 @@
       *> id: pb5351_all_literal_integer_sender_2002
       *> rules: [2002-GR-14.8.24.3-4]
       *> accept: [2002]
-      *> requires: [2002-B.3-3, 2002-B.3-6]
+      *> requires: [A.3-15, A.3-23]
       *> source-format: fixed
       *>---
       *> §2002:14.8.24.3 GR4b, rule 3 b: a figurative constant sent to a

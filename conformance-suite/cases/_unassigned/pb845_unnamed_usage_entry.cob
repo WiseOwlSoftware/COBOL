@@ -2,6 +2,7 @@
       *> id: pb845_unnamed_usage_entry
       *> rules: []
       *> accept: [2002]
+      *> requires: [A.3-16, A.3-22]
       *> source-format: fixed
       *> portable: unverified
       *>---

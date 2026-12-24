@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.30-READ", "cause": "gnucobol-nonconformance", "citation": "§2002:9.1.12.1 GR2a"}
+{"verdict": "FAIL", "bucket": "output: 14.9.30-READ", "cause": "gnucobol-nonconformance", "citation": "§2002:9.1.12.1 GR2a", "defects": ["PB4529"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.30-READ"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.30-READ"}}}

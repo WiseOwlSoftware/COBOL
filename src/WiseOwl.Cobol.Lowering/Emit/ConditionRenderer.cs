@@ -47,7 +47,10 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
     public EmitExpr Node(BoundCondition c)
     {
         using var scope = Scope();
-        return c.Accept(this);
+        // Each simple condition is a unit of evaluation, where it is reached; a selection subject and its object are two.
+        if (c is BoundLogical or BoundNot or BoundUdfEvaluated or BoundRelational { LeftIsSubject: true }) return c.Accept(this);
+        using var unit = num.OpenUnit();
+        return unit.Evaluated(c.Accept(this));
     }
 
     public EmitExpr Visit(BoundRelational n) =>

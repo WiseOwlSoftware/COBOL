@@ -12,8 +12,8 @@ internal static class StoreOpening
     /// records"</i>), a promotion of the EMPTY store with ONE durable write that decides it (2.2.1.16's creation rows):
     /// the three meta pages are read (kept to undo a refusal) and the empty store's generation N is placed above every
     /// stamp the previous store can have issued (the fence's bound, R2); the empty meta at N is written into the slot that
-    /// does NOT hold the previous store's committed meta and SYNCED — the commit point — then page 2, the other slot, the
-    /// one TRUNCATION to three pages, and a sync. A death before the commit write was handed over leaves the previous file;
+    /// does NOT hold the previous store's committed meta and SYNCED — the commit point — then page 2 (synced too over a file longer
+    /// than the meta pages), the other slot (in a file of no bytes: page 2, synced, then the slots), the one TRUNCATION to three pages, and a sync. A death before the commit write was handed over leaves the previous file;
     /// after it, the empty store. A REFUSAL is §2023:14.9.27.4 GR25's unsuccessful OPEN, <i>"the file is not affected"</i>: the
     /// pages written so far get their previous bytes back and the file its previous length IN BYTES — a previous file need
     /// not be a whole number of pages (a format-5 whole store, any foreign file) — then one more sync ('30').
@@ -49,11 +49,19 @@ internal static class StoreOpening
         uint target = MetaPage.Committed(previous[MetaPage.SlotA], previous[MetaPage.SlotB]) is { Slot: MetaPage.SlotA }
             ? MetaPage.SlotB : MetaPage.SlotA;
         var written = new List<uint>((int)MetaPage.MetaPages);
-        foreach (uint p in new[] { target, MetaPage.WorkSlot, target == MetaPage.SlotA ? MetaPage.SlotB : MetaPage.SlotA })
+        uint other = target == MetaPage.SlotA ? MetaPage.SlotB : MetaPage.SlotA;
+        // ⛔ IN A FILE OF NO BYTES PAGE 2 IS THE FIRST WRITE, AND THE COMMIT POINT: the file has the length of a store at once, and
+        // two blank slots before an empty page 2 are what no file cut short holds, so an interrupted creation is still the empty store
+        // (MetaSlots) where a file cut short is '30'.
+        uint[] order = length == 0 ? [MetaPage.WorkSlot, target, other] : [target, MetaPage.WorkSlot, other];
+        foreach (uint p in order)
         {
             if (!io.TryWrite(p, meta.Encode(p))) return UndoCreation(io, written, before, length, out replaced);
             written.Add(p);
-            if (p == target && !io.TrySync()) return UndoCreation(io, written, before, length, out replaced);
+            // The commit point; and over a file that holds more than the meta pages, page 2 before the other slot: an interruption
+            // then leaves at most ONE meta page unreadable, which is what tells it from damage (MetaSlots).
+            bool settles = p == order[0] || p == MetaPage.WorkSlot && length > MetaPage.MetaPages * (long)PageHeader.PageSize;
+            if (settles && !io.TrySync()) return UndoCreation(io, written, before, length, out replaced);
         }
         if (!io.TrySetLength(MetaPage.MetaPages * (long)PageHeader.PageSize))
             return UndoCreation(io, written, before, length, out replaced);
@@ -89,7 +97,8 @@ internal static class StoreOpening
 
     /// <summary>OPEN an existing store: 2.2.1.6 R6's ADOPTION RULE, run by the caller under the store mutex, and through
     /// a writable handle its FENCE. Pages 0, 1 and 2 are read and validated; the COMMITTED meta C is the valid committed
-    /// slot with the higher generation G ('30' when neither validates, nothing written); the WORK slot is a DESCENDANT
+    /// slot with the higher generation G, or page 2 standing in for a newer slot that is lost (<see cref="MetaSlots.Basis"/>;
+    /// '30' when the three pages name no state, nothing written); the WORK slot is a DESCENDANT
     /// (base G), the PROMOTION SOURCE (base below G, generation G) or FOREIGN; a DESCENDANT whose every <c>fresh</c> page
     /// verifies is adopted, anything else gives C. A writable store then promotes the adopted meta at
     /// F = G + 4 097 (above every stamp a history based on G can have issued, R2) with its retirement, which also reclaims
@@ -109,13 +118,14 @@ internal static class StoreOpening
             pages[p] = new byte[PageHeader.PageSize];
             if (!io.TryReadRaw(p, pages[p])) return StoreStatus.PermanentError;
         }
-        var work = MetaPage.Decode(pages[MetaPage.WorkSlot], MetaPage.WorkSlot);
-        if (MetaPage.Committed(MetaPage.Decode(pages[MetaPage.SlotA], MetaPage.SlotA),
-                MetaPage.Decode(pages[MetaPage.SlotB], MetaPage.SlotB)) is not { Meta: var committed })
-            return StoreStatus.PermanentError;
+        // ⛔ R6 STEP 1 (MetaSlots): a store whose newest committed slot is lost is opened from page 2, never from the older slot,
+        // and one with two of its three meta pages unreadable is '30'.
+        var slots = MetaSlots.Of(pages);
+        var work = slots.Work;
+        if (slots.Basis(io.HoldsWorkAbove, out bool workStandsIn) is not { } committed) return StoreStatus.PermanentError;
         if (committed.Kind.IsMessage != messageStore) return StoreStatus.PermanentError;
         var opened = new PagedFile(io, writable, coherent, holdingsOrder, committed);
-        ulong g = committed.Generation;
+        ulong g = workStandsIn ? committed.CommittedGeneration : committed.Generation;
         var workClass = work is null || work.Kind.Conflicts(committed.Kind) ? WorkSlotClass.Foreign
             : work.CommittedGeneration == g ? WorkSlotClass.Descendant
             : work.CommittedGeneration < g && work.Generation == g ? WorkSlotClass.PromotionSource
@@ -129,7 +139,8 @@ internal static class StoreOpening
             // A REFUSED read is no verdict on the work slot (R6 step 3 rejects what fails to VERIFY): '30', nothing written.
             var load = LoadOf(Ledger.Load(opened, work!.LedgerRoot, out var ledger));
             if (load == Load.Loaded) load = FreshPagesVerify(io, ledger!);
-            if (load == Load.Refused) return StoreStatus.PermanentError;
+            // Page 2 standing in for a lost slot has no other state to fall back on: the older slot is an older store.
+            if (load == Load.Refused || workStandsIn && load != Load.Loaded) return StoreStatus.PermanentError;
             if (load == Load.Loaded) (adopted, adoptedLedger) = (work, ledger);
             else rejected = new RejectedDescendant(ledger);
         }

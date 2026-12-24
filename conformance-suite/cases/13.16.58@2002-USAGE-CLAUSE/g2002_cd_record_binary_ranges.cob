@@ -2,7 +2,7 @@
       *> id: g2002_cd_record_binary_ranges
       *> rules: [2002-GR-13.16.58.3-11]
       *> accept: [2002]
-      *> requires: [2002-B.3-4, communication-facility-removed-2014]
+      *> requires: [A.3-16, communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.58.3 GR11 - "Any integer value of n within the

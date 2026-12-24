@@ -334,7 +334,7 @@ public static class UsageFamilies
             => edition.CiteRuleFrom2002("§2002:13.14.2 SR10", "§2023:13.18.63.3 SR9; §2023:13.16.3 SR10", y2014: "§2014:13.16.2 SR10"),
         Usage.MessageTag => "ISO §2023:13.18.63.3 SR9; §2023:13.16.3 SR10",
         // COBOL-85 states the index exclusion in the USAGE clause's own rules (kb/Work PB4950).
-        Usage.Index => "a data item of class index — " + edition.CiteRuleByChain("§2023:13.16.3 SR10",
+        Usage.Index => edition.Choose("an index data item — ", "a data item of class index — ") + edition.CiteRuleByChain("§2023:13.16.3 SR10",
             y2002: "§2002:13.14.2 SR10",
             y2014: "§2014:13.16.2 SR10"),
         _ => "a data item of class pointer — " + edition.CiteRuleFrom2002("§2002:13.14.2 SR10", "§2023:13.16.3 SR10", y2014: "§2014:13.16.2 SR10"),
@@ -410,6 +410,11 @@ public sealed record PicInfo(
     /// "this character position is not a digit position", ISO §2023:13.18.52.4 GR6a). The ONE statement of the
     /// separate-sign rule every width and screen reads.</summary>
     public bool HasSeparateSign => Signed && SignKind is NumericSign.LeadingSeparate or NumericSign.TrailingSeparate;
+
+    /// <summary>The item is stored as characters and its operational sign shares a position with a digit, so what it holds is read by the
+    /// module's <c>--sign-encoding</c> (ISO §2023:13.18.52.4 GR4; <see cref="WiseOwl.Cobol.Runtime.ModuleRepresentation"/>).</summary>
+    public bool HasOverpunchedSign => Category is PicCategory.Numeric && Signed && UsageFamilies.IsDisplayOrNational(Usage)
+        && SignKind is NumericSign.LeadingOverpunch or NumericSign.TrailingOverpunch;
 
     /// <summary>The character positions of a numeric item's zoned (character-form) image: its digit positions
     /// plus the separate sign's own position (<see cref="HasSeparateSign"/>).</summary>

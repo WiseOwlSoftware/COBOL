@@ -3,6 +3,7 @@
       *> rules: [1985-FMT-XVI.2.2.2, 1985-GR-XVI.2.2.4-1,
       *>    1985-GR-XVI.2.2.4-2]
       *> accept: [85]
+      *> requires: [intrinsic-function-module, segment-limit-removed-2002, segment-numbers-removed-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB7024: the portable witness of the Segmentation

@@ -2,6 +2,7 @@
       *> id: func_expr_arg
       *> rules: [GR-8.8.1.2-2, GR-8.8.1.2-3]
       *> accept: [85, 2002, 2014]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> P7 Step 12 probe - FUNCTION arguments are real arithmetic expressions (ISO 8.4.3.2 SR8):

@@ -3,6 +3,7 @@
       *> rules: [1985-FMT-XVI.2.2.2, 1985-FMT-XVI.2.3.2,
       *>     1985-GR-XVI.2.2.4-3]
       *> accept: [85]
+      *> requires: [segment-limit-removed-2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

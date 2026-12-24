@@ -2,6 +2,7 @@
       *> id: pb5853_unpaged_first_line_zero_85
       *> rules: [1985-GR-XIII.3.10.8-4, 1985-GR-XIII.3.10.8-6]
       *> accept: [85, 2002]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *> output-file: {name: pb5853a.txt,
       *>    expected: pb5853_unpaged_first_line_zero_85.exp}

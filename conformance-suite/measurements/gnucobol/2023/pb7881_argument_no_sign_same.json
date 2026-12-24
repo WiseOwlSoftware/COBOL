@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected WITH", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected WITH", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:14.8.2.3.2 GRL2.2", "defects": ["PB9108"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected WITH"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected WITH"}}}

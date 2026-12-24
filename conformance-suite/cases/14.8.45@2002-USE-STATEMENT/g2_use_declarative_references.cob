@@ -2,7 +2,7 @@
       *> id: g2_use_declarative_references
       *> rules: [2002-SR-14.8.45.2-3, 2014-SR-14.9.45.2-3]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.3-40, 2014-A.4.11]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> §2002:14.8.45.2 SR3 - "Within a declarative procedure, there

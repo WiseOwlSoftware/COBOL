@@ -2,7 +2,7 @@
       *> id: 2002-FMT-14_8_47_1
       *> rules: [2002-FMT-14.8.47.1, 2014-FMT-14.9.47.1]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.12]
+      *> requires: [A.4.13]
       *> source-format: fixed
       *>---
       *> §2002:14.8.47.1 (WRITE statement). An output test: the program

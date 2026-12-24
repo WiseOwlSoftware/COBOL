@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 8.4.6-Scope-of-names", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 8.4.6-Scope-of-names", "cause": "gnucobol-nonconformance", "citation": "§2023:8.4.6.1", "defects": ["PB8766"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 8.4.6-Scope-of-names"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 8.4.6-Scope-of-names"}}}

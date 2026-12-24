@@ -6,7 +6,7 @@
       *>---
       *> §2014:8.8.4.2.3 Table 6 row 5 (Complex conditions). A refusal:
       *> the rule forbids line 8 of the program below, and WiseOwl
-      *> refuses it at 2014 with COBOL0001 there; a compiler that
+      *> refuses it at 2014 with COBOL2995 there; a compiler that
       *> accepts it fails. Placed from written and run by inventory-2014
       *> r29 by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.

@@ -1,0 +1,38 @@
+01 quotient + function
+  ARGUMENT
+02 function + quotient
+  ARGUMENT
+03 quotient + function of the item
+  SUBSCRIPT
+04 quotient + function + item
+  ARGUMENT
+05 quotient + item + function
+  SUBSCRIPT
+06 SIZE ERROR phrase, function
+  ARGUMENT
+07 SIZE ERROR phrase, item + function
+  SUBSCRIPT
+08 SIZE ERROR phrase, function + item
+  ARGUMENT
+09 quotient in an argument + item
+  SIZE
+10 item + quotient in an argument
+  SUBSCRIPT
+11 quotient + user function
+  OPORD2F ran
+  SIZE
+12 quotient + user function + item
+  OPORD2F ran
+  SUBSCRIPT
+13 function + user function
+  ARGUMENT
+14 IF quotient > function
+  ARGUMENT
+15 IF function not reached
+  FALSE
+16 EVALUATE subjects, function first
+  ARGUMENT
+17 EVALUATE subjects, item first
+  SUBSCRIPT
+18 EVALUATE subjects, quotient first
+  ARGUMENT

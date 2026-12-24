@@ -2,7 +2,7 @@
       *> id: 2014-FMT-13_18_38_1-3
       *> rules: [2014-FMT-13.18.38.1, 2014-SR-13.18.38.2-24]
       *> accept: [2014]
-      *> requires: [2014-A.4.10]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2014:13.18.38.1 (OCCURS clause). An output test: the program

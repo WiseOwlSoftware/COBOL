@@ -2,7 +2,7 @@
 *> id: pb962_returning_content_transfer
 *> rules: [GR-14.9.4.4-4, 2014-GR-14.9.4.3-4]
 *> accept: [2002, 2014]
-*> requires: [2002-B.3-6, 2014-A.3-17]
+*> requires: [A.3-23]
 *> source-format: free
 *> portable: unverified
 *>---

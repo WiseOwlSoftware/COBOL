@@ -1,1 +1,1 @@
-{"verdict": "PASS"}
+{"verdict": "PASS", "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: XIII.3.8@1985-PAGE-CLAUSE"}}, "judged": {"output: XIII.3.8@1985-PAGE-CLAUSE": {"cause": "gnucobol-nonconformance", "citation": "§1985:XIII.3.5.5 GR5", "defects": ["PB8983"]}}}

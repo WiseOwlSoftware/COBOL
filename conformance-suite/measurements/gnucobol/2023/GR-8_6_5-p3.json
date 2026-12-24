@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 8.6-Scope-and-life-cycle-of-data", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 8.6-Scope-and-life-cycle-of-data", "cause": "gnucobol-nonconformance", "citation": "§2023:8.6.5", "defects": ["PB8614"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.6-Scope-and-life-cycle-of-data"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.6-Scope-and-life-cycle-of-data"}}}

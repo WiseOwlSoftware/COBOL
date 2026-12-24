@@ -4,7 +4,7 @@
       *>    2014-FMT-13.18.57.1]
       *> accept: [2014]
       *> portable: unverified
-      *> requires: [2014-A.4.8]
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2014:12.3.5.3 GR5 (OBJECT-COMPUTER paragraph). An output test:

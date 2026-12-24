@@ -2,6 +2,7 @@
       *> id: pb5250_same_sort_area_report_file_85
       *> rules: [1985-SR-XIII.2.4.3-2]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5250 - §1985:XIII.2.4.3 SR2: "A file-name that

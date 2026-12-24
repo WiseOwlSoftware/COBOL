@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: duplicate DEFINE directive 'N'", "cause": "gnucobol-nonconformance", "citation": "§2023:7.3.11.3 SR2"}
+{"verdict": "FAIL", "bucket": "compile: duplicate DEFINE directive 'N'", "cause": "gnucobol-nonconformance", "citation": "§2023:7.3.11.3 SR2", "defects": ["PB8680"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: duplicate DEFINE directive 'N'"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: duplicate DEFINE directive 'N'"}}}

@@ -2,6 +2,7 @@
       *> id: g85_bf42_01
       *> rules: [1989-FMT-A.2.32.2]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.32.2 - FUNCTION ORD-MAX ( { argument-1 } ... ): the

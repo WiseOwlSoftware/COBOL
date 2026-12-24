@@ -2,6 +2,7 @@
       *> id: g85_f37_07
       *> rules: [1989-RV-A.2.37.4-1]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.37.4 RV1 - REM is argument-1 - (argument-2 * FUNCTION

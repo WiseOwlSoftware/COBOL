@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: file 'N' does not exist", "cause": "gnucobol-nonconformance", "citation": "§2002:7.2.19.2 SR2"}
+{"verdict": "FAIL", "bucket": "compile: file 'N' does not exist", "cause": "gnucobol-nonconformance", "citation": "§2002:7.2.19.2 SR2", "defects": ["PB8937"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: file 'N' does not exist"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: file 'N' does not exist"}}}

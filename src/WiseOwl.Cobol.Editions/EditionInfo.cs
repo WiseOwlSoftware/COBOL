@@ -101,6 +101,10 @@ public readonly partial record struct EditionInfo
     /// that lists the classes a rule admits asks it, so that it offers none the edition does not have.</summary>
     public bool HasClassNational => Year >= 2002;
 
+    /// <summary>Whether a report group description entry may repeat (§2002:13.13.3 GR3: several operands in its COLUMN or LINE clause, or an
+    /// OCCURS clause): only a repeating entry may give its SOURCE or VALUE clause several operands, so COBOL-85's clauses name one.</summary>
+    public bool ReportEntryMayRepeat => Year >= 2002;
+
     /// <summary>⛔ WHETHER A CONTROL OPERAND MAY BE AN INDEX DATA ITEM: COBOL-85 provides for that control
     /// ("If the control data item is an index data item, the relation test is for the comparison of two index data items",
     /// §1985:XIII.3.7.4 GR3b) and limits explicit references to an index data item to Procedure Division statements
@@ -240,6 +244,23 @@ public readonly partial record struct EditionInfo
     /// chooses its words with <see cref="Cite"/> (P2.3a(d): the edition's own rule, in its own words), and the conformance
     /// suite's citation net refuses it until it does. COBOL-85's and COBOL-2023's messages are never rewritten.</summary>
     public string CitingInForce(string message) => Year is 2002 or 2014 ? RuleChains.InForce(Year, message) : message;
+
+    /// <summary>Does every rule <paramref name="message"/> cites belong to another edition than the one in force? Such a message states no
+    /// violation of the edition in force; one that cites nothing makes no such claim. The 1989 and 1993 amendments of ANSI X3.23-1985
+    /// are COBOL-85's own text.</summary>
+    public bool CitesOnlyOtherEditions(string message)
+    {
+        bool cites = false;
+        for (int at = message.IndexOf('§'); at >= 0; at = message.IndexOf('§', at + 1))
+        {
+            if (at + 5 >= message.Length || message[at + 5] != ':' || !int.TryParse(message.AsSpan(at + 1, 4), System.Globalization.NumberStyles.None,
+                    System.Globalization.CultureInfo.InvariantCulture, out int edition))
+                continue;
+            if (Year < 2002 ? edition < 2002 : edition == Year) return false;
+            cites = true;
+        }
+        return cites;
+    }
 
     /// <summary>⛔ <see cref="Cite"/>'s edition choice over any citation-bearing value, written once: <paramref name="y1985"/> at COBOL-85,
     /// <paramref name="y2002"/> at COBOL-2002 (and at COBOL-2014 unless <paramref name="y2014"/> is given), <paramref name="y2014"/> at

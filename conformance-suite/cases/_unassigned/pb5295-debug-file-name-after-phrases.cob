@@ -2,6 +2,7 @@
       *> id: pb5295-debug-file-name-after-phrases
       *> rules: []
       *> accept: [85]
+      *> requires: [A.3-31, A.3-32, use-for-debugging-removed-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5295. X3.23-1985 USE FOR DEBUGGING general rule 2: the

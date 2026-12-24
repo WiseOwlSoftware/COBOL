@@ -5,6 +5,8 @@
 *> source-format: free
 *> portable: unverified
 *>---
+      *> NOT PORTABLE: a quotation mark moved to a numeric item gives an undefined result (§2002:14.8.24.3 GR4b), so
+      *> the three quotation marks are WiseOwl COBOL's result.
       *> ISO 1989:2023 14.9.32.4 GR4 a): `RELEASE record-name-1 FROM literal-1` is "MOVE literal-1 TO
       *> record-name-1 according to the rules specified for the MOVE statement", followed by the same
       *> RELEASE without the FROM phrase.  This program writes that statement beside the explicit pair

@@ -2,7 +2,7 @@
       *> id: 2002-SR-13_7_5_1_3-p3-2
       *> rules: [2002-SR-13.7.5.1.3-p3, 2014-SR-13.8.5.1.3-p3]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.10]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.7.5.1.3 p3 (Physical subdivisions of a report). An

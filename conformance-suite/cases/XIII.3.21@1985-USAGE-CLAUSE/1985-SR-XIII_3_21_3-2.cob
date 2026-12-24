@@ -2,6 +2,7 @@
       *> id: 1985-SR-XIII_3_21_3-2
       *> rules: [1985-SR-XIII.3.21.3-2]
       *> accept: [85, 2002]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.21.3 SR2 (THE USAGE CLAUSE). An output test: the

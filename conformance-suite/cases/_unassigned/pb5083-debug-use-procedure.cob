@@ -2,6 +2,7 @@
       *> id: pb5083-debug-use-procedure
       *> rules: []
       *> accept: [85]
+      *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5083. X3.23-1985 USE FOR DEBUGGING general rule 21: "If

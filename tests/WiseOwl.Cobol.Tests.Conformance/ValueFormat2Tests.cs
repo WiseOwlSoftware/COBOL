@@ -184,8 +184,8 @@ public sealed class ValueFormat2Tests
     }
 
     /// <summary>SR18's violation half — no OCCURS on the entry and none above it — named as the user's bug
-    /// (COBOL1944), not as a compiler limitation. Edition-independent: SR18 carries no version proviso, so it
-    /// fires at all four (below 2002 the COBOL0900 introduction gate fires as well — both, not either).</summary>
+    /// (COBOL1944), not as a compiler limitation. COBOL-85 has no Format 2, so there its introduction gate
+    /// (COBOL0900) is the one message.</summary>
     [Theory]
     [InlineData(85)]
     [InlineData(2002)]
@@ -195,8 +195,8 @@ public sealed class ValueFormat2Tests
     {
         var (ok, diag) = EditionHarness.Compile(Prog("01 X PIC X(2) VALUE \"AB\" FROM (1).", "    DISPLAY \"X\"."), edition);
         Assert.False(ok, "a Format 2 VALUE on an entry with no OCCURS above it violates §2023:13.18.63.3 SR18");
-        EditionHarness.AssertHasDiagnostic(diag, "COBOL1944");
-        if (edition == 85) EditionHarness.AssertHasDiagnostic(diag, "COBOL0900");
+        EditionHarness.AssertHasDiagnostic(diag, edition == 85 ? "COBOL0900" : "COBOL1944");
+        Assert.Single(diag, d => d.Contains("error COBOL", StringComparison.Ordinal));
     }
 
     /// <summary>SR20 sentence 1 / SR21 sentence 1 — one subscript per OCCURS clause for the subject or

@@ -2,6 +2,7 @@
       *> id: pb4945_rerun_seven_forms_85
       *> rules: [FMT-12.4.6.2]
       *> accept: [85]
+      *> requires: [A.3-28]
       *> source-format: fixed
       *> portable: unverified
       *>---

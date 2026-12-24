@@ -2,7 +2,7 @@
       *> id: 2002-FMT-14_8_37_1
       *> rules: [2002-FMT-14.8.37.1, 2014-FMT-14.9.37.1]
       *> accept: [2002, 2014]
-      *> requires: [2002-B.3-25, 2014-A.3-33]
+      *> requires: [A.3-39]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,7 +2,7 @@
       *> id: 2002-SR-13_16_58_2-16
       *> rules: [2002-SR-13.16.58.2-16]
       *> accept: [2002]
-      *> requires: [2002-B.3-1]
+      *> requires: [A.4.2]
       *> source-format: fixed
       *>---
       *> §2002:13.16.58.2 SR16 (USAGE clause). An output test: the

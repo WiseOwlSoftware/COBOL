@@ -2,7 +2,7 @@
       *> id: g2spn01_locale_order_literal_classes
       *> rules: [2002-SR-12.2.6.2-10]
       *> accept: [2002]
-      *> requires: [2002-B.3-8]
+      *> requires: [A.3-25]
       *> source-format: fixed
       *> portable: unverified
       *>---

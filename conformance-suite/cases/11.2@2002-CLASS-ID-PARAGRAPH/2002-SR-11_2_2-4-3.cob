@@ -2,7 +2,7 @@
       *> id: 2002-SR-11_2_2-4-3
       *> rules: [2002-SR-11.2.2-4, 2014-GR-9.3.12-p2]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.9]
+      *> requires: [A.4.10]
       *> source-format: fixed
       *> portable: unverified
       *>---

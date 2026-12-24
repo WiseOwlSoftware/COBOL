@@ -2,6 +2,7 @@
       *> id: g85_f38_06
       *> rules: [1989-RV-A.2.32.4-3]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *> portable: unverified
       *>---

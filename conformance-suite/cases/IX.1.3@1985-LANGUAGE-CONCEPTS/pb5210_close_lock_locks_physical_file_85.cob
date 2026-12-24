@@ -2,6 +2,7 @@
       *> id: pb5210_close_lock_locks_physical_file_85
       *> rules: [1985-GR-IX.1.3.4-L2.4, 1985-GR-VIII.1.3.4-L2.4, 1985-GR-VII.1.3.5-L2.3, 1985-GR-VIII.4.2.4-2, 1985-GR-IX.4.2.4-2, 1985-GR-VII.4.2.4-3]
       *> accept: [85]
+      *> requires: [A.3-32, A.3-34]
       *> source-format: fixed
       *> portable: unverified
       *>---

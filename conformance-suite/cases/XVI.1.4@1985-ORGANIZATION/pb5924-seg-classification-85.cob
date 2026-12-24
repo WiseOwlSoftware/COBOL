@@ -2,6 +2,7 @@
       *> id: pb5924-seg-classification-85
       *> rules: [1985-SR-XVI.1.4.1-p1, 1985-GR-XVI.1.4.3-p1]
       *> accept: [85]
+      *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5924. §1985:XVI.1.4.1 (cite.py: OK): "each section must be classified as belonging either to the fixed portion or to one of the independent segments"

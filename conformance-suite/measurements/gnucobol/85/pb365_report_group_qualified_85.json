@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: 'N' is not defined", "cause": "gnucobol-nonconformance", "citation": "§1985:IV.4.3.8.1"}
+{"verdict": "FAIL", "bucket": "compile: 'N' is not defined", "cause": "gnucobol-nonconformance", "citation": "§1985:IV.4.3.8.1", "defects": ["PB4562"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: 'N' is not defined"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: 'N' is not defined"}}}

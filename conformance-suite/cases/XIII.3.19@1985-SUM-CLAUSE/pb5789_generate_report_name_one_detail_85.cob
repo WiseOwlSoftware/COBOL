@@ -2,6 +2,7 @@
       *> id: pb5789_generate_report_name_one_detail_85
       *> rules: [1985-GR-XIII.3.19.4-11, 1985-GR-XIII.3.19.4-9]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5789. GENERATE report-name on a report with one

@@ -2,6 +2,7 @@
       *> id: pb5389-report-file-same-area-in-sort-area-85
       *> rules: [1985-SR-XI.2.5.3-5]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5389. The accepted twin of

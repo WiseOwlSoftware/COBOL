@@ -2,6 +2,7 @@
       *> id: pb5084_independent_segment_initial_state_85
       *> rules: [FMT-14.2.1]
       *> accept: [85]
+      *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5084 - 1985 XVI.1.4.3: an independent segment (50

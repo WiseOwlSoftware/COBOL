@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: XIII.4.4@1985-INITIATE-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.20.3 GR1"}
+{"verdict": "FAIL", "bucket": "output: XIII.4.4@1985-INITIATE-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.20.3 GR1", "defects": ["PB4528"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: XIII.4.4@1985-INITIATE-STATEMENT"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: XIII.4.4@1985-INITIATE-STATEMENT"}}}

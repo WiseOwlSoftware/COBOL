@@ -2,6 +2,7 @@
       *> id: pb7033_rd_forms_85
       *> rules: [1985-FMT-X.4.4.2, 1985-SR-X.4.2.3-3]
       *> accept: [85]
+      *> requires: [A.3-27, A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:X.4.4.2 prints the report description entry with the

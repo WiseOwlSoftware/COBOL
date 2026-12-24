@@ -2,6 +2,7 @@
       *> id: g85_f03_02
       *> rules: [1985-SR-IV.4.2.2.1-2]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1985:IV.4.2.2.1 SR2 - LENGTH, RANDOM and SUM are each a

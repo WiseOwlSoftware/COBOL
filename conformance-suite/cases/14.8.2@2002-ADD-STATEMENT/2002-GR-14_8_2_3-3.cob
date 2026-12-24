@@ -2,7 +2,7 @@
       *> id: 2002-GR-14_8_2_3-3
       *> rules: [2002-GR-14.8.2.3-3, 2014-GR-14.9.2.3-3]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.4.2]
+      *> requires: [arithmetic-standard-2002]
       *> source-format: fixed
       *>---
       *> §2002:14.8.2.3 GR3 (ADD statement). An output test: the program

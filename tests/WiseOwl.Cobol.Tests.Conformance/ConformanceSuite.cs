@@ -35,7 +35,7 @@ internal static class ConformanceSuite
     /// <summary>The compiler-neutral runner, <c>harness/run.py</c>.</summary>
     internal static string Harness { get; } = TestRepo.At("conformance-suite", "harness", "run.py");
 
-    private static readonly Lazy<(SuiteProfile Profile, Regex Diagnostic, IReadOnlyDictionary<string, string> ImplementorNames)> s_compiler =
+    private static readonly Lazy<(SuiteProfile Profile, Regex Diagnostic)> s_compiler =
         new(LoadCompiler, LazyThreadSafetyMode.ExecutionAndPublication);
 
     /// <summary>The WiseOwl profile.</summary>
@@ -44,23 +44,17 @@ internal static class ConformanceSuite
     /// <summary>A WiseOwl diagnostic as its adapter reads one: a <c>line</c> group, and a <c>file</c> group.</summary>
     internal static Regex Diagnostic => s_compiler.Value.Diagnostic;
 
-    /// <summary>The names the WiseOwl adapter supplies (<c>implementor-names</c>), each of which the runner writes over its
-    /// placeholder in a test's staged source (<see cref="SuiteImplementorNames"/>, DESIGN-conformance-suite.md §3.3).</summary>
-    internal static IReadOnlyDictionary<string, string> ImplementorNames => s_compiler.Value.ImplementorNames;
-
-    private static (SuiteProfile, Regex, IReadOnlyDictionary<string, string>) LoadCompiler()
+    private static (SuiteProfile, Regex) LoadCompiler()
     {
         using var adapter = JsonDocument.Parse(File.ReadAllText(Path.Combine(SuiteManifest.Root, "adapters", Compiler + ".json")));
         string profileName = adapter.RootElement.GetProperty("profile").GetString()!;
         string pattern = adapter.RootElement.GetProperty("diagnostic").GetString()!;
-        var names = adapter.RootElement.GetProperty("implementor-names").EnumerateObject()
-            .ToDictionary(n => n.Name, n => n.Value.GetString()!, StringComparer.Ordinal);
         if (pattern.Contains("(?P=", StringComparison.Ordinal))
             throw new InvalidOperationException(
                 $"adapters/{Compiler}.json's diagnostic uses a Python back-reference (?P=…), which this reader does not translate");
         var diagnostic = new Regex(pattern.Replace("(?P<", "(?<", StringComparison.Ordinal), RegexOptions.CultureInvariant);
 
-        return (SuiteProfile.Read(profileName), diagnostic, names);
+        return (SuiteProfile.Read(profileName), diagnostic);
     }
 }
 

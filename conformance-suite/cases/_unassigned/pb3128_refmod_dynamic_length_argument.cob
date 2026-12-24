@@ -2,7 +2,7 @@
 *> id: pb3128_refmod_dynamic_length_argument
 *> rules: []
 *> accept: [2014]
-*> requires: [2014-A.4.4]
+*> requires: [A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -12,17 +12,18 @@
       *> is the dynamic-length elementary item's current length" (OK 8.5.1.10.4), and 8.5.1.10.1 bounds
       *> that length by the item's maximum size, the smallest of the LIMIT and "the maximum permitted by
       *> the implementor" (OK 8.5.1.10.1). 14.8.2.2 rule 1 bounds a group formal by the argument's bytes
-      *> (OK 14.8.2.2 1)), measured for a run-time slice by its MAXIMUM extent (docs/CONFORMANCE.md
-      *> D-RM1 a)): D has no LIMIT, so every group formal is admitted at compile time and the evaluated
-      *> slice decides at the boundary (the LIMIT 3 twin is refused:
-      *> negative/pb3128-refmod-dynamic-limit-below-group-formal). Before the fix the slice measured
-      *> ZERO positions and the typed INVOKE was refused (COBOL0828 "larger than the argument (0)").
-      *> DERIVATION (D = "ABCDEFGHIJ", current length 10, before each leg; LG is a 4-character group; TG
-      *> displays LG then moves "wxyz" to it; D keeps its length 10 - the stores are into slices):
-      *>   typed     D(1:N) N=6   6 >= 4   -> TG:ABCD|  d=wxyzEFGHIJ|10
-      *>   typed     D(3:)        8 >= 4   -> TG:CDEF|  d=ABwxyzGHIJ|10
-      *>   typed     D(1:N) N=2   2 < 4: a copy, written back D(1:2) -> TG:AB  |  d=wxCDEFGHIJ|10
-      *>   universal D(N:)  N=5   6 >= 4   -> TG:EFGH|  d=ABCDwxyzIJ|10
+      *> (OK 14.8.2.2 1)), measured for a run-time slice by its MAXIMUM extent (docs/conformance
+      *> D-RM1 a)): D has no LIMIT, so every group formal is admitted at compile time (the LIMIT 3 twin is refused:
+      *> pb3128-refmod-dynamic-limit-below-group-formal). An ANY LENGTH formal takes the evaluated length
+      *> (13.18.2.4 GR1 b)), and through a universal reference the evaluated length decides whether the slice matches
+      *> an elementary formal (docs/conformance D-RM1).
+      *> DERIVATION (D = "ABCDEFGHIJ", current length 10, before each leg; each callee displays its formal, then moves
+      *> "wxyz" to it; D keeps its length 10 - the stores are into slices):
+      *>   CALL AS NESTED, a 4-character group      D(1:N) N=6 -> NG:ABCD|  d=wxyzEFGHIJ|10
+      *>   typed, ANY LENGTH, 6 positions           D(1:N) N=6 -> TA:ABCDEF|  d=wxyz  GHIJ|10
+      *>   typed, ANY LENGTH, 8 positions           D(3:)      -> TA:CDEFGHIJ|  d=ABwxyz    |10
+      *>   typed, ANY LENGTH, 2 positions           D(1:N) N=2 -> TA:AB|  d=wxCDEFGHIJ|10
+      *>   universal, PIC X(6), 6 positions         D(N:) N=5  -> TF:EFGHIJ|  d=ABCDwxyz  |10
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB3128DL.
        ENVIRONMENT DIVISION.
@@ -41,20 +42,34 @@
            SET U TO T
            MOVE "ABCDEFGHIJ" TO D
            MOVE 6 TO N
-           INVOKE T "TG" USING D(1:N)
+           CALL "PB3128NG" AS NESTED USING D(1:N)
            DISPLAY "d=" D "|" FUNCTION LENGTH(D)
            MOVE "ABCDEFGHIJ" TO D
-           INVOKE T "TG" USING D(3:)
+           INVOKE T "TA" USING D(1:N)
+           DISPLAY "d=" D "|" FUNCTION LENGTH(D)
+           MOVE "ABCDEFGHIJ" TO D
+           INVOKE T "TA" USING D(3:)
            DISPLAY "d=" D "|" FUNCTION LENGTH(D)
            MOVE "ABCDEFGHIJ" TO D
            MOVE 2 TO N
-           INVOKE T "TG" USING D(1:N)
+           INVOKE T "TA" USING D(1:N)
            DISPLAY "d=" D "|" FUNCTION LENGTH(D)
            MOVE "ABCDEFGHIJ" TO D
            MOVE 5 TO N
-           INVOKE U "TG" USING D(N:)
+           INVOKE U "TF" USING D(N:)
            DISPLAY "d=" D "|" FUNCTION LENGTH(D)
            STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB3128NG.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 LG.
+          05 LG1 PIC X(4).
+       PROCEDURE DIVISION USING LG.
+           DISPLAY "NG:" LG "|"
+           MOVE "wxyz" TO LG
+           GOBACK.
+       END PROGRAM PB3128NG.
        END PROGRAM PB3128DL.
 
        IDENTIFICATION DIVISION.
@@ -67,14 +82,21 @@
        IDENTIFICATION DIVISION.
        OBJECT.
        PROCEDURE DIVISION.
-       METHOD-ID. TG.
+       METHOD-ID. TA.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 LG.
-          05 LG1 PIC X(4).
-       PROCEDURE DIVISION USING LG.
-           DISPLAY "TG:" LG "|"
-           MOVE "wxyz" TO LG.
-       END METHOD TG.
+       01 LA PIC X ANY LENGTH.
+       PROCEDURE DIVISION USING LA.
+           DISPLAY "TA:" LA "|"
+           MOVE "wxyz" TO LA.
+       END METHOD TA.
+       METHOD-ID. TF.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 LA PIC X(6).
+       PROCEDURE DIVISION USING LA.
+           DISPLAY "TF:" LA "|"
+           MOVE "wxyz" TO LA.
+       END METHOD TF.
        END OBJECT.
        END CLASS C3128DL.

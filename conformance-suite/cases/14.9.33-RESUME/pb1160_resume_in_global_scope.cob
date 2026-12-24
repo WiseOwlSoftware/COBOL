@@ -2,7 +2,7 @@
 *> id: pb1160_resume_in_global_scope
 *> rules: [GR-14.9.33.4-1, 2002-GR-14.8.31.3-1, 2014-GR-14.9.31.3-1]
 *> accept: [2002, 2014]
-*> requires: [2014-A.4.11]
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

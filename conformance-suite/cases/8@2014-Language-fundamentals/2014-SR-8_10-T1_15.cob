@@ -2,7 +2,7 @@
       *> id: 2014-SR-8_10-T1_15
       *> rules: [2014-SR-8.10-T1.15]
       *> accept: [2014]
-      *> requires: [2014-A.3-7]
+      *> requires: [A.3-13]
       *> source-format: fixed
       *> portable: unverified
       *>---

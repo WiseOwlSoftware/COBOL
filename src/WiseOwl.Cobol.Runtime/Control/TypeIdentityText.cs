@@ -14,6 +14,10 @@ namespace WiseOwl.Cobol.Runtime;
 /// is not transitive, so no spelling of an identification makes equal texts of the same identifications and of no others. The identity
 /// therefore carries its identifications in a block of their own (<see cref="LocaleBlock"/>), and <see cref="Same"/> compares the blocks by
 /// that relation and all other text ordinally.
+/// <para>⛔ AN IDENTITY IS THE SAME TEXT WHICHEVER EDITION COMPILED IT, AND THE ASKING STATEMENT'S EDITION DECIDES WHAT IS COMPARED. COBOL-2023
+/// compares facts that COBOL-2002 and COBOL-2014 do not (<see cref="ConformanceClauses.ComparesStrongAndAligned"/>): the STRONG phrase and the EXTERNAL
+/// clause of the declaration and the ALIGNED clauses of its elementary items. The text holds the facts every edition compares, and the complete ones
+/// as a mark at its end (<see cref="Of"/>), which only a relation of COBOL-2023 reads (<see cref="Same(string?, string?, ConformanceClauses)"/>).</para>
 /// <para>A type identity can stand inside a larger text (a data-pointer's <c>TO</c> phrase), so <see cref="Same"/> takes any two texts.</para>
 /// </summary>
 public static class TypeIdentityText
@@ -33,7 +37,34 @@ public static class TypeIdentityText
         return block.Append(Closing).ToString();
     }
 
-    /// <summary>Do the two texts state the same type identity? Two absent identities are the same.</summary>
+    private const string CompleteOpening = "{complete ";
+    private const int CompleteLength = 10 + 64 + 1;   // the opening, a SHA-256 digest in hexadecimal digits, the closing
+
+    /// <summary>The identity whose facts every edition compares are <paramref name="common"/> and whose facts COBOL-2023 compares are
+    /// <paramref name="complete"/>, both without their locale identifications: the first, marked with a digest of the second when the two differ.</summary>
+    public static string Of(string common, string complete) => string.Equals(common, complete, StringComparison.Ordinal) ? common
+        : common + CompleteOpening + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(complete))) + Closing;
+
+    /// <summary><paramref name="text"/> with the facts alone that every edition compares: without the mark of <see cref="Of"/>.</summary>
+    [return: System.Diagnostics.CodeAnalysis.NotNullIfNotNull(nameof(text))]
+    public static string? Common(string? text)
+    {
+        if (text is null || text.LastIndexOf(CompleteOpening, StringComparison.Ordinal) is not (>= 0 and var at) || at + CompleteLength > text.Length) return text;
+        int end = at + CompleteLength;
+        // The mark ends the identity, or its locale identifications follow. Anything else is a currency string's own text.
+        return text[end - 1] == Closing && text.AsSpan(at + CompleteOpening.Length, 64).IndexOfAnyExcept("0123456789ABCDEF") < 0
+               && (end == text.Length || text.AsSpan(end).StartsWith(Opening, StringComparison.Ordinal))
+            ? string.Concat(text.AsSpan(0, at), text.AsSpan(end)) : text;
+    }
+
+    /// <summary>Do the two texts state the same type identity under the edition of <paramref name="clauses"/>?</summary>
+    public static bool Same(string? a, string? b, ConformanceClauses clauses)
+    {
+        ArgumentNullException.ThrowIfNull(clauses);
+        return clauses.ComparesStrongAndAligned ? Same(a, b) : Same(Common(a), Common(b));
+    }
+
+    /// <summary>Do the two texts state the same type identity, with every fact compared? Two absent identities are the same.</summary>
     public static bool Same(string? a, string? b)
     {
         if (string.Equals(a, b, StringComparison.Ordinal)) return true;

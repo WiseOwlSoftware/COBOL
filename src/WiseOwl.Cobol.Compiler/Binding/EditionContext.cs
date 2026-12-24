@@ -6,6 +6,8 @@ using WiseOwl.Cobol.Frontend.Common;
 using Diagnostic = WiseOwl.Cobol.Frontend.Diagnostics.Diagnostic;
 using DiagnosticSeverity = WiseOwl.Cobol.Editions.Diagnostics.DiagnosticSeverity;
 using WarningSuppression = WiseOwl.Cobol.Frontend.Diagnostics.WarningSuppression;
+using WiseOwl.Cobol.Frontend.Parsing;
+using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 using WiseOwl.Cobol.Runtime;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -420,11 +422,13 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// answering for anything: the question a probe asks (R30 purity — a probe records nothing). Two records say so: the ledger
     /// (<see cref="NoteEntryRefusalReported"/>), and the marker a refused declaration itself carries: a refused description on the item, which
     /// the end of the group bind holds to a report (<c>BinderDriver.Bind</c>), a class or interface name of its USAGE clause that names
-    /// nothing, and a refused INHERITS clause on a class or interface. ⛔ BOTH ARE READ HERE, or a REDEFINES class that a refused description leaves
+    /// nothing, a file whose kind is undecided (<see cref="Model.FileModel.KindUndecided"/>), and a refused INHERITS clause on a class or interface. ⛔ BOTH ARE READ HERE, or a REDEFINES class that a refused description leaves
     /// without an area would answer each reference to its members with the internal-error net COBOL2362 (kb/Work PB8596).</summary>
     internal bool IsEntryRefusalReported(object entry) =>
         _entryRefusalsReported.Contains(entry)
         || entry is Model.DataItem { Pic.IsRecovery: true } or Model.DataItem { Pic.ObjectRef.NameRefused: true }
+            or Model.DataItem { DescriptionRefused: true } or Model.DataItem { OccursRefused: true } or Model.DataItem { LevelRefused: true }
+            or Model.FileModel { KindUndecided: true }
             or Model.OoClassSymbol { LineageUndecided: true } or Model.OoInterfaceSymbol { ClosureUndecided: true };
 
     private readonly List<string> _unbuilt = [];
@@ -440,6 +444,14 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
         // deferral's shadow, and the funnel defers its statement; it reported nothing because nothing is wrong yet.
         if (ErrorsRecorded == 0 && _expansionDeferred.Count == 0) Error(unreported, UnreportedRefusalMessage(feature));
     }
+
+    /// <summary>Whether a statement was bound as a refusal that rests on a clause refused elsewhere (<c>BoundRejected.OnRefusedClause</c>).</summary>
+    internal bool RestsOnRefusedClause { get; private set; }
+
+    /// <summary>Record that a statement was refused because a clause it depends on was. The clause's report can come after the statement is bound
+    /// (an edition gate reports the clause's construct), so the question whether anything was reported waits for the end of the group bind
+    /// (<c>BinderDriver.Bind</c>).</summary>
+    internal void NoteRestsOnRefusedClause() => RestsOnRefusedClause = true;
 
     /// <summary>The ONE wording of the internal-error net, shared by <see cref="NoteRefusal"/> and the funnel.</summary>
     internal static string UnreportedRefusalMessage(string feature) =>
@@ -539,6 +551,55 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
         }
     }
 
+    /// <summary>⛔ THE EDITION GATE'S MESSAGE STANDS ALONE (kb/Work PB9223). A construct the targeted edition lacks is refused by its gate
+    /// (<see cref="Diagnostic.RefusedByGate"/>), and the syntax rules of that construct are the rules of the
+    /// editions that have it, so a report that cites only such rules (<see cref="EditionInfo.CitesOnlyOtherEditions"/>) inside the
+    /// same entry or statement states no violation at the targeted edition: it is withdrawn. The binder binds the construct as the edition
+    /// that has it does, whichever verb or clause it belongs to, so the rule is applied here once, when every report of the group is made, and
+    /// never at the rules one by one. A gate that only warns (a removed construct under <c>--permissive</c>) refuses nothing: the
+    /// construct keeps the semantics and the rules it had, and a report of one stands. A report that WiseOwl COBOL does not provide a facility
+    /// (<see cref="Diagnostic.StatesNotProvided"/>) stands too: it is true at every edition.</summary>
+    /// <param name="texts">The trees of the group's texts, whose entries and statements the reports stand in.</param>
+    internal void WithdrawReportsBehindAGate(IReadOnlyList<Antlr4.Runtime.Tree.IParseTree> texts)
+    {
+        List<int> gates = [.. _records.Where(r => r.RefusedByGate).Select(LineOf)];
+        if (gates.Count == 0) return;
+        var behind = _records.Where(r => r.IsError && r is { RefusedByGate: false, StatesNotProvided: false } && r.Code != EditionCodes.ReservedWord && Edition.CitesOnlyOtherEditions(r.Message)).ToList();
+        if (behind.Count == 0) return;
+        var units = new List<(int First, int Last)>();
+        foreach (var text in texts) EntriesAndStatements(text, units);
+        foreach (var report in behind)
+        {
+            int line = LineOf(report);
+            (int First, int Last) around = (line, line);
+            int size = int.MaxValue;
+            foreach (var unit in units)
+                if (unit.First <= line && line <= unit.Last && unit.Last - unit.First < size)
+                    (around, size) = (unit, unit.Last - unit.First);
+            if (!gates.Exists(gate => around.First <= gate && gate <= around.Last)) continue;
+            _records.RemoveAt(_records.FindIndex(r => ReferenceEquals(r, report)));
+            _errorCount--;
+        }
+
+        static int LineOf(Diagnostic record) => record.Location is { } at ? at.ResultantLine > 0 ? at.ResultantLine : at.Line + 1 : 0;
+    }
+
+    /// <summary>The resultant lines of each statement of <paramref name="text"/>, and of each entry, paragraph or sentence that ends at a
+    /// separator period, added to <paramref name="units"/>.</summary>
+    private static void EntriesAndStatements(Antlr4.Runtime.Tree.IParseTree text, List<(int First, int Last)> units)
+    {
+        var pending = new Stack<Antlr4.Runtime.Tree.IParseTree>();
+        pending.Push(text);
+        while (pending.TryPop(out var node))
+        {
+            if (node is not Antlr4.Runtime.ParserRuleContext { ChildCount: > 0 } rule) continue;
+            if (rule is { Start: { } first, Stop: { } last }
+                && (rule is Core.StatementContext || rule.GetChild(rule.ChildCount - 1) is Antlr4.Runtime.Tree.ITerminalNode { Symbol.Type: CobolLexer.DOT }))
+                units.Add((first.Line, last.Line));
+            for (int i = 0; i < rule.ChildCount; i++) pending.Push(rule.GetChild(i));
+        }
+    }
+
     /// <summary>The depth of open <see cref="Muted"/> scopes: while it is above zero no diagnostic is recorded.</summary>
     private int _muted;
 
@@ -574,6 +635,10 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// warning-severity descriptors route through <see cref="Warning"/> at their own sites.</summary>
     public void Error(DiagnosticDescriptor descriptor, string message) =>
         AddError(Record(DiagnosticSeverity.Error, descriptor.Code, message) with { Descriptor = descriptor });
+
+    /// <summary><see cref="Error(DiagnosticDescriptor, string)"/> for a facility WiseOwl COBOL does not provide (<see cref="Diagnostic.StatesNotProvided"/>).</summary>
+    public void NotProvided(DiagnosticDescriptor descriptor, string message) =>
+        AddError(Record(DiagnosticSeverity.Error, descriptor.Code, message) with { Descriptor = descriptor, StatesNotProvided = true });
 
     /// <summary>Record a non-failing edition diagnostic (the 0903 obsolete/archaic flags; removed constructs
     /// under <see cref="Permissive"/> via <see cref="Removed"/>).</summary>
@@ -684,7 +749,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
         // The site's naming of the element is stated in the edition in force on its own, so an edition-chosen title beside it
         // (which names that edition's annex) never keeps a 2023 citation of the phrase from reading as the edition's (PB7540).
         string message = seen is null ? title : $"{Edition.CitingInForce(seen)}: {title}";
-        if (Refuses(descriptor)) Error(descriptor, message);
+        if (Refuses(descriptor)) NotProvided(descriptor, message);
         else Warning(descriptor, message);
     }
 
@@ -704,7 +769,9 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     {
         switch (d.Severity)
         {
-            case DiagnosticSeverity.Error: Error(d.Code, d.Message, d.Flag); break;
+            case DiagnosticSeverity.Error:
+                AddError(Record(DiagnosticSeverity.Error, d.Code, d.Message, d.Flag) with { RefusedByGate = ConstructRegistry.Find(d.ConstructId) is not null || IntrinsicAvailability.IsWindowCode(d.Code) });
+                break;
             case DiagnosticSeverity.Warning: AddWarningOnce(Record(DiagnosticSeverity.Warning, d.Code, d.Message, d.Flag)); break;
             default:
                 // The binder's records have the two failing / non-failing channels only; EditionSeverityPolicy produces no

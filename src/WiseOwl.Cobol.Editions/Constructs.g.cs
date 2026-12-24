@@ -146,6 +146,7 @@ public static class Constructs
     public const string InspectBackward2023 = "inspect-backward-2023";
     public const string InspectConvertingToAll2002 = "inspect-converting-to-all-2002";
     public const string InterfaceDefinition2002 = "interface-definition-2002";
+    public const string IntrinsicFunctionModule = "intrinsic-function-module";
     public const string Invoke2002 = "invoke-2002";
     public const string LabelRecordsRemoved2002 = "label-records-removed-2002";
     public const string LeapSecondDirective2002 = "leap-second-directive-2002";
@@ -163,6 +164,7 @@ public static class Constructs
     public const string MethodPropertySelector2002 = "method-property-selector-2002";
     public const string MoveAllDigitIntegerObsolete2023 = "move-all-digit-integer-obsolete-2023";
     public const string MoveAlphanumericFigurativeRemoved2023 = "move-alphanumeric-figurative-removed-2023";
+    public const string MoveFigurativeNumericEditedRemoved2023 = "move-figurative-numeric-edited-removed-2023";
     public const string MoveQuoteNumericObsolete2014 = "move-quote-numeric-obsolete-2014";
     public const string MultipleFileTapeRemoved2002 = "multiple-file-tape-removed-2002";
     public const string NationalData2002 = "national-data-2002";

@@ -2,6 +2,7 @@
       *> id: g85_bf36_06
       *> rules: [1985-GR-XIII.3.5.6-4]
       *> accept: [85, 2002]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *  §1985:XIII.3.5.6 GR4 - "Execution of an INITIATE statement

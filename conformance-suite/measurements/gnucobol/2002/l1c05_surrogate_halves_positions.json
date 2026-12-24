@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 8.5.1.4-Limitations-of-character-handling", "cause": "non-portable-test"}
+{"verdict": "FAIL", "bucket": "output: 8.5.1.4-Limitations-of-character-handling", "cause": "non-portable-test", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.5.1.4-Limitations-of-character-handling"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.5.1.4-Limitations-of-character-handling"}}}

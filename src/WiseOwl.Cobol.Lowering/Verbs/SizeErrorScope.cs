@@ -323,7 +323,7 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, EcEmitter
         }
         EmitStmt guarded = B.Try(B.Block(body), SizeCatches(flag, ecnVar, scope.OnlyNames, cleared, scope.Identification?.Running));
         // A function whose value no intermediate holds leaves the statement no operand: its size error is already the statement's.
-        statement.Add(scope.Identification is { Functions.Count: > 0 } ? B.If(Not(Load(flag)), B.Block(guarded)) : guarded);
+        statement.Add(scope.Identification is { Steps.Count: > 0 } ? B.If(Not(Load(flag)), B.Block(guarded)) : guarded);
 
         // With an ON SIZE ERROR phrase the phrase takes the condition (§2023:14.6.13.1.3 #1): the last exception status is set and the phrase runs below. Without one the
         // §2023:14.9.49 F3 selection and the fatal default follow (every EC-SIZE-* is fatal, Table 13), which the exception family's emitter builds.
@@ -342,9 +342,9 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, EcEmitter
     /// the statement's size error and the phrase takes it; a zero divisor or an invalid power in an argument is not, and ends the run unit (docs/CONFORMANCE.md DOC-A.1-70).</summary>
     private ImmutableArray<EmitStmt> Identified(OperandIdentificationPhase phase, Local flag, Local? ecn)
     {
-        if (phase.Functions.Count == 0) return [];
-        var evaluated = ec.OperandEvaluation(() => EmitArith(null, _ => [.. phase.Functions.Select(f => Assign(f.Local, f.Value))], arithmeticStatement: false));
-        return [.. phase.Functions.Select(f => B.LocalDecl(f.Local, B.Default(f.Value.Type))),
+        if (phase.Steps.Count == 0) return [];
+        var evaluated = ec.OperandEvaluation(() => EmitArith(null, _ => [.. phase.Steps.Select(f => Assign(f.Local, f.Value))], arithmeticStatement: false));
+        return [.. phase.Steps.Select(f => B.LocalDecl(f.Local, B.Default(f.Value.Type))),
             B.Try(B.Block(evaluated), SizeCatches(flag, ecn, ValueRange))];
     }
 

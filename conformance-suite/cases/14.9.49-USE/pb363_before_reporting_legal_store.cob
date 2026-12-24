@@ -3,7 +3,7 @@
       *> rules: [SR-14.9.49.3-11, 2014-SR-14.9.45.2-10,
       *>    2014-SR-14.9.45.2-11]
       *> accept: [85, 2002, 2014]
-      *> requires: [2014-A.4.10]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.49.3 SR10/SR11 (kb/Work PB363) restrict a USE BEFORE

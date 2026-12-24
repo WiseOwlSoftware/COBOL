@@ -2,6 +2,7 @@
       *> id: pb5886-numeric-function-terms
       *> rules: [AR-15.3-6]
       *> accept: {from: 85}
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB5886 refused S2 - FUNCTION MAX (S2) as a real term

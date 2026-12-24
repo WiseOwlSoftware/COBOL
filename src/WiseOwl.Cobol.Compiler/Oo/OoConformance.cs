@@ -492,11 +492,11 @@ public static class OoConformance
     public static string? SignatureDifference(DataItem first, DataItem second, string firstRole, string secondRole, EditionInfo edition)
     {
         if (ActivationDescriptions.EitherRefused(first, second)) return null;
-        if (ActivationDescriptions.Of(first, classes: null, edition, everyClause: true) is not { } a)
+        if (ActivationDescriptions.Of(first, classes: null) is not { } a)
             return ActivationDescriptions.NoDescriptionReason(first, firstRole);
-        if (ActivationDescriptions.Of(second, classes: null, edition, everyClause: true) is not { } b)
+        if (ActivationDescriptions.Of(second, classes: null) is not { } b)
             return ActivationDescriptions.NoDescriptionReason(second, secondRole);
-        return ActivationSignature.SignatureDifference(a, b, ConformanceChapter.Of(edition), firstRole, secondRole);
+        return ActivationSignature.SignatureDifference(a, b, ConformanceChapter.Of(edition), firstRole, secondRole, everyClause: true);
     }
 
     /// <summary>⛔ ARE TWO ITEMS' WHOLE DATA DESCRIPTIONS THE SAME: the question of a rule that says "the same data
@@ -550,9 +550,9 @@ public static class OoConformance
         EditionInfo edition)
     {
         if (ActivationDescriptions.EitherRefused(first, second)) return null;
-        if (ActivationDescriptions.OfInterfaceConformance(first, edition) is not { } a)
+        if (ActivationDescriptions.OfInterfaceConformance(first) is not { } a)
             return ActivationDescriptions.NoDescriptionReason(first, firstRole);
-        if (ActivationDescriptions.OfInterfaceConformance(second, edition) is not { } b)
+        if (ActivationDescriptions.OfInterfaceConformance(second) is not { } b)
             return ActivationDescriptions.NoDescriptionReason(second, secondRole);
         return ActivationSignature.InterfaceDifference(a, b, ConformanceChapter.Of(edition), firstRole, secondRole);
     }

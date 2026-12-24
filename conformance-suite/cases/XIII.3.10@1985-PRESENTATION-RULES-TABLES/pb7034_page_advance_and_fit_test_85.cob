@@ -3,6 +3,7 @@
       *> rules: [1985-GR-XIII.3.10.2-p6, 1985-GR-XIII.3.10.2-p9,
       *>     1985-SR-XIII.3.15.3-9, 1985-SR-XIII.3.15.3-2]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> clause XIII.3.10.2 p6 (fit test rules) and p8, p9 (first

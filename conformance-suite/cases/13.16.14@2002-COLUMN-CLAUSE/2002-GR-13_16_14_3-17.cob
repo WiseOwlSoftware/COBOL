@@ -2,7 +2,7 @@
       *> id: 2002-GR-13_16_14_3-17
       *> rules: [2002-GR-13.16.14.3-17]
       *> accept: [2002]
-      *> requires: [2002-B.3-1]
+      *> requires: [A.4.2]
       *> source-format: fixed
       *>---
       *> §2002:13.16.14.3 GR17 (COLUMN clause). An output test: the

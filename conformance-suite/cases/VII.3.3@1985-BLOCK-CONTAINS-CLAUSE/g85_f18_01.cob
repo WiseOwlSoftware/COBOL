@@ -2,7 +2,7 @@
       *> id: g85_f18_01
       *> rules: [1985-GR-VII.3.3.3-3, 1985-GR-VII.3.3.3-4]
       *> accept: [85, 2002]
-      *> requires: [2002-B.3-6]
+      *> requires: [A.3-23]
       *> source-format: fixed
       *>---
       *> §1985:VII.3.3.3 GR3 - BLOCK CONTAINS ... CHARACTERS sizes

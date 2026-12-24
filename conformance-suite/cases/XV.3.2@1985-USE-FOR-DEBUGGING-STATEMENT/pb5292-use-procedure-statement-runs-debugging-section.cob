@@ -2,6 +2,7 @@
       *> id: pb5292-use-procedure-statement-runs-debugging-section
       *> rules: [1985-GR-XV.3.2.4-1]
       *> accept: [85]
+      *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

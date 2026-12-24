@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.18-GOBACK", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 14.9.18-GOBACK", "cause": "gnucobol-nonconformance", "citation": "§2002:14.1.3 GR6", "defects": ["PB3878"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.18-GOBACK"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.18-GOBACK"}}}

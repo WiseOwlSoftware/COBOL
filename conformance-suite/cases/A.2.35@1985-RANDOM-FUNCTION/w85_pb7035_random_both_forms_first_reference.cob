@@ -2,6 +2,7 @@
       *> id: w85_pb7035_random_both_forms_first_reference
       *> rules: [1989-FMT-A.2.35.2, 1989-AR-A.2.35.3-3]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> 85-only witness (kb/Work PB7035): both forms of the RANDOM

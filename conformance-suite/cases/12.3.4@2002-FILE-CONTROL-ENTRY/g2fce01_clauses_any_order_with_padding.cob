@@ -2,7 +2,7 @@
       *> id: g2fce01_clauses_any_order_with_padding
       *> rules: [2002-SR-12.3.4.2-1]
       *> accept: [2002]
-      *> requires: [2002-B.3-9]
+      *> requires: [padding-character-removed-2014]
       *> source-format: fixed
       *>---
       *> §2002:12.3.4.2 SR1 - SELECT first, the clauses after it in any

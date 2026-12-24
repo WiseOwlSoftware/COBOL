@@ -1,0 +1,17 @@
+F:cd,de|
+F:23,45|
+S:cd,de|
+S:PQ,Qe|
+X=abPQefg
+P:cd,de|
+P:PQ,Qe|
+X=abPQefg
+M:cd,de|
+M:PQ,Qe|
+X=abPQefg
+M:23,fg|
+M:PQ,fg|
+Y=1PQ
+M:56,89|
+M:PQ,89|
+T=1234PQ789

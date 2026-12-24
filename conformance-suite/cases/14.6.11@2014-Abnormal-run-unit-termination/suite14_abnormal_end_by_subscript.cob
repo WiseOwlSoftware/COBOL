@@ -2,7 +2,7 @@
       *> id: suite14_abnormal_end_by_subscript
       *> rules: [2014-GR-14.6.11-p1, 2002-GR-14.5.11-p1]
       *> accept: [2002, 2014]
-      *> requires: [2014-A.3-40]
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
       *> §2014:14.6.11 p1: "When abnormal run unit termination occurs,
