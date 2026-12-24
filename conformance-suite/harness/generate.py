@@ -3104,7 +3104,7 @@ def self_test() -> int:
               "A": {cobol.NUMERIC_COMPUTATIONAL_CLASS}, "B": {cobol.ALPHANUMERIC_CLASS},
               "C": {cobol.NUMERIC_EDITED_CLASS}, "G": {cobol.ALPHANUMERIC_CLASS}, "G1": {cobol.ALPHANUMERIC_CLASS},
               "G2": {cobol.NUMERIC_DISPLAY_CLASS}, "N1": {cobol.NATIONAL_CLASS}, "K": {cobol.NUMERIC_DISPLAY_CLASS},
-              "TX": {cobol.INDEX_CLASS}, "T": {cobol.ALPHANUMERIC_CLASS}}, classes)
+              "TX": {cobol.INDEX_NAME_CLASS}, "T": {cobol.ALPHANUMERIC_CLASS}}, classes)
     proc = fixed_tokens("       DATA DIVISION.", *data, "       PROCEDURE DIVISION.",
                         "           DISPLAY \"X\" G G2 (1:1) A (1:2) SPACE B *> a floating comment DISPLAY C",
                         "           IF B = SPACE DISPLAY C END-IF.")
