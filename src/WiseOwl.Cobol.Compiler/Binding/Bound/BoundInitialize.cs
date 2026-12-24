@@ -49,6 +49,11 @@ public sealed record BoundInitialize(IReadOnlyList<InitializeAction> Actions) : 
     /// Every implicit INITIALIZE statement of §2023:14.9.20.4 GR3 carries the one phrase it was written with. Empty
     /// when no REPLACING phrase is specified.</summary>
     public IReadOnlyList<InitializeReplacingItem> Replacing { get; init; } = [];
+
+    /// <summary>Whether an implicit SET of the expansion sends a function-pointer's content (<see cref="InitializeSetFrom"/>), which only the REPLACING
+    /// phrase does (§2023:14.9.20.4 GR4 and GR6b): §2023:14.9.39.4 GR14 screens the address, so the statement can raise.</summary>
+    internal bool SetsFunctionPointer =>
+        Replacing.Any(r => r.Sender is BoundFieldOperand { Place.Item.Pic.Category: PicCategory.FunctionPointer });
 }
 
 /// <summary>One REPLACING item: the category-name set, its sending operand (§2023:14.9.20.2) and that operand as the source writes it, for a

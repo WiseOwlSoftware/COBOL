@@ -26,6 +26,13 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// recovered a literal from a computed operand took <c>(3)</c> for the literal 3 (a plain-group formal stored it).</para></summary>
 public sealed record BoundCallArg(CobolPassMode Mode, Place? Place, BoundOperand? Value, bool Omitted = false)
 {
+    /// <summary>Whether a SET statement sends this argument, a function-pointer data item, into the record allocated for the
+    /// formal parameter, and so §2023:14.9.39.4 GR14 screens its address: BY VALUE (§2023:14.2.3 GR10), and BY CONTENT to an element
+    /// whose formal the activating element knows (GR9's second regime; the first allocates a record "without conversion" and names
+    /// no statement). BY REFERENCE shares the storage and sends nothing.</summary>
+    public bool IsSetFunctionPointer => Place is { Item.Pic.Category: PicCategory.FunctionPointer }
+        && (Mode is CobolPassMode.Value || Mode is CobolPassMode.Content && Formal is not null);
+
     /// <summary>A <b>boolean-expression-1</b> argument (ISO §2023:14.9.4.2 Format 2) — the third of
     /// the BY CONTENT brace's four operand shapes, and the one the BY VALUE brace deliberately does not print.
     /// <para>It is its OWN value channel, not a spelling of <see cref="Value"/>: a boolean expression evaluates

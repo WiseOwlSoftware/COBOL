@@ -2298,6 +2298,7 @@ static WiseOwl.Cobol.Runtime.ProgramRegistry.NoteReportNotTerminated() -> void
 static WiseOwl.Cobol.Runtime.ProgramRegistry.RegisterModule(string! registrar, string! runtimeVersion, int callAbi, System.Action! register, System.Action![]! references) -> void
 static WiseOwl.Cobol.Runtime.ProgramRegistry.RegisterModule(string! registrar, string! runtimeVersion, int callAbi, System.Action! register, System.Action![]! references, WiseOwl.Cobol.Runtime.SignEncoding signEncoding) -> void
 static WiseOwl.Cobol.Runtime.ProgramRegistry.RunModule(System.Action! ensureRegistered, string! mainPath) -> void
+static WiseOwl.Cobol.Runtime.ProgramRegistry.SentFunctionPointer(WiseOwl.Cobol.Runtime.FunctionPointer p, int expectedFormals, bool check) -> WiseOwl.Cobol.Runtime.FunctionPointer
 static WiseOwl.Cobol.Runtime.ProgramTable.ClassHalfPath(string! externalizedName, bool factory) -> string!
 static WiseOwl.Cobol.Runtime.ProgramTable.ClassPath(string! externalizedName) -> string!
 static WiseOwl.Cobol.Runtime.ProgramTable.ContainedPath(string! containerPath, string! name) -> string!

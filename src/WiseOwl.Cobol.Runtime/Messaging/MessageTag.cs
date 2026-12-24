@@ -20,8 +20,8 @@ public enum MessageParty
 /// The message-tag carrier (ISO §2023:13.18.60.4 GR9 — "The class and category of a message-tag data item are message-tag";
 /// §2023:8.5.2.9, <c>docs/rearchitecture/DESIGN-message-control.md</c> §4.2). The standard leaves the
 /// alignment, representation and size of a message-tag data item to the implementor (Annex A.1 item 212, the
-/// documented determination <c>DOC-A.1-212</c>): the item rides a managed slot and occupies no character positions of
-/// its own, the slot rule of DOC-A.1-210 (<see cref="FunctionPointer"/>).
+/// documented determination <c>DOC-A.1-212</c>): the item occupies 8 character positions, which hold its token
+/// (<see cref="MessageTagImage"/>), and its value rides a managed slot of them, the slot rule of DOC-A.1-210 (<see cref="FunctionPointer"/>).
 /// <para>The contents are the MCS's identity, the party's role, the server's name or the requestor run unit's
 /// identity, and the message's serial number. <see cref="Null"/> (the default) is the value with no party
 /// (§2023:8.4.3.10.3 SR1b, §2023:8.4.3.10.4 GR4). Only the message control system makes a non-null tag; a program copies tags

@@ -320,7 +320,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
             (BoundFieldOperand { Place: var src }, Usage.ProgramPointer) =>
                 new BoundSetProgramPointer([place], src, ToNull: false),
             (BoundFieldOperand { Place: var src }, Usage.FunctionPointer) =>
-                new BoundSetFunctionPointer([place], src, ToNull: false),
+                new BoundSetFunctionPointer([place], src, ToNull: false) { IsInternalCopy = true },
             (BoundFieldOperand { Place: var src }, Usage.ObjectReference) =>
                 new BoundSetObjectRef([place], src, SourceIsNull: false, SourceIsSelf: false),
             _ => new BoundMove(op, [place]),
