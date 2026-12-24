@@ -72,6 +72,12 @@ public sealed class RefResolution
     /// <summary>The reference as written, for the refusal nodes' text.</summary>
     public string Written { get; }
 
+    /// <summary>The storage of an item whose DESCRIPTION was refused where it is written (<see cref="Model.PicInfo.IsPlaceholder"/>), on the
+    /// <see cref="RefOutcome.Reported"/> answer the reference then has; null on every other answer. It is no operand: nothing is known of
+    /// the item's class, category, usage or size, so no statement may judge or build with it. It serves the few rules
+    /// that turn on which item a reference names and not on what the item is (a constant record's item is not a receiving operand).</summary>
+    internal Place? DescriptionRefused { get; private init; }
+
     private RefResolution(RefOutcome outcome, Place? place, DeferredShape shape, string written)
     {
         Outcome = outcome; Place = place; Shape = shape; Written = written;
@@ -80,6 +86,9 @@ public sealed class RefResolution
     internal static RefResolution Resolved(Place place, string written) => new(RefOutcome.Place, place, default, written);
 
     internal static RefResolution Refused(string written) => new(RefOutcome.Reported, null, default, written);
+
+    /// <summary>The answer for a reference that is itself well formed and names an item whose description was refused.</summary>
+    internal static RefResolution RefusedDescriptionOf(Place place, string written) => new(RefOutcome.Reported, null, default, written) { DescriptionRefused = place };
 
     internal static RefResolution Deferred(DeferredShape shape, string written) => new(RefOutcome.Deferred, null, shape, written);
 

@@ -13,7 +13,9 @@ public sealed partial class DataBinder
     /// <summary>The entry-local rows of <see cref="ClausePlacementRules.Rules"/>, applied to one data description
     /// entry. Returns the clauses REFUSED — the caller drops each one's effect, so a refused clause binds as
     /// though it had not been written, under an already-failed compile. One diagnostic per violated rule.</summary>
-    private DataClauseKind ScreenClausePlacement(DataClauseKind written, int level, bool isFiller,
+    /// <param name="level">The entry's level-number, or null when it was refused: the rows that admit a clause at certain levels
+    /// then have no level to judge, so the clause is dropped and nothing more is reported.</param>
+    private DataClauseKind ScreenClausePlacement(DataClauseKind written, int? level, bool isFiller,
         EntrySection section, string entryWhere)
     {
         var refused = DataClauseKind.None;
@@ -21,7 +23,12 @@ public sealed partial class DataBinder
         {
             var subject = written & rule.Clauses;
             if (subject == DataClauseKind.None) continue;
-            if (rule.Fault(written, level, isFiller, section) is not { } why) continue;
+            if (level is null && rule.Kind is ClausePlacementKind.Residence or ClausePlacementKind.NotAtLevel)
+            {
+                refused |= subject;
+                continue;
+            }
+            if (rule.Fault(written, level ?? 1, isFiller, section) is not { } why) continue;
             bool one = (subject & (subject - 1)) == 0;
             Edition.Error(rule.Code, $"{entryWhere}: the {DataClauseKinds.Name(subject)} clause{(one ? " is" : "s are")} "
                 + $"not admitted here — {why}. \"{rule.SentenceIn(Edition.Edition)}\" ({EditionInfo.Designated(rule.RuleIn(Edition.Edition))})");

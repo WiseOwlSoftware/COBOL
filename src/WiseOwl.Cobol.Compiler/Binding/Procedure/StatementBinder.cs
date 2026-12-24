@@ -721,8 +721,8 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
             switch (node)
             {
                 case Core.DataReferenceContext dref:
-                    if (Ctx.Refs.Probe(dref) is { } probed
-                        ? IsGatedMessageTag(probed.Item)
+                    if (Ctx.Refs.NamedItem(dref) is { } named
+                        ? IsGatedMessageTag(named)
                         : dref.cobolWord() is { } word && Intrinsic.SignatureOf(word.Start) is { } keywordOmitted && NamesGatedMessageTag(keywordOmitted))
                         return true;
                     break;

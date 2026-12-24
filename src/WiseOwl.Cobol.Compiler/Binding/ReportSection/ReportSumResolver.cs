@@ -131,6 +131,8 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
                 addend.Rejected = false;
                 return;
             }
+            if (addend.Reference?.cobolWord()?.GetText() is { } refusedName
+                && Edition.NoteCauseReportedAtEntry(_d.Symbols.Reports.RefusedEntriesOf(refusedName))) return;
             Edition.Error(DiagnosticCatalog.ReportSumAddendUnresolved, $"RD '{model.DisplayName}': SUM addend '{addend.Written}' does not resolve "
                 // At 85 the rule is the SUM clause's SR1: "If identifier-1 is defined in the Report Section, identifier-1 must
                 // reference a sum counter" (a PAGE-COUNTER or LINE-COUNTER addend is no sum counter).

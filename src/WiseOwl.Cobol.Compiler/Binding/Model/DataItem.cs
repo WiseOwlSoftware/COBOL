@@ -19,6 +19,11 @@ public sealed class DataItem
     /// <summary>The COBOL level number (01, 05, 77, …). Levels 66/88 are not modeled in this slice.</summary>
     public required int Level { get; init; }
 
+    /// <summary>The entry was written with a number that is no level-number (<c>LevelNumberCst.IsLevelNumber</c>; COBOL1746), so
+    /// <see cref="Level"/> is the place <c>DataBinder.BindEntries</c> gave it and not one the program stated: no rule about level-numbers, and no
+    /// rule about the description the entry lacks, is asked of it (kb/Work PB9120).</summary>
+    public bool LevelRefused { get; init; }
+
     /// <summary>
     /// A globally-unique id assigned at bind time. It backs the collision-free names for an item's
     /// <c>record struct</c> type (<see cref="StructName"/>) and its numeric profile field (<see cref="ProfileName"/>)
@@ -925,6 +930,19 @@ public sealed class DataItem
     /// violation so the item binds as ordinary storage under an already-failed compile (the IsBased pattern).
     /// Emit-side: every width-sensitive render of the item uses the CARRIER's runtime length, never Pic.Length.</summary>
     public bool IsAnyLength { get; set; }
+
+    /// <summary>The ANY LENGTH or DYNAMIC LENGTH clause of the entry was refused, so the item binds as ordinary storage of its PICTURE's size,
+    /// which is not the length its program gave it: a rule that compares it with the length of another item stands down
+    /// (<c>ActivationDescriptions.EitherRefused</c>).</summary>
+    public bool LengthClauseRefused { get; private set; }
+
+    /// <summary>Drop the entry's ANY LENGTH or DYNAMIC LENGTH clause, which the caller has refused.</summary>
+    internal void RefuseLengthClause()
+    {
+        IsAnyLength = false;
+        IsDynamicLength = false;
+        LengthClauseRefused = true;
+    }
 
     /// <summary>The item is subject to an APPLY COMMIT clause of a source element bound so far: an identifier-1, or an item SR9 makes "automatically subject"
     /// (ISO §2023:12.4.6.3.3). A contained program's clause asks it of a container's GLOBAL item (SR8's "another APPLY COMMIT clause").</summary>

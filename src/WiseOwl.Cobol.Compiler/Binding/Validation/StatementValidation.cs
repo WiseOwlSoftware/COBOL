@@ -1866,13 +1866,13 @@ internal sealed class StatementValidation(DataBinder data)
 
         void Screen(Core.DataReferenceContext dref)
         {
-            if (refs.Probe(dref) is not { } probe) return;   // an unresolved name is the resolver's to report
-            DataItem root = probe.Item.Root;
+            if (refs.NamedItem(dref) is not { } named) return;   // an unresolved name is the resolver's to report
+            DataItem root = named.Root;
             if (data.Symbols.Files.FileWhoseRecordIs(root) is not { IsSortMerge: true } sd) return;
             using var _ = data.Edition.At(dref);
             data.Edition.Error(DiagnosticCatalog.SortMergeRecordInIoStatement,
                 $"{verb} '{WrittenSource.Of(dref)}' — "
-                + (ReferenceEquals(root, probe.Item) ? "" : $"'{probe.Item.DisplayName}' belongs to ")
+                + (ReferenceEquals(root, named) ? "" : $"'{named.DisplayName}' belongs to ")
                 + $"'{root.DisplayName}', a record description entry of the sort-merge file '{sd.DisplayName}', and {SortMergeRecordRuleCite}: \"A record description entry associated "
                 + "with file-name-1 shall not be specified in an input-output statement other than following the word "
                 + "FROM or the word INTO.\" Move the value to a working-storage item first, or name it in the FROM / "

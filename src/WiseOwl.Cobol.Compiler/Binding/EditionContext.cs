@@ -414,11 +414,14 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
 
     /// <summary>Whether <paramref name="entry"/>'s refusal was reported, asked WITHOUT
     /// answering for anything: the question a probe asks (R30 purity — a probe records nothing). Two records say so: the ledger
-    /// (<see cref="NoteEntryRefusalReported"/>), and the marker of a refused description on the item itself, which the end of the group
-    /// bind holds to a report (<c>BinderDriver.Bind</c>). ⛔ BOTH ARE READ HERE, or a REDEFINES class that a refused description leaves
+    /// (<see cref="NoteEntryRefusalReported"/>), and the marker a refused declaration itself carries: a refused description on the item, which
+    /// the end of the group bind holds to a report (<c>BinderDriver.Bind</c>), a class or interface name of its USAGE clause that names
+    /// nothing, and a refused INHERITS clause on a class or interface. ⛔ BOTH ARE READ HERE, or a REDEFINES class that a refused description leaves
     /// without an area would answer each reference to its members with the internal-error net COBOL2362 (kb/Work PB8596).</summary>
     internal bool IsEntryRefusalReported(object entry) =>
-        _entryRefusalsReported.Contains(entry) || entry is Model.DataItem { Pic.IsRecovery: true };
+        _entryRefusalsReported.Contains(entry)
+        || entry is Model.DataItem { Pic.IsRecovery: true } or Model.DataItem { Pic.ObjectRef.NameRefused: true }
+            or Model.OoClassSymbol { LineageUndecided: true } or Model.OoInterfaceSymbol { ClosureUndecided: true };
 
     private readonly List<string> _unbuilt = [];
 

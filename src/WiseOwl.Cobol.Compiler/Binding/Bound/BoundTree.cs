@@ -598,8 +598,13 @@ public sealed record BoundIntrinsicCall(
     /// The <c>with</c> that settles a call copies this property, so the type stays the one the arguments as written
     /// gave (§15.x.1's result-type tables). It is decided when <see cref="Arithmetic"/> is set, because whether an argument
     /// expression is an integer depends on the arithmetic that evaluates it.</summary>
-    public IntrinsicType ResultType => _resultType
-        ?? throw new InvalidOperationException($"FUNCTION {Sig.Name} was bound without the arithmetic in force, so its type is undecided");
+    public IntrinsicType ResultType
+    {
+        get => _resultType
+            ?? throw new InvalidOperationException($"FUNCTION {Sig.Name} was bound without the arithmetic in force, so its type is undecided");
+        // The type of a call whose arguments were refused, which no reading of them gives (IntrinsicResultType.KnownWithRefusedArguments).
+        internal init => _resultType = value;
+    }
 
     /// <summary>⛔ THE ARITHMETIC IN FORCE FOR THE STATEMENT THAT REFERENCES THE FUNCTION (§2023:11.9.5, the ARITHMETIC clause). Required, so no call is bound without it: whether an argument such as <c>B27 / 0.0001 / 16384 * 16384</c> is
     /// always an integer depends on the digits that arithmetic keeps (<see cref="IntrinsicArgumentRules.IsAlwaysIntegral"/>), and the

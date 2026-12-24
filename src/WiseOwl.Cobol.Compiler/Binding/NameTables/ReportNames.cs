@@ -120,13 +120,23 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
         homonyms.Add((report, family));
     }
 
+    private readonly Dictionary<CobolName, List<Core.ReportGroupEntryContext>> _refusedEntries = [];
+
+    /// <summary>The report group description entries named <paramref name="name"/> whose level-number the report section does not admit
+    /// (<see cref="LevelNumberCst.IsReportGroupEntry"/>). They take no place in the report, so a reference to one resolves to nothing, and
+    /// COBOL1746 at the entry is the one report of it (kb/Work PB9120).</summary>
+    internal IReadOnlyList<object> RefusedEntriesOf(string name) => _refusedEntries.TryGetValue(NameKeys.Key(name), out var refused) ? refused : [];
+
     /// <summary>Every named report group description entry of one RD entry joins the table, before any entry of
     /// the data division binds, so a constant's length phrase can name one.</summary>
     internal void DeclareReportEntries(Core.ReportDescriptionEntryContext rd)
     {
-        EnterReportEntries(rd.reportGroupEntry());
+        foreach (var refused in rd.reportGroupEntry())
+            if (!refused.IsReportGroupEntry() && refused.dataName().NameOrNull() is { } refusedName)
+                (_refusedEntries.TryGetValue(NameKeys.Key(refusedName), out var same) ? same : _refusedEntries[NameKeys.Key(refusedName)] = []).Add(refused);
+        EnterReportEntries(rd.ReportGroupEntries());
         if (rd.reportName()?.GetText() is not { } report) return;
-        var groups = rd.reportGroupEntry();
+        var groups = rd.ReportGroupEntries();
         for (int i = 0; i < groups.Length; i++)
         {
             if (groups[i].dataName().NameOrNull() is not { } name) continue;
