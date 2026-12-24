@@ -13,7 +13,6 @@
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.39.4 GR17 is the same rule in 2023. Fails if the
       *> SET statement calls the program or if the address cannot be
