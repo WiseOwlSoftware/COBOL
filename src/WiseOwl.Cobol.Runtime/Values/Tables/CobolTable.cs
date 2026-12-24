@@ -158,14 +158,14 @@ public static class CobolTable
     /// — a Tier-B view's window over its class's one backing: the §2023:8.4.2.3.4 GR2 range test
     /// (<see cref="Permissible"/> / <see cref="SubscriptOutOfRange"/>, the same ONE test and raise) against
     /// <paramref name="highest"/>, the table's highest permissible occurrence number. Returns the displacement of the
-    /// occurrence from the first, in the units of <paramref name="stride"/>, the size of one; with checking off the reference
-    /// continues, as every out-of-range reference does (<see cref="Displaced"/>).</summary>
+    /// occurrence from the first, in the units of <paramref name="stride"/>, the size of one; with checking off an occurrence out of
+    /// range is no storage (<see cref="NoStorage"/>), as it is for <see cref="At{T}(T[], Occurrence)"/>.</summary>
     [GeneratedCodeCallable]
     public static long Displacement(Occurrence occurrence, long highest, long stride)
     {
         if (Permissible(occurrence.Value, highest)) return (occurrence.Value - 1) * stride;
         SubscriptOutOfRange(occurrence, highest);
-        return Displaced(occurrence.Value, stride);
+        return NoStorage;
     }
 
     /// <summary>The range test of a subscript of a table with no upper bound: a dynamic-capacity table, whose receiving reference grows it to
@@ -176,26 +176,34 @@ public static class CobolTable
         if (occurrence.Value < 1) SubscriptOutOfRange(occurrence, null);
     }
 
-    /// <summary>The displacement of an occurrence out of range: exact below 2^54, which no record reaches, and past it a value
-    /// the other subscripts of the reference cannot take back into the record. A table has seven dimensions at most, so the
-    /// sum of their displacements stays within <c>long</c>, one of 2^60 outweighs six of -2^57, and one of -2^57 outweighs six
-    /// exact ones. Bounding every one at the same distance would let two of opposite sign cancel.
-    /// Past 2^54 the reference is always outside the record, on a side that is not exact when the parts have opposite signs.</summary>
-    private static long Displaced(long occurrence, long stride)
-    {
-        Int128 exact = ((Int128)occurrence - 1) * stride;
-        return exact >= 1L << 54 ? 1L << 60 : exact <= -(1L << 54) ? -(1L << 57) : (long)exact;
-    }
+    /// <summary>The displacement of an occurrence out of range, which names no storage (docs/conformance D-FATAL-UNCHECKED): a value
+    /// that no other subscript of the reference, and no unit it is counted in, brings back to a position of the record. A record has
+    /// fewer than 2^52 positions and a table seven dimensions at most, so a position that has one such term or more is negative, and
+    /// its remainder modulo 2^52 is where the reference stands with occurrence 1 in place of each occurrence out of range.</summary>
+    private const long NoStorage = -(1L << 52);
 
-    /// <summary>A position past every record on either side: no storage holds 2^30 characters, the limit of a string.</summary>
-    private const int FarPosition = 1 << 30;
-
-    /// <summary>A computed position as the <c>int</c> a window helper takes. One that <c>int</c> cannot hold comes of a subscript
-    /// out of range with checking off, and is outside the record: it stays outside (<see cref="FarPosition"/>), where a wrapped one
-    /// could come back in and select an occurrence the subscript does not name.</summary>
+    /// <summary>A computed position as the <c>int</c> a window helper takes: the position itself, or below zero when a subscript is out
+    /// of range (<see cref="NoStorage"/>), the one mark by which every window helper knows that there is nothing to read or store. The
+    /// complement of the marked value is the remainder <see cref="NoStorage"/> describes, which finds the description of a
+    /// dynamic-capacity table inside the occurrence (<see cref="StorageCell.DynTableAt"/>).</summary>
     [GeneratedCodeCallable]
     public static int WindowPosition(long position) =>
-        (int)position == position ? (int)position : position < 0 ? -FarPosition : FarPosition;
+        (int)position == position ? (int)position : ~(int)(position & (-NoStorage - 1));
+
+    /// <summary>The image of a group occurrence whose items are not all held as characters: <paramref name="image"/>, or no character when
+    /// the reference selects no occurrence. The image is composed first, so the subscripts' own tests have run.</summary>
+    [GeneratedCodeCallable]
+    public static string ImageOf(string image, bool selected) => selected ? image : "";
+
+    /// <summary><see cref="ImageOf(string, bool)"/> of a variable-length group's carrier: with no occurrence selected its fixed run has no
+    /// character, and its components are the empty record's, empty already.</summary>
+    [GeneratedCodeCallable]
+    public static CobolVarGroup ImageOf(CobolVarGroup carrier, bool selected) => selected ? carrier : carrier with { Fixed = "" };
+
+    /// <summary>Whether <paramref name="occurrence"/> selects an occurrence of a table of <paramref name="highest"/>, with no condition set: the
+    /// question <see cref="ImageOf(string, bool)"/> is asked with, after the reference made the test that sets one.</summary>
+    [GeneratedCodeCallable]
+    public static bool Selects(Occurrence occurrence, long highest) => Permissible(occurrence.Value, highest);
 
     /// <summary>The <see cref="Displacement(Occurrence, long, long)"/> of an element of an occurs-depending table: the same bound test of
     /// data-name-1 (§2023:13.18.38.4 GR7) the <see cref="At{T}(T[], Occurrence, Occurrence, int, int)"/> of an

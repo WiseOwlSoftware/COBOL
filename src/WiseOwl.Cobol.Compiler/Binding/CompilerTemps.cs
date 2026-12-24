@@ -152,6 +152,8 @@ internal sealed class CompilerTemps(DataBinder data)
             //  the temp's storage from its model's PRE-whole-group facts, the fused pipeline's re-sync ordering.)
         };
         DescriptionCopier.Copy(model, t, DescriptionReceiver.Temporary);
+        // a group subordinate to a strongly-typed item is strongly typed with no TYPE clause of its own (ISO §2023:8.5.3.1), which its clone, a record, has no other item to say
+        t.StrongType |= StrongTypeModel.IsStrongGroup(model);
         t.Uid = data.TakeUid();
         // ⛔ A TEMPORARY BELONGS TO THE ACTIVATION THAT EXECUTES ITS STATEMENT (§2023:9.3.4, §2023:14.6.4): in a method, or in a clause
         // operand's evaluation, it is a local of the code that runs, never a member of the object every activation shares.

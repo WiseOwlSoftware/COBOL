@@ -154,6 +154,22 @@ public static class CobolPtr
         return Unrepresentable(p);
     }
 
+    /// <summary>The address of the item at <paramref name="position"/> of the record <paramref name="cell"/> holds (ISO §2023:8.4.3.11.4 GR1), and
+    /// NULL for an occurrence out of range, whose position is below zero (<c>CobolTable.Displacement</c>): it names no storage, so it has no
+    /// address (docs/conformance D-FATAL-UNCHECKED). A pointer that SET moved below its area is another matter, and keeps its value.</summary>
+    [GeneratedCodeCallable]
+    public static ManagedPointer Within(StorageCell cell, long position) => position < 0 ? ManagedPointer.Null : ManagedPointer.At(cell, position);
+
+    /// <summary>The address of an item of the based record <paramref name="record"/> addresses, <paramref name="displacement"/> positions
+    /// into it (ISO §2023:8.4.3.11.4 GR1), and NULL for an occurrence out of range, a displacement below zero
+    /// (<see cref="Within(StorageCell, long)"/>). A NULL record has <see cref="UpBy"/>'s outcome in either case.</summary>
+    [GeneratedCodeCallable]
+    public static ManagedPointer Within(ManagedPointer? record, long displacement)
+    {
+        var address = UpBy(record, Math.Max(displacement, 0));
+        return displacement < 0 ? ManagedPointer.Null : address;
+    }
+
     /// <summary>GR20's range arm, written ONCE for every way of reaching it: the new address is outside the
     /// implementor data-pointer range, so EC-RANGE-PTR is set to exist (Table 13 Fatal) and the operand is
     /// unchanged. ⛔ This is NOT GR19's condition — GR19 is about whether the AMOUNT is an integer, and
@@ -333,7 +349,7 @@ public static class CobolPtr
     /// member sits.</para></summary>
     [GeneratedCodeCallable]
     public static T SlotRead<T>(StorageCell cell, int byteOffset, T nullState) =>
-        cell.SlotAt(byteOffset) is T v ? v : nullState;
+        byteOffset >= 0 && cell.SlotAt(byteOffset) is T v ? v : nullState;   // below zero: no storage (CobolString.Window)
 
     /// <summary>Store a managed slot — the receiving twin of <see cref="SlotRead{T}"/> — AND the member's
     /// storage IMAGE. The area is ONE storage area in two halves, and a pointer member's 8
@@ -348,6 +364,7 @@ public static class CobolPtr
     [GeneratedCodeCallable]
     public static void SlotWrite<T>(StorageCell cell, int byteOffset, T value)
     {
+        if (byteOffset < 0) return;   // a store into no storage is lost (CobolString.Window)
         cell.SetSlotAt(byteOffset, value);
         if (PointerImage.OfSlot(value) is { } image) cell.Ref = Spliced(cell.Ref, byteOffset, image);
     }

@@ -68,7 +68,7 @@ internal sealed partial class PlaceTree
     {
         EmitExpr Leaf(Place p) => slotsFromPositions && p is RedefViewPlace { Coding: SlotWindow } v && SlotWindow.CarriesTokenImage(v.ViewItem)
             ? SlotFromImage(v)
-            : Read(p);
+            : WholeLeaf(p, Read(p));
         var parts = new List<EmitExpr>();
         foreach (var c in LeafFieldsOf(cur.Item))
         {
@@ -207,6 +207,15 @@ internal sealed partial class PlaceTree
     /// <summary>The <c>CobolDynTable</c> of the cell-backed dynamic-capacity table member at <paramref name="at"/> (its <see cref="PlaceCursor.StoragePath"/>).</summary>
     private EmitExpr CellTable(PlaceCursor at) =>
         Value(Walk(at.StoragePath ?? throw new InvalidOperationException($"no table path reaches '{at.Item.CobolName}' (kb/Work PB3139)"), AccessDir.Sending));
+
+    /// <summary>The characters <paramref name="leaf"/> of the item at <paramref name="p"/> at the item's own number of positions, which a window has unless a subscript can select no
+    /// occurrence: the twin of the record struct's own leaf (<c>RecordStructEmitter.WholeLeaf</c>), a number and a boolean item being whole as <see cref="Read"/> gives them.</summary>
+    private EmitExpr WholeLeaf(Place p, EmitExpr leaf) =>
+        EmitTypeText.Is(leaf.Type, Primitive.String) && CanSelectNone(p)
+            && p.Item is { IsDynamicLength: false, Pic: { Category: not (PicCategory.Numeric or PicCategory.Boolean) } pic }
+            ? _b.Call(RuntimeRefs.CobolString.Store, null, leaf, _b.Constant(Int, p.Item.ByteWidth / Math.Max(1, pic.BytesPerPosition)), _b.Constant(Bool, false),
+                _b.Constant(new PrimitiveType(Primitive.Char), ' '))
+            : leaf;
 
     /// <summary>A token-carrying slot leaf decoded from the eight positions its window holds (DOC-A.1-212, DOC-A.1-216): a message tag by <c>MessageTagImage.TagOf</c>, a pointer by
     /// <c>PointerImage</c>'s decode of its kind.</summary>

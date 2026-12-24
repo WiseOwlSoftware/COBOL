@@ -58,7 +58,7 @@ internal sealed partial class RecordStructEmitter
         var self = s.Self;
 
         // AsLeaves
-        var elements = fs.Select((f, i) => Out(s, f, members[i])).Concat(fillers.Select(f => ToObject(b, s.Read(s.StringPlace(f.ClrName))))).ToImmutableArray();
+        var elements = fs.Select((f, i) => Out(s, f, members[i])).Concat(fillers.Select(f => ToObject(b, SeedNodes.StrStore(b, s.Read(s.StringPlace(f.ClrName)), f.Bits, '0')))).ToImmutableArray();
         var asLeaves = s.Returning(RecordStructMembers.AsLeavesName, LeafVector, b.ArrayInit(NullableObject, elements));
         yield return b.Stamp(asLeaves with { Comments = [b.Stamp(new Comment("kb/Work PB1116", CommentPlacement.OwnLine))] });
 
@@ -99,8 +99,10 @@ internal sealed partial class RecordStructEmitter
         }
         return (f.IsGroupStruct, f.Occurs > 0) switch
         {
-            (false, false) => ToObject(b, f.NumLeaf is { } leaf ? Entry(s, leaf, s.Read(field)) : s.Read(field)),
+            (false, false) => ToObject(b, f.NumLeaf is { } leaf ? Entry(s, leaf, s.Read(field)) : WholeLeaf(s, m, s.Read(field))),
             (false, true) when f.NumLeaf is { } leaf => ToObject(b, s.ConvertAll(s.Read(field), ((ArrayType)element).Element, SeedNodes.StringType, e => Entry(s, leaf, e))),
+            (false, true) when FixedText(((ArrayType)element).Element, m) =>
+                ToObject(b, s.ConvertAll(s.Read(field), SeedNodes.StringType, SeedNodes.StringType, e => WholeLeaf(s, m, e))),
             (false, true) => b.Call(RuntimeRefs.Array.Clone, s.Read(field)),
             (true, false) => ToObject(b, b.Call(RecordStructMembers.AsLeaves(StructScope.StructOf(f.Source!)), b.AddressOf(field, EmitRefKind.In))),
             (true, true) => ToObject(b, s.ConvertAll(s.Read(field), ((ArrayType)element).Element, NullableObject,
@@ -111,7 +113,7 @@ internal sealed partial class RecordStructEmitter
     /// <summary>The entry of the elementary item <paramref name="leaf"/>, whose field value is <paramref name="value"/> (<see cref="LeafEntry"/>): a native numeric carrier's storage
     /// image, by the group image's own encoder; a numeric item stored as its image, and every other item, as it is.</summary>
     private static EmitExpr Entry(StructScope s, DataItem leaf, EmitExpr value) =>
-        LeafEntry.IsImage(leaf) && !leaf.StoreAsImage ? GroupImageCodec.ImageOfCarrier(s.Ctx, s.B, value, leaf) : value;
+        LeafEntry.IsImage(leaf) && !leaf.StoreAsImage ? GroupImageCodec.ImageOfCarrier(s.Ctx, s.B, value, leaf) : WholeLeaf(s, leaf, value);
 
     /// <summary>The inverse of <see cref="Entry"/>: the field value of the elementary item <paramref name="leaf"/>, of type <paramref name="type"/>, from its entry
     /// <paramref name="entry"/>, an <c>object?</c> of the vector.</summary>
@@ -179,6 +181,23 @@ internal sealed partial class RecordStructEmitter
                     s.Assign(field, b.Load(b.LocalAt(array))));
                 break;
         }
+    }
+
+    /// <summary>Whether the elementary item <paramref name="m"/>, stored as <paramref name="type"/>, is held as characters of a fixed number.</summary>
+    private static bool FixedText(EmitType type, DataItem m) => type is PrimitiveType { Kind: Primitive.String } && m is { IsDynamicLength: false, Pic: not null };
+
+    /// <summary>The leaf <paramref name="value"/> of <paramref name="m"/> at the item's own number of positions, which it has unless the record struct is the empty one an
+    /// occurrence out of range reads (docs/conformance D-FATAL-UNCHECKED). That one has no character, and a MOVE of no character fills the receiver: the vector carries the
+    /// fill, so a receiver of either storage form stores the same content.</summary>
+    private static EmitExpr WholeLeaf(StructScope s, DataItem m, EmitExpr value)
+    {
+        if (!FixedText(value.Type, m) || m.Pic is not { } pic) return value;
+        return pic.Category switch
+        {
+            PicCategory.Numeric => s.B.Call(RuntimeRefs.CobolNum.SelectedImage, null, value, s.Ctx.RequiredTree("a leaf's profile").Places.Profile(m, s.B.Current)),
+            PicCategory.Boolean => SeedNodes.StrStore(s.B, value, pic.Length, '0'),
+            _ => SeedNodes.StrStore(s.B, value, m.ByteWidth / Math.Max(1, pic.BytesPerPosition)),
+        };
     }
 
     /// <summary>The expression as <c>(object?)</c>, the cast the lambdas of the vector write.</summary>

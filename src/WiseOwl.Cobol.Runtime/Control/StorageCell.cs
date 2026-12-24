@@ -216,15 +216,19 @@ public sealed class StorageCell
     private static int TableKey(int ordinal) => int.MinValue + ordinal;
 
     /// <summary>The current content of the area's <paramref name="ordinal"/>-th component, a dynamic-length item —
-    /// empty until one is stored — ISO §2023:8.6.4: "If no VALUE clause is specified, the length of that item in its initial state is zero".</summary>
+    /// empty until one is stored — ISO §2023:8.6.4: "If no VALUE clause is specified, the length of that item in its initial state is zero".
+    /// An ordinal below zero is an item of an occurrence out of range, no storage (<see cref="CobolString.Window"/>).</summary>
     [GeneratedCodeCallable]
-    public string DynAt(int ordinal) => SlotAt(DynKey(ordinal)) as string ?? "";
+    public string DynAt(int ordinal) => ordinal < 0 ? "" : SlotAt(DynKey(ordinal)) as string ?? "";
 
     /// <summary>Store the <paramref name="ordinal"/>-th dynamic-length item's new content. The caller has already
     /// applied §2023:8.5.1.10.4's receiving rule (<c>CobolDynString.Store</c>), exactly as it does for a declared
     /// field.</summary>
     [GeneratedCodeCallable]
-    public void SetDynAt(int ordinal, string content) => SetSlotAt(DynKey(ordinal), content);
+    public void SetDynAt(int ordinal, string content)
+    {
+        if (ordinal >= 0) SetSlotAt(DynKey(ordinal), content);   // a store into no storage is lost
+    }
 
     /// <summary>Seed a dynamic-length item's INITIAL content (its VALUE clause, §2023:8.6.4) and return this cell — the
     /// fluent form the generated cell initializers chain onto <c>new StorageCell { Ref = … }</c> and
@@ -249,10 +253,14 @@ public sealed class StorageCell
     /// The table disagrees when its current capacity is below the minimum or its elements are another width, and is
     /// not correctly formed when the area holds no table at this component at all; with checking enabled the fatal
     /// condition is raised, with it off the result is undefined (§2023:14.6.13.1.1) and the reference proceeds — on a table
-    /// built from this description when the area had none.</para></summary>
+    /// built from this description when the area had none.</para>
+    /// <para>An ordinal below zero is the table of an occurrence out of range, whose complement is the table's ordinal in occurrence 1
+    /// (<see cref="CobolTable.WindowPosition"/>): it has that table's description and no occurrence, and a store into it is lost with
+    /// it.</para></summary>
     [GeneratedCodeCallable]
     public CobolDynTable<StorageCell> DynTableAt(int ordinal, int min, int elementWidth)
     {
+        if (ordinal < 0) return DynTableAt(~ordinal, min, elementWidth).CopyOf(static e => e).WithoutOccurrences();
         if (SlotAt(TableKey(ordinal)) is CobolDynTable<StorageCell> table)
         {
             if (ExceptionState.DataIncompatibleChecking && Disagreement(table, min, elementWidth) is { } why)
@@ -368,6 +376,13 @@ public sealed class StorageCell
                                     ReadOnlySpan<int> dynTable, OdoTail tail, int count, CellGroupShape?[]? elems = null,
                                     bool byReference = false)
     {
+        // an occurrence out of range is no storage: a group with no character, whose components are empty
+        if (fixedAt < 0)
+        {
+            var none = new VarComponent[dynFixedAt.Length];
+            for (int k = 0; k < none.Length; k++) none[k] = elems?[k] is null ? "" : new VarComponent("", Array.Empty<CobolVarGroup>());
+            return new CobolVarGroup("", none);
+        }
         // The occurrences beyond the OCCURS DEPENDING count carry no components: the table is the
         // group's trailing storage, so they are its last ones - the carrier a declared group builds
         // (CobolTable.ConcatVarImages) holds the first `count` occurrences' only.
@@ -417,6 +432,7 @@ public sealed class StorageCell
                                 OdoTail tail, int count,
                                 CobolVarGroup v, CellGroupShape?[]? elems = null, bool storage = false)
     {
+        if (fixedAt < 0) return;   // a store into an occurrence out of range is lost
         string run = v.Fixed;
         if (tail.Present && count < tail.Max)
         {
@@ -437,6 +453,7 @@ public sealed class StorageCell
                                ReadOnlySpan<int> dynTable, OdoTail tail, int count,
                                CellGroupShape?[]? elems = null)
     {
+        if (fixedAt < 0) return "";   // an occurrence out of range has no character
         string run = RunOf(fixedAt, width, dynFixedAt, dynTable);
         var pos = RunPositions(dynFixedAt, dynTable);
         var sb = new System.Text.StringBuilder(run.Length);
@@ -471,7 +488,8 @@ public sealed class StorageCell
         int comps = dynFixedAt.Length - tail.CutComponents(count);
         bool tableIsComponent = tail.Present && tail.Comps == 0;
         var lengths = new int[comps + (tableIsComponent ? 1 : 0)];
-        for (int k = 0; k < comps; k++) lengths[k] = ComponentAt(dynBase + k, dynTable[k]).Length;
+        // An occurrence out of range has no component: its base is below zero, which adding k could bring back.
+        for (int k = 0; k < comps && dynBase >= 0; k++) lengths[k] = ComponentAt(dynBase + k, dynTable[k]).Length;
         if (tableIsComponent) lengths[comps] = tail.Width - tail.CutAt(count);
         return layout.ExtentsFrom(lengths);
     }
