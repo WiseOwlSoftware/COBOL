@@ -3365,7 +3365,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             }
             // BASED × EXTERNAL (§2023:13.16.3 SR5) is the clause-placement table's NotWith row, screened above with
             // its REDEFINES sibling; the refusal drops EXTERNAL, so `hasExternal` is false here
-            // and the two bridge mechanisms can never both claim the one BackingClrName (the former CS0102).
+            // and the two bridge mechanisms can never both claim the one BackingCellClrName.
             // A VALUE clause on a BASED entry is LEGAL (its data seeds ALLOCATE … INITIALIZED per §2023:14.9.3
             // GR7's TO-VALUE leg); without INITIALIZED the allocated content is undefined (GR8), so the
             // space-filled cell is conformant — the clause simply has no stored field to seed here.

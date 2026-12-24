@@ -2350,3 +2350,15 @@ WiseOwl.Cobol.Runtime.MethodLinks
 static WiseOwl.Cobol.Runtime.MethodLinks.Lacks(System.Type! owner, int link, System.Exception! report) -> bool
 static WiseOwl.Cobol.Runtime.MethodLinks.Invoke(System.Type! links, int link, string! owner, string! method, string! name, System.Type? subclass, object?[]! args) -> object?
 static WiseOwl.Cobol.Runtime.MethodLinks.NotInClass(object! receiver, string! owner, string! method) -> System.Exception!
+*REMOVED*WiseOwl.Cobol.Runtime.StorageCell.Ref -> string!
+WiseOwl.Cobol.Runtime.StorageCell.StorageCell(string! image) -> void
+WiseOwl.Cobol.Runtime.StorageCell.Ref.get -> string!
+WiseOwl.Cobol.Runtime.StorageCell.Ref.set -> void
+WiseOwl.Cobol.Runtime.StorageCell.Window(int leftmost, int length) -> string!
+WiseOwl.Cobol.Runtime.StorageCell.StoreWindow(int leftmost, int length, string? slice) -> void
+WiseOwl.Cobol.Runtime.StorageCell.BitWindow(int startBit, int count) -> string!
+WiseOwl.Cobol.Runtime.StorageCell.StoreBitWindow(int startBit, string! bits) -> void
+WiseOwl.Cobol.Runtime.StorageCell.NationalWindow(int startByte, int positions) -> string!
+WiseOwl.Cobol.Runtime.StorageCell.StoreNationalWindow(int startByte, int positions, string! value) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.ExternalTable.Cell(string! name, string! initialImage) -> WiseOwl.Cobol.Runtime.StorageCell!
+*REMOVED*static WiseOwl.Cobol.Runtime.ExternalStore.Cell(string! name, string! initialImage) -> WiseOwl.Cobol.Runtime.StorageCell!
