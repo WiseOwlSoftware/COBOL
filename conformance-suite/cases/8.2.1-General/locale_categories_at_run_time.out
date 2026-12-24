@@ -1,0 +1,11 @@
+THE LOCALES DIFFER
+NONE                ----
+LC_COLLATE          O---
+LC_CTYPE            -C--
+LC_MONETARY         --M-
+LC_TIME             ---D
+MESSAGES AND NUMERIC----
+LC_ALL              O
+LC_ALL              C
+LC_ALL              M
+LC_ALL              D
