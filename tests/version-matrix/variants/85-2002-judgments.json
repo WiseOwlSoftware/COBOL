@@ -8636,7 +8636,7 @@
    },
    "R:1985-GR-VII.1.3.5-L2.4": {
     "reached": false,
-    "why": "One file-name, F1, over PB6966R2.DAT; no second file-name names a file already open."
+    "why": "One file-name, F1, over PB6966R2.DAT; no second file-name names a file already open. The 44 is a REWRITE of a sequential record not the same size as the record being replaced, the same status under §1985:VII.1.3.5 and §2002:9.1.12.6 GR4 b."
    }
   },
   "pb1171_report_file_legal_references": {

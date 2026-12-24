@@ -450,7 +450,7 @@ public sealed class NumericMoveTests
             "R1 = (long)(CobolNum.Store(CobolNum.ParseImageSending(G.N1, _P_",
             "R2 = (UInt128)(CobolNum.StoreU(CobolNum.ParseImageU128Sending(G.NU, _P_",
             "R3 = CobolEdit.Format(CobolNum.ParseImageSending(G.N2, _P_",
-            "R4 = (double)(CobolFloat.ScaledToDouble(CobolNum.ParseImageSending(G.N2, _P_",
+            "CobolFloat.SendersSign((double)(CobolFloat.ScaledToDouble(CobolNum.ParseImageSending(",   // R4: an image can hold a negative zero, whose sign the item takes (GR6d.2.a)
             "R5 = CobolFloat.StoreScaledSingleChecked(CobolFloat.ScaledToSingle(CobolNum.ParseImageSending(G.N1, _P_",
         ];
         foreach (string line in expected)

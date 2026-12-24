@@ -209,12 +209,12 @@ INSPECT retains over a zero magnitude (§2023:14.9.22.4 GR4d. So the arm needs n
 field and no byte substrate: it is (A) a store that writes the sender's sign into an image, and (B) the existing promotion
 for the receivers that can be handed a negative zero.
 
-**The sign holders.** Only a signed item of the ZONED byte form (USAGE DISPLAY, and NATIONAL from 2002) gets the arm: its
-sign is a character apart from its digits. A BINARY item's two's complement has no negative zero, and a PACKED-DECIMAL
-item's sign nibble is the implementor's representation of the value's sign (§1985:VI.5.14.4 GR9 leaves the item's
-representation "including the representation of any algebraic sign" to the implementor), documented as the value's sign, so neither is a sign holder and neither changes
-form. A numeric-edited receiver is not "a signed numeric item"; its editing sign follows the stored value at every edition
-(D-EDIT-SIGN-ZERO).
+**The sign holders.** A signed fixed-point item whose sign has a place apart from its digits gets the arm: the ZONED byte form (USAGE
+DISPLAY, and NATIONAL from 2002), whose sign is a character or an over-punch, and PACKED-DECIMAL, whose sign nibble is C or D
+(DOC-A.1-215). A BINARY item's two's complement has one zero, so it is no sign holder and never changes form. A FLOATING-POINT item is
+none either, because it needs no image: its `float` or `double` has the negative zero of ISO/IEC 60559, and the converter's
+floating-point arm places the sender's sign on a zero (`CobolFloat.SendersSign`). A numeric-edited receiver is not "a signed numeric
+item"; its editing sign follows the stored value at every edition (D-EDIT-SIGN-ZERO).
 
 **(A) The store.** Every statement whose text stores "according to the rules for the MOVE statement" reaches the ONE
 numeric arm of `ElementaryMoveConverter.Convert` (the explicit MOVE and MOVE CORRESPONDING; INITIALIZE's REPLACING moves,
@@ -222,8 +222,12 @@ numeric arm of `ElementaryMoveConverter.Convert` (the explicit MOVE and MOVE COR
 report writer's SOURCE and SUM moves into a printable item, §1985:XIII.3.18.3 SR2 and §1985:XIII.3.19.4 GR4; VALIDATE's DESTINATION, §2023:13.18.18.4 GR6). When the receiver is a sign holder that is
 image-carried and the sender may be negative, the image is written by `CobolNum.FormatImageSendersSign(stored, negative,
 profile)`: the truncated value's own image, except that a zero value takes the SENDER's sign. The sender's sign is read
-ONCE: a literal's at compile time; an image-carried zoned sender's from its characters (`CobolNum.ImageIsNegative`, so a
-negative zero moved on stays negative); every other sender's from its value, captured as the store reads it. A
+ONCE: a literal's at compile time, `-0` being negative; an image-carried sign holder's from its characters or its sign nibble
+(`CobolNum.ImageIsNegative`, so a negative zero moved on stays negative); a floating-point item's from its content, sign bit included;
+that of MAX, MIN and MEDIAN, which return the content of an argument (§2023:15.59.4 RV1, §2023:15.63.4 RV1, §2023:15.61.1), from the
+selected content (`IntrinsicRenderer.SelectedContent`); every other sender's from its value, captured as the store reads it. A
+PACKED-DECIMAL item moved to one of its own description is a copy of its bytes (`SendersSignStore.IsPackedCopy`; §2023:14.9.25.4 GR6c,
+"without change"). A
 statement whose text does not send its store through the MOVE rules is unchanged: the arithmetic statements store a value
 ("this value is stored as the new value", §1985:VI.6.8.4 GR2; truncation "relative to the size provided for the resultant
 identifier", §1985:VI.6.4.1), so a zero result is positive; ACCEPT's and UNSTRING's alphanumeric senders are unsigned
@@ -233,8 +237,8 @@ identifier", §1985:VI.6.4.1), so a zero result is positive; ACCEPT's and UNSTRI
 handed a negative zero: the receivers of a numeric store (`DataBindState.NumericStores`, collected by
 `UsageCollectionPass` from every `BoundMove` and INITIALIZE store) whose sender may be negative and EITHER can lose all its
 non-zero digits in the store (a digit position of the sender's picture, or of a literal's non-zero digits, lies outside the
-receiver's digit window: high-order or low-order truncation) OR can itself hold a negative zero (a sign holder that is
-image-carried, which a promoted receiver is, and which a READ, a group move or INSPECT can also leave negative over a zero
+receiver's digit window: high-order or low-order truncation) OR can itself be a negative zero (the literal `-0`; a floating-point item;
+MAX, MIN or MEDIAN of such arguments; a sign holder that is image-carried, which a promoted receiver is, and which a READ, a group move or INSPECT can also leave negative over a zero
 magnitude). The second clause is the closure: a promotion can make another store's sender a holder, so the arm runs to a
 fixed point, re-classifying after each round. A function-identifier sender, and a numeric-edited sender whose mask holds a
 sign (its de-edited value "which may be signed", §1985:VI.6.19.4 GR4b), may truncate to zero (their digit positions are not a
@@ -249,10 +253,14 @@ PROPERTY clause, is image-carried (`UsageCollectionPass.MethodFormalChannels`, o
 **What follows without code of its own.** DISPLAY shows an image item's characters, so it shows `-00`. A negative zero's
 VALUE is zero: it compares equal to zero (§1985:VI.6.3.1.1.1, "Zero is considered a unique value regardless of the sign"),
 the sign condition calls it ZERO and not NEGATIVE (§1985:VI.6.3.1.5), and arithmetic reads it as zero. A group that
-contains it moves and is written as characters, so the record keeps the negative zero and READ restores it. A
-literal is its value, "the algebraic quantity represented by the characters in the numeric literal" (§1985:IV.4.2.2.2.2
-GR4), and no edition says whether a minus written before a zero is a sign to carry: `MOVE -0` and `VALUE -0` store a
-positive zero, this implementation's choice (D-EDIT-SIGN-ZERO).
+contains it moves and is written as characters, so the record keeps the negative zero and READ restores it.
+
+**A literal `-0`** is a negative sender: operational signs "are associated with signed numeric data items and signed numeric literals"
+(§1985:IV.4.3.5, §2023:8.5.1.5). A sign holder whose VALUE clause holds `-0` is image-carried (`StorageFormPass` arm (9)) and its initial
+image is written with the sign (`ValueInitializer`), and SET condition-name TO TRUE is a store of its literal like any other.
+
+**The cost.** A sign holder outside the set keeps its native carrier and its arithmetic. One inside the set is image-carried, so an
+arithmetic statement on it decodes and encodes its characters or its packed bytes at each store; the result is the same.
 
 **The sender is read once.** §1985:VI.6.19.4 GR2 evaluates a subscript, reference modifier or function-identifier of the
 sender "only once", so the store captures its one read of the sender and asks both the sign and the value of the capture:

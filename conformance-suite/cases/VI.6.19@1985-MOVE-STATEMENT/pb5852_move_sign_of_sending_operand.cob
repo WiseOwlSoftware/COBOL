@@ -5,8 +5,8 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> kb/Work PB6842: NOT PORTABLE in three respects. S3->P shows an over-punched sign, whose position and
-      *> representation are the implementor's (§1985:VI.5.12.4 GR4); LIT-0 pins WiseOwl's choice; and most lines DISPLAY
+      *> kb/Work PB6842: NOT PORTABLE in two respects. S3->P shows an over-punched sign, whose position and
+      *> representation are the implementor's (§1985:VI.5.12.4 GR4), and most lines DISPLAY
       *> a signed item elementary. The FILE line is portable: a group of SIGN SEPARATE items, whose position and
       *> characters '+' and '-' §1985:VI.5.12.4 GR6 fixes.
       *>
@@ -31,11 +31,11 @@
       *>  S3->U: an unsigned receiver takes "the absolute value of the
       *>   sending operand" and no sign (GR4b2): 00.
       *>  POS->L5: a positive sender truncated to zero: +00.
-      *>  LIT-0: a literal is its value, "the algebraic quantity
-      *>   represented by the characters" (§1985:IV.4.2.2.2.2 GR4,
-      *>   cite.py: OK), and the text does not say whether
-      *>   the minus of -0 is a sign to place: +00 is WiseOwl COBOL's
-      *>   documented choice (D-EDIT-SIGN-ZERO), not a derived value.
+      *>  LIT-0: operational signs "are associated with signed numeric
+      *>   data items and signed numeric literals to indicate their
+      *>   algebraic properties" (§1985:IV.4.3.5, cite.py: OK), so
+      *>   the sending operand -0 has the sign it is written with, and
+      *>   GR4b.1 places it: -00.
       *>  INIT: INITIALIZE REPLACING moves -100 by "an implicit MOVE
       *>   statement" (§1985:VI.6.17.4 GR2b, cite.py: OK): -00.
       *>  FILE: a group holding -00 and 00- is written and read back as

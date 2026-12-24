@@ -12,10 +12,17 @@
   file may specify a number of character positions greater than integer-1"*), and the record replaced has integer-1 (§1985:VII.3.8.4 GR3);
   status 44 is the condition that *"the record is not the same size as the record being replaced"* (§1985:VII.1.3.5), without a limit to
   RECORD IS VARYING. The argument for '00' is §1985:II.2.1.4.1, *"All input-output operations on the file can process only this one record
-  size"*, with §1985:VII.3.8.4 GR1, which sizes a record by its description *"If the RECORD clause is not specified"*: the record
-  released would then have integer-1 positions. It is not taken, because refusing the shorter rewrite keeps the one record size, GR1 and
-  GR3 size the file's records where GR10 asks for the number specified for record-name-1, and no 1985 rule gives a value to the
-  positions past the description. The NIST suite rewrites no fixed-length file through a shorter description.
+  size. Fixed length records may be explicitly selected by specifying format 1 of the RECORD clause in the file description entry for the
+  file regardless of the individual record descriptions."*, with §1985:VII.3.8.4 GR1, which sizes a record by its description *"If the RECORD
+  clause is not specified"*: the record released would then have integer-1 positions whatever its description. It is not taken. The later
+  editions carry the same sentences (§2002:E.1.1.4.1, §2014:D.2.1.4.1, §2023:D.2.2.5.1: *"Fixed-length records may be explicitly selected by
+  specifying format 1 of the RECORD clause in the file description entry for the file regardless of the individual record descriptions."*)
+  beside a GR16 that refuses the shorter rewrite, so the sentences do not give a short description the size of the file's record. GR1 and GR3
+  size the file's records where GR10 asks for the number specified for record-name-1, and no 1985 rule gives a value to the positions
+  past the description. The NIST suite rewrites no fixed-length file through a shorter description.
+  **Two consequences.** (1) A file with RECORD CONTAINS 12 whose only description has 8 positions can be written and read, and no REWRITE of it
+  succeeds: every one is '44'. (2) A file with no RECORD clause and descriptions of 4 and 10 positions is a fixed file of 10 (D-FRA): a record
+  written through the shorter description occupies 10, so rewriting it through that same description is '44', and through the longer one '00'.
   **Mechanism:** `WriteEmitter.RewriteLengthArg` sends the description's size, which `SequentialConnector` compares with the record read.
   Witnesses, from 85: `conformance:cases/14.9.35-REWRITE/pb6966_rewrite_fixed_file_shorter_description` (RECORD CONTAINS) and
   `conformance:cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb1168_rs_rewrite_size_gr16` (also a file with no RECORD

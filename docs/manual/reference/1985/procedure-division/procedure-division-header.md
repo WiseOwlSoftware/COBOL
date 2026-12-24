@@ -67,6 +67,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 - **D-B4** (determination): a numeric literal, and the value of a numeric function, sent to a group store their DIGITS ONLY
 - **D-B5** (determination): a boolean item RECEIVING characters converts each one: '1' is boolean one, every other character boolean zero
+- **D-EDIT-SIGN-ZERO** (determination): The editing sign of a value the store truncates to zero ([§2023:13.18.40.5 GR5](../../../../standard/2023/clause-13-18-40/#13-18-40-5-gr5), [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6), [§2023:14.6.8.2 GR5](../../../../standard/2023/clause-14-6/#14-6-8-2-gr5); owner decision)
 - **D-FLOAT-TO-SDIDI** (determination): Floating-point data item → standard-decimal intermediate data item: the conversion mechanism ([§2023:8.8.1.5.1](../../../../standard/2023/clause-8-8/#8-8-1-5-1))
 - **D-FUNCTION-NOT-ACTIVATED** (determination): a function or a method in line that a condition in one of its arguments keeps from being activated ends the statement it is written in (COBOL-2002 and later)
 - **D-INCOMPATIBLE-DYNAMIC** (determination): Incompatible dynamic-length and dynamic-capacity data ([§2023:14.6.13.2](../../../../standard/2023/clause-14-6/#14-6-13-2) rules 5 and 6)

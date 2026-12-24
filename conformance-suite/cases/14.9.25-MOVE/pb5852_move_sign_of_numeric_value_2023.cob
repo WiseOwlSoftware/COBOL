@@ -27,8 +27,8 @@
       *>  S1->L: -1 is not truncated: -01.
       *>  S3->U: an unsigned receiver takes "the absolute value of the
       *>   sending value" and no sign (GR6d.2.b): 00.
-      *>  LIT-0: +00, the value of a zero of either sign; whether -0 is
-      *>   a sign to carry is not decided (WiseOwl's choice, positive).
+      *>  LIT-0: +00, the value of a zero of either sign; the sign it
+      *>   stores is shown by pb8560_literal_negative_zero.
       *>  INIT: INITIALIZE REPLACING stores -100 by an implicit MOVE.
       *>  FILE: a group holding -00 and 00- is written and read back as
       *>   characters (a group move, GR4), and SIGN SEPARATE fixes the

@@ -105,10 +105,12 @@ internal static class NumericMove
         }
         if (FloatReceiverCarrier(target) is { } floatReceiver)
         {
-            // A sender that can be a negative zero is stored by its sign too: ElementaryMoveConverter's floating-point arm reads both from one capture.
-            if (SendersSignStore.CanSendNegativeZero(sender)) return false;
-            var converted = FixedPointSender(ctx, b, tree.Places, sender, target.Item) is { } fixedPoint ? FloatOf(b, fixedPoint, sender, floatReceiver)
-                : FloatSent(b, tree.Places, sender, target.Item) is { } real ? FloatStored(b, real, floatReceiver)
+            // A floating-point item's conversion keeps the sign of its zero. Any other sender that can be a negative zero is stored by its sign too:
+            // ElementaryMoveConverter's floating-point arm reads the value and the sign from one capture.
+            var sent = FloatSent(b, tree.Places, sender, target.Item);
+            if (sent is null && SendersSignStore.CanSendNegativeZero(sender)) return false;
+            var converted = sent is { } real ? FloatStored(b, real, floatReceiver)
+                : FixedPointSender(ctx, b, tree.Places, sender, target.Item) is { } fixedPoint ? FloatOf(b, fixedPoint, sender, floatReceiver)
                 : DecimalSent(b, tree.Places, sender) is { } exact ? DecimalStoredAsFloat(b, exact, floatReceiver)
                 : null;
             if (converted is null) return false;

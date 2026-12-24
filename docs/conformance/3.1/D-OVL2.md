@@ -44,11 +44,9 @@
   holding `ABCD`, gives four spaces; `MOVE NR(1:3) TO NR` is the alphanumeric-to-numeric family. **Measured GnuCOBOL
   differences not adopted:** (i) GnuCOBOL moves a numeric DISPLAY item into a shorter JUSTIFIED RIGHT alphanumeric item
   keeping its LEFTMOST digits (`MOVE 1234 TO X(3) JUSTIFIED RIGHT` gives `123`), which is not an overlap effect and
-  contradicts §2023:13.18.32.4's right alignment; WiseOwl COBOL keeps `234` (the ISO text controls). (ii) The sign of a ZERO
-  result in a PACKED-DECIMAL receiver: GnuCOBOL keeps the sender's sign on a zero result in every MOVE, and WiseOwl COBOL keeps
-  it in a USAGE DISPLAY or NATIONAL receiver alone (`MOVE -1000 TO PIC S9(3)` stores `00}` under the IBM convention, a negative
-  zero, on both); a zero in a PACKED-DECIMAL item has the positive sign nibble (D-EDIT-SIGN-ZERO). That is the representation of
-  the sign of zero, not an overlap effect. (iii) A numeric-edited receiver: `cob_move_display_to_edited` scans the picture while it reads the sender and
+  contradicts §2023:13.18.32.4's right alignment; WiseOwl COBOL keeps `234` (the ISO text controls). (ii) The sign of a zero
+  a MOVE stores is no difference: both keep the sender's (`MOVE -1000 TO PIC S9(3)` stores `00}` under the IBM convention, and X'000D' in a
+  PACKED-DECIMAL receiver; D-EDIT-SIGN-ZERO). (iii) A numeric-edited receiver: `cob_move_display_to_edited` scans the picture while it reads the sender and
   back-patches positions it has already written (floating insertion, sign symbols), so its result for a receiver to the
   right of the sender's digits depends on the order of those steps and is not a rule that can be stated beside the
   editing one; where the receiver does not clobber an unread digit (`3456` for `ZZZ9` over either end of `123456`) it
