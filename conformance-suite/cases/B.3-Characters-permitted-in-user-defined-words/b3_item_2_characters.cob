@@ -18,13 +18,15 @@
 *> accept: {from: 2023}
 *> requires: [A.4.6]
 *> source-format: free
-*> portable: unverified
 *>---
-      *> NOT PORTABLE: a character of Annex B is an extended letter only "if it exists in the
-      *>   implementor-defined compile-time coded character set" (§2023:8.1.3.2 GR4a).
+      *> A character of Annex B is an extended letter "if it exists in the implementor-defined compile-time
+      *>   coded character set" (§2023:8.1.3.2 GR4a): the optional element of A.4.6, named in requires.
       *> §2023:B.3 item 2: its characters are permitted anywhere but first. Each line names one row of the
       *>   list. Its data-names hold every character of a row of at most 400, and the first two, the
       *>   middle and the last two of each range of a longer row, in the outermost places the item allows.
+      *> Fails if a character shown is refused as an inner or the last character of a word: each row has
+      *>   data-names of its own that end with one of its characters, so the program is refused at the
+      *>   lines of that row.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. B3ITEM2.
        DATA DIVISION.
