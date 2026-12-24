@@ -1268,6 +1268,21 @@
       "refusal": [
         "record_delimiter_of_another_standard"
       ]
+    },
+    "2002-GR-8.1.2.1-4": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "(a) Every accepted form needs an extended letter in the compile-time set, which item a leaves to the implementor. (b) Each program is illegal with its characters in the set, by the rule shown, and without them, since a word may hold only characters of the repertoire (§2002:8.3.1.1); U+00D7 is in no row of Annex C, so its word is illegal in every set. Together they show the main rule (character outside Annex C), item b for both kinds of character at both ends, item c (Greek pair) and item d (32 counted, 17 if a base and its point were one). Item a has no violation of its own to refuse. The quotations in the comments are the text's. Limits: each arm is shown by one character; the comments state that U+05B0 is a combining character on Annex C and §2002:4.41, as ISO/IEC TR 10176 is not held; and the violations are of a general rule, so a diagnostic is due only because they are syntactically distinguishable (§2002:3.1.1).",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-beside-refusal.jsonl",
+      "refusal": [
+        "special_character_at_the_start_of_a_word",
+        "special_character_at_the_end_of_a_word",
+        "combining_character_at_the_start_of_a_word",
+        "combining_character_at_the_end_of_a_word",
+        "combining_characters_count_in_the_length_of_a_word",
+        "character_outside_annex_c_in_a_word",
+        "one_word_in_both_cases_greek"
+      ]
     }
   }
 }
