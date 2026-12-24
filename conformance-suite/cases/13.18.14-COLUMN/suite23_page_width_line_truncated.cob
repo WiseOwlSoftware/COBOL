@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: suite23_page_width_line_truncated
-      *> rules: [GR-13.18.14.4-5]
-      *> accept: {from: 2023}
+      *> rules: [GR-13.18.14.4-5, GR-13.18.39.4-2, 2002-GR-13.16.14.3-5,
+      *>    2002-GR-13.16.37.3-2, 2014-GR-13.18.14.3-5,
+      *>    2014-GR-13.18.39.3-2]
+      *> accept: {from: 2002}
       *> requires: [A.1-159, A.3-46, A.4.11]
       *> source-format: fixed
       *>---
@@ -13,6 +15,10 @@
       *> three characters at 7 to 9 and raises the condition. The
       *> program reads the print file back and shows each line that is
       *> not blank, without the characters that end a line or a page.
+      *> §2023:13.18.39.4 GR2b: the page width "defines the maximum
+      *> number of print columns that may be accommodated in any line of
+      *> the report". (§2014:13.18.14.3 GR5 and 13.18.39.3 GR2,
+      *> §2002:13.16.14.3 GR5 and 13.16.37.3 GR2 are the same.)
       *> Fails if the condition is not raised, if it is raised at the
       *> width itself, if the ninth character is printed, or if the
       *> line is not printed at all.
@@ -60,7 +66,11 @@
            END-IF.
            MOVE "N" TO W-ONE.
            GENERATE DT.
-           DISPLAY FUNCTION TRIM (FUNCTION EXCEPTION-STATUS).
+           IF FUNCTION EXCEPTION-STATUS = "EC-REPORT-PAGE-WIDTH"
+               DISPLAY "RAISED PAST THE WIDTH"
+           ELSE
+               DISPLAY "NONE PAST THE WIDTH"
+           END-IF.
            TERMINATE R-1.
            CLOSE PRT.
            OPEN INPUT CHK.

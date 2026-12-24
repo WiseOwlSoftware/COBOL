@@ -5,14 +5,18 @@
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
-      *> §2002:13.16.58.3 GR7 (USAGE clause). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> §2023:13.18.60.4 GR7 keeps the rule: each character takes one
-      *> alphanumeric position. Fails if WS-B is not three characters of
-      *> the group.
+      *> §2023:13.18.60.4 GR7: "Alphanumeric characters shall be
+      *> represented in the storage of the computer as characters of
+      *> uniform size equal to or less than the size of characters in
+      *> the computer's national character set."
+      *> WS-B is a number of usage display, explicitly; WS-C is so by
+      *> default. Each of their characters takes one alphanumeric
+      *> position of the group, and four alphanumeric characters take
+      *> no more bytes than four national ones. The size itself is the
+      *> implementor's.
+      *> §2014:13.18.60.3 GR7 and §2002:13.16.58.3 GR7 are the same.
+      *> Fails if WS-B is not three characters of the group, or if an
+      *> alphanumeric character is larger than a national one.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. USAGEDSP.
        DATA DIVISION.
@@ -22,10 +26,18 @@
            05  WS-B  PIC 9(3) USAGE IS DISPLAY VALUE 123.
            05  WS-C  PIC X(2) VALUE "YZ".
        01  WS-B-E PIC ZZ9.
+       01  X4 PIC X(4).
+       01  N4 PIC N(4).
        PROCEDURE DIVISION.
            DISPLAY WS-A
            MOVE WS-B TO WS-B-E
            DISPLAY WS-B-E
            DISPLAY WS-C
            DISPLAY WS-GRP
+           IF FUNCTION BYTE-LENGTH (X4)
+                   > FUNCTION BYTE-LENGTH (N4)
+               DISPLAY "LARGER THAN NATIONAL"
+           ELSE
+               DISPLAY "NOT LARGER THAN NATIONAL"
+           END-IF
            STOP RUN.
