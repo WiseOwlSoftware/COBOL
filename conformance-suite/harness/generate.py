@@ -233,6 +233,8 @@ class Case:
     stream: str = ""
     #: The same program before its REPLACE statements act (`reach.stream`): the REPLACE statement itself is among its words.
     written: str = ""
+    #: How a runner compares its output (`requires.comparison`, of the statements a run can execute).
+    comparison: str = requires.EXACT
     #: A WiseOwl test's compilation steps (§3.1 `build`, DESIGN-external-repository §17.1): in order, each `(declared file,
     #: output base name)`, the test's own source as `(None, None)`; None for a test that is one compilation.
     build: tuple[tuple[str | None, str | None], ...] | None = None
@@ -950,7 +952,7 @@ class Reader:
         case.written_out = r.written_out
         case.marked_line = r.marked_line
         case.words, case.defined = frozenset(r.words), frozenset(r.defined)
-        case.stream, case.written = r.stream, r.written
+        case.stream, case.written, case.comparison = r.stream, r.written, r.comparison
         case.observes_at, case.device_accept_at = r.observes_at, r.device_accept_at
         case.format_line = h.lines.get("source-format", 1)
 
@@ -1466,7 +1468,7 @@ def entry_for(case: Case, edition: str, inputs: Inputs) -> dict[str, Any]:
             path = case.outputs.get((edition, key)) or case.outputs[(None, key)]
             expected[".".join(f"{i}={v}" for i, v in key)] = _posix(path)
         entry.update({"expect": "accept", "implementor-defined": list(case.implementor_defined),
-                      "expected-output": expected, "comparison": requires.comparison(case.stream)})
+                      "expected-output": expected, "comparison": case.comparison})
         # What a runner feeds and reads back beyond the standard output (§3.1): present only for a test that declares it,
         # so every other entry keeps its shape.
         folder = case.path.parent

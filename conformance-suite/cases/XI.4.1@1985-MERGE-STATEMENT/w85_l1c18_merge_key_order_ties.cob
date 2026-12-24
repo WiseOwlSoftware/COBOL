@@ -89,11 +89,23 @@
        DATA DIVISION.
        FILE SECTION.
        FD  F1.
-       01  F1-REC        PIC X(7).
+       01  F1-REC.
+           05  F1-A      PIC X.
+           05  F1-B      PIC S9.
+           05  F1-C      PIC X.
+           05  F1-TAG    PIC X(4).
        FD  F2.
-       01  F2-REC        PIC X(7).
+       01  F2-REC.
+           05  F2-A      PIC X.
+           05  F2-B      PIC S9.
+           05  F2-C      PIC X.
+           05  F2-TAG    PIC X(4).
        FD  F3.
-       01  F3-REC        PIC X(7).
+       01  F3-REC.
+           05  F3-A      PIC X.
+           05  F3-B      PIC S9.
+           05  F3-C      PIC X.
+           05  F3-TAG    PIC X(4).
        SD  SM.
        01  SM-REC.
            05  S-A       PIC X.

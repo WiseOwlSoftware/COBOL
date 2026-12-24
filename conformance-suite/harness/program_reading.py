@@ -81,6 +81,7 @@ class Reading:
     defined: list[str] = field(default_factory=list)
     stream: str = ""
     written: str = ""
+    comparison: str = requires.EXACT
     observes_at: tuple[str, int] | None = None
     device_accept_at: tuple[str, int] | None = None
     #: Where a suite test writes out an operand of a LOCALE or ORDER TABLE clause that is the implementor's (§3.3): the file,
@@ -117,7 +118,8 @@ def read(program: Program) -> Reading:
     r.observes_at = (observed.source or rel, observed.line) if observed is not None else None
     accepts = cobol.device_accepts(expanded)
     r.device_accept_at = (accepts[0].source or rel, accepts[0].line) if accepts else None
-    if program.accept and requires.comparison(r.stream) == requires.RESULT_LINES:
+    r.comparison = requires.comparison(reach.stream(cobol.executed(expanded)))
+    if program.accept and r.comparison == requires.RESULT_LINES:
         for display, why in cobol.result_line_issues(expanded):
             r.refuse(display.source or rel, display.line, f"{why} (the test shows a screen, so it is compared by its result lines: "
                                                           f"§3.3, kb/Work PB9019)")

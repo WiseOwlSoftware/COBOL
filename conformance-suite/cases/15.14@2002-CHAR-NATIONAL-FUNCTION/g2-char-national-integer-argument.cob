@@ -19,6 +19,8 @@
       *> §2002:15.14.3 RV1 returns "the character in the national
       *> program collating sequence having the ordinal position
       *> specified by argument-1", so CHAR-NATIONAL(ORD(n)) = n. The
+      *> sequence is NAT-SEQ, whose literals give each character used
+      *> a position of its own. The
       *> result is compared with the national literal, and the
       *> comparison's outcome is displayed, so the expectation needs
       *> neither the native sequence nor the DISPLAY form of national:
@@ -34,9 +36,10 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        OBJECT-COMPUTER. SUITE-COMPUTER
-           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ NAT-SEQ.
        SPECIAL-NAMES.
-           ALPHABET ISO-SEQ IS STANDARD-1.
+           ALPHABET ISO-SEQ IS STANDARD-1
+           ALPHABET NAT-SEQ FOR NATIONAL IS N"Q" N"k" N"Z" N"7".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  W-ORD   PIC 9(5).

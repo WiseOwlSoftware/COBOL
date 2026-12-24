@@ -1188,6 +1188,13 @@ class _Layout:
                    and theirs[-1][0] == mine[len(theirs) - 1][0] and theirs[-1][1] <= mine[len(theirs) - 1][1]
                    for theirs in other.views)
 
+    def filled(self, cell: _Cell, other: "_Layout") -> bool:
+        """Whether a copy of `other` to this storage gives `cell` nothing but spaces of its own representation: `other` ends before
+        it, in a run of the kind of those spaces, and the storage has the same runs up to that end."""
+        mine = self.views[cell.view]
+        return any(theirs and len(theirs) == cell.run + 1 and theirs[:-1] == mine[:cell.run]
+                   and theirs[-1][0] == mine[cell.run][0] == other.fill and theirs[-1][1] <= cell.at for theirs in other.views)
+
     def alike(self, cell: _Cell, other: "_Layout") -> list[_Cell]:
         """The cells of `other` that hold the storage of this layout's `cell` in the same representation, both beginning at one
         byte: a view of `other` has the same runs before it and a run of the same kind that covers it. An opaque run gives the one
@@ -1546,7 +1553,7 @@ def _carry(t: _Transfer) -> bool:
     changed = False
     others: list[_Cell] = []
     for c in got.cells:
-        if t.shared and got.beyond(c, sent):
+        if t.shared and got.beyond(c, sent) or t.whole and not t.shared and got.filled(c, sent):
             continue
         twins = got.alike(c, sent) if t.whole else []
         if twins:
@@ -1837,6 +1844,7 @@ def initialization_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     for unit in source_units(tokens):
         proc = unit.procedure
         reads: set[int] = set()
+        idle: set[int] = set()   # the mentions that neither read nor write
         for j, t in enumerate(proc):
             if not (t.kind == WORD and t.upper in ("DISPLAY", "MOVE")):
                 continue
@@ -1851,7 +1859,7 @@ def initialization_issues(tokens: list[Token]) -> list[PortabilityIssue]:
                 reads.difference_update(range(j + 3, _function_span(proc, j)[0]))
             if t.kind == WORD and not filled and j + 1 < len(proc) and (
                     t.upper == "FREE" or t.upper == "ALLOCATE" and "INITIALIZED" not in _statement_words(proc, j)):
-                reads.add(j + 1)  # no write either
+                idle.add(j + 1)
         mentions: dict[str, list[int]] = {}
         for k, t in enumerate(proc):
             if t.kind == WORD:
@@ -1903,8 +1911,8 @@ def initialization_issues(tokens: list[Token]) -> list[PortabilityIssue]:
                     break
                 conditions.append(x[1].upper)
             family = {name, *conditions} | {a for _, a, _ in stack[:-1] if a}
-            own = mentions.get(name, [])
-            if own and all(k in reads for m in family for k in mentions.get(m, [])):
+            own = [k for k in mentions.get(name, []) if k not in idle]
+            if own and all(k in reads or k in idle for m in family for k in mentions.get(m, [])):
                 first = proc[own[0]]
                 issues.append(PortabilityIssue(first.line, first.source, name, (
                     "an item of a BASED record the program reads and never writes: its content is undefined "
@@ -2444,7 +2452,7 @@ def _special_names(env: list[Token]) -> list[SpecialName]:
 
 #: The words that begin a statement, so end the one before: a SORT or MERGE statement's phrases hold none of them.
 _VERBS = frozenset(_DISPLAY_STOP - {"UPON", "WITH", "NO", "ON", "NOT", "AT", "LINE", "COLUMN", "COL", "END-DISPLAY",
-                                     "ELSE", "WHEN", "THEN", "OTHER", "ALSO"})
+                                     "LOCK", "ELSE", "WHEN", "THEN", "OTHER", "ALSO"})
 #: The words after ASCENDING or DESCENDING KEY that end a key list: the next phrase of a SORT or MERGE statement or the
 #: next clause of an OCCURS clause.
 _KEY_LIST_END = frozenset({"ASCENDING", "DESCENDING", "ON", "WITH", "DUPLICATES", "COLLATING", "USING", "GIVING", "INPUT",
@@ -2494,13 +2502,15 @@ class _SequenceRead:
     """A read of an order that the program does not settle: the token to report, what reads it, the places the order fixes
     (`_Places`, which says whether the sequence is a locale's and why the read is refused), and what it compares: for each
     comparison the two operands the program writes, or for each sort key the names of the items that hold its values
-    (`_RecordContents.carried`), none for a read whose operands no function can take."""
+    (`_RecordContents.carried`), none for a read whose operands no function can take. `silent` for the condition of an IF
+    statement that displays nothing (`_displays_nothing`)."""
 
     token: Token
     what: str
     sequence: _Places
     compared: tuple[frozenset[str], ...] = ()
     keys: bool = False
+    silent: bool = False
 
 
 def _qualified_start(tokens: list[Token], e: int) -> int:
@@ -2668,18 +2678,48 @@ def _ordering_relations(proc: list[Token], lookup: Callable[..., set[str] | None
         if left is None or right is None:
             continue
         subject = left
+        operands = (left.operand, right.operand)
+        compared = () if None in operands else (frozenset(operands),)
         if left.index or right.index:
-            found.append(_SequenceRead(proc[start], "an ordering relation condition", _INDEX_ORDER))
+            found.append(_SequenceRead(proc[start], "an ordering relation condition", _INDEX_ORDER, compared,
+                                       silent=_displays_nothing(proc, start)))
             continue
         if not (left.nonnumeric or right.nonnumeric) or left.end_of_sequence or right.end_of_sequence:
             continue
         fixed = program.of(left.national or right.national)
         if fixed is None or _relation_settled(left, right, fixed, values):
             continue
-        operands = (left.operand, right.operand)
-        found.append(_SequenceRead(proc[start], "an ordering relation condition", fixed,
-                                   () if None in operands else (frozenset(operands),)))
+        found.append(_SequenceRead(proc[start], "an ordering relation condition", fixed, compared))
     return found
+
+
+def _displays_nothing(proc: list[Token], at: int) -> bool:
+    """Whether `proc[at]` is in the condition of an IF statement none of whose statements is a DISPLAY."""
+    start = next((k for k in range(at, -1, -1) if proc[k].kind == PERIOD or proc[k].kind == WORD and proc[k].upper in _VERBS), None)
+    if start is None or proc[start].upper != "IF":
+        return False
+    depth = 0
+    for t in proc[start:]:
+        depth += (t.upper == "IF") - (t.upper == "END-IF")
+        if t.kind == PERIOD or depth == 0:
+            return True
+        if t.kind == WORD and t.upper == "DISPLAY":
+            return False
+    return True
+
+
+def _sole_item(tokens: list[Token], i: int, lookup: Callable[..., set[str] | None]) -> str | None:
+    """The unqualified, unsubscripted data item that is every argument of the MAX, MIN, ORD-MAX or ORD-MIN reference at `tokens[i]`,
+    whose result is then the same in every order, MAX's and MIN's that item; None otherwise."""
+    if tokens[i].kind != WORD or tokens[i].upper != "FUNCTION" or tokens[i + 1].upper not in _COMPARING_ARGUMENT_FUNCTIONS:
+        return None
+    args, k = _function_arguments(tokens, i), 0
+    names: set[str | None] = set()
+    while k < len(args):
+        read = _read_operand_starting(args, k, lookup)
+        names.add(_sole_item(args, k, lookup) if args[k].upper == "FUNCTION" else read.name if read is not None else None)
+        k = _operand_classes(args, k, lookup)[1]
+    return next(iter(names)) if len(names) == 1 else None
 
 
 def _function_reads(proc: list[Token], lookup: Callable[..., set[str] | None], program: _Sequences,
@@ -2705,13 +2745,16 @@ def _function_reads(proc: list[Token], lookup: Callable[..., set[str] | None], p
         operands: list[str | None] = []
         i = 0
         while i < len(args):
-            read = _read_operand_starting(args, i, lookup)
+            one = _sole_item(args, i, lookup)
+            read = replace(_Read(False), name=one, operand=one) if one is not None else _read_operand_starting(args, i, lookup)
             _, i = _operand_classes(args, i, lookup)
             given = None
             if read is not None:
                 given = [constants[read.name]] if read.name in constants else _operand_values(read, values)
             operands.append(read.operand if read is not None else None)
             held = None if held is None or given is None else held + given
+        if _sole_item(proc, j, lookup) is not None:
+            continue   # one item, given twice, equals itself
         if held is None or not places.orders(held):
             compared = () if None in operands else tuple(
                 frozenset((a, b)) for n, a in enumerate(operands) for b in operands[n + 1:])
@@ -2793,7 +2836,7 @@ def _shared_files(environment: list[Token]) -> list[list[str]]:
 def _sent_literal(tokens: list[Token], j: int) -> tuple[Token, ...] | None:
     """The literal or figurative constant at `tokens[j]`, with the word ALL before it, that a MOVE, a VALUE clause or a STRING
     sends; None for anything else."""
-    if j < len(tokens) and (tokens[j].kind in (ALPHANUMERIC, NATIONAL, NUMBER) or (
+    if j < len(tokens) and (tokens[j].kind in (ALPHANUMERIC, NATIONAL, BOOLEAN, NUMBER) or (
             tokens[j].kind == WORD and tokens[j].upper in _FIGURATIVES)):
         return (tokens[j],)
     if j + 1 < len(tokens) and tokens[j].kind == WORD and tokens[j].upper == "ALL" and (rest := _sent_literal(tokens, j + 1)):
@@ -2911,8 +2954,9 @@ def _writes(proc: list[Token], files: _Files) -> list[_Write]:
                       for r in _operand_list(proc, to + 1)]
         elif verb in ("WRITE", "REWRITE", "RELEASE") and "FROM" in words and (r := _operand(proc, j + 1)) is not None:
             start = j + words.index("FROM") + 1
-            found.append(_Write(r, _operand(proc, start), _sent_literal(proc, start), at=f"the {verb} FROM at line {t.line}",
-                                how="moves a group to its record as characters"))
+            into = files.records(words[2]) if words[1] == "FILE" and verb != "RELEASE" else [r]   # `WRITE FILE file-name-1 FROM`
+            found += [_Write(x, _operand(proc, start), _sent_literal(proc, start), at=f"the {verb} FROM at line {t.line}",
+                             how="moves a group to its record as characters") for x in into]
         elif verb in ("READ", "RETURN") and "INTO" in words and j + 1 < len(proc):
             file = proc[j + 1].upper
             records = files.read(file)
@@ -3069,16 +3113,18 @@ class _RecordContents:
         items, width = self.named(item), self.width(item)
         sorted_records = {r for i in items if statement is not None and (area := tree.entries[tree.lineage(i)[-1]].record_area)
                           for r in self.files.records(area)}
-        reached: set[tuple[int, int | None]] = set()
-        todo: list[tuple[int, int | None]] = [(i, 0) for i in items]
+        reached: set[tuple[int, int | None, bool]] = set()
+        todo: list[tuple[int, int | None, bool]] = [(i, 0, False) for i in items]
         parts: dict[tuple[int, int], list[str]] = {}   # by where the part begins in the item and its size, the literals
         loose = ""
 
         while todo:
-            i, at = todo.pop()   # an entry, and where the item begins in it (before it, when negative), None when that is not followed
-            if (i, at) in reached:
+            # an entry, where the item begins in it (before it, when negative; None when that is not followed), and whether the entry is
+            # moved to the item, so spaces follow its last character
+            i, at, moved = todo.pop()
+            if (i, at, moved) in reached:
                 continue
-            reached.add((i, at))
+            reached.add((i, at, moved))
             puts = [(self._filled(self.initial[i], i, False), at)] if i in self.initial else []
             for y in range(len(tree.entries)):
                 if tree.entries[y].level in (66, 88) or not tree.may_overlap(i, y):
@@ -3090,7 +3136,7 @@ class _RecordContents:
                         there = there if there >= 0 else None
                     elif there + width <= 0 or sizes[y] is not None and there >= sizes[y]:
                         continue  # y holds none of the item
-                todo.append((y, there))
+                todo.append((y, there, False))
             for w in self.writes:
                 if i not in self.named(w.receiver) or i in sorted_records and w.statement not in (None, statement):
                     continue
@@ -3099,7 +3145,7 @@ class _RecordContents:
                 if w.untold:
                     return None
                 if w.sender is not None:
-                    todo.extend((s, there) for s in self.named(w.sender))
+                    todo.extend((s, there, there is not None) for s in self.named(w.sender))
                 elif w.literal is not None:
                     puts.append((self._filled(w.literal, i, True), there))
                 elif w.digits:
@@ -3113,6 +3159,8 @@ class _RecordContents:
                     loose += value
                     continue
                 part = value[max(where, 0):] if width is None else value[max(where, 0):where + width]
+                if moved and width is not None and where >= 0:
+                    part = part.ljust(width)
                 parts.setdefault((max(-where, 0), len(part)), []).append(part)
         built = None if loose else _built(parts, width)
         if built is None:
@@ -3550,6 +3598,19 @@ def _locale_comparisons(proc: list[Token]) -> list[tuple[str, frozenset[str]]]:
     return found
 
 
+def _judged_by_a_relation(read: _SequenceRead, reads: list[_SequenceRead]) -> bool:
+    """Whether `read` orders index data items and the program asks for that order twice, by an ordering relation condition and by a
+    function, so that it can judge the one by the other: the functions compare "according to the rules for simple conditions"
+    (§1989:A.2.23.4 RV1), so the two agree whatever the values are. The relation is the condition of an IF that displays nothing;
+    one that does shows the implementor's order itself."""
+    if read.sequence is not _INDEX_ORDER or not read.compared:
+        return False
+    relation = "relation" in read.what
+    others = {pair for r in reads if r.sequence is _INDEX_ORDER and ("relation" in r.what) != relation and (relation or r.silent)
+              for pair in r.compared}
+    return (read.silent or not relation) and set(read.compared) <= others
+
+
 def _judged_by_the_locale(read: _SequenceRead, comparisons: list[tuple[str, frozenset[str]]]) -> bool:
     """Whether the sequence of `read` is a locale's and the program compares what `read` compares by FUNCTION LOCALE-COMPARE in
     the same locale. Both use category LC_COLLATE of it (§2002:14.5.6 GR4, GR5, GR7), so the two agree whatever the order
@@ -3578,7 +3639,8 @@ def ordering_issues(tokens: list[Token], editions: Iterable[str] = ()) -> list[P
     literals, or those of items only literals reach (`_literal_values`, `_RecordContents`); a sequence that fixes every character
     (STANDARD-1 or STANDARD-2) settles every read of its class. No
     character's place is fixed by a sequence that is a locale's (an alphabet that IS LOCALE); a read of it is settled when
-    the program judges what it compares by FUNCTION LOCALE-COMPARE (`_judged_by_the_locale`). A THRU
+    the program judges what it compares by FUNCTION LOCALE-COMPARE (`_judged_by_the_locale`), and one of index data items when a relation and a function judge each
+    other (`_judged_by_a_relation`). A THRU
     range with no IN phrase is read by the implementor's sequence, whatever the program's is, when one of `editions`, those
     the test is accepted at, is 2002 or later (`_RANGE_IN_PROGRAM_SEQUENCE`).
     A CLASS clause's THRU range of alphanumeric literals (`_class_ranges_of_characters`) is the native character set's, which no
@@ -3617,7 +3679,7 @@ def ordering_issues(tokens: list[Token], editions: Iterable[str] = ()) -> list[P
         issues += [PortabilityIssue(t.line, t.source, "a CLASS clause's THRU range of alphanumeric literals", class_why)
                    for t in _class_ranges_of_characters(environment)]
         issues += [PortabilityIssue(r.token.line, r.token.source, r.what, r.sequence.why) for r in reads
-                   if not _judged_by_the_locale(r, comparisons)]
+                   if not _judged_by_the_locale(r, comparisons) and not _judged_by_a_relation(r, reads)]
     return issues
 
 
@@ -3656,10 +3718,10 @@ def _fixed_operand(t: Token, constants: dict[str, str]) -> str | None:
 
 
 def _characters(t: Token) -> str | None:
-    """The characters an alphanumeric or a national literal token writes, None for a hexadecimal one or another token."""
+    """The characters an alphanumeric, a national or a boolean literal token writes, None for a hexadecimal one or another token."""
     if t.kind == ALPHANUMERIC and t.text[:1] in _QUOTES:
         return _literal_value(t)
-    if t.kind == NATIONAL and t.text[1:2] in _QUOTES and t.text[:1] in "Nn":
+    if t.kind in (NATIONAL, BOOLEAN) and t.text[1:2] in _QUOTES and t.text[:1] in "NnBb":
         return t.text[2:-1].replace(t.text[1] * 2, t.text[1])
     return None
 
@@ -4036,6 +4098,16 @@ def reachable_procedure(proc: list[Token]) -> list[Token]:
         for i in range(start, stop):
             keep[i] = False
     return [t for t, k in zip(proc, keep) if k]
+
+
+def executed(tokens: list[Token]) -> list[Token]:
+    """`tokens` (a compilation group, COPY already expanded) without the statements no run can execute (`reachable_procedure`): what
+    a run may show."""
+    idle: set[int] = set()
+    for unit in source_units(tokens):
+        kept = {id(t) for t in reachable_procedure(unit.procedure)}
+        idle.update(id(t) for t in unit.procedure if id(t) not in kept)
+    return [t for t in tokens if id(t) not in idle]
 
 
 def _sentences(tokens: list[Token]) -> list[list[Token]]:

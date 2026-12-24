@@ -25,8 +25,10 @@
       *> characters for DDDD and as alphanumeric ones for CCCC, each
       *> in a sort file (SL, SX), or a file that reads what FG wrote
       *> (RG, RX), of its own. The national sequence is an alphabet
-      *> of literals that puts D before C and A. FU2 has one
-      *> description, a group: c), alphanumeric spaces.
+      *> of literals that puts D before C and A. FN has the two
+      *> descriptions of FU and holds DDDD alone, as FE does, so SL
+      *> holds no record filled otherwise. FU2 has one description,
+      *> a group: c), alphanumeric spaces.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MRGSELW.
        ENVIRONMENT DIVISION.
@@ -40,6 +42,10 @@
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT FU ASSIGN TO "mrgselwu.dat"
+               ORGANIZATION IS SEQUENTIAL.
+           SELECT FN ASSIGN TO "mrgselwn.dat"
+               ORGANIZATION IS SEQUENTIAL.
+           SELECT FE ASSIGN TO "mrgselwe.dat"
                ORGANIZATION IS SEQUENTIAL.
            SELECT FU2 ASSIGN TO "mrgselwv.dat"
                ORGANIZATION IS SEQUENTIAL.
@@ -59,6 +65,16 @@
           88 IS-NAT VALUE N"DDDD".
        01 FU-G SELECT WHEN OTHER.
           05 FU-K PIC N(4).
+       FD FN CODE-SET IS OWN-SET.
+       01 FN-N PIC N(4) SELECT WHEN FN-NAT.
+          88 FN-NAT VALUE N"DDDD".
+       01 FN-G SELECT WHEN OTHER.
+          05 FN-K PIC N(4).
+       FD FE CODE-SET IS OWN-SET.
+       01 FE-N PIC N(4) SELECT WHEN FE-NAT.
+          88 FE-NAT VALUE N"DDDD".
+       01 FE-G SELECT WHEN OTHER.
+          05 FE-K PIC N(4).
        FD FU2.
        01 FU2-R.
           05 FU2-K PIC N(4).
@@ -106,13 +122,19 @@
            WRITE FILE FU FROM W-N
            WRITE FILE FU FROM W-G
            CLOSE FU
+           OPEN OUTPUT FN
+           WRITE FN-N FROM W-N
+           CLOSE FN
+           OPEN OUTPUT FE
+           WRITE FE-N FROM W-N
+           CLOSE FE
            OPEN OUTPUT FU2
            MOVE W-2 TO FU2-R
            WRITE FU2-R
            CLOSE FU2
            DISPLAY "RELEASED, NATIONAL VIEW"
            MERGE SL ON ASCENDING KEY SL-K
-               USING FU FU2
+               USING FN FE
                OUTPUT PROCEDURE IS SHOW-SL
            DISPLAY "RELEASED, ALPHANUMERIC VIEW"
            MERGE SX ON ASCENDING KEY SX-K

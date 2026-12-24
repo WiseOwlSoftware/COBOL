@@ -154,7 +154,7 @@
       *> A5 - the complement: a LENGTH no longer than the operand, on
       *> which both readings agree and nothing may move.
            MOVE "AB" TO GN-PFX
-           MOVE "ZZ" TO GN-MID
+           MOVE "99" TO GN-MID
            START IXF KEY IS >= GN-PFX WITH LENGTH 2
                INVALID KEY DISPLAY "A5=INVALID"
            END-START
@@ -164,7 +164,7 @@
       *> A6 - no LENGTH phrase: GR17 b) falls back to data-name-1's own
       *> length, NOT to the key's.
            MOVE "AB" TO GN-PFX
-           MOVE "ZZ" TO GN-MID
+           MOVE "99" TO GN-MID
            START IXF KEY IS = GN-PFX
                INVALID KEY DISPLAY "A6=INVALID"
            END-START

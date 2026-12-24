@@ -323,7 +323,8 @@ _SCREEN_NAME = re.compile(r"(?<![^ ])<#:0*(?:[1-9]|[1-4]\d)> ([A-Z0-9][^ ]*)(?= 
 
 
 def comparison(stream: str) -> str:
-    """The comparison of a test whose program text is `stream`: RESULT_LINES where the program holds the screen format of the
+    """The comparison of a test whose program text, without the statements no run can execute (`cobol_source.executed`), is
+    `stream`: RESULT_LINES where the program holds the screen format of the
     ACCEPT or DISPLAY statement (its operand is a name of the SCREEN SECTION), since the standard display device a result line
     goes to (§2002:14.8.10.3 GR7) may then be the terminal the screen is drawn on; EXACT for every other test."""
     names: set[str] = set()
