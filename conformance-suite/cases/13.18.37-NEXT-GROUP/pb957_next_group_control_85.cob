@@ -4,7 +4,7 @@
       *>    GR-13.18.37.4-4, GR-13.18.37.4-6, GR-14.9.16.4-4,
       *>    FMT-13.18.37.2, 1985-GR-XIII.3.10.2-p10]
       *> accept: [85]
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.1-159-page, A.4.11]
       *> source-format: fixed
       *>---
       *> THE NEXT GROUP CLAUSE AT A CONTROL BREAK, ON A REPORT HEADING ALONE ON ITS PAGE, AND BEFORE A

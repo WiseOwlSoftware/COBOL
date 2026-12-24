@@ -2,6 +2,7 @@
 *> id: pb3280_report_national_numeric_item
 *> rules: [SR-13.18.60.3-7, SR-13.18.60.3-12, GR-13.18.60.4-1]
 *> accept: [2002]
+*> requires: [A.1-159]
 *> source-format: free
 *> portable: unverified
 *>---

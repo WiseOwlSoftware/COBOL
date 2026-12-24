@@ -2,7 +2,7 @@
       *> id: SR-13_18_28_3-1
       *> rules: [SR-13.18.28.3-1]
       *> accept: {from: 2023}
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> §2023:13.18.28.3 SR1 (GROUP INDICATE clause). An output test:

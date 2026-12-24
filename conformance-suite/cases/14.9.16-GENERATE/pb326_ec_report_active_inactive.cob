@@ -3,7 +3,7 @@
 *> rules: [GR-14.9.16.4-7, GR-14.9.21.4-2, GR-14.9.21.4-4,
 *>    GR-14.9.46.4-1, DOC-A.4.11-25, SR-13.8.4-p2]
 *> accept: {from: 2023}
-*> requires: [A.3-46, A.4.11, A.4.12]
+*> requires: [A.1-159, A.3-46, A.4.11, A.4.12]
 *> source-format: free
 *>---
       *> The two report-state preconditions of the RWCS verbs, both catalogued names with no raise site before

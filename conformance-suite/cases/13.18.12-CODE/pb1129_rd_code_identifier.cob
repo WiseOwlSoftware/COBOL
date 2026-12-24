@@ -6,7 +6,7 @@
 *>    2014-GR-13.18.12.3-1, 2014-GR-13.18.12.3-3, 2014-SR-13.18.12.2-2,
 *>    2014-GR-14.9.15.3-6, 2014-FMT-13.14.1, 2014-FMT-13.18.12.1]
 *> accept: {from: 2002}
-*> requires: [A.4.11]
+*> requires: [A.1-159, A.1-159-page, A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

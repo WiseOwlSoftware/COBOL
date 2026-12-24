@@ -3,7 +3,7 @@
       *> rules: [SR-13.18.54.3-8, SR-13.18.57.3-10, SR-8.4.2.2.3-2,
       *>    2014-FMT-13.18.54.1]
       *> accept: [85, 2014, 2023]
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5423 - the CONTROL clause names WS-A qualified (WS-A OF G1); the TYPE CF operand and the

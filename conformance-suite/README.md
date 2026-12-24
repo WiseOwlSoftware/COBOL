@@ -15,7 +15,7 @@ PB3160, PB4614); this folder is built slice by slice from its §13.
 | `wiseowl/options/<id>.json` | The WiseOwl compile options of a WiseOwl test, one file per test (`<id>.<step file>.json` for one build step or one `servers` file of a multi-unit test) |
 | `implementor-defined.json` | The Annex A.1 items whose values the standard enumerates, and those values |
 | `harness/generate.py` | The one reader of the test headers: refuses a malformed test (and a malformed adapter, profile or baseline), writes the suites, reports completeness |
-| `harness/requires.py` | The optional and processor-dependent elements a program text uses, at which editions each applies and by which item of the edition's text (`ANNEX`), and those a header omits (`[--edition E] [--apply]`); and the checking for exception conditions a test enables. `generate.py` refuses a test of `cases/` that does not name them (design §3.1) |
+| `harness/requires.py` | The optional and processor-dependent elements a program text uses and the form of a report file it assumes, at which editions each applies and by which item of the edition's text (`ANNEX`), and those a header omits (`[--edition E] [--apply]`); and the checking for exception conditions a test enables. `generate.py` refuses a test of `cases/` that does not name them (design §3.1) |
 | `harness/conditions-not-detected.json` | The tests that enable that checking and whose expected result needs no condition to be detected, by reason (design §3.1) |
 | `harness/run.py` | The harness: runs the suites against a compiler through its adapter and reports a verdict per test |
 | `harness/reformat.py` | Converts a free-form test (and the library text it copies) to fixed form in place, in the 1985 layout, refusing what it cannot convert with certainty: a test that must witness a row before 2002 is fixed form (kb/Work PB5754; design §3.6) |
@@ -124,6 +124,11 @@ the tests pin.
 - **An optional or processor-dependent element.** A program that uses one, also incidentally, states it in `requires` (design
   §3.1): `requires: [A.4.12]` for RESUME. The generator refuses a test that does not, and names the element;
   `python conformance-suite/harness/requires.py --apply` writes the names into the headers.
+- **A report file read back.** How the print lines stand in the file is the implementor's, so a test that opens a report file under a
+  second file description entry, or names it in `output-file`, states `A.1-159` in `requires`: the lines are text, each ended by a line
+  end. The generator refuses a test that does not. A test whose expected result depends on a form feed at the end of a page states
+  `A.1-159-page` too, which no check finds (design §3.1). Where LINE-COUNTER, PAGE-COUNTER or a USE BEFORE REPORTING procedure
+  shows the rule, use that and read no file.
 - **A second compiler's verdict.** A test that accepts at a held edition and names a row of that
   edition's catalog is in the second compiler's population (`harness/measurements.py`); at an edition of
   `measurements.WHOLE_POPULATION` (2002, 2023) the population is every test accepted or flagged there, a catalog row or not, so a 1985

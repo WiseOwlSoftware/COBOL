@@ -2,6 +2,7 @@
       *> id: 2002-GR-13_16_52_3-4
       *> rules: [2002-GR-13.16.52.3-4]
       *> accept: [2002]
+      *> requires: [A.1-159]
       *> source-format: fixed
       *>---
       *> §2002:13.16.52.3 GR4 (SUM clause). An output test: the program

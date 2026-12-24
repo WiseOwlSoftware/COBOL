@@ -4,7 +4,7 @@
       *>    2014-SR-13.18.63.2-8, 2014-GR-13.18.63.3-7,
       *>    2014-GR-13.18.63.3-8]
       *> accept: [2002, 2014]
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

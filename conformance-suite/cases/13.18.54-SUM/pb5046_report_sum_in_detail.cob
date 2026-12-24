@@ -2,7 +2,7 @@
       *> id: pb5046_report_sum_in_detail
       *> rules: [SR-13.18.54.3-4]
       *> accept: {from: 2014}
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

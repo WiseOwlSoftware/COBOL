@@ -2,7 +2,7 @@
 *> id: pb8221_report_value_literals
 *> rules: [2002-FMT-13.16.61.1, 2014-FMT-13.18.63.1, FMT-13.18.63.2]
 *> accept: {from: 2002}
-*> requires: [A.4.11]
+*> requires: [A.1-159, A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,6 +2,7 @@
       *> id: pb5573_control_name_ref_mod_2002
       *> rules: [SR-13.18.16.3-4, SR-13.18.57.3-10]
       *> accept: [2002]
+      *> requires: [A.1-159]
       *> source-format: fixed
       *> portable: unverified
       *>---

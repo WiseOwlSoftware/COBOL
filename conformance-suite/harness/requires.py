@@ -30,6 +30,13 @@ shows national characters), -42 (a key sequence that differs from the primary ke
 termination) and -45 (method resolution under parametric polymorphism, whose syntax is A.4.10). A word the program defines
 (`Case.defined`) is a name wherever it stands and no element's word.
 
+WHAT THE IMPLEMENTOR DEFINES AND A TEST ASSUMES has a name of the same kind (`ASSUMED`): `A.1-159`, the logical record structure of a
+report file, for a test that reads one back. No edition says how the print lines stand in the file, so a test that opens it under a
+second file description entry, or has the harness compare it (`output-file`), assumes a form. The claim of the name is that form,
+and a profile makes it from a measurement. The program text shows the reading back (`_reads_report_back`), so it is found and refused
+like an element's syntax. `A.1-159-page`, the form feed that ends a page, is the author's to state: many programs skip a form feed, or
+end a line at one, and depend on none, and only the expected result shows whether a form feed marks a page.
+
 A.3-46, the ability to detect a level-3 exception condition, is no phrase's: a test needs it when its expected result does.
 `checked` reads the conditions a program enables checking for, and `generate.py` refuses a cleared test that enables any of
 them, runs where the element applies, and neither names A.3-46 nor stands in `conditions-not-detected.json` under the reason
@@ -59,6 +66,8 @@ from standard_streams import ensure_utf8  # noqa: E402
 #: communications facility being that edition's one optional element (§2002:A); 2014: the lists §2014:A.3 and §2014:A.4;
 #: 2023: §2023:A.3 and §2023:A.4.
 ANNEX: dict[str, dict[str, str]] = {
+    "A.1-159": {"85": "p.XVII-92 item 73", "2002": "B.1 item 126", "2014": "A.1 item 140", "2023": "A.1 item 159"},
+    "A.1-159-page": {"85": "p.XVII-92 item 73", "2002": "B.1 item 126", "2014": "A.1 item 140", "2023": "A.1 item 159"},
     "A.3-1": {"2014": "A.3 item 1", "2023": "A.3 item 1"},
     "A.3-2": {"2014": "A.3 item 2", "2023": "A.3 item 2"},
     "A.3-3": {"2014": "A.3 item 3", "2023": "A.3 item 3"},
@@ -120,6 +129,16 @@ ANNEX: dict[str, dict[str, str]] = {
     "A.4.14": {"2014": "A.4.13", "2023": "A.4.14"},
 }
 
+#: The names whose item is the implementor's to define (§2023:A.1, §2014:A.1, §2002:B.1, §1985:p.XVII-87): name -> the form a
+#: test that names it assumes, which is what a profile's claim says of the compiler. An item whose values the standard
+#: enumerates is no such name: `implementor-defined.json` has an expected output for each (§3.3).
+READ_BACK, PAGE_MARK = "A.1-159", "A.1-159-page"
+ASSUMED: dict[str, str] = {
+    READ_BACK: "a report file is its print lines as text, each line's characters from column 1 and a line end at each line "
+               "advance, and a program reads it as a sequential file",
+    PAGE_MARK: "a page of a report file ends at a form feed",
+}
+
 #: An element the 2023 annexes do not name: its construct row (whose `optionalIn` lists the editions) -> the phrases that
 #: use it, as stream words.
 CONSTRUCTS: dict[str, tuple[str, ...]] = {
@@ -146,7 +165,7 @@ _CONSTRUCTS = [(name, re.compile(r"(?<![^ ])(?:" + "|".join(ps) + r")(?![^ ])"))
 
 
 def applies(name: str, edition: str, optional: Mapping[str, Iterable[str]]) -> bool:
-    """Is the element `name` optional or processor-dependent at `edition`? `optional` is the construct rows' `optionalIn`
+    """Is the element `name` optional, processor-dependent or (`ASSUMED`) the implementor's to define at `edition`? `optional` is the construct rows' `optionalIn`
     (`generate.optional_constructs`)."""
     return edition in ANNEX[name] if name in ANNEX else edition in optional.get(name, ())
 
@@ -154,7 +173,7 @@ def applies(name: str, edition: str, optional: Mapping[str, Iterable[str]]) -> b
 def older_names(edition: str) -> dict[str, str]:
     """Each element of the 2002 or 2014 text's own lists, by its item there (`B.3-9`, `A.3-6`, `A.4.10`), and its one name."""
     out = dict(OLDER_ONLY[edition])
-    for name, at in ANNEX.items():
+    for name, at in ((n, at) for n, at in ANNEX.items() if n not in ASSUMED):
         if where := at.get(edition):
             clause, _, items = where.partition(" item")
             out.update({f"{clause}-{n}": name for n in re.findall(r"[0-9]+", items)} if items else {clause: name})
@@ -333,10 +352,14 @@ def comparison(stream: str) -> str:
     return RESULT_LINES if any(w in ("ACCEPT", "DISPLAY") and n in names for w, n in zip(words, words[1:])) else EXACT
 
 
-def needs(stream: str, edition: str, optional: Mapping[str, Iterable[str]], defined: frozenset[str] = frozenset()) -> list[str]:
+def needs(stream: str, edition: str, optional: Mapping[str, Iterable[str]], defined: frozenset[str] = frozenset(),
+          compared: str | None = None) -> list[str]:
     """The names of the elements the program text `stream` (a test's `Case.stream`) uses that are optional or
-    processor-dependent at `edition`, in annex order. `defined` is the user-defined words the program defines."""
+    processor-dependent at `edition`, or whose form it assumes, in annex order. `defined` is the user-defined words the program
+    defines, `compared` the file the harness compares after the run (`output-file`)."""
     found = _uses(stream, defined)
+    if _reads_report_back(_words(stream), compared):
+        found.add(READ_BACK)
     if edition == "85" and not _REPORT_WRITER.search(" " + stream + " "):
         found.discard("A.4.11")   # LINAGE is the Sequential I-O module's at 85 (§1985:VII.3.7), Report Writer's from 2014 (§2014:A.4.10)
     return sorted((n for n in found if applies(n, edition, optional)), key=annex_order)
@@ -432,6 +455,58 @@ def _uses(stream: str, defined: frozenset[str]) -> set[str]:
             r"(?<![^ ])RECORD (?:CONTAINS )?<#:0> TO(?![^ ])", padded):
         found.add("A.3-43")                                       # a zero-length record (A.3 item 43)
     return found
+
+
+def _file_name(word: str) -> str:
+    """An operand of an ASSIGN clause as a file name: a literal's text (`<A:n:text>`) or the word, upper case."""
+    m = re.fullmatch(r"<A:\d+:(.*)>", word)
+    return (m.group(1) if m else word).upper()
+
+
+def _external_names(words: list[str], select: int) -> set[str]:
+    """What the ASSIGN clause of the file control entry at `select` names the physical file by, upper case: its first literal or
+    word, or for ASSIGN USING the data item and each literal the program gives it (a VALUE clause, a MOVE statement)."""
+    entry = _entry_after(words, select)
+    operands = [w for w in entry[entry.index("ASSIGN") + 1:] if w != "TO"] if "ASSIGN" in entry else []
+    if "USING" not in operands[:2]:
+        return {_file_name(w) for w in operands[:1]}
+    item = operands[operands.index("USING") + 1:][:1]
+    text = " ".join(words)
+    given = [v for w in item for v in re.findall(
+        rf"(?<![^ ])(?:MOVE (?=<A:[^ ]+ TO {re.escape(w)}(?![^ ]))|<#:\d+> {re.escape(w)} [^.]*?VALUE (?:IS )?)(<A:[^ ]+)", text)]
+    return {_file_name(w) for w in item + given}
+
+
+def _reads_report_back(words: list[str], compared: str | None = None) -> bool:
+    """Is a file the program writes as a report file (its file description entry has a REPORT clause) read as something else: opened
+    INPUT or I-O, or named in the USING phrase of a SORT or MERGE statement, under a file-name of the same physical file whose
+    entry has no REPORT clause, or compared by the harness (`compared`)? An entry goes with the nearest file control entry of its
+    file-name before it, so each program of a compilation group is read by its own."""
+    if "REPORT" not in words and "REPORTS" not in words:
+        return False
+    assigned: dict[str, set[str]] = {}                            # file-name -> its physical file, of the nearest SELECT
+    reports: set[str] = set()                                     # the physical files written as report files
+    others: dict[str, set[str]] = {}                              # file-name with no REPORT clause -> its physical files
+    read: set[str] = set()                                        # the words that name a file read
+    for i, w in enumerate(words[:-2]):
+        if w == "SELECT":
+            assigned[words[i + 2 if words[i + 1] == "OPTIONAL" else i + 1]] = _external_names(words, i)
+        elif w == "FD":
+            files = assigned.get(words[i + 1], set())
+            if {"REPORT", "REPORTS"} & set(_entry_after(words, i)):
+                reports |= files
+            else:
+                others.setdefault(words[i + 1], set()).update(files)
+        elif w == "OPEN":
+            mode = ""
+            for x in _statement(words, i):
+                mode = x if x in ("INPUT", "OUTPUT", "I-O", "EXTEND") else mode
+                if mode in ("INPUT", "I-O"):
+                    read.add(x)
+        elif w in ("SORT", "MERGE"):
+            rest = _statement(words, i)
+            read.update(rest[rest.index("USING"):rest.index("GIVING") if "GIVING" in rest else None] if "USING" in rest else ())
+    return bool(reports & {f for n in read for f in others.get(n, ())}) or (compared is not None and compared.upper() in reports)
 
 
 def checked(stream: str, defined: frozenset[str] = frozenset()) -> set[str]:
@@ -552,7 +627,10 @@ def _in_fd(words: list[str], i: int) -> bool:
 
 
 def annex_order(name: str) -> tuple[int, int, str]:
-    """A.4 modules after A.3 elements, each by its number (the annex's order), then the construct rows by name."""
+    """A.1 items, A.3 elements and A.4 modules, each by its number (the annex's order), then the construct rows by name."""
+    if name.startswith("A.1-"):
+        number, _, part = name[4:].partition("-")
+        return (1, int(number), part)
     if name.startswith("A.3-"):
         return (3, int(name[4:]), "")
     if name.startswith("A.4."):
@@ -588,7 +666,8 @@ def omitted(case: Any, optional: Mapping[str, Iterable[str]], editions: Iterable
     is placed at (accepted at or flagged at), or at those of them in `editions`; `DETECTION` is `detection_problems`'s."""
     placed = {*case.accept, *(case.flag.at if case.flag is not None else ())}
     chosen = placed if editions is None else placed & set(editions)
-    missing = {n for e in chosen for n in needs(case.stream or "", e, optional, case.defined)} - set(case.requires)
+    compared = case.output_file[0] if case.output_file is not None else None
+    missing = {n for e in chosen for n in needs(case.stream or "", e, optional, case.defined, compared)} - set(case.requires)
     return sorted(missing, key=annex_order)
 
 

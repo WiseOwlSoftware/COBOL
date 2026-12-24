@@ -2,7 +2,7 @@
       *> id: pb6024_column_past_999_accepted_85
       *> rules: [1985-GR-XIII.3.11.4-2, 1985-GR-XIII.3.2.4-2]
       *> accept: [85]
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *> output-file: {name: pb6024a.txt,
       *>    expected: pb6024_column_past_999_accepted_85.exp}

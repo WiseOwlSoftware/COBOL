@@ -2,7 +2,7 @@
       *> id: g85_f08_09
       *> rules: [1985-GR-XIII.3.17.4-3]
       *> accept: [85]
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.17.4 GR3 - a SIGN clause in a report group

@@ -2,7 +2,7 @@
       *> id: g2sum04_sum_cd_identifier_expression
       *> rules: [2002-SR-13.16.52.2-4, 2002-SR-13.16.52.2-5]
       *> accept: [2002]
-      *> requires: [communication-facility-removed-2014]
+      *> requires: [A.1-159, communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> SUM addends naming items of a record under a CD.  In 2002 the

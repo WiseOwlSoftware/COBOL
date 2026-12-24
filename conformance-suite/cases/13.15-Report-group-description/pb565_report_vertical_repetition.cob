@@ -8,7 +8,7 @@
 *>    2014-SR-13.18.64.2-1, 2014-GR-13.18.63.3-20, 2014-FMT-13.18.35.1,
 *>    2014-SR-13.18.38.2-26]
 *> accept: [2002, 2014]
-*> requires: [A.4.11]
+*> requires: [A.1-159, A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

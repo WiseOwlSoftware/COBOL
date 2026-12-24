@@ -2,7 +2,7 @@
       *> id: pb7028_printable_item_85
       *> rules: [1985-GR-III.2-p223]
       *> accept: [85]
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *> output-file: {name: pb7028prt.txt, expected: pb7028_printable_item_85.exp}
       *>---

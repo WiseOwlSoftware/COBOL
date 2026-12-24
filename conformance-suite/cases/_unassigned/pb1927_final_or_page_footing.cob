@@ -2,6 +2,7 @@
 *> id: pb1927_final_or_page_footing
 *> rules: []
 *> accept: [2002]
+*> requires: [A.1-159, A.1-159-page]
 *> source-format: free
 *> portable: unverified
 *>---

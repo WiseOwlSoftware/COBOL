@@ -3,7 +3,7 @@
       *> rules: [2002-GR-13.16.52.3-6, 2002-GR-13.16.52.3-7,
       *>    2002-GR-13.16.52.3-9]
       *> accept: [2002]
-      *> requires: [communication-facility-removed-2014]
+      *> requires: [A.1-159, communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.52.3 GR6, GR7, GR9 - SUM addends that are items of a

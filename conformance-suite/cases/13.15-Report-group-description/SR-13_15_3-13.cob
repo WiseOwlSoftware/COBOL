@@ -2,7 +2,7 @@
       *> id: SR-13_15_3-13
       *> rules: [SR-13.15.3-13, 2014-SR-13.15.2-13]
       *> accept: {from: 2014}
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> §2023:13.15.3 SR13 (Report group description entry). An output

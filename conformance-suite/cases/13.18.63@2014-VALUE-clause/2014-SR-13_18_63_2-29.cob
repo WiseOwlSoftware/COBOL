@@ -2,7 +2,7 @@
       *> id: 2014-SR-13_18_63_2-29
       *> rules: [2014-SR-13.18.63.2-29]
       *> accept: [2014]
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> §2014:13.18.63.2 SR29 (VALUE clause). An output test: the

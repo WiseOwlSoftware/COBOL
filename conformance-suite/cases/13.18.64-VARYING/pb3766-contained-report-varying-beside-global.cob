@@ -2,6 +2,7 @@
       *> id: pb3766-contained-report-varying-beside-global
       *> rules: [SR-13.18.64.3-2, GR-13.18.27.4-2]
       *> accept: [2002]
+      *> requires: [A.1-159]
       *> source-format: fixed
       *> portable: unverified
       *>---

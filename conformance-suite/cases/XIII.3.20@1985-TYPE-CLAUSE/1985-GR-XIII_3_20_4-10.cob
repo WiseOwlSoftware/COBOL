@@ -2,7 +2,7 @@
       *> id: 1985-GR-XIII_3_20_4-10
       *> rules: [1985-GR-XIII.3.20.4-10]
       *> accept: [85]
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.20.4 GR10 (THE TYPE CLAUSE). An output test: the

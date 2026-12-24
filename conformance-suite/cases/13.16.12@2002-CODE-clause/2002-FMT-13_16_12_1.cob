@@ -2,7 +2,7 @@
       *> id: 2002-FMT-13_16_12_1
       *> rules: [2002-FMT-13.16.12.1]
       *> accept: [2002]
-      *> requires: [communication-facility-removed-2014]
+      *> requires: [A.1-159, communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

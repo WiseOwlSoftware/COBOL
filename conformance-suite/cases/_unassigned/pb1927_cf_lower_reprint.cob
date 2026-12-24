@@ -2,6 +2,7 @@
 *> id: pb1927_cf_lower_reprint
 *> rules: []
 *> accept: [2002]
+*> requires: [A.1-159, A.1-159-page]
 *> source-format: free
 *> portable: unverified
 *>---

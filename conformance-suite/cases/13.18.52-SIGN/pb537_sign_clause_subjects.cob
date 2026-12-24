@@ -2,7 +2,7 @@
       *> id: pb537_sign_clause_subjects
       *> rules: [SR-13.18.52.3-1]
       *> accept: [85, 2002]
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> ISO 13.18.52.3 SR1: "The SIGN clause may be specified only for: - a numeric data or screen description
