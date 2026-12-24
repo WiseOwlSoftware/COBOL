@@ -447,6 +447,8 @@ class Result:
     verdict: str
     reason: str
     seconds: float
+    #: the manifest's digest of the program run, None for a test of no measured population (measurements.py, THE PROGRAM)
+    program: str | None = None
 
 
 @dataclass
@@ -600,7 +602,7 @@ class Run:
                 if not self.keep:
                     shutil.rmtree(work, ignore_errors=True)
         return Result(edition, entry["id"], entry.get("clause", ""), entry["expect"], verdict, reason or "",
-                      round(time.monotonic() - start, 3))
+                      round(time.monotonic() - start, 3), entry.get("program"))
 
     def accept(self, edition: str, entry: dict[str, Any], work: Path) -> tuple[str, str]:
         source, program = self.stage(entry, work)
@@ -798,7 +800,8 @@ def write_results(out: Path, run: Run, results: list[Result], found: dict[str, l
         "editions": list(by_edition), "totals": by_edition, "clauses": by_clause,
         "changes": {k: v for k, v in found.items() if k != "red"}, "red": found["red"],
         "tests": [{"edition": r.edition, "id": r.test_id, "clause": r.clause, "expect": r.expect,
-                   "verdict": r.verdict, "reason": r.reason, "seconds": r.seconds} for r in results],
+                   "verdict": r.verdict, "reason": r.reason, "seconds": r.seconds,
+                   **({"program": r.program} if r.program else {})} for r in results],
     }
     (out / "results.json").write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8", newline="\n")
     tree = junit(run.adapter.compiler, results)

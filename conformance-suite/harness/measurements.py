@@ -12,6 +12,7 @@ and NO VERDICT its BUCKET and CAUSE, one file per test (config.py, ONE FILE PER 
     <edition>/<test id>.json   {"verdict": PASS | FAIL | NOT APPLICABLE | NO VERDICT, "bucket", "cause"[, "citation"]}
                                (run.py's vocabulary, config.VERDICTS; the bucket and cause of a FAIL or NO VERDICT only)
                                [, "defects": ["PB<number>", ...]]: the kb/Work `upstream` notes the failure shows
+                               , "program": the digest of the program the verdict is of (THE PROGRAM, below)
                                [, "versions", "judged"]: the same test on the compiler's other versions (below)
     record.json                {"version": the compiler's version line, "complete": the editions whose record is complete,
                                "owed": {edition: the most failures it may hold with no cause or no link}
@@ -36,26 +37,35 @@ cause, or with one of the two causes and no link, is OWED (`owed`): each edition
 
 THE OTHER VERSIONS. The record's `version` is the one every change is measured on (3.2.0, the release every machine installs).
 Another version of the same compiler (`3.3-dev r5751`, `4.0-early-dev r<revision>`: the name the
-compiler prints and the revision it does not) is measured beside it in the same files, by one
-command, `measure_version.py`, which ends in `record --as VERSION`:
+compiler prints and the revision it does not) is measured beside it in the same files, by the same command, `bring_current.py`
+(`--version V` for one the header does not name yet), and through the same function, `record`:
 
-    {"verdict": "FAIL", "bucket": B, "cause": ..., "defects": [...],          the record's version, as above
+    {"verdict": "FAIL", "bucket": B, "cause": ..., "defects": [...], "program": P,   the record's version, as above
      "versions": {"3.3-dev r5751": {"verdict": "FAIL", "bucket": B},         the same failure: judged once, above
                   "4.0-early-dev r5800": {"verdict": "FAIL", "bucket": B2}},       another failure
      "judged": {B2: {"cause": ..., "citation": ..., "defects": [...]}}}      its judgement, once for every version that shows it
 
-A judgement belongs to a test and a BUCKET, so versions that fail alike share it, and a version that joins later finds it made.
-A test with no entry for a version was not measured on it: the record of another version is not held complete, and
-`bring_current.py` drops the entries of a test whose program changed (`record --replaced`).
+A judgement belongs to a test and a BUCKET, so versions that fail alike share it, a version that joins later finds it made, and it
+stands when the test is measured again and fails in the same bucket, whatever changed in between.
+
+THE PROGRAM. A verdict is of the program that ran, and its entry says which: `program` is the digest of what a run of the test
+at the edition depends on (`generate.program_digest`: the program text without its header, its files, input and expected output),
+which the manifest gives `run.py`, `run.py` its results and `record` the file. An entry of another version states its own only
+when it is not the one the record's own version ran (null: not known). So a merge, a rename or an edit needs no history to be
+judged: a verdict whose digest is not the test's is of another program, and a host with no compiler can say so.
+
+WHAT IS OWED (`owed_runs`) is one rule for every version the header names: a verdict of each test of a population the version is
+`complete` at, of the test's program as it stands, that agrees with the profile on whether the test applies. `generate.py --check`
+refuses the tree while one is owed, and `bring_current.py` measures exactly those and keeps every other.
 
 A VERSION IS IN ONE OF TWO STATES AT AN EDITION, and the header says which. While its first measurement there is not finished
 (the edition is not in the version's `complete`), a part that measures more tests adds what they owe to the version's count.
-The measurement is complete once every test the record holds at the edition has a result of the version (`record --as` then
-names the edition in `complete`, and no later run takes it out), and from then on the count may only fall, like the record's own.
+The measurement is complete once every test of the population has a result of the version (`record` then names the edition in
+`complete`, and no later run takes it out), and from then on the count may only fall. The record's own version is no exception.
 
 A VERDICT AND THE PROFILE. Whether a test applies to the compiler is read from the test's header and the compiler's profile
-(run.py), not from the compiler, so a changed `requires` or claim makes a recorded verdict wrong without any run. `misapplied`
-names each such test: `run.py --compiler <c> --population --test ...` and `record` settle it.
+(run.py), not from the compiler, so a changed `requires` or claim makes a recorded verdict wrong without any run: such a test is
+owed one too.
 
 WISEOWL'S OWN FAILURES are the same mechanism with one difference (DESIGN-conformance-suite.md §5, §8, kb/Work PB7194):
 `measurements/wiseowl/<edition>/<test id>.json` exists only for a test WiseOwl FAILs or has NO VERDICT on (a test it passes has
@@ -75,8 +85,7 @@ This is not `baselines/<compiler>/`: a baseline names only tests the edition's S
 `config.check_tree`), and the measurement covers the tests Stage 2 has yet to clear. `record` also writes the cleared
 tests' verdicts into the baseline, so the regression net starts from them. `check_tree` is the generator's refusal of a
 measurement's shape: a verdict outside the vocabulary, a failure with no bucket, a cause outside the three, an edition with
-no population. A record naming a test of no population (`stale_records`) and a test of a complete edition with no verdict
-(`unrecorded_verdicts`) are reported instead: the tree is RED but the suites are written, so `run.py` can measure them.
+no population. A record naming a test of no population (`stale_records`) and a verdict owed (`owed_runs`) are reported instead: the tree is RED but the suites are written, so `run.py` can measure them.
 """
 from __future__ import annotations
 
@@ -126,16 +135,20 @@ FAILURE_KINDS = ("refused-legal: ", "output-differs: ", "accepted-must-reject: "
 #: record is complete. `record` writes it only when either changes, so a slice that records a test leaves it as it is.
 HEADER = "record.json"
 #: An edition named in `complete` is the edition's claim, written by `record` the first time the record covers the whole
-#: population: from then on a test of that population with no recorded verdict leaves the tree RED (`unrecorded_verdicts`,
+#: population: from then on a test of that population with no recorded verdict leaves the tree RED (`owed_runs`,
 #: reported like a stale record, so the suites are still written for `run.py` to measure it), and no test lands
 #: unmeasured. `record` keeps it; it is never written by hand.
 COMPLETE = "complete"
 #: The header's `{edition: count}`: the most OWED failures (`owed`) an edition's record may hold. An edition it does not name
-#: may hold none. The first `record` of an edition writes its count, and `owed --lower` lowers it; nothing raises it.
+#: may hold none. The first measurement of an edition writes its count, and `owed --lower` lowers it; nothing raises it.
 OWED = "owed"
 #: The other versions of the compiler (the module docstring): in the header, each one's state and counts; in a test's file, each
 #: one's verdict and bucket, with the judgements of the buckets the record's own version does not have in `JUDGED`.
 VERSIONS, JUDGED = "versions", "judged"
+#: An entry's digest of the program its verdict is of (the module docstring), and in `load`'s shape an edition's `{test: digest}`.
+PROGRAM, PROGRAMS = "program", "programs"
+#: The command that measures what is owed: every report of an owed run names it.
+REMEDY = "python conformance-suite/harness/bring_current.py --scratch DIR"
 HEADER_FIELDS = frozenset({"version", COMPLETE, OWED, VERSIONS})
 #: How another version is named: a release, or a development line by its revision, so that a name says one build.
 VERSION_NAME = re.compile(r"\A\d+\.\d+(?:\.\d+|(?:-early)?-dev r\d+)\Z")
@@ -242,28 +255,39 @@ def bucket_of(result: dict[str, Any], own: bool = False) -> str:
     raise ValueError(f"{result['id']}: a FAIL of no known kind: {reason!r}")
 
 
-def record_results(results: Iterable[dict[str, Any]], previous: dict[str, Any] | None, own: bool = False,
-                   others: Iterable[dict[str, Any]] = ()) -> dict[str, Any]:
-    """The `{verdicts, failures}` of one edition from run.py's `tests` entries; an adjudicated cause of an earlier
-    record, with its citation and links, is kept for a test whose bucket is the same, and taken from another version's record
-    of the edition (`others`) that holds the test in that bucket."""
+def judgements(records: Iterable[dict[str, Any]]) -> dict[str, dict[str, dict[str, Any]]]:
+    """`{test: {bucket: the failure as judged}}` over the `records` of one edition: a judgement belongs to a test and a bucket,
+    whichever version showed it, and one with a cause stands before one still `unclassified`."""
+    out: dict[str, dict[str, dict[str, Any]]] = {}
+    for body in records:
+        for t, f in body.get("failures", {}).items():
+            by = out.setdefault(t, {})
+            if f["bucket"] not in by or by[f["bucket"]]["cause"] == UNCLASSIFIED:
+                by[f["bucket"]] = f
+    return out
+
+
+def record_results(results: Iterable[dict[str, Any]], judged: Mapping[str, Mapping[str, dict[str, Any]]],
+                   own: bool = False) -> dict[str, Any]:
+    """The `{verdicts, failures, programs}` of one edition from run.py's `tests` entries; a failure already `judged`
+    (`judgements`) for its test in the same bucket keeps its cause, citation and links."""
     verdicts: dict[str, str] = {}
-    failures: dict[str, dict[str, str]] = {}
-    held = [body.get("failures", {}) for body in (previous or {}, *others)]
+    failures: dict[str, dict[str, Any]] = {}
+    programs: dict[str, str | None] = {}
     for r in results:
-        verdicts[r["id"]] = r["verdict"]
+        verdicts[r["id"]], programs[r["id"]] = r["verdict"], r.get(PROGRAM)
         if r["verdict"] in FAILED:
             bucket = bucket_of(r, own)
-            kept = next((f for old in held if (f := old.get(r["id"])) and f["bucket"] == bucket), None)
-            failures[r["id"]] = dict(kept) if kept else {"bucket": bucket, "cause": UNCLASSIFIED}
-    return {"verdicts": dict(sorted(verdicts.items())), "failures": dict(sorted(failures.items()))}
+            failures[r["id"]] = dict(judged.get(r["id"], {}).get(bucket) or {"bucket": bucket, "cause": UNCLASSIFIED})
+    return {"verdicts": verdicts, "failures": failures, PROGRAMS: programs}
 
 
 # ── reading and checking ─────────────────────────────────────────────────────────────────────────────────────────────
 
 def load(root: Path, compiler: str) -> tuple[dict[str, Any] | None, list[tuple[str, str]]]:
     """`compiler`'s measurement under the suite `root` as `{"version": ..., "editions": {edition: {"verdicts": {test:
-    verdict}, "failures": {test: {bucket, cause[, citation][, defects]}}, "owed": its stored count[, "complete": True]}},
+    verdict}, "failures": {test: {bucket, cause[, citation][, defects]}}, "programs": {test: digest, or None when the entry
+    names none}, "owed": its stored count[, "complete": True]}},
     "versions": {another version: its editions in that shape}}`, a failure of another version holding the judgement it shares,
     and its problems, each `(its path relative to root, what is wrong)`; a missing measurement is none (None) and no problem."""
     if compiler in FAILURES_ONLY:
@@ -296,7 +320,7 @@ def load(root: Path, compiler: str) -> tuple[dict[str, Any] | None, list[tuple[s
                                             f"the editions whose first measurement is finished, and {OWED}, its counts"))
         header = {"version": "", COMPLETE: []}
     ceilings = header.get(OWED, {})
-    others: dict[str, Any] = {v: {e: {"verdicts": {}, "failures": {}, OWED: n, **({COMPLETE: True} if e in h[COMPLETE] else {})}
+    others: dict[str, Any] = {v: {e: {"verdicts": {}, "failures": {}, PROGRAMS: {}, OWED: n, **({COMPLETE: True} if e in h[COMPLETE] else {})}
                                   for e, n in h[OWED].items()} for v, h in header.get(VERSIONS, {}).items()}
     problems += [(f"{rel}/{HEADER}", f"{key} names {e}, of which the record holds no test")
                  for key in (COMPLETE, OWED) for e in header.get(key, ()) if e not in record]
@@ -304,13 +328,17 @@ def load(root: Path, compiler: str) -> tuple[dict[str, Any] | None, list[tuple[s
     for edition, entries in record.items():
         verdicts: dict[str, str] = {}
         failures: dict[str, dict[str, Any]] = {}
+        programs: dict[str, str | None] = {}
         for t, entry in entries.items():
             where = f"{rel}/{edition}/{config.sidecar_name(t)}"
-            if not isinstance(entry, dict) or "verdict" not in entry or set(entry) - {"verdict", *FAILURE_FIELDS, VERSIONS, JUDGED}:
-                problems.append((where, "an entry holds its verdict and, for a FAIL or NO VERDICT, its bucket, cause and, "
-                                        f"for a fault of the compiler, citation and {DEFECTS}"))
+            if (not isinstance(entry, dict) or "verdict" not in entry
+                    or set(entry) - {"verdict", PROGRAM, *FAILURE_FIELDS, VERSIONS, JUDGED}
+                    or not isinstance(entry.get(PROGRAM), str | None)):
+                problems.append((where, f"an entry holds its verdict, its {PROGRAM}'s digest and, for a FAIL or NO VERDICT, its "
+                                        f"bucket, cause and, for a fault of the compiler, citation and {DEFECTS}"))
                 continue
             verdicts[t] = v = entry["verdict"]
+            programs[t] = entry.get(PROGRAM)
             failure = {k: entry[k] for k in FAILURE_FIELDS if k in entry}
             if v not in config.VERDICTS:
                 problems.append((where, f"{v!r} is not one of {', '.join(config.VERDICTS)}"))
@@ -326,7 +354,7 @@ def load(root: Path, compiler: str) -> tuple[dict[str, Any] | None, list[tuple[s
             failures[t] = failure
             if why := failure_problem(edition, failure):
                 problems.append((where, why))
-        editions[edition] = {"verdicts": verdicts, "failures": failures, OWED: ceilings.get(edition, 0),
+        editions[edition] = {"verdicts": verdicts, "failures": failures, PROGRAMS: programs, OWED: ceilings.get(edition, 0),
                              **({COMPLETE: True} if edition in header[COMPLETE] else {})}
     return (None if problems else {"version": header["version"], "editions": editions, VERSIONS: others}), problems
 
@@ -343,10 +371,13 @@ def read_versions(edition: str, test: str, entry: dict[str, Any], others: dict[s
         body = others.get(version, {}).get(edition)
         if body is None:
             out.append(f"{version} is no version the header counts the failures of at {edition}")
-        elif e.get("verdict") not in config.VERDICTS or set(e) != ({"verdict", "bucket"} if e["verdict"] in FAILED else {"verdict"}):
-            out.append(f"{version}: an entry holds its verdict and, for a FAIL or NO VERDICT, its bucket")
+        elif (e.get("verdict") not in config.VERDICTS or not isinstance(e.get(PROGRAM), str | None)
+              or set(e) - {PROGRAM} != ({"verdict", "bucket"} if e["verdict"] in FAILED else {"verdict"})):
+            out.append(f"{version}: an entry holds its verdict, for a FAIL or NO VERDICT its bucket, and its {PROGRAM}'s digest when "
+                       f"that is not the record's own")
         else:
             body["verdicts"][test] = e["verdict"]
+            body[PROGRAMS][test] = e.get(PROGRAM, entry.get(PROGRAM))
             if e["verdict"] not in FAILED:
                 continue
             used.add(e["bucket"])
@@ -437,14 +468,16 @@ def test_entry(raw: dict[str, Any], edition: str, test: str) -> dict[str, Any]:
     judgements of the buckets only those have."""
     body = raw["editions"][edition]
     own = body["failures"].get(test)
-    entry = entry_of(body["verdicts"][test], own)
+    program = body.get(PROGRAMS, {}).get(test)
+    entry = {**entry_of(body["verdicts"][test], own), **({PROGRAM: program} if program is not None else {})}
     judged: dict[str, Any] = {}
     said: dict[str, Any] = {}
     for version, editions in sorted(raw.get(VERSIONS, {}).items()):
         other = editions.get(edition, {"verdicts": {}})
         if test in other["verdicts"]:
             failure = other["failures"].get(test)
-            said[version] = entry_of(other["verdicts"][test], failure, ("bucket",))
+            theirs = other.get(PROGRAMS, {}).get(test)
+            said[version] = {**entry_of(other["verdicts"][test], failure, ("bucket",)), **({PROGRAM: theirs} if theirs != program else {})}
             if failure and failure["bucket"] != (own or {}).get("bucket"):
                 judged[failure["bucket"]] = {k: failure[k] for k in FAILURE_FIELDS[1:] if k in failure}
     return {**entry, **({VERSIONS: said} if said else {}), **({JUDGED: dict(sorted(judged.items()))} if judged else {})}
@@ -507,8 +540,7 @@ def check_tree(measured: Measured, populations: dict[str, set[str]],
                failure_eds: frozenset[str] = frozenset()) -> list[tuple[str, str]]:
     """Every problem of every measurement (`load_all`), as `(relative path, message)`: its shape and an edition with no
     population (`populations`: edition -> the ids of that edition's population; for a failures-only compiler
-    `failure_eds`, `failure_editions`). A test no population holds any more is `stale_records`, and a test of a complete
-    edition with no verdict is `unrecorded_verdicts`."""
+    `failure_eds`, `failure_editions`). A test no population holds any more is `stale_records`, and a verdict owed is `owed_runs`."""
     out: list[tuple[str, str]] = []
     for compiler, (raw, problems) in measured.items():
         out += problems
@@ -518,46 +550,60 @@ def check_tree(measured: Measured, populations: dict[str, set[str]],
     return out
 
 
-def unrecorded_verdicts(measured: Measured, populations: dict[str, set[str]]) -> list[tuple[str, str]]:
-    """Every test of a population whose edition's record is complete and that has no recorded verdict, as `(the path of the
-    file it lacks, message)`: a test added after the record covered the population is measured before it lands, by `run.py
-    --compiler <c>` and `measurements.py record`. Like a stale record it leaves the tree RED and the suites written, because
-    `run.py` needs the new test's suite to measure it."""
-    out: list[tuple[str, str]] = []
+def named(raw: dict[str, Any], version: str) -> str:
+    """How a version of `bodies` is called: the record's own (the empty string) by the last word of its version line."""
+    return version or raw["version"].rpartition(" ")[2]
+
+
+#: `{compiler: {(the version, as `bodies` names it, the edition): {test: why it owes a run}}}` (`owed_runs`).
+Owed = dict[str, dict[tuple[str, str], dict[str, str]]]
+
+
+def owed_runs(measured: Measured, programs: dict[str, dict[str, str]], profiles: dict[str, config.Profile],
+              names: dict[str, Mapping[str, str]], entries: dict[str, list[dict[str, Any]]]) -> Owed:
+    """The runs each compiler that records every verdict owes on each version its header names (the module docstring, WHAT IS OWED):
+    a test of a population the version is complete at with no verdict, one whose verdict is of another program than the test's
+    (`programs`: edition -> test -> digest, the tests being the edition's population), and one whose verdict disagrees with the
+    compiler's profile and its adapter's `implementor-names` (`names`) on whether the test applies (`config.Profile.declines`,
+    asked of `entries`, `generate.applicability` of the tests judged at each edition; a flagged test is NOT APPLICABLE too where
+    its control did not compile, which only the run knows)."""
+    out: Owed = {}
     for compiler, (raw, _) in measured.items():
-        for edition, body in ((raw or {}).get("editions") or {}).items():
-            if compiler not in FAILURES_ONLY and edition in populations and body.get(COMPLETE):
-                out += [(f"{DIRECTORY}/{compiler}/{edition}/{config.sidecar_name(t)}",
-                         f"{edition} {t}: no recorded verdict, and the {edition} record is complete: run the test with "
-                         f"`run.py --compiler {compiler}` and `measurements.py record` (§5, kb/Work PB7025)")
-                        for t in sorted(populations[edition] - set(body["verdicts"]))]
+        if compiler in FAILURES_ONLY:
+            continue
+        for version, edition, body in bodies(raw):
+            verdicts, ran, now = body["verdicts"], body.get(PROGRAMS, {}), programs.get(edition, {})
+            why = {t: "no recorded verdict" for t in now if t not in verdicts} if body.get(COMPLETE) else {}
+            why |= {t: "a verdict of another program" if ran.get(t) else "a verdict that names no program"
+                    for t, program in now.items() if t in verdicts and ran.get(t) != program}
+            if compiler in profiles:
+                profile = profiles[compiler].at(version)
+                for entry in entries.get(edition, ()):
+                    verdict = verdicts.get(entry["id"])
+                    if verdict is None or entry["id"] in why or (verdict == "NOT APPLICABLE" and entry["flagged"]):
+                        continue
+                    declined = profile.declines(edition, entry, names.get(compiler, {}))
+                    if (verdict == "NOT APPLICABLE") != (declined is not None):
+                        why[entry["id"]] = f"recorded {verdict}, and {declined or 'the test applies to the compiler'}"
+            if why:
+                out.setdefault(compiler, {})[version, edition] = why
     return out
 
 
-def misapplied(measured: Measured, profiles: dict[str, config.Profile], names: dict[str, Mapping[str, str]],
-               entries: dict[str, list[dict[str, Any]]]) -> list[tuple[str, str]]:
-    """Every recorded verdict that disagrees with the test, the compiler's profile and its adapter's `implementor-names`
-    (`names`) on whether the test applies (`config.Profile.declines`), as `(the test's file, message)`: one of them changed
-    after the run. `entries` is
-    the tests of `cases/` judged at each edition (`generate.applicability`). A flagged test is NOT APPLICABLE too where its control
-    did not compile, which only the run knows. Like a stale record it leaves the tree RED and the suites written, because `run.py`
-    settles it."""
+def owed_reports(measured: Measured, owed_by: Owed) -> list[tuple[str, str]]:
+    """Each test that owes a run (`owed_runs`), as `(its file, message)`: why, which versions owe it, and the command that measures
+    it. Like a stale record it leaves the tree RED and the suites written, because the run needs the test's suite."""
     out: list[tuple[str, str]] = []
-    for compiler, (raw, _) in measured.items():
-        if compiler in FAILURES_ONLY or compiler not in profiles:
-            continue
-        for version, edition, body in bodies(raw):
-            profile = profiles[compiler].at(version or "")
-            for entry in entries.get(edition, ()):
-                verdict = body["verdicts"].get(entry["id"])
-                why = profile.declines(edition, entry, names.get(compiler, {}))
-                if verdict == "NOT APPLICABLE" and entry["flagged"]:
-                    continue
-                if verdict is not None and (verdict == "NOT APPLICABLE") != (why is not None):
-                    out.append((f"{DIRECTORY}/{compiler}/{edition}/{config.sidecar_name(entry['id'])}",
-                                f"{f'{version} at ' if version else ''}{edition} {entry['id']}: recorded {verdict}, and "
-                                f"{why or 'the test applies to the compiler'}: run it with `run.py --compiler {compiler} "
-                                f"--population` and record it (`measurements.py record`)"))
+    for compiler, by in owed_by.items():
+        raw = measured[compiler][0]
+        assert raw is not None   # `owed_runs` names only a compiler whose record loaded
+        tests: dict[tuple[str, str], dict[str, list[str]]] = {}
+        for (version, edition), why in by.items():
+            for t, reason in why.items():
+                tests.setdefault((edition, t), {}).setdefault(reason, []).append(named(raw, version))
+        out += [(f"{DIRECTORY}/{compiler}/{edition}/{config.sidecar_name(t)}",
+                 f"{edition} {t}: " + "; ".join(f"{why} ({compiler} {', '.join(versions)})" for why, versions in reasons.items())
+                 + f": `{REMEDY}` measures it (§5)") for (edition, t), reasons in sorted(tests.items())]
     return out
 
 
@@ -775,7 +821,7 @@ def record_failures(root: Path, compiler: str, edition: str, results_files: list
         raise ValueError("; ".join(f"{where}: {why}" for where, why in problems))
     editions = dict((previous or {}).get("editions", {}))
     prior = editions.get(edition) or {"verdicts": {}, "failures": {}}
-    fresh = record_results(merged.values(), prior, own=True)
+    fresh = record_results(merged.values(), judgements([prior]), own=True)
     body = {key: dict(sorted({**{t: v for t, v in prior[key].items() if t not in merged and t in population_ids},
                               **fresh[key]}.items())) for key in ("verdicts", "failures")}
     body["verdicts"] = {t: v for t, v in body["verdicts"].items() if v in FAILED}
@@ -811,72 +857,73 @@ def verify(root: Path, compiler: str, edition: str, results_files: list[Path],
     return out, len(merged)
 
 
-def record(root: Path, compiler: str, edition: str, version: str, results_files: list[Path],
-           population_ids: set[str], suite: set[str], replaced: bool = False) -> tuple[dict[str, Any], int, int]:
-    """Write the measurement of `edition` from the population's results in run.py's results files (`select`; a test no
-    file holds keeps its recorded verdict while it is in the population), and the verdicts of the tests the edition's `suite` holds
-    (`generate.suite_ids`, the rule the check asks a baseline by) into the compiler's baseline, from which an entry for a test
-    the suite no longer holds (one withdrawn at the edition) is dropped; return the edition's record, the number of baseline verdicts written and the number of results
-    outside the population that were set aside. `replaced` says the tests' programs changed: what another version measured was
-    the program they replaced, so those tests count as not measured on it."""
-    merged, aside = select(results_files, edition, population_ids)
-    previous, problems = load(root, compiler)
+def record(root: Path, compiler: str, runs: Mapping[tuple[str, str], list[Path]], populations: Mapping[str, set[str]],
+           suites: Mapping[str, set[str]], line: str | None = None) -> dict[tuple[str, str], int]:
+    """Write what each run measured, `{(version, edition): run.py's results files}` (`select`; the record's own version is the
+    empty string or its name), and return for each the results set aside. One rule for every version: a run replaces the verdicts
+    of the tests it covers and keeps the others', a failure in a bucket judged for its test on any version before these runs keeps
+    the judgement, and until the first measurement of an edition is complete what its new tests owe joins the count, which nothing
+    raises after that. Another version's result of a test the record's own has none of is set aside, for the file is the
+    record's. `line` is the own version's line, needed for the first record.
+
+    Then each edition of `populations` drops what left it, is complete for each version that covers it, and has the verdicts of
+    the tests its suite holds (`suites`, `generate.suite_ids`) in the compiler's baseline, which loses the tests that left the suite."""
+    raw, problems = load(root, compiler)
     if problems:
         raise ValueError("; ".join(f"{where}: {why}" for where, why in problems))
-    editions = dict((previous or {}).get("editions", {}))
-    prior = editions.get(edition) or {"verdicts": {}, "failures": {}}
-    others = (previous or {}).get(VERSIONS, {})
-    fresh = record_results(merged.values(), prior, others=[eds[edition] for eds in others.values() if edition in eds])
-    for eds in others.values():
-        for part in ("verdicts", "failures"):
-            if edition in eds:
-                eds[edition][part] = {t: x for t, x in eds[edition][part].items() if t in population_ids and not (replaced and t in merged)}
-    # A run of some tests re-measures those and keeps the others' recorded verdicts (a test that left the population
-    # goes), so a re-measure of the tests a clearing rewrote needs no run of the whole population.
-    body = {key: dict(sorted({**{t: v for t, v in prior[key].items() if t not in merged and t in population_ids},
-                              **fresh[key]}.items())) for key in ("verdicts", "failures")}
-    if prior.get(COMPLETE) or population_ids <= set(body["verdicts"]):
-        body[COMPLETE] = True
-    # the first measurement of an edition is what its count starts from; a later one never raises it
-    body[OWED] = prior.get(OWED, sum(map(len, owed(body))))
-    editions[edition] = body
-    write(root, compiler, version, editions, others)
+    raw = raw or {"version": "", "editions": {}, VERSIONS: {}}
+    raw["version"] = line or raw["version"]
+    if not raw["version"]:
+        raise ValueError(f"{compiler} has no record yet: its first one needs the compiler's version line")
+    own = ("", named(raw, ""))
+    judged = {e: judgements([body for _, at, body in bodies(raw) if at == e]) for _, e in runs}
+    asides: dict[tuple[str, str], int] = {}
+    for (version, edition), files in sorted(runs.items(), key=lambda run: run[0][0] not in own):
+        editions, ids = raw["editions"], set(populations[edition])
+        if version not in own:
+            if not VERSION_NAME.match(version):
+                raise ValueError(f"{version!r} names no one build: a release (`3.3.0`) or a development line with its revision (`3.3-dev r5751`)")
+            if edition not in editions:
+                raise ValueError(f"{compiler} has no record at {edition} for another version to stand beside")
+            ids &= set(editions[edition]["verdicts"])
+            editions = raw[VERSIONS].setdefault(version, {})
+        merged, asides[version, edition] = select(files, edition, ids)
+        if unnamed := sorted(t for t, r in merged.items() if not r.get(PROGRAM)):
+            raise ValueError(f"the results name no program for {', '.join(unnamed[:5])}: run them again from suites of this tree")
+        body = editions.setdefault(edition, {"verdicts": {}, "failures": {}, PROGRAMS: {}, OWED: 0})
+        new = set() if body.get(COMPLETE) else set(merged) - set(body["verdicts"])
+        fresh = record_results(merged.values(), judged[edition])
+        for part in ("verdicts", "failures", PROGRAMS):
+            body[part] = {**{t: x for t, x in body[part].items() if t not in merged}, **fresh[part]}
+        body[OWED] += sum(t in new for tests in owed(body) for t in tests)
+    for _, edition, body in bodies(raw):
+        if edition in populations:
+            for part in ("verdicts", "failures", PROGRAMS):
+                body[part] = {t: x for t, x in sorted(body[part].items()) if t in populations[edition]}
+            if populations[edition] <= set(body["verdicts"]):
+                body[COMPLETE] = True
+    write(root, compiler, raw["version"], raw["editions"], raw[VERSIONS])
     baseline, problems = config.load_baseline(root, compiler)
     if problems:
         raise ValueError("; ".join(problems))
     verdicts = {e: dict(t) for e, t in (baseline or {}).items()}
-    cleared = {t: v for t, v in body["verdicts"].items() if t in suite}
-    verdicts[edition] = {**{t: v for t, v in verdicts.get(edition, {}).items() if t in suite}, **cleared}
+    for edition in suites.keys() & raw["editions"].keys():
+        held = {**verdicts.get(edition, {}), **raw["editions"][edition]["verdicts"]}
+        verdicts[edition] = {t: v for t, v in held.items() if t in suites[edition]}
     config.write_baseline(root, compiler, verdicts)
-    return body, len(cleared), aside
+    return asides
 
 
-def record_version(root: Path, compiler: str, edition: str, version: str, results_files: list[Path]) -> tuple[dict[str, Any], int]:
-    """Write what another `version` of `compiler` measured at `edition` (run.py's results files) beside the record's own version
-    (the module docstring), for the tests the record holds there: the edition's record of that version, and how many results were
-    set aside. A failure in a bucket already judged for its test, on any version, arrives judged. A run of some tests keeps the
-    others' entries, so a version is measured in parts; until its first measurement of the edition is complete each part adds
-    what its tests owe to the count, and after that nothing does."""
-    raw = readable(root, compiler)
-    if not VERSION_NAME.match(version):
-        raise ValueError(f"{version!r} names no one build: a release (`3.3.0`) or a development line with its revision (`3.3-dev r5751`)")
-    if version in raw["version"].split():
-        raise ValueError(f"{version} is the version the record is of: record it without --as")
-    if edition not in raw["editions"]:
-        raise ValueError(f"{compiler} has no record at {edition} for another version to stand beside")
-    base = raw["editions"][edition]
-    merged, aside = select(results_files, edition, set(base["verdicts"]))
-    versions = raw[VERSIONS]
-    prior = versions.setdefault(version, {}).get(edition) or {"verdicts": {}, "failures": {}}
-    fresh = record_results(merged.values(), prior, others=[base, *(eds[edition] for v, eds in versions.items() if v != version and edition in eds)])
-    body = {key: {**{t: x for t, x in prior[key].items() if t not in merged}, **fresh[key]} for key in ("verdicts", "failures")}
-    new = set() if prior.get(COMPLETE) else {t for t in merged if t not in prior["verdicts"]}
-    body[OWED] = prior.get(OWED, 0) + sum(t in new for tests in owed(body) for t in tests)
-    if prior.get(COMPLETE) or set(base["verdicts"]) <= set(body["verdicts"]):
-        body[COMPLETE] = True
-    versions[version][edition] = body
-    write(root, compiler, raw["version"], raw["editions"], versions)
-    return body, aside
+def recorded_line(raw: dict[str, Any], compiler: str, version: str, edition: str) -> str:
+    """What the record of one version at one edition holds, as `record` and `bring_current.py` report it."""
+    body = next(b for v, e, b in bodies(raw) if e == edition and named(raw, v) == named(raw, version))
+    unclassified, unlinked = owed(body)
+    over = len(unclassified) + len(unlinked) > body[OWED]
+    return (f"{VERDICT}RECORDED — {compiler} {named(raw, version)} at {edition}: {len(body['verdicts'])} tests ("
+            + " · ".join(f"{v} {sum(x == v for x in body['verdicts'].values())}" for v in config.VERDICTS)
+            + f"), {len(unclassified)} failure(s) with no cause and {len(unlinked)} with no link of {body[OWED]} allowed"
+            + (": judge the new ones (`measurements.py judge`)" if over else "")
+            + f"; the first measurement {'complete' if body.get(COMPLETE) else 'not complete'} ===")
 
 
 def lower(root: Path, compiler: str) -> dict[str, tuple[int, int]]:
@@ -978,12 +1025,10 @@ def main(argv: list[str]) -> int:
     rec = sub.add_parser("record", help="record a run's results as the edition's measurement")
     rec.add_argument("--compiler", required=True)
     rec.add_argument("--edition", required=True)
-    rec.add_argument("--version", help="the compiler's version line, as `cobc --version` prints it (a failures-only compiler "
-                                       "records none)")
+    rec.add_argument("--version", help="the compiler's version line, as `cobc --version` prints it, of the version the record is of "
+                                       "(a failures-only compiler records none)")
     rec.add_argument("--as", dest="other", metavar="VERSION",
                      help="the results are another version's of the compiler, recorded beside the record's own (`3.3-dev r5751`)")
-    rec.add_argument("--replaced", action="store_true",
-                     help="the tests' programs changed, so what the other versions measured of them is dropped")
     rec.add_argument("results", nargs="+", type=Path,
                      help="run.py's results.json, a later file replacing an earlier one; a whole run is fine, the "
                           "edition's population is selected from it")
@@ -1023,23 +1068,9 @@ def main(argv: list[str]) -> int:
         return 0
     if args.command not in ("record", "verify"):
         ap.error("a command (record, verify, read, owed or judge)")
-    if args.command == "record" and args.other is not None:
-        if args.version is not None or args.replaced or args.compiler in FAILURES_ONLY:
-            ap.error("--as names the version by itself, of a compiler that records every verdict, and replaces no program")
-        try:
-            body, aside = record_version(SUITE, args.compiler, args.edition, args.other, args.results)
-        except ValueError as e:
-            print(f"{VERDICT}ERROR — {e} ===")
-            return 2
-        unclassified, unlinked = owed(body)
-        print(f"{VERDICT}RECORDED — {args.compiler} {args.other} at {args.edition}: {len(body['verdicts'])} tests measured, "
-              f"{len(body['failures'])} fail, {len(unclassified)} with no cause and {len(unlinked)} with no link, "
-              f"{'the first measurement complete' if body.get(COMPLETE) else 'the first measurement not complete'}; "
-              f"{aside} result(s) of tests the record does not hold set aside ===")
-        return 0
-    if args.command == "record" and (args.version is None) != (args.compiler in FAILURES_ONLY):
-        ap.error(f"--version is the compiler's version line, required for a compiler that records every verdict and refused "
-                 f"for {', '.join(sorted(FAILURES_ONLY))}, which records none")
+    if args.command == "record" and (args.version is not None) + (args.other is not None) != (args.compiler not in FAILURES_ONLY):
+        ap.error(f"one of --version (the version line of the version the record is of) and --as (another version) is required for a "
+                 f"compiler that records every verdict, and both are refused for {', '.join(sorted(FAILURES_ONLY))}, which records none")
     sys.path.insert(0, str(SUITE.parent / "scripts" / "spec"))
     import generate as g
     inputs, problems = g.repository_inputs()
@@ -1069,17 +1100,15 @@ def main(argv: list[str]) -> int:
         print(f"{VERDICT}RECORDED — {args.compiler} at {args.edition}: {len(body['failures'])} failing test(s) of {len(ids)} "
               f"({unclassified} unclassified); {aside} result(s) of tests outside the population set aside ===")
         return 0
-    ids = held[args.edition]
-    body, written, aside = record(SUITE, args.compiler, args.edition, args.version, args.results, ids,
-                                  g.suite_ids(reader.cases, [args.edition])[args.edition], args.replaced)
-    by = {v: sum(x == v for x in body["verdicts"].values()) for v in config.VERDICTS}
-    print(f"{VERDICT}RECORDED — {args.compiler} at {args.edition}: {len(body['verdicts'])} of {len(ids)} tests "
-          f"({' · '.join(f'{v} {n}' for v, n in by.items())}), {len(body['failures'])} bucketed, "
-          f"{written} cleared verdict(s) in the baseline; {aside} result(s) of tests outside the population set aside ===")
-    unclassified, unlinked = owed(body)
-    if len(unclassified) + len(unlinked) > body[OWED]:
-        print(f"  {args.edition} holds {len(unclassified)} failure(s) with no cause and {len(unlinked)} with no link, and may "
-              f"hold {body[OWED]}: judge the new ones (`measurements.py judge`)")
+    version = args.other or ""
+    try:
+        aside = record(SUITE, args.compiler, {(version, args.edition): args.results}, {args.edition: held[args.edition]},
+                       g.suite_ids(reader.cases, [args.edition]), args.version)[version, args.edition]
+    except ValueError as e:
+        print(f"{VERDICT}ERROR — {e} ===")
+        return 2
+    print(f"  {aside} result(s) of tests the record does not hold set aside")
+    print(recorded_line(readable(SUITE, args.compiler), args.compiler, version, args.edition))
     return 0
 
 

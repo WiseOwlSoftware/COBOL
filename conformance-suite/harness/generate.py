@@ -49,6 +49,7 @@ case file of the harness (`selftests/`, `case_files`): it is the harness's one s
 from __future__ import annotations
 
 import argparse
+import hashlib
 import itertools
 import json
 import os
@@ -59,7 +60,7 @@ import sys
 import tempfile
 from dataclasses import dataclass, field, replace
 from functools import cached_property
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any, Callable, Iterable
 
 HARNESS = Path(__file__).resolve().parent
@@ -559,6 +560,9 @@ class Reader:
         self.root = root
         self.inputs = inputs
         self.refusals: list[Refusal] = []
+        #: the digest of each measured test's program (`program_digests`), and the runs a second compiler owes (`measurements.owed_runs`)
+        self.programs: dict[str, dict[str, str]] = {}
+        self.owed: measurements.Owed = {}
         self.stale: list[Refusal] = []   # a record naming a test no longer held: reported, never a reason to write nothing
         self.cases: list[Case] = []
         self.sources: dict[str, str] = {}
@@ -1482,15 +1486,73 @@ def entry_for(case: Case, edition: str, inputs: Inputs) -> dict[str, Any]:
     return entry
 
 
-def manifests(cases: list[Case], inputs: Inputs,
-              failures: dict[str, dict[str, dict[str, str]]] | None = None) -> dict[str, dict[str, Any]]:
+#: The fields of a manifest entry that change no verdict of the program: how the test is called, the rules it witnesses, and what a
+#: profile is asked of it (`applicability`, which `measurements.owed_runs` asks again). Any other field is an input of the run.
+NOT_RUN = frozenset({"id", "source", "rules", "requires", "words", "implementor-names"})
+#: A test's header, the comment block that opens its source: what a run depends on of it, the manifest entry says.
+HEADER_BLOCK = re.compile(rb"\A[ \t]*" + re.escape(OPEN_MARK.encode()) + rb"[ \t]*\r?\n(?:.*\n)*?[ \t]*"
+                          + re.escape(CLOSE_MARK.encode()) + rb"[ \t]*(?:\r?\n|\Z)")
+
+
+def program_digest(root: Path, entry: dict[str, Any], control: Case | None, seen: dict[str, tuple[str, int]]) -> str:
+    """The digest of what a run of the test of the manifest `entry` depends on (§5, `measurements.py` THE PROGRAM): the program
+    text without its header, each file the entry names by content, a flagged test's `control`, and every other field but
+    `NOT_RUN`. So a header that gains a rule, an edition or a clearing leaves the verdict standing, and a changed program, file,
+    input or expected output does not. `seen` holds the files read: path -> (digest, header lines)."""
+    def read(path: str) -> tuple[str, int]:
+        if path not in seen:
+            data = (root / path).read_bytes()
+            header = m.end() if path.endswith(".cob") and (m := HEADER_BLOCK.match(data)) else 0
+            seen[path] = hashlib.sha256(data[header:]).hexdigest(), data.count(b"\n", 0, header)
+        return seen[path]
+
+    def staged(source: str, files: list[str]) -> list[Any]:
+        folder = PurePosixPath(source).parent
+        return [read(source)[0], sorted([PurePosixPath(f).relative_to(folder).as_posix(), read(f)[0]] for f in files)]
+
+    said: dict[str, Any] = {k: v for k, v in entry.items() if k not in NOT_RUN}
+    said["files"] = staged(entry["source"], entry["files"])
+    if "expected-output" in said:
+        said["expected-output"] = {values: read(path)[0] for values, path in entry["expected-output"].items()}
+    if "stdin" in said:
+        said["stdin"] = read(entry["stdin"])[0]
+    if "output-file" in said:
+        said["output-file"] = {**entry["output-file"], "expected": read(entry["output-file"]["expected"])[0]}
+    if "line" in said:
+        said["line"] = entry["line"] - read(entry["source"])[1]
+    if control is not None:
+        said["control"] = [control.source_format, staged(_posix(control.path), [_posix(control.path.parent / f) for f in control.files])]
+    return hashlib.sha256(json.dumps(said, sort_keys=True).encode()).hexdigest()[:12]
+
+
+def program_digests(root: Path, cases: list[Case], inputs: Inputs, populations: dict[str, set[str]]) -> dict[str, dict[str, str]]:
+    """`{edition: {test: program_digest}}` for the tests of each edition's measured population (`measurements.populations`)."""
+    by_id = {c.test_id: c for c in cases}
+    seen: dict[str, tuple[str, int]] = {}
+    out: dict[str, dict[str, str]] = {}
+    for edition, tests in populations.items():
+        out[edition] = {}
+        for test in sorted(tests):
+            entry = entry_for(by_id[test], edition, inputs)
+            out[edition][test] = program_digest(root, entry, by_id[entry["control"]] if entry.get("control") else None, seen)
+    return out
+
+
+def manifests(cases: list[Case], inputs: Inputs, failures: dict[str, dict[str, dict[str, str]]] | None = None,
+              programs: dict[str, dict[str, str]] | None = None) -> dict[str, dict[str, Any]]:
     """`{manifest name -> content}`: one per edition, and the wiseowl manifest (§4). `failures` is WiseOwl's recorded failures
     (`measurements.recorded_failures`): the wiseowl manifest's entry of a recorded test carries its record as `recorded-failure`,
-    which the runner judges as an expected failure (§5)."""
+    which the runner judges as an expected failure (§5). A test of a measured population carries its digest (`programs`,
+    `program_digests`), which `run.py` gives with its verdict."""
     out: dict[str, dict[str, Any]] = {}
     ordered = sorted(cases, key=lambda c: c.test_id)
+
+    def entry_of(case: Case, edition: str) -> dict[str, Any]:
+        program = (programs or {}).get(edition, {}).get(case.test_id)
+        return {**entry_for(case, edition, inputs), **({measurements.PROGRAM: program} if program else {})}
+
     for e in inputs.editions:
-        tests = [entry_for(c, e, inputs) for c in ordered
+        tests = [entry_of(c, e) for c in ordered
                  if c.cleared_at(e) and (e in c.accept or (c.flag is not None and e in c.flag.at))]
         out[e] = {"edition": e, "generator": "conformance-suite/harness/generate.py", "tests": tests}
     wiseowl: dict[str, Any] = {"generator": "conformance-suite/harness/generate.py", "editions": {}, "diagnostics": {}}
@@ -1503,7 +1565,7 @@ def manifests(cases: list[Case], inputs: Inputs,
 
     for e in inputs.editions:
         wiseowl["editions"][e] = [
-            {**entry_for(c, e, inputs), "tree": c.tree, "portable": c.portable, "in-suite": c.cleared_at(e),
+            {**entry_of(c, e), "tree": c.tree, "portable": c.portable, "in-suite": c.cleared_at(e),
              "options": dict(inputs.options.get(c.test_id, {})), **warned(c, e),
              **({"recorded-failure": rec} if (rec := (failures or {}).get(e, {}).get(c.test_id)) else {})}
             for c in ordered if e in c.accept or (c.flag is not None and e in c.flag.at)]
@@ -1843,6 +1905,7 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
                                       "move the test into conformance-suite/cases/ (README, 'Adding a test')")
     for path, message in problems:
         reader.refuse(path, 1, message)
+    readable = not reader.refusals   # a refused test's entry cannot be made, so no verdict can be held to its program
     # WiseOwl's own failures (§5, §8) withdraw a test at the edition they are recorded at, before any suite is read.
     measured = measurements.load_all(root)
     measurements.withdraw(measured, reader.cases)
@@ -1866,17 +1929,18 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
         reader.refuse(rel, 1, message)
     for rel, message in measurements.stale_records(measured, held_populations):
         reader.stale.append(Refusal(rel, 1, message))
-    for rel, message in measurements.unrecorded_verdicts(measured, held_populations):
-        reader.stale.append(Refusal(rel, 1, message))
     for rel, message in measurements.over_ceiling(measured):
         reader.stale.append(Refusal(rel, 1, message))
-    # What a recorded verdict says of the test's applicability is what its text, the profile and the adapter say now (§5).
+    # Each version a record names owes a verdict of the test's program that its text, the profile and the adapter agree with (§5).
     profiles = {name: p for name in measured if (p := config.load_profile(root / "profiles" / f"{name}.json")[0]) is not None}
     names = {name: a.implementor_names for name in measured
              if (a := config.load_adapter(root / "adapters" / f"{name}.json")[0]) is not None}
     judged = {e: [applicability(c, e, inputs) for c in reader.cases if c.tree == "cases" and measurements.judged_at(c, e)]
               for e in held_populations}
-    for rel, message in measurements.misapplied(measured, profiles, names, judged):
+    if readable:
+        reader.programs = program_digests(root, reader.cases, inputs, held_populations)
+        reader.owed = measurements.owed_runs(measured, reader.programs, profiles, names, judged)
+    for rel, message in measurements.owed_reports(measured, reader.owed):
         reader.stale.append(Refusal(rel, 1, message))
     for rel, message in measurements.failure_records(measured, reader.cases):
         reader.stale.append(Refusal(rel, 1, message))
@@ -1889,7 +1953,7 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
         print(f"{VERDICT}RED — {len(reader.refusals)} refusal(s) over {len(reader.cases)} test(s) ===")
         return 1, reader
     if out is not None:
-        written = manifests(reader.cases, inputs, measurements.recorded_failures(measured))
+        written = manifests(reader.cases, inputs, measurements.recorded_failures(measured), reader.programs)
         unusable = generated_output.prepare(out, (set(written) | {COMPLETENESS_NAME}).__contains__)
         if unusable is not None:
             print(f"{VERDICT}RED — cannot write to {_posix(out)}: {unusable}; name a new directory, or one holding "
@@ -1907,10 +1971,10 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
         print(f"  NOTE {line}")
     suites = sum(1 for c in reader.cases if c.in_suite)
     if reader.stale:
-        print(f"{VERDICT}RED — {len(reader.stale)} record(s) are out of date (a test no longer held, a test with no "
-              f"recorded verdict, or a failure with no cause or link), over {len(reader.cases)} test(s); "
-              f"{'the suites are written, ' if out is not None else ''}`run.py --record-baseline` and "
-              f"`measurements.py record` bring them up to date ===")
+        print(f"{VERDICT}RED — {len(reader.stale)} record(s) are out of date (a test no longer held, a verdict owed, or a "
+              f"failure with no cause or link), over {len(reader.cases)} test(s); "
+              f"{'the suites are written, ' if out is not None else ''}`{measurements.REMEDY}` brings a second compiler's record "
+              f"up to date, `measurements.py judge` gives a failure its cause, `run.py --record-baseline` writes a baseline ===")
         return 1, reader
     print(f"{VERDICT}GREEN — {len(reader.cases)} test(s), {suites} in the suites, none refused"
           f"{'' if out is not None else ' (--check: nothing written)'} ===")

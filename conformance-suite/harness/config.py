@@ -167,7 +167,7 @@ class Profile:
 
     def declines(self, edition: str, entry: dict[str, Any], names: Mapping[str, str]) -> str | None:
         """Why the test of the manifest `entry` at `edition` is NOT APPLICABLE to the compiler, or None when it applies
-        (`names`: the adapter's `implementor-names`): the one reading of a test against a compiler's configuration, which `run.py` gives its verdict by and `measurements.misapplied` holds the
+        (`names`: the adapter's `implementor-names`): the one reading of a test against a compiler's configuration, which `run.py` gives its verdict by and `measurements.owed_runs` holds the
         recorded verdicts to."""
         if edition not in self.editions:
             return f"the {self.compiler} profile does not support {edition}"
