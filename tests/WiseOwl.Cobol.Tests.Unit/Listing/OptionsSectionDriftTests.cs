@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
 using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Listing;
 using Xunit;
@@ -51,21 +52,41 @@ public sealed class OptionsSectionDriftTests
         Assert.Equal(names.Length, names.Distinct(StringComparer.Ordinal).Count());
     }
 
+    /// <summary>The options section of a compilation under <c>auto</c> that no back end ran for.</summary>
+    private static IReadOnlyList<ListingOption> Build(CompilerDriver.Options options) =>
+        OptionsSectionBuilder.Build(options, BackendId.Auto, used: null, reason: null);
+
     /// <summary>The library's defaults: every row default but the source (it has no default) and the listing itself (a listing
-    /// section exists only when one was asked for), then the compiler, the runtime, .NET and the operating system.</summary>
+    /// section exists only when one was asked for), then the back end, the compiler, the runtime, .NET and the operating system.</summary>
     [Fact]
     public void AtTheDefaults_EveryOptionRowIsDefault()
     {
-        var rows = OptionsSectionBuilder.Build(new CompilerDriver.Options(Source, EditionInfo.Latest) { Listing = new ListingRequest() });
+        var rows = Build(new CompilerDriver.Options(Source, EditionInfo.Latest) { Listing = new ListingRequest() });
         int options = OptionsSectionBuilder.Table.Count + OptionsSectionBuilder.RequestTable.Count;
-        Assert.Equal(options + 4, rows.Count);
+        Assert.Equal(options + 5, rows.Count);
         Assert.Equal(["source", "--listing"], rows.Take(options).Where(r => r.Origin != ListingOptionOrigin.Default).Select(r => r.Name));
         Assert.Equal(Source, rows[0].Value);
-        Assert.Equal([("compiler", ListingOptionOrigin.Host), ("runtime", ListingOptionOrigin.Host), (".NET", ListingOptionOrigin.Host),
+        Assert.Equal([("--backend", ListingOptionOrigin.Default), ("compiler", ListingOptionOrigin.Host), ("runtime", ListingOptionOrigin.Host), (".NET", ListingOptionOrigin.Host),
             ("operating system", ListingOptionOrigin.Host)], rows.Skip(options).Select(r => (r.Name, r.Origin)));
         Assert.All(rows, r => Assert.False(string.IsNullOrWhiteSpace(r.Value), r.Name));
         Assert.Equal("standard", rows.Single(r => r.Name == "--listing-sections").Value);
         Assert.Equal("2023 (ISO/IEC 1989:2023)", rows.Single(r => r.Name == "--std").Value);
+    }
+
+    /// <summary>The <c>--backend</c> row says the back end the compilation used: the one a user named, or the one <c>auto</c> chose
+    /// and why it is not an IL writer; a compilation that stopped before its back end ran says the selection.</summary>
+    [Theory]
+    [InlineData(BackendId.Auto, BackendId.CSharp, "a reason", "csharp (auto: a reason)", ListingOptionOrigin.Default)]
+    [InlineData(BackendId.Auto, BackendId.CilCecil, null, "cecil (auto)", ListingOptionOrigin.Default)]
+    [InlineData(BackendId.Auto, null, null, "auto", ListingOptionOrigin.Default)]
+    [InlineData(BackendId.CSharp, BackendId.CSharp, null, "csharp", ListingOptionOrigin.Specified)]
+    [InlineData(BackendId.CilSrm, BackendId.CilSrm, null, "srm", ListingOptionOrigin.Specified)]
+    [InlineData(BackendId.CilSrm, null, null, "srm", ListingOptionOrigin.Specified)]
+    public void TheBackendRow_SaysTheBackEndUsed(BackendId selected, BackendId? used, string? reason, string value, ListingOptionOrigin origin)
+    {
+        var row = Assert.Single(OptionsSectionBuilder.Build(new CompilerDriver.Options(Source, EditionInfo.Latest), selected, used, reason),
+            r => r.Name == "--backend");
+        Assert.Equal((value, origin), (row.Value, row.Origin));
     }
 
     public static TheoryData<string> OptionProperties() => [.. OptionsSectionBuilder.Table.Select(r => r.Property)];
@@ -87,8 +108,8 @@ public sealed class OptionsSectionDriftTests
             _ => With(defaults, property),
         };
         int count = OptionsSectionBuilder.Table.Count;
-        var before = OptionsSectionBuilder.Build(defaults).Take(count).ToList();
-        var after = OptionsSectionBuilder.Build(changed).Take(count).ToList();
+        var before = Build(defaults).Take(count).ToList();
+        var after = Build(changed).Take(count).ToList();
         var table = OptionsSectionBuilder.Table;
         int row = table.ToList().FindIndex(r => r.Property == property);
         var derived = Enumerable.Range(0, count).Where(i => table[i].DerivedFrom == property).ToList();
@@ -104,8 +125,8 @@ public sealed class OptionsSectionDriftTests
     {
         var defaults = new CompilerDriver.Options(Source, EditionInfo.Latest) { Listing = new ListingRequest() };
         var changed = defaults with { Listing = With(new ListingRequest(), property) };
-        var before = OptionsSectionBuilder.Build(defaults);
-        var after = OptionsSectionBuilder.Build(changed);
+        var before = Build(defaults);
+        var after = Build(changed);
         int row = OptionsSectionBuilder.Table.Count + OptionsSectionBuilder.RequestTable.ToList().FindIndex(r => r.Property == property);
         Assert.Equal([row], Enumerable.Range(0, before.Count).Where(i => before[i] != after[i]));
         Assert.Equal(ListingOptionOrigin.Specified, after[row].Origin);

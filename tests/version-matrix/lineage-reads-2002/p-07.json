@@ -1180,7 +1180,7 @@
    {
     "rule-id": "2002-GR-7.1.2.3-1",
     "verdict": "OVERTURNED",
-    "reason": "In 2002 a COPY statement may begin on a debugging line (GR13 names that case) and, because debugging lines become comments only after all COPY processing, such a COPY is processed whether or not WITH DEBUGGING MODE is specified: text-name-1 must identify library text that is then copied onto debugging lines. 2023 has no debugging lines, so its verdict says nothing about this. Probe copy_d_missing.cob (D-line COPY of a nonexistent member, no DEBUGGING MODE): --std 2002 'error CBL3620: COPY copybook NOSUCHMEMBER not found' (the D-line COPY is processed); copy_d_on.cob prints MAIN, FROMLIB; copy_d_off.cob prints MAIN; --std 2023 rejects the D line (COBOL0902). Compiler at 2002: correct.",
+    "reason": "In 2002 a COPY statement may begin on a debugging line (GR13 names that case) and, because debugging lines become comments only after all COPY processing, such a COPY is processed whether or not WITH DEBUGGING MODE is specified: text-name-1 must identify library text that is then copied onto debugging lines. 2023 has no debugging lines, so its verdict says nothing about this. Probe copy_d_missing.cob (D-line COPY of a nonexistent member, no DEBUGGING MODE): --std 2002 'error COBOL3620: COPY copybook NOSUCHMEMBER not found' (the D-line COPY is processed); copy_d_on.cob prints MAIN, FROMLIB; copy_d_off.cob prints MAIN; --std 2023 rejects the D line (COBOL0902). Compiler at 2002: correct.",
     "citations": [
      {
       "cite": "§2002:7.1.2.3 GR1",

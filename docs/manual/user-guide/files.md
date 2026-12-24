@@ -71,6 +71,13 @@ Every file the run unit has open is closed when the run unit ends, normally or a
 section 14.6.11, general rule 2). A program called from a .NET host has its files closed when its run unit ends, which
 is when `RunUnit.Run` returns or a `STOP RUN` ends it; see [Run units and STOP RUN](../run-units/).
 
+## Settings for a run
+
+[Environment variables](../environment-variables/#files) lists the variables that change how a compiled program uses its files.
+With `WISEOWL_COBOL_KEYCHECK=OFF` a program opens an indexed file whose keys differ from the ones the program declares, instead of
+getting I-O status 39. `WISEOWL_COBOL_IO_TRACE` writes every I-O status of the run to a file. Two more variables bound the memory of a
+SORT or MERGE and name the directory of its temporary files.
+
 ## Where to read more
 
 The conformance statement carries the rest: the limits of a relative or indexed file (item 107), record sizes on the

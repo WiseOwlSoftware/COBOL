@@ -51,7 +51,7 @@ public sealed class BackendDiagnosticPlacementTests : WiseOwlCobolTestBase
         var options = new CompilerDriver.Options(source, EditionInfo.Latest, Path.Combine(work, "placement.dll"), CopyPaths: [library], Listing: request);
         var inputs = new CompilationInputs { DigestsFiles = true };
         var facts = new ListingFacts(request, inputs, options.SourcePath, options.OutputDll(),
-            options.Edition, () => DateTimeOffset.UnixEpoch, []);
+            options.Edition, () => DateTimeOffset.UnixEpoch);
         var frontend = CompilerDriver.NewFrontend(options, inputs, recordsListing: true);
         var parsed = frontend.Parse(source, new DiagnosticBag());
         Assert.NotNull(parsed.Tree);

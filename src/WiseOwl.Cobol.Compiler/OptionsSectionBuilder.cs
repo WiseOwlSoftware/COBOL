@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
 using System.Runtime.InteropServices;
+using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Listing;
 
 namespace WiseOwl.Cobol.Compiler;
@@ -9,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler;
 /// <summary>
 /// ⛔ THE OPTIONS SECTION'S ONE TABLE (DESIGN-listing.md section 6.4): one row per public property of
 /// <see cref="CompilerDriver.Options"/>, each with the command line's spelling of the option and of its value, and whether the
-/// value is the option's default; the listing request expands into one row per property of <see cref="ListingRequest"/>; then
+/// value is the option's default; the listing request expands into one row per property of <see cref="ListingRequest"/>; then the back end,
 /// the compiler, the runtime, .NET and the operating system. It lives in the composition root because it alone may name the
 /// compilation's options type (the builder is a layer below it, the allowed edges of DESIGN-architecture-review §8.1), and the driver
 /// hands the rows to the listing as plain values.
@@ -87,10 +88,13 @@ internal static class OptionsSectionBuilder
     ];
 
     /// <summary>The options section of a compilation of <paramref name="options"/>: every row of the table, each
-    /// <see cref="ListingOptionOrigin.Default"/> when its value is spelled as the default's is; then the compiler and the host.</summary>
-    public static IReadOnlyList<ListingOption> Build(CompilerDriver.Options options)
+    /// <see cref="ListingOptionOrigin.Default"/> when its value is spelled as the default's is; then the back end, the compiler and the
+    /// host. The back end is no property of the options, since the host composes it and hands it to the driver:
+    /// <paramref name="selected"/> is the one composed, <paramref name="used"/> the one that produced or refused the assembly (null when
+    /// none ran) and <paramref name="reason"/> why <c>auto</c> did not write IL.</summary>
+    public static IReadOnlyList<ListingOption> Build(CompilerDriver.Options options, BackendId selected, BackendId? used, string? reason)
     {
-        var rows = new List<ListingOption>(Table.Count + RequestTable.Count + 4);
+        var rows = new List<ListingOption>(Table.Count + RequestTable.Count + 5);
         foreach (var row in Table)
         {
             string value = row.Value(options);
@@ -104,6 +108,8 @@ internal static class OptionsSectionBuilder
                 rows.Add(new ListingOption(row.Name, value,
                     value == row.Value(RequestDefaults) ? ListingOptionOrigin.Default : ListingOptionOrigin.Specified));
             }
+        rows.Add(new ListingOption("--backend", BackendNames.Describe(selected, used, reason),
+            selected == BackendId.Auto ? ListingOptionOrigin.Default : ListingOptionOrigin.Specified));
         rows.Add(new ListingOption("compiler", Listing.ListingBuilder.CompilerVersion, ListingOptionOrigin.Host));
         rows.Add(new ListingOption("runtime", Listing.ListingBuilder.VersionOf(typeof(Runtime.SignEncoding).Assembly), ListingOptionOrigin.Host));
         rows.Add(new ListingOption(".NET", RuntimeInformation.FrameworkDescription, ListingOptionOrigin.Host));
