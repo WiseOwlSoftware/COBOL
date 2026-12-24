@@ -1784,6 +1784,450 @@
       "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
       "argument": "The paragraph is a definition, and each use needs a feature-name the implementor gives. The text names none, and a word unknown on every implementation cannot be stated.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+    },
+    "2002-GR-8.5.1.5.4-p2": {
+      "citation": "§2002:8.5.1.5.4",
+      "quote": "certain uses of data in such constructs as arithmetic operations or subscripting may be facilitated if the data is stored so as to be aligned on these natural boundaries",
+      "argument": "(a) The paragraph says that some uses \"may be facilitated\" by alignment and that \"additional machine operations might be required\" without it: a cost, never a result. Which boundaries are natural, and how many machine operations an access takes, is the implementor's; COBOL gives no statement that reads an address boundary or counts operations. What SYNCHRONIZED does to a value that a program can see is stated by the rules of that clause and has its own rows. (b) The text defines a term and forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-8.5.1.5.4-p3": {
+      "citation": "§2002:8.5.1.5.4",
+      "quote": "Data items that are aligned on these natural boundaries in such a way as to avoid such additional machine operations are defined to be synchronized",
+      "argument": "(a) The paragraph defines the word \"synchronized\" by the machine operations avoided. Which boundaries are natural, and how many machine operations an access takes, is the implementor's; COBOL gives no statement that reads an address boundary or counts operations. What SYNCHRONIZED does to a value that a program can see is stated by the rules of that clause and has its own rows. (b) The text defines a term and forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-8.5.1.5.4-p5": {
+      "citation": "§2002:8.5.1.5.4",
+      "quote": "Each implementor who provides for special types of alignment shall specify the precise interpretations that are to be made",
+      "argument": "(a) The paragraph applies only to an implementor \"who provides for special types of alignment\" and asks him to describe them. An implementation may provide none, and what a group with such items then holds is what he describes. Which boundaries are natural, and how many machine operations an access takes, is the implementor's; COBOL gives no statement that reads an address boundary or counts operations. What SYNCHRONIZED does to a value that a program can see is stated by the rules of that clause and has its own rows. (b) The text defines a term and forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-8.8.4.1.1.6.2-p4": {
+      "citation": "§2002:12.2.6.3 GR5",
+      "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
+      "argument": "(a) The exception exists only when the locale does not define a collating sequence for all characters of the operands. The standard defines no locale and no character that a locale lacks; the default locale and every named one are the implementor's. A program can therefore not write operands for which the condition must exist, nor operands for which it must not. (b) The condition depends on a locale at run time; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-9.1.12-T1.7": {
+      "citation": "§2002:9.1.12.9 GR1",
+      "quote": "The value of x is defined by the implementor",
+      "argument": "(a) The row ties EC-I-O-IMP to status 9x. When such a status arises, and which one, is the implementor's; an implementation may have none. No program can cause the condition on every implementation. (b) The rule is a table of values and forbids no source text, so there is no violation to refuse. A program may write EC-I-O-IMP in a USE or TURN; that the name is accepted belongs to the exception-name table's own row.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-9.1.14-p3": {
+      "citation": "§2002:9.1.14",
+      "quote": "their interaction with COBOL file sharing is defined by the implementor",
+      "argument": "(a) The paragraph is about facilities outside COBOL (a job control language, another programming language). A COBOL program cannot use one portably, and what follows if one is used is the implementor's. (b) It states a permission about something that is not source text, so no source program violates it and there is nothing to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-9.1.14-p4": {
+      "citation": "§2002:9.1.14",
+      "quote": "The implementor shall specify which devices allow concurrent access to a physical file",
+      "argument": "(a) The requirement is on where the physical file resides. The device behind an ASSIGN operand is the implementor's, and so is the list of devices that allow concurrent access. A program cannot name a device that has the property, or one that lacks it. That two connectors can hold the file on a device that has it is shown by the rows of the sharing modes. (b) The violation, a shared file on another device, is not visible in source text, so no compiler can be required to refuse it; and what the OPEN then reports is not stated.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A-p1": {
+      "citation": "§2002:A",
+      "quote": "It provides the ability to communicate through a message control system (MCS) with communication devices",
+      "argument": "(a) The paragraph says what the facility is for. That messages can be accessed, processed and created is what the entries and statements of A.1 and A.2 do, and each has its own rows. A message that arrives, or is delivered, needs a queue, a source or a destination known to the MCS, which the implementor's environment provides. (b) It forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.1.2.3-1": {
+      "citation": "§2002:A.1.2.3 GR1",
+      "quote": "This information does not come from the terminal as part of the message",
+      "argument": "(a) The rule says what the information in the CD is and between whom it passes. What a program can see of it, the record area, the keys and their values, is stated by the general rules that define the area and by tables A.1 and A.2, which have their own rows. That a value did not come from the terminal is not visible in the value. (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.1.2.3-10": {
+      "citation": "§2002:A.2.5.3 GR5",
+      "quote": "The conditions under which data is not made available are defined by the implementor",
+      "argument": "(a) The symbolic source is provided when a message is transferred. Whether a queue is known, holds a message, and who sent it, is the MCS's environment. A program cannot put a message in a queue portably: the names and the way a destination feeds a queue are not in the standard. A program that tests the source only when data came would pass on every implementation, right or wrong, on which none comes. (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.1.2.3-15": {
+      "citation": "§2002:A.1.2.3 GR15",
+      "quote": "The nature of the output CD information is such that it is not sent to the terminal",
+      "argument": "(a) The rule says what the information in the CD is and between whom it passes. What a program can see of it, the record area, the keys and their values, is stated by the general rules that define the area and by tables A.1 and A.2, which have their own rows. That a value did not come from the terminal is not visible in the value. That it is not sent to the terminal could be seen only at the terminal. (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.1.2.3-23": {
+      "citation": "§2002:A.1.2.3 GR23",
+      "quote": "The input-output CD information constitutes the communication between the MCS and the program about the message being handled",
+      "argument": "(a) The rule says what the information in the CD is and between whom it passes. What a program can see of it, the record area, the keys and their values, is stated by the general rules that define the area and by tables A.1 and A.2, which have their own rows. That a value did not come from the terminal is not visible in the value. (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.1.2.3-30": {
+      "citation": "§2002:A.1.2.3 GR30",
+      "quote": "When the INITIAL clause is specified for an input-output CD and the program is scheduled by the MCS",
+      "argument": "(a) Scheduling is an act of the MCS's environment: the standard gives a program no means to be scheduled, and a program that is started in another way is under GR31, which has its own row and tests. (b) The violation is a change of the terminal name during a scheduled run, not source text; a compiler cannot know how the program will be started, so it cannot be required to refuse it.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.1.2.3-7": {
+      "citation": "§2002:A.1.2.3 GR7",
+      "quote": "If the MCS attempts to schedule a program lacking an INITIAL clause, the results are undefined",
+      "argument": "(a) The results are undefined, and the attempt is an act of the MCS's environment that no program can cause. (b) A program without the INITIAL clause is legal, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.2.5.3-3": {
+      "citation": "§2002:A.2.5.3 GR5",
+      "quote": "The conditions under which data is not made available are defined by the implementor",
+      "argument": "(a) The rule tells how a message is placed in the receiving area. Whether a queue is known and holds a message is the MCS's environment, and the standard gives a program no portable way to put a message in a queue. A program that looks at the area only when data came passes on every implementation on which none comes. The rule says nothing of the area when no data is made available. (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.2.5.3-9": {
+      "citation": "§2002:A.2.5.3 GR5",
+      "quote": "The conditions under which data is not made available are defined by the implementor",
+      "argument": "(a) The rule tells how a segment is placed in the receiving area. Whether a queue is known and holds a message is the MCS's environment, and the standard gives a program no portable way to put a message in a queue. A program that looks at the area only when data came passes on every implementation on which none comes. The rule says nothing of the area when no data is made available. (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.2.6-p1": {
+      "citation": "§2002:A.2.6",
+      "quote": "to be released to one or more output queues maintained by the message control system (MCS)",
+      "argument": "(a) The queues are maintained by the MCS. A program has no statement that looks at an output queue: ACCEPT MESSAGE COUNT and RECEIVE look at input queues, and how a destination is tied to one is not in the standard. The status that a SEND reports has its own rows (A.1.2.3 GR21, A.2.6.3 GR4). (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.2.6.3-10": {
+      "citation": "§2002:A.2.6.3 GR10",
+      "quote": "The MCS will recognize these indications and establish whatever is necessary to maintain segment, message, or group control",
+      "argument": "(a) EGI, EMI and ESI tell the MCS that a group, a message or a segment is complete. A program would see it in the END KEY of a RECEIVE, or in the keys of a PURGE (error key 4, status 70), and both need a queue or a destination known to the MCS, which the text does not give. \"Whatever is necessary\" is left to the MCS. (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.2.6.3-13": {
+      "citation": "§2002:A.2.6.3 GR13",
+      "quote": "the ADVANCING phrase and the REPLACING phrase, if specified, are ignored by the MCS",
+      "argument": "(a) The two phrases act on the lines of a device only. What a communication device shows is outside every program: the statement returns only the status and error keys, whose values are in tables A.1 and A.2, and no key depends on this rule. A SEND in which they are ignored and one in which they are obeyed return the same keys. (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.2.6.3-14": {
+      "citation": "§2002:A.2.6.3 GR14",
+      "quote": "automatic advancing will be provided by the implementor to act as if the user had specified AFTER ADVANCING 1 LINE",
+      "argument": "(a) The advancing happens on a device where vertical positioning is applicable; whether a destination is one is not known to a program. What a communication device shows is outside every program: the statement returns only the status and error keys, whose values are in tables A.1 and A.2, and no key depends on this rule. (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.2.6.3-15": {
+      "citation": "§2002:A.2.6.3 GR15a",
+      "quote": "characters transmitted to the communication device are repositioned vertically downward",
+      "argument": "(a) Items a) to f) say where characters stand on a device; b) is undefined and c) is the implementor's. What a communication device shows is outside every program: the statement returns only the status and error keys, whose values are in tables A.1 and A.2, and no key depends on this rule. (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.2.6.3-17": {
+      "citation": "§2002:A.2.6.3 GR17",
+      "quote": "When a receiving communication device does not support the replacement of characters",
+      "argument": "(a) The effect is how characters look on a line of such a device, and which devices are such is not known to a program. What a communication device shows is outside every program: the statement returns only the status and error keys, whose values are in tables A.1 and A.2, and no key depends on this rule. (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.2.6.3-2": {
+      "citation": "§2002:A.2.6.3 GR2",
+      "quote": "each message or message segment will begin on the next available character position of the communication device",
+      "argument": "(a) The effect is a position on a device for variable-length messages, and which devices are such is not known to a program. What a communication device shows is outside every program: the statement returns only the status and error keys, whose values are in tables A.1 and A.2, and no key depends on this rule. (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.2.6.3-5": {
+      "citation": "§2002:A.2.6.3 GR5",
+      "quote": "The effect of having special control characters within the content of the data item referenced by identifier-1 is undefined",
+      "argument": "(a) The effect is undefined, and which characters are special to a device is not stated. (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.2.6.3-7": {
+      "citation": "§2002:A.2.6.3 GR7",
+      "quote": "the disposition of a portion of a message that is not terminated by an EMI or EGI or that has not been eliminated by the execution of a PURGE statement is undefined",
+      "argument": "(a) The first sentence is undefined. The second says that the message \"shall not be sent to a destination\": that it did not arrive can be seen only at the destination, which is not a part of the program; no status key reports the sending. A PURGE reports whether a partial message exists (status 70, error key 4), by its own rules and for a destination known to the MCS only. (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-A.2.6.3-8": {
+      "citation": "§2002:A.2.6.3 GR8",
+      "quote": "only subsequent execution of SEND statements in the same run unit shall cause the remaining portion of the message to be released",
+      "argument": "(a) To break the rule another run unit must complete the message, and that it did must be seen in what a destination received. A program can neither start a second run unit portably nor look at a destination. That a later SEND of the same run unit can go on with the message changes no key. (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-B.1-p1": {
+      "citation": "§2002:B.1",
+      "quote": "The following is a list of the language elements within this International Standard that depend on implementor definition to complete the specification of the elements",
+      "argument": "(a) The paragraph introduces a list and defines \"required\", \"optional\" and \"conditionally required\" for it. The duty is on the implementor's definition and documentation, not on a program's result; each element of the list has its own row at the rule that leaves it open. (b) It forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-B.3-7": {
+      "citation": "§2002:B.3",
+      "quote": "If positioning is not applicable on the hardware device, the operating system will ignore the positioning specified or implied by the DISPLAY statement",
+      "argument": "(a) Whether positioning is applicable on the device that a DISPLAY goes to is the device's, and what is ignored is a position on it. DISPLAY returns nothing to the program. (b) The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-B.3-p2": {
+      "citation": "§2002:B.3",
+      "quote": "A processor-dependent element may relate to capability or functionality of hardware or of software, or both",
+      "argument": "(a) The paragraph introduces the list and says what \"processor-dependent\" means. It states no result of any element; each element has its own rows. (b) It forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-C.2.1-T1.11": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "(a) The row lists the Oriya characters permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set, so a program that uses one compiles only where the set has it. (b) U+0B70 (isshar) is a character of the script and is in no range of Annex C, so it is an extended letter on no implementation and a word that holds it is illegal everywhere, whatever the character set. The refusal program shows it.",
+      "refusal": [
+        "2002-GR-C_2_1-T1_11-3"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-C.2.1-T1.19": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "(a) The row lists the Georgian characters permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set, so a program that uses one compiles only where the set has it. (b) U+10FB (paragraph separator) is a character of the script and is in no range of Annex C, so it is an extended letter on no implementation and a word that holds it is illegal everywhere, whatever the character set. The refusal program shows it.",
+      "refusal": [
+        "2002-GR-C_2_1-T1_19-3"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-C.2.1-T1.24": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "(a) The row lists the Hangul characters permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set, so a program that uses one compiles only where the set has it. (b) U+3131 (compatibility letter kiyeok) is a character of the script and is in no range of Annex C, so it is an extended letter on no implementation and a word that holds it is illegal everywhere, whatever the character set. The refusal program shows it.",
+      "refusal": [
+        "2002-GR-C_2_1-T1_24-3"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-C.2.1-T1.5": {
+      "citation": "§2002:8.1.2.1 GR4a",
+      "quote": "A character in Annex C is included in the set of extended letters if it exists in the implementor-defined compile-time coded character set",
+      "argument": "(a) The row lists the Hebrew characters permitted in user-defined words. Such a character is an extended letter only if it exists in the implementor-defined compile-time coded character set, so a program that uses one compiles only where the set has it. (b) U+05F3 (geresh) is a character of the script and is in no range of Annex C, so it is an extended letter on no implementation and a word that holds it is illegal everywhere, whatever the character set. The refusal program shows it.",
+      "refusal": [
+        "2002-GR-C_2_1-T1_5-3"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-RV-15.3.1-2": {
+      "citation": "§2002:15.3.1",
+      "quote": "the result of an equivalent arithmetic expression is implementor-defined if one or more of the following apply",
+      "argument": "(a) The rule lists the cases in which standard arithmetic does not fix the result: an argument, a part of the expression or the returned value is itself implementor-defined. It gives a program no value to expect. The other case, in which the value equals the expression, is rule 1 and has its own row. (b) It forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-RV-15.3.1-p4": {
+      "citation": "§2002:15.3.1",
+      "quote": "the characteristics and representation of the returned value are defined by the implementor",
+      "argument": "(a) How many digits the temporary item has and how it is held is the implementor's under native arithmetic. A program can see only the value, and that is the paragraph that follows (an approximation) or the rule of the function. (b) It forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-RV-15.3.1-p7": {
+      "citation": "§2002:15.3.1",
+      "quote": "its returned value is implementor-defined unless otherwise specified in the function definition",
+      "argument": "(a) Where a function's own definition fixes the value, that definition is the rule and has its own row; where it does not, the value is the implementor's. This paragraph adds no value of its own. (b) It forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.19.3-1": {
+      "citation": "§2002:13.16.19.3 GR1",
+      "quote": "When the ERASE clause is specified, a portion of the screen is cleared during the execution of a DISPLAY screen statement before data is transferred to the screen item",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.21.3-3": {
+      "citation": "§2002:13.16.21.3 GR3",
+      "quote": "A FOREGROUND-COLOR clause specified at the group level applies to each elementary screen item in that group",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.24.2-3": {
+      "citation": "§2002:13.16.24.2 GR3",
+      "quote": "The effect of the FULL clause is to reject the normal termination key unless that clause is satisfied",
+      "argument": "(a) The rule acts only while an operator keys data into an input field: it decides when a key ends the ACCEPT, what may be keyed, or what is transferred. A program has no portable way to supply keys; how a terminal is connected, and whether redirected input reaches a screen at all, belongs to the processor (§2002:B.3 item 1). The one ACCEPT screen that ends with no operator is the one with no input item at a valid position (CRT status 8000, §2002:9.2.3), and there the rule does not act. (b) It is a general rule about execution; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.24.2-4": {
+      "citation": "§2002:13.16.24.2 GR4",
+      "quote": "For fields that are both input and output, the FULL clause may be satisfied by the contents of the literal or identifier referenced in the FROM or USING clause, as well as operator keyed data",
+      "argument": "(a) The rule acts only while an operator keys data into an input field: it decides when a key ends the ACCEPT, what may be keyed, or what is transferred. A program has no portable way to supply keys; how a terminal is connected, and whether redirected input reaches a screen at all, belongs to the processor (§2002:B.3 item 1). The one ACCEPT screen that ends with no operator is the one with no input item at a valid position (CRT status 8000, §2002:9.2.3), and there the rule does not act. (b) It is a general rule about execution; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.24.2-6": {
+      "citation": "§2002:13.16.24.2 GR6",
+      "quote": "The specification of the FULL and REQUIRED clauses together requires that the field be entirely filled before the normal termination key has any effect",
+      "argument": "(a) The rule acts only while an operator keys data into an input field: it decides when a key ends the ACCEPT, what may be keyed, or what is transferred. A program has no portable way to supply keys; how a terminal is connected, and whether redirected input reaches a screen at all, belongs to the processor (§2002:B.3 item 1). The one ACCEPT screen that ends with no operator is the one with no input item at a valid position (CRT status 8000, §2002:9.2.3), and there the rule does not act. (b) It is a general rule about execution; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.28.2-1": {
+      "citation": "§2002:13.16.28.2 GR1",
+      "quote": "A HIGHLIGHT clause specified at the group level applies to each elementary screen item in that group",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.28.2-2": {
+      "citation": "§2002:13.16.28.2 GR2",
+      "quote": "When the HIGHLIGHT clause is specified, the characters that constitute the screen item will be displayed in the foreground color at the highest intensity when the screen item is referenced in an ACCEPT screen or a DISPLAY screen statement",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.3.2-1": {
+      "citation": "§2002:13.16.3.2 GR1",
+      "quote": "An AUTO clause specified at the group level applies to each input screen item in that group",
+      "argument": "(a) The rule acts only while an operator keys data into an input field: it decides when a key ends the ACCEPT, what may be keyed, or what is transferred. A program has no portable way to supply keys; how a terminal is connected, and whether redirected input reaches a screen at all, belongs to the processor (§2002:B.3 item 1). The one ACCEPT screen that ends with no operator is the one with no input item at a valid position (CRT status 8000, §2002:9.2.3), and there the rule does not act. (b) It is a general rule about execution; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.3.2-3": {
+      "citation": "§2002:13.16.3.2 GR3",
+      "quote": "The AUTO clause takes effect during the execution of an ACCEPT screen statement that references the screen item for which the AUTO clause is specified",
+      "argument": "(a) The rule acts only while an operator keys data into an input field: it decides when a key ends the ACCEPT, what may be keyed, or what is transferred. A program has no portable way to supply keys; how a terminal is connected, and whether redirected input reaches a screen at all, belongs to the processor (§2002:B.3 item 1). The one ACCEPT screen that ends with no operator is the one with no input item at a valid position (CRT status 8000, §2002:9.2.3), and there the rule does not act. (b) It is a general rule about execution; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.34.2-1": {
+      "citation": "§2002:13.16.34.2 GR1",
+      "quote": "A LOWLIGHT clause specified at the group level applies to each elementary screen item in that group",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.34.2-2": {
+      "citation": "§2002:13.16.34.2 GR2",
+      "quote": "When the LOWLIGHT clause is specified, the characters that constitute the screen item will be displayed in the foreground color at the lowest intensity when the screen item is referenced in an ACCEPT screen or a DISPLAY screen statement",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.4.3-3": {
+      "citation": "§2002:13.16.4.3 GR3",
+      "quote": "A BACKGROUND-COLOR clause specified at the group level applies to each elementary screen item in that group",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.45.2-4": {
+      "citation": "§2002:13.16.45.2 GR4",
+      "quote": "For fields that are both input and output, the REQUIRED clause may be satisfied by the contents of the identifier or literal referenced in the FROM or USING clause, as well as data keyed by the terminal operator",
+      "argument": "(a) The rule acts only while an operator keys data into an input field: it decides when a key ends the ACCEPT, what may be keyed, or what is transferred. A program has no portable way to supply keys; how a terminal is connected, and whether redirected input reaches a screen at all, belongs to the processor (§2002:B.3 item 1). The one ACCEPT screen that ends with no operator is the one with no input item at a valid position (CRT status 8000, §2002:9.2.3), and there the rule does not act. (b) It is a general rule about execution; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.45.2-6": {
+      "citation": "§2002:13.16.45.2 GR6",
+      "quote": "The specification of the FULL and REQUIRED clauses together requires that the field be filled entirely before the normal termination key has any effect",
+      "argument": "(a) The rule acts only while an operator keys data into an input field: it decides when a key ends the ACCEPT, what may be keyed, or what is transferred. A program has no portable way to supply keys; how a terminal is connected, and whether redirected input reaches a screen at all, belongs to the processor (§2002:B.3 item 1). The one ACCEPT screen that ends with no operator is the one with no input item at a valid position (CRT status 8000, §2002:9.2.3), and there the rule does not act. (b) It is a general rule about execution; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.45.2-7": {
+      "citation": "§2002:13.16.45.2 GR7",
+      "quote": "If a REQUIRED clause is specified in a group screen item, it applies to each elementary input screen item in that group",
+      "argument": "(a) The rule acts only while an operator keys data into an input field: it decides when a key ends the ACCEPT, what may be keyed, or what is transferred. A program has no portable way to supply keys; how a terminal is connected, and whether redirected input reaches a screen at all, belongs to the processor (§2002:B.3 item 1). The one ACCEPT screen that ends with no operator is the one with no input item at a valid position (CRT status 8000, §2002:9.2.3), and there the rule does not act. (b) It is a general rule about execution; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.46.2-1": {
+      "citation": "§2002:13.16.46.2 GR1",
+      "quote": "If the REVERSE-VIDEO clause is specified at group level, it applies to each elementary screen item in that group",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.46.2-2": {
+      "citation": "§2002:13.16.46.2 GR2",
+      "quote": "When the REVERSE-VIDEO clause is specified, the screen item will be displayed so that the characters that constitute the screen item will be shown with the foreground and background colors being exchanged when the screen item is referenced in an ACCEPT screen or a DISPLAY screen statement",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.48.2-1": {
+      "citation": "§2002:13.16.48.2 GR1",
+      "quote": "If a SECURE clause is specified at the group level, it applies to each elementary input screen item in that group",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.48.2-3": {
+      "citation": "§2002:13.16.48.2 GR3",
+      "quote": "The effect of the SECURE clause is to prevent data corresponding to a screen item that has been specified with the SECURE clause from being displayed on the screen",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.48.2-4": {
+      "citation": "§2002:13.16.48.2 GR4",
+      "quote": "It is implementor-defined whether the cursor moves as data is entered into a field for which the SECURE clause is specified",
+      "argument": "It is implementor-defined whether the cursor moves, so an implementation where it moves and one where it does not both conform. The movement shows to no program: data is entered only by an operator, and a program has no portable way to supply keys (§2002:B.3 item 1). The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.57.2-1": {
+      "citation": "§2002:13.16.57.2 GR1",
+      "quote": "If the UNDERLINE clause is specified at group level, it applies to each elementary screen item in that group",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.57.2-2": {
+      "citation": "§2002:13.16.57.2 GR2",
+      "quote": "When the UNDERLINE clause is specified, the screen item will be displayed so that the characters that constitute the screen item are underlined when the screen item is referenced in an ACCEPT screen or a DISPLAY screen statement",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.6.2-1": {
+      "citation": "§2002:13.16.6.2 GR1",
+      "quote": "The use of this clause results in the audio tone sounding when the screen item in which it is specified is processed during the execution of a DISPLAY screen statement",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.6.2-2": {
+      "citation": "§2002:13.16.6.2 GR2",
+      "quote": "A BELL clause specified at the group level applies to each elementary screen item in that group",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.7.2-1": {
+      "citation": "§2002:13.16.7.2 GR1",
+      "quote": "When the BLANK LINE clause is specified, the entire line specified for the screen item that is the subject of the entry, columns 1 through the end of the line, is cleared during the execution of a DISPLAY screen statement before data is transferred to the screen item",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.7.2-2": {
+      "citation": "§2002:13.16.7.2 GR2",
+      "quote": "When the BLANK SCREEN clause is specified, the screen is cleared and the cursor is placed at line 1, column 1 during the execution of a DISPLAY screen statement before data is transferred to the screen item",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.7.2-3": {
+      "citation": "§2002:13.16.7.2 GR3",
+      "quote": "The BLANK SCREEN clause in combination with the BACKGROUND-COLOR clause for the same screen item, or for a screen item to which it is subordinate, establishes the default background color to be used until the same combination is encountered specifying another background color",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.7.2-4": {
+      "citation": "§2002:13.16.7.2 GR4",
+      "quote": "The BLANK SCREEN clause in combination with the FOREGROUND-COLOR clause for the same screen item, or for a screen item to which it is subordinate, establishes the default foreground color to be used until the same combination is encountered specifying another foreground color",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.7.2-5": {
+      "citation": "§2002:13.16.7.2 GR5",
+      "quote": "The BLANK clause is ignored during all phases of the execution of an ACCEPT screen statement",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.9.2-1": {
+      "citation": "§2002:13.16.9.2 GR1",
+      "quote": "A BLINK clause specified at the group level applies to each elementary screen item in that group",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-14.8.1.3-14": {
+      "citation": "§2002:14.8.1.3 GR14",
+      "quote": "Any conversion of data required between the hardware device and the data items referenced in screen-name-1 is defined by the implementor",
+      "argument": "(a) The rule acts only while an operator keys data into an input field: it decides when a key ends the ACCEPT, what may be keyed, or what is transferred. A program has no portable way to supply keys; how a terminal is connected, and whether redirected input reaches a screen at all, belongs to the processor (§2002:B.3 item 1). The one ACCEPT screen that ends with no operator is the one with no input item at a valid position (CRT status 8000, §2002:9.2.3), and there the rule does not act. (b) It is a general rule about execution; it forbids no source text, so there is no violation to refuse. The rule itself also leaves the conversion to the implementor.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-14.8.1.3-19": {
+      "citation": "§2002:14.8.1.3 GR19",
+      "quote": "During the period while the operator is able to modify each elementary screen item, each screen item is displayed on the terminal screen in accordance with any attributes specified in its screen description entry",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-14.8.1.3-20": {
+      "citation": "§2002:14.8.1.3 GR20",
+      "quote": "Data entered by the terminal operator in the current screen item shall be consistent with the PICTURE clause of that item",
+      "argument": "(a) The rule acts only while an operator keys data into an input field: it decides when a key ends the ACCEPT, what may be keyed, or what is transferred. A program has no portable way to supply keys; how a terminal is connected, and whether redirected input reaches a screen at all, belongs to the processor (§2002:B.3 item 1). The one ACCEPT screen that ends with no operator is the one with no input item at a valid position (CRT status 8000, §2002:9.2.3), and there the rule does not act. (b) It is a general rule about execution; it forbids no source text, so there is no violation to refuse. The rule leaves both the time and the result of the verification to the implementor.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-14.8.1.3-23": {
+      "citation": "§2002:14.8.1.3 GR23",
+      "quote": "If the CURSOR clause is specified in the special-names paragraph, the data item referenced in the CURSOR clause shall be updated during the execution of an ACCEPT screen statement and prior to the execution of any imperative statement associated with any ON EXCEPTION or NOT ON EXCEPTION clauses for that ACCEPT statement",
+      "argument": "(a) The rule acts only while an operator keys data into an input field: it decides when a key ends the ACCEPT, what may be keyed, or what is transferred. A program has no portable way to supply keys; how a terminal is connected, and whether redirected input reaches a screen at all, belongs to the processor (§2002:B.3 item 1). The one ACCEPT screen that ends with no operator is the one with no input item at a valid position (CRT status 8000, §2002:9.2.3), and there the rule does not act. (b) It is a general rule about execution; it forbids no source text, so there is no violation to refuse. The unsuccessful ACCEPT does not help: §2002:9.2.5 says 'If the execution of the ACCEPT statement was unsuccessful, the value of the cursor locator is undefined.'",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-14.8.35.3-10": {
+      "citation": "§2002:14.8.35.3 GR10",
+      "quote": "When the SET statement is executed, the settings of the specified attributes of the screen item referenced by screen-name-1 are turned on or off as specified",
+      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
+    },
+    "2002-GR-13.16.10.3-4": {
+      "citation": "§2002:9.1.1",
+      "quote": "The size of a physical record is hardware dependent and bears no direct relationship to the size of the file of information contained on a device",
+      "argument": "GR4 says what the two integers are: the minimum and the maximum size of the physical record, or its exact size. The size is a fixed file attribute (§2002:9.1.6), but which attributes an OPEN validates is the implementor's (§2002:14.8.26.3 GR8), so the statuses 39 and 00 both conform for sizes that differ. No statement returns the size, and the logical records are the same whatever it is. The rule forbids no source text; a pair in the wrong order is refused by syntax rule 1, which has its own row.",
+      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
     }
   }
 }
