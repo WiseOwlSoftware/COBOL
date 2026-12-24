@@ -1,12 +1,22 @@
-*>--- conformance-case
-*> id: pop-directive-name-push
-*> rules: [SR-7.3.20.3-1]
-*> source-format: free
-*> portable: unverified
-*>---
-*> §2023:7.3.20.3 SR1 names the directives POP may not name, and PUSH is one of them: refused, COBOL1911.
-identification division.
-program-id. POPXPUSH.
-procedure division.
->>pop push
-stop run.
+      *>--- conformance-case
+      *> id: pop-directive-name-push
+      *> rules: [SR-7.3.20.3-1]
+      *> flag: {kind: syntax, at: {from: 2023}}
+      *> control: suite23_push_and_pop_of_named_directives
+      *> source-format: fixed
+      *>---
+      *> §2023:7.3.20.3 SR1: "Directive-name shall be the name of a
+      *> compiler directive that is other than an EVALUATE, IF, PAGE,
+      *> POP, or PUSH directive."
+      *> Fails if the marked line is accepted in silence.
+       >>PUSH PROPAGATE
+       >>POP PROPAGATE
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S23PPN.
+       PROCEDURE DIVISION.
+       MAIN-P.
+           DISPLAY "A"
+       >>PUSH LISTING
+<<     >>POP PUSH
+           DISPLAY "B"
+           STOP RUN.

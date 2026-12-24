@@ -1,0 +1,21 @@
+      *>--- conformance-case
+      *> id: evaluate_directive_boolean_operands
+      *> rules: [SR-7.3.13.3-15]
+      *> accept: {from: 2002}
+      *> source-format: fixed
+      *>---
+      *> §2023:7.3.13.3 SR15 with §2023:7.3.7.2 SR1: all operands of the
+      *> boolean expressions are boolean literals.
+      *> The control of numeric-operand-in-a-boolean-subject,
+      *> numeric-operand-in-a-boolean-object.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EVBOOL.
+       PROCEDURE DIVISION.
+       MAIN-P.
+       >>EVALUATE B"1" B-AND B"1"
+       >>WHEN B"0"
+           DISPLAY "ZERO"
+       >>WHEN B"1" B-OR B"0"
+           DISPLAY "ONE"
+       >>END-EVALUATE
+           STOP RUN.

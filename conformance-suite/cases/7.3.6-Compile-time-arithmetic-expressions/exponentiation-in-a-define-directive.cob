@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: exponentiation-in-a-define-directive
-      *> rules: [SR-7.3.6.2-1, 2014-SR-7.3.5.1-1, 2002-SR-7.2.5.1-1]
+      *> rules: [SR-7.3.6.2-1, 2014-SR-7.3.5.1-1, 2002-SR-7.2.5.1-1,
+      *>    SR-7.3.11.3-3, 2014-SR-7.3.9.2-3, 2002-SR-7.2.9.2-3]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: compile_time_product_and_quotient
       *> source-format: fixed

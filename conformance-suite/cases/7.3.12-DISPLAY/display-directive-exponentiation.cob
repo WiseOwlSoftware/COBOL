@@ -1,13 +1,20 @@
-*>--- conformance-case
-*> id: display-directive-exponentiation
-*> rules: [SR-7.3.12.3-2]
-*> source-format: free
-*> portable: unverified
-*>---
-*> §2023:7.3.12.3 SR2 has the arithmetic expression of the DISPLAY directive formed as §2023:7.3.6.2 SR1 says, and
-*> there the exponentiation operator is excluded: refused, COBOL1619.
-identification division.
-program-id. DISPARIA.
-procedure division.
->>display 2 ** 3
-stop run.
+      *>--- conformance-case
+      *> id: display-directive-exponentiation
+      *> rules: [SR-7.3.12.3-2]
+      *> flag: {kind: syntax, at: {from: 2023}}
+      *> control: suite23_display_directives_well_formed
+      *> source-format: fixed
+      *>---
+      *> §2023:7.3.12.3 SR2: "Arithmetic-expression-1 shall be formed in
+      *> accordance with 7.3.6, Compile-time arithmetic expressions",
+      *> which allows no exponentiation.
+      *> Fails if the marked line is accepted in silence.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S23DISPL.
+       PROCEDURE DIVISION.
+       MAIN-P.
+       >>DISPLAY "AAAA" "BBB"
+<<     >>DISPLAY 2 ** 3
+       >>DISPLAY 1 + 1
+           DISPLAY "DONE"
+           STOP RUN.
