@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: OCCURS screen items is not implemented [-Wpending]", "cause": "non-portable-test"}
+{"verdict": "FAIL", "bucket": "compile: OCCURS screen items is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.36.2 SR10", "defects": ["PB9066"]}
