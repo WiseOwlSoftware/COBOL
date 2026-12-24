@@ -250,6 +250,29 @@ public static class ProgramRegistry
     public static bool FunctionSignatureMatches(FunctionPointer p, int expectedFormals)
         => RunUnit.Current.Programs.FunctionSignatureMatches(p, expectedFormals);
 
+    /// <summary>The address a function-pointer ARGUMENT sends into the record allocated for its formal parameter: "if the
+    /// formal parameter is of class index, object, or pointer, a SET statement" (§2023:14.2.3 GR9; GR10 says it of BY VALUE), so
+    /// §2023:14.9.39.4 GR14 holds. An address that is neither NULL nor of a matching function
+    /// (<see cref="ProgramTable.FunctionSignatureMatches"/>) sets the fatal EC-FUNCTION-PTR-INVALID where its checking is enabled
+    /// (<paramref name="check"/>, the statement's compile-time TURN state), before anything is activated. Unchecked, the SET changes nothing and
+    /// the record keeps the NULL it was allocated with.</summary>
+    [GeneratedCodeCallable]
+    public static FunctionPointer SentFunctionPointer(FunctionPointer p, int expectedFormals, bool check)
+    {
+        if (FunctionSignatureMatches(p, expectedFormals)) return p;
+        return check ? throw InvalidFunctionPointer() : FunctionPointer.Null;
+    }
+
+    /// <summary>§2023:14.9.39.4 GR14's fatal EC-FUNCTION-PTR-INVALID, set to exist: the one raise of it, thrown by a SET whose checking is
+    /// enabled for the statement's guard to select a declarative.</summary>
+    [GeneratedCodeCallable]
+    public static CobolFatalException InvalidFunctionPointer()
+    {
+        ExceptionState.Set("EC-FUNCTION-PTR-INVALID", fatal: true);
+        return new CobolFatalException("EC-FUNCTION-PTR-INVALID",
+            "the address a SET sends is neither NULL nor the address of a function with the signature of its prototype (ISO §2023:14.9.39.4 GR14)");
+    }
+
     /// <inheritdoc cref="ProgramTable.CallPointer"/>
     [GeneratedCodeCallable]
     public static void CallPointer(ProgramPointer target, string callerPath, CobolArg[] args,

@@ -18,13 +18,15 @@
       *> reads the same category (§2023:15.94), says whether the sign
       *> with a 5, or the separator between groups of three digits, is
       *> one of the current locale. If it is, the edited item must have
-      *> it: the currency sign once in 5 edited by $9, the separator in
-      *> 1234567.89 edited by 9(7).99. A locale that has none of the
-      *> five signs is not asked anything.
+      *> it: the currency sign once in 5 edited by $9, and in
+      *> 1234567.89 edited by 9(7).99 the nine characters 1,234,567
+      *> with that separator, so the groups have the size too. A
+      *> locale that has none of the five signs is not asked anything.
       *> §2014:13.18.40.3 GR17 and 13.18.40.4 GR9 and GR12,
       *> §2002:13.16.38.3 GR17 and 13.16.38.4 GR9 and GR12 are the same.
       *> Fails if the currency string or the separator of a locale that
-      *> has one is left out, or is another than the locale's.
+      *> has one is left out, or is another than the locale's, or if
+      *> the digits are grouped otherwise.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LOCSIGN.
        DATA DIVISION.
@@ -85,8 +87,8 @@
                DELIMITED BY SIZE INTO X.
            IF FUNCTION TEST-NUMVAL-C (X LOCALE) = 0
                MOVE 0 TO K
-               INSPECT G TALLYING K FOR ALL S (I)
-               IF K = 0
+               INSPECT G TALLYING K FOR ALL X (1:9)
+               IF K NOT = 1
                    ADD 1 TO SEPARATOR-FAULTS
                END-IF
            END-IF.

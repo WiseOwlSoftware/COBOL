@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite23_format_every_class_and_the_record_area
       *> rules: [GR-13.18.24.4-8, 2002-GR-13.16.22.3-8,
-      *>    2014-GR-13.18.24.3-8, 2014-GR-9.1.1-p6]
+      *>    2014-GR-13.18.24.3-8]
       *> accept: {from: 2002}
       *> requires: [A.3-15, A.3-16, A.3-22, A.3-23, A.4.8]
       *> source-format: fixed
@@ -20,9 +20,7 @@
       *> area: a sign apart, or a binary or packed number as digits;
       *> or if an item comes back changed.
       *> §2014:13.18.24.3 and §2002:13.16.22.3 GR8 are the same rule in
-      *> the same words. §2014:9.1.1: "any translation required by the
-      *> presence of a CODE-SET or FORMAT clause is accomplished" when a
-      *> record goes to or from a physical unit.
+      *> the same words.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S23FMTC.
        ENVIRONMENT DIVISION.

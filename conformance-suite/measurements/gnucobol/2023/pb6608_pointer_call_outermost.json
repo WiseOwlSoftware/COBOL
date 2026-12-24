@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.4-CALL", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.60.4 GR24", "defects": ["PB8602"]}
+{"verdict": "FAIL", "bucket": "output: 14.9.4-CALL", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.60.4 GR24", "defects": ["PB8602"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.4-CALL"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.4-CALL"}}}

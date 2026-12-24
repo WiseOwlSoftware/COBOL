@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.18.63-VALUE", "cause": "gnucobol-nonconformance", "citation": "§2023:14.6.8.5 p1", "defects": ["PB3897"]}
+{"verdict": "FAIL", "bucket": "output: 13.18.63-VALUE", "cause": "gnucobol-nonconformance", "citation": "§2023:14.6.8.5 p1", "defects": ["PB3897"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.18.63-VALUE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.18.63-VALUE"}}}

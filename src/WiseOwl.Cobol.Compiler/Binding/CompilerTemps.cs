@@ -90,13 +90,15 @@ internal sealed class CompilerTemps(DataBinder data)
     internal DataItem ForAddress(BoundAddressOperand address, string written)
     {
         PicInfo pic;
-        if (address.Data is { } data)
+        if (address.Data is { } area)
         {
-            var type = StrongTypeModel.AddressOfRestriction(data.Item);
+            var type = StrongTypeModel.AddressOfRestriction(area.Item);
             pic = PicInfo.PointerItem(type.Name) with { RestrictedTypeDecl = type.Member ?? type.Declaration };
         }
         else pic = PicInfo.ProgramPointerItem(address.Program?.Prototype);
         var model = new DataItem { Level = 1, CobolName = "__ADDR", ClrName = "__addr", Pic = pic };
+        model.RestrictedPrototype = data.Symbols.Prototypes.RestrictedProgramPrototypeOf(model);   // null for a data-pointer and an unrestricted program-pointer
+        PrototypeSignatures.StampContentRestrictions([model]);
         return Create(model, "__ADDR-TEMP-", "__addr", address.Data is null ? "PROGRAM" : "DATA", written);
     }
 

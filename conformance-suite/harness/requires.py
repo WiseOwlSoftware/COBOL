@@ -38,6 +38,9 @@ like an element's syntax. `A.1-84`, the representation the FORMAT clause produce
 under an entry with no FORMAT clause sees the medium, of which the rules fix the sign alone (§2023:13.18.24.4 GR8, GR10). `A.1-159-page`, the form feed that ends a page, is the author's to state: many programs skip a form feed, or
 end a line at one, and depend on none, and only the expected result shows whether a form feed marks a page.
 
+`A.1-129`, the fixed file attributes that OPEN validates, is the author's to state too: a test that reads a file under another code
+set than the one it was written with assumes that the code set is not among them (§2023:14.9.27.4 GR10).
+
 A.3-46, the ability to detect a level-3 exception condition, is no phrase's: a test needs it when its expected result does.
 `checked` reads the conditions a program enables checking for, and `generate.py` refuses a cleared test that enables any of
 them, runs where the element applies, and neither names A.3-46 nor stands in `conditions-not-detected.json` under the reason
@@ -73,6 +76,7 @@ import cobol_text  # noqa: E402  (this directory's: the reader of source text)
 #: 2023: §2023:A.3 and §2023:A.4.
 ANNEX: dict[str, dict[str, str]] = {
     "A.1-84": {"2002": "B.1 item 64", "2014": "A.1 item 77", "2023": "A.1 item 84"},
+    "A.1-129": {"2002": "B.1 item 102", "2014": "A.1 item 118", "2023": "A.1 item 129"},
     "A.1-159": {"85": "p.XVII-92 item 73", "2002": "B.1 item 126", "2014": "A.1 item 140", "2023": "A.1 item 159"},
     "A.1-159-page": {"85": "p.XVII-92 item 73", "2002": "B.1 item 126", "2014": "A.1 item 140", "2023": "A.1 item 159"},
     "A.3-1": {"2014": "A.3 item 1", "2023": "A.3 item 1"},
@@ -139,13 +143,14 @@ ANNEX: dict[str, dict[str, str]] = {
 #: The names whose item is the implementor's to define (§2023:A.1, §2014:A.1, §2002:B.1, §1985:p.XVII-87): name -> the form a
 #: test that names it assumes, which is what a profile's claim says of the compiler. An item whose values the standard
 #: enumerates is no such name: `implementor-defined.json` has an expected output for each (§3.3).
-READ_BACK, PAGE_MARK, FORMATTED = "A.1-159", "A.1-159-page", "A.1-84"
+READ_BACK, PAGE_MARK, FORMATTED, CODE_SET = "A.1-159", "A.1-159-page", "A.1-84", "A.1-129"
 ASSUMED: dict[str, str] = {
     READ_BACK: "a report file is its print lines as text, each line's characters from column 1 and a line end at each line "
                "advance, and a program reads it as a sequential file",
     PAGE_MARK: "a page of a report file ends at a form feed",
     FORMATTED: "a signed numeric item the FORMAT clause selects is characters on the medium, its sign and then its digits, and a "
                "program reads them under a file description entry with no FORMAT clause",
+    CODE_SET: "OPEN does not validate the code set of a file, so a file written under a CODE-SET clause is read under an entry without one",
 }
 
 #: An element the 2023 annexes do not name: its construct row (whose `optionalIn` lists the editions) -> the phrases that

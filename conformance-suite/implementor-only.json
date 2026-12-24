@@ -2837,6 +2837,18 @@
       "quote": "If BIT is specified, data items described with class boolean and usage bit are selected for formatting",
       "argument": "The rule only says which items are \"selected for formatting\". What selection does to an item is the representation the implementor specifies, and \"This representation may be the same as internal representation\" (GR10); an item not selected \"is transferred as is\" (GR7), and a selected one comes back as it was (GR11, a row of its own). A boolean item has no sign, so GR8 gives it no form either. No source text violates the rule.",
       "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-dd-clauses-2.jsonl"
+    },
+    "1985-GR-VI.5.13.4-2": {
+      "citation": "§1985:VI.5.13.4 GR2",
+      "quote": "The specific positioning is, however, determined by the implementor",
+      "argument": "The rule asks for a position between natural boundaries that is efficient, and leaves which one to the implementor; the natural boundaries are the implementor's too. A program can see the position only through the size of a group or a redefinition, and every value they give is that choice. That no other item has a character position of it is GR1, a row of its own.",
+      "refuted": "conformance-suite/implementor-only-refutations/1985-rulings-dd-clauses-3.jsonl"
+    },
+    "1985-GR-VII.3.8.4-13": {
+      "citation": "§1985:VII.3.8.4 GR13",
+      "quote": "It is implementor defined whether format 3 of the RECORD clause produces fixed length records or variable length records",
+      "argument": "The rule fixes no effect: it leaves the kind of record to the implementor. A program that writes and reads the records through one description gets the characters of each record back whichever kind they are. What can differ (the size of a record on the medium, the padding of READ INTO, whether a REWRITE of another size is accepted, the file read through a format 1 or format 2 description) is that same choice, and every result of it conforms.",
+      "refuted": "conformance-suite/implementor-only-refutations/1985-rulings-dd-clauses-3.jsonl"
     }
   }
 }

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 8.9-Reserved-words", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:8.3.2.1 SR1", "defects": ["PB9437"]}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 8.9-Reserved-words", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:8.3.2.1 SR1", "defects": ["PB9437"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 8.9-Reserved-words"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 8.9-Reserved-words"}}}

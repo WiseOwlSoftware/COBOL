@@ -2293,11 +2293,13 @@ static WiseOwl.Cobol.Runtime.ProgramRegistry.AddressNotLocated(string! name, boo
 static WiseOwl.Cobol.Runtime.ProgramRegistry.CallPointer(WiseOwl.Cobol.Runtime.ProgramPointer target, string! callerPath, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, bool siteArgMismatchChecking = false, string![]? programSpecifiers = null, bool siteSizeTruncationChecking = false, string? notFoundRule = null, string? resourcesRule = null, string? recursiveCallRule = null, string? pointerNullRule = null) -> void
 static WiseOwl.Cobol.Runtime.ProgramRegistry.CallProgram(string! name, string? callerPath, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, string! notFoundEc = "EC-PROGRAM-NOT-FOUND", bool siteArgMismatchChecking = false, string![]? programSpecifiers = null, bool siteSizeTruncationChecking = false, bool asFunction = false, string? notFoundRule = null, string? resourcesRule = null, string? recursiveCallRule = null) -> void
 static WiseOwl.Cobol.Runtime.ProgramRegistry.Cancel(string! name, string? callerPath, bool refusesEveryActiveProgram) -> void
+static WiseOwl.Cobol.Runtime.ProgramRegistry.InvalidFunctionPointer() -> WiseOwl.Cobol.Runtime.Exceptions.CobolFatalException!
 static WiseOwl.Cobol.Runtime.ProgramRegistry.ModuleNotAvailable(int standIn) -> System.Exception!
 static WiseOwl.Cobol.Runtime.ProgramRegistry.NoteReportNotTerminated() -> void
 static WiseOwl.Cobol.Runtime.ProgramRegistry.RegisterModule(string! registrar, string! runtimeVersion, int callAbi, System.Action! register, System.Action![]! references) -> void
 static WiseOwl.Cobol.Runtime.ProgramRegistry.RegisterModule(string! registrar, string! runtimeVersion, int callAbi, System.Action! register, System.Action![]! references, WiseOwl.Cobol.Runtime.SignEncoding signEncoding) -> void
 static WiseOwl.Cobol.Runtime.ProgramRegistry.RunModule(System.Action! ensureRegistered, string! mainPath) -> void
+static WiseOwl.Cobol.Runtime.ProgramRegistry.SentFunctionPointer(WiseOwl.Cobol.Runtime.FunctionPointer p, int expectedFormals, bool check) -> WiseOwl.Cobol.Runtime.FunctionPointer
 static WiseOwl.Cobol.Runtime.ProgramTable.ClassHalfPath(string! externalizedName, bool factory) -> string!
 static WiseOwl.Cobol.Runtime.ProgramTable.ClassPath(string! externalizedName) -> string!
 static WiseOwl.Cobol.Runtime.ProgramTable.ContainedPath(string! containerPath, string! name) -> string!

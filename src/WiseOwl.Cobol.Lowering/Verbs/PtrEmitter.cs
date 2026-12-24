@@ -132,7 +132,9 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     /// data-name-1</c> names (<paramref name="Based"/>, §2023:14.9.39.4 GR13).</summary>
     internal readonly record struct HandleReceiver(Place? Item, DataItem? Based);
 
-    /// <summary><c>SET receiver… TO {NULL | sender}</c> over data pointers (Format 7), function pointers (Format 8), program pointers (Format 9) and a message tag (Format 17). The
+    /// <summary><c>SET receiver… TO {NULL | sender}</c> over data pointers (Format 7), function pointers (Format 8: TO NULL, and the compiler's own copy; a pointer sender of
+    /// the program is <see cref="EmitFunctionPointerCopy"/>'s), program pointers (Format 9) and a message tag (Format 17). GR16 gives the address of a program-pointer no
+    /// condition. The
     /// sender is ONE operand outside the printed repetition, so it is evaluated once (§2023:14.9.39.4 GR12: "the address identified by identifier-6 is stored in each data item
     /// referenced by identifier-5 in the order specified"; GR13 says the same of the based data-name-1 spelling, which may be mixed with it, and GR14 and GR16 of function and
     /// program pointers): with several receivers into a local ahead of every store. A receiver's "Item identification of the data item referenced by identifier-5 is done
@@ -331,6 +333,57 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
         return body.ToImmutable();
     }
 
+    // ── SET Format 8: the screen of a function address ──────────────────────────────────────────
+
+    /// <summary><c>SET function-pointer… TO function-pointer</c> (§2023:14.9.39.2 Format 8), written or implicit (§2023:14.9.20.4 GR4's SET of an INITIALIZE): the sender is
+    /// evaluated once and its address screened and stored (<see cref="ScreenedStores"/>). A function-pointer's content is NOT an address of its prototype's signature by
+    /// construction: its positions are storage a program can write through a based item, a redefinition or a group (§2023:13.18.60.4 GR26 is a rule of the program, and
+    /// §2023:14.9.39.4 GR14 is its detection).</summary>
+    public ImmutableArray<EmitStmt> EmitFunctionPointerCopy(IReadOnlyList<Place> receivers, Place sender)
+    {
+        var b = B;
+        using var family = b.Family(EmitFamily.PointersAndAllocation);
+        int id = ctx.Names.Ordinal(NameSequence.Pointer);
+        var sent = b.NewLocal(ctx.Names.Next(NameStems.SetFunctionPointerOnce), RuntimeRefs.Types.FunctionPointer);
+        return [b.LocalDecl(sent, Tree.Places.Read(sender)), .. ScreenedStores(sent, id, ExpectedFormals([sender, .. receivers]), receivers)];
+    }
+
+    /// <summary>The formal count of the function-prototype "referenced in the definition of identifier-13" (§2023:14.9.39.4 GR14), the run-time granularity of a signature
+    /// (<c>ProgramTable.FunctionSignatureMatches</c>): the first of <paramref name="pointers"/>, the sender and then its receivers, whose prototype is known. A returned item
+    /// has a description without one, and §2023:14.9.39.3 SR20 gives the receivers the same signature. −1 when none is known: any function then answers.</summary>
+    private static int ExpectedFormals(IEnumerable<Place> pointers) =>
+        pointers.Select(p => p.Item.RestrictedPrototype?.Signature.Formals.Count).FirstOrDefault(n => n is not null) ?? -1;
+
+    /// <summary>⛔ THE ONE SCREEN OF §2023:14.9.39.4 GR14 AROUND THE STORES OF A SET: an address that is neither NULL nor the address of a function of
+    /// <paramref name="expectedFormals"/> formals sets EC-FUNCTION-PTR-INVALID, "no data items are changed, and the execution of the SET statement is terminated". The
+    /// store-skip is not checking-gated: the standard names the outcome, so it holds whether or not the condition is checked (docs/conformance D-ADDRNF); only the raise is.
+    /// <para>The raise is the throw every condition of an operand makes, which the guard of the statement selects a declarative for (<see cref="EcEmitter.FatalAmbientGates"/>): a
+    /// RESUME AT NEXT STATEMENT ends that statement. For an INITIALIZE it is the implicit INITIALIZE of one identifier-1, and "processing resumes at the next implicit
+    /// INITIALIZE statement, if any" (§2023:14.9.20.4 GR3), as after a condition of its implicit MOVE: the elementary items that remain are not initialized.</para></summary>
+    private ImmutableArray<EmitStmt> ScreenedStores(Local address, int id, int expectedFormals, IReadOnlyList<Place> receivers)
+    {
+        var b = B;
+        var bad = b.NewLocal(NameStems.FunctionPointerBad.At(id), Bool);
+        var matches = b.Call(RuntimeRefs.ProgramRegistry.FunctionSignatureMatches, null, b.Load(b.LocalAt(address)), b.Constant(Int, expectedFormals));
+        var declared = b.Commented(b.LocalDecl(bad, b.Unary(UnaryOp.Not, matches)), "§2023:14.9.39.4 GR14 / §2023:13.18.60.4 GR26");
+        var stores = b.Block([.. receivers.SelectMany(t => Stored(t, () => b.Load(b.LocalAt(address))))]);
+        var good = b.Unary(UnaryOp.Not, b.Load(b.LocalAt(bad)));
+        return [declared, Checking(InvalidFunctionPointer)
+            ? b.If(good, stores, b.Block(b.Throw(b.Call(RuntimeRefs.ProgramRegistry.InvalidFunctionPointer, null))))
+            : b.If(good, stores)];
+    }
+
+    /// <summary>§2023:14.9.39.4 GR14's exception condition.</summary>
+    private const string InvalidFunctionPointer = "EC-FUNCTION-PTR-INVALID";
+
+    /// <summary>The value of a function-pointer ARGUMENT that is SET into the record the activating element allocates (§2023:14.2.3 GR9 and GR10): <paramref name="value"/>
+    /// through the same rule in expression form, <c>ProgramRegistry.SentFunctionPointer</c>. The condition ends the statement before the activation.</summary>
+    internal EmitExpr SentFunctionPointer(Place argument, DataItem? formal, EmitExpr value)
+    {
+        int expected = (argument.Item.RestrictedPrototype ?? formal?.RestrictedPrototype)?.Signature.Formals.Count ?? -1;
+        return B.Call(RuntimeRefs.ProgramRegistry.SentFunctionPointer, null, value, B.Constant(Int, expected), B.Constant(Bool, Checking(InvalidFunctionPointer)));
+    }
+
     // ── SET Formats 9 and 8: a pointer to a unit located by name ────────────────────────────────
 
     /// <summary><c>SET program-pointer… TO ENTRY {literal | identifier}</c> (§2023:14.9.39 Format 9 with the address-identifier of §2023:8.4.3.13): the named OUTERMOST program is
@@ -369,9 +422,8 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     /// <item>§2023:8.4.3.12.4 GR4: not locatable, EC-FUNCTION-NOT-FOUND is set to exist and "the value of the address-identifier is the predefined address NULL". The value is
     /// defined, so the store still happens, and the raise is checking-gated; the condition is FATAL (Table 13).</item>
     /// <item>§2023:14.9.39.4 GR14: located but of a different signature, EC-FUNCTION-PTR-INVALID, "no data items are changed, and the execution of the SET statement is terminated".
-    /// ⛔ THE STORE-SKIP IS NOT CHECKING-GATED: the standard names the outcome, so it holds whether or not the condition is checked; only the raise is gated. The screen runs only when
-    /// the receivers' prototype has a compile-time signature (<see cref="BoundSetFunctionAddress.ExpectedFormals"/> nonnegative): a §2023:12.3.8.4 GR11c external-repository
-    /// prototype has none for "the same signature" to name.</item>
+    /// The screen is the one a function-pointer sender gets (<see cref="ScreenedStores"/>). It runs only when the receivers' prototype has a compile-time signature
+    /// (<see cref="BoundSetFunctionAddress.ExpectedFormals"/> nonnegative): with none there is nothing for "the same signature" to name, and a located function is a function.</item>
     /// </list></summary>
     public ImmutableArray<EmitStmt> EmitSetFunctionAddress(BoundSetFunctionAddress s)
     {
@@ -391,19 +443,9 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
         body.Add(b.LocalDecl(notFound));
         body.Add(b.Commented(b.LocalDecl(located, b.Call(RuntimeRefs.ProgramRegistry.FunctionAddressOf, null, b.Load(b.LocalAt(name)), b.AddressOf(b.LocalAt(notFound), EmitRefKind.Out))),
             "ADDRESS OF FUNCTION (ISO §2023:8.4.3.12.4 GR1/GR2)"));
-        ImmutableArray<EmitStmt> Stores() => [.. s.Targets.SelectMany(t => Stored(t, () => b.Load(b.LocalAt(located))))];
-        if (s.ExpectedFormals >= 0)
-        {
-            var bad = b.NewLocal(NameStems.FunctionPointerBad.At(id), Bool);
-            var matches = b.Call(RuntimeRefs.ProgramRegistry.FunctionSignatureMatches, null, b.Load(b.LocalAt(located)), b.Constant(Int, s.ExpectedFormals));
-            body.Add(b.Commented(b.LocalDecl(bad, b.Unary(UnaryOp.Not, matches)), "§2023:14.9.39.4 GR14 / §2023:13.18.60.4 GR26"));
-            var stores = b.Block(Stores());
-            body.Add(Checking("EC-FUNCTION-PTR-INVALID")
-                ? b.If(b.Unary(UnaryOp.Not, b.Load(b.LocalAt(bad))), stores, b.Block(Raise("EC-FUNCTION-PTR-INVALID", "§2023:14.9.39.4 GR14 — set to exist (fatal)")))
-                : b.If(b.Unary(UnaryOp.Not, b.Load(b.LocalAt(bad))), stores));
-        }
-        else
-            body.AddRange(Stores());
+        body.AddRange(s.ExpectedFormals >= 0
+            ? ScreenedStores(located, id, s.ExpectedFormals, s.Targets)
+            : s.Targets.SelectMany(t => Stored(t, () => b.Load(b.LocalAt(located)))));   // located or NULL, and no signature to compare
         if (Checking("EC-FUNCTION-NOT-FOUND"))
             body.Add(b.If(b.Load(b.LocalAt(notFound)), b.Block(Raise("EC-FUNCTION-NOT-FOUND", "§2023:8.4.3.12.4 GR4 — set to exist (fatal)",
                 () => b.Call(RuntimeRefs.ProgramRegistry.AddressNotLocated, null, b.Load(b.LocalAt(name)), b.Constant(Bool, true))))));

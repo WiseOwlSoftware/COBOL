@@ -923,7 +923,8 @@ passes over every forest — `DataBinder.ResolveRestrictedPrototypes` attaches t
 (`DataItem.RestrictedPrototype`), then `PrototypeSignatures.StampContentRestrictions` the identity of that prototype's
 signature (`DataItem.PointerRestrictionIdentity`) — BEFORE any signature check runs (the §2023:10.6.2 SR2 / SR3 prototype pairs
 and the §2023:9.3.8.2.3 override / implements / interface-inheritance / property-accessor checks run after it:
-before it a TO phrase is the word written, not the externalized name of the prototype it names).
+before it a TO phrase is the word written, not the externalized name of the prototype it names). A temporary made later, such as
+a function's result, has both facts of the item it is described as (`DescriptionCopier`).
 `PrototypeSignatures.SignatureRestriction` reads that identity, the text of `ActivationDescription.ContentRestriction`,
 which the SET relation and the rules that send to it read (§2023:14.9.39.3 SR20 / SR22; §2023:14.8.2.3.3; §2023:9.3.6 4 c), 5 c) and
 rule 6's SET validity) and nothing else. Every other relation compares the USAGE clause's TO phrase by the prototype it

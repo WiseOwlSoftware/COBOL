@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 8.4.3.2-Function-identifier", "cause": "gnucobol-nonconformance", "citation": "§2023:8.4.3.2.3 SR8", "defects": ["PB4521"]}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 8.4.3.2-Function-identifier", "cause": "gnucobol-nonconformance", "citation": "§2023:8.4.3.2.3 SR8", "defects": ["PB4521"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 8.4.3.2-Function-identifier"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 8.4.3.2-Function-identifier"}}}

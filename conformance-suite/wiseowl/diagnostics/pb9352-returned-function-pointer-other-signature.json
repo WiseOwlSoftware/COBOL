@@ -1,0 +1,1 @@
+{"refuse-at": ["2014", "2023"], "expect": "the argument (an elementary function-pointer item described with USAGE FUNCTION-POINTER TO RNZERO) is not a valid sending operand of a SET into the formal parameter (an elementary function-pointer item described with USAGE FUNCTION-POINTER TO RNONE)"}
