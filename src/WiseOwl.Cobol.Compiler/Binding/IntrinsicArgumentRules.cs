@@ -343,6 +343,33 @@ internal sealed record ArgSchema(ArgRule[] Positions, ArgRule? Tail, CrossArgRul
         return Positions.Length + operand + 1;
     }
 
+    /// <summary>⛔ THE ARGUMENT LIST A TABLE(ALL) WRITES, FOR EVERY POSITION RULE. "The effect is as if each table element associated
+    /// with that subscript position were specified" (§2023:15.3), so an operand over a fixed number of elements stands at that many
+    /// positions and moves each later operand along: the third element of <c>TRIM (V (ALL))</c> is an argument-2, as V (3) written out
+    /// is. Each position is an operand index of <see cref="At"/>. The elements past the declared positions are under one rule, the
+    /// tail's, and give one entry. An operand whose number of elements is a run-time value stands at one position, that of the
+    /// element its reference must have; the run time asks the rest.</summary>
+    public static IEnumerable<(BoundOperand Operand, int Position)> WrittenOut(ArgSchema? schema, IReadOnlyList<BoundOperand> args)
+    {
+        int declared = schema?.OperandCount ?? 0;
+        long position = 0;
+        foreach (var operand in args)
+        {
+            long end = position + (ElementsOf(operand) ?? 1);
+            for (long at = position; at < end; at++)
+            {
+                yield return (operand, (int)at);
+                if (at >= declared) break;
+            }
+            position = end;
+        }
+    }
+
+    /// <summary>The number of arguments <paramref name="operand"/> stands for: the elements a table(ALL) refers to, null when their
+    /// number is a run-time value (<see cref="TableAllPlace.StaticCount"/>); one for any other operand.</summary>
+    public static long? ElementsOf(BoundOperand operand) =>
+        operand is BoundFieldOperand { Place: TableAllPlace all } ? all.StaticCount : 1;
+
     /// <summary>The number of DECLARED operand positions — the declared positions that are no name.</summary>
     public int OperandCount
     {
@@ -1894,20 +1921,18 @@ internal static partial class IntrinsicArgumentRules
     /// message, and an argument of a class the function does take is not at fault for disagreeing with it (kb/Work PB9125).
     /// </para>
     /// </remarks>
-    public static string? CrossViolation(ArgSchema schema, IReadOnlyList<BoundOperand> args, IReadOnlySet<int> refusedPositions, EditionInfo edition,
-        IntrinsicFunction function)
+    public static string? CrossViolation(ArgSchema schema, IReadOnlyList<(BoundOperand Operand, int Position)> args, IReadOnlySet<int> refusedPositions,
+        EditionInfo edition, IntrinsicFunction function)
     {
         if (schema.Cross == CrossArgRule.None || args.Count < 2) return null;
 
-        IEnumerable<int> governed = schema.Cross == CrossArgRule.AllSameClass
-            ? Enumerable.Range(0, args.Count)
-            : schema.MatchedPositions(args.Count);
+        HashSet<int>? governed = schema.Cross == CrossArgRule.AllSameClass ? null : [.. schema.MatchedPositions(args[^1].Position + 1)];
 
         CobolClass[]? common = null;
-        foreach (int i in governed)
+        foreach (var (operand, i) in args)
         {
-            if (i >= args.Count || refusedPositions.Contains(i)) continue;
-            var cs = CandidateClasses(args[i]);
+            if (governed?.Contains(i) is false || refusedPositions.Contains(i)) continue;
+            var cs = CandidateClasses(operand);
             if (cs.Length == 0) continue;                       // not statically decidable — contributes nothing
             // ⛔ TWO NORMALIZATIONS, AND THEY ARE DIFFERENT THINGS — conflating them into the one-case fold
             // would make ten catalogued functions inherit it. See

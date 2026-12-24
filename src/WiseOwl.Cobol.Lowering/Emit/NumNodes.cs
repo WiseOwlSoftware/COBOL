@@ -46,6 +46,9 @@ internal readonly struct NumNodes(EmitBuilder b)
     public EmitExpr S(string value) => b.Constant(Str, value);
     /// <summary>The <see cref="CobolRounding"/> member <paramref name="mode"/>.</summary>
     public EmitExpr Mode(CobolRounding mode) => b.Constant(RuntimeRefs.Types.CobolRounding, (int)mode);
+    /// <summary><c>CobolFloat.OperandChecked</c>: an SDIDI (<paramref name="dec"/>) or an exact value as the operand of a checked binary64 operation.</summary>
+    public EmitExpr RealOperandChecked(EmitExpr value, bool dec, EmitExpr taken) =>
+        b.Call(dec ? RuntimeRefs.CobolFloat.OperandChecked_CobolDec_SizeChecks : RuntimeRefs.CobolFloat.OperandChecked_CobolExact_SizeChecks, null, value, taken);
     /// <summary>The <see cref="SizeChecks"/> union <paramref name="checks"/>.</summary>
     public EmitExpr Checks(SizeChecks checks) => b.Constant(RuntimeRefs.Types.SizeChecks, (int)checks);
     /// <summary>The checks the run time enables (<c>ExceptionState.SizeChecksEnabled</c>), read where the statement runs.</summary>

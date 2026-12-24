@@ -1181,7 +1181,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// <c>/</c> stored +Infinity and ran on, where CONFORMANCE.md DOC-A.1-70 terminates).</summary>
     private NumX CombineReal(NumX a, string op, NumX b)
     {
-        var x = RealOf(a); var y = RealOf(b);
+        var x = RealOperand(a); var y = RealOperand(b);
         return new NumX(K.FloatBinary(op[0], x, y, RangeChecks), 0, Real: true);
     }
 
@@ -1942,8 +1942,8 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // (§2023:14.7.5 case 5); unchecked it stays the bare approximation. ⛔ AT COBOL-85 THE EXPONENT ENTERS EXACT:
         // §1985:VI.6.2.3 GR5c refuses a negative base only when no real number is the result, which the exponent's
         // exact value decides and its binary64 cannot (0.2 is not 1/5), so the runtime's COBOL-85 overload takes the exact operand.
-        var exponent = negativeBaseRealRoots ? ExactOperandNode(e) : RealOf(e);
-        var pow = K.Binary64Pow(RealOf(b), exponent, RangeChecks);
+        var exponent = negativeBaseRealRoots ? ExactOperandNode(e) : RealOperand(e);
+        var pow = K.Binary64Pow(RealOperand(b), exponent, RangeChecks);
         // The binary64 power is an APPROXIMATION the engine produced (§2023:8.8.1.3) unless an operand is itself a float
         // ITEM's content, which then owns the result (see CombineCore's lane note).
         if (b.Real || e.Real || !landing.Quantize)
@@ -2105,6 +2105,14 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             : x.Wide ? K.DecToSingle(K.WideToDec(x.Node, x.Scale))
             : x.Exact ? K.DecToSingle(K.ExactImage(x.Node))
             : K.ScaledToSingle(x.Node, x.Scale);
+    }
+
+    /// <summary><see cref="RealOf"/> of an operand of a binary64 operation: where a range condition is taken (<see cref="RangeChecks"/>), an
+    /// operand whose carrier reaches past binary64's range (the SDIDI, an exact value) enters through the checked conversion.</summary>
+    internal EmitExpr RealOperand(NumX x)
+    {
+        using var scope = Numeric();
+        return !x.Real && (x.Dec || x.Exact) && RangeChecks is { } taken ? K.RealOperandChecked(x.Node, x.Dec, taken) : RealOf(x);
     }
 
     // Internal (not private): the intrinsic renderer converts float-family arguments to double through THIS
