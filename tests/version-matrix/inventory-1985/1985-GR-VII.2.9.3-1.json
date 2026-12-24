@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.2.9.3-1",
  "rule-digest": "d759151bbec9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterReserve; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#InputOutputAreas; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenReader; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenWriter; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#TakeFileLock; src/WiseOwl.Cobol.Runtime/IO/Store/PageCache.cs#PageCache; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#Attach; src/WiseOwl.Cobol.Runtime/IO/KeyedStore.cs#AttachHandle; src/WiseOwl.Cobol.Runtime/IO/IoAreaSizing.cs#InputOutputAreaBuffer; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#AreaRegistrations",
  "test-ref": "conformance:cases/12.4.5.14-RESERVE/pb643_reserve_areas_all_organizations",
+ "notes": "§1985:VII.2.9.3 GR1: measured on the medium before CLOSE, 13,000 bytes written: RESERVE 1 had written 12,288, RESERVE 2 8,192, RESERVE 5 none, no clause as RESERVE 1; so integer-1 areas of 4,096 bytes are allocated and the default is the documented one (DOC-A.1-164). The code location is that of the linked rule (GR-12.4.5.14.3-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

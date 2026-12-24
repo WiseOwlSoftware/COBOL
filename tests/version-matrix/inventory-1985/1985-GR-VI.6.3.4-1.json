@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.3.4-1",
  "rule-digest": "9ca7c1e3752e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindFlatSequence",
  "test-ref": "conformance:cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/g85_bf15_02",
+ "notes": "§1985:VI.6.3.4 GR1: Evaluation is left to right and stops when the value is known: a later zero divide or subscript out of range is not evaluated.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

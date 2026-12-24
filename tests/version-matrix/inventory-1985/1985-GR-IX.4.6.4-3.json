@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.4.6.4-3",
  "rule-digest": "587d12b27161",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#Stored",
  "test-ref": "conformance:cases/14.9.35-REWRITE/l1c25_rewrite_length_differs",
+ "notes": "§1985:IX.4.6.4 GR3: level 2: a shorter and a longer record both replace the old one, 00. The code location is that of the linked rule (GR-14.9.35.4-18).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

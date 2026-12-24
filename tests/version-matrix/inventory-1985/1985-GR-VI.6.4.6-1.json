@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.4.6-1",
  "rule-digest": "a1b9eca396d7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/SendingValueTemp.cs",
  "test-ref": "conformance:cases/14.7.7-Arithmetic-statements/l1c04_arith_multiple_receivers; conformance:cases/14.7.7-Arithmetic-statements/pb5386_arith_receiver_identified_at_store",
+ "notes": "§1985:VI.6.4.6 GR1: The initial evaluation reads all operands before any store.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -249,7 +249,7 @@ arithmetic gives. The sizes of the three groups are WiseOwl COBOL's choices
 ## Proven by
 
 <!-- generated:proven-by -->
-30 conformance-suite test(s) name a rule of this entry in their header:
+32 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/1985-FMT-VI_5_14_2`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/1985-GR-VI_5_14_4-6`
@@ -269,6 +269,8 @@ arithmetic gives. The sizes of the three groups are WiseOwl COBOL's choices
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/pb5849_comp_under_binary_group_85`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/pb5849_packed_under_binary_group_refused_85`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/pb7029-usage-numeric-pictures-index-items-85`
+- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/r85-usage-on-a-level-66-entry`
+- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/r85-usage-on-a-level-88-entry`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/w85_pb7024_binary_capacity`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/w85_pb7024_computational_values`
 - `conformance-suite/cases/XIII.3.21@1985-USAGE-CLAUSE/1985-FMT-XIII_3_21_2`

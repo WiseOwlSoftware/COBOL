@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-IV.4.2.2.2.2-1",
  "rule-digest": "5fd974b4bc57",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#INT_BODY; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#DEC_BODY; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#numericLiteralCore",
  "test-ref": "conformance:cases/8.3.3.3.2-Fixed-point-numeric-literals/l1c19-numeric-literal-without-digit",
+ "notes": "§1985:IV.4.2.2.2.2 SR1: \"A literal must contain at least one digit.\" Observed at --std 85: .5 and 007 accepted; the literal without a digit is refused by the test-ref. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-8.3.3.3.2-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

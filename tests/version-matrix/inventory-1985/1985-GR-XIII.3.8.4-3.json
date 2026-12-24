@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.8.4-3",
  "rule-digest": "8f8bf6ac5685",
- "test-ref": "conformance:cases/13.18.35-LINE/pb484_report_line_placement",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#ScreenReportPageIntegers; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportLayoutScreens.cs#ScreenReportGroupLines; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#RelativeFirstLineFloor",
+ "test-ref": "conformance:cases/13.18.35-LINE/pb484_report_line_placement; conformance:cases/XIII.3.8@1985-PAGE-CLAUSE/r85_report_without_page_clause_is_one_page",
+ "notes": "§1985:XIII.3.8.4 GR3 \"If the PAGE clause is omitted, the report consists of a single ...\". Observed at 85: the independent whole-report model rw.py (560 random 1985 reports, printed lines, counters after each GENERATE and USE trace compared) agrees with the program: 75 reports without a PAGE clause run on as one page, PAGE-COUNTER stays 1. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.39.4-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

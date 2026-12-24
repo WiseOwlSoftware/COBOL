@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.25.4-3",
  "rule-digest": "8e668ac78738",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#WriteImage",
  "test-ref": "conformance:cases/VI.6.25@1985-STRING-STATEMENT/g85_bf02_03",
+ "notes": "§1985:VI.6.25.4 GR3: A figurative constant is one character, as sender and as delimiter.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

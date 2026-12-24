@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.4.5.3-6",
  "rule-digest": "23829a739c59",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#AlphabetLiteralPhrase; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Classes.cs#SwitchBindClass; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#alphabetEntry; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#classValueItem",
  "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/l1c30_thru_through_equivalent",
+ "notes": "§1985:VI.4.5.3 SR6: \"The words THRU and THROUGH are equivalent.\" Observed at --std 85: THRU and THROUGH in one ALPHABET clause act alike. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-12.3.7.3-12).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

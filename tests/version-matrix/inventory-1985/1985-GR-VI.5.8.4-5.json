@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.5.8.4-5",
  "rule-digest": "8e25b2a72335",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolTable.cs#OdoExtent; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#VaryingLength",
  "test-ref": "conformance:cases/13.18.38-OCCURS/l1c20_odo_record_varying_no_depending",
+ "notes": "§1985:VI.5.8.4 GR5: \"If format 2 is specified in a record description entry and the associated file description or sort-merge description entry contains the ...\" Observed at --std 85: without DEPENDING on RECORD VARYING the count set before WRITE gives record lengths 5, 2 and 4 as read back. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-13.18.38.4-9).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

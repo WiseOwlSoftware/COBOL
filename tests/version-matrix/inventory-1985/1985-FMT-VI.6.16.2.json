@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-FMT-VI.6.16.2",
  "rule-digest": "f8032a15b182",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#ifStatement",
  "test-ref": "conformance:cases/14.9.19-IF/pb396-if-empty-consequent; conformance:cases/VI.6.16@1985-IF-STATEMENT/1985-FMT-VI_6_16_2",
+ "notes": "§1985:VI.6.16.2: Every drawn form accepted and run (THEN optional, NEXT SENTENCE in either arm, END-IF); an empty arm, NEXT SENTENCE with END-IF and a second ELSE rejected.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

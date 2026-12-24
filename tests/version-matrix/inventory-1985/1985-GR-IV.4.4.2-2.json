@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IV.4.4.2-2",
  "rule-digest": "e33321d9b0bb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs",
  "test-ref": "conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/l1c09_sort_merge_procedure_transfer",
+ "notes": "§1985:IV.4.4.2 GR2: \"When a SORT or MERGE statement is executed, an implicit transfer of control occurs to any associated input or output procedures.\" Observed at --std 85: SORT entered its input and output procedures, MERGE its output procedure. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-14.6.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

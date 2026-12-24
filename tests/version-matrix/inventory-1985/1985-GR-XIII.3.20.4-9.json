@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.20.4-9",
  "rule-digest": "c847874e44a3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#RunBeforeReporting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentPageHeading; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentPageFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody; src/WiseOwl.Cobol.Lowering/EmitterState.cs#RunUseNode; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Generate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentOrPageHeadings; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#AdvancePage; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportLayoutScreens.cs#ScreenReportGroupLines; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#GroupLimits; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#LowerLimit; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#RepeatedLine; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PlaceAfterSavedNextGroup; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#FirstLineTarget",
  "test-ref": "conformance:cases/XIII.3.20@1985-TYPE-CLAUSE/g85_f29_04",
+ "notes": "§1985:XIII.3.20.4 GR9 \"The sequence of steps that the report writer control system executes when ...\". Observed at 85: the independent whole-report model rw.py (560 random 1985 reports, printed lines, counters after each GENERATE and USE trace compared) agrees with the program: USE procedure, then the SUPPRESS test, then presentation for headings and footings. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.49.4-8, GR-14.9.49.4-9, GR-14.9.45.4-3, GR-8.4.3.15.4-5, GR-13.18.57.4-6, GR-13.18.57.4-7, GR-13.18.57.4-8, GR-13.18.35.4-4, GR-13.18.35.4-5).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

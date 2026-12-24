@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-FMT-A.2.15.2",
  "rule-digest": "0baaf26f4e1d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#BindPosition",
  "test-ref": "conformance:cases/15.44.3-Argument-rule/l1_integer_floor_85",
+ "notes": "§1989:A.2.15.2 \"FUNCTION INTEGER ( argument-1 )\" Written as printed it compiles and runs; 17 further illegal forms with INTEGER (no list, \"()\", too many or too few arguments, wrong operands) are refused and 9 legal ones accepted. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

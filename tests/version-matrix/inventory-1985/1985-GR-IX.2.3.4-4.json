@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.2.3.4-4",
  "rule-digest": "8eb936e053fd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#fileControlClauseGroup; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#OpenCore; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl",
  "test-ref": "conformance:cases/IX.2.3@1985-FILE-CONTROL-ENTRY/g85_bf19_03",
+ "notes": "§1985:IX.2.3.4 GR4: OPTIONAL: absent file gives 05 for INPUT, I-O and EXTEND; without OPTIONAL 35; OUTPUT with OPTIONAL 00. The code location is that of the linked rule (GR-12.4.5.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -358,7 +358,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
             ok = false;
             ctx.Edition.Error(DiagnosticCatalog.EvaluateRangeOperandInvalid,
                 $"the two operands of the range-expression '{WrittenSource.Of(range)}' are of class "
-                + $"{IntrinsicArgumentRules.DescribeClasses(lo)} and class {IntrinsicArgumentRules.DescribeClasses(hi)}, "
+                + $"{IntrinsicArgumentRules.DescribeClasses(lo, ctx.Edition.Edition)} and class {IntrinsicArgumentRules.DescribeClasses(hi, ctx.Edition.Edition)}, "
                 + "which share no class; "
                 + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.13.3 SR4", y2002: "§2002:14.8.12.2 SR4", y2014: "§2014:14.9.12.2 SR4")
                 + " requires them to be of the same class (a figurative "

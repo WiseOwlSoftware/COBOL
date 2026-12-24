@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-II.4.2-2",
  "rule-digest": "90157ed0e809",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#CheckGroupValueDeclarationsPass; src/WiseOwl.Cobol.Compiler/Binding/ValueLiteralScreen.cs#ValidateValueCategory; src/WiseOwl.Cobol.Lowering/DataDivision/GroupValueSlicer.cs#SliceInit; src/WiseOwl.Cobol.Lowering/DataDivision/GroupValueSlicer.cs#SliceBitInit; src/WiseOwl.Cobol.Lowering/DataDivision/GroupValueSlicer.cs#MemberFromSlice; src/WiseOwl.Cobol.Lowering/DataDivision/ImageInitializer.cs#ImageInitOf; src/WiseOwl.Cobol.Lowering/DataDivision/ImageInitializer.cs#BackingSeedOver; src/WiseOwl.Cobol.Lowering/DataDivision/ImageInitializer.cs#AreaImageOf; src/WiseOwl.Cobol.Lowering/DataDivision/FieldInitializer.cs#ComposedInit; src/WiseOwl.Cobol.Lowering/DataDivision/BitImageCodec.cs#BitAreaNode; src/WiseOwl.Cobol.Compiler/Binding/Model/GroupValueLeaves.cs#HeldAsImage; src/WiseOwl.Cobol.Compiler/Binding/Model/GroupArea.cs#Of",
  "test-ref": "conformance:cases/13.18.63-VALUE/pb206_value_size_alphanumeric; conformance:cases/13.18.63-VALUE/pb207_group_value_area_85",
+ "notes": "§1985:II.4.2 SR2: \"All the dimensions of a table may be initialized by associating the VALUE clause with the description of the entry defining the entire ...\" Observed at --std 85: group VALUE filled a two-dimensional table; VALUE below it is refused. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-13.18.63.3-13, GR-13.18.63.4-5).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

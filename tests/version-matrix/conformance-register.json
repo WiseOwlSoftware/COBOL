@@ -6075,6 +6075,13 @@
    "refuter": "tests/version-matrix/derivation-refutations/lineage-reads-1985-s-12.jsonl"
   },
   {
+   "key": "DRV-1985-GR-VII.3.3.3-3",
+   "arm": "unpopulatable-antecedent",
+   "names": "the set of consumers of a physical record size in character positions is empty: BLOCK CONTAINS is screened for nonzero integers, for the order of its pair and for equality between the entries of one external file, no OPEN validates the size, and no block is filled with padding",
+   "signature": "claude: 2026-12-24",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-1985-own-tests.jsonl"
+  },
+  {
    "key": "DRV-1985-GR-VII.4.3.4-22",
    "arm": "unpopulatable-antecedent",
    "names": "the set of files spanning more than one reel/unit is empty: every file is ONE host path (SequentialConnector, RelativeConnector, IndexedConnector) and an ASSIGN TO naming more than one operand is refused (COBOL2256)",

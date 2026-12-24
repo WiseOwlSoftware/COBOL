@@ -97,8 +97,9 @@ public sealed partial class SpecialNamesBinder
         if (!IsAlphabetName(alphabetName))
         {
             Edition.Error(DiagnosticCatalog.RangeAlphabetUndeclared, $"{where}: '{alphabetNameWritten}' after the THROUGH "
-                + "phrase is in the [ IN alphabet-name-1 ] position, but it does not name an alphabet declared in "
-                + "SPECIAL-NAMES (ISO §2023:12.3.7; §2023:14.9.13.3 SR3)");
+                + "phrase is in the [ IN alphabet-name-1 ] position" + Edition.Edition.Choose(", which requires COBOL-2002 (targeting COBOL-85), and",
+                    ", but") + " it does not name an alphabet declared in "
+                + $"SPECIAL-NAMES ({Edition.Edition.CiteRuleFrom2002("§2002:14.8.12.2 SR3", "§2023:14.9.13.3 SR3", y2014: "§2014:14.9.12.2 SR3")})");
             return null;
         }
         GateRangeAlphabetPhrase(where);

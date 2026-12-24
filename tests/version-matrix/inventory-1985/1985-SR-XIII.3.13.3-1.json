@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.3.13.3-1",
  "rule-digest": "1f8fa530792f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportEntryClausePresence; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportGroupRules.cs#WrittenGroupKind",
  "test-ref": "conformance:cases/13.18.28-GROUP-INDICATE/pb1245-group-indicate-not-detail; conformance:cases/13.15-Report-group-description/pb853-report-group-entry-picture; conformance:cases/XIII.3.13@1985-GROUP-INDICATE-CLAUSE/pb5806-group-indicate-no-column-85",
+ "notes": "§1985:XIII.3.13.3 SR1 \"The GROUP INDICATE clause must only be specified in a detail report ...\". Observed at 85: refused in a control footing, a control heading, a group entry and an entry without COLUMN. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-13.18.28.3-1, SR-13.15.3-11).",
  "next": {
   "kind": "KEPT",
   "to": [

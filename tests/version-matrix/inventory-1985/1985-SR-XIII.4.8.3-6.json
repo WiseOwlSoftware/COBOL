@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.4.8.3-6",
  "rule-digest": "a695256dd9d4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse",
  "test-ref": "conformance:cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/g85_bf28_04",
+ "notes": "§1985:XIII.4.8.3 SR6 \"The OUTPUT and EXTEND phrases may each be specified only once in ...\". Observed at 85: OUTPUT twice and EXTEND twice refused, one of each accepted. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-14.9.49.3-7).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

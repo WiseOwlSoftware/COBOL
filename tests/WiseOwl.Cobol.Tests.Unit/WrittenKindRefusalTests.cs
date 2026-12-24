@@ -407,6 +407,26 @@ public sealed class WrittenKindRefusalTests
         Assert.Contains(Compile(Head + Table + $"       PROCEDURE DIVISION.\n       MAIN-P.\n           DISPLAY FUNCTION {call}.\n           STOP RUN.\n", edition),
             e => e.Contains(expected, StringComparison.Ordinal));
 
+    /// <summary>⛔ AN EXPECTED LIST OFFERS WHAT THE POSITION TAKES AT THE EDITION (kb/Work PB9231). Where a user-defined word is due, the
+    /// parser's token set holds every word of a later edition that is no reserved word there, so that a program of the older edition may
+    /// use it as a name: such a word is a user-defined word, never an element of its own. After PROGRAM-ID only the
+    /// program-name is due (§1985:X.2.3.2, §2002:11.9.1), and where an operand is due at 85 the words offered are 1985's.</summary>
+    [Theory]
+    [InlineData("program-name-85", 85, "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SUM.\n" + Proc,
+        "COBOL5506: unexpected 'SUM'. The word SUM is not expected here: expected a user-defined word (§1985:IV.2.1).")]
+    [InlineData("program-name-2002", 2002, "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. OTHER.\n" + Proc,
+        "The word OTHER is not expected here: expected a user-defined word (ISO §2002:5.1).")]
+    [InlineData("operand-85", 85, Head + "       PROCEDURE DIVISION.\n       S1 SECTION.\n       P0.\n           PERFORM P1 OF SECTION S2.\n"
+        + "           STOP RUN.\n       S2 SECTION.\n       P1.\n           DISPLAY \"A\".\n",
+        "The word SECTION is not expected here: expected a user-defined word, FUNCTION, LINAGE-COUNTER, LINE-COUNTER, "
+        + "PAGE-COUNTER or an integer literal (§1985:IV.2.1).")]
+    public void AnExpectedList_OffersOnlyWhatThePositionTakesAtTheEdition(string name, int edition, string source, string expected)
+    {
+        var errors = Compile(source, edition).Where(e => e.Contains("COBOL5506", StringComparison.Ordinal)).ToList();
+        Assert.True(errors.Count == 1, $"[{name}] expected one COBOL5506, got:\n{string.Join("\n", errors)}");
+        Assert.Contains(expected, errors[0], StringComparison.Ordinal);
+    }
+
     private static IReadOnlyList<string> Compile(string source, int edition)
     {
         var errors = CompileErrors(source, edition);

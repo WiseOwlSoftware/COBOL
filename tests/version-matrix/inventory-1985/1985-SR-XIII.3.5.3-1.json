@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.3.5.3-1",
  "rule-digest": "c34797798733",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#ReportClauseNameRule; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ResolveReports; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ScreenReportClauseNames",
  "test-ref": "conformance:cases/13.14-Report-description/pb1285-report-in-two-clauses; conformance:cases/13.14-Report-description/pb1285-report-in-no-clause",
+ "notes": "§1985:XIII.3.5.3 SR1 \"Report-name-1 must appear in one and only one REPORT clause. ...\". Observed at 85: in two clauses and in none refused. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-13.14.3-1, SR-13.18.46.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

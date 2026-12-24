@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-RV-A.2.25.4-2",
  "rule-digest": "b3613e529c35",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#TryBindAllArgument; src/WiseOwl.Cobol.Compiler/Binding/Bound/IntrinsicCarrierRules.cs#Binary64ResultIsApproximation; src/WiseOwl.Cobol.Compiler/Binding/Bound/FunctionValueLane.cs#Of; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderFloat; src/WiseOwl.Cobol.Runtime/Intrinsics/IntrinsicArguments.cs#AllArgs",
  "test-ref": "conformance:cases/A.2.25@1985-MEDIAN-FUNCTION/g85_bf05_06",
+ "notes": "§1989:A.2.25.4 RV2 \"If the number of occurrences referenced by argument-1 is odd, the returned value is ...\" odd and even counts, one value, equal values, unsorted, (ALL) with packed and binary items right. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

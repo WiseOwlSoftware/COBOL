@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.16.4-4",
  "rule-digest": "2ed8a4cc60fe",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ApplyNextGroup; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PageFeed; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Terminate; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PlaceAfterSavedNextGroup; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#RepeatedLine; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody",
  "test-ref": "conformance:cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/g85_bf36_03",
+ "notes": "§1985:XIII.3.16.4 GR4 \"The NEXT GROUP clause of a body group refers to the next ...\". Observed at 85: the independent whole-report model rw.py (560 random 1985 reports, printed lines, counters after each GENERATE and USE trace compared) agrees with the program: the counter changes after the group presents, and the next body group, page heading or report footing moves. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.37.4-3, GR-13.18.37.4-4, GR-13.18.37.4-5, GR-13.18.35.4-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

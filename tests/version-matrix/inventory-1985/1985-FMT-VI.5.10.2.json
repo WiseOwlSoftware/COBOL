@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-FMT-VI.5.10.2",
  "rule-digest": "d30a2cc46541",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#redefinesClause; src/WiseOwl.Cobol.Frontend/Cst/DataDescriptionCst.cs#RedefinesTarget; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#RedefinesDataName2; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ResolveRedefinesPass; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dataName; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupEntry",
  "test-ref": "conformance:cases/VI.5.10@1985-REDEFINES-CLAUSE/g85_bf09_03",
+ "notes": "§1985:VI.5.10.2 (general format). Observed at --std 85: data-name, FILLER and neither before REDEFINES accepted and overlaid; REDEFINES after PICTURE refused. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (FMT-13.18.44.2, FMT-13.18.20.2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

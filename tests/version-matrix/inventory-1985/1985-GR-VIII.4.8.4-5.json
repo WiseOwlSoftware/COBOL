@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.4.8.4-5",
  "rule-digest": "635a5d323660",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#OpenedModeView; src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#UseModeView; src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#OpenModeView; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#InvalidPhrase; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#ReadSequential; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadSequential; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRead; src/WiseOwl.Cobol.Lowering/Verbs/IoStatusClass.cs#IoStatusClass; src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#EmitRead",
  "test-ref": "conformance:cases/14.9.49-USE/pb344_use_mode_read_exception_85; conformance:cases/14.9.49-USE/pb370_use_file_beats_mode; conformance:cases/9.1.14-Invalid-key-condition/l1_delete_invalid_key_transfer; conformance:cases/14.9.30-READ/pb810_read_46_takes_no_at_end",
+ "notes": "§1985:VIII.4.8.4 GR5: \"The procedures associated with a USE statement are executed by the input-output control system ...\" Observed at --std 85: the file procedure and the INPUT, OUTPUT, I-O and EXTEND procedures each ran for a file open in that mode or being opened in it (status 35 on OPEN INPUT and OPEN I-O), files named elsewhere excluded, and none ran where AT END or INVALID KEY took the condition. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.49.4-6, GR-14.9.49.4-5, GR-9.1.14-2, GR-9.1.14-3, GR-14.9.30.4-24).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.4.9.4-7",
  "rule-digest": "a93f0567cc16",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#ReleaseRecord; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#TakeFileLock; src/WiseOwl.Cobol.Runtime/IO/Sharing/FileLockPosture.cs#AdmitsAnotherRunUnit",
  "test-ref": "conformance:cases/VIII.4.9@1985-WRITE-STATEMENT/g85_f22_06",
+ "notes": "§1985:VIII.4.9.4 GR7: \"The execution of the WRITE statement releases a logical record to the operating system.\" Observed at --std 85: each successful WRITE put one record in the file, read back later; a failed one put none. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.51.4-12).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.4.3.4-9",
  "rule-digest": "01ae8c2c5671",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#deleteFileStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindDeleteFile; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#ifStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#statementBlock; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases",
  "test-ref": "conformance:cases/VIII.4.3@1985-DELETE-STATEMENT/g85_f21_02",
+ "notes": "§1985:VIII.4.3.4 GR9: \"The END-DELETE phrase delimits the scope of the DELETE statement. (See page IV-40, Scope ...\" Observed at --std 85: END-DELETE ended the statement; the DISPLAY after it ran in both cases. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (FMT-14.9.10.2, GR-14.5.3.2-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

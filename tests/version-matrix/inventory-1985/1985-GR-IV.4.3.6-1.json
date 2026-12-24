@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IV.4.3.6-1",
  "rule-digest": "27430188698e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#Format; src/WiseOwl.Cobol.Lowering/Verbs/NumericMove.cs#EditedImage; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolFloat.cs#ToScaledUnchecked; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#Store; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolBig.cs#LowOrderDigitsOfBinary64; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#StoreNode",
  "test-ref": "conformance:cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/g85_f04_01",
+ "notes": "§1985:IV.4.3.6 GR1: \"If the receiving data item is described as numeric:\" Observed at --std 85: 12345.678 to 9(3)V99 gives 345.67, 5 gives 005.00, integer senders aligned on their right end. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-14.6.8.2-3, GR-14.6.8.2-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

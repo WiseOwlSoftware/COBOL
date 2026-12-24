@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.5.9.5-1",
  "rule-digest": "63c7253ac1ca",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#Format; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#TrySimpleInsertion; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#FormatSimpleInsertion",
  "test-ref": "conformance:cases/13.18.40-PICTURE/pb490_simple_insertion_strings_85",
+ "notes": "§1985:VI.5.9.5 GR1: \"There are two general methods of performing editing in the PICTURE clause, either by insertion or by suppression and replacement. There are ...\" Observed at --std 85: each of the four insertion and two suppression methods gives the derived image. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-13.18.40.5-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

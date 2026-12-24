@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.3.20.3-1",
  "rule-digest": "6ed254b899a1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupType; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportGroupRules.cs#GroupKindOf",
  "test-ref": "conformance:cases/13.18.57-TYPE/l1c34_report_type_abbreviations",
+ "notes": "§1985:XIII.3.20.3 SR1 \"RH is an abbreviation for REPORT HEADING. PH is an abbreviation for ...\". Observed at 85: each full word pair and its abbreviation accepted. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-13.18.57.3-9).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
