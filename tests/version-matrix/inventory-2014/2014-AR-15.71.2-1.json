@@ -3,6 +3,6 @@
  "rule-digest": "5e4a69b9f544",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses",
- "test-ref": "conformance:cases/15.76-RANGE-function/AR-15_76_3-1; conformance:cases/15.63@2002-RANGE-FUNCTION/g2-range-alphanumeric-argument",
- "notes": "§2014:15.71.2 AR1: numeric items accepted; an alphanumeric argument alone is refused (g2-range-alphanumeric-argument, COBOL1627 at 2014; widen). A later occurrence, RANGE(1 A), is refused too (probe only)."
+ "test-ref": "conformance:cases/15.76-RANGE-function/AR-15_76_3-1; conformance:cases/15.63@2002-RANGE-FUNCTION/g2-range-alphanumeric-argument; conformance:cases/15.76-RANGE-function/suite14-range-second-argument-alphanumeric",
+ "notes": "§2014:15.71.2 AR1: numeric items accepted; an alphanumeric argument alone is refused (g2-range-alphanumeric-argument, COBOL1627 at 2014; widen). A later occurrence, RANGE(1 A), is refused too (suite14-range-second-argument-alphanumeric)."
 }

@@ -3,6 +3,6 @@
  "rule-digest": "cabf4b6d34a1",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ClassifyRedefinesClassesPass.cs#ClassifyRedefinesClassesPass",
- "test-ref": "conformance:cases/13.18.44-REDEFINES/pb177-redefines-dynamic-length-target",
- "notes": "§2014:13.18.44.2 SR17. data-name-2 a dynamic-length item refused (pb177, COBOL1698; accepted if the rule broke). data-name-2 a variable-length group (dynamic item or dynamic table), subject a variable-length group or dynamic item, and REDEFINES below such a group accepted: probe only (refused COBOL1698/1563; control matched)."
+ "test-ref": "conformance:cases/13.18.44-REDEFINES/pb177-redefines-dynamic-length-target; conformance:cases/13.18.44-REDEFINES/suite14_redefines_below_variable_length_group; conformance:cases/13.18.44-REDEFINES/suite14-redefines-variable-length-group; conformance:cases/13.18.44-REDEFINES/suite14-redefines-group-below-a-record; conformance:cases/13.18.44-REDEFINES/suite14-redefines-by-variable-length-group; conformance:cases/13.18.44-REDEFINES/suite14-redefines-by-dynamic-length-item",
+ "notes": "§2014:13.18.44.2 SR17. data-name-2 a dynamic-length item refused (pb177, COBOL1698; accepted if the rule broke). data-name-2 a variable-length group (dynamic item or dynamic table), subject a variable-length group or dynamic item, and REDEFINES below such a group accepted: suite14_redefines_below_variable_length_group, suite14-redefines-variable-length-group, suite14-redefines-group-below-a-record, suite14-redefines-by-variable-length-group, suite14-redefines-by-dynamic-length-item."
 }

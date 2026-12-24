@@ -59,17 +59,11 @@ public sealed class FileBoundaryTests : IDisposable
     /// <summary>§2023:14.9.51.4 GR20 end to end, on the one host medium that is full by construction: Linux's
     /// <c>/dev/full</c> refuses every write with ENOSPC. The writer buffers, so the refusal surfaces on the WRITE
     /// whose record fills the buffer — that WRITE is '34', never an escaping IOException. A host without the device
-    /// must not be Linux (so this cannot pass on the CI host by not running).</summary>
-    [Fact]
+    /// reports the test as skipped (<see cref="FullMediumFactAttribute"/>).</summary>
+    [FullMediumFact]
     public void SequentialWrite_OnAFullMedium_Is34_AtTheWrite()
     {
-        const string full = "/dev/full";
-        if (!File.Exists(full))
-        {
-            Assert.False(OperatingSystem.IsLinux(), "a Linux host provides /dev/full; the boundary was not exercised");
-            return;
-        }
-        var c = new SequentialConnector(full, recordWidth: 512, lineSequential: false);
+        var c = new SequentialConnector(FullMedium.Path, recordWidth: 512, lineSequential: false);
         Assert.Equal(FileStatusCode.Success, c.Open(FileOpenMode.Output));
         string record = new('X', 512);
         string status = FileStatusCode.Success;

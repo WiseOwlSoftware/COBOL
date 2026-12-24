@@ -3,6 +3,6 @@
  "rule-digest": "264922500198",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore",
- "test-ref": "conformance:cases/15.38.3-Argument-rules/l1_datetime_general_formats; conformance:cases/15.38.3-Argument-rules/l1-formatted-current-date-format-not-literal",
- "notes": "§2014:15.34.2 AR1. Arms: alphanumeric literal (FCD-SEPARATORS=OK), national literal (FCD-NAT-SEPARATORS=OK), non-literal refused (COBOL1517); a literal of another class refused: probe only (numeric literal gave COBOL1627)."
+ "test-ref": "conformance:cases/15.38.3-Argument-rules/l1_datetime_general_formats; conformance:cases/15.38.3-Argument-rules/l1-formatted-current-date-format-not-literal; conformance:cases/15.38.3-Argument-rules/suite14-formatted-current-date-numeric-literal; conformance:cases/15.38.3-Argument-rules/suite14-formatted-current-date-boolean-literal",
+ "notes": "§2014:15.34.2 AR1. Arms: alphanumeric literal (FCD-SEPARATORS=OK), national literal (FCD-NAT-SEPARATORS=OK), non-literal refused (COBOL1517); a literal of another class refused: suite14-formatted-current-date-numeric-literal, suite14-formatted-current-date-boolean-literal."
 }

@@ -109,4 +109,24 @@ public sealed class CompilationDefaultsTests
         }
         finally { ScratchDirectory.Remove(dir); }
     }
+
+    /// <summary>§2014:10.6.1: the general format of a compilation group encloses its source units in brackets, so a group may have
+    /// none. A text with only comments translates and defines no program (§2002:10.5.1).</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void AGroupOfNoSourceUnits_Translates(int edition)
+    {
+        const string source = "      * a compilation group with no source unit\n\n      *> and its last comment\n";
+        string dir = ScratchDirectory.Create("nounits");
+        try
+        {
+            var r = CompiledProgramCache.Compile(new CompilerDriver.Options(
+                CompiledProgramCache.StageSource(Path.Combine(dir, "NOUNITS.cob"), source), EditionInfo.Of(edition), Path.Combine(dir, "NOUNITS.dll")));
+            Assert.True(r.Success, string.Join("\n", r.Errors));
+            Assert.Empty(r.Warnings);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
 }

@@ -3,6 +3,6 @@
  "rule-digest": "33d06cd7b957",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#ValidateEmitter; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
- "test-ref": "conformance:cases/13.18.64-VARYING/validate-varying-noninteger-no-element-check; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_124",
- "notes": "§2014:14.6.12.1.5 Table 14 row 135. EC-VALIDATE-VARYING would not print if broken. Arms: noninteger FROM and BY (same case); Fatal: probe only (DECL then termination). The run-time message cites §2023 in a 2014 program (DEFECTS 32 family)."
+ "test-ref": "conformance:cases/13.18.64-VARYING/validate-varying-noninteger-no-element-check; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_124; conformance:cases/14.6.13.1.6-Exception-names/suite14_ec_validate_varying_is_fatal",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 135. EC-VALIDATE-VARYING would not print if broken. Arms: noninteger FROM and BY (same case); Fatal: suite14_ec_validate_varying_is_fatal. The run-time message cites §2023 in a 2014 program (DEFECTS 32 family)."
 }

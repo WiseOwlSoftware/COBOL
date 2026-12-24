@@ -3,6 +3,6 @@
  "rule-digest": "350c5900ec29",
  "verdict": "CONFORMS",
  "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-5; src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#OptionsBinder",
- "test-ref": "conformance:cases/11.9.11-INTERMEDIATE-ROUNDING/pb1510_intermediate_rounding_truncation_signed_tail",
- "notes": "§2014:A.3 item 5. The INTERMEDIATE ROUNDING clause is claimed: pb1510 (TRUNCATION)."
+ "test-ref": "conformance:cases/11.9.11-INTERMEDIATE-ROUNDING/pb1510_intermediate_rounding_truncation_signed_tail; conformance:cases/11.9.11-INTERMEDIATE-ROUNDING/suite14_intermediate_rounding_prohibited; conformance:cases/11.9.11-INTERMEDIATE-ROUNDING/pb1510_intermediate_rounding_nearest_even_tie; conformance:cases/11.9.11-INTERMEDIATE-ROUNDING/pb1510_intermediate_rounding_nearest_signed_tail",
+ "notes": "§2014:A.3 item 5. The INTERMEDIATE ROUNDING clause is claimed: pb1510 (TRUNCATION). Shown too: suite14_intermediate_rounding_prohibited, pb1510_intermediate_rounding_nearest_even_tie, pb1510_intermediate_rounding_nearest_signed_tail."
 }

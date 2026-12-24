@@ -3,6 +3,6 @@
  "rule-digest": "fa29eb57a6dd",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#accessModeClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#accessMode; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#MapAccessMode",
- "test-ref": "conformance:cases/12.4.4.4@2014-ACCESS-MODE-clause/2014-FMT-12_4_4_4_1; conformance:cases/12.4.5-File-control/l1c12_access_mode_random_dynamic; conformance:cases/12.4.5.5-General/FMT-12_4_5_5_1; conformance:cases/12.4.4@2014-File-control-entry/2014-FMT-12_4_4_1-3",
- "notes": "§2014:12.4.4.4.1. SEQUENTIAL, RANDOM, DYNAMIC: l1c12_access_mode_random_dynamic, FMT-12_4_5_5_1; MODE and IS omitted: FMT-12_4_5_5_1, 2014-FMT-12_4_4_1-3; a fourth access word refused: the draft. A missing mode word is probe only (refused COBOL5506)."
+ "test-ref": "conformance:cases/12.4.4.4@2014-ACCESS-MODE-clause/2014-FMT-12_4_4_4_1; conformance:cases/12.4.5-File-control/l1c12_access_mode_random_dynamic; conformance:cases/12.4.5.5-General/FMT-12_4_5_5_1; conformance:cases/12.4.4@2014-File-control-entry/2014-FMT-12_4_4_1-3; conformance:cases/12.4.5.8-FILE-STATUS/suite14_file_control_optional_words; conformance:cases/12.4.5.5-General/suite14-access-mode-without-a-mode",
+ "notes": "§2014:12.4.4.4.1. SEQUENTIAL, RANDOM, DYNAMIC: l1c12_access_mode_random_dynamic, FMT-12_4_5_5_1; MODE and IS omitted: FMT-12_4_5_5_1, 2014-FMT-12_4_4_1-3; a fourth access word refused: the draft. A missing mode word is suite14_file_control_optional_words, suite14-access-mode-without-a-mode."
 }

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text;
+using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -215,16 +216,10 @@ public sealed class ReportLineRefusalConformanceTests
     /// write (the 68th plain record in GnuCOBOL), and the report statements that meet it answer the program
     /// nothing: FILE STATUS '00' and no USE procedure after the whole run of GENERATEs and after TERMINATE. (CLOSE is
     /// an I-O statement of §2023:9.1.13.1 with its own status, deliberately not asserted here.) A host without the device
-    /// must not be Linux, so this cannot pass on the CI host by not running.</summary>
-    [Fact]
+    /// reports the test as skipped (<see cref="FullMediumFactAttribute"/>).</summary>
+    [FullMediumFact]
     public void ReportLine_RefusedByAFullMedium_IsNotAnIoStatementException()
     {
-        const string full = "/dev/full";
-        if (!File.Exists(full))
-        {
-            Assert.False(OperatingSystem.IsLinux(), "a Linux host provides /dev/full; the boundary was not exercised");
-            return;
-        }
         const string source = """
             IDENTIFICATION DIVISION.
             PROGRAM-ID. RLR3.
