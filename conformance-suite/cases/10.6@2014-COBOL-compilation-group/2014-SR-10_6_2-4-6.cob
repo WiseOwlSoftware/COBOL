@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2014-SR-10_6_2-4-6
-      *> rules: [2014-SR-10.6.2-4]
+      *> rules: [2014-SR-10.6.2-4, 2002-SR-10.5.2-5]
+      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> control: 2014-SR-10_6_2-4-6-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:10.6.2 SR4 (COBOL compilation group). A refusal: the rule
       *> forbids line 7 of the program below, and WiseOwl refuses it at
@@ -15,7 +16,7 @@
        LINKAGE SECTION.
        01 L PIC 9(4).
        01 R PIC 9.
-       PROCEDURE DIVISION USING L RETURNING R.
+<<     PROCEDURE DIVISION USING L RETURNING R.
            CONTINUE.
        END FUNCTION G1P.
        IDENTIFICATION DIVISION.

@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb988-end-method-names-property-method
-      *> rules: [SR-10.7.3-5, 2014-SR-10.7.2-5]
+      *> rules: [SR-10.7.3-5, 2014-SR-10.7.2-5, 2002-SR-10.6.2-5]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb988-end-method-names-property-method-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB988 - ISO/IEC 1989:2023 section 10.7.3 SR5:
       *>   "If the PROPERTY phrase is specified in the METHOD-ID
@@ -28,6 +29,6 @@
        PROCEDURE DIVISION RETURNING LK-V.
        GMAIN.
            MOVE W-V TO LK-V.
-       END METHOD V.
+<<     END METHOD V.
        END OBJECT.
        END CLASS PB988K.

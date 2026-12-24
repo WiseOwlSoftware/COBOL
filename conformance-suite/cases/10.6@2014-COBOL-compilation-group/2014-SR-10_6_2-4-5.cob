@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2014-SR-10_6_2-4-5
-      *> rules: [2014-SR-10.6.2-4]
+      *> rules: [2014-SR-10.6.2-4, 2002-SR-10.5.2-5]
+      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> control: 2014-SR-10_6_2-4-5-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:10.6.2 SR4 (COBOL compilation group). A refusal: the rule
       *> forbids line 4 of the program below, and WiseOwl refuses it at
@@ -12,7 +13,7 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G1624P IS PROTOTYPE.
        DATA DIVISION.
-       WORKING-STORAGE SECTION.
+<<     WORKING-STORAGE SECTION.
        01 W PIC 9.
        LINKAGE SECTION.
        01 L PIC 9(4).

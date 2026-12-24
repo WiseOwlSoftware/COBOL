@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: g2mid08-set-property-returning
       *> rules: [2002-SR-11.6.2-7, 2014-SR-11.7.2-7]
+      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> control: g2mid08-set-property-returning-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:11.6.2 SR7 - "the method shall have a single USING
       *> parameter specified in the procedure division header and no
@@ -19,7 +20,7 @@
        IDENTIFICATION DIVISION.
        OBJECT.
        PROCEDURE DIVISION.
-       METHOD-ID. SET PROPERTY PX.
+<<     METHOD-ID. SET PROPERTY PX.
        DATA DIVISION.
        LINKAGE SECTION.
        01  LK-R PIC X.

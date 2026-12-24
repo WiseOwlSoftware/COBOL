@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: g2mid06-interface-prototype-same-name
       *> rules: [2002-SR-11.6.2-4]
+      *> flag: {kind: syntax, at: [2002]}
+      *> control: g2mid06-interface-prototype-same-name-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:11.6.2 SR4b - "no inherited method prototype shall have the
       *> same name as the method prototype declared by this method
@@ -26,7 +27,7 @@
        REPOSITORY.
            INTERFACE G2MIDI.
        PROCEDURE DIVISION.
-       METHOD-ID. M.
+<<     METHOD-ID. M.
        DATA DIVISION.
        LINKAGE SECTION.
        01  P PIC X.

@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2002-SR-12_2_2-1
-      *> rules: [2002-SR-12.2.2-1, 2014-SR-12.3.2-1]
+      *> rules: [2002-SR-12.2.2-1, 2014-SR-12.3.2-1, SR-12.3.3-1]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2002-SR-12_2_2-1-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.2.2 SR1 (Configuration section). A refusal: the rule
       *> forbids line 9 of the program below, and WiseOwl refuses it at
@@ -17,7 +18,7 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INNER.
        ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
+<<     CONFIGURATION SECTION.
        PROCEDURE DIVISION.
            DISPLAY "INNER"
            EXIT PROGRAM.

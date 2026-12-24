@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb791-currency-figurative-literal-7-bare
-      *> rules: [SR-12.3.7.3-18, 2014-SR-12.3.6.2-18]
+      *> rules: [SR-12.3.7.3-18, 2014-SR-12.3.6.2-18,
+      *>    2002-SR-12.2.6.2-18]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb791-currency-figurative-literal-7-bare-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB791 - ISO 12.3.7.3 SR18: "Literal-7 shall be an alphanumeric or national literal that is not a
       *> figurative constant" (cite.py --check 12.3.7.3 "Literal-7 shall be an alphanumeric or national literal that
@@ -14,7 +16,7 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           CURRENCY SIGN IS SPACE.
+<<         CURRENCY SIGN IS SPACE.
        DATA DIVISION.
        PROCEDURE DIVISION.
            STOP RUN.

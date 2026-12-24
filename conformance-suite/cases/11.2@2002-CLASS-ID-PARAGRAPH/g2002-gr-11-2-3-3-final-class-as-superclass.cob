@@ -1,9 +1,11 @@
       *>--- conformance-case
       *> id: g2002-gr-11-2-3-3-final-class-as-superclass
       *> rules: [2002-GR-11.2.3-3, 2014-SR-11.3.2-5, 2014-GR-11.3.3-3,
-      *>    2014-GR-11.3-p1]
+      *>    2014-GR-11.3-p1, 2002-SR-11.2.2-5]
+      *> flag: {kind: syntax, at: [2002, 2014],
+      *>    why: "the violation stands in the source text of the paragraph"}
+      *> control: g2002-gr-11-2-3-3-final-class-as-superclass-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:11.2.3 GR3 - "If the FINAL clause is specified, the class
       *> shall not be the superclass for any other class." REFUSED leg
@@ -30,7 +32,7 @@
        END OBJECT.
        END CLASS G2CLFX.
        IDENTIFICATION DIVISION.
-       CLASS-ID. G2CLSB INHERITS FROM G2CLFX.
+<<     CLASS-ID. G2CLSB INHERITS FROM G2CLFX.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
