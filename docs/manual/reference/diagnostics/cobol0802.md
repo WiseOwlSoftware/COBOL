@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `digit-capacity-over-18-pre-2002`
-- **Rule:** ISO [§2023:8.3.3.3.2](../../../standard/2023/clause-8-3/#8-3-3-3-2)
+- **Rule:** ISO [§2023:13.18.40.3 SR14](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr14) · [§2023:8.3.3.3.2](../../../standard/2023/clause-8-3/#8-3-3-3-2)
 - **At `--std 85`:** [§1985:VI.5.9.4 GR3a](../../../standard/1985/section-vi-5/#vi-5-9-4-gr3) / [§1985:VI.5.9.4 GR6a.1](../../../standard/1985/section-vi-5/#vi-5-9-4-gr6) / [§1985:IV.4.2.2.2.2](../../../standard/1985/section-iv/#iv-4-2-2-2-2)
 
 A fixed-point item/literal exceeds the 18-digit COBOL-85 limit (19–31 need --std 2002+).

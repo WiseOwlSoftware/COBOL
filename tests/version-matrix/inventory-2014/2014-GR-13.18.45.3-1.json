@@ -3,6 +3,6 @@
  "rule-digest": "f6a3cc687bd6",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#PlaceForItem; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ResolveRedefinesPass",
- "test-ref": "conformance:cases/13.16.43@2002-RENAMES-CLAUSE/2002-GR-13_16_43_3-1; conformance:cases/13.18.45-RENAMES/pb1284_renames_range_fixed",
+ "test-ref": "conformance:cases/13.16.43@2002-RENAMES-CLAUSE/2002-GR-13_16_43_3-1; conformance:cases/13.18.45-RENAMES/pb1284_renames_range_fixed; conformance:cases/13.18.45-RENAMES/pb4526_renames_one_item_keeps_usage_and_sign",
  "notes": "§2014:13.18.45.3 GR1. A numeric alias takes ADD and shares storage both ways (43 and 7 would change for a copy or an alphanumeric alias); a group data-name-2 is renamed without THRU in pb1284_renames_range_fixed."
 }

@@ -321,19 +321,26 @@ public closed class CobolParserCoreBase : Parser
     /// USER-DEFAULT), through the <see cref="Word"/> funnel so the directive reaches them.</summary>
     private bool IsLocaleCategory(IToken? t) => Array.Exists(LocaleCategories, c => Word(t, c));
 
+    /// <summary>A word written where Formats 11 and 12 print a category: a category, USER-DEFAULT, or, where LOCALE is a reserved
+    /// word, any other word, which the binder refuses by name.</summary>
+    [EditionDerived]
+    private bool IsLocaleOperandWord(IToken? t) =>
+        IsLocaleCategory(t) || t?.Type == CobolLexer.IDENTIFIER && ConstructRegistry.IsAvailable(Edition, Constructs.SetLocale2002);
+
     /// <summary>SET LOCALE {LC_… | USER-DEFAULT} TO … (ISO §2023:14.9.39 Format 11) — a LEFT-EDGE predicate
-    /// (LT(1) is the SET token itself): true when LT(2)/LT(3) spell LOCALE and a locale category and LT(4) is TO — the
+    /// (LT(1) is the SET token itself): true when LT(2) spells LOCALE, words follow it and TO follows them — the
     /// format's own keywords, plain words reserved 2002+ (§2023:8.9); below 2002 they are user words and a SET of a data
-    /// item named LOCALE keeps its '85 reading.</summary>
+    /// item named LOCALE keeps its '85 reading. Where LOCALE is reserved no other SET format writes the word there, so a word
+    /// that is no category is the statement's own mistake, which the binder names (COBOL1666).</summary>
     [EditionDerived]
     protected bool setLocaleAhead()
     {
         if (!Word(TokenStream.LT(2), "LOCALE")) return false;
-        if (TokenStream.LT(3) is not { } cat || !IsLocaleCategory(cat)) return false;
-        // The category operand is a SET (choice indicators): LT(3), LT(4), … are categories until the TO (bounded —
+        if (TokenStream.LT(3) is not { } cat || !IsLocaleOperandWord(cat)) return false;
+        // The category operand is a SET (choice indicators): LT(3), LT(4), … are words until the TO (bounded —
         // seven categories exist, so eight words is already malformed and the ordinary SET forms get it).
         int i = 4;
-        while (i <= 10 && IsLocaleCategory(TokenStream.LT(i))) i++;
+        while (i <= 10 && IsLocaleOperandWord(TokenStream.LT(i))) i++;
         if (!Word(TokenStream.LT(i), "TO")) return false;
         // ⚠ EDITION-GATED ONLY FOR THE USER-DEFAULT-FIRST SHAPE. `SET LOCALE LC_… TO x` has NO
         // COBOL-85 reading — LC_ALL … LC_TIME carry an underscore, which is not an '85 word character (§2023:8.3.2.1;
@@ -348,19 +355,20 @@ public closed class CobolParserCoreBase : Parser
 
     /// <summary>SET identifier-11 TO LOCALE {LC_ALL | USER-DEFAULT} (ISO §2023:14.9.39 Format 12) — a
     /// LEFT-EDGE predicate: scans past identifier-11 (a bounded token walk to the first TO before the statement's
-    /// period) and answers true when the two words after TO spell LOCALE and LC_ALL / USER-DEFAULT.</summary>
+    /// period) and answers true when the word after TO spells LOCALE and another word follows it. The format admits
+    /// LC_ALL and USER-DEFAULT there; every other word is the binder's to refuse by name (COBOL1666).</summary>
+    [EditionDerived]
     protected bool saveLocaleAhead()
     {
-        // NOT edition-gated: `SET p TO LOCALE LC_ALL` has no '85 reading (LC_ALL's underscore) and
-        // `SET p TO LOCALE USER-DEFAULT` would be a Format-1 SET followed by a stray word — a parse error either way;
-        // recognizing the shape everywhere lets the set-save-locale-2002 gate answer below 2002.
+        // A category or USER-DEFAULT is recognized at every edition: `SET p TO LOCALE LC_ALL` has no '85 reading (the
+        // underscore) and `SET p TO LOCALE USER-DEFAULT` would be a Format-1 SET followed by a stray word — a parse error
+        // either way; so the set-save-locale-2002 gate answers below 2002.
         for (int i = 2; i <= 40; i++)
         {
             var t = TokenStream.LT(i);
             if (t is null || t.Type == TokenConstants.EOF || t.Type == CobolLexer.DOT) return false;
             if (Word(t, "TO"))
-                return Word(TokenStream.LT(i + 1), "LOCALE")
-                    && (Word(TokenStream.LT(i + 2), "LC_ALL") || Word(TokenStream.LT(i + 2), "USER-DEFAULT"));
+                return Word(TokenStream.LT(i + 1), "LOCALE") && IsLocaleOperandWord(TokenStream.LT(i + 2));
         }
         return false;
     }

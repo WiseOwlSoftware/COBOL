@@ -3,6 +3,6 @@
  "rule-digest": "c215af628c02",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Cos",
- "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_10; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_15-p2-2",
- "notes": "§2014:15.6 Table 22 row 11. A wrong function (sine, degrees) changes the line 1.000 -1.000 0.500. Arms: value, numeric argument and numeric type (fraction 0.500 carried): T22_10; not an integer: probe only."
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_10; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_15-p2-2; conformance:cases/15.6-Summary-of-functions/suite14-cos-is-no-integer-function",
+ "notes": "§2014:15.6 Table 22 row 11. A wrong function (sine, degrees) changes the line 1.000 -1.000 0.500. Arms: value, numeric argument and numeric type (fraction 0.500 carried): T22_10; not an integer: suite14-cos-is-no-integer-function."
 }

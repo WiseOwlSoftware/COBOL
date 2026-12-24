@@ -3,6 +3,6 @@
  "rule-digest": "b3a51672de3b",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
- "test-ref": "conformance:cases/14.6.6-Locale-identification/pb64t4_locale_functions; conformance:cases/15.54-LOCALE-TIME-FROM-SECONDS-function/FMT-15_54_2",
- "notes": "§2014:15.50.1 general format. Format: argument-1 [locale-name-1]. Arms: argument alone, the SEC and SEC-FRAC lines of pb64t4; with locale-name-1, its SEC-FR line; zero or three arguments refused, probe only (fmt/ltfs0.cob, ltfs3.cob: COBOL1504)."
+ "test-ref": "conformance:cases/14.6.6-Locale-identification/pb64t4_locale_functions; conformance:cases/15.54-LOCALE-TIME-FROM-SECONDS-function/FMT-15_54_2; conformance:cases/15.57-LOWER-CASE-function/suite14_locale_phrase_formats; conformance:cases/15.54-LOCALE-TIME-FROM-SECONDS-function/suite14-locale-time-from-seconds-no-arguments; conformance:cases/15.54-LOCALE-TIME-FROM-SECONDS-function/suite14-locale-time-from-seconds-three-arguments",
+ "notes": "§2014:15.50.1 general format. Format: argument-1 [locale-name-1]. Arms: argument alone, the SEC and SEC-FRAC lines of pb64t4; with locale-name-1, its SEC-FR line; zero or three arguments refused, suite14_locale_phrase_formats, suite14-locale-time-from-seconds-no-arguments, suite14-locale-time-from-seconds-three-arguments."
 }

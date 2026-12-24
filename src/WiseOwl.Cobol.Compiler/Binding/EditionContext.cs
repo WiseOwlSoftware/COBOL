@@ -234,8 +234,9 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     public int SourceLineOf(int resultantLine) => OriginOf(resultantLine).Line;
 
     /// <summary>⛔ THE ONE RECORD OF A DIAGNOSTIC, for the current cursor (DESIGN-listing.md section 6.3): at the location the cursor
-    /// names (<see cref="LocationOf"/>, which keeps its resultant line), or none when no cursor is set — a diagnostic about the
-    /// compilation unit as a whole. A diagnostic about the text of a skeleton read from the repository
+    /// names (<see cref="LocationOf"/>, which keeps its resultant line), or at the start of the text
+    /// (<see cref="DiagnosticCursor.StartOfText"/>) when no cursor is set, so every record this context makes has a location and a new
+    /// producer cannot print one without a file and a line (kb/Work PB1011). A diagnostic about the text of a skeleton read from the repository
     /// (<see cref="DiagnosticRegion.IsRepositoryText"/>) is located at the EXPANDS entry and names the expansion after the message,
     /// exactly as the report of an expansion's own compilation is (<c>ExpansionAssemblies.AtTheEntry</c>), because the positions of
     /// its tokens are places in a text this compilation never read as a file. Its line is
@@ -244,10 +245,13 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     private Diagnostic Record(DiagnosticSeverity severity, string code, string message, EditionFlag? flag = null)
     {
         message = Edition.CitingInForce(message);   // its citations the edition in force's (PB7540)
-        return Cursor.Region is { IsRepositoryText: true } region
-            ? new Diagnostic(code, severity, $"{message} {DiagnosticRegion.InTheExpansion(region.Name)}",
-                LocationOf(region.ReportedAt.Line, region.ReportedAt.Column), default) { Flag = flag }
-            : new Diagnostic(code, severity, message, Cursor.IsSet ? LocationOf(Cursor.Line, Cursor.Column) : null, default) { Flag = flag };
+        var at = Cursor.IsSet ? Cursor : DiagnosticCursor.StartOfText;
+        if (at.Region is { IsRepositoryText: true } region)
+        {
+            message = $"{message} {DiagnosticRegion.InTheExpansion(region.Name)}";
+            at = region.ReportedAt;
+        }
+        return new Diagnostic(code, severity, message, LocationOf(at.Line, at.Column), default) { Flag = flag };
     }
 
     /// <summary>What makes two reports of <paramref name="line"/> one fact. The rendered line, except for the text of
