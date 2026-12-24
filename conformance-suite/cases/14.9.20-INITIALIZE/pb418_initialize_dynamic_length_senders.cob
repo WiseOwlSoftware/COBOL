@@ -6,6 +6,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> Fails if an item of dynamic length is not given the length of the value, or keeps its old length.
       *> kb/Work PB418 / PB415 — ⚖ DETERMINATION D-DL1 (docs/CONFORMANCE.md §3): ISO 14.9.20.4 GR7, "When a
       *> dynamic-length elementary item is initialized, its length is set to zero", is the GR6c arm's rule, not
       *> a post-pass over all three sending-operand arms. The sibling golden initialize_dynamic_length pins the
@@ -46,29 +47,29 @@
            MOVE "ZZZZZZZ" TO DV
            INITIALIZE DV ALL TO VALUE
            MOVE FUNCTION LENGTH(DV) TO WN
-           DISPLAY "L1 VALUE LEN=" WN " [" DV "]"
+           DISPLAY "L1 VALUE LEN=" WN (1:) " [" DV "]"
            MOVE "ZZZZZZZ" TO DN
            INITIALIZE DN REPLACING ALPHANUMERIC DATA BY "ABC"
            MOVE FUNCTION LENGTH(DN) TO WN
-           DISPLAY "L2 REPL  LEN=" WN " [" DN "]"
+           DISPLAY "L2 REPL  LEN=" WN (1:) " [" DN "]"
            INITIALIZE DV
            MOVE FUNCTION LENGTH(DV) TO WN
-           DISPLAY "L3 DFLT  LEN=" WN " [" DV "]"
+           DISPLAY "L3 DFLT  LEN=" WN (1:) " [" DV "]"
            MOVE "ZZZZZZZ" TO DF
            INITIALIZE DF ALL TO VALUE
            MOVE FUNCTION LENGTH(DF) TO WN
-           DISPLAY "L4 FIGVL LEN=" WN " [" DF "]"
+           DISPLAY "L4 FIGVL LEN=" WN (1:) " [" DF "]"
            MOVE "ZZZZZZZ" TO DG
            MOVE "ZZZZ" TO FX
            INITIALIZE G ALL TO VALUE
            MOVE FUNCTION LENGTH(DG) TO WN
-           DISPLAY "L5 GROUP LEN=" WN " [" DG "] FX=[" FX "]"
+           DISPLAY "L5 GROUP LEN=" WN (1:) " [" DG "] FX=[" FX "]"
            MOVE "ZZZZZZZ" TO DV
            INITIALIZE DV ALL TO VALUE THEN TO DEFAULT
            MOVE FUNCTION LENGTH(DV) TO WN
-           DISPLAY "L6 VDEF  LEN=" WN " [" DV "]"
+           DISPLAY "L6 VDEF  LEN=" WN (1:) " [" DV "]"
            MOVE "ZZZZZZZ" TO DN
            INITIALIZE DN ALL TO VALUE THEN TO DEFAULT
            MOVE FUNCTION LENGTH(DN) TO WN
-           DISPLAY "L7 VDEFN LEN=" WN " [" DN "]"
+           DISPLAY "L7 VDEFN LEN=" WN (1:) " [" DN "]"
            STOP RUN.
