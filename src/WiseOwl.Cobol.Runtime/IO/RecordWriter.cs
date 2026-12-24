@@ -1,0 +1,212 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using System.Text;
+
+namespace WiseOwl.Cobol.Runtime.IO;
+
+/// <summary>⛔ THE WRITER OF A SEQUENTIAL CONNECTOR: ITS INPUT-OUTPUT AREAS, OUT OF WHICH ONLY WHOLE RECORDS GO
+/// (docs/rearchitecture/DESIGN-runtime-library.md 2.2.5; the determination is docs/conformance/7/DOC-A.1-164.md). A WRITE appends the
+/// pieces of its record — an advance, a frame head, the data, a delimiter — and says the record is whole
+/// (<see cref="EndRecord"/>); only then may its bytes reach the operating environment, in ONE write with the whole records that
+/// waited before it. So a process that dies leaves a file that ends at a record boundary: the records still in the areas are not in
+/// it, and no record is there in part (a record torn at the end of a full buffer would shift every record the next OPEN EXTEND adds).
+/// <para>Records go out when the next one would pass the areas' size (<see cref="IoAreaSizing.InputOutputAreaBuffer"/>), at once for a
+/// record as large as the areas (one write), and at every <see cref="Flush"/>: the CLOSE, the COMMIT, a release another connector may
+/// observe, the points where the run unit waits or opens a file (<c>FileRegistry.ReleaseWaitingRecords</c>), and a termination
+/// signal (<see cref="ReleaseAll"/>).</para>
+/// <para>⛔ A REFUSED WRITE KEEPS WHAT WAS PROMISED AND WITHDRAWS WHAT WAS NOT. The records whose WRITE answered '00' stay in the
+/// areas for the next attempt; the record of the refused WRITE is withdrawn (<see cref="Withdraw"/>), because its statement was
+/// unsuccessful. What the host took of a refused write is cut off again where the file is this connector's alone.</para>
+/// <para>⛔ TWO THREADS: the run unit's own appends and marks records; the operating environment's signal thread only sends whole
+/// records out. Everything that moves bytes to the host or changes the marks holds <see cref="_gate"/>, and an append touches only
+/// bytes past the last mark, which the signal thread never reads.</para></summary>
+internal sealed class RecordWriter : IDisposable
+{
+    private readonly object _gate = new();
+    private readonly Encoding _encoding;
+    private readonly int _areas;
+    private readonly bool _leaveOpen;
+    private readonly bool _alone;
+    private byte[] _buffer;
+
+    /// <summary>The first byte not yet handed to the host; the end of the last whole record; the end of the bytes appended.</summary>
+    private int _start, _whole, _end;
+
+    /// <summary>A writer over <paramref name="stream"/>, which holds no buffer of its own.</summary>
+    /// <param name="stream">The host stream.</param>
+    /// <param name="encoding">The file coded character set: one byte per character, strict.</param>
+    /// <param name="areaBytes">The size of the connector's input-output areas.</param>
+    /// <param name="alone">No other writer can be on the file, so the end of the file is this writer's own.</param>
+    /// <param name="leaveOpen">The stream outlives the writer (a CLOSE under commit control keeps the handle).</param>
+    public RecordWriter(Stream stream, Encoding encoding, int areaBytes, bool alone, bool leaveOpen)
+    {
+        BaseStream = stream;
+        _encoding = encoding;
+        _areas = areaBytes;
+        _alone = alone;
+        _leaveOpen = leaveOpen;
+        _buffer = new byte[areaBytes];
+        Live.Add(this, null);
+        UnwoundlessEnds.Watch();
+    }
+
+    /// <summary>The host stream.</summary>
+    public Stream BaseStream { get; }
+
+    /// <summary>The bytes of the last write the host refused: with the stream's position, where it would have ended.</summary>
+    public int RefusedBytes { get; private set; }
+
+    /// <summary>Append characters of the record being written, one byte each.</summary>
+    public void Write(ReadOnlySpan<char> characters)
+    {
+        if (_buffer.Length - _end < characters.Length) Grow(characters.Length);
+        _end += _encoding.GetBytes(characters, _buffer.AsSpan(_end));
+    }
+
+    /// <inheritdoc cref="Write(ReadOnlySpan{char})"/>
+    public void Write(char character) => Write(new ReadOnlySpan<char>(in character));
+
+    /// <summary>The record is whole: it may go out, and it does when the areas are full.</summary>
+    public void EndRecord()
+    {
+        lock (_gate)
+        {
+            if (_end - _start > _areas && _whole > _start) Send(_whole);   // the records before it, in one write
+            if (_end - _start >= _areas) Send(_end);                       // a record as large as the areas, alone
+            _whole = _end;
+            Compact();
+        }
+    }
+
+    /// <summary>Drop what was appended since the last whole record: its WRITE was unsuccessful. False when nothing was.</summary>
+    public bool Withdraw()
+    {
+        lock (_gate)
+        {
+            bool any = _end > _whole;
+            _end = _whole;
+            return any;
+        }
+    }
+
+    /// <summary>Send everything appended to the host, text that no <see cref="EndRecord"/> followed included (a CLOSE's line end, the line
+    /// a refused page transition left presented): every caller stands at the end of a statement.</summary>
+    public void Flush()
+    {
+        lock (_gate)
+        {
+            if (_end > _start) Send(_end);
+            _whole = _end;
+            Compact();
+        }
+        BaseStream.Flush();
+    }
+
+    /// <summary>Send the whole records to the host, from any thread. A refusal leaves them in the areas for the statement that sends them
+    /// next.</summary>
+    public void TrySendWholeRecords()
+    {
+        try
+        {
+            lock (_gate)
+                if (_whole > _start) Send(_whole);
+        }
+        catch (Exception e) when (e is IOException or ObjectDisposedException or UnauthorizedAccessException) { }
+    }
+
+    private void Send(int to)
+    {
+        long at = _alone && BaseStream.CanSeek ? BaseStream.Position : -1;
+        try { BaseStream.Write(_buffer, _start, to - _start); }
+        catch (IOException)
+        {
+            RefusedBytes = to - _start;
+            CutBackTo(at);
+            throw;
+        }
+        _start = to;
+    }
+
+    /// <summary>Cut off what the host took of a refused write. A host that refuses this too leaves the part in the file, and the next
+    /// OPEN EXTEND reports it ('39').</summary>
+    private void CutBackTo(long at)
+    {
+        if (at < 0) return;
+        try
+        {
+            if (BaseStream.Length > at) BaseStream.SetLength(at);
+            BaseStream.Position = at;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or NotSupportedException) { }
+    }
+
+    /// <summary>Move what waits to the front of the areas. The run unit's own thread only.</summary>
+    private void Compact()
+    {
+        if (_start == 0) return;
+        if (_end > _start) Buffer.BlockCopy(_buffer, _start, _buffer, 0, _end - _start);
+        (_whole, _end, _start) = (Math.Max(_whole, _start) - _start, _end - _start, 0);
+    }
+
+    private void Grow(int by)
+    {
+        lock (_gate)
+        {
+            Compact();
+            if (_buffer.Length - _end < by)
+                Array.Resize(ref _buffer, Math.Max(checked(_end + by), (int)Math.Min(2L * _buffer.Length, Array.MaxLength)));
+        }
+    }
+
+    /// <summary>Flush and give the stream up; the stream goes whatever the flush throws.</summary>
+    public void Dispose()
+    {
+        Live.Remove(this);
+        try { Flush(); }
+        finally { if (!_leaveOpen) BaseStream.Dispose(); }
+    }
+
+    /// <summary>Forget what waits, and the writer: a ROLLBACK's discarded appends. The stream stays open.</summary>
+    public void Abandon()
+    {
+        Live.Remove(this);
+        lock (_gate) (_start, _whole, _end) = (0, 0, 0);
+    }
+
+    // ── The end of the process ──────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>The writers of the process that are open; one whose connector was dropped without a CLOSE is not kept alive.</summary>
+    private static readonly ConditionalWeakTable<RecordWriter, object?> Live = [];
+
+    /// <summary>Send the whole records of every open writer to the operating environment: the process was told to end, and no run
+    /// unit will CLOSE its files. A writer the host refuses does not keep the others back.</summary>
+    internal static void ReleaseAll()
+    {
+        foreach (var (writer, _) in Live) writer.TrySendWholeRecords();
+    }
+
+    /// <summary>What ends a process without unwinding it — an interrupt from the terminal, a termination request, a terminal or
+    /// session that goes away, an exception no one handles — watched once per process and left to their default action after the records went out.</summary>
+    private static class UnwoundlessEnds
+    {
+        private static readonly object Watching = new();
+        private static volatile PosixSignalRegistration[]? _registrations;
+
+        public static void Watch()
+        {
+            if (_registrations is not null) return;
+            lock (Watching)
+            {
+                if (_registrations is not null) return;
+                var taken = new List<PosixSignalRegistration>();
+                foreach (var signal in new[] { PosixSignal.SIGINT, PosixSignal.SIGTERM, PosixSignal.SIGHUP, PosixSignal.SIGQUIT })
+                    try { taken.Add(PosixSignalRegistration.Create(signal, static _ => ReleaseAll())); }
+                    catch (Exception e) when (e is PlatformNotSupportedException or IOException) { }   // a host without the signal
+                _registrations = [.. taken];
+                AppDomain.CurrentDomain.UnhandledException += static (_, _) => ReleaseAll();   // the process ends without a CLOSE here too
+            }
+        }
+    }
+}

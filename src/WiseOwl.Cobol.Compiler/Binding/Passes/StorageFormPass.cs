@@ -63,7 +63,7 @@ internal static class StorageFormPass
             promoted.UnionWith(d.State.ImageForcedItems);
         foreach (var d in ctx.AllBindersAndInterfaces())
             foreach (var (temp, model) in d.Temps.Clones)
-                if (promoted.Contains(model))
+                if (promoted.Contains(model) || temp.ResidentCarrier is FormalCarrier.Result)   // a function result's carrier is read as an image
                     promoted.Add(temp);
         foreach (var d in ctx.AllBindersAndInterfaces())
             foreach (var group in d.State.WholeGroupReferenced)

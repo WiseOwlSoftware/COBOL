@@ -808,9 +808,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // OCCURS 1 TO 3 DEPENDING table stands for three arguments when three occurrences are current ("as if each table
         // element associated with that subscript position were specified"), so the function's minimum is asked at run time,
         // of the list the enumeration gives (IntrinsicArguments.RequireArguments, docs/conformance/3/D-ALL-SUBSCRIPT-ARGUMENTS.md).
-        bool counted = args.All(a => a is not BoundFieldOperand { Place: TableAllPlace { StaticCount: null } });
-        long given = args.Sum(a => a is BoundFieldOperand { Place: TableAllPlace all } ? all.StaticCount ?? 0 : 1);
-        if (counted && RowArityRefused(sig, given, ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.3 SR1", "§2023:15.3", "§2002:15.2", "§2014:15.3")))
+        long? given = 0;
+        foreach (var arg in args) given += ArgSchema.ElementsOf(arg);   // null, as any sum with a run-time number of elements is
+        if (given is { } count && RowArityRefused(sig, count, ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.3 SR1", "§2023:15.3", "§2002:15.2", "§2014:15.3")))
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} arity");
 
         // ISO §2023:15.3 ARGUMENT-CLASS screen. THE catalog-driven enforcement of every catalogued
@@ -820,7 +820,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // It sits HERE — after arity, before the per-function rules below — so a new catalog row is screened the day it
         // is added rather than the day someone remembers to write its arm. A phrase-bearing function returned above, and
         // its arm ends in PhraseCall, the one tail that screens it the same way.
-        CheckArgumentClasses(sig, args);
+        var refusedPositions = CheckArgumentClasses(sig, args);
 
         // §2023:15.38–15.41 / §2023:15.48 / §2023:15.79 / §2023:15.92 rule 1: the date/time FORMAT (argument-1) shall be a LITERAL —
         // the format is analyzed/derived at compile time (SECONDS-FROM-FORMATTED-TIME needs the fraction scale).
@@ -828,7 +828,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // rule allows it": ALL "hh:mm:ss" IS a literal here,
         // and in a length-unspecified context it takes the literal once (§2023:8.3.3.6.4 GR3c), so it re-binds as
         // that string literal for every downstream format reader.
-        var format = DateTimeFormatArgument.Of(sig.Id);
+        // An argument-1 of another class is refused above, and an edition without the function has no rule for its format.
+        var format = refusedPositions.Contains(0) || IntrinsicAvailability.Refuses(sig, ctx.Edition) ? null : DateTimeFormatArgument.Of(sig.Id);
         if (format is not null && args.Count > 0 && args[0] is BoundAllLiteral allFmt)
             args[0] = new BoundStringLiteral(allFmt.Literal) { Category = allFmt.Category, IsRefused = allFmt.IsRefused };
         if (format is not null && args.Count > 0 && args[0] is not BoundStringLiteral)
@@ -1513,7 +1514,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         var operands = new List<BoundOperand>();   // [source, from₁, to₁, from₂, to₂, …] — or [part₀, part₁, …] when flat
         var modes = new List<int>();               // one mode per completed pair
         int pending = 0;                           // phrase flags accumulating for the NEXT pair
-        int pairOperands = 0;                      // operands seen since the last completed pair
+        // The place in the format of the next argument, a table(ALL) of a fixed number of elements counted as the arguments it writes
+        // out: 0 is argument-1, an odd number an argument-2, an even one an argument-3. Null once a run-time number of elements stands before it.
+        long? next = 0;
         // ⛔ A table(ALL) argument (§2023:15.3 — admissible, SUBSTITUTE's `{ argument-2 argument-3 } …` repeats, and
         // admissible in EVERY position, argument-1's included: the rule asks whether the function's definition repeats an
         // argument, never which argument the table stands at; docs/conformance/3/D-ALL-SUBSCRIPT-ARGUMENTS.md): its elements are
@@ -1522,9 +1525,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // and the flag list carries the keywords preceding each part, which attach to the pair the part's FIRST
         // element starts (§2023:15.3: "as if each table element … were specified", in order — the keywords precede
         // argument-2 of the pair an element opens). CobolIntrinsics.SubstituteFlat takes the first element as argument-1,
-        // pairs the rest, takes each pair's mode from its argument-2 element, and raises EC-ARGUMENT-FUNCTION for an odd
-        // count, a keyword before an argument-3 element, or FIRST with LAST — the §2023:15.87.2 malformed shapes, decided at
-        // run time because the count is.
+        // pairs the rest, and takes each pair's mode from its argument-2 element. The §2023:15.87.2 shapes (an argument-2 without its
+        // argument-3, a keyword before an argument-3) are asked HERE of every element whose place is known, as of a list written
+        // out; past an element count that is a run-time value SubstituteFlat asks them and raises EC-ARGUMENT-FUNCTION.
         bool flat = false;
         var partFlags = new List<int>();           // the keywords preceding each operand; argument-1 has none
         BoundExpr Malformed() { ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, "FUNCTION SUBSTITUTE takes argument-1 and one "
@@ -1539,66 +1542,41 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         foreach (var a in argCtxs)
         {
             string? word = KeywordWordOf(a);
-            if (word is "ANYCASE" or "FIRST" or "LAST" && operands.Count == 0)
-                return MalformedOrder($"{word} precedes argument-1");
+            if (word is "ANYCASE" or "FIRST" or "LAST" && next is { } place && (place & 1) == 0)
+                return MalformedOrder(place == 0 ? $"{word} precedes argument-1" : $"{word} sits between argument-2 and argument-3");
             switch (word)
             {
                 // ⛔ POSITIONAL PER PAIR (AR-15.3-7): §2023:15.87.2 prints `[ANYCASE] [FIRST|LAST]`
                 // BEFORE each argument-2/argument-3 pair, in that written order; a keyword between argument-2 and
-                // argument-3, a repeated one, or one in another order is refused. `pairOperands != 0` = we are between a
-                // pair's argument-2 and its argument-3 (always 0 on the flat table(ALL) form, whose pairing is
-                // a run-time fact and whose keyword placement is screened by SubstituteFlat).
+                // argument-3 (the place asked above), a repeated one, or one in another order is refused.
                 case "ANYCASE":
-                    if (pairOperands != 0) return MalformedOrder("ANYCASE sits between argument-2 and argument-3");
                     if ((pending & 4) != 0) return MalformedOrder("ANYCASE is repeated");
                     if ((pending & 3) != 0) return MalformedOrder("ANYCASE follows FIRST/LAST");
                     pending |= 4; continue;
                 case "FIRST":
-                    if (pairOperands != 0) return MalformedOrder("FIRST sits between argument-2 and argument-3");
                     if ((pending & 3) != 0) return MalformedOrder((pending & 1) != 0
                         ? "FIRST is repeated" : "FIRST and LAST are mutually exclusive");
                     pending |= 1; continue;
                 case "LAST":
-                    if (pairOperands != 0) return MalformedOrder("LAST sits between argument-2 and argument-3");
                     if ((pending & 3) != 0) return MalformedOrder((pending & 2) != 0
                         ? "LAST is repeated" : "FIRST and LAST are mutually exclusive");
                     pending |= 2; continue;
             }
-            if (TryBindAllArgument(sig, a, operands))
-            {
-                flat = true;
-                partFlags.Add(pending);
-                pending = 0;
-                continue;
-            }
-            operands.Add(BindArgOperand(a, sig));
-            partFlags.Add(pending);   // the flags this operand carries as a PART (the flat form's per-part list)
-            if (operands.Count == 1) continue;     // argument-1
-            if (flat) { pending = 0; continue; }   // the pairing is a run-time fact once an enumeration is in play
-            if (++pairOperands == 2)   // argument-2 then argument-3 complete a pair
-            {
-                // The pair's mode = the flags recorded on its argument-2. `pending` is always 0 here since the
-                // switch rejects a keyword between argument-2 and argument-3; the `|` stays as
-                // a belt should that screen ever move.
-                int pairMode = partFlags[^2] | pending;
-                if ((pairMode & 3) == 3) return Malformed();   // FIRST and LAST are mutually exclusive (§2023:15.87.2)
-                modes.Add(pairMode);
-                pending = 0;
-                pairOperands = 0;
-            }
-            else pending = 0;   // recorded on argument-2's part; anything before argument-3 accrues to the pair above
+            bool all = TryBindAllArgument(sig, a, operands);
+            if (!all) operands.Add(BindArgOperand(a, sig));
+            flat |= all;
+            partFlags.Add(pending);   // the keywords this operand carries as a PART (the flat form's per-part list)
+            if (!flat && (next & 1) == 1) modes.Add(pending);   // a pair's mode is the keywords before its argument-2
+            pending = 0;
+            // A table(ALL) that was refused has its own report and no number of elements.
+            next += all && operands[^1] is BoundOperandError ? null : ArgSchema.ElementsOf(operands[^1]);
         }
+        // The list is argument-1 and one or more complete pairs, an odd number of arguments of three or more, and no keyword
+        // follows the last (§2023:15.87.2). With a run-time number of elements the keyword alone can be asked here.
+        if (pending != 0 || next is { } given && (given < 3 || (given & 1) == 0)) return Malformed();
         if (flat)
-        {
-            // The pairing is a run-time fact; only the shape rules decidable here are decided here (more than
-            // argument-1, no dangling keyword). CheckArgumentClasses screens every operand as usual.
-            if (operands is [BoundFieldOperand { Place: TableAllPlace { StaticCount: 1 } }] || pending != 0) return Malformed();
             return PhraseCall(sig, operands, () => CheckSubstituteZeroLengthArgument2(operands))
                 with { SubstituteModes = partFlags, SubstituteFlat = true };
-        }
-        // A well-formed call ends on a completed pair with no dangling keyword/operand (§2023:15.87.3 rule requires
-        // at least one pair; the source alone or a half pair is malformed).
-        if (modes.Count == 0 || pairOperands != 0 || pending != 0) return Malformed();
         // §2023:15.87.1's result-type table follows argument-1, and the tail resolves it.
         return PhraseCall(sig, operands, () => CheckSubstituteZeroLengthArgument2(operands)) with { SubstituteModes = modes };
     }
@@ -1619,8 +1597,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         long slot = 0;                                  // 0 = argument-1, 1 = pair 1's argument-2, 2 = pair 1's argument-3, …
         foreach (var operand in operands)
         {
-            long? count = operand is BoundFieldOperand { Place: TableAllPlace all } ? all.StaticCount : 1;
-            if (count is not { } c || c <= 0) return;   // the pairing past here is a run-time fact
+            if (ArgSchema.ElementsOf(operand) is not { } c || c <= 0) return;   // the pairing past here is a run-time fact
             // The FIRST ODD slot this operand occupies, in arithmetic rather than by walking its elements —
             // a fixed OCCURS may be thousands wide and this runs at bind time for every SUBSTITUTE call.
             long firstArg2Slot = (slot & 1) == 1 ? slot : (c >= 2 ? slot + 1 : 0);
@@ -2245,7 +2222,33 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// behaviour and not a second code path.
     /// </para>
     /// </remarks>
-    private void CheckArgumentClasses(IntrinsicSig sig, IReadOnlyList<BoundOperand> args)
+    /// <returns>The positions whose argument is not what the position takes: of a class it excludes, or no data item where it asks for one.</returns>
+    private IReadOnlySet<int> CheckArgumentClasses(IntrinsicSig sig, IReadOnlyList<BoundOperand> args)
+    {
+        // The argument rules are the function's, so an edition that lacks the function has none to ask (kb/Work PB9223).
+        if (IntrinsicAvailability.Refuses(sig, ctx.Edition)) return System.Collections.Frozen.FrozenSet<int>.Empty;
+        List<(string Where, bool Coercible)>? violations = null;
+        var refused = ArgumentViolations(sig, args, (where, coercible) => (violations ??= []).Add((where, coercible)));
+        if (violations is null) return refused;
+        // --permissive accepts the CALL where it accepts every violation of it; beside one it does not relax, the sentence would promise a
+        // compilation that fails (kb/Work PB9224).
+        bool accepted = violations.TrueForAll(v => v.Coercible);
+        foreach (var (where, coercible) in violations)
+            if (!coercible)
+                ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentClass, where);
+            else if (ctx.Edition.Permissive)
+                ctx.Edition.Warning(DiagnosticCatalog.IntrinsicArgumentClass,
+                    $"{where}; accepted under --permissive with the existing coercion");
+            else
+                ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentClass,
+                    accepted ? $"{where}. --permissive accepts it as a coercion extension" : where);
+        return refused;
+    }
+
+    /// <summary>Tells <paramref name="report"/> each argument rule the call <paramref name="sig"/>(<paramref name="args"/>) breaks, and
+    /// whether the <c>--permissive</c> coercion covers it.</summary>
+    /// <returns>As <see cref="CheckArgumentClasses"/>.</returns>
+    private IReadOnlySet<int> ArgumentViolations(IntrinsicSig sig, IReadOnlyList<BoundOperand> args, Action<string, bool> report)
     {
         // §2023:15.3's trailing block: "A variable-length group shall be referenced as an
         // argument to a function only when explicitly permitted in the function definition." Exactly TWO
@@ -2257,9 +2260,11 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // An operand is named by the number the general format gives it (ArgSchema.NumberOf), which its place in the list is not
         // where an optional name stands before it.
         var schema = IntrinsicArgumentRules.SchemaOf(sig.Id);
+        // Every rule below is of a POSITION in the list as a table(ALL) writes it out (ArgSchema.WrittenOut).
+        var written = ArgSchema.WrittenOut(schema, args).ToList();
         if (sig.Id is not (IntrinsicFunction.Length or IntrinsicFunction.ByteLength))
-            for (int i = 0; i < args.Count; i++)
-                if (args[i] is BoundFieldOperand { Place.DescribedItem: { IsGroup: true } g }
+            foreach (var (operand, i) in written)
+                if (operand is BoundFieldOperand { Place.DescribedItem: { IsGroup: true } g }
                     && IsVariableLengthGroup(g))
                     Report($"FUNCTION {sig.Name} argument-{schema?.NumberOf(i) ?? i + 1} ('{g.DisplayName}') is a variable-length "
                         + "group, which " + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3") + " admits only where the function definition explicitly "
@@ -2269,13 +2274,13 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // BYTE-LENGTH "s" where §2023:15.14.3 admits any class, and default an empty row to numeric, rejecting legal programs). A function absent from Verified is not
         // screened, so this can only ever ADD rejections that a cited §15 rule demands. `schema.At(i)` counts OPERANDS: a
         // name position its binder consumed (an ordering-name, a locale-name) is no operand.
-        if (schema is null) return;
+        var refusedPositions = new HashSet<int>();
+        if (schema is null) return refusedPositions;
 
         // PER-POSITION. `schema.At(i)` is null for a position the clause does not describe —
         // UNSCREENED, never screened by whatever the previous position declared, which is exactly the mistake a
         // one-kind-per-function table forced on FIND-STRING and the FORMATTED-* family.
-        var refusedPositions = new HashSet<int>();
-        for (int i = 0; i < args.Count; i++)
+        foreach (var (operand, i) in written)
         {
             if (schema.At(i) is not { } rule) continue;
             // "Argument-N shall not be a zero-length literal" — a LENGTH rule, not a class one,
@@ -2284,7 +2289,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // ⚠ THE TEST IS ON THE LITERAL, NOT ON THE LENGTH. A zero-length ITEM is legal in every one of these
             // positions — the clauses each say "zero-length LITERAL" — so screening on width would reject legal
             // source, which would turn conforming programs away.
-            if (ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.ZeroLengthLiteral2014) && rule.NoZeroLengthClause is { } zlClause && args[i] is BoundStringLiteral { Value.Length: 0 })
+            if (ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.ZeroLengthLiteral2014) && rule.NoZeroLengthClause is { } zlClause && operand is BoundStringLiteral { Value.Length: 0 })
                 Report($"FUNCTION {sig.Name} argument-{schema.NumberOf(i)} is a zero-length literal, which {EditionInfo.Designated(IntrinsicCitations.ClauseSince2002(ctx.Edition.Edition, sig.Id, zlClause))} "
                     + "does not admit");
             // The position's OTHER predicates — width, operand shape, the strong-type exclusion —
@@ -2299,24 +2304,28 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // A length rule measures characters, and an operand of a class the position refuses holds none the rule could count
             // ("shall be of class alphabetic, alphanumeric, or national and shall be at least one character position in length",
             // §2023:15.57.3 AR1): the class diagnostic is that operand's one report (kb/Work PB7989).
-            string? classViolation = IntrinsicArgumentRules.Violation(rule, args[i], ctx.Edition.Edition, ctx.Options.Arithmetic, sig.Id);
+            string? classViolation = IntrinsicArgumentRules.Violation(rule, operand, ctx.Edition.Edition, ctx.Options.Arithmetic, sig.Id);
             bool notADataItem = false;
             foreach (var p in rule.Predicates)
                 if (p.AppliesAt(ctx.Edition.Edition.Year)
                     && (classViolation is null || p.Kind is not (ArgPredicateKind.MinWidth or ArgPredicateKind.ExactWidth))
-                    && IntrinsicArgumentRules.PredicateViolation(p, args[i], KnownWidth(args[i]), ctx.Edition.Edition, sig.Id) is { } pWhy)
+                    && IntrinsicArgumentRules.PredicateViolation(p, operand, KnownWidth(operand), ctx.Edition.Edition, sig.Id) is { } pWhy)
                 {
-                    Emit($"FUNCTION {sig.Name} argument-{schema.NumberOf(i)} {pWhy}", coercible: IntrinsicArgumentRules.IsCoercible(p, rule, args[i]));
-                    notADataItem |= p.Kind is ArgPredicateKind.DataItemOnly;
+                    bool coercible = IntrinsicArgumentRules.IsCoercible(p, rule, operand);
+                    Emit($"FUNCTION {sig.Name} argument-{schema.NumberOf(i)} {pWhy}", coercible);
+                    notADataItem |= p.Kind is ArgPredicateKind.DataItemOnly
+                        || (!coercible && p.Kind is (ArgPredicateKind.DataItemOrLiteralOnly or ArgPredicateKind.IntegerDataItemOrLiteralOnly));
                 }
-            if (notADataItem) continue;
+            if (notADataItem) { refusedPositions.Add(i); continue; }
             if (classViolation is not { } why) continue;
             refusedPositions.Add(i);
-            ReportClass($"FUNCTION {sig.Name} argument-{schema.NumberOf(i)} {why} ({IntrinsicCitations.Clause(ctx.Edition.Edition, sig.Id, rule.Clause)})", args[i]);
+            ReportClass($"FUNCTION {sig.Name} argument-{schema.NumberOf(i)} {why} ({IntrinsicCitations.Clause(ctx.Edition.Edition, sig.Id, rule.Clause)})", operand,
+                // A date and time format is read when the program is compiled, so no coercion gives it another class.
+                isRead: i == 0 && DateTimeFormatArgument.Of(sig.Id) is not null);
         }
 
         // CROSS-ARGUMENT — §2023:15.59.3 AR2 and its siblings, which no per-position check can see.
-        if (IntrinsicArgumentRules.CrossViolation(schema, args, refusedPositions, ctx.Edition.Edition, sig.Id) is { } cross)
+        if (IntrinsicArgumentRules.CrossViolation(schema, written, refusedPositions, ctx.Edition.Edition, sig.Id) is { } cross)
             Report($"FUNCTION {sig.Name} {cross}");
 
         // CONCAT's USAGE halves: §2023:15.18.3 AR2 "If any argument is usage national, all arguments
@@ -2324,29 +2333,24 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // argument-2 is numeric, it shall be usage display or national and shall be an unsigned integer" — the
         // StaticUsageOf axis (the same shared reader the BASECONVERT/CONVERT screens ride), which a class kind
         // structurally cannot carry. Static shapes only; a runtime-shaped operand (a group, a figurative) fails open.
-        if (sig.Id == IntrinsicFunction.Concat) CheckConcatArgs(args, ReportClass);
+        if (sig.Id == IntrinsicFunction.Concat) CheckConcatArgs(written, (where, operand) =>
+        {
+            if (!written.Exists(w => refusedPositions.Contains(w.Position) && ReferenceEquals(w.Operand, operand))) ReportClass(where, operand);
+        });
 
         // ⛔ The --permissive coercion exists only for an operand that HOLDS CHARACTERS to coerce: an item of class
         // pointer or object holds a reference (§2023:8.5.2.1 Table 2), so there is nothing to render or decode and the
         // class violation stays an error — the same IsDigitDecodable question the §2023:8.8.1.1 operand screen asks
         // (ExpressionBinder). Otherwise `BASECONVERT("1A" P 10)` / `ABS(P)` under --permissive would warn, then die in
         // Roslyn (CS1503: ManagedPointer to Int128).
-        void ReportClass(string where, BoundOperand operand) =>
-            Emit(where, IntrinsicArgumentRules.IsDigitDecodable(operand));
+        void ReportClass(string where, BoundOperand operand, bool isRead = false) =>
+            Emit(where, !isRead && IntrinsicArgumentRules.IsDigitDecodable(operand));
 
         void Report(string where) => Emit(where, coercible: true);
 
-        void Emit(string where, bool coercible)
-        {
-            if (!coercible)
-                ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentClass, where);
-            else if (ctx.Edition.Permissive)
-                ctx.Edition.Warning(DiagnosticCatalog.IntrinsicArgumentClass,
-                    $"{where}; accepted under --permissive with the existing coercion");
-            else
-                ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentClass,
-                    $"{where}. --permissive accepts it as a coercion extension");
-        }
+        void Emit(string where, bool coercible) => report(where, coercible);
+
+        return refusedPositions;
     }
 
     /// <summary>§2023:15.18.3 AR2/r3 for CONCAT — see the call site in <see cref="CheckArgumentClasses"/>.
@@ -2356,12 +2360,11 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// item, and a signed or fractional numeric literal, are rejected. Each violation is reported with its operand, so
     /// the --permissive coercion is offered only for an operand that holds characters (a pointer or object argument
     /// stays an error whose text does not advertise --permissive; <c>ReportClass</c>).</summary>
-    private void CheckConcatArgs(IReadOnlyList<BoundOperand> args, Action<string, BoundOperand> report)
+    private void CheckConcatArgs(IReadOnlyList<(BoundOperand Operand, int Position)> args, Action<string, BoundOperand> report)
     {
-        bool anyNational = args.Any(a => IntrinsicArgumentRules.StaticUsageOf(a) is Usage.National);
-        for (int i = 0; i < args.Count; i++)
+        bool anyNational = args.Any(a => IntrinsicArgumentRules.StaticUsageOf(a.Operand) is Usage.National);
+        foreach (var (a, i) in args)
         {
-            var a = args[i];
             // r3 for a NUMERIC FUNCTION argument: the function's returned value is the numeric
             // argument, and §2023:8.4.3.2.3 SR11/SR12 bar every numeric function and every integer function but the
             // integer form of ABS from a position that requires an unsigned integer. The ABS form is legal and

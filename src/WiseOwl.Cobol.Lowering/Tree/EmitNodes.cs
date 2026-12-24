@@ -67,12 +67,13 @@ public enum TypeDeclKind
 
 /// <summary>⛔ HOW A METHOD OCCUPIES ITS TYPE'S SLOTS (C# <c>virtual</c>, <c>abstract</c>, <c>override</c>; ECMA-335 II.15.4.2 <c>virtual</c>, <c>newslot</c>, <c>final</c>, <c>abstract</c>; kb/Work PB7251
 /// wave C1). <see cref="Direct"/> is the one every method the node set declared before the class hierarchy has: not virtual, called by its exact declaration. An
-/// <see cref="Abstract"/> method is an interface's: its body is empty and no printer prints one (rule D21).</summary>
+/// <see cref="Abstract"/> method is an interface's: its body is empty, or one <c>throw</c> (rule D21).</summary>
 public enum MethodSlot
 {
     /// <summary>A method that is no virtual slot: a static method, or an instance method called by its exact declaration.</summary>
     Direct,
-    /// <summary>An abstract slot of an interface's contract (CLI: <c>public hidebysig newslot abstract virtual</c>).</summary>
+    /// <summary>A slot of an interface's contract, which every class that lists the interface implements (rule D22): abstract (CLI: <c>public hidebysig newslot abstract virtual</c>), or, with a body that
+    /// throws, virtual, so that the CLR also loads a class of which a superclass in another module has the method no longer (DESIGN-external-repository §15.4).</summary>
     Abstract,
     /// <summary>⛔ A NEW VIRTUAL SLOT of a class (C# <c>virtual</c>; CLI <c>hidebysig newslot virtual</c>; kb/Work PB7251 wave D, the OO emitter's METHOD-ID, §2023:9.3.6 runtime-class
     /// dispatch): an instance method of an open class, which a subclass may override (rule D23).</summary>
@@ -173,6 +174,9 @@ public sealed record MethodDecl(
     /// <summary>⛔ THE METHOD'S SLOT (<see cref="MethodSlot"/>): <see cref="MethodSlot.Direct"/> unless the method is an interface's abstract slot (rule D21) or a class's virtual slot
     /// or override of one (rule D23).</summary>
     public MethodSlot Slot { get; init; }
+
+    /// <summary>Whether the method has code: every method but an interface's whose <see cref="Body"/> is empty.</summary>
+    public bool HasBody => Slot != MethodSlot.Abstract || !Body.Statements.IsDefaultOrEmpty;
 
     /// <summary>⛔ THE METHOD AN OVERRIDE OVERRIDES (kb/Work PB7251 wave D): the virtual method of a base class, by its exact identity (its declaring class, name, parameters and return),
     /// for a method whose <see cref="Slot"/> is <see cref="MethodSlot.Override"/> or <see cref="MethodSlot.SealedOverride"/>, and null for every other (rule D23). An IL emitter reads

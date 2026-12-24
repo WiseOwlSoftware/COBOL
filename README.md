@@ -61,7 +61,7 @@ cobol hello.cob -o hello.dll      # or: dotnet run --project src/WiseOwl.Cobol.C
 dotnet hello.dll
 ```
 
-The compiler writes four files beside the output: `hello.dll`, `hello.runtimeconfig.json`, the runtime library
+The compiler writes five files: `hello.dll`, its debugging symbols `hello.pdb`, `hello.runtimeconfig.json`, the runtime library
 `WiseOwl.Cobol.Runtime.dll`, and `hello.g.cs`, the C# it generated. Read the `.g.cs` file to see how your program maps
 to .NET.
 
@@ -81,7 +81,7 @@ The options you will use most:
 | `--numeric-display decimal` or `digits` | how DISPLAY shows, and ACCEPT reads, a numeric item: with its decimal point and a leading sign, `00012.50` and `-00012.50` (default decimal), or as the digit image, `0001250` and `000125}`, which ACCEPT reads as a digit window (digits) |
 | `--flag-extensions` | warns at every nonstandard extension the compiler accepts |
 | `--repository-update on` or `off` | whether the module records its units' signatures in the external repository (default on), the state in which a later compilation's REPOSITORY paragraph binds against them; with `off` the module still runs and its host entries still work, but no later compilation can bind against it |
-| `--nist NAME` | the NIST CCVS placeholder preprocessing |
+| `--nist [NAME]` | the NIST CCVS placeholder preprocessing; it makes 85 the default edition |
 
 `cobol --help` lists them all. `cobol check-batch manifest.tsv` parses, edition-checks and binds many sources in one
 process without emitting code; the manifest is a tab-separated file of `source`, `std`, `nist-name` and `permissive`
@@ -145,7 +145,7 @@ src/
 tests/                               the populations above
 specs/ISO_COBOL_2023.md                   the standard, transcribed to Markdown and searchable
 docs/DESIGN.md                       the design, with one deep-dive document per subsystem beside it
-docs/conformance/                    the conformance statement, one file per entry (rendered as docs/CONFORMANCE.md)
+docs/conformance/                    the conformance statement, one file per entry (its README says how to read it as one document)
 kb/Work/                             the work register: one note per defect, analysis, decision or upstream record
 scripts/                             the gate, the specification tools, the generators
 ```

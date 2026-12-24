@@ -33,7 +33,7 @@ it can, which the status 1 does. A fatal exception writes its name and reason to
 example:
 
 ```text
-abnormal run-unit termination: EC-BOUND-SUBSCRIPT (fatal): subscript 5 is outside 1..3 (ISO 8.4.2.3.4 GR2)
+abnormal run-unit termination: EC-BOUND-SUBSCRIPT (fatal): subscript 5 is outside 1..3 (ISO §2023:8.4.2.3.4 GR2)
 ```
 
 ## A program called from a .NET host

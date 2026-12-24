@@ -45,7 +45,7 @@ public sealed class DocumentedNonSupportWitnessTests
     private const string FloatDecimalClauseNonSupport = "COBOL2424"; // OPTIONS FLOAT-DECIMAL — A.3 items 13, 19
 
     /// <summary>The conformance-suite test's source text — the witness and the suite run the SAME file.</summary>
-    private static string Golden(string id) => File.ReadAllText(TestRepo.SuiteCase(id));
+    private static string Golden(string id) => SuiteSource.Text(id);
 
     /// <summary>The recognize-and-warn contract: at every named edition the source COMPILES (the facility is
     /// declined ACCEPT-INERT, not refused) and the NAMED non-support diagnostic rides the non-failing
@@ -217,6 +217,38 @@ public sealed class DocumentedNonSupportWitnessTests
             .Replace("FLOAT-DECIMAL DEFAULT IS BINARY-ENCODING HIGH-ORDER-RIGHT.", clause, StringComparison.Ordinal);
         Assert.Contains(clause, source, StringComparison.Ordinal);
         AssertRecognizedAndNamed(source, FloatDecimalClauseNonSupport, 2014, 2023);
+    }
+
+    /// <summary>The declined clause keeps its general format: §2023:11.9.9.2 (§2014:11.9.8.1) encloses encoding-phrase and
+    /// endianness-phrase in choice indicators, and "any single alternative shall be specified only once" (§2023:5.2.6.4,
+    /// §2014:5.2.5.3). A phrase written twice and a contradictory pair are both one alternative written twice, wherever the other
+    /// phrase stands. Each repeated alternative draws one error, and COBOL-2002, which has no such clause, reports only that.</summary>
+    [Theory]
+    [InlineData("HIGH-ORDER-LEFT HIGH-ORDER-LEFT", "endianness-phrase")]
+    [InlineData("HIGH-ORDER-LEFT HIGH-ORDER-RIGHT", "endianness-phrase")]
+    [InlineData("DECIMAL-ENCODING DECIMAL-ENCODING", "encoding-phrase")]
+    [InlineData("BINARY-ENCODING DECIMAL-ENCODING", "encoding-phrase")]
+    [InlineData("BINARY-ENCODING HIGH-ORDER-LEFT DECIMAL-ENCODING", "encoding-phrase")]
+    [InlineData("HIGH-ORDER-LEFT BINARY-ENCODING HIGH-ORDER-RIGHT", "endianness-phrase")]
+    [InlineData("HIGH-ORDER-LEFT BINARY-ENCODING HIGH-ORDER-LEFT BINARY-ENCODING", "encoding-phrase", "endianness-phrase")]
+    public void FloatDecimalClause_AnAlternativeWrittenTwice_IsRefused(string phrases, params string[] repeated)
+    {
+        string onLines = string.Concat(phrases.Split(' ').Select(p => "\n           " + p)) + ".";   // one a line, within margin R
+        string source = Golden("w59_float_decimal_clause_witness")
+            .Replace("BINARY-ENCODING HIGH-ORDER-RIGHT.", onLines, StringComparison.Ordinal);
+        Assert.Contains(onLines, source, StringComparison.Ordinal);
+        foreach (int edition in new[] { 2014, 2023 })
+        {
+            var (ok, errors, _) = EditionHarness.CompileFull(source, edition, format: TestSourceFormat.OfSuiteCase(source));
+            Assert.False(ok);
+            Assert.Equal(repeated.Length, errors.Count(e => e.Contains("COBOL2104", StringComparison.Ordinal)));
+            foreach (string alternative in repeated)
+                Assert.Contains(errors, e => e.Contains("COBOL2104", StringComparison.Ordinal)
+                    && e.Contains($"{alternative} is specified 2 times", StringComparison.Ordinal));
+        }
+        var (_, at2002, _) = EditionHarness.CompileFull(source, 2002, format: TestSourceFormat.OfSuiteCase(source));
+        EditionHarness.AssertHasDiagnostic(at2002, "OPTIONS FLOAT-DECIMAL requires COBOL-2014");
+        EditionHarness.AssertNoDiagnostic(at2002, "COBOL2104");
     }
 
     /// <summary>One arm of the RECORD DELIMITER decline, at one edition: the source COMPILES (accept-inert) and

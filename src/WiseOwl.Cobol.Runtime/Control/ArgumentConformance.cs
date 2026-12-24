@@ -165,7 +165,7 @@ public static class ArgumentConformance
     /// (§2023:14.8.2.3.2 rules 1-3, the class-pointer paragraph, rule 2's clause identity with "Additionally" a), d), e)) are
     /// the identities match rule 3 c)-e) compares, so such a pair that does not match does not conform and its refusal is the
     /// match's reason. "Additionally" b) and c) are no clause identity: a bit or national group conforms to an elementary bit or national item of the
-    /// same number of positions whatever its other clauses are, a reference-modified item, which has no PICTURE clause, included (kb/Work PB8112), so
+    /// same number of positions whatever its other clauses are, a JUSTIFIED one included (kb/Work PB8112), so
     /// a pair with such a group is asked the elementary rules themselves. A pair with a group on either side takes §2023:14.8.2.2, whose rule 1 admits an alphanumeric group
     /// opposite an elementary alphanumeric item of no fewer bytes — a pair 3 e)'s clause identity never matches — so the
     /// group rules decide it (<see cref="ByReferenceViolation"/> under rule 2's "a method" arm). Match rules 3 a) and 3 b) restate
@@ -220,7 +220,7 @@ public static class ArgumentConformance
             return ActivationClauses.AsIfElementaryPartners(argument, formal.AnyLength ? formal with { Positions = argument.Positions } : formal) ? null
                 : $"the formal parameter ({formal}) and the argument ({argument}) do not match (ISO {c.ByReference} "
                   + "\"Additionally\" b) / c))"
-                  + (formal.AnyLength || argument.Positions == formal.Positions ? "" : $": {formal.Positions} and {argument.Positions} positions");
+                  + (formal.AnyLength ? "" : ActivationClauses.LengthDifference(argument, formal, "argument", "formal parameter"));
         // "Additionally" d): an ANY LENGTH formal's "length is considered to match the length of the corresponding
         // argument" — the LENGTH and nothing else, so the argument is compared as if it were described with ANY LENGTH
         // and every other clause of rule 2 (JUSTIFIED, SIGN, BLANK WHEN ZERO, USAGE, …) is still compared: the reading

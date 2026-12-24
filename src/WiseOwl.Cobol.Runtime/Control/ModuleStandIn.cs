@@ -45,13 +45,11 @@ internal sealed class ModuleStandIn
     /// <summary>The absent assembly's identity, as a module that names it states it.</summary>
     public AssemblyName Name { get; }
 
-    /// <summary>Add every type and method of the absent module that the module of <paramref name="from"/> needs: those it names, and those a class
-    /// of it inherits (<see cref="Inherited"/>). Returns whether the stand-in had them all already: a module met after the stand-in is loaded
+    /// <summary>Add every type and method of the absent module that the module of <paramref name="from"/> names. Returns whether the stand-in had them all already: a module met after the stand-in is loaded
     /// can run with it only then.</summary>
     /// <param name="from">The module.</param>
-    /// <param name="deployed">The other modules of the application, by assembly name, null for one that is not found.</param>
     /// <exception cref="BadImageFormatException">The module names something a compiled COBOL module declares for no other.</exception>
-    public bool Read(MetadataReader from, Func<string, MetadataReader?> deployed)
+    public bool Read(MetadataReader from)
     {
         bool complete = true;
         DeclaredType? Declared(EntityHandle type)
@@ -80,7 +78,7 @@ internal sealed class ModuleStandIn
             if (name == ConstructorName) Class(type);
             complete &= !Add(type, name, from, member.Signature);
         }
-        return complete & !Inherited(from, deployed);
+        return complete;
     }
 
     /// <summary>Declare the method <paramref name="name"/> of <paramref name="type"/>, whose signature a module states. Returns whether it is new.</summary>
@@ -91,56 +89,6 @@ internal sealed class ModuleStandIn
         CopyMethodSignature(from, ref blob, copy);
         byte[] bytes = copy.ToArray();
         return type.Methods.TryAdd((name, Convert.ToHexString(bytes)), bytes);
-    }
-
-    /// <summary>Declare what the classes of the module <paramref name="from"/> inherit from the absent module. A class implements each method of its interfaces, by one it
-    /// declares or by one it inherits (§2023:9.3.11), and the CLR loads no class that lacks one, so each class of the absent module has every method of the interfaces of
-    /// the classes derived from it, at any distance. A method the derived class declares itself is there too, and its own answers. Returns whether any is new.</summary>
-    private bool Inherited(MetadataReader from, Func<string, MetadataReader?> deployed)
-    {
-        bool added = false;
-        foreach (var h in from.TypeDefinitions)
-        {
-            if (AbsentAncestor(from, h, deployed) is not { } ancestor) continue;
-            var pending = new Stack<(MetadataReader Module, TypeDefinitionHandle Type)>([(from, h)]);
-            while (pending.TryPop(out var next))
-                foreach (var implemented in next.Module.GetTypeDefinition(next.Type).GetInterfaceImplementations())
-                {
-                    if (Definition(next.Module, next.Module.GetInterfaceImplementation(implemented).Interface, deployed) is not { } found) continue;
-                    pending.Push(found);
-                    foreach (var m in found.Module.GetTypeDefinition(found.Type).GetMethods())
-                        if (found.Module.GetMethodDefinition(m) is var method && (method.Attributes & MethodAttributes.Virtual) != 0)
-                            added |= Add(ancestor, found.Module.GetString(method.Name), found.Module, method.Signature);
-                }
-        }
-        return added;
-    }
-
-    /// <summary>The absent module's class that the class <paramref name="type"/> derives from, through the classes of any module deployed, or null.</summary>
-    private DeclaredType? AbsentAncestor(MetadataReader module, TypeDefinitionHandle type, Func<string, MetadataReader?> deployed)
-    {
-        while (module.GetTypeDefinition(type).BaseType is { IsNil: false } super)
-        {
-            if (super.Kind == HandleKind.TypeReference && TypeOf(module, (TypeReferenceHandle)super) is { } absent) return absent;
-            if (Definition(module, super, deployed) is not { } found) return null;
-            (module, type) = found;
-        }
-        return null;
-    }
-
-    /// <summary>The definition of the type <paramref name="h"/> names in <paramref name="module"/>, there or in the module it is of, or null when that is absent.</summary>
-    private static (MetadataReader Module, TypeDefinitionHandle Type)? Definition(MetadataReader module, EntityHandle h, Func<string, MetadataReader?> deployed)
-    {
-        if (h.Kind == HandleKind.TypeDefinition) return (module, (TypeDefinitionHandle)h);
-        if (h.Kind != HandleKind.TypeReference) return null;
-        var type = module.GetTypeReference((TypeReferenceHandle)h);
-        if (type.ResolutionScope.Kind != HandleKind.AssemblyReference
-            || deployed(module.GetString(module.GetAssemblyReference((AssemblyReferenceHandle)type.ResolutionScope).Name)) is not { } home) return null;
-        string clrNamespace = module.GetString(type.Namespace), name = module.GetString(type.Name);
-        foreach (var d in home.TypeDefinitions)
-            if (home.GetTypeDefinition(d) is var definition && home.StringComparer.Equals(definition.Name, name) && home.StringComparer.Equals(definition.Namespace, clrNamespace))
-                return (home, d);
-        return null;
     }
 
     /// <summary>The stand-in's image, of what <see cref="Read"/> found. Taken once.</summary>

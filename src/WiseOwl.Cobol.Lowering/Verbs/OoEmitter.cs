@@ -29,6 +29,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     ProgramEmitter program,
     MethodResolutionTable resolution,
+    MethodLinkTable links,
     IReadOnlyDictionary<OoInterfaceSymbol, DataBindResult> ifaceData,
     IReadOnlyDictionary<OoInterfaceSymbol, RepositoryRecord> ifaceRecords,
     IReadOnlyList<AdapterPair> adapters,
@@ -326,11 +327,12 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     }
 
     /// <summary>True when this unit must emit a <c>DescribeExternals()</c> activation-entry registration
-    /// (ISO §2023:14.8.4): the compilation group has an enabling EC-EXTERNAL <c>&gt;&gt;TURN</c> somewhere AND the
-    /// unit describes any external record or external file connector. False keeps the generated source
-    /// byte-identical to a pre-VCR-15 build (zero-scaffolding).</summary>
+    /// (ISO §2023:14.8.4): the unit describes any external record or external file connector. ⛔ Never whether checking is
+    /// enabled in the compilation group: §2023:13.18.22.4 GR6 binds every source element of the run unit that describes the record, and the element
+    /// that checks, compiled apart, compares its description with this one. The activation boundary registers once per run unit where nothing is
+    /// checked, so an element that enables no checking pays for one registration.</summary>
     public static bool WantsExternalDescribes(DataBindResult data) =>
-        data.UnitChecking.ExternalDescribe && (data.Linkage.ExternalBackings.Count > 0 || data.Files.Declared.Any(f => f.IsExternal));
+        data.Linkage.ExternalBackings.Count > 0 || data.Files.Declared.Any(f => f.IsExternal);
 
     /// <summary>The <c>DescribeExternals()</c> ABI method as a member node: one <c>ExternalStore.Describe</c> per external
     /// record (§2023:14.8.4.3 / §2023:13.18.22.4 GR6 facts: byte count, record-name VALUE clause spec, strong TYPE name,
@@ -705,7 +707,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             {
                 if (!seen.Add(m.RosterKey)) continue;
                 // METHOD-ID m of its owner (§2023:9.3.8.2.1): the signature of the method's own type, its return type that of the root of its override chain
-                members.Add(OoSignatureNodes.Abstract(b, m, m.OverriddenRoot, record: null, hides: hidden.Contains(m.RosterKey)));
+                members.Add(OoSignatureNodes.Slot(b, new ModuleType(name), sym.DisplayName, m, m.OverriddenRoot, record: null, hides: hidden.Contains(m.RosterKey)));
             }
             types.Add(b.Stamp(new TypeDecl(name, TypeDeclKind.Interface, Visibility.Public, [.. baseNames.Select(CarrierTypes.OfInterface)], members.ToImmutable(), [])));
         }
@@ -731,7 +733,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             throw new InvalidOperationException($"OoEmitter: {csName} has {roster.Count} methods and {methodRecords.Count} method records");
         // A class half is a source element of its own: its facts are built once, as the root of its unit's
         // emission context, so nothing of the program or class half emitted before it is in force here.
-        program.BeginUnit(data, places, container: null, ElementEmissionScope.OfClassHalf(bound), selfType: csName);
+        program.BeginUnit(data, places, container: null, ElementEmissionScope.OfClassHalf(bound, describerPath), selfType: csName);
         dispatch.BeforeReportingSelectors.Clear();   // no GR4 report selector crosses into a class unit
 
         // The class's members, in declaration order: the nodes its producers return.
@@ -808,6 +810,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             using (Ctx.Tree!.Builder.Family(EmitFamily.ObjectOrientedUnits)) classMembers.AddRange(U.ClauseSubscripts.TakeMembers(Ctx.Tree!.Builder));
             // D10: the universal-dispatch switch (BOTH halves — a universal reference can hold a factory object)
             foreach (var member in CobolInvokeMembers(self, cobolName, emits is null ? roster : [.. roster.Where(emits)])) classMembers.Add(member);
+            classMembers.AddRange(links.TakeMembers());   // the base calls of methods another module declares
         }
         var typeBuilder = Ctx.Tree!.Builder;
         using var family = typeBuilder.Family(EmitFamily.ObjectOrientedUnits);
@@ -1330,7 +1333,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     /// <summary>The method activation's §2023:14.8.4 external-item check (§2023:14.9.23.4 GR7d): the containing
     /// half's registrations (<c>__DescribeExternals</c>, emitted by <see cref="EmitTypeHalf"/> under the same
     /// <see cref="WantsExternalDescribes"/> test) run by the activation boundary with THIS method's §2023:14.8.4.1 mask. Null
-    /// when the half describes nothing — a group with no EC-EXTERNAL TURN, or a half with no external items. The call is a node built with
+    /// when the half has no external items. The call is a node built with
     /// <paramref name="b"/>; the half (<see cref="EmitContext.UnitType"/>) declares <c>__DescribeExternals</c>.</summary>
     private Call? MethodExternalCheck(EmitBuilder b, OoMethodSymbol m)
     {
@@ -1338,8 +1341,9 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         var half = new ModuleType(Ctx.UnitType
             ?? throw new InvalidOperationException($"OoEmitter: the method '{m.SourceName}' is emitted where no class half is open"));
         var describe = RuntimeRefs.ExternalStore.DescribeAtMethodActivation;
-        return b.Call(describe, null,
-            b.MethodGroup(new MethodRef(half, "__DescribeExternals", [Int], Void, isStatic: true, genericArity: 0), describe.ParameterTypes[0]),
+        return b.Call(describe, null, b.Constant(Str, Ctx.Element.HalfDescriber
+                ?? throw new InvalidOperationException($"OoEmitter: the method '{m.SourceName}' is emitted where no class half names its describer")),
+            b.MethodGroup(new MethodRef(half, "__DescribeExternals", [Int], Void, isStatic: true, genericArity: 0), describe.ParameterTypes[1]),
             b.Constant(Int, m.Checking.ExternalCheckMask));
     }
 
@@ -1390,7 +1394,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 .Select(a => RepositoryAttributeNodes.Node(b, a)));
         var members = ImmutableArray.CreateBuilder<EmitMember>();
         members.AddRange(new DataEmitter(Ctx).Emit());   // profiles + struct types only (LINKAGE roots are suppressed)
-        MethodDecl Prototype(OoMethodSymbol proto, MethodRecord? methodRecord, bool hides) => OoSignatureNodes.Abstract(b, proto, proto, methodRecord, hides);
+        MethodDecl Prototype(OoMethodSymbol proto, MethodRecord? methodRecord, bool hides) => OoSignatureNodes.Slot(b, new ModuleType(iface.ClrName), iface.DisplayName, proto, proto, methodRecord, hides);
         for (int i = 0; i < iface.Prototypes.Count; i++)
             members.Add(Prototype(iface.Prototypes[i], record?.Class!.Methods[i], hides: false));   // METHOD-ID (prototype, §2023:10.6.2 SR4f)
         // §2023:11.6.3 SR5: a name inherited from SEVERAL interfaces is ONE method of this interface (the prototype the

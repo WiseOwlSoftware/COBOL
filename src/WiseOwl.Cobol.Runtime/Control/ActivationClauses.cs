@@ -31,6 +31,7 @@ internal static class ActivationClauses
     internal static string ClauseDifference(ActivationDescription argument, ActivationDescription formal, ConformanceClauses c,
         string argumentRole = "argument", string formalRole = "formal parameter")
     {
+        if (SliceLengthDifference(argument, formal, argumentRole, formalRole) is { } length) return length;
         string[] a = [.. (argument.ClausePhrases ?? []).Except(formal.ClausePhrases ?? [], StringComparer.Ordinal)];
         string[] f = [.. (formal.ClausePhrases ?? []).Except(argument.ClausePhrases ?? [], StringComparer.Ordinal)];
         if (formal.AnyLength && !argument.AnyLength && argument.AnyLengthClauses is not null)
@@ -50,6 +51,21 @@ internal static class ActivationClauses
         };
     }
 
+    /// <summary>The difference of a reference-modified <paramref name="slice"/> and an item described alike but for the length, or null when
+    /// the pair has another difference: the two lengths, or that the slice's is known only when the program runs, so that no compile-time
+    /// rule can find it to be the other's (§2023:14.8.1).</summary>
+    private static string? SliceLengthDifference(ActivationDescription slice, ActivationDescription other, string sliceRole, string otherRole) =>
+        slice.Slice is SliceMeasure.None || other.AnyLength || !TypeIdentityText.Same(slice.AnyLengthClauses, other.AnyLengthClauses)
+        || HasLength(slice, other.Positions) ? null : LengthDifference(slice, other, sliceRole, otherRole);
+
+    /// <summary>How the lengths of two items differ, for a refusal's reader; the empty string when they do not.</summary>
+    internal static string LengthDifference(ActivationDescription item, ActivationDescription other, string itemRole, string otherRole) =>
+        item.Slice is SliceMeasure.MaximumExtent
+            ? $": the length of the reference-modified {itemRole} is known only when the program runs, and the {otherRole} has {other.Positions} positions"
+        : item.Positions != other.Positions
+            ? $": the {itemRole} has {item.Positions} positions and the {otherRole} has {other.Positions}"
+        : "";
+
     /// <summary>A phrase §2023:14.8.2.3.2 "Additionally" d) relaxes opposite an ANY LENGTH formal: the PICTURE clause, whose
     /// length the formal's one-symbol picture does not state, and the ANY LENGTH clause itself (the compiler's
     /// <c>ActivationDescriptions</c> spells both).</summary>
@@ -64,12 +80,31 @@ internal static class ActivationClauses
     /// with the ANY LENGTH clause, the corresponding formal parameter shall be described with the ANY LENGTH clause".
     /// The LOCALE phrase's external identification is compared too (3 e) 3. b.; "Additionally" a)).</summary>
     internal static bool SameClausesAtFormalLength(ActivationDescription argument, ActivationDescription formal) =>
-        (formal.AnyLength && !argument.AnyLength
+        (argument.Slice is not SliceMeasure.None
+            ? SliceIsDescribedAs(argument, formal)
+            : formal.AnyLength && !argument.AnyLength
             ? TypeIdentityText.Same(argument.AnyLengthClauses, formal.Clauses)
             : argument.AnyLength == formal.AnyLength
               && TypeIdentityText.Same(argument.Clauses, formal.Clauses))
         && SameAligned(argument, formal)
         && SameLocaleIdentification(argument, formal);
+
+    /// <summary>⛔ WHETHER A REFERENCE-MODIFIED OPERAND IS DESCRIBED AS <paramref name="item"/> IS, the one statement of it (docs/conformance
+    /// D-RM1): the unique data item is elementary, of identifier-1's class, category and usage and without the JUSTIFIED clause (§2023:8.4.3.3.4
+    /// GR6), so it is compared as an item whose PICTURE repeats the symbol of its category once a position, with no other clause. Opposite an ANY
+    /// LENGTH item every length is the item's (§2023:13.18.2.4 GR1b)); opposite any other the length has to be known and the same. A group has no
+    /// PICTURE clause, so it is described as no slice, except a bit or a national one, which is "described with PICTURE 1(m)" or "N(m)"
+    /// (§2023:13.18.29.4).</summary>
+    private static bool SliceIsDescribedAs(ActivationDescription slice, ActivationDescription item) =>
+        item.AnyLength
+            ? TypeIdentityText.Same(slice.AnyLengthClauses, item.Clauses)
+            : item.AnyLengthClauses is { } clauses && TypeIdentityText.Same(slice.AnyLengthClauses, clauses) && HasLength(slice, item.Positions);
+
+    /// <summary>⛔ WHETHER <paramref name="item"/> IS KNOWN TO HAVE <paramref name="positions"/> POSITIONS: the one answer to every rule that asks for the same
+    /// length (§2023:14.8.2.3.2, §2023:14.8.3.2, §2023:14.8.3.3). A slice whose length is a run-time value is not known to have them at compile
+    /// time, whatever the most it can have is.</summary>
+    internal static bool HasLength(ActivationDescription item, int positions) =>
+        item.Slice is not SliceMeasure.MaximumExtent && item.Positions == positions;
 
     /// <summary>The ALIGNED half of "the same ... clauses" (kb/Work PB7701): the same presence or absence of the clause, asked only when
     /// both descriptions were compiled at an edition whose lists name it (<see cref="AlignedIdentity"/>).</summary>
@@ -107,10 +142,10 @@ internal static class ActivationClauses
     /// <summary>§2023:14.8.3.3's elementary identity of two returning items: the same class and category, the same clause
     /// identity (<see cref="ActivationDescription.Aligned"/> and <see cref="ActivationDescription.Clauses"/> — ALIGN, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE
     /// with its currency and DECIMAL-POINT IS COMMA facets, SIGN, USAGE and the LOCALE phrase's SIZE) and the same LOCALE
-    /// external identification ("Additionally" a)).</summary>
+    /// external identification ("Additionally" a)). A reference-modified receiving item is <paramref name="a"/>.</summary>
     internal static bool SameElementaryClauses(ActivationDescription a, ActivationDescription b) =>
         string.Equals(a.Category, b.Category, StringComparison.Ordinal)
-        && TypeIdentityText.Same(a.Clauses, b.Clauses)
+        && (a.Slice is not SliceMeasure.None ? SliceIsDescribedAs(a, b) : TypeIdentityText.Same(a.Clauses, b.Clauses))
         && SameAligned(a, b)
         && SameLocaleIdentification(a, b);
 
@@ -260,7 +295,7 @@ internal static class ActivationClauses
     internal static bool AsIfElementaryPartners(ActivationDescription a, ActivationDescription b)
     {
         static bool Partner(ActivationDescription group, ActivationDescription other) =>
-            other.Positions == group.Positions
+            HasLength(other, group.Positions)
             && (other.Shape is ActivationShape.AsIfElementaryGroup
                     ? string.Equals(other.Category, group.Category, StringComparison.Ordinal)
                     : other.Shape is ActivationShape.Elementary

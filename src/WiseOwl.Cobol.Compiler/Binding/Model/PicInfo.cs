@@ -411,6 +411,11 @@ public sealed record PicInfo(
     /// separate-sign rule every width and screen reads.</summary>
     public bool HasSeparateSign => Signed && SignKind is NumericSign.LeadingSeparate or NumericSign.TrailingSeparate;
 
+    /// <summary>The item is stored as characters and its operational sign shares a position with a digit, so what it holds is read by the
+    /// module's <c>--sign-encoding</c> (ISO §2023:13.18.52.4 GR4; <see cref="WiseOwl.Cobol.Runtime.ModuleRepresentation"/>).</summary>
+    public bool HasOverpunchedSign => Category is PicCategory.Numeric && Signed && UsageFamilies.IsDisplayOrNational(Usage)
+        && SignKind is NumericSign.LeadingOverpunch or NumericSign.TrailingOverpunch;
+
     /// <summary>The character positions of a numeric item's zoned (character-form) image: its digit positions
     /// plus the separate sign's own position (<see cref="HasSeparateSign"/>).</summary>
     public int ZonedWidth => Digits + (HasSeparateSign ? 1 : 0);

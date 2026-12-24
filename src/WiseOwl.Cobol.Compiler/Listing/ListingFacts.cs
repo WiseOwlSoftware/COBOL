@@ -29,13 +29,16 @@ internal sealed record FrontendFacts(string SourcePath, IReadOnlyDictionary<stri
 /// <param name="edition">The targeted edition.</param>
 /// <param name="clock">The compile-clock seam (<c>CompilationInputs.CompileClock</c>), read through
 /// <see cref="CompilationInputs.ReadCompilationTime"/> so the listing and WHEN-COMPILED share one instant.</param>
-/// <param name="options">The options section's rows (DESIGN-listing.md section 6.4), built by the composition root, which alone
-/// may name the compilation's options type.</param>
 internal sealed class ListingFacts(ListingRequest request, CompilationInputs inputs, string sourcePath, string outputDll,
-    Editions.EditionInfo edition, Func<DateTimeOffset> clock, IReadOnlyList<ListingOption> options)
+    Editions.EditionInfo edition, Func<DateTimeOffset> clock)
 {
-    /// <summary>The options section's rows: every option of the compilation, then the compiler and the host.</summary>
-    public IReadOnlyList<ListingOption> Options { get; } = options;
+    /// <summary>The options section's rows (DESIGN-listing.md section 6.4): every option of the compilation with the back end used,
+    /// then the compiler and the host. Empty until <see cref="DepositOptions"/>.</summary>
+    public IReadOnlyList<ListingOption> Options { get; private set; } = [];
+
+    /// <summary>Deposit the options section's rows, built by the composition root, which alone may name the compilation's options
+    /// type, once the compilation has said which back end it used.</summary>
+    public void DepositOptions(IReadOnlyList<ListingOption> options) => Options = options;
 
     /// <summary>The source path as the compilation read it.</summary>
     public string SourcePath { get; } = sourcePath;

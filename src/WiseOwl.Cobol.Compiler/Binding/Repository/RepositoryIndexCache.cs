@@ -116,6 +116,11 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
         public CalleeSignature Signature => Decoded!.Signature;
     }
 
+    /// <summary>The entries that answered a question of this compilation, each with the position of the source that asked first: the modules it
+    /// is compiled against (<see cref="RepresentationCheck"/>). An entry only compared or looked at is not one.</summary>
+    internal IReadOnlyList<(RepositoryEntryOrigin Origin, WiseOwl.Cobol.Editions.DiagnosticCursor At)> Used => _used;
+    private readonly List<(RepositoryEntryOrigin Origin, WiseOwl.Cobol.Editions.DiagnosticCursor At)> _used = [];
+
     /// <summary>Where the findings are reported.</summary>
     internal EditionContext Edition => _edition;
 
@@ -322,7 +327,11 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
     {
         var unit = entry.Unit;
         var key = (entry.Path, unit.Kind, CobolNames.Fold(unit.ExternalizedName));
-        if (_answers.TryGetValue(key, out var known)) return known;
+        if (_answers.TryGetValue(key, out var known))
+        {
+            if (known is not null && report && !_used.Exists(u => u.Origin == known.Origin)) _used.Add((known.Origin, _edition.Cursor));
+            return known;
+        }
         Hit? hit = null;
         if (Load(entry, report) is { } loaded)
         {
@@ -336,7 +345,7 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
             {
                 // The build the records were read from (Load's re-locate), never the one the search first met.
                 var read = loaded.Entry;
-                var origin = new RepositoryEntryOrigin(read.Path, read.Mvid, unit.Kind, record.ExternalizedName, read.AssemblyName);
+                var origin = new RepositoryEntryOrigin(read.Path, read.Mvid, unit.Kind, record.ExternalizedName, read.AssemblyName, read.SignEncoding);
                 if (unit.Kind is RepositoryUnitKind.Class or RepositoryUnitKind.Interface or RepositoryUnitKind.Expansion
                     or RepositoryUnitKind.ParameterizedClass or RepositoryUnitKind.ParameterizedInterface)
                     hit = new Hit(record, null, origin, read.Registrar);   // decoded when imported (Class), once it can be named; a skeleton is source
@@ -347,6 +356,7 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
         // A refused answer is remembered only when it was reported, so a quiet look (a later entry's REPO-2 compare) never
         // hides the finding from the question that names that entry first.
         if (hit is not null || report) _answers[key] = hit;
+        if (hit is not null && report) _used.Add((hit.Origin, _edition.Cursor));
         return hit;
     }
 

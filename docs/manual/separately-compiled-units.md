@@ -71,9 +71,19 @@ classes are available. The application need not have been built with it.
 A program can run without an assembly it takes a class from. It runs until a statement needs a method or a new object of
 the class, or of a class that inherits from it; that statement raises EC-OO-METHOD, which a USE procedure can handle when checking
 for it is on. With checking off, the run unit ends at the statement with a message that names the assembly, and so it does at a
-SET statement that names the class, which has no exception condition for it. An assembly that is
-there but is damaged is reported before the first statement of the program that uses it, or as EC-PROGRAM-NOT-FOUND at the CALL
-of that program.
+SET statement that names the class, which has no exception condition for it. The same happens when the assembly is there but its
+file is damaged, or when it was compiled again and no longer has the method as your program was compiled to use it: the method is gone,
+or takes or returns items of another description. Another description is one that ISO 9.3.8.2.3 does not accept for a method that overrides the first: another PICTURE, USAGE, SIGN or length, for example,
+even when the size is the same. `PIC XX` and `PIC X(2)` are one description, and so are two group items of the same length. A method that has moved to another class of the inheritance chain is found where it is now.
+Statements that do not need what changed run as before.
+
+An assembly that was compiled again can differ in ways for which there is no exception condition. When a class no longer inherits from a class or
+implements an interface that your program uses it by, the run unit ends at the statement that uses it so. When the class itself is gone, or cannot be loaded because
+its superclass or a method it overrides has become FINAL, a program that names it ends the run unit before the first of its statements;
+when a CALL activates the program, the CALL raises EC-PROGRAM-NOT-FOUND. In each case the message names the class and its assembly. Recompile the
+program to use the new version.
+
+A file can be damaged so that .NET loads it and finds the damage only in the code of one method. The run unit ends when that code is to be executed, with a message that says that the file of a deployed module is damaged; no exception condition is raised.
 
 A specifier that names a definition that follows the REPOSITORY paragraph in the same compilation group is not
 satisfied by it (ISO 12.3.8.3 syntax rule 14: "specified previously"); write a program prototype definition of it

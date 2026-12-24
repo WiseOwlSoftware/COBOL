@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 
 namespace WiseOwl.Cobol.Compiler.Oo;
 
@@ -18,11 +19,12 @@ internal interface IOoImporter
     /// <summary>The class published under <paramref name="identity"/>, or null when nothing in the search space answers (the
     /// provider has reported a finding of its own when it refused one). The class is returned as a registered-before-complete
     /// pair (<see cref="ImportedClass"/>): a method of the class may take the class itself, or one that takes it, so the table
-    /// registers the symbol before its methods are decoded.</summary>
-    ImportedClass? Class(string identity, OoClassTable table);
+    /// registers the symbol before its methods are decoded. A finding is reported at <paramref name="specifier"/>, the REPOSITORY entry
+    /// that names the class, when there is one.</summary>
+    ImportedClass? Class(string identity, OoClassTable table, Core.RepositoryEntryContext? specifier);
 
     /// <summary>The interface twin of <see cref="Class"/>.</summary>
-    ImportedInterface? Interface(string identity, OoClassTable table);
+    ImportedInterface? Interface(string identity, OoClassTable table, Core.RepositoryEntryContext? specifier);
 
     /// <summary>The parameterized class (or, with <paramref name="isInterface"/>, interface) published under <paramref name="identity"/>
     /// — its record and the assembly it came from — or null when nothing answers (the provider has reported a finding of its own when

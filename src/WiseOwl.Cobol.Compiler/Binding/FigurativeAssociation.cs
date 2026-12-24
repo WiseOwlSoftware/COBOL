@@ -100,7 +100,7 @@ public static class FigurativeAssociation
         return new Sr5Receiver(pic.Category, pic is { Category: PicCategory.Numeric, IsFloat: false, Scale: <= 0 });
     }
 
-    /// <summary>⭐ §2023:14.9.25.3 SR5's THREE EDITION ROWS, in ONE place, for one (SR5-listed sender, numeric or
+    /// <summary>⭐ §2023:14.9.25.3 SR5's FOUR EDITION ROWS, in ONE place, for one (SR5-listed sender, numeric or
     /// numeric-edited receiver) pair — asked by EVERY asker of the MOVE rules: the written MOVE
     /// and every implicit FROM/INTO move (<c>VersionConformancePass.GateMove</c>), INITIALIZE REPLACING's hypothetical MOVE
     /// (<c>VersionConformancePass.GateInitialize</c>, §2023:14.9.20.3 SR4), and a figurative argument BY CONTENT into the
@@ -119,6 +119,11 @@ public static class FigurativeAssociation
         if (source is BoundAllLiteral { IsDigitOnly: true } && integerReceiver)
             // SR5's surviving exception — valid everywhere, obsolete at 2023 (0903; SR5 NOTE / Annex F.2).
             ConstructRegistry.Check(edition, sink, Constructs.MoveAllDigitIntegerObsolete2023, where);
+        else if (receiverCategory is PicCategory.NumericEdited)
+            // The archaic and obsolete lists of 2002 and 2014 name NUMERIC items alone (§2002:G.1 item 2; §2014:F.1 item 2, F.2 item 3);
+            // 2023 prohibits the move to a numeric-edited item with the rest (§2023:14.9.25.3 SR5; §2023:E.2 item 1), so its row has the
+            // removal edge and no earlier flag.
+            ConstructRegistry.Check(edition, sink, Constructs.MoveFigurativeNumericEditedRemoved2023, where);
         else if (source is BoundFigurative { Kind: 'Q' })
             // QUOTE→numeric — obsolete 2014 (Annex E.2 item 21) then removed 2023 (dual-window row).
             ConstructRegistry.Check(edition, sink, Constructs.MoveQuoteNumericObsolete2014, where);

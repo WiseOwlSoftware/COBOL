@@ -20,13 +20,24 @@
   the format requires, has none. EC-ARGUMENT-FUNCTION is raised when checking for it is enabled, and the reference ends the run
   unit by that name when it is not (COBOL-85 has no exception condition: the run unit ends, D-85-ARGUMENT-BREACH). A table with
   a fixed OCCURS count has its number at compile time and is refused there (COBOL1504).
-  A list that is long enough but has the wrong shape is a different case, with the result of row DOC-A.1-90 when checking is not
-  enabled, a zero-length value: an argument-2 of SUBSTITUTE without its argument-3, a keyword that an enumerated element
-  puts before an argument-3, and TRIM's LEADING or TRAILING after a table with more than one element in its range.
-  Code: `IntrinsicBinder.TryBindAllArgument`, `BindSubstitute` and `BindTrim`; `IntrinsicArguments.RequireArguments`;
+  **(3) A list of the wrong shape.** An argument-2 of SUBSTITUTE without its argument-3, a keyword that an element puts between an
+  argument-2 and its argument-3, TRIM's LEADING or TRAILING after a table with more than one element in its range, an argument-2 of TRIM that is
+  longer than one character. The subscript "is all of the possible values of a subscript for the associated table as specified in the rules for the
+  functions for which the subscript ALL is allowed" (`§2002:8.4.1.2.3 GR1a`, `§2014:8.4.1.2.3 GR1a`, `§2023:8.4.2.3.4 GR1a`), and those
+  rules make the reference the list with each element specified. With a fixed OCCURS count that list is known when the program is compiled, and no
+  execution of it is valid. Decided: the elements take their places in the list before any argument is checked, and the program is refused with the message of the
+  list written out (COBOL1504, COBOL1627). Only when the count is a run-time value, that of an OCCURS DEPENDING ON or a dynamic-capacity
+  table, is the program accepted: a list of the wrong shape then raises EC-ARGUMENT-FUNCTION, with the result of row DOC-A.1-90, a
+  zero-length value, when checking is not enabled.
+  Code: `ArgSchema.WrittenOut`; `IntrinsicBinder.TryBindAllArgument`, `BindSubstitute` and `BindTrim`; `IntrinsicArguments.RequireArguments`;
   `CobolIntrinsics.SubstituteFlat` and `TrimEnumerated`. Witnesses: `conformance:cases/15.3-Arguments/pb7935_all_subscript_argument_1`,
   `conformance:cases/15.3-Arguments/pb7934_all_subscript_run_time_count`,
   `conformance:cases/15.3-Arguments/pb7934_present_value_run_time_count`,
   `conformance:cases/15.3-Arguments/pb7934_present_value_dynamic_table`,
-  `conformance:wiseowl/cases/15.3-Arguments/pb7934_all_subscript_too_few_arguments` and
-  `conformance:wiseowl/cases/15.3-Arguments/pb7934_present_value_too_few_arguments`.
+  `conformance:wiseowl/cases/15.3-Arguments/pb7934_all_subscript_too_few_arguments`,
+  `conformance:wiseowl/cases/15.3-Arguments/pb7934_present_value_too_few_arguments`,
+  `conformance:wiseowl/cases/15.3-Arguments/pb9201_table_all_as_written_out`,
+  `conformance:wiseowl/cases/15.3-Arguments/pb9201-substitute-table-of-an-odd-list`,
+  `conformance:wiseowl/cases/15.3-Arguments/pb9201-substitute-keyword-after-an-odd-table`,
+  `conformance:wiseowl/cases/15.3-Arguments/pb9201-substitute-national-table-of-an-odd-list` and
+  `conformance:wiseowl/cases/15.3-Arguments/pb9201-trim-table-argument-2-of-two-characters`.

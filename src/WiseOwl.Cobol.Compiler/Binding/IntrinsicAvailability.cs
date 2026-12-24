@@ -25,6 +25,13 @@ internal static class IntrinsicAvailability
         NotYetIntroduced: DiagnosticCatalog.IntrinsicFunctionNotYetIntroduced.Code,
         Removed: DiagnosticCatalog.IntrinsicFunctionRemoved.Code);
 
+    /// <summary>Is <paramref name="code"/> the report of a function the edition in force lacks (<see cref="WindowCodes"/>)?</summary>
+    internal static bool IsWindowCode(string code) => code == WindowCodes.NotYetIntroduced || code == WindowCodes.Removed;
+
+    /// <summary>Is <paramref name="sig"/> no function of the edition in force, so that a reference to it is refused?</summary>
+    internal static bool Refuses(IntrinsicSig sig, EditionContext edition) =>
+        sig.Window.VerdictAt(edition.Edition, WindowCodes, sig.Name, $"the {sig.Name} intrinsic function") is { Severity: DiagnosticSeverity.Error };
+
     /// <summary>Report <paramref name="sig"/> when the edition in force lies outside its D8 window: COBOL1502 for a function a
     /// later edition introduced, COBOL1503 for one an earlier edition removed, at the window's severity. The report reads
     /// "<paramref name="subject"/> was introduced by ISO/IEC 1989:yyyy …". True when a verdict was reported.</summary>

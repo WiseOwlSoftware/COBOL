@@ -290,7 +290,7 @@ public sealed partial class SequentialConnector : IJournalData
     /// open ends here, so a ROLLBACK that opens the file again finds the line as the COMMIT left it (§2023:14.9.36.4 GR3) and the
     /// next record does not end it twice. Its journal step is the WRITE's (<see cref="JournalAppend"/>); one that is refused writes
     /// nothing, and the CLOSE answers '30'.</summary>
-    private void EndTheOpenLine(StreamWriter writer)
+    private void EndTheOpenLine(RecordWriter writer)
     {
         if (CommitControlled)
         {
@@ -495,6 +495,7 @@ public sealed partial class SequentialConnector : IJournalData
         try { _writer?.Flush(); }
         catch (IOException)
         {
+            _writer!.Abandon();
             _writer = null;            // its buffer is the transaction's own appends; it is never written
             _writerDiscarded = true;
         }
@@ -559,7 +560,7 @@ public sealed partial class SequentialConnector : IJournalData
     /// <inheritdoc/>
     private protected override OrganizationState SaveOrganizationState() => new SavedState(_codec.ReadPosition, (_codec as LineRecordCodec)?.Remainder,
         _readOrdinal, _startEstablished, Reversed, _reversedRecordCount, _reversedInapplicable,
-        new PageState(Linage.Snapshot(), _device, _printControl), SharedPhysical?.ReleasedOrdinal ?? 0);
+        CurrentPageState(), SharedPhysical?.ReleasedOrdinal ?? 0);
 
     /// <inheritdoc/>
     private protected override void RestoreOrganizationState(OrganizationState state)
@@ -593,16 +594,19 @@ public sealed partial class SequentialConnector : IJournalData
     // ── The logical page's snapshot (2.2.2.7) ────────────────────────────────────────────────────────────────────
 
     /// <summary>The LINAGE page state (<see cref="LinageControl.State"/>) and the print stream's device line, as the bytes the
-    /// last COMMIT or the OPEN left describe them.</summary>
-    private readonly record struct PageState(LinageControl.State Page, DeviceLine Device, bool PrintControl);
+    /// last COMMIT or the OPEN left describe them, and whether the file ends in a line the first WRITE of an EXTEND still has to end
+    /// (<see cref="EndTheLineTheFileEndsIn"/>), which a line this connector left open is not.</summary>
+    private readonly record struct PageState(LinageControl.State Page, DeviceLine Device, bool PrintControl, bool LineEndOwed);
+
+    private PageState CurrentPageState() => new(Linage.Snapshot(), _device, _printControl, _lineEndOwed);
 
     private PageState _pageSnapshot;
 
-    private void TakePageSnapshot() => _pageSnapshot = new PageState(Linage.Snapshot(), _device, _printControl);
+    private void TakePageSnapshot() => _pageSnapshot = CurrentPageState();
 
     private void RestorePageSnapshot()
     {
         Linage.Restore(_pageSnapshot.Page);
-        (_device, _printControl) = (_pageSnapshot.Device, _pageSnapshot.PrintControl);
+        (_device, _printControl, _lineEndOwed) = (_pageSnapshot.Device, _pageSnapshot.PrintControl, _pageSnapshot.LineEndOwed);
     }
 }

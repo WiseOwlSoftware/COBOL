@@ -447,6 +447,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
                     y2014: "§2014:13.18.60.3 GR1") + ")");
             item.Pic = pictureless ?? PicInfo.Recovery();
             item.PicIsUsageSynthesized = pictureless is not null;
+            item.DescriptionRefused = true;
             return false;
         }
 
