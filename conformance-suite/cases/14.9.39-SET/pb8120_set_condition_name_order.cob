@@ -6,6 +6,8 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> Fails if the conditional variable of a later condition-name
+      *> is identified before the earlier one is set.
       *> kb/Work PB8120. ISO 14.9.39.4 GR8 (2002 14.8.35.3 GR7, 2014
       *> 14.9.35.3 GR8, 1985 VI.6.23.4 GR8): several condition-names
       *> give the results of a separate SET statement for each, in
@@ -27,8 +29,8 @@
        PROCEDURE DIVISION.
        MAIN-1.
            SET IDX3 IS2(IDX + 1) TO TRUE
-           DISPLAY "A=" T1 " " IDX
+           DISPLAY "A=" T1 " " IDX (1:)
            MOVE 1 TO IDX
            SET IDX3 IS2(IDX) IS3(IDX - 1) TO TRUE
-           DISPLAY "B=" T1 " " IDX
+           DISPLAY "B=" T1 " " IDX (1:)
            STOP RUN.
