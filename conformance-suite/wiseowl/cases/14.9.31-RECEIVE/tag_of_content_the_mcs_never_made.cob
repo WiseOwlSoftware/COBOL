@@ -1,0 +1,61 @@
+*>--- conformance-case
+*> id: tag_of_content_the_mcs_never_made
+*> rules: [GR-14.9.31.4-1, GR-14.9.3.4-9, DOC-A.1-212, DOC-A.1-216]
+*> accept: {from: 2023}
+*> requires: [A.3-4]
+*> source-format: free
+*>---
+*> DOC-A.1-212: a message tag is 8 positions, NULL is eight X"00", and a token the run unit never assigned is not NULL and gives
+*> EC-MCS-INVALID-TAG in a SEND or a RECEIVE. DOC-A.1-216 gives a pointer the same positions, NULL and not-NULL included.
+*> The positions are the item's content whichever description wrote them: ALLOCATE's fill (§2023:14.9.3.4 GR9), an alphanumeric item
+*> a based tag was set to (§2023:14.9.39.4 GR13), or a move through that alphanumeric item after a store through the pointer.
+*> Fails if a tag or a pointer over positions that are not its NULL is NULL, if the RECEIVE or a SEND gives another condition, or
+*> if a pointer does not follow its positions.
+>>TURN EC-MCS CHECKING ON
+IDENTIFICATION DIVISION.
+PROGRAM-ID. TAGUNMADE.
+OPTIONS.
+    INITIALIZE ALL TO X"41".
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 AX PIC X(20) VALUE ALL "A".
+01 T USAGE MESSAGE-TAG BASED.
+01 P USAGE POINTER BASED.
+01 WT USAGE MESSAGE-TAG.
+01 V PIC X(4) VALUE "HELD".
+01 VB PIC X(4) BASED.
+01 BUF PIC X(8).
+01 LEN PIC 9(4).
+PROCEDURE DIVISION.
+MAIN-P.
+    IF WT = NULL DISPLAY "WORKING-STORAGE TAG NULL" ELSE DISPLAY "WORKING-STORAGE TAG NOT NULL" END-IF
+    ALLOCATE T
+    RECEIVE FROM T GIVING BUF LEN CONTINUE AFTER 5 SECONDS
+      ON EXCEPTION DISPLAY "ALLOCATED: " FUNCTION TRIM(FUNCTION EXCEPTION-STATUS)
+      NOT ON EXCEPTION DISPLAY "ALLOCATED: SUCCESSFUL"
+    END-RECEIVE
+    SET ADDRESS OF T TO ADDRESS OF AX
+    RECEIVE FROM T GIVING BUF LEN CONTINUE AFTER 5 SECONDS
+      ON EXCEPTION DISPLAY "SET: " FUNCTION TRIM(FUNCTION EXCEPTION-STATUS)
+      NOT ON EXCEPTION DISPLAY "SET: SUCCESSFUL"
+    END-RECEIVE
+    SET WT TO T
+    SEND TO WT FROM V
+      ON EXCEPTION DISPLAY "SEND: " FUNCTION TRIM(FUNCTION EXCEPTION-STATUS)
+      NOT ON EXCEPTION DISPLAY "SEND: SUCCESSFUL"
+    END-SEND
+    SET ADDRESS OF P TO ADDRESS OF AX
+    IF P = NULL DISPLAY "P NULL" ELSE DISPLAY "P NOT NULL" END-IF
+    SET P TO ADDRESS OF V
+    MOVE AX(1:8) TO AX(11:8)
+    MOVE LOW-VALUES TO AX(1:8)
+    IF P = NULL DISPLAY "P NULL AFTER ZEROS" ELSE DISPLAY "P NOT NULL AFTER ZEROS" END-IF
+    MOVE AX(11:8) TO AX(1:8)
+    IF P = NULL
+      DISPLAY "P NULL AFTER RETURN"
+    ELSE
+      SET ADDRESS OF VB TO P
+      DISPLAY "P NAMES " VB
+    END-IF
+    STOP RUN.
+END PROGRAM TAGUNMADE.
