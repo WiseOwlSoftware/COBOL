@@ -1,9 +1,9 @@
 {
-  "code": "CBL3622",
+  "code": "COBOL3622",
   "entries": [
     {
       "source": "parser",
-      "id": "CBL3622",
+      "id": "COBOL3622",
       "severity": "error",
       "title": "COPY nesting too deep (limit {0}); possible recursive include"
     }
