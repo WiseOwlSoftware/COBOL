@@ -1,1 +1,1 @@
-{"verdict": "NO VERDICT", "bucket": "abend: the compiler crashed", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.13.4 GR3", "defects": ["PB3906", "PB3920", "PB8577"]}
+{"verdict": "NO VERDICT", "bucket": "abend: the compiler crashed", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.13.4 GR3", "defects": ["PB8577"]}
