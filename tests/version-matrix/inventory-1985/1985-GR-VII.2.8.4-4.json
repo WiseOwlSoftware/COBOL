@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.2.8.4-4",
  "rule-digest": "293766be4fe0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#EncodeFrameHead; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#ReadFrame; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#EncodeFrame; docs/CONFORMANCE.md#DOC-A.1-151; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Read; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#NextFrame",
  "test-ref": "conformance:cases/12.4.5.11-RECORD-DELIMITER/pb292_record_delimiter_witness",
+ "notes": "§1985:VII.2.8.4 GR4: no clause: records of 3 to 8 characters written and read back by the documented default method (DOC-A.1-151). The code location is that of the linked rule (GR-12.4.5.11.4-5, DOC-A.1-151).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

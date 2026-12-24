@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-X.5.4.4-3",
  "rule-digest": "3c621f2c069f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#TakeRaisedPropagation; src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#EmitExitProgram; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitImplicitClose; src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#PropagationPickup; src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#RaisingStage; src/WiseOwl.Cobol.Runtime/Control/Signals/ProgramReturn.cs; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram; src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#EmitGoback; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#__asCalled",
  "test-ref": "conformance:cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/g85_f02_09; conformance:cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/pb5847_initial_exit_implicit_close_status_85",
+ "notes": "§1985:X.5.4.4 GR3: \"Besides the actions specified in general rule 2, the execution of an EXIT PROGRAM statement in a called program which possesses the initial ...\" Observed at --std 85: EXIT PROGRAM of an INITIAL program left it cancelled: next call in the initial state, files closed. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.14.4-3, GR-14.9.18.4-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

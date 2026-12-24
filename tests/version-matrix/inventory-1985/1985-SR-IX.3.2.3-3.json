@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-IX.3.2.3-3",
  "rule-digest": "c6c7c72580e6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileDescriptionFormats.cs#Of; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#MaterializeImpliedRecord; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileDescriptionClauseAdmitted; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ScreenRecordDependingOccurs",
  "test-ref": "conformance:cases/13.4.5-File-description/pb1238_fd_formats_admitted",
+ "notes": "§1985:IX.3.2.3 SR3: \"One or more record description entries must follow the file description entry.\" Observed at --std 85: an FD with a record is accepted; an FD with no record, or followed by a level 77, is refused. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (SR-13.4.5.3-7).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

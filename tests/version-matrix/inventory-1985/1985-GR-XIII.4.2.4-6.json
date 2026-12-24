@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.4.2.4-6",
  "rule-digest": "251e8f756985",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Close; src/WiseOwl.Cobol.Compiler/Validation/FlagConformancePass.cs#VisitCloseStatement",
  "test-ref": "conformance:cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb140_close_status; conformance:cases/9.1.13.2-Successful-completion/pb141_close_forms",
+ "notes": "§1985:XIII.4.2.4 GR6 \"Following the successful execution of a CLOSE statement without the REEL or ...\". Observed at 85: after CLOSE the file can be opened again; after CLOSE REEL it is still open. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.6.4-8, SR-14.9.6.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

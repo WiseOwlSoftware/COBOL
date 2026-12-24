@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.5.4-4",
  "rule-digest": "5de860d222dd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#Device",
  "test-ref": "conformance:cases/VI.6.5@1985-ACCEPT-STATEMENT/g85_z08; conformance:cases/VI.6.5@1985-ACCEPT-STATEMENT/g85_pb5856",
+ "notes": "§1985:VI.6.5.4 GR4: A longer transfer is cut on the right; a receiver larger than the transfer requests more records (the two suite tests).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

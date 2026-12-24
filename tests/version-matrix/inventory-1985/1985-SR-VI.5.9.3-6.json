@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.5.9.3-6",
  "rule-digest": "ab754637e277",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4",
  "test-ref": "conformance:cases/VI.5.9@1985-PICTURE-CLAUSE/g85_bf11_04",
+ "notes": "§1985:VI.5.9.3 SR6: \"PIC is an abbreviation for PICTURE.\" Observed at --std 85: PIC and PICTURE act alike. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.40.3-5).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

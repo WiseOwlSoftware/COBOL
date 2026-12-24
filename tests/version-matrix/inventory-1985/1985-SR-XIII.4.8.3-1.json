@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.4.8.3-1",
  "rule-digest": "8d997c87799f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclCollectSection; src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementBinder.cs#BindStatementCore",
  "test-ref": "conformance:cases/14.9.49-USE/pb361-use-outside-declaratives",
+ "notes": "§1985:XIII.4.8.3 SR1 \"A USE statement, when present, must immediately follow a section header in ...\". Observed at 85: a USE not first in its section or not alone in its sentence refused; no paragraph after it accepted. The COBOL0897 text cites §2023:14.3 at 85. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-14.9.49.3-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

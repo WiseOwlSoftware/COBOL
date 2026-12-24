@@ -411,7 +411,7 @@ public sealed partial class FileControlBinder
     private static string? LinageOperandShapeFault(DataItem item, EditionInfo edition) =>
         item.IsGroup ? "a group item, not an elementary item"
         : item.Pic is not { Category: PicCategory.Numeric } pic ? $"{ItemCategory.Face(item, edition)}, not a numeric data item"
-        : pic.Usage is Usage.Index ? "an index data item (class index), not a numeric data item"
+        : pic.Usage is Usage.Index ? edition.Choose("an index data item, not", "an index data item (class index), not") + " a numeric data item"
         : !pic.IsIntegerDescription
             ? (pic.IsFloat ? "a floating-point numeric data item, not an integer data item"
                 : "a numeric data item with digits to the right of the decimal point, not an integer data item")

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.4.9.4-1",
  "rule-digest": "e9e33befd2b9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#RunBeforeReporting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentPageHeading; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentPageFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody; src/WiseOwl.Cobol.Lowering/EmitterState.cs#RunUseNode; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Generate",
  "test-ref": "conformance:cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/g85_f06_08",
+ "notes": "§1985:XIII.4.9.4 GR1 \"Declarative procedures may be included in any COBOL source program irrespective of ...\". Observed at 85: the procedure runs before its group, also for a GENERATE in a contained program when the USE is GLOBAL. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.49.4-8, GR-14.9.49.4-9).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

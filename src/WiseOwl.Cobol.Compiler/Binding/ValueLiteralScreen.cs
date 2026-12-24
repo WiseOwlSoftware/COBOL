@@ -139,7 +139,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
         // (SR6 — converted per the MOVE rules "such that no truncation of digits or sign is required").
         if (!overCapacity && !IsConditionNameNumericOverNumericEdited(pic, raw, subject)
             && pic is { Category: PicCategory.Numeric, IsFloat: false } or { Category: PicCategory.NumericEdited })
-            ValidateNumericValue(pic, raw, where);
+            ValidateNumericValue(pic, raw, where, subject);
         // (⛔ ALL of §2023:13.18.63.3 SR6 — the formats that admit a numeric literal, the literal-FORM rule AND the edition
         // on which a numeric literal became writable at all — is <see cref="ScreenNumericEditedNumericLiteral"/>'s, reached
         // from ValidateValueCategory above, which is the funnel EVERY format's literal passes through: the item VALUE
@@ -432,14 +432,14 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
                 {
                     Edition.Removed(DiagnosticCatalog.ValueLiteralClass.Code, $"{where}: the VALUE literal "
                         + $"{raw} is alphanumeric but the item is numeric — all literals in the VALUE clause of a "
-                        + $"numeric item shall be numeric ({Edition.Edition.CiteRule("§1985:VI.5.15.4 GR1a", "§2023:13.18.63.3 SR2",
+                        + $"numeric item shall be numeric ({Edition.Edition.CiteRule(subject.Rule1985("§1985:VI.5.15.4 GR1a", "§1985:XIII.3.22.4 GR1a"), "§2023:13.18.63.3 SR2",
                             y2002: "§2002:13.16.61.2 SR2",
                             y2014: "§2014:13.18.63.2 SR2")}); under --permissive it is stored as "
                         + $"the number {content.Trim()}");
                     return Edition.Permissive ? content.Trim() : raw;
                 }
                 Edition.Error(DiagnosticCatalog.ValueLiteralClass, $"{where}: the VALUE literal {raw} is not a "
-                    + $"numeric literal and the item is numeric ({Edition.Edition.CiteRule("§1985:VI.5.15.4 GR1a", "§2023:13.18.63.3 SR2",
+                    + $"numeric literal and the item is numeric ({Edition.Edition.CiteRule(subject.Rule1985("§1985:VI.5.15.4 GR1a", "§1985:XIII.3.22.4 GR1a"), "§2023:13.18.63.3 SR2",
                         y2002: "§2002:13.16.61.2 SR2",
                         y2014: "§2014:13.18.63.2 SR2")})");
                 return raw;
@@ -447,7 +447,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
             case PicCategory.Numeric when isNationalFigurative && !isZeroWord:
                 Edition.Removed(DiagnosticCatalog.ValueLiteralClass.Code, $"{where}: the figurative constant "
                     + $"{raw} is not a numeric literal — the VALUE of a numeric item shall be numeric or ZERO ("
-                    + $"{EditionInfo.Designated(Edition.Edition.Cite("§1985:VI.5.15.4 GR1a", "§2023:13.18.63.3 SR2",
+                    + $"{EditionInfo.Designated(Edition.Edition.Cite(subject.Rule1985("§1985:VI.5.15.4 GR1a", "§1985:XIII.3.22.4 GR1a"), "§2023:13.18.63.3 SR2",
                         y2002: "§2002:13.16.61.2 SR2",
                         y2014: "§2014:13.18.63.2 SR2"))}); under --permissive the item is initialized to ZERO (a native numeric item "
                     + "holds no character fill)");
@@ -472,7 +472,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
             case PicCategory.Alphanumeric when isNumeric && IsNumericLiteralForm(raw):
                 Edition.Removed(DiagnosticCatalog.ValueLiteralClass.Code, $"{where}: the VALUE literal {raw} is "
                     + "numeric but the item is alphabetic / alphanumeric / alphanumeric-edited — its VALUE literals "
-                    + $"shall be alphanumeric ({Edition.Edition.CiteRule("§1985:VI.5.15.4 GR1b", "§2023:13.18.63.3 SR4",
+                    + $"shall be alphanumeric ({Edition.Edition.CiteRule(subject.Rule1985("§1985:VI.5.15.4 GR1b", "§1985:XIII.3.22.4 GR1b"), "§2023:13.18.63.3 SR4",
                         y2002: "§2002:13.16.61.2 SR4",
                         y2014: "§2014:13.18.63.2 SR4")}); under --permissive the literal's characters are "
                     + "stored as MOVE would store them");
@@ -550,7 +550,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
     /// 65536 refused with the USAGE range named; the digit test keeps the TRAILING side
     /// (<c>S99V99 COMP-5 VALUE 1.234</c> truncates), which the container cannot see.
     /// </remarks>
-    private void ValidateNumericValue(PicInfo pic, string raw, string where)
+    private void ValidateNumericValue(PicInfo pic, string raw, string where, ValueSubject subject)
     {
         bool edited = pic.Category is PicCategory.NumericEdited;
         string mask = pic.EditMask ?? "";
@@ -585,7 +585,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
             // The numeric-edited data item with a representation of a sign is COBOL-2023's addition: the earlier texts admit a signed
             // numeric data item alone.
             Edition.Error(DiagnosticCatalog.ValueNumericOutOfRange, $"{where}: a signed numeric literal in the VALUE clause "
-                + $"requires a signed numeric {Edition.Edition.Cite("", "or sign-bearing numeric-edited ", y2002: "", y2014: "")}subject ('{raw.Trim()}'; {Edition.Edition.CiteRule("§1985:VI.5.15.3 SR2", "§2023:13.18.63.3 SR3",
+                + $"requires a signed numeric {Edition.Edition.Cite("", "or sign-bearing numeric-edited ", y2002: "", y2014: "")}subject ('{raw.Trim()}'; {Edition.Edition.CiteRule(subject.Rule1985("§1985:VI.5.15.3 SR2", "§1985:XIII.3.22.3 SR1"), "§2023:13.18.63.3 SR3",
                     y2002: "§2002:13.16.61.2 SR3",
                     y2014: "§2014:13.18.63.2 SR3")})");
             return;
@@ -634,13 +634,13 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
         if (lowLitExp < lowStoredExp || (band is null && highLitExp > highStoredExp))
             Edition.Error(DiagnosticCatalog.ValueNumericOutOfRange, edited
                 ? $"{where}: the numeric literal {raw.Trim()} in the VALUE clause is not representable in the numeric-edited "
-                    + $"PICTURE {mask} without truncation of leading or trailing nonzero digits ({Edition.Edition.CiteRule("§1985:VI.5.15.3 SR3", "§2023:13.18.63.3 SR6",
+                    + $"PICTURE {mask} without truncation of leading or trailing nonzero digits ({Edition.Edition.CiteRule(subject.Rule1985("§1985:VI.5.15.3 SR3", "§1985:XIII.3.22.3 SR2"), "§2023:13.18.63.3 SR6",
                         // The numeric literal on a numeric-edited item is COBOL-2023's (Annex E.3.3 item 43): below 2023 its
                         // gate speaks first, and a message that also speaks names the rule of the edition that has it (P2.3a(a)).
                         y2002: "§2023:13.18.63.3 SR6", y2014: "§2023:13.18.63.3 SR6")})"
                 : $"{where}: the numeric literal {raw.Trim()} in the VALUE clause is not a "
                     + "permissible value in the range the PICTURE indicates — it is not representable without truncation "
-                    + $"of leading or trailing nonzero digits ({Edition.Edition.CiteRule("§1985:VI.5.15.3 SR3", "§2023:13.18.63.3 SR2",
+                    + $"of leading or trailing nonzero digits ({Edition.Edition.CiteRule(subject.Rule1985("§1985:VI.5.15.3 SR3", "§1985:XIII.3.22.3 SR2"), "§2023:13.18.63.3 SR2",
                         y2002: "§2002:13.16.61.2 SR2",
                         y2014: "§2014:13.18.63.2 SR2")})");
         else if (band is { } usageBand && !AlgebraicRanges.Admits(usageBand, magnitudeText, negative: negativeLiteral))
@@ -652,7 +652,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
             // HIGHEST/LOWEST-ALGEBRAIC fold agree on.
             Edition.Error(DiagnosticCatalog.ValueNumericOutOfRange, $"{where}: the numeric literal {raw.Trim()} in the VALUE clause is not a "
                 + $"permissible value in the range the USAGE clause indicates — {(usageBand.FarthestNegative ?? "0")} through "
-                + $"{usageBand.Farthest} ({Edition.Edition.CiteRule("§1985:VI.5.15.3 SR3", "§2023:13.18.63.3 SR2",
+                + $"{usageBand.Farthest} ({Edition.Edition.CiteRule(subject.Rule1985("§1985:VI.5.15.3 SR3", "§1985:XIII.3.22.3 SR2"), "§2023:13.18.63.3 SR2",
                     y2002: "§2002:13.16.61.2 SR2",
                     y2014: "§2014:13.18.63.2 SR2")})");
     }

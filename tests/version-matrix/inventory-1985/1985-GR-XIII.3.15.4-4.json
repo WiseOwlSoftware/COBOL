@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.15.4-4",
  "rule-digest": "ea74ff22d7e5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportLineClauses; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#SubsequentTarget; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLine; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#LineCounter; src/WiseOwl.Cobol.Runtime/IO/PageAdvance.cs#FlushPendingLine; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#FirstLineTarget; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentHeadingFooting",
  "test-ref": "conformance:cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/g85_f29_02",
+ "notes": "§1985:XIII.3.15.4 GR4 \"Integer-2 specifies a relative line number. If a relative LINE NUMBER clause ...\". Observed at 85: the independent whole-report model rw.py (560 random 1985 reports, printed lines, counters after each GENERATE and USE trace compared) agrees with the program: later relative lines, PLUS 0 lines printed on the line before them. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-13.18.35.3-3, GR-13.18.35.4-7, GR-13.18.35.4-1, GR-13.18.35.4-6, GR-13.18.35.4-3, GR-13.18.35.4-5).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

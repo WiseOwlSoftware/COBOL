@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.2.4.3-2",
  "rule-digest": "88dc038f6cef",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs",
  "test-ref": "conformance:cases/VII.2.4@1985-ACCESS-MODE-CLAUSE/g85_bf19_05",
+ "notes": "§1985:VII.2.4.3 GR2: records read in the order written, those added in extend mode last. The code location is that of the linked rule (GR-12.4.5.5.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.4.5.3-1",
  "rule-digest": "8c52436d044a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckOpenModeForFile; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ScreenReportFileReference; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ResolveFile",
  "test-ref": "conformance:cases/14.9.27-OPEN/pb318-open-report-file-input; conformance:cases/13.4.5-File-description/pb1171_report_file_legal_references",
+ "notes": "§1985:XIII.4.5.3 SR1 \"The OPEN statement for a report file must contain only the OUTPUT ...\". Observed at 85: INPUT and I-O refused (COBOL2371), OUTPUT and EXTEND accepted. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-14.9.27.3-1, SR-13.18.46.3-3, SR-13.4.5.3-9).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

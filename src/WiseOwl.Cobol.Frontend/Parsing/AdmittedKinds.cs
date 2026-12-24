@@ -28,9 +28,9 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// 2023 — words ISO §2023:8.9 has not reserved there, which §2023:8.3.2.1 makes user-defined words. A keyword is named only where
 /// <c>theEditionPrints</c> says a general format of the compile edition can print it
 /// (<c>CobolParserCoreBase.PrintsKeyword</c>: not a word the §2023:8.9 table or the §2023:8.10 row's <c>Introduced</c> edition
-/// proves a LATER edition introduced); the symbols and literal categories carry no edition and are named as the parse
-/// takes them.</para>
-/// <para>⛔ AND EXCEPT FOR AN ELEMENT THE EDITION PRINTS ELSEWHERE ONLY. A word the edition reserves for another place
+/// proves a LATER edition introduced).</para>
+/// <para>⛔ AND EXCEPT FOR AN ELEMENT THE EDITION PRINTS ELSEWHERE ONLY, OR NOWHERE. A literal class or an operator a later edition added
+/// (a national literal, the concatenation operator) is no word a table reserves; a word the edition reserves for another place
 /// (POINTER is STRING's word at COBOL-85, and a usage from 2002) passes the test of the word, so the place is asked too: what
 /// the position takes only at places the compile edition prints nothing at (<see cref="EditionPlace"/>) is not
 /// named.</para>
@@ -261,10 +261,12 @@ internal static class AdmittedKinds
         var rest = new IntervalSet();
         rest.AddAll(admitted.Subtract(unprinted));
         var firsts = FamilyFirsts;
+        var classesTheEditionLacks = unprinted.And(EditionPlace.LiteralClasses) ?? new IntervalSet();
         for (int f = 0; f < Families.Length; f++)
         {
             var (unguarded, all) = firsts[f];
-            if (unguarded.Count == 0 || !unguarded.ToIntegerList().TrueForAll(rest.Contains)) continue;
+            var ofTheEdition = unguarded.Subtract(classesTheEditionLacks);
+            if (ofTheEdition.Count == 0 || !ofTheEdition.ToIntegerList().TrueForAll(rest.Contains)) continue;
             literals.Add(Families[f].Name);
             rest = rest.Subtract(all);
         }

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-X.2.5.3-2",
  "rule-digest": "375b88aeeb52",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/EndMarkerPass.cs#ScreenPrograms",
  "test-ref": "conformance:cases/10.7-End-markers/pb988-end-program-name-mismatch",
+ "notes": "§1985:X.2.5.3 SR2: \"The program-name must be identical to a program-name declared in a preceding PROGRAM-ID paragraph. (See page X-12, The PROGRAM-ID Paragraph.)\" Observed at --std 85: the same name accepted; another name refused by the test-ref. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-10.7.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

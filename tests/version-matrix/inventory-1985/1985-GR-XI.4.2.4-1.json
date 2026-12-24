@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XI.4.2.4-1",
  "rule-digest": "c14b4dfa4dee",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#Release; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindRelease; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitRelease",
  "test-ref": "conformance:cases/XI.4.2@1985-RELEASE-STATEMENT/g85_f27_02",
+ "notes": "§1985:XI.4.2.4 GR1: \"The execution of a RELEASE statement causes the record named by record-name-1 to be released to the initial phase of a sort operation.\" Observed at --std 85: released records came back from the sort. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.32.4-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

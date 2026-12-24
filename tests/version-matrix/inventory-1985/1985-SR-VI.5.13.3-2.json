@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.5.13.3-2",
  "rule-digest": "4fd59d7b7e4d",
- "test-ref": "conformance:cases/13.18.55-SYNCHRONIZED/l1_sync_abbrev_group_below_2023",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs",
+ "test-ref": "conformance:cases/13.18.55-SYNCHRONIZED/l1_sync_abbrev_group_below_2023; conformance:cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/r85_sync_abbreviates_synchronized",
+ "notes": "§1985:VI.5.13.3 SR2: \"SYNC is an abbreviation for SYNCHRONIZED.\" Observed at --std 85: SYNC and SYNCHRONIZED act alike on elementary items. The row's own test-ref (l1_sync_abbrev_group_below_2023) is only a refusal of SYNC on a group; g85_bf11_07 is the witness at 1985. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.55.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

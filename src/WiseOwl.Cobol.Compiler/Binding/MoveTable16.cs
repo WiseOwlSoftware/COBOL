@@ -519,14 +519,15 @@ public static class MoveTable16
         // intrinsic function, no inline method and no INVOKE exist there (kb/Work PB4950). SR5 limits what a Procedure Division
         // STATEMENT may reference (§1985:IV.4.4.1), so a Report Section clause that executes an implicit MOVE (the SOURCE clause,
         // §1985:XIII.3.18.3 SR2) does not cite it at COBOL-85: SR4 alone refuses the sender there.
-        CobolClass.Index => "a MOVE operand shall not be of class index ("
+        CobolClass.Index => edition.Choose("a MOVE operand must not be an index data item (", "a MOVE operand shall not be of class index (")
             + Sr1Rule(edition)
             + IndexContextClause(why ?? IndexExplicitReferenceRule(edition, procedureDivisionStatement)) + ")",
         // The class arms name the rule of the edition in force: §2002:14.8.24.2 SR1, §2014:14.9.24.2 SR1,
         // §2023:14.9.25.3 SR1, and the pointer data items' reference rules §2002:13.16.58.2 SR8/SR7, §2014:13.18.60.2 SR9/SR8,
         // §2023:13.18.60.3 SR9/SR8. COBOL-85 has none of these classes, and only COBOL-2023 has class message-tag.
-        CobolClass.Pointer => "a MOVE operand shall not be of class pointer, the class of the data-pointer, function-pointer and "
-            + "program-pointer categories (" + Sr1Rule(edition) + "; "
+        CobolClass.Pointer => "a MOVE operand shall not be of class pointer, the class of the "
+            + edition.Choose("data-pointer and program-pointer", "data-pointer, function-pointer and program-pointer", y2002: "data-pointer and program-pointer")
+            + " categories (" + Sr1Rule(edition) + "; "
             + EditionInfo.Designated(edition.CiteFrom2002("§2002:13.16.58.2 SR8", "§2023:13.18.60.3 SR9", y2014: "§2014:13.18.60.2 SR9"))
             + " — a data-pointer data item \"may be referenced explicitly only in a CALL "
             + "statement, an INITIALIZE statement, an INVOKE statement, a SET statement, a relation condition, "

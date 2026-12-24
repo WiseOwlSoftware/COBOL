@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.3.2.3-4",
  "rule-digest": "7d7cb4a400cc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#MaterializeImpliedRecord; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection",
  "test-ref": "conformance:cases/13.4.5-File-description/pb1171_report_file_legal_references",
+ "notes": "§1985:XIII.3.2.3 SR4 \"No record description entries may follow the file description entry for a ...\". Observed at 85: an 01 after the report FD refused (COBOL2578). The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-13.4.5.3-8).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

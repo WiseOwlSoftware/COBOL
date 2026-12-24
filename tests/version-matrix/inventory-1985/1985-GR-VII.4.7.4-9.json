@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.4.7.4-9",
  "rule-digest": "141422042346",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitWrite",
  "test-ref": "conformance:cases/8.4.3.14-LINAGE-COUNTER/pb578_advancing_page_overflow_85",
+ "notes": "§1985:VII.4.7.4 GR9: \"If, during the successful execution of a WRITE statement with the NOT END-OF-PAGE phrase, ...\" Observed at --std 85: NOT AT EOP ran after writes without the end-of-page condition only; it did not run at the footing, on page overflow or after an unsuccessful WRITE (44). The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.51.4-28).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

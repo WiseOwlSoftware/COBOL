@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-RV-A.2.22.4-1",
  "rule-digest": "eb08e14ab478",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#FigurativeOperand; src/WiseOwl.Cobol.Runtime/Control/Signals/NotImplemented.cs#Value; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#LowerCase; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#StrArgVisitor",
  "test-ref": "conformance:cases/A.2.22@1985-LOWER-CASE-FUNCTION/g85_bf38_06",
+ "notes": "§1989:A.2.22.4 RV1 \"The same character string as argument-1 is returned, except that each uppercase letter replaced ...\" \"AbZ09-[@`{\" gives \"abz09-[@`{\"; PIC X and PIC A arguments; nothing but letters changes. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

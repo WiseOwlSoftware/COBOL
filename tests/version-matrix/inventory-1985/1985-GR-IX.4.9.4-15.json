@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.4.9.4-15",
  "rule-digest": "7a0d13a15631",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write",
  "test-ref": "conformance:cases/14.9.51-WRITE/l1c38_write_key_any_order",
+ "notes": "§1985:IX.4.9.4 GR15: dynamic access: WRITE in any key order accepted, read back in key order. The code location is that of the linked rule (GR-14.9.51.4-39).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

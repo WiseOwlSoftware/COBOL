@@ -36,8 +36,12 @@ public sealed partial class SpecialNamesBinder
     /// hexadecimal literal-7 is the opposite: SR19 REQUIRES the PICTURE SYMBOL phrase for it and NOTE 1 exempts its
     /// content from the compile-time currency-string limitations.</param>
     private sealed record CurrencyOperand(string Name, string Rule, string Rule2002, string Rule2014, string Requirement,
-        bool RefusesHexadecimal, string? Rule1985 = null, string? Requirement2002 = null)
+        bool RefusesHexadecimal, string? Rule1985 = null, string? Requirement2002 = null, string? Name1985 = null,
+        string? Requirement1985 = null)
     {
+        /// <summary>The operand's name in the general format of the edition in force: the one literal of the 1985 clause is literal-6.</summary>
+        public string NameAt(EditionInfo edition) => edition.Choose(Name1985 ?? Name, Name);
+
         /// <summary>The rule's citation in the edition in force, without the "ISO " lead-in: §2023:12.3.7.3, §2014:12.3.6.2 or
         /// §2002:12.2.6.2 under that text's own number, and the 1985 rule where 1985 has one (the 2002 rule stands for a
         /// literal-8 that COBOL-85 lacks, P2.3a(a)).</summary>
@@ -46,11 +50,11 @@ public sealed partial class SpecialNamesBinder
                 y2002: $"§2002:12.2.6.2 {Rule2002}", y2014: $"§2014:12.3.6.2 {Rule2014}");
 
         /// <summary>What the rule asks of the operand, in the edition in force's words.</summary>
-        public string RequirementAt(EditionInfo edition) => edition.Choose(Requirement2002 ?? Requirement, Requirement, y2002: Requirement2002);
+        public string RequirementAt(EditionInfo edition) => edition.Choose(Requirement1985 ?? Requirement2002 ?? Requirement, Requirement, y2002: Requirement2002);
 
         public static CurrencyOperand Literal7 { get; } = new("literal-7", "SR18", "SR18", "SR18",
             "an alphanumeric or national literal that is not a figurative constant", RefusesHexadecimal: false,
-            Rule1985: "§1985:VI.4.5.3 SR12");
+            Rule1985: "§1985:VI.4.5.3 SR12", Name1985: "literal-6", Requirement1985: "a nonnumeric literal that is not a figurative constant");
 
         // §2002:12.2.6.2 SR22: "Literal-8 shall be an alphanumeric literal consisting of a single character. It shall not be a
         // figurative constant."
@@ -88,7 +92,7 @@ public sealed partial class SpecialNamesBinder
             var nn = lit.nonNumericLiteral();
             if (nn?.predefinedNull() is not null)
             {
-                PredefinedNullRule.Report(Edition, $"the {op.Name} of a CURRENCY SIGN clause — {op.RequirementAt(Edition.Edition)} "
+                PredefinedNullRule.Report(Edition, $"the {op.NameAt(Edition.Edition)} of a CURRENCY SIGN clause — {op.RequirementAt(Edition.Edition)} "
                     + $"({EditionInfo.Designated(op.CitationAt(Edition.Edition))})");
                 return null;
             }
@@ -121,11 +125,11 @@ public sealed partial class SpecialNamesBinder
             // not "names no constant entry" (the kb/Work PB7392 sweep; TryClauseTextLiteral asks the same of literal-4/-9).
             if (IsSymbolicCharacterName(word.GetText()))
             {
-                Report($"CURRENCY SIGN {word.GetText()}: {op.Name} shall be {op.RequirementAt(Edition.Edition)} — this is a figurative constant, "
+                Report($"CURRENCY SIGN {word.GetText()}: {op.NameAt(Edition.Edition)} shall be {op.RequirementAt(Edition.Edition)} — this is a figurative constant, "
                     + $"the symbolic-character '{word.GetText()}' ({EditionInfo.Designated(op.CitationAt(Edition.Edition))})");
                 return null;
             }
-            if (_host.SpecialNamesConstant(word, Report, $"CURRENCY SIGN {word.GetText()}", op.Name) is not { } k)
+            if (_host.SpecialNamesConstant(word, Report, $"CURRENCY SIGN {word.GetText()}", op.NameAt(Edition.Edition)) is not { } k)
                 return null;
             // A constant's literal-1 is never a figurative constant (§2023:13.10.3 SR6), so its class and its form remain;
             // the form is literal-1 as written (ConstantDef.WrittenLiteral: through a constant-name written AS another,
@@ -147,7 +151,7 @@ public sealed partial class SpecialNamesBinder
         if (value is { Class: LiteralClass.National } && op == CurrencyOperand.Literal8
             && !DialectBehaviors.IsActive(DialectBehavior.CurrencyPictureSymbolLiteralAlphanumericAndUnique, Edition.DialectLevel))
         {
-            Report($"CURRENCY SIGN {spelling}: {op.Name} shall be an alphanumeric literal consisting of a single character — this is a national literal "
+            Report($"CURRENCY SIGN {spelling}: {op.NameAt(Edition.Edition)} shall be an alphanumeric literal consisting of a single character — this is a national literal "
                 + $"({EditionInfo.Designated("§2002:12.2.6.2 SR22")})");
             // The symbol is still named: binding it keeps a later PIC U... from cascading behind the clause's one diagnostic.
         }
@@ -156,7 +160,7 @@ public sealed partial class SpecialNamesBinder
         // constant (kb/Work PB4950).
         string rule = what == "a numeric literal" ? Edition.Edition.Choose("§1985:VI.4.5.4 GR11", op.CitationAt(Edition.Edition))
             : op.CitationAt(Edition.Edition);
-        Report($"CURRENCY SIGN {spelling}: {op.Name} shall be {op.RequirementAt(Edition.Edition)} — this is {what} ({EditionInfo.Designated(rule)})");
+        Report($"CURRENCY SIGN {spelling}: {op.NameAt(Edition.Edition)} shall be {op.RequirementAt(Edition.Edition)} — this is {what} ({EditionInfo.Designated(rule)})");
         return null;
 
         // The clause's one report: the pre-catalog COBOL0892 band of CURRENCY SIGN operand rules.

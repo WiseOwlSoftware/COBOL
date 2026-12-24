@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.4.3.4-8",
  "rule-digest": "8612801d7aa2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FixedAttributeConflict; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#FixedAttributeConflict; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#FixedAttributeConflict; src/WiseOwl.Cobol.Runtime/IO/FixedFileAttributes.cs#Conflicts; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ValidateFixedFileAttributes; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#FixedAttributeConflict",
  "test-ref": "conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/open_fixed_attribute_conflict",
+ "notes": "§1985:VII.4.3.4 GR8: a detected conflict gives 39; the validated set is DOC-A.1-129. The code location is that of the linked rule (GR-14.9.27.4-10, GR-9.1.13.6-7).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.4.3.4-8",
  "rule-digest": "907bc9c95875",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitDelete; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#InvalidPhrase",
  "test-ref": "conformance:cases/9.1.14-Invalid-key-condition/l1_delete_invalid_key_transfer",
+ "notes": "§1985:IX.4.3.4 GR8: INVALID KEY and NOT INVALID KEY branches taken as the outcome asks. The code location is that of the linked rule (GR-14.9.10.4-11).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

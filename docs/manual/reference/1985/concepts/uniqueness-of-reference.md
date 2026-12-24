@@ -278,12 +278,13 @@ SECOND
 ## Proven by
 
 <!-- generated:proven-by -->
-60 conformance-suite test(s) name a rule of this entry in their header:
+61 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.49-USE/pb365_report_group_qualified_85`
 - `conformance-suite/cases/8.4.2.2-Qualification/pb1456_other_report_counters_85`
 - `conformance-suite/cases/8.4.2.2-Qualification/pb567_condition_name_qualification`
 - `conformance-suite/cases/8.4.2.2-Qualification/qualified_unique_match`
+- `conformance-suite/cases/IV.4.3.8.1@1985-Uniqueness-of-Reference/r85-page-counter-of-two-reports-not-qualified`
 - `conformance-suite/cases/IV.4.3.8.1@1985-Uniqueness-of-Reference/w85_pb7024_text_name_one_library`
 - `conformance-suite/cases/IV.4.3.8.5@1985-Identifier/1985-GR-IV_4_3_8_5_1-p1`
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/1985-SR-IV_4_3_8_1-3`

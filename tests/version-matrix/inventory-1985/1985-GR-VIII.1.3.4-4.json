@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.1.3.4-4",
  "rule-digest": "36833954591f",
- "test-ref": "conformance:cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/g85_f15_02",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#PermanentErrorInEffect; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#PermanentErrorReplay; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Close; src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers",
+ "test-ref": "conformance:cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/g85_f15_02; conformance-test:PermanentErrorAt1985WitnessTests.APermanentErrorOfAKeyedFile_StaysInEffect_AndRunsTheUseProcedure_UntilTheClose",
+ "notes": "§1985:VIII.1.3.4, Permanent Error: a status 3x of a statement on an open file stays in effect for each later statement on the file, the USE procedure runs for each of them, and a completed CLOSE is the implementor-defined technique that ends it.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

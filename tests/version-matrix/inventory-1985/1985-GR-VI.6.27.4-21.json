@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.27.4-21",
  "rule-digest": "49a62262c610",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/StorageSharing.cs#StorageSharing",
  "derivation": "docs/CONFORMANCE.md#DRV-1985-GR-VI.6.27.4-21",
+ "notes": "§1985:VI.6.27.4 GR21: The result is undefined by the rule, so there is no obligation to test. No test-ref, and none is needed.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

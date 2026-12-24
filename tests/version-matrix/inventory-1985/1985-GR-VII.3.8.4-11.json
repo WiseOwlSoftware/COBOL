@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.3.8.4-11",
  "rule-digest": "8945a54081b4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#LastReturnedLength; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs",
  "test-ref": "conformance:cases/13.18.32-JUSTIFIED/pb339_into_current_record_2023",
+ "notes": "§1985:VII.3.8.4 GR11: after READ the DEPENDING item holds the length of the record read. The code location is that of the linked rule (GR-13.18.43.4-15).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

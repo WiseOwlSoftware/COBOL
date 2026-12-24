@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.4.6.4-5",
  "rule-digest": "f516f6d02c75",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#OpenedModeView; src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#UseModeView; src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#OpenModeView",
  "test-ref": "conformance:cases/14.9.49-USE/pb344_use_mode_read_exception_85; conformance:cases/14.9.49-USE/pb5878_use_both_modes_open_mode_runs",
+ "notes": "§1985:VII.4.6.4 GR5: \"The procedures associated with a USE statement are executed by the input-output control system ...\" Observed at --std 85: the file procedure and the INPUT, OUTPUT, I-O and EXTEND procedures each ran for a file open in that mode or being opened in it (status 35 on OPEN INPUT and OPEN I-O), files named elsewhere excluded, and none ran where AT END or INVALID KEY took the condition. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.49.4-6).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

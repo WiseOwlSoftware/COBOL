@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-IX.2.5.3-5",
  "rule-digest": "c9b952b3315f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#BeyondMinimum; src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#KeyWindowOf",
  "test-ref": "conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/pb1025-alternate-key-beyond-minimum",
+ "notes": "§1985:IX.2.5.3 SR5: \"If the indexed file contains variable length records, each alternate record key must be ...\" Observed at --std 85: an alternate key past the minimum size is refused for RECORD VARYING, for CONTAINS n TO m and for VARYING without FROM; at the boundary it is accepted. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (SR-12.4.5.6.3-5).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

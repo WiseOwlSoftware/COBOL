@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-AR-A.2.35.3-3",
  "rule-digest": "0225aa1e4349",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/RandomSequence.cs#RandomSequence; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Begin",
  "test-ref": "conformance:cases/15.75.3-Argument-rules/l1_random_unseeded_first_reference",
+ "notes": "§1989:A.2.35.3 AR3 \"If the first reference to this function in the run unit does not specify ...\" A first unseeded reference returns a value in [0,1); the seed is chosen and documented (docs/conformance/7/DOC-A.1-144.md). Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

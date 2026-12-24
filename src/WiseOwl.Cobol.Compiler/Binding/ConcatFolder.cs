@@ -147,7 +147,7 @@ internal static class ConcatFolder
     /// class and category of constant-name-1". A constant-name wins over the Format 7 reading, as it does in
     /// <see cref="Classify"/>.</item>
     /// </list>
-    /// With <paramref name="report"/> it reports SR2 (a numeric constant-name → <c>COBOL2491</c>; a zero-length
+    /// With <paramref name="report"/> it reports SR2 (a numeric literal or constant-name → <c>COBOL2491</c>; a zero-length
     /// literal-1 → <c>COBOL1648</c>) and, for a concatenation, every §2023:8.8.3.2 rule <see cref="Fold"/> reports; every
     /// binder site that ACCEPTS a Format 6 figurative reports through here, and the per-position diagnostic dedup
     /// (<c>EditionContext.AddOnce</c>) keeps a figurative read at two sites to one report. Without it the fold is
@@ -165,6 +165,16 @@ internal static class ConcatFolder
                     ReportZeroLength(Spelling(fig), report);
                 return folded;
             }
+            if (al.ALL() is not null)
+            {
+                ReportFigurative($"'{Spelling(fig)}': literal-1 is itself a figurative constant", report);
+                return new Folded(PicCategory.Alphanumeric, " ");
+            }
+            if (al.numericLiteral() is { } number)
+            {
+                ReportNumeric($"'{Spelling(fig)}': literal-1 {number.GetText()} is a numeric literal", report);
+                return new Folded(PicCategory.Alphanumeric, number.GetText());
+            }
             var literal1 = QuotedLiteral.Of(al.quotedLiteral());
             if (CobolLiteral.IsZeroLength(literal1.Written)) ReportZeroLength(Spelling(fig), report);
             return Folded.Of(literal1);
@@ -173,15 +183,25 @@ internal static class ConcatFolder
         string word = written.GetText();
         if (k.Category is not (PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean))
         {
-            report?.Error(DiagnosticCatalog.AllLiteralClass, $"'ALL {word}': constant-name {word} is a numeric literal "
-                + "— the literal-1 of an ALL figurative shall be an alphanumeric, boolean, or national literal ("
-                + $"{report!.Edition.CiteRuleFrom2002("§2002:8.3.1.2.5.2 SR2", "§2023:8.3.3.6.3 SR2", y2014: "§2014:8.3.1.2.5.2 SR2")}; "
-                + $"{report!.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2")})");
+            ReportNumeric($"'ALL {word}': constant-name {word} is a numeric literal "
+                + $"({report?.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2")})", report);
             return new Folded(PicCategory.Alphanumeric, k.Text);
         }
         if (CobolLiteral.IsZeroLength(k.RawText)) ReportZeroLength(Spelling(fig), report);
         return new Folded(k.Category, k.Text);
     }
+
+    private static void ReportNumeric(string what, EditionContext? report) => ReportLiteral1(what,
+        "\"The literal must be a nonnumeric literal.\"", "literal-1 of an ALL figurative shall be an alphanumeric, boolean, or national literal", y2002: null, report);
+
+    private static void ReportFigurative(string what, EditionContext? report) => ReportLiteral1(what,
+        "\"The literal must not be a figurative constant.\"", "literal-1 of an ALL figurative shall be neither a figurative constant nor a zero-length literal",
+        y2002: "literal-1 of an ALL figurative shall not be a figurative constant", report);
+
+    private static void ReportLiteral1(string what, string rule1985, string rule, string? y2002, EditionContext? report) =>
+        report?.Error(DiagnosticCatalog.AllLiteralClass, what + " — "
+            + report.Edition.Cite(rule1985, rule, y2002, y2014: rule)
+            + $" ({report.Edition.CiteRule("§1985:IV.4.2.2.2.3 GR6", "§2023:8.3.3.6.3 SR2", y2002: "§2002:8.3.1.2.5.2 SR2", y2014: "§2014:8.3.1.2.5.2 SR2")})");
 
     /// <summary>⛔ THE ONE spelling of a figurative constant in a diagnostic — <c>ALL "AB"</c>, <c>ALL "A" &amp; K</c>,
     /// <c>ALL K</c>. ANTLR's <c>GetText()</c> joins a rule's tokens with no separator, so a message built from it read
@@ -192,6 +212,8 @@ internal static class ConcatFolder
         if (fig.ALL() is null) return fig.GetText();
         string literal1 = fig.allLiteral()?.concatenationExpression() is { } ce
             ? string.Join(" & ", ce.concatOperand().Select(op => op.GetText()))
+            : fig.allLiteral() is { } al && al.ALL() is not null
+                ? "ALL " + (al.figurativeConstant() is { } inner ? Spelling(inner) : al.GetChild(1).GetText())
             : fig.GetChild(1).GetText();
         return "ALL " + literal1;
     }

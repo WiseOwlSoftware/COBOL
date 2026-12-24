@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.6.25.3-6",
  "rule-digest": "3c5c6af76b7b",
- "test-ref": "conformance:cases/14.9.43-STRING/pb1181_string_unstring_screen_controls",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString",
+ "test-ref": "conformance:cases/14.9.43-STRING/pb1181_string_unstring_screen_controls; conformance:cases/VI.6.25@1985-STRING-STATEMENT/r85-string-of-a-not-integer-item",
+ "notes": "§1985:VI.6.25.3 SR6: Noninteger or P-scaled numeric senders and delimiters rejected.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

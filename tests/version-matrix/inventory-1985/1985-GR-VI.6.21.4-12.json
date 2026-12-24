@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.21.4-12",
  "rule-digest": "445c0670ec50",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#RunTopFrame",
  "test-ref": "conformance:cases/14.9.17-GO-TO/pb3491_go_to_depending_out_of_perform_range",
+ "notes": "§1985:VI.6.21.4 GR12: EXIT PROGRAM executed inside a performed range of a called program ends the call, and the range does not persist into the next call.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

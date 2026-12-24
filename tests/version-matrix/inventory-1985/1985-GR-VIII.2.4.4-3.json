@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.2.4.4-3",
  "rule-digest": "0f8579a44f56",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs",
  "test-ref": "conformance:cases/12.4.5-File-control/l1c12_access_mode_random_dynamic",
+ "notes": "§1985:VIII.2.4.4 GR3: \"If the access mode is random, the value of the relative key data item ...\" Observed at --std 85: READ, WRITE, REWRITE in random access used the number in the relative key item. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-12.4.5.5.3-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

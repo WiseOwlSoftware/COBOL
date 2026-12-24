@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.10.6-1",
  "rule-digest": "b8e8b53e4bc7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportLayoutScreens.cs#ScreenReportGroupLines; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentOrPageHeadings; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentPageFooting; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#GroupLimits; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody",
  "test-ref": "conformance:cases/13.18.35-LINE/pb1270_report_page_region_boundaries",
+ "notes": "§1985:XIII.3.10.6 GR1 \"Upper limit rule: The first line number on which the report heading ...\". Observed at 85: the independent whole-report model rw.py (560 random 1985 reports, printed lines, counters after each GENERATE and USE trace compared) agrees with the program: report headings starting on the HEADING line. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.57.4-7).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

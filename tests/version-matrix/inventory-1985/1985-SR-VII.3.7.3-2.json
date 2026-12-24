@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VII.3.7.3-2",
  "rule-digest": "056416d2897b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ScreenFileNameOperand; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#CannotBeSubscripted; src/WiseOwl.Cobol.Compiler/Validation/ExpressionFormationPass.cs#OnDataReference; src/WiseOwl.Cobol.Compiler/Binding/QualifiedNameClasses.cs#QualifiedNameClasses; src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#ResolveIndexName; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous; src/WiseOwl.Cobol.Compiler/Binding/NameTables/IndexNames.cs#IndexCandidates; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#RecordKeyNameOf; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#CollatingKeyNamed; src/WiseOwl.Cobol.Compiler/Binding/NameTables/FileNames.cs#RecordKeyNamesOf; src/WiseOwl.Cobol.Compiler/Binding/NameTables/QualifierChains.cs#QualifierWalk; src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#SumCounterFor",
  "test-ref": "conformance:cases/VII.3.7@1985-LINAGE-CLAUSE/g85_bf10_07",
+ "notes": "§1985:VII.3.7.3 SR2: \"Data-name-1, data-name-2, data-name-3, data-name-4 may be qualified.\" Observed at --std 85: four qualified names are accepted, the ambiguous one refused. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (FMT-8.4.2.2.2, SR-8.4.2.2.3-1, SR-8.4.2.2.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

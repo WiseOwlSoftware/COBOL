@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.4.3.4-2",
  "rule-digest": "d92a6f7b6c58",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitGenerate; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ApplyNextGroup; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PageFeed; src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#DetectBreakLevel; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentOrPageHeadings; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#AdvancePage; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentPageHeading; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentPageFooting",
  "test-ref": "conformance:cases/XIII.4.3@1985-GENERATE-STATEMENT/g85_f29_05",
+ "notes": "§1985:XIII.4.3.4 GR2 \"In response to a GENERATE data-name-1 statement, the report writer control system ...\". Observed at 85: the independent whole-report model rw.py (560 random 1985 reports, printed lines, counters after each GENERATE and USE trace compared) agrees with the program: the designated detail is presented unless suppressed or nonprintable. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.16.4-1, GR-14.9.16.4-4, GR-14.9.16.4-5, GR-13.18.57.4-5, GR-13.18.57.4-6, GR-14.9.45.4-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

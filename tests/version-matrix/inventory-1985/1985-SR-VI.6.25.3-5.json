@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.6.25.3-5",
  "rule-digest": "e02e874f4562",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#PointerTooSmall",
  "test-ref": "conformance:cases/14.9.43-STRING/pb88-string-pointer-not-integer",
+ "notes": "§1985:VI.6.25.3 SR5: A pointer that is noninteger, nonnumeric, scaled by P or too small is rejected.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

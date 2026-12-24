@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.3.1.2-1",
  "rule-digest": "14a4acac014a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolFloatClass.cs#IsBits",
  "test-ref": "conformance:cases/8.8.4.4-Simple-class-condition/pb823_refmod_class_numeric",
+ "notes": "§1985:VI.6.3.1.2 GR1: Digits with or without an operational sign are numeric; spaces, wrong sign characters and a sign in an unsigned item are not.",
  "next": {
   "kind": "KEPT",
   "to": [
