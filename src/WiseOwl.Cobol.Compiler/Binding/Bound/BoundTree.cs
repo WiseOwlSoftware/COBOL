@@ -1176,8 +1176,7 @@ public sealed record BoundBoolError : BoundBoolExpr, IBoundErrorNode<BoundBoolEr
 /// <para>It is the SENDING form of a BY CONTENT boolean-expression-1 / boolean literal-2 argument of a CALL, an INVOKE or a function too:
 /// §2023:14.8.2.3.3 2) d) makes the crossing "the same as for a MOVE statement with the argument as the sending operand", so the
 /// argument rides the one MOVE receiving store (<c>ElementaryMoveConverter.Convert</c>) like every other sender. Its value has the length §2023:8.8.2
-/// gives the expression, a literal's positions counted: the narrower width of §2023:14.9.8.4 GR3 is a rule of COMPUTE alone
-/// (<see cref="BoundComputeBoolean"/>).</para></summary>
+/// gives the expression, a literal's positions counted, as it has in COMPUTE (<see cref="BoundComputeBoolean"/>).</para></summary>
 public sealed record BoundBoolOperand(BoundBoolExpr Expr) : BoundOperand;
 
 // ── Conditions ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1920,14 +1919,11 @@ public sealed record BoundCompute(BoundExpr Rhs, IReadOnlyList<Receiver> Targets
 public sealed record BoundPositionValue(BoundExpr Value, Place Temp, bool RefMod) : BoundStatement;
 
 /// <summary><c>COMPUTE boolean-targets = boolean-expression</c> (ISO §2023:14.9.8 Format 2). Each receiver is an
-/// elementary boolean item; the stored value is taken at the number of boolean positions in the LARGEST boolean
-/// ITEM referenced in the expression (§2023:14.9.8.4 GR3 — literal-only larger sides don't count), left-aligned /
-/// right-zero-filled / right-truncated (§2023:14.6.8.6). No ROUNDED, no SIZE ERROR (F2). The width is NOT a member:
-/// an operand's length can be a run-time quantity (a reference-modified slice, a boolean function's temporary
-/// item), so the emitter carries it at run time (<c>BooleanRenderer.NodeAtItemWidth</c>).
-/// <para><paramref name="Holds"/>: the store is no COMPUTE statement but the compiler's, of a value an argument or an EVALUATE subject is held at
-/// (<c>SendingValueTemp.MaterializeBoolean</c>), so GR3 does not apply and the value keeps the length §2023:8.8.2 gives the expression.</para></summary>
-public sealed record BoundComputeBoolean(BoundBoolExpr Rhs, IReadOnlyList<Place> Targets, bool Holds = false) : BoundStatement;
+/// elementary boolean item; the stored value has the length of the expression, "the number of boolean positions in the
+/// largest boolean item referenced in the expression" (§2023:14.9.8.4 GR3), which is that of §2023:8.8.2 GR9 and GR10: a literal
+/// counts. It is left-aligned / right-zero-filled / right-truncated (§2023:14.6.8.6). No ROUNDED, no SIZE ERROR (F2). The length
+/// is NOT a member: an operand's length can be a run-time quantity (a reference-modified slice, a boolean function's temporary item).</summary>
+public sealed record BoundComputeBoolean(BoundBoolExpr Rhs, IReadOnlyList<Place> Targets) : BoundStatement;
 
 /// <summary><c>IF cond THEN then-stmts [ELSE else-stmts]</c>.</summary>
 public sealed record BoundIf(
