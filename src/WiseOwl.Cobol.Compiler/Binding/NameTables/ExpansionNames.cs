@@ -61,19 +61,23 @@ internal sealed class ExpansionNames
     internal OoExpansion.Skeleton? WrittenSkeleton(ParserRuleContext? word) =>
         word is null || _skeletons.Count == 0 ? null : _skeletons.GetValueOrDefault(NameKeys.Key(word.GetText()));
 
-    /// <summary>The parameterized definition a class-specifier or interface-specifier of <paramref name="word"/> names: the written one
-    /// externalized <paramref name="externalized"/> when the specifier writes that literal (§2023:12.3.8.3 SR6 and SR9 ask for
-    /// information about the literal, §2023:12.3.8.4 GR2), else the one of that name; or null.</summary>
+    /// <summary>The written parameterized definition whose externalized name is <paramref name="identity"/> (§2023:12.3.8.4 GR2), or null:
+    /// step 1 of determination D-R3 for the target of an EXPANDS phrase.</summary>
+    internal OoExpansion.Skeleton? SkeletonExternalized(string identity) =>
+        _skeletons.Values.FirstOrDefault(s => s.Source is { } source && Runtime.ExternalizedNames.Same(source.Identity, identity));
+
+    /// <summary>The written parameterized definition a class-specifier or interface-specifier of <paramref name="word"/> names, writing the
+    /// literal <paramref name="externalized"/> or none (null): the one externalized so, else, without a literal, the one that declares
+    /// the word (§2023:12.3.8.3 SR6 and SR9; determination D-R3, <see cref="RepositoryNameRule"/>); or null.</summary>
     internal OoExpansion.Skeleton? SpecifiedSkeleton(string word, string? externalized) =>
         _skeletons.Count == 0 ? null
-        : externalized is null ? _skeletons.GetValueOrDefault(NameKeys.Key(word))
-        : _skeletons.Values.FirstOrDefault(s => s.Source is { } source && Runtime.ExternalizedNames.Same(source.Identity, externalized));
+        : RepositoryNameRule.Answer(externalized is not null, () => SkeletonExternalized(externalized ?? word),
+            () => _skeletons.GetValueOrDefault(NameKeys.Key(word)));
 
     /// <summary>Whether a specifier of <paramref name="word"/>, writing the literal <paramref name="externalized"/> or none, names a
-    /// parameterized definition: a written one (<see cref="SpecifiedSkeleton"/>), or one an EXPANDS phrase read from the repository through
-    /// this specifier.</summary>
-    internal bool SpecifiesParameterized(string word, string? externalized) =>
-        SpecifiedSkeleton(word, externalized) is not null || (_importedSkeletons.Count != 0 && _importedSkeletons.ContainsKey(NameKeys.Key(externalized ?? word)));
+    /// written parameterized definition (<see cref="SpecifiedSkeleton"/>). One of the external repository is the importer's answer
+    /// (<see cref="RepositorySpecifierAnswers"/>).</summary>
+    internal bool SpecifiesParameterized(string word, string? externalized) => SpecifiedSkeleton(word, externalized) is not null;
 
     /// <summary>The written parameterized definitions, in the order declared.</summary>
     internal IEnumerable<OoExpansion.Skeleton> WrittenSkeletons => _skeletons.Values;
@@ -107,6 +111,9 @@ internal sealed class ExpansionNames
     /// <summary>Record that the written definition <paramref name="word"/>, which is not parameterized, is externalized as
     /// <paramref name="identity"/>.</summary>
     internal void DeclareWrittenIdentity(string word, string identity) => _writtenIdentities.TryAdd(NameKeys.Key(word), identity);
+
+    /// <summary>Whether a written definition that is not parameterized is externalized as <paramref name="identity"/>.</summary>
+    internal bool WritesIdentity(string identity) => _writtenIdentities.Values.Any(i => Runtime.ExternalizedNames.Same(i, identity));
 
     /// <summary>The externalized name of the written definition <paramref name="word"/> that is not parameterized, or null.</summary>
     internal string? WrittenIdentity(string word) => _writtenIdentities.GetValueOrDefault(NameKeys.Key(word));

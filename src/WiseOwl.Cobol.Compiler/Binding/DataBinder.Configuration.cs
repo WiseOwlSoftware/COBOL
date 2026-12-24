@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Repository;
 using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -53,6 +54,32 @@ public sealed partial class DataBinder
             Symbols.Prototypes.RefuseProgramSpecifier(name, ProgramSpecifierRefusal.Literal3, re);
             Edition.NoteEntryRefusalReported(re);   // reported by BindSpecifierExternalizedName
         }
+    }
+
+    /// <summary>Bind ONE class-specifier or interface-specifier of the REPOSITORY paragraph, which declares <paramref name="word"/>.
+    /// §2023:12.3.8.3 SR6 and SR9: without EXPANDS, "there shall be information in the external repository for the class" (the
+    /// interface) — REPO-1 at the specifier when nothing answers it, and COBOL2969 when a second one declares the word (determination
+    /// D-R3). The class table resolves the specifier (<see cref="RepositorySpecifierAnswers"/>); a program- or function-specifier waits
+    /// for the group's units (<see cref="RepositoryPrototypeBinder"/>).</summary>
+    private void BindClassOrInterfaceSpecifier(Core.RepositoryEntryContext re, string word, bool isInterface)
+    {
+        if (BindSpecifierExternalizedName(re, isInterface ? "INTERFACE" : "CLASS", word) is not { } identity)
+        {
+            Edition.NoteEntryRefusalReported(re);   // SR2 reported it; nothing remains to search for
+            return;
+        }
+        if (re.expandsPhrase() is not null || RepositoryAnswers is not { } answers) return;
+        bool byLiteral = re.externalizedNamePhrase() is not null;
+        var family = isInterface ? RepositoryFamily.Interface : RepositoryFamily.Class;
+        using var _ = Edition.At(re);
+        if (answers.Unanswered(re, word, byLiteral ? identity : null, isInterface, out bool firstAsk) is { } searched)
+        {
+            Edition.Error(DiagnosticCatalog.RepositorySpecifierUnanswered,
+                RepositoryNameRule.Unanswered(family, word, identity, byLiteral, searched, Edition.Edition));
+            Edition.NoteEntryRefusalReported(re);
+        }
+        else if (firstAsk && answers.ShadowedBy(re) is { } shadow)
+            RepositoryNameRule.ReportShadowed(family, word, shadow.Selected, shadow.Other, shadow.OtherExternalized, Edition);
     }
 
     /// <summary>The number the edition's general format gives the literal of a specifier: §2023:12.3.8.2 writes the class, interface,

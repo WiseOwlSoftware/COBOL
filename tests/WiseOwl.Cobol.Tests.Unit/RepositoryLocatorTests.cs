@@ -104,14 +104,12 @@ public sealed class RepositoryLocatorTests : WiseOwlCobolTestBase
     }
 
     [Fact]
-    public void AFunctionIsFoundByItsWord_TheWordRowsOfTheIndex()
+    public void AnEntryCarriesTheWordItsUnitDeclares_BesideTheExternalizedName()
     {
         string lib = Put("Fns.dll", Module((RepositoryUnitKind.Function, "EXT-NAME", "MY-WORD"), Program("MY-WORD")));
-        var byWord = RepositoryLocator.FunctionByWord(TempDir, "my-word");
-        Assert.Equal(lib, byWord.Entry?.Path);
-        Assert.Equal("EXT-NAME", byWord.Entry!.Unit.ExternalizedName);   // the word is not the externalized name
-        Assert.Null(RepositoryLocator.FunctionByWord(TempDir, "EXT-NAME").Entry);   // a word, not a name
-        Assert.Null(RepositoryLocator.FunctionByWord(TempDir, "NO-SUCH").Entry);
+        Assert.Equal([("EXT-NAME", "MY-WORD"), ("MY-WORD", "MY-WORD")],
+            RepositoryLocator.Entries(TempDir).Select(e => (e.Unit.ExternalizedName, e.Unit.Word)));   // the word is not the externalized name
+        Assert.Null(RepositoryLocator.Find(TempDir, RepositoryUnitKind.Function, "MY-WORD").Entry);   // a word, not a name
         Assert.Equal(lib, RepositoryLocator.Find(TempDir, RepositoryUnitKind.Function, "ext-name").Entry?.Path);
     }
 

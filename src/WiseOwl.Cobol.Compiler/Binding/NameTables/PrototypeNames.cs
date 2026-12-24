@@ -429,10 +429,11 @@ internal sealed class PrototypeNames(ElementEntries entries)
     /// hint a refused <c>FUNCTION word</c> adds ("the compilation group defines FUNCTION-ID ..., declare it", §2023:12.3.8.4 GR12).</summary>
     internal bool GroupDefinesFunction(string word) => _userFunctions.ContainsKey(NameKeys.Key(word));
 
-    /// <summary>The program-specifiers' externalized names, in the order they were written, for the backend's
-    /// <see cref="ConfigurationFacts"/>.</summary>
+    /// <summary>The externalized names of the programs the program-specifiers name, in the order the specifiers were written, for the
+    /// backend's <see cref="ConfigurationFacts"/>: the resolved prototype's, which is not the specifier's word when the word alone
+    /// names a program with an AS phrase (determination D-R3). A specifier that resolves to nothing was refused; its own name stands.</summary>
     internal IReadOnlyList<string> ProgramSpecifierExternalizedNames() =>
-        [.. _programSpecifiers.Values.Select(static s => s.ExternalizedName)];
+        [.. _programSpecifiers.Select(e => _programPrototypes.GetValueOrDefault(e.Key)?.ExternalizedName ?? e.Value.ExternalizedName)];
 }
 
 /// <summary>ONE REPOSITORY specification of a name, as §2023:12.3.8.3 SR1 compares it: the specifier KIND (class,

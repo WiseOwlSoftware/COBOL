@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Repository;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -290,29 +291,59 @@ internal sealed class ObjectClassNames
     }
 
     /// <summary>⛔ THE ONE WORD-TO-SYMBOL RULE OF A REPOSITORY SPECIFIER: the class a class-specifier declaring
-    /// <paramref name="word"/> names (<see cref="InterfaceSpecified"/> is its interface twin, the same rule over the interfaces). With the AS phrase
-    /// (<paramref name="externalized"/>, its literal-1 or literal-2) it is the definition whose EXTERNALIZED name is the literal
-    /// (§2023:12.3.8.4 GR2: "literal-1, literal-2 … is the externalized name by which the class, interface … is known to the
-    /// operating environment"); without it, the group's definition of that name. Either way the standard class
-    /// BASE and then the external repository answer an identity the group does not define (<see cref="ImportClass"/>,
-    /// <see cref="ImportInterface"/>; the group's definition wins a tie with the repository, DESIGN-external-repository §8.4).
+    /// <paramref name="word"/> names (<see cref="InterfaceSpecified"/> is its interface twin, the same rule over the interfaces), by
+    /// determination D-R3 (<see cref="RepositoryNameRule"/>): the class whose EXTERNALIZED name is <paramref name="externalized"/>, its
+    /// AS phrase's literal-1 or literal-2, or the word when it writes none (§2023:12.3.8.4 GR2, GR6) — the group's, the standard class
+    /// BASE, or the external repository's (<see cref="ImportClass"/>, <see cref="ImportInterface"/>; the group's definition wins a tie
+    /// with the repository, DESIGN-external-repository §8.4) — and, when none has it and no literal is written, the class whose
+    /// definition declares the word (<see cref="ClassOfWord"/>). A <paramref name="specifier"/> of null is the containing definition's
+    /// own name, whose own specifier "is ignored" (§2023:12.3.8.3 SR5, SR8): it is that definition's, whatever else is externalized so.
     /// Null when nothing answers. Every asker asks this, and keeps only its own question: <see cref="Find"/> (a reference) and
     /// <see cref="ResolveSpecifier"/> (the specifier itself), which the §2023:12.3.8.3 SR6 and SR9 screens, the SR16 property check
     /// and the expansion placement ask.</summary>
     private OoClassSymbol? ClassSpecified(CobolName word, string? externalized, Core.RepositoryEntryContext? specifier) =>
-        externalized is null ? ClassKeyed(word.Word) ?? ImportClass(word.Word, specifier)
-            : FindByExternalizedName(externalized) ?? ImportClass(externalized, specifier);
+        specifier is null ? ClassKeyed(word.Word)
+        : RepositoryNameRule.Answer(externalized is not null, () => ImportClass(externalized ?? word.Word, specifier), () => ClassOfWord(word, specifier));
 
-    /// <summary>The interface twin of <see cref="ClassSpecified"/>: with the AS phrase (literal-2) the interface whose externalized
-    /// name is the literal, else the group's interface of that name, then the standard class BASE's (§2023:16.2) and the external
-    /// repository (<see cref="ImportInterface"/>).</summary>
+    /// <summary>The interface twin of <see cref="ClassSpecified"/>, over the group's interfaces, the standard class BASE's (§2023:16.2)
+    /// and the external repository's.</summary>
     private OoInterfaceSymbol? InterfaceSpecified(CobolName word, string? externalized, Core.RepositoryEntryContext? specifier) =>
-        externalized is null ? InterfaceKeyed(word.Word) ?? ImportInterface(word.Word, specifier)
-            : FindInterfaceByExternalizedName(externalized) ?? ImportInterface(externalized, specifier);
+        specifier is null ? InterfaceKeyed(word.Word)
+        : RepositoryNameRule.Answer(externalized is not null, () => ImportInterface(externalized ?? word.Word, specifier), () => InterfaceOfWord(word, specifier));
+
+    /// <summary>D-R3 step 2 for a class: the group's class whose CLASS-ID declares <paramref name="word"/>, else the one of the external
+    /// repository, imported under its own externalized name.</summary>
+    private OoClassSymbol? ClassOfWord(CobolName word, Core.RepositoryEntryContext specifier) =>
+        ClassKeyed(word.Word)
+        ?? (_table.Importer?.IdentityOfWord(RepositoryFamily.Class, word.Word, specifier) is { } identity ? ImportClass(identity, specifier) : null);
+
+    /// <summary>The interface twin of <see cref="ClassOfWord"/>.</summary>
+    private OoInterfaceSymbol? InterfaceOfWord(CobolName word, Core.RepositoryEntryContext specifier) =>
+        InterfaceKeyed(word.Word)
+        ?? (_table.Importer?.IdentityOfWord(RepositoryFamily.Interface, word.Word, specifier) is { } identity ? ImportInterface(identity, specifier) : null);
+
+    /// <summary>D-R3 step 3 for the class-specifier or interface-specifier <paramref name="entry"/>: when the class or interface it names has
+    /// the externalized name the specifier states, a DIFFERENT one whose definition declares the specifier's word, in the group or in
+    /// the external repository, as a diagnostic names it and with its externalized name; null when there is none.</summary>
+    internal (string Selected, string Other, string OtherExternalized)? ShadowedBy(Core.RepositoryEntryContext entry)
+    {
+        bool isInterface = entry.INTERFACE() is not null;
+        string word = (isInterface ? (ParserRuleContext)entry.interfaceName() : entry.className()).GetText();
+        var scope = _elements.RepositoryScopeFor(entry);
+        if (scope.SpecifierEntry(word, isInterface) is not { } specifier) return null;   // the containing definition's own name
+        string? externalized;
+        if (isInterface) scope.InterfaceTarget(word, out externalized); else scope.ClassTarget(word, out externalized);
+        var (cls, ifc) = ResolveSpecifier(entry);
+        if ((cls?.ExternalizedName ?? ifc?.ExternalizedName) is not { } selected || !Runtime.ExternalizedNames.Same(selected, externalized ?? word)) return null;
+        var (display, own) = isInterface ? (InterfaceKeyed(word)?.DisplayName, InterfaceKeyed(word)?.ExternalizedName) : (ClassKeyed(word)?.DisplayName, ClassKeyed(word)?.ExternalizedName);
+        if (own is not null && !Runtime.ExternalizedNames.Same(own, selected))
+            return (selected, GroupUnitOrigin.DescribeGroupUnit(isInterface ? "the interface" : "the class", display!, own), own);
+        return _table.Importer?.ShadowOfWord(isInterface ? RepositoryFamily.Interface : RepositoryFamily.Class, word, selected) is { } shadow
+            ? (selected, shadow.Description, shadow.Identity) : null;
+    }
 
     /// <summary>The class or interface a class-specifier or interface-specifier <paramref name="entry"/> stands for in its own
-    /// scope — what its identity (<c>literal-1 ?? word</c>, ISO §2023:12.3.8.4 GR2) names in the group, the standard class or
-    /// the external repository — without recording a use of the word (the NON-diagnosing, census-free half of
+    /// scope — what <see cref="ClassSpecified"/> answers for it — without recording a use of the word (the NON-diagnosing, census-free half of
     /// <see cref="Lookup"/>). Neither when nothing answers or the word is a formal parameter-name of the definition it lies
     /// in.</summary>
     /// <summary>The REPOSITORY entries of the specifiers in force at <paramref name="site"/> that declare <paramref name="word"/> as
@@ -332,13 +363,13 @@ internal sealed class ObjectClassNames
         {
             string word = cn.GetText();
             if (scope.IsFormal(word) || !scope.ClassTarget(word, out var ext)) return default;
-            return (ClassSpecified(NameKeys.Key(word), ext, entry), null);
+            return (ClassSpecified(NameKeys.Key(word), ext, scope.SpecifierEntry(word, interfaceSpecifier: false)), null);
         }
         if (entry.interfaceName() is { } inm)
         {
             string word = inm.GetText();
             if (scope.IsFormal(word) || !scope.InterfaceTarget(word, out var ext)) return default;
-            return (null, InterfaceSpecified(NameKeys.Key(word), ext, entry));
+            return (null, InterfaceSpecified(NameKeys.Key(word), ext, scope.SpecifierEntry(word, interfaceSpecifier: true)));
         }
         return default;
     }
