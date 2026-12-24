@@ -3,6 +3,6 @@
  "rule-digest": "f8a7663efc09",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RaisingBinder.cs#EcBindRaising",
- "test-ref": "conformance:cases/14.9.13@2014-EXIT-statement/2014-SR-14_9_13_2-5; conformance:cases/14.9.14-EXIT/SR-14_9_14_3-5; conformance:cases/14.9.14-EXIT/exit_program_raising_subclass_object",
- "notes": "§2014:14.9.13.2 SR5. a) class not listed: this refusal (COBOL4211). A listed class accepted: SR-14_9_14_3-5. FACTORY mismatch, non-conforming interface, ACTIVE-CLASS FACTORY (c) and universal reference: probe only (refused)."
+ "test-ref": "conformance:cases/14.9.13@2014-EXIT-statement/2014-SR-14_9_13_2-5; conformance:cases/14.9.14-EXIT/SR-14_9_14_3-5; conformance:cases/14.9.14-EXIT/exit_program_raising_subclass_object; conformance:cases/14.9.13@2014-EXIT-statement/pb9187-exit-raising-active-class-factory; conformance:cases/14.9.13@2014-EXIT-statement/pb9188-exit-raising-active-class-superclass; conformance:cases/14.9.13@2014-EXIT-statement/pb9188_exit_raising_active_class_itself",
+ "notes": "§2014:14.9.13.2 SR5. a) class not listed: refused with COBOL4211 (2014-SR-14_9_13_2-5); a listed class accepted (SR-14_9_14_3-5). c) ACTIVE-CLASS: the printed sentence asks that the class and the FACTORY phrase be the same in the description of identifier-1 as in the RAISING phrase, and names no superclass (kb/Work PB9188); the class itself is accepted (pb9188_exit_raising_active_class_itself), a superclass alone (pb9188-exit-raising-active-class-superclass) and a FACTORY phrase on one side only (pb9187-exit-raising-active-class-factory) are refused. FACTORY mismatch of a class-name, non-conforming interface and universal reference: probe only (refused)."
 }

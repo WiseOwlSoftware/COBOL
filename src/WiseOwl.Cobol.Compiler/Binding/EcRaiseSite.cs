@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -82,6 +83,20 @@ internal readonly record struct EcRaiseSite(string Verb, string Clause, string C
     /// <summary>The statement named as a message's subject: "RAISE", or "GOBACK RAISING" / "EXIT PROGRAM
     /// RAISING" for the phrase forms.</summary>
     public string Context => this == Raise ? Verb : $"{Verb} RAISING";
+
+    /// <summary>The behaviour that says from which edition an ACTIVE-CLASS identifier-1 of this statement must agree with the header's
+    /// RAISING phrase on the FACTORY phrase: EXIT's rule has the condition from COBOL-2014, GOBACK's from COBOL-2023.</summary>
+    public DialectBehavior ActiveClassFactoryAgreement => this == Goback
+        ? DialectBehavior.ActiveClassGobackRaisingAgreesOnFactory : DialectBehavior.ActiveClassRaisingAgreesOnFactory;
+
+    /// <summary>Whether an ACTIVE-CLASS identifier-1 of this statement needs its own class in the header's RAISING phrase, so that a superclass
+    /// there does not do. Rule c) of EXIT in COBOL-2014 says "the class of the object containing this EXIT statement … is the same in the
+    /// data description entry of identifier-1 as in the RAISING phrase" (§2014:14.9.13.2 SR5c), without the "or one of the superclasses" of its
+    /// own a), of COBOL-2002 and COBOL-2023, and of GOBACK.</summary>
+    [EditionDerived]
+    public bool ActiveClassNeedsItsOwnClass(EditionInfo edition) => this != Goback && ExactActiveClass.IsInForceAt(edition.Year);
+
+    private static readonly EditionWindow ExactActiveClass = new(2014, RemovedIn: 2023);
 
     /// <summary>The COBOL-2023 ordinal of <paramref name="rule"/> in <see cref="Clause"/> (0: the site has no such rule).</summary>
     public int Ordinal(EcRaiseRule rule) => rule switch

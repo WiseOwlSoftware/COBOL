@@ -726,8 +726,8 @@ public enum DialectBehavior
     /// <c>OverrideResolver.DescribeSignatures</c> / <c>CheckSignatures</c>.</summary>
     MethodResolutionBySignatureMatch = 78,
     /// <summary>§2014:14.9.13.2 SR5c — an EXIT ... RAISING identifier-1 described with ACTIVE-CLASS must agree with the RAISING
-    /// phrase of the procedure division header on "the presence or absence of the FACTORY phrase" (§2023:14.9.14.3 SR5c and
-    /// §2023:14.9.18.3 SR4c the same). COBOL-2002 asks only that "the class of the object containing the EXIT statement or one
+    /// phrase of the procedure division header on "the presence or absence of the FACTORY phrase" (§2023:14.9.14.3 SR5c
+    /// the same; GOBACK's rule is <see cref="ActiveClassGobackRaisingAgreesOnFactory"/>). COBOL-2002 asks only that "the class of the object containing the EXIT statement or one
     /// of the superclasses of that class is specified in the RAISING phrase" (§2002:14.8.13.2 SR5c; GOBACK operates as the EXIT
     /// statement, §2002:14.8.17.3 GR1, GR3, GR4), and §2002:14.5.12.1.4 turns the FACTORY disagreement into EC-OO-EXCEPTION at run
     /// time, so below 2014 the statement is accepted and binds as that named raise. The consumer is
@@ -924,6 +924,12 @@ public enum DialectBehavior
     /// §1985:VI.6.3.1.1.2 GR1 sizes that item as the numeric item "in terms of standard data format characters", which counts a separate sign (VCR row 7.158). The
     /// consumer is <c>OperandCharacters.AsComparisonString</c>.</summary>
     NumericComparandIsSizedInDigits = 105,
+
+    /// <summary>§2023:14.9.18.3 SR4c: a GOBACK RAISING identifier-1 described with ACTIVE-CLASS must agree with the RAISING phrase of the
+    /// procedure division header on the presence or absence of the FACTORY phrase. COBOL-2014 asks that of EXIT alone
+    /// (<see cref="ActiveClassRaisingAgreesOnFactory"/>); its GOBACK rule names the class and its superclasses and not the FACTORY phrase
+    /// (§2014:14.9.17.2 SR4c), and the disagreement raises EC-OO-EXCEPTION at run time (§2014:14.6.12.1.4 item 1).</summary>
+    ActiveClassGobackRaisingAgreesOnFactory = 106,
 }
 
 /// <summary>
@@ -1305,7 +1311,7 @@ public static class DialectBehaviors
             + "conformance of its formal parameters (EC-OO-UNIVERSAL on a violation)"),
         new(DialectBehavior.ActiveClassRaisingAgreesOnFactory, "active-class-raising-agrees-on-factory", 2014,
             "7.135", "§2014:14.9.13.2 SR5c", "§2002:14.8.13.2 SR5c",
-            "an EXIT or GOBACK RAISING identifier-1 described with ACTIVE-CLASS must agree with the header's RAISING phrase on "
+            "an EXIT RAISING identifier-1 described with ACTIVE-CLASS must agree with the header's RAISING phrase on "
             + "the FACTORY phrase only from COBOL-2014; COBOL-2002 accepts the disagreement and the statement raises "
             + "EC-OO-EXCEPTION instead of the object"),
         new(DialectBehavior.SetIndexOutsideTableStored, "set-index-outside-table-stored", 2014,
@@ -1422,6 +1428,11 @@ public static class DialectBehaviors
             "7.158", "§2002:8.8.4.1.1.4 p2", "§1985:VI.6.3.1.1.2 GR1",
             "an integer compared with an alphanumeric operand is moved to an item as long as its digits only from COBOL-2002; at "
             + "COBOL-85 the item is as long as the numeric item, a separate sign included"),
+        new(DialectBehavior.ActiveClassGobackRaisingAgreesOnFactory, "active-class-goback-raising-agrees-on-factory", 2023,
+            "7.159", "§2023:14.9.18.3 SR4c", "§2014:14.9.17.2 SR4c",
+            "a GOBACK RAISING identifier-1 described with ACTIVE-CLASS must agree with the header's RAISING phrase on the FACTORY "
+            + "phrase only from COBOL-2023; before, the disagreement is accepted and the statement raises EC-OO-EXCEPTION instead "
+            + "of the object"),
     ];
 
     static DialectBehaviors()

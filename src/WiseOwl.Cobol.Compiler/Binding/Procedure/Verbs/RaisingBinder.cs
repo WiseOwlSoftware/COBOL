@@ -156,14 +156,14 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBinder host)
             }
             // a) / b) / c) — each asks the identifier's description (the ObjectRefDescriptor tuple) against the
             // PD-header RAISING phrase (the RaisingTarget tuples), FACTORY flag to FACTORY flag.
-            if (RaisingObjectMismatch(host.OoClasses, od, ctx.EcState.PdRaisingObjects, ctx.Edition.Edition,
+            if (RaisingObjectMismatch(host.OoClasses, od, ctx.EcState.PdRaisingObjects, site, ctx.Edition.Edition,
                     out bool factoryDisagrees) is { } bad)
                 ctx.Edition.Error(DiagnosticCatalog.RaisingObjectOperandRule, $"{site.Context} '{op.Item.DisplayName}': {bad.Message} "
                     + $"({site.Citation(ctx.Edition.Edition, EcRaiseRule.Object, bad.Sub)})");
             // §2002:14.5.12.1.4 (EXIT / GOBACK item 1): an object that is not "an object whose class is specified … and the presence or
             // absence of the FACTORY phrase is the same", nor one that implements a specified interface, is not raised — the statement is
-            // "as if EXCEPTION EC-OO-EXCEPTION were specified in the RAISING phrase … instead of an exception object". Only COBOL-2002 gets
-            // here: its SR5c leaves the FACTORY agreement to the run time, and the disagreement is known now.
+            // "as if EXCEPTION EC-OO-EXCEPTION were specified in the RAISING phrase … instead of an exception object" (§2014:14.6.12.1.4
+            // the same). Only an edition whose rule c) leaves the FACTORY agreement to the run time gets here, and the disagreement is known now.
             if (factoryDisagrees && EcResolveLevel3("EC-OO-EXCEPTION", site) is { } ooException)
                 return new BoundRaising(ooException.Name, IsLast: false, Fatal: ooException.IsFatal,
                     WithLocation: ctx.EcState.Turn.WithLocation(ooException.Name, null, line),
@@ -282,14 +282,15 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBinder host)
     ///     in the RAISING phrase". The descriptor's name IS the containing class (§2023:13.18.60.3 SR16), so a) and c)
     ///     are the same superclass walk. ⚠ For EXIT PROGRAM this leg has no reachable subject: SR7 confines EXIT
     ///     PROGRAM to a program procedure division and §2023:13.18.60.3 SR16 confines ACTIVE-CLASS to a class — the
-    ///     shared walk answers it for GOBACK and the EXIT METHOD form, and no EXIT-specific screen exists. COBOL-2002's c) lacks the
-    ///     FACTORY half (§2002:14.8.13.2 SR5c; <see cref="DialectBehavior.ActiveClassRaisingAgreesOnFactory"/>): there a class listed with the
+    ///     shared walk answers it for GOBACK and the EXIT METHOD form, and no EXIT-specific screen exists. COBOL-2002's c), and that of
+    ///     GOBACK in COBOL-2014, lack the FACTORY half (<see cref="EcRaiseSite.ActiveClassFactoryAgreement"/>): there a class listed with the
     ///     other FACTORY presence conforms to the syntax rule and is reported through <paramref name="factoryDisagrees"/>, which makes
-    ///     the statement raise EC-OO-EXCEPTION instead of the object (§2002:14.5.12.1.4).</item>
+    ///     the statement raise EC-OO-EXCEPTION instead of the object (§2014:14.6.12.1.4, §2002:14.5.12.1.4). The c) of
+    ///     EXIT in COBOL-2014 has no superclasses either (<see cref="EcRaiseSite.ActiveClassNeedsItsOwnClass"/>).</item>
     /// </list>
     /// </summary>
     private static (string Sub, string Message)? RaisingObjectMismatch(OoClassTable? table,
-        ObjectRefDescriptor od, IReadOnlyList<RaisingTarget> raising, EditionInfo edition, out bool factoryDisagrees)
+        ObjectRefDescriptor od, IReadOnlyList<RaisingTarget> raising, EcRaiseSite site, EditionInfo edition, out bool factoryDisagrees)
     {
         factoryDisagrees = false;
         // A description written with a parameter-name of the definition bound as itself: its class or
@@ -321,7 +322,8 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBinder host)
         string what = od.Kind is ObjectRefKind.ActiveClass
             ? $"the class containing it ('{od.Written}', ACTIVE-CLASS)" : $"its declared class '{od.Written}'";
         RaisingTarget? factoryMismatch = null;
-        foreach (var c in table?.Names.ClassOf(od)?.Lineage() ?? [])
+        bool exact = od.Kind is ObjectRefKind.ActiveClass && site.ActiveClassNeedsItsOwnClass(edition);
+        foreach (var c in (table?.Names.ClassOf(od)?.Lineage() ?? []).Take(exact ? 1 : int.MaxValue))
             foreach (var t in raising)
             {
                 if (t.Kind is not RaisingTargetKind.ObjectClass
@@ -330,7 +332,7 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBinder host)
                 factoryMismatch ??= t;
             }
         if (factoryMismatch is not null && od.Kind is ObjectRefKind.ActiveClass
-            && !DialectBehaviors.IsActive(DialectBehavior.ActiveClassRaisingAgreesOnFactory, edition.Year))
+            && !DialectBehaviors.IsActive(site.ActiveClassFactoryAgreement, edition.Year))
         {
             factoryDisagrees = true;
             return null;
@@ -339,6 +341,9 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBinder host)
             return (sub, $"the RAISING phrase of the procedure division header specifies '{fm.Spelled}', and the "
                 + $"FACTORY phrase is {(od.Factory ? "" : "not ")}specified in the description of identifier-1 — its "
                 + "presence or absence shall be the same in both");
+        if (exact)
+            return (sub, $"{what} shall itself be specified in the RAISING phrase of the procedure division "
+                + "header of the containing source element");
         return (sub, $"{what} (or a superclass) shall be specified in the RAISING phrase of the procedure division "
             + "header of the containing source element");
     }
