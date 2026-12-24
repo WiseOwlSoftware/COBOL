@@ -63,6 +63,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     public BoundStatement OoWrapPropertyOps(BoundStatement core, int mark)
     {
         if (host.Window.TakePropertyOps(mark) is not { } taken) return core;
+        // A refused statement stores and reads nothing, so it says of no property whether it was to be got or set.
+        if (core is BoundRejected) return core;
 
         List<BoundStatement> pre = [], post = [];
         List<ReceiverBracket> brackets = [];
@@ -2274,7 +2276,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 var universal = PicInfo.ObjectReferenceItem(ObjectRefDescriptor.Universal);
                 bool conforms = true;
                 for (int i = 0; i < targets.Count; i++)
-                    conforms &= ScreenObjectRefAssignment(universal, targets[i].Item.Pic!, $"SET '{WrittenSource.Of(targetRefs[i])}' TO '{senderText}'");
+                    conforms &= ScreenObjectRefAssignment(universal, targets[i].Item.Pic!, $"SET '{WrittenSource.Of(written[i])}' TO '{senderText}'");
                 return conforms && !unresolved ? new BoundSetObjectRef(targets, null, false, false) { FromExceptionObject = true } : BoundRejected.Reported(ctx.Edition);
             }
             // Probe, then RESOLVE to commit, because a probe's Place is unscreened and must never enter the
