@@ -21,6 +21,14 @@
       *> supported at all, and its effect, is left open (WiseOwl COBOL's
       *> determination: docs/CONFORMANCE.md row 2002-DOC-B.3-1); by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The program applies only to an implementation that claims
+      *> the screen facility: "the screen section, the screen format
+      *> of the ACCEPT statement, and the screen format of the
+      *> DISPLAY statement are dependent on the functionality of the
+      *> processor" (§2002:B.3 item 1), which `requires` names. The
+      *> .out is what such an implementation displays. One that does
+      *> not claim it may refuse the program, as WiseOwl COBOL does
+      *> with COBOL1560 and COBOL1707, and both are right.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DSPAT.
        DATA DIVISION.

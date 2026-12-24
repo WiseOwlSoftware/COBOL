@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-14.8.23.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.23.1, MERGE, two arms: COLLATING SEQUENCE IS
       *> alphabet-name-1 alphabet-name-2, and "{ file-name-3 }"

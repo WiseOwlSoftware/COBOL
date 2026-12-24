@@ -19,6 +19,12 @@
       *> or letters are unchanged in the returned value." The letter
       *> has no lowercase form in any language, so the locale
       *> specifies none.
+      *> The position: the UCS-4 sequence is "the order in which
+      *> characters appear in ISO/IEC 10646-1" (§2002:12.2.6.3 GR7f),
+      *> and U+2102 is taken to be at its code, 8450, and one. No
+      *> capital letter without a small one comes before the first
+      *> code position with no character, so the test cannot do
+      *> without that reading.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LWNONE.
        ENVIRONMENT DIVISION.

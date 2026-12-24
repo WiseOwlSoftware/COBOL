@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.35.3-23]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.35.3 GR23: "If LC_ALL is specified, the current
       *> locale is saved and a reference to the saved locale is

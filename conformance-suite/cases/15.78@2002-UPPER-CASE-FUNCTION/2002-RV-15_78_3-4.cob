@@ -19,6 +19,10 @@
       *> letter or letters, the letter or letters are unchanged in
       *> the returned value." The letter has no uppercase form in any
       *> language, so the locale specifies none.
+      *> The position: the UCS-4 sequence is "the order in which
+      *> characters appear in ISO/IEC 10646-1" (§2002:12.2.6.3 GR7f).
+      *> Every code position up to U+0138 is taken, so its position
+      *> is its code, 312, and one.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. UPNONE.
        ENVIRONMENT DIVISION.

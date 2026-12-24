@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.3-39, A.3-40]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.37.1: KEY relational-operator { data-name-1 |
       *> record-key-name-1 }. The prime record key is a

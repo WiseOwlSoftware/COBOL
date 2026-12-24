@@ -9,6 +9,11 @@
       *>   PIC N(6); four records R1..R4 (PK and NK AAX001, ABX002, ABY003,
       *>   BBB004). After each START a READ NEXT shows the record
       *>   positioned at (§2002:14.8.37.3 GR16, GR17e).
+      *> ABX002 and ABY003 both begin with AB, so which is first after
+      *>   LEN-ALN and LEN-NAT follows the order of X and Y. The file
+      *>   takes its sequences from STANDARD-1 and UCS-4, X before Y:
+      *>   without them the native ones apply (§2002:12.3.4.6.3 GR4,
+      *>   GR5), and their order is the implementor's.
       *> §2002:14.8.37.2 SR6 - data-name-1 "shall reference either: a) A
       *>   data item specified as a prime or alternate record key" or b) an
       *>   item at the leftmost position of a key defined without SOURCE,
@@ -42,11 +47,16 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2ST01.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1
+           ALPHABET NAT-SEQ FOR NATIONAL IS UCS-4.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT F1 ASSIGN TO "g2st01-indexed-key-operand-length.dat"
                ORGANIZATION IS INDEXED
                ACCESS MODE IS DYNAMIC
+               COLLATING SEQUENCE IS ISO-SEQ NAT-SEQ
                RECORD KEY IS PK
                ALTERNATE RECORD KEY IS NK
                FILE STATUS IS FS.
