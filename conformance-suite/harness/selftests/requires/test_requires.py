@@ -320,7 +320,7 @@ def _program(*files: tuple[str, str], code: str = "") -> str:
 
 
 def case_11_a_report_file_read_back_assumes_its_record_structure(expect):
-    """§2023:13.4.5.4 GR4, §2014:13.4.4 GR4, §2002:13.3.4.3 GR4, §1985:XIII.3.2.4 GR2: the implementor defines it."""
+    """§2023:13.4.5.4 GR4, §2014:13.4.4.3 GR4, §2002:13.3.4.3 GR4, §1985:XIII.3.2.4 GR2: the implementor defines it."""
     report = _file("PRT", '"r.txt"', " REPORT IS R")
     back, other = _file("CHK", '"R.TXT"'), _file("CHK", '"s.txt"')
 
