@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Frontend.Parsing;
 
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.ReportSection;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -697,6 +698,11 @@ public sealed class ReportVaryingModel : VaryingCounterModel
 
     /// <summary>The FROM/BY expressions have been bound (they are shared by every field the counter reaches).</summary>
     public bool Bound { get; set; }
+
+    /// <summary>The counters <paramref name="expression"/>, this counter's FROM or BY, names: those §2023:13.18.64.3 SR3 lets it name
+    /// (<see cref="Enclosing"/> and <see cref="Group"/>; SR2 gives no two of them one name). This counter has a value only where each of them has.</summary>
+    internal IEnumerable<ReportVaryingModel> NamedBy(Antlr4.Runtime.Tree.IParseTree? expression) =>
+        expression is null ? [] : Enclosing.Concat(Group).Where(c => ReportGroupRules.HasWord(expression, c.Name));
 }
 
 /// <summary>A VARYING counter as one printable field sees it: the counter, and the occurrence number of its DECLARING
@@ -1095,10 +1101,19 @@ public sealed class ReportItemOccurrence : IReportPresence
     }
     private IReadOnlyList<ReportVaryingUse> _presentCounters = [];
 
-    /// <summary>The SOURCE operand names one of those counters — whose value is the entry's own occurrence's
+    /// <summary>Those of the counters the SOURCE operand names — whose value is the entry's own occurrence's
     /// (§2023:13.18.64.4 GR3: FROM for the first, BY added for each later one), a compose-local when the entry prints. The
     /// emitter gives a rolled addition of such an operand the same locals for the occurrence it adds.</summary>
-    public bool VaryingDependent { get; set; }
+    internal IReadOnlyList<ReportVaryingModel> CountersNamed()
+    {
+        Antlr4.Runtime.Tree.IParseTree? operand = Source switch
+        {
+            FieldReferenceSource reference => reference.Ref,
+            FieldComputeSource compute => compute.Ctx,
+            _ => null,   // a counter's occurrence, a VALUE literal
+        };
+        return operand is null ? [] : [.. Varyings.Select(u => u.Counter).Where(c => ReportGroupRules.HasWord(operand, c.Name))];
+    }
 
     // A SUM entry's chain IS its counter occurrence's (the same lists, so the engine's reset and a rolled addition
     // read one answer); a SOURCE / VALUE entry owns its own.
@@ -1200,6 +1215,16 @@ public sealed class ReportSumModel : IReportPresence
     /// <summary>The clause's <c>SUM … [UPON …]</c> groups in written order — ONE counter per ENTRY (GR1),
     /// however many times the SUM keyword appears (SR1).</summary>
     public List<ReportSumTerm> Terms { get; } = [];
+
+    /// <summary>The VARYING counters in scope at the entry (§2023:13.18.64.3 SR2), each at THIS occurrence of the entry
+    /// (§2023:13.18.64.4 GR3): what a subscript of an identifier-1 addend may name. §2023:13.18.54.3 SR5 asks of identifier-1 that
+    /// it specify a numeric item not defined in the report section, and a counter in its subscript is not identifier-1.</summary>
+    public List<ReportVaryingUse> Varyings { get; } = [];
+
+    /// <summary>The counters <paramref name="addend"/> names, so that the item it adds is the one of this counter's own occurrence:
+    /// the addition declares the counters before it reads the addend.</summary>
+    internal IReadOnlyList<ReportVaryingModel> CountersNamedBy(ReportSumAddend addend) =>
+        [.. Varyings.Select(u => u.Counter).Where(c => ReportGroupRules.HasWord(addend.Ctx, c.Name))];
 
     /// <summary>The RESET ON operand as written (§2023:13.18.54.3 SR8 — data-name-3 "may be qualified and
     /// reference-modified"; it "shall be an operand of the CONTROL clause of the current report description").

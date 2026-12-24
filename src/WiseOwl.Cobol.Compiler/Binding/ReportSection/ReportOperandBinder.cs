@@ -9,8 +9,6 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.ReportSection;
 
-using static WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportGroupRules;
-
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
 
@@ -176,12 +174,6 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
             };
             occurrence.Varyings.AddRange(varyings);
             st.Present(occurrence, ownCond, varyings);
-            occurrence.VaryingDependent = occurrence.Source switch
-            {
-                FieldReferenceSource rs => varyings.Any(u => HasWord(rs.Ref, u.Counter.Name)),
-                FieldComputeSource cs => varyings.Any(u => HasWord(cs.Ctx, u.Counter.Name)),
-                _ => false,
-            };
             family.Occurrences.Add(occurrence);
             model.ItemOccurrences.Add(occurrence);
         }
@@ -377,7 +369,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
             Edition.Error(DiagnosticCatalog.ReportSumAddendNotNumeric, $"RD '{model.DisplayName}': SUM addend '{written}' is reference-modified. "
                 + $"The addend shall specify a numeric data item ({Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR1", "§2023:13.18.54.3 SR5", y2002: "§2002:13.16.52.2 SR4", y2014: "§2014:13.18.54.2 SR5")}), and reference "
                 + "modification creates a data item of class and category alphanumeric unless the usage is "
-                + $"national ({Edition.Edition.Cite("§1985:IV.4.3.8.4.4 GR5", "§2023:8.4.3.3.4 GR6 c", y2002: "§2002:8.4.2.3.3 GR6c", y2014: "§2014:8.4.2.3.3 GR6c")}), so a reference-modified addend is never numeric.");
+                + $"national ({Edition.Edition.Cite("§1985:IV.4.3.8.4.4 GR5", "§2023:8.4.3.3.4 GR6c", y2002: "§2002:8.4.2.3.3 GR6c", y2014: "§2014:8.4.2.3.3 GR6c")}), so a reference-modified addend is never numeric.");
             addend.Rejected = true;
         }
         return addend;

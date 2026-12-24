@@ -1,0 +1,216 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Diagnostics;
+
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Editions.Intrinsics;
+using WiseOwl.Cobol.Lowering.Tree;
+
+namespace WiseOwl.Cobol.Lowering.Emit;
+
+/// <summary>A body that forms a call's value on a numeric carrier.</summary>
+internal delegate NumX NumberBody(IntrinsicRenderer renderer, BoundIntrinsicCall call);
+
+/// <summary>A body that forms a call's value as one expression: a string, or the SDIDI of an equivalent expression.</summary>
+internal delegate EmitExpr ValueBody(IntrinsicRenderer renderer, BoundIntrinsicCall call);
+
+/// <summary>⛔ HOW A FUNCTION IS LOWERED, one row per function in the recipe table of <see cref="IntrinsicRenderer"/>. Each runtime body is named
+/// through its <c>nameof</c>-anchored constant (<see cref="IntrinsicBody"/>, <see cref="DateBody"/>), so a renamed or deleted body fails the build
+/// and the reachability census sees each one a program can reach. The table is the lowering's: the catalog row names no runtime member
+/// (DESIGN-architecture-review §8.3 (5)). Closed: <see cref="IntrinsicRenderer"/> switches on it.</summary>
+internal closed record FunctionRecipe
+{
+    /// <summary>Refuses a recipe whose bodies are not the columns <see cref="NumericProfile.Columns"/> declares for the function: the carrier law
+    /// chooses among the declared columns, so a column without a body is a call nothing serves and a body without a column is one nothing
+    /// reaches.</summary>
+    internal static FunctionRecipe Checked(IntrinsicFunction function, FunctionRecipe recipe)
+    {
+        var profile = NumericProfiles.Of(function);
+        bool agrees = recipe switch
+        {
+            NumericRecipe numeric => profile is not null && numeric.Columns == profile.Columns
+                && numeric.Binary64 is null or { Intake: Binary64Intake.WideLead, WideBody: not null } or { Intake: not Binary64Intake.WideLead, WideBody: null },
+            CharacterRecipe => profile is null,
+            FoldedRecipe => true,
+        };
+        return agrees ? recipe : throw new UnreachableException(
+            $"FUNCTION {IntrinsicFunctionNames.NameOf(function)}: its recipe has {(recipe is NumericRecipe n ? $"bodies on {n.Columns}" : "no numeric body")}, "
+            + $"and its profile declares {profile?.Columns.ToString() ?? "no numeric value"}");
+    }
+}
+
+/// <summary>A numeric function: one body for each carrier its <see cref="NumericProfile"/> declares. How the bodies over the exact wide form, the
+/// run-time-scaled exact form and the SDIDI take their arguments' and return their value's scale follows from the profile's
+/// <see cref="ValueShape"/>.</summary>
+internal sealed record NumericRecipe : FunctionRecipe
+{
+    /// <summary>The body on the scaled Int128 carrier, which takes its arguments its own way (<see cref="CarrierColumns.Scaled"/>).</summary>
+    public NumberBody? Scaled { get; init; }
+
+    /// <summary>The body over the exact wide intermediate (<see cref="CarrierColumns.Wide"/>, <c>IntrinsicRenderer.RenderWide</c>).</summary>
+    public string? Wide { get; init; }
+
+    /// <summary>The body of a native list whose common-scale value may leave the Int128 carrier: the exact arguments in, the whole value out
+    /// (<see cref="CarrierColumns.WholeAligned"/>).</summary>
+    public string? WholeAligned { get; init; }
+
+    /// <summary>The body over one run-time-scaled exact argument (<see cref="CarrierColumns.ExactUnary"/>).</summary>
+    public string? ExactUnary { get; init; }
+
+    /// <summary>The SDIDI body under native arithmetic (<see cref="CarrierColumns.NativeSdidi"/>).</summary>
+    public SdidiBody? NativeSdidi { get; init; }
+
+    /// <summary>The SDIDI body under a standard arithmetic mode (<see cref="CarrierColumns.StandardSdidi"/>).</summary>
+    public SdidiBody? StandardSdidi { get; init; }
+
+    /// <summary>The one SDIDI body of a function that has the same one under every arithmetic mode.</summary>
+    public SdidiBody Sdidi { init { NativeSdidi = value; StandardSdidi = value; } }
+
+    /// <summary>The constant or the power a standard mode evaluates in place of a body (<see cref="CarrierColumns.StandardExpression"/>).</summary>
+    public ValueBody? StandardExpression { get; init; }
+
+    /// <summary>The binary64 body (<see cref="CarrierColumns.Binary64"/>).</summary>
+    public Binary64Body? Binary64 { get; init; }
+
+    /// <summary>MAX and MIN of arguments compared as strings (<see cref="BoundIntrinsicCall.ComparesStrings"/>), whose value is
+    /// characters.</summary>
+    public ValueBody? OfCharacters { get; init; }
+
+    /// <summary>The carriers the recipe has a body on.</summary>
+    public CarrierColumns Columns =>
+        (Scaled is null ? 0 : CarrierColumns.Scaled) | (Wide is null ? 0 : CarrierColumns.Wide)
+        | (WholeAligned is null ? 0 : CarrierColumns.WholeAligned) | (ExactUnary is null ? 0 : CarrierColumns.ExactUnary)
+        | (NativeSdidi is null ? 0 : CarrierColumns.NativeSdidi) | (StandardSdidi is null ? 0 : CarrierColumns.StandardSdidi)
+        | (StandardExpression is null ? 0 : CarrierColumns.StandardExpression) | (Binary64 is null ? 0 : CarrierColumns.Binary64);
+}
+
+/// <summary>A function that returns characters or bits, with a body of its own.</summary>
+internal sealed record CharacterRecipe(ValueBody Value) : FunctionRecipe;
+
+/// <summary>A function the binder evaluates in every call (HIGHEST-ALGEBRAIC, LOWEST-ALGEBRAIC, SMALLEST-ALGEBRAIC): no call of it reaches the
+/// lowering.</summary>
+internal sealed record FoldedRecipe : FunctionRecipe;
+
+/// <summary>One SDIDI body: the runtime body and how its arguments enter it. The carrier it returns its value on is the profile's
+/// (<see cref="NumericProfile.SdidiResultFor"/>). <paramref name="LocaleBody"/> is NUMVAL-C's LOCALE form (§2023:15.68.2), the one body that
+/// depends on the call.</summary>
+internal sealed record SdidiBody(string Body, SdidiIntake Intake, string? LocaleBody = null);
+
+/// <summary>How a <see cref="SdidiBody"/>'s arguments enter it. <c>Mode</c> is the intermediate rounding mode (the exact-value
+/// bodies round once in it), <c>Arithmetic</c> the decimal engine's mode, <c>Dec</c> an SDIDI operand, <c>Exact</c> the argument's
+/// exact value, <c>Int</c> the §2023:15.3 integer landing.</summary>
+internal enum SdidiIntake
+{
+    /// <summary>NUMVAL's string, comma flag and digit cap.</summary>
+    Numval,
+    /// <summary>NUMVAL-C's string and currency (or LOCALE) operand and its flags.</summary>
+    NumvalC,
+    /// <summary>NUMVAL-F's mode, string, comma flag, digit cap and exponent width.</summary>
+    NumvalF,
+    /// <summary>COMBINED-DATETIME's arithmetic mode, integer date, SDIDI seconds and LEAP-SECOND state (a date body).</summary>
+    CombinedDatetime,
+    /// <summary>One SDIDI operand.</summary>
+    Dec,
+    /// <summary>The arithmetic mode and one SDIDI operand.</summary>
+    ArithmeticDec,
+    /// <summary>The arithmetic mode and one integer operand.</summary>
+    ArithmeticInt,
+    /// <summary>One integer operand.</summary>
+    Int,
+    /// <summary>One operand's characters (a boolean value's positions).</summary>
+    Text,
+    /// <summary>The arithmetic mode and one operand's characters.</summary>
+    ArithmeticText,
+    /// <summary>The arithmetic mode and two SDIDI operands.</summary>
+    ArithmeticDecPair,
+    /// <summary>The SDIDI operand list.</summary>
+    DecList,
+    /// <summary>The arithmetic mode and the SDIDI operand list.</summary>
+    ArithmeticDecList,
+    /// <summary>The arithmetic mode, the leading SDIDI operand and the SDIDI tail (PRESENT-VALUE's rate, then the amounts).</summary>
+    ArithmeticDecLeadTail,
+    /// <summary>Two exact operands.</summary>
+    ExactPair,
+    /// <summary>The exact operand list.</summary>
+    ExactList,
+    /// <summary>The intermediate rounding mode and the exact operand list.</summary>
+    ModeExactList,
+    /// <summary>The intermediate rounding mode, the leading exact operand and the exact tail (PRESENT-VALUE).</summary>
+    ModeExactLeadTail,
+    /// <summary>The intermediate rounding mode, an exact operand and an SDIDI operand (ANNUITY's rate and period count).</summary>
+    ModeExactThenDec,
+}
+
+/// <summary>One binary64 body, how its arguments enter it, and the body that takes an argument past the Int128 carrier exactly
+/// (<see cref="Binary64Intake.WideLead"/>).</summary>
+internal sealed record Binary64Body(string Body, Binary64Intake Intake = Binary64Intake.Doubles, string? WideBody = null);
+
+/// <summary>⛔ HOW A BINARY64 BODY'S ARGUMENTS ENTER IT.</summary>
+/// <remarks>
+/// <para>The §2023:15.4.1 licence makes the RETURNED value an implementor-defined approximation; it does not make
+/// the ARGUMENT one. A body whose result for the narrowed substitute is not an approximation of
+/// its result for the real argument takes argument-1 on its EXACT carrier, through a <c>CobolDec</c> overload in <c>CobolIntrinsics.Float.cs</c>:</para>
+/// <list type="bullet">
+///   <item><see cref="SdidiLead"/> — the substitute is wrong only past binary64's RANGE, which only an
+///         SDIDI reaches (10^±6144, §2023:8.8.1.5.2: a floating-point literal of a far exponent, a product past the Int128 window);
+///         a scaled operand is inside it, where the body's bounded condition number keeps binary64's RELATIVE
+///         error the ordinary approximation. <c>Sqrt</c> (the native arm; the standard modes are
+///         <c>SqrtDec</c>'s) — §2023:15.84.4 RV4: the root of 10^−400 is the representable 10^−200.</item>
+///   <item><see cref="WideLead"/> — the body is ILL-CONDITIONED somewhere in its domain (its
+///         condition number |x·f′(x)/f(x)| is unbounded, or reaches hundreds), so even the RELATIVE error of a
+///         scaled operand's binary64 is amplified into the result, and every exact operand, scaled or SDIDI, is
+///         taken exactly. <c>Sin</c> / <c>Cos</c> / <c>Tan</c> (§2023:15.82.4 RV1 / §2023:15.20.4 RV1 /
+///         §2023:15.89.4 RV1) at every multiple of π/2 and at magnitude — reduced to a quadrant and residue on the
+///         exact carrier: SIN(3.14159265358979323) answered 1.22·10^−16 where the value is 8.46·10^−18,
+///         sin(1.0E40) answered +0.6468 where sin(10^40) is −0.5696, and sin(10^400) computed sin(+∞) = NaN;
+///         <c>Log</c> / <c>Log10</c> (§2023:15.55.4 RV1 / §2023:15.56.4 RV1) at 1 (LOG(1 + 10^−26) answered 0) and past the
+///         range (log10(10^−400) is −400, not log10(+0.0) = −∞); <c>Acos</c> / <c>Asin</c> (§2023:15.8.4 RV1 /
+///         §2023:15.10.4 RV1) at ±1 (ACOS(1 − 10^−26) answered 0, not 1.414·10^−13); <c>Exp</c> / <c>Exp10</c>
+///         (§2023:15.34.1 / §2023:15.35.1 — condition number |x|: 150 ulps at EXP(700.12…)).</item>
+/// </list>
+/// <para>The others take the binary64, each because its condition number is bounded by a constant on the whole domain, so the
+/// substitute's result IS the approximation: ATAN (≤ 1), and SQRT for a scaled operand (½). A float operand IS
+/// its binary64 and keeps the double body. <c>WholeRangeBodiesDriftTests</c> holds the values each arm owes.</para>
+/// <para>⛔ A function with a domain still passes the ONE argument-domain screen (§2023:15.3 AR14): its
+/// operand is <c>CobolIntrinsics.DomainDecAdmitted</c>, <c>DomainDec</c>'s predicate returning the admitted
+/// carrier instead of its binary64, so the rule is decided in one place on either lane.</para>
+/// <para>The equivalent expression of each <see cref="ExactList"/> body SUBTRACTS its arguments from one another, so narrowing each exact argument first is
+/// not an approximation of the returned value — its low digits cancel away: <c>Variance</c> (§2023:15.98.4 RV1, the
+/// deviations from FUNCTION MEAN: VARIANCE(100000000000000001 100000000000000002) answered 0, not 0.25),
+/// <c>StandardDeviation</c> (§2023:15.86.4 RV1, SQRT of that: 0, not 0.5), <c>PresentValue</c> (§2023:15.74.4 RV1, a Σ of
+/// signed amounts: PRESENT-VALUE(0 100000000000000001 −100000000000000000) answered 0, not 1). Nor is a 34-digit
+/// evaluation of it: a mean off by δ adds exactly δ² to the variance, so the SDIDI body's mean made
+/// VARIANCE of the 31-digit items 10^30, 10^30 + 1, 10^30 + 1 0.2222223333 for 2/9, and 34-digit term quotients made
+/// PRESENT-VALUE (0, P, 1 − P) of a 36-digit P 0 for 1. Under native arithmetic the value is the expression's exact
+/// value rounded once (CONFORMANCE.md DOC-A.1-123, GnuCOBOL's by CLAUDE.md rule 1), on every lane: here for a fixed-point
+/// list, through <c>IntrinsicRenderer.RenderDec</c>'s native arms for an SDIDI or wide argument.</para>
+/// <para>A list with a FLOATING argument keeps the binary64 body — its EAE is evaluated in binary64, the
+/// determination CONFORMANCE.md DOC-A.1-92b states for the exact family's floating arm. An SDIDI argument is
+/// claimed by the native SDIDI body (<see cref="FunctionCarrierLaw"/>) before the float family is reached.</para>
+/// </remarks>
+internal enum Binary64Intake
+{
+    /// <summary>Every argument as its binary64.</summary>
+    Doubles,
+    /// <summary>RANDOM's optional seed (§2023:15.75.3).</summary>
+    Seed,
+    /// <summary>COMBINED-DATETIME's date and seconds as their binary64, and the LEAP-SECOND state.</summary>
+    CombinedDatetime,
+    /// <summary>Argument-1 exact when it is on the SDIDI: the narrowing is wrong only past binary64's range.</summary>
+    SdidiLead,
+    /// <summary>Argument-1 exact when it is on the SDIDI or scaled (lifted exactly by <c>CobolDec.From</c>), for the body is ill-conditioned
+    /// somewhere, so the narrowing's relative error is amplified into the result; and the exact WIDE intermediate too (<c>NumX.Wide</c>, an
+    /// argument expression of 39 to 77 digits), through <see cref="Binary64Body.WideBody"/>: the body is ill-conditioned at a place the SDIDI's 34-digit round-to-odd image cannot
+    /// name — every multiple of π/2 for the periodic trio (a 39-digit angle's image is hundreds of radians away), 1 and ±1 for
+    /// LOG, LOG10, ACOS and ASIN (a value 10^−25 from 1 has an image that is the whole answer). <c>Exp</c> / <c>Exp10</c> are here because
+    /// a value that is a binary64 has an image that is none, and one argument value has one result (<c>CobolIntrinsics.FloatExact.cs</c>);
+    /// <c>Sqrt</c>'s condition number is ½.</summary>
+    WideLead,
+    /// <summary>A list with no floating argument as its exact values: the runtime overload <c>(CobolRounding mode, …CobolExact…)</c> forms the
+    /// function's equivalent arithmetic expression exactly, divides once and narrows only the result.</summary>
+    ExactList,
+    /// <summary>PRESENT-VALUE: <see cref="ExactList"/>, its rate leading; with a floating argument the discount base <c>1 + argument-1</c> leads the
+    /// amounts' binary64 (<c>IntrinsicRenderer.PresentValueBase</c>).</summary>
+    PresentValue,
+}

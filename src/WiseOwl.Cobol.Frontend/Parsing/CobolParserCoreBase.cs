@@ -52,10 +52,13 @@ public closed class CobolParserCoreBase : Parser
         => written is null ? null
          : CobolWords.Resolve(written);   // the keyword spelling, directive or none: Resolve spells it
 
-    [EditionDerived] protected bool is85()   => Edition.Has(85);
-    [EditionDerived] protected bool is2002() => Edition.Has(2002);
-    [EditionDerived] protected bool is2014() => Edition.Has(2014);
-    [EditionDerived] protected bool is2023() => Edition.Has(2023);
+    /// <summary>Whether the targeted edition has the RETRY phrase, so an ambiguous <c>RETRY name</c> of an OPEN statement is the phrase
+    /// and not two file names (<see cref="retryPhraseAhead"/>).</summary>
+    [EditionDerived] protected bool editionHasRetryPhrase() => ConstructRegistry.IsAvailable(Edition, Constructs.RetryPhrase2002);
+
+    /// <summary>Whether the targeted edition has the exception-checking PERFORM, so a bare <c>PERFORM LOCATION</c> is its LOCATION phrase
+    /// and not a PERFORM of a procedure of that name.</summary>
+    [EditionDerived] protected bool editionHasExceptionCheckingPerform() => ConstructRegistry.IsAvailable(Edition, Constructs.PerformExceptionChecking2023);
 
     /// <summary>The OBJECT-COMPUTER CHARACTER CLASSIFICATION clause is ahead (ISO §2023:12.3.6.2).
     /// CLASSIFICATION is not a lexer token (a plain word at COBOL-85), so the clause is recognized by the text of
@@ -340,7 +343,7 @@ public closed class CobolParserCoreBase : Parser
         // receivers named LOCALE and USER-DEFAULT), so that shape keeps its '85 reading below 2002.
         // Keys on the WRITTEN spelling deliberately: the escape is about LEXICAL shape (an underscore is not an
         // '85 word character), so a >>COBOL-WORDS synonym spelled without one correctly falls to the edition test.
-        return CobolKeywords.StartsWith(cat.Text, "LC_") || Edition.Has(2002);
+        return CobolKeywords.StartsWith(cat.Text, "LC_") || ConstructRegistry.IsAvailable(Edition, Constructs.SetLocale2002);
     }
 
     /// <summary>SET identifier-11 TO LOCALE {LC_ALL | USER-DEFAULT} (ISO §2023:14.9.39 Format 12) — a
@@ -1759,7 +1762,7 @@ public closed class CobolParserCoreBase : Parser
         return false;
     }
 
-    /// <summary>⛔ A NUMERIC LITERAL THAT IS THE LEFT OPERAND OF AN ARITHMETIC OPERATOR IS NOT A STANDALONE ARGUMENT
+    /// <summary>⛔ A NUMERIC LITERAL THAT AN ARITHMETIC OPERATOR STANDS BEFORE OR AFTER IS NOT A STANDALONE ARGUMENT
     /// (decision R59). Every USING-argument list (CALL §2023:14.9.4.2, INVOKE §2023:14.9.23.2, the inline
     /// method invocation §2023:8.4.3.4.2) prints the keyword-less operand brace
     /// <c>{ arithmetic-expression-1 | boolean-expression-1 | identifier | literal | OMITTED }</c>, and an
@@ -1768,19 +1771,20 @@ public closed class CobolParserCoreBase : Parser
     /// sign separated from its digits is not a literal at all (§2023:8.3.3.3.2 SR2 — it "shall appear as the leftmost
     /// character of the literal") and an arithmetic operator is "preceded by a space and followed by a space"
     /// (§2023:8.7.1), so a <c>+ 1</c> after an operand is the binary operator, never a new argument: the expression
-    /// wins. The test is on the LITERAL arm because a literal is one token (two or three for the
+    /// wins. For the same reason a separated sign that BEGINS an argument is the unary operator that "any arithmetic expression may be preceded by"
+    /// (§2023:8.8.1.1), and <c>- 20</c> and <c>- 20 + 1</c> are one expression each. The test is on the LITERAL arm because a literal is one token (two or three for the
     /// comma-decimal forms) and the scan over it is exact; an identifier is not scanned at all — the
     /// <c>arithmeticExpression</c> arm simply precedes the <c>dataReference</c> arm's territory, which the
     /// grammar does not name in these lists (the binder recovers the sole identifier, GR8 of §2023:14.9.4.4).
     /// A left-edge predicate, so it steers prediction. Read-only over the token stream.</summary>
-    protected bool numericLiteralIsLeftOperand()
+    protected bool numericExpressionAhead()
     {
         int i = 1;
         // The literal's OWN sign is contiguous with its digits; a separated sign is the operator of an expression
-        // that starts here, which no literal alternative can carry.
+        // that starts here, which the literal alternative cannot carry.
         if (TokenStream.LA(i) is CobolLexer.PLUS or CobolLexer.MINUS)
         {
-            if (!TokensAreContiguousFrom(i, 2)) return false;
+            if (!TokensAreContiguousFrom(i, 2)) return true;
             i++;
         }
         int width = NumericLiteralWidth(TokenStream, i);
@@ -1807,7 +1811,7 @@ public closed class CobolParserCoreBase : Parser
     /// (<c>n TIMES</c> | <c>FOR? n SECONDS</c>): an integer can never be a file name, so RETRY must be the phrase
     /// keyword, AND at least one further file-name token remains before the sentence terminator (<c>openFileSpec+</c>
     /// stays satisfiable). <c>RETRY FOREVER</c> (FOREVER is a §2023:8.10 user-legal word) and a bare <c>RETRY name</c> are
-    /// genuinely ambiguous below 2002, so they return false and DEFER to <c>is2002()</c> — below 2002 they parse as
+    /// genuinely ambiguous below 2002, so they return false and DEFER to <see cref="editionHasRetryPhrase"/> — below 2002 they parse as
     /// file names (INV-1 continuity), never a wrong edition claim (fail-safe: a missed gate degrades to a neutral
     /// parse error). The other five RETRY sites name their file BEFORE the phrase, so they carry no ambiguity and
     /// are bind-gated directly (no forward detect needed). Read-only over the token stream — safe for ANTLR's
@@ -1837,7 +1841,7 @@ public closed class CobolParserCoreBase : Parser
                     if (!sawNumber) return false;
                     int next = TokenStream.LA(i + 1);
                     return next != CobolLexer.DOT && next != TokenConstants.EOF;
-                // FOREVER is user-legal (ambiguous); a boundary means no numeric tail was found. Defer to is2002().
+                // FOREVER is user-legal (ambiguous); a boundary means no numeric tail was found. Defer to editionHasRetryPhrase().
                 case CobolLexer.FOREVER:
                 case CobolLexer.DOT:
                 case TokenConstants.EOF:

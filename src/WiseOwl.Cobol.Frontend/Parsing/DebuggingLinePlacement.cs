@@ -34,6 +34,6 @@ public static class DebuggingLinePlacements
     /// COBOL 2014: the removal gate is the diagnostic there, under <c>--permissive</c> too).</summary>
     public static DebuggingLinePlacement? At(EditionInfo edition) =>
         !ConstructRegistry.IsAvailable(edition, Constructs.DebuggingLineRemoved2014) ? null
-        : edition.Year < 2002 ? DebuggingLinePlacement.AfterObjectComputer
+        : edition.DebuggingLinesFollowObjectComputer ? DebuggingLinePlacement.AfterObjectComputer
         : DebuggingLinePlacement.AfterSourceComputer;
 }

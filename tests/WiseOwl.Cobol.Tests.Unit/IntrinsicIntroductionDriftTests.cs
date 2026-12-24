@@ -3,6 +3,7 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -109,7 +110,7 @@ public sealed class IntrinsicIntroductionDriftTests
             .SelectMany(l => l.TrimEnd('\\').Split('|')).Select(c => c.Trim())
             .Where(c => Regex.IsMatch(c, @"^[A-Z][A-Z0-9-]*$")).ToList();
         Assert.True(printed.Count >= 70, $"only {printed.Count} names read from §{edition}:8.11 - the list's shape changed; fix the reader");
-        var held = IntrinsicFunctionNames.All.Where(name => IntrinsicFunctionNames.WindowOf(name)!.Value.IsInForceAt(edition));
+        var held = Enum.GetValues<IntrinsicFunction>().Where(function => IntrinsicFunctionNames.WindowOf(function).IsInForceAt(edition)).Select(IntrinsicFunctionNames.NameOf);
         Assert.Equal(printed.Order(StringComparer.Ordinal), held.Order(StringComparer.Ordinal));
     }
 

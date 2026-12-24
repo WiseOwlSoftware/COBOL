@@ -299,12 +299,13 @@ public static class MoveTable16
     /// b) a numeric item (ZERO included) to an alphabetic one, c) a noninteger one to an alphanumeric one. A rule 85 lacks (the boolean
     /// and national cells, SR7's boolean characters, SR8's binary usages: categories and usages COBOL-2002 introduced) stays at its 2023
     /// number and says so with the edition gate's own phrase, "(targeting COBOL-85)".</summary>
-    public static MoveCitations CitationsOf(EditionInfo edition)
+    public static MoveCitations CitationsOf(EditionInfo edition) =>
+        edition.Choose(CitationsAt1985(edition), ConformanceChapter.Of(edition).Move);
+
+    private static MoveCitations CitationsAt1985(EditionInfo edition)
     {
-        if (edition.Has(2002)) return ConformanceChapter.Of(edition).Move;
         string toNumeric = "§1985:VI.6.19.4 GR3a";
         string toAlphabetic = "§1985:VI.6.19.4 GR3b";
-        // Reached below COBOL-2002 only: every citation here is the 1985 one.
         string notIn85(string cite, string what) => $"{cite}; {what} are COBOL-2002 introductions (targeting COBOL-{edition.Year})";
         return MoveCitations.Iso2023 with
         {
@@ -464,7 +465,7 @@ public static class MoveTable16
     public static string? SenderClassRefusal(BoundOperand sender, EditionInfo edition, bool procedureDivisionStatement = true) =>
         Sr1ClassRefusal(edition, IntrinsicArgumentRules.ClassOf(sender),
             sender is BoundComputedOperand { Expr: BoundIntrinsicCall ic }
-                ? $"{edition.CiteFrom2002("§2002:15.1 GR6", "§2023:15.2 item 6", y2014: "§2014:15.2 GR6")} — FUNCTION {ic.Sig.Name} over index arguments is an INDEX function, of the "
+                ? $"{edition.CiteFrom2002("§2002:15.1 GR6", "§2023:15.2 GR6", y2014: "§2014:15.2 GR6")} — FUNCTION {ic.Sig.Name} over index arguments is an INDEX function, of the "
                   + "class and category index"
                 : null,
             procedureDivisionStatement);

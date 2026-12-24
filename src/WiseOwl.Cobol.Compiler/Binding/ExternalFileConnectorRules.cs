@@ -72,7 +72,7 @@ internal static class ExternalFileConnectorRules
     public static void Check(IReadOnlyList<BoundUnit> units, IReadOnlyList<OoClassUnit> classes, EditionContext edition)
     {
         var byExternalName = Connectors(units, classes);
-        bool is2023 = edition.DialectLevel >= 2023;
+        bool itemsShallBeExternal = edition.Edition.ExternalFileItemsShallBeExternal;
         var newIn2023 = EditionSeverityPolicy.For(ConstructAvailability.Removed, edition.Edition);
         foreach (var group in byExternalName)
         {
@@ -84,7 +84,7 @@ internal static class ExternalFileConnectorRules
             // was NOT refused, for the same reason, and only those: the others' agreement is a fault of their own.
             foreach (var f in conns)
             {
-                if (is2023 && f.FileStatusOperand is not null && f.FileStatusItem is { } status
+                if (itemsShallBeExternal && f.FileStatusOperand is not null && f.FileStatusItem is { } status
                     && status.ExternalItemIdentity(f.FileStatusOccurrence) is null)
                     NotExternal(edition, externalName, f.ClauseOrEntryAt(f.FileStatusAt), "FILE STATUS", f.FileStatusOperand.Value.Name,
                         newIn2023, "ISO §2023:14.8.4.2; Annex E.2 item 9");
@@ -102,7 +102,7 @@ internal static class ExternalFileConnectorRules
                     foreach (var op in lin.Operands)
                         if (op.DataName is { } opName && op.Item is { } linageItem && linageItem.ExternalItemIdentity(op.Occurrence) is null)   // literal operands are exempt
                             NotExternal(edition, externalName, f.ClauseOrEntryAt(op.At), "LINAGE", opName.Name,
-                                is2023 ? newIn2023 : DiagnosticSeverity.Error,
+                                itemsShallBeExternal ? newIn2023 : DiagnosticSeverity.Error,
                                 edition.Edition.CiteRule("§1985:VII.3.7.4 GR11c", "§2023:14.8.4.2; Annex E.2 item 9",
                                     y2002: "§2002:13.3.4.3 GR2c.2", y2014: "§2014:13.4.4.3 GR2c.2"));
             }
@@ -111,13 +111,13 @@ internal static class ExternalFileConnectorRules
             // record descriptions are one length (§1985:VII.3.8.4 GR2).
             if (conns.Count < 2)
             {
-                if (edition.DialectLevel < 2002) CheckFileDescriptions(edition, externalName, conns);
+                if (edition.Edition.ExternalFileRecordsAreOneLength) CheckFileDescriptions(edition, externalName, conns);
                 continue;
             }
 
             // FILE STATUS (VCR 18, new in 2023): if ANY corresponding SELECT specifies FILE STATUS, ALL shall, each naming
             // the same corresponding external data item (§2023:12.4.5.3 GR1i).
-            if (is2023 && conns.Any(f => f.FileStatusOperand is not null))
+            if (itemsShallBeExternal && conns.Any(f => f.FileStatusOperand is not null))
                 SameItem(edition, [.. conns.Where(f => !f.FileStatusRefused)], f => f.FileStatusItem?.ExternalItemIdentity(f.FileStatusOccurrence), f => f.ClauseOrEntryAt(f.FileStatusAt),
                     DiagnosticCatalog.ExternalFileStatusConsistency, newIn2023,
                     $"external file '{externalName}': all corresponding SELECT statements in the run unit shall "
@@ -163,7 +163,7 @@ internal static class ExternalFileConnectorRules
                             y2014: "§2014:12.4.4.3 GR1") + ")");
             }
             CheckFileDescriptions(edition, externalName, conns);
-            if (edition.DialectLevel < 2002) continue;
+            if (edition.Edition.ExternalFileRecordsAreOneLength) continue;
             CheckRecordSizes(edition, externalName, conns);
             CheckFormat(edition, externalName, conns);
         }
@@ -227,7 +227,7 @@ internal static class ExternalFileConnectorRules
     /// while another writes one, wherever the two stand in the group.</summary>
     private static void CheckFileDescriptions(EditionContext edition, string externalName, List<FileModel> conns)
     {
-        foreach (var rule in edition.DialectLevel < 2002 ? FileDescriptionIdentity.Rules : FileDescriptionIdentity.LaterRules(edition.Edition))
+        foreach (var rule in edition.Edition.ExternalFileRecordsAreOneLength ? FileDescriptionIdentity.Rules : FileDescriptionIdentity.LaterRules(edition.Edition))
         {
             FdClauseValue? reference = null;
             var writer = rule.AbsentCite is null ? null : conns.Select(f => FileDescriptionIdentity.Of(f, rule)).FirstOrDefault(v => v is not null);

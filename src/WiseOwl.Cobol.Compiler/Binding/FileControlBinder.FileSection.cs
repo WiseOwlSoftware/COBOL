@@ -315,7 +315,7 @@ public sealed partial class FileControlBinder
         // §1985:VIII.3.2.3 SR3 (relative), §1985:IX.3.2.3 SR3 (indexed): "One or more record description entries
         // must follow the file description entry." — so a RECORD clause does not stand in for one, and COBOL1836's
         // repair (write a RECORD clause) is not offered: the FD is refused before it is asked.
-        if (Edition.DialectLevel < 2002)
+        if (Edition.Edition.FileDescriptionNeedsRecordDescription)
         {
             string module = file.Organization switch
             {
@@ -653,7 +653,7 @@ public sealed partial class FileControlBinder
         foreach (var (set, name) in new[] { (alnumSet, alnumName), (natSet, natName) })
         {
             if (set is null) continue;
-            if (set.Medium is CodeSetMedium.NotProvided && Edition.DialectLevel < 2002 && set.Table is not null)
+            if (set.Medium is CodeSetMedium.NotProvided && !Edition.Edition.CodeSetAdmitsLiteralAlphabet && set.Table is not null)
                 // §1985:VII.3.4.3 SR2 refuses a literal-phrase alphabet as a SYNTAX rule; the A.3 item 27 non-support is the
                 // later editions' reading of it (a 1985 alphabet has no UTF-8 / UCS-4 phrase, so this is the only 85 arm).
                 Edition.Error(DiagnosticCatalog.CodeSetClauseViolation, $"CODE-SET {name}: the alphabet-name clause it references "

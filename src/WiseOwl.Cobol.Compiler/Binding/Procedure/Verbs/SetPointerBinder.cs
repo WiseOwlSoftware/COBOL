@@ -155,7 +155,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
                     $"SET {SetFormatSelection.Written(targetRefs)} TO "
                     + $"'{sender.Text}': a data-pointer sender shall be the predefined address NULL, "
                     + "another USAGE POINTER item, a function-identifier or inline method invocation of category "
-                    + $"data-pointer, or ADDRESS OF an identifier ({ctx.Edition.Edition.CiteRule("§2023:14.9.39 Format 7", "§2023:14.9.39 Format 7", y2002: "§2002:14.8.35.1 Format 7", y2014: "§2014:14.9.35.1 Format 7")})");
+                    + $"data-pointer, or ADDRESS OF an identifier ({ctx.Edition.Edition.CiteRule("§2023:14.9.39 Format 7", "§2023:14.9.39 Format 7", y2002: "§2002:14.8.35 Format 7", y2014: "§2014:14.9.35 Format 7")})");
             }
             source = sp;
             // ⛔ THE THIRD ARM. §2023:14.9.39.3 SR19 — "If identifier-5 references a restricted

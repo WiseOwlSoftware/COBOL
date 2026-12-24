@@ -110,7 +110,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
             // A class-tier GROUP holding an occurs-depending table is an ODO operand exactly like a struct group
             // (a BASED record — string-canonical — must not send its MAXIMUM image; §2023:13.18.38.4 GR8 does not
             // care how the group is stored). ONE wrap rule for both storage shapes.
-            return WrapIfOdoGroup(scope.ViewOf(item, offset, based), item);
+            return WrapIfOdoGroup(scope.ViewOf(item, offset, based is null ? null : RedefViewPlace.BitsOfBytes(based)), item);
         }
         // A Tier-A view forwards to the canonical (a numeric view reinterprets the shared unscaled value via its own
         // scale, for free). A not-yet-wired (Tier-C) / Rejected view is loud.

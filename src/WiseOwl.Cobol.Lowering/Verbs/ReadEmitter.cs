@@ -310,7 +310,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, NumericSto
         // ⛔ EDITION: the rule is 2023's alone — the 1985, 2002 and 2014 permanent-error lists have no such
         // condition (cite.py --find over each edition: the text is only in §2023:9.1.13.6 GR4b), and §1985:IX.4.5.4 GR18 makes a
         // READ of a record longer than the file's maximum successful. An older edition's READ is plain success.
-        if (ctx.Data.DialectLevel < 2023) return null;
+        if (!DialectBehaviors.IsActive(DialectBehavior.OdoRecordPastMaximumIsUnsuccessful, ctx.Data.DialectLevel)) return null;
         if (file.Records.Count != 1) return null;
         var record = file.Records[0];
         if (DataItem.OdoTableBeneath(record) is not { OccursSpec: { } spec } table || spec.Depending is not { } depItem

@@ -2,7 +2,8 @@
 """A citation must name the construct its comment is about — the check `cite.py` cannot make for you.
 
     python scripts/spec/audit_code_citations.py            # report
-    python scripts/spec/audit_code_citations.py --check    # exit 1 on any finding (the gate)
+    python scripts/spec/audit_code_citations.py --check    # exit 1 on any finding
+    python scripts/spec/audit_code_citations.py --agreement  # AGREEMENT alone, in seconds; exit 1 on a finding (doc_audits runs it)
     python scripts/spec/audit_code_citations.py --self-test  # prove each check FAILS on a known defect
 
 ⛔ WHY THIS EXISTS, AND WHY `cite.py` AND `audit_doc_citations.py` CANNOT SEE THIS DEFECT.
@@ -49,6 +50,13 @@ THE CHECKS, each narrow on purpose:
               those questions are asked once, for every edition, by RESOLVE, whose quotation floor is
               `cite.MIN_WORDS` (four real words); a shorter quotation passes only as the whole text of the one unit
               its designator names.
+
+  AGREEMENT — the edition slots of the `EditionInfo.Cite` family's calls in `src/` (`edition_cite_sites`): a 2002 or
+              2014 citation that is not the one the same-words chain derives for the call's 2023 citation
+              (AGREEMENT-CHAIN), sites of one 2023 rule that name different counterparts where the chain derives none
+              (AGREEMENT-SITES), and a slot that prints another edition's citation (AGREEMENT-EDITION). A difference
+              the texts justify is listed with its reason in `data/cite-agreement.json`; an entry no site uses is
+              AGREEMENT-STALE. Calls with a computed slot are not compared, and the report counts them.
 
   SUBJECT   — the cited clause's catalog subject is a NAMED construct (`MERGE statement`, `HIGHLIGHT clause`,
               `ROUNDED phrase`) whose name appears NOWHERE in the citation's context, while the context DOES name
@@ -140,6 +148,7 @@ import conformance_source  # noqa: E402  (the conformance statement's sources: t
 import cite as cite_mod  # noqa: E402  — THE one reader of the standard's printed rule paths (CLAUDE.md rule 1)
 import citation  # noqa: E402  — THE one citation format and its parser
 import construct_store  # noqa: E402  (the construct catalogue, one file per construct, kb/Work PB5110)
+import edition_cite_sites  # noqa: E402  (AGREEMENT: the Cite-family calls' edition slots)
 from spec_headings import GENERAL_FORMAT_TITLE  # noqa: E402  — THE one spelling of the heading
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
@@ -1398,11 +1407,34 @@ def construct_citation_scan(root: pathlib.Path = REPO):
     return findings
 
 
+def agreement_scan(calls: list | None = None) -> list[tuple[str, str, str, str]]:
+    calls = edition_cite_sites.read_calls(REPO) if calls is None else calls
+    return edition_cite_sites.findings(calls, edition_cite_sites.generated_chains(REPO),
+                                       edition_cite_sites.read_exceptions())
+
+
+def agreement_summary(calls: list) -> str:
+    computed = sum(not c.compared for c in calls)
+    return (f"AGREEMENT: {len(calls) - computed} of {len(calls)} Cite-family calls compared, {computed} with a computed slot "
+            "not compared")
+
+
+def agreement_main() -> int:
+    calls = edition_cite_sites.read_calls(REPO)
+    findings = agreement_scan(calls)
+    print(agreement_summary(calls))
+    print(f"⛔ {len(findings)} finding(s)\n" if findings else "No finding gates.\n")
+    for kind, site, _cited, msg in findings:
+        print(f"  [{kind}] {site}\n      {msg}")
+    return 1 if findings else 0
+
+
 def audit(subjects: dict[str, str], own: dict[str, str], universe: set[str] | None, ordinals=None,
-          direct=None):
+          direct=None, calls=None):
     findings: list[tuple[str, str, str, str]] = (phantom_scan(universe) + ordinal_scan(ordinals)
                                                  + diagnostic_scan(direct) + construct_citation_scan()
-                                                 + resolve_findings(resolve_scan(resolve_population())))
+                                                 + resolve_findings(resolve_scan(resolve_population()))
+                                                 + agreement_scan(calls))
     for path in citation_corpus.declaration_files():
         rel = path.relative_to(REPO).as_posix()
         for lineno, parts, context, window, label, head in blocks(path):
@@ -1749,6 +1781,7 @@ def self_test(subjects, own, universe, ordinals=None, direct=None) -> int:
     ok &= construct_self_test()
     ok &= conformance_self_test()
     ok &= resolve_self_test()
+    ok &= edition_cite_sites.self_test()
     print("SELF-TEST:", "PASS" if ok else "FAIL")
     return 0 if ok else 1
 
@@ -1817,6 +1850,8 @@ def main() -> int:
                     help="exit 1 on EVERY finding, the measured backlog included — the gate kb/Work's "
                          "rule-ordinal sweep drives to zero, and what --check becomes the day it gets there")
     ap.add_argument("--self-test", action="store_true", help="prove every check fails on a real defect")
+    ap.add_argument("--agreement", action="store_true",
+                    help="run AGREEMENT alone (the Cite-family calls' edition slots); exit 1 on a finding")
     ap.add_argument("--sweep", metavar="JSON", type=pathlib.Path,
                     help="write every citation RESOLVE refuses (the gate's population and the last month's DEVLOG) "
                          "with its file, line, failure kind and suggestion, and print the counts")
@@ -1832,6 +1867,8 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true", help="with --canonicalize: plan and report, write nothing")
     ap.add_argument("--report", metavar="JSON", help="with --canonicalize: write what the run rewrote and left, and why")
     args = ap.parse_args()
+    if args.agreement:
+        return agreement_main()
     if args.sweep:
         return sweep(args.sweep)
     if args.canonicalize:
@@ -1858,13 +1895,15 @@ def main() -> int:
               "PHANTOM and the ordinal checks cannot run, and the audit refuses rather than report a partial green.")
         return 2
 
-    findings = audit(subjects, own, universe, ordinals, direct)
+    calls = edition_cite_sites.read_calls(REPO)
+    findings = audit(subjects, own, universe, ordinals, direct, calls)
     gating = [f for f in findings if _gates(f)]
     backlog = [f for f in findings if not _gates(f)]
     print(f"{len(citation_corpus.all_files())} files and {len(citation_corpus.tooling_files())} tooling files scanned for phantoms, {len(citation_corpus.declaration_files())} for construct agreement · {len(own)} constructs keyed to their own clause")
     print(f"RESOLVE: {len(citation_corpus.inventory_files())} inventory records read besides; "
           f"{len(read_baseline())} known failing citation(s) allowed by "
           f"{RESOLVE_BASELINE.relative_to(REPO).as_posix()} — DEBT, which may only shrink (kb/Work PB5317)")
+    print(agreement_summary(calls))
     print(f"⛔ {len(gating)} finding(s)\n" if gating else "No finding gates.\n")
     for kind, site, cited, msg in gating:
         print(f"  [{kind}] {site}\n      {msg}")

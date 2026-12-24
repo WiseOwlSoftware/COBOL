@@ -77,6 +77,9 @@ internal readonly record struct WindowScope(AccessPath? Cell, AccessPath Backing
     /// offset zero of the element cell), else the item's <see cref="DataItem.ClassOffset"/>.</summary>
     public int StaticOffsetOf(DataItem item) => ReferenceEquals(item, ScopeTable) ? 0 : item.ClassOffset;
 
+    /// <summary>The in-scope static bit offset of <paramref name="item"/>: the bit twin of <see cref="StaticOffsetOf"/>.</summary>
+    public int StaticBitOffsetOf(DataItem item) => ReferenceEquals(item, ScopeTable) ? 0 : item.ClassBitOffset;
+
     /// <summary>The in-scope static component ordinal of <paramref name="item"/>: zero for the scope's own table, else the
     /// item's <see cref="DataItem.ClassDynOrdinal"/> — the ordinal twin of <see cref="StaticOffsetOf"/>.</summary>
     public int StaticOrdinalOf(DataItem item) => ReferenceEquals(item, ScopeTable) ? 0 : item.ClassDynOrdinal;
@@ -96,10 +99,10 @@ internal readonly record struct WindowScope(AccessPath? Cell, AccessPath Backing
     }
 
     /// <summary>The window of <paramref name="item"/> in the scope at <paramref name="byteOffset"/> (its offset displaced by
-    /// <see cref="Terms"/>), <paramref name="runtimeByteDisplacement"/> being the run-time part a BIT member's window needs
+    /// <see cref="Terms"/>), <paramref name="runtimeBitDisplacement"/> being the run-time part a BIT member's window needs
     /// (<see cref="RedefViewPlace.For"/>).</summary>
-    public RedefViewPlace ViewOf(DataItem item, Position byteOffset, Position? runtimeByteDisplacement) =>
-        RedefViewPlace.For(Backing, item, byteOffset, runtimeByteDisplacement, BitTerms, Cell, Cell is null ? null : OrdinalOf(item))
+    public RedefViewPlace ViewOf(DataItem item, Position byteOffset, Position? runtimeBitDisplacement) =>
+        RedefViewPlace.For(Backing, item, byteOffset, runtimeBitDisplacement, BitTerms, Cell, Cell is null ? null : OrdinalOf(item))
             with { Occurrences = Occurrences };
 
     /// <summary>⛔ THE ONE DISPLACEMENT TERM OF A FIXED OCCURS LEVEL: <c>(index − 1) ×</c> the

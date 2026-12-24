@@ -1,8 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Frozen;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -239,12 +241,12 @@ internal readonly record struct ArgPredicate(ArgPredicateKind Kind, string Claus
         new(ArgPredicateKind.CharacterCategory, clause, Since: since);
 
     /// <summary>Does the rule of <paramref name="editionYear"/> (85, 2002, 2014, 2023) state this predicate?</summary>
-    public bool AppliesAt(int editionYear) => editionYear >= Since;
+    public bool AppliesAt(int editionYear) => new EditionWindow(Since).IsInForceAt(editionYear);
 
     /// <summary>A message's words where they follow whether the edition states this predicate: <paramref name="stated"/> from
     /// <see cref="Since"/> on, <paramref name="otherwise"/> before it.</summary>
     public string Words(EditionInfo edition, string stated, string otherwise) => edition.Cite(
-        Since <= 85 ? stated : otherwise, stated, Since <= 2002 ? stated : otherwise, Since <= 2014 ? stated : otherwise);
+        AppliesAt(85) ? stated : otherwise, stated, AppliesAt(2002) ? stated : otherwise, AppliesAt(2014) ? stated : otherwise);
 }
 
 /// <summary>A §15.x.3 rule about the argument list AS A WHOLE, which no per-position code can express.</summary>
@@ -267,6 +269,19 @@ internal enum CrossArgRule
     /// declared kind shall agree in class with argument-1. Positions declared with a DIFFERENT kind (FIND-STRING's
     /// integer argument-3) are governed by their own rule and are not part of this one.</summary>
     MatchArgument1,
+}
+
+/// <summary>What <see cref="IntrinsicArgumentRules"/> holds of a function: the class screen its argument rules give, or why they give none.
+/// Every function has one of the two, so a function added to <see cref="IntrinsicFunction"/> says which.</summary>
+internal closed record ArgumentRule
+{
+    /// <summary>The argument rule names a class for a position: the function's schema.</summary>
+    public sealed record Screened(ArgSchema Schema) : ArgumentRule;
+
+    /// <summary>The argument rule was read and is no class rule, for <paramref name="Reason"/>.</summary>
+    public sealed record Unscreened(string Reason) : ArgumentRule;
+
+    public static implicit operator ArgumentRule(ArgSchema schema) => new Screened(schema);
 }
 
 /// <summary>
@@ -967,17 +982,17 @@ internal static partial class IntrinsicArgumentRules
 
     /// <summary>The words that say WHY a function-identifier of <paramref name="category"/> is not usage display or
     /// national — the one spelling STRING and INSPECT put in their diagnostic, citing the function-type rule of
-    /// <paramref name="edition"/>: §2002:15.1 GR2, GR4, GR5 and GR6; §2014:15.2 item 2, item 4, item 5 and item 6; §2023:15.2 GR2, GR4, GR5 and GR6. COBOL-85
+    /// <paramref name="edition"/>: §2002:15.1 GR2, GR4, GR5 and GR6; §2014:15.2 GR2, GR4, GR5 and GR6; §2023:15.2 GR2, GR4, GR5 and GR6. COBOL-85
     /// defines no intrinsic function (§1985 has no function-type rule), so its reason carries no citation.</summary>
     public static string FunctionUsageReason(PicCategory category, EditionInfo edition) => category == PicCategory.Boolean
         ? edition.Cite("a boolean function, which has no usage description in COBOL-85",
             "a boolean function, which §2023:15.2 GR2 gives the implicit usage bit",
             "a boolean function, which §2002:15.1 GR2 gives the implicit usage bit",
-            "a boolean function, which §2014:15.2 item 2 gives the implicit usage bit")
+            "a boolean function, which §2014:15.2 GR2 gives the implicit usage bit")
         : edition.Cite("a numeric, integer or index function, which has no usage description in COBOL-85",
             "a numeric, integer or index function, to which §2023:15.2 GR4, GR5 and GR6 give no usage",
             "a numeric, integer or index function, to which §2002:15.1 GR4, GR5 and GR6 give no usage",
-            "a numeric, integer or index function, to which §2014:15.2 item 4, item 5 and item 6 give no usage");
+            "a numeric, integer or index function, to which §2014:15.2 GR4, GR5 and GR6 give no usage");
 
     /// <summary>ONE class for every position — the shape most §15.x.3 argument rules actually have ("argument-1
     /// shall be of class numeric", with argument-1 repeating for a variadic list). Expressed as a variadic TAIL
@@ -1026,7 +1041,7 @@ internal static partial class IntrinsicArgumentRules
     /// outcome CLAUDE.md rule 4 forbids outright.
     /// </para>
     /// </remarks>
-    public static IReadOnlyDictionary<StandardWord, ArgSchema> Verified => Tables.Verified;
+    public static IReadOnlyDictionary<IntrinsicFunction, ArgSchema> Verified => Tables.Verified;
 
     /// <summary>
     /// Functions whose §15 argument rule was READ during the Phase-B review and deliberately left UNSCREENED,
@@ -1043,7 +1058,7 @@ internal static partial class IntrinsicArgumentRules
     ///   ANUM / NAT / ANY), so there is no single class for argument-1. Its own arm in the binder owns it.</item>
     /// </list>
     /// </remarks>
-    public static IReadOnlyDictionary<StandardWord, string> DeliberatelyUnscreened => Tables.DeliberatelyUnscreened;
+    public static IReadOnlyDictionary<IntrinsicFunction, string> DeliberatelyUnscreened => Tables.DeliberatelyUnscreened;
 
     /// <summary>
     /// The <see cref="ArgClass"/> members that are NOT operand classes at all — a §2023:15.3 argument TYPE that is a NAME,
@@ -1064,14 +1079,12 @@ internal static partial class IntrinsicArgumentRules
     public static IReadOnlyDictionary<ArgClass, string> NonOperandArgumentKinds => Tables.NonOperandArgumentKinds;
 
     /// <summary>Is operand position <paramref name="position"/> (0-based, the schema's operand convention) of
-    /// <paramref name="functionName"/> a §2023:15.3 type-6 position — "An arithmetic expression that will always result in
+    /// <paramref name="function"/> a §2023:15.3 type-6 position — "An arithmetic expression that will always result in
     /// an integer value or an integer data item shall be specified" — on a SPEC-VERIFIED schema? The renderer's
-    /// type-6 intake keys on it (<c>IntrinsicRenderer.RawArg</c>), so it fails CLOSED — the opposite
-    /// direction from <see cref="ArgumentRunIsAllNumeric"/>, because a false here leaves the operand as it stands, which
-    /// is exactly what happened before the intake existed: a function absent from <see cref="Verified"/> or a position
+    /// type-6 intake keys on it (<c>IntrinsicRenderer.RawArg</c>), so it fails CLOSED: a false here leaves the operand as it stands. A function absent from <see cref="Verified"/> or a position
     /// its schema does not describe answers false.</summary>
-    public static bool IsIntegerPosition(string functionName, int position) =>
-        Verified.TryGetValue(new(functionName), out var schema) && schema.At(position) is { Class: ArgClass.Integer };
+    public static bool IsIntegerPosition(IntrinsicFunction function, int position) =>
+        SchemaOf(function)?.At(position) is { Class: ArgClass.Integer };
 
     /// <summary>Is <paramref name="cls"/> a NAME position (<see cref="NonOperandArgumentKinds"/>) — consumed by the function's
     /// own binder, never an operand?</summary>
@@ -1079,8 +1092,7 @@ internal static partial class IntrinsicArgumentRules
 
     /// <summary>The function's ONE argument schema, or <see langword="null"/> for a function whose argument rule is no
     /// class rule at all (<see cref="DeliberatelyUnscreened"/>).</summary>
-    public static ArgSchema? SchemaOf(IntrinsicSig function) =>
-        Verified.TryGetValue(new(function.Name), out var schema) ? schema : null;
+    public static ArgSchema? SchemaOf(IntrinsicFunction function) => (Tables.Rows[function] as ArgumentRule.Screened)?.Schema;
 
     /// <summary>⛔ IS WRITTEN ARGUMENT <paramref name="written"/> (0-based, as the parse tree numbers it) OF THE <paramref name="count"/>
     /// ARGUMENTS OF A CALL OF <paramref name="function"/> AN OPERAND OF ARITHMETIC — the question the FLAG-85 e and FLAG-NATIVE-ARITHMETIC
@@ -1093,59 +1105,9 @@ internal static partial class IntrinsicArgumentRules
     /// value of greatest magnitude that may be represented in argument-1", read from the PICTURE, with no operation on the item's value. A
     /// function with no schema (<see cref="DeliberatelyUnscreened"/>: LENGTH, BYTE-LENGTH, CONVERT, the repertoire pair,
     /// MODULE-NAME, the EXCEPTION-FILE pair) and a position the schema does not describe answer false.</summary>
-    public static bool FlagsAsArithmetic(IntrinsicSig function, int written, int count) =>
+    public static bool FlagsAsArithmetic(IntrinsicFunction function, int written, int count) =>
         SchemaOf(function)?.WrittenAt(written, count) is
             { Class: ArgClass.Numeric or ArgClass.Integer or ArgClass.Polymorphic };
-
-    /// <summary>
-    /// Is EVERY operand position of <paramref name="functionName"/>'s argument run — <paramref name="argCount"/>
-    /// operands — a §2023:15.3 <b>numeric</b> position, i.e. one whose declared argument type is 6 (Integer) or 10
-    /// (Numeric)? This is the precondition for rendering a WHOLE call in binary64, and it is a question about
-    /// the POSITION, never about the operand that was written.
-    /// </summary>
-    /// <remarks>
-    /// <para>
-    /// ⛔ WHY THE RENDERER ASKS THE ARGUMENT-RULE TABLE. <c>IntrinsicRenderer.RenderNum</c>'s
-    /// float dispatch asked only "is ANY argument floating", and its lane
-    /// (<c>IntrinsicRenderer.FloatBody</c>) renders EVERY argument through one binary64 conversion. Those two
-    /// facts are only compatible when every position HAS a binary64 value. §2023:15.3 says which do: type 6
-    /// ("An arithmetic expression that will always result in an integer value or an integer data item shall be
-    /// specified") and type 10 ("Numeric. An arithmetic expression or a numeric data item shall be specified")
-    /// are the numeric types; types 1/2/9 (alphabetic / alphanumeric / national), 3 (boolean), 5 (index),
-    /// 11 (object) and 13 (pointer) name character, bit and reference operands, which have no numeric value at
-    /// all. A function mixing the two — FIND-STRING, whose §2023:15.37.3 AR1 argument-1 is "a data item or literal of
-    /// class alphabetic, alphanumeric, or national" and whose r3 argument-3 "shall be an integer data item or
-    /// integer literal" — was therefore moved WHOLE to the float lane by a single float argument-3: the two
-    /// string operands were converted to <c>double</c>, the LAST/ANYCASE phrases were dropped, and the emitted
-    /// call named a <c>FindStringReal</c> body that does not and should not exist (Roslyn CS0117).
-    /// </para>
-    /// <para>
-    /// ⛔ IT IS ALSO WHY THE ANSWER IS NOT "are the OPERANDS class numeric". Under <c>--permissive</c> the DA6
-    /// leniency admits an ALPHANUMERIC operand at a NUMERIC position and digit-decodes it, so
-    /// <c>FUNCTION REM(&lt;PIC X item&gt; &lt;COMP-2&gt;)</c> has a non-numeric OPERAND at a position that is
-    /// numeric (§2023:15.3 type 10, so the COMP-2 still moves the call to the float lane) and must keep riding it.
-    /// Reading the operand's class would have routed it to the exact <c>Int128</c> arm and handed Roslyn a
-    /// <c>double</c> — the CS1503 fix-queue PB2 closed, reopened. (MOD is not the example: both its positions
-    /// are §2023:15.3 type 6, so its COMP-2 operand is taken as its integer before any lane is chosen.)
-    /// </para>
-    /// <para>
-    /// <b>Fail OPEN, in the same direction and for the same reason as the screen above.</b> A function absent
-    /// from <see cref="Verified"/> (the <see cref="DeliberatelyUnscreened"/> rows), a position the schema does
-    /// not describe, and a kind whose <see cref="Admissible"/> set is <see langword="null"/> (<c>Polymorphic</c> — the
-    /// MAX/MIN family's NEGATIVE list) all answer <see langword="true"/>, so this can only ever REMOVE a call
-    /// from the float lane on the authority of a cited §15.x.3 rule, never add one. That is what makes landing
-    /// it incapable of regressing a function whose rule has not been read.
-    /// </para>
-    /// </remarks>
-    public static bool ArgumentRunIsAllNumeric(string functionName, int argCount)
-    {
-        if (!Verified.TryGetValue(new(functionName), out var schema)) return true;    // unscreened — fail open
-        for (int i = 0; i < argCount; i++)
-            if (schema.At(i) is { } rule && Admissible(rule.Class) is { } classes
-                && classes is not [CobolClass.Numeric])
-                return false;
-        return true;
-    }
 
     /// <summary>§15's "shall be of class NUMERIC" rows (Numeric and Integer) — <see cref="ByClass"/>-derived, so
     /// numeric-edited stays excluded BY ITS CLASS (Table 2 puts it under alphanumeric) rather than by absence,
@@ -1243,9 +1205,9 @@ internal static partial class IntrinsicArgumentRules
     /// constant entry's subscript, so the class is read from the constant's category through the same
     /// <see cref="Verified"/> schema and <see cref="Admissible"/> set the procedure division's <see cref="Violation"/> uses
     ///.</summary>
-    public static string? ConstantArgumentClause(string function, int position, PicCategory category, EditionInfo edition)
+    public static string? ConstantArgumentClause(IntrinsicFunction function, int position, PicCategory category, EditionInfo edition)
     {
-        if (!Verified.TryGetValue(new StandardWord(function), out var schema)
+        if (SchemaOf(function) is not { } schema
             || schema.At(position) is not { } rule
             || Admissible(rule.Class) is not { } classes
             || ClassOfCategory(category) is not { } cls
@@ -1271,7 +1233,7 @@ internal static partial class IntrinsicArgumentRules
     /// admits class alphabetic there (<see cref="EditionInfo.AlphabeticIsAlphanumeric"/>), the one place the edition enters
     /// the class screen; §2023:15.3 prints no such sentence.</para>
     /// </remarks>
-    public static string? Violation(ArgRule rule, BoundOperand op, EditionInfo edition, ArithmeticMode arithmetic, string function)
+    public static string? Violation(ArgRule rule, BoundOperand op, EditionInfo edition, ArithmeticMode arithmetic, IntrinsicFunction function)
     {
         ArgClass cls = rule.Class;
         // §2023:15.3 TYPE 6 IS "INTEGER", AND INTEGER IS NOT A CLASS — so the class test below
@@ -1321,7 +1283,7 @@ internal static partial class IntrinsicArgumentRules
     /// <paramref name="knownWidth"/> is the operand's STATIC width in character positions when
     /// the caller can determine one (<c>IntrinsicBinder.KnownWidth</c>), else null — the width kinds fail OPEN on
     /// a runtime width, like every arm here.</summary>
-    public static string? PredicateViolation(ArgPredicate p, BoundOperand op, int? knownWidth, EditionInfo edition, string function) => p.Kind switch
+    public static string? PredicateViolation(ArgPredicate p, BoundOperand op, int? knownWidth, EditionInfo edition, IntrinsicFunction function) => p.Kind switch
     {
         ArgPredicateKind.MinWidth when knownWidth is { } w && w < p.N =>
             $"is {w} character position(s) in length; {EditionInfo.Designated(IntrinsicCitations.Clause(edition, function, p.Clause))} requires at least {p.N}",
@@ -1516,7 +1478,7 @@ internal static partial class IntrinsicArgumentRules
         // §2023:8.4.3.2.3 SR11 (§2002:8.4.2.2.2 SR9) — a NUMERIC function, whatever this reference would evaluate to, in every
         // tree a function-identifier reaches this position in (NumericFunctionResult): a value the binder FOLDED (HIGHEST-ALGEBRAIC
         // of a PIC Z9 item is the literal 99, kb/Work PB7653) is judged by its function's type, never by the folded text.
-        _ when NumericFunctionResult(op) is (var name, IntrinsicType.Numeric) =>
+        _ when NumericFunctionResult(op) is (_, var name, IntrinsicType.Numeric) =>
             $"is FUNCTION {name}, a numeric function, which {EditionInfo.Designated(IntrinsicCitations.NumericFunctionAsInteger(edition))} bars from an integer "
             + "operand position even though a particular reference might yield an integer value",
         // §2023:15.3 type 6 — "an integer data item". The item shapes that are NOT one live in the ONE primitive
@@ -1557,13 +1519,13 @@ internal static partial class IntrinsicArgumentRules
     /// data item and sit in the screen facility (A.4.2), which docs/CONFORMANCE.md marks not claimed.</para>
     /// </summary>
     public static string? UnsignedIntegerViolation(BoundOperand op, EditionInfo edition) =>
-        NumericFunctionResult(op) is not var (name, type) ? null
+        NumericFunctionResult(op) is not var (function, name, type) ? null
         : type switch
         {
             IntrinsicType.Numeric =>
                 $"is FUNCTION {name}, a numeric function, which {EditionInfo.Designated(IntrinsicCitations.NumericFunctionAsInteger(edition))} bars from an integer "
                 + "operand position and so from one that requires an unsigned integer",
-            IntrinsicType.Integer when !CobolNames.Same(name, "ABS") =>
+            IntrinsicType.Integer when function != IntrinsicFunction.Abs =>
                 $"is FUNCTION {name}, an integer function, which {EditionInfo.Designated(IntrinsicCitations.IntegerFunctionAsUnsigned(edition))} bars (all but the "
                 + "integer form of FUNCTION ABS) from a position that requires an unsigned integer",
             _ => null,
@@ -1624,17 +1586,17 @@ internal static partial class IntrinsicArgumentRules
     /// function-identifier reaches an operand position in THREE trees, and a screen that read one let the others through. The
     /// unfolded call is a <see cref="BoundComputedOperand"/> over a <see cref="BoundIntrinsicCall"/> (its resolved type);
     /// a result the binder folded (<c>FUNCTION LENGTH</c> of a fixed item or a literal) is a <see cref="BoundNumericLiteral"/>
-    /// carrying <see cref="BoundNumericLiteral.FunctionType"/> and its function's name; and the run-time <c>LENGTH</c> /
+    /// carrying <see cref="BoundNumericLiteral.FunctionType"/> and its function; and the run-time <c>LENGTH</c> /
     /// <c>BYTE-LENGTH</c> of a variable-length group is the binder's <see cref="BoundBinary"/> sum marked
     /// <see cref="BoundComputedOperand.FunctionValue"/> (an INTEGER function's value, §2023:15.50.4 / §2023:15.14.4 — the same reading
     /// <c>IsIntegerOperand</c> makes). Null for every other operand, and for a function of a string class.</summary>
-    public static (string Name, IntrinsicType Type)? NumericFunctionResult(BoundOperand op) => op switch
+    public static (IntrinsicFunction? Function, string Name, IntrinsicType Type)? NumericFunctionResult(BoundOperand op) => op switch
     {
-        BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: PicCategory.Numeric } ic } => (ic.Sig.Name, ic.ResultType),
-        BoundNumericLiteral { FunctionValue: true, FunctionType: { } type, FoldedFunction: { } name } => (name, type),
+        BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: PicCategory.Numeric } ic } => (ic.Sig.Id, ic.Sig.Name, ic.ResultType),
+        BoundNumericLiteral { FunctionValue: true, FunctionType: { } type, FoldedFunction: { } folded } => (folded, IntrinsicFunctionNames.NameOf(folded), type),
         // A parenthesized function-identifier is the computed operand over its call, folded or not (EnclosedOperand).
-        BoundComputedOperand { Expr: BoundNumLiteral { FunctionValue: true, FunctionType: { } type, FoldedFunction: { } name } } => (name, type),
-        BoundComputedOperand { FunctionValue: true, Expr: BoundBinary } => ("LENGTH or BYTE-LENGTH of a variable-length group", IntrinsicType.Integer),
+        BoundComputedOperand { Expr: BoundNumLiteral { FunctionValue: true, FunctionType: { } type, FoldedFunction: { } folded } } => (folded, IntrinsicFunctionNames.NameOf(folded), type),
+        BoundComputedOperand { FunctionValue: true, Expr: BoundBinary } => (null, "LENGTH or BYTE-LENGTH of a variable-length group", IntrinsicType.Integer),
         _ => null,
     };
 
@@ -1744,9 +1706,7 @@ internal static partial class IntrinsicArgumentRules
         // quotient, and the significant digits of a standard intermediate), so the value INTEGER-PART receives is the exact integer and
         // it returns it unchanged; it changes only the scale the value is carried at. A form ProvablyIntegral reads is at scale 0 already.
         if (ProvablyIntegral(form)) return form;
-        if (!IntrinsicCatalog.TryGet("INTEGER-PART", out var integerPart))
-            throw new InvalidOperationException("the intrinsic catalog has no INTEGER-PART row, which the scale-0 form of an integer argument needs");
-        return new BoundIntrinsicCall(integerPart, [new BoundComputedOperand(form)], PicCategory.Numeric) { Arithmetic = arithmetic };
+        return new BoundIntrinsicCall(IntrinsicCatalog.Of(IntrinsicFunction.IntegerPart), [new BoundComputedOperand(form)], PicCategory.Numeric) { Arithmetic = arithmetic };
     }
 
     /// <summary>The literal half of <see cref="IntegralForm"/>: every integral-valued subtree written with fraction digits replaced by the
@@ -1933,7 +1893,7 @@ internal static partial class IntrinsicArgumentRules
     /// a rejected one.
     /// </para>
     /// </remarks>
-    public static string? CrossViolation(ArgSchema schema, IReadOnlyList<BoundOperand> args, EditionInfo edition, string function)
+    public static string? CrossViolation(ArgSchema schema, IReadOnlyList<BoundOperand> args, EditionInfo edition, IntrinsicFunction function)
     {
         if (schema.Cross == CrossArgRule.None || args.Count < 2) return null;
 
@@ -2016,348 +1976,356 @@ internal static partial class IntrinsicArgumentRules
     private static class Tables
     {
 
-        public static readonly IReadOnlyDictionary<StandardWord, ArgSchema> Verified =
-            new Dictionary<StandardWord, ArgSchema>
-            {
-                [new("ABS")] = Uniform(ArgClass.Numeric, "§2023:15.7.3 AR1"),                            // shall be of class numeric
-                // §2023:15.70.3 AR1 is ONE sentence with TWO halves — "shall be ONE CHARACTER POSITION IN LENGTH and shall
-                // be of category alphabetic, alphanumeric, or national".
-                // …and "of CATEGORY alphabetic, alphanumeric, or national" — a category wording, so the edited categories
-                // (a one-position PIC Z item is class alphanumeric and category numeric-edited) are out.
-                // From 2002: the 1989 module says "class alphabetic or alphanumeric" (§1989:A.2.31.3 AR1), and the 1985
-                // alphanumeric class holds the edited categories (§1985:IV.4.3.3), so at --std 85 a one-character PIC Z item is
-                // an ORD argument.
-                [new("ORD")] = Uniform(ArgClass.AlphabeticAlphanumericOrNational, "§2023:15.70.3 AR1").WithTailPredicate(ArgPredicate.ExactWidth(1, "§2023:15.70.3 AR1"))
-                    .WithTailPredicate(ArgPredicate.CharacterCategory("§2023:15.70.3 AR1", since: 2002)),
-                // r1's negative class list (Polymorphic) + "nor shall it be a strongly-typed group item" (the predicate);
-                // r2 no zero-length literal; r3 all-same-class (ORD-MAX/ORD-MIN carry the cross rule MAX
-                // and MIN carry: one arm of a two-arm dispatch).
-                [new("ORD-MAX")] = Uniform(ArgClass.Polymorphic, "§2023:15.71.3 AR1", CrossArgRule.AllSameClass, "§2023:15.71.3 AR3", "§2023:15.71.3 AR2")
-                    .WithTailPredicate(ArgPredicate.NotStrongGroup("§2023:15.71.3 AR1")),
-                [new("ORD-MIN")] = Uniform(ArgClass.Polymorphic, "§2023:15.72.3 AR1", CrossArgRule.AllSameClass, "§2023:15.72.3 AR3", "§2023:15.72.3 AR2")
-                    .WithTailPredicate(ArgPredicate.NotStrongGroup("§2023:15.72.3 AR1")),
-                [new("PRESENT-VALUE")] = Uniform(ArgClass.Numeric, "§2023:15.74.3 AR1"),                 // argument-1 and argument-2 class numeric
-                // ⛔ RANDOM's argument is §2023:15.3 type 6, INTEGER — Table 21 prints "Int1" — and r1 ("class numeric") is
-                // only the class half of it, with r2 ("zero or a positive integer") the value half (a
-                // Numeric row would let `FUNCTION RANDOM(FUNCTION SQRT(4))` compile although §2023:8.4.3.2.3 SR11 bars a numeric
-                // function from an integer operand position). The Table 21 drift test holds every Int position to Integer.
-                [new("RANDOM")] = Uniform(ArgClass.Integer, "§2023:15.75.3 AR1/AR2"),
-                [new("RANGE")] = Uniform(ArgClass.Numeric, "§2023:15.76.3 AR1"),                         // shall be of class numeric
-                [new("REM")] = Uniform(ArgClass.Numeric, "§2023:15.77.3 AR1"),                           // argument-1 and argument-2 class numeric
-                // §2023:15.78.3 AR1 — class alphabetic/alphanumeric/national AND "at least one character position in
-                // length" (the width half).
-                [new("REVERSE")] = Uniform(ArgClass.AlphabeticAlphanumericOrNational, "§2023:15.78.3 AR1").WithTailPredicate(ArgPredicate.MinWidth(1, "§2023:15.78.3 AR1")),
-                // §2023:15.79.3 AR1/r3 — argument-1 is a national or alphanumeric LITERAL (its literal-ness is enforced by
-                // the existing COBOL1517 arm); argument-2 "shall have the same type as argument-1" — the class
-                // reading of "type", the cross-argument agreement (MatchArgument1 is the shape).
-                [new("SECONDS-FROM-FORMATTED-TIME")] = Schema("§2023:15.79.3 AR1/AR3", [ArgClass.AlphanumericOrNational, ArgClass.AlphanumericOrNational],
-                    cross: CrossArgRule.MatchArgument1, crossClause: "§2023:15.79.3 AR3"),
-                // PI takes no arguments (§2023:15.73.2) — present so the drift test can hold this table and the Phase-B
-                // batch's function list in agreement rather than silently tolerating a gap.
-                [new("PI")] = Uniform(ArgClass.None, "§2023:15.73.2 — no arguments"),
+        public static readonly FunctionTable<ArgumentRule> Rows = new(RuleOf);
 
-                // ── Phase-B batch 2 (§2023:15.8–15.19). Eight of its twelve functions; the other four are listed under
-                //    DELIBERATELY UNSCREENED below, because their argument rule is not a class constraint at all.
-                [new("ACOS")] = Uniform(ArgClass.Numeric, "§2023:15.8.3 AR1"),                           // shall be of class numeric
-                [new("ASIN")] = Uniform(ArgClass.Numeric, "§2023:15.10.3 AR1"),                          // shall be of class numeric
-                [new("ATAN")] = Uniform(ArgClass.Numeric, "§2023:15.11.3 AR1"),                          // shall be of class numeric
-                // ⛔ FIVE MEMBERS OF THIS SAME FAMILY BELONG HERE. SQRT, SIGN, COS, SIN and TAN each carry the IDENTICAL rule the three rows above carry —
-                // `FUNCTION SQRT(SPACE)` would reach run time as "figurative 'S' in a numeric context" while
-                // `FUNCTION ACOS(SPACE)` is a bind diagnostic. Each clause below was read and cited
-                // INDIVIDUALLY rather than inferred from its neighbours: this table is fail-open on purpose, and
-                // asserting an unaudited column rejects legal programs.
-                // ⚠ SQRT IS §2023:15.84, NOT §2023:15.81 — §2023:15.81 is SIGN. A first pass read "§2023:15.81.3 AR1: Argument-1 shall
-                // be of class numeric" and took it for SQRT's; the text was real, the clause was another function's
-                // (feedback_a_real_clause_can_answer_a_different_question). Both rows below are now the measured ones.
-                [new("COS")] = Uniform(ArgClass.Numeric, "§2023:15.20.3 AR1"),                           // shall be of class numeric
-                [new("SIN")] = Uniform(ArgClass.Numeric, "§2023:15.82.3 AR1"),                           // shall be of class numeric
-                [new("TAN")] = Uniform(ArgClass.Numeric, "§2023:15.89.3 AR1"),                           // shall be of class numeric
-                [new("SQRT")] = Uniform(ArgClass.Numeric, "§2023:15.84.3 AR1"),                          // shall be of class numeric
-                [new("SIGN")] = Uniform(ArgClass.Numeric, "§2023:15.81.3 AR1"),                          // shall be of class numeric
-                // §2023:15.9.3 AR1 — argument-1 class numeric; r3 — "Argument-2 shall be a positive integer": a per-position
-                // schema (a Uniform Numeric row would let ANNUITY(0.05, 12.50) through, a non-integer period count).
-                [new("ANNUITY")] = Schema("§2023:15.9.3 AR1/AR3", [ArgClass.Numeric, ArgClass.Integer]),
-                [new("CHAR")] = Uniform(ArgClass.Integer, "§2023:15.15.3 AR1"),                          // shall be an integer
-                [new("CHAR-NATIONAL")] = Uniform(ArgClass.Integer, "§2023:15.16.3 AR1"),                 // shall be an integer
-                // §2023:15.12.3 AR1 — TWO sentences, two axes. Argument-1 "shall be a usage display or national data item or
-                // literal" (+ the sub-11 unsigned-integer half) constrains USAGE, which no class kind expresses: its
-                // position is ArgClass.Unscreened and IntrinsicBinder.CheckBaseConvertArgs owns it over StaticUsageOf.
-                // "Argument-2 and argument-3 shall be positive nonzero numeric integer literals or data items" is an
-                // ordinary class rule (§2023:15.3 type 6 — Table 21 prints Int2, Int3), so both positions ride the ONE
-                // screen: class numeric + the §2023:15.3 integer test, and "literals or data items" bars an arithmetic
-                // expression as it does FIND-STRING's integer; a nested integer function-identifier is a
-                // data item and stays legal. The value halves
-                // (positive, range 2 to 16, unequal) stay in CheckBaseConvertArgs and the runtime twins.
-                // Argument-1 is "a usage display or national data item or literal" (the shape half rides position 1's predicate below,
-                // beside the usage half CheckBaseConvertArgs owns): a parenthesized item or literal is neither.
-                [new("BASECONVERT")] = Schema("§2023:15.12.3 AR1", [ArgClass.Unscreened, ArgClass.Integer, ArgClass.Integer])
-                    .WithPredicate(0, ArgPredicate.DataItemOrLiteralOnly("§2023:15.12.3 AR1"))
-                    .WithPredicate(1, ArgPredicate.IntegerDataItemOrLiteralOnly("§2023:15.12.3 AR1"))
-                    .WithPredicate(2, ArgPredicate.IntegerDataItemOrLiteralOnly("§2023:15.12.3 AR1")),
-                [new("BOOLEAN-OF-INTEGER")] = Uniform(ArgClass.Integer, "§2023:15.13.3 AR1/AR2"),         // both arguments positive integers
-                // ⛔ THE ALGEBRAIC FAMILY'S RULE IS A CATEGORY RULE THAT ITS OWN ARM ENFORCES IN FULL. They are not unscreened "until a kind can express 'category numeric or numeric-edited'": BindAlgebraicFold
-                // enforces §2023:15.43.3 AR1 / §2023:15.58.3 AR1 / §2023:15.83.3 AR1 IN FULL — the category test, the index exclusion,
-                // and the half a class screen structurally cannot express ("shall be a data item … and shall not be an integer
-                // function or numeric function"). An admissible set here would be a SECOND mechanism for that rule, so the position's
-                // class (ArgClass.NumericDataItem) has no Admissible set; it is declared so the one schema answers every
-                // per-position question, the FLAG-NATIVE-ARITHMETIC pass's among them.
-                [new("HIGHEST-ALGEBRAIC")] = Schema("§2023:15.43.3 AR1", [ArgClass.NumericDataItem]),
-                [new("LOWEST-ALGEBRAIC")] = Schema("§2023:15.58.3 AR1", [ArgClass.NumericDataItem]),
-                [new("SMALLEST-ALGEBRAIC")] = Schema("§2023:15.83.3 AR1", [ArgClass.NumericDataItem]),
-                // §2023:15.17.3 AR1/r2 — argument-1 "in integer date form", argument-2 "in standard numeric time form".
-                // Table 21 types them Int1 and Num2 (§2023:15.3 type 6 and type 10): an integer date, and a time that may
-                // carry fractional seconds (§2023:15.3.3), so position 1 is Integer and position 2 Numeric (a
-                // Uniform Numeric row would let a numeric function stand where the integer date form is required).
-                [new("COMBINED-DATETIME")] = Schema("§2023:15.17.3 AR1/AR2", [ArgClass.Integer, ArgClass.Numeric]),
+#pragma warning disable CS8524 // a FunctionTable's row function: every member has an arm, and no other value reaches it
+        private static ArgumentRule RuleOf(IntrinsicFunction function) => function switch
+        {
+            IntrinsicFunction.Abs => Uniform(ArgClass.Numeric, "§2023:15.7.3 AR1"),                            // shall be of class numeric
+            // §2023:15.70.3 AR1 is ONE sentence with TWO halves — "shall be ONE CHARACTER POSITION IN LENGTH and shall
+            // be of category alphabetic, alphanumeric, or national".
+            // …and "of CATEGORY alphabetic, alphanumeric, or national" — a category wording, so the edited categories
+            // (a one-position PIC Z item is class alphanumeric and category numeric-edited) are out.
+            // From 2002: the 1989 module says "class alphabetic or alphanumeric" (§1989:A.2.31.3 AR1), and the 1985
+            // alphanumeric class holds the edited categories (§1985:IV.4.3.3), so at --std 85 a one-character PIC Z item is
+            // an ORD argument.
+            IntrinsicFunction.Ord => Uniform(ArgClass.AlphabeticAlphanumericOrNational, "§2023:15.70.3 AR1").WithTailPredicate(ArgPredicate.ExactWidth(1, "§2023:15.70.3 AR1"))
+                .WithTailPredicate(ArgPredicate.CharacterCategory("§2023:15.70.3 AR1", since: 2002)),
+            // r1's negative class list (Polymorphic) + "nor shall it be a strongly-typed group item" (the predicate);
+            // r2 no zero-length literal; r3 all-same-class (ORD-MAX/ORD-MIN carry the cross rule MAX
+            // and MIN carry: one arm of a two-arm dispatch).
+            IntrinsicFunction.OrdMax => Uniform(ArgClass.Polymorphic, "§2023:15.71.3 AR1", CrossArgRule.AllSameClass, "§2023:15.71.3 AR3", "§2023:15.71.3 AR2")
+                .WithTailPredicate(ArgPredicate.NotStrongGroup("§2023:15.71.3 AR1")),
+            IntrinsicFunction.OrdMin => Uniform(ArgClass.Polymorphic, "§2023:15.72.3 AR1", CrossArgRule.AllSameClass, "§2023:15.72.3 AR3", "§2023:15.72.3 AR2")
+                .WithTailPredicate(ArgPredicate.NotStrongGroup("§2023:15.72.3 AR1")),
+            IntrinsicFunction.PresentValue => Uniform(ArgClass.Numeric, "§2023:15.74.3 AR1"),                 // argument-1 and argument-2 class numeric
+            // ⛔ RANDOM's argument is §2023:15.3 type 6, INTEGER — Table 21 prints "Int1" — and r1 ("class numeric") is
+            // only the class half of it, with r2 ("zero or a positive integer") the value half (a
+            // Numeric row would let `FUNCTION RANDOM(FUNCTION SQRT(4))` compile although §2023:8.4.3.2.3 SR11 bars a numeric
+            // function from an integer operand position). The Table 21 drift test holds every Int position to Integer.
+            IntrinsicFunction.Random => Uniform(ArgClass.Integer, "§2023:15.75.3 AR1/AR2"),
+            IntrinsicFunction.Range => Uniform(ArgClass.Numeric, "§2023:15.76.3 AR1"),                         // shall be of class numeric
+            IntrinsicFunction.Rem => Uniform(ArgClass.Numeric, "§2023:15.77.3 AR1"),                           // argument-1 and argument-2 class numeric
+            // §2023:15.78.3 AR1 — class alphabetic/alphanumeric/national AND "at least one character position in
+            // length" (the width half).
+            IntrinsicFunction.Reverse => Uniform(ArgClass.AlphabeticAlphanumericOrNational, "§2023:15.78.3 AR1").WithTailPredicate(ArgPredicate.MinWidth(1, "§2023:15.78.3 AR1")),
+            // §2023:15.79.3 AR1/r3 — argument-1 is a national or alphanumeric LITERAL (its literal-ness is enforced by
+            // the existing COBOL1517 arm); argument-2 "shall have the same type as argument-1" — the class
+            // reading of "type", the cross-argument agreement (MatchArgument1 is the shape).
+            IntrinsicFunction.SecondsFromFormattedTime => Schema("§2023:15.79.3 AR1/AR3", [ArgClass.AlphanumericOrNational, ArgClass.AlphanumericOrNational],
+                cross: CrossArgRule.MatchArgument1, crossClause: "§2023:15.79.3 AR3"),
+            // PI takes no arguments (§2023:15.73.2) — present so the drift test can hold this table and the Phase-B
+            // batch's function list in agreement rather than silently tolerating a gap.
+            IntrinsicFunction.Pi => Uniform(ArgClass.None, "§2023:15.73.2 — no arguments"),
 
-                // ── §2023:15.32–15.44, the fourth review batch ────────────────────────────────────
-                // Each row is the function's OWN §15.x.3 argument rule, read and mechanically cited. Six of the
-                // thirteen functions the batch adjudicated are NOT here, and the omissions are the point:
-                //   · FIND-STRING and the four FORMATTED-* functions take MIXED argument classes (an alphanumeric or
-                //     national format string plus integer operands), and this table carries ONE kind for the whole
-                //     function. A row would screen every position by the first one's class and reject legal source.
-                //     That needs a per-POSITION schema, not an entry — it is a design change.
-                //   · HIGHEST-ALGEBRAIC is the sharper omission: §2023:15.43.3 AR1 admits "a data item of category numeric
-                //     OR NUMERIC-EDITED", and §2023:8.5.2.1 Table 2 puts numeric-edited under class ALPHANUMERIC when its
-                //     usage is display — so an Numeric row would REJECT an argument the standard admits. That is exactly
-                //     the trap of asserting an unaudited kind, so it stays
-                //     unscreened until a kind exists that can say "category numeric or numeric-edited".
-                [new("EXP")] = Uniform(ArgClass.Numeric, "§2023:15.34.3 AR1"),                           // shall be of class numeric
-                [new("EXP10")] = Uniform(ArgClass.Numeric, "§2023:15.35.3 AR1"),                         // shall be of class numeric
-                [new("FRACTION-PART")] = Uniform(ArgClass.Numeric, "§2023:15.42.3 AR1"),                 // shall be of the class numeric
-                [new("INTEGER")] = Uniform(ArgClass.Numeric, "§2023:15.44.3 AR1"),                       // shall be of class numeric
-                // ⚠ PARTIAL by construction: §2023:15.36.3 AR1 is "an integer GREATER THAN OR EQUAL TO ZERO". The Integer kind
-                // screens the CLASS half (§2023:15.3 type 6); the VALUE half is a run-time property this compile-time
-                // screen cannot see, so FACTORIAL(-1) still passes here and is EC-ARGUMENT-FUNCTION's business.
-                [new("FACTORIAL")] = Uniform(ArgClass.Integer, "§2023:15.36.3 AR1"),                     // shall be an integer (>= 0 is a value rule)
-                // Zero-argument functions: the general format admits no argument at all, so any argument is an arity
-                // error (COBOL1504) before class screening is reached. Recorded so the review can close the row.
-                [new("EXCEPTION-STATEMENT")] = Uniform(ArgClass.None, "§2023:15.32.2 — no arguments"),
-                [new("EXCEPTION-STATUS")] = Uniform(ArgClass.None, "§2023:15.33.2 — no arguments"),
+            // ── Phase-B batch 2 (§2023:15.8–15.19). Eight of its twelve functions; the other four are listed under
+            //    DELIBERATELY UNSCREENED below, because their argument rule is not a class constraint at all.
+            IntrinsicFunction.Acos => Uniform(ArgClass.Numeric, "§2023:15.8.3 AR1"),                           // shall be of class numeric
+            IntrinsicFunction.Asin => Uniform(ArgClass.Numeric, "§2023:15.10.3 AR1"),                          // shall be of class numeric
+            IntrinsicFunction.Atan => Uniform(ArgClass.Numeric, "§2023:15.11.3 AR1"),                          // shall be of class numeric
+            // ⛔ FIVE MEMBERS OF THIS SAME FAMILY BELONG HERE. SQRT, SIGN, COS, SIN and TAN each carry the IDENTICAL rule the three rows above carry —
+            // `FUNCTION SQRT(SPACE)` would reach run time as "figurative 'S' in a numeric context" while
+            // `FUNCTION ACOS(SPACE)` is a bind diagnostic. Each clause below was read and cited
+            // INDIVIDUALLY rather than inferred from its neighbours: this table is fail-open on purpose, and
+            // asserting an unaudited column rejects legal programs.
+            // ⚠ SQRT IS §2023:15.84, NOT §2023:15.81 — §2023:15.81 is SIGN. A first pass read "§2023:15.81.3 AR1: Argument-1 shall
+            // be of class numeric" and took it for SQRT's; the text was real, the clause was another function's
+            // (feedback_a_real_clause_can_answer_a_different_question). Both rows below are now the measured ones.
+            IntrinsicFunction.Cos => Uniform(ArgClass.Numeric, "§2023:15.20.3 AR1"),                           // shall be of class numeric
+            IntrinsicFunction.Sin => Uniform(ArgClass.Numeric, "§2023:15.82.3 AR1"),                           // shall be of class numeric
+            IntrinsicFunction.Tan => Uniform(ArgClass.Numeric, "§2023:15.89.3 AR1"),                           // shall be of class numeric
+            IntrinsicFunction.Sqrt => Uniform(ArgClass.Numeric, "§2023:15.84.3 AR1"),                          // shall be of class numeric
+            IntrinsicFunction.Sign => Uniform(ArgClass.Numeric, "§2023:15.81.3 AR1"),                          // shall be of class numeric
+            // §2023:15.9.3 AR1 — argument-1 class numeric; r3 — "Argument-2 shall be a positive integer": a per-position
+            // schema (a Uniform Numeric row would let ANNUITY(0.05, 12.50) through, a non-integer period count).
+            IntrinsicFunction.Annuity => Schema("§2023:15.9.3 AR1/AR3", [ArgClass.Numeric, ArgClass.Integer]),
+            IntrinsicFunction.Char => Uniform(ArgClass.Integer, "§2023:15.15.3 AR1"),                          // shall be an integer
+            IntrinsicFunction.CharNational => Uniform(ArgClass.Integer, "§2023:15.16.3 AR1"),                 // shall be an integer
+            // §2023:15.12.3 AR1 — TWO sentences, two axes. Argument-1 "shall be a usage display or national data item or
+            // literal" (+ the sub-11 unsigned-integer half) constrains USAGE, which no class kind expresses: its
+            // position is ArgClass.Unscreened and IntrinsicBinder.CheckBaseConvertArgs owns it over StaticUsageOf.
+            // "Argument-2 and argument-3 shall be positive nonzero numeric integer literals or data items" is an
+            // ordinary class rule (§2023:15.3 type 6 — Table 21 prints Int2, Int3), so both positions ride the ONE
+            // screen: class numeric + the §2023:15.3 integer test, and "literals or data items" bars an arithmetic
+            // expression as it does FIND-STRING's integer; a nested integer function-identifier is a
+            // data item and stays legal. The value halves
+            // (positive, range 2 to 16, unequal) stay in CheckBaseConvertArgs and the runtime twins.
+            // Argument-1 is "a usage display or national data item or literal" (the shape half rides position 1's predicate below,
+            // beside the usage half CheckBaseConvertArgs owns): a parenthesized item or literal is neither.
+            IntrinsicFunction.Baseconvert => Schema("§2023:15.12.3 AR1", [ArgClass.Unscreened, ArgClass.Integer, ArgClass.Integer])
+                .WithPredicate(0, ArgPredicate.DataItemOrLiteralOnly("§2023:15.12.3 AR1"))
+                .WithPredicate(1, ArgPredicate.IntegerDataItemOrLiteralOnly("§2023:15.12.3 AR1"))
+                .WithPredicate(2, ArgPredicate.IntegerDataItemOrLiteralOnly("§2023:15.12.3 AR1")),
+            IntrinsicFunction.BooleanOfInteger => Uniform(ArgClass.Integer, "§2023:15.13.3 AR1/AR2"),         // both arguments positive integers
+            // ⛔ THE ALGEBRAIC FAMILY'S RULE IS A CATEGORY RULE THAT ITS OWN ARM ENFORCES IN FULL. They are not unscreened "until a kind can express 'category numeric or numeric-edited'": BindAlgebraicFold
+            // enforces §2023:15.43.3 AR1 / §2023:15.58.3 AR1 / §2023:15.83.3 AR1 IN FULL — the category test, the index exclusion,
+            // and the half a class screen structurally cannot express ("shall be a data item … and shall not be an integer
+            // function or numeric function"). An admissible set here would be a SECOND mechanism for that rule, so the position's
+            // class (ArgClass.NumericDataItem) has no Admissible set; it is declared so the one schema answers every
+            // per-position question, the FLAG-NATIVE-ARITHMETIC pass's among them.
+            IntrinsicFunction.HighestAlgebraic => Schema("§2023:15.43.3 AR1", [ArgClass.NumericDataItem]),
+            IntrinsicFunction.LowestAlgebraic => Schema("§2023:15.58.3 AR1", [ArgClass.NumericDataItem]),
+            IntrinsicFunction.SmallestAlgebraic => Schema("§2023:15.83.3 AR1", [ArgClass.NumericDataItem]),
+            // §2023:15.17.3 AR1/r2 — argument-1 "in integer date form", argument-2 "in standard numeric time form".
+            // Table 21 types them Int1 and Num2 (§2023:15.3 type 6 and type 10): an integer date, and a time that may
+            // carry fractional seconds (§2023:15.3.3), so position 1 is Integer and position 2 Numeric (a
+            // Uniform Numeric row would let a numeric function stand where the integer date form is required).
+            IntrinsicFunction.CombinedDatetime => Schema("§2023:15.17.3 AR1/AR2", [ArgClass.Integer, ArgClass.Numeric]),
 
-                // ── §2023:15.45–15.57, the fifth review batch ─────────────────────────────────────
-                // Every rule below was read at its own clause and `cite.py --check`ed. These would be
-                // "entirely unscreened" without a row: CheckArgumentClasses returns at its TryGetValue guard for
-                // any function absent from this table, so §2023:15.49.3 AR1 was enforced NOWHERE while the adjacent INTEGER
-                // and FRACTION-PART — whose rule text is the same sentence — were enforced. That asymmetry is what
-                // "the table grows as the review adjudicates each clause" looks like from inside.
-                [new("INTEGER-OF-DATE")] = Uniform(ArgClass.Integer, "§2023:15.46.3 AR1"),               // an integer of the form YYYYMMDD
-                [new("INTEGER-OF-DAY")] = Uniform(ArgClass.Integer, "§2023:15.47.3 AR1"),                // an integer of the form YYYYDDD
-                [new("INTEGER-PART")] = Uniform(ArgClass.Numeric, "§2023:15.49.3 AR1"),                  // shall be of class numeric
-                [new("LOG")] = Uniform(ArgClass.Numeric, "§2023:15.55.3 AR1"),                           // shall be of class numeric
-                [new("LOG10")] = Uniform(ArgClass.Numeric, "§2023:15.56.3 AR1"),                         // shall be of class numeric
-                // ⚠ PARTIAL, exactly like REVERSE (`AR-15.78.3-1`): §2023:15.57.3 AR1 / §2023:15.97.3 AR1 are ONE sentence with
-                // TWO halves — "of class alphabetic, alphanumeric, or national" AND "at least one character position
-                // in length". This screens the class half only. Half a rule enforced is PARTIAL, never CONFORMS.
-                // …and now the width half too: "shall be at least one character position in length".
-                [new("LOWER-CASE")] = Uniform(ArgClass.AlphabeticAlphanumericOrNational, "§2023:15.57.3 AR1").WithTailPredicate(ArgPredicate.MinWidth(1, "§2023:15.57.3 AR1")),
-                [new("UPPER-CASE")] = Uniform(ArgClass.AlphabeticAlphanumericOrNational, "§2023:15.97.3 AR1").WithTailPredicate(ArgPredicate.MinWidth(1, "§2023:15.97.3 AR1")),
-                // §2023:15.48.3 AR1 makes argument-1 a national or alphanumeric LITERAL (its literal-ness is the existing
-                // COBOL1517 arm, its CONTENT the COBOL1631 format screen); r3 makes argument-2 "a data item of
-                // the same type as argument-1". Both positions are therefore in the string family, so one kind serves
-                // both — the same shape SECONDS-FROM-FORMATTED-TIME already uses.
-                // ⚠ RESIDUE: r3 is a CROSS-ARGUMENT rule ("the SAME type as argument-1"), which a per-position screen
-                // cannot express — the sibling of `AR-15.79.3-3`. This closes the class half, which is the half that
-                // was silently accepting a class-numeric argument-2; the cross-argument half stays PARTIAL.
-                // …r3's cross-argument half now rides MatchArgument1 (the class reading of "the same type as
-                // argument-1"), and its "shall be a DATA ITEM" half the DataItemOnly predicate (an arm in
-                // BindIntrinsicCore that admitted a field operand ONLY would refuse the function-identifier that
-                // §2023:8.4.3.2.4 GR1 makes a temporary data item).
-                [new("INTEGER-OF-FORMATTED-DATE")] = Schema("§2023:15.48.3 AR1/AR3", [ArgClass.AlphanumericOrNational, ArgClass.AlphanumericOrNational],
-                    cross: CrossArgRule.MatchArgument1, crossClause: "§2023:15.48.3 AR3")
-                    .WithPredicate(1, ArgPredicate.DataItemOnly("§2023:15.48.3 AR3")),
-                // ⛔ THE ONE THAT DEPENDS ON THE REF-MOD CLASS RULE. §2023:15.45.3 AR1 is "Argument-1 shall be of class BOOLEAN" — the only
-                // rule in the catalogue that names that class, and `Admissible` needs an arm able to say it. It is
-                // listed last because it depends on the ref-mod rule: a reference-modified operand typed class
-                // ALPHANUMERIC on the authority of a clause that does not exist would make this screen
-                // reject the standard's OWN Annex D worked example, `FUNCTION INTEGER-OF-BOOLEAN (bit (1:6))`.
-                // §2023:8.4.3.3.4 GR6 preserves the category, so a ref-modified boolean item is class boolean and the
-                // example is admitted.
-                [new("INTEGER-OF-BOOLEAN")] = Uniform(ArgClass.Boolean, "§2023:15.45.3 AR1"),            // shall be of class boolean
+            // ── §2023:15.32–15.44, the fourth review batch ────────────────────────────────────
+            // Each row is the function's OWN §15.x.3 argument rule, read and mechanically cited. Six of the
+            // thirteen functions the batch adjudicated are NOT here, and the omissions are the point:
+            //   · FIND-STRING and the four FORMATTED-* functions take MIXED argument classes (an alphanumeric or
+            //     national format string plus integer operands), and this table carries ONE kind for the whole
+            //     function. A row would screen every position by the first one's class and reject legal source.
+            //     That needs a per-POSITION schema, not an entry — it is a design change.
+            //   · HIGHEST-ALGEBRAIC is the sharper omission: §2023:15.43.3 AR1 admits "a data item of category numeric
+            //     OR NUMERIC-EDITED", and §2023:8.5.2.1 Table 2 puts numeric-edited under class ALPHANUMERIC when its
+            //     usage is display — so an Numeric row would REJECT an argument the standard admits. That is exactly
+            //     the trap of asserting an unaudited kind, so it stays
+            //     unscreened until a kind exists that can say "category numeric or numeric-edited".
+            IntrinsicFunction.Exp => Uniform(ArgClass.Numeric, "§2023:15.34.3 AR1"),                           // shall be of class numeric
+            IntrinsicFunction.Exp10 => Uniform(ArgClass.Numeric, "§2023:15.35.3 AR1"),                         // shall be of class numeric
+            IntrinsicFunction.FractionPart => Uniform(ArgClass.Numeric, "§2023:15.42.3 AR1"),                 // shall be of the class numeric
+            IntrinsicFunction.Integer => Uniform(ArgClass.Numeric, "§2023:15.44.3 AR1"),                       // shall be of class numeric
+            // ⚠ PARTIAL by construction: §2023:15.36.3 AR1 is "an integer GREATER THAN OR EQUAL TO ZERO". The Integer kind
+            // screens the CLASS half (§2023:15.3 type 6); the VALUE half is a run-time property this compile-time
+            // screen cannot see, so FACTORIAL(-1) still passes here and is EC-ARGUMENT-FUNCTION's business.
+            IntrinsicFunction.Factorial => Uniform(ArgClass.Integer, "§2023:15.36.3 AR1"),                     // shall be an integer (>= 0 is a value rule)
+            // Zero-argument functions: the general format admits no argument at all, so any argument is an arity
+            // error (COBOL1504) before class screening is reached. Recorded so the review can close the row.
+            IntrinsicFunction.ExceptionStatement => Uniform(ArgClass.None, "§2023:15.32.2 — no arguments"),
+            IntrinsicFunction.ExceptionStatus => Uniform(ArgClass.None, "§2023:15.33.2 — no arguments"),
 
-                // ── eight functions whose §15.x.3 rule no code consulted ────────────────────────
-                // Each read at its own clause and `cite.py --check`ed. MEAN/MEDIAN/MIDRANGE are VARIADIC and their
-                // rule names argument-1 only, which is the tail form: "argument-1 shall be of class numeric" governs
-                // every occurrence of the repeated argument, so Uniform is the rule's own shape, not a widening.
-                [new("MEAN")] = Uniform(ArgClass.Numeric, "§2023:15.60.3 AR1"),                          // shall be of class numeric
-                [new("MEDIAN")] = Uniform(ArgClass.Numeric, "§2023:15.61.3 AR1"),                        // shall be of class numeric
-                [new("MIDRANGE")] = Uniform(ArgClass.Numeric, "§2023:15.62.3 AR1"),                      // shall be of class numeric
-                [new("MOD")] = Uniform(ArgClass.Integer, "§2023:15.64.3 AR1"),                           // argument-1 and argument-2 integers
+            // ── §2023:15.45–15.57, the fifth review batch ─────────────────────────────────────
+            // Every rule below was read at its own clause and `cite.py --check`ed. These would be
+            // "entirely unscreened" without a row: CheckArgumentClasses returns at its TryGetValue guard for
+            // any function absent from this table, so §2023:15.49.3 AR1 was enforced NOWHERE while the adjacent INTEGER
+            // and FRACTION-PART — whose rule text is the same sentence — were enforced. That asymmetry is what
+            // "the table grows as the review adjudicates each clause" looks like from inside.
+            IntrinsicFunction.IntegerOfDate => Uniform(ArgClass.Integer, "§2023:15.46.3 AR1"),               // an integer of the form YYYYMMDD
+            IntrinsicFunction.IntegerOfDay => Uniform(ArgClass.Integer, "§2023:15.47.3 AR1"),                // an integer of the form YYYYDDD
+            IntrinsicFunction.IntegerPart => Uniform(ArgClass.Numeric, "§2023:15.49.3 AR1"),                  // shall be of class numeric
+            IntrinsicFunction.Log => Uniform(ArgClass.Numeric, "§2023:15.55.3 AR1"),                           // shall be of class numeric
+            IntrinsicFunction.Log10 => Uniform(ArgClass.Numeric, "§2023:15.56.3 AR1"),                         // shall be of class numeric
+            // ⚠ PARTIAL, exactly like REVERSE (`AR-15.78.3-1`): §2023:15.57.3 AR1 / §2023:15.97.3 AR1 are ONE sentence with
+            // TWO halves — "of class alphabetic, alphanumeric, or national" AND "at least one character position
+            // in length". This screens the class half only. Half a rule enforced is PARTIAL, never CONFORMS.
+            // …and now the width half too: "shall be at least one character position in length".
+            IntrinsicFunction.LowerCase => Uniform(ArgClass.AlphabeticAlphanumericOrNational, "§2023:15.57.3 AR1").WithTailPredicate(ArgPredicate.MinWidth(1, "§2023:15.57.3 AR1")),
+            IntrinsicFunction.UpperCase => Uniform(ArgClass.AlphabeticAlphanumericOrNational, "§2023:15.97.3 AR1").WithTailPredicate(ArgPredicate.MinWidth(1, "§2023:15.97.3 AR1")),
+            // §2023:15.48.3 AR1 makes argument-1 a national or alphanumeric LITERAL (its literal-ness is the existing
+            // COBOL1517 arm, its CONTENT the COBOL1631 format screen); r3 makes argument-2 "a data item of
+            // the same type as argument-1". Both positions are therefore in the string family, so one kind serves
+            // both — the same shape SECONDS-FROM-FORMATTED-TIME already uses.
+            // ⚠ RESIDUE: r3 is a CROSS-ARGUMENT rule ("the SAME type as argument-1"), which a per-position screen
+            // cannot express — the sibling of `AR-15.79.3-3`. This closes the class half, which is the half that
+            // was silently accepting a class-numeric argument-2; the cross-argument half stays PARTIAL.
+            // …r3's cross-argument half now rides MatchArgument1 (the class reading of "the same type as
+            // argument-1"), and its "shall be a DATA ITEM" half the DataItemOnly predicate (an arm in
+            // BindIntrinsicCore that admitted a field operand ONLY would refuse the function-identifier that
+            // §2023:8.4.3.2.4 GR1 makes a temporary data item).
+            IntrinsicFunction.IntegerOfFormattedDate => Schema("§2023:15.48.3 AR1/AR3", [ArgClass.AlphanumericOrNational, ArgClass.AlphanumericOrNational],
+                cross: CrossArgRule.MatchArgument1, crossClause: "§2023:15.48.3 AR3")
+                .WithPredicate(1, ArgPredicate.DataItemOnly("§2023:15.48.3 AR3")),
+            // ⛔ THE ONE THAT DEPENDS ON THE REF-MOD CLASS RULE. §2023:15.45.3 AR1 is "Argument-1 shall be of class BOOLEAN" — the only
+            // rule in the catalogue that names that class, and `Admissible` needs an arm able to say it. It is
+            // listed last because it depends on the ref-mod rule: a reference-modified operand typed class
+            // ALPHANUMERIC on the authority of a clause that does not exist would make this screen
+            // reject the standard's OWN Annex D worked example, `FUNCTION INTEGER-OF-BOOLEAN (bit (1:6))`.
+            // §2023:8.4.3.3.4 GR6 preserves the category, so a ref-modified boolean item is class boolean and the
+            // example is admitted.
+            IntrinsicFunction.IntegerOfBoolean => Uniform(ArgClass.Boolean, "§2023:15.45.3 AR1"),            // shall be of class boolean
 
-                // ── the CROSS-ARGUMENT rule, which no per-position screen could express ─────────
-                // §2023:15.59.3 / §2023:15.63.3 AR1 is the NEGATIVE class list (Polymorphic); r2 is the list-wide agreement. Both halves
-                // fire: `FUNCTION MAX(1 "A")` would be accepted if every argument passed its own position's
-                // check while the LIST was illegal.
-                // ⚠ RESIDUE, recorded rather than silently dropped: r1's "nor shall it be a strongly-typed group
-                // item" and r3's "argument-1 shall not be a zero-length literal" are not class constraints, so this
-                // row does not enforce them. Half a rule enforced is PARTIAL, never CONFORMS.
-                // …and r1's strongly-typed-group leg is now the NotStrongGroup predicate; the zero-length
-                // literal leg was already NoZeroLengthClause. Both halves of both sentences fire.
-                [new("MAX")] = Uniform(ArgClass.Polymorphic, "§2023:15.59.3 AR1", CrossArgRule.AllSameClass, "§2023:15.59.3 AR2", "§2023:15.59.3 AR3")
-                    .WithTailPredicate(ArgPredicate.NotStrongGroup("§2023:15.59.3 AR1")),
-                [new("MIN")] = Uniform(ArgClass.Polymorphic, "§2023:15.63.3 AR1", CrossArgRule.AllSameClass, "§2023:15.63.3 AR2", "§2023:15.63.3 AR3")
-                    .WithTailPredicate(ArgPredicate.NotStrongGroup("§2023:15.63.3 AR1")),
+            // ── eight functions whose §15.x.3 rule no code consulted ────────────────────────
+            // Each read at its own clause and `cite.py --check`ed. MEAN/MEDIAN/MIDRANGE are VARIADIC and their
+            // rule names argument-1 only, which is the tail form: "argument-1 shall be of class numeric" governs
+            // every occurrence of the repeated argument, so Uniform is the rule's own shape, not a widening.
+            IntrinsicFunction.Mean => Uniform(ArgClass.Numeric, "§2023:15.60.3 AR1"),                          // shall be of class numeric
+            IntrinsicFunction.Median => Uniform(ArgClass.Numeric, "§2023:15.61.3 AR1"),                        // shall be of class numeric
+            IntrinsicFunction.Midrange => Uniform(ArgClass.Numeric, "§2023:15.62.3 AR1"),                      // shall be of class numeric
+            IntrinsicFunction.Mod => Uniform(ArgClass.Integer, "§2023:15.64.3 AR1"),                           // argument-1 and argument-2 integers
 
-                // ── the MIXED-CLASS functions, which are why the schema exists ──────────────────
-                // §2023:15.68.3 AR1 makes argument-1 "of category alphanumeric or national"; r2 makes argument-2 "of the
-                // same class as argument-1" — a cross-argument rule, so the currency string cannot be national while
-                // the subject is alphanumeric. ⚠ The screen runs BEFORE the §2023:15.68.3 AR3 default-currency injection,
-                // deliberately: that operand is compiler-supplied, not written by the user, and screening it would
-                // report a class disagreement on source that contains no argument-2 at all.
-                [new("NUMVAL-C")] = Schema("§2023:15.68.3 AR1/AR2", [ArgClass.AlphanumericOrNational, ArgClass.AlphanumericOrNational], cross: CrossArgRule.MatchArgument1,
-                    crossClause: "§2023:15.68.3 AR2")
-                    .WithPredicate(0, ArgPredicate.CharacterCategory("§2023:15.68.3 AR1")),
-                // §2023:15.37.3 — r1: argument-1 of class alphabetic, alphanumeric, or national; r2: argument-2 in the
-                // SAME family as argument-1; r3: "argument-3 shall be an integer data item or integer literal".
-                // ⛔ THIS ROW IS THE WHOLE ARGUMENT FOR THE SCHEMA. Under one-kind-per-function it would have
-                // screened argument-3 as a string and REJECTED the legal `FUNCTION FIND-STRING(a b 2)`.
-                // …r3 is NARROWER than §2023:15.3 type 6 — "an integer DATA ITEM or integer LITERAL" — so argument-3 also
-                // carries the operand-shape predicate: an arithmetic expression is barred outright; a nested
-                // integer function-identifier is a data item (§2023:8.4.3.2.4 GR1) and is admitted.
-                [new("FIND-STRING")] = Schema("§2023:15.37.3 AR1/AR2/AR3", [ArgClass.AlphabeticAlphanumericOrNational, ArgClass.AlphabeticAlphanumericOrNational, ArgClass.Integer],
-                    cross: CrossArgRule.MatchArgument1, crossClause: "§2023:15.37.3 AR2")
-                    .WithPredicate(2, ArgPredicate.IntegerDataItemOrLiteralOnly("§2023:15.37.3 AR3")),
-                // §2023:15.85.3 — STANDARD-COMPARE. r1/r2: argument-1 and argument-2 "shall be of class
-                // alphabetic, alphanumeric, or national"; r3 says they "may be of different classes", so there is
-                // deliberately NO cross-argument rule here — adding MatchArgument1 by analogy with TRIM would reject
-                // the exact case r3 permits. r4 prohibits a zero-length LITERAL on both, and r6 makes the ordering
-                // LEVEL a positive nonzero integer — the value half is BindStandardCompare's (a class kind cannot say
-                // "positive nonzero"), the class half is argument-4's Integer.
-                // ⚠ THE POSITIONS ARE WRITTEN ONES, A NAME INCLUDED: §2023:15.85.2's ordering-name-1 sits between
-                // argument-2 and argument-4 (Table 21 numbers it argument-3, "Ord3"), and it is a NAME (§2023:15.3 argument type 12;
-                // §2023:15.85.3 AR5) that BindStandardCompare consumes, so it is no operand: ArgSchema.At counts operands past it and
-                // screens argument-4 by its Integer rule, while a parse-tree walk asks ArgSchema.WrittenAt.
-                [new("STANDARD-COMPARE")] = Schema("§2023:15.85.3 AR1/AR2/AR6", [ArgClass.AlphabeticAlphanumericOrNational, ArgClass.AlphabeticAlphanumericOrNational, ArgClass.OrderingName, ArgClass.Integer])
-                    .WithNoZeroLength("§2023:15.85.3 AR4", 0, 1),
-                // The LOCALE functions: the trailing locale-name-1 is a NAME (ArgClass.LocaleName — §2023:15.51.3 AR4,
-                // §2023:15.52.3 AR3, §2023:15.53.3 AR4, §2023:15.54.3 AR2) that IntrinsicBinder.BindLocaleFunction consumes; ArgSchema.At
-                // screens the operands before it.
-                // §2023:15.51.3 AR1/r2 (class alphabetic/alphanumeric/national, r3 the two may differ — no cross rule);
-                // §2023:15.52.3 AR1 "class alphanumeric or national and shall be 8 character positions in length";
-                // §2023:15.53.3 AR1 "… 6 character positions in length"; §2023:15.54.3 AR1 "a numeric value in standard numeric time
-                // form" — Numeric, not Integer (a fractional seconds value is legal; its RANGE is the runtime's screen).
-                [new("LOCALE-COMPARE")] = Schema("§2023:15.51.3 AR1/AR2", [ArgClass.AlphabeticAlphanumericOrNational, ArgClass.AlphabeticAlphanumericOrNational, ArgClass.LocaleName]),
-                [new("LOCALE-DATE")] = Schema("§2023:15.52.3 AR1", [ArgClass.AlphanumericOrNational, ArgClass.LocaleName]).WithPredicate(0, ArgPredicate.ExactWidth(8, "§2023:15.52.3 AR1")),
-                [new("LOCALE-TIME")] = Schema("§2023:15.53.3 AR1", [ArgClass.AlphanumericOrNational, ArgClass.LocaleName]).WithPredicate(0, ArgPredicate.ExactWidth(6, "§2023:15.53.3 AR1")),
-                [new("LOCALE-TIME-FROM-SECONDS")] = Schema("§2023:15.54.3 AR1", [ArgClass.Numeric, ArgClass.LocaleName]),
-                // The FORMATTED-* family (§2023:15.38–15.41): argument-1 is "a national or alphanumeric literal" (its
-                // LITERAL-ness is the existing COBOL1517 arm, its CONTENT the format screen); the remaining
-                // positions are date/time VALUES — integer date form (§2023:15.39.3 AR3, §2023:15.40.3 AR3), standard numeric
-                // time form (§2023:15.40.3 AR4, §2023:15.41.3 AR3), and the integer UTC offset (§2023:15.40.3 AR5, §2023:15.41.3 AR4).
-                // ⚠ Standard numeric time form is Numeric, not Integer: §2023:15.3.3 admits a fractional-seconds representation,
-                // so screening it as an integer would reject a legal fractional time.
-                [new("FORMATTED-CURRENT-DATE")] = Schema("§2023:15.38.3 AR1", [ArgClass.AlphanumericOrNational]),
-                [new("FORMATTED-DATE")] = Schema("§2023:15.39.3 AR1/AR3", [ArgClass.AlphanumericOrNational, ArgClass.Integer]),
-                [new("FORMATTED-DATETIME")] = Schema("§2023:15.40.3 AR1/AR3/AR4/AR5", [ArgClass.AlphanumericOrNational, ArgClass.Integer, ArgClass.Numeric, ArgClass.Integer]),
-                [new("FORMATTED-TIME")] = Schema("§2023:15.41.3 AR1/AR3/AR4", [ArgClass.AlphanumericOrNational, ArgClass.Numeric, ArgClass.Integer]),
+            // ── the CROSS-ARGUMENT rule, which no per-position screen could express ─────────
+            // §2023:15.59.3 / §2023:15.63.3 AR1 is the NEGATIVE class list (Polymorphic); r2 is the list-wide agreement. Both halves
+            // fire: `FUNCTION MAX(1 "A")` would be accepted if every argument passed its own position's
+            // check while the LIST was illegal.
+            // ⚠ RESIDUE, recorded rather than silently dropped: r1's "nor shall it be a strongly-typed group
+            // item" and r3's "argument-1 shall not be a zero-length literal" are not class constraints, so this
+            // row does not enforce them. Half a rule enforced is PARTIAL, never CONFORMS.
+            // …and r1's strongly-typed-group leg is now the NotStrongGroup predicate; the zero-length
+            // literal leg was already NoZeroLengthClause. Both halves of both sentences fire.
+            IntrinsicFunction.Max => Uniform(ArgClass.Polymorphic, "§2023:15.59.3 AR1", CrossArgRule.AllSameClass, "§2023:15.59.3 AR2", "§2023:15.59.3 AR3")
+                .WithTailPredicate(ArgPredicate.NotStrongGroup("§2023:15.59.3 AR1")),
+            IntrinsicFunction.Min => Uniform(ArgClass.Polymorphic, "§2023:15.63.3 AR1", CrossArgRule.AllSameClass, "§2023:15.63.3 AR2", "§2023:15.63.3 AR3")
+                .WithTailPredicate(ArgPredicate.NotStrongGroup("§2023:15.63.3 AR1")),
 
-                // ── the ABSENT rows. Every catalogued function now has a row here or a reason in
-                //    DeliberatelyUnscreened, and IntrinsicArgumentClassDriftTests.EveryCataloguedFunction_HasARow
-                //    holds it — the "no row, so CheckArgumentClasses returns at the TryGetValue guard" class of gap
-                //    dies structurally. Each clause read at its own section and `cite.py --check`ed.
-                // The date family — §2023:15.6 Table 21 types every argument Int (§2023:15.3 type 6):
-                [new("DATE-OF-INTEGER")] = Uniform(ArgClass.Integer, "§2023:15.22.3 AR1"),               // a value in integer date form
-                [new("DAY-OF-INTEGER")] = Uniform(ArgClass.Integer, "§2023:15.24.3 AR1"),                // a value in integer date form
-                [new("DATE-TO-YYYYMMDD")] = Schema("§2023:15.23.3 AR1/AR2/AR4", [ArgClass.Integer, ArgClass.Integer, ArgClass.Integer]),   // positive integer < 1000000; integer; integer 1600<x<10000
-                [new("DAY-TO-YYYYDDD")] = Schema("§2023:15.25.3 AR1/AR2/AR4", [ArgClass.Integer, ArgClass.Integer, ArgClass.Integer]),     // positive integer < 100000; integer; integer 1600<x<10000
-                [new("YEAR-TO-YYYY")] = Schema("§2023:15.100.3 AR1/AR2/AR4", [ArgClass.Integer, ArgClass.Integer, ArgClass.Integer]),      // nonnegative integer < 100; integer; integer 1600<x<10000
-                [new("TEST-DATE-YYYYMMDD")] = Uniform(ArgClass.Integer, "§2023:15.90.3 AR1"),            // shall be an integer
-                [new("TEST-DAY-YYYYDDD")] = Uniform(ArgClass.Integer, "§2023:15.91.3 AR1"),              // shall be an integer
-                // The NUMVAL family — argument-1 "an alphanumeric or national literal or … data item":
-                // ⛔ CATEGORY vs CLASS, ROW BY ROW. §2023:15.67.3 AR1 / §2023:15.69.3 AR1 say "an alphanumeric or
-                // national … data item" and §2023:15.68.3 AR1 says "of category alphanumeric or national": the CATEGORY
-                // column (§2023:8.5.2.1's closing sentence; §2023:8.5.2.3 GR4 / §2023:8.5.2.10 GR4 name the data item by category), so
-                // the edited categories are out — the CharacterCategory predicate. §2023:15.93.3 AR1 and §2023:15.95.3 AR1 say "a
-                // data item of CLASS alphanumeric or national", which Table 2 gives numeric-edited (display), so the
-                // two TEST- twins of the class-worded kind carry NO predicate; the golden
-                // `l1_test_numval_f_class_screen` pins that admission.
-                [new("NUMVAL")] = Uniform(ArgClass.AlphanumericOrNational, "§2023:15.67.3 AR1").WithTailPredicate(ArgPredicate.CharacterCategory("§2023:15.67.3 AR1")),
-                [new("NUMVAL-F")] = Uniform(ArgClass.AlphanumericOrNational, "§2023:15.69.3 AR1").WithTailPredicate(ArgPredicate.CharacterCategory("§2023:15.69.3 AR1")),
-                [new("TEST-NUMVAL")] = Uniform(ArgClass.AlphanumericOrNational, "§2023:15.93.3 AR1"),
-                [new("TEST-NUMVAL-F")] = Uniform(ArgClass.AlphanumericOrNational, "§2023:15.95.3 AR1"),
-                // §2023:15.94.3 AR1 imports §2023:15.68's argument rules whole — the NUMVAL-C row's shape, verbatim — and §2014:15.87.2 AR1
-                // the same for NUMVAL-C's 15.63. ⛔ The 2002 text states its own, narrower rules: §2002:15.76.2 AR1 "Argument-1
-                // shall be of CLASS alphanumeric or national" (the edited categories are class alphanumeric, so no category predicate) and AR2
-                // "argument-2 ... of the same class as argument-1" (the cross rule), hence the predicate starts at 2014.
-                [new("TEST-NUMVAL-C")] = Schema("§2023:15.94.3 AR1 → §2023:15.68.3 AR1/AR2", [ArgClass.AlphanumericOrNational, ArgClass.AlphanumericOrNational], cross: CrossArgRule.MatchArgument1,
-                    crossClause: "§2023:15.68.3 AR2 (via §2023:15.94.3 AR1)")
-                    .WithPredicate(0, ArgPredicate.CharacterCategory("§2023:15.94.3 AR1 → §2023:15.68.3 AR1", since: 2014)),
-                // The statistical trio — "Argument-1 shall be of class numeric" (variadic tail form):
-                [new("STANDARD-DEVIATION")] = Uniform(ArgClass.Numeric, "§2023:15.86.3 AR1"),
-                [new("SUM")] = Uniform(ArgClass.Numeric, "§2023:15.88.3 AR1"),
-                [new("VARIANCE")] = Uniform(ArgClass.Numeric, "§2023:15.98.3 AR1"),
-                // §2023:15.96.3 AR1 — argument-1 a data item of class alphabetic/alphanumeric/national; r2 — argument-2 "a
-                // single character" of the SAME family as argument-1 (the width predicate + the cross rule).
-                // ⛔ ARGUMENT-2 REPEATS, so it needs a TAIL. §2023:15.96.2 prints `[ argument-2 ] …` and
-                // the catalog row is Variadic 1..∞, but this schema declared only TWO positions with no `tail:`, so
-                // ArgSchema.At returned null for every position past the second and MatchedPositions stopped at the
-                // declared ones: `FUNCTION TRIM(X "A" "BC")` was class-unscreened, width-unscreened AND
-                // cross-unscreened, and the runtime silently kept 'B'. r2 governs EVERY argument-2 identically —
-                // it is one sentence about "argument-2", not about the first one — so the tail carries the same
-                // kind, the same ExactWidth(1) and (through MatchedPositions' tail arm) the same cross rule.
-                [new("TRIM")] = Schema("§2023:15.96.3 AR1/AR2", [ArgClass.AlphabeticAlphanumericOrNational, ArgClass.AlphabeticAlphanumericOrNational], tail: ArgClass.AlphabeticAlphanumericOrNational,
-                    cross: CrossArgRule.MatchArgument1, crossClause: "§2023:15.96.3 AR2")
-                    // AR1's "shall be a DATA ITEM" (§2014:15.89.2 AR1 too) is narrower than its class-worded siblings, which
-                    // admit any argument of the class: a literal or figurative constant is refused; a nested function-identifier
-                    // is a temporary data item (§2023:8.4.3.2.4 GR1) and is admitted.
-                    .WithPredicate(0, ArgPredicate.DataItemOnly("§2023:15.96.3 AR1"))
-                    .WithPredicate(1, ArgPredicate.ExactWidth(1, "§2023:15.96.3 AR2"))
-                    .WithTailPredicate(ArgPredicate.ExactWidth(1, "§2023:15.96.3 AR2")),
-                // §2023:15.87.3 AR1 — argument-1 class alphabetic/alphanumeric/national or a string literal; r2 — every
-                // argument-2/argument-3 pair in argument-1's family (the variadic pairs are the tail); r3 — neither
-                // argument-1 nor argument-2 of zero LENGTH: argument-1's half is the MinWidth predicate here, and
-                // EVERY pair's argument-2 (the odd tail positions, which one tail kind cannot single out) is
-                // BindSubstitute's own walk.
-                [new("SUBSTITUTE")] = Schema("§2023:15.87.3 AR1/AR2", [ArgClass.AlphabeticAlphanumericOrNational, ArgClass.AlphabeticAlphanumericOrNational, ArgClass.AlphabeticAlphanumericOrNational], tail: ArgClass.AlphabeticAlphanumericOrNational,
-                    cross: CrossArgRule.MatchArgument1, crossClause: "§2023:15.87.3 AR2")
-                    .WithPredicate(0, ArgPredicate.MinWidth(1, "§2023:15.87.3 AR3")),
-                // §2023:15.92.3 AR1/r2 — a format LITERAL (the COBOL1517 arm) and argument-2 "of the same type as
-                // argument-1" (the class reading, MatchArgument1).
-                [new("TEST-FORMATTED-DATETIME")] = Schema("§2023:15.92.3 AR1/AR2", [ArgClass.AlphanumericOrNational, ArgClass.AlphanumericOrNational], cross: CrossArgRule.MatchArgument1,
-                    crossClause: "§2023:15.92.3 AR2"),
-                // §2023:15.18.3 AR1 — CONCAT admits "class alphabetic, alphanumeric, boolean, numeric or national" (the
-                // Concat kind: everything but index/object/pointer); r2's usage agreement and r3's usage-display +
-                // unsigned-integer conditions are the StaticUsageOf-axis screen in IntrinsicBinder.CheckConcatArgs.
-                // r1 also says argument-1 and argument-2 "shall be data items or literals": every CONCAT argument is one or the other, so
-                // the shape predicate rides the tail. A parenthesized item or literal is an arithmetic expression (§2023:8.8.1.1) and so
-                // neither, although the class kind admits class numeric.
-                [new("CONCAT")] = Uniform(ArgClass.Concat, "§2023:15.18.3 AR1").WithTailPredicate(ArgPredicate.DataItemOrLiteralOnly("§2023:15.18.3 AR1")),
-                // Zero-argument functions — present so the drift test can hold this table and the catalog in
-                // agreement (the general format admits no argument; any argument is an arity error first).
-                [new("CURRENT-DATE")] = Uniform(ArgClass.None, "§2023:15.21.2 — no arguments"),
-                [new("E")] = Uniform(ArgClass.None, "§2023:15.27.2 — no arguments"),
-                [new("EXCEPTION-LOCATION")] = Uniform(ArgClass.None, "§2023:15.30.2 — no arguments"),
-                [new("EXCEPTION-LOCATION-N")] = Uniform(ArgClass.None, "§2023:15.31.2 — no arguments"),
-                [new("SECONDS-PAST-MIDNIGHT")] = Uniform(ArgClass.None, "§2023:15.80.2 — no arguments"),
-                [new("WHEN-COMPILED")] = Uniform(ArgClass.None, "§2023:15.99.2 — no arguments"),
-            };
+            // ── the MIXED-CLASS functions, which are why the schema exists ──────────────────
+            // §2023:15.68.3 AR1 makes argument-1 "of category alphanumeric or national"; r2 makes argument-2 "of the
+            // same class as argument-1" — a cross-argument rule, so the currency string cannot be national while
+            // the subject is alphanumeric. ⚠ The screen runs BEFORE the §2023:15.68.3 AR3 default-currency injection,
+            // deliberately: that operand is compiler-supplied, not written by the user, and screening it would
+            // report a class disagreement on source that contains no argument-2 at all.
+            IntrinsicFunction.NumvalC => Schema("§2023:15.68.3 AR1/AR2", [ArgClass.AlphanumericOrNational, ArgClass.AlphanumericOrNational], cross: CrossArgRule.MatchArgument1,
+                crossClause: "§2023:15.68.3 AR2")
+                .WithPredicate(0, ArgPredicate.CharacterCategory("§2023:15.68.3 AR1")),
+            // §2023:15.37.3 — r1: argument-1 of class alphabetic, alphanumeric, or national; r2: argument-2 in the
+            // SAME family as argument-1; r3: "argument-3 shall be an integer data item or integer literal".
+            // ⛔ THIS ROW IS THE WHOLE ARGUMENT FOR THE SCHEMA. Under one-kind-per-function it would have
+            // screened argument-3 as a string and REJECTED the legal `FUNCTION FIND-STRING(a b 2)`.
+            // …r3 is NARROWER than §2023:15.3 type 6 — "an integer DATA ITEM or integer LITERAL" — so argument-3 also
+            // carries the operand-shape predicate: an arithmetic expression is barred outright; a nested
+            // integer function-identifier is a data item (§2023:8.4.3.2.4 GR1) and is admitted.
+            IntrinsicFunction.FindString => Schema("§2023:15.37.3 AR1/AR2/AR3", [ArgClass.AlphabeticAlphanumericOrNational, ArgClass.AlphabeticAlphanumericOrNational, ArgClass.Integer],
+                cross: CrossArgRule.MatchArgument1, crossClause: "§2023:15.37.3 AR2")
+                .WithPredicate(2, ArgPredicate.IntegerDataItemOrLiteralOnly("§2023:15.37.3 AR3")),
+            // §2023:15.85.3 — STANDARD-COMPARE. r1/r2: argument-1 and argument-2 "shall be of class
+            // alphabetic, alphanumeric, or national"; r3 says they "may be of different classes", so there is
+            // deliberately NO cross-argument rule here — adding MatchArgument1 by analogy with TRIM would reject
+            // the exact case r3 permits. r4 prohibits a zero-length LITERAL on both, and r6 makes the ordering
+            // LEVEL a positive nonzero integer — the value half is BindStandardCompare's (a class kind cannot say
+            // "positive nonzero"), the class half is argument-4's Integer.
+            // ⚠ THE POSITIONS ARE WRITTEN ONES, A NAME INCLUDED: §2023:15.85.2's ordering-name-1 sits between
+            // argument-2 and argument-4 (Table 21 numbers it argument-3, "Ord3"), and it is a NAME (§2023:15.3 argument type 12;
+            // §2023:15.85.3 AR5) that BindStandardCompare consumes, so it is no operand: ArgSchema.At counts operands past it and
+            // screens argument-4 by its Integer rule, while a parse-tree walk asks ArgSchema.WrittenAt.
+            IntrinsicFunction.StandardCompare => Schema("§2023:15.85.3 AR1/AR2/AR6", [ArgClass.AlphabeticAlphanumericOrNational, ArgClass.AlphabeticAlphanumericOrNational, ArgClass.OrderingName, ArgClass.Integer])
+                .WithNoZeroLength("§2023:15.85.3 AR4", 0, 1),
+            // The LOCALE functions: the trailing locale-name-1 is a NAME (ArgClass.LocaleName — §2023:15.51.3 AR4,
+            // §2023:15.52.3 AR3, §2023:15.53.3 AR4, §2023:15.54.3 AR2) that IntrinsicBinder.BindLocaleFunction consumes; ArgSchema.At
+            // screens the operands before it.
+            // §2023:15.51.3 AR1/r2 (class alphabetic/alphanumeric/national, r3 the two may differ — no cross rule);
+            // §2023:15.52.3 AR1 "class alphanumeric or national and shall be 8 character positions in length";
+            // §2023:15.53.3 AR1 "… 6 character positions in length"; §2023:15.54.3 AR1 "a numeric value in standard numeric time
+            // form" — Numeric, not Integer (a fractional seconds value is legal; its RANGE is the runtime's screen).
+            IntrinsicFunction.LocaleCompare => Schema("§2023:15.51.3 AR1/AR2", [ArgClass.AlphabeticAlphanumericOrNational, ArgClass.AlphabeticAlphanumericOrNational, ArgClass.LocaleName]),
+            IntrinsicFunction.LocaleDate => Schema("§2023:15.52.3 AR1", [ArgClass.AlphanumericOrNational, ArgClass.LocaleName]).WithPredicate(0, ArgPredicate.ExactWidth(8, "§2023:15.52.3 AR1")),
+            IntrinsicFunction.LocaleTime => Schema("§2023:15.53.3 AR1", [ArgClass.AlphanumericOrNational, ArgClass.LocaleName]).WithPredicate(0, ArgPredicate.ExactWidth(6, "§2023:15.53.3 AR1")),
+            IntrinsicFunction.LocaleTimeFromSeconds => Schema("§2023:15.54.3 AR1", [ArgClass.Numeric, ArgClass.LocaleName]),
+            // The FORMATTED-* family (§2023:15.38–15.41): argument-1 is "a national or alphanumeric literal" (its
+            // LITERAL-ness is the existing COBOL1517 arm, its CONTENT the format screen); the remaining
+            // positions are date/time VALUES — integer date form (§2023:15.39.3 AR3, §2023:15.40.3 AR3), standard numeric
+            // time form (§2023:15.40.3 AR4, §2023:15.41.3 AR3), and the integer UTC offset (§2023:15.40.3 AR5, §2023:15.41.3 AR4).
+            // ⚠ Standard numeric time form is Numeric, not Integer: §2023:15.3.3 admits a fractional-seconds representation,
+            // so screening it as an integer would reject a legal fractional time.
+            IntrinsicFunction.FormattedCurrentDate => Schema("§2023:15.38.3 AR1", [ArgClass.AlphanumericOrNational]),
+            IntrinsicFunction.FormattedDate => Schema("§2023:15.39.3 AR1/AR3", [ArgClass.AlphanumericOrNational, ArgClass.Integer]),
+            IntrinsicFunction.FormattedDatetime => Schema("§2023:15.40.3 AR1/AR3/AR4/AR5", [ArgClass.AlphanumericOrNational, ArgClass.Integer, ArgClass.Numeric, ArgClass.Integer]),
+            IntrinsicFunction.FormattedTime => Schema("§2023:15.41.3 AR1/AR3/AR4", [ArgClass.AlphanumericOrNational, ArgClass.Numeric, ArgClass.Integer]),
 
-        public static readonly IReadOnlyDictionary<StandardWord, string> DeliberatelyUnscreened =
-            new Dictionary<StandardWord, string>
-            {
-                [new("BYTE-LENGTH")] = "§2023:15.14.3 r1 admits an argument of ANY class or category",
-                [new("CONVERT")] = "§2023:15.19.3 keys the admissible argument-1 on the source-format KEYWORD, an axis this "
-                    + "ordinal table cannot express; enforced IN FULL at bind by BindConvert's own positional walk "
-                    + "plus its r4/r5/r6/r7 screens over StaticUsageOf. The value halves (r4's digit validity, "
-                    + "r5/r6 membership of the coded set) are the runtime screens' territory",
-                // HIGHEST-ALGEBRAIC / LOWEST-ALGEBRAIC / SMALLEST-ALGEBRAIC left this table for a Verified row whose position is
-                // ArgClass.NumericDataItem: BindAlgebraicFold still owns the rule in full, and the declared
-                // position is what the FLAG-NATIVE-ARITHMETIC pass asks.
-                // The remaining catalogued functions, each owned by a bespoke arm or a documented posture:
-                [new("LENGTH")] = "§2023:15.50.3 r1 admits an alphanumeric/national/boolean literal, a data item of ANY class or category, a based entry, or a type-name — nothing a class screen could reject; BindLengthFamily owns it",
-                [new("DISPLAY-OF")] = "§2023:15.26.3 r1/r2 (national argument-1; a one-character alphabetic/alphanumeric argument-2) are enforced by CheckRepertoireArgs, a static width included; a width only the run knows is CobolIntrinsics.DisplayOf's",
-                [new("NATIONAL-OF")] = "§2023:15.66.3 r1/r2/r3 (alphabetic/alphanumeric argument-1; a one-character national argument-2; no zero-length literal) are enforced by CheckRepertoireArgs, a static width included; a width only the run knows is CobolIntrinsics.NationalOf's",
-                [new("MODULE-NAME")] = "§2023:15.65.3 takes ONE phrase keyword (ACTIVATING/CURRENT/NESTED/STACK/TOP-LEVEL), never an operand — BindModuleName owns it, incl. r1's NESTED-in-a-nested-program rule",
-                [new("EXCEPTION-FILE")] = "§2023:15.28.3 r1 — the optional argument is a FILE-CONNECTOR NAME (a word, not an operand); BindExceptionFile resolves it against the FDs",
-                [new("EXCEPTION-FILE-N")] = "§2023:15.29.3 r1 — the optional argument is a FILE-CONNECTOR NAME (a word, not an operand); BindExceptionFile resolves it against the FDs",
-                // ⛔ THE FOUR LOCALE FUNCTIONS ARE NOT IN THIS TABLE, nor is STANDARD-COMPARE: an entry reading
-                // "rejected BY NAME before any argument is screened" is false for a Bind that is Runtime.
-                // They carry Verified schemas above.
-                // ⛔ STANDARD-COMPARE IS NOT IN THIS TABLE: its support is claimed. An entry reading
-                // "documented non-support … rejected BY NAME before any argument is screened" is false once its Bind is Runtime — and a
-                // stale UNSCREENED reason is worse than none, because EveryCataloguedFunction_HasARow is satisfied by it and the
-                // §2023:15.85.3 rules would go unenforced with a sentence explaining why that is fine. It carries a Verified schema above.
-            };
+            // ── the ABSENT rows. Every catalogued function now has a row here or a reason in
+            //    DeliberatelyUnscreened, and IntrinsicArgumentClassDriftTests.EveryCataloguedFunction_HasARow
+            //    holds it — the "no row, so CheckArgumentClasses returns at the TryGetValue guard" class of gap
+            //    dies structurally. Each clause read at its own section and `cite.py --check`ed.
+            // The date family — §2023:15.6 Table 21 types every argument Int (§2023:15.3 type 6):
+            IntrinsicFunction.DateOfInteger => Uniform(ArgClass.Integer, "§2023:15.22.3 AR1"),               // a value in integer date form
+            IntrinsicFunction.DayOfInteger => Uniform(ArgClass.Integer, "§2023:15.24.3 AR1"),                // a value in integer date form
+            IntrinsicFunction.DateToYyyymmdd => Schema("§2023:15.23.3 AR1/AR2/AR4", [ArgClass.Integer, ArgClass.Integer, ArgClass.Integer]),   // positive integer < 1000000; integer; integer 1600<x<10000
+            IntrinsicFunction.DayToYyyyddd => Schema("§2023:15.25.3 AR1/AR2/AR4", [ArgClass.Integer, ArgClass.Integer, ArgClass.Integer]),     // positive integer < 100000; integer; integer 1600<x<10000
+            IntrinsicFunction.YearToYyyy => Schema("§2023:15.100.3 AR1/AR2/AR4", [ArgClass.Integer, ArgClass.Integer, ArgClass.Integer]),      // nonnegative integer < 100; integer; integer 1600<x<10000
+            IntrinsicFunction.TestDateYyyymmdd => Uniform(ArgClass.Integer, "§2023:15.90.3 AR1"),            // shall be an integer
+            IntrinsicFunction.TestDayYyyyddd => Uniform(ArgClass.Integer, "§2023:15.91.3 AR1"),              // shall be an integer
+            // The NUMVAL family — argument-1 "an alphanumeric or national literal or … data item":
+            // ⛔ CATEGORY vs CLASS, ROW BY ROW. §2023:15.67.3 AR1 / §2023:15.69.3 AR1 say "an alphanumeric or
+            // national … data item" and §2023:15.68.3 AR1 says "of category alphanumeric or national": the CATEGORY
+            // column (§2023:8.5.2.1's closing sentence; §2023:8.5.2.3 GR4 / §2023:8.5.2.10 GR4 name the data item by category), so
+            // the edited categories are out — the CharacterCategory predicate. §2023:15.93.3 AR1 and §2023:15.95.3 AR1 say "a
+            // data item of CLASS alphanumeric or national", which Table 2 gives numeric-edited (display), so the
+            // two TEST- twins of the class-worded kind carry NO predicate; the golden
+            // `l1_test_numval_f_class_screen` pins that admission.
+            IntrinsicFunction.Numval => Uniform(ArgClass.AlphanumericOrNational, "§2023:15.67.3 AR1").WithTailPredicate(ArgPredicate.CharacterCategory("§2023:15.67.3 AR1")),
+            IntrinsicFunction.NumvalF => Uniform(ArgClass.AlphanumericOrNational, "§2023:15.69.3 AR1").WithTailPredicate(ArgPredicate.CharacterCategory("§2023:15.69.3 AR1")),
+            IntrinsicFunction.TestNumval => Uniform(ArgClass.AlphanumericOrNational, "§2023:15.93.3 AR1"),
+            IntrinsicFunction.TestNumvalF => Uniform(ArgClass.AlphanumericOrNational, "§2023:15.95.3 AR1"),
+            // §2023:15.94.3 AR1 imports §2023:15.68's argument rules whole — the NUMVAL-C row's shape, verbatim — and §2014:15.87.2 AR1
+            // the same for NUMVAL-C's 15.63. ⛔ The 2002 text states its own, narrower rules: §2002:15.76.2 AR1 "Argument-1
+            // shall be of CLASS alphanumeric or national" (the edited categories are class alphanumeric, so no category predicate) and AR2
+            // "argument-2 ... of the same class as argument-1" (the cross rule), hence the predicate starts at 2014.
+            IntrinsicFunction.TestNumvalC => Schema("§2023:15.94.3 AR1 → §2023:15.68.3 AR1/AR2", [ArgClass.AlphanumericOrNational, ArgClass.AlphanumericOrNational], cross: CrossArgRule.MatchArgument1,
+                crossClause: "§2023:15.68.3 AR2 (via §2023:15.94.3 AR1)")
+                .WithPredicate(0, ArgPredicate.CharacterCategory("§2023:15.94.3 AR1 → §2023:15.68.3 AR1", since: 2014)),
+            // The statistical trio — "Argument-1 shall be of class numeric" (variadic tail form):
+            IntrinsicFunction.StandardDeviation => Uniform(ArgClass.Numeric, "§2023:15.86.3 AR1"),
+            IntrinsicFunction.Sum => Uniform(ArgClass.Numeric, "§2023:15.88.3 AR1"),
+            IntrinsicFunction.Variance => Uniform(ArgClass.Numeric, "§2023:15.98.3 AR1"),
+            // §2023:15.96.3 AR1 — argument-1 a data item of class alphabetic/alphanumeric/national; r2 — argument-2 "a
+            // single character" of the SAME family as argument-1 (the width predicate + the cross rule).
+            // ⛔ ARGUMENT-2 REPEATS, so it needs a TAIL. §2023:15.96.2 prints `[ argument-2 ] …` and
+            // the catalog row is Variadic 1..∞, but this schema declared only TWO positions with no `tail:`, so
+            // ArgSchema.At returned null for every position past the second and MatchedPositions stopped at the
+            // declared ones: `FUNCTION TRIM(X "A" "BC")` was class-unscreened, width-unscreened AND
+            // cross-unscreened, and the runtime silently kept 'B'. r2 governs EVERY argument-2 identically —
+            // it is one sentence about "argument-2", not about the first one — so the tail carries the same
+            // kind, the same ExactWidth(1) and (through MatchedPositions' tail arm) the same cross rule.
+            IntrinsicFunction.Trim => Schema("§2023:15.96.3 AR1/AR2", [ArgClass.AlphabeticAlphanumericOrNational, ArgClass.AlphabeticAlphanumericOrNational], tail: ArgClass.AlphabeticAlphanumericOrNational,
+                cross: CrossArgRule.MatchArgument1, crossClause: "§2023:15.96.3 AR2")
+                // AR1's "shall be a DATA ITEM" (§2014:15.89.2 AR1 too) is narrower than its class-worded siblings, which
+                // admit any argument of the class: a literal or figurative constant is refused; a nested function-identifier
+                // is a temporary data item (§2023:8.4.3.2.4 GR1) and is admitted.
+                .WithPredicate(0, ArgPredicate.DataItemOnly("§2023:15.96.3 AR1"))
+                .WithPredicate(1, ArgPredicate.ExactWidth(1, "§2023:15.96.3 AR2"))
+                .WithTailPredicate(ArgPredicate.ExactWidth(1, "§2023:15.96.3 AR2")),
+            // §2023:15.87.3 AR1 — argument-1 class alphabetic/alphanumeric/national or a string literal; r2 — every
+            // argument-2/argument-3 pair in argument-1's family (the variadic pairs are the tail); r3 — neither
+            // argument-1 nor argument-2 of zero LENGTH: argument-1's half is the MinWidth predicate here, and
+            // EVERY pair's argument-2 (the odd tail positions, which one tail kind cannot single out) is
+            // BindSubstitute's own walk.
+            IntrinsicFunction.Substitute => Schema("§2023:15.87.3 AR1/AR2", [ArgClass.AlphabeticAlphanumericOrNational, ArgClass.AlphabeticAlphanumericOrNational, ArgClass.AlphabeticAlphanumericOrNational], tail: ArgClass.AlphabeticAlphanumericOrNational,
+                cross: CrossArgRule.MatchArgument1, crossClause: "§2023:15.87.3 AR2")
+                .WithPredicate(0, ArgPredicate.MinWidth(1, "§2023:15.87.3 AR3")),
+            // §2023:15.92.3 AR1/r2 — a format LITERAL (the COBOL1517 arm) and argument-2 "of the same type as
+            // argument-1" (the class reading, MatchArgument1).
+            IntrinsicFunction.TestFormattedDatetime => Schema("§2023:15.92.3 AR1/AR2", [ArgClass.AlphanumericOrNational, ArgClass.AlphanumericOrNational], cross: CrossArgRule.MatchArgument1,
+                crossClause: "§2023:15.92.3 AR2"),
+            // §2023:15.18.3 AR1 — CONCAT admits "class alphabetic, alphanumeric, boolean, numeric or national" (the
+            // Concat kind: everything but index/object/pointer); r2's usage agreement and r3's usage-display +
+            // unsigned-integer conditions are the StaticUsageOf-axis screen in IntrinsicBinder.CheckConcatArgs.
+            // r1 also says argument-1 and argument-2 "shall be data items or literals": every CONCAT argument is one or the other, so
+            // the shape predicate rides the tail. A parenthesized item or literal is an arithmetic expression (§2023:8.8.1.1) and so
+            // neither, although the class kind admits class numeric.
+            IntrinsicFunction.Concat => Uniform(ArgClass.Concat, "§2023:15.18.3 AR1").WithTailPredicate(ArgPredicate.DataItemOrLiteralOnly("§2023:15.18.3 AR1")),
+            // Zero-argument functions — present so the drift test can hold this table and the catalog in
+            // agreement (the general format admits no argument; any argument is an arity error first).
+            IntrinsicFunction.CurrentDate => Uniform(ArgClass.None, "§2023:15.21.2 — no arguments"),
+            IntrinsicFunction.E => Uniform(ArgClass.None, "§2023:15.27.2 — no arguments"),
+            IntrinsicFunction.ExceptionLocation => Uniform(ArgClass.None, "§2023:15.30.2 — no arguments"),
+            IntrinsicFunction.ExceptionLocationN => Uniform(ArgClass.None, "§2023:15.31.2 — no arguments"),
+            IntrinsicFunction.SecondsPastMidnight => Uniform(ArgClass.None, "§2023:15.80.2 — no arguments"),
+            IntrinsicFunction.WhenCompiled => Uniform(ArgClass.None, "§2023:15.99.2 — no arguments"),
+
+            // ── DELIBERATELY UNSCREENED: the argument rule was read and is no class rule.
+            IntrinsicFunction.ByteLength => Unscreened("§2023:15.14.3 r1 admits an argument of ANY class or category"),
+            IntrinsicFunction.Convert => Unscreened("§2023:15.19.3 keys the admissible argument-1 on the source-format KEYWORD, an axis this "
+                + "ordinal table cannot express; enforced IN FULL at bind by BindConvert's own positional walk "
+                + "plus its r4/r5/r6/r7 screens over StaticUsageOf. The value halves (r4's digit validity, "
+                + "r5/r6 membership of the coded set) are the runtime screens' territory"),
+            // HIGHEST-ALGEBRAIC / LOWEST-ALGEBRAIC / SMALLEST-ALGEBRAIC left this table for a Verified row whose position is
+            // ArgClass.NumericDataItem: BindAlgebraicFold still owns the rule in full, and the declared
+            // position is what the FLAG-NATIVE-ARITHMETIC pass asks.
+            // The remaining catalogued functions, each owned by a bespoke arm or a documented posture:
+            IntrinsicFunction.Length => Unscreened("§2023:15.50.3 r1 admits an alphanumeric/national/boolean literal, a data item of ANY class or category, a based entry, or a type-name — nothing a class screen could reject; BindLengthFamily owns it"),
+            IntrinsicFunction.DisplayOf => Unscreened("§2023:15.26.3 r1/r2 (national argument-1; a one-character alphabetic/alphanumeric argument-2) are enforced by CheckRepertoireArgs, a static width included; a width only the run knows is CobolIntrinsics.DisplayOf's"),
+            IntrinsicFunction.NationalOf => Unscreened("§2023:15.66.3 r1/r2/r3 (alphabetic/alphanumeric argument-1; a one-character national argument-2; no zero-length literal) are enforced by CheckRepertoireArgs, a static width included; a width only the run knows is CobolIntrinsics.NationalOf's"),
+            IntrinsicFunction.ModuleName => Unscreened("§2023:15.65.3 takes ONE phrase keyword (ACTIVATING/CURRENT/NESTED/STACK/TOP-LEVEL), never an operand — BindModuleName owns it, incl. r1's NESTED-in-a-nested-program rule"),
+            IntrinsicFunction.ExceptionFile => Unscreened("§2023:15.28.3 r1 — the optional argument is a FILE-CONNECTOR NAME (a word, not an operand); BindExceptionFile resolves it against the FDs"),
+            IntrinsicFunction.ExceptionFileN => Unscreened("§2023:15.29.3 r1 — the optional argument is a FILE-CONNECTOR NAME (a word, not an operand); BindExceptionFile resolves it against the FDs"),
+            // ⛔ THE FOUR LOCALE FUNCTIONS ARE NOT IN THIS TABLE, nor is STANDARD-COMPARE: an entry reading
+            // "rejected BY NAME before any argument is screened" is false for a Bind that is Runtime.
+            // They carry Verified schemas above.
+            // ⛔ STANDARD-COMPARE IS NOT IN THIS TABLE: its support is claimed. An entry reading
+            // "documented non-support … rejected BY NAME before any argument is screened" is false once its Bind is Runtime — and a
+            // stale UNSCREENED reason is worse than none, because EveryCataloguedFunction_HasARow is satisfied by it and the
+            // §2023:15.85.3 rules would go unenforced with a sentence explaining why that is fine. It carries a Verified schema above.
+        };
+#pragma warning restore CS8524
+
+        private static ArgumentRule.Unscreened Unscreened(string reason) => new(reason);
+
+        public static readonly IReadOnlyDictionary<IntrinsicFunction, ArgSchema> Verified = FunctionTable<ArgumentRule>.Functions
+            .Where(f => Rows[f] is ArgumentRule.Screened).ToFrozenDictionary(f => f, f => ((ArgumentRule.Screened)Rows[f]).Schema);
+
+        public static readonly IReadOnlyDictionary<IntrinsicFunction, string> DeliberatelyUnscreened = FunctionTable<ArgumentRule>.Functions
+            .Where(f => Rows[f] is ArgumentRule.Unscreened).ToFrozenDictionary(f => f, f => ((ArgumentRule.Unscreened)Rows[f]).Reason);
 
         public static readonly IReadOnlyDictionary<ArgClass, string> NonOperandArgumentKinds =
             new Dictionary<ArgClass, string>

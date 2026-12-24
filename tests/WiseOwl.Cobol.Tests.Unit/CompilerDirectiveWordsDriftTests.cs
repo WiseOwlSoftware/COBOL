@@ -77,7 +77,7 @@ public sealed partial class CompilerDirectiveWordsDriftTests
     [InlineData("OFF")]
     [InlineData("EC-SIZE")]
     [InlineData("EC-IMP-SOMETHING")]
-    public void Below2002_NothingIsReserved(string word) => Assert.False(CompilerDirectiveWords.IsReserved(word, 1985));
+    public void Below2002_NothingIsReserved(string word) => Assert.False(CompilerDirectiveWords.IsReserved(word, 85));
 
     /// <summary>Every directive the catalog recognizes heads its line with a compiler-directive word (§2023:7.3.3 SR6),
     /// and that word is reserved at every edition at which the directive exists — the windows of the construct row and of

@@ -93,7 +93,7 @@ public sealed class VariableLengthComponentStoreTests
     {
         int nat = CobolDynStructure.PlainCode(NationalImage.BytesPerNational);
         var tail = new OdoTail(2, 3);
-        var built = CobolContiguousLayout.Of(7, [1, 1], [8, 5], [nat, 0], [0, 2], tail);
+        var built = CobolContiguousLayout.Of(7, [1, 1], [8, 5], [nat, 0], [CellGroupShape.DynamicLengthItem, 2], tail);
         var stated = new CobolContiguousLayout(1, [1, 1, 1], [2, 2, 2], [4L, 5L, 3L], [nat, 0, 0], tail);
 
         string record = "K" + NationalImage.Bytes("AB") + "1122" + "xyxy";

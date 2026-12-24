@@ -85,6 +85,11 @@ public readonly record struct RecordStep(RecordStepKind Kind, int Offset, int Le
 [GeneratedCodeCallable]
 public sealed record RecordGuard(int CountOffset, int CountLength, NumProfile CountProfile, int Min, int Max, int Occurrence)
 {
+    /// <summary>The bytes one character position of the data item's usage occupies in the image: two for usage national
+    /// (§2023:13.18.60.4 GR8, D-N1), one for every other.</summary>
+    [GeneratedCodeCallable]
+    public int CountUnit { get; init; } = 1;
+
     /// <summary>The data item the table depends on is not in the record description entry.</summary>
     public bool Outside => CountOffset < 0;
 }
@@ -409,7 +414,8 @@ public sealed class RecordFormat
     private static int CountOf(RecordGuard guard, ReadOnlySpan<char> image, int outside)
     {
         Int128 value = guard.Outside ? outside
-            : CobolNum.ParseImage(new string(image.Slice(guard.CountOffset, guard.CountLength)), guard.CountProfile);
+            : CobolNum.ParseImage(NationalImage.Characters(new string(image.Slice(guard.CountOffset, guard.CountLength)), 0, guard.CountLength, guard.CountUnit),
+                guard.CountProfile);
         return value < guard.Min ? guard.Min : value > guard.Max ? guard.Max : (int)value;
     }
 

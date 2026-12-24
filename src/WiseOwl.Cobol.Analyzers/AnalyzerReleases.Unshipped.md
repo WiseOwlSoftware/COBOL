@@ -11,3 +11,4 @@ WOCA0004 | WiseOwl.Editions | Error | EditionCiteSlotAnalyzer: a citation writte
 WOCA0005 | WiseOwl.Messages | Error | InterpolatedMethodGroupAnalyzer: a method group spliced into a string
 WOCA0006 | WiseOwl.Messages | Error | InterpolatedEnumAnalyzer: an enum value spliced into a diagnostic message
 WOCA0009 | WiseOwl.Emit | Error | DroppedStatementsAnalyzer: the statements a lowering returns are discarded
+WOCA0010 | WiseOwl.Editions | Error | EditionComparisonAnalyzer: an edition's year is compared outside the edition registers

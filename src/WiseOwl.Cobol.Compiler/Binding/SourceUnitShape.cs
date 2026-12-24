@@ -66,7 +66,7 @@ internal static class SourceUnitShape
     /// inside the procedure-division bracket, `[ procedure-division [ program-definition ] … ]`; X3.23-1985 prints the two as
     /// separate brackets, `[ procedure-division ] [ source-program ] …` (§1985:X.2.3.1), so a COBOL-85 program with no
     /// procedure division may still contain programs.</summary>
-    private static bool ContainedFollowProcedureDivision(EditionContext edition) => edition.Edition.Year >= 2002;
+    private static bool ContainedFollowProcedureDivision(EditionContext edition) => edition.Edition.ContainedProgramFollowsProcedureDivision;
 
     /// <summary>Screen one unit against its format. <paramref name="what"/> names the unit in the message
     /// (<c>FUNCTION-ID 'F'</c>); <paramref name="container"/> is the kind of the unit that contains it, or null for
