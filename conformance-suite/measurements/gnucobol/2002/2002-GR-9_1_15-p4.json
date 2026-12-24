@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 9.1@2002-Files", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 9.1@2002-Files", "cause": "gnucobol-nonconformance", "citation": "§2002:9.1.15 p4", "defects": ["PB8552"]}
