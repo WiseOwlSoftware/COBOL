@@ -1437,12 +1437,6 @@
       "argument": "The effect is in the queues after the run unit has ended. A queue exists only if it was defined to the message control system outside COBOL, and a second run unit is needed to look at it; a program without a defined queue gets a status that says so and transfers no message. The rule states run-time behavior, so there is nothing to refuse.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
     },
-    "2002-GR-14.5.11-p2": {
-      "citation": "§2002:14.5.11 p2",
-      "quote": "if such a capability exists within the operating system",
-      "argument": "The indication goes to the operating system after the last statement of the run unit, it is conditional on a capability, and its form is not given. No program sees its own termination code.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
-    },
     "2002-GR-14.5.12.1-p6": {
       "citation": "§2002:14.5.12.1 p6",
       "quote": "The implementor defines the action to be taken, the fatality, and when the exception is raised",
@@ -1504,18 +1498,6 @@
       "citation": "§2002:14.8.36.3 GR4",
       "quote": "the order of return of these records or the relative order of the contents of these table elements is undefined",
       "argument": "A program can print the records of equal keys, but both orders conform. That all of them return is a rule of the sort operation, not of this one. Any output a program printed would be one of the results the text allows, so no output separates a conforming compiler from another. Leaving DUPLICATES out is legal.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
-    },
-    "2002-GR-14.8.38.3-2": {
-      "citation": "§2002:14.8.38.3 GR2",
-      "quote": "if such a capability exists within the operating system",
-      "argument": "As for 2002-GR-14.5.11-p2: the indication follows the end of the run unit, depends on a capability of the operating system, and has no form in the text. That the ERROR phrase is accepted belongs to the format.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
-    },
-    "2002-GR-14.8.38.3-4": {
-      "citation": "§2002:14.8.38.3 GR4",
-      "quote": "if such a capability exists within the operating system unless error termination has been indicated by an implementor-defined mechanism",
-      "argument": "The indication follows the end of the run unit, depends on the operating system and on a mechanism of the implementor, and no statement can read it.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
     },
     "2002-GR-14.8.38.3-5": {
