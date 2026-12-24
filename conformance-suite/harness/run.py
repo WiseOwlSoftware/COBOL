@@ -1290,6 +1290,8 @@ def _self_test(rc: int) -> int:
         "needs-module": (["run out x"], "x\n", _entry("needs-module", c, requires=("A.4.11",))),
         "needs-claimed": (["run out x"], "x\n", _entry("needs-claimed", c, requires=("A.4.4", "A.3-15"))),
         "reserved-word": (["run out x"], "x\n", _entry("reserved-word", c, words=("W-OK", "VENDORWORD"))),
+        "named": (["run out x"], "x\n", {**_entry("named", c), "implementor-names": ["SUITE-COMPUTER"]}),
+        "unnamed": (["run out x"], "x\n", {**_entry("unnamed", c), "implementor-names": ["SUITE-COMPUTER", "SUITE-LOCALE"]}),
         "a-very-long-test-identifier": (["run out LONG"], "LONG\n", _entry("a-very-long-test-identifier", c)),
         "control": (["run out ok"], "ok\n", _entry("control", c)),
         "flag-pass": (["diag 4"], None, _entry("flag-pass", c, "flag", line=4, control="control")),
@@ -1324,7 +1326,7 @@ def _self_test(rc: int) -> int:
         "stdin": PASS, "stdin-fed": PASS, "env-set": PASS, "env-unset": PASS, "env-compile-blind": FAIL, "of-pass": PASS, "of-differs": FAIL, "of-missing": FAIL, "of-no-expected": FAIL,
         "of-stdout": FAIL, "staged": PASS, "staged-library": PASS, "leaves": PASS, "fresh": PASS,
         "exit-status": PASS, "valued": PASS, "needs-module": NOT_APPLICABLE, "needs-claimed": PASS,
-        "reserved-word": NOT_APPLICABLE, "a-very-long-test-identifier": PASS, "control": PASS, "flag-pass": PASS,
+        "reserved-word": NOT_APPLICABLE, "named": PASS, "unnamed": NOT_APPLICABLE, "a-very-long-test-identifier": PASS, "control": PASS, "flag-pass": PASS,
         "flag-elsewhere": FAIL, "flag-copybook": FAIL, "flag-silent": FAIL, "flag-crash": NO_VERDICT,
         "weak-control": FAIL, "flag-na": NOT_APPLICABLE, "run-floods": NO_VERDICT, "compile-fills": NO_VERDICT,
         "run-fills": NO_VERDICT, "tmp-inside": PASS,
@@ -1419,6 +1421,8 @@ def _self_test(rc: int) -> int:
               "differs from cases/1.1.1-Rule/of-stdout.out" in reasons.get("of-stdout", ""), reasons.get("of-stdout"))
         check("arm: a flagged FAIL names where the diagnostics were", "diagnostics at line(s) 9"
               in reasons.get("flag-elsewhere", ""), reasons.get("flag-elsewhere"))
+        check("arm: a test that writes a placeholder the adapter gives no name is NOT APPLICABLE, the reason naming it",
+              "it writes SUITE-LOCALE, for which" in reasons.get("unnamed", ""), reasons.get("unnamed"))
         check("arm: the edition the profile lacks is NOT APPLICABLE for every test",
               {v for (e, _), v in got.items() if e == "2023"} == {NOT_APPLICABLE}, {v for (e, _), v in got.items()})
         check("arm: totals per edition", doc.get("totals", {}).get("85") == {
@@ -1487,7 +1491,7 @@ def _self_test(rc: int) -> int:
         def staged_bytes(test_id: str, name: str) -> bytes | str:
             adapter = config.load_adapter(root / "adapters" / "stub.json")[0]
             assert adapter is not None
-            run = Run(root=placed, adapter=dataclasses.replace(adapter, computer_name=name),
+            run = Run(root=placed, adapter=dataclasses.replace(adapter, implementor_names={implementor_names.SUITE_COMPUTER: name}),
                       profile=None, variables={}, tests={}, work=placed, timeout=1.0, keep=False)  # type: ignore[arg-type]
             work = placed / f"work-{test_id}-{name}"
             entry = {"id": test_id, "source": f"cases/c/{test_id}.cob", "source-format": "fixed", "files": []}
@@ -1686,7 +1690,7 @@ def _self_test(rc: int) -> int:
 
         # The configuration formats (config.py), as the generator's audit checks them.
         bad_adapter = _stub_adapter("bad", stub, **{"compile": ["{nope}"], "diagnostic": "no-line-group",
-                                                     "computer-name": "-HOST"})
+                                                     "implementor-names": {"SUITE-COMPUTER": "-HOST"}})
         (root / "adapters" / "bad.json").write_text(json.dumps(bad_adapter), encoding="utf-8", newline="\n")
         (root / "profiles" / "lax.json").write_text(json.dumps(
             {"compiler": "lax", "editions": ["2002", "85"], "modules": {"A.4.99": "x", "A.3-1": "y", "2014-A.4.3": "z"},
@@ -1702,7 +1706,7 @@ def _self_test(rc: int) -> int:
                                                             {"85": set(expected) - {"gone"}, "2023": set(expected)},
                                                             recorded)]
         for needle in ("adapters/bad.json: compile uses {nope}", "adapters/bad.json: diagnostic is a regular expression",
-                       "adapters/bad.json: computer-name is the computer-name the compiler accepts",
+                       "adapters/bad.json: implementor-names: SUITE-COMPUTER is a computer-name",
                        "profiles/lax.json: editions are listed in ascending order",
                        "profiles/lax.json: A.4.99 is no optional module an edition's text lists",
                        "profiles/lax.json: modules names A.4.<n>",

@@ -86,7 +86,7 @@ def problems(names: object) -> list[str]:
                     if PLACEHOLDERS[k].form is SYSTEM_NAME else
                     "an alphanumeric literal with its quotation marks, of 1 to 40 printing characters")
             out.append(f"implementor-names: {k} is {PLACEHOLDERS[k].promise} ({form}), not {names[k]!r}")
-    if SUITE_LOCALE in names and names[SUITE_LOCALE][1:-1].casefold() == names.get(SUITE_LOCALE_2, "")[1:-1].casefold():
+    if {SUITE_LOCALE, SUITE_LOCALE_2} <= set(names) and names[SUITE_LOCALE][1:-1].casefold() == names[SUITE_LOCALE_2][1:-1].casefold():
         out.append(f"implementor-names: {SUITE_LOCALE} and {SUITE_LOCALE_2} name two different locales")
     return out
 
