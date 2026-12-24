@@ -53,7 +53,7 @@ public sealed partial class DataBinder
     /// <summary>Claim <paramref name="root"/> onto a cell when it is a group whose values ride managed slots (a
     /// strongly-typed group with an object-reference or pointer leaf), which a program activation carries only as a cell
     /// AREA: a program's RETURNING item, claimed by <c>PtrBindBasedAndAddressablesPass</c> with the other cell
-    /// claims, in the data phase. The user-defined function's result temporary is the same claim made LATE, by
+    /// claims, in the data phase. A compiler temporary's is the same claim made LATE, by
     /// <see cref="ClaimTemporarySlotCarriedCell"/>.</summary>
     internal void ClaimSlotCarriedCell(DataItem root, string what)
     {
@@ -61,11 +61,12 @@ public sealed partial class DataBinder
             State.StorageTier.ClaimAddressableCell(cls);
     }
 
-    /// <summary>⛔ THE LATE DOOR OF <see cref="StorageTierSlice"/> (design §8.3 (1)): the same claim for a user-defined
-    /// function's caller-side result temporary (§2023:8.4.3.2.4 GR1 — the receiver of the function's RETURNING delivery), which
-    /// exists only once the function-identifier binds, in the PROCEDURE phase, after the cell claims were made and the static
+    /// <summary>⛔ THE LATE DOOR OF <see cref="StorageTierSlice"/> (design §8.3 (1)): the same claim for a compiler temporary
+    /// (a user-defined function's result, §2023:8.4.3.2.4 GR1; a property reference's; an inline invocation's; a held sending
+    /// value), which exists only once its reference binds, in the PROCEDURE phase, after the cell claims were made and the static
     /// channels routed. The temporary is the procedure binders' own and per-activation, so the claim never reaches a static
-    /// channel; <see cref="StorageTierSlice.ClaimTemporaryCell"/> says so, and <c>UdfBinder</c> is its one caller.</summary>
+    /// channel; <see cref="StorageTierSlice.ClaimTemporaryCell"/> says so, and <see cref="CompilerTemps.Create"/>, the one constructor
+    /// of a temporary, is its one caller.</summary>
     internal void ClaimTemporarySlotCarriedCell(DataItem temp, string what)
     {
         if (SlotCarriedCellClass(temp, what) is { } cls)

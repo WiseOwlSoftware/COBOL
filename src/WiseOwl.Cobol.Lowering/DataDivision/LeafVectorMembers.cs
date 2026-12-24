@@ -6,15 +6,29 @@ using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.DataDivision;
 
+/// <summary>⛔ THE FORM OF AN ELEMENTARY ITEM IN A LEAF VECTOR IS A FUNCTION OF ITS DESCRIPTION ALONE, for both producers of a vector (<c>RecordStructEmitter.LeafMembers</c> for a
+/// record struct, <c>PlaceTree.CellLeaves</c> for a group in a storage cell) and both consumers. The two sides of a crossing are of one strong type (§2023:14.8.2.2, §2023:14.8.3.2),
+/// so they agree on every description, and on nothing else: whether a numeric field holds a native carrier or its storage image is each record's own storage decision
+/// (<see cref="DataItem.StoreAsImage"/>), taken from how that record is used. So a numeric item's entry is its storage image, the one form each storage form converts to and from
+/// without loss (§2023:14.9.25.4 GR4: no conversion from one internal representation to another), and every other item's entry is its field value, which has one form.</summary>
+internal static class LeafEntry
+{
+    /// <summary>True for an item whose entry is its storage image: every numeric item with a byte form (<see cref="PicInfo.HasImageByteForm"/>).</summary>
+    public static bool IsImage(DataItem leaf) => leaf.Pic is { HasImageByteForm: true };
+
+    /// <summary>The type of the entry of the elementary item <paramref name="leaf"/>, and of an element of a fixed table's entry.</summary>
+    public static EmitType TypeOf(DataItem leaf) => IsImage(leaf) ? SeedNodes.StringType : leaf.ElementTreeType();
+}
+
 internal sealed partial class RecordStructEmitter
 {
     private static readonly PrimitiveType Obj = new(Primitive.Object);
     private static readonly EmitType NullableObject = new NullableType(Obj);
     private static readonly ArrayType LeafVector = new(NullableObject);
 
-    /// <summary>The leaf-vector pair of one record struct: <c>AsLeaves()</c> boxes each PHYSICAL field
-    /// in declaration order — an elementary field by value (an object reference as the reference), a fixed table of
-    /// elementary items as a copy of its array, a nested group by its own vector, a table of groups as an array of their
+    /// <summary>The leaf-vector pair of one record struct: <c>AsLeaves()</c> gives each PHYSICAL field an entry
+    /// in declaration order — an elementary field in the form <see cref="LeafEntry"/> states (an object reference as the reference, a number as its storage image), a fixed table of
+    /// elementary items as an array of those, a nested group by its own vector, a table of groups as an array of their
     /// vectors, a dynamic-capacity table as an array of its CURRENT occurrences in the same element forms
     /// — and <c>WithLeaves</c> returns this struct with every field made from such a vector. Two record structs of one
     /// strong type have corresponding physical fields (§2023:8.5.3.1: the same elementary items at the same relative
@@ -79,13 +93,14 @@ internal sealed partial class RecordStructEmitter
             var type = StructScope.ElementTypeOf(f);
             var parameter = s.ElementParam("__e", type);
             EmitExpr read = b.Load(b.ParamAt(0, "__e", StructScope.Declared(type)));
-            EmitExpr body = m.IsGroup ? b.Call(RecordStructMembers.AsLeaves(StructScope.StructOf(m)), b.AddressOf(b.ParamAt(0, "__e", StructScope.Declared(type)), EmitRefKind.In)) : read;
+            EmitExpr body = m.IsGroup ? b.Call(RecordStructMembers.AsLeaves(StructScope.StructOf(m)), b.AddressOf(b.ParamAt(0, "__e", StructScope.Declared(type)), EmitRefKind.In)) : Entry(s, m, read);
             var lambda = b.Lambda(null, [parameter], b.Block(b.Return(Nullable(b, body))), new GenericInstance(RuntimeRefs.Types.Func_2, [type, NullableObject]), isStatic: true);
             return ToObject(b, b.Call(new MethodInstance(RuntimeRefs.CobolDynTable_1.CurrentOccurrencesAs_Func_T_TOut.On(type), [NullableObject]), s.Read(field), lambda));
         }
         return (f.IsGroupStruct, f.Occurs > 0) switch
         {
-            (false, false) => ToObject(b, WholeLeaf(s, m, s.Read(field))),
+            (false, false) => ToObject(b, f.NumLeaf is { } leaf ? Entry(s, leaf, s.Read(field)) : WholeLeaf(s, m, s.Read(field))),
+            (false, true) when f.NumLeaf is { } leaf => ToObject(b, s.ConvertAll(s.Read(field), ((ArrayType)element).Element, SeedNodes.StringType, e => Entry(s, leaf, e))),
             (false, true) when FixedText(((ArrayType)element).Element, m) =>
                 ToObject(b, s.ConvertAll(s.Read(field), SeedNodes.StringType, SeedNodes.StringType, e => WholeLeaf(s, m, e))),
             (false, true) => b.Call(RuntimeRefs.Array.Clone, s.Read(field)),
@@ -93,6 +108,21 @@ internal sealed partial class RecordStructEmitter
             (true, true) => ToObject(b, s.ConvertAll(s.Read(field), ((ArrayType)element).Element, NullableObject,
                 e => Nullable(b, b.Call(RecordStructMembers.AsLeaves(StructScope.StructOf(f.Source!)), b.AddressOf(GroupImageCodec.ElementOf(e), EmitRefKind.In))))),
         };
+    }
+
+    /// <summary>The entry of the elementary item <paramref name="leaf"/>, whose field value is <paramref name="value"/> (<see cref="LeafEntry"/>): a native numeric carrier's storage
+    /// image, by the group image's own encoder; a numeric item stored as its image, and every other item, as it is.</summary>
+    private static EmitExpr Entry(StructScope s, DataItem leaf, EmitExpr value) =>
+        LeafEntry.IsImage(leaf) && !leaf.StoreAsImage ? GroupImageCodec.ImageOfCarrier(s.Ctx, s.B, value, leaf) : WholeLeaf(s, leaf, value);
+
+    /// <summary>The inverse of <see cref="Entry"/>: the field value of the elementary item <paramref name="leaf"/>, of type <paramref name="type"/>, from its entry
+    /// <paramref name="entry"/>, an <c>object?</c> of the vector.</summary>
+    private static EmitExpr FieldOf(StructScope s, DataItem leaf, EmitExpr entry, EmitType type)
+    {
+        var b = s.B;
+        return LeafEntry.IsImage(leaf) && !leaf.StoreAsImage
+            ? GroupImageCodec.CarrierFromChars(s.Ctx, b, leaf, b.Convert(entry, SeedNodes.StringType, ConversionKind.Reference))
+            : b.Convert(entry, type, EmitDeclarationChecker.IsValueType(NoTypes, type) ? ConversionKind.Unbox : ConversionKind.Reference);
     }
 
     /// <summary>The statements of <c>WithLeaves</c> that make field <paramref name="f"/> of the copy from the vector entry <paramref name="v"/>.</summary>
@@ -111,7 +141,7 @@ internal sealed partial class RecordStructEmitter
             EmitExpr e = b.Load(b.ParamAt(0, "__e", StructScope.Declared(type))), p = b.Load(b.ParamAt(1, "__p", Obj));
             EmitExpr stored = m.IsGroup
                 ? b.Call(RecordStructMembers.WithLeaves(StructScope.StructOf(m)), b.AddressOf(b.ParamAt(0, "__e", StructScope.Declared(type)), EmitRefKind.In), b.Convert(p, LeafVector, ConversionKind.Reference))
-                : b.Convert(p, type, EmitDeclarationChecker.IsValueType(NoTypes, type) ? ConversionKind.Unbox : ConversionKind.Reference);
+                : FieldOf(s, m, p, type);
             var store = b.Lambda(null, [element, part], b.Block(b.Return(b.Conditional(b.IsNull(p), e, stored))),
                 new GenericInstance(RuntimeRefs.Types.Func_3, [type, NullableObject, type]), isStatic: true);
             // the table is a class: the receiver is the field's value, the reference (rule B23)
@@ -120,11 +150,14 @@ internal sealed partial class RecordStructEmitter
             yield break;
         }
         var declared = StructScope.Declared(f.Type);
-        var kind = EmitDeclarationChecker.IsValueType(NoTypes, declared) ? ConversionKind.Unbox : ConversionKind.Reference;
         switch (f.IsGroupStruct, f.Occurs > 0)
         {
             case (false, false):
-                yield return s.Assign(field, b.Convert(v, declared, kind));
+                yield return s.Assign(field, FieldOf(s, m, v, declared));
+                break;
+            case (false, true) when f.NumLeaf is { } leaf:
+                yield return s.Assign(field, s.ConvertAll(b.Convert(v, new ArrayType(SeedNodes.StringType), ConversionKind.Reference), SeedNodes.StringType, ((ArrayType)declared).Element,
+                    e => GroupImageCodec.CarrierFromChars(s.Ctx, b, leaf, e)));
                 break;
             case (false, true):
                 yield return s.Assign(field, b.Convert(b.Call(RuntimeRefs.Array.Clone, b.Convert(v, declared, ConversionKind.Reference)), declared, ConversionKind.Reference));

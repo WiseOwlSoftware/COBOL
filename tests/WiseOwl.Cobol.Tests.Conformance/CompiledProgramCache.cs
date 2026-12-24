@@ -16,6 +16,7 @@ using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Cli;
 using WiseOwl.Cobol.Compiler.Backend;
+using WiseOwl.Cobol.Tests.Unit.Backend.Cil;                     // IlUnstoredLocals (linked)
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
@@ -163,7 +164,16 @@ internal static class CompiledProgramCache
             return CompilerDriver.Compile(options, new RoslynBackend { Lowered = lowered });
         // The emit tree (Cold(emitTree: true), the architecture oracle's TreeHash, kb/Work PB6856) is written by the back ends that lower through it: csharp, and
         // auto, which is the cache's default (kb/Work PB6855) and prints by C# from the same tree. An explicit IL back end has none to write.
-        return CompilerDriver.Compile(options, Backends.Create(chosen, emitTree: s_emitTree.Value && chosen is BackendId.CSharp or BackendId.Auto));
+        return Stored(CompilerDriver.Compile(options, Backends.Create(chosen, emitTree: s_emitTree.Value && chosen is BackendId.CSharp or BackendId.Auto)), chosen);
+    }
+
+    /// <summary><paramref name="result"/>, when the image an IL back end wrote for it reads no local it never stores (<see cref="IlUnstoredLocals"/>, kb/Work PB8590). A program that does computes with a
+    /// zero or a null, so its case fails here, naming the method, whether or not its expected output shows the value.</summary>
+    private static CompilerDriver.Result Stored(CompilerDriver.Result result, BackendId backend)
+    {
+        if (backend is BackendId.CilCecil or BackendId.CilSrm && result is { Success: true, OutputDll: { } image } && File.Exists(image) && IlUnstoredLocals.Find(File.ReadAllBytes(image)) is { Count: > 0 } found)
+            throw new InvalidOperationException($"the {backend} image {image} reads {found.Count} local(s) it never stores: {string.Join("; ", found.Take(10))}");
+        return result;
     }
 
     /// <summary>A scope in which every cold compile that names no back end uses <paramref name="backend"/> (kb/Work PB6861): the CIL census compiles one case under each writer, so the

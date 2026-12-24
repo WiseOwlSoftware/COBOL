@@ -301,7 +301,7 @@ public sealed class IlEmitterTests
 
     /// <summary>⛔ An OO method's formal presence read by a lambda inside the method's dispatcher (an OO method's statements stand in its local function <c>__MDispatch</c>; a view
     /// or selector lambda there reads a guarded formal's presence, §2023:14.9.23.4 GR10). The method declares its parameters to the places (<see cref="PlaceTree.DeclareParameters"/>),
-    /// a place reads one as its local (<see cref="PlaceTree.MethodParameter"/>), and <see cref="Closures.Body"/> is the one mapping: the parameter a lambda reads is captured
+    /// a place reads one as its local (<see cref="PlaceTree.MethodParameter"/>), <see cref="Closures.Body"/> makes the local the parameter, and the conversion captures the one a lambda reads
     /// (rule B21), so the function and the lambda read the one variable. <c>static int Read(bool __omitted0) { int __MDispatch() { Func&lt;bool&gt; omitted = () =&gt; __omitted0;
     /// int r = 0; if (omitted()) r = r + 10; if (__omitted0) r = r + 1; return r; } return __MDispatch(); }</c> returns 11 for an omitted argument and 0 for a present one.</summary>
     [Theory]
@@ -319,7 +319,7 @@ public sealed class IlEmitterTests
         var r = b.NewLocal("r", Int);
         var dispatch = b.NewLocalFunction("__MDispatch", Int);
         EmitStmt Bump(int by) => b.Do(b.Store(b.LocalAt(r), b.Binary(BinaryOp.Add, b.Load(b.LocalAt(r)), b.Constant(Int, by))));
-        var body = Closures.Body(b, [flag], [
+        var body = Closures.Body([flag], [
             b.LocalFunctionDecl(dispatch, [], b.Block(
                 b.LocalDecl(omitted, b.Lambda(null, [], b.Block(b.Return(places.MethodParameter("__omitted0"))), funcOfBool, isStatic: false)),
                 b.LocalDecl(r, b.Constant(Int, 0)),
@@ -329,8 +329,8 @@ public sealed class IlEmitterTests
             b.Return(b.CallLocal(dispatch))]);
         var read = b.Stamp(new MethodDecl("Read", [b.Stamp(new ParameterDecl("__omitted0", Bool, Nullability.Oblivious, null))], Int, Nullability.Oblivious, true, Visibility.Public,
             b.Block(body), []));
-        var module = new EmitModule([], b.Stamp(new ModuleDecl("IlOoPresenceProbe",
-            [b.Stamp(new TypeDecl("OoPresence", TypeDeclKind.StaticClass, Visibility.Public, [], [read], []))], [])));
+        var module = Closures.Convert(new EmitModule([], b.Stamp(new ModuleDecl("IlOoPresenceProbe",
+            [b.Stamp(new TypeDecl("OoPresence", TypeDeclKind.StaticClass, Visibility.Public, [], [read], []))], []))));
         Assert.Empty(EmitTreeChecker.Check(module));
         Emitted emitted = Emitted.Write(Writers.Of(writer), IlEmitter.Emit(module, new BackendOptions("IlOoPresenceProbe.dll", "IlOoPresenceProbe", EditionInfo.Latest, EmitPdb: false)));
         Assert.Empty(IlVerifier.Unexpected(IlVerifier.Verify(emitted.Pe)));

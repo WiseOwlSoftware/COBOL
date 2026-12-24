@@ -120,8 +120,8 @@ internal sealed partial class PlaceTree
 
     /// <summary>Declare that the method being built reads each of its parameters as the local of <paramref name="locals"/> named for it (<see cref="MethodParameter"/>): a formal's
     /// presence parameter (<see cref="OmittedProbe.MethodFlag"/>, a <c>bool</c> TRUE when the argument was omitted) and its area parameter, which a forward of the formal passes on.
-    /// The method's body names its parameters as locals and <see cref="Closures.Body"/> makes each the parameter, the enclosing method's in a local function's body, or a captured
-    /// variable where a lambda reads it: the one parameter mapping. Every method declares its own parameters before its body, replacing the last method's.</summary>
+    /// The method's body names its parameters as locals and <see cref="Closures.Body"/> makes each the parameter, the enclosing method's in a local function's body: the one
+    /// parameter mapping. Every method declares its own parameters before its body, replacing the last method's.</summary>
     public void DeclareParameters(ImmutableArray<Local> locals)
     {
         _parameters.Clear();
@@ -131,8 +131,7 @@ internal sealed partial class PlaceTree
     private readonly Dictionary<string, Local> _parameters = [];
 
     /// <summary>⛔ THE ONE BINDING OF A STATEMENT LOCAL TO A PLACE THAT IS NO LOCAL OF THE BODY, for the returned scope's life: a lambda's own parameter (<see cref="ParamPlace"/>, a
-    /// table(ALL) enumeration's index vector, which the runtime hands each element and range lambda), or the local <see cref="Closures.Lambda"/> turns into one, or a variable a closure
-    /// environment holds (<see cref="CapturedPlace"/>, a captured parameter among them). Every position that names <paramref name="identity"/> inside the scope reads
+    /// table(ALL) enumeration's index vector, which the runtime hands each element and range lambda), or the local <see cref="Closures.Lambda"/> turns into one. Every position that names <paramref name="identity"/> inside the scope reads
     /// <paramref name="place"/>; a binding of an identity already bound is an internal fault (two scopes of one statement local never nest).</summary>
     public IDisposable Bind(MethodLocal identity, EmitPlace place)
     {
@@ -192,9 +191,6 @@ internal sealed partial class PlaceTree
 
     /// <summary>The local a family declared for <paramref name="identity"/> (<see cref="Declare"/>), or false when no family declared it.</summary>
     public bool TryLocal(MethodLocal identity, [NotNullWhen(true)] out Local? local) => _locals.TryGetValue(identity, out local);
-
-    /// <summary>Whether a capture frame is open around the statement being emitted (<see cref="PlaceIdentification.InCaptureFrame"/>), which a capturing statement inside it joins.</summary>
-    public bool CaptureFrameOpen { get; set; }
 
     /// <summary>The value of <paramref name="p"/>: an elementary or table-element place (<see cref="MemberPlace"/>, <see cref="DynTablePlace"/>), and of
     /// a REDEFINES view whose window is the byte window (a <see cref="RedefViewPlace"/> of no <see cref="RedefViewPlace.Coding"/>) or a bit, national or dynamic-length slot window

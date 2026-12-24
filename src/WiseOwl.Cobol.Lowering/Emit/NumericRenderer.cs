@@ -757,7 +757,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             // A numeric-edited sender DE-EDITS to its numeric value at the mask's scale (ISO §2023:14.9.25.4 GR5 — the
             // COBOL-85 de-editing move; the runtime walks the image against the mask's digit positions).
             if (edited.LocaleEdit is not null || edited is { Category: PicCategory.NumericEdited, EditMask: not null })
-                return new(new(edited.LocaleEdit is not null ? edited.Scale : edited.ReceiverScale()), () =>
+                return new(new(NumValue.DeEditedScale(edited)), () =>
                 {
                     using (K.B.Family(EmitFamily.EditedData)) return NumValue.DeEdited(K.B, PlaceValue(p), p.Item);
                 });

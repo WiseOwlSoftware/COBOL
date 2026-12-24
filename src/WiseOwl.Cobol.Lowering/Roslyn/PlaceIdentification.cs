@@ -111,33 +111,4 @@ internal static class PlaceIdentification
         }
         return body.ToImmutable();
     }
-
-    /// <summary>⛔ THE SCOPE OF A CLOSURE ENVIRONMENT'S CAPTURED IDENTIFICATION: a statement whose accessors read its identified storage from inside lambdas (a CALL's BY REFERENCE
-    /// carriers, ISO §2023:14.9.4.4 GR3a and §2023:14.2.3 GR8) declares its identification as ordinary locals (<see cref="Declare"/>), and the frame hands the statements <paramref name="body"/> returns to
-    /// <see cref="Closures.Convert(EmitBuilder, ImmutableArray{EmitStmt})"/>, which makes each local a lambda reads a captured variable of one environment over them. A statement that
-    /// wraps a capturing statement and reads the same identified places after it (the after-statement fires of a debugging section, which read the triggering CALL's identified
-    /// operand, X3.23-1985 USE FOR DEBUGGING GR5 d and §1985:IV.4.3.8) opens the frame first, around both, and the inner statement joins it. When no lambda reads a local, the
-    /// statements stand as they were lowered.</summary>
-    public static Lowered InCaptureFrame(EmitContext ctx, TreeEmission tree, Func<Lowered> body)
-    {
-        if (tree.Places.CaptureFrameOpen) return body();
-        var b = tree.Builder;
-        Lowered inner;
-        tree.Places.CaptureFrameOpen = true;
-        try { inner = body(); }
-        finally { tree.Places.CaptureFrameOpen = false; }
-        // the environment stands in the statement's own scope, as the text declared the locals there: each identification local has the binder's name of its own in the
-        // element (LocalNames.Of), so no name declared after the statement reuses one of its variables, and no block of its own is needed (Closures.NeedsBlock)
-        return inner with { Statements = Closures.Convert(b, inner.Statements) };
-    }
-
-    /// <summary>The statements of a nested list (<c>StatementEmitter.EmitStatementList</c>), lowered with no capture frame around them: each is a statement of its own in a block of its
-    /// own, whose locals the frame of the statement enclosing the list does not see, so a capturing one opens its own frame.</summary>
-    public static Lowered OutsideFrame(TreeEmission? tree, Func<Lowered> body)
-    {
-        if (tree is not { Places.CaptureFrameOpen: true }) return body();
-        tree.Places.CaptureFrameOpen = false;
-        try { return body(); }
-        finally { tree.Places.CaptureFrameOpen = true; }
-    }
 }
