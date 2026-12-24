@@ -5,7 +5,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.13.1.6 Table 13 gives EC-I-O-LINAGE,
       *> EC-I-O-LOGIC-ERROR (I-O status 4x), EC-I-O-PERMANENT-ERROR

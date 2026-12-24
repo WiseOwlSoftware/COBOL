@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-46, A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.13.1.3 2): "If the executed statement is a MERGE or
       *> SORT statement, then the rules for those statements apply."
