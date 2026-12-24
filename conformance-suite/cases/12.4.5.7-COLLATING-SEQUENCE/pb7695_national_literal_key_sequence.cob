@@ -39,7 +39,9 @@
       *> CONFLICT: "Each collating sequence is a fixed file attribute"
       *> (GR1), so opening the file with a description whose keys take
       *> the native sequence is the file attribute conflict condition,
-      *> '39'.
+      *> '39', where the implementor validates this attribute, and the
+      *> OPEN is successful where it does not (§2023:14.9.27.4 GR10):
+      *> one line stands for both.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7695NL.
        ENVIRONMENT DIVISION.
@@ -146,7 +148,11 @@
            END-READ
            CLOSE IXF
            OPEN INPUT NATF
-           DISPLAY "CONFLICT " FS
+           IF FS = "39" OR "00"
+             DISPLAY "CONFLICT 39 OR 00"
+           ELSE
+             DISPLAY "CONFLICT " FS
+           END-IF
            STOP RUN.
        PUT.
            WRITE IX-REC

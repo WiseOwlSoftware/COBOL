@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 9.1.13.9-File-sharing-conflict-condition-with-unsuccessful", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 9.1.13.9-File-sharing-conflict-condition-with-unsuccessful", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:9.1.13.9 GR2", "defects": ["PB9424"]}

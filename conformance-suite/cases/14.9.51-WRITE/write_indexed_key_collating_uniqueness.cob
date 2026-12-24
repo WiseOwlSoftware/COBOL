@@ -10,7 +10,9 @@
       *> physical file is based on the collating sequence for the file according to the rules for a relation condition."
       *> The alphabet makes "a" = "A" < "b" = "B" < "c" = "C" = "?". So: "A" after "a" is 22 (prime key), "C" beside "c" 22 (no
       *> DUPLICATES), "A" beside "a" 02 (DUPLICATES); reading runs a, b, c, d; an alternate key "B" is suppressed by WHEN "b"
-      *> (two such records are no duplicates, and a read by "B" is 23); in sequential access "A" after "a" is 21.
+      *> (two such records are no duplicates, and a read by "B" is 23); in sequential access "a" after "B" is 21,
+      *> though the native order has it higher. A key equal to the last one, "b" after "B", is both not greater (21, GR42a) and
+      *> already present (22, GR42b); §2023:9.1.13.1 leaves the choice to the implementor, so one line stands for both.
       *> Each line shows the expected value beside the observed one.
 identification division. program-id. wrcoll.
 environment division. configuration section. special-names. alphabet ci is "a" also "A" "b" also "B" "c" also "C" also "?".
@@ -33,6 +35,7 @@ move "da?" to r write r display "02 " fs. close f. open input f.
 perform until fs > "09" read f next at end continue not at end display r " " no advancing end-read end-perform. display "| aca bBA cbC da?".
 move "?" to rq start f key = rq display "00 " fs. read f next display r fs " cbC02". read f next display r fs " da?00".
 move "B" to ra read f key ra display "23 " fs. move "?" to ra read f key ra display r " aca". close f.
-open output g. move "a" to gk write gr display "00 " gs. move "A" to gk write gr display "21 " gs. move "B" to gk write gr display "00 " gs. move "b" to gk write gr display "21 " gs.
- move "C" to gk write gr display "00 " gs. close g.
-open extend g. move "c" to gk write gr display "21 " gs. move "z" to gk write gr display "00 " gs. close g. goback.
+open output g. move "B" to gk write gr display "00 " gs. move "a" to gk write gr display "21 " gs.
+ move "b" to gk write gr perform either. move "C" to gk write gr display "00 " gs. close g.
+open extend g. move "a" to gk write gr display "21 " gs. move "c" to gk write gr perform either. move "z" to gk write gr display "00 " gs. close g. goback.
+either. if gs = "21" or "22" display "21 OR 22" else display "OTHER " gs end-if.
