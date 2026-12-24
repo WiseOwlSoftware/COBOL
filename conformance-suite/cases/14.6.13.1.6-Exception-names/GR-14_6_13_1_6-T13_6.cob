@@ -3,7 +3,6 @@
       *> rules: [GR-14.6.13.1.6-T13.6]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.13.1.6. A nonfatal name raised under TURN: the
       *> handler runs, then execution continues. An output test: the
