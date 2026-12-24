@@ -2,17 +2,27 @@
       *> id: SR-14_9_24_3-1
       *> rules: [SR-14.9.24.3-1]
       *> accept: {from: 2023}
+      *> requires: [A.4.12]
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> §2023:14.9.24.3 SR1 (MERGE statement). An output test: the
-      *> program must translate and run at 2023 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.9.24.3 SR1: "A MERGE statement may appear anywhere in the
+      *> procedure division except in imperative-statement-1 of an
+      *> exception-checking PERFORM statement", in the procedures of a file
+      *> SORT or another MERGE, or in a declarative procedure. M1 stands in
+      *> an IF statement of the main procedure, M2 in the WHEN phrase of an
+      *> exception-checking PERFORM statement, which is not its
+      *> imperative-statement-1.
+      *> Fails if the compiler refuses a MERGE statement in either place, or
+      *> runs it there without returning the four records in key order.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MRGTST.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT IN1 ASSIGN TO "MRGIN1".
@@ -43,9 +53,22 @@
            MOVE "DDD" TO IN2-REC
            WRITE IN2-REC
            CLOSE IN2
-           MERGE SW ON ASCENDING KEY SW-KEY
-               USING IN1 IN2
-               OUTPUT PROCEDURE IS OUT-PROC
+           IF WS-EOF = "N"
+               DISPLAY "M1"
+               MERGE SW ON ASCENDING KEY SW-KEY
+                   USING IN1 IN2
+                   OUTPUT PROCEDURE IS OUT-PROC
+           END-IF
+           MOVE "N" TO WS-EOF
+           PERFORM
+               RAISE EXCEPTION EC-USER-M
+
+           WHEN EC-USER-M
+               DISPLAY "M2"
+               MERGE SW ON ASCENDING KEY SW-KEY
+                   USING IN1 IN2
+                   OUTPUT PROCEDURE IS OUT-PROC
+           END-PERFORM
            DISPLAY "DONE"
            STOP RUN.
        OUT-PROC.

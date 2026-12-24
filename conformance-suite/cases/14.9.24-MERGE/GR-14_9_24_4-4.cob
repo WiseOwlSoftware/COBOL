@@ -5,14 +5,21 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> §2023:14.9.24.4 GR4 (MERGE statement). An output test: the
-      *> program must translate and run at 2023 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.9.24.4 GR4: records with equal keys are returned in an order
+      *> that "a) Follows the order of the associated input files as
+      *> specified in the MERGE statement. b) Is such that all records
+      *> associated with one input file are returned prior to the return of
+      *> records from another input file." The statement names F2 first.
+      *> Fails if the files are taken in another order (A1X first), or if the
+      *> records of one file stand on both sides of another's (A1X A2X A1Y).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MRGT.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT F1 ASSIGN TO "MRGF1.DAT".

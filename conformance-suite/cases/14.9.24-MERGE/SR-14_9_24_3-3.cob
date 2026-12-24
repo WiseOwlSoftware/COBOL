@@ -5,14 +5,22 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> §2023:14.9.24.3 SR3 (MERGE statement). An output test: the
-      *> program must translate and run at 2023 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.9.24.3 SR3, its fixed-length arm: "If the file description
+      *> entry for file-name-1 describes fixed-length records, the file
+      *> description entry for file-name-2 or file-name-3 shall not describe
+      *> a record that is larger than the record described for file-name-1."
+      *> IN1's record is as large as SW's and IN2's is smaller: both legal.
+      *> The variable-length arm is sort_merge_record_ranges_2023.
+      *> Fails if the compiler refuses either file, or if a record of IN2,
+      *> three characters shorter, does not reach OUT1 space filled.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MRGFIX.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT IN1 ASSIGN TO "MRGIN1".
@@ -24,7 +32,7 @@
        FD IN1.
        01 IN1-REC PIC X(10).
        FD IN2.
-       01 IN2-REC PIC X(10).
+       01 IN2-REC PIC X(7).
        FD OUT1.
        01 OUT1-REC PIC X(10).
        SD SW.
@@ -42,9 +50,9 @@
            WRITE IN1-REC
            CLOSE IN1
            OPEN OUTPUT IN2
-           MOVE "002BBBBBBB" TO IN2-REC
+           MOVE "002BBBB" TO IN2-REC
            WRITE IN2-REC
-           MOVE "004DDDDDDD" TO IN2-REC
+           MOVE "004DDDD" TO IN2-REC
            WRITE IN2-REC
            CLOSE IN2
            MERGE SW ON ASCENDING KEY SW-KEY
@@ -56,7 +64,7 @@
                    AT END
                        MOVE "Y" TO WS-EOF
                    NOT AT END
-                       DISPLAY OUT1-REC
+                       DISPLAY "[" OUT1-REC "]"
                END-READ
            END-PERFORM
            CLOSE OUT1

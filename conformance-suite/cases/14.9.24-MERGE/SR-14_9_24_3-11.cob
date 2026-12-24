@@ -5,14 +5,19 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> §2023:14.9.24.3 SR11 (MERGE statement). An output test: the
-      *> program must translate and run at 2023 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.9.24.3 SR11: "The only file-names in a MERGE statement that
+      *> may be specified in the same SAME RECORD AREA clause are those
+      *> associated with the GIVING phrase." OUT1 and OUT2 are.
+      *> Fails if the compiler refuses the clause for two GIVING files, or if
+      *> the shared area keeps the records from one of the files.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MRGSAME.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT IN1 ASSIGN TO "MRGIN1.DAT".

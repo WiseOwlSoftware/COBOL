@@ -5,14 +5,20 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> §2023:14.9.24.4 GR13 (MERGE statement). An output test: the
-      *> program must translate and run at 2023 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.9.24.4 GR13 c): a record shorter than the fixed length of
+      *> file-name-4 "is filled with alphanumeric space characters" when that
+      *> file has no national record alone. Arm a), a national record, is
+      *> sort_merge_national_fill_2023; arm b) needs the SELECT WHEN clause,
+      *> an optional element (§2023:A.4.8).
+      *> Fails if characters 6 to 10 of a record are anything but spaces.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MRGPAD.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT IN1 ASSIGN TO "MRGIN1.DAT"
