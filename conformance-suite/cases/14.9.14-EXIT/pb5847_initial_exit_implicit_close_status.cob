@@ -3,9 +3,12 @@
 *> rules: [GR-14.9.14.4-3, GR-14.9.18.4-2, GR-14.9.5.4-9,
 *>    GR-14.9.6.4-4, GR-9.1.4-p2, GR-14.9.14.1-p2, 2014-GR-9.1.4-p2]
 *> accept: {from: 2014}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---
+*> Fails if the implicit CLOSE at EXIT PROGRAM or GOBACK of an initial program does not set the status, or leaves the file
+*> open.
 *> kb/Work PB5847. An EXIT PROGRAM in a called program proceeds as a
 *> GOBACK (14.9.14.4 GR3), and for an initial program "an implicit CANCEL
 *> statement referencing that program is executed upon return" (14.9.18.4
@@ -45,6 +48,14 @@ FILE SECTION.
 FD KF.
 01 KR PIC X(4).
 PROCEDURE DIVISION.
+DECLARATIVES.
+IO-USE SECTION.
+    USE AFTER STANDARD EXCEPTION PROCEDURE ON
+        KF.
+IO-USE-P.
+    RESUME AT NEXT STATEMENT.
+END DECLARATIVES.
+IO-MAIN SECTION.
     OPEN OUTPUT KF
     IF OP = "N"
         CLOSE KF
