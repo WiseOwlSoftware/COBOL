@@ -11,8 +11,8 @@ read the other adjudicators' work, and `cite.py --check` printed OK for every ci
 is LINE-SEQUENTIAL) was kb/Work PB6965, landed: the phrase is accepted and ignored (§1985:VII.4.3.4 GR10), probed at this tree.
 
 **1985-GR-VII.3.8.4-3 CONFORMS.** The refuter's finding (a REWRITE through a record description shorter than integer-1 refused
-with 44) was kb/Work PB6966, landed (`docs/conformance/3/D-FIXED-REWRITE-SIZE.md`, `DialectBehavior.FixedFileRewriteCountsFileRecordSize`):
-at `--std 85` the REWRITE length is the file's integer-1 (§1985:II.2.1.4.1: "All input-output operations on the file can process only this one record size"), probed 00 at this tree.
+with 44) is no fault: §1985:VII.4.5.4 GR10 counts the positions specified for record-name-1, so 44 is due
+(`docs/conformance/3/D-FIXED-REWRITE-SIZE.md`; kb/Work PB6966, PB8561).
 
 **1985-SR-XII.2.3-9 and 1985-SR-XII.3.3-7 CONFORMS (one scanner, one determination).** The compiler refuses a pseudo-text-1 that is
 only a comma or semicolon, `==,==` included, because `docs/conformance/3/D-TW1.md` makes a comma, semicolon or period written
