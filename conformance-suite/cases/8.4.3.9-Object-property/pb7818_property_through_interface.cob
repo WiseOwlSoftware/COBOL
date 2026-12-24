@@ -3,7 +3,7 @@
       *> rules: [2014-GR-8.4.2.9.3-2, GR-8.4.3.9.4-2,
       *>    2014-GR-9.3.6-L3.3, GR-9.3.6-L3.3]
       *> accept: {from: 2014}
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> kb/Work PB7818 - an object property used as a receiving

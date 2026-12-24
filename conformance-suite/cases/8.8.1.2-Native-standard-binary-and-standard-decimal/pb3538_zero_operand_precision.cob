@@ -3,8 +3,9 @@
       *> rules: [GR-8.8.1.2-3, GR-11.9.11.2-1]
       *> accept: {from: 2014}
       *> source-format: fixed
+      *> portable: unverified
       *>---
-      *> NOT PORTABLE AT 2023: equality of two quotients depends on the
+      *> NOT PORTABLE: equality of two quotients depends on the
       *> implementor's native intermediate precision and function-result
       *> scale (§2023:8.8.1.3).
       *> kb/Work PB3538 branch review finding R5-1: a ZERO operand

@@ -4,6 +4,7 @@
  "display": "the SHARING clause / OPEN SHARING phrase",
  "diagnosticCode": "COBOL0900",
  "citation": "§2002:12.3.4.15; §2002:14.8.26.3 GR22; §2002:F.2 item 52; §2014:12.4.4.14; §2014:14.9.26.3 GR22; §2023:12.4.5.15.1; §2023:14.9.27.4 GR23",
+ "citation2002": "§2002:12.3.4.15; §2002:14.8.26.3 GR22; §2002:F.2 item 52",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

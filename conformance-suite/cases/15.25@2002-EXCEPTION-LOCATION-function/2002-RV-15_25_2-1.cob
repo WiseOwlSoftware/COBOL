@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-RV-15_25_2-1
       *> rules: [2002-RV-15.25.2-1]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.25.2 RV1 (EXCEPTION-LOCATION function). An output

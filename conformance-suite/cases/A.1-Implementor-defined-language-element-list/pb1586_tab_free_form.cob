@@ -3,6 +3,7 @@
 *> rules: [DOC-A.1-157, 2014-DOC-A.1-138]
 *> accept: {from: 2014}
 *> source-format: free
+*> portable: unverified
 *>---
 *> DOC-A.1-157: in free form a TAB also advances to the next tab stop, so TAB-indented
 *> lines are ordinary free-form lines (kb/Work PB1586).

@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> requires: [A.3-3, A.3-10]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:15.78.3 RV3 (SQRT function). An output test: the program
       *> must translate and run at 2014 and DISPLAY exactly the lines

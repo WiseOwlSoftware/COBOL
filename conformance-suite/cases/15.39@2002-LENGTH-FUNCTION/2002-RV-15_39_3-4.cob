@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-RV-15_39_3-4
       *> rules: [2002-RV-15.39.3-4]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.39.3 RV4 (LENGTH function). An output test: the

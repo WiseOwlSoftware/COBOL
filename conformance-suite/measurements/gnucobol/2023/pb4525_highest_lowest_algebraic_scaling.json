@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 15.43-HIGHEST-ALGEBRAIC-function", "cause": "gnucobol-nonconformance", "citation": "§2023:15.43.4 RV2", "defects": ["PB4525"]}

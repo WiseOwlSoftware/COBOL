@@ -2,7 +2,7 @@
       *> id: GR-7_3_4-2
       *> rules: [GR-7.3.4-2]
       *> accept: {from: 2023}
-      *> requires: [A.4.4]
+      *> requires: [A.3-46, A.4.4]
       *> source-format: fixed
       *>---
       *> §2023:7.3.4 GR2 (Compiler directives). An output test: the

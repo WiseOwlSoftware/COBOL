@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindCall",
  "test-ref": "conformance:cases/14.8.4@2002-CALL-STATEMENT/g2call14_positional_correspondence; conformance:cases/14.9.4-CALL/pb46_call_format2_as_nested",
- "notes": "§2014:14.9.4.3 GR2. The callee names its formals in the reverse of the caller's names, so correspondence by name would change the lines. Widen g2call14 (accept 2002)."
+ "notes": "§2014:14.9.4.3 GR2. The callee names its formals in the reverse of the caller's names, so correspondence by name would change the lines."
 }

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-8_1_2_1-2
       *> rules: [2002-GR-8.1.2.1-2]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.1.2.1 GR2 (COBOL character repertoire). An output test:

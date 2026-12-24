@@ -284,7 +284,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             // The funnel has already reported WHICH of the two failures this is (defined in the group but out
             // of scope vs. defined nowhere). Keep the name so every later diagnostic about this item still
             // says what the programmer wrote.
-            return ObjectRefDescriptor.ObjectClass(name, factory, only) with { DisplayName = nameWritten };
+            return ObjectRefDescriptor.ObjectClass(name, factory, only) with { DisplayName = nameWritten, NameRefused = true };
         if (isInterface)
             return ObjectRefDescriptor.Interface(resolved.Interface!.Name).Resolved(resolved.Interface.ExternalizedName,
                 resolved.Interface.DescribedClrName)
@@ -401,7 +401,9 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             m.Binding!.Formals.Add(formal);
         }
         m.Binding!.Returning = header.Returning;
-        ScreenPropertyMethodHeader(m, definition, pd?.usingClause()?.usingParameter().Length ?? 0,
+        int usingCount = pd?.usingClause()?.usingParameter().Length ?? 0;
+        m.Binding!.HeaderItemRefused = header.Formals.Count != usingCount || m.HasReturning && header.Returning is null;
+        ScreenPropertyMethodHeader(m, definition, usingCount,
             m.Owner is { } owner ? $"class '{owner.DisplayName}'{(m.IsFactory ? " (FACTORY)" : "")}: " : "");
         // §2023:13.7.3 SR4: which of the method's linkage records its procedure division may reference — the ONE decision
         // the program/function arm takes at the same point (SR5 bars a FUNCTION's formals, so a method has none).
@@ -478,6 +480,9 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             // is none to read, so the reference is refused as a consequence of THIS report (ObjectPropertyResolver).
             Edition.NoteEntryRefusalReported(m);
         }
+        // The same of a header whose clauses are the ones the rule asks for and whose RETURNING item or one parameter the header
+        // binding refused (a name no linkage entry declares, a type declaration): that report, at the header, is the one.
+        else if (b.HeaderItemRefused) Edition.NoteEntryRefusalReported(m);
 
         static bool IsActiveClassReference(DataItem? item) => item?.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass };
     }

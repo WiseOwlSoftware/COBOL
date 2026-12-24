@@ -4,6 +4,8 @@
  "display": "a data-item or table VALUE clause in the linkage or file section or on an EXTERNAL item",
  "diagnosticCode": "COBOL0900",
  "citation": "§1985:VI.5.15.6 GR1 and §1985:VI.5.15.3 SR4 (the 1985 restrictions, changed and deleted); ISO §2023:13.18.63.3; ISO/IEC 1989:2002 Annex F.2 item 145",
+ "rule1985": "§1985:VI.5.15.6 GR1 and §1985:VI.5.15.3 SR4 (the 1985 restrictions, changed and deleted)",
+ "citation2002": "§2002:13.16.61.2; §2002:F.2 item 145",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

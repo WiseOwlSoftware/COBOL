@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:13.18.63.2 SR29 (VALUE clause). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the

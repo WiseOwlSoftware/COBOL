@@ -6,7 +6,7 @@
 *>    2014-GR-8.8.1.5.1-2, 2014-GR-8.8.1.5.3-3,
 *>    2014-GR-14.6.12.1.5-T14.113]
 *> accept: {from: 2014}
-*> requires: [A.3-3]
+*> requires: [A.3-3, A.3-46]
 *> source-format: free
 *>---
       >>TURN EC-SIZE-UNDERFLOW EC-SIZE-OVERFLOW CHECKING ON

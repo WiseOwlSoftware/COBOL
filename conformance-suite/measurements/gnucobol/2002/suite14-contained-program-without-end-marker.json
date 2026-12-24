@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 10.7-End-markers", "cause": "gnucobol-nonconformance", "citation": "§2002:10.6.2 SR1", "defects": ["PB9197"]}

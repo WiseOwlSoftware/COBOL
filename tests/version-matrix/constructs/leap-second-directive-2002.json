@@ -22,6 +22,7 @@
  "display": ">>LEAP-SECOND directive",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:7.3.17; §2023:15.3.3.3; §2023:15.79.4",
+ "citation2002": "ISO §2002:7.2.14",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

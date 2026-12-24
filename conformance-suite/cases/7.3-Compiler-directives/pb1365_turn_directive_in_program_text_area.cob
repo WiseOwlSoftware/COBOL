@@ -2,7 +2,7 @@
       *> id: pb1365_turn_directive_in_program_text_area
       *> rules: [SR-7.3.3-3, 2014-SR-7.3.2-3]
       *> accept: [2002, 2014]
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2023 7.3.3 SR3 (fixed-form): "a compiler directive shall be written in the program-text area and may be

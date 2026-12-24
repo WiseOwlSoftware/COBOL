@@ -1,0 +1,7 @@
+{
+  "warn-at": [
+    "2014",
+    "2023"
+  ],
+  "expect": "flagged by >>FLAG-02 EC-PROGRAM-EXCEPTIONS"
+}

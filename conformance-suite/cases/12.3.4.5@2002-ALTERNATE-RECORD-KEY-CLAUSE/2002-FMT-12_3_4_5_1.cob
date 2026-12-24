@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-FMT-12_3_4_5_1
       *> rules: [2002-FMT-12.3.4.5.1]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:12.3.4.5.1 (ALTERNATE RECORD KEY clause). An output test:

@@ -6,7 +6,7 @@
       *>     SR-13.18.63.3-38, 2014-SR-13.18.63.2-31,
       *>     2002-SR-13.16.61.2-28]
       *> accept: {from: 2002}
-      *> requires: [A.3-22]
+      *> requires: [A.3-22, A.4.14]
       *> source-format: fixed
       *> portable: unverified
       *>---

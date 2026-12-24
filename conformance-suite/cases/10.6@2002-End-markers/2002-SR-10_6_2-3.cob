@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-10_6_2-3
       *> rules: [2002-SR-10.6.2-3]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:10.6.2 SR3 (End markers). An output test: the program

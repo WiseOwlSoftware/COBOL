@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> requires: [A.4.4]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:8.5.1.8.1 p2 (Variable-length data items). An output
       *> test: the program must translate and run at 2014 and DISPLAY

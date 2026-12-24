@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 14.6.13.1.1-Exception-conditions", "cause": "gnucobol-nonconformance", "citation": "§2023:14.6.13.1.1 p8", "defects": ["PB8539"]}

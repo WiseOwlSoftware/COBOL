@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: w85_pb704_sort_duplicates_in_order_85
       *> rules: [1985-GR-XI.4.4.4-3]
-      *> accept: [85, 2002]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> 85-only witness (kb/Work PB4696): the program and its
@@ -12,13 +12,10 @@
       *>   §1985:XI.4.4.4 GR3 "If the DUPLICATES phrase is
       *>     specified and the contents of all the key data"
       *> kb/Work PB704 - `SORT ... WITH DUPLICATES IN ORDER` (ISO 14.9.40.2). ORDER is the phrase's own
-      *> word, not a name: it rode `cobolWord`, and the 8.9 funnel - which screens every IDENTIFIER
-      *> occurrence POSITION-BLIND - answered `'ORDER' is a reserved word ... and cannot be used as a
-      *> user-defined word` at every edition from 2002 (8.9 reserves ORDER since 2002). The phrase is the
-      *> ONLY way a program can demand 14.9.40.4 GR3's defined order for records equal on every key, so the
-      *> workaround was a program whose result GR4 leaves UNDEFINED. ORDER is now a lexer token with a
-      *> cobol-words.json nameSlot row (the FORMAT precedent), so the phrase parses at every edition and
-      *> `01 ORDER PIC X.` still draws COBOL0901 at 2002+.
+      *> word, not a name, and every edition reserves it (8.9), so the grammar reads it as its own token:
+      *> the phrase parses at every edition and `01 ORDER PIC X.` draws COBOL0901 at every edition. The
+      *> phrase is the ONLY way a program can demand 14.9.40.4 GR3's defined order for records equal on
+      *> every key; without it GR4 leaves their order UNDEFINED.
       *>
       *> EXPECTED OUTPUT, DERIVED FROM THE SPEC AND NOT FROM A RUN:
       *>   14.9.40.4 GR8 a) - ASCENDING, so the record with the LOWER key is returned first: every A
@@ -28,7 +25,7 @@
       *>                      IN-PROC releases B1 A1 B2 A2 B3 A3, so the A group returns A1 A2 A3 and the
       *>                      B group B1 B2 B3.
       *> Hence OUT=A1 A2 A3 B1 B2 B3, then DONE. Without the DUPLICATES phrase GR4 makes that order
-      *> undefined, which is exactly what this phrase buys and what the rejection took away.
+      *> undefined, which is exactly what this phrase buys.
       *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
       *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.

@@ -1,0 +1,596 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice e-04 of the 2014 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "e-04",
+ "edition": 2014,
+ "asked": {
+  "slice": "e-04",
+  "ids": [
+   "2014-SR-14.9.35.2-17",
+   "2014-SR-14.9.35.2-21",
+   "2014-GR-7.2.3.3-5",
+   "2014-GR-12.4.4.3-2",
+   "2014-SR-13.10.2-1",
+   "2014-SR-13.15.2-7",
+   "2014-GR-13.18.16.3-1",
+   "2014-GR-13.18.40.3-15",
+   "2014-SR-13.18.63.2-29",
+   "2014-SR-14.9.30.2-3"
+  ],
+  "flags": {
+   "2014-SR-14.9.35.2-17": {
+    "format-operand": "the numbers of its formats"
+   },
+   "2014-SR-14.9.35.2-21": {
+    "format-operand": "the numbers of its formats",
+    "band-formats": "band-formats [8] against [[9]]"
+   },
+   "2014-GR-12.4.4.3-2": {
+    "named-set": "the members of its own general format"
+   },
+   "2014-SR-13.10.2-1": {
+    "named-set": "what the constant entry settles"
+   },
+   "2014-SR-13.15.2-7": {
+    "named-set": "what the SUM clause settles"
+   },
+   "2014-GR-13.18.16.3-1": {
+    "named-set": "what the CONTROL clause settles"
+   },
+   "2014-GR-13.18.40.3-15": {
+    "named-set": "what the PICTURE clause settles"
+   },
+   "2014-SR-13.18.63.2-29": {
+    "named-set": "what the VALUE clause settles"
+   },
+   "2014-SR-14.9.30.2-3": {
+    "named-set": "what the MOVE statement settles"
+   }
+  }
+ },
+ "read": {
+  "slice": "e-04",
+  "cases": [
+   {
+    "rule-id": "2014-SR-14.9.35.2-17",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-14.8.35.2-17"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.9.35.2 SET statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "The format sets a data-pointer in both texts and keeps its number; 2014 adds formats after it. What the rule asks of identifier-5 and identifier-6 is the same.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.35.2 SR17",
+      "quote": "Identifier-5 shall reference a data item of category data-pointer. Identifier-6 shall be",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.35.2 SR17",
+      "quote": "Identifier-5 shall reference a data item of category data-pointer. Identifier-6 shall be",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "format-operand: the numbers of its formats": "The format sets a data-pointer in both texts and keeps its number; 2014 adds formats after it. What the rule asks of identifier-5 and identifier-6 is the same."
+    }
+   },
+   {
+    "rule-id": "2014-SR-14.9.35.2-21",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-14.8.35.2-20"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.9.35.2 SET statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014 inserts a format for function-pointers before this one, so the numbers of the later formats and rules move by one; the operands the rule names and what it asks of them are the same.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.35.2 SR21",
+      "quote": "Identifier-7 shall reference a data item of category program-pointer. Identifier-8 shall be",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.35.2 SR20",
+      "quote": "Identifier-7 shall reference a data item of category program-pointer. Identifier-8 shall be",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "format-operand: the numbers of its formats": "2014 inserts a format for function-pointers before this one, so the numbers of the later formats and rules move by one; the operands the rule names and what it asks of them are the same.",
+     "band-formats: band-formats [8] against [[9]]": "2014 inserts a format for function-pointers before this one, so the numbers of the later formats and rules move by one; the operands the rule names and what it asks of them are the same."
+    }
+   },
+   {
+    "rule-id": "2014-GR-7.2.3.3-5",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-7.1.3.3-5"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "7.2.3.3 REPLACE statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "Only the spelling of a word differs: 'canceled' for 'cancelled'.",
+    "citations": [
+     {
+      "cite": "§2014:7.2.3.3 GR5",
+      "quote": "A REPLACE statement that is placed in the active state remains active",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:7.1.3.3 GR5",
+      "quote": "A REPLACE statement that is placed in the active state remains active",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2014-GR-12.4.4.3-2",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-12.3.4.3-2"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "12.4.4.3 File control entry",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014's file control entry drops the PADDING CHARACTER clause; the OPTIONAL phrase, the only member the rule speaks of, is the same.",
+    "citations": [
+     {
+      "cite": "§2014:12.4.4.3 GR2",
+      "quote": "The OPTIONAL phrase applies only to files opened in the input, I-O",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:12.3.4.3 GR2",
+      "quote": "The OPTIONAL phrase applies only to files opened in the input, I-O",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: the members of its own general format": "2014's file control entry drops the PADDING CHARACTER clause; the OPTIONAL phrase, the only member the rule speaks of, is the same."
+    }
+   },
+   {
+    "rule-id": "2014-SR-13.10.2-1",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-13.9.2-1"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "13.10.2 Constant entry",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "The constant entry differs in rules of their own rows (compile-time directives, subscripts, items 2002 does not have); that a single numeric literal is taken as a literal is the same.",
+    "citations": [
+     {
+      "cite": "§2014:13.10.2 SR1",
+      "quote": "If the operand of the constant entry consists of a single numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.9.2 SR1",
+      "quote": "If the operand of the constant entry consists of a single numeric",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: what the constant entry settles": "The constant entry differs in rules of their own rows (compile-time directives, subscripts, items 2002 does not have); that a single numeric literal is taken as a literal is the same."
+    }
+   },
+   {
+    "rule-id": "2014-SR-13.15.2-7",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-13.13.2-7"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "13.15.2 Report group description entry",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "The SUM clause still names data-names among its operands under the same general format; its ROUNDED phrase is printed by reference in 2014.",
+    "citations": [
+     {
+      "cite": "§2014:13.15.2 SR7",
+      "quote": "The data-name format of the entry-name clause shall be specified when the",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.13.2 SR7",
+      "quote": "The data-name format of the entry-name clause shall be specified when the",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: what the SUM clause settles": "The SUM clause still names data-names among its operands under the same general format; its ROUNDED phrase is printed by reference in 2014."
+    }
+   },
+   {
+    "rule-id": "2014-GR-13.18.16.3-1",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-13.16.15.3-1"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "13.18.16.3 CONTROL clause",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "The CONTROL clause's operands are printed the same way; 2014 replaces the sentence on qualification by one that forbids a subscript, and refuses a variable-length group, which 2002 does not have. The order of the operands gives the levels under both.",
+    "citations": [
+     {
+      "cite": "§2014:13.18.16.3 GR1",
+      "quote": "The order of appearance of the operands of the CONTROL clause establishes",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.15.3 GR1",
+      "quote": "The order of appearance of the operands of the CONTROL clause establishes",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: what the CONTROL clause settles": "The CONTROL clause's operands are printed the same way; 2014 replaces the sentence on qualification by one that forbids a subscript, and refuses a variable-length group, which 2002 does not have. The order of the operands gives the levels under both."
+    }
+   },
+   {
+    "rule-id": "2014-GR-13.18.40.3-15",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-13.16.38.3-15"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "13.18.40.3 PICTURE clause",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "The PICTURE clause has the same general format in both texts, and its format 2 is the same one.",
+    "citations": [
+     {
+      "cite": "§2014:13.18.40.3 GR15",
+      "quote": "Format 2 of the PICTURE clause defines the item to be fixed-point",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.38.3 GR15",
+      "quote": "Format 2 of the PICTURE clause defines the item to be fixed-point",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: what the PICTURE clause settles": "The PICTURE clause has the same general format in both texts, and its format 2 is the same one."
+    }
+   },
+   {
+    "rule-id": "2014-SR-13.18.63.2-29",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-13.16.61.2-26"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "13.18.63.2 VALUE clause",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "The VALUE clause of a report entry takes the same operands; what changed in the clause are rules of their own rows on formats 2014 extends.",
+    "citations": [
+     {
+      "cite": "§2014:13.18.63.2 SR29",
+      "quote": "If the VALUE clause has more than one operand, the entry shall",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.61.2 SR26",
+      "quote": "If the VALUE clause has more than one operand, the entry shall",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: what the VALUE clause settles": "The VALUE clause of a report entry takes the same operands; what changed in the clause are rules of their own rows on formats 2014 extends."
+    }
+   },
+   {
+    "rule-id": "2014-SR-14.9.30.2-3",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-14.8.30.2-3"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.9.30.2 RELEASE statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "The MOVE statement's table of permissible categories (Table 17) is the same in both texts; 2014 adds rules for variable-length groups and zero-length literals, which 2002 does not have.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.30.2 SR3",
+      "quote": "Identifier-1 or literal-1 shall be valid as a sending operand in a",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.30.2 SR3",
+      "quote": "Identifier-1 or literal-1 shall be valid as a sending operand in a",
+      "check": "OK"
+     }
+    ],
+    "flags-answered": {
+     "named-set: what the MOVE statement settles": "The MOVE statement's table of permissible categories (Table 17) is the same in both texts; 2014 adds rules for variable-length groups and zero-length literals, which 2002 does not have."
+    }
+   }
+  ]
+ },
+ "refute": {
+  "slice": "e-04",
+  "cases": [
+   {
+    "rule-id": "2014-SR-14.9.35.2-17",
+    "verdict": "UPHELD",
+    "reason": "Format 7 is printed the same in 14.9.35.1; every new format stands after it.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.35.2 SR17",
+      "quote": "Identifier-5 shall reference a data item of category data-pointer. Identifier-6 shall be",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.35.2 SR17",
+      "quote": "Identifier-5 shall reference a data item of category data-pointer. Identifier-6 shall be",
+      "check": "OK"
+     }
+    ],
+    "class": "same-words",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-14.9.35.2-21",
+    "verdict": "UPHELD",
+    "reason": "The program-pointer format has the same operands in both and only moves from 8 to 9 behind the function-pointer format. A function-pointer is a category of its own and does not enter this rule.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.35.2 SR21",
+      "quote": "Identifier-7 shall reference a data item of category program-pointer. Identifier-8 shall be",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.35.2 SR20",
+      "quote": "Identifier-7 shall reference a data item of category program-pointer. Identifier-8 shall be",
+      "check": "OK"
+     }
+    ],
+    "class": "same-words",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-7.2.3.3-5",
+    "verdict": "UPHELD",
+    "reason": "Compared the whole of 7.2.3.3: the rules on the active, inactive and canceled states are the same; what left is on debugging lines.",
+    "citations": [
+     {
+      "cite": "§2014:7.2.3.3 GR5",
+      "quote": "A REPLACE statement that is placed in the active state remains active",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:7.1.3.3 GR5",
+      "quote": "A REPLACE statement that is placed in the active state remains active",
+      "check": "OK"
+     }
+    ],
+    "class": "spelling",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-12.4.4.3-2",
+    "verdict": "UPHELD",
+    "reason": "The general format differs by PADDING CHARACTER alone, and no other general rule on OPTIONAL changed.",
+    "citations": [
+     {
+      "cite": "§2014:12.4.4.3 GR2",
+      "quote": "The OPTIONAL phrase applies only to files opened in the input, I-O",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:12.3.4.3 GR2",
+      "quote": "The OPTIONAL phrase applies only to files opened in the input, I-O",
+      "check": "OK"
+     }
+    ],
+    "class": "same-words",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-13.10.2-1",
+    "verdict": "UPHELD",
+    "reason": "The general format is the same. The changes are in SR2, SR3, SR12 and the name of an occurs-depending group; none touches what the operand is when it is one numeric literal.",
+    "citations": [
+     {
+      "cite": "§2014:13.10.2 SR1",
+      "quote": "If the operand of the constant entry consists of a single numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.9.2 SR1",
+      "quote": "If the operand of the constant entry consists of a single numeric",
+      "check": "OK"
+     }
+    ],
+    "class": "same-words",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-13.15.2-7",
+    "verdict": "UPHELD",
+    "reason": "The operands of SUM and of its UPON phrase are the same. The rule 2014 adds to tell the SUM clause from the SUM function adds no way to reference the data-name, and dropping 'It may be qualified' leaves it an operand.",
+    "citations": [
+     {
+      "cite": "§2014:13.15.2 SR7",
+      "quote": "The data-name format of the entry-name clause shall be specified when the",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.13.2 SR7",
+      "quote": "The data-name format of the entry-name clause shall be specified when the",
+      "check": "OK"
+     }
+    ],
+    "class": "same-words",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-13.18.16.3-1",
+    "verdict": "UPHELD",
+    "reason": "Compared 13.18.16 whole: the format and this rule are the same. The two changed syntax rules restrict what data-name-1 may be, not the order of the levels.",
+    "citations": [
+     {
+      "cite": "§2014:13.18.16.3 GR1",
+      "quote": "The order of appearance of the operands of the CONTROL clause establishes",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.15.3 GR1",
+      "quote": "The order of appearance of the operands of the CONTROL clause establishes",
+      "check": "OK"
+     }
+    ],
+    "class": "same-words",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-13.18.40.3-15",
+    "verdict": "UPHELD",
+    "reason": "The general format is the same, 20 words with no difference, so format 2 is the same one. The word fixed-point that 2014 adds in GR12 is already in this rule in 2002.",
+    "citations": [
+     {
+      "cite": "§2014:13.18.40.3 GR15",
+      "quote": "Format 2 of the PICTURE clause defines the item to be fixed-point",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.38.3 GR15",
+      "quote": "Format 2 of the PICTURE clause defines the item to be fixed-point",
+      "check": "OK"
+     }
+    ],
+    "class": "same-words",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-13.18.63.2-29",
+    "verdict": "UPHELD",
+    "reason": "The general format is the same, and the report-section format is number 4 in both; the rules 2014 adds concern the constant record and the dynamic table.",
+    "citations": [
+     {
+      "cite": "§2014:13.18.63.2 SR29",
+      "quote": "If the VALUE clause has more than one operand, the entry shall",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.61.2 SR26",
+      "quote": "If the VALUE clause has more than one operand, the entry shall",
+      "check": "OK"
+     }
+    ],
+    "class": "same-words",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-14.9.30.2-3",
+    "verdict": "UPHELD",
+    "reason": "The table of permissible categories was compared cell by cell for slice e-02 and is the same. RELEASE itself changes in two rules of its own: 2014 lifts the ban on shared storage and refuses a zero-length literal; neither makes an operand valid or invalid for the MOVE of a 2002 program.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.30.2 SR3",
+      "quote": "Identifier-1 or literal-1 shall be valid as a sending operand in a",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.30.2 SR3",
+      "quote": "Identifier-1 or literal-1 shall be valid as a sending operand in a",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   }
+  ],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "31d3c187cdb8bf99c55af1753f4dc16eba29ee8724473b60d12df8693a1239a9",
+  "read": "f3a90da8b797741437ac85adf0772b296e4bb124871a8dbafebd9523bcaec082",
+  "refute": "51cc8385dc673e8e5d49dc2fa12b1759faba505b93822efa5573f81f9daf48f8"
+ }
+}

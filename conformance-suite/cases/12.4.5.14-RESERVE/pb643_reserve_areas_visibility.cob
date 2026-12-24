@@ -5,6 +5,7 @@
 *> accept: [2002, 2014]
 *> requires: [A.3-34, A.4.7]
 *> source-format: free
+*> portable: unverified
 *>---
       *> kb/Work PB643, PB1587 - the RESERVE clause allocates integer-1
       *> input-output areas, and how many there are is NOT visible to a

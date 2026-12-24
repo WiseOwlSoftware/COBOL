@@ -6,7 +6,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> OCCURS DYNAMIC implicit growth (ISO 2014 8.5.1.6.3.2, 2023 8.5.1.9.3): a receiving subscript past the current
       *> capacity creates that element, raises the capacity to the subscript and creates the intermediate occurrences.
@@ -21,11 +20,15 @@
        01 WS-TABLE.
           05 WS-E PIC 9(3) OCCURS DYNAMIC CAPACITY IN WS-CAP FROM 2 TO 10
              INITIALIZED.
+       01  WS-E-E1 PIC ZZ9.
+       01  WS-E-E2 PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 42 TO WS-E (5).
            MOVE WS-CAP TO ED.
            DISPLAY "CAP=[" ED "]".
-           DISPLAY "E5=" WS-E (5).
-           DISPLAY "E3=" WS-E (3).
+           MOVE WS-E (5) TO WS-E-E1
+           DISPLAY "E5=" WS-E-E1.
+           MOVE WS-E (3) TO WS-E-E2
+           DISPLAY "E3=" WS-E-E2.
            STOP RUN.

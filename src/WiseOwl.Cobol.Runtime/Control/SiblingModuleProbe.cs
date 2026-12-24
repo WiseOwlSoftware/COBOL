@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>⛔ THE RUN-TIME LOCATE STEP FOR A NAME NO REGISTERED MODULE CARRIES (DESIGN-external-repository §11.2, §15.5; the
 /// implementor-defined part of ISO §2023:14.9.4.4 GR3b and §2023:8.4.3.2.4 GR6b): the one reader of
-/// <see cref="RuntimeFeatures.DynamicProbe"/>, the one reflection of the runtime, and the memo of every name it probed and why
+/// <see cref="RuntimeFeatures.DynamicProbe"/> for a CALL, and the memo of every name it probed and why
 /// a probe failed, which every not-found message carries (<see cref="NotLocatedReason"/>). A module it finds registers
 /// through its one registration member into the run unit's <see cref="ProgramCatalog"/>.</summary>
 internal sealed class SiblingModuleProbe(ProgramCatalog catalog)
@@ -42,7 +42,7 @@ internal sealed class SiblingModuleProbe(ProgramCatalog catalog)
             "the dynamic probe is disabled (trimmed or ahead-of-time application): the host registers every module it composes");
     }
 
-    // The one reflection of the runtime (DESIGN-external-repository §15.5), reached only when RuntimeFeatures.DynamicProbe is on:
+    // Reflection (DESIGN-external-repository §15.5), reached only when RuntimeFeatures.DynamicProbe is on:
     // the trimmer removes this method when an application switches the feature off, and an application that keeps it roots the
     // whole runtime, so no member the located callee uses can have been trimmed. FeatureGuard(RequiresUnreferencedCode) cannot
     // state that to the analyzer (IL4000 refuses every body a runtime-configured switch can have), hence the suppression.
@@ -58,6 +58,7 @@ internal sealed class SiblingModuleProbe(ProgramCatalog catalog)
             return ProbeFailed(name, wantFunction, $"'{hit.Path}' and '{other}' are different assemblies that both carry the {kindWord} {name}");
         if (Repository.RepositoryCompatibility.Skew(hit.SchemaVersion, hit.RuntimeVersion, hit.CallAbi) is { } skew)
             return ProbeFailed(name, wantFunction, $"'{hit.Path}': {skew}");
+        if (ModuleStandIns.LateReason(hit.AssemblyName) is { } late) return ProbeFailed(name, wantFunction, $"'{hit.Path}': {late}");
         try
         {
             var asm = System.Runtime.Loader.AssemblyLoadContext.Default.LoadFromAssemblyPath(hit.Path);

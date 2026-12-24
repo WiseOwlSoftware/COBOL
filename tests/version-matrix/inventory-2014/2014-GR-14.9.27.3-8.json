@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#ControlFlowEmitter.Loop; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#ControlFlowEmitter.TestBefore; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#ControlFlowEmitter.TestExit",
  "test-ref": "conformance:cases/14.8.27@2002-PERFORM-STATEMENT/2002-GR-14_8_27_3-8; conformance:cases/14.9.28-PERFORM/l1_perform_test_before_default",
- "notes": "Arms: true on entry with TEST BEFORE, no transfer (BEFORE 0); implied TEST BEFORE (DEF=0); TEST AFTER tests after the body (AFTER 1); until true ends the loop (LOOP 3); subscripts in condition-1 re-identified at each test (INDEX 3). Widen both to 2014."
+ "notes": "Arms: true on entry with TEST BEFORE, no transfer (BEFORE 0); implied TEST BEFORE (DEF=0); TEST AFTER tests after the body (AFTER 1); until true ends the loop (LOOP 3); subscripts in condition-1 re-identified at each test (INDEX 3)."
 }

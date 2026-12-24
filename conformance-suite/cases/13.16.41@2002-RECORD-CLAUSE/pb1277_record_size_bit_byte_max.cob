@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1277_record_size_bit_byte_max
 *> rules: [2002-GR-13.16.41.3-4]
-*> accept: [2002]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB1277 -- a record of bit items is sized in whole bytes.

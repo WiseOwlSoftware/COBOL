@@ -3,7 +3,6 @@
       *> rules: [2014-SR-14.9.32.2-3]
       *> accept: [2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:14.9.32.2 SR3 (RETURN statement). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
@@ -13,6 +12,12 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RETST.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+      *> The sequence is named, so no order rests on the native one.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SF ASSIGN TO "retst.tmp".

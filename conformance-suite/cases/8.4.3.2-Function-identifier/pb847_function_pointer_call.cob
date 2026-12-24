@@ -5,9 +5,8 @@
 *>    2014-GR-14.6.12.1.5-T14.33, 2014-SR-8.4.2.2.2-5,
 *>    2014-SR-8.4.2.2.2-4]
 *> accept: [2014]
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO/IEC 1989:2023 §2023:8.4.3.2 — a function-identifier written with FUNCTION-POINTER-NAME-1, the consumer
       *> SET Format 8 (kb/Work PB452) landed without. kb/Work PB847.
@@ -86,6 +85,8 @@
       *> made the function arm enforce the rule (COBOL2470); I still
       *> receives the final value, so the output is unchanged.
        01 IA PIC S9(4).
+       01  R-E PIC ZZZZZZZZ9.
+       01  I-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D-NULL SECTION.
@@ -99,10 +100,12 @@
            >>TURN EC-FUNCTION-PTR-NULL CHECKING ON
            SET FP TO ADDRESS OF FUNCTION PBDBP
            COMPUTE R = FUNCTION FP(5)
-           DISPLAY "A=" R
+           MOVE R TO R-E
+           DISPLAY "A=" R-E
            SET FP TO ADDRESS OF FUNCTION PBTRP
            COMPUTE R = FP(5)
-           DISPLAY "B=" R
+           MOVE R TO R-E
+           DISPLAY "B=" R-E
            IF FP(2) = 6
                DISPLAY "C=IF"
            ELSE
@@ -112,10 +115,12 @@
                CONTINUE
            END-PERFORM
            MOVE IA TO I
-           DISPLAY "D=" I
+           MOVE I TO I-E
+           DISPLAY "D=" I-E
            SET FZ TO ADDRESS OF FUNCTION PBZRP
            COMPUTE R = FUNCTION FZ()
-           DISPLAY "Z=" R
+           MOVE R TO R-E
+           DISPLAY "Z=" R-E
            SET FP TO NULL
            COMPUTE R = FP(5)
            DISPLAY "AFTER"

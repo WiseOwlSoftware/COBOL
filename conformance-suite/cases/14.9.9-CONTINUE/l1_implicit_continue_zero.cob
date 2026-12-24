@@ -2,6 +2,7 @@
 *> id: l1_implicit_continue_zero
 *> rules: [GR-14.9.9.4-2, GR-14.9.9.1-p1]
 *> accept: {from: 2023}
+*> requires: [A.3-46]
 *> source-format: free
 *>---
       *> ISO §2023:14.9.9.4 2 — "Implicit CONTINUE statements shall be processed as if AFTER ZERO SECONDS were

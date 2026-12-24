@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs#ShapeRefusal",
  "test-ref": "conformance:cases/14.9.25-MOVE/pb416-move-zero-to-alphabetic; conformance:cases/14.9.25-MOVE/SR-14_9_25_3-6",
- "notes": "ZERO to PIC A refused: pb416 would compile (COBOL0819 lost) if broken. SPACE to alphabetic accepted: SR-14_9_25_3-6 output [   ] (widen header to 2014)."
+ "notes": "ZERO to PIC A refused: pb416 would compile (COBOL0819 lost) if broken. SPACE to alphabetic accepted: SR-14_9_25_3-6 output [ ] ."
 }

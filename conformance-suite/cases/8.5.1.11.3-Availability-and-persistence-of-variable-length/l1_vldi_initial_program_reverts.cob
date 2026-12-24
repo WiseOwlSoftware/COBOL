@@ -5,7 +5,6 @@
       *> accept: {from: 2014}
       *> requires: [A.4.4, A.4.5]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:8.5.1.11.3 GR2 — initial program: VL items reset per CALL
       *> An initial program's variable-length items, whose resources may
@@ -82,16 +81,22 @@
        01 S PIC X DYNAMIC LENGTH LIMIT IS 10.
        01 N PIC 99.
        01 M PIC 99.
+       01  N-E PIC Z9.
+       01  M-E PIC Z9.
        PROCEDURE DIVISION.
        I-PARA.
            MOVE TC TO N
            MOVE FUNCTION LENGTH (S) TO M
-           DISPLAY "I CAP=" N " LEN=" M
+           MOVE N TO N-E
+           MOVE M TO M-E
+           DISPLAY "I CAP=" N-E " LEN=" M-E
            MOVE "QQ" TO TE (5)
            MOVE "ABCD" TO S
            MOVE TC TO N
            MOVE FUNCTION LENGTH (S) TO M
-           DISPLAY "I GROWN CAP=" N " LEN=" M
+           MOVE N TO N-E
+           MOVE M TO M-E
+           DISPLAY "I GROWN CAP=" N-E " LEN=" M-E
            GOBACK.
        END PROGRAM L1VL2I.
 
@@ -104,16 +109,22 @@
        01 S PIC X DYNAMIC LENGTH LIMIT IS 10.
        01 N PIC 99.
        01 M PIC 99.
+       01  N-E PIC Z9.
+       01  M-E PIC Z9.
        PROCEDURE DIVISION.
        E-PARA.
            MOVE TC TO N
            MOVE FUNCTION LENGTH (S) TO M
-           DISPLAY "E CAP=" N " LEN=" M
+           MOVE N TO N-E
+           MOVE M TO M-E
+           DISPLAY "E CAP=" N-E " LEN=" M-E
            MOVE "QQ" TO TE (5)
            MOVE "ABCD" TO S
            MOVE TC TO N
            MOVE FUNCTION LENGTH (S) TO M
-           DISPLAY "E GROWN CAP=" N " LEN=" M
+           MOVE N TO N-E
+           MOVE M TO M-E
+           DISPLAY "E GROWN CAP=" N-E " LEN=" M-E
            EXIT PROGRAM.
        END PROGRAM L1VL2E.
 
@@ -126,16 +137,22 @@
        01 S PIC X DYNAMIC LENGTH LIMIT IS 10.
        01 N PIC 99.
        01 M PIC 99.
+       01  N-E PIC Z9.
+       01  M-E PIC Z9.
        PROCEDURE DIVISION.
        S-PARA.
            MOVE TC TO N
            MOVE FUNCTION LENGTH (S) TO M
-           DISPLAY "S CAP=" N " LEN=" M
+           MOVE N TO N-E
+           MOVE M TO M-E
+           DISPLAY "S CAP=" N-E " LEN=" M-E
            MOVE "QQ" TO TE (5)
            MOVE "ABCD" TO S
            MOVE TC TO N
            MOVE FUNCTION LENGTH (S) TO M
-           DISPLAY "S GROWN CAP=" N " LEN=" M
+           MOVE N TO N-E
+           MOVE M TO M-E
+           DISPLAY "S GROWN CAP=" N-E " LEN=" M-E
            GOBACK.
        END PROGRAM L1VL2S.
        END PROGRAM L1VL2M.

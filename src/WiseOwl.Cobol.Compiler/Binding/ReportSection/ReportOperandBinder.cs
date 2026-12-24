@@ -156,11 +156,11 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
     /// <c>(first ordinal + j) mod count</c> of <paramref name="operands"/> (§2023:13.18.53.4 GR4 / §2023:13.18.63.4 GR23:
     /// "successive operands are assigned to successive repeating printable items … If no further operands remain,
     /// assignment begins again from the first operand"), and each carrying the FULL presence chain §2023:13.18.54.4 GR11
-    /// asks of data-name-1 — the conditions of every enclosing entry and of its own, and this replay's OCCURS …
-    /// DEPENDING tests — exactly as a SUM entry's counter carries them (GR10).</summary>
+    /// asks of data-name-1 — the conditions of every enclosing entry and of its own, its GROUP INDICATE clause
+    /// (<paramref name="indicatedBy"/>) and this replay's OCCURS … DEPENDING tests — exactly as a SUM entry's counter carries them (GR10).</summary>
     internal void RecordSourceOccurrences(ReportSourceFamily family, IReadOnlyList<ReportFieldSource> operands,
         int placements, Core.ConditionContext? ownCond, ReportGroupBuild st, IReadOnlyList<ReportVaryingUse> varyings,
-        ReportModel model, int? firstOrdinal = null)
+        ReportModel model, int? firstOrdinal = null, Core.ReportGroupEntryContext? indicatedBy = null)
     {
         for (int j = 0; j < Math.Max(1, placements); j++)
         {
@@ -173,7 +173,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
                 Family = family, Coordinates = coordinates, Source = operands[ordinal % operands.Count],
             };
             occurrence.Varyings.AddRange(varyings);
-            st.Present(occurrence, ownCond, varyings);
+            st.Present(occurrence, ownCond, varyings, indicatedBy: indicatedBy);
             family.Occurrences.Add(occurrence);
             model.ItemOccurrences.Add(occurrence);
         }

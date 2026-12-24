@@ -16,7 +16,7 @@ TEXT = "\n".join(["       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", " 
                   "       WORKING-STORAGE SECTION.", "       COPY BOOK.", "       COPY GONE.", "       01 N PIC S9.",
                   "       PROCEDURE DIVISION.", "           ACCEPT N.", "           DISPLAY N.", ""])
 PROGRAM = T.Program(path="cases/F/p.cob", text=TEXT, source_format="fixed", header_end=0, flag_line=None, accept=("2002",),
-                    in_suite=True, files=(T.Declared("BOOK.cpy", "cases/F/BOOK.cpy", b"       01 B PIC X.\n"),))
+                    requires=(), in_suite=True, files=(T.Declared("BOOK.cpy", "cases/F/BOOK.cpy", b"       01 B PIC X.\n"),))
 
 
 def case_00_a_kept_reading_is_the_reading(expect):
@@ -35,7 +35,7 @@ def case_00_a_kept_reading_is_the_reading(expect):
 def case_01_every_fact_is_in_the_key(expect):
     book = PROGRAM.files[0]
     others = {"path": "cases/F/q.cob", "text": TEXT + " ", "source_format": "free", "header_end": 1, "flag_line": 1,
-              "accept": ("2014",), "in_suite": False,
+              "accept": ("2014",), "requires": ("A.4.9",), "in_suite": False,
               "files": (dataclasses.replace(book, content=b"       01 C PIC X.\n"),)}
     expect.equal("each field of a program is tried", set(others), {f.name for f in dataclasses.fields(T.Program)})
     for name, value in others.items():

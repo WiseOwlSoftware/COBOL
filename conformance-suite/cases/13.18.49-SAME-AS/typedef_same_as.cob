@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.49.4-1, FMT-13.18.49.2, 2014-GR-13.18.49.3-1]
 *> accept: [2002, 2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> SAME AS (ISO 13.18.49, COBOL-2002; P10 Step 16). The subject takes the SAME data description as
       *> data-name-1's entry, subordinates included (GR1/GR2), via the ONE ExpandTypes/CloneItem machinery:
@@ -33,26 +32,37 @@
           05 PY PIC 9(3).
        01 P1 TYPE POINT-T.
        01 P2 SAME AS P1.
+       01  CUST-ID-E1 PIC ZZZ9.
+       01  CUST-ID-E2 PIC ZZZ9.
+       01  CUST-ID-E3 PIC ZZZ9.
+       01  CUST-ID-E4 PIC ZZZ9.
+       01  W-COPY-E PIC Z9.99.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           DISPLAY "W0=[" W-COPY "]".
+           MOVE W-COPY TO W-COPY-E
+           DISPLAY "W0=[" W-COPY-E "]".
            MOVE 2.25 TO W-COPY.
-           DISPLAY "W1=[" W-COPY "]".
+           MOVE W-COPY TO W-COPY-E
+           DISPLAY "W1=[" W-COPY-E "]".
            MOVE 42 TO CUST-ID OF REC-A.
            MOVE "ALICE" TO CUST-NAME OF REC-A.
-           DISPLAY "A=[" CUST-ID OF REC-A "][" CUST-NAME OF REC-A "]".
+           MOVE CUST-ID OF REC-A TO CUST-ID-E1
+           DISPLAY "A=[" CUST-ID-E1 "][" CUST-NAME OF REC-A "]".
            MOVE 7 TO CUST-ID OF INNER-REC.
            MOVE "DEEP" TO CUST-NAME OF INNER-REC.
            MOVE "Z" TO TAG.
-           DISPLAY "N=[" CUST-ID OF INNER-REC "][" CUST-NAME OF INNER-REC
+           MOVE CUST-ID OF INNER-REC TO CUST-ID-E2
+           DISPLAY "N=[" CUST-ID-E2 "][" CUST-NAME OF INNER-REC
                "][" TAG "]".
            MOVE 8 TO CUST-ID OF ROW-REC (1).
            MOVE "BOB" TO CUST-NAME OF ROW-REC (1).
            MOVE 9 TO CUST-ID OF ROW-REC (2).
            MOVE "CAROL" TO CUST-NAME OF ROW-REC (2).
-           DISPLAY "T1=[" CUST-ID OF ROW-REC (1) "]["
+           MOVE CUST-ID OF ROW-REC (1) TO CUST-ID-E3
+           DISPLAY "T1=[" CUST-ID-E3 "]["
                CUST-NAME OF ROW-REC (1) "]".
-           DISPLAY "T2=[" CUST-ID OF ROW-REC (2) "]["
+           MOVE CUST-ID OF ROW-REC (2) TO CUST-ID-E4
+           DISPLAY "T2=[" CUST-ID-E4 "]["
                CUST-NAME OF ROW-REC (2) "]".
            MOVE 10 TO PX OF P1.
            MOVE 20 TO PY OF P1.

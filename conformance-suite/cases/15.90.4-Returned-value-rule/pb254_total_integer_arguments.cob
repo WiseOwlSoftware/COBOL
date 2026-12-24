@@ -3,7 +3,7 @@
 *> rules: [RV-15.90.4-1, RV-15.91.4-1, 2002-RV-15.73.3-1, 2002-RV-15.74.3-1,
 *>    2014-RV-15.83.3-1, 2014-RV-15.84.3-1]
 *> accept: [2002, 2014]
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> kb/Work PB254 — ISO §2023:15.90 TEST-DATE-YYYYMMDD / §2023:15.91 TEST-DAY-YYYYDDD are TOTAL over the
@@ -21,7 +21,7 @@
       *>
       *> THE WITNESSES are all conforming: §2023:8.3.3.3.2 requires fixed-point numeric literals of 1
       *> through 31 digits to be accepted, so T3's 19-digit literal is legal source; an integer data item of
-      *> 19 and of 31 digits; the arithmetic-expression form (§2023:15.3 argument type 6) that PB22
+      *> 19 and of 31 digits (§2023:13.18.40.3 SR14: 1 through 31 digit positions); the arithmetic-expression form (§2023:15.3 argument type 6) that PB22
       *> documents reaching the intake intact.  The FLOATING-POINT carrier is deliberately NOT here:
       *> §2023:15.3 type 6 admits "an integer data item or an always-integral arithmetic expression" and a
       *> floating-point item is neither, so kb/Work PB248 refuses it under strict (COBOL1627).  The float

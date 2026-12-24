@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// (§2023:12.3.8.2 EXPANDS; §2023:12.3.8.4 GR5 / GR8), realized as a RE-PARSE of the definition's own tokens with each
 /// formal replaced by its actual (<c>Oo/OoExpansion.cs</c>). The end-to-end run — an expansion's own factory
 /// object, a formal in the INHERITS position, an interface expanded under one name in two source elements, and
-/// an expansion whose actual is itself an expansion — is the golden <c>2002/pb759_parameterized_class</c>. These
+/// an expansion whose actual is itself an expansion — is the golden <c>conformance:cases/11.3-CLASS-ID/pb759_parameterized_class</c>. These
 /// cases pin every rejection the syntax and general rules own, the §2023:12.3.8.4 GR1 confinement of the
 /// parameterized name, and the one-report-per-fact rule that keeps a defect in the definition from being
 /// reported once per expansion. They compile at 2002, so each refusal is asked for the 2002 rule it cites.

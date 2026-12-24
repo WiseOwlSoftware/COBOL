@@ -3,9 +3,8 @@
 *> rules: [GR-13.18.38.4-14, GR-8.5.1.9.2-p2, 2014-GR-8.5.1.6.3.1-p2,
 *>    2014-GR-A.4-p1, 2014-DOC-A.3-40]
 *> accept: {from: 2014}
-*> requires: [A.4.4, A.4.12]
+*> requires: [A.3-46, A.4.4, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1268 — EC-BOUND-SUBSCRIPT ON A DYNAMIC-CAPACITY TABLE'S ELEMENT REFERENCES.
       *>
@@ -38,6 +37,8 @@
        01 F.
           05 FR PIC X OCCURS 2.
        01 CNT PIC 99 VALUE 0.
+       01  RCAP-E PIC Z9.
+       01  CNT-E PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D1 SECTION.
@@ -53,6 +54,8 @@
            DISPLAY "2 [" R(I) "]"
            MOVE "Q" TO R(Z)
            MOVE "W" TO R(3)
-           DISPLAY "4 [" R(3) "] " RCAP
-           DISPLAY "5 CNT=" CNT
+           MOVE RCAP TO RCAP-E
+           DISPLAY "4 [" R(3) "] " RCAP-E
+           MOVE CNT TO CNT-E
+           DISPLAY "5 CNT=" CNT-E
            STOP RUN.

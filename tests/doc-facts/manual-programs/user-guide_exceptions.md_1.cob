@@ -1,0 +1,13 @@
+       >>TURN EC-DATA-INCOMPATIBLE CHECKING ON
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EVALW.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WX PIC X(3) VALUE "12A".
+       01 W REDEFINES WX PIC 9(3).
+       PROCEDURE DIVISION.
+           EVALUATE W
+             WHEN NOT NUMERIC DISPLAY "not numeric"
+             WHEN = 5 DISPLAY "five"
+           END-EVALUATE
+           STOP RUN.

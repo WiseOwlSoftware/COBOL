@@ -6,7 +6,7 @@
 *>    GR-15.3.1.7-p4, RV-15.6-T21.42, RV-15.6-T21.86, AR-15.48.3-2,
 *>    AR-15.79.3-2, 2014-AR-15.44.2-2, 2014-AR-15.74.2-2]
 *> accept: {from: 2014}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> ISO 15.5.2 - "A value in integer date form ... shall be greater than zero

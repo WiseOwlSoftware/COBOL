@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f20_06
       *> rules: [1985-GR-VIII.4.7.4-3, 1985-GR-VIII.4.7.4-5, 1985-GR-VIII.4.7.4-6, 1985-GR-VIII.4.7.4-7]
-      *> accept: [85, 2002]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1985:VIII.4.7.4 GR3, GR5, GR6, GR7 - the START statement of

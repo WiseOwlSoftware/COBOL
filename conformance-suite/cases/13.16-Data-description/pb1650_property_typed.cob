@@ -4,7 +4,6 @@
 *>    2014-SR-13.16.2-14]
 *> accept: [2002, 2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1650 - ISO 13.16.3 SR14 (cite.py OK) admits PROPERTY beside TYPE,
       *> and SR21 (cite.py OK) refuses it only beside a BASED or TYPEDEF clause. T
@@ -38,10 +37,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 O USAGE OBJECT REFERENCE PB1650PT.
+       01  P-E1 PIC X(4).
        PROCEDURE DIVISION.
            INVOKE PB1650PT "NEW" RETURNING O.
-           DISPLAY P OF O.
+           MOVE P OF O TO P-E1
+           DISPLAY P-E1.
            MOVE "WXYZ" TO P OF O.
-           DISPLAY P OF O.
+           MOVE P OF O TO P-E1
+           DISPLAY P-E1.
            STOP RUN.
        END PROGRAM PB1650M.

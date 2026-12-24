@@ -3,7 +3,6 @@
       *> rules: [2014-SR-14.9.24.2-7]
       *> accept: [2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:14.9.24.2 SR7 (MOVE statement). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
@@ -15,10 +14,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 B PIC 1(4).
+       01  B-E PIC X(4).
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE ALL "10" TO B.
-           DISPLAY "[" B "]".
+           MOVE B TO B-E
+           DISPLAY "[" B-E "]".
            MOVE ZERO TO B.
-           DISPLAY "[" B "]".
+           MOVE B TO B-E
+           DISPLAY "[" B-E "]".
            STOP RUN.

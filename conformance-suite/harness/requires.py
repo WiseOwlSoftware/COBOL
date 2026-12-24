@@ -27,8 +27,13 @@ or a phrase that belongs to the element alone, read in the statement or the divi
 access mode). An element no syntax shows is not read, and the test's author names it: A.3-5 (BLOCK CONTAINS has no effect
 where the environment has none), -7 and -11 (a device, an authority), -24 (the positioning of a DISPLAY), -38 (a device that
 shows national characters), -42 (a key sequence that differs from the primary key's), -44 (the indication of an abnormal
-termination), -45 (method resolution under parametric polymorphism, whose syntax is A.4.10) and -46 (the detection of a
-level-3 exception condition).
+termination) and -45 (method resolution under parametric polymorphism, whose syntax is A.4.10). A word the program defines
+(`Case.defined`) is a name wherever it stands and no element's word.
+
+A.3-46, the ability to detect a level-3 exception condition, is no phrase's: a test needs it when its expected result does.
+`checked` reads the conditions a program enables checking for, and `generate.py` refuses a cleared test that enables any of
+them, runs where the element applies, and neither names A.3-46 nor stands in `conditions-not-detected.json` under the reason
+its result needs no condition detected (`detection_problems`). This tool prints no such test: the choice is the author's.
 
 The tool reads every test of `cases/` at each edition it is placed at, or at the one `--edition` names, and prints each test
 whose header omits an element its text uses. `--apply` writes the merged list into the header (the `requires:` line
@@ -100,7 +105,7 @@ ANNEX: dict[str, dict[str, str]] = {
     "A.3-44": {"2002": "B.3 item 31", "2014": "A.3 item 38", "2023": "A.3 item 44"},
     "A.3-45": {"2014": "A.3 item 39", "2023": "A.3 item 45"},
     "A.3-46": {"2014": "A.3 item 40", "2023": "A.3 item 46"},
-    "A.4.2": {"2002": "B.3 item 1", "2014": "A.4.1", "2023": "A.4.2"},
+    "A.4.2": {"2002": "B.3 items 1 and 2", "2014": "A.4.1", "2023": "A.4.2"},
     "A.4.3": {"2023": "A.4.3"},
     "A.4.4": {"2014": "A.4.3", "2023": "A.4.4"},
     "A.4.5": {"2014": "A.4.4", "2023": "A.4.5"},
@@ -130,6 +135,13 @@ CONSTRUCTS: dict[str, tuple[str, ...]] = {
     "segment-limit-removed-2002": (r"SEGMENT-LIMIT",),
     "intrinsic-function-module": (r"FUNCTION",),
 }
+#: The items of the 2002 and 2014 lists that are no element of 2023: {edition: {item: the construct row of `CONSTRUCTS`}}. The
+#: BEFORE and AFTER ADVANCING phrases of SEND (§2002:B.3 item 22, §1985:p.XVII-95 item 20) stand under the communication
+#: facility's row: the phrase is part of that facility's one statement, so no test uses it without the facility.
+OLDER_ONLY: dict[str, dict[str, str]] = {
+    "2002": {"B.3-9": "padding-character-removed-2014", "B.3-22": "communication-facility-removed-2014"},
+    "2014": {"A.4.2": "arithmetic-standard-2002"},
+}
 _CONSTRUCTS = [(name, re.compile(r"(?<![^ ])(?:" + "|".join(ps) + r")(?![^ ])")) for name, ps in CONSTRUCTS.items()]
 
 
@@ -137,6 +149,16 @@ def applies(name: str, edition: str, optional: Mapping[str, Iterable[str]]) -> b
     """Is the element `name` optional or processor-dependent at `edition`? `optional` is the construct rows' `optionalIn`
     (`generate.optional_constructs`)."""
     return edition in ANNEX[name] if name in ANNEX else edition in optional.get(name, ())
+
+
+def older_names(edition: str) -> dict[str, str]:
+    """Each element of the 2002 or 2014 text's own lists, by its item there (`B.3-9`, `A.3-6`, `A.4.10`), and its one name."""
+    out = dict(OLDER_ONLY[edition])
+    for name, at in ANNEX.items():
+        if where := at.get(edition):
+            clause, _, items = where.partition(" item")
+            out.update({f"{clause}-{n}": name for n in re.findall(r"[0-9]+", items)} if items else {clause: name})
+    return out
 
 
 #: The statement verbs a phrase is read against (the nearest one before it, or a period, closes the lookback).
@@ -161,7 +183,7 @@ WORDS: dict[str, str] = {
     "PAGE-COUNTER": "A.4.11", "LINE-COUNTER": "A.4.11",
     # A.4.12 RESUME statement
     "RESUME": "A.4.12",
-    # A.4.14 VALIDATE (items 3, 6, 9)
+    # A.4.14 VALIDATE (items 3, 6, 9; `_VALIDATION` has the clauses whose words have other uses)
     "VALIDATE": "A.4.14", "VALIDATE-STATUS": "A.4.14", "VAL-STATUS": "A.4.14", "DESTINATION": "A.4.14",
     # A.3 processor-dependent elements
     "STANDARD-BINARY": "A.3-2", "STANDARD-DECIMAL": "A.3-3",
@@ -178,6 +200,10 @@ WORDS: dict[str, str] = {
     "REEL": "A.3-28", "UNIT": "A.3-28", "REMOVAL": "A.3-29",
     "DELETE": "A.3-31", "REWRITE": "A.3-35",
 }
+
+#: The words of the clauses of a validation entry (§2023:13.16, format 4: A.4.14 items 1, 4, 5, 7, 8) in a data description: the
+#: CLASS, INVALID, PRESENT WHEN and VARYING clauses and the content-validation VALUE clause (... IS VALID, IS INVALID).
+_VALIDATION = frozenset(("CLASS", "INVALID", "VALID", "PRESENT", "VARYING"))
 
 #: An exception-condition name of an optional module (A.4.n item "EC-... exception conditions"), by its prefix.
 EXCEPTIONS: tuple[tuple[str, tuple[str, ...]], ...] = (
@@ -210,6 +236,19 @@ PHRASES: tuple[tuple[str, tuple[str, ...]], ...] = (
 #: The words of Report Writer other than those of the LINAGE clause.
 _REPORT_WRITER = re.compile(r"(?<![^ ])(?:REPORT SECTION|INITIATE|GENERATE|TERMINATE|PAGE-COUNTER|LINE-COUNTER|SUPPRESS PRINTING|REPORTS? (?:IS|ARE))(?![^ ])")
 _PHRASES = [(re.compile(r"(?<![^ ])" + p + r"(?![^ ])"), ids) for p, ids in PHRASES]
+
+#: The ability to detect a level-3 exception condition (§2023:A.3 item 46, §2014:A.3 item 40; no item of §2002:B.3).
+DETECTION = "A.3-46"
+#: The conditions "raised based on the resulting I-O status value" (§2023:14.6.13.1.1): every implementation sets the I-O
+#: status, so they are no matter of detection. §2023:9.1.13 gives each its first digit.
+FROM_IO_STATUS = frozenset("EC-I-O-" + n for n in (
+    "AT-END", "FILE-SHARING", "IMP", "INVALID-KEY", "LOGIC-ERROR", "PERMANENT-ERROR", "RECORD-CONTENT", "RECORD-OPERATION", "WARNING"))
+#: The EC-I-O conditions no I-O status gives. They exist only for a file with a LINAGE clause.
+OF_LINAGE = frozenset(("EC-I-O-EOP", "EC-I-O-EOP-OVERFLOW", "EC-I-O-LINAGE"))
+_ENABLED = re.compile(r"(?<![^ ])<D:TURN> ([^<]*?)CHECKING(?: (OFF)(?![^ ]))?(?![^ ])")
+_WHEN = re.compile(r"(?<![^ ])WHEN ((?:EC-[A-Z0-9-]+ )+)")
+_DEFINED = re.compile(r"(?<![^ ])<D:DEFINE> ([^ <]+)")
+_RAISED = re.compile(r"(?<![^ ])(?:RAISE|RAISING) EXCEPTION (EC-[A-Z0-9-]+)")
 
 
 def _words(stream: str) -> list[str]:
@@ -246,6 +285,21 @@ def _division(words: list[str], name: str) -> tuple[int, int]:
     return start, end
 
 
+def _places(words: list[str]) -> list[tuple[str, str]]:
+    """For each word, the division it stands in and, in a data division, the section (each '' before the first header)."""
+    out: list[tuple[str, str]] = []
+    division = section = ""
+    for w, after in zip(words, [*words[1:], ""]):
+        if after == "DIVISION":
+            division, section = {"ID": "IDENTIFICATION"}.get(w, w), ""
+        elif w == "END" and after in ("PROGRAM", "CLASS", "FACTORY", "OBJECT", "METHOD", "INTERFACE", "FUNCTION"):
+            division = section = ""                               # an end marker
+        elif after == "SECTION" and division == "DATA":
+            section = w
+        out.append((division, section))
+    return out
+
+
 def _entry_after(words: list[str], i: int) -> list[str]:
     """The words after `i` up to the period that ends its entry."""
     out = []
@@ -261,17 +315,17 @@ def _fraction_digits(literal: str) -> int:
     return len(m.group(1)) if m else 0
 
 
-def needs(stream: str, edition: str, optional: Mapping[str, Iterable[str]]) -> list[str]:
+def needs(stream: str, edition: str, optional: Mapping[str, Iterable[str]], defined: frozenset[str] = frozenset()) -> list[str]:
     """The names of the elements the program text `stream` (a test's `Case.stream`) uses that are optional or
-    processor-dependent at `edition`, in annex order."""
-    found = _uses(stream)
+    processor-dependent at `edition`, in annex order. `defined` is the user-defined words the program defines."""
+    found = _uses(stream, defined)
     if edition == "85" and not _REPORT_WRITER.search(" " + stream + " "):
         found.discard("A.4.11")   # LINAGE is the Sequential I-O module's at 85 (§1985:VII.3.7), Report Writer's from 2014 (§2014:A.4.10)
     return sorted((n for n in found if applies(n, edition, optional)), key=annex_order)
 
 
-def _uses(stream: str) -> set[str]:
-    """Every element of `ANNEX` and `CONSTRUCTS` the program text uses, at any edition."""
+def _uses(stream: str, defined: frozenset[str]) -> set[str]:
+    """Every element of `ANNEX` and `CONSTRUCTS` the program text uses, at any edition, `DETECTION` apart (`checked`)."""
     words = _words(stream)
     found: set[str] = set()
     padded = " " + stream + " "
@@ -280,27 +334,36 @@ def _uses(stream: str) -> set[str]:
             found.update(ids)
     found.update(name for name, rx in _CONSTRUCTS if rx.search(padded))
     env = _division(words, "ENVIRONMENT")
-    data = _division(words, "DATA")
+    places = _places(words)
+    defined = defined | set(_DEFINED.findall(padded))             # a compilation variable is a name too
     for i, w in enumerate(words):
         if w.startswith("<"):
+            continue
+        if any(ord(ch) > 127 for ch in w):
+            found.add("A.4.6")                                    # an extended letter in a word (8.1.3)
+        if w in defined:
             continue
         if w in WORDS:
             found.add(WORDS[w])
         for prefix, ids in EXCEPTIONS:
             if w == prefix or w.startswith(prefix + "-") or (w.startswith("<D:") and prefix in w):
                 found.update(ids)
-        if any(ord(ch) > 127 for ch in w):
-            found.add("A.4.6")                                    # an extended letter in a word (8.1.3)
         verb = _verb_before(words, i)
+        division, section = places[i]
+        if w == "STANDARD-COMPARE":
+            found.add("A.4.9")                                    # A.4.9 item 11, besides A.3 item 25
         if w == "LOCK" and verb not in ("CLOSE",):                # CLOSE ... WITH LOCK is the core CLOSE phrase
             found.add("A.4.7")
         if w == "SUPPRESS" and i + 1 < len(words) and words[i + 1] == "PRINTING":
             found.add("A.4.11")                                   # the SUPPRESS statement (14.9.45), not SUPPRESS WHEN of a key
         if w == "DYNAMIC" and (i == 0 or words[i - 1] not in ("OCCURS", "MODE", "ACCESS", "IS")):
             found.add("A.4.5")                                    # DYNAMIC [LENGTH] (13.18.19); not the access mode
-        if w == "DEFAULT" and data[0] <= i < data[1] and (i + 1 >= len(words) or words[i + 1] != "ROUNDED"):
+        if w == "DEFAULT" and division == "DATA" and (i + 1 >= len(words) or words[i + 1] != "ROUNDED"):
             found.add("A.4.14")                                   # the DEFAULT clause of a data description (13.18.17)
-        if w == "SOURCE" and env[0] <= i < env[1]:
+        if w in _VALIDATION and division == "DATA" and section != "REPORT" and not (
+                w == "VARYING" and words[i - 1] in ("RECORD", "IS")):  # RECORD IS VARYING is the core RECORD clause
+            found.add("A.4.14")
+        if w == "SOURCE" and division == "ENVIRONMENT":
             found.add("A.3-40")                                   # RECORD KEY ... SOURCE (12.4.5.13, 12.4.5.3)
         if w == "REWIND":
             found.add({"CLOSE": "A.3-30", "OPEN": "A.3-33"}.get(verb or "", "A.3-30"))
@@ -337,7 +400,7 @@ def _uses(stream: str) -> set[str]:
                 names = names[:names.index("USING")] if "USING" in names else names
                 if len(names) > 1:
                     found.add("A.4.10")                           # multiple inheritance (11.3, 11.6)
-        if w in ("REPORT", "REPORTS") and data[0] <= i < data[1] and _in_fd(words, i):
+        if w in ("REPORT", "REPORTS") and division == "DATA" and _in_fd(words, i):
             found.add("A.4.11")                                   # the FD REPORT clause (13.18.46)
         if w in ("COMMIT", "ROLLBACK") or (w.startswith("EC-FLOW-") and ("COMMIT" in w or "ROLLBACK" in w)):
             found.add("A.3-6")                                    # the commit and rollback facility (A.3 item 6)
@@ -351,6 +414,67 @@ def _uses(stream: str) -> set[str]:
             r"(?<![^ ])RECORD (?:CONTAINS )?<#:0> TO(?![^ ])", padded):
         found.add("A.3-43")                                       # a zero-length record (A.3 item 43)
     return found
+
+
+def checked(stream: str, defined: frozenset[str] = frozenset()) -> set[str]:
+    """The exception-names the program text enables checking for, by a TURN directive or a WHEN phrase of an exception-checking
+    PERFORM (§2023:14.9.28.4 GR14), that are in the scope of `DETECTION`. Not in it:
+      - a name a RAISE statement or a RAISING phrase of the program raises, and EC-OO-EXCEPTION (an exception object no RAISING
+        phrase announces is raised "as if EXCEPTION EC-OO-EXCEPTION were specified in the RAISING phrase", §2023:14.6.13.1.5);
+      - EC-USER, which "may be raised only by" those statements (§2023:14.6.13.1.1), and the implementor's own conditions
+        (EC-IMP and each -IMP name), which no portable test can cause;
+      - the conditions an I-O status gives (`FROM_IO_STATUS`): EC-I-O counts only in a program with a LINAGE clause."""
+    padded = stream + " "
+    names = {w.rstrip(",;") for m in _ENABLED.finditer(padded) if m.group(2) is None for w in m.group(1).split()}
+    names |= {w for m in _WHEN.finditer(padded) for w in m.group(1).split()}
+    names = {w for w in names if w.startswith("EC-") and w not in defined}
+    if "LINAGE" not in _words(stream):
+        names -= OF_LINAGE | {"EC-I-O"}
+    return {w for w in names - FROM_IO_STATUS - set(_RAISED.findall(padded)) - {"EC-OO-EXCEPTION"}
+            if not w.startswith(("EC-USER", "EC-IMP")) and not w.endswith("-IMP")}
+
+
+def may_need_detection(case: Any) -> bool:
+    """Does the test run where `DETECTION` applies and enable checking for a condition in its scope?"""
+    return (case.tree == "cases" and case.stream is not None and any(e in ANNEX[DETECTION] for e in case.accept)
+            and bool(checked(case.stream, case.defined)))
+
+
+#: The tests that enable checking and whose expected result needs no condition to be detected: {reason: [test id, ...]}.
+NOT_DETECTED = HERE / "conditions-not-detected.json"
+
+
+def load_not_detected(path: Path = NOT_DETECTED) -> dict[str, str]:
+    """`NOT_DETECTED` as test id to reason. ValueError on a test listed twice."""
+    out: dict[str, str] = {}
+    for reason, ids in json.loads(path.read_text(encoding="utf-8")).items():
+        for i in ids:
+            if i in out:
+                raise ValueError(f"{path.name} lists {i!r} twice")
+            out[i] = reason
+    return out
+
+
+def detection_problems(cases: Iterable[Any], listed: Mapping[str, str]) -> list[tuple[Any, str]]:
+    """Each cleared test of `cases/` that enables checking for a condition in the scope of `DETECTION`, does not name the
+    element and is not `listed` (`load_not_detected`), and each listed test whose entry is wrong. The case is None for a listed
+    test that does not exist."""
+    out: list[tuple[Any, str]] = []
+    seen = set()
+    for c in cases:
+        seen.add(c.test_id)
+        needed, has = may_need_detection(c), DETECTION in c.requires
+        if c.test_id in listed:
+            if not needed:
+                out.append((c, f"{NOT_DETECTED.name} lists this test, which needs no entry: it enables checking for no condition in "
+                               f"the scope of {DETECTION}, or runs at no edition where the element applies"))
+            elif has:
+                out.append((c, f"requires names {DETECTION}, but {NOT_DETECTED.name} says that its result needs no condition detected"))
+        elif c.portable and needed and not has:
+            out.append((c, f"it enables checking for {', '.join(sorted(checked(c.stream, c.defined)))}: name {DETECTION} in requires "
+                           f"(§2023:A.3 item 46, §2014:A.3 item 40) if its expected result needs the condition to be detected, "
+                           f"else list the test in {NOT_DETECTED.name} under the reason"))
+    return out + [(None, f"{i!r} is listed but is no test") for i in sorted(set(listed) - seen)]
 
 
 def _expand(picture: str) -> str:
@@ -443,10 +567,10 @@ def with_requires(text: str, names: Iterable[str]) -> str:
 
 def omitted(case: Any, optional: Mapping[str, Iterable[str]], editions: Iterable[str] | None = None) -> list[str]:
     """The elements the program of the test `case` uses that its header's `requires` does not name, at the editions the test
-    is placed at (accepted at or flagged at), or at those of them in `editions`."""
+    is placed at (accepted at or flagged at), or at those of them in `editions`; `DETECTION` is `detection_problems`'s."""
     placed = {*case.accept, *(case.flag.at if case.flag is not None else ())}
     chosen = placed if editions is None else placed & set(editions)
-    missing = {n for e in chosen for n in needs(case.stream or "", e, optional)} - set(case.requires)
+    missing = {n for e in chosen for n in needs(case.stream or "", e, optional, case.defined)} - set(case.requires)
     return sorted(missing, key=annex_order)
 
 

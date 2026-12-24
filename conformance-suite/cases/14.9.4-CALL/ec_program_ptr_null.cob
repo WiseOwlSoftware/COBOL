@@ -2,7 +2,7 @@
 *> id: ec_program_ptr_null
 *> rules: [GR-14.9.4.4-3, 2014-GR-14.9.4.3-3, 2014-GR-8.4.2.10-p1]
 *> accept: {from: 2014}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> ISO §2023:14.9.4.4 GR3b names TWO DISTINCT conditions for a CALL that cannot proceed: "If the data item

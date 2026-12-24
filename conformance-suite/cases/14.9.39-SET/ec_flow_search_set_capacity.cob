@@ -3,7 +3,7 @@
 *> rules: [GR-14.9.39.4-31, DOC-A.4.4-1, DOC-A.4.4-2, DOC-A.4.4-3,
 *>    2014-GR-14.6.12.1.5-T14.28, 2014-GR-14.9.35.3-31]
 *> accept: {from: 2014}
-*> requires: [A.4.4, A.4.12]
+*> requires: [A.3-46, A.4.4, A.4.12]
 *> source-format: free
 *>---
       *> ISO §2023:14.9.39.4 GR31: "This statement shall not be executed during the execution of a SEARCH statement

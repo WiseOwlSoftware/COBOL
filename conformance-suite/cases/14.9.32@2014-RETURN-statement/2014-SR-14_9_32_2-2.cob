@@ -3,7 +3,6 @@
       *> rules: [2014-SR-14.9.32.2-2]
       *> accept: [2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:14.9.32.2 SR2 (RETURN statement). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
@@ -13,6 +12,12 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RT2ARM.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+      *> The sequence is named, so no order rests on the native one.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT S1 ASSIGN TO "rt2a.srt".

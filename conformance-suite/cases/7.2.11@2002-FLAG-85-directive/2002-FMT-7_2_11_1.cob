@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-FMT-7_2_11_1
-      *> rules: [2002-FMT-7.2.11.1]
-      *> accept: [2002]
+      *> rules: [2002-FMT-7.2.11.1,
+      *>    2014-FMT-7.3.12.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:7.2.11.1 (FLAG-85 directive). An output test: the program

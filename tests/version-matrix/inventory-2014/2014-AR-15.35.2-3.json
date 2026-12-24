@@ -3,6 +3,6 @@
  "rule-digest": "f185491aaae3",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#AsInt",
- "test-ref": "conformance:cases/15.39.3-Argument-rules/l1_formatted_date_integer_date_form",
- "notes": "§2014:15.35.2 AR3. Arms: 1 and 3067671 accepted (date lines); 0, 3067672, negative and oversize raise EC-ARGUMENT-FUNCTION (CAUGHT lines). A non-integer argument is refused at compile time: probe only (COBOL1627)."
+ "test-ref": "conformance:cases/15.39.3-Argument-rules/l1_formatted_date_integer_date_form; conformance:cases/15.39.3-Argument-rules/suite14-formatted-date-noninteger-date",
+ "notes": "§2014:15.35.2 AR3. Arms: 1 and 3067671 accepted (date lines); 0, 3067672, negative and oversize raise EC-ARGUMENT-FUNCTION (CAUGHT lines). A non-integer argument is refused at compile time: suite14-formatted-date-noninteger-date."
 }

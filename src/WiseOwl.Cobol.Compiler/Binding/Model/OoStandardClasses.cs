@@ -150,7 +150,7 @@ public static class OoStandardClasses
         ObjectRefDescriptor returning, string returningName)
     {
         // The symbol carries the §2023:16.2 signature as a real OoMethodBinding, so every consumer that reads a method's
-        // signature — override conformance (§2023:11.7.3 SR9), the storage-crossing harmonization, the universal
+        // signature — override conformance (§2023:11.7.3 SR9), the crossing form of each item, the universal
         // dispatch descriptors — sees BASE's methods exactly as it sees a method written in COBOL.
         var m = new OoMethodSymbol(name, hasUsing: false, hasReturning: true, OoSymbolOrigin.Standard)
         {

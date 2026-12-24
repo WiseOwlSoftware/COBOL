@@ -3,7 +3,6 @@
       *> rules: [2014-SR-14.9.4.2-17]
       *> accept: [2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:14.9.4.2 SR17 (CALL statement). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the

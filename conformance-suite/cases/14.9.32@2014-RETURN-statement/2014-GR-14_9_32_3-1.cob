@@ -2,19 +2,32 @@
       *> id: 2014-GR-14_9_32_3-1
       *> rules: [2014-GR-14.9.32.3-1]
       *> accept: [2014]
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:14.9.32.3 GR1 (RETURN statement). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by inventory-2014 r20 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *>
+      *> A RETURN executed when it is not "within the range of an
+      *> output procedure being executed by a MERGE or SORT statement
+      *> that references file-name" sets EC-FLOW-RETURN. The RETURN of
+      *> SA runs in the output procedure of the SORT of SA. The RETURN
+      *> of SB runs there too, while no MERGE or SORT of SB executes:
+      *> the condition, a fatal one, runs the USE procedure, and
+      *> RESUME goes on after that RETURN, neither of whose phrases
+      *> runs. STANDARD-1 orders A before B in the MERGE.
        >>TURN EC-FLOW-RETURN CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RT1OTH.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS A7.
+       SPECIAL-NAMES.
+           ALPHABET A7 IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SA ASSIGN TO "rt1a.srt".

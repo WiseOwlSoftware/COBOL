@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_45_2-2
       *> rules: [2002-SR-14.8.45.2-2]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.45.2 SR2 (USE statement). An output test: the

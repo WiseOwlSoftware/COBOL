@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-RV-15_12_3-3
       *> rules: [2002-RV-15.12.3-3]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> requires: [A.3-16]
       *> source-format: fixed
       *>---

@@ -73,8 +73,7 @@ public enum PassPhase
     /// Step 5). A group pass.</summary>
     UsageCollected,
     /// <summary>The canonical <c>StorageForm</c> computed once for every elementary item (<c>StorageFormPass.Run</c>: the
-    /// promoted-leaf union from the collected image facts → classify → the negative-zero receiver promotion → the OO
-    /// override/implements crossing harmonize at the Storage level; PHASE-06 Step 3). <c>StoreAsImage</c> is a projection
+    /// promoted-leaf union from the collected image facts → classify → the negative-zero receiver promotion). <c>StoreAsImage</c> is a projection
     /// of the form, never a flag settled before it. A group pass.</summary>
     StorageComputed,
     /// <summary>Every <see cref="Place"/> the code generator asks of an item rather than of a written reference is built

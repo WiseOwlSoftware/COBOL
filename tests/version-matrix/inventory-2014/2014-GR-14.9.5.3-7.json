@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode",
  "test-ref": "conformance:cases/14.8.5@2002-CANCEL-STATEMENT/2002-GR-14_8_5_3-7; conformance:cases/11.10-PROGRAM-ID/pb154_cancel_cascade",
- "notes": "Arms: never-called program - 2002-GR-14_8_5_3-7 AFTER FIRST CANCEL then CNT 1; already canceled - its second CANCEL, pb154_cancel_cascade double CANCEL; control to the next statement - the following DISPLAY lines. Widen to 2014: 2002-GR-14_8_5_3-7 (accept [2002])."
+ "notes": "Arms: never-called program - 2002-GR-14_8_5_3-7 AFTER FIRST CANCEL then CNT 1; already canceled - its second CANCEL, pb154_cancel_cascade double CANCEL; control to the next statement - the following DISPLAY lines."
 }

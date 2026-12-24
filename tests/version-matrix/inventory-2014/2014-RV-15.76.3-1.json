@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#SignDec; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderDec",
  "test-ref": "conformance:cases/15.81.4-Returned-value-rule/pb9_reserved_intrinsic_names; conformance:cases/15.4.1-Numeric-and-integer-functions/pb56_dec_carrier_intrinsics",
- "notes": "§2014:15.76.3 RV1 a-c: SGN-NEG=-0001, SGN-ZER=+0000, SGN-POS=+0001 cover the three; SG=+1 for 1E-9 under standard-decimal. PASS at 2014 (pb9 header lacks 2014: widen)."
+ "notes": "§2014:15.76.3 RV1 a-c: SGN-NEG=-0001, SGN-ZER=+0000, SGN-POS=+0001 cover the three; SG=+1 for 1E-9 under standard-decimal. PASS at 2014 (pb9 header lacks 2014:)."
 }

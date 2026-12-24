@@ -17,7 +17,7 @@
       *> while the group was read at its current size, so every leg marked (*) printed F.
       *> Expected values, derived (GV holds "XXYYY"; N selects the part compared):
       *>  N=2 "XX": GV = ALL "X" T; 88 ALL "X" T (*); 88 ALL "XX" T (*);
-      *>            88 ALL "X" THRU "Z" T (*) ("XX" >= "XX"); EVALUATE WHEN GV-ALLX T (*)
+      *>            88 "Q" ALL "X" "Z" T (*) (its second value); EVALUATE WHEN GV-ALLX T (*)
       *>  N=3 "XXY": 88 ALL "X" F; GV = ALL "X" F (the control: the extent is really read)
       *>  N=2 HIGH-VALUES moved: 88 VALUE HIGH-VALUE T (*); 88 VALUE ALL "X" F
       *>  N=2 "  ": 88 VALUE SPACES T; 88 VALUE ZERO F
@@ -37,7 +37,7 @@
        01 GV.
           88 GV-ALLX   VALUE ALL "X".
           88 GV-ALLXX  VALUE ALL "XX".
-          88 GV-RNGX   VALUE ALL "X" THRU "Z".
+          88 GV-LSTX   VALUE "Q" ALL "X" "Z".
           88 GV-HI     VALUE HIGH-VALUE.
           88 GV-SP     VALUE SPACES.
           88 GV-ZR     VALUE ZERO.
@@ -53,8 +53,8 @@
                 ELSE DISPLAY "N2-88-ALLX F" END-IF.
            IF GV-ALLXX DISPLAY "N2-88-ALLXX T"
                  ELSE DISPLAY "N2-88-ALLXX F" END-IF.
-           IF GV-RNGX DISPLAY "N2-88-RNGX T"
-                ELSE DISPLAY "N2-88-RNGX F" END-IF.
+           IF GV-LSTX DISPLAY "N2-88-LSTX T"
+                ELSE DISPLAY "N2-88-LSTX F" END-IF.
            EVALUATE TRUE
                WHEN GV-ALLX DISPLAY "N2-EVAL-ALLX T"
                WHEN OTHER DISPLAY "N2-EVAL-ALLX F"

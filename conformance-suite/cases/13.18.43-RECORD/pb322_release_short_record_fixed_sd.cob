@@ -5,6 +5,7 @@
       *>    2014-GR-13.4.5-p1]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB322 F - THE SIZE OF THE RECORDS OF A SORT-MERGE FILE WITH NO RECORD CLAUSE, AND WHAT A RELEASE OF A
       *> SHORTER RECORD DESCRIPTION SENDS.

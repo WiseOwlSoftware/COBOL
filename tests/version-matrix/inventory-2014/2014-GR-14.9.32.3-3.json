@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#Return; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#ReturnStatement; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitReturn",
  "test-ref": "conformance:cases/14.9.32-RELEASE/pb349_sort_merge_flow_ec; conformance:cases/14.8.23@2002-MERGE-STATEMENT/g2mrg03-merge-collating-precedence; conformance:cases/14.9.30-READ/pb5077_from_into_outside_the_record_area; conformance:cases/14.9.34-RETURN/pb722_return_into_unsuccessful",
- "notes": "SORT key order, AT END, NOT AT END ignored (N=2) and EC-SORT-MERGE-RETURN on a later RETURN: pb349 (widen); MERGE order: g2mrg03; GO TO out of AT END: pb5077; unsuccessful execution leaves identifier-1: pb722 leg B."
+ "notes": "SORT key order, AT END, NOT AT END ignored (N=2) and EC-SORT-MERGE-RETURN on a later RETURN: pb349 ; MERGE order: g2mrg03; GO TO out of AT END: pb5077; unsuccessful execution leaves identifier-1: pb722 leg B."
 }

@@ -3,6 +3,6 @@
  "rule-digest": "2e96ba15136a",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords.Find; src/WiseOwl.Cobol.Editions/ReservedWords.cs#ReservedWords.AdmitsAsKeyword; src/WiseOwl.Cobol.Frontend/Parsing/SourceTextClassifier.cs#SourceTextClassifier.WordClass",
- "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_5; conformance:wiseowl/cases/13.18.4-BACKGROUND-COLOR/a42-screen-background-color",
- "notes": "§2014:8.10. Reserving BACKGROUND-COLOR everywhere would refuse T1_5; not recognizing it in the screen entry would lose a42-screen-background-color's 'COBOL1560: the BACKGROUND-COLOR clause'. Arms: keyword in the screen description entry: a42-screen-background-color (screen handling is not claimed, docs/conformance, so the keyword is recognized and refused); user-defined word elsewhere: T1_5."
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_5; conformance:wiseowl/cases/13.18.4-BACKGROUND-COLOR/a42-screen-background-color; conformance:cases/8.10-Context-sensitive-words/suite14_context_sensitive_words_as_names",
+ "notes": "§2014:8.10. Reserving BACKGROUND-COLOR everywhere would refuse T1_5; not recognizing it in the screen entry would lose a42-screen-background-color's 'COBOL1560: the BACKGROUND-COLOR clause'. Arms: keyword in the screen description entry: a42-screen-background-color (screen handling is not claimed, docs/conformance, so the keyword is recognized and refused); user-defined word elsewhere: T1_5. Also suite14_context_sensitive_words_as_names."
 }

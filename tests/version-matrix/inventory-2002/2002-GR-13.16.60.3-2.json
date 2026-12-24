@@ -3,6 +3,6 @@
  "rule-digest": "f1536cddf6e8",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#EmitStatuses; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#Effect",
- "test-ref": "conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-GR-13_16_60_3-2",
+ "test-ref": "conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-GR-13_16_60_3-2; conformance:cases/13.18.62-VALIDATE-STATUS/validate_status_no_error_of_several_items",
  "notes": "§2002:13.16.60.3 GR2: ERROR takes effect a) without ON when the indicator 'is not set to its initial valid value'; b) with ON when it holds a value of the named stage. Effect(state, error, on) tests the indicator against the ON stages. Case at --std 2002: A1='AB' invalid -> S1=E (a); A2=25 valid -> S2=V (NO ERROR); S3 ERROR ON FORMAT for format-invalid A1 -> F (b); MATCH."
 }

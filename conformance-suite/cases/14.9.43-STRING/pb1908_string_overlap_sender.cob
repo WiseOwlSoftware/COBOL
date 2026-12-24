@@ -4,6 +4,7 @@
       *>    2014-GR-14.9.39.3-10]
       *> accept: [2002, 2014]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> PB1908 -- STRING overlap: a SENDING operand (identifier-1)
       *> shares storage with the receiving item (identifier-3).

@@ -3,14 +3,14 @@
 *> rules: [GR-7.3.17.4-4, 2014-RV-15.6-T22.44, 2014-GR-7.3.15.3-4,
 *>    2014-AR-15.50.2-1]
 *> accept: {from: 2014}
-*> requires: [A.4.9, A.4.12]
-*> source-format: free
 *> portable: unverified
+*> requires: [A.3-22, A.4.9, A.4.12]
+*> source-format: free
 *>---
        >>LEAP-SECOND ON
       *> kb/Work PB1379 (row GR-7.3.17.4-4) - 7.3.17.4 GR4: with LEAP-SECOND ON "a standard numeric time
       *>   form value shall be greater than or equal to zero and less than 86,401".  The floor is the
-      *>   same under ON as under OFF: a COMP-2 / COMP-1 argument of -1.0E-10 is below zero and takes the
+      *>   same under ON as under OFF: a FLOAT-LONG / FLOAT-SHORT argument of -1.0E-10 is below zero and takes the
       *>   out-of-range path (EC-ARGUMENT-FUNCTION, observed by the declarative) instead of being
       *>   truncated to 0 and formatted as midnight.  The ceiling is 86,401 EXCLUSIVE: 86400 (the leap
       *>   second) is in the form and 86401 is the first value out of it.
@@ -32,10 +32,10 @@
            LOCALE GER IS "de-DE".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 SECS2 COMP-2 VALUE -1.0E-10.
-       01 SECS1 COMP-1 VALUE -1.0E-10.
-       01 LEAP COMP-2 VALUE 86400.
-       01 OVER COMP-2 VALUE 86401.
+       01 SECS2 FLOAT-LONG VALUE -1.0E-10.
+       01 SECS1 FLOAT-SHORT VALUE -1.0E-10.
+       01 LEAP FLOAT-LONG VALUE 86400.
+       01 OVER FLOAT-LONG VALUE 86401.
        01 D    PIC 9(7) VALUE 143951.
        01 R    PIC X(40).
        PROCEDURE DIVISION.

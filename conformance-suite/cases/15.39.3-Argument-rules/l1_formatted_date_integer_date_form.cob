@@ -4,7 +4,7 @@
 *>    2014-GR-15.5.1-p1, 2014-RV-15.6-T22.29, 2014-FMT-15.35.1,
 *>    2014-AR-15.35.2-1, 2014-AR-15.35.2-3]
 *> accept: {from: 2014}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> ISO §2023:15.39.3 AR3 — "Argument-2 shall be a value in integer date form": the FULL interval, both ends and

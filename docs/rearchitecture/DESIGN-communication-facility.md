@@ -5,9 +5,7 @@ runtime's paged store and a socket bell (owner decision on the transports); §8 
 §9 orders the slices that build the rest. WiseOwl COBOL implements the facility at COBOL-85 and 2002, so the per-edition suites can witness
 it and NIST-85's CM module runs.
 
-The authority is ISO/IEC 1989:2002 Annex A (Communications facility), with E.5 as its concepts section, read from the 2002 post-ballot text
-(`E:/COBOL-coord/specs-drafts/t2002.txt`, general formats rendered from `x2002/cobolv200112.pdf`). The 2002 text is outside the tracked
-tree, so citations of it are not `cite.py`-checkable and are written `ISO/IEC 1989:2002 A.n`, never with the `§` of the 2023 text. The
+The authority is §2002:A (Communications facility), with §2002:E.5 as its concepts section, read from `specs/ISO_COBOL_2002.md`. The
 1985 text is `specs/ANSI_COBOL_1985.md` (§1985:XIV), and CCVS-85's CM programs witness the COBOL-85 KEY phrase and status 40.
 
 The facility is not the 2023 asynchronous messaging facility (§2023:14.9.31, §2023:14.9.38), which shares the words RECEIVE and SEND, and the two
@@ -27,7 +25,7 @@ has one socket primitive (§6, "Shared with the 2023 facility").
 | 2014, 2023 | Removed | COBOL0902 at each construct; a warning under `--permissive`, and the program runs |
 
 The rows are `communication-facility-removed-2014` (obsolete 2002) and `communication-key-phrase-removed-2002`. The 2002 Annex A says the
-facility "is an obsolete element and is to be deleted from the next revision of standard COBOL", and the 2014 FCD has no such section.
+facility "is an obsolete element and is to be deleted from the next revision of standard COBOL", and the 2014 text removes it (§2014:E.2 item 19: "The following features that were classified as obsolete in the previous COBOL standard, have been removed from this International Standard", the communication facility first).
 Everything parses at every edition (the union grammar); the parse arm of `VersionConformancePass` gates each rule on recognition, so a
 statement is named even where no section declares its cd-name. §2023:8.9 already reserved the facility's words at 85 and 2002 only, so each
 new lexer token is a nameSlot row of `cobol-words.json`, gated by the reservation table, and is an ordinary user word from 2014
@@ -40,7 +38,7 @@ decides the optional words: SYMBOLIC, IS, FOR, TIMES, BY, WITH, ADVANCING, the M
 carry no underline.
 
 Two statements need the union with the 2023 forms. RECEIVE parts by the word after its operand (`GIVING` against `MESSAGE` or `SEGMENT`).
-`SEND x FROM y` is the shape of both A.2.6.1 Format 1 and §2023:14.9.38.2, and only x's declaration can tell them apart: the `cdName` rule's action
+`SEND x FROM y` is the shape of both §2002:A.2.6.1 Format 1 and §2023:14.9.38.2, and only x's declaration can tell them apart: the `cdName` rule's action
 records each cd-name, and the `statement` arm of the 2023 SEND is predicated on `communicationNameFollows()`. A data division precedes its
 procedure division and an action never runs during prediction, so the set is complete when a statement asks. A SEND that writes an indicator
 fails the 2023 arm and reaches `communicationSendStatement` whatever x is, so an undeclared name there is COBOL6170.
@@ -52,15 +50,15 @@ another format is refused by name.
 
 A CD is a redefinition class, the FD's implicit record area applied to a new section (`CommunicationSectionBinder`):
 
-- `CommunicationDescription.Area` is the record A.1.2.3 prints as the "IMPLICIT DESCRIPTION", built from `CommunicationFormats`: an unnamed level 1 group of
-  elementary items, each named by its clause or by its place in the series, unnamed otherwise (`FILLER`), and each carrying the PICTURE of its A.1.2.3 description (`AddSlot`: `PICTURE 9(4)`, `XX`, `X(12)`), so the
+- `CommunicationDescription.Area` is the record §2002:A.1.2.3 prints as the "IMPLICIT DESCRIPTION", built from `CommunicationFormats`: an unnamed level 1 group of
+  elementary items, each named by its clause or by its place in the series, unnamed otherwise (`FILLER`), and each carrying the PICTURE of its §2002:A.1.2.3 description (`AddSlot`: `PICTURE 9(4)`, `XX`, `X(12)`), so the
   §2002:14.7.1.2.1 conformance of a field passed BY REFERENCE or returned compares the same PICTURE a written entry has. The output table is flat without a DESTINATION TABLE
-  OCCURS clause (A.1.2.2 SR11) and an `OCCURS` group with it (SR12, with its INDEXED BY names).
+  OCCURS clause (§2002:A.1.2.2 SR11) and an `OCCURS` group with it (SR12, with its INDEXED BY names).
 - Every record written after the CD that has a character window joins the class by `RedefinitionKind.ImplicitCommunicationRecord`. The class's anchor is the FIRST such record when there is
   one, because "only the first redefinition may contain VALUE clauses" (SR5, SR9, SR14) and a class's seed is its anchor's. A pointer-class record (USAGE POINTER, PROGRAM-POINTER,
   OBJECT REFERENCE), a dynamic-length record and a variable-length group are out of line (`RecordLayout.IsOutOfLineRecord`, D-FRA) and join no class, as in an FD.
 - The items are static like working-storage's (ISO/IEC 1989:2002 8.6.3), so they join `WorkingStorageRoots`, under `EntrySection.Communication`.
-- A cd-name is a user word of its own type (`UserWordKind.CdName`) and no data-name. It has no qualifier (nor has a report-name, whose second RD is refused the same way), so a second CD entry of one name in a source element is refused COBOL4250 at its declaration (`UserWordKinds.DeclaredUnqualifiable`, §1985:IV.4.3.8.1 SR1) and the first stands; `CommunicationSlice.Declare` does not replace it. The `cdName` rule does not ride `dataName`, whose FILLER is a reserved word (A.1.2.1, 8.3.1.1.1): a word
+- A cd-name is a user word of its own type (`UserWordKind.CdName`) and no data-name. It has no qualifier (nor has a report-name, whose second RD is refused the same way), so a second CD entry of one name in a source element is refused COBOL4250 at its declaration (`UserWordKinds.DeclaredUnqualifiable`, §1985:IV.4.3.8.1 SR1) and the first stands; `CommunicationSlice.Declare` does not replace it. The `cdName` rule does not ride `dataName`, whose FILLER is a reserved word (§2002:A.1.2.1, 8.3.1.1.1): a word
   §2023:8.9 reserves draws COBOL0901 through `reservedGatedWord` and `IsProvableUserWordPosition`, and FILLER or PROCEDURE draws COBOL5506. It qualifies an item of its entry (the file-cd-report-qualifier of 8.4.1.1.1), through the
   one qualifier walk. A cd-name written where a data item is required is "declared as a cd-name, not as a data item" (COBOL1639, `NonDataDeclarationKind.CdName`, ranked with the file-name, depth 0 because 8.4.5 keeps a cd-name to its own source element) and never "not defined"; X3.23-1985 `USE FOR DEBUGGING ON cd-name` is a debug trigger target (`docs/CONTROL_FLOW_DESIGN.md` D20, `docs/CONFORMANCE.md` D-DEBUG-DATA): its section runs after the ENABLE, DISABLE, SEND, RECEIVE and ACCEPT MESSAGE COUNT of the cd-name.
 
@@ -77,8 +75,8 @@ The operand rules by edition. SEND's identifier-1, identifier-2 and identifier-3
 
 | Operand | 85 | 2002 |
 |---|---|---|
-| RECEIVE identifier-1 | any data item (§1985:XIV.3.5.3 has SR1 alone) | category alphanumeric (A.2.5.2 SR2), asked of the reference: a reference-modified numeric item is alphanumeric (§2023:8.4.3.3.4 GR6) |
-| SEND identifier-1 | any data item; a function-identifier names an alphanumeric function (§1985:XIV.3.6.3 SR6) | class alphanumeric (A.2.6.2 SR2, SR7) |
+| RECEIVE identifier-1 | any data item (§1985:XIV.3.5.3 has SR1 alone) | category alphanumeric (§2002:A.2.5.2 SR2), asked of the reference: a reference-modified numeric item is alphanumeric (§2023:8.4.3.3.4 GR6) |
+| SEND identifier-1 | any data item; a function-identifier names an alphanumeric function (§1985:XIV.3.6.3 SR6) | class alphanumeric (§2002:A.2.6.2 SR2, SR7) |
 | SEND identifier-2 | a one-character unsigned integer: `PicInfo.IsIntegerDescription` with one digit position (P is not counted, §1985:VI.5.9.4 GR8); a LINAGE-COUNTER by its implicit description, one digit only for a one-digit page size (§1985:VII.1.3.7); never a reference-modified item (§1985:IV.4.3.8.4.4 GR5) | the same (SR3), an inline invocation by its returning item's description (§2002:8.4.2.4.3 GR1); never an intrinsic function, whose type gives no size (§2002:8.4.2.2.3 GR1), nor a constant-name, which stands only for a literal |
 | ADVANCING identifier-3 | an integer data item (`IntrinsicResultType.IsIntegerOperand`, the one integer classifier): never an index data item, an index-name, a reference-modified item or a symbolic-character; a counter register by its implicit description; a constant-name is integer-1 | the same (SR4), and an integer function or an inline invocation returning an integer item is one (§2002:8.4.2.2.2 SR9 bars only a numeric function) |
 | ADVANCING integer-1 | an integer, or the figurative ZERO with or without ALL | an integer or ZERO; ALL ZERO is COBOL0902 (§2002:8.3.1.2.5.2 SR1a, `FigurativeAssociation.GateAllZeroAsNumeric`, VCR Table 7 row 7.28) |
@@ -89,7 +87,7 @@ message quotes. The two editions number and word the same rules differently (200
 writes "must" where 2002 writes "shall"), so each rule is a `SyntaxRule` carrying both, and a message at `--std 85` quotes §1985:XIV.3, never 2002's A.2
 (`CommunicationRuleCitationTests`).
 
-The ADVANCING phrase's operands are screened and kept nowhere. The devices of this MCS are oriented to variable-length messages (A.2.6.3 GR2), so vertical positioning "is not
+The ADVANCING phrase's operands are screened and kept nowhere. The devices of this MCS are oriented to variable-length messages (§2002:A.2.6.3 GR2), so vertical positioning "is not
 applicable" and "the MCS will ignore" it (GR12). REPLACING LINE follows.
 
 The facility raises no exception condition: "exception handling [is] intentionally omitted from the obsolete communications facility" (Annex A NOTE; 14.5.12.1 NOTE 2).
@@ -107,7 +105,7 @@ SEND's text is measured and transferred in one unit at --std 85: "the size of an
 
 ## 6. The message control system
 
-E.5.1 requires "that a message control system (MCS) be present in the run unit's operating environment", and everything about it is the implementor's. No .NET host has one, so the runtime is
+§2002:E.5.1 requires "that a message control system (MCS) be present in the run unit's operating environment", and everything about it is the implementor's. No .NET host has one, so the runtime is
 one (`Runtime/Communication`): `MessageControl` the entry points, `CommunicationArea` the positions, `MessageControlSession` the run unit's half, `MessageStore` the MCS's statement
 boundary, `McsStore` its paged store, and `MessageBell` the wake-up of a RECEIVE that waits.
 
@@ -119,7 +117,7 @@ says "ask again", and a lost, late, duplicated or spurious ring costs latency an
 
 | File | Written by | Content |
 |---|---|---|
-| `mcs.json` | the user | the definitions ("defined by the user to the message control system at some time prior to the execution of the run unit", E.5.1) |
+| `mcs.json` | the user | the definitions ("defined by the user to the message control system at some time prior to the execution of the run unit", §2002:E.5.1) |
 | `mcs.store` | the MCS | the paged store of §6 "The store" |
 | `<device>.out` | the MCS | a device's output, appended (§6 "Devices") |
 | `.wolk-<16 hex digits>/` | the region-lock host | only where `HostRegionLocks.HostOfThisProcess` chooses the lock-file host, `SidecarRegionLocks` (macOS, any other Unix, and Linux when `OfdRegionLocks.Available` is false): the lock directory `SidecarLockFiles.LockDirectoryOf` names beside `mcs.store` |
@@ -143,7 +141,7 @@ a length limit and a user's MCS directory can be arbitrarily deep.
 }
 ```
 
-Every member but `name` is optional. A name is 1 to 12 characters and a file-name component on every host, since a queue path and a device file are built from names: it holds no character `Path.GetInvalidFileNameChars` gives on either OS (the Windows set, so the colon that opens an NTFS alternate stream is refused on Linux too) and is no Windows device name (`CON`, `NUL`, `COM1`, `LPT¹` and the rest, with or without an extension, in any case), a screen that does not depend on the host (`MessageDefinitions.NameOf`); names are compared as system-names are, a lowercase letter equal to its uppercase (§1985:XIV.2.2.4 GR4, §1989:p.A-9), through the one comparer `McsNames`, so a CD's `q` designates the queue `Q` and a definition holding both is refused as a duplicate; queues nest to the four levels of E.5.5.4. `key` is the COBOL-85 password (a KEY phrase's value against it, status 40; an endpoint with
+Every member but `name` is optional. A name is 1 to 12 characters and a file-name component on every host, since a queue path and a device file are built from names: it holds no character `Path.GetInvalidFileNameChars` gives on either OS (the Windows set, so the colon that opens an NTFS alternate stream is refused on Linux too) and is no Windows device name (`CON`, `NUL`, `COM1`, `LPT¹` and the rest, with or without an extension, in any case), a screen that does not depend on the host (`MessageDefinitions.NameOf`); names are compared as system-names are, a lowercase letter equal to its uppercase (§1985:XIV.2.2.4 GR4, §1989:p.A-9), through the one comparer `McsNames`, so a CD's `q` designates the queue `Q` and a definition holding both is refused as a duplicate; queues nest to the four levels of §2002:E.5.5.4. `key` is the COBOL-85 password (a KEY phrase's value against it, status 40; an endpoint with
 none admits any). `messages` enter a queue or a terminal once, when the store first holds that endpoint. `capacity` bounds a destination's waiting messages (status 65, error key 6) and is not negative (a negative one is refused, status 91). `deliverTo` makes a destination feed a queue path or
 `terminal:<name>`, so one run unit talks to another; a destination without it transmits to its device, the file `<name>.out`, and a terminal's SEND does too. Those device-bearing names (the destinations without `deliverTo` and the terminals) are distinct without regard to case, on every host, since a case-folding file system would make `D1` and `d1` one file: a definition file that breaks this is refused (status 91, `MessageDefinitions.RefuseSharedDeviceFiles`).
 A `servers` member defines the 2023 facility's servers (DESIGN-message-control.md §0 Q3); this facility reads its four members by
@@ -169,7 +167,7 @@ queue path is its level names each followed by the byte 0x01, and a serial is th
 | `R` | `PartialReceives` | owner run unit id (8 bytes), serial (8 bytes) | the queue level (path) a message was taken from by a RECEIVE that returned only its first portion; the message stays counted by ACCEPT MESSAGE COUNT until its last portion is returned (§1985:XIV.3.1.4 GR1). The owner's id is the byte `HostRegionLocks.McsRunUnitLivenessByte`, held through its handle while its session lives, so a row whose owner is dead is dropped by the statement that finds it |
 | `W` | `Waits` | `Q` and a queue path, or `T` and a terminal; 0x00; the waiter's run id `<r>` | the waiter's bell path, as the waiter bound it, and the wait's stamp, a serial drawn from `Meta`'s next serial when the row is written |
 
-The key layout makes the rules of E.5.5.3 and E.5.5.4 the tree's own order. A node's own messages (path, 0x00, serial) sort before its
+The key layout makes the rules of §2002:E.5.5.3 and §2002:E.5.5.4 the tree's own order. A node's own messages (path, 0x00, serial) sort before its
 children's (path, a name, 0x01, ...), children sort by name, and serials sort first in, first out. So the next message of a designated
 structure is the first `M` key at or after the structure's prefix: one seek. `QueueCounts` holds one row per prefix of every path that
 holds a message, changed in the same statement as the message, so ACCEPT MESSAGE COUNT reads one row.
@@ -182,7 +180,7 @@ enabled state and its `messages`; an endpoint the definitions do not name is del
 terminal also deletes the `Waits` rows on it (for a queue, on its path and every path below it), and the seeding statement collects
 those rows and rings each of their waiters after it releases the mutex, as any ringing statement does (§6 "The RECEIVE wait"). A waiter
 blocked on a deleted endpoint therefore asks again and answers the unknown-name status (20, "One or more queues or subqueues unknown",
-ISO/IEC 1989:2002 Table A.1), and none waits on a deleted endpoint. The definitions are small and are held in memory as the endpoint objects of `MessageStoreState`, each a view over its `Endpoints` row.
+§2002:A.1.2.4 Table A.1), and none waits on a deleted endpoint. The definitions are small and are held in memory as the endpoint objects of `MessageStoreState`, each a view over its `Endpoints` row.
 
 **The transaction.** Each statement of §4 is one call of `MessageStore.Run`, and that call is one statement of the store engine:
 
@@ -271,7 +269,7 @@ because that row is durable before the statement writes, a dead statement's tail
 it created, best effort (`McsStore.CutBack`): the positional protocol above does not depend on it, and a host that refuses it leaves the tail only until the
 next transmission or the next run unit's first statement. A statement that answers 93 or as completed leaves the devices as written.
 
-**The RECEIVE wait.** A RECEIVE without a NO DATA phrase that finds no data waits until data is made available (ISO/IEC 1989:2002 A.2.5.3
+**The RECEIVE wait.** A RECEIVE without a NO DATA phrase that finds no data waits until data is made available (§2002:A.2.5.3
 GR5 b). It waits on its bell, never on a timer.
 
 - **The bell.** One listening AF_UNIX stream socket per run unit that has waited at least once (`MessageBell`), bound at
@@ -373,11 +371,11 @@ compile and `check-batch` (`Program.Parse` chooses the tree by the first word). 
 **Scheduling.** A process that starts the run unit on the MCS's behalf sets `WISEOWL_COBOL_MCS_SCHEDULED`, the levels of the queue separated by `/` or the terminal's name; the INITIAL CD then holds those names (GR6, GR28) and an
 input-output CD's terminal is fixed from the start (GR30). Unset, the names are spaces.
 
-**Choices the rules leave.** A level not named at RECEIVE is chosen alphabetically, a level's messages first in, first out (E.5.5.3, E.5.5.4). Data is "not made available" when the designated structure holds no complete message (B.1 item 113).
+**Choices the rules leave.** A level not named at RECEIVE is chosen alphabetically, a level's messages first in, first out (§2002:E.5.5.3, §2002:E.5.5.4). Data is "not made available" when the designated structure holds no complete message (B.1 item 113).
 **Logical paths.** ENABLE and DISABLE act on paths, not endpoints (§1985:XIV.3.2.4 GR3, GR4; §1985:XIV.3.3.4 GR2, GR3). A path is one (source, queue) pair of the definitions. The path is open when its `Paths` row says so, and with no row when the queue's and the source's own enabled states are both true; a destination whose source name is no defined source has no path, and its queue's own state decides. DISABLE and ENABLE INPUT write the queue named and every queue below it (a queue given by fewer levels than the CD has is a structure) and the row of each of them with every defined source; DISABLE and ENABLE INPUT TERMINAL write the source and the row of it with every queue of the definitions. A statement is answered 15 when every state it wrote was already the one asked for. The password is the named queue's or source's own. (`MessageStoreState.SetQueuePaths`, `SetSourcePaths`, `PathOpen`.) Seeding deletes a queue's or a source's rows with the endpoint. DISABLE and ENABLE I-O TERMINAL write the terminal's own enabled flag, which closes the terminal's link to the MCS and not the program's path to what the MCS already holds (§1985:XIV.3.2.4 GR1, GR5; §1985:XIV.3.3.4 GR4): a SEND on it takes no action (status 10), a message bound for it stays in its destination's output queue until ENABLE (`MessageStoreState.Deliver`), and a RECEIVE still takes a message the terminal already holds (`TakeFromTerminal` asks nothing of the flag). A message `mcs.json` seeds for a terminal it defines `enabled: false` is such a message, held when the run unit starts, so a RECEIVE takes it before any ENABLE: the implementor's condition under §1985:XIV.3.5.4 GR5 (docs/conformance `D-85-MCS-SEEDED-DISABLED`).
-A disabled queue still answers RECEIVE: DISABLE deactivates "the logical paths between the queue ... and all the associated enabled sources" (A.2.2.3 GR3), and CCVS-85 CM105M reads after disabling. A complete message sent to a destination
+A disabled queue still answers RECEIVE: DISABLE deactivates "the logical paths between the queue ... and all the associated enabled sources" (§2002:A.2.2.3 GR3), and CCVS-85 CM105M reads after disabling. A complete message sent to a destination
 goes, in the SEND's own statement, to the device, to the terminal, or to the queue the destination feeds; while the destination, or the path between its source and the input queue it feeds, is disabled it waits in `Outbound`, and it moves on in the
-statement that opens the path (E.5.5.1). The endpoints whose paths an ENABLE opens are found from the definitions in memory, and only their `Outbound` rows are read. An error key is written '0' for a destination with no error (Table A.2, and the CM102M
+statement that opens the path (§2002:E.5.5.1). The endpoints whose paths an ENABLE opens are found from the definitions in memory, and only their `Outbound` rows are read. An error key is written '0' for a destination with no error (§2002:A.1.2.4 Table A.2, and the CM102M
 report's `00/0`). Status 80 (§1985:B.2.2: conditions 15 and 20 both apply) appears for destinations, where one statement names several, and for ENABLE and DISABLE INPUT, where the queue levels the MCS knows are already in the requested state and a level below them is unknown (`MessageDefinitions.FindQueuePrefix`, `MessageStoreState.QueuePathsAre`); neither answer takes action. DISABLE and ENABLE OUTPUT judge each occurrence of a destination by the state it had when the statement began, so a destination named twice is not already disconnected by its second occurrence. Status 9x (B.1 item 27): 91 an unusable `mcs.json` and 92 a store the host refuses or a host whose locks answer `Unavailable`, each with no action; 93 a refused statement whose outcome the store could not decide (§6 "Status 92 takes no action"). With 9x a RECEIVE passes control as if data had been made
 available. No alphabetic error key is defined (B.1 item 26). A statement refused before its destinations (status 40 of ENABLE and DISABLE OUTPUT, 50 and 60 of SEND) still writes each occurrence 1 to the count (§1985:XIV.2.2.4 GR22): 1 for an unknown destination, else Table 2's value for the destination as it is, else 0 (`SetErrorKeys`). ADVANCING is §4 above.
 

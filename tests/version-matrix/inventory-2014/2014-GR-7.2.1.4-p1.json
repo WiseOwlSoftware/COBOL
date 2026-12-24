@@ -3,6 +3,6 @@
  "rule-digest": "50d15e85f5d0",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#TextWordScanner",
- "test-ref": "conformance:cases/7.1.1@2002-Text-manipulation-elements/2002-GR-7_1_1_4-p1; conformance:cases/7.1.1@2002-Text-manipulation-elements/2002-GR-7_1_1_4-3; conformance:cases/7.1@2002-Text-manipulation/2002-GR-7_1_1-p1",
- "notes": "§2014:7.2.1.4 p1. Arms: a text-word of source and library text is the unit processed (7_1_1_4-p1, 7_1_1-p1; substring matching would change 7_1_1_4-3); a comment is not one (probe only: REPLACE matched across an inline comment); the word COPY is not one (probe only: ==COPY== is read as a COPY statement and refused). The kinds of text-word are their own rules."
+ "test-ref": "conformance:cases/7.1.1@2002-Text-manipulation-elements/2002-GR-7_1_1_4-p1; conformance:cases/7.1.1@2002-Text-manipulation-elements/2002-GR-7_1_1_4-3; conformance:cases/7.1@2002-Text-manipulation/2002-GR-7_1_1-p1; conformance:cases/7.2.3-COPY/suite14_copy_matching_literals_and_comments; conformance:cases/7.2.4-REPLACE/suite14-replace-the-word-copy",
+ "notes": "§2014:7.2.1.4 p1. Arms: a text-word of source and library text is the unit processed (7_1_1_4-p1, 7_1_1-p1; substring matching would change 7_1_1_4-3); a comment is not one (suite14_copy_matching_literals_and_comments; REPLACE matched across an inline comment); the word COPY is not one (suite14-replace-the-word-copy: ==COPY== is read as a COPY statement and refused). The kinds of text-word are their own rules."
 }

@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#Analyze; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckClauseSubjectsPass.cs#CheckClauseSubjectsPass",
  "test-ref": "conformance:cases/8.5.2.13-Numeric-edited-category/pb509_blank_when_zero_relation; conformance:cases/8.5.2.12-Numeric-category/l1c04_numeric_category_bwz",
- "notes": "§2014:8.5.2.11 item 2. One arm: numeric PICTURE with BLANK WHEN ZERO is numeric-edited: pb509's blanked item compares by characters (NE-NUMITEM-TRUE; a numeric category would compare values and print FALSE). Widen pb509 to 2014."
+ "notes": "§2014:8.5.2.11 item 2. One arm: numeric PICTURE with BLANK WHEN ZERO is numeric-edited: pb509's blanked item compares by characters (NE-NUMITEM-TRUE; a numeric category would compare values and print FALSE)."
 }

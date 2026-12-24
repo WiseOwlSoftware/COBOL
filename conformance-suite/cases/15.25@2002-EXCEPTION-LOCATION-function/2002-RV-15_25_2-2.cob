@@ -3,6 +3,7 @@
       *> rules: [2002-RV-15.25.2-2, 2014-RV-15.27-p1, 2014-RV-15.27.2-2,
       *>    2014-GR-14.6.12.1-p2]
       *> accept: [2002, 2014]
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
       *> §2002:15.25.2 RV2 (EXCEPTION-LOCATION function). An output

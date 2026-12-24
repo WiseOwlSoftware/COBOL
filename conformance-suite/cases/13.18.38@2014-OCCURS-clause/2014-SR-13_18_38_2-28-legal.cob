@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> requires: [A.4.4]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:13.18.38.2 SR28 (OCCURS clause). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the

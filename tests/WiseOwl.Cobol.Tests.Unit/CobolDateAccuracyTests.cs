@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ISO §2023:15.38.4 RV2 — the ACCURACY of FORMATTED-CURRENT-DATE's time portion (Annex A.1 item 87,
 /// docs/CONFORMANCE.md row 87), measured through the injectable <see cref="RunUnit.Clock"/> seam.
 /// <para>⛔ WHY THIS EXISTS BESIDE A GOLDEN. The conformance golden
-/// <c>2023/l1_formatted_current_date_accuracy</c> measures the ACCURACY CEILING — that a fraction field
+/// <c>conformance:cases/A.1-Implementor-defined-language-element-list/l1_formatted_current_date_accuracy</c> measures the ACCURACY CEILING — that a fraction field
 /// wider than the clock tick renders zeros past the seventh digit — which is deterministic under any
 /// clock. It cannot measure the other half, that the first seven digits ARE the clock tick and nothing
 /// is lost, because the corpus runner injects no environment and the host clock is not a value. That

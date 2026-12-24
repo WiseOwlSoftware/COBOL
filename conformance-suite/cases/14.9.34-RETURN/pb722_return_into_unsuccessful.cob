@@ -3,7 +3,7 @@
       *> rules: [GR-14.9.34.4-4, GR-14.9.34.4-5, 2014-GR-14.9.32.3-5,
       *>    2014-GR-14.9.32.3-3, 2014-GR-14.9.32.3-4]
       *> accept: {from: 2002}
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> kb/Work PB722 (campaign PB3353: the abnormal path of RETURN ... INTO).

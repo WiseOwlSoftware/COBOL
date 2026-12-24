@@ -2,7 +2,7 @@
       *> id: FMT-14_9_33_2
       *> rules: [FMT-14.9.33.2]
       *> accept: {from: 2023}
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> §2023:14.9.33.2 (RESUME statement). An output test: the program

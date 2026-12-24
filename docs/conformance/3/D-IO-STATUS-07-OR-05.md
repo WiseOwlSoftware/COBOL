@@ -5,4 +5,4 @@
   '07'"*), whereas item 4 a) is a DESCRIPTION in the status-value clause, and §2023:14.9.27.4 assigns '05' only in
   GR17 — whose EXTEND and I-O modes §2023:14.9.27.3 SR6 bars from carrying the phrase at all. The information '05'
   would have carried is not lost: the first READ of an absent optional file is the at-end '10' (§2023:9.1.13.4 item
-  1 c). Golden `2023/pb317_open_no_rewind` (`OPT-ABSENT=07`).
+  1 c). Golden `conformance:cases/9.1.13.2-Successful-completion/pb317_open_no_rewind` (`OPT-ABSENT=07`).

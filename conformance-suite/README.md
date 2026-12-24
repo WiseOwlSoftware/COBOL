@@ -15,6 +15,8 @@ PB3160, PB4614); this folder is built slice by slice from its §13.
 | `wiseowl/options/<id>.json` | The WiseOwl compile options of a WiseOwl test, one file per test (`<id>.<step file>.json` for one build step or one `servers` file of a multi-unit test) |
 | `implementor-defined.json` | The Annex A.1 items whose values the standard enumerates, and those values |
 | `harness/generate.py` | The one reader of the test headers: refuses a malformed test (and a malformed adapter, profile or baseline), writes the suites, reports completeness |
+| `harness/requires.py` | The optional and processor-dependent elements a program text uses, at which editions each applies and by which item of the edition's text (`ANNEX`), and those a header omits (`[--edition E] [--apply]`); and the checking for exception conditions a test enables. `generate.py` refuses a test of `cases/` that does not name them (design §3.1) |
+| `harness/conditions-not-detected.json` | The tests that enable that checking and whose expected result needs no condition to be detected, by reason (design §3.1) |
 | `harness/run.py` | The harness: runs the suites against a compiler through its adapter and reports a verdict per test |
 | `harness/reformat.py` | Converts a free-form test (and the library text it copies) to fixed form in place, in the 1985 layout, refusing what it cannot convert with certainty: a test that must witness a row before 2002 is fixed form (kb/Work PB5754; design §3.6) |
 | `harness/obligations.py` | The 1985 (and each held edition's) catalog rows by what witnesses them: a cleared test, an uncleared accepted test, a refusal only, or none; `--repair-headers` names an omitted row in its test's header |

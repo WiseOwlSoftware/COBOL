@@ -4,6 +4,8 @@
  "display": "a reference-modified UNSTRING sending operand",
  "diagnosticCode": "COBOL0900",
  "citation": "§1985:VI.6.27.3 SR7 (\"Identifier-1 must not be reference modified\", deleted); ISO §2023:14.9.48.3; ISO/IEC 1989:2002 Annex F.2 item 139",
+ "rule1985": "§1985:VI.6.27.3 SR7 (\"Identifier-1 must not be reference modified\", deleted)",
+ "citation2002": "§2002:14.8.44.2; §2002:F.2 item 139",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

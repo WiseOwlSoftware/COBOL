@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-FMT-8_8_4_1_7_1
-      *> rules: [2002-FMT-8.8.4.1.7.1]
-      *> accept: [2002]
+      *> rules: [2002-FMT-8.8.4.1.7.1,
+      *>    2014-FMT-8.8.4.1.7.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.8.4.1.7.1 (Omitted-argument condition). An output test:

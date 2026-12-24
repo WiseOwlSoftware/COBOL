@@ -1,0 +1,2731 @@
+{
+ "edge": "2002|2014",
+ "items": [
+  {
+   "id": "E.2-1",
+   "sources": [
+    "E.2-1"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "ACTIVE-CLASS is prohibited for the items of property methods and inline invocation",
+   "rows-older": [
+    "2002-SR-8.4.2.4.2-4",
+    "2002-SR-11.6.2-6",
+    "2002-SR-11.6.2-7"
+   ],
+   "rows-newer": [
+    "2014-SR-8.4.2.4.2-4",
+    "2014-SR-11.7.2-6",
+    "2014-SR-11.7.2-7",
+    "2014-SR-13.18.42.2-6"
+   ],
+   "quotes-older": [
+    [
+     "§2002:8.4.2.4.2 SR4",
+     "shall not be described with the ANY LENGTH clause."
+    ],
+    [
+     "§2002:11.6.2 SR6",
+     "If the GET phrase is specified, then the method shall have no USING phrase parameters specified in the procedure division header and shall have"
+    ],
+    [
+     "§2002:11.6.2 SR7",
+     "If the SET phrase is specified, then the method shall have a single USING parameter specified in the procedure division header and no RETURNING"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:8.4.2.4.2 SR4",
+     "shall not be described with the ANY LENGTH clause or with the ACTIVE-CLASS phrase."
+    ],
+    [
+     "§2014:11.7.2 SR6",
+     "The returning item shall not be an object reference described with the ACTIVE-CLASS phrase."
+    ],
+    [
+     "§2014:11.7.2 SR7",
+     "The USING parameter shall not be an object reference described with the ACTIVE-CLASS phrase.”"
+    ],
+    [
+     "§2014:13.18.42.2 SR6",
+     "described with an ACTIVE-CLASS phrase"
+    ]
+   ]
+  },
+  {
+   "id": "E.2-2",
+   "sources": [
+    "E.2-2"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "A data item of class alphabetic is no longer permitted wherever an alphanumeric one is",
+   "rows-older": [
+    "2002-SR-8.5.2.1-p3"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§2002:8.5.2.1 p3",
+     "An alphabetic data item may be specified wherever an elementary alphanumeric data item is permitted as an operand. Where an alphabetic data item is"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:E.2 item 2",
+     "Data items of class and category alphabetic may be used only where rules explicitly allow them"
+    ]
+   ]
+  },
+  {
+   "id": "E.2-3",
+   "sources": [
+    "E.2-3"
+   ],
+   "verdict": "not-variant",
+   "class": "facility-window",
+   "title": "ARITHMETIC IS STANDARD is optional, processor-dependent and obsolete",
+   "why": "The rules of the mode are still stated (§2014:8.8.1.3); a rule that rests on standard arithmetic is asked by the edge's `standard-arithmetic` trigger, and a rule reworded for the two new modes is owed a read of its own."
+  },
+  {
+   "id": "E.2-4",
+   "sources": [
+    "E.2-4"
+   ],
+   "verdict": "not-variant",
+   "class": "implementor-defined",
+   "title": "One character value for each element of the alphanumeric coded character set",
+   "why": "The rule binds the implementor's choice of its coded character set (§2014:8.1.1); WiseOwl's set gave each element one value at 2002 already, so no program behaves otherwise."
+  },
+  {
+   "id": "E.2-5",
+   "sources": [
+    "E.2-5"
+   ],
+   "verdict": "not-variant",
+   "class": "implementor-defined",
+   "title": "One character value for each element of the national coded character set",
+   "why": "As item 4, for the national coded character set."
+  },
+  {
+   "id": "E.2-6",
+   "sources": [
+    "E.2-6"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "Two special characters are no longer permitted in user-defined words",
+   "rows-older": [
+    "2002-GR-8.1.2.1-4"
+   ],
+   "rows-newer": [
+    "2014-GR-8.1.2.1-4"
+   ],
+   "quotes-older": [
+    [
+     "§2002:8.1.2.1 GR4",
+     "The set of extended letters consists of characters from the repertoire specified in Annex C, Characters permitted in user-defined words, excluding any character that"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:E.2 item 6",
+     "The following special characters, represented in the hexadecimal code values"
+    ],
+    [
+     "§2014:8.1.2.1 GR4",
+     "The set of extended letters consists of characters from the repertoire specified in Annex B"
+    ]
+   ]
+  },
+  {
+   "id": "E.2-7",
+   "sources": [
+    "E.2-7",
+    "FLAG-02-IO-STATUS-07"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "CLOSE sets I-O status 07 for NO REWIND or UNIT on non-unit media",
+   "rows-older": [
+    "2002-GR-14.8.6.3-3"
+   ],
+   "rows-newer": [
+    "2014-GR-14.9.6.3-3"
+   ],
+   "quotes-older": [
+    [
+     "§2002:14.8.6.3 GR3",
+     "The results of executing each type of CLOSE for each category of physical file are summarized in table 15, Relationship of categories of physical"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:14.9.6.3 GR3",
+     "the I-O status indicator for the file connector is set to '07', and no other action takes place. g) Rewind The current reel or"
+    ]
+   ]
+  },
+  {
+   "id": "E.2-8",
+   "sources": [
+    "E.2-8"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "The composite of operands leaves out a floating-point literal",
+   "rows-older": [
+    "2002-SR-14.6.6-2"
+   ],
+   "rows-newer": [
+    "2014-SR-14.7.6-2"
+   ],
+   "quotes-older": [
+    [
+     "§2002:14.6.6 SR2",
+     "the composite of operands shall not contain more than 31 digits. b) When any of the operands is an intrinsic function or a data"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:14.7.6 SR2",
+     "a floating-point literal; the composite of operands shall not contain more than 31 digits. b) When any of the operands is — an intrinsic"
+    ]
+   ]
+  },
+  {
+   "id": "E.2-9",
+   "sources": [
+    "E.2-9",
+    "VCR-7.128",
+    "E.3-7"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "Equivalent currency symbols need one currency string; literal-8 may be national and may repeat",
+   "rows-older": [
+    "2002-SR-12.2.6.2-22",
+    "2002-GR-12.2.6.3-13",
+    "2002-SR-13.16.38.2-3",
+    "2002-SR-13.16.38.2-25",
+    "2002-SR-12.2.6.2-19"
+   ],
+   "rows-newer": [
+    "2014-SR-12.3.6.2-21",
+    "2014-SR-12.3.6.2-26",
+    "2014-SR-13.18.40.2-3",
+    "2014-SR-13.18.40.2-26",
+    "2014-SR-12.3.6.2-20",
+    "2014-SR-12.3.6.2-22"
+   ],
+   "quotes-older": [
+    [
+     "§2002:12.2.6.2 SR22",
+     "Literal-8 shall be an alphanumeric literal consisting of a single character. It shall not be a figurative constant. No two occurrences of literal-8 may"
+    ],
+    [
+     "§2002:12.2.6.3 GR13",
+     "The CURRENCY SIGN clause is used to specify a currency string that is placed into numeric-edited data items when they are used as receiving"
+    ],
+    [
+     "§2002:13.16.38.2 SR3",
+     "All lowercase letters in character-string-1 are equivalent to their corresponding uppercase representations"
+    ],
+    [
+     "§2002:13.16.38.2 SR25",
+     "all occurrences shall be the same currency symbol"
+    ],
+    [
+     "§2002:12.2.6.2 SR19",
+     "If the PICTURE SYMBOL phrase is not specified, literal-7"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:12.3.6.2 SR21",
+     "No two CURRENCY SIGN clauses within a single source unit shall specify equivalent currency symbols unless they specify identical currency strings."
+    ],
+    [
+     "§2014:12.3.6.2 SR26",
+     "Literal-8 shall be an alphanumeric or national literal consisting of a single character from the computer's compile-time coded character set. It shall be neither"
+    ],
+    [
+     "§2014:13.18.40.2 SR3",
+     "The equivalence between uppercase and lowercase letters appearing as occurrences of a currency symbol"
+    ],
+    [
+     "§2014:13.18.40.2 SR26",
+     "shall be equivalent characters"
+    ],
+    [
+     "§2014:12.3.6.2 SR20",
+     "If the character specified as the currency symbol is not a"
+    ],
+    [
+     "§2014:12.3.6.2 SR22",
+     "is both the currency string and the currency symbol"
+    ]
+   ]
+  },
+  {
+   "id": "E.2-10",
+   "sources": [
+    "E.2-10",
+    "VCR-7.116"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "A hexadecimal currency string needs PICTURE SYMBOL, and a currency symbol is no hexadecimal literal",
+   "rows-older": [
+    "2002-SR-12.2.6.2-19",
+    "2002-SR-12.2.6.2-22"
+   ],
+   "rows-newer": [
+    "2014-SR-12.3.6.2-19",
+    "2014-SR-12.3.6.2-26",
+    "2014-SR-12.3.6.2-22"
+   ],
+   "quotes-older": [
+    [
+     "§2002:12.2.6.2 SR22",
+     "Literal-8 shall be an alphanumeric literal consisting of a single character"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:12.3.6.2 SR19",
+     "the PICTURE SYMBOL phrase shall be present in the CURRENCY SIGN clause. NOTE Literals in hexadecimal format specified as literal-7 represent characters from the"
+    ],
+    [
+     "§2014:12.3.6.2 SR26",
+     "It shall be neither a figurative constant nor a hexadecimal literal."
+    ],
+    [
+     "§2014:12.3.6.2 SR22",
+     "is both the currency string and the currency symbol"
+    ]
+   ]
+  },
+  {
+   "id": "E.2-11",
+   "sources": [
+    "E.2-11",
+    "VCR-7.149"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "A result nearer to zero than a floating-point receiver permits is a size error",
+   "rows-older": [
+    "2002-GR-14.6.4-3",
+    "2002-GR-14.6.4-L3.3"
+   ],
+   "rows-newer": [
+    "2014-GR-14.7.4-4"
+   ],
+   "quotes-older": [
+    [
+     "§2002:14.6.4 GR3",
+     "the absolute value of the result of an arithmetic statement exceeds the largest value that may be contained in the associated resultant data item;"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:14.7.4 GR4",
+     "nearer to zero than permitted for the associated resultant data item;"
+    ]
+   ]
+  },
+  {
+   "id": "E.2-12",
+   "sources": [
+    "E.2-12"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "EXTERNAL in the working-storage section is restricted to level 1",
+   "rows-older": [
+    "2002-SR-13.16.20.2-1"
+   ],
+   "rows-newer": [
+    "2014-SR-13.18.22.2-1"
+   ],
+   "quotes-older": [
+    [
+     "§2002:13.16.20.2 SR1",
+     "The EXTERNAL clause may be specified only in file description entries or in record description entries in the working-storage section."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:13.18.22.2 SR1",
+     "The EXTERNAL clause may be specified only in file description entries or in level 1 data description entries in the working-storage section."
+    ]
+   ]
+  },
+  {
+   "id": "E.2-13",
+   "sources": [
+    "E.2-13"
+   ],
+   "verdict": "variant",
+   "title": "FUNCTION ALL INTRINSIC takes the names of the new intrinsic functions",
+   "why": "A legal 2002 program with FUNCTION ALL INTRINSIC and a data item named TRIM becomes illegal; E.2 item 13 says such programs \"may no longer compile\". That 2014 refuses it is what `restricts` means, not a reason for not-variant. GR14 keeps its words but takes its names from the 8.11 list, which grew.",
+   "quotes-older": [
+    [
+     "§2002:12.2.7.3 GR14",
+     "it is as if each of the intrinsic-function-names defined in 8.11"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:12.3.7.3 GR14",
+     "it is as if each of the intrinsic-function-names defined in 8.11"
+    ]
+   ],
+   "change": "restricts",
+   "rows-older": [
+    "2002-GR-12.2.7.3-14"
+   ],
+   "rows-newer": [
+    "2014-GR-12.3.7.3-14"
+   ]
+  },
+  {
+   "id": "E.2-14",
+   "sources": [
+    "E.2-14"
+   ],
+   "verdict": "variant",
+   "title": "The case mapping of extended letters",
+   "why": "GR3 b and GR4 c fold letters by the annex, not by an implementor choice, and the annex differs: U+2126 (OHM SIGN) is a permitted letter in 2002 with no mapping, and folds to U+03C9 in 2014, so two 2002 user-defined words so spelled become one. WiseOwl claims extended letters (docs/conformance/5/A.4.6.md), and E.2-6 treats the same rule as a variant.",
+   "quotes-older": [
+    [
+     "§2002:8.1.2.1 GR3",
+     "Within a compilation group, the following rules apply"
+    ],
+    [
+     "§2002:8.1.2.1 GR4",
+     "in accordance with the case mapping described in Annex D, if any"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:8.1.2.1 GR3",
+     "Within a compilation group, the following rules apply"
+    ],
+    [
+     "§2014:8.1.2.1 GR4",
+     "in accordance with the case mapping described in Annex C"
+    ]
+   ],
+   "change": "alters",
+   "rows-older": [
+    "2002-GR-8.1.2.1-3",
+    "2002-GR-8.1.2.1-4"
+   ],
+   "rows-newer": [
+    "2014-GR-8.1.2.1-3",
+    "2014-GR-8.1.2.1-4"
+   ]
+  },
+  {
+   "id": "E.2-15",
+   "sources": [
+    "E.2-15"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "LINAGE-COUNTER is qualified whenever another file's may be referenced",
+   "rows-older": [
+    "2002-SR-8.4.1.1.2-6"
+   ],
+   "rows-newer": [
+    "2014-SR-8.4.1.1.2-8"
+   ],
+   "quotes-older": [
+    [
+     "§2002:8.4.1.1.2 SR6",
+     "LINAGE-COUNTER shall be qualified if more than one file description entry containing a LINAGE clause has been specified in the source element."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:8.4.1.1.2 SR8",
+     "LINAGE-COUNTER shall be qualified if more than one file description entry containing a LINAGE clause may be referenced within the source element in which"
+    ]
+   ]
+  },
+  {
+   "id": "E.2-16",
+   "sources": [
+    "E.2-16",
+    "E.2-17",
+    "FLAG-02-MOVE-TO-SAME-NAME"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "A MOVE of an item to itself: undefined for an edited item, defined for a variable-length group",
+   "rows-older": [
+    "2002-GR-14.8.24.3-4"
+   ],
+   "rows-newer": [
+    "2014-GR-14.9.24.3-6"
+   ],
+   "quotes-older": [
+    [
+     "§2002:14.8.24.3 GR4",
+     "Any necessary conversion of data from one form of internal representation to another takes place during valid elementary moves, along with any editing specified"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:14.9.24.3 GR6",
+     "If the category of the operand is alphanumeric-edited or national-edited, the result of execution of the statement is undefined. 2\\. If the operand is"
+    ]
+   ]
+  },
+  {
+   "id": "E.2-18",
+   "sources": [
+    "E.2-18",
+    "FLAG-02-EC-PROGRAM-EXCEPTIONS"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "New exception names for a function not found and for an omitted argument of a function or a method",
+   "rows-older": [
+    "2002-GR-8.4.2.2.3-5",
+    "2002-GR-8.4.2.2.3-7",
+    "2002-GR-14.8.22.3-10"
+   ],
+   "rows-newer": [
+    "2014-GR-8.4.2.2.3-6",
+    "2014-GR-8.4.2.2.3-8",
+    "2014-GR-14.9.22.3-10"
+   ],
+   "quotes-older": [
+    [
+     "§2002:8.4.2.2.3 GR5",
+     "the EC-PROGRAM-NOT-FOUND exception condition is set to exist, the function is not activated, and execution continues as specified in general rule 5f. c) If"
+    ],
+    [
+     "§2002:8.4.2.2.3 GR7",
+     "the EC-PROGRAM-ARG-OMITTED exception condition is set to exist and the results of the execution of the function are undefined."
+    ],
+    [
+     "§2002:14.8.22.3 GR10",
+     "the EC-PROGRAM-ARG-OMITTED exception condition is set to exist."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:8.4.2.2.3 GR6",
+     "the EC-FUNCTION-NOT-FOUND exception condition is set to exist, the function is not activated, and execution continues as specified in general rule 6f. c) If"
+    ],
+    [
+     "§2014:8.4.2.2.3 GR8",
+     "the EC-FUNCTION-ARG-OMITTED exception condition is set to exist and the results of the execution of the function are undefined."
+    ],
+    [
+     "§2014:14.9.22.3 GR10",
+     "the EC-OO-ARG-OMITTED exception condition is set to exist."
+    ]
+   ]
+  },
+  {
+   "id": "E.2-19",
+   "sources": [
+    "E.2-19",
+    "VCR-7.9",
+    "VCR-7.20",
+    "VCR-7.25",
+    "VCR-7.51"
+   ],
+   "verdict": "variant",
+   "change": "removed",
+   "title": "The communication facility, debugging lines, DEBUGGING MODE and PADDING CHARACTER are removed",
+   "rows-older": [
+    "2002-GR-12.3.4.10.3-1",
+    "2002-GR-12.3.4.10.3-2",
+    "2002-SR-6.1.2.1-7",
+    "2002-SR-6.1.2.1-8",
+    "2002-SR-7.1.2.2-12",
+    "2002-SR-10.5.2-4",
+    "2002-SR-13.16.42.2-4",
+    "2002-SR-7.1.3.2-10",
+    "2002-GR-7.1.2.3-13",
+    "2002-GR-7.1.3.3-11",
+    "2002-GR-6.4-5",
+    "2002-GR-12.2.4.3-4",
+    "2002-GR-12.2.4.3-5",
+    "2002-GR-6.2.7-p1",
+    "2002-SR-6.2.7-p2",
+    "2002-GR-6.2.7-p3",
+    "2002-SR-6.3.4-p1",
+    "2002-SR-6.3.4-p2",
+    "2002-GR-6.3.4-p3",
+    "2002-SR-12.3.4.10.2-1",
+    "2002-SR-12.3.4.10.2-2",
+    "2002-SR-12.3.4.10.2-3",
+    "2002-GR-12.3.4.10-p1",
+    "2002-GR-12.3.4.10.3-3",
+    "2002-GR-12.3.4.10.3-4",
+    "2002-GR-12.3.4.10.3-5",
+    "2002-GR-14.5.10-2",
+    "2002-GR-8.3.1.1.1.2-p1",
+    "2002-SR-A.1.2.2-1",
+    "2002-SR-A.1.2.2-2",
+    "2002-SR-A.1.2.2-3",
+    "2002-SR-A.1.2.2-4",
+    "2002-SR-A.1.2.2-5",
+    "2002-SR-A.1.2.2-6",
+    "2002-SR-A.1.2.2-7",
+    "2002-SR-A.1.2.2-8",
+    "2002-SR-A.1.2.2-9",
+    "2002-SR-A.1.2.2-10",
+    "2002-SR-A.1.2.2-11",
+    "2002-SR-A.1.2.2-12",
+    "2002-SR-A.1.2.2-13",
+    "2002-SR-A.1.2.2-14",
+    "2002-SR-A.1.2.2-15",
+    "2002-GR-A.1.2.3-1",
+    "2002-GR-A.1.2.3-2",
+    "2002-GR-A.1.2.3-3",
+    "2002-GR-A.1.2.3-4",
+    "2002-GR-A.1.2.3-5",
+    "2002-GR-A.1.2.3-6",
+    "2002-GR-A.1.2.3-7",
+    "2002-GR-A.1.2.3-8",
+    "2002-GR-A.1.2.3-9",
+    "2002-GR-A.1.2.3-10",
+    "2002-GR-A.1.2.3-11",
+    "2002-GR-A.1.2.3-12",
+    "2002-GR-A.1.2.3-13",
+    "2002-GR-A.1.2.3-14",
+    "2002-GR-A.1.2.3-15",
+    "2002-GR-A.1.2.3-16",
+    "2002-GR-A.1.2.3-17",
+    "2002-GR-A.1.2.3-18",
+    "2002-GR-A.1.2.3-19",
+    "2002-GR-A.1.2.3-20",
+    "2002-GR-A.1.2.3-21",
+    "2002-GR-A.1.2.3-22",
+    "2002-GR-A.1.2.3-23",
+    "2002-GR-A.1.2.3-24",
+    "2002-GR-A.1.2.3-25",
+    "2002-GR-A.1.2.3-26",
+    "2002-GR-A.1.2.3-27",
+    "2002-GR-A.1.2.3-28",
+    "2002-GR-A.1.2.3-29",
+    "2002-GR-A.1.2.3-30",
+    "2002-GR-A.1.2.3-31",
+    "2002-GR-A.1.2.3-32",
+    "2002-GR-A.1.2.3-33",
+    "2002-GR-A.1.2.3-34",
+    "2002-SR-A.2.1.2-1",
+    "2002-GR-A.2.1.3-1",
+    "2002-GR-A.2.1.3-2",
+    "2002-SR-A.2.2.2-1",
+    "2002-SR-A.2.2.2-2",
+    "2002-SR-A.2.2.2-3",
+    "2002-GR-A.2.2.3-1",
+    "2002-GR-A.2.2.3-2",
+    "2002-GR-A.2.2.3-3",
+    "2002-GR-A.2.2.3-4",
+    "2002-GR-A.2.2.3-5",
+    "2002-GR-A.2.2.3-6",
+    "2002-SR-A.2.3.2-1",
+    "2002-SR-A.2.3.2-2",
+    "2002-SR-A.2.3.2-3",
+    "2002-GR-A.2.3.3-1",
+    "2002-GR-A.2.3.3-2",
+    "2002-GR-A.2.3.3-3",
+    "2002-GR-A.2.3.3-4",
+    "2002-GR-A.2.3.3-5",
+    "2002-SR-A.2.4.2-1",
+    "2002-GR-A.2.4.3-1",
+    "2002-GR-A.2.4.3-2",
+    "2002-GR-A.2.4.3-3",
+    "2002-SR-A.2.5.2-1",
+    "2002-SR-A.2.5.2-2",
+    "2002-GR-A.2.5.3-1",
+    "2002-GR-A.2.5.3-2",
+    "2002-GR-A.2.5.3-3",
+    "2002-GR-A.2.5.3-4",
+    "2002-GR-A.2.5.3-5",
+    "2002-GR-A.2.5.3-6",
+    "2002-GR-A.2.5.3-7",
+    "2002-GR-A.2.5.3-8",
+    "2002-GR-A.2.5.3-9",
+    "2002-GR-A.2.5.3-10",
+    "2002-SR-A.2.6.2-1",
+    "2002-SR-A.2.6.2-2",
+    "2002-SR-A.2.6.2-3",
+    "2002-SR-A.2.6.2-4",
+    "2002-SR-A.2.6.2-5",
+    "2002-SR-A.2.6.2-6",
+    "2002-SR-A.2.6.2-7",
+    "2002-GR-A.2.6.3-1",
+    "2002-GR-A.2.6.3-2",
+    "2002-GR-A.2.6.3-3",
+    "2002-GR-A.2.6.3-4",
+    "2002-GR-A.2.6.3-5",
+    "2002-GR-A.2.6.3-6",
+    "2002-GR-A.2.6.3-7",
+    "2002-GR-A.2.6.3-8",
+    "2002-GR-A.2.6.3-9",
+    "2002-GR-A.2.6.3-10",
+    "2002-GR-A.2.6.3-11",
+    "2002-GR-A.2.6.3-12",
+    "2002-GR-A.2.6.3-13",
+    "2002-GR-A.2.6.3-14",
+    "2002-GR-A.2.6.3-15",
+    "2002-GR-A.2.6.3-16",
+    "2002-GR-A.2.6.3-17",
+    "2002-GR-A.2.6.3-18",
+    "2002-GR-A-p1",
+    "2002-GR-A-p2",
+    "2002-SR-A-p3",
+    "2002-GR-A-p4",
+    "2002-GR-A.1.1-p1",
+    "2002-GR-A.1.1.1-p1",
+    "2002-SR-A.1.1.2-p1",
+    "2002-GR-A.1.1.2-p2",
+    "2002-GR-A.1.2.4-p1",
+    "2002-GR-A.1.2.4-TA.1",
+    "2002-GR-A.1.2.5-p1",
+    "2002-GR-A.1.2.5-TA.2",
+    "2002-GR-A.2.2-p1",
+    "2002-GR-A.2.3-p1",
+    "2002-GR-A.2.6-p1",
+    "2002-FMT-A.1.2.1",
+    "2002-FMT-A.2.1.1",
+    "2002-FMT-A.2.2.1",
+    "2002-FMT-A.2.3.1",
+    "2002-FMT-A.2.4.1",
+    "2002-FMT-A.2.5.1",
+    "2002-FMT-A.2.6.1"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§2002:12.3.4.10.3 GR1",
+     "The PADDING CHARACTER clause specifies the character that is to be used for block padding on sequential files. During input operations, any portion of"
+    ],
+    [
+     "§2002:12.3.4.10.3 GR2",
+     "If the PADDING CHARACTER clause is not applicable to the device type to which the file is assigned, the creation or recognition of padding"
+    ],
+    [
+     "§2002:6.1.2.1 SR7",
+     "A floating debugging indicator may be preceded on a line only by zero or more space characters."
+    ],
+    [
+     "§2002:6.1.2.1 SR8",
+     "A floating debugging indicator shall not be specified on a line that contains a fixed debugging indicator or a fixed continuation indicator. NOTE The"
+    ],
+    [
+     "§2002:7.1.2.2 SR12",
+     "Pseudo-text-1 and pseudo-text-2 may contain debugging lines. A debugging line is specified within pseudo-text if the debugging line begins after the opening pseudo-text delimiter"
+    ],
+    [
+     "§2002:10.5.2 SR4",
+     "The data division of a method in a class definition shall not contain a communication section."
+    ],
+    [
+     "§2002:13.16.42.2 SR4",
+     "This clause shall not be specified in level 1 entries in the communication section."
+    ],
+    [
+     "§2002:7.1.3.2 SR10",
+     "Pseudo-text-1 and pseudo-text-2 may contain debugging lines."
+    ],
+    [
+     "§2002:7.1.2.3 GR13",
+     "If additional lines are introduced as a result of a COPY"
+    ],
+    [
+     "§2002:7.1.3.3 GR11",
+     "If the text being replaced begins on a debugging line, the"
+    ],
+    [
+     "§2002:6.4 GR5",
+     "If the line is a fixed-form line that contains a fixed"
+    ],
+    [
+     "§2002:12.2.4.3 GR4",
+     "If the DEBUGGING MODE clause is specified in a source unit"
+    ],
+    [
+     "§2002:12.2.4.3 GR5",
+     "If the DEBUGGING MODE clause is not specified in a source"
+    ],
+    [
+     "§2002:6.2.7 p1",
+     "A debugging line is identified by either a fixed debugging indicator"
+    ],
+    [
+     "§2002:6.2.7 p2",
+     "A debugging line is permitted anywhere in a compilation unit after"
+    ],
+    [
+     "§2002:6.2.7 p3",
+     "After all COPY and REPLACE statements have been processed, a debugging"
+    ],
+    [
+     "§2002:6.3.4 p1",
+     "A debugging line consists of a debugging indicator, optionally preceded by"
+    ],
+    [
+     "§2002:6.3.4 p2",
+     "A debugging line may be written as any line in a"
+    ],
+    [
+     "§2002:6.3.4 p3",
+     "After all COPY and REPLACE statements have been processed, a debugging"
+    ],
+    [
+     "§2002:12.3.4.10.2 SR1",
+     "Literal-1 shall be a one-character alphanumeric literal."
+    ],
+    [
+     "§2002:12.3.4.10.2 SR2",
+     "Data-name-1 may be qualified."
+    ],
+    [
+     "§2002:12.3.4.10.2 SR3",
+     "Data-name-1 shall be a one-character data item of category alphanumeric, defined"
+    ],
+    [
+     "§2002:12.3.4.10 p1",
+     "The PADDING CHARACTER clause specifies the character that is to be"
+    ],
+    [
+     "§2002:12.3.4.10.3 GR3",
+     "Literal-1 or the value of the data item referenced by data-name-1"
+    ],
+    [
+     "§2002:12.3.4.10.3 GR4",
+     "If the CODE-SET clause is specified for the file, conversion of"
+    ],
+    [
+     "§2002:12.3.4.10.3 GR5",
+     "If the PADDING CHARACTER clause is not specified, the value used"
+    ],
+    [
+     "§2002:14.5.10 GR2",
+     "If the run unit has been accessing messages with the message"
+    ],
+    [
+     "§2002:8.3.1.1.1.2 p1",
+     "A cd-name identifies an MCS interface area described in a communication"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:E.2 item 19",
+     "The following features that were classified as obsolete in the previous COBOL standard, have been removed from this International Standard"
+    ]
+   ]
+  },
+  {
+   "id": "E.2-20",
+   "sources": [
+    "E.2-20"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "The overlapping operand rule yields to a statement's own rules",
+   "rows-older": [
+    "2002-GR-14.5.9-p1"
+   ],
+   "rows-newer": [
+    "2014-GR-14.6.9-p1",
+    "2014-GR-14.6.9-1",
+    "2014-GR-14.6.9-2"
+   ],
+   "quotes-older": [
+    [
+     "§2002:14.5.9 p1",
+     "When a sending and a receiving data item in any statement share a part or all of their storage areas, yet are not defined"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:E.2 item 20",
+     "now applies only when no rules for the statement can be applied to the result"
+    ],
+    [
+     "§2014:14.6.9 p1",
+     "the rules for the statement do not provide for a specific result"
+    ],
+    [
+     "§2014:14.6.9 GR1",
+     "When the data items are not described by the same data description entry"
+    ],
+    [
+     "§2014:14.6.9 GR2",
+     "When the data items are described by the same data description entry"
+    ]
+   ]
+  },
+  {
+   "id": "E.2-21",
+   "sources": [
+    "E.2-21"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "No space between a picture's final comma or period and the separator period",
+   "rows-older": [
+    "2002-SR-13.16.38.2-8",
+    "2002-SR-8.3.2-8"
+   ],
+   "rows-newer": [
+    "2014-SR-13.18.40.2-7",
+    "2014-SR-8.3.2-8"
+   ],
+   "quotes-older": [
+    [
+     "§2002:13.16.38.2 SR8",
+     "shall be followed immediately by the separator period."
+    ],
+    [
+     "§2002:8.3.2 SR8",
+     "The separator space may optionally immediately"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:13.18.40.2 SR7",
+     "shall be followed immediately (without an intervening separator space) by the separator period."
+    ],
+    [
+     "§2014:8.3.2 SR8",
+     "that ends with a PICTURE clause that contains a comma or period as the last character"
+    ]
+   ]
+  },
+  {
+   "id": "E.2-22",
+   "sources": [
+    "E.2-22",
+    "E.2-27"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "STANDARD-COMPARE and ORDER TABLE follow the 2011 text of ISO/IEC 14651 and its default table",
+   "rows-older": [
+    "2002-AR-15.69.2-4",
+    "2002-RV-15.69.3-2",
+    "2002-RV-15.69.3-5",
+    "2002-GR-12.2.6.3-17",
+    "2002-GR-B.3-8"
+   ],
+   "rows-newer": [
+    "2014-GR-12.3.6.3-17",
+    "2014-GR-A.3-19",
+    "2014-AR-15.79.2-5",
+    "2014-RV-15.79.3-2"
+   ],
+   "quotes-older": [
+    [
+     "§2002:15.69.2 AR4",
+     "the default ordering table ‘ISO14651_2002_TABLE1’ specified in ISO/IEC 14651:2001 shall be used."
+    ],
+    [
+     "§2002:15.69.3 RV2",
+     "If ISO/IEC 14651:2001 is not supported on the processor, or the specified ordering level is not supported, or the level number specified by argument-4"
+    ],
+    [
+     "§2002:15.69.3 RV5",
+     "Argument-1 and argument-2 are compared in accordance with the ordering table and ordering level being used, as specified in ISO/IEC 14651:2001. NOTE This comparison"
+    ],
+    [
+     "§2002:12.2.6.3 GR17",
+     "ordering-name-1 references an ordering table constructed in accordance with ISO/IEC 14651:2001 and identified by literal-9. The implementor specifies the allowable content of literal-9."
+    ],
+    [
+     "§2002:B.3 GR8",
+     "The implementor is required to accept the syntax and set the EC-ORDER-NOT-SUPPORTED exception condition"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:12.3.6.3 GR17",
+     "ordering-name-1 references a cultural ordering table that is identified by literal-9 and constructed in accordance with ISO/IEC 14651:2011, Appendix A, Common Template Table. The"
+    ],
+    [
+     "§2014:E.2 item 27",
+     "the default ordering table has changed"
+    ],
+    [
+     "§2014:A.3 GR19",
+     "The implementor need not accept the syntax or set the EC-ORDER-NOT-SUPPORTED exception condition"
+    ],
+    [
+     "§2014:15.79.2 AR5",
+     "the default ordering table"
+    ],
+    [
+     "§2014:15.79.3 RV2",
+     "If the cultural ordering table is not available on the processor"
+    ]
+   ]
+  },
+  {
+   "id": "E.2-23",
+   "sources": [
+    "E.2-23"
+   ],
+   "verdict": "not-variant",
+   "class": "facility-window",
+   "title": "Required features made optional",
+   "why": "An optional feature a processor claims keeps its rules; which features WiseOwl claims is docs/CONFORMANCE.md's."
+  },
+  {
+   "id": "E.2-24",
+   "sources": [
+    "E.2-24"
+   ],
+   "verdict": "variant",
+   "title": "Reserved words are added",
+   "why": "A legal 2002 program with a data item named FLOAT-INFINITY is illegal at 2014. That is `restricts`, and the sister register judges the same event so (85|2002 item F.1-6, a variant over the reserved word table). The table row changed.",
+   "quotes-older": [
+    [
+     "§2002:8.9 Table 1",
+     "ACCEPT CLASS DIVISION ACCESS"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:8.9 Table 1",
+     "ACCEPT CHARACTERS DOWN ACCESS"
+    ],
+    [
+     "§2014:8.9 Table 2",
+     "FLOAT-DECIMAL-34 KEY OTHER FLOAT-EXTENDED OUTPUT FLOAT-INFINITY LAST OVERFLOW FLOAT-LONG LEADING OVERRIDE"
+    ],
+    [
+     "§2014:8.9 Table 3",
+     "REWIND SYMBOLIC WHEN REWRITE SYNC WITH RF SYNCHRONIZED WORKING-STORAGE RH SYSTEM-DEFAULT"
+    ]
+   ],
+   "change": "restricts",
+   "rows-older": [
+    "2002-SR-8.9-T1"
+   ],
+   "rows-newer": [
+    "2014-SR-8.9-T1",
+    "2014-SR-8.9-T2",
+    "2014-SR-8.9-T3"
+   ]
+  },
+  {
+   "id": "E.2-25",
+   "sources": [
+    "E.2-25",
+    "VCR-7.124"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "Rules that forbid the subscripting or the qualification of a data-name in a clause",
+   "rows-older": [
+    "2002-SR-13.9.2-3",
+    "2002-SR-13.16.36.2-2",
+    "2002-SR-12.3.4.5.2-1",
+    "2002-SR-12.3.4.7.2-1",
+    "2002-SR-12.3.4.12.2-1",
+    "2002-SR-12.3.4.13.2-1",
+    "2002-SR-13.16.15.2-3",
+    "2002-SR-13.16.32.2-1",
+    "2002-SR-13.16.43.2-3",
+    "2002-SR-13.16.43.2-6",
+    "2002-SR-13.16.47.2-1",
+    "2002-SR-13.16.52.2-6",
+    "2002-SR-14.8.23.2-4",
+    "2002-SR-14.8.36.2-6",
+    "2002-SR-14.8.36.2-14",
+    "2002-SR-14.8.37.2-4"
+   ],
+   "rows-newer": [
+    "2014-SR-13.10.2-3",
+    "2014-SR-13.18.38.2-2",
+    "2014-SR-12.4.4.5.2-1",
+    "2014-SR-12.4.4.7.2-1",
+    "2014-SR-12.4.4.11.2-1",
+    "2014-SR-12.4.4.12.2-1",
+    "2014-SR-13.18.16.2-3",
+    "2014-SR-13.18.34.2-1",
+    "2014-SR-13.18.45.2-3",
+    "2014-SR-13.18.45.2-7",
+    "2014-SR-13.18.49.2-1",
+    "2014-SR-13.18.54.2-7",
+    "2014-SR-14.9.23.2-4",
+    "2014-SR-14.9.36.2-6",
+    "2014-SR-14.9.36.2-14",
+    "2014-SR-14.9.37.2-4",
+    "2014-SR-12.4.4.6.2-6"
+   ],
+   "quotes-older": [
+    [
+     "§2002:13.9.2 SR3",
+     "Data-name-1 and data-name-2 may be qualified."
+    ],
+    [
+     "§2002:13.16.36.2 SR2",
+     "Data-name-1 and data-name-2 may be qualified."
+    ],
+    [
+     "§2002:12.3.4.5.2 SR1",
+     "Data-name-1 and data-name-2 may be qualified."
+    ],
+    [
+     "§2002:12.3.4.7.2 SR1",
+     "Data-name-1 may be qualified."
+    ],
+    [
+     "§2002:12.3.4.12.2 SR1",
+     "Data-name-1 and data-name-2 may be qualified."
+    ],
+    [
+     "§2002:12.3.4.13.2 SR1",
+     "Data-name-1 may be qualified."
+    ],
+    [
+     "§2002:13.16.15.2 SR3",
+     "Data-name-1 may be qualified."
+    ],
+    [
+     "§2002:13.16.32.2 SR1",
+     "Data-name-1, data-name-2, data-name-3, data-name-4 may be qualified and shall reference elementary"
+    ],
+    [
+     "§2002:13.16.43.2 SR3",
+     "Data-name-1 may be qualified only by the names of the associated"
+    ],
+    [
+     "§2002:13.16.43.2 SR6",
+     "Data-name-2 and data-name-3 may be qualified."
+    ],
+    [
+     "§2002:13.16.47.2 SR1",
+     "Data-name-1 may be qualified."
+    ],
+    [
+     "§2002:13.16.52.2 SR6",
+     "It may be qualified by a report-name"
+    ],
+    [
+     "§2002:14.8.23.2 SR4",
+     "Key data-names may be qualified"
+    ],
+    [
+     "§2002:14.8.36.2 SR6",
+     "Key data items may be qualified"
+    ],
+    [
+     "§2002:14.8.36.2 SR14",
+     "Key data items may be qualified"
+    ],
+    [
+     "§2002:14.8.37.2 SR4",
+     "Data-name-1 or record-key-name-1 may be qualified."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:13.10.2 SR3",
+     "All subscripts of data-name-1 and data-name-2 shall be literals."
+    ],
+    [
+     "§2014:13.18.38.2 SR2",
+     "Data-name-1 and data-name-2 shall not be subscripted."
+    ],
+    [
+     "§2014:12.4.4.5.2 SR1",
+     "Data-name-1 and data-name-2 shall not be subscripted."
+    ],
+    [
+     "§2014:12.4.4.7.2 SR1",
+     "Data-name-1 shall not be subscripted."
+    ],
+    [
+     "§2014:12.4.4.11.2 SR1",
+     "Data-name-1 and data-name-2 shall not be subscripted."
+    ],
+    [
+     "§2014:12.4.4.12.2 SR1",
+     "Data-name-1 shall not be subscripted."
+    ],
+    [
+     "§2014:13.18.16.2 SR3",
+     "Data-name-1 shall not be subscripted."
+    ],
+    [
+     "§2014:13.18.34.2 SR1",
+     "Data-name-1, data-name-2, data-name-3, and data-name-4 shall not be subscripted."
+    ],
+    [
+     "§2014:13.18.45.2 SR3",
+     "Data-name-1 shall not be subscripted"
+    ],
+    [
+     "§2014:13.18.45.2 SR7",
+     "Data-name-2 and data-name-3 shall not be subscripted."
+    ],
+    [
+     "§2014:13.18.49.2 SR1",
+     "Data-name-1 shall not be subscripted."
+    ],
+    [
+     "§2014:13.18.54.2 SR7",
+     "It may be qualified only by a report-name"
+    ],
+    [
+     "§2014:14.9.23.2 SR4",
+     "Key data-names shall not be subscripted"
+    ],
+    [
+     "§2014:14.9.36.2 SR6",
+     "Key data items shall not be subscripted"
+    ],
+    [
+     "§2014:14.9.36.2 SR14",
+     "Key data items shall not be subscripted"
+    ],
+    [
+     "§2014:14.9.37.2 SR4",
+     "Data-name-1 or record-key-name-1 shall not be subscripted."
+    ],
+    [
+     "§2014:12.4.4.6.2 SR6",
+     "Data-name-1 and record-key-name-1 shall not be subscripted."
+    ]
+   ]
+  },
+  {
+   "id": "E.2-26",
+   "sources": [
+    "E.2-26",
+    "VCR-7.136",
+    "FLAG-02-RANGE-EXCEPTION-FOR-INDEX"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "SET of an index to an occurrence number outside the table stores it",
+   "rows-older": [
+    "2002-GR-14.8.35.3-2",
+    "2002-GR-14.8.35.3-3",
+    "2002-GR-13.16.36.3-2"
+   ],
+   "rows-newer": [
+    "2014-GR-14.9.35.3-2",
+    "2014-GR-14.9.35.3-4",
+    "2014-GR-13.18.38.3-2"
+   ],
+   "quotes-older": [
+    [
+     "§2002:14.8.35.3 GR2",
+     "The following occurs for each recurrence of index-name-1 or identifier-1. Each time, the value of the sending operand is used as it was at"
+    ],
+    [
+     "§2002:14.8.35.3 GR3",
+     "The following occurs for each recurrence of index-name-3. Each time, the value of arithmetic-expression-2 is used as it was at the beginning of the"
+    ],
+    [
+     "§2002:13.16.36.3 GR2",
+     "the EC-RANGE-INDEX exception condition is set to exist and the value of the index is undefined."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:14.9.35.3 GR2",
+     "the EC-RANGE-INDEX exception condition is set to exist, —the execution of the SET statement is unsuccessful and —the content of the receiving operand is"
+    ],
+    [
+     "§2014:14.9.35.3 GR4",
+     "the EC-RANGE-INDEX exception condition is set to exist, — the execution of the SET statement is unsuccessful and — the content of the receiving"
+    ]
+   ]
+  },
+  {
+   "id": "E.2-28",
+   "sources": [
+    "E.2-28",
+    "FLAG-02-TERMINATE-WITH-VARYING"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "A noninteger VARYING value raises EC-REPORT-VARYING in TERMINATE and INITIATE too",
+   "rows-older": [
+    "2002-GR-13.16.62.3-5"
+   ],
+   "rows-newer": [
+    "2014-GR-13.18.64.3-5"
+   ],
+   "quotes-older": [
+    [
+     "§2002:13.16.62.3 GR5",
+     "the execution of the GENERATE statement is unsuccessful, and the content of the print line is undefined."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:13.18.64.3 GR5",
+     "the execution of the INITIATE, GENERATE, or TERMINATE statement is unsuccessful, and the content of the print line is undefined."
+    ]
+   ]
+  },
+  {
+   "id": "E.2-29",
+   "sources": [
+    "E.2-29",
+    "VCR-7.79"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "WRITE: the RETRY and LOCK phrases of the sequential format stand before the end-of-page phrases",
+   "rows-older": [
+    "2002-FMT-14.8.47.1"
+   ],
+   "rows-newer": [
+    "2014-FMT-14.9.47.1"
+   ],
+   "quotes-older": [
+    [
+     "§2002:14.8.47.1",
+     null
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:14.9.47.1",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "E.3-1",
+   "sources": [
+    "E.3-1"
+   ],
+   "verdict": "not-variant",
+   "class": "new-facility",
+   "title": "ADDRESS OF FUNCTION",
+   "why": "A form 2002 has no syntax for: no rule of 2002 states it, and a rule reworded to name it is owed a read of its own."
+  },
+  {
+   "id": "E.3-2",
+   "sources": [
+    "E.3-2"
+   ],
+   "verdict": "variant",
+   "title": "More characters are permitted in user-defined words",
+   "why": "Not an implementor choice: 2002 GR4 fixes the permitted letters by Annex C, and 2014 permits 9470 more and frees two from the special-character position rule. That is `relaxes` of the rule E.2-6 already names, and WiseOwl claims extended letters.",
+   "quotes-older": [
+    [
+     "§2002:8.1.2.1 GR4",
+     "The set of extended letters consists of characters from the repertoire specified in Annex C"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:8.1.2.1 GR4",
+     "The set of extended letters consists of characters from the repertoire specified in Annex B"
+    ]
+   ],
+   "change": "relaxes",
+   "rows-older": [
+    "2002-GR-8.1.2.1-4"
+   ],
+   "rows-newer": [
+    "2014-GR-8.1.2.1-4"
+   ]
+  },
+  {
+   "id": "E.3-3",
+   "sources": [
+    "E.3-3"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "A text-word may hold a character outside the COBOL character repertoire",
+   "rows-older": [
+    "2002-GR-7.1.1.4-3"
+   ],
+   "rows-newer": [
+    "2014-GR-7.2.1.4-3"
+   ],
+   "quotes-older": [
+    [
+     "§2002:7.1.1.4 GR3",
+     "any other sequence of contiguous COBOL characters bounded by separators"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:E.3 item 3",
+     "characters from outside that repertoire are now allowed in, or as, text-words"
+    ],
+    [
+     "§2014:7.2.1.4 GR3",
+     "any other character or sequence of contiguous characters from the compile-time coded character set"
+    ]
+   ]
+  },
+  {
+   "id": "E.3-4",
+   "sources": [
+    "E.3-4"
+   ],
+   "verdict": "not-variant",
+   "class": "new-facility",
+   "title": "Class tests of infinity, NaN and the arithmetic range",
+   "why": "A form 2002 has no syntax for: no rule of 2002 states it, and a rule reworded to name it is owed a read of its own."
+  },
+  {
+   "id": "E.3-5",
+   "sources": [
+    "E.3-5"
+   ],
+   "verdict": "not-variant",
+   "class": "same-rule",
+   "title": "Case equivalence where a literal has an effect on compilation",
+   "why": "The literal is a currency symbol, whose equivalence E.2-9 judges."
+  },
+  {
+   "id": "E.3-6",
+   "sources": [
+    "E.3-6"
+   ],
+   "verdict": "not-variant",
+   "class": "new-facility",
+   "title": "Context-sensitive words are added",
+   "why": "A context-sensitive word is reserved in its own context alone, so a program of 2002 keeps it as a word of its own."
+  },
+  {
+   "id": "E.3-8",
+   "sources": [
+    "E.3-8"
+   ],
+   "verdict": "not-variant",
+   "class": "new-facility",
+   "title": "DYNAMIC LENGTH",
+   "why": "A form 2002 has no syntax for: no rule of 2002 states it, and a rule reworded to name it is owed a read of its own."
+  },
+  {
+   "id": "E.3-9",
+   "sources": [
+    "E.3-9"
+   ],
+   "verdict": "not-variant",
+   "class": "new-facility",
+   "title": "Exception conditions of dynamic-capacity tables",
+   "why": "A form 2002 has no syntax for: no rule of 2002 states it, and a rule reworded to name it is owed a read of its own."
+  },
+  {
+   "id": "E.3-10",
+   "sources": [
+    "E.3-10"
+   ],
+   "verdict": "not-variant",
+   "class": "new-facility",
+   "title": "The FLAG-02 directive",
+   "why": "A form 2002 has no syntax for: no rule of 2002 states it, and a rule reworded to name it is owed a read of its own."
+  },
+  {
+   "id": "E.3-11",
+   "sources": [
+    "E.3-11"
+   ],
+   "verdict": "not-variant",
+   "class": "new-facility",
+   "title": "Function pointers",
+   "why": "A form 2002 has no syntax for: no rule of 2002 states it, and a rule reworded to name it is owed a read of its own."
+  },
+  {
+   "id": "E.3-12",
+   "sources": [
+    "E.3-12"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "INITIALIZE names several categories in one REPLACING phrase",
+   "rows-older": [
+    "2002-FMT-14.8.19.1"
+   ],
+   "rows-newer": [
+    "2014-FMT-14.9.19.1"
+   ],
+   "quotes-older": [
+    [
+     "§2002:14.8.19.1",
+     null
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:14.9.19.1",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "E.3-13",
+   "sources": [
+    "E.3-13"
+   ],
+   "verdict": "not-variant",
+   "class": "new-facility",
+   "title": "A locale of LOWER-CASE",
+   "why": "A form 2002 has no syntax for: no rule of 2002 states it, and a rule reworded to name it is owed a read of its own."
+  },
+  {
+   "id": "E.3-14",
+   "sources": [
+    "E.3-14"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "A text-word may be of 65,535 characters",
+   "rows-older": [
+    "2002-SR-7.1.2.2-11",
+    "2002-SR-7.1.3.2-9"
+   ],
+   "rows-newer": [
+    "2014-SR-7.2.2.2-11",
+    "2014-SR-7.2.3.2-9"
+   ],
+   "quotes-older": [
+    [
+     "§2002:7.1.2.2 SR11",
+     "within library text shall be from 1 through 322 character positions."
+    ],
+    [
+     "§2002:7.1.3.2 SR9",
+     "shall be from 1 through 322 characters."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:7.2.2.2 SR11",
+     "within library text shall be from 1 through 65,535 character positions."
+    ],
+    [
+     "§2014:7.2.3.2 SR9",
+     "shall be from 1 through 65,535 characters."
+    ]
+   ]
+  },
+  {
+   "id": "E.3-15",
+   "sources": [
+    "E.3-15",
+    "E.3-39",
+    "VCR-7.43"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "A literal may be of 8,191 characters, and of none",
+   "rows-older": [
+    "2002-SR-8.3.1.2.1.2-1",
+    "2002-SR-8.3.1.2.3.2-1",
+    "2002-SR-8.3.1.2.4.2-1",
+    "2002-SR-8.8.3.2-2",
+    "2002-SR-8.8.3.2-3",
+    "2002-SR-8.8.3.2-4"
+   ],
+   "rows-newer": [
+    "2014-SR-8.3.1.2.1.2-1",
+    "2014-SR-8.3.1.2.3.2-1",
+    "2014-SR-8.3.1.2.4.2-1",
+    "2014-SR-8.8.3.2-2",
+    "2014-SR-8.8.3.2-3",
+    "2014-SR-8.8.3.2-4"
+   ],
+   "quotes-older": [
+    [
+     "§2002:8.3.1.2.1.2 SR1",
+     "shall be greater than zero and less than or equal to 160 alphanumeric character positions."
+    ],
+    [
+     "§2002:8.3.1.2.3.2 SR1",
+     "shall be greater than zero and less than or equal to 160 boolean character positions."
+    ],
+    [
+     "§2002:8.3.1.2.4.2 SR1",
+     "shall be greater than zero and less than or equal to 160 national character positions."
+    ],
+    [
+     "§2002:8.8.3.2 SR2",
+     "shall be less than or equal to 160 alphanumeric character positions."
+    ],
+    [
+     "§2002:8.8.3.2 SR3",
+     "shall be less than or equal to 160 boolean character positions."
+    ],
+    [
+     "§2002:8.8.3.2 SR4",
+     "shall be less than or equal to 160 national character positions."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:8.3.1.2.1.2 SR1",
+     "shall be less than or equal to 8,191 alphanumeric character positions."
+    ],
+    [
+     "§2014:8.3.1.2.3.2 SR1",
+     "shall be less than or equal to 8,191 boolean character positions."
+    ],
+    [
+     "§2014:8.3.1.2.4.2 SR1",
+     "shall be less than or equal to 8,191 national character positions."
+    ],
+    [
+     "§2014:8.8.3.2 SR2",
+     "shall be less than or equal to 8,191 alphanumeric character positions."
+    ],
+    [
+     "§2014:8.8.3.2 SR3",
+     "shall be less than or equal to 8,191 boolean character positions."
+    ],
+    [
+     "§2014:8.8.3.2 SR4",
+     "shall be less than or equal to 8,191 national character positions."
+    ]
+   ]
+  },
+  {
+   "id": "E.3-16",
+   "sources": [
+    "E.3-16"
+   ],
+   "verdict": "not-variant",
+   "class": "new-facility",
+   "title": "Dynamic-capacity tables",
+   "why": "A form 2002 has no syntax for: no rule of 2002 states it, and a rule reworded to name it is owed a read of its own."
+  },
+  {
+   "id": "E.3-17",
+   "sources": [
+    "E.3-17"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "A method is known by its name and its parameters",
+   "rows-older": [
+    "2002-SR-11.6.2-3",
+    "2002-SR-11.6.2-4",
+    "2002-SR-8.4.5.4-p2",
+    "2002-SR-8.4.5.4-p3"
+   ],
+   "rows-newer": [
+    "2014-SR-11.7.2-3",
+    "2014-SR-11.7.2-4",
+    "2014-SR-8.4.5.4-p2",
+    "2014-SR-8.4.5.4-p3"
+   ],
+   "quotes-older": [
+    [
+     "§2002:11.6.2 SR3",
+     "there shall be a method with the same name as the method declared by this method definition defined in a superclass. The method in"
+    ],
+    [
+     "§2002:11.6.2 SR4",
+     "no inherited method shall have the same name as the method declared by this method definition b) if this method definition is contained in"
+    ],
+    [
+     "§2002:8.4.5.4 p2",
+     "The methods declared in a class definition shall have unique method-names within that class definition"
+    ],
+    [
+     "§2002:8.4.5.4 p3",
+     "shall have unique method-names within that"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:11.7.2 SR3",
+     "there shall be a method with the same method resolution signature as the method declared by this method definition defined in a superclass. The"
+    ],
+    [
+     "§2014:11.7.2 SR4",
+     "no inherited method shall have the same method resolution signature as the method declared by this method definition b) if this method definition is"
+    ],
+    [
+     "§2014:8.4.5.4 p2",
+     "shall have unique method resolution signatures within that class definition"
+    ],
+    [
+     "§2014:8.4.5.4 p3",
+     "shall have unique method resolution signatures within that"
+    ]
+   ]
+  },
+  {
+   "id": "E.3-18",
+   "sources": [
+    "E.3-18"
+   ],
+   "verdict": "variant",
+   "title": "A currency symbol from outside the character repertoire",
+   "why": "2002 does have the syntax and refuses the character: 2002 PICTURE SR2 confines character-string-1 to the COBOL character repertoire, and 2014 SR2 drops those words, so a picture with such a currency symbol goes from refused to accepted.",
+   "quotes-older": [
+    [
+     "§2002:13.16.38.2 SR2",
+     "an allowable combination of characters from the COBOL character repertoire used as symbols"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:13.18.40.2 SR2",
+     "an allowable combination of characters used as picture symbols"
+    ]
+   ],
+   "change": "relaxes",
+   "rows-older": [
+    "2002-SR-13.16.38.2-2"
+   ],
+   "rows-newer": [
+    "2014-SR-13.18.40.2-2"
+   ]
+  },
+  {
+   "id": "E.3-19",
+   "sources": [
+    "E.3-19"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "A picture character-string may be of 63 characters",
+   "rows-older": [
+    "2002-SR-13.16.38.2-4"
+   ],
+   "rows-newer": [
+    "2014-SR-13.18.40.2-4"
+   ],
+   "quotes-older": [
+    [
+     "§2002:13.16.38.2 SR4",
+     "The maximum number of characters allowed in character-string-1 is 50."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:13.18.40.2 SR4",
+     "The maximum number of characters allowed in character-string-1 is 63."
+    ]
+   ]
+  },
+  {
+   "id": "E.3-20",
+   "sources": [
+    "E.3-20",
+    "VCR-7.119",
+    "VCR-7.132"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "A floating-point literal or edited item may have 36 digits and a four-digit exponent",
+   "rows-older": [
+    "2002-SR-13.16.38.2-6",
+    "2002-GR-13.16.38.3-12",
+    "2002-SR-8.3.1.2.2.2-2",
+    "2002-SR-8.3.1.2.2.2-3"
+   ],
+   "rows-newer": [
+    "2014-SR-13.18.40.2-12",
+    "2014-GR-13.18.40.3-12",
+    "2014-SR-8.3.1.2.2.2-2",
+    "2014-SR-8.3.1.2.2.2-3"
+   ],
+   "quotes-older": [
+    [
+     "§2002:13.16.38.2 SR6",
+     "the number of digit positions described by character-string-1 shall range from 1 through 31."
+    ],
+    [
+     "§2002:13.16.38.3 GR12",
+     "The exponent shall be '+9', '+99', '+999', or '+9(n)' where n = 1, 2, or 3."
+    ],
+    [
+     "§2002:8.3.1.2.2.2 SR2",
+     "The literal to the left of the 'E' represents the significand. It may be signed and shall include a decimal point. The significand shall"
+    ],
+    [
+     "§2002:8.3.1.2.2.2 SR3",
+     "shall have a maximum of three digits and no decimal point"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:13.18.40.2 SR12",
+     "the number of digit positions in the significand shall range from 1 through 36."
+    ],
+    [
+     "§2014:13.18.40.3 GR12",
+     "The exponent shall be '+9', '+99', '+999', '+9999', or '+9(n)' where n = 1, 2, 3, or 4."
+    ],
+    [
+     "§2014:8.3.1.2.2.2 SR2",
+     "The literal to the left of the 'E' represents the significand. It may be signed and shall include a decimal point. The significand shall"
+    ],
+    [
+     "§2014:8.3.1.2.2.2 SR3",
+     "shall have a maximum of four digits and no decimal point"
+    ]
+   ]
+  },
+  {
+   "id": "E.3-21",
+   "sources": [
+    "E.3-21",
+    "VCR-7.68"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "READ INTO may name the record area",
+   "rows-older": [
+    "2002-SR-14.8.29.2-2"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§2002:14.8.29.2 SR2",
+     "shall not be the same storage area."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:E.3 item 21",
+     "they are no longer prohibited from being the same storage area"
+    ]
+   ]
+  },
+  {
+   "id": "E.3-22",
+   "sources": [
+    "E.3-22"
+   ],
+   "verdict": "variant",
+   "title": "The least number of record locks",
+   "why": "The minimum is stated in a rule of the LOCK MODE clause, and its requirement changed from at least one lock to at least 15 per file connector and 255 per run unit. A test that shows the 2002 minimum does not show the 2014 one, so the rule must not carry over.",
+   "quotes-older": [
+    [
+     "§2002:12.3.4.8.3 GR7",
+     "maximum numbers shall be at least one"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:12.4.4.8.3 GR7",
+     "that maximum shall be at least 15"
+    ]
+   ],
+   "change": "relaxes",
+   "rows-older": [
+    "2002-GR-12.3.4.8.3-7"
+   ],
+   "rows-newer": [
+    "2014-GR-12.4.4.8.3-7"
+   ]
+  },
+  {
+   "id": "E.3-23",
+   "sources": [
+    "E.3-23",
+    "VCR-7.26"
+   ],
+   "verdict": "not-variant",
+   "class": "new-facility",
+   "title": "The operator <>",
+   "why": "A form 2002 has no syntax for: a rule reworded to name it is owed a read of its own."
+  },
+  {
+   "id": "E.3-24",
+   "sources": [
+    "E.3-24"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "RELEASE FROM may name the record's own storage",
+   "rows-older": [
+    "2002-SR-14.8.30.2-2"
+   ],
+   "rows-newer": [
+    "2014-SR-14.9.30.2-2"
+   ],
+   "quotes-older": [
+    [
+     "§2002:14.8.30.2 SR2",
+     "Record-name-1 and identifier-1 shall not reference the same storage area."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:E.3 item 24",
+     "It is no longer prohibited for Identifier-1 and record-name-1 to reference the same storage area"
+    ],
+    [
+     "§2014:14.9.30.2 SR2",
+     "If identifier-1 is a function-identifier, it shall reference an alphanumeric or"
+    ]
+   ]
+  },
+  {
+   "id": "E.3-25",
+   "sources": [
+    "E.3-25"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "RETURN INTO may name the record area",
+   "rows-older": [
+    "2002-SR-14.8.32.2-1"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§2002:14.8.32.2 SR1",
+     "shall not be the same storage area."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:E.3 item 25",
+     "they are no longer prohibited from being the same storage area"
+    ]
+   ]
+  },
+  {
+   "id": "E.3-26",
+   "sources": [
+    "E.3-26"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "REWRITE FROM may name the record's own storage",
+   "rows-older": [
+    "2002-SR-14.8.33.2-1"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§2002:14.8.33.2 SR1",
+     "Record-name-1 and identifier-1 shall not reference the same storage area."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:E.3 item 26",
+     "It is no longer prohibited for identifier-1 and record-name-1 to reference the same storage area"
+    ]
+   ]
+  },
+  {
+   "id": "E.3-27",
+   "sources": [
+    "E.3-27"
+   ],
+   "verdict": "not-variant",
+   "class": "new-facility",
+   "title": "Rounding modes",
+   "why": "A form 2002 has no syntax for: no rule of 2002 states it, and a rule reworded to name it is owed a read of its own."
+  },
+  {
+   "id": "E.3-28",
+   "sources": [
+    "E.3-28"
+   ],
+   "verdict": "not-variant",
+   "class": "new-facility",
+   "title": "SET of the capacity of a dynamic-capacity table",
+   "why": "A form 2002 has no syntax for: no rule of 2002 states it, and a rule reworded to name it is owed a read of its own."
+  },
+  {
+   "id": "E.3-29",
+   "sources": [
+    "E.3-29"
+   ],
+   "verdict": "not-variant",
+   "class": "new-facility",
+   "title": "SET CONTENT OF",
+   "why": "A form 2002 has no syntax for: no rule of 2002 states it, and a rule reworded to name it is owed a read of its own."
+  },
+  {
+   "id": "E.3-30",
+   "sources": [
+    "E.3-30"
+   ],
+   "verdict": "not-variant",
+   "class": "new-facility",
+   "title": "The sign test of a standard floating-point item",
+   "why": "The standard floating-point usages are 2014's; the sign test of an item 2002 can describe is the same."
+  },
+  {
+   "id": "E.3-31",
+   "sources": [
+    "E.3-31"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "SORT of a table: the ALL subscript may be omitted",
+   "rows-older": [
+    "2002-SR-14.8.36.2-13",
+    "2002-SR-8.4.1.2.2-5",
+    "2002-SR-8.4.1.2.2-6"
+   ],
+   "rows-newer": [
+    "2014-SR-8.4.1.2.2-5",
+    "2014-SR-8.4.1.2.2-6",
+    "2014-SR-14.9.36.2-13"
+   ],
+   "quotes-older": [
+    [
+     "§2002:14.8.36.2 SR13",
+     "the rightmost subscript shall be the word ALL."
+    ],
+    [
+     "§2002:8.4.1.2.2 SR5",
+     "subscripting may be specified with the rightmost subscript being the word ALL"
+    ],
+    [
+     "§2002:8.4.1.2.2 SR6",
+     "The subscript ALL may be used only when"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:E.3 item 31",
+     "The ALL subscript may be omitted as the last or only subscript in the object of a SORT TABLE statement"
+    ],
+    [
+     "§2014:8.4.1.2.2 SR5",
+     "As the subject of a SORT statement that references a table where the rightmost subscript is not the word ALL"
+    ],
+    [
+     "§2014:8.4.1.2.2 SR6",
+     "This is equivalent to omitting the rightmost or only subscript in this context"
+    ],
+    [
+     "§2014:14.9.36.2 SR13",
+     "Subscripting shall be specified in accordance with"
+    ]
+   ]
+  },
+  {
+   "id": "E.3-32",
+   "sources": [
+    "E.3-32"
+   ],
+   "verdict": "not-variant",
+   "class": "new-facility",
+   "title": "Standard-binary and standard-decimal arithmetic",
+   "why": "A form 2002 has no syntax for: no rule of 2002 states it, and a rule reworded to name it is owed a read of its own."
+  },
+  {
+   "id": "E.3-33",
+   "sources": [
+    "E.3-33"
+   ],
+   "verdict": "not-variant",
+   "class": "new-facility",
+   "title": "Standard floating-point usages",
+   "why": "A form 2002 has no syntax for: no rule of 2002 states it, and a rule reworded to name it is owed a read of its own."
+  },
+  {
+   "id": "E.3-34",
+   "sources": [
+    "E.3-34",
+    "VCR-7.48"
+   ],
+   "verdict": "not-variant",
+   "class": "new-facility",
+   "title": "Structured constants (CONSTANT RECORD)",
+   "why": "A clause 2002 has no syntax for: a rule reworded to name it is owed a read of its own."
+  },
+  {
+   "id": "E.3-35",
+   "sources": [
+    "E.3-35"
+   ],
+   "verdict": "not-variant",
+   "class": "new-facility",
+   "title": "The functions of ISO 8601 dates and times",
+   "why": "A form 2002 has no syntax for: no rule of 2002 states it, and a rule reworded to name it is owed a read of its own."
+  },
+  {
+   "id": "E.3-36",
+   "sources": [
+    "E.3-36"
+   ],
+   "verdict": "not-variant",
+   "class": "new-facility",
+   "title": "The TRIM function",
+   "why": "A form 2002 has no syntax for: no rule of 2002 states it, and a rule reworded to name it is owed a read of its own."
+  },
+  {
+   "id": "E.3-37",
+   "sources": [
+    "E.3-37"
+   ],
+   "verdict": "not-variant",
+   "class": "new-facility",
+   "title": "A locale of UPPER-CASE",
+   "why": "A form 2002 has no syntax for: no rule of 2002 states it, and a rule reworded to name it is owed a read of its own."
+  },
+  {
+   "id": "E.3-38",
+   "sources": [
+    "E.3-38"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "WRITE FROM may name the record's own storage",
+   "rows-older": [
+    "2002-SR-14.8.47.2-4"
+   ],
+   "rows-newer": [
+    "2014-SR-14.9.47.2-4"
+   ],
+   "quotes-older": [
+    [
+     "§2002:14.8.47.2 SR4",
+     "Record-name-1 and identifier-1 shall not reference the same storage area."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:E.3 item 38",
+     "Identifier-1 may now reference the same storage area as record-name-1"
+    ],
+    [
+     "§2014:14.9.47.2 SR4",
+     "If identifier-1 is a function-identifier, it shall reference an alphanumeric or"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.134",
+   "sources": [
+    "VCR-7.134"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "A method is found by its name and the conformance of its parameters",
+   "rows-older": [
+    "2002-GR-9.3.5-L2.1",
+    "2002-GR-9.3.5-L2.2",
+    "2002-GR-14.8.22.3-7"
+   ],
+   "quotes-older": [
+    [
+     "§2002:9.3.5 GRL2.1",
+     "if a method with the method-name specified in the invocation is defined"
+    ],
+    [
+     "§2002:9.3.5 GRL2.2",
+     "otherwise, each inherited class upward in the hierarchy of inheritance is inspected"
+    ],
+    [
+     "§2002:14.8.22.3 GR7",
+     "the EC-OO-UNIVERSAL exception condition is set to exist"
+    ]
+   ],
+   "rows-newer": [
+    "2014-GR-9.3.6-L2.1",
+    "2014-GR-9.3.6-L2.2",
+    "2014-GR-14.9.22.3-7"
+   ],
+   "quotes-newer": [
+    [
+     "§2014:9.3.6 GRL2.1",
+     "is an exact match between the method invocation and the method resolution signature"
+    ],
+    [
+     "§2014:9.3.6 GRL2.2",
+     "otherwise, each inherited class upward in the hierarchy of inheritance is inspected"
+    ],
+    [
+     "§2014:14.9.22.3 GR7",
+     "the EC-OO-METHOD exception condition is set to exist"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.64",
+   "sources": [
+    "VCR-7.64"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "WRITE of a relative record whose number is out of range is a permanent error",
+   "rows-older": [
+    "2002-GR-14.8.47.3-25"
+   ],
+   "rows-newer": [
+    "2014-GR-14.9.47.3-26"
+   ],
+   "quotes-older": [
+    [
+     "§2002:14.8.47.3 GR25",
+     "The WRITE statement proceeds as follows: a) If the access mode of the write file connector is sequential, the successful execution of the WRITE"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:14.9.47.3 GR26",
+     "If the relative key data item contains a value that is less than 1 or greater than the highest relative record number permitted for"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.77",
+   "sources": [
+    "VCR-7.77"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "Compile-time arithmetic is as if standard-decimal",
+   "rows-older": [
+    "2002-GR-7.2.5.2-1"
+   ],
+   "rows-newer": [
+    "2014-GR-7.3.5.2-1"
+   ],
+   "quotes-older": [
+    [
+     "§2002:7.2.5.2 GR1",
+     "The order of precedence and the rules for evaluation of compile-time arithmetic expressions are shown in 8.8.1, Arithmetic expressions. Standard arithmetic shall be used"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:7.3.5.2 GR1",
+     "The order of precedence and the rules for evaluation of compile-time arithmetic expressions are shown in 8.8.1, Arithmetic expressions. The results of all arithmetic"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.78",
+   "sources": [
+    "VCR-7.78"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "SELECT WHEN has no effect on a WRITE or REWRITE without the FILE phrase",
+   "rows-older": [
+    "2002-GR-13.16.49.3-1",
+    "2002-GR-13.16.49.3-5"
+   ],
+   "rows-newer": [
+    "2014-GR-13.18.51.3-2",
+    "2014-GR-13.18.51.3-5"
+   ],
+   "quotes-older": [
+    [
+     "§2002:13.16.49.3 GR1",
+     "Any SELECT WHEN clauses of record description entries specified in the file section are evaluated for READ, REWRITE, and WRITE statements associated with that"
+    ],
+    [
+     "§2002:13.16.49.3 GR5",
+     "The implementor shall specify whether a SELECT WHEN clause takes effect for READ, REWRITE, and WRITE statements"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:13.18.51.3 GR2",
+     "have no effect for statements other than READ statements, REWRITE statements with the FILE phrase, and WRITE statements with the FILE phrase, when those"
+    ],
+    [
+     "§2014:13.18.51.3 GR5",
+     "for REWRITE statements with the FILE phrase"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.81",
+   "sources": [
+    "VCR-7.81"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "INTEGER under standard arithmetic rounds its argument",
+   "rows-older": [
+    "2002-RV-15.34.3-1"
+   ],
+   "rows-newer": [
+    "2014-RV-15.40.3-1"
+   ],
+   "quotes-older": [
+    [
+     "§2002:15.34.3 RV1",
+     "argument-1 is not rounded."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:15.40.3 RV1",
+     "The returned value is the greatest integer less than or equal to the value of argument-1. NOTE For example: – If the value of"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.83",
+   "sources": [
+    "VCR-7.83"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "A size error of a SUM is raised at the addition",
+   "rows-older": [
+    "2002-GR-13.16.52.3-3",
+    "2002-GR-13.16.52.3-4"
+   ],
+   "rows-newer": [
+    "2014-GR-13.18.54.3-3",
+    "2014-GR-13.18.54.3-4"
+   ],
+   "quotes-older": [
+    [
+     "§2002:13.16.52.3 GR3",
+     "if a size error occurs, the associated size error indicator is set. (See 14.6.6, Arithmetic statements.)"
+    ],
+    [
+     "§2002:13.16.52.3 GR4",
+     "an EC-REPORT-SUM-SIZE exception condition is set to exist and the printable item is filled with spaces."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:13.18.54.3 GR3",
+     "if a size error occurs, the EC-REPORT-SUM-SIZE exception condition is set to exist. (See 14.7.6, Arithmetic statements.)"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.85",
+   "sources": [
+    "VCR-7.85",
+    "VCR-7.148"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "MOVE: the sign is the value's, and the content of a boolean receiver's sender is not checked",
+   "rows-older": [
+    "2002-GR-14.8.24.3-4"
+   ],
+   "rows-newer": [
+    "2014-GR-14.9.24.3-6"
+   ],
+   "quotes-older": [
+    [
+     "§2002:14.8.24.3 GR4",
+     "When a signed numeric item is the receiving item, the sign of the sending operand is placed in the receiving item. (See 13.16.50, SIGN"
+    ],
+    [
+     "§2002:14.8.24.3 GR4",
+     "would result in a false value in a boolean class condition, the EC-DATA-INCOMPATIBLE exception condition is set to exist"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:14.9.24.3 GR6",
+     "When a signed numeric item is the receiving item, the sign of the numeric value shall be represented in the receiving operand. If the"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.120",
+   "sources": [
+    "VCR-7.120"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "The implied currency clause is of class alphanumeric",
+   "rows-older": [
+    "2002-SR-12.2.6.2-24"
+   ],
+   "rows-newer": [
+    "2014-SR-12.3.6.2-25",
+    "2014-SR-12.3.6.2-28"
+   ],
+   "quotes-older": [
+    [
+     "§2002:12.2.6.2 SR24",
+     "If literal-7 is of class alphanumeric, the associated currency symbol may be used only to define a numeric-edited item with usage display. If literal-7"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:12.3.6.2 SR25",
+     "the clause CURRENCY SIGN '$' PICTURE SYMBOL '$' is implied for that source unit."
+    ],
+    [
+     "§2014:12.3.6.2 SR28",
+     "If literal-7 is of class alphanumeric, the associated currency symbol may be used only to define a numeric-edited item with usage display. If literal-7"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.121",
+   "sources": [
+    "VCR-7.121"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "CALL of a restricted program-pointer AS a prototype: one signature",
+   "rows-older": [
+    "2002-GR-14.8.4.3-7"
+   ],
+   "rows-newer": [
+    "2014-SR-14.9.4.2-14"
+   ],
+   "quotes-older": [
+    [
+     "§2002:14.8.4.3 GR7",
+     "If the NESTED phrase is not specified, program-prototype-name-1, or the program prototype specified in the definition of identifier-1 if it is defined as a"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:14.9.4.2 SR14",
+     "If identifier-1 references a restricted program-pointer, the signature of the program-prototype specified in the definition of that pointer shall be the same as the"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.122",
+   "sources": [
+    "VCR-7.122"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "CALL AS NESTED takes an ANY LENGTH operand",
+   "rows-older": [
+    "2002-SR-14.8.4.2-10"
+   ],
+   "rows-newer": [
+    "2014-SR-14.9.4.2-11",
+    "2014-SR-14.9.4.2-18"
+   ],
+   "quotes-older": [
+    [
+     "§2002:14.8.4.2 SR10",
+     "Identifier-2, identifier-3, and identifier-4 shall not be described with the ANY LENGTH clause."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:14.9.4.2 SR11",
+     "Identifier-2 and identifier-3 shall not be described with the ANY LENGTH clause."
+    ],
+    [
+     "§2014:14.9.4.2 SR18",
+     "Identifier-4 shall not be described with the ANY LENGTH clause."
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.129",
+   "sources": [
+    "VCR-7.129"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "A parameter-name appears once in a USING clause",
+   "rows-older": [
+    "2002-GR-11.2.3-5",
+    "2002-GR-11.5.3-3"
+   ],
+   "rows-newer": [
+    "2014-SR-11.3.2-9",
+    "2014-SR-11.6.2-7"
+   ],
+   "quotes-older": [
+    [
+     "§2002:11.2.3 GR5",
+     "The USING clause specifies that this is a parameterized class. Parameter-name-1 is the name given to the formal parameter. See 9.3.12, Parameterized classes, for"
+    ],
+    [
+     "§2002:11.5.3 GR3",
+     "The USING clause specifies that this is a parameterized interface. Parameter-name-1 is the name given to the formal parameter."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:11.3.2 SR9",
+     "A given parameter-name shall not appear more than once in a USING clause."
+    ],
+    [
+     "§2014:11.6.2 SR7",
+     "A given parameter-name shall not appear more than once in a USING clause."
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.130",
+   "sources": [
+    "VCR-7.130"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "ANY LENGTH beside VALUE",
+   "rows-older": [
+    "2002-SR-13.14.2-16"
+   ],
+   "rows-newer": [
+    "2014-SR-13.16.2-17"
+   ],
+   "quotes-older": [
+    [
+     "§2002:13.14.2 SR16",
+     "the only other clauses permitted are level-number, entry-name, PICTURE, and USAGE."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:13.16.2 SR17",
+     "the only other clauses permitted are level-number, entry-name, PICTURE, USAGE, and VALUE."
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.131",
+   "sources": [
+    "VCR-7.131"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "TEST-NUMVAL-C takes the argument rules of NUMVAL-C",
+   "rows-older": [
+    "2002-AR-15.76.2-1",
+    "2002-AR-15.76.2-2"
+   ],
+   "rows-newer": [
+    "2014-AR-15.87.2-1"
+   ],
+   "quotes-older": [
+    [
+     "§2002:15.76.2 AR1",
+     "Argument-1 shall be of class alphanumeric or national."
+    ],
+    [
+     "§2002:15.76.2 AR2",
+     "Argument-2, if specified, shall be of the same class as argument-1."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:15.87.2 AR1",
+     "The argument rules for the TEST-NUMVAL-C function are the same as those specified in 15.63, NUMVAL-C function, Arguments."
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.135",
+   "sources": [
+    "VCR-7.135"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "RAISING an ACTIVE-CLASS reference: the FACTORY phrase agrees",
+   "rows-older": [
+    "2002-SR-14.8.13.2-5"
+   ],
+   "rows-newer": [
+    "2014-SR-14.9.13.2-5"
+   ],
+   "quotes-older": [
+    [
+     "§2002:14.8.13.2 SR5",
+     "the class of the object containing the EXIT statement or one of the superclasses of that class is specified in the RAISING phrase of"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:14.9.13.2 SR5",
+     "the class of the object containing this EXIT statement and the presence or absence of the FACTORY phrase is the same in the data"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.141",
+   "sources": [
+    "VCR-7.141"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "NUMVAL-F: a four-digit exponent, and spaces inside it",
+   "rows-older": [
+    "2002-AR-15.56.2-1",
+    "2002-RV-15.77.3-1"
+   ],
+   "rows-newer": [
+    "2014-AR-15.64.2-1",
+    "2014-RV-15.88.3-1"
+   ],
+   "quotes-older": [
+    [
+     "§2002:15.56.2 AR1",
+     "digits representing the exponent; and digit is a string of one to 31 digits. If argument-1 is alphanumeric, E shall be either an uppercase"
+    ],
+    [
+     "§2002:15.77.3 RV1",
+     "The returned value is: a) If the content of argument-1 conforms to the argument rules for the NUMVAL-F function, (0) b) Otherwise, if one"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:15.64.2 AR1",
+     "digits representing the exponent.\\ — If argument-1 is alphanumeric, E shall be either an uppercase or lowercase E in the computer's\\ &emsp;alphanumeric character set.\\"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.142",
+   "sources": [
+    "VCR-7.142"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "HIGHEST-ALGEBRAIC and LOWEST-ALGEBRAIC of a floating-point edited item keep the arithmetic range",
+   "rows-older": [
+    "2002-RV-15.33.3-1",
+    "2002-RV-15.46.3-1"
+   ],
+   "rows-newer": [
+    "2014-RV-15.39.3-1",
+    "2014-RV-15.54.3-1"
+   ],
+   "quotes-older": [
+    [
+     "§2002:15.33.3 RV1",
+     "The value returned is equal to the positive algebraic value of greatest magnitude that may be represented in argument-1. NOTE The following illustrates the"
+    ],
+    [
+     "§2002:15.46.3 RV1",
+     "The value returned is equal to the lowest algebraic value that may be represented in argument-1. NOTE The following illustrates the expected results for"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:15.39.3 RV1",
+     "When argument-1 is a floating-point numeric-edited item, the data description entry with which argument-1 is described shall be such that, if argument-1 contained the"
+    ],
+    [
+     "§2014:15.54.3 RV1",
+     "When argument-1 is a signed floating-point numeric-edited item, the data description entry with which argument-1 is described shall be such that, if argument-1 contained"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.146",
+   "sources": [
+    "VCR-7.146"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "COMPUTE of a boolean stores the value in every position",
+   "rows-older": [
+    "2002-GR-14.8.7.3-3"
+   ],
+   "rows-newer": [
+    "2014-GR-14.9.7.3-3"
+   ],
+   "quotes-older": [
+    [
+     "§2002:14.8.7.3 GR3",
+     "The resulting value is moved to the data item referenced by identifier-2 according to the rules of the MOVE statement."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:14.9.7.3 GR3",
+     "The resulting value is then stored in each data item referenced by identifier-2."
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.147",
+   "sources": [
+    "VCR-7.147"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "NUMVAL ignores a space before the first digit",
+   "rows-older": [
+    "2002-AR-15.54.2-1",
+    "2002-RV-15.75.3-1"
+   ],
+   "rows-newer": [
+    "2014-AR-15.62.2-2",
+    "2014-RV-15.86.3-1"
+   ],
+   "quotes-older": [
+    [
+     "§2002:15.54.2 AR1",
+     "Argument-1 shall be an alphanumeric or national literal or an alphanumeric or national data item whose content has one of the following two formats:"
+    ],
+    [
+     "§2002:15.75.3 RV1",
+     "If the content of argument-1 conforms to the argument rules for the NUMVAL function"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:15.62.2 AR2",
+     "Leading and trailing spaces in argument-1 are ignored. Embedded spaces in argument-1 are ignored only if they appear before the first digit."
+    ],
+    [
+     "§2014:15.86.3 RV1",
+     "If the content of argument-1 conforms to the argument rules for the NUMVAL function"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.50",
+   "sources": [
+    "VCR-7.50"
+   ],
+   "verdict": "not-variant",
+   "class": "new-facility",
+   "title": "The COBOL alternative of ENTRY-CONVENTION",
+   "why": "A form 2002 has no syntax for; an entry-convention-name is the implementor's in both editions."
+  },
+  {
+   "id": "VCR-7.49",
+   "sources": [
+    "VCR-7.49",
+    "VCR-7.65",
+    "VCR-7.88",
+    "VCR-7.117",
+    "VCR-7.118",
+    "VCR-7.123",
+    "VCR-7.125",
+    "VCR-7.126",
+    "VCR-7.127",
+    "VCR-7.133",
+    "VCR-7.137",
+    "VCR-7.150",
+    "VCR-7.151",
+    "VCR-7.152"
+   ],
+   "verdict": "not-variant",
+   "class": "later-edge",
+   "title": "Table 7 rows of the edge 2014|2023",
+   "why": "The row is a difference of the 2023 text from the 2014 one; the 2002 and the 2014 texts state the rule alike, or 2002 lacks the element."
+  }
+ ],
+ "flag-02": {
+  "ALL": "all",
+  "IO-STATUS-07": "E.2-7",
+  "MOVE-TO-SAME-NAME": "E.2-16",
+  "EC-PROGRAM-EXCEPTIONS": "E.2-18",
+  "RANGE-EXCEPTION-FOR-INDEX": "E.2-26",
+  "TERMINATE-WITH-VARYING": "E.2-28"
+ }
+}

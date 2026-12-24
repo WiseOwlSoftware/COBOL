@@ -95,6 +95,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
             return;
         }
         if (!refs.ReportOnce(dref)) return;
+        if (nonData is null && data.Edition.NoteCauseReportedAtEntry(data.Symbols.Reports.RefusedEntriesOf(name))) return;
         // ⛔ A DEBUG-ITEM WORD IS NOT UNDEFINED: §1985:XV.1.3.2 reserves the register's names, so no declaration can give
         // them, and the family is activated only inside a debugging section under WITH DEBUGGING MODE. A reference
         // anywhere else is §1985:XV.3.2.3 SR11's violation ("References to the special register DEBUG-ITEM are restricted

@@ -3,6 +3,6 @@
  "rule-digest": "0cf6030f2b2a",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.ValidateInterfaceInheritance; src/WiseOwl.Cobol.Compiler/Oo/OoClassTable.cs#OoClassTable.ResolveInheritedPrototypes",
- "test-ref": "conformance:cases/9.3@2002-Objects/2002-GR-9_3_10-p1",
+ "test-ref": "conformance:cases/9.3@2002-Objects/2002-GR-9_3_10-p1; conformance-test:ModuleNotDeployedTests.AnObjectKeepsTheInterfacesThatAnAbsentInterfaceInherits",
  "notes": "§2002:9.3.10 p1: an inheriting interface has all method specifications of the inherited interfaces and shall conform to each. Cited case at --std 2002 (its OBJECT paragraph now has the required period): I2 INHERITS FROM I1 declares nothing, C1 implements I2 with M1, and INVOKE of M1 through an I2-typed reference prints M1 CALLED. That compiles only if I2 has I1's method M1. The conformance shall is checked by ValidateInterfaceInheritance (COBOL2762), which reuses the same method-pair rules."
 }

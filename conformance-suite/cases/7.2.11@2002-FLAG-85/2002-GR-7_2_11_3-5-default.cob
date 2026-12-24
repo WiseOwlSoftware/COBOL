@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: 2002-GR-7_2_11_3-5-default
 *> rules: [2002-GR-7.2.11.3-5]
-*> accept: [2002]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
 *> §2002:7.2.11.3 GR5: without the directive the default for all

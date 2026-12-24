@@ -4,7 +4,7 @@
       *>    DOC-A.4.14-10, GR-14.6.13.1.6-T13.155,
       *>    GR-14.6.13.1.6-T13.157]
       *> accept: {from: 2023}
-      *> requires: [A.4.14]
+      *> requires: [A.3-46, A.4.14]
       *> source-format: fixed
       *>---
       *> The WHEN phrase of an exception-checking PERFORM statement

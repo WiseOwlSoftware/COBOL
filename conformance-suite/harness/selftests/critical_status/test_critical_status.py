@@ -73,6 +73,18 @@ def case_03_a_run_with_no_critical_status_pins_nothing(expect):
     expect.equal("a USE procedure for a status that is not critical returns", _verdict(_status("10", False), _use(), ("leave", 0), ("end", 0)), T.NONE)
 
 
+def case_03b_the_status_of_an_operands_exception_condition_opens_no_obligation(expect):
+    """'9B' (D-IO-EVALUATED-CONDITION): the operand's condition ends the statement, and its rules, not an implementor's action
+    after an I-O status, say what the run unit does next."""
+    ec = ("enter", 1, "-")
+    expect.equal("an EC declarative that returns, and the run unit ends abnormally (§2023:14.6.13.1: the condition's rule)",
+                 _verdict(_status("9B", True), ec, ("leave", 0), ("end", 0), _status("00", False)), T.NONE)
+    expect.equal("a critical status before it is still judged",
+                 _verdict(_status("46", True), _status("9B", True), ("end", 0)), T.CONTINUES)
+    expect.equal("a critical status of a later statement is still judged",
+                 _verdict(_status("9B", True), ec, ("resume", 1), ("leave", 0), _status("35", True), ("end", 0)), T.CONTINUES)
+
+
 def case_04_a_resume_is_a_transfer_the_standard_defines(expect):
     expect.equal("RESUME in the USE procedure (§2023:14.9.33.4 GR2): the run goes on by a rule of the standard, not the implementor",
                  _verdict(_status("46", True), _use(), ("resume", 1), ("leave", 0), _status("00", False), ("end", 0)), T.RESUME)

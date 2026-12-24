@@ -1,11 +1,12 @@
       *>--- conformance-case
       *> id: SR-12_4_5_6_3-3
-      *> rules: [SR-12.4.5.6.3-3]
-      *> accept: {from: 2023}
+      *> rules: [SR-12.4.5.6.3-3, 2014-SR-12.4.4.5.2-3]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
+      *> The rule is §2014:12.4.4.5.2 SR3 at 2014.
       *> §2023:12.4.5.6.3 SR3 (ALTERNATE RECORD KEY clause). An output
-      *> test: the program must translate and run at 2023 and DISPLAY
+      *> test: the program must translate and run at 2014 and DISPLAY
       *> exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).

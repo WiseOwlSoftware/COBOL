@@ -9,7 +9,7 @@
       *>   COBOL-85 underlines AFTER in the file-exception USE statement
       *>   (§1985:VII.4.6.2, page VII-50: USE AFTER STANDARD
       *>   {EXCEPTION | ERROR} PROCEDURE ON ...), so it is a required
-      *>   word; the ISO/IEC 1989:2002 post-ballot text (14.8.45.1
+      *>   word; the 2002 text (§2002:14.8.45.1
       *>   Format 1) prints it without underlining, as §2023:14.9.49.2
       *>   does. The statement below keeps PROCEDURE, so only the AFTER
       *>   relaxation is measured. Compiled clean at 85 before the gate.

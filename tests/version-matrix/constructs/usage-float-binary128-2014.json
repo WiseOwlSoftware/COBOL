@@ -5,8 +5,9 @@
  "display": "USAGE FLOAT-BINARY-128",
  "diagnosticCode": "COBOL1564",
  "citation": "ISO §2023:13.18.60.4 GR16 (binary128); Annex A.3 item 17 (processor-dependent)",
+ "citation2014": "ISO §2014:13.18.60.3 GR15 (binary128); §2014:A.3 item 11 (processor-dependent)",
  "introducedIn": 2014,
  "removedIn": null,
- "vcr": "2014 introduction (§2023:13.18.60.4 GR16 FLOAT-BINARY-128 = IEEE binary128); Annex A.3 item 17 processor-dependent",
+ "vcr": "2014 introduction (§2023:13.18.60.4 GR16 FLOAT-BINARY-128 = IEEE binary128); Annex A.3 item 17 processor-dependent; 2014 edge: §2014:E.3 item 33 (the standard floating-point usages added); §2014:E.2 item 24 lists the word among the reserved words added; processor-dependent at 2014, §2014:A.3 item 11",
  "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. FB128.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 F USAGE FLOAT-BINARY-128.\nPROCEDURE DIVISION.\nMAIN.\n    STOP RUN.\n"
 }

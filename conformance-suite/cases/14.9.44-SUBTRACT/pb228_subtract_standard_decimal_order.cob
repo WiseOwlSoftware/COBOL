@@ -6,7 +6,6 @@
       *> accept: [2014]
       *> requires: [A.3-3]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.44.4 GR1 and GR2, SECOND PARAGRAPH of each - the
       *> SUBTRACT twins of the ADD rules 2014/pb228_add_standard_decimal

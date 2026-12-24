@@ -37,7 +37,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
         // EC-BOUND-SUBSCRIPT, and `EVALUATE A / B` with B = 0 would lose EC-SIZE-ZERO-DIVIDE — all three fatal on the
         // identical program with one dead WHEN arm added. Touching every slot HERE, before any arm binds, both
         // resolves the operand and — through SubjectUsage.NeedsIntermediate, which is true for every shape but
-        // "one use, in the first arm" — registers the evaluation as the statement's PRE-op, which is the
+        // "one use, in the first arm, read before any other pair can end that arm" — registers the evaluation as the statement's PRE-op, which is the
         // generated-code position of "the beginning of the execution".
         // ⛔ AND THE SAME FOR A TRUTH VALUE: a subject that is condition-1 by its FORM —
         // a written condition, or a bare level-88 / switch-status condition-name — is assigned its truth value here,
@@ -115,7 +115,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
     /// condition once per WHEN arm, and a user-defined function inside it would be
     /// refused (COBOL1509) because a per-WHEN re-bind over-activates it. With the truth value in an
     /// intermediate there is neither re-bind nor refusal. The intermediate is taken on the SAME
-    /// <see cref="SubjectUsage.NeedsIntermediate"/> test as a value subject's: a single read in the first arm is
+    /// <see cref="SubjectUsage.NeedsIntermediate"/> test as a value subject's: a single read that the first arm always makes is
     /// itself the one evaluation at "the beginning of the execution of the EVALUATE statement".</para>
     /// <para>A class test reads the ORIGINAL operand's character content here (the condition is bound over the
     /// written operand, never over a value intermediate), so <c>IS NUMERIC</c> still sees invalid content that a
@@ -165,10 +165,13 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
         public Core.EvaluateSubjectContext Node => node;
 
         /// <summary>Whether GR3's evaluation needs the implementor's intermediate result item — the
-        /// §2023:14.9.25.4 GR1 argument applied to GR3: at ONE use IN THE FIRST ARM the single render already IS the
+        /// §2023:14.9.25.4 GR1 argument applied to GR3: at ONE use IN THE FIRST ARM, with every earlier pair of that arm ANY, the single render already IS the
         /// one evaluation, so no intermediate is created. EVALUATE is a hot verb. Every other shape (no use at
-        /// all, a use only in a later arm, more than one use) needs the store. See <see cref="SubjectUsage"/>.</summary>
+        /// all, a use behind a pair that can be false, a use only in a later arm, more than one use) needs the store. See <see cref="SubjectUsage"/>.</summary>
         public bool NeedsIntermediate => usage.NeedsIntermediate;
+
+        /// <summary>Whether §2023:14.9.13.4 GR3a assigns the subject its value at the beginning of the statement, a reference to that value (<see cref="SubjectUsage.AssignedItsValue"/>).</summary>
+        public bool IsAssignedItsValue => usage.AssignedItsValue;
 
         /// <summary>The subject's §2023:14.9.13.3 SR6 bare-operand resolution, made once for the statement.</summary>
         public BareOperandAnalysis Bare
@@ -277,7 +280,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
         {
             if (BareOperand(subject) is not { } vo) return null;
             if (slot.Bare.Form is BareOperandForm.ConditionName or BareOperandForm.SwitchStatus) return null;
-            value = inPlace = EvaluateOperands.BindValueOperand(host, vo);
+            value = inPlace = EvaluateOperands.BindValueOperand(host, vo, slot.Bare);
         }
         PlacePropertyGets(slot);
         // ⛔ NeedsIntermediate, NOT `Uses > 1`. The §2023:14.9.25.4 GR1 argument this slot already
@@ -287,7 +290,8 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
         // the intermediate GR3's evaluation never happens. And at one use in a LATER arm the render sits in an
         // `else if` an earlier arm can skip, which is not "the beginning of the execution of the EVALUATE
         // statement". Materializing gives it the one PRE-op store §2023:14.9.13.4 GR3 requires, at the head.
-        if (!slot.NeedsIntermediate || host.SendingValue.Hold(value, "evaluate") is not { } once) return value;
+        if (!slot.NeedsIntermediate || host.SendingValue.HoldSubject(value, WrittenSource.Of(subject), slot.IsAssignedItsValue, ChecksContent(subject)) is not { } once)
+            return value;
         // The intermediate is the implementor's device; every §2023:8.8.4.2 operand rule is about the operand WRITTEN,
         // so the relation checkpoint is told which one this stands for (an index-name subject's
         // intermediate is a numeric item, and `EVALUATE I1 WHEN I2 WHEN IDA` would be refused as numeric-vs-index).
@@ -320,10 +324,12 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
     /// the intermediate too.</para></summary>
     /// <para><c>Overtaken</c>: the value is assigned at the beginning, left to right (§2023:14.6.4 GR7), and the first arm would read the operand
     /// after a later subject's activation or after its own object's, which runs before the relation.</para>
+    /// <para><c>AssignedItsValue</c>: some object is compared with the subject as the subject is written, or none reads it at all, so GR3a's assignment refers to its value at
+    /// the beginning. A partial expression is not such an object: with it the subject "is treated as though it were specified by the word TRUE" (§2023:14.9.13.3 SR8).</para>
     private SubjectUsage SubjectUsageOf(Core.EvaluateStatementContext ev, int index)
     {
         int uses = 0;
-        bool readByFirst = false, seenFirst = false;
+        bool readByFirst = false, seenFirst = false, partial = false, otherwiseRead = false;
         bool overtaken = ev.evaluateSubject().Skip(index + 1).Any(host.Window.MayActivate);
         foreach (var clause in ev.evaluateWhenClause())
             foreach (var phrase in clause.evaluateWhenPhrase())
@@ -334,9 +340,19 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
                 // The pairs of a phrase are AND-ed and stop at the first false one (GR4 c), so the render of subject
                 // `index` runs unconditionally only when every pair before it is ANY, which is true without a render.
                 if (!seenFirst) { readByFirst = reads && AllAnyBefore(objects, index); overtaken |= reads && host.Window.MayActivate(item!); seenFirst = true; }
-                if (reads) uses += item!.valueRange() is not null ? 2 : 1;
+                if (!reads) continue;
+                uses += item!.valueRange() is not null ? 2 : 1;
+                if (WhenPhraseBinder.IsPartialExpression(host, item)) partial = true;
+                else otherwiseRead = true;
             }
-        return new SubjectUsage(uses, readByFirst, overtaken);
+        return new SubjectUsage(uses, readByFirst, overtaken, AssignedItsValue: otherwiseRead || !partial);
+    }
+
+    /// <summary>Whether checking is enabled, at the statement <paramref name="subject"/> belongs to, for a condition a reference to an item's content sets (§2023:14.6.13.2 GR1 to GR3).</summary>
+    private bool ChecksContent(Core.EvaluateSubjectContext subject)
+    {
+        int line = (subject.Parent as Antlr4.Runtime.ParserRuleContext ?? subject).Start.Line;
+        return ctx.EcState.Turn.Enabled("EC-DATA-INCOMPATIBLE", null, line) || ctx.EcState.Turn.Enabled("EC-DATA-NOT-FINITE", null, line);
     }
 
     private static bool AllAnyBefore(Core.EvaluateWhenItemContext[] objects, int index)
@@ -346,9 +362,9 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
     }
 
     /// <summary>The §2023:14.9.13.4 GR3 usage profile of one selection subject — see <see cref="SubjectUsageOf"/>.</summary>
-    internal readonly record struct SubjectUsage(int Uses, bool ReadByFirstPhrase, bool Overtaken)
+    internal readonly record struct SubjectUsage(int Uses, bool ReadByFirstPhrase, bool Overtaken, bool AssignedItsValue)
     {
-        /// <summary>True unless the subject's ONE relational use is the first arm's and nothing activates before it, which is the only
+        /// <summary>True unless the subject's ONE relational use is the first arm's, every earlier pair of that arm is ANY, and nothing activates before it, which is the only
         /// shape in which the un-hoisted render is itself GR3's evaluation.</summary>
         public bool NeedsIntermediate => !(Uses == 1 && ReadByFirstPhrase && !Overtaken);
     }

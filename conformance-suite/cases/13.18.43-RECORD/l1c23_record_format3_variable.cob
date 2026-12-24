@@ -5,6 +5,7 @@
       *>    2014-GR-13.18.43.3-18, 2014-FMT-13.18.43.1]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> ISO §2023:13.18.43.4 18) and 17) (DOC-A.1-148) — format 3 record sizes come from each description
       *> GR18: "When format 3 of the RECORD clause is used, integer-4 and integer-5 refer to the minimum

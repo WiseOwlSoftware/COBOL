@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> requires: [arithmetic-standard-2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:15.68.2 RV2 (PI function). An output test: the program
       *> must translate and run at 2014 and DISPLAY exactly the lines

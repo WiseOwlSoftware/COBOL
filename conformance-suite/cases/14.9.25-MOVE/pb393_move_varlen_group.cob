@@ -5,7 +5,6 @@
 *> accept: [2014]
 *> requires: [A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB393. ISO 1989:2023 14.9.25.4 GR9 - "If both the sending operand and the receiving data item
       *> are group items and one or both is a variable-length group" - over three shapes. The operation is a
@@ -59,6 +58,7 @@
        01 UG.
           05 UA  PIC X(3) VALUE "777".
           05 U-D PIC X DYNAMIC LENGTH.
+       01  N2-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "PQRS" TO S-D.
@@ -73,5 +73,6 @@
            MOVE "" TO H-D.
            MOVE HS TO TG.
            MOVE FUNCTION LENGTH (T-D) TO N2.
-           DISPLAY "Z=[" TA "]" N2.
+           MOVE N2 TO N2-E
+           DISPLAY "Z=[" TA "]" N2-E.
            STOP RUN.

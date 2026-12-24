@@ -4,6 +4,7 @@
 *>    2014-GR-8.3.1.1.1-p8, 2014-GR-12.3.7.3-11]
 *> accept: [2002, 2014]
 *> source-format: free
+*> portable: unverified
 *>---
       *> kb/Work PB989 - ISO 12.3.8.4 GR11 a), keyed by EXTERNALIZED name, with determination D-R3
       *> (docs/rearchitecture/DESIGN-external-repository.md 8.3): `FUNCTION PB989F` activates the function externalized

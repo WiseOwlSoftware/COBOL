@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf03_02
       *> rules: [1985-GR-VI.4.5.4-5, 1985-GR-VI.4.5.4-6]
-      *> accept: [85, 2002]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1985:VI.4.5.4 GR6 - "If more than one character has the

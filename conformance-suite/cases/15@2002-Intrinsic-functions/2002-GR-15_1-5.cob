@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-15_1-5
       *> rules: [2002-GR-15.1-5]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.1 GR5 (Intrinsic functions). An output test: the

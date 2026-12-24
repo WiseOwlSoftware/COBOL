@@ -4,7 +4,7 @@
 *>    RV-15.58.4-1, 2014-GR-14.6.12.2-4, 2014-GR-14.9.24.3-5,
 *>    2014-RV-15.54.3-1]
 *> accept: {from: 2014}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> PB66 - HIGHEST-ALGEBRAIC / LOWEST-ALGEBRAIC of a floating-point numeric-edited argument (15.43.4 r1 /

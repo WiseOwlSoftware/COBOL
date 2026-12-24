@@ -5,6 +5,7 @@
       *> accept: {from: 2002}
       *> implementor-defined: [204]
       *> constructs: [turn-directive-2002]
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
       *> ISO 7.3.25.4 GR 7: "If the LOCATION phrase is not specified,

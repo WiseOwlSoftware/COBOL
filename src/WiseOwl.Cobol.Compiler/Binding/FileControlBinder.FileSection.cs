@@ -498,9 +498,8 @@ public sealed partial class FileControlBinder
     /// (§2023:8.4.2.2.2 Format 1), so <c>LINAGE IS SZ OF GRP-B LINES</c> is legal and — with two SZs — the only legal
     /// spelling, and dropping the IN/OF qualifier would bind the first same-named item instead. The whole
     /// logical page would then be built on another item's value with no diagnostic at any stage (EOP / LINAGE-COUNTER 1
-    /// where the standard requires NO-EOP / 5). For the special-register
-    /// alternative the first cobolWord is the FILE-NAME QUALIFIER, so the clause would record the file name as its
-    /// data-name; <see cref="DataBinder.KeyReference"/> refuses that spelling outright.</para></summary>
+    /// where the standard requires NO-EOP / 5). The special-register
+    /// alternative names no data item; <see cref="DataBinder.KeyReference"/> refuses that spelling outright.</para></summary>
     private void BindLinageClause(Core.LinageClauseContext lc, FileModel file)
     {
         LinageOperand Operand(Core.DataReferenceContext? d, Core.IntegerLiteralContext? i)

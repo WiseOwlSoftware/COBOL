@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-14_7_1_2_1-3
       *> rules: [2002-SR-14.7.1.2.1-3]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.7.1.2.1 SR3 (Elementary items). An output test: the

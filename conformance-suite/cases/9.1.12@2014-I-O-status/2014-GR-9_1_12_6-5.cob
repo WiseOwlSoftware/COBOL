@@ -3,9 +3,9 @@
       *> rules: [2014-GR-9.1.12.6-5, 2014-GR-13.18.51.3-1,
       *>    2014-GR-13.18.51.3-4]
       *> accept: [2014]
+      *> portable: unverified
       *> requires: [A.3-27, A.4.8, A.4.13]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:9.1.12.6 GR5 (I-O status). An output test: the program
       *> must translate and run at 2014 and DISPLAY exactly the lines

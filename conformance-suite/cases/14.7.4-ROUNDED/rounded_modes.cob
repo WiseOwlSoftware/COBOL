@@ -9,7 +9,6 @@
 *> accept: [2014]
 *> requires: [A.3-14]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.7.4 — ROUNDED MODE (COBOL-2002), all eight modes + the bare-ROUNDED default.
       *> Rounding 2.25 / 2.21 / 2.20 to one fraction digit exposes how each mode resolves the

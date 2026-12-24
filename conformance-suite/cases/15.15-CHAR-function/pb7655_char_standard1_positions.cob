@@ -3,7 +3,7 @@
       *> rules: [AR-15.15.3-2, GR-12.3.7.4-7, GR-12.3.7.4-8,
       *>    2014-AR-15.14.2-2, 2014-FMT-15.14.1]
       *> accept: {from: 2014}
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> kb/Work PB7655 - CHAR and HIGH-VALUE under a STANDARD-1 program

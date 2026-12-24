@@ -4,7 +4,7 @@
       *>     2002-AR-15.57.2-1, 2002-AR-15.21.2-2, 2002-AR-15.53.2-2,
       *>    2014-AR-15.61.2-2, 2014-AR-15.65.2-1, 2014-AR-15.23.2-2]
       *> accept: {from: 2002}
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> kb/Work PB8170 - three arguments that "shall be one character

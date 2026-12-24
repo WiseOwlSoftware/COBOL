@@ -1,18 +1,20 @@
       *>--- conformance-case
       *> id: 2002-GR-11_8_3-1
       *> rules: [2002-GR-11.8.3-1]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
+      *> requires: [arithmetic-standard-2002]
       *> source-format: fixed
       *>---
-      *> §2002:11.8.3 GR1 (OPTIONS paragraph). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
-      *> 8.8.1.3.1.3: a standard intermediate item is rounded to 31
-      *> digits when moved to a resultant without ROUNDED, so 1/3*3
-      *> stores 1.00, not 0.99; by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> §2002:11.8.3 GR1 (OPTIONS paragraph). The clauses of the
+      *> paragraph apply to the source element that holds them and to
+      *> every element contained in it, unless an OPTIONS paragraph of
+      *> the contained element overrides them. INNERP has none, so the
+      *> STANDARD of OUTERP governs it. DEEPP is contained in NATIVEP,
+      *> whose clause says NATIVE, and its own clause says STANDARD.
+      *> §2002:8.8.1.3.1.3 item 3: a standard intermediate data item is
+      *> rounded to 31 digits when it is moved to a resultant without
+      *> ROUNDED, so 1 / 3 * 3 stores 1.00. An arithmetic that keeps
+      *> the quotient as a truncated decimal stores 0.99.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OUTERP.
        OPTIONS.
@@ -20,6 +22,7 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            CALL "INNERP"
+           CALL "NATIVEP"
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INNERP.
@@ -29,9 +32,33 @@
        01 E PIC 9.99.
        PROCEDURE DIVISION.
        P1.
-           COMPUTE R = 1 / 8 * 8
+           COMPUTE R = 1 / 3 * 3
            MOVE R TO E
            DISPLAY "INNER " E
            EXIT PROGRAM.
        END PROGRAM INNERP.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NATIVEP.
+       OPTIONS.
+           ARITHMETIC IS NATIVE.
+       PROCEDURE DIVISION.
+       P1.
+           CALL "DEEPP"
+           EXIT PROGRAM.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEEPP.
+       OPTIONS.
+           ARITHMETIC IS STANDARD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 R PIC 9V99 VALUE 0.
+       01 E PIC 9.99.
+       PROCEDURE DIVISION.
+       P1.
+           COMPUTE R = 1 / 3 * 3
+           MOVE R TO E
+           DISPLAY "DEEP  " E
+           EXIT PROGRAM.
+       END PROGRAM DEEPP.
+       END PROGRAM NATIVEP.
        END PROGRAM OUTERP.

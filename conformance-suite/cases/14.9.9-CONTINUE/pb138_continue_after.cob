@@ -2,6 +2,7 @@
 *> id: pb138_continue_after
 *> rules: [SR-14.9.9.3-1, GR-14.9.9.4-1, GR-14.6.13.1.6-T13.17]
 *> accept: {from: 2023}
+*> requires: [A.3-46]
 *> source-format: free
 *>---
       *> kb/Work PB138 - CONTINUE AFTER whole. (1) The 14.6.13.1.4 nonfatal DISPATCH: a negative interval

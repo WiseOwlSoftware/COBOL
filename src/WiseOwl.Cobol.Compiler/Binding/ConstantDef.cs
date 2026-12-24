@@ -38,4 +38,9 @@ public sealed record ConstantDef(
     /// <summary>What a diagnostic names as the literal the constant stands for: literal-1 as written when it is one
     /// literal token, else the entry's specification.</summary>
     public string StandsFor => WrittenLiteral ?? Specification;
+
+    /// <summary>The numeric literal the constant stands for is written with a sign, <c>AS +5</c> as well as <c>AS -5</c>. Where a format says
+    /// integer-n, which "shall be unsigned" (§2023:5.5 1)), such a constant is refused as its literal is (§2023:13.10.4 GR1);
+    /// <see cref="IntegerText"/>, the value, does not tell +5 from 5.</summary>
+    public bool IsSigned => Category is PicCategory.Numeric && Text is ['+' or '-', ..];
 }

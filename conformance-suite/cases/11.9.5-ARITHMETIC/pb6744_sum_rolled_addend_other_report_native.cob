@@ -4,12 +4,13 @@
       *> accept: [2002, 2014]
       *> requires: [A.3-22, A.4.11, arithmetic-standard-2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
-      *> kb/Work PB6744 - a SUM clause whose rolled addend is an entry of
-      *> ANOTHER report description (§2023:13.18.54.3 SR4g) whose SOURCE
-      *> names a FLOAT-LONG table element subscripted by that entry's
-      *> VARYING counter is still an operation of native arithmetic under
-      *> ARITHMETIC IS STANDARD:
+      *> kb/Work PB6744 - a SUM clause whose addend is a SOURCE entry of
+      *> ANOTHER report description (§2023:13.18.54.3 SR4g), one with no
+      *> SUM clause, whose SOURCE names a FLOAT-LONG table element
+      *> subscripted by that entry's VARYING counter, is still an
+      *> operation of native arithmetic under ARITHMETIC IS STANDARD:
       *> "Standard arithmetic is a standard method of evaluating an
       *> arithmetic expression, an arithmetic statement, the SUM clause,
       *> and certain integer and numeric functions"

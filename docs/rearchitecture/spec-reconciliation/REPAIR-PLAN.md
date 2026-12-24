@@ -142,7 +142,7 @@ illegal. Sub-order, most-load-bearing first:
 **Exit criterion — ✅ FIRST INHERITED BUG PROVEN AND FIXED.** `ON SIZE ERROR` was the standing candidate and it
 was real: §5.2.3 makes an un-underlined word OPTIONAL, `ON` measures un-underlined on p632/p644/p703/p607/p756,
 and the parser required it — `ADD A TO B SIZE ERROR …` was rejected with `COBOL0001`. Filed and landed as
-**SR1** in `CONFORMANCE-FIX-QUEUE.md` (DEVLOG 1041), with golden `85/optional_on_size_error`.
+**SR1** in `CONFORMANCE-FIX-QUEUE.md` (DEVLOG 1041), with golden `conformance:cases/14.9.2-ADD/optional_on_size_error`.
 
 What made it decision-complete was not the spec reading but an **internal contradiction**: `callOnExceptionPhrase`
 already had `ON?` while three sibling rules required the bare token. That is the cheapest possible signal, and it

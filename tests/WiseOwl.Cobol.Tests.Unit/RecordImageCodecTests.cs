@@ -56,6 +56,49 @@ public sealed class RecordImageCodecTests
     private static void AssertImage(string expected, string actual) =>
         Assert.Equal(Hex(expected), Hex(actual));   // hex on failure — a raw Latin-1 diff is unreadable
 
+    /// <summary>Every packed description of 1 to 31 digits, with a sign, without one and WITH NO SIGN, at the values where its digits, its bytes and the carrier of its arithmetic change: the
+    /// nibbles are the decimal digits, right-aligned over zeros, then the sign nibble when the form has one, and an image reads back as the value it was made from.</summary>
+    [Fact]
+    public void Packed_EveryDigitCount_WritesItsDecimalDigits_AndReadsThemBack()
+    {
+        for (int digits = 1; digits <= 31; digits++)
+            foreach (var (signed, noSign) in ((bool, bool)[])[(true, false), (false, false), (false, true)])
+            {
+                var item = P(Usage.Packed, digits, signed, noSign: noSign);
+                string nines = new('9', digits), mixed = "1234567890987654321012345678901"[..digits];
+                foreach (string text in (string[])["0", "1", "9", "10", "99", "100", nines, mixed, nines[1..] + "0", "1" + new string('0', digits - 1), "7" + nines])
+                    foreach (bool negative in (bool[])[false, true])
+                    {
+                        Int128 value = Int128.Parse(text.Length == 0 ? "0" : text);
+                        string kept = text.Length > digits ? text[^digits..] : text;   // the digits a longer value does not keep are its high-order ones
+                        bool minus = negative && signed && value != 0;
+                        string sign = noSign ? "" : !signed ? "F" : minus ? "D" : "C";
+                        string nibbles = kept.PadLeft(2 * item.StorageLength - sign.Length, '0') + sign;
+                        string image = CobolNum.FormatImage(negative ? -value : value, item);
+                        Assert.Equal(nibbles, Hex(image).Replace(" ", ""));
+                        Assert.Equal(minus ? -Int128.Parse(kept) : Int128.Parse(kept), CobolNum.ParseImage(image, item));
+                    }
+            }
+    }
+
+    /// <summary>Every width of a binary item, at the ends of its range: the bytes are the two's complement of the value, most significant first, and read back as it.</summary>
+    [Fact]
+    public void Binary_EveryWidth_WritesItsTwosComplement_AndReadsItBack()
+    {
+        foreach (int width in (int[])[1, 2, 3, 4, 5, 6, 7, 8, 12, 16])
+            foreach (bool signed in (bool[])[true, false])
+            {
+                var item = P(Usage.Binary, 4, signed) with { StorageLength = width };
+                Int128 top = width == 16 ? Int128.MaxValue : (Int128.One << (8 * width - 1)) - 1;
+                foreach (Int128 value in (Int128[])[0, 1, 127, top, top - 1, .. signed ? (Int128[])[-1, -128, -top, -top - 1] : width < 16 ? (Int128[])[top + 1, 2 * top + 1] : []])
+                {
+                    string image = CobolNum.FormatImage(value, item);
+                    Assert.Equal(((UInt128)value).ToString("X32")[^(2 * width)..], Hex(image).Replace(" ", ""));
+                    Assert.Equal(value, CobolNum.ParseImage(image, item));
+                }
+            }
+    }
+
     // ── BINARY: radix 2, two's complement, big-endian, StorageLength bytes (§2023:13.18.60.4 GR4) ──
 
     [Fact]

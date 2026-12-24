@@ -7,31 +7,34 @@
 *> accept: {from: 2014}
 *> requires: [A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
       *> DYNAMIC LENGTH LIMIT (ISO 13.18.19.4 GR2 / 8.5.1.10.4): a receiving
       *> MOVE truncates on the RIGHT to the LIMIT with no padding. Also the
       *> VALUE initial length (8.6.4 — a VALUE clause defines the initial
-      *> length) and an item WITHOUT a LIMIT phrase (the implementor-defined
-      *> maximum, here unbounded within the native string).
+      *> length) and a value below the LIMIT, which is stored whole. An item
+      *> without a LIMIT phrase has the implementor's maximum.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DYN-LENGTH-LIMIT.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-L  PIC X DYNAMIC LENGTH LIMIT IS 5.
-       01 WS-U  PIC X DYNAMIC LENGTH VALUE "SEED".
+       01 WS-U  PIC X DYNAMIC LENGTH LIMIT IS 40 VALUE "SEED".
        01 WS-N  PIC 9(2).
+       01  WS-N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "ABCDEFGHIJ" TO WS-L.
            DISPLAY "L[" WS-L "]".
            MOVE FUNCTION LENGTH(WS-L) TO WS-N.
-           DISPLAY "LLEN=" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "LLEN=" WS-N-E.
            DISPLAY "U[" WS-U "]".
            MOVE FUNCTION LENGTH(WS-U) TO WS-N.
-           DISPLAY "ULEN=" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "ULEN=" WS-N-E.
            MOVE "A VERY LONG UNBOUNDED STRING VALUE" TO WS-U.
            DISPLAY "U2[" WS-U "]".
            MOVE FUNCTION LENGTH(WS-U) TO WS-N.
-           DISPLAY "U2LEN=" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "U2LEN=" WS-N-E.
            STOP RUN.

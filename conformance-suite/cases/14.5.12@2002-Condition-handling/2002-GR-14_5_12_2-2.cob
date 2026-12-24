@@ -3,7 +3,7 @@
       *> rules: [2002-GR-14.5.12.2-2, 2014-GR-14.6.12.2-4,
       *>    2014-GR-14.6.12.1.1-1]
       *> accept: [2002, 2014]
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> §2002:14.5.12.2 GR2 (Condition handling). An output test: the

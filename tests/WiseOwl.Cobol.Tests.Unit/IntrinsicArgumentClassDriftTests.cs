@@ -259,7 +259,7 @@ public sealed class IntrinsicArgumentClassDriftTests
                     if (RuleAt(schema, 0) is not { } r0 || IntrinsicArgumentRules.Violation(r0, opA, EditionInfo.Latest, ArithmeticMode.Native, fn) is not null) continue;
                     if (RuleAt(schema, 1) is not { } r1 || IntrinsicArgumentRules.Violation(r1, opB, EditionInfo.Latest, ArithmeticMode.Native, fn) is not null) continue;
                     exercised++;
-                    if (IntrinsicArgumentRules.CrossViolation(schema, [opA, opB], EditionInfo.Latest, fn) is { } why)
+                    if (IntrinsicArgumentRules.CrossViolation(schema, [opA, opB], new HashSet<int>(), EditionInfo.Latest, fn) is { } why)
                         rejected.Add($"FUNCTION {fn}({ca} {cb}): {why}");
                 }
             }

@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 14.7.4@2014-SIZE-ERROR-phrase-and-size-error-condition", "cause": "gnucobol-nonconformance", "citation": "§2002:14.6.4 GR4", "defects": ["PB8612"]}

@@ -2,9 +2,8 @@
       *> id: 2014-AR-15_44_2-4
       *> rules: [2014-AR-15.44.2-4, 2014-AR-15.44.2-2]
       *> accept: [2014]
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:15.44.2 AR4 (INTEGER-OF-FORMATTED-DATE function). An
       *> output test: the program must translate and run at 2014 and

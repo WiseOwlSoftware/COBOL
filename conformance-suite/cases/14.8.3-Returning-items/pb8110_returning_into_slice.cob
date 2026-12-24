@@ -3,9 +3,7 @@
 *> rules: [2002-SR-14.7.2.1-p1, 2014-SR-14.8.2.1-p1, 2002-SR-14.7.2.2-L3.2, 2002-SR-14.7.2.2-L3.3, 2014-SR-14.8.2.2-L3.2,
 *>     2014-SR-14.8.2.2-L3.3, GR-14.8.3.3-L3.2, GR-14.8.3.3-L3.3, 2014-SR-14.9.22.2-5, SR-14.9.23.3-5, SR-14.9.4.3-25]
 *> accept: {from: 2002}
-*> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB8110 - the receiving item of a RETURNING phrase that is reference-modified is the slice, not the
       *> item it windows. 8.4.3.3.4 GR5: "Reference modification creates a unique data item that is a subset of the data
@@ -49,6 +47,8 @@
        01 N8 PIC N(8) USAGE NATIONAL VALUE N"ABCDEFGH".
        01 K PIC 9 VALUE 2.
        01 N PIC 9 VALUE 4.
+       01  B16-E PIC X(16).
+       01  N8-E PIC X(8).
        PROCEDURE DIVISION.
        MAIN-P.
            INVOKE C8110A "NEW" RETURNING O
@@ -62,9 +62,15 @@
            INVOKE O "GG" RETURNING YG(3:4)
            DISPLAY "T3 " YG
            INVOKE O "GB" RETURNING B16(9:8)
-           DISPLAY "T4 " B16
+           MOVE B16 TO B16-E
+           DISPLAY "T4 " B16-E
            INVOKE O "GN" RETURNING N8(3:4)
-           DISPLAY "T5 " N8
+           IF N8 = N"ABnatlGH"
+               MOVE "ABnatlGH" TO N8-E
+           ELSE
+               MOVE ALL "?" TO N8-E
+           END-IF
+           DISPLAY "T5 " N8-E
            MOVE "ABCDEFGH" TO Y8
            INVOKE U "GG" RETURNING Y8(3:4)
            DISPLAY "U1 " Y8

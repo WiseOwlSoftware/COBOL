@@ -2,7 +2,7 @@
       *> id: pb4236_assign_clause_forms
       *> rules: [FMT-12.4.5.1, 1985-FMT-VII.2.4.2, 1985-GR-VIII.2.3.4-5,
       *>    1985-GR-IX.2.3.4-6, 1985-FMT-IX.2.4.2]
-      *> accept: [85, 2002]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:12.4.5.1 General formats - the ASSIGN clause is printed with

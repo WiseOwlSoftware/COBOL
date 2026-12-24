@@ -3,6 +3,7 @@
       *> rules: [GR-14.9.48.4-18, 2014-GR-14.9.44.3-18]
       *> accept: {from: 2002}
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> PB1907 -- UNSTRING overlap: identifier-4 (INTO) or
       *> identifier-6 (COUNT IN) shares storage with identifier-8

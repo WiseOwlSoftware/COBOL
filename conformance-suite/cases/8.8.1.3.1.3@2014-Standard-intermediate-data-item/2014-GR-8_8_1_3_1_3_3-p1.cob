@@ -4,9 +4,8 @@
       *>    2014-SR-8.10-T1.54, 2014-SR-8.10-T1.59, 2014-GR-11.9.9.2-2,
       *>    2014-GR-14.7.4-9]
       *> accept: [2014]
-      *> requires: [A.3-10, arithmetic-standard-2002]
+      *> requires: [A.3-10, A.3-46, arithmetic-standard-2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:8.8.1.3.1.3.3 p1 (Standard intermediate data item). An
       *> output test: the program must translate and run at 2014 and

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """The text the lint reads after COPY REPLACING and REPLACE (DESIGN-conformance-suite.md section 3.3, kb/Work PB3178): a
 separator period inside pseudo-text does not end the statement (§1985:XII.2.2 format; pseudo-text holds any text words)."""
+import json
 import sys
+from pathlib import Path
 
 import selftest_cases
 from standard_streams import ensure_utf8
@@ -174,6 +176,35 @@ def case_collating_constants_exclude_items_the_input_output_statements_write(exp
 
     expect.equal("an item only its VALUE clause sets is a constant", found("."), [])
     expect.equal("a FILE STATUS item is not", found(" FILE STATUS IS FS."), ["FUNCTION ORD-MAX"])
+
+
+def case_ord_of_a_national_literal_is_portable_only_under_a_national_alphabet_that_lists_it(expect):
+    # "If the class of argument-1 is national, the returned value is the ordinal position of argument-1 in the current
+    # national program collating sequence" (§2002:15.57.3 RV2).
+    def found(sequence, alphabet):
+        got = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
+                    "       CONFIGURATION SECTION.", "       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE", sequence,
+                    "       SPECIAL-NAMES.", *alphabet, "       DATA DIVISION.", "       WORKING-STORAGE SECTION.",
+                    "       01 E PIC Z9.", "       PROCEDURE DIVISION.", '           MOVE FUNCTION ORD (N"A") TO E',
+                    '           MOVE FUNCTION ORD (N"Z") TO E.', "           STOP RUN.")
+        return len(T.collating_issues(got))
+
+    national = '           ALPHABET NL FOR NATIONAL IS N"C" ALSO N"B" N"A".'
+    expect.equal("a listed character passes, an unlisted one follows in native order",
+                 found("           FOR ALPHANUMERIC IS AL FOR NATIONAL IS NL.",
+                       ['           ALPHABET AL IS "C" "B" "A"', national]), 1)
+    expect.equal("the alphanumeric alphabet settles no national argument",
+                 found("           IS AL.", ['           ALPHABET AL IS "Z" "A".']), 2)
+    expect.equal("a THRU range places its characters by the native set",
+                 found("           FOR NATIONAL IS NL.", ['           ALPHABET NL FOR NATIONAL IS N"A" THRU N"Z".']), 2)
+
+
+def case_an_invalid_key_phrase_after_a_display_is_no_operand(expect):
+    got = [i.operand for i in T.display_issues(_toks(
+        "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P1.", "       PROCEDURE DIVISION.",
+        "           WRITE R NOT INVALID KEY DISPLAY 'NOT'", "               INVALID KEY DISPLAY 'INV' END-WRITE.",
+        "           STOP RUN."))]
+    expect.equal("the phrases in either order (§2023:14.9.51.2)", got, [])
 
 
 def case_collating_functions_are_portable_only_under_a_fixed_sequence(expect):
@@ -352,6 +383,9 @@ def case_currency_symbol_is_no_national_picture_symbol(expect):
     ws = ["       WORKING-STORAGE SECTION.", "       01 W1 PIC N99.", "       01 W2 PIC NNN9.99."]
     expect.equal("with CURRENCY SIGN IS N the pictures are numeric-edited", _issues(ws, "W1", "W2", environment=env), [])
     expect.equal("without it PIC N is national", _issues(ws, "W1", "W2"), ["W1", "W2"])
+    national = env[:3] + ['           CURRENCY SIGN IS N"$" WITH PICTURE SYMBOL N"F".']
+    expect.equal("a national literal names the symbol too", _issues(
+        ["       WORKING-STORAGE SECTION.", "       01 W1 PIC F99."], "W1", environment=national), [])
 
 
 def case_function_results_are_judged_by_their_standard_type(expect):
@@ -509,6 +543,11 @@ def case_initialization_reads_of_an_item_nothing_sets_are_refused(expect):
          "       01 D PIC X(2).", "       01 E1 PIC X.", "       01 E2 PIC X.", "       66 E-ALL RENAMES E1 THRU E2."],
         "DISPLAY A", "MOVE 'X' TO B", "DISPLAY B", "SET C-ON TO TRUE", "DISPLAY C", "DISPLAY FS",
         "MOVE FUNCTION LENGTH (D) TO FS", "MOVE 'Z' TO E-ALL", "DISPLAY E1"), [])
+    expect.equal("a constant entry is no data item, a constant record's content is the standard's, a type declaration has no "
+                 "storage and VALIDATE writes a VALIDATE-STATUS item (§2014:13.18.15.3 GR1, 13.18.58.3 GR2, 13.18.62.3 GR4)", found(
+        ["       01 K CONSTANT AS 5.", "       01 CR CONSTANT RECORD.", "          05 C1 PIC ZZ9.", "       01 T TYPEDEF.",
+         "          05 T1 PIC X.", "       01 S PIC X VALIDATE-STATUS 'E' WHEN ERROR FOR FS.", "       01 W PIC X."],
+        "DISPLAY K", "DISPLAY C1", "DISPLAY T1", "DISPLAY S", "DISPLAY W"), ["W"])
     expect.equal("a group's VALUE covers the items below it, a group's write too", found(
         ["       01 G VALUE 'AB'.", "          05 G1 PIC X.", "          05 G2 PIC X.", "       01 H.",
          "          05 H1 PIC X."], "DISPLAY G1", "MOVE SPACE TO H", "DISPLAY H1"), [])
@@ -742,6 +781,56 @@ def case_record_delimiter_names_the_implementor_or_a_tape(expect):
                  got, [("RECORD DELIMITER STANDARD-1", 6), ("RECORD DELIMITER LINE-SEQUENTIAL", 7)])
 
 
+def case_an_agreement_with_locale_compare_needs_no_order(expect):
+    """§2002:14.5.6 GR7, §2002:12.2.6.3 GR7e."""
+    def found(alphabet="ALPHABET CUR IS LOCALE CLASS LT IS '<'.", marks=("'NO'", "'NO'", "'NO'"), names="A B"):
+        return [i.operand for i in T.ordering_issues(_toks(
+            "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
+            "       CONFIGURATION SECTION.", "       OBJECT-COMPUTER.", "           PROGRAM COLLATING SEQUENCE IS CUR.",
+            "       SPECIAL-NAMES.", "           " + alphabet, "       DATA DIVISION.",
+            "       WORKING-STORAGE SECTION.", "       01 A PIC X.", "       01 B PIC X.", "       01 R PIC X.",
+            "       01 V PIC X(3).", "       PROCEDURE DIVISION.", "           ACCEPT A.", "           ACCEPT B.",
+            f"           MOVE FUNCTION LOCALE-COMPARE ({names}) TO R", "           EVALUATE TRUE",
+            f"               WHEN A < B IF R NOT LT MOVE {marks[0]} TO V END-IF",
+            f"               WHEN A > B IF R NOT GT MOVE {marks[1]} TO V END-IF",
+            f"               WHEN OTHER IF R NOT EQ MOVE {marks[2]} TO V END-IF",
+            "           END-EVALUATE.", "           STOP RUN."))]
+    two = ["an ordering relation condition"] * 2
+    expect.equal("the function and the conditions read the current locale", found(), [])
+    expect.equal("a mark of its own in an arm shows the order", found(marks=("'NO'", "'YES'", "'NO'")), two)
+    expect.equal("the function has other operands", found(names="B A"), two)
+    expect.equal("the program's sequence is another: a named locale's, the native one", [
+        found("ALPHABET CUR IS LOCALE LOC-1."), found("ALPHABET CUR IS NATIVE.")], [two, two])
+
+
+def case_display_upon_an_undeclared_name_is_a_refused_tests_violation(expect):
+    """§2023:14.9.11.3 SR2."""
+    def found(name, **how):
+        toks = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
+                     "       CONFIGURATION SECTION.", "       SPECIAL-NAMES. PRT IS OUT-DEV.", "       PROCEDURE DIVISION.",
+                     f"           DISPLAY \"A\" UPON {name}.", "           STOP RUN.")
+        return [i.operand for i in T.display_issues(toks, **how)]
+    expect.equal("a test accepted at no edition may name what no paragraph specifies, not a device",
+                 [found("NOWHERE-NAMED", refused=True), found("OUT-DEV", refused=True), found("PRT", refused=True)],
+                 [[], ["UPON"], ["UPON"]])
+    expect.equal("an accepted test may write no UPON phrase", found("NOWHERE-NAMED"), ["UPON"])
+
+
+def case_a_test_that_requires_the_tape_element_may_write_standard_1(expect):
+    """§2023:A.3 item 26, §2014:A.3 item 20, §2002:B.3 item 10."""
+    def found(editions, *requires):
+        return [o for o, _line in _system_issues(
+            editions, "       INPUT-OUTPUT SECTION.", "       FILE-CONTROL.",
+            "           SELECT F ASSIGN TO \"F\" RECORD DELIMITER IS STANDARD-1.",
+            "           SELECT G ASSIGN TO \"G\" RECORD DELIMITER BINARY-SEQUENTIAL.", requires=requires)]
+    name, tape = "RECORD DELIMITER BINARY-SEQUENTIAL", "RECORD DELIMITER STANDARD-1"
+    expect.equal("STANDARD-1 passes from 2002 by the name of the element, an implementor-name never does",
+                 [found(("2002", "2014", "2023"), "A.3-26"), found(("2014",), "A.3-26"), found(("2002",), "A.3-26")],
+                 [[name], [name], [name]])
+    expect.equal("another element does not name it", found(("2002", "2014", "2023"), "A.3-25"), [tape, name])
+    expect.equal("1985 has no list of processor-dependent elements", found(("85", "2002"), "A.3-26"), [tape, name])
+
+
 def case_renames_takes_the_class_of_what_it_renames(expect):
     data = ["       WORKING-STORAGE SECTION.", "       01 G.", "          05 A PIC XX.", "          05 B PIC S99.",
             "          05 C PIC X.", "       66 R1 RENAMES A.", "       66 R2 RENAMES B.", "       66 R3 RENAMES A THRU C.",
@@ -793,6 +882,9 @@ def case_special_names_implementor_names_are_refused_and_standard_clauses_are_no
         "           ALPHABET A2 NATIVE", "           ALPHABET A3 IS \"A\" THRU \"Z\" ALSO \"a\"",
         "           SYMBOLIC CHARACTERS SYM1 SYM2 IS 5 6 SYM3 ARE 7", "           CLASS CL1 IS \"A\" THRU \"C\" \"X\"",
         "           CURRENCY SIGN IS \"#\"", "           DECIMAL-POINT IS COMMA."), [])
+    expect.equal("nor are the national literals of a CURRENCY SIGN clause and its PICTURE SYMBOL phrase", _system_issues(
+        ("2014",), _CONFIGURATION, "       SPECIAL-NAMES.", "           CURRENCY SIGN IS N\"$\" WITH PICTURE SYMBOL \"F\"",
+        "           CURRENCY SIGN IS \"EU\" WITH PICTURE SYMBOL N\"U\"."), [])
     expect.equal("an ALPHABET clause naming an implementor's code is refused",
                  _system_issues(("85",), _CONFIGURATION, "       SPECIAL-NAMES.", "           ALPHABET A1 IS EBCDIC."),
                  [("ALPHABET IS EBCDIC", 6)])
@@ -1207,11 +1299,11 @@ _SYSTEM_HEAD = ["       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "   
 _CONFIGURATION = "       CONFIGURATION SECTION."
 
 
-def _system_issues(editions, *environment, data=()):
+def _system_issues(editions, *environment, data=(), requires=()):
     """(operand, line) of each system-name issue of a one-unit program with `environment` and Data Division `data`."""
     toks = _toks(*_SYSTEM_HEAD, *environment, "       DATA DIVISION.", *data, "       PROCEDURE DIVISION.",
                  "           STOP RUN.")
-    return [(i.operand, i.line) for i in T.system_name_issues(toks, editions)]
+    return [(i.operand, i.line) for i in T.system_name_issues(toks, editions, requires)]
 
 
 if __name__ == "__main__":

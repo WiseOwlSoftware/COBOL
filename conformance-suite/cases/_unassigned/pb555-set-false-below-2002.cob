@@ -8,10 +8,9 @@
 *> `WHEN SET TO FALSE` phrase (ISO 13.18.63.2 format 3 / 13.18.63.4 GR20) and the
 *> `SET condition-name TO FALSE` arm it feeds (ISO 14.9.39.2 Format 4 / 14.9.39.4 GR7) are a COBOL-2002
 *> introduction; COBOL-85's Format 4 carries the TRUE arm only.
-*> ⛔ THE EDGE IS DERIVED, NOT QUOTED, and the derivation is one line so it can be overturned in one:
-*> the repo holds no 2002 or 2014 text, the 2023 Annex E carries no 85->2002 VALUE or SET row (the A.1
-*> authority gap, D18), and the reserved-word evidence cannot date it because FALSE is already reserved
-*> at COBOL-85 for the EVALUATE statement.
+*> The edge is the 2002 text's: §2002:F.2 item 144 lists the phrase as new ("The WHEN SET TO FALSE phrase
+*> allows specification of a FALSE condition value"), and §2002:14.8.35.2 SR7 is the SET statement's rule
+*> for it ("If the FALSE phrase is specified, the FALSE phrase shall be specified in the VALUE clause").
 *> This program is CONFORMING at 2002 and above — the same shape the 2002 corpus runs — so what it pins
 *> is the gate alone. Rows value-false-phrase-2002 / set-condition-false-2002 carry the matrix cells;
 *> this case pins that the gate fires from SOURCE RECOGNITION and is not lost when the binder proceeds.

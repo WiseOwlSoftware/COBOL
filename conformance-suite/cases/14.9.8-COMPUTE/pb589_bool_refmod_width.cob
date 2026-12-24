@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.8.4-3, 2002-GR-14.8.7.3-3, 2014-GR-14.9.7.3-3]
 *> accept: [2002, 2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB589 - a boolean operand whose LENGTH is a run-time
       *> quantity. ISO 14.9.8.4 GR3: "The number of boolean positions in
@@ -44,22 +43,29 @@
        01 K  PIC 9 VALUE 6.
        01 M  PIC 9 VALUE 1.
        01 W  PIC 9 VALUE 2.
+       01  R8-E PIC X(8).
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R8 = B8(1:3) B-OR B"1111111"
-           DISPLAY "L1=[" R8 "]"
+           MOVE R8 TO R8-E
+           DISPLAY "L1=[" R8-E "]"
            COMPUTE R8 = B8(1:N) B-OR B"1111111"
-           DISPLAY "L2=[" R8 "]"
+           MOVE R8 TO R8-E
+           DISPLAY "L2=[" R8-E "]"
            COMPUTE R8 = B8(K:) B-OR B"1111111"
-           DISPLAY "L3=[" R8 "]"
+           MOVE R8 TO R8-E
+           DISPLAY "L3=[" R8-E "]"
            COMPUTE R8 = B8(1:M) B-OR B2 B-OR B"1111111"
-           DISPLAY "L4=[" R8 "]"
+           MOVE R8 TO R8-E
+           DISPLAY "L4=[" R8-E "]"
            COMPUTE R8 = FUNCTION BOOLEAN-OF-INTEGER(3, W)
                         B-OR B"0000001"
-           DISPLAY "L5=[" R8 "]"
+           MOVE R8 TO R8-E
+           DISPLAY "L5=[" R8-E "]"
            COMPUTE R8 = FUNCTION BOOLEAN-OF-INTEGER(3, 2)
                         B-OR B"0000001"
-           DISPLAY "L6=[" R8 "]"
+           MOVE R8 TO R8-E
+           DISPLAY "L6=[" R8-E "]"
            IF BX(1:M)
               DISPLAY "S1A=TRUE"
            ELSE

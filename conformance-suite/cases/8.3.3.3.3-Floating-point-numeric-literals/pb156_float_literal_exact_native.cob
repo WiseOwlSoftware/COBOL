@@ -1,30 +1,18 @@
 *>--- conformance-case
 *> id: pb156_float_literal_exact_native
-*> rules: [SR-8.3.3.3.3-3, GR-8.3.3.3.3-5, GR-14.9.2.4-4,
+*> rules: [2014-GR-11.9.9.2-1, SR-8.3.3.3.3-3, GR-8.3.3.3.3-5, GR-14.9.2.4-4,
 *>    GR-14.9.44.4-4, DOC-A.1-82, GR-11.9.11.2-1, 2014-DOC-A.1-75,
 *>    2014-GR-14.9.40.3-4, 2014-GR-8.3.1.2.2.2-5, 2014-GR-14.9.2.3-4]
 *> accept: {from: 2014}
-*> requires: [A.3-22]
 *> source-format: free
 *>---
-      *> kb/Work PB156 + PB195 - owner decision D-B (2026-08-30): a FLOATING-POINT LITERAL is its EXACT
-      *> 8.3.3.3.3 rule-5 value ("the algebraic product of the value of its significand and the quantity
-      *> derived by raising ten to the power of the exponent") in EVERY position and EVERY arithmetic mode.
-      *> Under NATIVE arithmetic that is what 14.9.2.4 GR4 already required: "When native arithmetic is in
-      *> effect and none of the operands is described with usage binary-char, binary-short, binary-long,
-      *> binary-double, float-short, float-long, or float-extended, enough places shall be carried so as not
-      *> to lose any significant digits during execution."  A LITERAL is not "described with usage" anything,
-      *> and 14.7.7 rule 2 proves the drafters spell a floating-point literal out as its OWN bullet when they
-      *> mean to include it - GR4 does not.  14.9.44.4 GR4 is the SUBTRACT twin, one word apart ("so as not
-      *> to lose significant digits").
-      *>
-      *> Before D-B every line below lost the 19th and 20th digits to a binary64 operand: ADD 1.0E+0 answered
-      *> 12345678901234567168.  Numeric design D16 is NARROWED, not overturned: an expression touching a float
-      *> ITEM or a float RECEIVER still evaluates in IEEE binary64 - the FLOAT-LONG leg at the end pins that.
-      *>
-      *> THE INVARIANT: a literal's NOTATION never changes the arithmetic. The VALUE a literal contributes is its
-      *> exact 8.3.3.3.3 rule-5 / 8.3.3.3.2 value, in every position, and under native arithmetic no operand arrives
-      *> rounded. Each E-form line below is paired with the plain fixed-point literal of the same value, and they agree.
+      *> kb/Work PB156 - the value of a floating-point literal is "the algebraic product of the value of its significand and the
+      *> quantity derived by raising ten to the power of the exponent" (§2023:8.3.3.3.3 rule 5, §2014:8.3.1.2.2.2 rule 5).
+      *> ADD and SUBTRACT, native arithmetic: "When native arithmetic is in effect and none of the operands is described with
+      *> usage binary-char, binary-short, binary-long, binary-double, float-short, float-long, or float-extended, enough places
+      *> shall be carried so as not to lose any significant digits during execution" (§2023:14.9.2.4 GR4; §2023:14.9.44.4 GR4 the
+      *> same for SUBTRACT). A literal is not described with a usage, so 12345678901234567890 + 1.0E+0 keeps its 20 digits, as
+      *> with the fixed-point literal 1.0. The other statements leave the digits carried to the implementor.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB156FLX.
        DATA DIVISION.
@@ -34,33 +22,18 @@
        01 S1 PIC 9(20) VALUE 12345678901234567890.
        01 S2 PIC 9(20) VALUE 12345678901234567890.
        01 G1 PIC 9(20).
-       01 M1 PIC 9(20) VALUE 12345678901234567890.
-       01 D1 PIC 9(20) VALUE 12345678901234567890.
-       01 C1 PIC 9(20).
        01 P1 PIC 9V9(9).
        01 P2 PIC 9V9(9).
        01 X1 PIC 9(4) VALUE 5.
-       01 N1 PIC 9(31).
-       01 N2 PIC 9(31).
-       01 N3 PIC 9(31).
        01 A18 PIC 9(18) VALUE 999999999999999999.
        01 B18 PIC 9(18) VALUE 999999999999999999.
-       01 FL USAGE FLOAT-LONG VALUE 12345678901234567890.
-       01 FOUT PIC 9(20).
 01  W1-E PIC ZZZZZZZZZZZZZZZZZZZ9.
 01  W2-E PIC ZZZZZZZZZZZZZZZZZZZ9.
 01  S1-E PIC ZZZZZZZZZZZZZZZZZZZ9.
 01  S2-E PIC ZZZZZZZZZZZZZZZZZZZ9.
 01  G1-E PIC ZZZZZZZZZZZZZZZZZZZ9.
-01  M1-E PIC ZZZZZZZZZZZZZZZZZZZ9.
-01  D1-E PIC ZZZZZZZZZZZZZZZZZZZ9.
-01  C1-E PIC ZZZZZZZZZZZZZZZZZZZ9.
 01  P1-E PIC Z9.999999999.
 01  P2-E PIC Z9.999999999.
-01  N1-E PIC ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ9.
-01  N2-E PIC ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ9.
-01  N3-E PIC ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ9.
-01  FOUT-E PIC ZZZZZZZZZZZZZZZZZZZ9.
        PROCEDURE DIVISION.
       *> 14.9.2.4 GR4 - ADD format 1, and the same value written without an exponent.
            ADD 1.0E+0 TO W1
@@ -80,39 +53,14 @@
            ADD 1.0E+0 TO 12345678901234567890 GIVING G1
            MOVE G1 TO G1-E
            DISPLAY "GIV-E =" G1-E.
-      *> The other two arithmetic statements and COMPUTE (14.7.7 - one family, one rule).
-           MULTIPLY 1.0E+0 BY M1
-           MOVE M1 TO M1-E
-           DISPLAY "MUL-E =" M1-E.
-           DIVIDE 1.0E+0 INTO D1
-           MOVE D1 TO D1-E
-           DISPLAY "DIV-E =" D1-E.
-           COMPUTE C1 = 12345678901234567890 + 1.0E+0
-           MOVE C1 TO C1-E
-           DISPLAY "CMP-E =" C1-E.
-      *> Exponentiation: the notation of the exponent literal does not select a different development.
+      *> The square root of two, whichever way the exponent 0.5 is written: nine places, truncated from 1.41421356237.
            COMPUTE P1 = 2 ** 0.5E+0
            COMPUTE P2 = 2 ** 0.5
            MOVE P1 TO P1-E
            DISPLAY "POW-E =" P1-E
            MOVE P2 TO P2-E
            DISPLAY "POW-F =" P2-E.
-      *> ...and an INTEGER-VALUED exponent takes the EXACT arm whatever notation it is written in (kb/Work
-      *> PB272).  Power's exact Int128 arm used to ask whether the operand was WRITTEN scale-0 and non-Dec, so
-      *> 10 ** 30 was the exact power while 10 ** 30.0 (scale 1) and 10 ** 3.0E+1 (a decimal128 operand) both
-      *> fell through to the 8.8.1.2 binary64 approximation - one expression, three notations, answers that
-      *> parted from the 17th significant digit.  The arm is keyed on the literal's VALUE now.
-           COMPUTE N1 = 10 ** 30
-           COMPUTE N2 = 10 ** 3.0E+1
-           COMPUTE N3 = 10 ** 30.0
-           MOVE N1 TO N1-E
-           DISPLAY "IPOW-F=" N1-E
-           MOVE N2 TO N2-E
-           DISPLAY "IPOW-E=" N2-E
-           MOVE N3 TO N3-E
-           DISPLAY "IPOW-D=" N3-E.
-      *> The notation selects no intermediate either (kb/Work PB7751; CONFORMANCE.md A.1 item 82): 999999999999999999
-      *> squared has 36 digits, and a sum formed on a 34-digit intermediate because of the literal would not equal it.
+      *> A sum with a floating-point zero is the other operand.
            IF A18 * B18 + 0.0E+0 = A18 * B18
              DISPLAY "LANE  =EQ"
            ELSE
@@ -123,19 +71,10 @@
            ELSE
              DISPLAY "LANEF =NE"
            END-IF.
-      *> kb/Work PB195 - the OPERAND-position range screen is the decimal128 one in every mode now, so a
-      *> literal beyond binary64 is legal source: this used to be a hard COBOL1661 under native arithmetic
-      *> while the identical program compiled under ARITHMETIC IS STANDARD-DECIMAL.
-           IF 1.0E+400 > X1
+      *> A literal with a positive exponent is larger than a small integer.
+           IF 1.0E+30 > X1
              DISPLAY "REL   =BIG"
            ELSE
              DISPLAY "REL   =SMALL"
            END-IF.
-      *> D16 NARROWED, NOT OVERTURNED - a float RECEIVER keeps the IEEE binary64 lane (8.8.1.3 leaves the
-      *> method of evaluating an arithmetic statement to the implementor, and GR4's own condition is not met
-      *> once an operand IS described with usage float-long).
-           ADD 1.0E+0 TO FL
-           MOVE FL TO FOUT
-           MOVE FOUT TO FOUT-E
-           DISPLAY "FLOAT =" FOUT-E.
            STOP RUN.

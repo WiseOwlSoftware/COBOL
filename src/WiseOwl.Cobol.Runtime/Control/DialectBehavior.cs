@@ -495,7 +495,9 @@ public enum DialectBehavior
     /// (§2023:13.18.28.4 GR1 the same), and items subject to different PRESENT WHEN clauses may overlap. COBOL-85 has no
     /// PRESENT WHEN clause, and "Within a given print line, the printable items must be defined in ascending column number
     /// order such that each printable item defined occupies a unique sequence of contiguous character positions"
-    /// (§1985:XIII.3.11.3 SR2). The consumer is <c>ReportSectionBinder.PresentWhenClausesOf</c>.</summary>
+    /// (§1985:XIII.3.11.3 SR2). An entry whose condition is false is omitted with its LINE clause and as an addend; the 1985 clause
+    /// causes "the SOURCE or VALUE clause to be ignored and spaces supplied" (§1985:XIII.3.13.4 GR1) and the line stays. The consumers are
+    /// <c>ReportPageGeometry.PresentWhenClausesOf</c> and <c>ReportEntryBinder</c>.</summary>
     GroupIndicateAsPresentWhen = 48,
     /// <summary>§2002:13.16.52.2 SR6 — "Data-name-2 shall be the name of a detail. It may be qualified by a report-name",
     /// with no restriction to the current report. §1985:XIII.3.19.3 SR2 requires a detail "described in the same report as
@@ -724,8 +726,8 @@ public enum DialectBehavior
     /// <c>OverrideResolver.DescribeSignatures</c> / <c>CheckSignatures</c>.</summary>
     MethodResolutionBySignatureMatch = 78,
     /// <summary>§2014:14.9.13.2 SR5c — an EXIT ... RAISING identifier-1 described with ACTIVE-CLASS must agree with the RAISING
-    /// phrase of the procedure division header on "the presence or absence of the FACTORY phrase" (§2023:14.9.14.3 SR5c and
-    /// §2023:14.9.18.3 SR4c the same). COBOL-2002 asks only that "the class of the object containing the EXIT statement or one
+    /// phrase of the procedure division header on "the presence or absence of the FACTORY phrase" (§2023:14.9.14.3 SR5c
+    /// the same; GOBACK's rule is <see cref="ActiveClassGobackRaisingAgreesOnFactory"/>). COBOL-2002 asks only that "the class of the object containing the EXIT statement or one
     /// of the superclasses of that class is specified in the RAISING phrase" (§2002:14.8.13.2 SR5c; GOBACK operates as the EXIT
     /// statement, §2002:14.8.17.3 GR1, GR3, GR4), and §2002:14.5.12.1.4 turns the FACTORY disagreement into EC-OO-EXCEPTION at run
     /// time, so below 2014 the statement is accepted and binds as that named raise. The consumer is
@@ -905,6 +907,17 @@ public enum DialectBehavior
     /// I-O status 34. The status 34 of the earlier editions (§2014:9.1.12.5 GR3) is of an attempt to write only, and §1985:IX.4.5.4 GR18 truncates a longer record, so there
     /// the READ is successful (VCR row 7.156). The consumer is <c>ReadEmitter.OdoRecordExceedsMaximum</c>.</summary>
     OdoRecordPastMaximumIsUnsuccessful = 103,
+    /// <summary>§2002:13.16.35.3 GR4a3 (§2023:13.18.37.4 the same) — after the page advance a saved NEXT GROUP integer forces, a body group of
+    /// relative lines "will be printed on the next line following the line number in the save location"; LINE-COUNTER is left alone.
+    /// §1985:XIII.3.10.8 GR3b moves "the saved next group integer into LINE-COUNTER" before the trial sum, so the page footing of a second page
+    /// advance reads it (VCR row 7.160). The consumer is <c>ReportGroupPresentation.PlaceAfterSavedNextGroup</c>.</summary>
+    RelativeGroupLeavesSavedNextGroupInPlace = 104,
+
+    /// <summary>§2023:14.9.18.3 SR4c: a GOBACK RAISING identifier-1 described with ACTIVE-CLASS must agree with the RAISING phrase of the
+    /// procedure division header on the presence or absence of the FACTORY phrase. COBOL-2014 asks that of EXIT alone
+    /// (<see cref="ActiveClassRaisingAgreesOnFactory"/>); its GOBACK rule names the class and its superclasses and not the FACTORY phrase
+    /// (§2014:14.9.17.2 SR4c), and the disagreement raises EC-OO-EXCEPTION at run time (§2014:14.6.12.1.4 item 1).</summary>
+    ActiveClassGobackRaisingAgreesOnFactory = 105,
 }
 
 /// <summary>
@@ -1153,8 +1166,8 @@ public static class DialectBehaviors
         new(DialectBehavior.GroupIndicateAsPresentWhen, "group-indicate-as-present-when", 2002,
             "7.104", "§2002:13.16.26.3 GR1", "§1985:XIII.3.11.3 SR2",
             "a GROUP INDICATE entry stands as a PRESENT WHEN clause, so it may share columns with another item of its "
-            + "line, only from COBOL-2002; COBOL-85 has no PRESENT WHEN and every printable item of a line occupies its "
-            + "own positions"),
+            + "line, and takes no line when it is not indicated, only from COBOL-2002; COBOL-85 has no PRESENT WHEN, every printable "
+            + "item of a line occupies its own positions, and an entry not indicated prints spaces on its line"),
         new(DialectBehavior.SumUponSameReport, "sum-upon-same-report", 2002,
             "7.105", "§2002:13.16.52.2 SR6", "§1985:XIII.3.19.3 SR2",
             "the UPON phrase may name a detail of another report only from COBOL-2002, where data-name-2 may be "
@@ -1285,7 +1298,7 @@ public static class DialectBehaviors
             + "conformance of its formal parameters (EC-OO-UNIVERSAL on a violation)"),
         new(DialectBehavior.ActiveClassRaisingAgreesOnFactory, "active-class-raising-agrees-on-factory", 2014,
             "7.135", "§2014:14.9.13.2 SR5c", "§2002:14.8.13.2 SR5c",
-            "an EXIT or GOBACK RAISING identifier-1 described with ACTIVE-CLASS must agree with the header's RAISING phrase on "
+            "an EXIT RAISING identifier-1 described with ACTIVE-CLASS must agree with the header's RAISING phrase on "
             + "the FACTORY phrase only from COBOL-2014; COBOL-2002 accepts the disagreement and the statement raises "
             + "EC-OO-EXCEPTION instead of the object"),
         new(DialectBehavior.SetIndexOutsideTableStored, "set-index-outside-table-stored", 2014,
@@ -1393,6 +1406,16 @@ public static class DialectBehaviors
             "7.156", "§2023:9.1.13.6 GR4b", "§1985:IX.4.5.4 GR18",
             "a READ of a record whose OCCURS DEPENDING ON count makes it longer than the file description allows is unsuccessful "
             + "with I-O status 34 only from COBOL-2023; before, it is successful"),
+        new(DialectBehavior.RelativeGroupLeavesSavedNextGroupInPlace, "relative-group-leaves-saved-next-group-in-place", 2002,
+            "7.160", "§2002:13.16.35.3 GR4 a", "§1985:XIII.3.10.8 GR3 b",
+            "a body group of relative lines is placed after the integer an absolute NEXT GROUP saved without that integer going into "
+            + "LINE-COUNTER only from COBOL-2002; at COBOL-85 the integer is moved into LINE-COUNTER first, where a USE BEFORE REPORTING "
+            + "procedure or a SOURCE clause of the page footing of a second page advance reads it"),
+        new(DialectBehavior.ActiveClassGobackRaisingAgreesOnFactory, "active-class-goback-raising-agrees-on-factory", 2023,
+            "7.161", "§2023:14.9.18.3 SR4c", "§2014:14.9.17.2 SR4c",
+            "a GOBACK RAISING identifier-1 described with ACTIVE-CLASS must agree with the header's RAISING phrase on the FACTORY "
+            + "phrase only from COBOL-2023; before, the disagreement is accepted and the statement raises EC-OO-EXCEPTION instead "
+            + "of the object"),
     ];
 
     static DialectBehaviors()

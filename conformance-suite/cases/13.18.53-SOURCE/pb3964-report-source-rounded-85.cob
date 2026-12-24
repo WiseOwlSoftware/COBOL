@@ -4,8 +4,8 @@
 *> source-format: free
 *> portable: unverified
 *>---
-      *> kb/Work PB3964 - ANSI X3.23-1985's SOURCE clause has no rounded phrase. ISO/IEC 1989:2002 Annex F.2 item 115
-      *> (post-ballot text v200112.txt line 44272): "SOURCE allows arithmetic expressions and functions and a ROUNDED
+      *> kb/Work PB3964 - ANSI X3.23-1985's SOURCE clause has no rounded phrase.
+      *> §2002:F.2 item 115: "SOURCE allows arithmetic expressions and functions and a ROUNDED
       *> phrase". SOURCE WN ROUNDED below writes the phrase over a bare identifier, so at --std 85 it is refused with
       *> COBOL0900 (construct report-source-rounded-2002, VCR row 7.45) and ONLY for the phrase: the operand is the
       *> identifier-1 the 1985 format has. The 2023 text, 13.18.53.2, ends the format with "[ rounded-phrase ]" and

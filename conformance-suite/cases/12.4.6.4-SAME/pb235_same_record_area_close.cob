@@ -6,6 +6,7 @@
       *> accept: [85, 2002, 2014]
       *> requires: [A.3-28]
       *> source-format: fixed
+      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB235SRA.

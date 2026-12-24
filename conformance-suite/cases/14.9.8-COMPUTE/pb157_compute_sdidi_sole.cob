@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> requires: [A.3-3]
       *> source-format: fixed
-      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB157SD.
@@ -23,10 +22,13 @@
        WORKING-STORAGE SECTION.
        01 W PIC 9V99 VALUE 2.25.
        01 X PIC 9V9.
+       01  X-E PIC 9.9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE X ROUNDED = W
-           DISPLAY "X1=" X
+           MOVE X TO X-E
+           DISPLAY "X1=" X-E
            COMPUTE X ROUNDED = 2.25
-           DISPLAY "X2=" X
+           MOVE X TO X-E
+           DISPLAY "X2=" X-E
            STOP RUN.

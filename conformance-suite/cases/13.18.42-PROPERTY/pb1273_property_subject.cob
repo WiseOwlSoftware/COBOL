@@ -4,7 +4,6 @@
 *>    2014-SR-13.18.42.2-6, 2014-SR-13.18.42.2-3, 2014-SR-13.18.42.2-5]
 *> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1273 — the PROPERTY clause's subject is the entry that carries it, and §2023:13.18.42.3's syntax
       *> rules admit exactly these shapes:
@@ -32,12 +31,18 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 A USAGE OBJECT REFERENCE PB1273PC.
+       01  N-E1 PIC X.
+       01  K-E1 PIC X.
        PROCEDURE DIVISION.
        MAIN.
            INVOKE PB1273PC "NEW" RETURNING A.
-           DISPLAY "N=" N OF A " K=" K OF A.
+           MOVE N OF A TO N-E1
+           MOVE K OF A TO K-E1
+           DISPLAY "N=" N-E1 " K=" K-E1.
            MOVE 3 TO N OF A.
-           DISPLAY "N=" N OF A " K=" K OF A.
+           MOVE N OF A TO N-E1
+           MOVE K OF A TO K-E1
+           DISPLAY "N=" N-E1 " K=" K-E1.
            INVOKE A "SHOW".
            STOP RUN.
        END PROGRAM PB1273PM.
@@ -63,10 +68,12 @@
        LOCAL-STORAGE SECTION.
        01 N2 PIC 9 VALUE 9.
 01  N2-E PIC X.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            MOVE N2 TO N2-E
-           DISPLAY "SHOW N=" N " N2=" N2-E.
+           MOVE N TO N-E
+           DISPLAY "SHOW N=" N-E " N2=" N2-E.
        END METHOD SHOW.
        END OBJECT.
        END CLASS PB1273PC.

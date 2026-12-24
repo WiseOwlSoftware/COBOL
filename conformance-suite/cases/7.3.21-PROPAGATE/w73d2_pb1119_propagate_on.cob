@@ -5,7 +5,7 @@
       *>    2014-GR-7.3.18.3-1, 2014-GR-7.3.18.3-2,
       *>    2014-GR-14.6.12.1.2-3]
       *> accept: [2002, 2014]
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> kb/Work PB1119 - >>PROPAGATE ON makes an unhandled FATAL

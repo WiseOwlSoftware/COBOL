@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: format_roundtrip_bit_2002
 *> rules: [2002-GR-13.16.22.3-5]
-*> accept: [2002]
+*> accept: [2002, 2014]
 *> constructs: [format-clause-2002]
+*> requires: [A.4.8]
 *> source-format: free
 *>---
 *> ISO/IEC 1989:2023 13.18.24.4 GR5 (ISO/IEC 1989:2002 13.16.22.3 GR5): "If BIT is specified, data items described with class boolean and usage bit

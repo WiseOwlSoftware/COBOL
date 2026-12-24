@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-7-T2_4
       *> rules: [2002-GR-7-T2.4]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:7 Table 2 row 4 (Compiler directing facility). An output

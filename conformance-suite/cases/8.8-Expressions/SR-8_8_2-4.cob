@@ -4,7 +4,6 @@
       *>    2014-SR-8.8.2-4]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.8.2 SR4 (Expressions). An output test: the program must
       *> translate and run at 2023 and DISPLAY exactly the lines its
@@ -17,11 +16,15 @@
        WORKING-STORAGE SECTION.
        01 B1 PIC 1(4) USAGE DISPLAY VALUE B"1100".
        01 R  PIC 1(4) USAGE DISPLAY.
+       01  R-E PIC X(4).
        PROCEDURE DIVISION.
            COMPUTE R = B1 B-XOR ALL B"1"
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            COMPUTE R = B1 B-OR ALL B"1"
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            COMPUTE R = ALL B"0" B-AND B1
-           DISPLAY R
+           MOVE R TO R-E
+           DISPLAY R-E
            STOP RUN.

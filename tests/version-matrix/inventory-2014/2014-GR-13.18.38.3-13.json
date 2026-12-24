@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#DependingCount",
  "test-ref": "conformance:cases/13.18.38@2014-OCCURS-clause/2014-GR-13_18_38_3-13; conformance:cases/13.18.38-OCCURS/GR-13_18_38_4-13; conformance:cases/13.16.36@2002-OCCURS-CLAUSE/2002-GR-13_16_36_3-13; conformance:cases/13.16.36@2002-OCCURS-CLAUSE/2002-GR-13_16_36_3-13-2",
- "notes": "§2014:13.18.38.3 GR13. In range, below and above, and the page-fit trial sum (GR-13_18_38_4-13, 2002-GR-13_16_36_3-13 and -13-2, to be widened); data-name-1 changed by the USE BEFORE REPORTING declarative is the value used (placed case prints one repetition, not three)."
+ "notes": "§2014:13.18.38.3 GR13. In range, below and above, and the page-fit trial sum (GR-13_18_38_4-13, 2002-GR-13_16_36_3-13 and -13-2); data-name-1 changed by the USE BEFORE REPORTING declarative is the value used (placed case prints one repetition, not three)."
 }

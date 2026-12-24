@@ -149,7 +149,7 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
         if (_cache.Decode(hit.Origin.Path, hit.Record, report: true) is not { } decoded) return;
         foreach (var dm in decoded.Methods)
         {
-            var m = MethodOf(symbol, dm, hit.Crossings[dm.Record], what);
+            var m = MethodOf(symbol, dm, what);
             if (!(dm.Record.IsFactory ? symbol.TryAddFactoryMethod(m) : symbol.TryAddMethod(m)))
                 _cache.Edition.Error(DiagnosticCatalog.RepositoryEntryMalformed,
                     $"{hit.Origin.Path}: the class \"{hit.Record.ExternalizedName}\" records two {(dm.Record.IsFactory ? "factory " : "")}methods "
@@ -178,7 +178,7 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
         if (_cache.Decode(hit.Origin.Path, hit.Record, report: true) is not { } decoded) return;
         foreach (var dm in decoded.Methods)
         {
-            var proto = MethodOf(owner: null, dm, hit.Crossings[dm.Record], what);
+            var proto = MethodOf(owner: null, dm, what);
             if (!symbol.TryAddPrototype(proto))
                 _cache.Edition.Error(DiagnosticCatalog.RepositoryEntryMalformed,
                     $"{hit.Origin.Path}: the interface \"{hit.Record.ExternalizedName}\" records two methods externalized "
@@ -189,9 +189,8 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
     /// <summary>One recorded method as a symbol of the importing group (§2023:10.1): its signature is the decoded forest's, exactly the
     /// shape <c>OoStandardClasses</c> gives the standard class's methods, so every consumer that reads a method's signature —
     /// override conformance, the activation descriptions, the universal dispatch — reads it as it reads a method written in COBOL.
-    /// An accessor is rostered under the pinned name its record carries (§2023:11.7.4 GR1a); its externalized name is its property's.
-    /// Its boundary items take the storage forms the assembly's own signature has (<paramref name="crossing"/>).</summary>
-    private OoMethodSymbol MethodOf(OoClassSymbol? owner, DecodedMethod dm, MethodCrossing crossing, string what)
+    /// An accessor is rostered under the pinned name its record carries (§2023:11.7.4 GR1a); its externalized name is its property's.</summary>
+    private OoMethodSymbol MethodOf(OoClassSymbol? owner, DecodedMethod dm, string what)
     {
         var r = dm.Record;
         char accessor = RepositoryVocabulary.AccessorMark(r.Accessor);
@@ -205,21 +204,21 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
         foreach (var f in dm.Formals)
             binding.Formals.Add(new OoFormal(f.Item, f.Position, binding.FormalName(f.Item, f.Position), f.Optional, f.ByValue, f.CarrierResident));
         m.Binding = binding;
-        Passes.StorageFormPass.ClassifyImportedMethod(m, crossing);
+        Passes.StorageFormPass.ClassifyImportedMethod(m);
         foreach (var raised in r.Raising)
         {
             var kind = RepositoryVocabulary.FromPersisted(raised.Kind);
             switch (kind)
             {
                 case RaisingTargetKind.ExceptionName:
-                    m.Raising.Add(new RaisingTarget(RaisingTargetKind.ExceptionName, raised.Identity, Factory: false));
+                    m.Raising.Add(RaisingTarget.OfException(raised.Identity));
                     break;
                 case RaisingTargetKind.ObjectClass:
-                    if (_cache.Table.Names.ImportClass(raised.Identity) is { } cls) m.Raising.Add(new RaisingTarget(RaisingTargetKind.ObjectClass, cls.Name, raised.Factory));
+                    if (_cache.Table.Names.ImportClass(raised.Identity) is { } cls) m.Raising.Add(RaisingTarget.Of(cls, raised.Factory));
                     else _cache.Unanswered($"{what} RAISING", isInterface: false, raised.Identity);
                     break;
                 case RaisingTargetKind.Interface:
-                    if (_cache.Table.Names.ImportInterface(raised.Identity) is { } iface) m.Raising.Add(new RaisingTarget(RaisingTargetKind.Interface, iface.Name, Factory: false));
+                    if (_cache.Table.Names.ImportInterface(raised.Identity) is { } iface) m.Raising.Add(RaisingTarget.Of(iface));
                     else _cache.Unanswered($"{what} RAISING", isInterface: true, raised.Identity);
                     break;
                 default:

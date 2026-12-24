@@ -1,11 +1,12 @@
       *>--- conformance-case
       *> id: SR-13_16_3-10
-      *> rules: [SR-13.16.3-10]
-      *> accept: {from: 2023}
+      *> rules: [SR-13.16.3-10, 2014-SR-13.16.2-10]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
+      *> The rule is §2014:13.16.2 SR10 at 2014.
       *> §2023:13.16.3 SR10 (Data description entry). An output test:
-      *> the program must translate and run at 2023 and DISPLAY exactly
+      *> the program must translate and run at 2014 and DISPLAY exactly
       *> the lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the 2023 hand audit of the WEAK drafts
       *> (checked against the 2023 text, §2023:14.9.39.4 GR2b) by

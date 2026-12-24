@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#RowArityRefused",
  "test-ref": "conformance:cases/15.75-RANDOM-function/FMT-15_75_2; conformance:cases/A.2.35@1985-RANDOM-FUNCTION/1989-FMT-A_2_35_2",
- "notes": "§2014:15.70.1 general format of RANDOM, read on the printed 2014 page; same diagram as the 2023 text and the 2002 twin. Arms by suite case: no list, empty parentheses and one argument: each COMPUTE would stop compiling [FMT-15_75_2]; two arguments refused; widen its record to 2014 [1989-FMT-A_2_35_2]."
+ "notes": "§2014:15.70.1 general format of RANDOM, read on the printed 2014 page; same diagram as the 2023 text and the 2002 twin. Arms by suite case: no list, empty parentheses and one argument: each COMPUTE would stop compiling [FMT-15_75_2]; two arguments refused."
 }

@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb829_identification_header_optional
-*> rules: [FMT-11.2.1, 2002-FMT-11.1.1]
-*> accept: [2002]
+*> rules: [FMT-11.2.1, 2002-FMT-11.1.1,
+*>    2014-FMT-11.2.1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
        PROGRAM-ID. PB829IH.

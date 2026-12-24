@@ -3,6 +3,6 @@
  "rule-digest": "c6b1194f890e",
  "verdict": "CONFORMS",
  "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.4-1; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.BindLengthFold",
- "test-ref": "conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/dynamic_length_item; conformance:cases/14.9.20-INITIALIZE/initialize_dynamic_length; conformance:cases/13.18.19-DYNAMIC-LENGTH/dynamic_length_limit",
- "notes": "§2014:A.4.4 item 1. Claimed: the content and length lines of a dynamic-length item, its INITIALIZE and its LIMIT. DYNAMIC LENGTH STRUCTURE and the national byte length (6 for three characters, §2014:15.46.3 RV6) are probe only (drafts/own-019/dynstruct.cob, dynnat2.cob)."
+ "test-ref": "conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/dynamic_length_item; conformance:cases/14.9.20-INITIALIZE/initialize_dynamic_length; conformance:cases/13.18.19-DYNAMIC-LENGTH/dynamic_length_limit; conformance:cases/15.50-LENGTH/suite14_dynamic_length_national_item; conformance:cases/12.3.7-SPECIAL-NAMES/pb829_dynamic_length_structure",
+ "notes": "§2014:A.4.4 item 1. Claimed: the content and length lines of a dynamic-length item, its INITIALIZE and its LIMIT. DYNAMIC LENGTH STRUCTURE and the national byte length (6 for three characters, §2014:15.46.3 RV6) are suite14_dynamic_length_national_item, pb829_dynamic_length_structure."
 }

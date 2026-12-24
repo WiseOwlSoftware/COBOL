@@ -2,7 +2,7 @@
       *> id: g85_f18_03-use-85
       *> rules: [1985-GR-VII.3.8.4-8, 1985-GR-VII.3.8.4-9,
       *>    1985-GR-VII.3.8.4-11, 1985-GR-VII.4.5.4-10]
-      *> accept: [85, 2002]
+      *> accept: [85, 2002, 2014]
       *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---

@@ -76,7 +76,7 @@ internal static class OptionsBinder
         if (c.floatDecimalClause() is { } fdc)
             return DeclineFloatDecimal(m, fdc, edition);
         if (c.intermediateRoundingClause()?.intermediateRoundingMode() is { } ir)
-            return m with { IntermediateRounding = RoundingModes.MapIntermediate(ir) };
+            return m with { WrittenIntermediateRounding = RoundingModes.MapIntermediate(ir) };
         if (c.optionsInitializeClause() is { } init)
             return m with { Initialize = InitializeOf(init, edition, constants) };
         return m;

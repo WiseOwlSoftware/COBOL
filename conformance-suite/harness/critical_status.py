@@ -27,7 +27,9 @@ one of these, inside that procedure or one it chains into, at a depth of at leas
 Anything else is `continues`: no USE procedure applies (the status is followed by anything but its file's `use`), the procedure
 selected is not executed, it returns (falls off its end, EXIT PROGRAM: a `leave` to d or less), another I-O statement runs at d
 or less, STOP RUN begins or the run unit ends outside it. A critical status inside a USE procedure is an obligation of its own,
-judged the same way at its own depth. A test that sets no critical status is `none`; a run that never reached the run unit's end
+judged the same way at its own depth. The status '9B' opens none: WiseOwl tells it when an exception condition raised while an operand
+of the statement was evaluated ended the statement before it began (§2023:9.1.13.11 GR1; docs/CONFORMANCE.md D-IO-EVALUATED-CONDITION),
+so what the run unit does next is that condition's rules', not an implementor's action after an I-O status. A test that sets no critical status is `none`; a run that never reached the run unit's end
 is `unrun` and no verdict.
 
 THE RECORD, `wiseowl/status-reads/<edition>/<test id>.json`, one file per test (config.py, ONE FILE PER TEST): `{"inputs":
@@ -90,7 +92,8 @@ def classify(events: list[tuple[str, ...]]) -> tuple[str, str]:
             _, file, told, flag, depth = event
             if top is not None and int(depth) <= top[2]:
                 return CONTINUES, f"{top[0]}, then the run unit does another input-output statement ({told} on {_name(file)})"
-            if flag == "1":
+            # '9B' is told for an operand's exception condition, whose own rules say what the run unit does next.
+            if flag == "1" and told != "9B":
                 pending.append([f"{told} on {_name(file)}", file, int(depth), "enter"])
         elif top is None:
             if kind == "end":

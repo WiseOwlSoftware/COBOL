@@ -2,9 +2,9 @@
       *> id: 2014-GR-12_4_4_11_3-3
       *> rules: [2014-GR-12.4.4.11.3-3, 2014-GR-9.1.7.3-p4]
       *> accept: [2014]
+      *> portable: unverified
       *> requires: [A.3-40]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:12.4.4.11.3 GR3 (RECORD KEY clause). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the

@@ -1,0 +1,564 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice e-03 of the 2014 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "e-03",
+ "edition": 2014,
+ "asked": {
+  "slice": "e-03",
+  "ids": [
+   "2014-GR-12.3.6.3-7",
+   "2014-GR-14.7.4-L3.4",
+   "2014-GR-14.9.24.3-7",
+   "2014-GR-8.5.1-p1",
+   "2014-GR-8.5.2-T3.8",
+   "2014-GR-8.5.2.10-2",
+   "2014-SR-7.3.7.3.2-1",
+   "2014-SR-13.18.22.2-1",
+   "2014-SR-13.18.54.2-4",
+   "2014-SR-13.18.60.2-5"
+  ],
+  "flags": {}
+ },
+ "read": {
+  "slice": "e-03",
+  "cases": [
+   {
+    "rule-id": "2014-GR-12.3.6.3-7",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-12.2.6.3-7"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "12.3.6.3 SPECIAL-NAMES paragraph",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014 names ISO/IEC 10646 without part or year and says 'specified' for 'defined'; the coded character set and collating sequence each operand of the ALPHABET clause gives are the same.",
+    "citations": [
+     {
+      "cite": "§2014:12.3.6.3 GR7",
+      "quote": "The ALPHABET clause provides a means of relating a name to a",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:12.2.6.3 GR7",
+      "quote": "The ALPHABET clause provides a means of relating a name to a",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2014-GR-14.7.4-L3.4",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-14.6.4-L3.3"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.7.4 Common phrases and features for statements",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "'further from zero than permitted for' the resultant item is 'the absolute value exceeds the largest value that may be contained in' it, for every usage 2002 has; the exception condition is the same.",
+    "citations": [
+     {
+      "cite": "§2014:14.7.4 GRL3.4",
+      "quote": "if the result of the arithmetic statement is a value further from",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.6.4 GRL3.3",
+      "quote": "if the absolute value of the result of an arithmetic statement exceeds",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2014-GR-14.9.24.3-7",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-14.8.24.3-5"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "14.9.24.3 MOVE statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "The rule and Table 18 are the same; only the note differs, which calls a move of QUOTE to a numeric item obsolete where 2002 calls it archaic, and both keep it.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.24.3 GR7",
+      "quote": "Alphanumeric, boolean, national, and numeric literals belong to the categories alphanumeric, boolean",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.24.3 GR5",
+      "quote": "Alphanumeric, boolean, national, and numeric literals belong to the categories alphanumeric, boolean",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2014-GR-8.5.1-p1",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-8.5.1-p1"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "8.5.1 Data description and representation",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014 excepts representations another standard defines, those of the standard floating-point usages, which 2002 does not have, from what the implementor specifies.",
+    "citations": [
+     {
+      "cite": "§2014:8.5.1 p1",
+      "quote": "To make data as computer-independent as possible, the characteristics or properties of",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.5.1 p1",
+      "quote": "To make data as computer-independent as possible, the characteristics or properties of",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2014-GR-8.5.2-T3.8",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-8.5.2-T3.8"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "8.5.2 Data description and representation",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014 adds the category function-pointer, which 2002 does not have, to the class pointer; data-pointer and program-pointer stay in it.",
+    "citations": [
+     {
+      "cite": "§2014:8.5.2 Table 3 row 8",
+      "quote": "Pointer | Data-pointer<br>Function-pointer<br>Program-pointer",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.5.2 Table 3 row 8",
+      "quote": "Pointer | Data-pointer<br>Program-pointer",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2014-GR-8.5.2.10-2",
+    "to": [],
+    "counterpart-2002": [
+     "2002-GR-8.5.2.9-2"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "8.5.2.10 Class and category of data items and literals",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014 adds the five standard floating-point usages, which 2002 does not have, to the list; an item of each usage 2002 lists is numeric under both.",
+    "citations": [
+     {
+      "cite": "§2014:8.5.2.10 GR2",
+      "quote": "An elementary data item described with one of the following usages: binary-char",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.5.2.9 GR2",
+      "quote": "An elementary data item described with one of the following usages: binary-char",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2014-SR-7.3.7.3.2-1",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-7.2.7.3.2-1"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "7.3.7.3.2 Defined condition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "'compiler-directive word' for 'compiler-directive reserved word', the words listed in 8.12 in both texts; 2014 adds FLAG-02 and MOVE-TO-SAME-NAME, the words of a directive 2002 does not have, and drops none.",
+    "citations": [
+     {
+      "cite": "§2014:7.3.7.3.2 SR1",
+      "quote": "Compilation-variable-name-1 shall not be the same as a compiler-directive word",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:7.2.7.3.2 SR1",
+      "quote": "Compilation-variable-name-1 shall not be the same as a compiler-directive reserved word",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2014-SR-13.18.22.2-1",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-13.16.20.2-1"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "13.18.22.2 EXTERNAL clause",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "'level 1 data description entries' for 'record description entries', which in the working-storage section are the entries that begin with level-number 1.",
+    "citations": [
+     {
+      "cite": "§2014:13.18.22.2 SR1",
+      "quote": "The EXTERNAL clause may be specified only in file description entries or",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.20.2 SR1",
+      "quote": "The EXTERNAL clause may be specified only in file description entries or",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2014-SR-13.18.54.2-4",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-13.16.52.2-3"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "13.18.54.2 SUM clause",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "2014 drops the sentence that data-name-1 may be qualified, which its general rules for a data-name give, and says 'reference a repeating item' for 'be a repeating item'; the six requirements are the same.",
+    "citations": [
+     {
+      "cite": "§2014:13.18.54.2 SR4",
+      "quote": "Data-name-1 shall be the name of a numeric data item in the",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.52.2 SR3",
+      "quote": "Data-name-1 shall be the name of a numeric data item in the",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2014-SR-13.18.60.2-5",
+    "to": [],
+    "counterpart-2002": [
+     "2002-SR-13.16.58.2-4"
+    ],
+    "verdict": "SAME",
+    "clause-2014": "13.18.60.2 USAGE clause",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "reason": "'An elementary data item with usage bit' covers what 2002 spells out: an item whose own USAGE clause, or that of a group above it, says BIT.",
+    "citations": [
+     {
+      "cite": "§2014:13.18.60.2 SR5",
+      "quote": "An elementary data item with usage bit shall be specified only with",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.58.2 SR4",
+      "quote": "An elementary data item whose declaration contains, or an elementary data item",
+      "check": "OK"
+     }
+    ]
+   }
+  ]
+ },
+ "refute": {
+  "slice": "e-03",
+  "cases": [
+   {
+    "rule-id": "2014-GR-12.3.6.3-7",
+    "verdict": "UPHELD",
+    "reason": "Compared the two rules and table 7 row by row: every operand has the same marks, and the second heading in 2002 is only the page break. The other changes are 'specified' for 'defined' and the part and year of ISO/IEC 10646.",
+    "citations": [
+     {
+      "cite": "§2014:12.3.6.3 GR7",
+      "quote": "The ALPHABET clause provides a means of relating a name to a",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:12.2.6.3 GR7",
+      "quote": "The ALPHABET clause provides a means of relating a name to a",
+      "check": "OK"
+     }
+    ],
+    "class": "spelling",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-14.7.4-L3.4",
+    "verdict": "DOUBTFUL",
+    "reason": "The two tests are the same where the range is symmetric or starts at zero, but not for a signed binary item whose implementor lets it hold -128 (the clause on usage allows a range wider than the minimum): a result of -128 has an absolute value above 127, the largest value the item holds, so 2002's words set EC-SIZE-TRUNCATION, while -128 is no further from zero than permitted and 2014 sets nothing. The read's 'for every usage 2002 has' is therefore too wide. 'Largest value' may also be read as largest in magnitude, and any test off that one boundary value serves both.",
+    "citations": [
+     {
+      "cite": "§2014:14.7.4 GRL3.4",
+      "quote": "if the result of the arithmetic statement is a value further from",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.6.4 GRL3.3",
+      "quote": "if the absolute value of the result of an arithmetic statement exceeds",
+      "check": "OK"
+     }
+    ],
+    "class": "reworded",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-14.9.24.3-7",
+    "verdict": "UPHELD",
+    "reason": "The rule and every cell of table 18 are the same; only the note differs, and it changes the status of a move of QUOTE to a numeric item, not its result.",
+    "citations": [
+     {
+      "cite": "§2014:14.9.24.3 GR7",
+      "quote": "Alphanumeric, boolean, national, and numeric literals belong to the categories alphanumeric, boolean",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.24.3 GR5",
+      "quote": "Alphanumeric, boolean, national, and numeric literals belong to the categories alphanumeric, boolean",
+      "check": "OK"
+     }
+    ],
+    "class": "same-words",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-8.5.1-p1",
+    "verdict": "UPHELD",
+    "reason": "The exception reaches only representations another standard defines, those of the usages 2002 lacks; the implementor's duty for the rest is the same.",
+    "citations": [
+     {
+      "cite": "§2014:8.5.1 p1",
+      "quote": "To make data as computer-independent as possible, the characteristics or properties of",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.5.1 p1",
+      "quote": "To make data as computer-independent as possible, the characteristics or properties of",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-8.5.2-T3.8",
+    "verdict": "UPHELD",
+    "reason": "Function-pointer, which 2002 lacks, joins the row; the two categories of 2002 stay in class pointer.",
+    "citations": [
+     {
+      "cite": "§2014:8.5.2 p4",
+      "quote": "as shown in Table 3, Class and category relationships for elementary data items",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.5.2 p4",
+      "quote": "as shown in Table 3, Class and category relationships for elementary data items",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-GR-8.5.2.10-2",
+    "verdict": "UPHELD",
+    "reason": "The seven usages of 2002 are all in the list of 2014, which adds five that 2002 lacks.",
+    "citations": [
+     {
+      "cite": "§2014:8.5.2.10 GR2",
+      "quote": "An elementary data item described with one of the following usages: binary-char",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.5.2.9 GR2",
+      "quote": "An elementary data item described with one of the following usages: binary-char",
+      "check": "OK"
+     }
+    ],
+    "class": "additive",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-7.3.7.3.2-1",
+    "verdict": "OVERTURNED",
+    "reason": "The rule prohibits a set of words, and the set of 8.12 grew: 2014 adds FLAG-02, MOVE-TO-SAME-NAME and the 11 new exception-names (EC-FUNCTION and others). A defined condition on a compilation variable named FLAG-02 is legal in 2002 and refused by 2014. That is a new restriction on something 2002 allows, the ground on which the reads of 8.3.1.1 SR1 and 12.3.7.2 SR13 are DIFFERENT. The read names the two words and draws no consequence, and omits the exception-names.",
+    "citations": [
+     {
+      "cite": "§2014:7.3.7.3.2 SR1",
+      "quote": "Compilation-variable-name-1 shall not be the same as a compiler-directive word",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:7.2.7.3.2 SR1",
+      "quote": "Compilation-variable-name-1 shall not be the same as a compiler-directive reserved word",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.12",
+      "quote": "The following words are reserved in compiler directives",
+      "check": "OK"
+     },
+     {
+      "cite": "§2014:8.12",
+      "quote": "are reserved in the context of compiler directives",
+      "check": "OK"
+     },
+     {
+      "cite": "§2014:E.3",
+      "quote": "A compiler directive, FLAG-02, has been added that causes compiler flagging of language elements",
+      "check": "OK"
+     }
+    ],
+    "class": "changed-cited-clause",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-13.18.22.2-1",
+    "verdict": "OVERTURNED",
+    "reason": "A record description entry is not the level 1 entry alone: 2002's 13.10 makes it the whole set of data description entries of the record, so 2002's words admit EXTERNAL on a subordinate entry, and 2014 admits it at level 1 only. Annex E.2 item 12 lists exactly this as a restriction 2014 introduces. A program with EXTERNAL on a subordinate item satisfies the 2002 rule and breaks the 2014 rule.",
+    "citations": [
+     {
+      "cite": "§2014:13.18.22.2 SR1",
+      "quote": "The EXTERNAL clause may be specified only in file description entries or",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.20.2 SR1",
+      "quote": "The EXTERNAL clause may be specified only in file description entries or",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.10",
+      "quote": "A record description entry consists of a set of data description entries, the first of which shall have level-number 1",
+      "check": "OK"
+     },
+     {
+      "cite": "§2014:E.2",
+      "quote": "restrict its use in working-storage to record description declared at level 1",
+      "check": "OK"
+     }
+    ],
+    "class": "new-restriction",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-13.18.54.2-4",
+    "verdict": "UPHELD",
+    "reason": "The six lettered requirements are the same but for 'reference'. Dropping 'It may be qualified' takes nothing away: 8.4.1.1 lets any data-name be qualified, even without need, and 2014 prohibits it here nowhere.",
+    "citations": [
+     {
+      "cite": "§2014:13.18.54.2 SR4",
+      "quote": "Data-name-1 shall be the name of a numeric data item in the",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.52.2 SR3",
+      "quote": "Data-name-1 shall be the name of a numeric data item in the",
+      "check": "OK"
+     }
+    ],
+    "class": "reworded",
+    "probe": null
+   },
+   {
+    "rule-id": "2014-SR-13.18.60.2-5",
+    "verdict": "UPHELD",
+    "reason": "Usage bit comes from the item's own USAGE clause or from that of a group above it, the two cases 2002 spells out. The third source, GROUP-USAGE BIT, already requires class and category boolean of every subordinate item in 2002 (13.16.27 SR2), so no program changes its outcome.",
+    "citations": [
+     {
+      "cite": "§2014:13.18.60.2 SR5",
+      "quote": "An elementary data item with usage bit shall be specified only with",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.58.2 SR4",
+      "quote": "An elementary data item whose declaration contains, or an elementary data item",
+      "check": "OK"
+     }
+    ],
+    "class": "reworded",
+    "probe": null
+   }
+  ],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "402e6dd0c29842a0accc605bfc5793a1cff42b355722f85e1a772011a29fe49f",
+  "read": "60ea41305dab239355b00367e806929991a7a0cbaabad8179b89b7b303c7bf55",
+  "refute": "3906decae57fdf204df153715d3c7699fe30366bb20336b9902729f820b00888"
+ }
+}

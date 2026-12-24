@@ -59,6 +59,22 @@ the program is activated by name from the run unit's application directory, and 
 call is checked again when it is activated, if EC-PROGRAM-ARG-MISMATCH checking is enabled in both programs (ISO
 14.9.4.4 general rule 3 d)): a callee rebuilt with another signature after its caller was compiled is found then.
 
+All the assemblies of a run unit are built by one release of the compiler. An assembly built by a release that passes
+arguments another way is refused at run time with a message that names the assembly and both versions: when a CALL or
+a function reference activates a unit in it, and, for an assembly your program takes a class or an interface from,
+before the program's first statement. Recompile the assembly.
+
+The run unit's assemblies are found in the application directory, and that is the same directory for every form of application: one
+started with `dotnet CALLER.dll`, a .NET application that references `CALLER.dll`, and a single-file executable. Put the assembly there and both its programs and its
+classes are available. The application need not have been built with it.
+
+A program can run without an assembly it takes a class from. It runs until a statement needs a method or a new object of
+the class, or of a class that inherits from it; that statement raises EC-OO-METHOD, which a USE procedure can handle when checking
+for it is on. With checking off, the run unit ends at the statement with a message that names the assembly, and so it does at a
+SET statement that names the class, which has no exception condition for it. An assembly that is
+there but is damaged is reported before the first statement of the program that uses it, or as EC-PROGRAM-NOT-FOUND at the CALL
+of that program.
+
 A specifier that names a definition that follows the REPOSITORY paragraph in the same compilation group is not
 satisfied by it (ISO 12.3.8.3 syntax rule 14: "specified previously"); write a program prototype definition of it
 ahead of every other unit, or compile it apart.

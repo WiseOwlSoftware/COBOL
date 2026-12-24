@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 14.6.5-Results-of-runtime-element-execution", "cause": "gnucobol-nonconformance", "citation": "§2023:14.2.3 GR9", "defects": ["PB8620"]}

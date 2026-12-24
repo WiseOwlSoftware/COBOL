@@ -39,7 +39,7 @@ internal sealed class SetBinder(BinderContext ctx, StatementBinder host)
     /// <summary>⛔ THE ONE CLASSIFIER OF A `SET … TO` SENDER: a data reference, a
     /// function-identifier, an inline method invocation, or none of them — read once, so every format asks its own
     /// syntax rule of the same <see cref="SetSender"/>.</summary>
-    private readonly SetSenders _senders = new(host);
+    private readonly SetSenders _senders = new(ctx, host);
 
     // ⛔ ONE BINDER PER SET FORMAT FAMILY (DESIGN-architecture-review §8.3): this type selects the
     // format and each family's binder binds it. SetBinderFamilyDriftTests keeps the dispatch the only thing bound here.
@@ -208,7 +208,11 @@ internal sealed class SetBinder(BinderContext ctx, StatementBinder host)
         // positions) — a data reference, a function-identifier or an inline method invocation; null of all three
         // for a literal or an expression, which each format's own syntax rule then refuses.
         var sender = _senders.Classify(amount);
-        if (SetSenders.IsRefused(sender)) return BoundRejected.Reported(ctx.Edition);
+        if (SetSenders.IsRefused(sender))
+        {
+            if (sender.Syntax is Core.FunctionCallContext or Core.InlineMethodInvocationContext) Index.ScreenReceiversOfRefusedIdentifier(recvs, kinds, sender, amount);
+            return BoundRejected.Reported(ctx.Edition);
+        }
         // ⛔ SelectForTo, not Select: the receiving list decides, EXCEPT against Format 1's `identifier-1`
         // catch-all brace, where a sender of class object or of category data-/program-/function-pointer is
         // admissible in no Format-1 sending position (§2023:8.8.1.1 / §2023:14.9.39.3 SR2) and names exactly one other

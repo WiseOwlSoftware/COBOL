@@ -37,6 +37,10 @@ public sealed class OoMethodBinding
     /// value delivers it, §2023:14.9.23.4 GR8), or null for a void method.</summary>
     public DataItem? Returning { get; set; }
 
+    /// <summary>Whether the header binding refused an item the USING or RETURNING phrase names, with its report. The signature lacks that item
+    /// then, and a comparison of the method's parameters or returning item with another's has no answer.</summary>
+    public bool HeaderItemRefused { get; set; }
+
     /// <summary>The items the signature describes: each formal parameter's, then the RETURNING item's when there is one.</summary>
     public IEnumerable<DataItem> SignatureItems =>
         Returning is { } returning ? Formals.Select(formal => formal.Item).Append(returning) : Formals.Select(formal => formal.Item);
@@ -52,11 +56,6 @@ public sealed class OoMethodBinding
     /// <summary>The §2023:9.3.6 description of the <see cref="Returning"/> item, written with <see cref="FormalDescriptions"/>; null
     /// when the method has none, the item has no crossing form, or the method is not described.</summary>
     public WiseOwl.Cobol.Runtime.ActivationDescription? ReturningDescription { get; set; }
-
-    /// <summary>The classes and interfaces of the method's PROCEDURE DIVISION header RAISING phrase, resolved (ISO §2023:14.6.13.1.5
-    /// items 1 and 3; <see cref="RaisingObject"/>), written at the end of the bind for a method of one of the group's class units;
-    /// empty otherwise.</summary>
-    public IReadOnlyList<RaisingObject> RaisingObjects { get; set; } = [];
 
     /// <summary>The method's LINKAGE roots (ALL of them — formals, the RETURNING item, and any unattached
     /// entry): each becomes a capturable C# LOCAL of the emitted method.</summary>

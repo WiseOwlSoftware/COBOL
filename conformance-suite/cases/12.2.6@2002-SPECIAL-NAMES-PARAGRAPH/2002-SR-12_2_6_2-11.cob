@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-12_2_6_2-11
       *> rules: [2002-SR-12.2.6.2-11]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:12.2.6.2 SR11 (SPECIAL-NAMES paragraph). An output test:

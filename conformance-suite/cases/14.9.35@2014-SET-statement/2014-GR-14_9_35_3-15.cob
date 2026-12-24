@@ -3,7 +3,6 @@
       *> rules: [2014-GR-14.9.35.3-15]
       *> accept: [2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:14.9.35.3 GR15 (SET statement). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
@@ -32,11 +31,14 @@
        WORKING-STORAGE SECTION.
        01 FP USAGE FUNCTION-POINTER TO NEXTN.
        01 R PIC 9.
+       01  R-E PIC X.
        PROCEDURE DIVISION.
            MOVE NEXTN TO R
-           DISPLAY "R=" R
+           MOVE R TO R-E
+           DISPLAY "R=" R-E
            SET FP TO ADDRESS OF FUNCTION NEXTN
            MOVE NEXTN TO R
-           DISPLAY "R=" R
+           MOVE R TO R-E
+           DISPLAY "R=" R-E
            STOP RUN.
        END PROGRAM GR15ST.

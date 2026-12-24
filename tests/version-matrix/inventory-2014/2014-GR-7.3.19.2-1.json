@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineConverter.cs#FormatSegments; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter",
  "test-ref": "conformance:cases/7.2.18@2002-SOURCE-FORMAT-DIRECTIVE/2002-GR-7_2_18_2-1; conformance:cases/7.3.24-SOURCE-FORMAT/GR-7_3_24_3-1; conformance:cases/6.5-Logical-conversion/pb1067_library_text_source_format",
- "notes": "Arms: FREE and FIXED each hold until the next directive (column-1 and sequence-numbered lines fail otherwise), in source text and in library text (pb1067). Widen the three headers to 2014."
+ "notes": "Arms: FREE and FIXED each hold until the next directive (column-1 and sequence-numbered lines fail otherwise), in source text and in library text (pb1067)."
 }

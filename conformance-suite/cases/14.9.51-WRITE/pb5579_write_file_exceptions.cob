@@ -5,9 +5,9 @@
 *>    DOC-A.4.13-2, 2014-GR-14.9.47.3-26, 2014-GR-14.9.47.3-30,
 *>    2014-SR-14.9.47.2-7, 2014-GR-14.9.47.3-15]
 *> accept: {from: 2014}
+*> portable: unverified
 *> requires: [A.3-43, A.4.13]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB5579 - the exception paths of WRITE FILE file-name-1 FROM { identifier-1 | literal-1 } (I11): the operand IS the
 *> implicit record (§2023:14.9.51.4 GR8), so its own length decides the status.

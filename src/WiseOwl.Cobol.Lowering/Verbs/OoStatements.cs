@@ -172,6 +172,14 @@ internal sealed partial class OoEmitter
         if (inv.ReturningSource is { IsAnyLength: true, Pic: { } anyRetPic })
             argList.Add(inv.Returning is { } anyRecv ? ReceiverLength(b, tree, anyRecv) : b.Constant(Int, Math.Max(1, anyRetPic.Length)));
 
+        // How much of the result is in use, asked when the result does not tell it (§2023:14.6.5, §2023:13.18.38.4 GR8 a).
+        var length = U.Call.AskLength(inv.Returning);
+        if (OoSignatureNodes.TakesResultLength(presented))
+            argList.Add(length is null ? NoQuestion(b) : b.Load(b.LocalAt(length.Asked)));
+        else if (length is not null)
+            throw new InvalidOperationException($"OoEmitter: the result of '{m.Name}' leaves its count behind, and the method cannot be asked for it");
+        if (length is not null) body.Add(length.Declaration);
+
         if (presented.TakesInvocation) argList.Add(answered is not null ? b.Load(b.LocalAt(answered)) : Invocation());
 
         var call = InvokeCall(b, tree, inv, presented, argList.ToImmutable());
@@ -181,6 +189,7 @@ internal sealed partial class OoEmitter
             // stores — its carrier was a view over it).
             var result = b.NewLocal(NameStems.InvokeResult.At(id), call.Type);
             body.Add(b.Commented(b.LocalDecl(result, call), "INVOKE (§2023:14.9.23.4; null receiver → EC-OO-NULL, GR5)"));
+            if (length is not null) body.Add(length.Received);
             body.AddRange(U.Call.ElementReturned());
             if (inv.ReturningVia is { } via)
             {
@@ -254,6 +263,9 @@ internal sealed partial class OoEmitter
         return MethodRefOf(ClassNamed(inv.OwnerClrName ?? throw new InvalidOperationException($"OoEmitter: the INVOKE of '{m.Name}' names no owning class")), name, m);
     }
 
+    /// <summary>The result-length argument of a call that asks nothing.</summary>
+    private static EmitExpr NoQuestion(EmitBuilder b) => b.Constant(new NullableType(RuntimeRefs.Types.ResultLength), null);
+
     /// <summary>The area argument of a formal that is laid over no caller storage: <c>null</c>.</summary>
     private static EmitExpr NoArea(EmitBuilder b) => b.Constant(RuntimeRefs.Types.CellPointer, null);
 
@@ -274,10 +286,14 @@ internal sealed partial class OoEmitter
 
     /// <summary>⛔ THE VALUE OF ONE ARGUMENT IN ITS FORMAL'S CROSSING FORM (<paramref name="crossing"/>, the type the C# signature takes), stated once: what a BY CONTENT cell
     /// holds and what a BY REFERENCE view reads. <paramref name="profile"/> is the formal's profile in its owner (<see cref="OwnerProfile"/>).</summary>
-    private EmitExpr ArgumentValue(EmitBuilder b, TreeEmission tree, BoundInvokeArg a, EmitType crossing, EmitExpr? profile)
+    private EmitExpr ArgumentValue(EmitBuilder b, TreeEmission tree, BoundInvokeArg a, EmitType crossing, EmitExpr? profile) =>
+        NumericAs(a.Formal, FormedArgument(b, tree, a, crossing, profile), crossing, () => Required(profile, a));
+
+    /// <summary><see cref="ArgumentValue"/> before a numeric value formed on the formal's native carrier takes the form the formal crosses in.</summary>
+    private EmitExpr FormedArgument(EmitBuilder b, TreeEmission tree, BoundInvokeArg a, EmitType crossing, EmitExpr? profile)
     {
         var places = tree.Places;
-        bool stringCarried = ActivationCrossing.StringCarried(a.Formal);
+        bool stringCarried = ActivationCrossing.MethodCrossesAsCharacters(a.Formal);
         // BY CONTENT boolean-expression-1 / boolean literal-2 (§2023:14.9.23.2) — its OWN value channel (D-B1: a '0'/'1' bit string), rendered by the BOOLEAN renderer at the
         // width §2023:8.8.2 GR10 states (the largest boolean item referenced). FIRST in the chain because a boolean and an alphanumeric formal are both string-carried, and the
         // string arm below reads a Source or a literal this argument does not have.
@@ -311,8 +327,7 @@ internal sealed partial class OoEmitter
                 AtomsNode(b, vsArg), AtomsNode(b, vsFormal), b.Constant(Int, a.Formal.ImageWidth));
         // ⛔ A BY CONTENT VALUE INTO A FLOATING-POINT FORMAL OF ANOTHER DESCRIPTION. §2023:14.8.2.3.3 2) a) — "the same as for a COMPUTE statement" — and §2023:14.2.3 GR9's "a
         // COMPUTE statement without the ROUNDED phrase" have no floating-point exemption, so a fixed-point or other-usage float sender, a literal-2 or an arithmetic-expression-1
-        // lands through FloatResultant, THE one transfer of an arithmetic value into a float resultant identifier (implied TRUNCATION). FIRST before the image-carried arms,
-        // because an image-carried float formal takes the landed value in its STORAGE image.
+        // lands through FloatResultant, THE one transfer of an arithmetic value into a float resultant identifier (implied TRUNCATION).
         if (IsFloatLanding(a))
         {
             var fpF = a.Formal.Pic!;
@@ -322,8 +337,7 @@ internal sealed partial class OoEmitter
             var landed = new NumNodes(b).FloatResultantStore(fv, CobolRounding.Truncation, fpF.IsSingle, ecState.SizeTruncationChecking,
                 FloatUnderflow.IsSizeError(Ctx, fpF, phrase: false));
             var carrierType = CarrierTypes.Of(fpF.Carrier);
-            var algebraic = b.Convert(landed, carrierType, EmitTypeText.Is(carrierType, Primitive.Double) ? ConversionKind.Identity : ConversionKind.NumericNarrowUnchecked);
-            return stringCarried ? NumValue.ImageOfCarrier(b, algebraic, a.Formal, Required(profile, a)) : algebraic;
+            return b.Convert(landed, carrierType, EmitTypeText.Is(carrierType, Primitive.Double) ? ConversionKind.Identity : ConversionKind.NumericNarrowUnchecked);
         }
         // ⛔ A NUMERIC VALUE INTO AN IMAGE-CARRIED FIXED-POINT FORMAL: a method formal is a character channel (§2023:14.2.3 GR8), so a numeric-DISPLAY formal is carried as its
         // image — and a literal-2 or an arithmetic-expression-1 has no image, only a VALUE. GR9 fills the formal's record by "a COMPUTE statement without the ROUNDED phrase", so
@@ -431,9 +445,6 @@ internal sealed partial class OoEmitter
         if (fp.IsClassNumericFixedPoint && sp.DescribedItem is { Pic.IsClassNumeric: true })
             return NumValue.ImageOfNarrowed(b, NumericRenderer.StoreNode(Num.AsNum(new BoundFieldOperand(sp), ReceiverContext.None), fp.Scale, Required(profile, a),
                 raiseOnSizeError: ecState.SizeTruncationChecking), Required(profile, a));
-        // a floating-point formal carried as its image, from an item of its own usage (IsFloatLanding took every other sender)
-        if (fp.IsFloat && sp.DescribedItem is { Pic.IsFloat: true })
-            return NumValue.ImageOfCarrier(b, FloatContent(b, tree, sp, SendingRef.Normal), a.Formal, Required(profile, a));
         return fp.Category is PicCategory.Alphanumeric && sp.Item.Pic?.Category == PicCategory.Alphanumeric && fp.EditMask is null
             ? U.Converter.CharacterStore(a.Formal, read, () => b.Constant(Int, Math.Max(1, fp.Length)))
             : U.Converter.Convert(new BoundFieldOperand(sp), a.Formal, receiverProfile: profile);
@@ -553,7 +564,7 @@ internal sealed partial class OoEmitter
         // The universal crossing narrows back into the argument: §2023:14.8.2.3.2 rule 4 / §2023:14.8.2.3.3 proved the argument is of the active class, so the cast cannot fail.
         if (OoIsActiveClassFormal(a.Formal)) return tree.Places.Write(src, b.Convert(value, src.Item.ElementTreeType(), ConversionKind.Reference));
         if (src is RefModPlace) return tree.Places.Write(src, value);   // the slice is spliced back (§2023:8.4.3.3.4 GR6)
-        if (ActivationCrossing.StringCarried(a.Formal))
+        if (ActivationCrossing.MethodCrossesAsCharacters(a.Formal))
             return tree.Places.Write(ActivationCrossing.StringCarried(src.Item) ? src : new NumericImagePlace(src), value);
         return tree.Places.Write(src, PlaceFacts.HoldsNumericImage(src) ? NumValue.ImageOfCarrier(b, value, src.Item, tree.Places.Profile(src.Item)) : value);
     }
@@ -588,7 +599,7 @@ internal sealed partial class OoEmitter
         if (rs.IsGroup || recv.Item.IsGroup) return U.Call.BoundaryStore(recv, result);
         if (recv is RefModPlace) return tree.Places.Write(recv, result);
         if (recv.Item.Pic is { Category: PicCategory.ObjectReference }) return tree.Places.Write(recv, AsObjectOf(b, result, recv));
-        bool retString = ActivationCrossing.StringCarried(rs);
+        bool retString = ActivationCrossing.MethodCrossesAsCharacters(rs);
         if (retString == ActivationCrossing.StringCarried(recv.Item))
             return tree.Places.Write(recv,
                 recv.Item.IsAnyLength ? StringStore(b, result, b.Call(RuntimeRefs.String.get_Length, tree.Places.Read(recv)))
@@ -713,17 +724,15 @@ internal sealed partial class OoEmitter
 
     /// <summary>⛔ THE CALLER'S BOX OF ONE UNIVERSAL ARGUMENT — D10's canonical box, in the ARGUMENT's own form (the callee converts a group box it admits in another shape,
     /// <see cref="UniversalGroupCarrier"/>): a string-carried item → string, a variable-length group → its carrier (its STORAGE: every universal argument is BY REFERENCE,
-    /// §2023:14.9.23.3 SR6), a strong group with no image → its leaf vector, an object reference → the reference, a numeric → per <see cref="OoUnivImageBridged"/> /
-    /// <see cref="OoUnivNativeBoxOverImage"/>. Any other GROUP is string-carried, so its box is its character IMAGE, the ONE boundary reader the CALL and the typed INVOKE use.
+    /// §2023:14.9.23.3 SR6), a strong group with no image → its leaf vector, an object reference → the reference, a numeric → the form in which it
+    /// crosses a method boundary (<see cref="NumericAs"/>), so the content of an item with a byte image reaches the formal as it stands (§2023:14.2.3 GR8). Any other GROUP is string-carried, so its box is its character IMAGE, the ONE boundary reader the CALL and the typed INVOKE use.
     /// <see cref="UniversalWrite"/> carries the twin of every arm here.</summary>
     private EmitExpr UniversalRead(EmitBuilder b, TreeEmission tree, Place p) =>
         p is RefModPlace ? tree.Places.Read(p)
         : ActivationCrossing.Of(p) is CallCrossing.VarGroup ? tree.Places.VarGroupBoundaryImage(p, "INVOKE argument", byReference: true)
         : ActivationCrossing.LeafCarried(p.Item) ? tree.Places.GroupLeaves(p)
         : p.Item.IsGroup ? U.Call.BoundaryImage(p)
-        : OoUnivImageBridged(p.Item) ? tree.Places.Read(new NumericImagePlace(p))
-        : OoUnivNativeBoxOverImage(p.Item) ? NumValue.CarrierOfImage(b, tree.Places.Read(p), p.Item, tree.Places.Profile(p.Item))
-        : tree.Places.Read(p);
+        : NumericAs(p.Item, tree.Places.Read(p), OoSignatureNodes.CrossingType(p.Item));
 
     /// <summary>The caller's copy-out or RETURNING delivery of a universal box — the twin of <see cref="UniversalRead"/>, arm for arm. The box comes back in the argument's own form
     /// (a smaller formal group's write-back is spliced over the argument's image by the callee, §2023:14.8.2.2 SR1), so a fixed group takes its whole image back through the
@@ -737,10 +746,8 @@ internal sealed partial class OoEmitter
         if (ActivationCrossing.Of(p) is CallCrossing.VarGroup) return tree.Places.WriteVarGroupImage(p, FromObject(b, box, RuntimeRefs.Types.CobolVarGroup), "INVOKE copy-out into");
         if (ActivationCrossing.LeafCarried(p.Item)) return tree.Places.WriteGroupLeaves(p, FromObject(b, box, new ArrayType(NullableObject)));
         if (p.Item.IsGroup) return argumentView ? U.Call.BoundaryCopy(p, FromObject(b, box, Str)) : U.Call.BoundaryStore(p, FromObject(b, box, Str));
-        if (OoUnivNativeBoxOverImage(p.Item))
-            return tree.Places.Write(p, NumValue.ImageOfCarrier(b, FromObject(b, box, CarrierTypes.Of(p.Item.Pic!.Carrier)), p.Item, tree.Places.Profile(p.Item)));
+        if (p.Item.Pic is { Category: PicCategory.Numeric }) return tree.Places.Write(p, NumericAs(p.Item, FromObject(b, box, OoSignatureNodes.CrossingType(p.Item)), StoredType(p.Item)));
         if (ActivationCrossing.StringCarried(p.Item)) return tree.Places.Write(p, FromObject(b, box, Str));
-        if (OoUnivImageBridged(p.Item)) return tree.Places.Write(new NumericImagePlace(p), FromObject(b, box, Str));
         if (p.Item.Pic is { Category: PicCategory.ObjectReference })
             return tree.Places.Write(p, b.Call(new MethodInstance(RuntimeRefs.CobolObject.NarrowUniversal, [ObjectTypeOf(p)]), null, box,
                 b.Constant(Str, $"INVOKE (universal) delivery into '{p.Item.CobolName}'"), b.Constant(Str, "ISO §2023:14.9.23.4 GR7c; §2023:14.8.3.3")));
@@ -772,25 +779,10 @@ internal sealed partial class OoEmitter
         var str = new PrimitiveType(Primitive.String);
         if (s.FromExceptionObject)
         {
-            // §2023:8.4.3.6 — the register is implicitly UNIVERSAL: a universal target copies the reference;
-            // a TYPED target takes the runtime narrow check (conformance through a universal source is a RUNTIME
-            // question; failure = EC-OO-UNIVERSAL, Table 13 "A runtime type check failed"), through the one narrowing
-            // (CobolObject.NarrowUniversal): the condition is raised only when the SET enables it, and unchecked the
-            // run unit ends with none raised (§2023:14.6.13.1.1).
+            // The register is a universal object reference (§2023:8.4.3.6.3 SR2), so every receiver is one too (§2023:14.9.39.3 SR10, SR12 and SR14, screened by
+            // the binder) and takes a copy of the reference.
             foreach (var tp in s.Targets)
-            {
-                var register = b.Call(RuntimeRefs.ExceptionState.get_ExceptionObject, null);
-                var td = tp.Item.Pic!.ObjectRef ?? ObjectRefDescriptor.Universal;
-                if (td.IsUniversal)
-                {
-                    body.Add(b.Commented(tree.Places.Write(tp, AsObjectOf(b, register, tp)), "SET universal TO EXCEPTION-OBJECT (§2023:8.4.3.6)"));
-                    continue;
-                }
-                var narrowed = b.Call(new MethodInstance(RuntimeRefs.CobolObject.NarrowUniversal, [ObjectTypeOf(tp)]), null,
-                    b.Convert(register, new PrimitiveType(Primitive.Object), ConversionKind.Reference, isImplicit: false),
-                    b.Constant(str, $"SET {tp.Item.CobolName} TO EXCEPTION-OBJECT"), b.Constant(str, "ISO §2023:8.4.3.6.3 SR2; §2023:14.6.13.1.6 Table 13"));
-                body.Add(b.Commented(tree.Places.Write(tp, narrowed), "SET typed TO EXCEPTION-OBJECT (runtime-narrowed)"));
-            }
+                body.Add(b.Commented(tree.Places.Write(tp, AsObjectOf(b, b.Call(RuntimeRefs.ExceptionState.get_ExceptionObject, null), tp)), "SET universal TO EXCEPTION-OBJECT (§2023:8.4.3.6)"));
             return body.ToImmutable();
         }
         // §2023:14.9.39.4 GR9 — the reference is stored in each receiver "in the order specified", so the SENDER is

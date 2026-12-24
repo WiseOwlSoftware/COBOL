@@ -4,7 +4,7 @@
 *>    2014-GR-14.6.12.1.2-1, 2014-GR-14.9.4.3-3,
 *>    2014-GR-14.6.12.1.5-T14.31]
 *> accept: {from: 2014}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> kb/Work PB233 - ISO 14.9.4.4 GR3h routes a FAILED ACTIVATION three ways, and the emitted CALL used

@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindTerminate",
  "test-ref": "conformance:cases/14.8.42@2002-TERMINATE-STATEMENT/g2-terminate-operand-not-a-report; conformance:cases/14.9.46-TERMINATE/SR-14_9_46_3-1",
- "notes": "§2014:14.9.42.2 SR1. Accepting a non-RD operand would drop COBOL1757; accept side SR-14_9_46_3-1. Widen both to 2014."
+ "notes": "§2014:14.9.42.2 SR1. Accepting a non-RD operand would drop COBOL1757; accept side SR-14_9_46_3-1."
 }

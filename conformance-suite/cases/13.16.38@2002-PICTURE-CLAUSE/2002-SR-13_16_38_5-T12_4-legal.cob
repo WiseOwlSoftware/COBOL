@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_38_5-T12_4-legal
       *> rules: [2002-SR-13.16.38.5-T12.4]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2002:13.16.38.5 Table 12 row 4 (PICTURE clause). An output

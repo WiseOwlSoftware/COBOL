@@ -3,6 +3,7 @@
       *> rules: [GR-14.9.12.4-6, GR-14.9.12.4-7, DOC-A.1-70, DOC-A.1-123]
       *> accept: {from: 2002}
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> PB4640 - DIVIDE ... GIVING identifier-3 REMAINDER identifier-4
       *> under NATIVE arithmetic when the QUOTIENT has more than 34

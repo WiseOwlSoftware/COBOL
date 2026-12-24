@@ -2,7 +2,7 @@
       *> id: g2002_open_report_before_initiate
       *> rules: [2002-GR-14.8.26.3-5, 2014-GR-14.9.26.3-5]
       *> accept: [2002, 2014]
-      *> requires: [A.3-34, A.4.11, A.4.12]
+      *> requires: [A.3-34, A.3-46, A.4.11, A.4.12]
       *> source-format: fixed
       *>---
       *> §2002:14.8.26.3 GR5 - "The OPEN statement for a report file

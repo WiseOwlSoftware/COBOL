@@ -1,17 +1,19 @@
       *>--- conformance-case
       *> id: pb5181_value_through_figurative_ascending
       *> rules: [SR-13.18.63.3-26]
-      *> accept: {from: 85}
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> kb/Work PB5181 - the legal side. §2023:13.18.63.3 SR26 (cite.py --check OK):
       *> "the value of literal-2 shall be less than the value of literal-3", and
-      *> a figurative constant may stand wherever a format prints "literal"
-      *> (§1985:IV.4.2.2.2.3 at 85). HIGH-VALUE is the character with the
+      *> a figurative constant may stand wherever a format prints "literal". Every range names
+      *> A7 (STANDARD-1), the program collating sequence too: without the phrase
+      *> "the collating sequence is defined by the implementor" (§2023:14.7.8 GR2).
+      *> HIGH-VALUE is the character with the
       *> highest ordinal position in the program collating sequence and
       *> LOW-VALUE the lowest (§2023:8.3.3.6.4 GR6, GR7), SPACE precedes "Z" and
-      *> ALL "A" precedes ALL "Z" in the native sequence, so each range below
-      *> ascends. DERIVATION (X = "MMM", native sequence, a literal shorter
+      *> ALL "A" precedes ALL "Z" in STANDARD-1, so each range below
+      *> ascends. DERIVATION (X = "MMM", a literal shorter
       *> than the item is extended with spaces): L1 LOW-VALUE THRU HIGH-VALUE
       *> holds; L2 SPACE THRU "Z" holds ("MMM" is above "   " and below "Z  ");
       *> L3 "A" THRU HIGH-VALUE holds; L4 ALL "A" THRU ALL "Z" holds ("AAA" to
@@ -19,14 +21,20 @@
       *> Fails if: any of these ranges is refused, or answers other than above.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5181OK.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS A7.
+       SPECIAL-NAMES.
+           ALPHABET A7 IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  X PIC X(3) VALUE "MMM".
-           88 L1 VALUE LOW-VALUE THRU HIGH-VALUE.
-           88 L2 VALUE SPACE THRU "Z".
-           88 L3 VALUE "A" THRU HIGH-VALUE.
-           88 L4 VALUE ALL "A" THRU ALL "Z".
-           88 L5 VALUE SPACE THRU "A".
+           88 L1 VALUE LOW-VALUE THRU HIGH-VALUE IN A7.
+           88 L2 VALUE SPACE THRU "Z" IN A7.
+           88 L3 VALUE "A" THRU HIGH-VALUE IN A7.
+           88 L4 VALUE ALL "A" THRU ALL "Z" IN A7.
+           88 L5 VALUE SPACE THRU "A" IN A7.
        PROCEDURE DIVISION.
        P1.
            IF L1 DISPLAY "L1 TRUE" ELSE DISPLAY "L1 FALSE".

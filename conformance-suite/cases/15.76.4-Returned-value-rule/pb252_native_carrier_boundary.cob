@@ -4,6 +4,7 @@
 *>    2014-RV-15.6-T22.75]
 *> accept: [2002, 2014]
 *> source-format: free
+*> portable: unverified
 *>---
       *> kb/Work PB252 — the exact Int128 carrier must never WRAP. §2023:14.7.5 rule 5 makes an arithmetic
       *> operation that takes the intermediate outside the implementor's checked range the SIZE ERROR

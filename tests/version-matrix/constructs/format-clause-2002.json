@@ -4,6 +4,7 @@
  "display": "the FORMAT clause",
  "diagnosticCode": "COBOL0900",
  "citation": "§2002:13.16.22; §2002:F.2 item 57; §2014:13.18.24; §2023:13.18.24.1",
+ "citation2002": "§2002:13.16.22; §2002:F.2 item 57",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

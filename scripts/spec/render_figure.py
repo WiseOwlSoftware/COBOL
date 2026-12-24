@@ -334,8 +334,8 @@ def rejoin_lines(rowof, words, encl):
     bracket beside them opens with `RECORD` 2.8 pt above `UNLOCK`: the row anchored at `RECORD` took `UNLOCK` and left
     `file-name-1` a row of its own, so the two were drawn stacked, as alternatives (PDF page 566,
     reconciliation claim p566-1; 2023 prints the same UNLOCK format, §2023:14.9.47.2, and drew it the same way). A word no enclosure holds, on a row with a word some enclosure
-    holds, is moved to the neighbouring row when that row holds only words no enclosure holds, lies nearer to it than
-    any other word of its own row, and stays within ROW_TOL of it: it is that line's word, not the alternative's."""
+    holds, is moved to the neighbouring row when a word of that row lies nearer to it than any other word of its own
+    row and the joined row stays within ROW_TOL: it is that line's word, not the alternative's."""
     held = {w["y0"] for w in words if any(e.x_open < w["x0"] < e.x_close for e in encl)}
     members = collections.defaultdict(set)
     for v, r in rowof.items():

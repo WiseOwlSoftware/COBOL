@@ -3,6 +3,6 @@
  "rule-digest": "36ad3e848bf7",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAlterBinder.cs#SwitchBindSet; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#MnemonicDevice; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#FeatureAdvancing",
- "test-ref": "conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-SR-12_2_6_2-5; conformance:cases/12.3.7-SPECIAL-NAMES/SR-12_3_7_3-5",
- "notes": "§2014:12.3.6.2 SR5: a switch mnemonic in WRITE ADVANCING is refused and SET works (both run at 2014). DISPLAY UPON, ACCEPT FROM and MOVE of it are refused in probes."
+ "test-ref": "conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-SR-12_2_6_2-5; conformance:cases/12.3.7-SPECIAL-NAMES/SR-12_3_7_3-5; conformance:cases/12.3.7-SPECIAL-NAMES/suite14-switch-mnemonic-in-display; conformance:cases/12.3.7-SPECIAL-NAMES/suite14-switch-mnemonic-in-accept; conformance:cases/12.3.7-SPECIAL-NAMES/suite14-switch-mnemonic-in-move",
+ "notes": "§2014:12.3.6.2 SR5: a switch mnemonic in WRITE ADVANCING is refused and SET works (both run at 2014). DISPLAY UPON, ACCEPT FROM and MOVE of it are refused: suite14-switch-mnemonic-in-display, suite14-switch-mnemonic-in-accept, suite14-switch-mnemonic-in-move."
 }

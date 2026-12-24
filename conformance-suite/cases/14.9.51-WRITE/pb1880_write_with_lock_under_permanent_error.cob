@@ -4,9 +4,9 @@
 *>    GR-9.1.13.1-p6, 2014-DOC-A.1-96, 2014-GR-14.9.47.3-9,
 *>    2014-GR-9.1.12-p3]
 *> accept: {from: 2014}
+*> portable: unverified
 *> requires: [A.3-32, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 1989:2023 §2023:9.1.13.1: a permanent error "remains in effect for all subsequent input-output operations on the
       *> file unless an implementor-defined technique is invoked" (Annex A.1 item 105; this processor's technique is CLOSE,

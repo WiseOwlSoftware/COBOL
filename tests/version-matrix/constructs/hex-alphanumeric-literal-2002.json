@@ -4,6 +4,8 @@
  "display": "the hexadecimal alphanumeric literal X\"...\"",
  "diagnosticCode": "COBOL0900",
  "citation": "§1985:IV.4.2.2.2.1; §2002:8.3.1.2; §2002:8.3.1.2.1.2 SR5; §2002:F.2 item 63; §2014:8.3.1.2.1.2 SR5; §2023:8.3.3.2.3 SR5",
+ "rule1985": "§1985:IV.4.2.2.2.1",
+ "citation2002": "§2002:8.3.1.2; §2002:8.3.1.2.1.2 SR5; §2002:F.2 item 63",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

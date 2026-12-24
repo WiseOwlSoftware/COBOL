@@ -5,7 +5,6 @@
 *>    2014-FMT-15.59.1]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.59 MAX / §2023:15.63 MIN — the leftmost-tie returned-value rule and the { argument-1 } …
       *> repetition both general formats declare (§2023:15.59.2, §2023:15.63.2).
@@ -19,6 +18,13 @@
       *> arguments through both functions.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAXMINTIE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+*> The sequence is named, so no order rests on the native one.
+OBJECT-COMPUTER.
+    PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+SPECIAL-NAMES.
+    ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 L   PIC 9.

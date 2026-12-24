@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1190_varying_advancing_bounds-min-use-85
       *> rules: [1985-GR-VII.4.7.4-8]
-      *> accept: [85, 2002]
+      *> accept: [85, 2002, 2014]
       *> requires: [A.3-37]
       *> source-format: fixed
       *>---

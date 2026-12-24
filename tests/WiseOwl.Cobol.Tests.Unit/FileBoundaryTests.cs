@@ -59,17 +59,11 @@ public sealed class FileBoundaryTests : IDisposable
     /// <summary>§2023:14.9.51.4 GR20 end to end, on the one host medium that is full by construction: Linux's
     /// <c>/dev/full</c> refuses every write with ENOSPC. The writer buffers, so the refusal surfaces on the WRITE
     /// whose record fills the buffer — that WRITE is '34', never an escaping IOException. A host without the device
-    /// must not be Linux (so this cannot pass on the CI host by not running).</summary>
-    [Fact]
+    /// reports the test as skipped (<see cref="FullMediumFactAttribute"/>).</summary>
+    [FullMediumFact]
     public void SequentialWrite_OnAFullMedium_Is34_AtTheWrite()
     {
-        const string full = "/dev/full";
-        if (!File.Exists(full))
-        {
-            Assert.False(OperatingSystem.IsLinux(), "a Linux host provides /dev/full; the boundary was not exercised");
-            return;
-        }
-        var c = new SequentialConnector(full, recordWidth: 512, lineSequential: false);
+        var c = new SequentialConnector(FullMedium.Path, recordWidth: 512, lineSequential: false);
         Assert.Equal(FileStatusCode.Success, c.Open(FileOpenMode.Output));
         string record = new('X', 512);
         string status = FileStatusCode.Success;
@@ -81,6 +75,106 @@ public sealed class FileBoundaryTests : IDisposable
         }
         Assert.Equal(FileStatusCode.PermanentBoundary, status);
         c.Close();   // its own final flush is refused too: §2023:9.1.13.6 GR1's '30' through Close's catch
+    }
+
+    /// <summary>The same rule on Windows, at the largest file of an NTFS volume, which refuses the write with ERROR_INVALID_PARAMETER (kb/Work PB9190): the WRITE is '34' when the file has the largest size
+    /// already, and when the refused bytes begin below it and end past it. The file has the records that were answered '00' and no part of the refused one.</summary>
+    [LargestFileTheory]
+    [InlineData(0, false, 0)]
+    [InlineData(1000, false, 1)]   // one record of 512 bytes fits
+    [InlineData(0, true, 0)]
+    [InlineData(1000, true, 1)]
+    public void SequentialWrite_PastTheLargestFileOfTheVolume_Is34(int below, bool lineSequential, int fitting)
+    {
+        using var file = new LargestFile(below);
+        var c = new SequentialConnector(file.Path, recordWidth: 512, lineSequential);
+        Assert.Equal(FileStatusCode.Success, c.Open(FileOpenMode.Extend));
+        for (int i = 0; i < fitting; i++) Assert.Equal(FileStatusCode.Success, c.Write(new string('X', 512), -1, page: null));
+        Assert.Equal(FileStatusCode.PermanentBoundary, c.Write(new string('X', 512), -1, page: null));
+        c.Close();
+        Assert.Equal(LargestFile.Bytes - below + fitting * (512 + (lineSequential ? Environment.NewLine.Length : 0)), new FileInfo(file.Path).Length);
+    }
+
+    /// <summary>A page of a relative or indexed file that would lie past the largest file of the volume is the medium's size limit (§2023:9.1.13.5 GR4), and the last page below it is written.
+    /// The same Windows code for another reason, a buffer an unbuffered handle does not take, is no size limit.</summary>
+    [LargestFileFact]
+    public void KeyedPage_PastTheLargestFileOfTheVolume_IsTheSizeLimit_AndTheSameCodeElsewhereIsNot()
+    {
+        const int invalidParameter = unchecked((int)0x80070057);
+        const uint past = (uint)(LargestFile.Bytes / PageHeader.PageSize);
+        using var file = new LargestFile(below: PageHeader.PageSize);
+        using (var handle = File.OpenHandle(file.Path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            var medium = new HandlePageMedium(handle);
+            medium.Write(past - 1, new byte[PageHeader.PageSize]);
+            var refused = Assert.Throws<MediumSizeLimitException>(() => medium.Write(past, new byte[PageHeader.PageSize]));
+            Assert.Equal(invalidParameter, refused.InnerException!.HResult);
+        }
+        string small = Host("unbuffered.dat");
+        const FileOptions noBuffering = (FileOptions)0x20000000;   // FILE_FLAG_NO_BUFFERING: the buffer's address is a multiple of the sector size
+        using (var handle = File.OpenHandle(small, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, noBuffering))
+        {
+            byte[] buffer = GC.AllocateArray<byte>(3 * PageHeader.PageSize, pinned: true);
+            int odd = (int)(PageHeader.PageSize - System.Runtime.InteropServices.Marshal.UnsafeAddrOfPinnedArrayElement(buffer, 0) % PageHeader.PageSize) + 1;
+            var other = Assert.Throws<IOException>(() => new HandlePageMedium(handle).Write(5, buffer.AsSpan(odd, PageHeader.PageSize)));
+            Assert.Equal(invalidParameter, other.HResult);
+            Assert.Equal(FileStatusCode.PermanentError, HostFaultClassifier.WriteStatus(other, new RefusedWrite(handle, 6 * PageHeader.PageSize)));
+        }
+    }
+
+    /// <summary>A WRITE of a relative and of an indexed file whose page the volume refuses for its size is '24' (§2023:9.1.13.5 GR4; §2014:9.1.12.4 GR4), the record is not written, and the connector goes
+    /// on. The refusal is the volume's own, of a write past its largest file, given to the statement in the place of the one its page would have had.</summary>
+    [LargestFileTheory]
+    [InlineData(2014, false)]
+    [InlineData(2014, true)]
+    [InlineData(2023, false)]
+    [InlineData(2023, true)]
+    public void KeyedWrite_PastTheLargestFileOfTheVolume_Is24(int edition, bool indexed)
+    {
+        using var largest = new LargestFile();
+        using var handle = File.OpenHandle(largest.Path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        var atTheLimit = new HandlePageMedium(handle);
+        string host = Host($"largest-{indexed}.dat");
+        bool refusing = false;
+        PageMediumObserver.Value = inner => new WiseOwl.Cobol.Tests.Unit.Store.RefusingPageMedium(inner,
+            write: page => refusing && Grows(inner, page)
+                ? Record.Exception(() => atTheLimit.Write((uint)(LargestFile.Bytes / PageHeader.PageSize), new byte[PageHeader.PageSize]))
+                : null);
+        try
+        {
+            KeyedConnector c = indexed
+                ? new IndexedConnector(host, 4, KeyedAccess.Dynamic, [new(0, 1)]) { Edition = edition }
+                : new RelativeConnector(host, 4, KeyedAccess.Random, 4) { Edition = edition };
+            Assert.Equal(FileStatusCode.Success, c.Open(FileOpenMode.Output));
+            Assert.Equal(FileStatusCode.Success, Write(1, "AAAA"));
+            refusing = true;
+            Assert.Equal("24", Write(2, "BBBB"));
+            refusing = false;
+            Assert.Equal(FileStatusCode.Success, Write(3, "CCCC"));
+            Assert.Equal(FileStatusCode.Success, c.Close());
+
+            string Write(int number, string record)
+            {
+                if (c is not RelativeConnector relative) return ((IndexedConnector)c).Write(record);
+                relative.SetPendingKey(number);
+                return relative.Write(record);
+            }
+        }
+        finally { PageMediumObserver.Value = null; }
+        if (!indexed) Assert.Equal(["1=AAAA", "3=CCCC"], Records(host));
+    }
+
+    /// <summary>The largest file by file system and cluster size, as measured (<see cref="WindowsFileSizeLimit"/>); a file system that is not known gives no answer.</summary>
+    [Fact]
+    public void TheLargestFileOfAWindowsVolume_FollowsFromItsFileSystemAndClusterSize()
+    {
+        Assert.Equal(LargestFile.Bytes, WindowsFileSizeLimit.Of("NTFS", 4096));
+        Assert.Equal((1L << 48) - 65_536, WindowsFileSizeLimit.Of("NTFS", 65_536));
+        Assert.Equal(18_014_398_509_481_984, WindowsFileSizeLimit.Of("ReFS", 4096));
+        Assert.Null(WindowsFileSizeLimit.Of("FAT32", 4096));
+        // without the write that was refused, the code says nothing of a size
+        Assert.False(HostFaultClassifier.IsFileSizeLimit(new IOException("parameter", unchecked((int)0x80070057))));
+        Assert.Equal(FileStatusCode.PermanentError, HostFaultClassifier.WriteStatus(new IOException("parameter", unchecked((int)0x80070057))));
     }
 
     /// <summary>§2023:9.1.13.6 GR1 on the READ side: a host failure while a sequential READ or

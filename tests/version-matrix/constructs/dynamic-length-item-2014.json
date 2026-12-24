@@ -4,9 +4,10 @@
  "display": "DYNAMIC LENGTH elementary item",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:8.5.1.10 / §2023:13.18.19 — variable-length min-0 string; §2023:13.16.3 SR18 permitted co-clauses; §2023:13.18.19.3 SR1 PICTURE one N or X",
+ "citation2014": "ISO §2014:8.5.1.7 / §2014:13.18.19",
  "introducedIn": 2014,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",
- "vcr": "2014 introduction (§2023:8.5.1.10 / §2023:13.18.19 DYNAMIC LENGTH elementary items)",
+ "vcr": "2014 introduction (§2023:8.5.1.10 / §2023:13.18.19 DYNAMIC LENGTH elementary items); 2014 edge: §2014:E.3 item 8; an optional element at 2014, §2014:A.4.4",
  "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. DL.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 W-D PIC X DYNAMIC LENGTH LIMIT IS 20.\nPROCEDURE DIVISION.\nMAIN.\n    MOVE \"HELLO\" TO W-D.\n    DISPLAY W-D.\n    STOP RUN.\n"
 }

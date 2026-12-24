@@ -2,7 +2,7 @@
 *> id: pb1004_gr14_implicit_push_pop_all
 *> rules: [GR-7.3.23.3-1, GR-14.9.28.4-14]
 *> accept: {from: 2023}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> kb/Work PB1004 - the implicit PUSH ALL / POP ALL that 14.9.28.4 GR14

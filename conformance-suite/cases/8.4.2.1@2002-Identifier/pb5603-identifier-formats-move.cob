@@ -3,7 +3,7 @@
       *> rules: [2002-GR-8.4.2.1.3-1, 2002-SR-8.4.2.4.2-2,
       *>    2002-SR-8.4.2.5.2-1, 2002-GR-8.4.2.5.3-1,
       *>    2002-GR-8.4.2.5.3-6, 2002-GR-8.4.2.5.3-7]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> The identifier forms of pb5603-send-identifier-formats as MOVE

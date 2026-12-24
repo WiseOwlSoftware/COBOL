@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindFileFormat; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ScreenReportFileReference; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#UnsupportedOrg",
  "test-ref": "conformance:cases/14.9.35-REWRITE/pb5579-rewrite-file-report-file; conformance:cases/14.9.35-REWRITE/pb5579-rewrite-file-sort-merge-file; conformance:cases/14.9.35-REWRITE/SR-14_9_35_3-11",
- "notes": "Report file COBOL2577 and sort-merge file COBOL1692, one violation each, at 2014; accept SR-14_9_35_3-11 (widen)."
+ "notes": "Report file COBOL2577 and sort-merge file COBOL1692, one violation each, at 2014; accept SR-14_9_35_3-11 ."
 }

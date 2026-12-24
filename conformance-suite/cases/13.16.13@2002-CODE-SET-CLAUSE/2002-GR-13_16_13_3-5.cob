@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_13_3-5
       *> rules: [2002-GR-13.16.13.3-5]
-      *> accept: [2002]
-      *> requires: [A.3-27]
+      *> accept: [2002, 2014]
+      *> requires: [A.3-27, A.4.8]
       *> source-format: fixed
       *>---
       *> §2002:13.16.13.3 GR5 (CODE-SET clause). An output test: the

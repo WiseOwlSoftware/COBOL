@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-8_1_4-p3
       *> rules: [2002-GR-8.1.4-p3]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2002:8.1.4 p3 (Character sets). An output test: the program

@@ -5,7 +5,7 @@
       *> portable: unverified
       *>---
       *> kb/Work PB4792: the refused twin of pb4792_alignment_with_an_unbounded_argument_leaves_the_carrier. The program is witnessed
-      *> against items of 19 to 31 digits, which COBOL-2002 introduced (ISO 8.3.3.3.2), so under --std 85 it is refused at the item and
+      *> against items of 19 to 31 digits, which COBOL-2002 introduced (§2002:13.16.38.2 SR6), so under --std 85 it is refused at the item and
       *> the lane is never reached.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB4792AL85.

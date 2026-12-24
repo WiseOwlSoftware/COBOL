@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrMatch; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrOperand",
  "test-ref": "conformance:cases/14.9.44-SUBTRACT/GR-14_9_44_4-5; conformance:cases/14.9.2-ADD/pb229_corresponding_size_error_per_pair; conformance:cases/14.9.44-SUBTRACT/pb393_corresponding_odo_group",
- "notes": "§2014:14.9.40.3 GR5. Arms: pairs selected by name, unmatched members left alone: GR-14_9_44_4-5 (D unchanged); direction identifier-5 minus identifier-4: same lines; as separate statements (a size error stops one pair only): pb229 SUBTRACT part; OCCURS excluded: pb393. The selection rules themselves are §2014:14.7.5 rows. Widen GR-14_9_44_4-5 and pb393."
+ "notes": "§2014:14.9.40.3 GR5. Arms: pairs selected by name, unmatched members left alone: GR-14_9_44_4-5 (D unchanged); direction identifier-5 minus identifier-4: same lines; as separate statements (a size error stops one pair only): pb229 SUBTRACT part; OCCURS excluded: pb393. The selection rules themselves are §2014:14.7.5 rows."
 }

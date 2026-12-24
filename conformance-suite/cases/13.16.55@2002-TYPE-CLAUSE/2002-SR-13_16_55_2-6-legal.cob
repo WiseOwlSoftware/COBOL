@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_55_2-6-legal
       *> rules: [2002-SR-13.16.55.2-6]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.55.2 SR6 (TYPE clause). An output test: the program

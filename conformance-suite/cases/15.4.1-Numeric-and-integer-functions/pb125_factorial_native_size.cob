@@ -3,6 +3,7 @@
 *> rules: [RV-15.36.4-1, RV-15.4.1-p5, DOC-A.1-123]
 *> accept: {from: 2002}
 *> source-format: free
+*> portable: unverified
 *>---
       *> kb/Work PB125, PB8140 - FACTORIAL under native arithmetic. §2023:15.36.3 AR1 admits every
       *> nonnegative integer and §2023:15.36.4 RV1 gives n * (n - 1)! with no limit; native arithmetic forms

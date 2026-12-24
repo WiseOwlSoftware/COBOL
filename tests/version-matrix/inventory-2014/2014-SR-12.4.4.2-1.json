@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#fileControlClauseGroup; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#fileControlClauses",
  "test-ref": "conformance:cases/12.4.5-File-control/l1c11_select_clause_any_order; conformance:cases/12.4.5-File-control/l1c11-select-not-first",
- "notes": "§2014:12.4.4.2 SR1. Clauses in several orders after SELECT (any_order, widen) and ASSIGN before SELECT refused (l1c11-select-not-first)."
+ "notes": "§2014:12.4.4.2 SR1. Clauses in several orders after SELECT (any_order) and ASSIGN before SELECT refused (l1c11-select-not-first)."
 }

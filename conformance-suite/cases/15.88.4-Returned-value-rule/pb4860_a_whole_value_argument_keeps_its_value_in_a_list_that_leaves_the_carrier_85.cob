@@ -5,7 +5,7 @@
       *> portable: unverified
       *>---
       *> kb/Work PB4860: the refused twin of pb4860_a_whole_value_argument_keeps_its_value_in_a_list_that_leaves_the_carrier. The program
-      *> is witnessed against items of 26 to 31 digits, which COBOL-2002 introduced (ISO 8.3.3.3.2), so under --std 85 it is refused at
+      *> is witnessed against items of 26 to 31 digits, which COBOL-2002 introduced (§2002:13.16.38.2 SR6), so under --std 85 it is refused at
       *> the item and the lane is never reached.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB4860NS85.

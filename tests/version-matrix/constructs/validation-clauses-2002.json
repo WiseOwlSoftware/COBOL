@@ -4,6 +4,7 @@
  "display": "a data description clause of the VALIDATE facility",
  "diagnosticCode": "COBOL0900",
  "citation": "§2002:13.14.1; §2002:13.16.61.1; §2002:13.16.61.3 GR23; §2002:F.1 item 6; §2002:F.2 item 143; §2014:13.16.1; §2014:13.18.63.3 GR21; §2023:13.16.2 validation-clauses / §2023:13.18.63 format 5 (Annex A.4.14); §2023:13.18.63.4 GR25; obsolete 2023 (§2023:F.2 item 5)",
+ "citation2002": "§2002:13.14.1; §2002:13.16.61.1; §2002:13.16.61.3 GR23; §2002:F.1 item 6; §2002:F.2 item 143",
  "introducedIn": 2002,
  "removedIn": null,
  "obsoleteIn": 2023,

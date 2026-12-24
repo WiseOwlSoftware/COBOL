@@ -3,7 +3,7 @@
       *> rules: [GR-9.3.6-L2.6, GR-9.3.6-L3.1, GR-9.3.6-L3.6,
       *>    GR-16.1-p1, GR-16.2.1.1-p1, GR-16.2.2.1-p1]
       *> accept: {from: 2014}
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> kb/Work PB7676 from COBOL-2014: the standard class BASE's

@@ -3,7 +3,7 @@
 *> rules: [GR-14.7.9.3-1, GR-14.7.9.3-2, GR-14.9.17.4-2, GR-14.9.43.4-4, 2002-GR-14.8.16.3-2,
 *>    2014-GR-14.9.16.3-2]
 *> accept: [2002, 2014]
-*> requires: [A.3-37, A.4.7, A.4.12]
+*> requires: [A.3-37, A.3-46, A.4.7, A.4.12]
 *> source-format: free
 *>---
       *> AN INTEGER OPERAND IS CARRIED AT ITS FULL VALUE (kb/Work PB1033).

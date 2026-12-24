@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: w85_pb7035_when_compiled_contained_program
       *> rules: [1989-RV-A.2.46.3-2]
-      *> accept: [85, 2002]
+      *> accept: [85, 2002, 2014]
       *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---

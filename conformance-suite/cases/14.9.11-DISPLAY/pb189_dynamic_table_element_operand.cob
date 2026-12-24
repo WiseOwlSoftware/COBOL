@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> requires: [A.4.4]
       *> source-format: fixed
-      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB189DYNELEM.
@@ -34,6 +33,7 @@
              10 GT-N PIC 9(2).
              10 GT-A PIC X.
        01 X PIC X(5).
+       01  GT-N-E1 PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 42 TO GT-N(1)
@@ -47,7 +47,8 @@
            MOVE GT(3) TO X
            DISPLAY "M=[" X "]"
            MOVE "99z" TO GT(2)
-           DISPLAY "W=[" GT-N(2) "|" GT-A(2) "]"
+           MOVE GT-N (2) TO GT-N-E1
+           DISPLAY "W=[" GT-N-E1 "|" GT-A(2) "]"
            DISPLAY "R=[" GT(3)(2:2) "]"
            CALL "PB189SUB" USING GT(1)
            DISPLAY "C=[" GT(1) "]"

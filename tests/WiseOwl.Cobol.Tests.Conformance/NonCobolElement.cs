@@ -24,12 +24,12 @@ internal static class NonCobolElement
     /// <summary>Compile COBOL <paramref name="source"/> to <c>&lt;dir&gt;/&lt;name&gt;.dll</c> at
     /// <paramref name="dialect"/>, asserting success — a module a host loads by its file name. <paramref name="format"/> is the
     /// reference format the text is written in (<see cref="TestSourceFormat"/>; a witness of a 1985 row passes
-    /// <see cref="InitialReferenceFormat.Fixed"/>).</summary>
+    /// <see cref="InitialReferenceFormat.Fixed"/>), and <paramref name="backend"/> the back end, null for the one in force.</summary>
     public static void CompileCobol(string dir, string name, string source, int dialect = 2023,
-        InitialReferenceFormat format = TestSourceFormat.Inline)
+        InitialReferenceFormat format = TestSourceFormat.Inline, BackendId? backend = null)
     {
         string src = CompiledProgramCache.StageSource(Path.Combine(dir, name + ".cob"), source);
-        var r = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialect), Path.Combine(dir, name + ".dll"), SourceFormat: format));
+        var r = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialect), Path.Combine(dir, name + ".dll"), SourceFormat: format), backend);
         Assert.True(r.Success, $"compile {name}: {string.Join("; ", r.Errors)}");
     }
 
@@ -52,7 +52,7 @@ internal static class NonCobolElement
             .ToList();
         var compilation = CSharpCompilation.Create(assemblyName, [CSharpSyntaxTree.ParseText(source)], refs,
             new CSharpCompilationOptions(runtimeConfigOf is null ? OutputKind.DynamicallyLinkedLibrary : OutputKind.ConsoleApplication,
-                nullableContextOptions: NullableContextOptions.Enable));
+                allowUnsafe: true, nullableContextOptions: NullableContextOptions.Enable));
         var emit = compilation.Emit(Path.Combine(dir, assemblyName + ".dll"));
         Assert.True(emit.Success, string.Join("\n", emit.Diagnostics));
         if (runtimeConfigOf is not null)

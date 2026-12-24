@@ -2,7 +2,7 @@
 *> id: pb1890_position_expression_standard_decimal
 *> rules: [GR-5.5-3, DOC-A.1-124, 2014-GR-5.5-3]
 *> accept: {from: 2014}
-*> requires: [A.3-3, A.4.12]
+*> requires: [A.3-3, A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> kb/Work PB1890, the STANDARD-ARITHMETIC arm. ISO 5.5 3) b): under

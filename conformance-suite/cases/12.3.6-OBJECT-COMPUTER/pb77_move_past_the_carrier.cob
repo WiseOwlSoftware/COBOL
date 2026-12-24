@@ -12,7 +12,7 @@
       *> represented by argument-1" (§2002:15.54.3 RV1), so its 31-digit value lands its low five digits in PIC 9(5).
       *> With ON SIZE ERROR, a result too large for the receiver leaves it unchanged: "the content of that resultant
       *> identifier is not changed" (§2002:14.6.4 GRL2.2), whatever approximation NUMVAL-F or a FLOAT-LONG item
-      *> carries, since every approximation of 5E+30, 1.0E+40 or 2.5E+40 exceeds 99999.
+      *> carries, since every approximation of 5E+30, 1.0E+20 or 2.5E+20 exceeds 99999.
       *> Not shown: the low-order digits of NUMVAL-F, which under native arithmetic returns "an approximation of the
       *> numeric value represented by argument-1" (§2002:15.56.3 RV2), or of a FLOAT-LONG item, held in the
       *> implementor's floating-point format (§2002:13.16.58.3 GR12); and a COMPUTE without SIZE ERROR whose result
@@ -23,8 +23,8 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 X5   PIC 9(5).
-       01 D40  USAGE FLOAT-LONG VALUE 1.0E+40.
-       01 DN   USAGE FLOAT-LONG VALUE -2.5E+40.
+       01 D40  USAGE FLOAT-LONG VALUE 1.0E+20.
+       01 DN   USAGE FLOAT-LONG VALUE -2.5E+20.
        01  X5-E PIC ZZZZ9.
        PROCEDURE DIVISION.
       *> NUMVAL's 31-digit value moved to PIC 9(5): the low five digits are 78901

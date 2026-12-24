@@ -2,7 +2,7 @@
 *> id: pb74_sdidi_store_size_error
 *> rules: [GR-14.7.5-3, GR-14.7.5-7]
 *> accept: {from: 2023}
-*> requires: [A.3-3, A.3-14]
+*> requires: [A.3-3, A.3-14, A.3-46]
 *> source-format: free
 *>---
       *> PB74 - the SDIDI final transfer under ON SIZE ERROR / EC-SIZE checking (ISO 14.7.5). Case 3: "if,

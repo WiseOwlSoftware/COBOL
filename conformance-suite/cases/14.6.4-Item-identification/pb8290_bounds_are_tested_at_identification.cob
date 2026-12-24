@@ -2,7 +2,7 @@
 *> id: pb8290_bounds_are_tested_at_identification
 *> rules: [GR-14.6.4-p2, GR-8.4.2.3.4-2, 2014-GR-14.6.4-p2, 2014-GR-8.4.1.2.3-2, 2002-GR-14.5.4-p2, 2002-GR-8.4.1.2.3-2]
 *> accept: {from: 2002}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
 *> kb/Work PB8290. "the identifiers within a statement are evaluated in left

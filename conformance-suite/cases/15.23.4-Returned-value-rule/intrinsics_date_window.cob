@@ -8,7 +8,7 @@
 *>---
       *> ISO §2023:15.100 YEAR-TO-YYYY / §2023:15.23 DATE-TO-YYYYMMDD / §2023:15.25 DAY-TO-YYYYDDD — the Y2K windowing
       *> trio (P11 Step 5). (The SECONDS-PAST-MIDNIGHT clock leg moved to 2014/seconds_past_midnight:
-      *> the function is a 2014 introduction per the WG4 CD's D.2 new-function list — kb/Work R28.)
+      *> the function is a 2014 introduction, §2014:E.2 item 13.)
       *> Values hand-derived in
       *> docs/rearchitecture/PHASE-11-scout-notes.md (spec:date-window): the window is ALWAYS 100 years
       *> ending at maximum-year = argument-2 + argument-3 (§2023:15.100.4 RV1 — argument-2 is a SIGNED offset,

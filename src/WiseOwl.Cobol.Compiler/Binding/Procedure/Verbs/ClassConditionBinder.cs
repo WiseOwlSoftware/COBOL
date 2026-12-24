@@ -18,7 +18,7 @@ using WiseOwl.Cobol.Runtime;
 /// the standard class words and a user-defined class-name, written whole or as a partial expression of EVALUATE. One of the
 /// four parts <see cref="ConditionBinder"/> composes (DESIGN-architecture-review §8.3).
 /// </summary>
-internal sealed class ClassConditionBinder(BinderContext ctx)
+internal sealed class ClassConditionBinder(BinderContext ctx, RelationConditionBinder relation)
 {
 
     /// <summary>⛔ THE ONE ISO §2023:8.8.4.4.3 OPERAND SCREEN for a class condition — SR1, which names EVERY
@@ -33,6 +33,8 @@ internal sealed class ClassConditionBinder(BinderContext ctx)
     /// §2023:13.18.60.4 GR10, "The class and category of an index data item are index".</para></summary>
     public void CheckClassConditionOperand(BoundOperand op, char kind)
     {
+        // The rules are about the operand the program wrote, not the item that holds an EVALUATE subject's value for the statement.
+        op = relation.Written(op);
         // §2023:8.8.4.4.3 SR1 (data-model D17): a strongly-typed group item may not appear in a class condition — it has
         // its own unique class and category (the type-name), not one of the general classes a class condition tests.
         // This arm keeps the COBOL1533 strong-typing family's own code; SR1's other two arms are COBOL2200.
@@ -132,7 +134,7 @@ internal sealed class ClassConditionBinder(BinderContext ctx)
     /// <summary>The operand's COBOL spelling for a class-condition diagnostic, or a neutral phrase for an
     /// operand that is not a data-item reference (a function result — §2023:8.8.4.4.3 SR3's second sentence).</summary>
     private static string OperandName(BoundOperand op) =>
-        op is BoundFieldOperand f ? f.Place.Item.CobolName ?? "identifier-1" : "identifier-1";
+        op is BoundFieldOperand f ? f.Place.Item.WrittenName ?? f.Place.Item.CobolName ?? "identifier-1" : "identifier-1";
 
     /// <summary>⛔ THE ONE class-condition body (ISO §2023:8.8.4.4), over an operand the CALLER names. TWO callers
     /// ask the same question about different spellings of the same condition: <see cref="BindComparison"/> for
@@ -221,7 +223,7 @@ internal sealed class ClassConditionBinder(BinderContext ctx)
     /// (<see cref="BareOperandForm.ClassName"/>); SR8 then splices the selection subject in, exactly as for the
     /// <c>IS</c>-led spelling, and the ONE user-word class body binds it.</summary>
     public BoundCondition BindPartialClassName(Core.CobolWordContext word, AbbreviatedConditionBinder.PartialSubjectOperand subject) =>
-        BindUserWordClassCondition(word, not: false, () => subject.Content);
+        BindUserWordClassCondition(word, not: false, () => subject.Value);
 
     /// <summary>The §2023:8.8.4.4.2 alternatives that are USER-DEFINED WORDS — alphabet-name-1 and class-name-1 — over
     /// an operand the caller names. One body for the written <c>classConditionName</c> spelling and the bare EVALUATE

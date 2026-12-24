@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb140_close_status-indexed-use-85
       *> rules: [1985-GR-IX.4.2.4-1, 1985-GR-IX.4.2.4-3, 1985-GR-IX.4.2.4-4, 1985-GR-IX.4.2.4-6]
-      *> accept: [85, 2002]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1985:IX.4.2.4 GR1: "A CLOSE statement may only be executed

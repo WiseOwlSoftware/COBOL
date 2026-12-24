@@ -6,7 +6,6 @@
 *> accept: [2014]
 *> requires: [A.3-17]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:8.8.4.7.2 Format 2 — the standard-float sign condition: IS, NOT, 3 keywords
       *>

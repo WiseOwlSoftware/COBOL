@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> requires: [A.4.4, A.4.5]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:8.5.1.9.2 p1; §2014:8.5.1.9 p3 (Variable-length groups).
       *> An output test: the program must translate and run at 2014 and
@@ -28,11 +27,13 @@
           05 U PIC X(2) OCCURS DYNAMIC CAPACITY IN UC.
           05 Y PIC X.
        01 N PIC 9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            MOVE "longish value" TO D
            MOVE "t1" TO T(1) MOVE "t2" TO T(2)
            MOVE G1 TO G2
            MOVE UC TO N
-           DISPLAY "[" B "][" E "][" N "][" U(1) U(2) "][" Y "]"
+           MOVE N TO N-E
+           DISPLAY "[" B "][" E "][" N-E "][" U(1) U(2) "][" Y "]"
            STOP RUN.

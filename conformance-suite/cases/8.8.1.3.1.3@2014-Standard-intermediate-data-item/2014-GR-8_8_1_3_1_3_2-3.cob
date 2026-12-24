@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> requires: [A.3-10, A.3-14, arithmetic-standard-2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:8.8.1.3.1.3.2 GR3 (Standard intermediate data item). An
       *> output test: the program must translate and run at 2014 and
@@ -21,14 +20,19 @@
        01 A PIC 9(31) VALUE 1000000000000000000000000000002.
        01 N PIC 9(31) VALUE 9999999999999999999999999999999.
        01 R PIC 9(31) VALUE 0.
+       01  R-E PIC ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ9.
        PROCEDURE DIVISION.
            COMPUTE R = A + .5
-           DISPLAY "A " R
+           MOVE R TO R-E
+           DISPLAY "A " R-E
            COMPUTE R ROUNDED MODE IS TRUNCATION = A + .5
-           DISPLAY "B " R
+           MOVE R TO R-E
+           DISPLAY "B " R-E
            MOVE 0 TO R
            COMPUTE R = N + .5
                ON SIZE ERROR DISPLAY "C SIZE"
-               NOT ON SIZE ERROR DISPLAY "C " R
+               NOT ON SIZE ERROR
+               MOVE R TO R-E
+               DISPLAY "C " R-E
            END-COMPUTE
            STOP RUN.

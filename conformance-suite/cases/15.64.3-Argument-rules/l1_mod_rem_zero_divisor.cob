@@ -3,9 +3,8 @@
 *> rules: [AR-15.64.3-2, AR-15.77.3-2, 2014-AR-15.72.2-2,
 *>    2014-AR-15.60.2-2]
 *> accept: {from: 2014}
-*> requires: [A.3-3, A.4.12]
+*> requires: [A.3-3, A.3-22, A.3-46, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.64.3 AR2 (MOD) and §2023:15.77.3 AR2 (REM) — "The value of argument-2 shall not be zero."
       *>
@@ -25,7 +24,7 @@
       *>   §2023:15.77.4 RV1 — REM = ((a) - ((b) * FUNCTION INTEGER-PART((a)/(b)))). INTEGER-PART truncates toward
       *>       zero, so INTEGER-PART(-2.2) = -2 and -11 - (5 * -2) = -1. MOD and REM therefore DIFFER on this
       *>       pair, which is what makes the two controls discriminating rather than decorative.
-      *>   The floating-point control is the same REM computation on a class-numeric COMP-2 argument
+      *>   The floating-point control is the same REM computation on a class-numeric FLOAT-LONG argument
       *>       (§2023:15.77.3 AR1 admits class numeric; §2023:8.5.2.1 Table 2 puts every floating-point usage in class
       *>       numeric): 11 - (5 * INTEGER-PART(2.2)) = 11 - 10 = 1.
       *>
@@ -65,9 +64,9 @@
        01 NZ   PIC S9(9) VALUE 5.
        01 Z    PIC S9(9) VALUE 0.
        01 ZR   PIC S9(9) VALUE 0.
-       01 FA   USAGE COMP-2 VALUE 11.0.
-       01 FNZ  USAGE COMP-2 VALUE 5.0.
-       01 FZ   USAGE COMP-2 VALUE 0.0.
+       01 FA   USAGE FLOAT-LONG VALUE 11.0.
+       01 FNZ  USAGE FLOAT-LONG VALUE 5.0.
+       01 FZ   USAGE FLOAT-LONG VALUE 0.0.
        01 SR   PIC -9(9).
        PROCEDURE DIVISION.
        DECLARATIVES.

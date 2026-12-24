@@ -6,6 +6,7 @@
 *>    GR-14.6.13.1.6-T13.107, GR-14.6.13.1.6-T13.114,
 *>    GR-14.6.13.1.6-T13.115, 2014-GR-14.6.12.1.5-T14.82]
 *> accept: {from: 2002}
+*> requires: [A.3-46]
 *> source-format: free
 *>---
       *> EC-RANGE-SEARCH-INDEX / EC-RANGE-SEARCH-NO-MATCH (ISO §2023:14.9.37.4 GR4 and GR9; §2023:14.6.13.1.6 Nonfatal). A serial

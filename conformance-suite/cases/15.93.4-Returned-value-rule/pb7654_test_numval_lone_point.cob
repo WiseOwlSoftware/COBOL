@@ -2,7 +2,7 @@
       *> id: pb7654_test_numval_lone_point
       *> rules: [RV-15.93.4-1, AR-15.67.3-2]
       *> accept: {from: 2014}
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> kb/Work PB7654 (the NUMVAL sibling) - a space after a decimal

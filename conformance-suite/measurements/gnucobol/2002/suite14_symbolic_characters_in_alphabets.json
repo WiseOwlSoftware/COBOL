@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 12.3.7-SPECIAL-NAMES", "cause": "gnucobol-nonconformance", "citation": "§2002:12.2.6.2 SR16", "defects": ["PB9063"]}

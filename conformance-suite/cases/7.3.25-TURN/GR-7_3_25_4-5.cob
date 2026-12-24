@@ -2,7 +2,7 @@
       *> id: GR-7_3_25_4-5
       *> rules: [GR-7.3.25.4-5]
       *> accept: {from: 2023}
-      *> requires: [A.4.12]
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> §2023:7.3.25.4 GR5 (TURN directive). An output test: the

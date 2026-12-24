@@ -248,6 +248,11 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBinder host)
     {
         BoundOperand op =
             t.integerLiteral() is { } lit ? new BoundNumericLiteral(lit.Digits())
+            // A constant-name is integer-1, and meets the rules its literal meets there (§2023:13.10.4 GR1).
+            : t.sendingIdentifier().dataReference() is { } word && ctx.Data.Constants.ConstantOf(word) is not null
+                ? ctx.Data.IntegerOperands.ConstantIntegerText(t.sendingIdentifier(), word.cobolWord(), "PERFORM") is { } digits
+                    ? new BoundNumericLiteral(digits)
+                    : BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"PERFORM TIMES count '{WrittenSource.Of(word)}'")
             : host.SendingId.Bind(t.sendingIdentifier(), "PERFORM TIMES count");
         // A count whose description was refused at its entry has no category to ask SR2 of (kb/Work PB7383).
         if (op is not BoundOperandError and not BoundFieldOperand { Place.DenotedItem.Pic.IsRecovery: true }

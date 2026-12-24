@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-7_1_2_3-2
       *> rules: [2002-GR-7.1.2.3-2]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> libraries: {MYLIB: [GREET.cpy]}
       *> source-format: fixed
       *>---

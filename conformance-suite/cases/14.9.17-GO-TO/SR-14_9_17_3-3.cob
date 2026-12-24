@@ -2,6 +2,7 @@
       *> id: SR-14_9_17_3-3
       *> rules: [SR-14.9.17.3-3, GR-14.6.13.1.6-T13.141]
       *> accept: {from: 2023}
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
       *> §2023:14.9.17.3 SR3 (GO TO statement). An output test: the

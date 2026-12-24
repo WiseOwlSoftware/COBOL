@@ -1,7 +1,7 @@
 {
  "_comment": [
   "THE CANDIDATE PAIRING of each 2002 rule with the 2023 rules of the same construct, kind and words",
-  "(lineage.candidates, kb/Work PB5256): `exact` text, or `normalized` (cite.norm: words only). No judgment and no",
+  "(lineage.candidates, kb/Work PB5256): `exact` text, or `normalized` (lineage.pairing_text: typography erased). No judgment and no",
   "verdict: a rule whose words changed is unpaired, two matches are both listed, and nothing here is a change record.",
   "The adjudication of the 2002 change records (record_verdicts.py --edition 2002) starts from it.",
   "Regenerate: python scripts/spec/lineage.py --candidates 2002; --check fails when it is stale."
@@ -11,11 +11,11 @@
  "bridge": true,
  "counts": {
   "rules": 4872,
-  "paired": 1928,
-  "exact": 1887,
-  "normalized": 41,
+  "paired": 2441,
+  "exact": 2387,
+  "normalized": 54,
   "ambiguous": 2,
-  "unpaired": 2944
+  "unpaired": 2431
  },
  "pairs": [
   {
@@ -120,6 +120,13 @@
    "rule-id": "2002-GR-6.4-9",
    "to": [
     "GR-6.5-8"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-6.4-10",
+   "to": [
+    "GR-6.5-9"
    ],
    "match": "exact"
   },
@@ -407,6 +414,13 @@
    "rule-id": "2002-SR-7.2.2-4",
    "to": [
     "SR-7.3.3-4"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-7.2.2-5",
+   "to": [
+    "SR-7.3.3-5"
    ],
    "match": "exact"
   },
@@ -945,6 +959,20 @@
    "match": "exact"
   },
   {
+   "rule-id": "2002-SR-8.3.1.1.1-3",
+   "to": [
+    "SR-8.3.2.2-3"
+   ],
+   "match": "normalized"
+  },
+  {
+   "rule-id": "2002-GR-8.3.1.1.1-L2.2",
+   "to": [
+    "GR-8.3.2.2-L2.2"
+   ],
+   "match": "exact"
+  },
+  {
    "rule-id": "2002-SR-8.3.1.1.1-L3.1",
    "to": [
     "SR-8.3.2.2-L3.1"
@@ -980,9 +1008,23 @@
    "match": "exact"
   },
   {
+   "rule-id": "2002-SR-8.3.1.1.1-L3.6",
+   "to": [
+    "SR-8.3.2.2-L3.6"
+   ],
+   "match": "exact"
+  },
+  {
    "rule-id": "2002-GR-8.3.1.1.1-L4.1",
    "to": [
     "GR-8.3.2.2-L4.1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.3.1.1.1-L4.2",
+   "to": [
+    "GR-8.3.2.2-L4.2"
    ],
    "match": "exact"
   },
@@ -1053,6 +1095,13 @@
    "rule-id": "2002-SR-8.3.1.2.2.1-3",
    "to": [
     "SR-8.3.3.3.2-3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.3.1.2.2.1-4",
+   "to": [
+    "GR-8.3.3.3.2-4"
    ],
    "match": "exact"
   },
@@ -1778,6 +1827,13 @@
    "match": "exact"
   },
   {
+   "rule-id": "2002-GR-8.5.1.5.4-2",
+   "to": [
+    "GR-8.5.1.6.4-2"
+   ],
+   "match": "exact"
+  },
+  {
    "rule-id": "2002-GR-8.5.2.2-1",
    "to": [
     "GR-8.5.2.3-1"
@@ -1795,6 +1851,13 @@
    "rule-id": "2002-GR-8.5.2.2-3",
    "to": [
     "GR-8.5.2.3-3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.5.2.2-4",
+   "to": [
+    "GR-8.5.2.3-4"
    ],
    "match": "exact"
   },
@@ -1820,9 +1883,23 @@
    "match": "exact"
   },
   {
+   "rule-id": "2002-GR-8.5.2.4-4",
+   "to": [
+    "GR-8.5.2.5-4"
+   ],
+   "match": "exact"
+  },
+  {
    "rule-id": "2002-GR-8.5.2.6-1",
    "to": [
     "GR-8.5.2.8-1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.5.2.6-2",
+   "to": [
+    "GR-8.5.2.8-2"
    ],
    "match": "exact"
   },
@@ -1844,6 +1921,13 @@
    "rule-id": "2002-GR-8.5.2.7-4",
    "to": [
     "GR-8.5.2.10-3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.5.2.7-5",
+   "to": [
+    "GR-8.5.2.10-4"
    ],
    "match": "exact"
   },
@@ -1883,9 +1967,23 @@
    "match": "exact"
   },
   {
+   "rule-id": "2002-GR-8.5.2.9-7",
+   "to": [
+    "GR-8.5.2.12-7"
+   ],
+   "match": "exact"
+  },
+  {
    "rule-id": "2002-GR-8.5.2.10-1",
    "to": [
     "GR-8.5.2.13-1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.5.2.10-2",
+   "to": [
+    "GR-8.5.2.13-2"
    ],
    "match": "exact"
   },
@@ -2247,9 +2345,23 @@
    "match": "exact"
   },
   {
+   "rule-id": "2002-GR-9.1.14-3",
+   "to": [
+    "GR-9.1.15-3"
+   ],
+   "match": "exact"
+  },
+  {
    "rule-id": "2002-GR-9.3.5-1",
    "to": [
     "GR-9.3.6-1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.3.5-2",
+   "to": [
+    "GR-9.3.6-2"
    ],
    "match": "exact"
   },
@@ -3832,6 +3944,13 @@
    "rule-id": "2002-SR-13.7.5.1.3-1",
    "to": [
     "SR-13.8.6.2.3-1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-13.7.5.1.3-2",
+   "to": [
+    "SR-13.8.6.2.3-2"
    ],
    "match": "exact"
   },
@@ -7959,6 +8078,13 @@
    "match": "exact"
   },
   {
+   "rule-id": "2002-GR-14.4.2.2-4",
+   "to": [
+    "GR-14.5.3.3-4"
+   ],
+   "match": "exact"
+  },
+  {
    "rule-id": "2002-GR-14.5.2.1.2.1-1",
    "to": [
     "GR-14.6.2.3.2-1"
@@ -7969,6 +8095,13 @@
    "rule-id": "2002-GR-14.5.2.1.2.1-2",
    "to": [
     "GR-14.6.2.3.2-2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.2.1.2.1-3",
+   "to": [
+    "GR-14.6.2.3.2-3"
    ],
    "match": "exact"
   },
@@ -8032,6 +8165,13 @@
    "rule-id": "2002-GR-14.5.4-5",
    "to": [
     "GR-14.6.4-5"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.4-7",
+   "to": [
+    "GR-14.6.4-7"
    ],
    "match": "exact"
   },
@@ -8134,6 +8274,13 @@
    "match": "exact"
   },
   {
+   "rule-id": "2002-GR-14.5.12.1.4-2",
+   "to": [
+    "GR-14.6.13.1.5-2"
+   ],
+   "match": "exact"
+  },
+  {
    "rule-id": "2002-GR-14.5.12.1.4-L2.2",
    "to": [
     "GR-14.6.13.1.5-L2.2"
@@ -8169,6 +8316,13 @@
    "match": "exact"
   },
   {
+   "rule-id": "2002-GR-14.6.4-5",
+   "to": [
+    "GR-14.7.5-8"
+   ],
+   "match": "exact"
+  },
+  {
    "rule-id": "2002-GR-14.6.5-1",
    "to": [
     "GR-14.7.6-1"
@@ -8197,6 +8351,13 @@
    "match": "exact"
   },
   {
+   "rule-id": "2002-GR-14.6.5-6",
+   "to": [
+    "GR-14.7.6-6"
+   ],
+   "match": "exact"
+  },
+  {
    "rule-id": "2002-GR-14.6.6-1",
    "to": [
     "GR-14.7.7-1"
@@ -8221,6 +8382,13 @@
    "rule-id": "2002-SR-14.7.1.1-1",
    "to": [
     "SR-14.8.2.2-1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-14.7.1.1-2",
+   "to": [
+    "SR-14.8.2.2-2"
    ],
    "match": "exact"
   },
@@ -12047,6 +12215,20 @@
    "match": "exact"
   },
   {
+   "rule-id": "2002-AR-15.2-13",
+   "to": [
+    "AR-15.3-14"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-RV-15.3.1-2",
+   "to": [
+    "RV-15.4.1-2"
+   ],
+   "match": "exact"
+  },
+  {
    "rule-id": "2002-AR-15.6.2-1",
    "to": [
     "AR-15.7.3-1"
@@ -13405,6 +13587,1686 @@
    "match": "normalized"
   },
   {
+   "rule-id": "2002-GR-6-p1",
+   "to": [
+    "GR-6.1-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-6.1.1-T1.1",
+   "to": [
+    "GR-6.2.2-T1.1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-6.1.1-T1.2",
+   "to": [
+    "GR-6.2.2-T1.2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-6.1.1-T1.5",
+   "to": [
+    "GR-6.2.2-T1.3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-6.2.1-p1",
+   "to": [
+    "SR-6.3.2-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-6.2.4-p1",
+   "to": [
+    "SR-6.3.5-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-6.2.4-p4",
+   "to": [
+    "GR-6.3.5-p3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-6.2.4-p6",
+   "to": [
+    "SR-6.3.5-p5"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-6.2.4-p7",
+   "to": [
+    "SR-6.3.5-p6"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-6.2.4-p8",
+   "to": [
+    "SR-6.3.5-p7"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-6.2.5-p1",
+   "to": [
+    "SR-6.3.6-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-6.2.6.1-p1",
+   "to": [
+    "SR-6.3.7.2-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-6.2.6.1-p2",
+   "to": [
+    "GR-6.3.7.2-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-6.2.6.2-p1",
+   "to": [
+    "SR-6.3.7.3-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-6.3.1-p1",
+   "to": [
+    "SR-6.4.2-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-6.3.1-p3",
+   "to": [
+    "SR-6.4.2-p3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-6.3.1-p4",
+   "to": [
+    "SR-6.4.2-p4"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-6.3.2-p1",
+   "to": [
+    "SR-6.4.3-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-6.3.3.1-p1",
+   "to": [
+    "SR-6.4.4.2-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-6.3.3.2-p1",
+   "to": [
+    "SR-6.4.4.3-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-6.4-p2",
+   "to": [
+    "GR-6.5-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-6.4-p3",
+   "to": [
+    "GR-6.5-p3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-7-p1",
+   "to": [
+    "GR-7.1-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-7-p2",
+   "to": [
+    "GR-7.1-p2"
+   ],
+   "match": "normalized"
+  },
+  {
+   "rule-id": "2002-GR-7-p4",
+   "to": [
+    "GR-7.1-p4"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-7-T2.1",
+   "to": [
+    "GR-7.1-T2.1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-7-T2.6",
+   "to": [
+    "GR-7.1-T2.10"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-7-T2.9",
+   "to": [
+    "GR-7.1-T2.14"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-7-T2.10",
+   "to": [
+    "GR-7.1-T2.17"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-7-T2.11",
+   "to": [
+    "GR-7.1-T2.18"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-7-p6",
+   "to": [
+    "GR-7.1-p6"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-7.1.1.1-p1",
+   "to": [
+    "GR-7.2.2.2-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-7.1.1.2-p1",
+   "to": [
+    "GR-7.2.2.3-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-7.1.1.2-p2",
+   "to": [
+    "GR-7.2.2.3-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-7.1.1.3-p1",
+   "to": [
+    "SR-7.2.2.4-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-7.1.1.3-p2",
+   "to": [
+    "SR-7.2.2.4-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.1.1-p1",
+   "to": [
+    "GR-8.1.2-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.1.1-p2",
+   "to": [
+    "GR-8.1.2-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.1.1-p5",
+   "to": [
+    "GR-8.1.2-p5"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.1.1-p6",
+   "to": [
+    "GR-8.1.2-p6"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.1.1-p10",
+   "to": [
+    "GR-8.1.2-p17"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.1.4-p1",
+   "to": [
+    "GR-8.1.5-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.1.4-p2",
+   "to": [
+    "GR-8.1.5-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.1.4-p3",
+   "to": [
+    "GR-8.1.5-p3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.3.1-p1",
+   "to": [
+    "GR-8.3.1-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.3.1.1.1-p1",
+   "to": [
+    "GR-8.3.2.2-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.3.1.1.1-p3",
+   "to": [
+    "SR-8.3.2.2-p3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.3.1.1.1-p5",
+   "to": [
+    "SR-8.3.2.2-p5"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.3.1.1.1-p7",
+   "to": [
+    "SR-8.3.2.2-p7"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.3.1.1.1-p9",
+   "to": [
+    "GR-8.3.2.2-p9"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.3.1.1.1-p10",
+   "to": [
+    "GR-8.3.2.2-p10"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.3.1.1.1-p12",
+   "to": [
+    "SR-8.3.2.2-p12"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.3.1.1.1-p13",
+   "to": [
+    "SR-8.3.2.2-p13"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.3.1.1.1.5-p1",
+   "to": [
+    "GR-8.3.2.2.3-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.3.1.1.1.6-p1",
+   "to": [
+    "GR-8.3.2.2.4-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.3.1.1.1.7-p1",
+   "to": [
+    "GR-8.3.2.2.5-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.3.1.1.1.9-p1",
+   "to": [
+    "GR-8.3.2.2.9-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.3.1.1.1.10-p1",
+   "to": [
+    "GR-8.3.2.2.10-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.3.1.1.1.11-p1",
+   "to": [
+    "GR-8.3.2.2.11-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.3.1.1.1.12-p1",
+   "to": [
+    "GR-8.3.2.2.12-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.3.1.1.1.13-p1",
+   "to": [
+    "SR-8.3.2.2.13-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.3.1.1.1.14-p1",
+   "to": [
+    "GR-8.3.2.2.14-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.3.1.1.1.15-p1",
+   "to": [
+    "GR-8.3.2.2.15-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.3.1.1.1.18-p1",
+   "to": [
+    "GR-8.3.2.2.19-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.3.1.1.1.20-p1",
+   "to": [
+    "GR-8.3.2.2.21-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.3.1.1.1.21-p1",
+   "to": [
+    "GR-8.3.2.2.22-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.3.1.1.1.22-p1",
+   "to": [
+    "GR-8.3.2.2.23-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.3.1.1.1.24-p1",
+   "to": [
+    "SR-8.3.2.2.25-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.3.1.1.1.25-p1",
+   "to": [
+    "GR-8.3.2.2.26-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.3.1.1.1.26-p1",
+   "to": [
+    "GR-8.3.2.2.27-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.3.1.1.1.27-p1",
+   "to": [
+    "GR-8.3.2.2.28-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.3.1.1.1.28-p1",
+   "to": [
+    "GR-8.3.2.2.29-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.3.1.1.1.29-p1",
+   "to": [
+    "GR-8.3.2.2.30-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.3.1.1.1.30-p1",
+   "to": [
+    "GR-8.3.2.2.31-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.3.1.1.2.1-p1",
+   "to": [
+    "GR-8.3.2.3.2-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.3.1.1.2.2-p1",
+   "to": [
+    "GR-8.3.2.3.3-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.3.1.1.2.3-p1",
+   "to": [
+    "GR-8.3.2.3.4-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.3.1.1.2.5-p1",
+   "to": [
+    "GR-8.3.2.3.6-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.3.1.1.2.6-p1",
+   "to": [
+    "GR-8.3.2.3.7-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.3.1.1.2.7-p1",
+   "to": [
+    "GR-8.3.2.3.8-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.3.1.1.3.1-p1",
+   "to": [
+    "SR-8.3.2.4.2-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.3.1.1.3.2-p1",
+   "to": [
+    "SR-8.3.2.4.3-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.3.1.1.4-p1",
+   "to": [
+    "SR-8.3.2.5-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.3.1.1.5-p1",
+   "to": [
+    "GR-8.3.2.6-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.3.1.2.2.1-p1",
+   "to": [
+    "SR-8.3.3.3.2-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.3.1.2.2.1-p2",
+   "to": [
+    "SR-8.3.3.3.2-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.4.5.1.1-p2",
+   "to": [
+    "GR-8.4.6.2.2-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.4.5.1.2-p1",
+   "to": [
+    "GR-8.4.6.2.3-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.4.5.1.4-p1",
+   "to": [
+    "GR-8.4.6.2.5-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.4.5.1.5-p1",
+   "to": [
+    "GR-8.4.6.2.6-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.4.5.2-p1",
+   "to": [
+    "SR-8.4.6.3-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.4.5.3-p3",
+   "to": [
+    "SR-8.4.6.4-p3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.4.5.3-p4",
+   "to": [
+    "SR-8.4.6.4-p4"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.4.5.4-p1",
+   "to": [
+    "SR-8.4.6.5-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.4.5.5-p1",
+   "to": [
+    "SR-8.4.6.6-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.4.5.6-p1",
+   "to": [
+    "SR-8.4.6.7-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.4.5.7-p1",
+   "to": [
+    "SR-8.4.6.8-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.4.5.8-p1",
+   "to": [
+    "SR-8.4.6.9-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.4.5.10-p1",
+   "to": [
+    "SR-8.4.6.11-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.5.1.1-p1",
+   "to": [
+    "GR-8.5.1.2-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.5.1.1-p2",
+   "to": [
+    "GR-8.5.1.2-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.5.1.2.1-p1",
+   "to": [
+    "SR-8.5.1.3.2-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.5.1.2.1-p2",
+   "to": [
+    "SR-8.5.1.3.2-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.5.1.2.1-p5",
+   "to": [
+    "GR-8.5.1.3.2-p5"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.5.1.4-p1",
+   "to": [
+    "GR-8.5.1.5-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.5.1.5.1-p1",
+   "to": [
+    "GR-8.5.1.6.1-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.5.1.5.2-p1",
+   "to": [
+    "GR-8.5.1.6.2-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.5.1.5.2-p2",
+   "to": [
+    "GR-8.5.1.6.2-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.5.1.5.3-p1",
+   "to": [
+    "GR-8.5.1.6.3-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.5.1.5.3-p2",
+   "to": [
+    "GR-8.5.1.6.3-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.5.1.5.3-p3",
+   "to": [
+    "GR-8.5.1.6.3-p3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.5.1.5.3-p4",
+   "to": [
+    "GR-8.5.1.6.3-p4"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.5.1.5.3-p5",
+   "to": [
+    "GR-8.5.1.6.3-p5"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.5.1.5.4-p1",
+   "to": [
+    "GR-8.5.1.6.4-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.5.1.5.4-p3",
+   "to": [
+    "GR-8.5.1.6.4-p3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.5.1.5.4-p5",
+   "to": [
+    "GR-8.5.1.6.4-p5"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.5.1.5.5-p1",
+   "to": [
+    "GR-8.5.1.6.5-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.5.2.1-p2",
+   "to": [
+    "GR-8.5.2.2-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.5.2.2-p2",
+   "to": [
+    "GR-8.5.2.3-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.5.2.3-p2",
+   "to": [
+    "GR-8.5.2.4-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.5.2.4-p2",
+   "to": [
+    "GR-8.5.2.5-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.5.2.5-p1",
+   "to": [
+    "GR-8.5.2.6-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.5.2.6-p2",
+   "to": [
+    "GR-8.5.2.8-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.5.2.7-p2",
+   "to": [
+    "GR-8.5.2.10-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.5.2.8-p2",
+   "to": [
+    "GR-8.5.2.11-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.5.2.9-p2",
+   "to": [
+    "GR-8.5.2.12-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.5.2.10-p2",
+   "to": [
+    "GR-8.5.2.13-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.5.2.12-p1",
+   "to": [
+    "GR-8.5.2.15-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.5.3.1-p1",
+   "to": [
+    "GR-8.5.3.2-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.5.3.2-p1",
+   "to": [
+    "GR-8.5.3.3-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.6.2-p1",
+   "to": [
+    "GR-8.6.3-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.6.2-p3",
+   "to": [
+    "GR-8.6.3-p3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.6.2-p4",
+   "to": [
+    "GR-8.6.3-p4"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.6.2-p6",
+   "to": [
+    "SR-8.6.3-p6"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.6.2-p7",
+   "to": [
+    "GR-8.6.3-p7"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.6.3-p1",
+   "to": [
+    "GR-8.6.4-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.6.3-p2",
+   "to": [
+    "GR-8.6.4-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.6.3-p3",
+   "to": [
+    "GR-8.6.4-p3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.6.3-p4",
+   "to": [
+    "GR-8.6.4-p4"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.6.3-p7",
+   "to": [
+    "GR-8.6.4-p7"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.6.3-p8",
+   "to": [
+    "GR-8.6.4-p8"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.6.3-p9",
+   "to": [
+    "GR-8.6.4-p9"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.6.3-p10",
+   "to": [
+    "GR-8.6.4-p10"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.6.3-p11",
+   "to": [
+    "GR-8.6.4-p11"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.6.4-p1",
+   "to": [
+    "GR-8.6.5-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.6.4-p3",
+   "to": [
+    "GR-8.6.5-p3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.6.5-p5",
+   "to": [
+    "GR-8.6.6-p5"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.7.1-p1",
+   "to": [
+    "SR-8.7.1-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.7.1-T1.1",
+   "to": [
+    "GR-8.7.1-T1.1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.7.1-T1.2",
+   "to": [
+    "GR-8.7.1-T1.2"
+   ],
+   "match": "normalized"
+  },
+  {
+   "rule-id": "2002-GR-8.7.1-T1.3",
+   "to": [
+    "GR-8.7.1-T1.3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.7.1-T1.4",
+   "to": [
+    "GR-8.7.1-T1.4"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.7.1-T1.5",
+   "to": [
+    "GR-8.7.1-T1.5"
+   ],
+   "match": "normalized"
+  },
+  {
+   "rule-id": "2002-GR-8.7.1-T2.1",
+   "to": [
+    "GR-8.7.1-T2.1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.7.1-T2.2",
+   "to": [
+    "GR-8.7.1-T2.2"
+   ],
+   "match": "normalized"
+  },
+  {
+   "rule-id": "2002-GR-8.7.2-p1",
+   "to": [
+    "GR-8.7.2-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.7.2-T1.1",
+   "to": [
+    "GR-8.7.2-T1.1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.7.2-T1.2",
+   "to": [
+    "GR-8.7.2-T1.2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.7.2-T1.3",
+   "to": [
+    "GR-8.7.2-T1.3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.7.3-p1",
+   "to": [
+    "SR-8.7.3-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.7.5-p1",
+   "to": [
+    "GR-8.7.5-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.8.3-p1",
+   "to": [
+    "SR-8.8.3-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.8.4.2-T1.1",
+   "to": [
+    "GR-8.8.4.9-T1.1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.8.4.2-T1.2",
+   "to": [
+    "GR-8.8.4.9-T1.3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.8.4.2-T1.3",
+   "to": [
+    "GR-8.8.4.9-T1.4"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.10-p1",
+   "to": [
+    "GR-8.10-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.1",
+   "to": [
+    "SR-8.10-T1.4"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.2",
+   "to": [
+    "SR-8.10-T1.5"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.3",
+   "to": [
+    "SR-8.10-T1.6"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.4",
+   "to": [
+    "SR-8.10-T1.7"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.5",
+   "to": [
+    "SR-8.10-T1.9"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.6",
+   "to": [
+    "SR-8.10-T1.11"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.7",
+   "to": [
+    "SR-8.10-T1.13"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.8",
+   "to": [
+    "SR-8.10-T1.16"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.9",
+   "to": [
+    "SR-8.10-T1.18"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.10",
+   "to": [
+    "SR-8.10-T1.19"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.11",
+   "to": [
+    "SR-8.10-T1.21"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.12",
+   "to": [
+    "SR-8.10-T1.23"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.13",
+   "to": [
+    "SR-8.10-T1.24"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.14",
+   "to": [
+    "SR-8.10-T1.25"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.15",
+   "to": [
+    "SR-8.10-T1.26"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.16",
+   "to": [
+    "SR-8.10-T1.27"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.17",
+   "to": [
+    "SR-8.10-T2.3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.18",
+   "to": [
+    "SR-8.10-T2.4"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.19",
+   "to": [
+    "SR-8.10-T2.5"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.20",
+   "to": [
+    "SR-8.10-T2.9"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.21",
+   "to": [
+    "SR-8.10-T2.10"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.22",
+   "to": [
+    "SR-8.10-T2.11"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.24",
+   "to": [
+    "SR-8.10-T2.14"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.25",
+   "to": [
+    "SR-8.10-T2.15"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.26",
+   "to": [
+    "SR-8.10-T2.16"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.27",
+   "to": [
+    "SR-8.10-T2.17"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.28",
+   "to": [
+    "SR-8.10-T2.18"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.29",
+   "to": [
+    "SR-8.10-T2.19"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.30",
+   "to": [
+    "SR-8.10-T2.20"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.31",
+   "to": [
+    "SR-8.10-T2.21"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.32",
+   "to": [
+    "SR-8.10-T2.22"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.33",
+   "to": [
+    "SR-8.10-T2.23"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.34",
+   "to": [
+    "SR-8.10-T2.24"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.35",
+   "to": [
+    "SR-8.10-T2.29"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.36",
+   "to": [
+    "SR-8.10-T2.30"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.37",
+   "to": [
+    "SR-8.10-T3.1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.38",
+   "to": [
+    "SR-8.10-T3.2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.39",
+   "to": [
+    "SR-8.10-T3.3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.40",
+   "to": [
+    "SR-8.10-T3.5"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.41",
+   "to": [
+    "SR-8.10-T3.7"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.42",
+   "to": [
+    "SR-8.10-T3.8"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.43",
+   "to": [
+    "SR-8.10-T3.9"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.44",
+   "to": [
+    "SR-8.10-T3.10"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.46",
+   "to": [
+    "SR-8.10-T3.13"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.48",
+   "to": [
+    "SR-8.10-T3.19"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.49",
+   "to": [
+    "SR-8.10-T3.20"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.50",
+   "to": [
+    "SR-8.10-T3.21"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.51",
+   "to": [
+    "SR-8.10-T3.23"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.52",
+   "to": [
+    "SR-8.10-T3.28"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.53",
+   "to": [
+    "SR-8.10-T3.29"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.54",
+   "to": [
+    "SR-8.10-T3.30"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.55",
+   "to": [
+    "SR-8.10-T3.31"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.56",
+   "to": [
+    "SR-8.10-T4.1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.57",
+   "to": [
+    "SR-8.10-T4.2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-8.10-T1.58",
+   "to": [
+    "SR-8.10-T4.3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.13-p3",
+   "to": [
+    "GR-8.13-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.13-p4",
+   "to": [
+    "GR-8.13-p3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-8.13-p5",
+   "to": [
+    "GR-8.13-p4"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.1.1-p1",
+   "to": [
+    "GR-9.1.1-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.1.1-p4",
+   "to": [
+    "GR-9.1.1-p4"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.1.1-p5",
+   "to": [
+    "GR-9.1.1-p5"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.1.3-p2",
+   "to": [
+    "GR-9.1.3-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.1.4-p1",
+   "to": [
+    "GR-9.1.4-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.1.7.1-p1",
+   "to": [
+    "GR-9.1.7.2-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.1.7.2-p2",
+   "to": [
+    "GR-9.1.7.3-p2"
+   ],
+   "match": "normalized"
+  },
+  {
+   "rule-id": "2002-GR-9.1.7.3-p1",
+   "to": [
+    "GR-9.1.7.4-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.1.7.3-p2",
+   "to": [
+    "GR-9.1.7.4-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.1.7.3-p3",
+   "to": [
+    "GR-9.1.7.4-p3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.1.7.3-p4",
+   "to": [
+    "GR-9.1.7.4-p4"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.1.10-p1",
+   "to": [
+    "GR-9.1.10-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.1.11-p1",
+   "to": [
+    "GR-9.1.11-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.1.13-p3",
+   "to": [
+    "GR-9.1.14-p3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.1.14-p4",
+   "to": [
+    "GR-9.1.15-p4"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.1.14-p7",
+   "to": [
+    "GR-9.1.15-p7"
+   ],
+   "match": "exact"
+  },
+  {
    "rule-id": "2002-GR-9.1.15-p1",
    "to": [
     "GR-9.1.16-p1"
@@ -13436,6 +15298,1735 @@
    "rule-id": "2002-GR-9.1.15-p6",
    "to": [
     "GR-9.1.16-p9"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.1.16-p1",
+   "to": [
+    "GR-9.1.19-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-9.1.16-p2",
+   "to": [
+    "SR-9.1.19-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.1.17-p1",
+   "to": [
+    "GR-9.1.20-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-9.1.17-p2",
+   "to": [
+    "SR-9.1.20-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.1.19-p1",
+   "to": [
+    "GR-9.1.22-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.2.1-p2",
+   "to": [
+    "GR-9.2.1-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.2.1-p3",
+   "to": [
+    "GR-9.2.1-p3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.2.2-p1",
+   "to": [
+    "GR-9.2.2-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.2.3-p1",
+   "to": [
+    "GR-9.2.3-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.2.4-p1",
+   "to": [
+    "GR-9.2.4-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.2.4-p2",
+   "to": [
+    "GR-9.2.4-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.2.4-p3",
+   "to": [
+    "GR-9.2.4-p3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.2.4-p4",
+   "to": [
+    "GR-9.2.4-p4"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.2.4-p5",
+   "to": [
+    "GR-9.2.4-p5"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.2.5-p1",
+   "to": [
+    "GR-9.2.5-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.2.5-p2",
+   "to": [
+    "GR-9.2.5-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.2.5-p3",
+   "to": [
+    "GR-9.2.5-p3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.2.6-p1",
+   "to": [
+    "GR-9.2.6-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.2.7-p1",
+   "to": [
+    "GR-9.2.7-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.3.2-p1",
+   "to": [
+    "GR-9.3.2-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.3.2-p2",
+   "to": [
+    "GR-9.3.2-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.3.4-p1",
+   "to": [
+    "GR-9.3.4-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.3.5-p1",
+   "to": [
+    "GR-9.3.6-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.3.5-p4",
+   "to": [
+    "GR-9.3.6-p4"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.3.6-p1",
+   "to": [
+    "GR-9.3.7-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.3.7.1.1-p1",
+   "to": [
+    "GR-9.3.8.2.2-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.3.7.1.1-p2",
+   "to": [
+    "GR-9.3.8.2.2-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.3.7.1.2-p2",
+   "to": [
+    "GR-9.3.8.2.3-p3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.3.7.1.3-p1",
+   "to": [
+    "GR-9.3.8.2.4-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.3.9-p1",
+   "to": [
+    "GR-9.3.9-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.3.9-p2",
+   "to": [
+    "GR-9.3.9-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-9.3.9-p5",
+   "to": [
+    "SR-9.3.9-p5"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.3.10-p1",
+   "to": [
+    "GR-9.3.10-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.3.12-p2",
+   "to": [
+    "GR-9.3.12-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.3.13-p2",
+   "to": [
+    "GR-9.3.13-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.3.13-p4",
+   "to": [
+    "GR-9.3.13-p4"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.3.14.1-p1",
+   "to": [
+    "GR-9.3.14.2-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-9.3.14.2-p2",
+   "to": [
+    "GR-9.3.14.3-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-10.1-p2",
+   "to": [
+    "GR-10.2-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-10.1-p3",
+   "to": [
+    "SR-10.2-p3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-10.1-p4",
+   "to": [
+    "GR-10.2-p4"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-10.2-p1",
+   "to": [
+    "GR-10.3-p1"
+   ],
+   "match": "normalized"
+  },
+  {
+   "rule-id": "2002-GR-10.2-p3",
+   "to": [
+    "GR-10.3-p3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-10.2-p4",
+   "to": [
+    "GR-10.3-p4"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-10.3-p1",
+   "to": [
+    "GR-10.4-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-10.3-p2",
+   "to": [
+    "GR-10.4-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-10.3-p3",
+   "to": [
+    "GR-10.4-p3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-10.3-p5",
+   "to": [
+    "GR-10.4-p5"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-10.4-p2",
+   "to": [
+    "GR-10.5-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-11-p2",
+   "to": [
+    "GR-11.1-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-12-p1",
+   "to": [
+    "GR-12.1-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-12.3.4-p1",
+   "to": [
+    "GR-12.4.5-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-13-p1",
+   "to": [
+    "GR-13.1-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-13.7.3-p2",
+   "to": [
+    "SR-13.8.4-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-13.7.4-p1",
+   "to": [
+    "GR-13.8.5-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-13.7.4-p2",
+   "to": [
+    "SR-13.8.5-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-13.7.5.1.3-p1",
+   "to": [
+    "GR-13.8.6.2.3-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-13.7.5.1.3-p3",
+   "to": [
+    "SR-13.8.6.2.3-p3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-13.7.5.2-p1",
+   "to": [
+    "GR-13.8.6.3-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-13.16.38.5-p3",
+   "to": [
+    "SR-13.18.40.6-p3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-13.16.38.5-p4",
+   "to": [
+    "SR-13.18.40.6-p4"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-13.16.38.5-p5",
+   "to": [
+    "SR-13.18.40.6-p5"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-13.16.38.5-T12.1",
+   "to": [
+    "SR-13.18.40.6-T11.1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-13.16.38.5-T12.2",
+   "to": [
+    "SR-13.18.40.6-T11.2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-13.16.38.5-T12.3",
+   "to": [
+    "SR-13.18.40.6-T11.3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-13.16.38.5-T12.4",
+   "to": [
+    "SR-13.18.40.6-T11.4"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-13.16.38.5-T12.5",
+   "to": [
+    "SR-13.18.40.6-T11.5"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14-p2",
+   "to": [
+    "GR-14.1-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14-p3",
+   "to": [
+    "GR-14.1-p3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-14.2-p1",
+   "to": [
+    "SR-14.3-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.2-p2",
+   "to": [
+    "GR-14.3-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.3.1-p1",
+   "to": [
+    "GR-14.4.2-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.3.2-p1",
+   "to": [
+    "GR-14.4.3-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.4.1-p1",
+   "to": [
+    "GR-14.5.2-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.4.2.2-p2",
+   "to": [
+    "GR-14.5.3.3-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.4.2.2-p3",
+   "to": [
+    "GR-14.5.3.3-p3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.1-p2",
+   "to": [
+    "GR-14.6.1-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.1-p3",
+   "to": [
+    "GR-14.6.1-p3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.1-p4",
+   "to": [
+    "GR-14.6.1-p4"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.1-p5",
+   "to": [
+    "GR-14.6.1-p5"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.2.1-p1",
+   "to": [
+    "GR-14.6.2.1-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.2.1.2.1-p1",
+   "to": [
+    "GR-14.6.2.3.2-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.2.1.2.2-p1",
+   "to": [
+    "GR-14.6.2.3.3-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.3-p1",
+   "to": [
+    "GR-14.6.3-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.3-p3",
+   "to": [
+    "GR-14.6.3-p3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.3-p6",
+   "to": [
+    "GR-14.6.3-p6"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.4-p1",
+   "to": [
+    "GR-14.6.4-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.4-p2",
+   "to": [
+    "GR-14.6.4-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.5-p1",
+   "to": [
+    "GR-14.6.5-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.5-p2",
+   "to": [
+    "GR-14.6.5-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.6-p1",
+   "to": [
+    "GR-14.6.6-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.7-p1",
+   "to": [
+    "GR-14.6.7-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.9-p2",
+   "to": [
+    "GR-14.6.10-p3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.11-p2",
+   "to": [
+    "GR-14.6.12-p5"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.2-p2",
+   "to": [
+    "GR-14.6.13.1.3-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.1",
+   "to": [
+    "GR-14.6.13.1.6-T13.1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.2",
+   "to": [
+    "GR-14.6.13.1.6-T13.2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.3",
+   "to": [
+    "GR-14.6.13.1.6-T13.3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.4",
+   "to": [
+    "GR-14.6.13.1.6-T13.4"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.5",
+   "to": [
+    "GR-14.6.13.1.6-T13.5"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.6",
+   "to": [
+    "GR-14.6.13.1.6-T13.7"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.7",
+   "to": [
+    "GR-14.6.13.1.6-T13.8"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.8",
+   "to": [
+    "GR-14.6.13.1.6-T13.10"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.9",
+   "to": [
+    "GR-14.6.13.1.6-T13.11"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.10",
+   "to": [
+    "GR-14.6.13.1.6-T13.13"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.11",
+   "to": [
+    "GR-14.6.13.1.6-T13.18"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.12",
+   "to": [
+    "GR-14.6.13.1.6-T13.19"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.13",
+   "to": [
+    "GR-14.6.13.1.6-T13.20"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.14",
+   "to": [
+    "GR-14.6.13.1.6-T13.21"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.15",
+   "to": [
+    "GR-14.6.13.1.6-T13.24"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.16",
+   "to": [
+    "GR-14.6.13.1.6-T13.30"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.17",
+   "to": [
+    "GR-14.6.13.1.6-T13.33"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.18",
+   "to": [
+    "GR-14.6.13.1.6-T13.34"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.19",
+   "to": [
+    "GR-14.6.13.1.6-T13.35"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.20",
+   "to": [
+    "GR-14.6.13.1.6-T13.36"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.21",
+   "to": [
+    "GR-14.6.13.1.6-T13.37"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.22",
+   "to": [
+    "GR-14.6.13.1.6-T13.38"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.23",
+   "to": [
+    "GR-14.6.13.1.6-T13.41"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.24",
+   "to": [
+    "GR-14.6.13.1.6-T13.48"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.25",
+   "to": [
+    "GR-14.6.13.1.6-T13.49"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.26",
+   "to": [
+    "GR-14.6.13.1.6-T13.50"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.27",
+   "to": [
+    "GR-14.6.13.1.6-T13.51"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.28",
+   "to": [
+    "GR-14.6.13.1.6-T13.52"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.29",
+   "to": [
+    "GR-14.6.13.1.6-T13.53"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.30",
+   "to": [
+    "GR-14.6.13.1.6-T13.54"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.32",
+   "to": [
+    "GR-14.6.13.1.6-T13.56"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.33",
+   "to": [
+    "GR-14.6.13.1.6-T13.57"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.34",
+   "to": [
+    "GR-14.6.13.1.6-T13.59"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.35",
+   "to": [
+    "GR-14.6.13.1.6-T13.61"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.37",
+   "to": [
+    "GR-14.6.13.1.6-T13.63"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.38",
+   "to": [
+    "GR-14.6.13.1.6-T13.64"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.39",
+   "to": [
+    "GR-14.6.13.1.6-T13.65"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.40",
+   "to": [
+    "GR-14.6.13.1.6-T13.66"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.41",
+   "to": [
+    "GR-14.6.13.1.6-T13.67"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.42",
+   "to": [
+    "GR-14.6.13.1.6-T13.68"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.43",
+   "to": [
+    "GR-14.6.13.1.6-T13.69"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.44",
+   "to": [
+    "GR-14.6.13.1.6-T13.79"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.45",
+   "to": [
+    "GR-14.6.13.1.6-T13.81"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.46",
+   "to": [
+    "GR-14.6.13.1.6-T13.82"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.47",
+   "to": [
+    "GR-14.6.13.1.6-T13.83"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.48",
+   "to": [
+    "GR-14.6.13.1.6-T13.84"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.49",
+   "to": [
+    "GR-14.6.13.1.6-T13.85"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.51",
+   "to": [
+    "GR-14.6.13.1.6-T13.87"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.52",
+   "to": [
+    "GR-14.6.13.1.6-T13.88"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.53",
+   "to": [
+    "GR-14.6.13.1.6-T13.89"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.55",
+   "to": [
+    "GR-14.6.13.1.6-T13.91"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.56",
+   "to": [
+    "GR-14.6.13.1.6-T13.92"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.57",
+   "to": [
+    "GR-14.6.13.1.6-T13.93"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.58",
+   "to": [
+    "GR-14.6.13.1.6-T13.94"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.59",
+   "to": [
+    "GR-14.6.13.1.6-T13.95"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.60",
+   "to": [
+    "GR-14.6.13.1.6-T13.96"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.61",
+   "to": [
+    "GR-14.6.13.1.6-T13.97"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.62",
+   "to": [
+    "GR-14.6.13.1.6-T13.98"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.63",
+   "to": [
+    "GR-14.6.13.1.6-T13.99"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.64",
+   "to": [
+    "GR-14.6.13.1.6-T13.100"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.65",
+   "to": [
+    "GR-14.6.13.1.6-T13.101"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.66",
+   "to": [
+    "GR-14.6.13.1.6-T13.102"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.67",
+   "to": [
+    "GR-14.6.13.1.6-T13.103"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.68",
+   "to": [
+    "GR-14.6.13.1.6-T13.104"
+   ],
+   "match": "normalized"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.69",
+   "to": [
+    "GR-14.6.13.1.6-T13.105"
+   ],
+   "match": "normalized"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.71",
+   "to": [
+    "GR-14.6.13.1.6-T13.107"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.72",
+   "to": [
+    "GR-14.6.13.1.6-T13.108"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.74",
+   "to": [
+    "GR-14.6.13.1.6-T13.110"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.75",
+   "to": [
+    "GR-14.6.13.1.6-T13.111"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.76",
+   "to": [
+    "GR-14.6.13.1.6-T13.112"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.77",
+   "to": [
+    "GR-14.6.13.1.6-T13.113"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.80",
+   "to": [
+    "GR-14.6.13.1.6-T13.116"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.81",
+   "to": [
+    "GR-14.6.13.1.6-T13.117"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.82",
+   "to": [
+    "GR-14.6.13.1.6-T13.118"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.83",
+   "to": [
+    "GR-14.6.13.1.6-T13.119"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.84",
+   "to": [
+    "GR-14.6.13.1.6-T13.120"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.85",
+   "to": [
+    "GR-14.6.13.1.6-T13.121"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.86",
+   "to": [
+    "GR-14.6.13.1.6-T13.122"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.87",
+   "to": [
+    "GR-14.6.13.1.6-T13.123"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.88",
+   "to": [
+    "GR-14.6.13.1.6-T13.124"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.89",
+   "to": [
+    "GR-14.6.13.1.6-T13.125"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.90",
+   "to": [
+    "GR-14.6.13.1.6-T13.126"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.92",
+   "to": [
+    "GR-14.6.13.1.6-T13.128"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.93",
+   "to": [
+    "GR-14.6.13.1.6-T13.129"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.94",
+   "to": [
+    "GR-14.6.13.1.6-T13.130"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.95",
+   "to": [
+    "GR-14.6.13.1.6-T13.131"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.96",
+   "to": [
+    "GR-14.6.13.1.6-T13.132"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.97",
+   "to": [
+    "GR-14.6.13.1.6-T13.133"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.98",
+   "to": [
+    "GR-14.6.13.1.6-T13.134"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.99",
+   "to": [
+    "GR-14.6.13.1.6-T13.135"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.100",
+   "to": [
+    "GR-14.6.13.1.6-T13.136"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.101",
+   "to": [
+    "GR-14.6.13.1.6-T13.137"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.102",
+   "to": [
+    "GR-14.6.13.1.6-T13.138"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.103",
+   "to": [
+    "GR-14.6.13.1.6-T13.139"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.104",
+   "to": [
+    "GR-14.6.13.1.6-T13.140"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.105",
+   "to": [
+    "GR-14.6.13.1.6-T13.141"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.106",
+   "to": [
+    "GR-14.6.13.1.6-T13.142"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.107",
+   "to": [
+    "GR-14.6.13.1.6-T13.143"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.108",
+   "to": [
+    "GR-14.6.13.1.6-T13.144"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.109",
+   "to": [
+    "GR-14.6.13.1.6-T13.145"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.110",
+   "to": [
+    "GR-14.6.13.1.6-T13.146"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.111",
+   "to": [
+    "GR-14.6.13.1.6-T13.147"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.112",
+   "to": [
+    "GR-14.6.13.1.6-T13.148"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.113",
+   "to": [
+    "GR-14.6.13.1.6-T13.149"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.114",
+   "to": [
+    "GR-14.6.13.1.6-T13.150"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.115",
+   "to": [
+    "GR-14.6.13.1.6-T13.151"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.117",
+   "to": [
+    "GR-14.6.13.1.6-T13.153"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.119",
+   "to": [
+    "GR-14.6.13.1.6-T13.155"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.120",
+   "to": [
+    "GR-14.6.13.1.6-T13.156"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.121",
+   "to": [
+    "GR-14.6.13.1.6-T13.157"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.122",
+   "to": [
+    "GR-14.6.13.1.6-T13.158"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.5.12.1.5-T14.123",
+   "to": [
+    "GR-14.6.13.1.6-T13.159"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.6.1-p1",
+   "to": [
+    "GR-14.7.2-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.6.5-p3",
+   "to": [
+    "GR-14.7.6-p3"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.6.5-p4",
+   "to": [
+    "GR-14.7.6-p4"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.6.5-p5",
+   "to": [
+    "GR-14.7.6-p5"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.6.5-p6",
+   "to": [
+    "GR-14.7.6-p6"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.6.6-p1",
+   "to": [
+    "GR-14.7.7-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.6.7-p1",
+   "to": [
+    "GR-14.7.8-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-14.6.7-p2",
+   "to": [
+    "GR-14.7.8-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-14.7.1.1-p2",
+   "to": [
+    "SR-14.8.2.2-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-14.7.1.2.1-p1",
+   "to": [
+    "SR-14.8.2.3.2-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-14.7.1.2.1-p2",
+   "to": [
+    "SR-14.8.2.3.2-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-14.7.1.2.2-p2",
+   "to": [
+    "SR-14.8.2.3.3-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-14.7.2.1-p2",
+   "to": [
+    "SR-14.8.3.2-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-14.7.2.1-p3",
+   "to": [
+    "SR-14.8.3.2-p4"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-SR-14.7.2.2-p1",
+   "to": [
+    "SR-14.8.3.3-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-AR-15.2-p1",
+   "to": [
+    "AR-15.3-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-AR-15.2-p2",
+   "to": [
+    "AR-15.3-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-AR-15.2-p4",
+   "to": [
+    "AR-15.3-p6"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-15.3.1-p1",
+   "to": [
+    "GR-15.4.1-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-RV-15.3.1-p4",
+   "to": [
+    "RV-15.4.1-p4"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-15.5-p2",
+   "to": [
+    "GR-15.6-p2"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-15.5-p4",
+   "to": [
+    "GR-15.6-p4"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-RV-15.5-p5",
+   "to": [
+    "RV-15.6-p5"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-15.5-p6",
+   "to": [
+    "GR-15.6-p7"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-RV-15.5-T22.6",
+   "to": [
+    "RV-15.6-T21.7"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-RV-15.5-T22.11",
+   "to": [
+    "RV-15.6-T21.15"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-RV-15.5-T22.13",
+   "to": [
+    "RV-15.6-T21.17"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-RV-15.5-T22.15",
+   "to": [
+    "RV-15.6-T21.19"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-RV-15.5-T22.20",
+   "to": [
+    "RV-15.6-T21.24"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-RV-15.5-T22.21",
+   "to": [
+    "RV-15.6-T21.25"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-RV-15.5-T22.22",
+   "to": [
+    "RV-15.6-T21.26"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-RV-15.5-T22.23",
+   "to": [
+    "RV-15.6-T21.27"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-RV-15.5-T22.43",
+   "to": [
+    "RV-15.6-T21.54"
+   ],
+   "match": "normalized"
+  },
+  {
+   "rule-id": "2002-RV-15.5-T22.44",
+   "to": [
+    "RV-15.6-T21.55"
+   ],
+   "match": "normalized"
+  },
+  {
+   "rule-id": "2002-RV-15.5-T22.45",
+   "to": [
+    "RV-15.6-T21.56"
+   ],
+   "match": "normalized"
+  },
+  {
+   "rule-id": "2002-RV-15.5-T22.65",
+   "to": [
+    "RV-15.6-T21.80"
+   ],
+   "match": "normalized"
+  },
+  {
+   "rule-id": "2002-RV-15.5-T22.75",
+   "to": [
+    "RV-15.6-T21.93"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-RV-15.5-T22.76",
+   "to": [
+    "RV-15.6-T21.94"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-16.1-p1",
+   "to": [
+    "GR-16.2-p1"
+   ],
+   "match": "exact"
+  },
+  {
+   "rule-id": "2002-GR-B.3-p1",
+   "to": [
+    "GR-A.3-p1"
    ],
    "match": "exact"
   },
@@ -13536,7 +17127,6 @@
   "2002-SR-6.2.4-1",
   "2002-SR-6.2.4-2",
   "2002-GR-6.4-5",
-  "2002-GR-6.4-10",
   "2002-GR-7.1-1",
   "2002-GR-7.1-2",
   "2002-GR-7.1-3",
@@ -13559,7 +17149,6 @@
   "2002-GR-7.1.3.3-8",
   "2002-GR-7.1.3.3-10",
   "2002-GR-7.1.3.3-11",
-  "2002-SR-7.2.2-5",
   "2002-SR-7.2.2-7",
   "2002-SR-7.2.2-8",
   "2002-GR-7.2.3-2",
@@ -13617,11 +17206,7 @@
   "2002-SR-8.3.1.1-3",
   "2002-SR-8.3.1.1-4",
   "2002-SR-8.3.1.1-5",
-  "2002-SR-8.3.1.1.1-3",
   "2002-GR-8.3.1.1.1-L2.1",
-  "2002-GR-8.3.1.1.1-L2.2",
-  "2002-SR-8.3.1.1.1-L3.6",
-  "2002-GR-8.3.1.1.1-L4.2",
   "2002-GR-8.3.1.1.1-L5.1",
   "2002-SR-8.3.1.1.3-1",
   "2002-SR-8.3.1.1.3-2",
@@ -13633,7 +17218,6 @@
   "2002-SR-8.3.1.2.1.2-5",
   "2002-GR-8.3.1.2.1.3-3",
   "2002-GR-8.3.1.2.1.3-4",
-  "2002-GR-8.3.1.2.2.1-4",
   "2002-SR-8.3.1.2.2.2-2",
   "2002-SR-8.3.1.2.2.2-3",
   "2002-SR-8.3.1.2.3.2-1",
@@ -13728,15 +17312,8 @@
   "2002-GR-8.4.5.1-3",
   "2002-GR-8.5.1.3-1",
   "2002-GR-8.5.1.3-2",
-  "2002-GR-8.5.1.5.4-2",
-  "2002-GR-8.5.2.2-4",
-  "2002-GR-8.5.2.4-4",
-  "2002-GR-8.5.2.6-2",
   "2002-GR-8.5.2.7-3",
-  "2002-GR-8.5.2.7-5",
   "2002-GR-8.5.2.9-2",
-  "2002-GR-8.5.2.9-7",
-  "2002-GR-8.5.2.10-2",
   "2002-GR-8.5.3-1",
   "2002-GR-8.5.3-2",
   "2002-GR-8.5.4-1",
@@ -13846,7 +17423,6 @@
   "2002-GR-9.1.13-4",
   "2002-GR-9.1.13-L2.1",
   "2002-GR-9.1.13-L2.2",
-  "2002-GR-9.1.14-3",
   "2002-GR-9.2.3-1",
   "2002-GR-9.2.3-2",
   "2002-GR-9.2.3-3",
@@ -13855,7 +17431,6 @@
   "2002-GR-9.2.3-L2.2",
   "2002-GR-9.2.3-L2.3",
   "2002-GR-9.2.3-L2.4",
-  "2002-GR-9.3.5-2",
   "2002-GR-9.3.5-L2.1",
   "2002-GR-9.3.5-L2.2",
   "2002-GR-9.3.7.1.2-1",
@@ -13990,7 +17565,6 @@
   "2002-GR-13.6.3-1",
   "2002-GR-13.6.3-2",
   "2002-GR-13.6.3-5",
-  "2002-SR-13.7.5.1.3-2",
   "2002-SR-13.9.2-2",
   "2002-SR-13.9.2-3",
   "2002-SR-13.9.2-7",
@@ -14205,13 +17779,10 @@
   "2002-GR-14.1.3-9",
   "2002-GR-14.1.3-12",
   "2002-GR-14.1.3-13",
-  "2002-GR-14.4.2.2-4",
-  "2002-GR-14.5.2.1.2.1-3",
   "2002-GR-14.5.2.1.2.1-L2.1",
   "2002-GR-14.5.3-1",
   "2002-GR-14.5.3-3",
   "2002-GR-14.5.4-6",
-  "2002-GR-14.5.4-7",
   "2002-GR-14.5.6-1",
   "2002-GR-14.5.6-4",
   "2002-GR-14.5.8-1",
@@ -14229,13 +17800,11 @@
   "2002-GR-14.5.12.1.2-4",
   "2002-GR-14.5.12.1.2-5",
   "2002-GR-14.5.12.1.3-2",
-  "2002-GR-14.5.12.1.4-2",
   "2002-GR-14.5.12.1.4-L2.1",
   "2002-GR-14.5.12.2-1",
   "2002-GR-14.5.12.2-2",
   "2002-GR-14.6.4-3",
   "2002-GR-14.6.4-4",
-  "2002-GR-14.6.4-5",
   "2002-GR-14.6.4-L2.1",
   "2002-GR-14.6.4-L2.2",
   "2002-GR-14.6.4-L2.3",
@@ -14244,7 +17813,6 @@
   "2002-GR-14.6.4-L3.3",
   "2002-GR-14.6.4-L3.4",
   "2002-GR-14.6.5-4",
-  "2002-GR-14.6.5-6",
   "2002-SR-14.6.6-2",
   "2002-GR-14.6.6-3",
   "2002-GR-14.6.6-4",
@@ -14252,7 +17820,6 @@
   "2002-GR-14.6.8.2-2",
   "2002-GR-14.6.8.2-3",
   "2002-GR-14.6.8.2-4",
-  "2002-SR-14.7.1.1-2",
   "2002-SR-14.7.1.2.1-1",
   "2002-SR-14.7.1.2.1-2",
   "2002-SR-14.7.1.2.1-3",
@@ -14615,9 +18182,7 @@
   "2002-GR-15.1-3",
   "2002-AR-15.2-8",
   "2002-AR-15.2-11",
-  "2002-AR-15.2-13",
   "2002-RV-15.3.1-1",
-  "2002-RV-15.3.1-2",
   "2002-AR-15.7.2-2",
   "2002-AR-15.9.2-2",
   "2002-RV-15.9.3-1",
@@ -14808,14 +18373,10 @@
   "2002-GR-A.2.6.3-16",
   "2002-GR-A.2.6.3-17",
   "2002-GR-A.2.6.3-18",
-  "2002-GR-6-p1",
   "2002-GR-6.1-p1",
   "2002-SR-6.1.1-p1",
-  "2002-GR-6.1.1-T1.1",
-  "2002-GR-6.1.1-T1.2",
   "2002-GR-6.1.1-T1.3",
   "2002-GR-6.1.1-T1.4",
-  "2002-GR-6.1.1-T1.5",
   "2002-GR-6.1.1-T1.6",
   "2002-GR-6.1.1-p2",
   "2002-SR-6.1.2-p1",
@@ -14831,55 +18392,28 @@
   "2002-SR-6.2-p6",
   "2002-SR-6.2-p7",
   "2002-SR-6.2-p8",
-  "2002-SR-6.2.1-p1",
   "2002-GR-6.2.2-p1",
-  "2002-SR-6.2.4-p1",
   "2002-SR-6.2.4-p2",
-  "2002-GR-6.2.4-p4",
   "2002-GR-6.2.4-p5",
-  "2002-SR-6.2.4-p6",
-  "2002-SR-6.2.4-p7",
-  "2002-SR-6.2.4-p8",
   "2002-GR-6.2.4-p9",
-  "2002-SR-6.2.5-p1",
   "2002-SR-6.2.6-p1",
   "2002-GR-6.2.6-p2",
   "2002-SR-6.2.6-p3",
-  "2002-SR-6.2.6.1-p1",
-  "2002-GR-6.2.6.1-p2",
-  "2002-SR-6.2.6.2-p1",
   "2002-GR-6.2.7-p1",
   "2002-SR-6.2.7-p2",
   "2002-GR-6.2.7-p3",
   "2002-SR-6.3-p1",
   "2002-SR-6.3-p2",
-  "2002-SR-6.3.1-p1",
   "2002-SR-6.3.1-p2",
-  "2002-SR-6.3.1-p3",
-  "2002-SR-6.3.1-p4",
-  "2002-SR-6.3.2-p1",
   "2002-SR-6.3.3-p1",
   "2002-SR-6.3.3-p2",
   "2002-GR-6.3.3-p3",
   "2002-SR-6.3.3-p4",
-  "2002-SR-6.3.3.1-p1",
-  "2002-SR-6.3.3.2-p1",
   "2002-SR-6.3.4-p1",
   "2002-SR-6.3.4-p2",
   "2002-GR-6.3.4-p3",
   "2002-GR-6.4-p1",
-  "2002-GR-6.4-p2",
-  "2002-GR-6.4-p3",
-  "2002-GR-7-p1",
-  "2002-GR-7-p2",
-  "2002-GR-7-p4",
-  "2002-GR-7-T2.1",
   "2002-GR-7-T2.4",
-  "2002-GR-7-T2.6",
-  "2002-GR-7-T2.9",
-  "2002-GR-7-T2.10",
-  "2002-GR-7-T2.11",
-  "2002-GR-7-p6",
   "2002-GR-7-p7",
   "2002-SR-7.1-p2",
   "2002-SR-7.1-p3",
@@ -14887,11 +18421,6 @@
   "2002-GR-7.1-p5",
   "2002-GR-7.1-p6",
   "2002-GR-7.1.1-p1",
-  "2002-GR-7.1.1.1-p1",
-  "2002-GR-7.1.1.2-p1",
-  "2002-GR-7.1.1.2-p2",
-  "2002-SR-7.1.1.3-p1",
-  "2002-SR-7.1.1.3-p2",
   "2002-GR-7.1.1.4-p1",
   "2002-GR-7.2-p1",
   "2002-GR-7.2.4-p1",
@@ -14899,21 +18428,13 @@
   "2002-SR-7.2.6-p1",
   "2002-GR-8.1-p1",
   "2002-GR-8.1-p3",
-  "2002-GR-8.1.1-p1",
-  "2002-GR-8.1.1-p2",
   "2002-SR-8.1.1-p3",
   "2002-GR-8.1.1-p4",
-  "2002-GR-8.1.1-p5",
-  "2002-GR-8.1.1-p6",
-  "2002-GR-8.1.1-p10",
   "2002-SR-8.1.2-p1",
   "2002-GR-8.1.2-p2",
   "2002-GR-8.1.2-T2.1",
   "2002-GR-8.1.2-T2.2",
   "2002-GR-8.1.2-T2.3",
-  "2002-GR-8.1.4-p1",
-  "2002-GR-8.1.4-p2",
-  "2002-GR-8.1.4-p3",
   "2002-GR-8.2-p1",
   "2002-GR-8.2-T1.1",
   "2002-GR-8.2-T1.2",
@@ -14937,70 +18458,28 @@
   "2002-GR-8.2.1-p1",
   "2002-GR-8.2.1-T1",
   "2002-GR-8.3-p1",
-  "2002-GR-8.3.1-p1",
   "2002-SR-8.3.1.1-p1",
   "2002-SR-8.3.1.1-p2",
-  "2002-GR-8.3.1.1.1-p1",
   "2002-GR-8.3.1.1.1-p2",
-  "2002-SR-8.3.1.1.1-p3",
-  "2002-SR-8.3.1.1.1-p5",
-  "2002-SR-8.3.1.1.1-p7",
   "2002-GR-8.3.1.1.1-p8",
-  "2002-GR-8.3.1.1.1-p9",
-  "2002-GR-8.3.1.1.1-p10",
-  "2002-SR-8.3.1.1.1-p12",
-  "2002-SR-8.3.1.1.1-p13",
   "2002-GR-8.3.1.1.1-p15",
   "2002-GR-8.3.1.1.1.2-p1",
   "2002-GR-8.3.1.1.1.3-p1",
   "2002-GR-8.3.1.1.1.4-p1",
-  "2002-GR-8.3.1.1.1.5-p1",
-  "2002-GR-8.3.1.1.1.6-p1",
-  "2002-GR-8.3.1.1.1.7-p1",
   "2002-GR-8.3.1.1.1.8-p1",
-  "2002-GR-8.3.1.1.1.9-p1",
-  "2002-GR-8.3.1.1.1.10-p1",
-  "2002-GR-8.3.1.1.1.11-p1",
-  "2002-GR-8.3.1.1.1.12-p1",
-  "2002-SR-8.3.1.1.1.13-p1",
-  "2002-GR-8.3.1.1.1.14-p1",
-  "2002-GR-8.3.1.1.1.15-p1",
   "2002-GR-8.3.1.1.1.16-p1",
-  "2002-GR-8.3.1.1.1.18-p1",
-  "2002-GR-8.3.1.1.1.20-p1",
-  "2002-GR-8.3.1.1.1.21-p1",
-  "2002-GR-8.3.1.1.1.22-p1",
-  "2002-SR-8.3.1.1.1.24-p1",
-  "2002-GR-8.3.1.1.1.25-p1",
-  "2002-GR-8.3.1.1.1.26-p1",
-  "2002-GR-8.3.1.1.1.27-p1",
-  "2002-GR-8.3.1.1.1.28-p1",
-  "2002-GR-8.3.1.1.1.29-p1",
-  "2002-GR-8.3.1.1.1.30-p1",
   "2002-SR-8.3.1.1.2-p1",
   "2002-GR-8.3.1.1.2-p2",
   "2002-GR-8.3.1.1.2-p3",
-  "2002-GR-8.3.1.1.2.1-p1",
-  "2002-GR-8.3.1.1.2.2-p1",
-  "2002-GR-8.3.1.1.2.3-p1",
   "2002-GR-8.3.1.1.2.4-p1",
-  "2002-GR-8.3.1.1.2.5-p1",
-  "2002-GR-8.3.1.1.2.6-p1",
-  "2002-GR-8.3.1.1.2.7-p1",
   "2002-SR-8.3.1.1.3-p1",
   "2002-SR-8.3.1.1.3-p2",
   "2002-GR-8.3.1.1.3-p3",
-  "2002-SR-8.3.1.1.3.1-p1",
-  "2002-SR-8.3.1.1.3.2-p1",
-  "2002-SR-8.3.1.1.4-p1",
-  "2002-GR-8.3.1.1.5-p1",
   "2002-GR-8.3.1.1.6-p1",
   "2002-GR-8.3.1.2-p1",
   "2002-SR-8.3.1.2-p2",
   "2002-SR-8.3.1.2-p3",
   "2002-GR-8.3.1.2.2-p1",
-  "2002-SR-8.3.1.2.2.1-p1",
-  "2002-SR-8.3.1.2.2.1-p2",
   "2002-GR-8.3.1.2.5-p1",
   "2002-GR-8.3.1.3-p1",
   "2002-GR-8.4-p1",
@@ -15022,53 +18501,22 @@
   "2002-SR-8.4.5.1-p1",
   "2002-SR-8.4.5.1-p2",
   "2002-GR-8.4.5.1.1-p1",
-  "2002-GR-8.4.5.1.1-p2",
-  "2002-GR-8.4.5.1.2-p1",
   "2002-GR-8.4.5.1.3-p1",
-  "2002-GR-8.4.5.1.4-p1",
-  "2002-GR-8.4.5.1.5-p1",
-  "2002-SR-8.4.5.2-p1",
   "2002-SR-8.4.5.3-p1",
   "2002-SR-8.4.5.3-p2",
-  "2002-SR-8.4.5.3-p3",
-  "2002-SR-8.4.5.3-p4",
   "2002-SR-8.4.5.3-p5",
-  "2002-SR-8.4.5.4-p1",
   "2002-SR-8.4.5.4-p2",
   "2002-SR-8.4.5.4-p3",
-  "2002-SR-8.4.5.5-p1",
-  "2002-SR-8.4.5.6-p1",
-  "2002-SR-8.4.5.7-p1",
-  "2002-SR-8.4.5.8-p1",
   "2002-SR-8.4.5.9-p1",
-  "2002-SR-8.4.5.10-p1",
   "2002-GR-8.5.1-p1",
   "2002-GR-8.5.1-p2",
-  "2002-GR-8.5.1.1-p1",
-  "2002-GR-8.5.1.1-p2",
   "2002-GR-8.5.1.1-p3",
   "2002-GR-8.5.1.2-p1",
   "2002-GR-8.5.1.2-p2",
   "2002-GR-8.5.1.2-p3",
-  "2002-SR-8.5.1.2.1-p1",
-  "2002-SR-8.5.1.2.1-p2",
-  "2002-GR-8.5.1.2.1-p5",
   "2002-GR-8.5.1.3-p1",
-  "2002-GR-8.5.1.4-p1",
-  "2002-GR-8.5.1.5.1-p1",
   "2002-GR-8.5.1.5.1-p2",
-  "2002-GR-8.5.1.5.2-p1",
-  "2002-GR-8.5.1.5.2-p2",
-  "2002-GR-8.5.1.5.3-p1",
-  "2002-GR-8.5.1.5.3-p2",
-  "2002-GR-8.5.1.5.3-p3",
-  "2002-GR-8.5.1.5.3-p4",
-  "2002-GR-8.5.1.5.3-p5",
-  "2002-GR-8.5.1.5.4-p1",
   "2002-GR-8.5.1.5.4-p2",
-  "2002-GR-8.5.1.5.4-p3",
-  "2002-GR-8.5.1.5.4-p5",
-  "2002-GR-8.5.1.5.5-p1",
   "2002-GR-8.5.1.5.5-p2",
   "2002-GR-8.5.2-p1",
   "2002-GR-8.5.2-p2",
@@ -15081,70 +18529,26 @@
   "2002-GR-8.5.2-T3.6",
   "2002-GR-8.5.2-T3.8",
   "2002-GR-8.5.2-p6",
-  "2002-GR-8.5.2.1-p2",
   "2002-SR-8.5.2.1-p3",
-  "2002-GR-8.5.2.2-p2",
-  "2002-GR-8.5.2.3-p2",
-  "2002-GR-8.5.2.4-p2",
-  "2002-GR-8.5.2.5-p1",
-  "2002-GR-8.5.2.6-p2",
-  "2002-GR-8.5.2.7-p2",
-  "2002-GR-8.5.2.8-p2",
-  "2002-GR-8.5.2.9-p2",
-  "2002-GR-8.5.2.10-p2",
-  "2002-GR-8.5.2.12-p1",
   "2002-GR-8.5.3-p1",
   "2002-GR-8.5.3-p3",
   "2002-GR-8.5.3-p4",
   "2002-GR-8.5.3-p5",
   "2002-GR-8.5.3-p6",
   "2002-GR-8.5.3-p7",
-  "2002-GR-8.5.3.1-p1",
   "2002-SR-8.5.3.1-p2",
-  "2002-GR-8.5.3.2-p1",
   "2002-GR-8.5.4-p1",
   "2002-GR-8.6-p1",
-  "2002-GR-8.6.2-p1",
   "2002-GR-8.6.2-p2",
-  "2002-GR-8.6.2-p3",
-  "2002-GR-8.6.2-p4",
   "2002-GR-8.6.2-p5",
-  "2002-SR-8.6.2-p6",
-  "2002-GR-8.6.2-p7",
   "2002-GR-8.6.2-p8",
-  "2002-GR-8.6.3-p1",
-  "2002-GR-8.6.3-p2",
-  "2002-GR-8.6.3-p3",
-  "2002-GR-8.6.3-p4",
   "2002-GR-8.6.3-p5",
   "2002-GR-8.6.3-p6",
-  "2002-GR-8.6.3-p7",
-  "2002-GR-8.6.3-p8",
-  "2002-GR-8.6.3-p9",
-  "2002-GR-8.6.3-p10",
-  "2002-GR-8.6.3-p11",
-  "2002-GR-8.6.4-p1",
   "2002-GR-8.6.4-p2",
-  "2002-GR-8.6.4-p3",
   "2002-GR-8.6.5-p4",
-  "2002-GR-8.6.5-p5",
   "2002-GR-8.6.5-p6",
-  "2002-SR-8.7.1-p1",
-  "2002-GR-8.7.1-T1.1",
-  "2002-GR-8.7.1-T1.2",
-  "2002-GR-8.7.1-T1.3",
-  "2002-GR-8.7.1-T1.4",
-  "2002-GR-8.7.1-T1.5",
-  "2002-GR-8.7.1-T2.1",
-  "2002-GR-8.7.1-T2.2",
-  "2002-GR-8.7.2-p1",
-  "2002-GR-8.7.2-T1.1",
-  "2002-GR-8.7.2-T1.2",
-  "2002-GR-8.7.2-T1.3",
   "2002-GR-8.7.2-T2.1",
-  "2002-SR-8.7.3-p1",
   "2002-SR-8.7.4-p1",
-  "2002-GR-8.7.5-p1",
   "2002-GR-8.7.6-p1",
   "2002-SR-8.8.1-p1",
   "2002-GR-8.8.1.2-p1",
@@ -15162,7 +18566,6 @@
   "2002-GR-8.8.1.3.7-p1",
   "2002-GR-8.8.1.3.8-p1",
   "2002-SR-8.8.2-p1",
-  "2002-SR-8.8.3-p1",
   "2002-GR-8.8.4-p1",
   "2002-GR-8.8.4.1-p1",
   "2002-GR-8.8.4.1.1-p1",
@@ -15192,9 +18595,6 @@
   "2002-SR-8.8.4.1.5-p1",
   "2002-GR-8.8.4.1.5.2-p1",
   "2002-GR-8.8.4.2-p1",
-  "2002-GR-8.8.4.2-T1.1",
-  "2002-GR-8.8.4.2-T1.2",
-  "2002-GR-8.8.4.2-T1.3",
   "2002-GR-8.8.4.2.1-p1",
   "2002-GR-8.8.4.2.2-p1",
   "2002-GR-8.8.4.2.3-p1",
@@ -15207,98 +18607,26 @@
   "2002-SR-8.8.4.2.4-p2",
   "2002-GR-8.8.4.3-p1",
   "2002-SR-8.9-T1",
-  "2002-GR-8.10-p1",
-  "2002-SR-8.10-T1.1",
-  "2002-SR-8.10-T1.2",
-  "2002-SR-8.10-T1.3",
-  "2002-SR-8.10-T1.4",
-  "2002-SR-8.10-T1.5",
-  "2002-SR-8.10-T1.6",
-  "2002-SR-8.10-T1.7",
-  "2002-SR-8.10-T1.8",
-  "2002-SR-8.10-T1.9",
-  "2002-SR-8.10-T1.10",
-  "2002-SR-8.10-T1.11",
-  "2002-SR-8.10-T1.12",
-  "2002-SR-8.10-T1.13",
-  "2002-SR-8.10-T1.14",
-  "2002-SR-8.10-T1.15",
-  "2002-SR-8.10-T1.16",
-  "2002-SR-8.10-T1.17",
-  "2002-SR-8.10-T1.18",
-  "2002-SR-8.10-T1.19",
-  "2002-SR-8.10-T1.20",
-  "2002-SR-8.10-T1.21",
-  "2002-SR-8.10-T1.22",
   "2002-SR-8.10-T1.23",
-  "2002-SR-8.10-T1.24",
-  "2002-SR-8.10-T1.25",
-  "2002-SR-8.10-T1.26",
-  "2002-SR-8.10-T1.27",
-  "2002-SR-8.10-T1.28",
-  "2002-SR-8.10-T1.29",
-  "2002-SR-8.10-T1.30",
-  "2002-SR-8.10-T1.31",
-  "2002-SR-8.10-T1.32",
-  "2002-SR-8.10-T1.33",
-  "2002-SR-8.10-T1.34",
-  "2002-SR-8.10-T1.35",
-  "2002-SR-8.10-T1.36",
-  "2002-SR-8.10-T1.37",
-  "2002-SR-8.10-T1.38",
-  "2002-SR-8.10-T1.39",
-  "2002-SR-8.10-T1.40",
-  "2002-SR-8.10-T1.41",
-  "2002-SR-8.10-T1.42",
-  "2002-SR-8.10-T1.43",
-  "2002-SR-8.10-T1.44",
   "2002-SR-8.10-T1.45",
-  "2002-SR-8.10-T1.46",
   "2002-SR-8.10-T1.47",
-  "2002-SR-8.10-T1.48",
-  "2002-SR-8.10-T1.49",
-  "2002-SR-8.10-T1.50",
-  "2002-SR-8.10-T1.51",
-  "2002-SR-8.10-T1.52",
-  "2002-SR-8.10-T1.53",
-  "2002-SR-8.10-T1.54",
-  "2002-SR-8.10-T1.55",
-  "2002-SR-8.10-T1.56",
-  "2002-SR-8.10-T1.57",
-  "2002-SR-8.10-T1.58",
   "2002-SR-8.10-p2",
   "2002-SR-8.12-p2",
   "2002-GR-8.13-p1",
   "2002-GR-8.13-p2",
-  "2002-GR-8.13-p3",
-  "2002-GR-8.13-p4",
-  "2002-GR-8.13-p5",
-  "2002-GR-9.1.1-p1",
   "2002-GR-9.1.1-p2",
   "2002-GR-9.1.1-p3",
-  "2002-GR-9.1.1-p4",
-  "2002-GR-9.1.1-p5",
   "2002-GR-9.1.1-p6",
   "2002-GR-9.1.2-p1",
   "2002-GR-9.1.3-p1",
-  "2002-GR-9.1.3-p2",
   "2002-GR-9.1.3-p3",
-  "2002-GR-9.1.4-p1",
   "2002-GR-9.1.4-p2",
   "2002-GR-9.1.6-p1",
-  "2002-GR-9.1.7.1-p1",
   "2002-GR-9.1.7.1-p2",
   "2002-GR-9.1.7.2-p1",
-  "2002-GR-9.1.7.2-p2",
   "2002-GR-9.1.7.2-p3",
-  "2002-GR-9.1.7.3-p1",
-  "2002-GR-9.1.7.3-p2",
-  "2002-GR-9.1.7.3-p3",
-  "2002-GR-9.1.7.3-p4",
   "2002-GR-9.1.8-p2",
   "2002-GR-9.1.9-p1",
-  "2002-GR-9.1.10-p1",
-  "2002-GR-9.1.11-p1",
   "2002-GR-9.1.11-p2",
   "2002-GR-9.1.12-p1",
   "2002-GR-9.1.12-p2",
@@ -15314,97 +18642,41 @@
   "2002-GR-9.1.12-p5",
   "2002-GR-9.1.12-p7",
   "2002-GR-9.1.13-p1",
-  "2002-GR-9.1.13-p3",
   "2002-GR-9.1.14-p1",
   "2002-GR-9.1.14-p2",
   "2002-GR-9.1.14-p3",
-  "2002-GR-9.1.14-p4",
   "2002-GR-9.1.14-p5",
-  "2002-GR-9.1.14-p7",
   "2002-GR-9.1.14-p8",
-  "2002-GR-9.1.16-p1",
-  "2002-SR-9.1.16-p2",
-  "2002-GR-9.1.17-p1",
-  "2002-SR-9.1.17-p2",
-  "2002-GR-9.1.19-p1",
   "2002-GR-9.2.1-p1",
-  "2002-GR-9.2.1-p2",
-  "2002-GR-9.2.1-p3",
-  "2002-GR-9.2.2-p1",
-  "2002-GR-9.2.3-p1",
-  "2002-GR-9.2.4-p1",
-  "2002-GR-9.2.4-p2",
-  "2002-GR-9.2.4-p3",
-  "2002-GR-9.2.4-p4",
-  "2002-GR-9.2.4-p5",
-  "2002-GR-9.2.5-p1",
-  "2002-GR-9.2.5-p2",
-  "2002-GR-9.2.5-p3",
-  "2002-GR-9.2.6-p1",
-  "2002-GR-9.2.7-p1",
   "2002-GR-9.3.1-p1",
   "2002-GR-9.3.1-p2",
-  "2002-GR-9.3.2-p1",
-  "2002-GR-9.3.2-p2",
-  "2002-GR-9.3.4-p1",
-  "2002-GR-9.3.5-p1",
-  "2002-GR-9.3.5-p4",
-  "2002-GR-9.3.6-p1",
   "2002-GR-9.3.7-p1",
   "2002-GR-9.3.7.1-p1",
-  "2002-GR-9.3.7.1.1-p1",
-  "2002-GR-9.3.7.1.1-p2",
   "2002-GR-9.3.7.1.2-p1",
-  "2002-GR-9.3.7.1.2-p2",
-  "2002-GR-9.3.7.1.3-p1",
   "2002-GR-9.3.8-p1",
-  "2002-GR-9.3.9-p1",
-  "2002-GR-9.3.9-p2",
-  "2002-SR-9.3.9-p5",
-  "2002-GR-9.3.10-p1",
   "2002-GR-9.3.12-p1",
-  "2002-GR-9.3.12-p2",
   "2002-GR-9.3.12-p3",
   "2002-GR-9.3.12-p4",
   "2002-GR-9.3.13-p1",
-  "2002-GR-9.3.13-p2",
-  "2002-GR-9.3.13-p4",
   "2002-GR-9.3.14-p1",
-  "2002-GR-9.3.14.1-p1",
   "2002-GR-9.3.14.1-p2",
-  "2002-GR-9.3.14.2-p2",
   "2002-GR-9.4-p1",
   "2002-GR-10-p1",
   "2002-GR-10.1-p1",
-  "2002-GR-10.1-p2",
-  "2002-SR-10.1-p3",
-  "2002-GR-10.1-p4",
-  "2002-GR-10.2-p1",
-  "2002-GR-10.2-p3",
-  "2002-GR-10.2-p4",
-  "2002-GR-10.3-p1",
-  "2002-GR-10.3-p2",
-  "2002-GR-10.3-p3",
   "2002-SR-10.3-p4",
-  "2002-GR-10.3-p5",
   "2002-GR-10.4-p1",
-  "2002-GR-10.4-p2",
-  "2002-GR-11-p2",
   "2002-GR-11.2-p1",
   "2002-GR-11.3-p1",
   "2002-GR-11.5-p1",
   "2002-GR-11.6-p1",
   "2002-GR-11.7-p1",
   "2002-GR-11.8-p1",
-  "2002-GR-12-p1",
   "2002-GR-12.2-p1",
   "2002-GR-12.2.4-p1",
   "2002-GR-12.2.5-p1",
   "2002-GR-12.3-p1",
   "2002-GR-12.3.3-p1",
-  "2002-GR-12.3.4-p1",
   "2002-GR-12.3.4.10-p1",
-  "2002-GR-13-p1",
   "2002-GR-13.2-p1",
   "2002-GR-13.3-p1",
   "2002-GR-13.3.4-p1",
@@ -15413,13 +18685,7 @@
   "2002-GR-13.4-p1",
   "2002-GR-13.7-p1",
   "2002-GR-13.7.3-p1",
-  "2002-SR-13.7.3-p2",
-  "2002-GR-13.7.4-p1",
-  "2002-SR-13.7.4-p2",
   "2002-GR-13.7.5-p1",
-  "2002-GR-13.7.5.1.3-p1",
-  "2002-SR-13.7.5.1.3-p3",
-  "2002-GR-13.7.5.2-p1",
   "2002-GR-13.8-p1",
   "2002-GR-13.10-p1",
   "2002-GR-13.12-p1",
@@ -15428,26 +18694,12 @@
   "2002-GR-13.16.19-p1",
   "2002-SR-13.16.38.5-p1",
   "2002-SR-13.16.38.5-p2",
-  "2002-SR-13.16.38.5-p3",
-  "2002-SR-13.16.38.5-p4",
-  "2002-SR-13.16.38.5-p5",
   "2002-SR-13.16.38.5-p6",
   "2002-SR-13.16.38.5-p7",
   "2002-SR-13.16.38.5-p9",
-  "2002-SR-13.16.38.5-T12.1",
-  "2002-SR-13.16.38.5-T12.2",
-  "2002-SR-13.16.38.5-T12.3",
-  "2002-SR-13.16.38.5-T12.4",
-  "2002-SR-13.16.38.5-T12.5",
   "2002-GR-13.16.61-p1",
   "2002-GR-14-p1",
-  "2002-GR-14-p2",
-  "2002-GR-14-p3",
-  "2002-SR-14.2-p1",
-  "2002-GR-14.2-p2",
   "2002-SR-14.3-p1",
-  "2002-GR-14.3.1-p1",
-  "2002-GR-14.3.2-p1",
   "2002-GR-14.4-p1",
   "2002-GR-14.4-p2",
   "2002-GR-14.4-p3",
@@ -15455,47 +18707,26 @@
   "2002-GR-14.4-p5",
   "2002-SR-14.4-p6",
   "2002-SR-14.4-p7",
-  "2002-GR-14.4.1-p1",
   "2002-GR-14.4.1-p2",
   "2002-GR-14.4.2-p1",
   "2002-SR-14.4.2.1-p1",
-  "2002-GR-14.4.2.2-p2",
-  "2002-GR-14.4.2.2-p3",
   "2002-GR-14.5.1-p1",
-  "2002-GR-14.5.1-p2",
-  "2002-GR-14.5.1-p3",
-  "2002-GR-14.5.1-p4",
-  "2002-GR-14.5.1-p5",
-  "2002-GR-14.5.2.1-p1",
   "2002-GR-14.5.2.1.1-p1",
   "2002-GR-14.5.2.1.1-p2",
   "2002-GR-14.5.2.1.1-p3",
   "2002-GR-14.5.2.1.1-p4",
   "2002-GR-14.5.2.1.1-p5",
   "2002-GR-14.5.2.1.2-p1",
-  "2002-GR-14.5.2.1.2.1-p1",
   "2002-GR-14.5.2.1.2.1-p4",
-  "2002-GR-14.5.2.1.2.2-p1",
   "2002-GR-14.5.2.2-p1",
   "2002-GR-14.5.2.2-p2",
-  "2002-GR-14.5.3-p1",
-  "2002-GR-14.5.3-p3",
   "2002-GR-14.5.3-p4",
   "2002-GR-14.5.3-p5",
-  "2002-GR-14.5.3-p6",
   "2002-GR-14.5.3-p7",
   "2002-GR-14.5.3-p8",
   "2002-GR-14.5.3-p9",
-  "2002-GR-14.5.4-p1",
-  "2002-GR-14.5.4-p2",
-  "2002-GR-14.5.5-p1",
-  "2002-GR-14.5.5-p2",
-  "2002-GR-14.5.6-p1",
-  "2002-GR-14.5.7-p1",
   "2002-GR-14.5.9-p1",
-  "2002-GR-14.5.9-p2",
   "2002-GR-14.5.11-p1",
-  "2002-GR-14.5.11-p2",
   "2002-GR-14.5.12.1-p1",
   "2002-GR-14.5.12.1-p2",
   "2002-GR-14.5.12.1-p3",
@@ -15504,141 +18735,27 @@
   "2002-GR-14.5.12.1-p6",
   "2002-SR-14.5.12.1-p7",
   "2002-GR-14.5.12.1-p9",
-  "2002-GR-14.5.12.1.2-p2",
   "2002-GR-14.5.12.1.3-p1",
   "2002-GR-14.5.12.1.4-p2",
   "2002-GR-14.5.12.1.5-p1",
   "2002-GR-14.5.12.1.5-p2",
   "2002-GR-14.5.12.1.5-p3",
   "2002-GR-14.5.12.1.5-p4",
-  "2002-GR-14.5.12.1.5-T14.1",
-  "2002-GR-14.5.12.1.5-T14.2",
-  "2002-GR-14.5.12.1.5-T14.3",
-  "2002-GR-14.5.12.1.5-T14.4",
-  "2002-GR-14.5.12.1.5-T14.5",
-  "2002-GR-14.5.12.1.5-T14.6",
-  "2002-GR-14.5.12.1.5-T14.7",
-  "2002-GR-14.5.12.1.5-T14.8",
-  "2002-GR-14.5.12.1.5-T14.9",
-  "2002-GR-14.5.12.1.5-T14.10",
-  "2002-GR-14.5.12.1.5-T14.11",
-  "2002-GR-14.5.12.1.5-T14.12",
-  "2002-GR-14.5.12.1.5-T14.13",
-  "2002-GR-14.5.12.1.5-T14.14",
-  "2002-GR-14.5.12.1.5-T14.15",
-  "2002-GR-14.5.12.1.5-T14.16",
-  "2002-GR-14.5.12.1.5-T14.17",
-  "2002-GR-14.5.12.1.5-T14.18",
-  "2002-GR-14.5.12.1.5-T14.19",
-  "2002-GR-14.5.12.1.5-T14.20",
-  "2002-GR-14.5.12.1.5-T14.21",
-  "2002-GR-14.5.12.1.5-T14.22",
-  "2002-GR-14.5.12.1.5-T14.23",
-  "2002-GR-14.5.12.1.5-T14.24",
-  "2002-GR-14.5.12.1.5-T14.25",
-  "2002-GR-14.5.12.1.5-T14.26",
-  "2002-GR-14.5.12.1.5-T14.27",
-  "2002-GR-14.5.12.1.5-T14.28",
-  "2002-GR-14.5.12.1.5-T14.29",
-  "2002-GR-14.5.12.1.5-T14.30",
   "2002-GR-14.5.12.1.5-T14.31",
-  "2002-GR-14.5.12.1.5-T14.32",
-  "2002-GR-14.5.12.1.5-T14.33",
-  "2002-GR-14.5.12.1.5-T14.34",
-  "2002-GR-14.5.12.1.5-T14.35",
   "2002-GR-14.5.12.1.5-T14.36",
-  "2002-GR-14.5.12.1.5-T14.37",
-  "2002-GR-14.5.12.1.5-T14.38",
-  "2002-GR-14.5.12.1.5-T14.39",
-  "2002-GR-14.5.12.1.5-T14.40",
-  "2002-GR-14.5.12.1.5-T14.41",
-  "2002-GR-14.5.12.1.5-T14.42",
-  "2002-GR-14.5.12.1.5-T14.43",
-  "2002-GR-14.5.12.1.5-T14.44",
-  "2002-GR-14.5.12.1.5-T14.45",
-  "2002-GR-14.5.12.1.5-T14.46",
-  "2002-GR-14.5.12.1.5-T14.47",
-  "2002-GR-14.5.12.1.5-T14.48",
-  "2002-GR-14.5.12.1.5-T14.49",
   "2002-GR-14.5.12.1.5-T14.50",
-  "2002-GR-14.5.12.1.5-T14.51",
-  "2002-GR-14.5.12.1.5-T14.52",
-  "2002-GR-14.5.12.1.5-T14.53",
   "2002-GR-14.5.12.1.5-T14.54",
-  "2002-GR-14.5.12.1.5-T14.55",
-  "2002-GR-14.5.12.1.5-T14.56",
-  "2002-GR-14.5.12.1.5-T14.57",
-  "2002-GR-14.5.12.1.5-T14.58",
-  "2002-GR-14.5.12.1.5-T14.59",
-  "2002-GR-14.5.12.1.5-T14.60",
-  "2002-GR-14.5.12.1.5-T14.61",
-  "2002-GR-14.5.12.1.5-T14.62",
-  "2002-GR-14.5.12.1.5-T14.63",
-  "2002-GR-14.5.12.1.5-T14.64",
-  "2002-GR-14.5.12.1.5-T14.65",
-  "2002-GR-14.5.12.1.5-T14.66",
-  "2002-GR-14.5.12.1.5-T14.67",
-  "2002-GR-14.5.12.1.5-T14.68",
-  "2002-GR-14.5.12.1.5-T14.69",
   "2002-GR-14.5.12.1.5-T14.70",
-  "2002-GR-14.5.12.1.5-T14.71",
-  "2002-GR-14.5.12.1.5-T14.72",
   "2002-GR-14.5.12.1.5-T14.73",
-  "2002-GR-14.5.12.1.5-T14.74",
-  "2002-GR-14.5.12.1.5-T14.75",
-  "2002-GR-14.5.12.1.5-T14.76",
-  "2002-GR-14.5.12.1.5-T14.77",
   "2002-GR-14.5.12.1.5-T14.78",
   "2002-GR-14.5.12.1.5-T14.79",
-  "2002-GR-14.5.12.1.5-T14.80",
-  "2002-GR-14.5.12.1.5-T14.81",
-  "2002-GR-14.5.12.1.5-T14.82",
-  "2002-GR-14.5.12.1.5-T14.83",
-  "2002-GR-14.5.12.1.5-T14.84",
-  "2002-GR-14.5.12.1.5-T14.85",
-  "2002-GR-14.5.12.1.5-T14.86",
-  "2002-GR-14.5.12.1.5-T14.87",
-  "2002-GR-14.5.12.1.5-T14.88",
-  "2002-GR-14.5.12.1.5-T14.89",
-  "2002-GR-14.5.12.1.5-T14.90",
   "2002-GR-14.5.12.1.5-T14.91",
-  "2002-GR-14.5.12.1.5-T14.92",
-  "2002-GR-14.5.12.1.5-T14.93",
-  "2002-GR-14.5.12.1.5-T14.94",
-  "2002-GR-14.5.12.1.5-T14.95",
-  "2002-GR-14.5.12.1.5-T14.96",
-  "2002-GR-14.5.12.1.5-T14.97",
-  "2002-GR-14.5.12.1.5-T14.98",
-  "2002-GR-14.5.12.1.5-T14.99",
-  "2002-GR-14.5.12.1.5-T14.100",
-  "2002-GR-14.5.12.1.5-T14.101",
-  "2002-GR-14.5.12.1.5-T14.102",
-  "2002-GR-14.5.12.1.5-T14.103",
-  "2002-GR-14.5.12.1.5-T14.104",
-  "2002-GR-14.5.12.1.5-T14.105",
-  "2002-GR-14.5.12.1.5-T14.106",
-  "2002-GR-14.5.12.1.5-T14.107",
-  "2002-GR-14.5.12.1.5-T14.108",
-  "2002-GR-14.5.12.1.5-T14.109",
-  "2002-GR-14.5.12.1.5-T14.110",
-  "2002-GR-14.5.12.1.5-T14.111",
-  "2002-GR-14.5.12.1.5-T14.112",
-  "2002-GR-14.5.12.1.5-T14.113",
-  "2002-GR-14.5.12.1.5-T14.114",
-  "2002-GR-14.5.12.1.5-T14.115",
   "2002-GR-14.5.12.1.5-T14.116",
-  "2002-GR-14.5.12.1.5-T14.117",
   "2002-GR-14.5.12.1.5-T14.118",
-  "2002-GR-14.5.12.1.5-T14.119",
-  "2002-GR-14.5.12.1.5-T14.120",
-  "2002-GR-14.5.12.1.5-T14.121",
-  "2002-GR-14.5.12.1.5-T14.122",
-  "2002-GR-14.5.12.1.5-T14.123",
   "2002-GR-14.5.12.1.5-T14.124",
   "2002-GR-14.5.12.2-p1",
   "2002-GR-14.5.12.2-p2",
   "2002-GR-14.6-p1",
-  "2002-GR-14.6.1-p1",
   "2002-GR-14.6.2-p1",
   "2002-GR-14.6.3-p1",
   "2002-GR-14.6.3-p2",
@@ -15646,31 +18763,17 @@
   "2002-GR-14.6.4-p2",
   "2002-GR-14.6.4-p6",
   "2002-GR-14.6.5-p1",
-  "2002-GR-14.6.5-p3",
-  "2002-GR-14.6.5-p4",
-  "2002-GR-14.6.5-p5",
-  "2002-GR-14.6.5-p6",
-  "2002-GR-14.6.6-p1",
-  "2002-GR-14.6.7-p1",
-  "2002-GR-14.6.7-p2",
   "2002-GR-14.6.8-p1",
   "2002-GR-14.7-p1",
   "2002-GR-14.7-p2",
   "2002-SR-14.7.1-p1",
   "2002-SR-14.7.1-p2",
-  "2002-SR-14.7.1.1-p2",
   "2002-GR-14.7.1.1-p3",
   "2002-GR-14.7.1.2-p1",
-  "2002-SR-14.7.1.2.1-p1",
-  "2002-SR-14.7.1.2.1-p2",
-  "2002-SR-14.7.1.2.2-p2",
   "2002-SR-14.7.2-p1",
   "2002-GR-14.7.2-p2",
   "2002-GR-14.7.2-p3",
   "2002-SR-14.7.2.1-p1",
-  "2002-SR-14.7.2.1-p2",
-  "2002-SR-14.7.2.1-p3",
-  "2002-SR-14.7.2.2-p1",
   "2002-SR-14.7.2.2-p2",
   "2002-GR-14.8.1-p2",
   "2002-GR-14.8.7-p1",
@@ -15678,15 +18781,10 @@
   "2002-GR-14.8.10-p2",
   "2002-GR-14.8.29-p1",
   "2002-GR-14.8.33-p1",
-  "2002-AR-15.2-p1",
-  "2002-AR-15.2-p2",
   "2002-GR-15.2-p3",
-  "2002-AR-15.2-p4",
   "2002-AR-15.2-p5",
   "2002-AR-15.2-p6",
-  "2002-GR-15.3.1-p1",
   "2002-RV-15.3.1-p3",
-  "2002-RV-15.3.1-p4",
   "2002-RV-15.3.1-p5",
   "2002-RV-15.3.1-p7",
   "2002-RV-15.4-p1",
@@ -15694,34 +18792,22 @@
   "2002-GR-15.4-p3",
   "2002-GR-15.4-p4",
   "2002-GR-15.5-p1",
-  "2002-GR-15.5-p2",
   "2002-GR-15.5-p3",
-  "2002-GR-15.5-p4",
-  "2002-RV-15.5-p5",
-  "2002-GR-15.5-p6",
   "2002-RV-15.5-T22.1",
   "2002-RV-15.5-T22.2",
   "2002-RV-15.5-T22.3",
   "2002-RV-15.5-T22.4",
   "2002-RV-15.5-T22.5",
-  "2002-RV-15.5-T22.6",
   "2002-RV-15.5-T22.7",
   "2002-RV-15.5-T22.8",
   "2002-RV-15.5-T22.9",
   "2002-RV-15.5-T22.10",
-  "2002-RV-15.5-T22.11",
   "2002-RV-15.5-T22.12",
-  "2002-RV-15.5-T22.13",
   "2002-RV-15.5-T22.14",
-  "2002-RV-15.5-T22.15",
   "2002-RV-15.5-T22.16",
   "2002-RV-15.5-T22.17",
   "2002-RV-15.5-T22.18",
   "2002-RV-15.5-T22.19",
-  "2002-RV-15.5-T22.20",
-  "2002-RV-15.5-T22.21",
-  "2002-RV-15.5-T22.22",
-  "2002-RV-15.5-T22.23",
   "2002-RV-15.5-T22.24",
   "2002-RV-15.5-T22.25",
   "2002-RV-15.5-T22.26",
@@ -15741,9 +18827,6 @@
   "2002-RV-15.5-T22.40",
   "2002-RV-15.5-T22.41",
   "2002-RV-15.5-T22.42",
-  "2002-RV-15.5-T22.43",
-  "2002-RV-15.5-T22.44",
-  "2002-RV-15.5-T22.45",
   "2002-RV-15.5-T22.46",
   "2002-RV-15.5-T22.47",
   "2002-RV-15.5-T22.48",
@@ -15763,7 +18846,6 @@
   "2002-RV-15.5-T22.62",
   "2002-RV-15.5-T22.63",
   "2002-RV-15.5-T22.64",
-  "2002-RV-15.5-T22.65",
   "2002-RV-15.5-T22.66",
   "2002-RV-15.5-T22.67",
   "2002-RV-15.5-T22.68",
@@ -15773,8 +18855,6 @@
   "2002-RV-15.5-T22.72",
   "2002-RV-15.5-T22.73",
   "2002-RV-15.5-T22.74",
-  "2002-RV-15.5-T22.75",
-  "2002-RV-15.5-T22.76",
   "2002-RV-15.5-T22.77",
   "2002-RV-15.6-T1.1",
   "2002-RV-15.6-T1.2",
@@ -15900,7 +18980,6 @@
   "2002-RV-15.81-p1",
   "2002-RV-15.81-p2",
   "2002-GR-16-p1",
-  "2002-GR-16.1-p1",
   "2002-GR-16.1.1-p1",
   "2002-GR-16.1.2-p1",
   "2002-GR-A-p1",
@@ -15922,7 +19001,6 @@
   "2002-GR-B.1-p2",
   "2002-GR-B.2-p1",
   "2002-GR-B.2-20",
-  "2002-GR-B.3-p1",
   "2002-GR-B.3-p2",
   "2002-DOC-B.3-1",
   "2002-DOC-B.3-2",

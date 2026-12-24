@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-FMT-7_2_19_1
-      *> rules: [2002-FMT-7.2.19.1]
-      *> accept: [2002]
+      *> rules: [2002-FMT-7.2.19.1,
+      *>    2014-FMT-7.3.20.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:7.2.19.1 (TURN directive). An output test: the program

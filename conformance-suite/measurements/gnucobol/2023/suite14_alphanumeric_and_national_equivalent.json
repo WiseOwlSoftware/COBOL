@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 8.1.2-Computer-s-coded-character-set", "cause": "gnucobol-nonconformance", "citation": "§2023:8.8.4.2.6 p1", "defects": ["PB4000"]}

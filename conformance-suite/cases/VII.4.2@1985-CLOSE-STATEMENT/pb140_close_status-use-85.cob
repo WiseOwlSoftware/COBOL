@@ -2,7 +2,7 @@
       *> id: pb140_close_status-use-85
       *> rules: [1985-GR-VII.4.2.4-1, 1985-GR-VII.4.2.4-5,
       *>    1985-GR-VII.4.2.4-7]
-      *> accept: [85, 2002]
+      *> accept: [85, 2002, 2014]
       *> requires: [A.3-28]
       *> source-format: fixed
       *>---

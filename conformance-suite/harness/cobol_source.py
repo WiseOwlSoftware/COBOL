@@ -1055,7 +1055,7 @@ _OPERANDS_END = frozenset({"INVALID", "FROM", "INTO", "BY", "TALLYING", "REPLACI
                            "KEY", "NEXT", "RECORD", "TO", "GIVING", "CORRESPONDING", "CORR"})
 #: The words of `_DISPLAY_STOP` that are phrases of a statement, not the start of the next one.
 _PHRASE_WORDS = frozenset({"UPON", "WITH", "NO", "ON", "NOT", "AT", "LINE", "COLUMN", "COL", "WHEN", "FINALLY", "THEN", "OTHER",
-                           "ALSO"})
+                           "ALSO", "INVALID"})
 
 
 @dataclass(frozen=True)
@@ -1538,6 +1538,7 @@ _DISPLAY_STOP = frozenset({
     "READ", "RECEIVE", "RELEASE", "RESUME", "RETURN", "REWRITE", "ROLLBACK", "SEARCH", "SEND", "SET", "SORT", "START",
     "STOP", "STRING", "SUBTRACT", "SUPPRESS", "TERMINATE", "UNLOCK", "UNSTRING", "USE", "VALIDATE", "WRITE", "ELSE",
     "WHEN", "FINALLY", "THEN", "OTHER", "ALSO",
+    "INVALID",   # INVALID KEY after a DISPLAY in the NOT INVALID KEY phrase before it
 })
 #: Figurative constants DISPLAY shows as their alphanumeric representation (ISO 14.9.11.4 GR 3).
 _FIGURATIVES = frozenset({"SPACE", "SPACES", "QUOTE", "QUOTES", "HIGH-VALUE", "HIGH-VALUES", "LOW-VALUE",
@@ -1577,7 +1578,7 @@ def _why(bad: list[str]) -> str:
     return "a data item " + " / ".join(d if d.startswith((_HOLDING, _SHARING)) else "of class " + d for d in bad)
 
 
-def display_issues(tokens: list[Token]) -> list[PortabilityIssue]:
+def display_issues(tokens: list[Token], refused: bool = False) -> list[PortabilityIssue]:
     """Every DISPLAY operand of the procedure divisions in `tokens` (a compilation group, COPY already expanded) the
     portability lint refuses (§3.3).
 
@@ -1587,15 +1588,18 @@ def display_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     unsigned or separately signed numeric display item. A reference-modified numeric or numeric-edited item of usage
     display is alphanumeric (§8.4.3.3.4 GR 6 c), so it may be DISPLAYed unless its sign is the implementor's; one of
     computational usage shows its storage and may not. UPON names an implementor-defined device (14.9.11.3 SR 2),
-    whose output no expected stdout can hold. Each source unit's DISPLAY statements are judged by that unit's own
+    whose output no expected stdout can hold; in a flagged test accepted at no edition (`refused`) UPON a word that the
+    SPECIAL-NAMES paragraph does not hold is passed, for it names no device: that is the violation of SR 2 itself, which
+    every implementation indicates (§2023:4.2.2), and no output is expected. Each source unit's DISPLAY statements are judged by that unit's own
     data descriptions; a name the unit does not declare (a GLOBAL or EXTERNAL item of another) by every unit's. A name
     qualified by the groups that hold it (`NI OF G2`) is judged by the entries of that name those groups hold; a
     qualifier that settles no entry leaves the name judged by every entry of it. Only a DISPLAY a run can execute is
     judged (`reachable_procedure`): one no run reaches transfers nothing to the device."""
     units = source_units(tokens)
     issues: list[PortabilityIssue] = []
-    for unit, (lookup, _) in zip(units, _unit_lookups(units)):
-        issues.extend(_unit_display_issues(reachable_procedure(unit.procedure), lookup))
+    for unit, (lookup, environment) in zip(units, _unit_lookups(units)):
+        named = frozenset(t.upper for t in environment if t.kind == WORD) if refused else None
+        issues.extend(_unit_display_issues(reachable_procedure(unit.procedure), lookup, named))
     return issues
 
 
@@ -1642,14 +1646,22 @@ def _lookups(units: list[SourceUnit]) -> list[tuple[Callable[..., set[str] | Non
     return found
 
 
+#: The clauses of an entry whose content no read finds undefined, or whose storage another description may write: VALUE;
+#: REDEFINES, EXTERNAL, OCCURS and GLOBAL; CONSTANT, a constant entry, which is no data item, or a constant record, whose
+#: content "is as though the clause had been omitted and the record had been the subject of an INITIALIZE statement"
+#: (§2014:13.18.15.3 GR1); TYPEDEF, since "A type declaration has no storage associated with it" (§2014:13.18.58.3 GR2); and
+#: VALIDATE-STATUS, whose item the VALIDATE statement sets "by executing an implicit MOVE statement" (§2014:13.18.62.3 GR4).
+_CONTENT_CLAUSES = frozenset({"VALUE", "REDEFINES", "EXTERNAL", "OCCURS", "GLOBAL", "CONSTANT", "TYPEDEF", "VALIDATE-STATUS",
+                              "VAL-STATUS"})
+
+
 def initialization_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     """Every elementary WORKING-STORAGE item of the compilation group `tokens` (COPY already expanded) that the program
     reads and never writes, though no VALUE clause gives it, or a group above it, an initial value: its content is the
     implementor's: "The initial value of any index data item or any data item not associated with a VALUE clause is
     undefined" (§1985:VI.5.2.4 p1). A read is an operand of a DISPLAY or the sending operand of a MOVE; any other mention of the item,
     or of a group that holds it, may write it (a receiver, an argument, an INITIALIZE, a READ INTO) and is not judged. An
-    item an entry redefines, or that redefines, or that an EXTERNAL or an OCCURS clause describes, is another description's
-    storage and is not judged. The statements are read in text order only for the reads and writes they hold, not their
+    item an entry redefines, or that redefines, or that a clause of `_CONTENT_CLAUSES` describes, is not judged. The statements are read in text order only for the reads and writes they hold, not their
     run order: an item written only in a paragraph that runs after the read is not caught."""
     issues: list[PortabilityIssue] = []
     for unit in source_units(tokens):
@@ -1701,7 +1713,7 @@ def initialization_issues(tokens: list[Token]) -> list[PortabilityIssue]:
             while stack and stack[-1][0] >= level:
                 stack.pop()
             name = words[1] if len(sentence) > 1 and sentence[1].kind == WORD and words[1] != "FILLER" else None
-            other = (bool({"VALUE", "REDEFINES", "EXTERNAL", "OCCURS", "GLOBAL"} & set(words))
+            other = (bool(_CONTENT_CLAUSES & set(words))
                      or (name is not None and name in redefined) or any(o for _, _, o in stack))
             stack.append((level, name, other))
             following = next((x for x in sentences[n + 1:] if _level(x) is not None), None)
@@ -1834,7 +1846,9 @@ def collating_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     leftmost, §1989:A.2.32.4 RV3); and a comparing function whose arguments are all numeric, a numeric function's result
     among them (`_argument_classes`). Under an alphabet of literals a reference also passes when what it reads is
     known and of listed characters, each argument a literal or a data-name `_constant_values` holds (ORD, and the
-    comparing functions), or a literal integer place among the listed ones (CHAR). The lint reads an identifier's value only when its VALUE clause alone sets it
+    comparing functions), or a literal integer place among the listed ones (CHAR). ORD of a national literal reads the
+    national program collating sequence (§2002:15.57.3 RV2) and passes when that is an alphabet of literals listing its
+    characters (`fixed_national_characters`). The lint reads an identifier's value only when its VALUE clause alone sets it
     (`_constant_values`), so any other reference to one is refused. Only a reference a run can execute is judged
     (`reachable_procedure`)."""
     units = source_units(tokens)
@@ -1863,7 +1877,10 @@ def collating_issues(tokens: list[Token]) -> list[PortabilityIssue]:
                     continue
             elif name not in _ORDINAL_FUNCTIONS:
                 continue
-            if name == "CHAR":
+            if name == "ORD" and (listed := _national_characters(args)) is not None:
+                if listed <= fixed_national_characters(environment):
+                    continue
+            elif name == "CHAR":
                 if len(args) == 1 and args[0].kind == NUMBER and args[0].text.isdigit() and 1 <= int(args[0].text) <= places:
                     continue
             elif args and all((v := _fixed_operand(a, constants)) is not None and set(v) <= fixed for a in args):
@@ -1914,9 +1931,15 @@ _LITERAL_PHRASE_WORDS = frozenset({"THRU", "THROUGH", "ALSO"})
 _STANDARD_ALPHABETS = frozenset({"STANDARD-1", "STANDARD-2", "NATIVE", "LOCALE", "UCS-4", "UTF-8", "UTF-16"})
 
 
-def system_name_issues(tokens: list[Token], editions: Iterable[str]) -> list[PortabilityIssue]:
+#: The processor-dependent element STANDARD-1 of the RECORD DELIMITER clause is (requires.py): §2023:A.3 item 26, §2014:A.3 item 20,
+#: §2002:B.3 item 10.
+TAPE_DELIMITER_ELEMENT = "A.3-26"
+
+
+def system_name_issues(tokens: list[Token], editions: Iterable[str], requires: Iterable[str] = ()) -> list[PortabilityIssue]:
     """Every system-name a portable test may not write in `tokens` (a compilation group, COPY already expanded), judged at
-    the oldest of `editions`, the editions the test is accepted at (§3.3, kb/Work PB7151). The formation of a system-name
+    the oldest of `editions`, the editions the test is accepted at (§3.3, kb/Work PB7151), given the elements its header
+    names in `requires`. The formation of a system-name
     is the implementor's (§1985:IV.4.2.2.1.2 p1; from 2002 the implementor may add restrictions), so a conforming
     implementation may refuse any one it does not define:
     - a computer-name in a SOURCE-COMPUTER or OBJECT-COMPUTER paragraph other than SUITE_COMPUTER, the placeholder the
@@ -1926,13 +1949,17 @@ def system_name_issues(tokens: list[Token], editions: Iterable[str]) -> list[Por
     - a SPECIAL-NAMES entry `implementor-name IS mnemonic-name`, or its ON STATUS and OFF STATUS form, whatever the name
       (§1985:C.2 item 12), and an ALPHABET clause naming an implementor-name (§1985:C.2 item 14);
     - a RECORD DELIMITER clause: implementor-name-1 is the implementor's (§1985:C.2 item 53), and STANDARD-1 is a magnetic
-      tape file's (§1985:VII.2.8.3 SR2), a hardware element an implementation need not implement (§1985:I.1.5.2.5.1)."""
+      tape file's (§1985:VII.2.8.3 SR2), a hardware element an implementation need not implement (§1985:I.1.5.2.5.1). From
+      2002 that element is on the list of processor-dependent elements, so a test whose `requires` names it
+      (`TAPE_DELIMITER_ELEMENT`) may write STANDARD-1, a word of the format and no implementor's name: an implementation
+      that claims the element accepts it, and the test is NOT APPLICABLE to any other."""
     accepted = set(editions)
     held = [e for e in _SYSTEM_NAME_RULES if e in accepted]  # oldest first
     if not held:
         return []
     year, formation, tape = _SYSTEM_NAME_RULES[held[0]]
     at85 = held[0] == "85"
+    tape_required = not at85 and TAPE_DELIMITER_ELEMENT in set(requires)
 
     def cite(item: int) -> str:
         return f"§1985:C.2 item {item}; {formation}" if at85 else formation
@@ -1968,8 +1995,10 @@ def system_name_issues(tokens: list[Token], editions: Iterable[str]) -> list[Por
             j = i + 2 + (i + 2 < n and env[i + 2].upper == "IS")
             if j < n and env[j].kind == WORD:
                 word = env[j].upper
+                if word == "STANDARD-1" and tape_required:
+                    continue
                 why = (f"STANDARD-1 is a magnetic tape file's method ({tape}), an element of a hardware component an "
-                       f"implementation need not support" if word == "STANDARD-1"
+                       f"implementation need not support, which `requires` names from 2002" if word == "STANDARD-1"
                        else f"{word} is an implementor-name, which a conforming {year} implementation need not define "
                             f"({cite(53)})")
                 issues.append(PortabilityIssue(env[j].line, env[j].source, f"RECORD DELIMITER {word}", why))
@@ -2073,11 +2102,11 @@ def _special_names_issues(env: list[Token], year: str, cite: Callable[[int], str
             elif w == "CURRENCY":
                 j = i + 1 + (word(i + 1) == "SIGN")
                 j += word(j) == "IS"
-                j += j < n and env[j].kind == ALPHANUMERIC
+                j += j < n and env[j].kind in (ALPHANUMERIC, NATIONAL)
                 if word(j) in ("WITH", "PICTURE"):
                     j += 1 + (word(j) == "WITH")
                     j += word(j) == "SYMBOL"
-                    j += j < n and env[j].kind == ALPHANUMERIC
+                    j += j < n and env[j].kind in (ALPHANUMERIC, NATIONAL)
                 i = j
             elif w == "DECIMAL-POINT":
                 j = i + 1 + (word(i + 1) == "IS")
@@ -2796,6 +2825,37 @@ def _search_all_reads(unit: SourceUnit, lookup: Callable[..., set[str] | None]) 
     return found
 
 
+#: LOCALE-COMPARE of two items without a locale-name, checked against the ordering relation conditions of the same two items:
+#: each arm sets one mark to one value where the result is not the character of its relation, and nothing else.
+_WRONG = r"IF (?P=r) (?:IS )?NOT \S+ MOVE (?P=mark) TO (?P=v) END-IF "
+_AGREES_WITH_LOCALE_COMPARE = re.compile(
+    r"(?<!\S)MOVE FUNCTION LOCALE-COMPARE \( (?P<a>[A-Z0-9-]+) (?P<b>[A-Z0-9-]+) \) TO (?P<r>\S+) EVALUATE TRUE "
+    r"WHEN (?P=a) < (?P=b) IF (?P=r) (?:IS )?NOT \S+ MOVE (?P<mark>\S+) TO (?P<v>\S+) END-IF "
+    rf"WHEN (?P=a) > (?P=b) {_WRONG}WHEN OTHER {_WRONG}END-EVALUATE(?!\S)")
+
+
+def _locale_agreement(proc: list[Token], environment: list[Token]) -> set[int]:
+    """The ids of the tokens of `proc` that stand in a check of LOCALE-COMPARE against the relation conditions of the same
+    operands (`_AGREES_WITH_LOCALE_COMPARE`), in a program whose alphanumeric sequence is an alphabet `IS LOCALE` with no
+    locale-name. Both read category LC_COLLATE of the current locale (§2002:14.5.6 GR7; §2002:12.2.6.3 GR7e), so which of two
+    values is the lower is the locale's and that the two readings agree is not."""
+    alphabet = program_alphabet(environment)
+    words = [t.upper if t.kind == WORD else "" for t in environment] + ["", "", "", ""]
+    current = any(words[k:k + 2] == ["ALPHABET", alphabet]
+                  and [w for w in words[k + 2:k + 6] if w not in ("FOR", "ALPHANUMERIC", "IS")][:1] == ["LOCALE"]
+                  and words[words.index("LOCALE", k + 2) + 1] in _SPECIAL_NAMES_CLAUSES_STANDARD | {""}
+                  for k in range(len(environment))) if alphabet is not None else False
+    if not current:
+        return set()
+    starts: list[int] = []
+    text = ""
+    for t in proc:
+        starts.append(len(text))
+        text += (t.upper if t.kind == WORD else t.text) + " "
+    spans = [m.span() for m in _AGREES_WITH_LOCALE_COMPARE.finditer(text)]
+    return {id(t) for i, t in enumerate(proc) if any(a <= starts[i] < b for a, b in spans)}
+
+
 def ordering_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     """Every read of the program collating sequence other than a function's (`collating_issues`) in the compilation group
     `tokens` (COPY already expanded) whose outcome the program's own text does not settle: an ordering relation condition
@@ -2806,7 +2866,8 @@ def ordering_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     implementor-defined collating sequence associated with the computer" (§1985:III.2 p180). A read is settled when the
     values it compares are literals or items only literals reach (`_literal_values`) and the places the sequence fixes
     (`program_places`, `alphabet_places`) order each pair of them, the same under every sequence a conforming
-    implementation may have; a sequence that fixes every character (STANDARD-1 or STANDARD-2) settles every read.
+    implementation may have; a sequence that fixes every character (STANDARD-1 or STANDARD-2) settles every read, and a
+    check that LOCALE-COMPARE and the relation conditions agree under the current locale needs no order (`_locale_agreement`).
     A CLASS clause's THRU range of alphanumeric literals (`_class_ranges_of_characters`) and a START by an ordering
     relation on a nonnumeric key (`_start_reads`) are read too: the native character set's and the file's collating
     sequence, which no PROGRAM COLLATING SEQUENCE clause changes. Only the statements a run can execute are judged
@@ -2822,7 +2883,9 @@ def ordering_issues(tokens: list[Token]) -> list[PortabilityIssue]:
         reads: list[tuple[Token, str]] = []
         if places is not None:
             thru = "a THRU range of alphanumeric literals"
-            reads += [(t, "an ordering relation condition") for t in _ordering_relations(proc, lookup, places, values)]
+            agreement = _locale_agreement(proc, environment)
+            reads += [(t, "an ordering relation condition") for t in _ordering_relations(proc, lookup, places, values)
+                      if id(t) not in agreement]
             reads += [(t, thru) for t in _thru_ranges_of_characters(
                 proc, places, lambda j: _evaluate_subject_values(proc, j, values))]
             owner: str | None = None
@@ -3276,20 +3339,20 @@ def configuration_environment(units: list[SourceUnit], k: int) -> list[Token]:
 
 
 def currency_symbols(environment: list[Token]) -> frozenset[str]:
-    """The currency symbols a unit's SPECIAL-NAMES paragraph names: the alphanumeric literal after CURRENCY SIGN IS
-    (§1985:VI.4.5.2 format), or after WITH PICTURE SYMBOL from 2002 (the last literal written), one character, as a PICTURE character-string
+    """The currency symbols a unit's SPECIAL-NAMES paragraph names: the alphanumeric (from 2002 also
+    national) literal after CURRENCY SIGN IS (§1985:VI.4.5.2 format), or after WITH PICTURE SYMBOL from 2002 (the last literal written), one character, as a PICTURE character-string
     holds it (§1985:VI.4.5.4 GR11)."""
     symbols: set[str] = set()
     for i, tok in enumerate(environment):
         if tok.upper == "CURRENCY":
-            literals: list[Token] = []
+            literals: list[str] = []
             for t in environment[i + 1:i + 8]:
-                if t.kind == ALPHANUMERIC:
-                    literals.append(t)
+                if t.kind in (ALPHANUMERIC, NATIONAL):
+                    literals.append(t.text.lstrip("Nn"))
                 elif t.upper not in ("SIGN", "IS", "WITH", "PICTURE", "SYMBOL"):
                     break
-            if literals and len(literals[-1].text) == 3:  # the picture symbol is the last literal written
-                symbols.add(literals[-1].text[1].upper())
+            if literals and len(literals[-1]) == 3:  # the picture symbol is the last literal written
+                symbols.add(literals[-1][1].upper())
     return frozenset(symbols)
 
 
@@ -3517,34 +3580,65 @@ def fixed_characters(environment: list[Token]) -> tuple[frozenset[str] | None, i
     return alphabet_characters(environment, program_alphabet(environment))
 
 
-def program_alphabet(environment: list[Token]) -> str | None:
+def _national_characters(args: list[Token]) -> frozenset[str] | None:
+    """The characters of a function's one argument when it is a national literal of characters (N"..."), else None: a
+    hexadecimal one (NX"...") names encodings, whose characters are the implementor's."""
+    if len(args) != 1 or args[0].kind != NATIONAL or args[0].text[1:2] not in _QUOTES:
+        return None
+    return frozenset(args[0].text[2:-1].replace(args[0].text[1] * 2, args[0].text[1]))
+
+
+def fixed_national_characters(environment: list[Token]) -> frozenset[str]:
+    """The characters whose places a unit's national program collating sequence fixes: those the national literals of its
+    alphabet list before the first THRU phrase, in the order they are written; none where the program names no national
+    sequence or one of another kind."""
+    named = program_alphabet(environment, "NATIONAL")
+    words = [t.upper for t in environment]
+    for k in range(len(words) - 2):
+        if named is not None and words[k] == "ALPHABET" and words[k + 1] == named:
+            i = k + 2
+            while i < len(words) and words[i] in ("FOR", "NATIONAL", "IS"):
+                i += 1
+            chars: set[str] = set()
+            while i < len(words) and (environment[i].kind == NATIONAL or words[i] == "ALSO"):
+                if environment[i].kind == NATIONAL:
+                    listed = _national_characters([environment[i]])
+                    if listed is None or (i + 1 < len(words) and words[i + 1] in ("THRU", "THROUGH")):
+                        break
+                    chars |= listed
+                i += 1
+            return frozenset(chars)
+    return frozenset()
+
+
+def program_alphabet(environment: list[Token], form: str = "ALPHANUMERIC") -> str | None:
     """The alphabet-name of the PROGRAM COLLATING SEQUENCE clause of an OBJECT-COMPUTER paragraph (`collating_alphabet`),
     or None when the unit has no such clause."""
     words = [t.upper for t in environment]
     for k in range(len(words) - 2):
         if words[k:k + 3] == ["PROGRAM", "COLLATING", "SEQUENCE"]:
-            return collating_alphabet(environment, k + 3)
+            return collating_alphabet(environment, k + 3, form)
     return None
 
 
-def collating_alphabet(tokens: list[Token], i: int) -> str | None:
+def collating_alphabet(tokens: list[Token], i: int, form: str = "ALPHANUMERIC") -> str | None:
     """The alphabet-name a COLLATING SEQUENCE phrase names, read from the token after the words COLLATING SEQUENCE: the
-    first name (after an optional IS), or, where the phrase gives a FOR ALPHANUMERIC and a FOR NATIONAL form, the one FOR
-    ALPHANUMERIC. The program's clause (`fixed_characters`) and a SORT or MERGE statement's (`ordering_issues`) read it the
+    first name (after an optional IS), or, where the phrase gives a FOR ALPHANUMERIC and a FOR NATIONAL form, the one of
+    `form`. The first name is the alphanumeric sequence's: with `form` NATIONAL only a FOR NATIONAL form is read. The program's clause (`fixed_characters`) and a SORT or MERGE statement's (`ordering_issues`) read it the
     same way."""
     words = [t.upper for t in tokens]
     named = None
     while i < len(words):
         if words[i] == "FOR" and i + 1 < len(words):
-            alphanumeric = words[i + 1] == "ALPHANUMERIC"
+            wanted = words[i + 1] == form
             i += 3 if i + 2 < len(words) and words[i + 2] == "IS" else 2
-            if alphanumeric and i < len(words):
+            if wanted and i < len(words):
                 named = words[i]
             i += 1
             continue
         if words[i] == "IS":
             i += 1
-        if named is None and i < len(words) and tokens[i].kind == WORD:
+        if named is None and form == "ALPHANUMERIC" and i < len(words) and tokens[i].kind == WORD:
             named = words[i]
         break
     return named
@@ -3850,8 +3944,10 @@ def _function_issue(t: Token, name: str, result: str) -> PortabilityIssue | None
     return PortabilityIssue(t.line, t.source, f"FUNCTION {name}", why)
 
 
-def _unit_display_issues(tokens: list[Token], lookup: Callable[..., set[str] | None]) -> list[PortabilityIssue]:
-    """The refused DISPLAY operands of one procedure division's tokens, `lookup` giving a data-name's classes."""
+def _unit_display_issues(tokens: list[Token], lookup: Callable[..., set[str] | None],
+                         named: frozenset[str] | None = None) -> list[PortabilityIssue]:
+    """The refused DISPLAY operands of one procedure division's tokens, `lookup` giving a data-name's classes and `named`,
+    for a test accepted at no edition, the words of the configuration that applies to it."""
     issues: list[PortabilityIssue] = []
     i = 0
     while i < len(tokens):
@@ -3876,6 +3972,9 @@ def _unit_display_issues(tokens: list[Token], lookup: Callable[..., set[str] | N
                 break
             w = t.upper
             if w == "UPON":
+                device = tokens[j + 1].upper if j + 1 < len(tokens) and tokens[j + 1].kind == WORD else None
+                if named is not None and device is not None and device not in named:
+                    break
                 issues.append(PortabilityIssue(t.line, t.source, "UPON",
                                            "an implementor-defined device, not the standard display device"))
                 break

@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """requires.py on planted program text (DESIGN-conformance-suite.md §3.1 `requires`): the Annex A.4 module or Annex A.3
 element a phrase belongs to, read in the statement or division that gives the phrase its meaning; a word inside a literal
-is no use; the editions at which an element is optional; the header line merged or inserted; the tests read."""
+or a word the program defines is no use; the editions at which an element is optional; the header line merged or inserted;
+the tests read; the detection of an exception condition, read from the checking a program enables."""
+import json
 import re
 import sys
+import tempfile
+from pathlib import Path
 from types import SimpleNamespace
 
 import selftest_cases
@@ -24,8 +28,8 @@ def _stream(code: str) -> str:
 OPTIONAL = generate.optional_constructs()
 
 
-def _needs(code: str, edition: str = "2023") -> list:
-    return T.needs(_stream(code), edition, OPTIONAL)
+def _needs(code: str, edition: str = "2023", defined=()) -> list:
+    return T.needs(_stream(code), edition, OPTIONAL, frozenset(defined))
 
 
 def case_00_an_optional_module_is_read_from_its_own_syntax(expect):
@@ -76,6 +80,22 @@ def case_01_a_phrase_is_read_in_the_statement_or_division_that_gives_it_meaning(
     expect.equal("DEFAULT ROUNDED is A.3 item 9; a DEFAULT clause of a data description is VALIDATE (A.4.14)",
                  [_needs("IDENTIFICATION DIVISION. PROGRAM-ID. P. OPTIONS. DEFAULT ROUNDED MODE IS TRUNCATION."),
                   _needs("DATA DIVISION. WORKING-STORAGE SECTION. 01 A PIC 9 DEFAULT 9.")], [["A.3-9"], ["A.4.14"]])
+    item = "DATA DIVISION. WORKING-STORAGE SECTION. 01 A PIC 9 {}."
+    expect.equal("the clauses of a validation entry (§2023:13.16 format 4) are VALIDATE (A.4.14 items 1, 4, 5, 7, 8)",
+                 [_needs(item.format(c)) for c in ("CLASS IS NUMERIC", "INVALID WHEN B = 1", "PRESENT WHEN B = 1", "OCCURS 3 VARYING I FROM 1",
+                                                   ". 88 VALUES 1 2 ARE VALID", ". 88 C VALUE 1 WHEN SET TO FALSE 2")], [["A.4.14"]] * 5 + [[]])
+    expect.equal("... and in a report section Report Writer (A.4.11 items 14 and 20)",
+                 _needs("DATA DIVISION. REPORT SECTION. RD R. 01 G TYPE DETAIL PRESENT WHEN B = 1. 02 COLUMN 1 OCCURS 2 VARYING I SOURCE I."),
+                 ["A.4.11"])
+    expect.equal("RECORD IS VARYING, the CLASS specifier of the repository and an END CLASS marker are core",
+                 [_needs("DATA DIVISION. FILE SECTION. FD F RECORD IS VARYING DEPENDING ON N."),
+                  _needs("DATA DIVISION. WORKING-STORAGE SECTION. 01 A PIC 9. END CLASS C. PROGRAM-ID. P. ENVIRONMENT DIVISION. "
+                         "CONFIGURATION SECTION. REPOSITORY. CLASS C.")], [[], []])
+    expect.equal("the division is that of each program of a compilation group",
+                 _needs("PROGRAM-ID. P. DATA DIVISION. WORKING-STORAGE SECTION. 01 A PIC 9. PROCEDURE DIVISION. STOP RUN. END PROGRAM P. "
+                        "PROGRAM-ID. Q. DATA DIVISION. WORKING-STORAGE SECTION. 01 A PIC 9 DEFAULT 9."), ["A.4.14"])
+    expect.equal("FUNCTION STANDARD-COMPARE is A.3 item 25 and A.4.9 item 11",
+                 _needs("MOVE FUNCTION STANDARD-COMPARE (A B) TO C."), ["A.3-25", "A.4.9"])
     expect.equal("RECORD DELIMITER IS STANDARD-1 is A.3 item 26; the STANDARD-1 alphabet is none",
                  [_needs("ENVIRONMENT DIVISION. INPUT-OUTPUT SECTION. FILE-CONTROL. SELECT F ASSIGN TO \"F\" "
                          "RECORD DELIMITER IS STANDARD-1."),
@@ -94,6 +114,8 @@ def case_01_a_phrase_is_read_in_the_statement_or_division_that_gives_it_meaning(
                  [_needs("DATA DIVISION. WORKING-STORAGE SECTION. 01 F PIC +9.9(31)E+99."),
                   _needs("COMPUTE X = 1.5E+1000."), _needs("DATA DIVISION. WORKING-STORAGE SECTION. 01 F PIC +9.9(30)E+99.")],
                  [["A.3-1"], ["A.3-1"], []])
+    expect.equal("a word the program defines is a name, no element's word", _needs("ADD 1 TO COMMIT.", defined=["COMMIT"]), [])
+    expect.equal("so is a compilation variable", _needs(">>DEFINE EC-FLOW-SEARCH AS 1\nCONTINUE."), [])
 
 
 def case_02_the_header_line_is_merged_or_inserted(expect):
@@ -115,7 +137,10 @@ def case_03_the_edition_decides_whether_an_element_is_optional(expect):
                  [_needs(locale, e) for e in ("2002", "2014")], [[], ["A.4.9"]])
     expect.equal("the screen section is processor-dependent at 2002 (§2002:B.3 item 1) and optional from 2014",
                  [_needs("DATA DIVISION. SCREEN SECTION. 01 S.", e) for e in ("2002", "2014")], [["A.4.2"], ["A.4.2"]])
-    expect.equal("sharing is processor-dependent at 2002 (§2002:B.3 item 24)", _needs("OPEN INPUT SHARING ALL F.", "2002"), ["A.4.7"])
+    expect.equal("file sharing and record locking are processor-dependent at 2002 (§2002:B.3 items 24 and 28)",
+                 [_needs(c, "2002") for c in ("OPEN INPUT SHARING ALL F.", "READ F WITH LOCK.")], [["A.4.7"]] * 2)
+    expect.equal("the SEND statement and its ADVANCING phrase (§2002:B.3 item 22) are the communication facility's row",
+                 _needs("SEND C FROM A WITH EMI AFTER ADVANCING PAGE.", "2002"), ["communication-facility-removed-2014"])
     report = "DATA DIVISION. REPORT SECTION. RD R. PROCEDURE DIVISION. INITIATE R."
     expect.equal("Report Writer is an optional module at 85 (§1985:I.1.5.1), required at 2002, optional from 2014",
                  [_needs(report, e) for e in ("85", "2002", "2014")], [["A.4.11"], [], ["A.4.11"]])
@@ -175,6 +200,13 @@ def case_05_each_annex_item_of_each_edition_states_the_element(expect):
                 if title[edition] != title["2023"]:
                     wrong.append((name, edition, title))
     expect.equal("every item found and about the same element", wrong, [])
+    modules = re.findall(r"(?m)^##### (A\.4\.[0-9]+) ", specs["2014"])
+    listed = {"2002": {f"B.3-{n}" for n in re.findall(r"(?m)^([0-9]+)\\\) ", part["2002"])},
+              "2014": {f"A.3-{n}" for n in re.findall(r"(?m)^([0-9]+)\\\) ", part["2014"])} | set(modules)}
+    expect.equal("each item of the 2002 and 2014 lists has its name, and no other item has one",
+                 {e: set(T.older_names(e)) ^ listed[e] for e in ("2002", "2014")}, {"2002": set(), "2014": set()})
+    expect.equal("an item 2023 does not list is named by a construct row the tool finds",
+                 {n for at in T.OLDER_ONLY.values() for n in at.values()} - set(T.CONSTRUCTS), set())
     expect.equal("the names are those the 2023 annexes give", set(T.ANNEX), set(generate.annex_names(specs["2023"])))
     expect.equal("each construct row the tool finds records its editions, and each such row is found",
                  set(T.CONSTRUCTS), set(OPTIONAL))
@@ -183,12 +215,72 @@ def case_05_each_annex_item_of_each_edition_states_the_element(expect):
 def case_06_the_tests_read_are_those_of_cases_at_their_editions(expect):
     def case(id, accept, tree="cases", requires=(), at=None):
         return SimpleNamespace(test_id=id, accept=tuple(accept), tree=tree, requires=tuple(requires), path=f"{tree}/F/{id}.cob",
-                               flag=None if at is None else SimpleNamespace(at=tuple(at)), stream=_stream("RESUME AT NEXT STATEMENT."))
+                               flag=None if at is None else SimpleNamespace(at=tuple(at)), defined=frozenset(), stream=_stream("RESUME AT NEXT STATEMENT."))
     cases = [case("a", ["2002", "2023"]), case("b", [], at=["2014"]), case("c", ["2002"]), case("d", ["2023"], tree="wiseowl"),
              case("e", ["2023"], requires=["A.4.12"])]
     expect.equal("a test accepted or flagged where RESUME is optional that omits it, and no test of wiseowl/",
                  [(c.test_id, m) for c, m in T.omissions(cases, OPTIONAL)], [("a", ["A.4.12"]), ("b", ["A.4.12"])])
     expect.equal("at one edition", [c.test_id for c, _ in T.omissions(cases, OPTIONAL, ["2023"])], ["a"])
+
+
+def _checked(code: str, defined=()) -> list:
+    return sorted(T.checked(_stream(code), frozenset(defined)))
+
+
+def case_07_the_conditions_whose_detection_a_program_asks_for(expect):
+    expect.equal("a TURN directive that enables checking, its ON optional, each name of it",
+                 [_checked(">>TURN EC-BOUND-SUBSCRIPT EC-SIZE CHECKING ON\nCONTINUE."), _checked(">>TURN EC-ALL CHECKING\nCONTINUE."),
+                  _checked(">>TURN EC-SIZE CHECKING ON WITH LOCATION\nCONTINUE.")], [["EC-BOUND-SUBSCRIPT", "EC-SIZE"], ["EC-ALL"], ["EC-SIZE"]])
+    expect.equal("a TURN directive that disables checking asks for none", _checked(">>TURN EC-SIZE CHECKING OFF\nCONTINUE."), [])
+    expect.equal("a WHEN phrase of an exception-checking PERFORM enables checking for its names (§2023:14.9.28.4 GR14)",
+                 _checked("PERFORM COMPUTE A = B WHEN EC-SIZE EC-DATA DISPLAY \"E\" END-PERFORM."), ["EC-DATA", "EC-SIZE"])
+    expect.equal("a USE procedure alone enables none", _checked("USE AFTER EXCEPTION CONDITION EC-SIZE."), [])
+    turn = ">>TURN {} CHECKING ON\n"
+    expect.equal("a condition a RAISE statement or a RAISING phrase raises by name is not detected",
+                 [_checked(turn.format("EC-SIZE-OVERFLOW") + "RAISE EXCEPTION EC-SIZE-OVERFLOW."),
+                  _checked(turn.format("EC-SIZE-OVERFLOW") + "GOBACK RAISING EXCEPTION EC-SIZE-OVERFLOW."),
+                  _checked(turn.format("EC-OO-EXCEPTION") + "GOBACK RAISING OB.")], [[], [], []])
+    expect.equal("the RAISING phrase of a procedure division header raises none",
+                 _checked(turn.format("EC-SIZE-OVERFLOW") + "PROCEDURE DIVISION RAISING EC-SIZE-OVERFLOW. GOBACK RAISING LAST EXCEPTION."),
+                 ["EC-SIZE-OVERFLOW"])
+    expect.equal("EC-USER and an implementor's condition are no matter of detection", _checked(turn.format("EC-USER-A EC-IMP-B EC-SIZE-IMP")), [])
+    expect.equal("a condition the I-O status gives is not either, and EC-I-O without LINAGE names those alone",
+                 [_checked(turn.format("EC-I-O-AT-END EC-I-O") + "READ F."), _checked("FD F LINAGE 5. " + turn.format("EC-I-O") + "WRITE R.")],
+                 [[], ["EC-I-O"]])
+
+
+def case_08_a_cleared_test_names_the_detection_or_is_listed_with_the_reason(expect):
+    def case(id, accept, portable=True, tree="cases", requires=(), code=">>TURN EC-SIZE CHECKING ON\nCONTINUE."):
+        return SimpleNamespace(test_id=id, accept=tuple(accept), portable=portable, tree=tree, requires=tuple(requires), flag=None,
+                               defined=frozenset(), path=f"{tree}/F/{id}.cob", stream=_stream(code))
+
+    def problems(cases, listed=()):
+        return [(c and c.test_id, m) for c, m in T.detection_problems(cases, dict.fromkeys(listed, "why"))]
+    expect.equal("the element applies at 2014 and 2023; none at 2002, whose list has no such item, nor at 85",
+                 [T.may_need_detection(case("a", at)) for at in (["2014", "2023"], ["2002", "2014"], ["2023"], ["2002"], ["85"], [])],
+                 [True, True, True, False, False, False])
+    refused = problems([case("a", ["2023"]), case("b", ["2023"], requires=["A.3-46"]), case("c", ["2023"], portable=False),
+                        case("d", ["2002"]), case("e", ["2023"], tree="wiseowl"), case("f", ["2014"]), case("g", ["2023"])], ["g"])
+    expect.equal("refused: the cleared tests of cases/ that neither name it nor are listed", [i for i, _ in refused], ["a", "f"])
+    expect.equal("... with the name to write", ["name A.3-46 in requires" in m for _, m in refused], [True, True])
+    stale = problems([case("a", ["2023"], requires=["A.3-46"]), case("b", ["2002"]), case("c", ["2023"], code="CONTINUE.")], ["a", "b", "c", "x"])
+    expect.equal("a listed test that names the element, needs no entry or does not exist is refused", [i for i, _ in stale], ["a", "b", "c", None])
+    expect.equal("the tool does not write it: whether the expected result needs it is the author's",
+                 T.omissions([case("a", ["2023"])], OPTIONAL), [])
+
+
+def case_09_the_list_of_the_tests_that_need_no_detection(expect):
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / "listed.json"
+        path.write_text(json.dumps({"r1": ["a", "b"], "r2": ["c"]}), encoding="utf-8")
+        expect.equal("test id to reason", T.load_not_detected(path), {"a": "r1", "b": "r1", "c": "r2"})
+        path.write_text(json.dumps({"r1": ["a"], "r2": ["a"]}), encoding="utf-8")
+        try:
+            T.load_not_detected(path)
+            twice = None
+        except ValueError as e:
+            twice = "twice" in str(e)
+        expect.equal("a test listed twice is refused", twice, True)
 
 
 if __name__ == "__main__":

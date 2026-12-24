@@ -3,9 +3,9 @@
       *> rules: [GR-14.9.51.4-25, 2014-GR-14.9.47.3-22, 2014-DOC-A.3-31,
       *>    2014-FMT-14.9.47.1]
       *> accept: {from: 85}
-      *> portable: unverified
       *> requires: [A.3-37, A.4.11]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> NOT PORTABLE: expects WiseOwl's print bytes (CR
       *> overprint, LF) via a 1-byte record sequential FD; device form

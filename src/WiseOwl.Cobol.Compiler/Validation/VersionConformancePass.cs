@@ -212,12 +212,17 @@ internal sealed class VersionConformancePass
     /// the statement's own <see cref="BoundStatement.At"/> — stamped by <c>StatementBinder.BindStatement</c> — so the
     /// edition gates of <see cref="GateStatement"/> (SET, MOVE, INITIALIZE) print <c>file(line,col)</c> like the
     /// parse-arm gates do, and a NEW gate over a bound statement cannot forget it. A nested statement positions itself and
-    /// restores this one on exit; a node the binder synthesised (an unset <c>At</c>) reports at the statement
-    /// enclosing it.</summary>
+    /// restores this one on exit; a node the binder synthesised inside a statement (an unset <c>At</c>: a wrapper, a member of an
+    /// implicit series) reports at the statement enclosing it.
+    /// <para>⛔ A STEP THE PROGRAM DID NOT WRITE IS NOT GATED AS A STATEMENT: the evaluation of an operand
+    /// (<see cref="BoundStatement.OperandEvaluation"/>) and the body of an implicit property accessor, which stands in no statement at all.
+    /// Each may be lowered to a SET or a CALL, and its gate would report a statement the source does not have; the construct that made it
+    /// (the address-identifier, the PROPERTY clause) has its own gate.</para></summary>
     private void WalkStatement(BoundStatement s)
     {
+        if (s.OperandEvaluation) return;
         using var _ = _sink.At(s.At);
-        GateStatement(s);
+        if (_sink.Cursor.IsSet) GateStatement(s);
         Recurse(s);
     }
 
@@ -402,7 +407,7 @@ internal sealed class VersionConformancePass
     // Genuinely SEMANTIC — identity is a RESOLVED DataItem attribute (its USAGE / PICTURE category), never parse
     // presence, so a bound-arm walk is the correct home. Fires ONCE per SOURCE declaration: DataBinder's
     // ConformanceForest excludes the post-bind TYPE-clones + compiler temps (which the binder never re-analyzed
-    // and so never gated), reproducing the former per-entry PictureAnalyzer.ParseUsage/Analyze gates byte-for-byte.
+    // and so never gated). An item a SAME AS clause copied is gated only for a construct its source does not have (DataItem.FaultIsOfCopySource).
     private void GateData(DataBinder data)
     {
         foreach (var item in data.ConformanceForest())
@@ -464,7 +469,8 @@ internal sealed class VersionConformancePass
     {
         using var _ = _sink.At(item);   // the entry's own position, captured when it was bound
         string? id = DataDescriptionGates.Of(item.Pic, item.OwnUsage);
-        if (id is { } gate && !GatedAtItsGroup(item, gate)) Check(gate, where);
+        if (id is { } gate && !GatedAtItsGroup(item, gate) && !item.FaultIsOfCopySource(d => DataDescriptionGates.Of(d.Pic, d.OwnUsage) == gate))
+            Check(gate, where);
     }
 
     /// <summary>Does <paramref name="item"/> take the usage <paramref name="gate"/> refuses from a group (§2023:13.18.60.4 GR1), writing neither that usage nor a
@@ -869,12 +875,16 @@ internal sealed class VersionConformancePass
         /// grammar tolerates it after any usageKeyword (the binder narrows — COBOL1716/1717/1718), so the
         /// resolved Usage enum cannot key it. A below-2014 program that writes it on a standard float usage draws
         /// this gate AND the usage keyword's own (usage-float-binary32-2014 etc.): two distinct 2014 language
-        /// elements were written, and Annex A.3 item 18 names the phrase separately from item 17's usages.</para></summary>
+        /// elements were written, and Annex A.3 item 18 names the phrase separately from item 17's usages.</para>
+        /// <para>⛔ EACH PHRASE IS GATED ON THE USAGES THAT PRINT IT ALONE. On any other usage no edition has the construct, so
+        /// "requires COBOL-2023" would be false of it; the binder's one screen refuses the phrase there by its own code
+        /// (<see cref="DataBinder.UsagePrints"/> asks that screen's table), and it is the one report.</para></summary>
         public override object? VisitUsageClause(CobolParserCore.UsageClauseContext ctx)
         {
-            if (ctx.noSignPhrase() is not null)
+            if (ctx.noSignPhrase() is not null && DataBinder.UsagePrints(ctx, UsagePhrase.NoSign))
                 Check(Constructs.UsagePackedNoSign2023, "USAGE PACKED-DECIMAL WITH NO SIGN");
-            if (ctx.floatFormatPhrase().Length > 0)
+            if (Array.Exists(ctx.floatFormatPhrase(), p =>
+                    DataBinder.UsagePrints(ctx, p.encodingPhrase() is null ? UsagePhrase.Endianness : UsagePhrase.Encoding)))
                 Check(Constructs.UsageFloatFormatPhrase2014,
                     "the USAGE clause's endianness-phrase / encoding-phrase");
             return base.VisitChildren(ctx);
@@ -1100,7 +1110,7 @@ internal sealed class VersionConformancePass
             : sender.inlineMethodInvocation() is { } invocation && invocation.refModPart().Length > 0;
 
         /// <summary>SEARCH and SEARCH ALL identifier-1 written with a subscript. ISO §2023:14.9.37.3 SR2 and SR3
-        /// permit the enclosing tables' subscripts; the 2002 text, the 2009 committee draft and the 2014 FCD 1.0 say
+        /// permit the enclosing tables' subscripts; §2002:14.8.34.2 SR1 and §2014:14.9.34.2 SR1 say
         /// "Identifier-1 shall not be subscripted or reference modified", so a subscript on identifier-1 is a COBOL-2023 permission
         /// (<see cref="Constructs.SearchIdentifier1EnclosingSubscript2023"/>). Recognition-based: whether a subscript is an
         /// enclosing table's or the searched level's (which COBOL2075 refuses at every edition) is the table's resolved arity,
@@ -3370,8 +3380,9 @@ internal sealed class VersionConformancePass
         /// SPECIAL-NAMES operands, statement operands, FUNCTION arguments), and no data-side gate covers the
         /// construct — recognition of the parse node IS the one funnel. One Check per concatenation
         /// expression; the &amp; token appears in no other rule, so recognition is exact. The §2023:8.8.3.2 SR
-        /// checks (same class / no ALL figurative / 8,191 cap) are the binder's ConcatFolder — edition-
-        /// invariant semantics, not gates.</summary>
+        /// checks are the binder's ConcatFolder, not gates: same class and no ALL figurative are edition-invariant,
+        /// and the length cap is the edition's (<c>ConcatFolder.ResultLengthViolation</c>: 160 character positions below
+        /// COBOL-2014, 8,191 from it).</summary>
         public override object? VisitConcatenationExpression(CobolParserCore.ConcatenationExpressionContext ctx)
         {
             Check(Constructs.ConcatOperator2002, "a concatenation expression (the & operator)");
