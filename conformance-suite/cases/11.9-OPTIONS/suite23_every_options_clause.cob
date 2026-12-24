@@ -11,7 +11,8 @@
 *> intermediate-rounding-clause ] [.]"
 *> S23OPTA writes the clauses in the order of the format, all but FLOAT-DECIMAL, which depends on decimal floating-point
 *> usages (§2023:A.3 item 13; the test suite23_float_decimal_among_the_options has it).
-*> S23OPTB writes none, and then the last period may be omitted too (§2023:11.9.3 SR1). S23OPTC writes DEFAULT ROUNDED and INITIALIZE only, so each clause is optional.
+*> S23OPTB writes none, and then the last period may be omitted too (§2023:11.9.3 SR1).
+*> S23OPTC writes DEFAULT ROUNDED and INITIALIZE only, so each clause is optional.
 *>   DEFAULT ROUNDED MODE IS TRUNCATION: 1.5 ROUNDED into one digit is 1 (§2023:11.9.6); without a clause it is 2.
 *>   INITIALIZE WORKING-STORAGE TO SPACES: the item without a VALUE clause has spaces from the start (§2023:11.9.10.4 GR4,
 *>   GR5 e). It is shown by a contained program that receives it by reference.
