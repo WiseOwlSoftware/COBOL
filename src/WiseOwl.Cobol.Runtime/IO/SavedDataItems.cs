@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 internal sealed class SavedDataItems<TClause>(Func<TClause, bool> isRetired) where TClause : class
 {
     /// <summary>One item as one clause names it.</summary>
-    private readonly record struct Subject(TClause Clause, bool OfContainer);
+    private readonly record struct Subject(TClause Clause, bool OfContainer, bool OfArgument);
 
     /// <summary>A cell as it was, and the positions of it that are subject, each with the clauses that name it.</summary>
     private sealed class SavedCell(StorageCell cell)
@@ -55,7 +55,7 @@ internal sealed class SavedDataItems<TClause>(Func<TClause, bool> isRetired) whe
         for (int i = 0; i < items.Length; i++)
         {
             var item = items[i];
-            var subject = new Subject(clause, item.OfContainer);
+            var subject = new Subject(clause, item.OfContainer, item.OfArgument);
             if (item.Carrier is { } carrier)
             {
                 var key = new ValueKey(item.Cell ?? (object)carrier, item.Extent.Offset);
@@ -106,6 +106,16 @@ internal sealed class SavedDataItems<TClause>(Func<TClause, bool> isRetired) whe
         }
         foreach (var saved in _values.Values)
             if (IsRestored(saved.Subject)) saved.Carrier.TryAssign(saved.Value);
+    }
+
+    /// <summary>Whether a linkage item of an active clause stands for storage within the <paramref name="width"/> positions at <paramref name="at"/>, which
+    /// are the positions of one data item: the argument, or an item that contains it (§2023:12.4.6.3.4 GR6).</summary>
+    public bool HoldsArgument(CellPointer at, int width)
+    {
+        bool Within(int start, int length) => start >= at.Offset && start + (long)length <= at.Offset + width;
+        return _cells.TryGetValue(at.Cell, out var saved) && saved.Generation == at.Generation
+                && saved.Subjects.Any(s => Within(s.Key.Offset, s.Key.Width) && s.Value.Any(static subject => subject.OfArgument))
+            || _values.Keys.Any(k => ReferenceEquals(k.Storage, at.Cell) && Within(k.Offset, 0));
     }
 
     private bool IsRestored(Subject subject) => subject.OfContainer || !isRetired(subject.Clause);

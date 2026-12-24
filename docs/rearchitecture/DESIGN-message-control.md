@@ -410,9 +410,9 @@ outcome back through the ordinary channels:
   stores the image as a record area is stored (`SequentialIoEmitter.EmitImageInto`: a record struct's `FromImage`, a storage cell's byte window), so each tag
   decodes its own positions as a file record's does: eight X"00" are NULL, and a token this run unit did not assign is an `Unresolved` tag that keeps its
   positions (DOC-A.1-212). Then `AsyncMessaging.Resolved(<leaf vector>, slots)` replaces each unresolved tag whose positions are a carried slot's token by
-  that slot's tag (`AsyncMessaging.Resolve`), and `PlaceTree.WriteGroupLeaves` stores the vector back. The vector is `PlaceTree.ImagedGroupLeaves`:
-  a record struct's `AsLeaves()`, whose `FromImage` already decoded the tags, or a storage cell's members with each tag decoded from its positions, because a
-  cell keeps a tag's value in its managed slot beside the bytes and the image written through the group's window does not reach the slot. The tag a receiver
+  that slot's tag (`AsyncMessaging.Resolve`), and `PlaceTree.WriteGroupLeaves` stores the vector back. The vector is `PlaceTree.GroupLeaves`:
+  a record struct's `AsLeaves()`, whose `FromImage` already decoded the tags, or a storage cell's members, whose slot read (`CobolPtr.SlotRead`)
+  decodes the positions when they no longer hold the image the slot was stored with. The tag a receiver
   gets therefore follows the POSITIONS: a sender's `[X(8), tag]` received as `[tag, tag]` sets the first from the X(8)'s positions and the second to the
   sender's tag, never the first slot the message carries. A
   position past the end of a shorter message is a space, and a tag of spaces is an unresolved tag, not NULL, exactly as a short file record's is. A
@@ -847,7 +847,7 @@ These are case files under the clause folders of the conformance suite (`DESIGN-
 | `cases/14.9.20-INITIALIZE/initialize-message-tag.cob` | INITIALIZE sets NULL, bare, with the VALUE phrase and with DEFAULT; `REPLACING MESSAGE-TAG DATA BY tag2` copies tag2 |
 | `cases/14.9.38-SEND/send-no-server.cob` | SEND to an unserved name: ON EXCEPTION taken, EXCEPTION-STATUS EC-MCS-NO-SERVER with checking on, the phrase still taken with checking off (Q8) |
 | `cases/14.9.38-SEND/send-response-no-requester.cob` | SEND Format 2 with a NULL tag and with a tag never received: EC-MCS-NO-REQUESTER (Q2) |
-| `cases/14.9.31-RECEIVE/receive-no-requester.cob` | RECEIVE FROM NULL in a run unit that serves no name: EC-MCS-NO-REQUESTER, ON EXCEPTION taken (Q2) |
+| `wiseowl/cases/14.9.31-RECEIVE/receive-no-requester.cob` | RECEIVE FROM NULL in a run unit that serves no name: EC-MCS-NO-REQUESTER, ON EXCEPTION taken (Q2) |
 | `cases/14.9.31-RECEIVE/receive-poll.cob` | run as a server of a name nobody sends to: RECEIVE FROM NULL ... CONTINUE AFTER MESSAGE RECEIVED, CONTINUE AFTER 0 SECONDS and CONTINUE AFTER -1 SECONDS: identifier-1 spaces, data-name-2 zero, NOT ON EXCEPTION taken; EC-CONTINUE-LESS-THAN-ZERO in EXCEPTION-STATUS for -1 with its checking on (Q5) |
 | `cases/14.6.11-Normal-run-unit-termination/no-active-message.cob` | a run unit with no active message ends normally |
 

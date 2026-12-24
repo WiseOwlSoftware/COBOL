@@ -698,10 +698,9 @@ content-validation half is answered by the same conjunction: a content-validatio
   the slot at the same byte offset the byte window would have used, through `CobolPtr.SlotRead`/`SlotWrite`.
   Reserving the bytes is what keeps §2023:14.9.3.4 GR3's byte quantity and every following member's class offset
   exactly what a byte-addressed area says they are.
-  - **§2023:14.9.3.4 GR9 is satisfied BY CONSTRUCTION**: an unwritten slot reads null, so "data items of class
-    object or class pointer in the allocated storage are initialized to null" holds for every allocation path
-    that exists or will exist, and the read renders the item's own `PicInfo.DefaultInitializer` as the null
-    state — the same expression an ordinary declared pointer field is seeded from. FREE drops the slots with
+  - **§2023:14.9.3.4 GR9**: "data items of class object or class pointer in the allocated storage are initialized to
+    null". An unwritten object slot reads null; a pointer member's positions are seeded with the NULL image, which the
+    read decodes. A message tag is of neither class, so it takes the fill of the OPTIONS INITIALIZE clause. FREE drops the slots with
     the image (§2023:14.9.15.4 GR1a); they are one storage area.
   - **The member's POSITIONS hold the pointer's storage image (docs/CONFORMANCE.md DOC-A.1-216).**
     The slot holds the VALUE; the member's 8 reserved positions hold `PointerImage`'s image of it (NULL = eight zero
@@ -710,10 +709,12 @@ content-validation half is answered by the same conjunction: a content-validatio
     has none and keeps its placeholder spaces); the cell seeds (`ImageInitializer.SlotSeedOf`) start the positions at
     `PointerImage.NullImage`; and ALLOCATE form 2 passes `CobolPtr.Allocate` the member offsets
     `SlotWindow.TokenImageOffsetsOf` (each OCCURS occurrence, at the stride a reference applies) so its uniform fill
-    does not cover them (§2023:14.9.3.4 GR9). `SlotWindow.CarriesTokenImage` is the one test of which slot members have an
-    image. Only a byte WRITE over the positions can disagree afterwards, and it is one-way: a byte window never
-    decodes the positions back into the slot. A message tag is in the same family (`MessageTagImage`).
-    The one reader of the positions is the FILE record codec: a file record carries the leaf's token and its struct's
+    does not cover them (§2023:14.9.3.4 GR9), a message tag's only when no INITIALIZE clause specifies the fill. `SlotWindow.CarriesTokenImage` is the one test of which slot members have an
+    image. **The positions decide**: a slot is stored with the
+    image its positions were given, and `CobolPtr.SlotRead` answers from it only while the positions still hold that image.
+    After a write through another description of the area (a byte window, a group MOVE, `SET ADDRESS OF` over a character item, an
+    ALLOCATE's fill) it decodes them (`PointerImage.Decode`). A message tag is in the same family (`MessageTagImage`).
+    The FILE record codec reads the positions the same way: a file record carries the leaf's token and its struct's
     `FromImage` decodes it (`PointerImage.DataPointerOf` and its siblings, chosen by `GroupImageCodec.SlotFromImage`), within the run unit
     (`RunUnit.SlotImages`); a token the run unit never imaged stays a `ForeignAddress` / `MessageParty.Unresolved` tag that
     keeps its eight positions and raises on use. `DataItem.RecordImageCapable` is the capability (image-capable, then

@@ -78,9 +78,40 @@ public sealed class ImplementorNameRegistryDriftTests
         }
     }
 
-    private static (bool Ok, IReadOnlyList<string> Errors) Compile(string paragraph, string word, int edition)
+    /// <summary>§2002:8.3.1.1.2, §2014:8.3.1.1.2 and §2023:8.3.2.3.1: "a given system-name shall not belong to more than one of the following types
+    /// of system-names: device-name, feature-name, and switch-name", and the ASSIGN clause takes a device-name. So each switch-name and feature-name
+    /// of the registry is refused as the ASSIGN operand from 2002 (COBOL9770) and names the file at COBOL-85, whose implementor-names have one type
+    /// (§1985:IV.4.2.2.1.2). Every other name of the registry stands there at each edition.</summary>
+    [Fact]
+    public void EverySwitchAndFeatureName_IsRefusedAsAnAssignOperandFrom2002()
     {
-        string source = $"""
+        foreach (var row in ImplementorNameRegistry.All)
+        {
+            bool otherType = row.Position is ImplementorNamePosition.SwitchName or ImplementorNamePosition.FeatureName or ImplementorNamePosition.RecordDelimiterName;
+            foreach (int edition in (int[])[85, 2002, 2014, 2023])
+            {
+                var (_, errors) = CompileSource($"""
+                           IDENTIFICATION DIVISION.
+                           PROGRAM-ID. IASG.
+                           ENVIRONMENT DIVISION.
+                           INPUT-OUTPUT SECTION.
+                           FILE-CONTROL.
+                               SELECT F ASSIGN TO {row.Name}.
+                           DATA DIVISION.
+                           FILE SECTION.
+                           FD F.
+                           01 R PIC X.
+                           PROCEDURE DIVISION.
+                           P1.
+                               STOP RUN.
+                    """, edition);
+                Assert.True(errors.Any(e => e.Contains("COBOL9770", StringComparison.Ordinal)) == (otherType && edition >= 2002),
+                    $"ASSIGN TO {row.Name} at {edition}: " + string.Join(" | ", errors));
+            }
+        }
+    }
+
+    private static (bool Ok, IReadOnlyList<string> Errors) Compile(string paragraph, string word, int edition) => CompileSource($"""
                    IDENTIFICATION DIVISION.
                    PROGRAM-ID. IREG.
                    ENVIRONMENT DIVISION.
@@ -90,7 +121,10 @@ public sealed class ImplementorNameRegistryDriftTests
                    P1.
                        DISPLAY "RAN".
                        STOP RUN.
-            """;
+            """, edition);
+
+    private static (bool Ok, IReadOnlyList<string> Errors) CompileSource(string source, int edition)
+    {
         string dir = ScratchDirectory.Create("WiseOwlCobol_Ireg_");
         try
         {

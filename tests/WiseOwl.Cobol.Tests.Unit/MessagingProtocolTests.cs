@@ -709,8 +709,9 @@ public sealed class MessagingProtocolTests
         server.SendResponse(serverTag, "A");
         server.SendResponse(foreign, "A");
         server.SendResponse(new MessageTag(Mcs, MessageParty.Requestor, "req1", 99), "A");     // never received
+        server.SendResponse(MessageTagImage.TagOf("AAAAAAAA"), "A");                          // positions no tag was stored in: no correct format (DOC-A.1-212)
         Assert.Equal(
-            [ExceptionCatalog.McsMessageLength, ExceptionCatalog.McsNoRequester, ExceptionCatalog.McsNoRequester, ExceptionCatalog.McsInvalidTag, ExceptionCatalog.McsNoRequester],
+            [ExceptionCatalog.McsMessageLength, ExceptionCatalog.McsNoRequester, ExceptionCatalog.McsNoRequester, ExceptionCatalog.McsInvalidTag, ExceptionCatalog.McsNoRequester, ExceptionCatalog.McsInvalidTag],
             server.Results.Skip(1).Select(r => r.ExceptionName));
         server.SendResponse(real, "A");
         Assert.True(server.Last.Successful);
