@@ -1,8 +1,11 @@
 *>--- conformance-case
 *> id: pb1171-report-fd-record-entry
-*> rules: [SR-13.4.5.3-8, SR-14.9.51.3-12, 2014-SR-13.4.4.2-7]
+*> rules: [2002-SR-13.3.4.2-7, 2014-SR-13.4.4.2-7, SR-13.4.5.3-8,
+*>    SR-14.9.51.3-12]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1171-report-fd-record-entry-ok
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1171 - a record description entry under the file
       *> description entry of a REPORT file, and a WRITE of it.
@@ -29,7 +32,7 @@
            SELECT RPF ASSIGN TO "PB1171N3.RPT".
        DATA DIVISION.
        FILE SECTION.
-       FD RPF REPORT IS RPT.
+       FD RPF REPORT IS RPT.  *> <<
        01 PR PIC X(10).
        REPORT SECTION.
        RD RPT PAGE LIMIT 60.
@@ -39,8 +42,6 @@
            OPEN OUTPUT RPF
            INITIATE RPT
            GENERATE DL
-           MOVE "INJECTED" TO PR
-           WRITE PR
            GENERATE DL
            TERMINATE RPT
            CLOSE RPF
