@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.4.3-6]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:14.9.4.3 SR6: a bit data item passed by reference "shall be described such that it is aligned on a byte boundary and
 *> that subscripting and the leftmost position in a reference modification of identifier-2 consist of only fixed-point numeric
