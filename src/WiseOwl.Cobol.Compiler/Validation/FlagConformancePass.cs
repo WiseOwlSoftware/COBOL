@@ -56,7 +56,11 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     // The compile-time directive states the state-coupled options read: the >>REF-MOD-ZERO-LENGTH tri-state (i) and
     // the >>TURN EC-checking model (i needs EC-BOUND-REF-MOD; e needs EC-RANGE-INDEX).
     private readonly OnOffDirectiveState _refModZl;
-    private readonly TurnState _turn;
+    private readonly GroupChecking _checking;
+
+    /// <summary>The checking state of the statements being walked: the group's directives, and inside an exception-checking PERFORM the state its phrases
+    /// were bound under (<see cref="VisitStatementBlock"/>).</summary>
+    private TurnState _turn;
     // FLAG-02 b EC-PROGRAM-EXCEPTIONS (§2023:7.3.14.4 GR4b): the SOURCE ELEMENTS of the compilation group (§2023:3.164 — a source
     // unit excluding any contained source units: a program, a function, a contained program, a class, an interface and
     // a method definition each), in source order, each recording whether its own text calls a function or invokes a
@@ -105,7 +109,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
         { "EC-ALL", "EC-PROGRAM", "EC-PROGRAM-ARG-OMITTED", "EC-PROGRAM-NOT-FOUND" };
 
     private FlagConformancePass(FlagState flag, EditionInfo edition, IDiagnosticSink sink,
-        OnOffDirectiveState refModZl, TurnState turn, ResolvedOperands resolved, IReadOnlySet<object> activationSites,
+        OnOffDirectiveState refModZl, GroupChecking checking, ResolvedOperands resolved, IReadOnlySet<object> activationSites,
         DescribedEntries entries) : base(sink)
     {
         _entries = entries;
@@ -113,7 +117,8 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
         _edition = edition;
         _sink = sink;
         _refModZl = refModZl;
-        _turn = turn;
+        _checking = checking;
+        _turn = checking.Directives;
         _resolved = resolved;
         _activationSites = activationSites;
     }
@@ -135,7 +140,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
         foreach (var binder in binders) activationSites.UnionWith(binder.State.ActivationSites);
 
         var entries = new DescribedEntries([.. binders.Select(binder => binder.Demand)]);
-        var pass = new FlagConformancePass(flag, sink.Edition, sink, group.Session.RefModZeroLength, group.Session.Turn, resolved, activationSites, entries);
+        var pass = new FlagConformancePass(flag, sink.Edition, sink, group.Session.RefModZeroLength, group.Session.Checking, resolved, activationSites, entries);
         pass.VisitPositioned(group.Tree);
         pass.FlagEcProgramDirectives();   // b EC-PROGRAM-EXCEPTIONS — cross-ref >>TURN lines with the source elements that call/invoke
     }
@@ -147,7 +152,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     /// two qualifying directives in one element are two located warnings, never one that names neither.</summary>
     private void FlagEcProgramDirectives()
     {
-        foreach (int line in _turn.DirectiveLinesNaming(EcProgramFamily).Distinct())
+        foreach (int line in _checking.Directives.DirectiveLinesNaming(EcProgramFamily).Distinct())
             if (SourceElementOf(line) is { CallsOrInvokes: true })
                 FlagAtLine(FlagOption.Flag02EcProgramExceptions, line,
                     "the >>TURN for an EC-PROGRAM-family exception in a source element that calls a function or invokes a method");
@@ -358,6 +363,17 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     /// its head token (PositionBinder.IsFunctionBearing records that).</summary>
     private bool IsActivation(CobolParserCore.DataReferenceContext dref)
         => _activationSites.Contains(dref) || _activationSites.Contains(dref.Start);
+
+    /// <summary>A phrase of an exception-checking PERFORM is read under the checking its implicit TURN directives leave in force (§2023:14.9.28.4 GR14):
+    /// an option that flags a statement "when checking … is enabled" counts that way of enabling it as it counts a directive.</summary>
+    public override object? VisitStatementBlock(CobolParserCore.StatementBlockContext ctx)
+    {
+        if (_checking.StateOf(ctx) is not { } state) return base.VisitChildren(ctx);
+        var outer = _turn;
+        _turn = state;
+        try { return base.VisitChildren(ctx); }
+        finally { _turn = outer; }
+    }
 
     private void FlagRefMod(int line)
     {

@@ -173,4 +173,8 @@ public static class DiagnosticDescriptors
         "Circular COPY: copybook '{0}' is already being included");
     public static readonly DiagnosticDescriptor COBOL3622 = new("COBOL3622",
         "COPY nesting too deep (limit {0}); possible recursive include");
+
+    // COBOL9743: a text past a limit of the compiler (Parsing/SourceLimits.cs composes the message).
+    public static readonly DiagnosticDescriptor COBOL9743 = new("COBOL9743",
+        "A limit of this compiler is passed: {0}.");
 }

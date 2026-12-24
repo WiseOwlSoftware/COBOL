@@ -236,6 +236,12 @@ public static class CompilerDriver
     public static Result Compile(Options options, CodeGenBackend backend)
     {
         ArgumentNullException.ThrowIfNull(backend);
+        return DeepStack.Run(() => CompileHere(options, backend));
+    }
+
+    /// <summary><see cref="Compile"/>, on the stack it runs on.</summary>
+    private static Result CompileHere(Options options, CodeGenBackend backend)
+    {
         // The ONE ambient-input record of this compilation: every read below that is not the
         // options themselves (the source-existence probe, the default-library probe, the front end's source and
         // copybook reads, a directive's environment read, the emitter's WHEN-COMPILED clock) goes through it. A listing names

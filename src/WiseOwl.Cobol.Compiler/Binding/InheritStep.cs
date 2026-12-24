@@ -60,14 +60,14 @@ internal static class InheritStep
     }
 
     /// <summary>Write the merge half of <paramref name="unit"/>'s inheritance, after its data phases: its binder is
-    /// <c>unit.Data</c>, <paramref name="kind"/> its source-element kind and <paramref name="turn"/> the group's
-    /// TurnState.</summary>
-    public static void Merge(BoundUnit unit, SourceElementKind kind, TurnState turn, ElementBinders binders, int editionYear)
+    /// <c>unit.Data</c>, <paramref name="kind"/> its source-element kind and <paramref name="checking"/> what the group
+    /// can enable.</summary>
+    public static void Merge(BoundUnit unit, SourceElementKind kind, GroupChecking checking, ElementBinders binders, int editionYear)
     {
         var data = binders.Of(unit).Data;
         // The formals' *-ARG-OMITTED guards, set BEFORE any contained program binds (a parent binds before
         // its children), so the GLOBAL bridge below can carry a guarded root's presence member.
-        OmittedArgumentBinder.MarkFormals(data.Linkage.Formals, kind, turn, editionYear);
+        OmittedArgumentBinder.MarkFormals(data.Linkage.Formals, kind, checking, editionYear);
 
         var bridgedMembers = new HashSet<string>(StringComparer.Ordinal);
         foreach (var (anc, g, depth) in ContainerBridgedRootsOf(unit, binders))
