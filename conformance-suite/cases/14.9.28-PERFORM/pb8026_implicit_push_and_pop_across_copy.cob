@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> files: [PB8026E.cpy, PB8026I.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.28.4 GR14: "An implicit PUSH ALL followed by TURN OFF ALL
       *> is assumed at the end of imperative-statement-1. Immediately
@@ -13,22 +12,25 @@
       *> the second PERFORM begins in library text: each is read in fixed
       *> form, the format saved at the end of imperative-statement-1, though
       *> its handler specified free form.
+      *> Fails if the implicit POP ALL before END-PERFORM restores
+      *> nothing: the comment line after it is read in free form and
+      *> the program is refused.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB8026F.
        PROCEDURE DIVISION.
        MAIN-PARA.
            PERFORM
                DISPLAY "ONE"
-           WHEN EC-SIZE
+           WHEN EC-USER-S23
        >>SOURCE FORMAT IS FREE
 DISPLAY "HANDLER ONE"
 COPY PB8026E.
        >>SOURCE FORMAT IS FIXED
            COPY PB8026I.
-           WHEN EC-SIZE
+           WHEN EC-USER-S23
        >>SOURCE FORMAT IS FREE
 DISPLAY "HANDLER TWO"
-000300     END-PERFORM
+           END-PERFORM
       * A comment line of fixed form.
 000400     DISPLAY "FIXED"
            STOP RUN.

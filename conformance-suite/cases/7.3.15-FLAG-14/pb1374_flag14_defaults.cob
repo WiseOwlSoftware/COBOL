@@ -3,7 +3,6 @@
 *> rules: [FMT-7.3.15.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1374 - the printed defaults of the FLAG-14 directive's two pairs of braces.
       *>
@@ -20,6 +19,8 @@
       *> behaviour for every spelling with ON or ALL omitted) is a compile failure and the program never prints.
       *>
       *> EXPECTED OUTPUT, DERIVED FROM THE SPEC AND NOT FROM A RUN: R is VALUE 7 -> "7".
+      *> Fails if one of the twelve options, an option list in another
+      *> order, or a directive with ON or ALL left out is refused.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1374F14.
        DATA DIVISION.
@@ -31,7 +32,9 @@
        >>FLAG-14 OFF
        >>FLAG-14 WRITE-END-OF-PAGE READ-PREVIOUS EVALUATE OFF
        >>FLAG-14 I-O-STATUS-04 I-O-STATUS-07
-       01 R PIC 9 VALUE 7.
+       >>FLAG-14 VALUE-ZERO VALUE-FIG-CON-LENGTH VALUE-EDITING REF-MOD-ZERO-LENGTH NUM-ED-ZERO-FIGCONST ON
+       >>FLAG-14 COMPILE-TIME-ARITHMETIC-EXPRESSIONS I-O-DECLARATIVE OFF
+       01 R PIC X VALUE "7".
        PROCEDURE DIVISION.
            DISPLAY R.
            STOP RUN.

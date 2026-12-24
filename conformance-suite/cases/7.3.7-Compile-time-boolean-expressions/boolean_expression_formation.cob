@@ -4,7 +4,6 @@
 *>    SR-7.3.7.1-p1, GR-7.2.2.1-p1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:8.8.2 boolean-expression FORMATION and EVALUATION, in BOTH lanes — the compile-time boolean
       *> expression (§2023:7.3.7.2 SR1: "Compile-time boolean expressions shall be formed in accordance with 8.8.2";
@@ -38,6 +37,8 @@
        01 F   PIC 1    VALUE B"1".
        01 N   PIC 9    VALUE 1.
        01 N2  PIC 99.
+       01 RX  PIC X(4).
+       01 N2X PIC XX.
        PROCEDURE DIVISION.
        MAIN.
        >>DEFINE P1 AS (B"101")
@@ -89,11 +90,14 @@
            DISPLAY "CT8=NO".
        >>END-IF
            COMPUTE R = A B-AND B-NOT B B-SHIFT-R 1.
-           DISPLAY "RT1=" R.
+           MOVE R TO RX.
+           DISPLAY "RT1=" RX.
            COMPUTE R = A B-OR B-NOT B B-SHIFT-L 1 B-AND B"1111".
-           DISPLAY "RT2=" R.
+           MOVE R TO RX.
+           DISPLAY "RT2=" RX.
            COMPUTE R = B-NOT C B-OR B"0101" B-XOR B"0110" B-AND B"0011".
-           DISPLAY "RT3=" R.
+           MOVE R TO RX.
+           DISPLAY "RT3=" RX.
            IF (B"1") = F
                DISPLAY "RT4=OK"
            ELSE
@@ -105,11 +109,15 @@
                DISPLAY "RT5=NO"
            END-IF.
            COMPUTE R = C B-SHIFT-L N.
-           DISPLAY "RT6=" R.
+           MOVE R TO RX.
+           DISPLAY "RT6=" RX.
            COMPUTE R = C B-SHIFT-RC FUNCTION INTEGER(2.5).
-           DISPLAY "RT7=" R.
+           MOVE R TO RX.
+           DISPLAY "RT7=" RX.
            COMPUTE R = C B-SHIFT-LC +1.
-           DISPLAY "RT8=" R.
+           MOVE R TO RX.
+           DISPLAY "RT8=" RX.
            COMPUTE N2 = FUNCTION INTEGER-OF-BOOLEAN((B"1010")).
-           DISPLAY "RT9=" N2.
+           MOVE N2 TO N2X.
+           DISPLAY "RT9=" N2X.
            STOP RUN.
