@@ -345,8 +345,8 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     }
 
     /// <summary>A standard intermediate data item ROUNDED to <see cref="SidiRoundedDigits"/> digits under <paramref name="mode"/>
-    /// — "as described for the ROUNDED phrase" (§2002:8.8.1.3.1.3; §2014:8.8.1.3.1.3.1 to .4 name the INTERMEDIATE ROUNDING
-    /// mode in effect), the rule's three situations: a comparison, a function argument with no equivalent arithmetic
+    /// — "as described for the ROUNDED phrase" (§2002:8.8.1.3.1.3; §2014:8.8.1.3.1.3.1 to .4 choose it by the
+    /// INTERMEDIATE ROUNDING clause), the rule's three situations: a comparison, a function argument with no equivalent arithmetic
     /// expression, and the move to a resultant without ROUNDED. Rounding "may cause the size error condition to be raised or
     /// the EC-SIZE-OVERFLOW exception condition to exist": a 32-digit 9.99…E+999 rounds to 10^1000, outside the range.
     /// PROHIBITED rounds nothing (§2014:8.8.1.3.1.3.3): the value stays as the item holds it.</summary>

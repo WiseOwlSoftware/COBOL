@@ -269,8 +269,8 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >   SQRT, and MAX / MIN / ORD-MAX / ORD-MIN, whose arguments are compared, keep all 32 digits, and INTEGER keeps them at
 >   2002 alone, `DialectBehavior.IntegerArgumentRoundedUnderStandardArithmetic`, VCR row 7.81). INTERMEDIATE ROUNDING IS
 >   PROHIBITED (2014) rounds nothing at 31 digits (`ToSidiRounded` returns the value unchanged) and makes an inexact
->   result EC-SIZE-TRUNCATION; INTERMEDIATE ROUNDING IS TRUNCATION (2014) rounds to 31 digits by the DEFAULT ROUNDED mode
->   (§2014:8.8.1.3.1.3.4, "as described for the ROUNDED phrase"; `SidiRoundingOf`), and it is the phrase implied when
+>   result EC-SIZE-TRUNCATION; INTERMEDIATE ROUNDING IS TRUNCATION (2014) rounds to 31 digits as 2002 does, NEAREST-AWAY-FROM-ZERO
+>   whatever the DEFAULT ROUNDED clause says (§2014:8.8.1.3.1.3.4, §2014:11.9.5.2 GR1; `SidiRoundingOf`), and it is the phrase implied when
 >   none is written (determination D-STANDARD-INTERMEDIATE-ROUNDING). A numeric function's returned value is a standard intermediate data item
 >   (§2002:15.3.1; `NumericRenderer.FunctionValue`), and a function with an equivalent arithmetic expression evaluates it
 >   in the 32-digit model: every decimal body (`CobolIntrinsics.*Dec`) takes a `DecArithmetic`, the ONE parameter that

@@ -523,10 +523,11 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         if (terms.Length == 1) return (terms[0], null);
         if (WrittenListReader.LeafTokens(terms[1]) is [{ Type: Core.INTEGERLIT, Text: var literal }])
             return (terms[0], (literal, $"the integer operand {literal}"));
+        // A counter register names no word, so it is no constant-name: N + PAGE-COUNTER is arithmetic-expression-1 (§2023:8.4.3.15.4 GR1).
         return Cobol85OperandForms.SolePrimary(terms[1])?.dataReference() is { } dref && dref.dataReferenceSuffix().Length == 0
-                && data.Symbols.Identify(dref.cobolWord(), NameClasses.Constant, report: false)?.Symbol
+                && dref.cobolWord() is { } word && data.Symbols.Identify(word, NameClasses.Constant, report: false)?.Symbol
                     is { Category: PicCategory.Numeric, IntegerText: { } value } constant
-            ? (terms[0], (value, $"the constant-name '{constant.Name}', which stands for {value},"))
+            ? (terms[0], (constant.IsSigned ? constant.Text : value, $"the constant-name '{constant.Name}', which stands for {constant.Text},"))
             : null;
     }
 
@@ -535,7 +536,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// <c>T (N + 0)</c> over a data item is arithmetic-expression-1 and is not.</summary>
     private void ScreenIntegerAfterIndexName(Core.ArithmeticExpressionContext expr, (string Value, string Subject) integer)
     {
-        bool signed = integer.Value.StartsWith('-');
+        bool signed = integer.Value is ['+' or '-', ..];
         if ((!signed && !integer.Value.AsSpan().Trim('0').IsEmpty) || !refs.ReportOnce(expr)) return;
         using var _ = data.Edition.At(expr);
         string where = $"the subscript '{WrittenSource.Of(expr)}'";

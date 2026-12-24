@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/MnemonicRegistry.cs#MnemonicRegistry; src/WiseOwl.Cobol.Editions/ImplementorNames.cs#ImplementorNames",
  "test-ref": "conformance:cases/8.3.2-COBOL-words/l1c03_system_name_as_user_word; conformance:cases/8.3.1@2002-Character-strings/2002-SR-8_3_1_1-4",
- "notes": "A compiler treating a system-name as taken would refuse or misbind the data items of the same names. Widen both headers to 2014."
+ "notes": "A compiler treating a system-name as taken would refuse or misbind the data items of the same names."
 }

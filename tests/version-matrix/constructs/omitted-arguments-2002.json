@@ -4,6 +4,7 @@
  "display": "the omitted-argument facility (OMITTED / OPTIONAL / IS OMITTED)",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:14.9.4.2 Format 2 / §2023:14.2.2 / §2023:8.8.4.8",
+ "citation2002": "ISO §2002:14.8.4.1; §2002:14.1.2",
  "rule1985": "§1985:X.5.2.2 / §1985:X.5.1 / §1985:VI.6.3 (no CALL argument, procedure division header or condition prints OMITTED or OPTIONAL)",
  "introducedIn": 2002,
  "removedIn": null,

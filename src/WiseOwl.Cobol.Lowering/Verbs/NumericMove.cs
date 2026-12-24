@@ -105,8 +105,12 @@ internal static class NumericMove
         }
         if (FloatReceiverCarrier(target) is { } floatReceiver)
         {
-            var converted = FixedPointSender(ctx, b, tree.Places, sender, target.Item) is { } fixedPoint ? FloatOf(b, fixedPoint, sender, floatReceiver)
-                : FloatSent(b, tree.Places, sender, target.Item) is { } real ? FloatStored(b, real, floatReceiver)
+            // A floating-point item's conversion keeps the sign of its zero. Any other sender that can be a negative zero is stored by its sign too:
+            // ElementaryMoveConverter's floating-point arm reads the value and the sign from one capture.
+            var sent = FloatSent(b, tree.Places, sender, target.Item);
+            if (sent is null && SendersSignStore.CanSendNegativeZero(sender)) return false;
+            var converted = sent is { } real ? FloatStored(b, real, floatReceiver)
+                : FixedPointSender(ctx, b, tree.Places, sender, target.Item) is { } fixedPoint ? FloatOf(b, fixedPoint, sender, floatReceiver)
                 : DecimalSent(b, tree.Places, sender) is { } exact ? DecimalStoredAsFloat(b, exact, floatReceiver)
                 : null;
             if (converted is null) return false;
@@ -123,7 +127,16 @@ internal static class NumericMove
         }
         bool imageReceiver = ImageReceiverCarrier(target) is not null;
         if ((ReceiverCarrier(target) ?? ImageReceiverCarrier(target)) is not { } carrier || !tree.Places.TryProfile(target.Item, out var profile)) return false;
-        if (imageReceiver && SendersSignStore.KeepsSendersSign(ctx.Data.DialectLevel, sender, target.Item))
+        if (imageReceiver && SendersSignStore.IsPackedCopy(sender, target.Item))
+        {
+            var packed = ((BoundFieldOperand)sender).Place;
+            if (!NumValue.IsImagePlace(packed)) return false;
+            var copy = PackedCopy(b, tree.Places, packed);
+            statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, copy, Text,
+                v => tree.Places.TryWrite(target, v, out var store) ? store : null);
+            return statement is not null;
+        }
+        if (imageReceiver && SendersSignStore.KeepsSendersSign(sender, target.Item))
         {
             if (SendersSignStored(ctx, b, tree.Places, sender, target.Item, profile, carrier) is not { } signed) return false;
             statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, signed, Text,
@@ -140,9 +153,15 @@ internal static class NumericMove
         return statement is not null;
     }
 
+    /// <summary>⛔ A PACKED-DECIMAL ITEM MOVED TO ONE OF ITS OWN DESCRIPTION IS A COPY OF ITS BYTES (§2014:14.9.24.3 GR6c, §2023:14.9.25.4 GR6c: "the data in the sending operand is
+    /// transferred to the receiving data item without change"; <see cref="SendersSignStore.IsPackedCopy"/>), so a negative zero and a sign nibble another system wrote arrive as they
+    /// are. The read is the checked sending read of §2023:14.6.13.2 GR2 (<c>CobolNum.SendingImage</c>).</summary>
+    public static EmitExpr PackedCopy(EmitBuilder b, PlaceTree places, Place from) =>
+        b.Call(RuntimeRefs.CobolNum.SendingImage, null, places.Read(from), places.Profile(from.Item));
+
     /// <summary>The carrier a fixed-point receiver stored as its character image narrows its store to before encoding it (a leaf of a group the program uses as a
     /// whole, kb/Work PB6890): <see cref="NumValue.NarrowedCarrier"/>'s, as for a native receiver (<see cref="NarrowingCarrier"/>). Null for any other receiver,
-    /// and for a place that is a window or a view (kb/Work PB6878). The 1985 and 2002 sign holder that keeps the sender's sign stores through
+    /// and for a place that is a window or a view (kb/Work PB6878). The sign holder that keeps the sender's sign stores through
     /// <see cref="SendersSignStored"/>.</summary>
     private static PrimitiveType? ImageReceiverCarrier(Place target) =>
         target is MemberPlace or DynTablePlace or RedefViewPlace { Coding: null }
@@ -150,12 +169,12 @@ internal static class NumericMove
             ? NumValue.NarrowedCarrier(pic)
             : null;
 
-    /// <summary>⛔ AT 1985 AND 2002 THE SIGN IS THE SENDING OPERAND'S (§1985:VI.6.19.4 GR4b.1: "When a signed numeric item is the receiving item, the sign of the sending
+    /// <summary>⛔ THE SIGN IS THE SENDING OPERAND'S (§2023:14.9.25.4 GR6d.2.a; §1985:VI.6.19.4 GR4b.1: "When a signed numeric item is the receiving item, the sign of the sending
     /// operand is placed in the receiving item"; <c>SendersSignStore.KeepsSendersSign</c>), <c>ElementaryMoveConverter.Convert</c>'s sign holder arm as nodes (kb/Work
     /// PB7244): the narrowed store encoded by <c>CobolNum.FormatImageSendersSign</c>, which writes a zero result with the sender's sign. The sign is read before the store
     /// truncates, from the ONE read of the sender (§1985:VI.6.19.4 GR2: an operand "is evaluated only once"), captured by a var pattern, <c>(sender is var __sgN ? store :
     /// default!)</c>, which both the store and the sign test read: a negative literal is negative with no capture; an image-carried sign holder's captured image is
-    /// decoded by the windowed reader (<see cref="NumValue.Decoded"/>) and its sign is its characters' (<c>CobolNum.ImageIsNegative</c>, a negative zero's included);
+    /// decoded by the windowed reader (<see cref="NumValue.Decoded"/>) and its sign is the one its characters or its sign nibble carry (<c>CobolNum.ImageIsNegative</c>, a negative zero's included);
     /// every other sender's captured value is tested by <c>CobolNum.IsNegative</c> of its carrier. Null, and the text kept, for a sender <see cref="Sent"/> has no
     /// node value for.</summary>
     private static EmitExpr? SendersSignStored(EmitContext ctx, EmitBuilder b, PlaceTree places, BoundOperand sender, DataItem target, EmitExpr profile, PrimitiveType carrier)
@@ -172,7 +191,7 @@ internal static class NumericMove
         }
         switch (sender)
         {
-            case BoundNumericLiteral literal:   // SenderMayBeNegative admitted it: a minus sign and a non-zero digit
+            case BoundNumericLiteral literal:   // SenderMayBeNegative admitted it: it is written with a minus sign
                 return Literal(b, literal.Text) is { } value ? Store(value, b.Constant(Bool, true)) : null;
             case BoundFieldOperand { Place: not TableAllPlace and var place } when SendersSignStore.HoldsNegativeZero(place.Item):
                 if (!NumValue.IsImagePlace(place) || place.Item is not { StoreAsImage: true, Pic: { } pic } held

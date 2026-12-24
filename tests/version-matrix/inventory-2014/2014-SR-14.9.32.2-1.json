@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindReturn; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckReturnFile",
  "test-ref": "conformance:cases/14.9.34-RETURN/pb236-return-file-not-sd; conformance:cases/14.9.34-RETURN/SR-14_9_34_3-1",
- "notes": "RETURN of an FD file is COBOL1757 at 2014 (pb236, single violation); the SD control SR-14_9_34_3-1 runs (widen)."
+ "notes": "RETURN of an FD file is COBOL1757 at 2014 (pb236, single violation); the SD control SR-14_9_34_3-1 runs ."
 }

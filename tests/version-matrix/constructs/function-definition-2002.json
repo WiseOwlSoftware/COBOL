@@ -5,6 +5,7 @@
  "display": "a FUNCTION-ID paragraph (user-defined function definition)",
  "diagnosticCode": "COBOL0900",
  "citation": "§2002:10.5.1; §2002:11.4; §2002:F.1 item 6; §2002:F.2 item 142; §2014:10.6.1; §2014:11.5; §2023:10.6.1; §2023:11.5; §2023:10.7.2",
+ "citation2002": "§2002:10.5.1; §2002:11.4; §2002:F.1 item 6; §2002:F.2 item 142",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

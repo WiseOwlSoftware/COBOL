@@ -5,6 +5,7 @@
  "display": "SET TO program-pointer (Format 9)",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:14.9.39.2 Format 9 / §2023:14.9.39.3 SR21 / SR22 / §2023:8.4.3.13",
+ "citation2002": "ISO §2002:14.8.35.1; §2002:14.8.35.2; §2002:8.4.2.12",
  "introducedIn": 2002,
  "removedIn": null,
  "vcr": "ISO §2023:14.9.39.2 Format 9 (its operand is the 2002 program-pointer category, §2023:8.5.2.9); the set-function-pointer-2014 twin",

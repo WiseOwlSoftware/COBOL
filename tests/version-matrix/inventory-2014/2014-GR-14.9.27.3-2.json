@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformBinder.cs#PerformBinder.BindPerform; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#ControlFlowEmitter.EmitOutOfLinePerform",
  "test-ref": "conformance:cases/14.8.27@2002-PERFORM-STATEMENT/g2prf20_inline_outofline_set; conformance:cases/14.8.27@2002-PERFORM-STATEMENT/2002-GR-14_8_27_3-2",
- "notes": "Arms: out-of-line without and with procedure-name-2, a section, and inline with its inline twin giving the same output; a set ending elsewhere changes the printed lines. Widen both to 2014."
+ "notes": "Arms: out-of-line without and with procedure-name-2, a section, and inline with its inline twin giving the same output; a set ending elsewhere changes the printed lines."
 }

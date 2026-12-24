@@ -152,12 +152,12 @@ public readonly record struct OdoGeometry(int FixedUnits, int ElemUnits, int Min
 /// hierarchy in <c>Place.cs</c>, P5.11a.)</summary>
 public static class OdoModel
 {
-    /// <summary>⛔ WHICH RETURNING ITEMS LEAVE THEIR COUNT BEHIND? The result of a function or method is the content of its RETURNING item
-    /// (§2023:14.6.5), and the content of an occurs-depending group is as long as data-name-1 says (§2023:13.18.38.4 GR8 a). A data-name-1 the
-    /// group holds comes with the content; one outside the group (a formal parameter, a working-storage item) belongs to the activated element,
-    /// so its value is delivered beside the result (<c>ReturnedCount</c>), as is one the copy does not have because an entry that
-    /// redefines another describes it (<c>CompilerTemps.CloneSubordinates</c>). The activated element asks this of its RETURNING
-    /// item and the activating element of the description it copies, so the two sides agree.</summary>
+    /// <summary>Whether data-name-1 of the occurs-depending result described as <paramref name="returning"/> is no part of the content that crosses, as the ACTIVATING
+    /// element sees the description. The result is the content of the activated element's RETURNING item (§2023:14.6.5). A data-name-1 the group holds comes with
+    /// it; one outside the group (a formal parameter, a working-storage item) belongs to the activated element, and so does one the copy does not have because an
+    /// entry that redefines another describes it (<c>CompilerTemps.CloneSubordinates</c>). The activating element then asks the activated one how much of the
+    /// result is in use (<c>ResultLength</c>). It learns nothing here about where the ACTIVATED element keeps its count: the description is a prototype's, an interface
+    /// method's or an overridden method's, and the conformance rules do not compare the OCCURS clause (§2023:9.3.8.2.3).</summary>
     public static bool CountLeftBehind(DataItem returning) =>
         DataItem.OdoTableBeneath(returning) is { OccursSpec: { } spec } && (spec.Depending is not { } count || !IsCopiedWith(count, returning));
 
@@ -165,6 +165,18 @@ public static class OdoModel
     /// (<see cref="OccursSpec.CountArrivesWithResult"/>).</summary>
     public static DataItem? ArrivingCount(DataItem temporary) =>
         DataItem.OdoTableBeneath(temporary) is { OccursSpec: { CountArrivesWithResult: true, Depending: { } count } } ? count : null;
+
+    /// <summary>The dynamic-capacity table <paramref name="group"/> ends in, or null when it ends in something else. It can correspond to the occurs-depending table
+    /// another description of the group ends in, whose count is then its capacity (§2023:8.5.1.12.2, §2023:8.5.1.12.3).</summary>
+    public static DataItem? TrailingDynamicTable(DataItem group)
+    {
+        for (var last = group.StorageChildren.LastOrDefault(); last is not null; last = last.StorageChildren.LastOrDefault())
+        {
+            if (last.OccursSpec is { IsDynamic: true }) return last;
+            if (last.OccursSpec is not null) return null;   // an occurrence of another table: it has no one capacity
+        }
+        return null;
+    }
 
     private static bool IsCopiedWith(DataItem item, DataItem group)
     {

@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortBindTable",
  "test-ref": "conformance:cases/14.8.36@2002-SORT-STATEMENT/2002-GR-14_8_36_3-21; conformance:cases/13.18.38-OCCURS/pb846_sort_table_occurs_keys",
- "notes": "Table KEY ascending, statement DESCENDING: if the declared key won, 2002-GR-14_8_36_3-21 would print 123 instead of 321. Widen to 2014: 2002-GR-14_8_36_3-21, pb846_sort_table_occurs_keys."
+ "notes": "Table KEY ascending, statement DESCENDING: if the declared key won, 2002-GR-14_8_36_3-21 would print 123 instead of 321."
 }

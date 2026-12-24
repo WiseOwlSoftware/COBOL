@@ -36,29 +36,41 @@ internal sealed class CheckSignClausesPass : IBindPass
     private const GroupKinds SignClauseGroupKinds =
         GroupKinds.Alphanumeric | GroupKinds.National | GroupKinds.StronglyTyped;
 
-    /// <summary>§2023:13.18.52.3 SR1/SR2 over every data description entry that wrote a SIGN clause. A violation
+    /// <summary>§2023:13.18.52.3 SR1/SR2 over every data description entry that wrote a SIGN clause, and over the subject of a SAME AS
+    /// clause whose data-name-1 wrote one: the clause is as though coded there (§2023:13.18.49.4 GR1), beside a usage that may be another
+    /// (GR3), so a fault the source does not have is the subject's (<see cref="DataItem.FaultIsOfCopySource"/>). A violation
     /// CLEARS the clause, so the item binds under an already-failed compile exactly as if it had not been written
     /// (the <c>CheckAlignedClauses</c> discipline).</summary>
     public void Run(DataBinder binder)
     {
+        var defective = new List<DataItem>();
         foreach (var item in binder.ConformanceForest())
         {
-            if (!item.Writes(DataClauseKind.Sign)) continue;
-            string? defect = item.IsGroup
-                ? SignClauseGroupDefect(ItemCategory.GroupKindsOf(item), binder.Edition.Edition)
-                : ClauseSubjectRules.SignClauseElementaryDefect(item.Pic, item.PictureText, "data description entry", binder.Edition.Edition,
-                    reportGroup: false);
-            if (defect is not null)
+            if (Defect(item) is { } defect)
             {
+                defective.Add(item);
+                if (item.FaultIsOfCopySource(d => Defect(d) is not null)) continue;
                 using var _ = binder.Edition.At(item);
                 binder.Edition.Error(DiagnosticCatalog.SignClauseSubject,
                     $"data item '{item.DisplayName}': {defect}");
-                item.OwnSign = null;
             }
-            else if (item.IsGroup)
+            else if (item.IsGroup && item.Writes(DataClauseKind.Sign))
                 GateGroupSignSubordinates(binder, item);
         }
+        foreach (var item in defective) item.OwnSign = null;
+
+        string? Defect(DataItem item) => !HoldsWrittenSign(item) ? null
+            : item.IsGroup ? SignClauseGroupDefect(ItemCategory.GroupKindsOf(item), binder.Edition.Edition)
+            : ClauseSubjectRules.SignClauseElementaryDefect(item.Pic, item.PictureText, "data description entry", binder.Edition.Edition,
+                reportGroup: false);
     }
+
+    /// <summary>Does the entry of <paramref name="item"/> write the SIGN clause, or the entry its SAME AS clause names, through any number of them? A
+    /// clause that only a group writes "applies only to numeric items whose picture character-string contains the symbol 'S'"
+    /// (§2023:13.18.52.4 GR1), at the subject that has it by §2023:13.18.49.4 GR5 as at data-name-1, and breaks no rule of either
+    /// (determination D-SAME-AS-GROUP-SIGN).</summary>
+    private static bool HoldsWrittenSign(DataItem item) =>
+        item.Writes(DataClauseKind.Sign) || item.ClonedFrom is null && item.SameAsSource is { } source && HoldsWrittenSign(source);
 
     /// <summary>⛔ THE COBOL-85 GROUP SUBJECT IS NARROWER. §1985:VI.5.12.3 SR1 admits the clause on "a
     /// group item containing at least one such numeric data description entry", and §1985:VI.5.12.3 SR2 requires that

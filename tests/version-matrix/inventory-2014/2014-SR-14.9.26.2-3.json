@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitOpen",
  "test-ref": "conformance:cases/14.9.27-OPEN/l1_open_mixed_org_access",
- "notes": "One OPEN over sequential, relative random and indexed dynamic files; a refusal would lose every status line. Widen header to 2014."
+ "notes": "One OPEN over sequential, relative random and indexed dynamic files; a refusal would lose every status line."
 }

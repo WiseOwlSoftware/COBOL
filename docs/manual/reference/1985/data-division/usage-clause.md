@@ -108,7 +108,6 @@ clause is written ([§1985:XIII.3.21.4 GR4](../../../../standard/1985/section-xi
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
-- **D-EDIT-SIGN-ZERO** (determination): The editing sign of a value the store truncates to zero ([§2023:13.18.40.5 GR5](../../../../standard/2023/clause-13-18-40/#13-18-40-5-gr5), [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6), [§2023:14.6.8.2 GR5](../../../../standard/2023/clause-14-6/#14-6-8-2-gr5); owner decision)
 - **DOC-A.1-208** (Annex A.1, implementor-defined): USAGE COMPUTATIONAL clause — alignment and representation of data
 - **DRV-1985-GR-XIII.3.21.4-1** (signed derivation): indistinguishable-consequent
 

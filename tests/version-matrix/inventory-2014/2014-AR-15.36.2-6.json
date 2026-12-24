@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore; src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatArgument.cs#DateTimeFormatArgument; src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#Describe",
  "test-ref": "conformance:cases/15.40.3-Argument-rules/l1-formatted-datetime-offset-local-format; conformance:cases/15.40.3-Argument-rules/l1_formatted_datetime_offset_magnitude; conformance:cases/15.40.4-Returned-value-rules/l1_fdt_utc_adjust_vs_offset_direct; conformance:cases/15.40-FORMATTED-DATETIME/AR-15_40_3-6",
- "notes": "§2014:15.36.2 AR6. Local format with argument-4 refused (COBOL1633); offset format accepts it (offset lines); UTC format accepts it (UTC-P300 lines). AR-15_40_3-6 header to widen."
+ "notes": "§2014:15.36.2 AR6. Local format with argument-4 refused (COBOL1633); offset format accepts it (offset lines); UTC format accepts it (UTC-P300 lines)."
 }

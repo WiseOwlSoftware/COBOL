@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformBinder.cs#PerformBinder.BindPerform; src/WiseOwl.Cobol.Compiler/Binding/Model/PcRange.cs#PcRange",
  "test-ref": "conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_implicit_goback_perform_thru_inverted; conformance:cases/14.9.28-PERFORM/pb440_perform_range_composition",
- "notes": "Arm: the two names need only bound an executed sequence: an inverted range that never reaches name-2 runs to the end (pb3511 prints P2 and not AFTER-PERFORM), one that reaches it by GO TO returns there (pb440 INVERTED N=). The NOTE states no obligation. Widen pb3511 to 2014."
+ "notes": "Arm: the two names need only bound an executed sequence: an inverted range that never reaches name-2 runs to the end (pb3511 prints P2 and not AFTER-PERFORM), one that reaches it by GO TO returns there (pb440 INVERTED N=). The NOTE states no obligation."
 }

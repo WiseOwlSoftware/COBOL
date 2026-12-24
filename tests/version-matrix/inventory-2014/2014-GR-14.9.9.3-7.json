@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#DeleteShared; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReleasePriorRecordLocks; src/WiseOwl.Cobol.Runtime/IO/Sharing/PhysicalFileTable.cs#ReleaseAllExcept; src/WiseOwl.Cobol.Runtime/IO/Sharing/PhysicalFileTable.cs#ReleaseSingle",
  "test-ref": "conformance:cases/14.9.10-DELETE/pb242_delete_record_lock_release; conformance:cases/14.9.10-DELETE/pb242_delete_lock_release_indexed",
- "notes": "Arms: single locking releases the deleted record lock on success (S1) and another lock at the start, also when the DELETE fails (S2-S4); multiple locking releases only the deleted record (S5) and nothing on failure (S6); indexed case. Widen to 2014: pb242_delete_lock_release_indexed (accept [2002])."
+ "notes": "Arms: single locking releases the deleted record lock on success (S1) and another lock at the start, also when the DELETE fails (S2-S4); multiple locking releases only the deleted record (S5) and nothing on failure (S6); indexed case."
 }

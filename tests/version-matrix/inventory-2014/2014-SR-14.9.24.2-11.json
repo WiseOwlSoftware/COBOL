@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#Bind; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#moveStatement",
  "test-ref": "conformance:cases/14.9.25-MOVE/l1_move_corr_equivalence",
- "notes": "CORR and CORRESPONDING give identical receivers; the line SAME=T would become SAME=F (widen header to 2014)."
+ "notes": "CORR and CORRESPONDING give identical receivers; the line SAME=T would become SAME=F ."
 }

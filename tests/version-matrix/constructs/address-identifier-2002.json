@@ -5,6 +5,7 @@
  "display": "an address-identifier operand (ADDRESS OF ...)",
  "diagnosticCode": "COBOL0900",
  "citation": "§2002:8.4.2.11; §2002:8.4.2.11.3 GR1; §2002:8.4.2.12; §2002:14.8.4.2 SR3; §2002:F.1 item 6; §2002:F.2 item 103; §2014:8.4.2.11; §2014:14.9.4.2 SR3; §2023:8.4.3.11.1; §2023:8.4.3.13.1; §2023:14.9.4.3 SR3; §2023:14.9.23.3 SR9",
+ "citation2002": "§2002:8.4.2.11; §2002:8.4.2.11.3 GR1; §2002:8.4.2.12; §2002:14.8.4.2 SR3; §2002:F.1 item 6; §2002:F.2 item 103",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

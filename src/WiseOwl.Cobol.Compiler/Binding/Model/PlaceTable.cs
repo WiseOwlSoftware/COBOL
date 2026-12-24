@@ -63,6 +63,10 @@ internal sealed class PlaceTable
     public Place? OccurrenceOf(DataItem item, ClauseOccurrence occurrence) =>
         occurrence.Positions.Count == 0 ? Of(item) : _builder.ResolveItemAt(item, occurrence.Positions);
 
+    /// <summary>The place of the current capacity of the dynamic-capacity table <paramref name="table"/>, which lies in no other table, whether or not a CAPACITY phrase
+    /// names it (§2023:13.18.38.4 GR15), or null when the builder does not place the table.</summary>
+    public Place? CapacityOf(DataItem table) => table.OccursSpec?.CapacityRegister is { } register ? _builder.PlaceForItem(register, []) : null;
+
     /// <summary>The place a file's FILE STATUS clause names — the item at the occurrence the clause's subscripts name
     /// (<see cref="FileModel.FileStatusOccurrence"/>; COBOL-2002) — or null when the file has no resolved FILE STATUS item. A
     /// subscript that is not a literal is read where the place is stored into, at each input-output statement (§2002:12.3.4.7.3 GR1).</summary>

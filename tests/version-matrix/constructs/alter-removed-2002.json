@@ -4,6 +4,8 @@
  "display": "the ALTER statement",
  "diagnosticCode": "COBOL0810",
  "citation": "ISO §2023:14.9.17 (no altered GO TO); an obsolete element of COBOL-85 (§1985:VI.6.7.2) that ISO/IEC 1989:2002 deleted; obsolete element (§1985:p.XVII-84 (obsolete list item 10))",
+ "citation2014": "ISO §2014:14.9.16 (no altered GO TO); an obsolete element of COBOL-85 (§1985:VI.6.7.2) that ISO/IEC 1989:2002 deleted; obsolete element (§1985:p.XVII-84 (obsolete list item 10))",
+ "citation2002": "ISO §2002:14.8.16 (no altered GO TO); an obsolete element of COBOL-85 (§1985:VI.6.7.2) that ISO/IEC 1989:2002 deleted; obsolete element (§1985:p.XVII-84 (obsolete list item 10))",
  "introducedIn": 85,
  "removedIn": 2002,
  "obsoleteIn": 85,

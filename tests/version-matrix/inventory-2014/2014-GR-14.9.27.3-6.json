@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformBinder.cs#PerformBinder.BindPerform; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#ControlFlowEmitter.Loop",
  "test-ref": "conformance:cases/14.8.27@2002-PERFORM-STATEMENT/2002-GR-14_8_27_3-3; conformance:cases/14.8.27@2002-PERFORM-STATEMENT/2002-GR-14_8_27_3-2",
- "notes": "Arms: out-of-line basic PERFORM runs the set once and continues after the statement (A BACK1); inline basic PERFORM runs once (INLINE 1). Widen both to 2014."
+ "notes": "Arms: out-of-line basic PERFORM runs the set once and continues after the statement (A BACK1); inline basic PERFORM runs once (INLINE 1)."
 }

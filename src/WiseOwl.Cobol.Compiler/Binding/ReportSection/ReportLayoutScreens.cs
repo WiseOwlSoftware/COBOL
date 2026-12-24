@@ -116,7 +116,7 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
                 {
                     var (li, atI) = lines[i];
                     var (lj, atJ) = lines[j];
-                    if (DifferentPresentWhen(li.PresentWhenCtxs, lj.PresentWhenCtxs)) continue;
+                    if (DifferentPresentWhen(PresentWhenClausesOf(li, Edition.DialectLevel), PresentWhenClausesOf(lj, Edition.DialectLevel))) continue;
                     if (RepetitionsApart(li.Repetitions, lj.Repetitions) is { } apart)
                     {
                         if (StepSetsApart(apart) && atJ <= atI && reported.Add((apart.First.Entry, null)))
@@ -207,7 +207,7 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
                                 + $"{EditionInfo.Designated(Edition.Edition.Cite("§1985:XIII.3.8.3 SR8)", "§2023:13.18.39.4 GR2g)", y2002: "§2002:13.16.37.3 GR2g)", y2014: "§2014:13.18.39.3 GR2g)"))}")
                             + Edition.Edition.Cite("", "; limits per §2023:13.18.57.4 GR7)", y2002: "; limits per §2002:13.16.55.3 GR7)", y2014: "; limits per §2014:13.18.57.3 GR7)"));
                     }
-                    if (l.PresentWhenCtxs.Count == 0 && l.RepetitionGuards.Count == 0) break;
+                    if (AlwaysPresent(l)) break;
                 }
             }
 
@@ -236,11 +236,11 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
             // unconditional lines, as the only one present.
             int lastAbsolute = g.Lines.FindLastIndex(l => l.Kind == ReportLineKindModel.Absolute);
             if (lastAbsolute >= 0 && lastAbsolute < g.Lines.Count - 1
-                && g.Lines[lastAbsolute].PresentWhenCtxs.Count == 0 && g.Lines[lastAbsolute].RepetitionGuards.Count == 0)
+                && AlwaysPresent(g.Lines[lastAbsolute]))
             {
                 var tail = g.Lines.Skip(lastAbsolute + 1).ToList();
                 var upToAbsolute = new HashSet<ReportLineModel>(g.Lines.Take(lastAbsolute + 1), ReferenceEqualityComparer.Instance);
-                var tailClauses = tail.Select(l => (IReadOnlyList<object>)[.. l.PresentWhenCtxs]).ToList();
+                var tailClauses = tail.Select(l => (IReadOnlyList<object>)PresentWhenClausesOf(l, Edition.DialectLevel)).ToList();
                 int? extent = EachDifferentPresentWhen(tailClauses)
                     ? tail.Select(only => MinimumLastLine(g, model, l => upToAbsolute.Contains(l) || ReferenceEquals(l, only))).Max()
                     : MinimumLastLine(g, model, _ => true);

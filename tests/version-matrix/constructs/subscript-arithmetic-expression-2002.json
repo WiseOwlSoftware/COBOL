@@ -4,6 +4,8 @@
  "display": "a subscript that is not a COBOL-85 positive integer, integer data-name or index-name, each optionally followed by + or - an unsigned nonzero integer",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:8.4.2.3.2; ISO/IEC 1989:2002 Annex F.2 item 133; §1985:IV.4.3.8.2.3 SR5 and SR6; §1985:III.2",
+ "rule1985": "§1985:IV.4.3.8.2.3 SR5 and SR6; §1985:III.2",
+ "citation2002": "ISO §2002:8.4.1.2.1; §2002:F.2 item 133",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

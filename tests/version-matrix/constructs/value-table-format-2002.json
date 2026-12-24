@@ -4,6 +4,7 @@
  "display": "the Format 2 (table) VALUE clause",
  "diagnosticCode": "COBOL0900",
  "citation": "§2002:13.16.61.1; §2002:13.16.61.3 GR12; §2002:F.2 item 71; §2014:13.18.63.3 GR12; §2023:13.18.63.4 GR12",
+ "citation2002": "§2002:13.16.61.1; §2002:13.16.61.3 GR12; §2002:F.2 item 71",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

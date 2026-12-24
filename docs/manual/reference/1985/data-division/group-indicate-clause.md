@@ -51,6 +51,7 @@ presentation supplies spaces for it ([§1985:XIII.3.13.4 GR2](../../../../standa
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-RW-85** (determination): Report Writer at --std 85 — four rules the 1985 text states differently from 2002 and 2023, the GENERATE report-name rule that only the 1985 text words, and the clause-combination table
+- **D-RW-GROUP-INDICATE** (determination): Report Writer: which GENERATE is the first occasion of a GROUP INDICATE clause (2002, 2014 and 2023)
 - **DRV-1985-GR-XIII.3.14.4-2** (signed derivation): unpopulatable-antecedent
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
@@ -201,12 +202,13 @@ advances the page, and the first detail after the page advance prints `S` again
 ## Proven by
 
 <!-- generated:proven-by -->
-6 conformance-suite test(s) name a rule of this entry in their header:
+7 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/XIII.3.13@1985-GROUP-INDICATE-CLAUSE/1985-GR-XIII_3_13_4-1`
 - `conformance-suite/cases/XIII.3.13@1985-GROUP-INDICATE-CLAUSE/1985-GR-XIII_3_13_4-2`
 - `conformance-suite/cases/XIII.3.13@1985-GROUP-INDICATE-CLAUSE/g85_f30_02`
 - `conformance-suite/cases/XIII.3.13@1985-GROUP-INDICATE-CLAUSE/pb5246_group_indicate_suppressed_generate_85`
+- `conformance-suite/cases/XIII.3.13@1985-GROUP-INDICATE-CLAUSE/pb5495_group_indicate_only_line_85`
 - `conformance-suite/cases/XIII.3.13@1985-GROUP-INDICATE-CLAUSE/pb5806-group-indicate-no-column-85`
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb7034_report_group_entry_formats_85`
 <!-- /generated:proven-by -->

@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/OoStandardClasses.cs#OoStandardClasses.BuildInterface; src/WiseOwl.Cobol.Runtime/Control/BASE.cs#IBaseInterface; src/WiseOwl.Cobol.Runtime/Control/BASE.cs#IBaseFactoryInterface",
  "test-ref": "conformance:cases/16.1@2002-BASE-class/pb7686_base_interfaces; conformance:cases/16.1@2002-BASE-class/pb7686_interfaces_beside_base",
- "notes": "Arms: BaseInterface is the object interface (SET B TO O and FactoryObject through B); BaseFactoryInterface is the factory interface (SET F TO a factory and New through F). Either missing from BASE makes the SET refused or the SAME and FACTORY lines vanish. Run at 2014, expected output. Headers to widen to 2014."
+ "notes": "Arms: BaseInterface is the object interface (SET B TO O and FactoryObject through B); BaseFactoryInterface is the factory interface (SET F TO a factory and New through F). Either missing from BASE makes the SET refused or the SAME and FACTORY lines vanish. Run at 2014, expected output. Headers to"
 }

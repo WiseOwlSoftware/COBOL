@@ -1424,9 +1424,8 @@ result does not feed it — decision 20.
   FARTHEST-FROM-ZERO SIGN NEGATIVE is its magnitude negated). The whole statement folds at BIND time to one store
   per receiver: a numeric literal through the ONE MOVE path for GR32/GR36, and a bit-exact carrier write for
   GR33–GR35's infinity and NaNs, whose encodings and A.1 item 176 payload live in `IeeeSpecials`. The
-  IN-ARITHMETIC-RANGE clamp compares against `ArithmeticModes.IntermediateExtremes` — a table distinct from
-  `IntermediateExponentRange`, which is a decade BOUND for a screen and would store an unrepresentable value if
-  used here.
+  IN-ARITHMETIC-RANGE clamp compares against `ArithmeticModes.IntermediateExtremes`, the extremes of the
+  mode's intermediate data item, which the IN-ARITHMETIC-RANGE class test and RV1 of the ALGEBRAIC functions read too.
 - **ACCEPT/DISPLAY system sources** = a `CobolSystem` runtime with an INJECTABLE clock (DATE/DAY/TIME/DAY-OF-WEEK/
   YYYYMMDD/YYYYDDD; DAY-OF-WEEK remap `((int)DayOfWeek + 6) % 7 + 1` = 1=Mon..7=Sun) + console UPON SYSOUT/SYSERR.
 - **SPECIAL-NAMES implementor system-names** (§2023:12.3.7.3 SR8; A.1 items 189/190/191) = ONE table,

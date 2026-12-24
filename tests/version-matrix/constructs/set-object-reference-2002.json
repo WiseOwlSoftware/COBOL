@@ -5,6 +5,7 @@
  "display": "SET TO object-reference (Format 5)",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:14.9.39.3 SR8 and §2023:14.9.39.3 SR9 (Format 5, OO)",
+ "citation2002": "ISO §2002:14.8.35.2",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

@@ -140,7 +140,7 @@ END-REWRITE ends the scope of the statement ([§1985:VII.4.5.4 GR9](../../../../
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
-- **D-FIXED-REWRITE-SIZE** (determination): the size of the record a sequential REWRITE releases through a record description shorter than a Format 1 file's integer-1, per edition
+- **D-FIXED-REWRITE-SIZE** (determination): a sequential REWRITE through a record description shorter than the file's fixed record size is unsuccessful, status '44', at every edition
 - **A.4.13** (Annex A.4, optional module): REWRITE FILE and WRITE FILE
 - **DOC-A.1-150** (Annex A.1, implementor-defined): RECORD DELIMITER clause — feature-name-1 and the method associated with it
 - **DRV-1985-GR-III.2-p169** (signed derivation): definitional
@@ -333,12 +333,13 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-64 conformance-suite test(s) name a rule of this entry in their header:
+65 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.35-REWRITE/l1c25_rewrite_length_differs`
 - `conformance-suite/cases/14.9.35-REWRITE/l1c26_rewrite_indexed_prime_key`
 - `conformance-suite/cases/14.9.35-REWRITE/l1c26_rewrite_relative_invalid_key`
 - `conformance-suite/cases/14.9.35-REWRITE/l1m8_rewrite_format_85`
+- `conformance-suite/cases/14.9.35-REWRITE/pb6966_rewrite_fixed_file_shorter_description`
 - `conformance-suite/cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb1190_varying_advancing_bounds`
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb7032_indexed_invalid_key_and_use_85`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/pb7032_indexed_sequential_statements_85`

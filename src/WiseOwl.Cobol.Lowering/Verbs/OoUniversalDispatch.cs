@@ -286,6 +286,7 @@ internal sealed partial class OoEmitter
             callArgs.Add(b.Conditional(b.Load(b.LocalAt(omitted)), b.Constant(new NullableType(RuntimeRefs.Types.CellPointer), null), b.Call(RuntimeRefs.CobolInvokeArg.get_Area, u.Arg(i))));
             callArgs.Add(b.Load(b.LocalAt(omitted)));
         }
+        if (OoSignatureNodes.TakesResultLength(m)) callArgs.Add(NoQuestion(b));   // a universal INVOKE delivers into a declared item, which has its own count
         if (m.TakesInvocation) callArgs.Add(NoInvocation(b));   // bound here
         // The method on this object: by C# dispatch of its name, which runs the object's override, or its own body where another method of the name stands above it.
         // A copy, and a class for its own method, asks what the type itself declares.

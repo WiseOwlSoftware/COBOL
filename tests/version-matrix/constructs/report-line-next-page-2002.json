@@ -5,6 +5,8 @@
  "display": "a LINE operand of NEXT PAGE with no integer (report group description)",
  "diagnosticCode": "COBOL0900",
  "citation": "§1985:XIII.3.15.2, §1985:XIII.3.15.4 GR1; ISO/IEC 1989:2002 13.16.33.1 Format 1; ISO §2023:13.18.35.2 Format 1 (2023 text)",
+ "rule1985": "§1985:XIII.3.15.2, §1985:XIII.3.15.4 GR1",
+ "citation2002": "§2002:13.16.33.1",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

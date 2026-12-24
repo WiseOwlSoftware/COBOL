@@ -298,7 +298,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
                 + $" ({Format2})");
         }
 
-        // WrittenWordOf: a counter register's cobolWord() is its QUALIFIER, so `WHEN LINAGE-COUNTER OF F` would name F.
+        // A counter register names no word (WrittenQualifiedName.Of), so `WHEN LINAGE-COUNTER OF F` is quoted as written.
         var reference = WrittenQualifiedName.Of(dref);
         string name = reference?.Name ?? WrittenSource.Of(dref);
         if (reference is not { } conditionName || !data.Symbols.DeclaresConditionName(conditionName))

@@ -133,6 +133,104 @@ public sealed class ExternalRepositoryClassImportTests
         });
     }
 
+    [Theory, InlineData(2002), InlineData(2023)]
+    // A negative zero crosses the boundary of a class and an interface compiled apart (§2002:14.8.24.3 GR4b.1, §2023:14.9.25.4 GR6d.2.a: the sender's
+    // sign; kb/Work PB8560): MOVE -100 to S99 is -00 in the RETURNING item of a method found by the class and by the interface, in a BY REFERENCE
+    // argument, and in an object property set and got. Each side reads how an item crosses from its description (ActivationCrossing).
+    public void ANegativeZeroCrossesTheMethodsOfAnImportedClassAndInterface(int edition)
+    {
+        WithDirectory($"class-sign-{edition}", dir =>
+        {
+            var publisher = Compile(dir, "PB8560IF", """
+                INTERFACE-ID. PB8560I.
+                PROCEDURE DIVISION.
+                METHOD-ID. MT.
+                DATA DIVISION.
+                LINKAGE SECTION.
+                01 RR PIC S99 SIGN LEADING SEPARATE.
+                PROCEDURE DIVISION RETURNING RR.
+                END METHOD MT.
+                METHOD-ID. MU.
+                DATA DIVISION.
+                LINKAGE SECTION.
+                01 RR PIC S99 SIGN LEADING SEPARATE.
+                PROCEDURE DIVISION USING RR.
+                END METHOD MU.
+                END INTERFACE PB8560I.
+                """, edition: edition);
+            Assert.True(publisher.Success, Codes(publisher));
+            var k = Compile(dir, "PB8560CL", """
+                CLASS-ID. PB8560K INHERITS FROM BASE.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS BASE
+                    INTERFACE PB8560I.
+                OBJECT. IMPLEMENTS PB8560I.
+                DATA DIVISION.
+                WORKING-STORAGE SECTION.
+                01 PR PIC S99 SIGN LEADING SEPARATE PROPERTY.
+                01 S3 PIC S999 VALUE -100.
+                PROCEDURE DIVISION.
+                METHOD-ID. MT.
+                DATA DIVISION.
+                LINKAGE SECTION.
+                01 RR PIC S99 SIGN LEADING SEPARATE.
+                PROCEDURE DIVISION RETURNING RR.
+                    MOVE S3 TO RR.
+                END METHOD MT.
+                METHOD-ID. MU.
+                DATA DIVISION.
+                LINKAGE SECTION.
+                01 RR PIC S99 SIGN LEADING SEPARATE.
+                PROCEDURE DIVISION USING RR.
+                    MOVE S3 TO RR.
+                END METHOD MU.
+                END OBJECT.
+                END CLASS PB8560K.
+                """, edition: edition);
+            Assert.True(k.Success, Codes(k));
+            var r = Compile(dir, "PB8560C", """
+                IDENTIFICATION DIVISION.
+                PROGRAM-ID. PB8560C.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS PB8560K
+                    INTERFACE PB8560I
+                    PROPERTY PR.
+                DATA DIVISION.
+                WORKING-STORAGE SECTION.
+                01 O OBJECT REFERENCE PB8560K.
+                01 I OBJECT REFERENCE PB8560I.
+                01 S3 PIC S999 VALUE -100.
+                01 G.
+                   05 L PIC S99 SIGN LEADING SEPARATE.
+                PROCEDURE DIVISION.
+                    INVOKE PB8560K "NEW" RETURNING O.
+                    SET I TO O.
+                    INVOKE O "MT" RETURNING L.
+                    DISPLAY "RETURNING " G.
+                    MOVE 1 TO L.
+                    INVOKE I "MT" RETURNING L.
+                    DISPLAY "INTERFACE " G.
+                    MOVE 1 TO L.
+                    INVOKE I "MU" USING L.
+                    DISPLAY "BY REF    " G.
+                    MOVE S3 TO PR OF O.
+                    MOVE 1 TO L.
+                    MOVE PR OF O TO L.
+                    DISPLAY "PROPERTY  " G.
+                    STOP RUN.
+                END PROGRAM PB8560C.
+                """, edition: edition);
+            Assert.True(r.Success, Codes(r));
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "PB8560C.dll"), dir);
+            Assert.True(exit == 0, stderr);
+            Assert.Equal("RETURNING -00\nINTERFACE -00\nBY REF    -00\nPROPERTY  -00", stdout.ReplaceLineEndings("\n"));
+        });
+    }
+
     [Fact]   // The word alone is the identity when no AS phrase is written (§2023:12.3.8.4 GR2); a --reference file is searched after the directories.
     public void AClassIsImportedByItsWord_FromAReferencedAssembly()
     {

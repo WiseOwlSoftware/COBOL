@@ -4,6 +4,8 @@
  "display": "the apostrophe-delimited literal",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:8.3.5 SR5; a COBOL-2002 introduction (§2002:F.2 item 3; §1985:IV.4.2.2.2.1)",
+ "rule1985": "§1985:IV.4.2.2.2.1",
+ "citation2002": "ISO §2002:F.2 item 3",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

@@ -224,11 +224,12 @@ internal sealed class SumCounters(CobolReport report)
     /// chain of rolled totals is ordered so a counter's own additions precede its being read, §2023:13.18.54.4 GR6: "The
     /// additions necessary to compute its value are completed before the adding of the operand into the current sum
     /// counter"; at 1985 a group crossfoots counter by counter in the order the counters are defined, then rolls forward
-    /// (§1985:XIII.3.19.4 GR9a, §1985:XIII.3.20.4 GR10). An entry absent in THIS presentation's snapshot adds nothing.</summary>
-    internal static void ApplyRolled(ReportGroup group, bool crossFoot)
+    /// (§1985:XIII.3.19.4 GR9a, §1985:XIII.3.20.4 GR10). An entry absent in THIS presentation adds nothing (§2023:13.18.54.4 GR11);
+    /// <paramref name="indicated"/> is the presentation's GROUP INDICATE condition (§2023:13.18.28.4 GR1).</summary>
+    internal static void ApplyRolled(ReportGroup group, bool crossFoot, bool indicated)
     {
         foreach (var r in group.Rolled)
-            if (r.CrossFoot == crossFoot && group.IsPresent(r.PresentSlot))
+            if (r.CrossFoot == crossFoot && group.IsPresent(r.PresentSlot, indicated))
                 r.Target.Accumulate(r.SumId, r.Apply);
     }
 

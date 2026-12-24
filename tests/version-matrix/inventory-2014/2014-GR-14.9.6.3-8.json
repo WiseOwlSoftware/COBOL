@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Close",
  "test-ref": "conformance:cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb140_close_status; conformance:cases/14.9.6-CLOSE/GR-14_9_6_4-8; conformance:cases/14.8.6@2002-CLOSE-STATEMENT/g2clo05_sequential_phrases_non_unit",
- "notes": "Arms: after successful CLOSE no open mode (second CLOSE 42) and re-OPEN reassociates (00) - pb140_close_status; CLOSE with UNIT keeps the file open (g2clo05 W=00 after UNIT). Widen to 2014: GR-14_9_6_4-8 (accept {from: 2023})."
+ "notes": "Arms: after successful CLOSE no open mode (second CLOSE 42) and re-OPEN reassociates (00) - pb140_close_status; CLOSE with UNIT keeps the file open (g2clo05 W=00 after UNIT)."
 }

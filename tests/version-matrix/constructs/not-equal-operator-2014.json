@@ -4,6 +4,7 @@
  "display": "the relational operator <>",
  "diagnosticCode": "COBOL0900",
  "citation": "§2002:8.7.5.2 SR8; §2002:8.3.1.1.3.1; §2014:8.7.5.2 SR11; §2014:8.3.1.1.3.1; §2014:E.3 item 23; §2023:8.7.5.2 SR11; §2023:8.3.2.4.2 SR2",
+ "citation2014": "§2014:8.7.5.2 SR11; §2014:8.3.1.1.3.1; §2014:E.3 item 23",
  "introducedIn": 2014,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

@@ -262,11 +262,12 @@ a receiver it takes only `XXYY` of the six characters sent.
 ## Proven by
 
 <!-- generated:proven-by -->
-32 conformance-suite test(s) name a rule of this entry in their header:
+33 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.38-OCCURS/l1c20_occurs_clauses_per_occurrence`
 - `conformance-suite/cases/13.18.38-OCCURS/pb1261_depending_attributes_and_area`
 - `conformance-suite/cases/13.18.38-OCCURS/pb1263_occurs_key_items_admitted`
+- `conformance-suite/cases/13.18.38-OCCURS/suite14_odo_ends_the_record`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/1985-FMT-VI_5_8_2`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/1985-GR-VI_5_8_4-2`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/1985-GR-VI_5_8_4-3`

@@ -5,6 +5,7 @@
  "display": "FUNCTION BYTE-LENGTH (byte count, != FUNCTION LENGTH)",
  "diagnosticCode": "COBOL1502",
  "citation": "§2002:15.12; §2002:F.2 item 77; §2002:F.2 item 78; §2014:15.13; §2023:15.14.1; §2023:15.50.1",
+ "citation2002": "§2002:15.12; §2002:F.2 item 77; §2002:F.2 item 78",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL1502",
