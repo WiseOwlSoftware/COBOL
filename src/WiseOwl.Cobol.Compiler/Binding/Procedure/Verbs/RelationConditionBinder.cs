@@ -243,7 +243,8 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
     /// names the operand in the refusal of a shape no arm reads.</summary>
     internal BoundOperand ComparisonOperandOf(Core.ValueOperandContext? vo, string role = "comparison operand")
     {
-        var operand = BindComparisonOperand(vo, role);
+        using var _ = ctx.Edition.At(vo);   // every refusal below is about this operand
+        var operand = BindComparisonOperand(vo, role).PlacedAt(vo);
         // The literal the operand stands for, for the post-bind reader of what a relation tests for (FLAG-14 e and f). A folded
         // function-identifier's value is no literal the source wrote or named.
         if (vo is not null && operand is BoundStringLiteral or BoundAllLiteral or BoundNumericLiteral { FunctionValue: false })
@@ -311,6 +312,6 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
         host.Expr.BindExpr(expr) switch
         {
             BoundExprError err => BoundFailure.Carry<BoundOperandError>(err.Feature, err.IsUnbuilt),
-            var e => new BoundComputedOperand(e) { ExpressionAsWritten = true },
+            var e => new BoundComputedOperand(e) { ExpressionAsWritten = true }.PlacedAt(expr),
         };
 }

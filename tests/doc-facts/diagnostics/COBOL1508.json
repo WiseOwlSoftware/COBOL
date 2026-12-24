@@ -3,11 +3,11 @@
   "entries": [
     {
       "source": "catalog",
-      "id": "function-id-duplicated",
+      "id": "repository-word-names-several-units",
       "severity": "error",
-      "title": "Two function definitions, or two function prototypes, of one compilation group share a user-function-name, which a REPOSITORY paragraph entry could no longer name unambiguously (§2023:8.4.6.7, scope of user-function-names).",
-      "rule": "ISO §2023:8.4.6.7",
-      "no1985Rule": "Function definitions (FUNCTION-ID), user-defined functions, program and function prototypes, ADDRESS OF PROGRAM and FUNCTION, and program- and function-pointers are not in ANSI X3.23-1985, whose only functions are the intrinsic functions of its 1989 amendment, so the 1985 text has no rule of them."
+      "title": "A REPOSITORY PROGRAM, FUNCTION, CLASS or INTERFACE specifier without an AS phrase does not say which unit it names: two or more units of the compilation group or of the external repository declare its word with different externalized names, and none is externalized as the word itself. ISO §2023:12.3.8.3 SR14, SR10, SR6 and SR9 let the word name a program, a function, a class or an interface; no rule says which of several is meant, and §2023:8.4.2.1 asks for a reference that uniquely identifies the resource. A prototype and the definition of one externalized name are one unit. The specifier's AS phrase says which: PROGRAM P AS \"A\".",
+      "rule": "ISO §2023:12.3.8.3 SR6/SR9/SR10/SR14 / §2023:8.4.2.1",
+      "no1985Rule": "The REPOSITORY paragraph, its specifiers and the external repository are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
     }
   ]
 }

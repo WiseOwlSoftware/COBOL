@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: numeric field cannot be larger than # digits", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.40.4 GR4", "defects": ["PB8503"]}

@@ -34,27 +34,35 @@ public static class CobolStringOps
     [GeneratedCodeCallable]
     public static void StringTransfer(char[] image, string? source, string? delimiter, ref long pointer, ref bool overflow)
     {
-        source ??= "";
-        if (overflow) return;                                        // GR8a — no further data is transferred
-
-        int take = source.Length;                                    // SIZE / no delimiter: the whole sender (GR3c)
-        if (delimiter is { Length: > 0 })
-        {
-            int cut = source.IndexOf(delimiter, StringComparison.Ordinal);
-            if (cut >= 0) take = cut;                                // GR3b — stop at, and exclude, the delimiter
-        }
-        for (int j = 0; j < take; j++)                               // GR7 — only referenced positions change
-        {
-            if (pointer < 1 || pointer > image.Length) { overflow = true; break; }   // GR8 — before each move
-            image[(int)pointer - 1] = source[j];
-            pointer++;                                               // GR6 — incremented per character moved
-        }
+        var moved = Moved(image.Length, source, delimiter, ref pointer, ref overflow, out int at);
+        moved.CopyTo(image.AsSpan(at));                              // GR7 — only referenced positions change
     }
 
-    /// <summary>Can a character of the next STRING sending operand be moved into <paramref name="image"/> (§2023:14.9.43.4 GR8)? False once the statement has overflowed, and
-    /// where <paramref name="pointer"/> is below 1 or past the receiver: GR8 a) then moves no further data, so the content of that operand is not referenced.</summary>
+    /// <summary>⛔ THE ONE RULE OF WHAT A STRING SENDING OPERAND MOVES, whatever holds the receiver: the characters of <paramref name="source"/> that go into a receiver of
+    /// <paramref name="size"/> positions, from the zero-based position <paramref name="at"/> on, with <paramref name="pointer"/> and <paramref name="overflow"/> advanced as
+    /// <see cref="StringTransfer"/> states.</summary>
+    internal static ReadOnlySpan<char> Moved(int size, string? source, string? delimiter, ref long pointer, ref bool overflow, out int at)
+    {
+        at = 0;
+        if (overflow) return default;                                // GR8a — no further data is transferred
+        ReadOnlySpan<char> moved = source;                           // SIZE / no delimiter: the whole sender (GR3c)
+        if (delimiter is { Length: > 0 })
+        {
+            int cut = moved.IndexOf(delimiter);
+            if (cut >= 0) moved = moved[..cut];                      // GR3b — stop at, and exclude, the delimiter
+        }
+        if (moved.IsEmpty) return default;                           // no character to move, so no check of the pointer (GR8)
+        if (pointer < 1 || pointer > size) { overflow = true; return default; }   // GR8 — before the first move
+        at = (int)pointer - 1;
+        if (moved.Length > size - at) { moved = moved[..(size - at)]; overflow = true; }   // GR8 — before the move past the last position
+        pointer += moved.Length;                                     // GR6 — incremented per character moved
+        return moved;
+    }
+
+    /// <summary>Can a character of the next STRING sending operand be moved into a receiver of <paramref name="size"/> positions (§2023:14.9.43.4 GR8)? False once the statement has
+    /// overflowed, and where <paramref name="pointer"/> is below 1 or past the receiver: GR8 a) then moves no further data, so the content of that operand is not referenced.</summary>
     [GeneratedCodeCallable]
-    public static bool StringAccepts(char[] image, long pointer, bool overflow) => !overflow && pointer >= 1 && pointer <= image.Length;
+    public static bool StringAccepts(int size, long pointer, bool overflow) => !overflow && pointer >= 1 && pointer <= size;
 
     /// <summary>
     /// Examine the UNSTRING sending field for ONE receiving area (§2023:14.9.48.4 GR11) starting at the 1-based
@@ -89,54 +97,7 @@ public static class CobolStringOps
         string? source, string[] delimiters, int receiverSize,
         ref long pointer, out string field, out string delimiter, out int matched, bool initiating)
     {
-        source ??= "";
-        field = "";
-        delimiter = "";
-        matched = -1;
-        int pos = (int)(pointer - 1);
-        if (pos >= source.Length)
-            // GR11g — sender exhausted: not acted upon. The INITIATING receiving area is the exception: §1985:VI.6.27.4 GR13 makes the
-            // transfer at initiation unconditional, so a sender of size 0 with no POINTER phrase (the one way the initiation
-            // reaches here; a written pointer past the end is the GR17a overflow, 2002+ ends at GR2) examines ZERO characters,
-            // delimited by the end of the sender, and the receiving area is acted upon with an empty field.
-            return initiating ? 0 : -1;
-
-        bool anyDelim = false;                                       // GR9 — all zero-length ⇒ as if DELIMITED absent
-        for (int d = 0; d < delimiters.Length; d++)
-            if (delimiters[d].Length > 0) { anyDelim = true; break; }
-
-        int extractLen;
-        int consumed = 0;
-        if (!anyDelim)
-        {
-            int size = receiverSize < 0 ? 0 : receiverSize;
-            extractLen = Math.Min(size, source.Length - pos);        // GR11b — size-bounded examination
-        }
-        else
-        {
-            int best = -1, bestIdx = -1;
-            for (int d = 0; d < delimiters.Length; d++)
-            {
-                string del = delimiters[d];
-                if (del.Length == 0) continue;                       // GR9 — zero-length delimiter ignored
-                int found = source.IndexOf(del, pos, StringComparison.Ordinal);
-                if (found >= 0 && (best < 0 || found < best)) { best = found; bestIdx = d; }   // GR10 — earliest
-            }                                                        // wins; strict < keeps the first listed on a tie
-            if (best >= 0)
-            {
-                extractLen = best - pos;
-                string del = delimiters[bestIdx];
-                delimiter = del;                                     // ONE occurrence for DELIMITER IN (GR7 / GR11d)
-                matched = bestIdx;
-                consumed = del.Length;                               // the ALL repeats are UnstringSkipRun's (GR7)
-            }
-            else
-                extractLen = source.Length - pos;                    // GR11b — sender end ends the examination
-        }
-
-        field = source.Substring(pos, extractLen);
-        pointer = pos + extractLen + consumed + 1;                    // GR13 — per character examined, delimiters included
-        return extractLen;                                            // GR11e / GR4 — delimiter characters excluded
+        return UnstringSender.Extract(source, national: false, delimiters, receiverSize, ref pointer, out field, out delimiter, out matched, initiating);
     }
 
     /// <summary>
@@ -154,14 +115,6 @@ public static class CobolStringOps
     [GeneratedCodeCallable]
     public static void UnstringSkipRun(string? source, string[] delimiters, bool[] allFlags, int matched, ref long pointer)
     {
-        if (matched < 0 || !allFlags[matched]) return;
-        source ??= "";
-        string del = delimiters[matched];
-        if (del.Length == 0) return;
-        int skip = (int)(pointer - 1);
-        while (skip + del.Length <= source.Length
-               && string.CompareOrdinal(source, skip, del, 0, del.Length) == 0)
-            skip += del.Length;
-        pointer = skip + 1;
+        UnstringSender.SkipRun(source, national: false, delimiters, allFlags, matched, ref pointer);
     }
 }

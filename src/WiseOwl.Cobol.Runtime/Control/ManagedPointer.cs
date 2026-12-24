@@ -144,7 +144,12 @@ public sealed class ManagedPointer<T> : ManagedPointer
 
     /// <summary>An <see cref="OverField"/> accessor that records <paramref name="tag"/>, the window it is
     /// (<see cref="ViewTag"/>).</summary>
-    internal static ManagedPointer<T> OverView(Func<T> get, Action<T> set, object tag) => new(get, set) { ViewTag = tag };
+    internal static ManagedPointer<T> OverView(Func<T> get, Action<T> set, object? tag, CellCharacters? characters = null) =>
+        new(get, set) { ViewTag = tag, Characters = characters };
+
+    /// <summary>The characters of a cell this carrier reads and stores and nothing else, when it is such a view (<see cref="StorageCell.Carrier"/> and the
+    /// <see cref="TextViews"/> over one); null for a carrier that converts, fits or only computes its value.</summary>
+    internal CellCharacters? Characters { get; private init; }
 
     /// <summary>A standalone storage cell seeded with <paramref name="initial"/> — the BY CONTENT copy
     /// (ISO §2023:14.2.3 GR9: "a record allocated by the activating element"). NOT the ALLOCATE backing — dynamic
