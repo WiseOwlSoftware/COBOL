@@ -1,11 +1,16 @@
       *>--- conformance-case
       *> id: suite14_inspect_shared_storage
       *> rules: [GR-14.9.22.4-13, GR-14.9.22.4-18, GR-14.9.22.4-21,
-      *>    2014-GR-14.9.21.3-13, 2014-GR-14.9.21.3-18,
-      *>    2014-GR-14.9.21.3-21]
-      *> accept: [2002, 2014]
+      *>     2014-GR-14.9.21.3-13, 2014-GR-14.9.21.3-18,
+      *>     2014-GR-14.9.21.3-21]
+      *> accept: {from: 2002}
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> §2023:14.9.22.4 GR13, GR18 and GR21 is the same rule in 2023.
+      *> The overlapping statements have an undefined result, which is
+      *> not shown; the program goes on. Fails if one ends the run or
+      *> keeps later statements from their own result.
       *> An INSPECT statement one of whose operands occupies the same
       *> storage as another is a legal statement whose result is
       *> undefined (§1985:VI.6.18.4 GR13, GR16 and GR19; §2014:14.9.21.3
