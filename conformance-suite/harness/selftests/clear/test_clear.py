@@ -73,6 +73,18 @@ def case_00b_a_second_compilers_record_holds_back_what_it_does_not_carry(expect)
                  held["cases/F/both.cob"], "gnucobol at 2002: FAIL recorded `unclassified`")
 
 
+def case_00c_a_listing_names_existing_tests_alone(expect):
+    root = _suite({"cases/F/a.cob": HEAD.format(id="a", accept="[85]"), "list.txt": "cases/F/a.cob\n\n",
+                   "wrong.txt": "cases/F/a.cob\ncases/F/none.cob\n"})
+    expect.equal("a line is a path, an empty line is nothing",
+                 T.listed_files(root / "list.txt", root), {(root / "cases/F/a.cob").resolve()})
+    try:
+        T.listed_files(root / "wrong.txt", root)
+        expect("a name with no file is an error, not a shorter list", False)
+    except FileNotFoundError as e:
+        expect("a name with no file is an error naming it", "none.cob" in str(e))
+
+
 def case_01_a_refused_test_is_restored_and_the_others_stay_cleared(expect):
     root = _suite({
         "cases/F/ok.cob": HEAD.format(id="ok", accept="[85]") + "ok\n",

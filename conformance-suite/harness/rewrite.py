@@ -36,7 +36,7 @@ another numeric-edited item is a move §1985:VI.6.19.4 GR3d forbids. Only a DISP
 of its own; the test's other text keeps its layout, and pseudo-text (`== ... ==`) is never read as statements.
 A test is read and written in the reference format its header names (`Form`): fixed form in columns 8 to 72; free form
 (`source-format: free`) the whole line up to a floating comment, with no sequence, indicator or area A, a line ending at
-the free form's margin. The rewritten program is run in that format (`--source-format free`).
+the free form's margin. The rewritten program is run in that format (`run_probe.py` reads the header).
 It NEVER GUESSES: a SOURCE FORMAT directive that changes the format, a continuation or debugging line inside the DISPLAY, a qualifier written with a separator or across
 lines, a subscript that spans lines, a name declared in two forms, a name too long for its edited
 item, an edited name the program already uses and a line that cannot be broken are SKIPped with the reason (a DISPLAY with

@@ -159,6 +159,14 @@ def clear(files: list[Path], suite: Path, check: Callable[[], str],
                 f"{p}:{n}: {why}" for p, n, why in found[:8]))
 
 
+def listed_files(listing: Path, root: Path) -> set[Path]:
+    """The test files `listing` names, one path relative to `root` a line; a name with no file is a FileNotFoundError."""
+    named = {(root / x.strip()).resolve() for x in listing.read_text(encoding="utf-8").splitlines() if x.strip()}
+    if missing := sorted(str(p) for p in named if not p.is_file()):
+        raise FileNotFoundError(f"{listing} names no such test: {', '.join(missing[:5])}")
+    return named
+
+
 def held_back(cases: list[Any], measured: Any, populations: dict[str, set[str]]) -> dict[str, str]:
     """The candidates a second compiler's record holds back (`measurements.clearing_holds`): each one's path (relative to
     the suite, as `Case.path`) with its reasons."""
@@ -204,9 +212,10 @@ def main(argv: list[str] | None = None) -> int:
     cases, measured, populations = _repository_cases()
     marked = candidates(cases, args.edition, args.folders or None)
     if args.listing:
-        named = {(root / x).resolve() for x in args.listing.read_text(encoding="utf-8").splitlines() if x.strip()}
-        if missing := sorted(str(p) for p in named if not p.is_file()):
-            ap.error(f"{args.listing} names no such test: {', '.join(missing[:5])}")
+        try:
+            named = listed_files(args.listing, root)
+        except FileNotFoundError as e:
+            ap.error(str(e))
         marked = [c for c in marked if (suite / c.path).resolve() in named]
     held = held_back(marked, measured, populations)
     files = [suite / c.path for c in marked if Path(c.path).as_posix() not in held]
