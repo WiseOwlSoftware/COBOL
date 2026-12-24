@@ -71,9 +71,11 @@ internal sealed class BinderDriver
         var flagEvents = directives.FlagEvents;
         var cobolWordsMap = directives.CobolWordsMap;
 
+        // The exception-names a WHEN phrase names, gathered by the screens' own walk of the tree (GroupChecking).
+        var whenNames = new WhenPhraseNames();
         // The pre-bind syntax screens run FIRST, over the raw tree, so no bind-time failure on a malformed structure preempts their
         // diagnostics (ValidationSchedule.Screen).
-        global::WiseOwl.Cobol.Compiler.Validation.ValidationSchedule.Screen(tree, edition, directives.DirectiveSites);
+        global::WiseOwl.Cobol.Compiler.Validation.ValidationSchedule.Screen(tree, edition, directives.DirectiveSites, whenNames);
 
         // The group's compile-time TurnState (ISO §2023:7.3.25; deep-dive D10) — built BEFORE binding so every unit's
         // statement binder folds the same source-ordered directive events (GR6: checking spans the compilation
@@ -98,10 +100,13 @@ internal sealed class BinderDriver
             LeapSecond: leapSecond, Variables: directives.CompilationVariables);
         var (units, classes, table, elements, texts, sources) = CollectUnits(tree, edition, compileInputs, new ImportedOoSymbols(external), expansionAssembly: publishAs is not null);
         external.UseClassTable(table);
+        // The text of an expansion read from the external repository is not in the tree the screens walked.
+        if (texts.Count > 1) FusedRuleWalk.Run(edition, texts.Skip(1), whenNames);
+        var checking = new GroupChecking(turn, whenNames.Names, edition.DialectLevel);
         var session = new BindSession
         {
             External = external,
-            Turn = turn, OoClasses = table, Elements = elements, RepositoryAnswers = new RepositorySpecifierAnswers(table, elements), Edition = edition, RefModZeroLength = refModZl, Propagate = propagate,
+            Checking = checking, OoClasses = table, Elements = elements, RepositoryAnswers = new RepositorySpecifierAnswers(table, elements), Edition = edition, RefModZeroLength = refModZl, Propagate = propagate,
             DirectiveSites = directives.DirectiveSites,
             CobolWords = words,
             Retypes = tree.TokenRetypes,
@@ -138,11 +143,11 @@ internal sealed class BinderDriver
         // §2023:7.3.21.4's automatic propagation; and the group-level gates of a class half.
         foreach (var cls in table.Classes.Concat(table.CopySources))
             foreach (var m in cls.Methods.Concat(cls.FactoryMethods))
-                m.Checking = CheckingFold.Method(turn, propagate, m, cls, sources);
+                m.Checking = CheckingFold.Method(checking, propagate, m, cls, sources);
         foreach (var cls in classes)
         {
-            session.Binders.ObjectOf(cls).Data.State.UnitChecking = CheckingFold.ClassHalf(turn);
-            session.Binders.FactoryOf(cls).Data.State.UnitChecking = CheckingFold.ClassHalf(turn);
+            session.Binders.ObjectOf(cls).Data.State.UnitChecking = CheckingFold.ClassHalf(checking);
+            session.Binders.FactoryOf(cls).Data.State.UnitChecking = CheckingFold.ClassHalf(checking);
         }
 
         // TWO-PHASE binding (M2-UDF-1 key enabler): EVERY unit's DATA division binds before ANY procedure body
@@ -284,7 +289,7 @@ internal sealed class BinderDriver
         // pre-EC build (the zero-scaffolding invariant, SSOT §18.16). ⛔ Each term is something an element of the group DOES with a condition,
         // never whether one can reach it: the element an activation returns from can be another compilation group's, and an exception object
         // it propagates needs no TURN here. An element under >>PROPAGATE ON passes that object on (§2014:14.6.12.1.4) in a group that raises nothing itself.
-        bool ecActive = turn.AnyEnabled || units.Any(u => u.Bound.Ec is { Any: true } || u.Data.UnitChecking.AutomaticPropagation)
+        bool ecActive = checking.CanEnableAny || units.Any(u => u.Bound.Ec is { Any: true } || u.Data.UnitChecking.AutomaticPropagation)
             || classes.Any(c => c.Bound.Ec is { Any: true } || c.FactoryBound.Ec is { Any: true }
                 || c.Symbol.Methods.Concat(c.Symbol.FactoryMethods).Any(static m => m.Checking.AutomaticPropagation));
 
@@ -700,14 +705,14 @@ internal sealed class BinderDriver
         // The unit's checking slice: its EC-EXTERNAL enablement facts (ISO §2023:14.8.4.1), its
         // EC-PROGRAM-ARG-MISMATCH header fold (§2023:14.9.4.4 GR3d), the group-level EC-BOUND-ODO gate and its
         // automatic propagation (§2023:7.3.21.4 GR1/GR3), folded after its data phases and before its procedure division binds.
-        data.State.UnitChecking = CheckingFold.Unit(session.Turn, session.Propagate, definition);
+        data.State.UnitChecking = CheckingFold.Unit(session.Checking, session.Propagate, definition);
 
         // The inheritance merge's second half (InheritStep.Merge): the formals' omitted-argument guards,
         // the GLOBAL bridges and the drop of an inherited constant a nearer data-name hides. A container's GLOBAL FD needs
         // no merge into the own file-names: every file-name lookup reads the unit's own files first and its containers' GLOBAL
         // ones after (SymbolTable's file lookup), and the child's bound verbs hold the SHARED FileModel, so the owner's
         // one-time PROG::FILE qualification keys them to the owner's connector.
-        InheritStep.Merge(unit, SourceElementKindOf(unit), session.Turn, session.Binders, session.Edition.DialectLevel);
+        InheritStep.Merge(unit, SourceElementKindOf(unit), session.Checking, session.Binders, session.Edition.DialectLevel);
     }
 
     /// <summary>ALWAYS-ON (P6 Step 6): assert <paramref name="pass"/>'s declared prerequisite phase has been
@@ -816,7 +821,7 @@ internal sealed class BinderDriver
         // The unit's visible program prototypes (§2023:12.3.8.2 specifiers resolved through §2023:12.3.8.4 GR10, plus
         // §2023:8.4.6.8's containing-program spelling), the symbol table's (DESIGN-listing.md section 6.7.1, step 6b slice 6).
         RepositoryPrototypeBinder.ResolvePrograms(data, unit, session.Repository, unit.SourcePosition, session.Binders);
-        binder.ConfigureEc(session.Turn, session.DirectiveSites, unit.Name);   // the EC bind context (TURN fold + directive sites + §2023:15.30 location element)
+        binder.ConfigureEc(session.Checking, session.DirectiveSites, unit.Name);   // the EC bind context (TURN fold + directive sites + §2023:15.30 location element)
         // The temporaries each container's screen of its GLOBAL validation clauses made: its procedure phase has run (containers bind first).
         InheritStep.BridgeScreenTemps(unit, session.Binders);
         unit.Bound = binder.Bind(session.Sources.Of(unit));

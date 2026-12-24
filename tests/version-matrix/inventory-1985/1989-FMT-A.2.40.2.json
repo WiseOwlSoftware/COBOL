@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-FMT-A.2.40.2",
  "rule-digest": "de698264706b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/A.2.40@1985-SQRT-FUNCTION/g85_bf42_05",
+ "notes": "§1989:A.2.40.2 \"FUNCTION SQRT ( argument-1 )\" Written as printed it compiles and runs; 25 further illegal forms with SQRT (no list, \"()\", too many or too few arguments, wrong operands) are refused and 6 legal ones accepted. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

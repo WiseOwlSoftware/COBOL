@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IV.4.3.6-2",
  "rule-digest": "f1f1b738c910",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#Format; src/WiseOwl.Cobol.Lowering/Verbs/NumericMove.cs#EditedImage; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolFloat.cs#ToScaledUnchecked; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#Store; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolBig.cs#LowOrderDigitsOfBinary64; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#StoreNode",
  "test-ref": "conformance:cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/g85_f04_01",
+ "notes": "§1985:IV.4.3.6 GR2: \"If the receiving data item is a numeric edited data item, the data moved to the edited data item is aligned by decimal point with zero fill ...\" Observed at --std 85: -1234567.895 to $$,$$9.99- gives $4,567.89-, 8 to ZZ9.99 gives 8.00 with leading zeros suppressed. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-14.6.8.2-5, GR-14.6.8.2-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

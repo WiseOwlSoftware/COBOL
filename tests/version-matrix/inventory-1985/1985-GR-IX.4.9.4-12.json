@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.4.9.4-12",
  "rule-digest": "1ff34bc8a911",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write",
  "test-ref": "conformance:cases/14.9.51-WRITE/l1c37_indexed_dup_prime_key",
+ "notes": "§1985:IX.4.9.4 GR12: a duplicate prime key: 22. The code location is that of the linked rule (GR-14.9.51.4-36).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

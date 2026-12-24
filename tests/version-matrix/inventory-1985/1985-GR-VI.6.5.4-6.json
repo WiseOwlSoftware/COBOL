@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.5.4-6",
  "rule-digest": "cd53206ed51b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindAccept",
  "test-ref": "conformance:cases/VI.6.5@1985-ACCEPT-STATEMENT/g85_f12_02",
+ "notes": "§1985:VI.6.5.4 GR6: DATE is moved by the MOVE rules into numeric, edited, alphanumeric and shorter receivers. The value is the clock's, so the receivers were checked against each other.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

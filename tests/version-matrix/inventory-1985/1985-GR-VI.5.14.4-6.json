@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.5.14.4-6",
  "rule-digest": "f3a12cbe174c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#ScreenUsageAgainstPicture; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#IsPictureless; src/WiseOwl.Cobol.Compiler/Binding/Passes/UsageInheritancePass.cs#UsageInheritancePass; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#UsageInheritanceElementary; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#ApplyEffectiveUsage",
  "test-ref": "conformance:cases/VI.5.14@1985-USAGE-CLAUSE/g85_bf13_01",
+ "notes": "§1985:VI.5.14.4 GR6: \"If the USAGE clause is not specified for an elementary item, or for any group to which the item belongs, the usage is implicitly DISPLAY.\" Observed at --std 85: 9(4) without USAGE, below a group without one, reads 1234 through an X(4) redefinition. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.60.3-13).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

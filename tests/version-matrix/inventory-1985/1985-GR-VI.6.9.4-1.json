@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.9.4-1",
  "rule-digest": "78541ead1444",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindContinue",
  "test-ref": "conformance:cases/VI.6.9@1985-CONTINUE-STATEMENT/g85_bf15_04",
+ "notes": "§1985:VI.6.9.4 GR1: CONTINUE has no effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

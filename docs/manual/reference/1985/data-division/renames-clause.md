@@ -134,7 +134,7 @@ characters. POSTAL-CODE renames the one item ZIP-CODE and takes its attributes, 
 ## Proven by
 
 <!-- generated:proven-by -->
-17 conformance-suite test(s) name a rule of this entry in their header:
+24 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16-Data-description/pb917_clause_lists_repeat_where_printed`
 - `conformance-suite/cases/13.18.45-RENAMES/pb1054_renames_thru_binary_packed_span`
@@ -152,5 +152,12 @@ characters. POSTAL-CODE renames the one item ZIP-CODE and takes its attributes, 
 - `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/pb5870_renames_same_word_two_items_85`
 - `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/pb7029-renames-multiple-qualified-85`
 - `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/pb7029-renames-ranges-and-attributes-85`
+- `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/r85-renames-before-the-last-entry`
+- `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/r85-renames-of-a-level-01-entry`
+- `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/r85-renames-of-a-level-77-entry`
+- `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/r85-renames-range-with-variable-occurrence-item`
+- `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/r85-renames-through-a-subordinate-item`
+- `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/r85-renames-through-begins-before`
+- `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/r85-renames-through-ends-before`
 - `conformance-suite/cases/VI.5@1985-DATA-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_5_2-p1`
 <!-- /generated:proven-by -->

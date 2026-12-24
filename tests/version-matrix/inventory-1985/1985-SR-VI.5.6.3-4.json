@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.5.6.3-4",
  "rule-digest": "684d0af88b92",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckClauseSubjectsPass.cs#CheckClauseSubjectsPass",
  "test-ref": "conformance:cases/13.16-Data-description/pb518_clause_placement_legal; conformance:cases/VI.5.6@1985-JUSTIFIED-CLAUSE/pb9231-justified-index-85",
+ "notes": "§1985:VI.5.6.3 SR4: \"The JUSTIFIED clause must not be specified for an index data item.\" Observed at --std 85: refused. The row's test-ref shows the accepted half only. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.32.3-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

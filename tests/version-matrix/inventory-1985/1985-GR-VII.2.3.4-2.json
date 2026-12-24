@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.2.3.4-2",
  "rule-digest": "8eb936e053fd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#fileControlClauseGroup; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#OpenCore; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl",
  "test-ref": "conformance:cases/VII.2.3@1985-FILE-CONTROL-ENTRY/g85_bf19_01",
+ "notes": "§1985:VII.2.3.4 GR2: OPTIONAL: absent file 05 in input, I-O and extend mode; without OPTIONAL 35. The code location is that of the linked rule (GR-12.4.5.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

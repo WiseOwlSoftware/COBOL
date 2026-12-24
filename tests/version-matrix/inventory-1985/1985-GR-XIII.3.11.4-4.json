@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.11.4-4",
  "rule-digest": "1749212c9d99",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#FieldPlacements; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#Compose",
  "test-ref": "conformance:cases/XIII.3.11@1985-COLUMN-NUMBER-CLAUSE/g85_z01",
+ "notes": "§1985:XIII.3.11.4 GR4 \"The leftmost position of the print line is considered to be column ...\". Observed at 85: COLUMN 1 and 3 print at the first and third character of the line. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.14.4-7).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

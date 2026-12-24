@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XI.4.2.3-1",
  "rule-digest": "b3e2ba543a1d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ResolveRecordName; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckReleaseRecord; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindRelease",
  "test-ref": "conformance:cases/14.9.32-RELEASE/pb347_record_name_identity_85",
+ "notes": "§1985:XI.4.2.3 SR1: \"Record-name-1 must be the name of a logical record in a sort-merge file description entry and it may be qualified.\" Observed at --std 85: RELEASE SRA OF S1 accepted, a record of an FD file refused. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-14.9.32.3-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

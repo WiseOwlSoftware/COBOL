@@ -66,6 +66,7 @@ same specification, and a data-name-1 must be an external data item ([§1985:VII
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-85-EXTERNAL-FD-AGREEMENT** (determination): the agreement of file description entries for one external file connector across separately compiled programs at COBOL-85
+- **DRV-1985-GR-VII.3.3.3-3** (signed derivation): unpopulatable-antecedent
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->

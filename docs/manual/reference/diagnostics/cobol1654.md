@@ -16,9 +16,9 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `redefines-target-unresolved`
 - **Rule:** ISO [§2023:13.18.44.3](../../../standard/2023/clause-13-18-44/#13-18-44-3) / [§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1)
-- **At `--std 85`:** [§1985:VI.5.10.3 SR11](../../../standard/1985/section-vi-5/#vi-5-10-3-sr11)
+- **At `--std 85`:** [§1985:VI.5.10.3 SR2](../../../standard/1985/section-vi-5/#vi-5-10-3-sr2), SR10, SR11
 
-The REDEFINES clause's data-name-2 does not name a preceding data description entry in the same scope. ISO [§2023:13.18.44.3 SR4](../../../standard/2023/clause-13-18-44/#13-18-44-3-sr4)/SR7/SR10 place data-name-2 among the entries preceding the subject at the same level; [§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1) requires every reference to identify a resource. Name the entry that defines the area.
+The REDEFINES clause's data-name-2 does not name a preceding data description entry in the same scope. ISO [§2023:13.18.44.3 SR2](../../../standard/2023/clause-13-18-44/#13-18-44-3-sr2)/SR4/SR7/SR10 place data-name-2 among the entries preceding the subject at the same level; [§2023:8.4.2.1](../../../standard/2023/clause-8-4/#8-4-2-1) requires every reference to identify a resource. Name the entry that defines the area.
 <!-- /generated:summary -->
 
 ## Cause and fix

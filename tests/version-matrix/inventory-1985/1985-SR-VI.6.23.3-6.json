@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.6.23.3-6",
  "rule-digest": "9b3b064936fd",
- "test-ref": "conformance:cases/8.4.4-Condition-name/pb390_procedure_and_condition_operands",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#RejectSetConditionName",
+ "test-ref": "conformance:cases/8.4.4-Condition-name/pb390_procedure_and_condition_operands; conformance:cases/VI.6.23@1985-SET-STATEMENT/r85-set-to-true-of-a-switch-condition; conformance:cases/VI.6.23@1985-SET-STATEMENT/r85-set-to-true-of-a-data-item",
+ "notes": "§1985:VI.6.23.3 SR6: A level 88 name is accepted; a switch condition-name or the variable itself is rejected.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

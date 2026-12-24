@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.8.4-1",
  "rule-digest": "35f7e5abe83e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitCompute",
  "test-ref": "conformance:cases/VI.6.8@1985-COMPUTE-STATEMENT/g85_bf02_02",
+ "notes": "§1985:VI.6.8.4 GR1: COMPUTE from one identifier or one literal sets the value.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.27.4-19",
  "rule-digest": "37de7943a4a3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#unstringStatement",
  "test-ref": "conformance:cases/14.9.48-UNSTRING/l1c35_unstring_receiving_operands",
+ "notes": "§1985:VI.6.27.4 GR19: END-UNSTRING ends the statement.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

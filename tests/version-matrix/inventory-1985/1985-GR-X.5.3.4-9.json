@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-X.5.3.4-9",
  "rule-digest": "603f477c4d6a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#StaticReset",
  "test-ref": "conformance:cases/X.5.3@1985-CANCEL-STATEMENT/g85_bf31_09",
+ "notes": "§1985:X.5.3.4 GR9: \"The contents of data items in external data records described by a program are not changed when that program is cancelled.\" Observed at --std 85: the external item set by the caller held EEEE after B, which describes it, was called; the change across CANCEL is the test-ref's. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.5.4-8).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

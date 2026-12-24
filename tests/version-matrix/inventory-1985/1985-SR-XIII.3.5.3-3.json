@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.3.5.3-3",
  "rule-digest": "d9f2ed853c46",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ScreenFileNameOperand; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#CannotBeSubscripted; src/WiseOwl.Cobol.Compiler/Validation/ExpressionFormationPass.cs#OnDataReference; src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#ReportOf; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#dataReference; src/WiseOwl.Cobol.Compiler/Binding/NameTables/QualifierChains.cs#QualifierWalk; src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#SumCounterFor",
  "test-ref": "conformance:cases/8.4.2.2-Qualification/qualified_unique_match; conformance:cases/8.4.2.2-Qualification/pb567_condition_name_qualification; conformance:cases/14.9.49-USE/pb365_report_group_qualified_85; conformance:cases/8.4.2.2-Qualification/pb1456_other_report_counters_85",
+ "notes": "§1985:XIII.3.5.3 SR3 \"Report-name-1 is the highest permissible qualifier that may be specified for LINE-COUNTER, ...\". Observed at 85: report-name accepted as the top qualifier; a file-name above it refused for a sum counter and for LINE-COUNTER. The named suite cases were run at 85 and pass. The code location is that of the linked rule (FMT-8.4.2.2.2, FMT-8.4.3.15.2, SR-8.4.2.2.3-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

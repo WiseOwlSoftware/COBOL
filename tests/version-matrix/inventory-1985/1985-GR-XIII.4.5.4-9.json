@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.4.5.4-9",
  "rule-digest": "f8a9b4f763a3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#NoRewindPhraseEffect; src/WiseOwl.Cobol.Runtime/IO/CloseTable14.cs#PhysicalFileCategory; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore",
  "derivation": "docs/CONFORMANCE.md#DRV-1985-GR-XIII.4.5.4-9",
+ "notes": "§1985:XIII.4.5.4 GR9 \"If the storage medium for the file permits rewinding, the following rules ...\". Observed at 85: OPEN OUTPUT starts the file at its beginning; the NO REWIND half needs a medium that rewinds, which the implementation documents as not provided. The code location is that of the linked rule (GR-14.9.27.4-12).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-IV.4.3.8.2.3-2",
  "rule-digest": "57d2660e1a71",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#SubscriptArity; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#SubscriptLevels; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#ScreenSubscriptArity; src/WiseOwl.Cobol.Compiler/Binding/Model/AccessPath.cs#AccessPath",
  "test-ref": "conformance:cases/8.4.2.3-Subscripts/pb877-subscript-count-mismatch",
+ "notes": "§1985:IV.4.3.8.2.3 SR2: \"Except as defined in syntax rule 4, when a reference is made to a table element, the number of subscripts must equal the number of OCCURS ...\" Observed at --std 85: two subscripts major first; too few or none refused. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-8.4.2.3.3-3).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

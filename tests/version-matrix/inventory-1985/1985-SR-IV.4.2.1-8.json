@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-IV.4.2.1-8",
  "rule-digest": "a916e5de54c6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#WS; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#PIC_STRING; src/WiseOwl.Cobol.Frontend/Parsing/PictureSeparatorPeriodRule.cs#PictureSeparatorPeriodRule; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ReadOperand",
  "test-ref": "conformance:cases/IV.4.2@1985-LANGUAGE-STRUCTURE/g85_f03_01",
+ "notes": "§1985:IV.4.2.1 SR8: \"The separator space may optionally immediately precede all separators except:\" Observed at --std 85: spaces before period, comma, parentheses and colon accepted; a space before the closing quotation mark is part of the literal. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-8.3.5-8).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

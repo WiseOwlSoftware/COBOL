@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.26.4-3",
  "rule-digest": "512f87538196",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs",
  "test-ref": "conformance:cases/VI.6.26@1985-SUBTRACT-STATEMENT/g85_f14_02; conformance:cases/VI.6.26@1985-SUBTRACT-STATEMENT/pb5814_subtract_corresponding_subscript_once_85",
+ "notes": "§1985:VI.6.26.4 GR3: SUBTRACT CORRESPONDING subtracts the matching items.",
  "next": {
   "kind": "KEPT",
   "to": [

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-X.5.3.4-10",
  "rule-digest": "d73658bdbba6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#InstanceForClose; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#EmitProgramClass; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitImplicitClose; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitCloseStatement",
  "test-ref": "conformance:cases/X.5.3@1985-CANCEL-STATEMENT/g85_f02_08; conformance:cases/X.5.3@1985-CANCEL-STATEMENT/pb5847_cancel_implicit_close_status_85",
+ "notes": "§1985:X.5.3.4 GR10: \"During execution of an explicit or implicit CANCEL statement, an implicit CLOSE statement without any optional phrases is executed for each ...\" Observed at --std 85: CANCEL with an internal file open closed it, no USE procedure ran, the next OPEN gave 00. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.5.4-9, GR-14.9.5.4-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

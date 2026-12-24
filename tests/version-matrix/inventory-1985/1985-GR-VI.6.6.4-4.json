@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.6.4-4",
  "rule-digest": "2ae62b54341b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#LiteralNum",
  "test-ref": "conformance:cases/VI.6.6@1985-ADD-STATEMENT/g85_bf14_03",
+ "notes": "§1985:VI.6.6.4 GR4: Four 18-digit operands add without loss.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.10.8-6",
  "rule-digest": "3c9a33e20ca7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Generate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Terminate; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ApplyNextGroup; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PlaceAfterSavedNextGroup; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLine; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#RunBeforeReporting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentPageHeading; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#LineCounter",
  "test-ref": "conformance:cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/g85_bf36_02; conformance:cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/g85_bf36_03; conformance:cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/pb5853_unpaged_first_line_zero_85",
+ "notes": "§1985:XIII.3.10.8 GR6 \"Final LINE-COUNTER setting rules: a. If the body group that has just ...\". Observed at 85: the independent whole-report model rw.py (560 random 1985 reports, printed lines, counters after each GENERATE and USE trace compared) agrees with the program: all NEXT GROUP forms on details, control headings and control footings, at and below the highest break, with the saved integer. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.37.4-1, GR-13.18.37.4-2, GR-13.18.37.4-4, GR-8.4.3.15.4-4, GR-8.4.3.15.4-5, GR-13.18.35.4-8, GR-13.18.35.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

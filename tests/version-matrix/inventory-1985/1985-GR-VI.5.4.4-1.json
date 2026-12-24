@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.5.4.4-1",
  "rule-digest": "ecc83c128a1d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolLocaleEdit.cs; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.Float.cs; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs; src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs; src/WiseOwl.Cobol.Lowering/DataDivision/ImageInitializer.cs",
  "test-ref": "conformance:cases/13.18.8-BLANK-WHEN-ZERO/pb566_blank_when_zero_stored_value",
+ "notes": "§1985:VI.5.4.4 GR1: \"When the BLANK WHEN ZERO clause is used, the item will contain nothing but spaces if the value of the item is zero.\" Observed at --std 85: zero, and .004 that truncates to zero, give spaces in numeric and numeric edited items. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-13.18.8.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

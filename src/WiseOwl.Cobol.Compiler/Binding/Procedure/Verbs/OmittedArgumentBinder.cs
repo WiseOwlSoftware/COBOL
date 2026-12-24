@@ -43,10 +43,10 @@ internal static class OmittedArgumentBinder
     /// raise could never fire (the zero-scaffolding invariant). The condition is the one the EDITION names for the element
     /// (<see cref="ExceptionNameRule.OmittedArgumentConditionName"/>: EC-PROGRAM-ARG-OMITTED for a function at 2002), and
     /// the guard carries the kind whose raise that is (<see cref="ExceptionNameRule.OmittedArgumentRaisedKind"/>).</summary>
-    internal static void MarkFormals(IReadOnlyList<LinkageFormal> formals, SourceElementKind element, TurnState turn, int editionYear)
+    internal static void MarkFormals(IReadOnlyList<LinkageFormal> formals, SourceElementKind element, GroupChecking checking, int editionYear)
     {
         var kind = ElementKindOf(element);
-        if (formals.Count == 0 || !turn.AnyEnabledFor(ExceptionNameRule.OmittedArgumentConditionName(kind, editionYear))) return;
+        if (formals.Count == 0 || !checking.CanEnable(ExceptionNameRule.OmittedArgumentConditionName(kind, editionYear))) return;
         var raised = ExceptionNameRule.OmittedArgumentRaisedKind(kind, editionYear);
         foreach (var f in formals)
             f.Item.OmittedGuard = new OmittedFormalGuard(f.Probe, raised,
@@ -57,9 +57,9 @@ internal static class OmittedArgumentBinder
     /// parameter (<see cref="OoFormal.OmittedFlag"/>), in scope throughout the method body. A PROPERTY clause's SET accessor has no formal to mark
     /// (<see cref="OoMethodSymbol.LinkageFormals"/>): the guard would ride the object's own data item, whose references in every method of the class would then ask that method's
     /// first presence flag, and in a method or accessor without parameters one that does not exist.</summary>
-    internal static void MarkFormals(IEnumerable<OoMethodSymbol> methods, TurnState turn, int editionYear)
+    internal static void MarkFormals(IEnumerable<OoMethodSymbol> methods, GroupChecking checking, int editionYear)
     {
-        if (!turn.AnyEnabledFor(ExceptionNameRule.OmittedArgumentConditionName(ActivatedElementKind.Method, editionYear))) return;
+        if (!checking.CanEnable(ExceptionNameRule.OmittedArgumentConditionName(ActivatedElementKind.Method, editionYear))) return;
         var raised = ExceptionNameRule.OmittedArgumentRaisedKind(ActivatedElementKind.Method, editionYear);
         foreach (var m in methods)
             foreach (var f in m.LinkageFormals)

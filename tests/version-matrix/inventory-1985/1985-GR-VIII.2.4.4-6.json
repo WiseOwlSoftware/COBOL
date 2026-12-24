@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.2.4.4-6",
  "rule-digest": "1bac2f8e8672",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RelativeKeyOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl",
  "test-ref": "conformance:cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/g85_bf30_01",
+ "notes": "§1985:VIII.2.4.4 GR6: \"The data item specified by data-name-1 is used to communicate a relative record number ...\" Observed at --std 85: the qualified key item RK OF KG was set by READ NEXT and used by random statements; the other RK was untouched. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-12.4.5.13.4-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
