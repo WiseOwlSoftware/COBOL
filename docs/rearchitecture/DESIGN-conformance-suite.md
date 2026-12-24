@@ -1515,15 +1515,15 @@ point catalog (for the held editions' catalogs: the kind's obligation and the ro
 - DOC: a test per value where `enumerates` names values, otherwise `docs/CONFORMANCE.md`'s determination;
 - `@<edition>` rows the same; a `construct:` facility its NIST units (§6.3); a standing derivation, or documented
   non-support until implemented: none.
-- a row of a held older edition whose every effect a program can show is the implementor's choice (the message control
+- a row of a held edition whose every effect a program can show is the implementor's choice (the message control
   system's queues, the object-time debugging switch, an ordinal position in the native character set, where margin R lies):
   no suite test, because any expected line would pin one implementor's choice as the standard's answer (§3.3). Such a row
-  is **implementor-only**, ruled per row (never per cause) in `conformance-suite/implementor-only.json`: the 1985 (or 1989
-  amendment) citation that leaves the effect to the implementor, its quotation (which the cited clause, or the rule when the citation names one, must hold: the
+  is **implementor-only**, ruled per row (never per cause) in `conformance-suite/implementor-only.json`: the citation of the row's
+  own document that leaves the effect to the implementor, its quotation (which the cited clause, or the rule when the citation names one, must hold: the
   PAIRS arm of `scripts/spec/audit_doc_citations.py`, `cite.py`'s ruling), the argument that every program showing the effect depends on that choice, and the repository file of an
   independent refuter pass that tried to write the portable witness and failed, whose record of the row attacked this
   question (`"ruling": "implementor-only"`) and is UPHELD (a record of another question, such as a derivation's refutation,
-  does not count). The generator refuses an entry that lacks any of these, names a row of no held older edition, or names a
+  does not count). The generator refuses an entry that lacks any of these, names a row of no held edition, or names a
   refuter file outside `conformance-suite/` (`generate.load_implementor_only`), and `obligations.py` refuses a ruled row that no test names at the edition,
   accepted there or refused by WiseOwl, since that test is what witnesses WiseOwl's own choice. The witness may be a test of
   either tree: a choice of the implementor's is WiseOwl's alone, so a `wiseowl/` test witnesses it as well as a `cases/` one,
