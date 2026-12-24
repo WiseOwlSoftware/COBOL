@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.51.3-11, SR-14.9.32.3-2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:14.9.51.3 SR11: "If identifier-1 references a function and the FILE phrase is not specified, identifier-1 shall
 *> reference an alphanumeric, boolean, or national function." §2023:14.9.32.3 SR2: "If identifier-1 is a function-identifier, it

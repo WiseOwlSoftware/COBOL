@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-34, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
 *> Fails if a record of one connector overwrites that of another, or is lost.
        IDENTIFICATION DIVISION.

@@ -4,7 +4,6 @@
       *>     2014-GR-14.9.47.3-26, 2014-GR-14.9.47.3-30]
       *> accept: {from: 85}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.51.4 GR33 is the same rule in 2023. Fails if the
       *> tenth record, whose number needs two digits, is written or

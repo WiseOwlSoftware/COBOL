@@ -5,7 +5,6 @@
 *> requires: [A.3-34, A.4.7,
 *>    A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
 *> Fails if a record written is not there for the other file connector.
       *> kb/Work PB1587 - a record a WRITE released is in the physical

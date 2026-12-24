@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-32, A.3-34, A.3-35, A.3-41]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The file has the collating sequence CI, in which a and A are one place, then b and B, then c and C, then d and D.
 *> §2023:14.9.51.4 GR35: "The comparison used for ensuring uniqueness, for ordering records, or for suppressing records in the

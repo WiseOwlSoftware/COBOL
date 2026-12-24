@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.51.4-33]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:14.9.51.4 GR33: "The invalid key condition exists under the following circumstances": a) "When the value of the
 *> relative key data item specifies a record that already exists in the file, the I-O status associated with the write file

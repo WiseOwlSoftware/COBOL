@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.51.4-21]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:14.9.51.4 GR21: "For a line sequential file with a file description entry not containing a RECORD clause with the
 *> DEPENDING phrase, any spaces to the right of the rightmost non-space character are not transferred to file-name-1."

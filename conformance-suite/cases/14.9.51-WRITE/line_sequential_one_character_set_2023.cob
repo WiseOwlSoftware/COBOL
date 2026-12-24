@@ -2,9 +2,8 @@
       *> id: line_sequential_one_character_set_2023
       *> rules: [GR-14.9.51.4-23, GR-14.9.30.4-16]
       *> accept: {from: 2023}
-      *> requires: [A.3-34]
+      *> requires: [A.3-34, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.51.4 GR23 (status 71 for a WRITE) and
       *> §2023:14.9.30.4 GR16 (status 09 for a READ) speak of one
@@ -35,6 +34,13 @@
        01  BAD-SW PIC X.
        01  C PIC X.
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       L-USE SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON L.
+       L-USE-P.
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       MAIN SECTION.
        MAIN-P.
            MOVE LOW-VALUE TO C.
            PERFORM ONE-CHARACTER.
