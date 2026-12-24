@@ -35,7 +35,7 @@ public readonly record struct CommitItem
     {
         if (at is null || at.IsNull || at.Generation != at.Cell.Generation) return default;
         int start = checked((int)at.Offset + offset);
-        width = Math.Min(width, at.Cell.Ref.Length - start);
+        width = Math.Min(width, at.Cell.Length - start);
         return width < 0 ? default : new CommitItem
         {
             Cell = at.Cell,

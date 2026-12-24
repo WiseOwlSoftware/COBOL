@@ -2345,3 +2345,15 @@ static WiseOwl.Cobol.Runtime.CobolFloat.Divide(double a, WiseOwl.Cobol.Runtime.C
 static WiseOwl.Cobol.Runtime.CobolFloat.Divide(WiseOwl.Cobol.Runtime.CobolExact a, double b, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
 static WiseOwl.Cobol.Runtime.CobolPower.Binary64(WiseOwl.Cobol.Runtime.CobolExact b, double e, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
 static WiseOwl.Cobol.Runtime.CobolPower.Binary64(WiseOwl.Cobol.Runtime.CobolExact b, WiseOwl.Cobol.Runtime.CobolExact exponent, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
+*REMOVED*WiseOwl.Cobol.Runtime.StorageCell.Ref -> string!
+WiseOwl.Cobol.Runtime.StorageCell.StorageCell(string! image) -> void
+WiseOwl.Cobol.Runtime.StorageCell.Ref.get -> string!
+WiseOwl.Cobol.Runtime.StorageCell.Ref.set -> void
+WiseOwl.Cobol.Runtime.StorageCell.Window(int leftmost, int length) -> string!
+WiseOwl.Cobol.Runtime.StorageCell.StoreWindow(int leftmost, int length, string? slice) -> void
+WiseOwl.Cobol.Runtime.StorageCell.BitWindow(int startBit, int count) -> string!
+WiseOwl.Cobol.Runtime.StorageCell.StoreBitWindow(int startBit, string! bits) -> void
+WiseOwl.Cobol.Runtime.StorageCell.NationalWindow(int startByte, int positions) -> string!
+WiseOwl.Cobol.Runtime.StorageCell.StoreNationalWindow(int startByte, int positions, string! value) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.ExternalTable.Cell(string! name, string! initialImage) -> WiseOwl.Cobol.Runtime.StorageCell!
+*REMOVED*static WiseOwl.Cobol.Runtime.ExternalStore.Cell(string! name, string! initialImage) -> WiseOwl.Cobol.Runtime.StorageCell!

@@ -22,8 +22,8 @@ public sealed class StorageTierSlice
     private readonly HashSet<string> _staticBasedBridgeAddrs = new(StringComparer.Ordinal);
     private readonly HashSet<string> _staticAddressableCells = new(StringComparer.Ordinal);
     private readonly HashSet<string> _staticIndexCells = new(StringComparer.Ordinal);
-    private readonly List<(string Backing, string CellField, DataItem Canonical, int Width)> _addressableBackings = [];
-    private readonly List<(string Backing, string CellProp, string AddrField, int Width)> _basedBridges = [];
+    private readonly List<(string CellField, DataItem Canonical, int Width)> _addressableBackings = [];
+    private readonly List<(string CellProp, string AddrField, int Width)> _basedBridges = [];
     private readonly Dictionary<RedefinesClass, string> _addressableCellOf = [];
 
     /// <summary>The STATIC-field channel: every emitted root field name whose storage is ONE per-class copy — consumed by
@@ -62,15 +62,13 @@ public sealed class StorageTierSlice
     public bool IsStaticMember(string csMember) =>
         _staticRootFields.Contains(csMember) || _staticBasedBridgeAddrs.Contains(csMember)
         || _staticAddressableCells.Contains(csMember) || _staticIndexCells.Contains(csMember)
-        || IsViewOfStaticCell(csMember);
+        || IsCellOfStaticBridge(csMember);
 
-    /// <summary>The string backing of a static ADDRESS-OF cell, and the deref cell property and backing of a static BASED
-    /// bridge, are DERIVED members: <c>OoEmitter.PointerBackings</c> declares each static exactly when the cell or the
-    /// address field it reads is on a static channel, so they are static members too (a GLOBAL bridge of one reached through
-    /// <c>__outer</c> would be CS0176 otherwise).</summary>
-    private bool IsViewOfStaticCell(string csMember) =>
-        _addressableBackings.Any(b => b.Backing == csMember && _staticAddressableCells.Contains(b.CellField))
-        || _basedBridges.Any(b => (b.Backing == csMember || b.CellProp == csMember) && _staticBasedBridgeAddrs.Contains(b.AddrField));
+    /// <summary>The deref cell property of a static BASED bridge is a DERIVED member: <c>OoEmitter.PointerBackings</c> declares it static
+    /// exactly when the address field it reads is on a static channel, so it is a static member too (a GLOBAL bridge of one reached
+    /// through <c>__outer</c> would be CS0176 otherwise).</summary>
+    private bool IsCellOfStaticBridge(string csMember) =>
+        _basedBridges.Any(b => b.CellProp == csMember && _staticBasedBridgeAddrs.Contains(b.AddrField));
 
     /// <summary>⛔ THE ONE ANCHOR OF A CONTAINER MEMBER: how a program <paramref name="depth"/>
     /// containment levels INSIDE the unit this slice belongs to reaches that unit's class member <paramref name="csMember"/> —
@@ -86,18 +84,17 @@ public sealed class StorageTierSlice
     public bool HasStaticMembers =>
         _staticRootFields.Count > 0 || _staticBasedBridgeAddrs.Count > 0 || _staticAddressableCells.Count > 0 || _staticIndexCells.Count > 0;
 
-    /// <summary>The per-instance cell backings the emitter renders for ADDRESS-OF-taken records:
-    /// <c>private readonly StorageCell {CellField} = «ImageInitializer.NewCell(Canonical, Width)»;</c> +
-    /// <c>private ref string {Backing} =&gt; ref {CellField}.Ref;</c>. The seed honors the record's VALUE clauses exactly like
+    /// <summary>The per-instance cells the emitter renders for ADDRESS-OF-taken records:
+    /// <c>private readonly StorageCell {CellField} = «ImageInitializer.NewCell(Canonical, Width)»;</c>. The seed honors the record's VALUE clauses exactly like
     /// the Tier-B stored-backing initializer (the emitter composes both through the ONE <c>ImageInitializer.AreaImage</c> — the
     /// based_pointer first-run lesson: a default image loses VALUE).</summary>
-    public IReadOnlyList<(string Backing, string CellField, DataItem Canonical, int Width)> AddressableBackings => _addressableBackings;
+    public IReadOnlyList<(string CellField, DataItem Canonical, int Width)> AddressableBackings => _addressableBackings;
 
     /// <summary>The BASED bridges the emitter renders: the implicit data-address pointer field
     /// (<c>private ManagedPointer {AddrField} = ManagedPointer.Null;</c> — initially NULL, §2023:13.18.5.4 GR2) + the deref bridge
-    /// (<c>private ref string {Backing} =&gt; ref CobolPtr.Deref({AddrField}, {Width}).Ref;</c> — GR3/GR4 loud at every
+    /// (<c>private StorageCell {CellProp} =&gt; CobolPtr.Deref({AddrField}, {Width});</c> — GR3/GR4 loud at every
     /// reference).</summary>
-    public IReadOnlyList<(string Backing, string CellProp, string AddrField, int Width)> BasedBridges => _basedBridges;
+    public IReadOnlyList<(string CellProp, string AddrField, int Width)> BasedBridges => _basedBridges;
 
     /// <summary>ADDRESS-OF-forced classes → their cell FIELD name (the emitter's <c>ManagedPointer.At({cell}, {offset})</c>
     /// source; bind-time validation checks membership).</summary>
@@ -109,8 +106,8 @@ public sealed class StorageTierSlice
     internal void AddStaticIndexCell(string csMember) => _staticIndexCells.Add(csMember);
 
     /// <summary>Record a BASED bridge the emitter renders.</summary>
-    internal void AddBasedBridge(string backing, string cellProp, string addrField, int width) =>
-        _basedBridges.Add((backing, cellProp, addrField, width));
+    internal void AddBasedBridge(string cellProp, string addrField, int width) =>
+        _basedBridges.Add((cellProp, addrField, width));
 
     /// <summary>Record a forced class's per-instance cell. ⛔ THE CLASS NAMES ITS OWN CELL: the field is
     /// <see cref="RedefinesClass.BackingCellClrName"/>, the ONE name every cell surface uses and
@@ -129,6 +126,6 @@ public sealed class StorageTierSlice
     {
         string cell = cls.BackingCellClrName;
         _addressableCellOf[cls] = cell;
-        _addressableBackings.Add((cls.BackingClrName, cell, cls.Canonical, cls.Width));
+        _addressableBackings.Add((cell, cls.Canonical, cls.Width));
     }
 }

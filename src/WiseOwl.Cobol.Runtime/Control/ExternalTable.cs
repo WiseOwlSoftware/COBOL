@@ -34,19 +34,10 @@ public sealed class ExternalTable
     /// <summary>Every external description of the class half <paramref name="describer"/> is registered.</summary>
     internal void NoteDescribed(string describer) => _describedHalves.Add(describer);
 
-    /// <summary>The run-unit cell for <paramref name="name"/>, created with <paramref name="initialImage"/> on
-    /// first reference (ISO §2023:14.6.2.3.2 — external data takes its initial state once per run unit). The cell
+    /// <summary>The run-unit cell for <paramref name="name"/>, created by <paramref name="create"/> on
+    /// first reference and never again (ISO §2023:14.6.2.3.2 — external data takes its initial state once per run unit). The cell
     /// is the ONE shared-storage shape (<see cref="StorageCell"/>), so ADDRESS OF an EXTERNAL item needs no
     /// special case.</summary>
-    public StorageCell Cell(string name, string initialImage)
-    {
-        if (!_cells.TryGetValue(name, out var h)) _cells[name] = h = new StorageCell { Ref = initialImage };
-        return h;
-    }
-
-    /// <summary>The same cell, created by <paramref name="create"/> when the run unit first names it — the form a
-    /// cell with a SEEDED dynamic-length half needs, since its seed must run once, at creation,
-    /// and never again on a later describer's access.</summary>
     public StorageCell Cell(string name, Func<StorageCell> create)
     {
         if (!_cells.TryGetValue(name, out var h)) _cells[name] = h = create();
