@@ -51,7 +51,11 @@ public sealed partial class StatementBinder
                 var evaluated = Evaluated(positions, steps, temporaries);
                 pending.Occurrence.Rebind(pending.Occurrence.ReadByProcedurePhase && global.Contains(pending.Occurrence) ? ByMember(evaluated) : evaluated);
             }
-            else if (failure.Outcome == RefOutcome.Deferred) data.ReportClauseSubscriptNeedsTemporary(pending.Face, pending.Written);
+            else
+            {
+                if (failure.Outcome == RefOutcome.Deferred) data.ReportClauseSubscriptNeedsTemporary(pending.Face, pending.Written);
+                pending.Occurrence.Recover();
+            }
             if (pending.Occurrence is not { IsPending: false, Evaluates: true }) continue;
             if (pending.Table is { } table) MarkEvaluatedOdo(table);
             // a GENERATE or TERMINATE of the report runs the steps (ReportWriterBinder.Presenting)
