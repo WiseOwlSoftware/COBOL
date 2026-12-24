@@ -23,7 +23,8 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// and validator, and the generator's audit (<c>generate.py --check</c>, a gate audit) validates every one of them, so
 /// this class reads only the fields the in-process runner needs, from files already proved well formed: how a
 /// WiseOwl diagnostic names its line (the adapter's <c>diagnostic</c>, a Python pattern whose one Python-only form,
-/// <c>(?P&lt;name&gt;</c>, is .NET's <c>(?&lt;name&gt;</c>) and what the profile claims.
+/// <c>(?P&lt;name&gt;</c>, is .NET's <c>(?&lt;name&gt;</c>), which exit statuses say how a run unit ended (its
+/// <c>termination</c>) and what the profile claims.
 /// <c>BothRunnersVerdictDriftTests</c> holds the two runners' verdicts equal, which is what keeps this reading
 /// and <c>run.py</c>'s the same.</para>
 /// </remarks>
@@ -35,7 +36,7 @@ internal static class ConformanceSuite
     /// <summary>The compiler-neutral runner, <c>harness/run.py</c>.</summary>
     internal static string Harness { get; } = TestRepo.At("conformance-suite", "harness", "run.py");
 
-    private static readonly Lazy<(SuiteProfile Profile, Regex Diagnostic)> s_compiler =
+    private static readonly Lazy<(SuiteProfile Profile, Regex Diagnostic, IReadOnlyDictionary<int, string> Terminations)> s_compiler =
         new(LoadCompiler, LazyThreadSafetyMode.ExecutionAndPublication);
 
     /// <summary>The WiseOwl profile.</summary>
@@ -44,7 +45,11 @@ internal static class ConformanceSuite
     /// <summary>A WiseOwl diagnostic as its adapter reads one: a <c>line</c> group, and a <c>file</c> group.</summary>
     internal static Regex Diagnostic => s_compiler.Value.Diagnostic;
 
-    private static (SuiteProfile, Regex) LoadCompiler()
+    /// <summary>How a run unit that ended with <paramref name="exit"/> tells the operating system it ended, <c>normal</c> or
+    /// <c>error</c>, as the adapter's <c>termination</c> reads an exit status; null for a status that indicates neither.</summary>
+    internal static string? Terminated(int exit) => s_compiler.Value.Terminations.GetValueOrDefault(exit);
+
+    private static (SuiteProfile, Regex, IReadOnlyDictionary<int, string>) LoadCompiler()
     {
         using var adapter = JsonDocument.Parse(File.ReadAllText(Path.Combine(SuiteManifest.Root, "adapters", Compiler + ".json")));
         string profileName = adapter.RootElement.GetProperty("profile").GetString()!;
@@ -54,7 +59,10 @@ internal static class ConformanceSuite
                 $"adapters/{Compiler}.json's diagnostic uses a Python back-reference (?P=…), which this reader does not translate");
         var diagnostic = new Regex(pattern.Replace("(?P<", "(?<", StringComparison.Ordinal), RegexOptions.CultureInvariant);
 
-        return (SuiteProfile.Read(profileName), diagnostic);
+        var terminations = adapter.RootElement.GetProperty("termination").EnumerateObject()
+            .SelectMany(how => how.Value.EnumerateArray().Select(status => (Status: status.GetInt32(), how.Name)))
+            .ToDictionary(t => t.Status, t => t.Name);
+        return (SuiteProfile.Read(profileName), diagnostic, terminations);
     }
 }
 
