@@ -4,6 +4,7 @@
  "display": "the word PADDING as a user-defined word",
  "diagnosticCode": "COBOL0901",
  "citation": "§2023:8.9: reserved at COBOL-85 and COBOL-2002, a user-defined word from COBOL-2014 (PADDING is not in the §2023:8.9 reserved-word list)",
+ "citation2014": "§2014:8.9: reserved at COBOL-85 and COBOL-2002, a user-defined word from COBOL-2014 (§2014:E.2 item 19)",
  "introducedIn": 2014,
  "removedIn": null,
  "expectDiagnostic": "COBOL0901",

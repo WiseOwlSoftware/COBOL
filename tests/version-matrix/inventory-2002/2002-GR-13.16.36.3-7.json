@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.16.36.3-7",
  "rule-digest": "e4c90edcd917",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PlaceBuilder.cs#WindowScopeOf; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolTable.cs#Displacement",
- "test-ref": "conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb5605-fd-second-record-odo-bound-2002; conformance:cases/13.18.38-OCCURS/pb7998_search_odo_bound; conformance:cases/7.2.19@2002-TURN-DIRECTIVE/pb8294-checking-of-a-clause-subscript-2002",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PlaceBuilder.cs#WindowScopeOf; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolTable.cs#Displacement; src/WiseOwl.Cobol.Compiler/Binding/Bound/ItemIdentification.cs#TestsBounds; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs#ReceivingTest",
+ "test-ref": "conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb5605-fd-second-record-odo-bound-2002; conformance:cases/13.18.38-OCCURS/pb7998_search_odo_bound; conformance:cases/7.2.19@2002-TURN-DIRECTIVE/pb8294-checking-of-a-clause-subscript-2002; conformance:cases/13.18.38-OCCURS/pb9173_receiving_group_count_out_of_bounds",
  "notes": "retired-witness: src/WiseOwl.Cobol.Runtime/Values/Tables/CobolTable.cs#Subscript (the method is renamed Displacement, which the row names now)"
 }

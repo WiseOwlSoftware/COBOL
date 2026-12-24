@@ -4,6 +4,7 @@
  "display": "the EXIT PARAGRAPH statement",
  "diagnosticCode": "COBOL0900",
  "citation": "§2002:14.8.13; §2002:14.8.13.3 GR11; §2002:F.2 item 49; §2014:14.9.13.3 GR11; §2023:14.9.14.3 SR10; §2023:14.9.14.4 GR6",
+ "citation2002": "§2002:14.8.13; §2002:14.8.13.3 GR11; §2002:F.2 item 49",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

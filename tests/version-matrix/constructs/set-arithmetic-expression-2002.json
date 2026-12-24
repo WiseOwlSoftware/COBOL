@@ -4,6 +4,8 @@
  "display": "a SET index sending operand that is an arithmetic expression, a non-integer, or a zero or negative integer",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:14.9.39.2 Formats 1 and 2; ISO/IEC 1989:2002 14.8.35.1 and Annex F.2 item 121; §1985:VI.6.23.2; §1985:VI.6.23.3 SR2, SR3 and SR4",
+ "rule1985": "§1985:VI.6.23.2; §1985:VI.6.23.3 SR2, SR3 and SR4",
+ "citation2002": "ISO §2002:14.8.35.1",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

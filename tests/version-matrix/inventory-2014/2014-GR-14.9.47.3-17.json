@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#ReleaseRecord",
  "test-ref": "conformance:cases/14.8.47@2002-WRITE-STATEMENT/g2_write_sequential_successor; conformance:cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/l1_open_extend_position",
- "notes": "Read order equals WRITE order and records added by EXTEND follow; a reordering changes the listing. Widen g2_write_sequential_successor."
+ "notes": "Read order equals WRITE order and records added by EXTEND follow; a reordering changes the listing."
 }

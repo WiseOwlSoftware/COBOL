@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckOpenSharingAllOther; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#BindIoControl",
  "test-ref": "conformance:cases/14.8.26@2002-OPEN-STATEMENT/g2002_open_sharing_all_clause_no_lock_refused; conformance:cases/14.8.26@2002-OPEN-STATEMENT/g2002_open_sharing_all_phrase_no_lock_refused; conformance:cases/14.8.26@2002-OPEN-STATEMENT/g2002_open_sharing_all_lock_mode",
- "notes": "ALL in the SHARING clause with the phrase omitted, and ALL on OPEN, each refused without LOCK MODE (COBOL5994); with LOCK MODE accepted; a non-ALL phrase over an ALL clause without LOCK MODE accepted (line C=00). Widen all three to 2014."
+ "notes": "ALL in the SHARING clause with the phrase omitted, and ALL on OPEN, each refused without LOCK MODE (COBOL5994); with LOCK MODE accepted; a non-ALL phrase over an ALL clause without LOCK MODE accepted (line C=00)."
 }

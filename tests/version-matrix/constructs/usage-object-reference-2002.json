@@ -5,6 +5,7 @@
  "display": "USAGE OBJECT REFERENCE",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:13.18.60.3 SR15; §2023:13.18.60.4 / §2023:8.5.2.14 (OO)",
+ "citation2002": "ISO §2002:13.16.58.2 SR14; §2002:13.16.58.3; §2002:8.5.2.11",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

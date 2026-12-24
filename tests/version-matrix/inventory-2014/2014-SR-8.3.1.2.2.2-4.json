@@ -3,6 +3,6 @@
  "rule-digest": "b931cb225740",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Common/NumericLiteral.cs#NumericLiteral.CheckFloatingPointForm",
- "test-ref": "conformance:cases/8.3.1.2.2@2014-Numeric-literals/2014-SR-8_3_1_2_2_2-4; conformance:cases/8.3.1.2.2@2002-Numeric-literals/2002-SR-8_3_1_2_2_2-4-2; conformance:cases/8.3.1.2.2@2014-Numeric-literals/2014-SR-8_3_1_2_2_2-4-2",
+ "test-ref": "conformance:cases/8.3.1.2.2@2014-Numeric-literals/2014-SR-8_3_1_2_2_2-4; conformance:cases/8.3.1.2.2@2002-Numeric-literals/2002-SR-8_3_1_2_2_2-4-2; conformance:cases/8.3.1.2.2@2014-Numeric-literals/2014-SR-8_3_1_2_2_2-4-2; conformance:cases/8.3.3.3.3-Floating-point-numeric-literals/pb9185-negative-zero-literal-in-compute; conformance:cases/8.3.3.3.3-Floating-point-numeric-literals/pb9185-negative-zero-literal-in-compute-operand; conformance:cases/8.3.3.3.3-Floating-point-numeric-literals/pb9185-negative-zero-literal-in-relation-in-parentheses; conformance:cases/8.3.3.3.3-Floating-point-numeric-literals/pb9185-negative-zero-literal-in-perform-varying-from; conformance:cases/8.3.3.3.3-Floating-point-numeric-literals/pb9185_signed_floating_literals_in_expressions",
  "notes": "§2014:8.3.1.2.2.2. A zero significand takes a zero exponent (2002-SR-8_3_1_2_2_2-4-2 refused; -4 accepted) and neither significand nor exponent has a negative sign: -0.0E0 and 0.0E-0 are the placed refusals (COBOL1661)."
 }

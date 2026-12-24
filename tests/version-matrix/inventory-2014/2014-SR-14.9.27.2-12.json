@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformBinder.cs#PerformBinder.BindPerform; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#ProcedureTableBuilder.ResolveProcedureOperand",
  "test-ref": "conformance:cases/14.8.27@2002-PERFORM-STATEMENT/2002-SR-14_8_27_2-12; conformance:cases/14.9.28-PERFORM/pb390-perform-unknown-procedure-name-2; conformance:cases/14.9.28-PERFORM/pb440_perform_range_composition",
- "notes": "Arms: same source element (2002-SR-12: the containing program's paragraph refused COBOL1639); a name nothing declares (pb390 name-2); a paragraph or a section accepted (pb440 composition: PA THRU PC, EMPTY-SEC THRU TAIL-SEC). Widen 2002-SR-14_8_27_2-12 to 2014."
+ "notes": "Arms: same source element (2002-SR-12: the containing program's paragraph refused COBOL1639); a name nothing declares (pb390 name-2); a paragraph or a section accepted (pb440 composition: PA THRU PC, EMPTY-SEC THRU TAIL-SEC)."
 }

@@ -1605,7 +1605,8 @@ field/fixed-OCCURS tail is appended after it (`{tbl}.RefSending(i).Field`). A se
 capacity") and a receiving occurrence below one set EC-BOUND-SUBSCRIPT exactly as `CobolTable.At` does, then continue
 through the benign scratch slot with checking off. A FIXED OCCURS DEPENDING level's
 `FixedTableSegment` likewise carries §2023:13.18.38.4 GR7's reference-time bound check (`OdoReferenceCheck` →
-`CobolTable.At(path, index, count, min, max)`) when the compilation group can enable EC-BOUND-ODO. → `dyn_implicit_grow`/`dyn_initialized`; (4) SEARCH/SEARCH ALL over
+`CobolTable.At(path, index, count, min, max)`) when the compilation group can enable EC-BOUND-ODO. A group above the table is tested by the read of its
+count, and where it receives with data-name-1 inside it, a store that reads no count, by `OdoGroupPlace.TestedWhenReceived` (D-ODO-RECEIVING). → `dyn_implicit_grow`/`dyn_initialized`; (4) SEARCH/SEARCH ALL over
 current capacity + INITIALIZE. SEARCH: the table guard accepts `IsTable` (dynamic too), `OdoModel.SearchBound` gains a
 dynamic branch returning `{tablePath}.Capacity` (a run-time bound, threaded via `BoundSearch.DependCount`), and
 `BoundSearch.DynTable` carries the table path so `EmitSearch` brackets the scan in

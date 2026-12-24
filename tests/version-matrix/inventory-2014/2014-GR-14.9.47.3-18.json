@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#CountRecords",
  "test-ref": "conformance:cases/14.8.47@2002-WRITE-STATEMENT/g2_write_sequential_successor; conformance:cases/14.9.51-WRITE/pb713_shared_extend_open_2002",
- "notes": "OPEN EXTEND appends at the end and the first new record is the successor of the last one; a truncating or overwriting EXTEND changes the listing. Widen both cases."
+ "notes": "OPEN EXTEND appends at the end and the first new record is the successor of the last one; a truncating or overwriting EXTEND changes the listing."
 }

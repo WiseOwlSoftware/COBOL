@@ -5,6 +5,8 @@
  "display": "an empty function argument list '( )'",
  "diagnosticCode": "COBOL0900",
  "citation": "§1985:IV.4.2.1 SR4 (parentheses delimit \"a list of function arguments\"), §1985:IV.4.3.8.3.2 and §1985:IV.2.1.4; ISO/IEC 1989:2002 8.4.2.2.1, its 8.4.2.2.2 SR4 NOTE and Annex F.1 item 20; ISO §2023:8.4.3.2.2 (2023 text)",
+ "rule1985": "§1985:IV.4.2.1 SR4 (parentheses delimit \"a list of function arguments\"), §1985:IV.4.3.8.3.2 and §1985:IV.2.1.4",
+ "citation2002": "§2002:8.4.2.2.1",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

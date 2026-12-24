@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render; src/WiseOwl.Cobol.Frontend/Parsing/DirectiveExpressionFragment.cs#DirectiveExpressionFragment.Parse",
  "test-ref": "conformance:cases/7.3.16-IF/l1c13-if-directive-text1-same-line; conformance:cases/7.3.16-IF/SR-7_3_16_3-2",
- "notes": "§2014:7.3.14.2 SR2: text-1 on the >>IF line is refused (text1-same-line would otherwise compile and print A); text-1 on the next line is accepted. Widen SR-7_3_16_3-2 to 2014."
+ "notes": "§2014:7.3.14.2 SR2: text-1 on the >>IF line is refused (text1-same-line would otherwise compile and print A); text-1 on the next line is accepted."
 }

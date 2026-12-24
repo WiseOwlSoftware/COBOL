@@ -4,6 +4,8 @@
  "display": "a USE STANDARD EXCEPTION/ERROR statement without the word AFTER",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:14.9.49.2; §1985:VII.4.6.2 underlines AFTER; §2002:14.8.45.1 Format 1 does not",
+ "rule1985": "§1985:VII.4.6.2 underlines AFTER",
+ "citation2002": "ISO §2002:14.8.45.1",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

@@ -4,6 +4,7 @@
  "display": "ARITHMETIC IS STANDARD",
  "diagnosticCode": "COBOL0807",
  "citation": "§2002:11.8.4.2 GR2; §2002:F.1 item 6; §2002:F.2 item 4; §2014:11.9.4.2 GR2; §2014:F.2 item 2; §2023:E.2 item 21; §2023:11.9.5; §2023:11.9.5.2 GR3",
+ "citation2002": "§2002:11.8.4.2 GR2; §2002:F.1 item 6; §2002:F.2 item 4",
  "citation2014": "§2002:11.8.4.2 GR2; §2002:F.1 item 6; §2002:F.2 item 4; §2014:11.9.4.2 GR2; §2014:F.2 item 2; removed in COBOL-2023 (§2023:E.2 item 21)",
  "introducedIn": 2002,
  "removedIn": 2023,

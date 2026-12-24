@@ -5,6 +5,7 @@
  "display": "PROCEDURE DIVISION RAISING",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:14.2.2 (RAISING phrase, introduced 2002)",
+ "citation2002": "ISO §2002:14.1.2",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

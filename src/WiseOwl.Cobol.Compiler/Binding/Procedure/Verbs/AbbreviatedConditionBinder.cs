@@ -51,13 +51,13 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, StatementBin
     /// returning its activation count would activate it once per object and could select WHEN OTHER, a branch no single subject
     /// value selects.
     /// <para><paramref name="Value"/> is the subject's assigned value (its intermediate result item when the
-    /// statement reads it more than once) and serves the relation and sign shapes. <paramref name="Content"/>
-    /// serves the CLASS shape, which tests CHARACTER CONTENT (§2023:8.8.4.4): a data item is read from the temporary that
-    /// holds its content, or in place where its value is held under another description; a computed subject is read from
-    /// its one materialization. <paramref name="Node"/> remains only for the
+    /// statement reads it more than once) and serves the three shapes alike. The CLASS shape tests CHARACTER CONTENT
+    /// (§2023:8.8.4.4), which that item holds as the subject held it at the beginning of the statement
+    /// (<c>SendingValueTemp.HoldSubject</c>). ⛔ NEVER THE SUBJECT IN PLACE: a function an earlier object activates can change
+    /// it, and the class condition and the relations of one statement would answer for two contents. <paramref name="Node"/> remains only for the
     /// syntactic facts a bound operand does not carry (§2023:8.8.4.7 Format 2's "bare standard floating-point
     /// data-name") and for the SR1 diagnostic path of a sign test on a non-numeric subject.</para></summary>
-    public readonly record struct PartialSubjectOperand(Core.ValueOperandContext? Node, BoundOperand Value, BoundOperand Content);
+    public readonly record struct PartialSubjectOperand(Core.ValueOperandContext? Node, BoundOperand Value);
 
     /// <summary>⛔ A partial-expression's OWN OPERANDS, bound with no selection subject — the half of the object that
     /// stays the program's own when Table 15 (§2023:14.9.13.3 SR10) has refused its PAIR, and that a surplus object of an
@@ -257,7 +257,7 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, StatementBin
         carry.PartialSubject = null;   // SR5 elides the LEFTMOST portion only
         bool not = pc.NOT() is not null;
         if (subject is not { } subj) return BoundFailure.Refused<BoundConditionError>(ctx.Edition, "partial-expression with no selection subject");
-        if (pc.classConditionName() is { } cls) return cond.Class.BindClassConditionOn(cls, not, () => subj.Content, carry);
+        if (pc.classConditionName() is { } cls) return cond.Class.BindClassConditionOn(cls, not, () => subj.Value, carry);
         if (pc.POSITIVE() is not null || pc.NEGATIVE() is not null || pc.ZERO() is not null)
         {
             char kind = pc.POSITIVE() is not null ? 'P' : pc.NEGATIVE() is not null ? 'N' : 'Z';

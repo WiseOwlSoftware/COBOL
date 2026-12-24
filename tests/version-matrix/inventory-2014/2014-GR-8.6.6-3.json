@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/UdfBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs; src/WiseOwl.Cobol.Lowering/Verbs/CallArgumentNodes.cs#ArgCarrier",
  "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_6-3; conformance:cases/8.4.3.2-Function-identifier/pb1418_function_argument_manner; conformance:cases/8.4.3.2-Function-identifier/pb757_invoke_omitted",
- "notes": "§2014:8.6.6 item 3. Arms: CALL with a different name (2002 case, BBBBB visible in the caller); function (pb1418 R=42 X=42: formal L-X reads the change made through the external to argument WX); INVOKE (pb757 W4=WXYZ through formal LK-U). A by-content copy would change each line. Widen the 2002 case to 2014."
+ "notes": "§2014:8.6.6 item 3. Arms: CALL with a different name (2002 case, BBBBB visible in the caller); function (pb1418 R=42 X=42: formal L-X reads the change made through the external to argument WX); INVOKE (pb757 W4=WXYZ through formal LK-U). A by-content copy would change each line."
 }

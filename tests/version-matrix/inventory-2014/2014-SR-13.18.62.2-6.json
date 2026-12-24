@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenStatusTarget",
  "test-ref": "conformance:cases/13.18.62@2014-VALIDATE-STATUS-clause/2014-SR-13_18_62_2-6; conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-index-class; conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-SR-13_16_60_2-5; conformance:cases/13.18.62@2014-VALIDATE-STATUS-clause/2014-SR-13_18_62_2-6-2; conformance:cases/13.18.62-VALIDATE-STATUS/validate-status-for-pointer-item; conformance:cases/13.18.62-VALIDATE-STATUS/validate-status-for-program-pointer-item; conformance:cases/13.18.62-VALIDATE-STATUS/validate-status-for-object-item",
- "notes": "§2014:13.18.62.2 SR6. identifier-2 of class index refused: pb5577-validate-status-index-class. Classes object and pointer: the two placed refusals. Accepted side: 2002-SR-13_16_60_2-5 (to widen) and the controls."
+ "notes": "§2014:13.18.62.2 SR6. identifier-2 of class index refused: pb5577-validate-status-index-class. Classes object and pointer: the two placed refusals. Accepted side: 2002-SR-13_16_60_2-5 and the controls."
 }

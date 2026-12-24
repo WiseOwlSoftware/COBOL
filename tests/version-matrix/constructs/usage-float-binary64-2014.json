@@ -5,6 +5,7 @@
  "display": "USAGE FLOAT-BINARY-64",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:13.18.60.4 GR15 (USAGE clause; ISO/IEC 60559:2020 binary64)",
+ "citation2014": "ISO §2014:13.18.60.3 GR14 (USAGE clause; ISO/IEC/IEEE 60559:2011 binary64)",
  "introducedIn": 2014,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

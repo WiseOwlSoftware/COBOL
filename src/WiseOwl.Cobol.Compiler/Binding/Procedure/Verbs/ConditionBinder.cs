@@ -43,7 +43,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
 
     private ClassConditionBinder? _class;
     /// <summary>The class condition, its operand screen and a user-defined class-name (ISO §2023:8.8.4.3).</summary>
-    internal ClassConditionBinder Class => _class ??= new ClassConditionBinder(ctx);
+    internal ClassConditionBinder Class => _class ??= new ClassConditionBinder(ctx, Relation);
 
     private RelationConditionBinder? _relation;
     /// <summary>The relation condition and THE one BoundRelational checkpoint (ISO §2023:8.8.4.2).</summary>
@@ -186,7 +186,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         {
             carry.PartialSubject = null;
             carry.Reset();
-            return Class.BindUserWordClassCondition(classWord, not: false, () => ps.Content);
+            return Class.BindUserWordClassCondition(classWord, not: false, () => ps.Value);
         }
         if (BareOperandAsCondition(vo) is { } sole)
         {
@@ -227,8 +227,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         // temporary unsigned integer data item of class and category numeric" (§2023:8.4.3.14.4 GR1; §2023:8.4.3.15.4 GR1), which
         // §2023:8.8.4.2.1's list of the simple conditions does not contain. It resolves to no data item (the register is not in
         // the symbol table), so without its own arm it would fall to the undefined-word arm below and compile with only COBOL1756,
-        // aborting the run unit, where the numeric data item `IF W` is refused. The register arm comes FIRST: its cobolWord() is the
-        // QUALIFIER (`LINAGE-COUNTER OF F` gives F), which the alias, class-name and mnemonic tests below must not read.
+        // aborting the run unit, where the numeric data item `IF W` is refused.
         if (dref is { } reg && reg.Register() != SpecialRegister.None)
             what = $"the special register {WrittenSource.Of(reg)}, an unsigned integer data item of class and category numeric";
         else if (dref is { } ad && ad.dataReferenceSuffix().Length == 0 && host.Expr.LiteralAliasOf(ad) is { } alias)
@@ -395,7 +394,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     public Core.CobolWordContext? BareClassWord(Core.ValueOperandContext? vo) =>
         vo?.arithmeticExpression() is { } expr && SoleOperand.DataRef(expr) is { } dref && dref.dataReferenceSuffix().Length == 0
             && ReferenceResolver.WrittenWordOf(dref) is { } word && ctx.Data.SpecialNames.IsClassConditionWord(word) && !ctx.Refs.DescribesOwnItem(dref)
-            ? dref.cobolWord() : null;   // WrittenWordOf: a counter register's cobolWord() is its QUALIFIER
+            ? dref.cobolWord() : null;
 
     /// <summary>§2023:14.9.13.3 SR5 over a selection object the grammar parsed as a whole <c>condition</c>: the
     /// class-name / alphabet-name its LEFTMOST simple condition is written as, bare, or null. <c>WHEN MY-CLASS AND

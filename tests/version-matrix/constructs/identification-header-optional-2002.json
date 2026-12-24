@@ -5,6 +5,7 @@
  "display": "a source unit without the IDENTIFICATION DIVISION header",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:11.2.1 (Identification division structure: `[ IDENTIFICATION DIVISION. ]`) — COBOL-2002 made the header optional",
+ "citation2002": "ISO §2002:11.1.1",
  "rule1985": "§1985:VI.3.1 (the Identification Division is required)",
  "introducedIn": 2002,
  "removedIn": null,

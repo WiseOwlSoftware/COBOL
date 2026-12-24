@@ -4,6 +4,7 @@
  "display": "the DYNAMIC LENGTH STRUCTURE clause",
  "diagnosticCode": "COBOL0900",
  "citation": "§2002:12.2.6; §2014:12.3.6.1; §2014:12.3.6.3 GR18; §2014:E.3 item 8; §2023:12.3.7.2; §2023:12.3.7.3 SR32; §2023:12.3.7.4 GR18; §2023:12.3.7.4 GR19; §2023:13.18.19.3 SR2",
+ "citation2014": "ISO §2014:12.3.6.1; §2014:12.3.6.3 GR18; §2014:E.3 item 8",
  "introducedIn": 2014,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

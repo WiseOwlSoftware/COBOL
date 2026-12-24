@@ -107,6 +107,10 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (kind == StoreKind.WriteInPart && op.Get is null)
                 pre.Add(new BoundMove(new BoundFigurative(tempPlace.Item is { Pic.Category: PicCategory.Numeric } ? 'Z' : 'S'),
                     [tempPlace]));
+            // A temporary no GET fills has no count of its own (§2023:8.4.3.9.4 GR2): the statement stores into the whole table area.
+            if (!needGet && OdoModel.ArrivingCount(op.Temp) is { } count && ctx.Refs.Places.ResolveItem(count) is { } countPlace)
+                pre.Add(new BoundMove(new BoundNumericLiteral(RecordLayout.Occurrences(DataItem.OdoTableBeneath(op.Temp)!).ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                    [countPlace]));
             if (needSet)
             {
                 if (op.Set is null)
@@ -175,7 +179,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         var receiver = identification.IdentifyOptional(inv.Receiver);
         var args = inv.Args?.Select(a => a.Source is { } src
             ? a with { Source = a.WriteBack ? identification.IdentifyShared(src) : identification.Identify(src) } : a).ToList();
-        var returning = identification.IdentifyOptional(inv.Returning);
+        var returning = identification.IdentifyResult(inv.Returning);
         return inv with { Receiver = receiver, Args = args, Returning = returning };
     }
 
@@ -2164,7 +2168,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // ⛔ NAME THE RECEIVERS: `targetRefs` is in hand, and a message
             // opening `SET … TO SUPER` would be transliterated by the diagnostic renderer to `SET . TO SUPER`.
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ObjectReferenceAssignmentNotConforming,
-                $"SET {SetFormatSelection.Written(targetRefs)} TO SUPER: SUPER shall not be the sending operand "
+                $"SET {SetFormatSelection.Written(targetRefs)} TO {senderText}: SUPER shall not be the sending operand "
                 + $"of an object-reference SET ({EditionInfo.Designated(OoConformance.SetRules(ctx.Edition.Edition))} SR9)");
         }
         var targets = new List<Place>(targetRefs.Count);
@@ -2300,8 +2304,10 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     ScreenObjectRefAssignment(spic, targets[i].Item.Pic!, $"SET '{WrittenSource.Of(written[i])}' TO '{senderName}'");
                 src = sp;
             }
-            // SR13's class-name-1 sender is a source reference and takes the §2023:8.4.6.4 scope.
-            else if (senderRef?.cobolWord() is { } sword && sword.GetText() is { } sname
+            // SR13's class-name-1 sender is a source reference and takes the §2023:8.4.6.4 scope. It is a name alone: a
+            // qualified or subscripted one is a reference to something else, which the arm below reads.
+            else if (senderRef is { } nameRef && nameRef.dataReferenceSuffix().Length == 0
+                     && nameRef.cobolWord() is { } sword && sword.GetText() is { } sname
                      && (host.OoClasses?.Names.Lookup(senderRef, sword, OoNameWant.Class) ?? default) is var named
                      && (named.Class is not null || named.IsFormal))
             {
@@ -2351,6 +2357,11 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             }
             else
             {
+                // A property, a view or a qualified name that references nothing breaks the rule of its own identifier format,
+                // which its resolver reports.
+                if (senderRef is not null && sniff is null && senderRef.dataReferenceSuffix().Length > 0
+                    && host.Expr.ResolveSending(senderRef).PlaceOrReported(ctx.Edition) is null)
+                    return BoundRejected.Reported(ctx.Edition);
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ObjectReferenceAssignmentNotConforming,
                     // NAME THE RECEIVERS: the renderer transliterates U+2026, so this read
                     // `SET . TO 'WX'` — a statement nobody wrote — and the receivers are in hand.

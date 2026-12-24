@@ -653,7 +653,9 @@ arms comparing a null intermediate. An address-identifier is never materialized:
 unique item CREATED at the reference (§2023:8.4.3.11.4 GR1), with no storage an earlier store could change.
 
 A subject that is a data item is held as its CONTENT, by the pre-op `BoundHoldContent` (`SendingValueTemp.HoldSubject`): the copy reads no value, so a class condition on
-the subject raises nothing (§2023:14.9.13.3 SR8, §2023:14.6.13.2 GR1 to GR3). Where GR3a assigns the subject its value, because an object other than a partial expression
+the subject raises nothing (§2023:14.9.13.3 SR8, §2023:14.6.13.2 GR1 to GR3). Whether content can be invalid is asked of the
+operand as it is referenced, so part of a boolean item is held the same way. The class conditions, relations and sign conditions of the statement all read the held item, never the
+subject in place, which a function in an earlier WHEN phrase can change; the rules for the operand of a class condition are asked of the operand as written. Where GR3a assigns the subject its value, because an object other than a partial expression
 uses it or none does, a `BoundHoldValue` of the held content follows, and content that is not valid raises there. A numeric-edited operand is held by the same copy wherever
 an operand is held, because a MOVE between numeric-edited items de-edits (§2023:14.9.25.4 GR5).
 

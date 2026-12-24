@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#ReleaseRecord; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#TakeFileLock; src/WiseOwl.Cobol.Runtime/IO/Sharing/FileLockPosture.cs#AdmitsAnotherRunUnit",
  "test-ref": "conformance:cases/14.9.51-WRITE/pb1587_write_released_to_input_reader; conformance:cases/14.9.51-WRITE/pb1587_write_released_keyed_organizations; conformance:cases/14.9.51-WRITE/pb739_shared_extend_write_2002",
- "notes": "A successful WRITE releases the record to the operating environment: another connector reads it before the writer closes. The NOTE is informative. Widen pb739_shared_extend_write_2002."
+ "notes": "A successful WRITE releases the record to the operating environment: another connector reads it before the writer closes. The NOTE is informative."
 }

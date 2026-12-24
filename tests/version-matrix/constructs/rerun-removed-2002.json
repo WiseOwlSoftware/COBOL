@@ -4,6 +4,8 @@
  "display": "the RERUN clause (I-O-CONTROL)",
  "diagnosticCode": "COBOL0902",
  "citation": "an obsolete COBOL-85 checkpoint clause that ISO/IEC 1989:2002 deleted (RERUN is not in the §2023:8.9 reserved-word list); at 85 the integer-1 RECORDS form records rerun information and the other forms have no effect (§1985:VII.2.12.4 GR2); obsolete element (§1985:p.XVII-83 (obsolete list item 5))",
+ "citation2014": "an obsolete COBOL-85 checkpoint clause that ISO/IEC 1989:2002 deleted (RERUN is not in the §2014:8.9 reserved-word list); at 85 the integer-1 RECORDS form records rerun information and the other forms have no effect (§1985:VII.2.12.4 GR2); obsolete element (§1985:p.XVII-83 (obsolete list item 5))",
+ "citation2002": "an obsolete COBOL-85 checkpoint clause that ISO/IEC 1989:2002 deleted (RERUN is not in the §2002:8.9 reserved-word list); at 85 the integer-1 RECORDS form records rerun information and the other forms have no effect (§1985:VII.2.12.4 GR2); obsolete element (§1985:p.XVII-83 (obsolete list item 5))",
  "introducedIn": 85,
  "removedIn": 2002,
  "obsoleteIn": 85,

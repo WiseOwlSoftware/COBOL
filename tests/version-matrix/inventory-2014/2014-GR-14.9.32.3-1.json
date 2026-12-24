@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#ReturnStatement",
  "test-ref": "conformance:cases/14.9.32@2014-RETURN-statement/2014-GR-14_9_32_3-1; conformance:cases/14.9.32-RELEASE/pb349_sort_merge_flow_ec; conformance:wiseowl/cases/14.9.40-SORT/pb1571_sort_merge_active_vs_flow",
- "notes": "§2014:14.9.32.3 GR1. RETURN outside an input or output procedure of a SORT or MERGE that references file-name-1 raises EC-SORT-MERGE-RETURN. Arms: another file's RETURN inside a SORT output procedure raises, and inside a MERGE output procedure does not: this case; outside any SORT: pb349_sort_merge_flow_ec; input procedure: pb1571_sort_merge_active_vs_flow."
+ "notes": "§2014:14.9.32.3 GR1. A RETURN executed at any time other than in the output procedure of a SORT or MERGE that references file-name-1 sets EC-FLOW-RETURN to exist. Arms: another file's RETURN inside a SORT output procedure raises, and inside a MERGE output procedure does not: this case; outside any SORT: pb349_sort_merge_flow_ec; input procedure: pb1571_sort_merge_active_vs_flow."
 }

@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.YearToYyyyAt; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.YearToYyyy",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_81-p1; conformance:cases/15.100-YEAR-TO-YYYY-function/RV-15_100_4-1; conformance:cases/15.100.3-Arguments-rule/l1_year_to_yyyy_defaults_and_sum_window",
- "notes": "Arms: two-digit year to four digits (81-p1, 2045 and 1960); argument-2 moves the window end (RV-15_100_4-1, (10 10 2000) is 2010 and (11 10 2000) is 1911; (98 -15 2008) in l1); argument-3 is the year used ((4 50 1995) is 2004; omitted it is the current year, l1 S00 to S99 lines). All run at 2014, expected output. Headers to widen to 2014 (RV-15_100_4-1 accepts from 2023)."
+ "notes": "Arms: two-digit year to four digits (81-p1, 2045 and 1960); argument-2 moves the window end (RV-15_100_4-1, (10 10 2000) is 2010 and (11 10 2000) is 1911; (98 -15 2008) in l1); argument-3 is the year used ((4 50 1995) is 2004; omitted it is the current year, l1 S00 to S99 lines). All run at 2014, expected output. Headers to"
 }

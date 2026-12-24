@@ -5,6 +5,7 @@
  "display": "national-edited data (PICTURE N with character-1 / B 0 /)",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:8.5.2.11 / §2023:13.18.40.4 GR10; §2023:13.18.40.5 Table 7 simple insertion, §2023:13.18.40.4 GR1/GR2 national character positions",
+ "citation2002": "ISO §2002:8.5.2.8; §2002:13.16.38.3; §2002:13.16.38.4",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",
