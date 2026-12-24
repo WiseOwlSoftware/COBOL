@@ -10,7 +10,14 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by inventory-2014 r18 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> portable: unverified
+      *> GR8: the output procedure "shall not cause the execution of any
+      *> MERGE, RELEASE, or the file format of the SORT statement"; "If
+      *> this rule is violated, the EC-SORT-MERGE-ACTIVE exception
+      *> condition is set to exist and the results of the merge operation
+      *> are undefined", so the USE procedure ends the run unit.
+      *> Here a MERGE in a paragraph the output procedure performs. It
+      *> has files of its own, so nothing else is wrong with it. Fails if
+      *> the condition is not set to exist (M).
        >>TURN EC-SORT-MERGE-ACTIVE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G8PFM.
@@ -25,6 +32,8 @@
        FILE-CONTROL.
            SELECT IA ASSIGN TO "G8PFMa.dat".
            SELECT IB ASSIGN TO "G8PFMb.dat".
+           SELECT IC ASSIGN TO "G8PFMc.dat".
+           SELECT ID1 ASSIGN TO "G8PFMd.dat".
            SELECT OU ASSIGN TO "G8PFMo.dat".
            SELECT SM ASSIGN TO "G8PFMm.tmp".
            SELECT SS ASSIGN TO "G8PFMs.tmp".
@@ -34,6 +43,10 @@
        01 IA-REC PIC XX.
        FD IB.
        01 IB-REC PIC XX.
+       FD IC.
+       01 IC-REC PIC XX.
+       FD ID1.
+       01 ID1-REC PIC XX.
        FD OU.
        01 OU-REC PIC XX.
        SD SM.
@@ -46,14 +59,16 @@
            USE AFTER EXCEPTION CONDITION EC-SORT-MERGE-ACTIVE.
        H-P.
            DISPLAY "ACTIVE".
-           RESUME AT NEXT STATEMENT.
+           STOP RUN.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-P.
-           OPEN OUTPUT IA IB.
+           OPEN OUTPUT IA IB IC ID1.
            MOVE "AA" TO IA-REC. WRITE IA-REC.
            MOVE "BB" TO IB-REC. WRITE IB-REC.
-           CLOSE IA IB.
+           MOVE "CC" TO IC-REC. WRITE IC-REC.
+           MOVE "DD" TO ID1-REC. WRITE ID1-REC.
+           CLOSE IA IB IC ID1.
            MERGE SM ASCENDING KEY SM-REC USING IA IB
                OUTPUT PROCEDURE OP.
            DISPLAY "DONE".
@@ -67,5 +82,5 @@
            DISPLAY "BACK".
        OUTSIDE SECTION.
        OUTSIDE-P.
-           MERGE SS ASCENDING KEY SS-REC USING IA IB GIVING OU.
+           MERGE SS ASCENDING KEY SS-REC USING IC ID1 GIVING OU.
            DISPLAY "M".

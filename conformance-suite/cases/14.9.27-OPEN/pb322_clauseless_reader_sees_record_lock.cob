@@ -8,6 +8,8 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> Each file has one record in a block: a record can be locked
+*> because it is in the block of a locked one (§2002:9.1.15, NOTE).
       *> NOT PORTABLE: the sharing mode of a file with no SHARING
       *> clause or phrase is the implementor's (§2002:14.8.26.3
       *> GR22). Portable for the rules: 2002-GR-14_8_26_3-16,
@@ -58,9 +60,9 @@
                FILE STATUS IS B-ST.
        DATA DIVISION.
        FILE SECTION.
-       FD F-A.
+       FD F-A BLOCK CONTAINS 1 RECORDS.
        01 A-REC PIC X(5).
-       FD F-B.
+       FD F-B BLOCK CONTAINS 1 RECORDS.
        01 B-REC PIC X(5).
        WORKING-STORAGE SECTION.
        01 A-KEY PIC 9(4).

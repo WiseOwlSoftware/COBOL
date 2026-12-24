@@ -6,6 +6,8 @@
       *> requires: [A.3-32, A.4.7]
       *> source-format: fixed
       *>---
+      *> Each file has one record in a block: a record can be locked
+      *> because it is in the block of a locked one (§2023:9.1.16, NOTE).
       *> ISO §2023:14.9.41.4 GR3 — "The execution of the START statement
       *> does not detect, acquire, or release record locks."
       *> Three prohibitions, one line of evidence each. Two file
@@ -64,15 +66,15 @@
                LOCK MODE IS AUTOMATIC.
        DATA DIVISION.
        FILE SECTION.
-       FD FS.
+       FD FS BLOCK CONTAINS 1 RECORDS.
        01 S-REC.
           05 S-KEY PIC X(6).
           05 S-VAL PIC X(4).
-       FD FA.
+       FD FA BLOCK CONTAINS 1 RECORDS.
        01 A-REC.
           05 A-KEY PIC X(6).
           05 A-VAL PIC X(4).
-       FD FB.
+       FD FB BLOCK CONTAINS 1 RECORDS.
        01 B-REC.
           05 B-KEY PIC X(6).
           05 B-VAL PIC X(4).

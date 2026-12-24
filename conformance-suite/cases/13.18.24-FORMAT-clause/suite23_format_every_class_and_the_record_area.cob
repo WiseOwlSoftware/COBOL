@@ -1,24 +1,28 @@
       *>--- conformance-case
       *> id: suite23_format_every_class_and_the_record_area
-      *> rules: [GR-13.18.24.4-4, GR-13.18.24.4-6, GR-13.18.24.4-8]
-      *> accept: {from: 2023}
+      *> rules: [GR-13.18.24.4-8, 2002-GR-13.16.22.3-8,
+      *>    2014-GR-13.18.24.3-8, 2014-GR-9.1.1-p6]
+      *> accept: {from: 2002}
       *> requires: [A.3-15, A.3-16, A.3-22, A.3-23, A.4.8]
       *> source-format: fixed
       *>---
-      *> §2023:13.18.24.4 GR4 lists the items CHARACTER selects:
-      *> alphabetic, alphanumeric, boolean of usage display, national,
-      *> and numeric of usage display and national. GR6: NUMERIC
-      *> selects the numeric items of the other usages. What stands on
-      *> the medium is the implementor's (GR10); an item selected is
-      *> "restored to the same internal representation when read with
-      *> the same FORMAT clause" (GR11), and by GR8 "Output formatting
-      *> does not appear in the record area". Each file shares its
-      *> record area with another, so after each WRITE the area still
-      *> holds the record and is compared; then it is filled anew,
-      *> each file is read and the record is compared again.
-      *> Fails if an item of a class of the list comes back changed, a
-      *> negative value loses its sign, or the WRITE leaves the
-      *> formatted text in the record area.
+      *> §2023:13.18.24.4 GR8: each selected item is formatted "in a
+      *> temporary area for output in external media format. Output
+      *> formatting does not appear in the record area". The two files
+      *> together have an item of every class CHARACTER and NUMERIC
+      *> select (GR4, GR6). Each file shares its record area with
+      *> another, so after each WRITE the area still holds the record
+      *> and is compared; then it is filled anew, each file is read and
+      *> the record is compared again. What stands on the medium is the
+      *> implementor's (GR10) and is not shown, so the test shows
+      *> neither which items are selected nor how a sign is presented.
+      *> Fails if the WRITE leaves the formatted text in the record
+      *> area: a sign apart, or a binary or packed number as digits;
+      *> or if an item comes back changed.
+      *> §2014:13.18.24.3 and §2002:13.16.22.3 GR8 are the same rule in
+      *> the same words. §2014:9.1.1: "any translation required by the
+      *> presence of a CODE-SET or FORMAT clause is accomplished" when a
+      *> record goes to or from a physical unit.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S23FMTC.
        ENVIRONMENT DIVISION.

@@ -9,6 +9,8 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> Each file has one record in a block: a record can be locked
+      *> because it is in the block of a locked one (§2023:9.1.16, NOTE).
       *> ISO §2023:14.9.30.4 GR11a — "If single record locking is specified
       *> for the file connector associated with file-name-1, any prior
       *> record lock associated with that file connector is released BY
@@ -115,27 +117,27 @@
                LOCK MODE IS MANUAL.
        DATA DIVISION.
        FILE SECTION.
-       FD SEED-S.
+       FD SEED-S BLOCK CONTAINS 1 RECORDS.
        01 SS-REC PIC X(5).
-       FD SA.
+       FD SA BLOCK CONTAINS 1 RECORDS.
        01 SA-REC PIC X(5).
-       FD SC.
+       FD SC BLOCK CONTAINS 1 RECORDS.
        01 SC-REC PIC X(5).
-       FD SEED-R.
+       FD SEED-R BLOCK CONTAINS 1 RECORDS.
        01 RS-REC PIC X(5).
-       FD RA.
+       FD RA BLOCK CONTAINS 1 RECORDS.
        01 RA-REC PIC X(5).
-       FD RC.
+       FD RC BLOCK CONTAINS 1 RECORDS.
        01 RC-REC PIC X(5).
-       FD SEED-I.
+       FD SEED-I BLOCK CONTAINS 1 RECORDS.
        01 IS-REC.
           05 I-KEY  PIC X(2).
           05 I-DATA PIC X(5).
-       FD IA.
+       FD IA BLOCK CONTAINS 1 RECORDS.
        01 IA-REC.
           05 IA-KEY  PIC X(2).
           05 IA-DATA PIC X(5).
-       FD IC.
+       FD IC BLOCK CONTAINS 1 RECORDS.
        01 IC-REC.
           05 IC-KEY  PIC X(2).
           05 IC-DATA PIC X(5).

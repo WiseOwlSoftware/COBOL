@@ -110,7 +110,7 @@ def case_a_kept_reference_format_comes_back(expect):
     text = "       >>PUSH SOURCE\n       >>SOURCE FORMAT FREE\nDISPLAY X.\n>>POP SOURCE\n      *no text\n"
     expect.equal("the lines after the POP are fixed form again",
                  [ln.kind for ln in cobol_text.read_lines(text, "fixed")][3:5], ["comment", "comment"])
-    expect.equal("the format at each line", [cobol_text.format_at(text, "fixed", n) for n in (1, 3, 5)], ["fixed", "free", "fixed"])
+    expect.equal("the format at each line", [cobol_text.format_at(text, cobol_text.ReferenceFormat("fixed"), n).name for n in (1, 3, 5)], ["fixed", "free", "fixed"])
 
 
 def case_a_literal_continued_with_a_floating_indicator_is_one_literal(expect):
@@ -795,6 +795,20 @@ def case_literal_alphabet_fixes_the_orderings_its_places_decide(expect):
                      "EVALUATE WZ ALSO WA WHEN 'A' THRU 'C' ALSO 'A' DISPLAY 'Y' END-EVALUATE.",
                      "EVALUATE TRUE WHEN 'A' THRU 'C' DISPLAY 'Y' END-EVALUATE.",
                      "EVALUATE WN WHEN 'A' THRU 'C' DISPLAY 'Y' END-EVALUATE."), [thru] * 3)
+    # an item of known size, whatever it holds: a character the clause does not list is above every listed one (§2023:12.3.7.4 GR7k3)
+    ranged = lambda pic, bounds: [f"       01 WL PIC {pic}.", f"       88 AC-RANGE VALUE {bounds}."]  # noqa: E731
+    expect.equal("a range between two characters the clause lists is settled for every value of a one-character item, in a "
+                 "condition-name and in an EVALUATE", found(
+                     "ACCEPT WL.", "IF AC-RANGE DISPLAY 'Y'.", "EVALUATE WN WHEN 'Z' THRU 'A' DISPLAY 'Y' END-EVALUATE.",
+                     data=ranged("X", "'Z' THRU 'A'")), [])
+    expect.equal("a longer item compares the bound's spaces too, which the clause has to list", [found(
+        "ACCEPT WL.", data=ranged("X(2)", "'Z' THRU 'A'"), alphabets=[f'ALPHABET REV IS "Z" "B" "A"{more}'])
+        for more in ("", ' " "')], [[thru], []])
+    expect.equal("the end of a THROUGH phrase and a character listed twice have no place to bound such a range", [found(
+        "ACCEPT WL.", data=ranged("X", "'A' THRU 'C'"), alphabets=[a])
+        for a in ("ALPHABET REV IS 'A' THRU 'C'", "ALPHABET REV IS 'A' 'B' 'C' 'B'")], [[thru], [thru]])
+    expect.equal("an item whose size the picture does not give in characters", found(
+        "ACCEPT WL.", data=ranged("XBX", "'Z' THRU 'A'")), [thru])
     expect.equal("an unlisted bound against an unlisted value", found(
         "EVALUATE WD WHEN 'A' THRU 'B' DISPLAY 'Y' END-EVALUATE.", program="T", alphabets=asc), [thru])
 
@@ -2057,6 +2071,61 @@ def case_the_spaces_after_a_short_record_of_a_sort_or_merge(expect):
                          f"FD U. {record} SD S. 01 SR. 05 SK PIC N(2). 05 SN PIC N(2).", 'SELECT U ASSIGN TO "U". SELECT S ASSIGN TO "S".')
     expect.equal("the record is a national item", refused("01 UR PIC N(2)."), [])
     expect.equal("the record is a group", refused("01 UR. 05 UK PIC N(2)."), ["SN"])
+
+
+def _typed(data, *statements, inner=""):
+    """A program with the data `data` and the statements `statements`, and one it contains of the entries and statements `inner`."""
+    head = "IDENTIFICATION DIVISION. PROGRAM-ID. {}. DATA DIVISION. WORKING-STORAGE SECTION. "
+    text = (head.format("P") + data + "PROCEDURE DIVISION. M. " + " ".join(statements) + " STOP RUN. "
+            + (head.format("Q") + inner + " GOBACK. END PROGRAM Q. " if inner else "") + "END PROGRAM P.")
+    return cobol_text.tokenize(cobol_text.read_lines(text.replace(". ", ".\n"), "free"))
+
+
+T1 = "01 T1 TYPEDEF STRONG. 05 GA. 10 N1 PIC 9(3). 10 N2 PIC 9(3) BINARY. 05 GB. 10 X1 PIC X(3). "
+
+
+def case_the_order_of_strongly_typed_groups_is_that_of_their_items(expect):
+    """§2023:8.8.4.2.12 p2."""
+    data = T1 + "01 T2 TYPEDEF STRONG. 05 N3 PIC 9. 05 N4 PIC 9. 01 T3 TYPEDEF. 05 N5 PIC 9. 05 N6 PIC 9. " \
+        "01 G1 TYPE T1. 01 G2 TYPE T1. 01 H1 TYPE T2. 01 H2 TYPE T2. 01 W1 TYPE T3. 01 W2 TYPE T3. "
+
+    def refused(a, b):
+        return len(T.ordering_issues(_typed(data, f"IF {a} < {b} DISPLAY 'L' END-IF")))
+    expect.equal("groups whose items are all numeric are compared by algebraic value, one with characters by the sequence",
+                 [refused("GA OF G1", "GA OF G2"), refused("H1", "H2"), refused("GB OF G1", "GB OF G2"), refused("G1", "G2")], [0, 0, 1, 1])
+    expect.equal("a group that is not strongly typed is compared as characters", refused("W1", "W2"), 1)
+
+
+def case_a_move_between_strongly_typed_groups(expect):
+    """§2023:14.9.25.3 SR2; a type declaration has no storage (§2002:13.16.56.3 GR2)."""
+    data = "01 T1 TYPEDEF STRONG. 05 GA. 10 GB. 15 N2 PIC 9(3) BINARY. 01 G1 TYPE T1 GLOBAL. 01 G2 TYPE T1. 01 E PIC ZZ9. "
+
+    def refused(*statements, inner=""):
+        return [i.operand for i in T.storage_issues(_typed(data, *statements, inner=inner))]
+    expect.equal("items of two records share no storage, those of one record do", [
+        refused("MOVE GA OF G1 TO GB OF G2"), refused("MOVE GA OF G1 TO GB OF G1")], [[], ["MOVE GA TO GB"]])
+    called = ("01 T1 TYPEDEF {}. 05 SA. 10 M2 PIC 9(3) BINARY. 01 S1 TYPE T1. 01 E PIC ZZ9. PROCEDURE DIVISION. M. "
+              "MOVE GA OF G1 TO SA OF S1 MOVE M2 OF S1 TO E.")
+    expect.equal("from an item of the containing program to one of an equivalent type every item keeps its description",
+                 refused("CALL 'Q'", inner=called.format("STRONG")), [])
+    expect.equal("a group that is not strongly typed takes characters", refused("CALL 'Q'", inner=called.format("")), ["M2"])
+
+
+def case_an_item_of_a_global_type_of_a_containing_program(expect):
+    """§2023:8.4.6.2.1 p2: its class and its VALUE clause are the declaration's."""
+    def refused(declaration):
+        toks = _typed(declaration, "CALL 'Q'", inner="01 I TYPE T9. PROCEDURE DIVISION. M. DISPLAY I.")
+        return len(T.display_issues(toks)), len(T.initialization_issues(toks))
+    expect.equal("a GLOBAL type with a VALUE clause, one without it, and one that is not GLOBAL", [
+        refused("01 T9 TYPEDEF GLOBAL PIC X(3) VALUE 'ABC'. "), refused("01 T9 TYPEDEF GLOBAL PIC X(3). "),
+        refused("01 T9 TYPEDEF PIC X(3) VALUE 'ABC'. ")], [(0, 0), (0, 1), (1, 1)])
+
+
+def case_a_reserved_word_after_an_empty_computer_paragraph(expect):
+    """From 2002 FACTORY is reserved, so it begins the factory definition; at 85 it is a computer-name."""
+    toks = _toks("       CLASS-ID. C.", "       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.", "       SOURCE-COMPUTER.", "       FACTORY.",
+                 "       OBJECT-COMPUTER.", "       OBJECT.")
+    expect.equal("no computer-name at 2023, two at 85", [len(T.system_name_issues(toks, (e,))) for e in ("2023", "85")], [0, 2])
 
 
 def case_the_executed_statements_of_a_program(expect):

@@ -12,7 +12,6 @@
       *> requires. Placed from written and run by inventory-2014 r14 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
       *> draft for 2014-GR-13.18.54.3-2: the end-of-group reset unsets the indicator; GR3: an expression addend that divides by zero is a size error
-      *> portable: unverified
       *> source-format: fixed
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C2.

@@ -10,7 +10,10 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by inventory-2014 r18 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> portable: unverified
+      *> GR6, the order asked for is that of the DESCENDING phrase, and
+      *> the records of both files have it. Fails if the exception
+      *> condition is set to exist (SEQUENCE), or the merged order is
+      *> another one.
        >>TURN EC-SORT-MERGE-SEQUENCE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G6DIN.

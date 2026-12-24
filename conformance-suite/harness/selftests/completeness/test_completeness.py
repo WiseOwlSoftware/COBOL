@@ -16,6 +16,11 @@ T = selftest_cases.subject(__file__)   # conformance-suite/harness/completeness.
 @dataclass
 class Flag:
     at: tuple
+    kind: str = "syntax"
+
+    @property
+    def refused_at(self):
+        return () if self.kind == "directive" else self.at
 
 
 @dataclass

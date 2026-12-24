@@ -33,8 +33,9 @@ termination) and -45 (method resolution under parametric polymorphism, whose syn
 WHAT THE IMPLEMENTOR DEFINES AND A TEST ASSUMES has a name of the same kind (`ASSUMED`): `A.1-159`, the logical record structure of a
 report file, for a test that reads one back. No edition says how the print lines stand in the file, so a test that opens it under a
 second file description entry, or has the harness compare it (`output-file`), assumes a form. The claim of the name is that form,
-and a profile makes it from a measurement. The program text shows the reading back (`_reads_report_back`), so it is found and refused
-like an element's syntax. `A.1-159-page`, the form feed that ends a page, is the author's to state: many programs skip a form feed, or
+and a profile makes it from a measurement. The program text shows the reading back (`_reads_back`), so it is found and refused
+like an element's syntax. `A.1-84`, the representation the FORMAT clause produces, is found the same way: a test that reads such a file
+under an entry with no FORMAT clause sees the medium, of which the rules fix the sign alone (§2023:13.18.24.4 GR8, GR10). `A.1-159-page`, the form feed that ends a page, is the author's to state: many programs skip a form feed, or
 end a line at one, and depend on none, and only the expected result shows whether a form feed marks a page.
 
 A.3-46, the ability to detect a level-3 exception condition, is no phrase's: a test needs it when its expected result does.
@@ -63,12 +64,15 @@ sys.path.append(str(Path(__file__).resolve().parents[2] / "scripts"))  # scripts
 from standard_streams import ensure_utf8  # noqa: E402
 import config  # noqa: E402  (this directory's: the element a declared termination needs)
 
+import cobol_text  # noqa: E402  (this directory's: the reader of source text)
+
 #: 2023 name -> {edition: the item of that edition's own text that makes the element optional or processor-dependent}. An
 #: edition a name does not list either requires the element or does not have it. 85: the optional modules (§1985:I.1.5.1) and
 #: the Hardware Dependent Language Element List (§1985:p.XVII-94); 2002: the processor-dependent list (§2002:B.3), the
 #: communications facility being that edition's one optional element (§2002:A); 2014: the lists §2014:A.3 and §2014:A.4;
 #: 2023: §2023:A.3 and §2023:A.4.
 ANNEX: dict[str, dict[str, str]] = {
+    "A.1-84": {"2002": "B.1 item 64", "2014": "A.1 item 77", "2023": "A.1 item 84"},
     "A.1-159": {"85": "p.XVII-92 item 73", "2002": "B.1 item 126", "2014": "A.1 item 140", "2023": "A.1 item 159"},
     "A.1-159-page": {"85": "p.XVII-92 item 73", "2002": "B.1 item 126", "2014": "A.1 item 140", "2023": "A.1 item 159"},
     "A.3-1": {"2014": "A.3 item 1", "2023": "A.3 item 1"},
@@ -135,11 +139,13 @@ ANNEX: dict[str, dict[str, str]] = {
 #: The names whose item is the implementor's to define (§2023:A.1, §2014:A.1, §2002:B.1, §1985:p.XVII-87): name -> the form a
 #: test that names it assumes, which is what a profile's claim says of the compiler. An item whose values the standard
 #: enumerates is no such name: `implementor-defined.json` has an expected output for each (§3.3).
-READ_BACK, PAGE_MARK = "A.1-159", "A.1-159-page"
+READ_BACK, PAGE_MARK, FORMATTED = "A.1-159", "A.1-159-page", "A.1-84"
 ASSUMED: dict[str, str] = {
     READ_BACK: "a report file is its print lines as text, each line's characters from column 1 and a line end at each line "
                "advance, and a program reads it as a sequential file",
     PAGE_MARK: "a page of a report file ends at a form feed",
+    FORMATTED: "a signed numeric item the FORMAT clause selects is characters on the medium, its sign and then its digits, and a "
+               "program reads them under a file description entry with no FORMAT clause",
 }
 
 #: An element the 2023 annexes do not name: its construct row (whose `optionalIn` lists the editions) -> the phrases that
@@ -184,10 +190,7 @@ def older_names(edition: str) -> dict[str, str]:
 
 
 #: The statement verbs a phrase is read against (the nearest one before it, or a period, closes the lookback).
-VERBS = frozenset("""ACCEPT ADD ALLOCATE CALL CANCEL CLOSE COMMIT COMPUTE CONTINUE DELETE DISABLE DISPLAY DIVIDE ENABLE ENTER
-EVALUATE EXIT FREE GENERATE GO GOBACK IF INITIALIZE INITIATE INSPECT INVOKE MERGE MOVE MULTIPLY OPEN PERFORM PURGE RAISE READ
-RECEIVE RELEASE RESUME RETURN REWRITE ROLLBACK SEARCH SEND SET SORT START STOP STRING SUBTRACT SUPPRESS TERMINATE UNLOCK
-UNSTRING USE VALIDATE WRITE""".split())
+VERBS = cobol_text.VERBS
 
 #: A word of an element alone: the element is used wherever the word is (a word, never a literal's text: `Case.stream`).
 WORDS: dict[str, str] = {
@@ -222,6 +225,9 @@ WORDS: dict[str, str] = {
     "REEL": "A.3-28", "UNIT": "A.3-28", "REMOVAL": "A.3-29",
     "DELETE": "A.3-31", "REWRITE": "A.3-35",
 }
+
+#: What follows BINARY in the fill-character of an INITIALIZE clause (§2023:11.9.10, §2023:14.9.3.4), which is no USAGE clause.
+_ZERO_WORDS = (["ZERO"], ["ZEROS"], ["ZEROES"])
 
 #: The words of the clauses of a validation entry (§2023:13.16, format 4: A.4.14 items 1, 4, 5, 7, 8) in a data description: the
 #: CLASS, INVALID, PRESENT WHEN and VARYING clauses and the content-validation VALUE clause (... IS VALID, IS INVALID).
@@ -362,8 +368,9 @@ def needs(stream: str, edition: str, optional: Mapping[str, Iterable[str]], defi
     processor-dependent at `edition`, or whose form it assumes, in annex order. `defined` is the user-defined words the program
     defines, `compared` the file the harness compares after the run (`output-file`)."""
     found = _uses(stream, defined)
-    if _reads_report_back(_words(stream), compared):
-        found.add(READ_BACK)
+    for name, clause in ((READ_BACK, {"REPORT", "REPORTS"}), (FORMATTED, {"FORMAT"})):
+        if _reads_back(_words(stream), clause, compared):
+            found.add(name)
     if edition == "85" and not _REPORT_WRITER.search(" " + stream + " "):
         found.discard("A.4.11")   # LINAGE is the Sequential I-O module's at 85 (§1985:VII.3.7), Report Writer's from 2014 (§2014:A.4.10)
     return sorted((n for n in found if applies(n, edition, optional)), key=annex_order)
@@ -388,7 +395,7 @@ def _uses(stream: str, defined: frozenset[str]) -> set[str]:
             found.add("A.4.6")                                    # an extended letter in a word (8.1.3)
         if w in defined:
             continue
-        if w in WORDS:
+        if w in WORDS and not (w == "BINARY" and words[i + 1:i + 2] in _ZERO_WORDS):
             found.add(WORDS[w])
         for prefix, ids in EXCEPTIONS:
             if w == prefix or w.startswith(prefix + "-") or (w.startswith("<D:") and prefix in w):
@@ -481,24 +488,24 @@ def _external_names(words: list[str], select: int) -> set[str]:
     return {_file_name(w) for w in item + given}
 
 
-def _reads_report_back(words: list[str], compared: str | None = None) -> bool:
-    """Is a file the program writes as a report file (its file description entry has a REPORT clause) read as something else: opened
-    INPUT or I-O, or named in the USING phrase of a SORT or MERGE statement, under a file-name of the same physical file whose
-    entry has no REPORT clause, or compared by the harness (`compared`)? An entry goes with the nearest file control entry of its
-    file-name before it, so each program of a compilation group is read by its own."""
-    if "REPORT" not in words and "REPORTS" not in words:
+def _reads_back(words: list[str], clause: set[str], compared: str | None = None) -> bool:
+    """Is a file the program describes with a clause of the words `clause` in its file description entry (REPORT, FORMAT) read as
+    something else: opened INPUT or I-O, or named in the USING phrase of a SORT or MERGE statement, under a file-name of the same
+    physical file whose entry has no such clause, or compared by the harness (`compared`)? An entry goes with the nearest file
+    control entry of its file-name before it, so each program of a compilation group is read by its own."""
+    if clause.isdisjoint(words):
         return False
     assigned: dict[str, set[str]] = {}                            # file-name -> its physical file, of the nearest SELECT
-    reports: set[str] = set()                                     # the physical files written as report files
-    others: dict[str, set[str]] = {}                              # file-name with no REPORT clause -> its physical files
+    described: set[str] = set()                                   # the physical files with the clause
+    others: dict[str, set[str]] = {}                              # file-name with no such clause -> its physical files
     read: set[str] = set()                                        # the words that name a file read
     for i, w in enumerate(words[:-2]):
         if w == "SELECT":
             assigned[words[i + 2 if words[i + 1] == "OPTIONAL" else i + 1]] = _external_names(words, i)
         elif w == "FD":
             files = assigned.get(words[i + 1], set())
-            if {"REPORT", "REPORTS"} & set(_entry_after(words, i)):
-                reports |= files
+            if clause & set(_entry_after(words, i)):
+                described |= files
             else:
                 others.setdefault(words[i + 1], set()).update(files)
         elif w == "OPEN":
@@ -510,7 +517,7 @@ def _reads_report_back(words: list[str], compared: str | None = None) -> bool:
         elif w in ("SORT", "MERGE"):
             rest = _statement(words, i)
             read.update(rest[rest.index("USING"):rest.index("GIVING") if "GIVING" in rest else None] if "USING" in rest else ())
-    return bool(reports & {f for n in read for f in others.get(n, ())}) or (compared is not None and compared.upper() in reports)
+    return bool(described & {f for n in read for f in others.get(n, ())}) or (compared is not None and compared.upper() in described)
 
 
 def checked(stream: str, defined: frozenset[str] = frozenset()) -> set[str]:

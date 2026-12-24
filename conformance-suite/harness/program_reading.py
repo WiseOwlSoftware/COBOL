@@ -96,7 +96,7 @@ def read(program: Program) -> Reading:
     """The reading of `program`."""
     r = Reading()
     rel = program.path
-    tokens = cobol_text.tokenize(cobol_text.read_lines(program.text, program.source_format))
+    tokens = cobol_text.tokenize(cobol_text.read_lines(program.text, _reference_format(program)))
     _marked_line(program, r)
     # COPY of an undeclared copybook (§4). A test that is neither accepted nor flagged is one WiseOwl only refuses
     # (wiseowl/diagnostics/): it never runs, and a library text that is not available can be what it
@@ -129,7 +129,8 @@ def read(program: Program) -> Reading:
 
 
 def _marked_line(program: Program, r: Reading) -> None:
-    """The one line a flagged test marks (§3.2)."""
+    """The one line a test marks (§3.2): a flagged test marks its violation, and the control of a `directive` test the same place
+    (`generate.check_cases`, which knows the other tests, refuses a mark no test asks for)."""
     marks = []
     for number, raw in enumerate(program.text.split("\n"), start=1):
         raw = raw.rstrip("\r")
@@ -138,16 +139,13 @@ def _marked_line(program: Program, r: Reading) -> None:
         if (program.source_format == "fixed" and raw[:cobol_text.SEQUENCE_AREA].startswith(FIXED_MARK)) or (
                 program.source_format == "free" and FREE_MARK.search(raw)):
             marks.append(number)
-    if program.flag_line is not None:
-        if len(marks) != 1:
-            how = ("`<<` opening the sequence number area (columns 1-6)" if program.source_format == "fixed"
-                   else "a closing floating comment `*> <<`")
-            r.refuse(program.path, program.flag_line, f"a flagged test marks exactly one line, with {how}; it marks "
-                                                      f"{len(marks)} (§3.2)")
-        else:
-            r.marked_line = marks[0]
-    elif marks:
-        r.refuse(program.path, marks[0], "a marked line `<<` in a test that is not flagged")
+    if len(marks) == 1:
+        r.marked_line = marks[0]
+    elif marks or program.flag_line is not None:
+        how = ("`<<` opening the sequence number area (columns 1-6)" if program.source_format == "fixed"
+               else "a closing floating comment `*> <<`")
+        r.refuse(program.path, program.flag_line or marks[0], f"a flagged test, and the control of a `directive` test, marks exactly "
+                                                              f"one line, with {how}; it marks {len(marks)} (§3.2)")
 
 
 def _portability(program: Program, copies: list[cobol_text.CopyStatement], expanded: list[cobol_text.Token],
@@ -209,7 +207,15 @@ def _library(program: Program, name: str) -> list[cobol_text.Token] | None:
     return cobol_text.tokenize(cobol_text.read_lines(text, _library_format(program, name)), path)
 
 
-def _library_format(program: Program, name: str, copying: frozenset[str] = frozenset()) -> str:
+def _reference_format(program: Program) -> cobol_text.ReferenceFormat:
+    """The reference format the test's text begins in, which reads the library texts it copies."""
+    def text_of(name: str) -> str | None:
+        found = _library_text(program, name)
+        return None if found is None else found[1]
+    return cobol_text.ReferenceFormat(program.source_format, text_of)
+
+
+def _library_format(program: Program, name: str, copying: frozenset[str] = frozenset()) -> cobol_text.ReferenceFormat:
     """The reference format the library text `name` begins in: "the reference format that was in effect for the COPY
     statement that resulted in processing of this library text" (§2002:7.2.18.2 GR3), the first one that names it in the test's
     text or in a library text it copies."""
@@ -218,19 +224,15 @@ def _library_format(program: Program, name: str, copying: frozenset[str] = froze
     for _path, text, own in texts:
         if own == name or own in copying:
             continue
-        form = program.source_format if own is None else None
+        form = _reference_format(program) if own is None else None
         lines = text.split("\n")
         for number, raw in enumerate(lines, start=1):
-            if (m := _COPY_NAME.search(raw)) is None or (m.group(1) or m.group(2) or m.group(3)) != name:
+            if (m := cobol_text.COPY_NAME.search(raw)) is None or (m.group(1) or m.group(2) or m.group(3)) != name:
                 continue
             if form is None:
                 form = _library_format(program, own, copying | {name})
-            return cobol_text.format_at(text, form, number)
-    return program.source_format
-
-
-#: A COPY statement's word and the text-name or literal after it, as one line of a text writes them.
-_COPY_NAME = re.compile(r"""(?i)\bCOPY\s+(?:"([^"]+)"|'([^']+)'|([A-Z0-9_-]+))""")
+            return cobol_text.format_at(text, form, number).at_copy(name)
+    return _reference_format(program)
 
 
 def _all_copies(program: Program, tokens: list[cobol_text.Token]) -> list[cobol_text.CopyStatement]:

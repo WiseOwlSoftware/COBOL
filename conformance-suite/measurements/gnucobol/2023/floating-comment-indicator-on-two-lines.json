@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 6.2.3-Floating-indicators", "cause": "gnucobol-nonconformance", "citation": "§2023:6.2.3.2 SR3", "defects": ["PB9445"]}

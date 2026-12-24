@@ -6,12 +6,13 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> Each file has one record in a block: a record can be locked
+      *> because it is in the block of a locked one (§2014:9.1.15, NOTE).
       *> §2014:14.9.43.3 GR1 (UNLOCK statement). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by inventory-2014 r21 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      * header: portable: unverified (record locking)
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ULK.
        ENVIRONMENT DIVISION.
@@ -31,11 +32,11 @@
                FILE STATUS IS SB.
        DATA DIVISION.
        FILE SECTION.
-       FD S.
+       FD S BLOCK CONTAINS 1 RECORDS.
        01 S-REC PIC X(3).
-       FD A.
+       FD A BLOCK CONTAINS 1 RECORDS.
        01 A-REC PIC X(3).
-       FD B.
+       FD B BLOCK CONTAINS 1 RECORDS.
        01 B-REC PIC X(3).
        WORKING-STORAGE SECTION.
        01 KA PIC 9.

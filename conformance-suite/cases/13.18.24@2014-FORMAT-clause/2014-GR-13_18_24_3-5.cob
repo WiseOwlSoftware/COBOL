@@ -1,18 +1,21 @@
       *>--- conformance-case
       *> id: 2014-GR-13_18_24_3-5
-      *> rules: [2014-GR-13.18.24.3-5, 2014-FMT-13.18.24.1]
-      *> accept: [2014]
-      *> requires: [A.4.8]
+      *> rules: [2014-GR-13.18.24.3-5, 2014-FMT-13.18.24.1,
+      *>    GR-13.18.24.4-5, 2002-GR-13.16.22.3-5]
+      *> accept: {from: 2002}
+      *> requires: [A.1-84, A.4.8]
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: a bit item has no sign, so nothing on the medium
+      *> must show that it is selected (§2023:13.18.24.4 GR8, GR10).
+      *> This pins WiseOwl's representation: a character for each bit.
       *> §2014:13.18.24.3 GR5 (FORMAT clause). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by inventory-2014 r11 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
       *> BIT selects usage bit items, one character per bit.
-      *> portable: unverified
        IDENTIFICATION DIVISION.
        PROGRAM-ID. D5BIT.
        ENVIRONMENT DIVISION.

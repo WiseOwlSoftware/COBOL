@@ -7,6 +7,8 @@
 *> requires: [A.3-32, A.3-39, A.4.7]
 *> source-format: free
 *>---
+*> Each file has one record in a block: a record can be locked
+*> because it is in the block of a locked one (§2002:9.1.15, NOTE).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB340ADX.
       *> !! THE INDEXED TWIN OF pb340_advancing_on_lock_relative (kb/Work PB340).
@@ -72,31 +74,31 @@
                LOCK MODE IS MANUAL.
        DATA DIVISION.
        FILE SECTION.
-       FD F-SEED.
+       FD F-SEED BLOCK CONTAINS 1 RECORDS.
        01 SEED-REC.
           05 SEED-KEY  PIC X(4).
           05 SEED-DATA PIC X(5).
-       FD F-A.
+       FD F-A BLOCK CONTAINS 1 RECORDS.
        01 A-REC.
           05 A-KEY  PIC X(4).
           05 A-DATA PIC X(5).
-       FD F-B.
+       FD F-B BLOCK CONTAINS 1 RECORDS.
        01 B-REC.
           05 B-KEY  PIC X(4).
           05 B-DATA PIC X(5).
-       FD F-C.
+       FD F-C BLOCK CONTAINS 1 RECORDS.
        01 C-REC.
           05 C-KEY  PIC X(4).
           05 C-DATA PIC X(5).
-       FD F-D.
+       FD F-D BLOCK CONTAINS 1 RECORDS.
        01 D-REC.
           05 D-KEY  PIC X(4).
           05 D-DATA PIC X(5).
-       FD F-E.
+       FD F-E BLOCK CONTAINS 1 RECORDS.
        01 E-REC.
           05 E-KEY  PIC X(4).
           05 E-DATA PIC X(5).
-       FD F-F.
+       FD F-F BLOCK CONTAINS 1 RECORDS.
        01 F-REC.
           05 F-KEY  PIC X(4).
           05 F-DATA PIC X(5).

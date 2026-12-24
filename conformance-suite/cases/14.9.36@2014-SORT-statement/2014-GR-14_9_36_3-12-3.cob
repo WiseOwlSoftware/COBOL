@@ -15,7 +15,6 @@
       *> OPEN and no applicable USE procedure: the SORT continues as if
       *> the exception did not exist, so the READ replaces status 61.
       *> An absent OPTIONAL file is skipped, the next file is sorted.
-      *> portable: unverified (runs past a critical I-O status)
        IDENTIFICATION DIVISION.
        PROGRAM-ID. GR12U.
        ENVIRONMENT DIVISION.

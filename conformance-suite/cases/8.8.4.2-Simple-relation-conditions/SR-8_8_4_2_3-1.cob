@@ -4,6 +4,8 @@
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---
+      *> The program collating sequence is STANDARD-1, so the order of the
+      *> characters is not the implementor's.
       *> §2023:8.8.4.2.3 SR1 (Simple relation conditions). An output
       *> test: the program must translate and run at 2023 and DISPLAY
       *> exactly the lines its .out holds, the outcome the rule
@@ -11,6 +13,11 @@
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. STRGRP.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ASCII-ORDER.
+       SPECIAL-NAMES. ALPHABET ASCII-ORDER IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  T-PAIR TYPEDEF STRONG.

@@ -118,6 +118,17 @@ def case_01_a_phrase_is_read_in_the_statement_or_division_that_gives_it_meaning(
     expect.equal("so is a compilation variable", _needs(">>DEFINE EC-FLOW-SEARCH AS 1\nCONTINUE."), [])
 
 
+def case_12_a_word_that_is_no_use_of_the_element(expect):
+    """§2023:7.3.19.4 GR1, §2023:11.9.10.2, §2023:14.9.3.4 GR4."""
+    expect.equal("the comment-text of a PAGE directive is no program text", [
+        _needs(">>PAGE CLOSE OF UNIT 1 WITH REWIND BINARY\nCONTINUE."), _needs("CLOSE F UNIT.")], [[], ["A.3-28"]])
+    expect.equal("BINARY ZEROES is a fill-character, BINARY a usage", [
+        _needs("IDENTIFICATION DIVISION. PROGRAM-ID. P. OPTIONS. INITIALIZE WORKING-STORAGE TO BINARY ZEROES."),
+        _needs("DATA DIVISION. WORKING-STORAGE SECTION. 01 B PIC 9 BINARY VALUE ZERO.")], [[], ["A.3-15"]])
+    named = "DATA DIVISION. WORKING-STORAGE SECTION. 01 STANDARD-BINARY PIC X. 01 FLOAT-DECIMAL PIC X. PROCEDURE DIVISION. DISPLAY STANDARD-BINARY."
+    expect.equal("a data item that has the word as its name", _needs(named, defined=("STANDARD-BINARY", "FLOAT-DECIMAL")), [])
+
+
 def case_02_the_header_line_is_merged_or_inserted(expect):
     fixed = ("      *>--- conformance-case\n      *> id: t\n      *> rules: [SR-1.1-1]\n      *> accept: {from: 2023}\n"
              "      *> source-format: fixed\n      *>---\n")
@@ -199,7 +210,8 @@ def case_05_each_annex_item_of_each_edition_states_the_element(expect):
                 found = re.search(lists[edition], specs[edition])
                 lead = rf"^\({n}\) " if edition == "85" else rf"^{n}\\\) "
                 text = re.search(rf"(?m){lead}(.*)$", found.group(0)) if found else None
-                if text is None or not re.search("record structure", text.group(1), re.I) or "report file" not in text.group(1).lower():
+                about = ("format clause", "representation produced") if name == T.FORMATTED else ("record structure", "report file")
+                if text is None or any(a not in text.group(1).lower() for a in about):
                     wrong.append((name, edition, where))
             elif name.startswith("A.3-"):
                 if not m or not words(item(edition, m.group(1))) & words(item("2023", name[4:])):
@@ -217,8 +229,9 @@ def case_05_each_annex_item_of_each_edition_states_the_element(expect):
     expect.equal("an item 2023 does not list is named by a construct row the tool finds",
                  {n for at in T.OLDER_ONLY.values() for n in at.values()} - set(T.CONSTRUCTS), set())
     expect.equal("the names are those the 2023 annexes give", set(T.ANNEX) - set(T.ASSUMED), set(generate.annex_names(specs["2023"])))
-    expect.equal("each assumed form has its item in every edition", {n: sorted(T.ANNEX[n], key=int) for n in T.ASSUMED},
-                 dict.fromkeys(T.ASSUMED, ["85", "2002", "2014", "2023"]))
+    expect.equal("each assumed form has its item in every edition, the FORMAT clause's from 2002, the first with the clause",
+                 {n: sorted(T.ANNEX[n], key=int) for n in T.ASSUMED},
+                 {**dict.fromkeys(T.ASSUMED, ["85", "2002", "2014", "2023"]), T.FORMATTED: ["2002", "2014", "2023"]})
     expect.equal("each construct row the tool finds records its editions, and each such row is found",
                  set(T.CONSTRUCTS), set(OPTIONAL))
 
@@ -359,6 +372,19 @@ def case_11_a_report_file_read_back_assumes_its_record_structure(expect):
     case = SimpleNamespace(test_id="a", accept=("85",), tree="cases", requires=("A.4.11",), path="cases/F/a.cob", flag=None, defined=frozenset(),
                            stream=_stream(_program(report)), output_file=("r.txt", "a.exp"), termination=None)
     expect.equal("a test that declares it as its output file and does not state the assumption", T.omitted(case, OPTIONAL), ["A.1-159"])
+
+
+def case_12_a_file_with_a_format_clause_read_without_it_assumes_its_representation(expect):
+    """§2023:13.18.24.4 GR10, §2014:13.18.24.3 GR10, §2002:13.16.22.3 GR10: the implementor specifies it."""
+    formatted = _file("F", '"f.txt"', " FORMAT CHARACTER DATA")
+    raw, other = _file("B", '"F.TXT"'), _file("B", '"g.txt"')
+    expect.equal("the file read under an entry with no FORMAT clause, at each edition that has the clause",
+                 [T.needs(_stream(_program(formatted, raw, code="OPEN INPUT B.")), e, OPTIONAL) for e in ("2002", "2014", "2023")],
+                 [["A.1-84"], ["A.1-84", "A.4.8"], ["A.1-84", "A.4.8"]])
+    expect.equal("not when it is read under its own entry or under one with the clause, or when the other entry is of another file",
+                 [T.FORMATTED in T.needs(_stream(p), "2023", OPTIONAL) for p in (
+                     _program(formatted, raw, code="OPEN INPUT F."), _program(formatted, other, code="OPEN INPUT B."),
+                     _program(formatted, _file("B", '"f.txt"', " FORMAT CHARACTER DATA"), code="OPEN INPUT B."))], [False] * 3)
 
 
 if __name__ == "__main__":

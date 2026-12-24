@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: AAAA BBB", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:7.3.12.3 SR2", "defects": ["PB9137"]}

@@ -38,7 +38,7 @@ import cobol_text  # noqa: E402
 sys.path.insert(0, str(REPO / "scripts" / "spec"))
 
 #: The literal and picture tokens of a program stand in the stream as one word each, so a trigger never reads a character inside one.
-_STAND_IN = {cobol_text.NATIONAL: "<N>", cobol_text.BOOLEAN: "<B>", cobol_text.PERIOD: "."}
+_STAND_IN = {cobol_text.NATIONAL: "<N>", cobol_text.BOOLEAN: "<B>", cobol_text.PERIOD: ".", cobol_text.COMMENT_TEXT: "<T>"}
 
 
 _QUOTED = re.compile(r"""^[A-Za-z]*(["'])(.*)\1$""", re.S)
@@ -58,7 +58,7 @@ def _alphanumeric(text: str) -> str:
 def stream(tokens: Iterable[cobol_text.Token]) -> str:
     """The program as one line of words, upper case, a space between tokens: a word is itself, a literal or a picture is its stand-in
     (`<A:n:text>` alphanumeric of n characters, `<N>` national, `<B>` boolean, `<#:v>` numeric literal v,
-    `<P:s>` picture string s, `<D:name>` a compiler directive), a period is `.`, a punctuation mark is itself."""
+    `<P:s>` picture string s, `<D:name>` a compiler directive, `<T>` its comment-text), a period is `.`, a punctuation mark is itself."""
     out = []
     for t in tokens:
         if t.kind == cobol_text.WORD:

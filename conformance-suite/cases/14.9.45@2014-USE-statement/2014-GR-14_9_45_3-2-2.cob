@@ -11,7 +11,6 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by inventory-2014 r21 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> portable: unverified
       *> 2014:14.9.45.3 GR2: D1 was activated BEFORE D2 and has not
       *> returned; the OPEN in D2 would execute D1, not D2 itself.
        >>TURN EC-FLOW-USE CHECKING ON

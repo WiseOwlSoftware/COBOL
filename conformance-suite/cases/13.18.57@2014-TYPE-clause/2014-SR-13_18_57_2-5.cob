@@ -10,7 +10,6 @@
       *> from written and run by inventory-2014 r14 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
       *> draft for 2014-SR-13.18.57.2-5: refusal: SIGN on a group superordinate to the TYPE entry
-      *> portable: unverified
       *> source-format: fixed
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P.

@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: <command-line>: warning: 'N' redefined", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.35.4 GR4", "defects": ["PB8542", "PB8853"]}

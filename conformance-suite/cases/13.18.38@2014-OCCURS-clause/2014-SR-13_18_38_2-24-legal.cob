@@ -10,7 +10,9 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by inventory-2014 r12 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> control: TO and DEPENDING both present. portable: unverified
+      *> control: TO and DEPENDING both present.
+      *> Fails if the two phrases together are refused, or the number of
+      *> repetitions is not that of the DEPENDING item.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RPT1.
        ENVIRONMENT DIVISION.

@@ -1,7 +1,6 @@
       *>--- conformance-case
       *> id: suite14_record_format_3
-      *> rules: [GR-13.18.43.4-17, GR-13.18.43.4-18,
-      *>    2014-GR-13.18.43.3-17, 2014-GR-13.18.43.3-18,
+      *> rules: [GR-13.18.43.4-18, 2014-GR-13.18.43.3-18,
       *>    2014-FMT-13.18.43.1]
       *> accept: {from: 2002}
       *> source-format: fixed

@@ -2,6 +2,8 @@
       *> id: suite23_flag_02_acts_on_the_replaced_text
       *> rules: [GR-7.1-T2.6]
       *> accept: {from: 2023}
+      *> flag: {kind: directive, at: {from: 2023}}
+      *> control: suite23_flag_02_acts_on_the_replaced_text_control
       *> source-format: fixed
       *>---
       *> §2023:7.1 gives FLAG-02 the compilation stage, which works on
@@ -15,6 +17,11 @@
       *> Fails if the directive acts on the text before the replacement
       *> (no statement is flagged), or if the REPLACE statement is not
       *> applied.
+      *> The marked line is flagged. The control,
+      *> suite23_flag_02_acts_on_the_replaced_text_control, is the same
+      *> program without the directive: its marked line draws no flag.
+      *> Fails if the compiler reports no diagnostic at the marked line
+      *> that it does not report for the control.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S23STG02.
        DATA DIVISION.
@@ -26,6 +33,6 @@
            DISPLAY "[" A "]".
            REPLACE ==XX1== BY ==MOVE A TO A==.
        >>FLAG-02 MOVE-TO-SAME-NAME ON
-           XX1
+<<         XX1
            DISPLAY "END"
            STOP RUN.

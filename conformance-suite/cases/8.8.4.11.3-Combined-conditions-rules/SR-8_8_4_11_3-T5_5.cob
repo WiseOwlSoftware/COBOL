@@ -1,26 +1,24 @@
       *>--- conformance-case
       *> id: SR-8_8_4_11_3-T5_5
       *> rules: [SR-8.8.4.11.3-T5.5]
+      *> flag: {kind: syntax, at: {from: 2023}, why: "Table 5
+      *>    states which elements may follow one another in a
+      *>    condition"}
+      *> control: condition_element_pairs_control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2023:8.8.4.11.3. A pair of symbols Table 5 does not permit. A
-      *> refusal: WiseOwl refuses the program at 2023 with COBOL0001; a
-      *> compiler that accepts it fails.
+      *> §2023:8.8.4.11.3, Table 5, the row of the right parenthesis:
+      *> it may not be first; it may be preceded only by a
+      *> simple-condition or a right parenthesis, and followed only by
+      *> XOR, OR, AND or a right parenthesis. In the marked condition a
+      *> left parenthesis follows a right parenthesis.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. T5REF.
+       PROGRAM-ID. RC283770.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 X PIC 9 VALUE 1.
-       01 Y PIC 9 VALUE 2.
+       01  X PIC 9 VALUE 1.
+       01  Y PIC 9 VALUE 2.
        PROCEDURE DIVISION.
-       MAIN.
-      *> line 10 is the one violation
-           IF (X = 1) (Y = 2)
-               DISPLAY "T"
-           END-IF.
-      *> conforming control
-           IF (X = 1) AND NOT Y = 1
-               DISPLAY "C"
-           END-IF.
+       MAIN-P.
+<<         IF (X = 1) (Y = 2) DISPLAY "TRUE" END-IF
            STOP RUN.

@@ -86,7 +86,8 @@ PLACEHOLDERS: dict[str, Placeholder] = {
     SUITE_OTHER_LC_CTYPE: Placeholder(LITERAL, "the same for a locale that maps the basic letters A to Z, a to z in another way than "
                                                "SUITE-LOCALE's, both in UPPER-CASE and in LOWER-CASE"),
     SUITE_OTHER_LC_MONETARY: Placeholder(LITERAL, "the same for a locale that edits the amount 12 by the picture $Z9 in another way "
-                                                  "than SUITE-LOCALE's, and gives TEST-NUMVAL-C another result for 1,234.50"),
+                                                  "than SUITE-LOCALE's, and gives TEST-NUMVAL-C another result for 1,234.50, for the "
+                                                  "two have other separators; each has a decimal separator"),
     SUITE_LOCALE_NAME: Placeholder(SYSTEM_NAME, "an external-locale-name, a word, of the locale SUITE-LOCALE gives"),
     SUITE_LOCALE_MISSING: Placeholder(LITERAL, "a literal the LOCALE clause accepts though no locale of it is available when the "
                                                "program runs"),
@@ -110,7 +111,9 @@ PLACEHOLDERS: dict[str, Placeholder] = {
     SUITE_ORDER_TABLE_NATIONAL: Placeholder(NATIONAL_LITERAL, "a national literal the ORDER TABLE clause accepts, of the table "
                                                               "SUITE-ORDER-TABLE names"),
     SUITE_CODE_NAME: Placeholder(SYSTEM_NAME, "a code-name the ALPHABET clause accepts for an alphanumeric alphabet, whose collating "
-                                              "sequence puts the letter A and the digit 0 in the other order than NATIVE does"),
+                                              "sequence puts the letter A and the digit 0 in the other order than NATIVE does, and whose "
+                                              "coded character set represents each of A, B, 1 to 4, + and - by another character code "
+                                              "than the native set"),
 }
 
 #: The placeholders whose promise is about the characters CHAR gives under the native sequence. A program that writes one may read

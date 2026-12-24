@@ -10,7 +10,12 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by inventory-2014 r18 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> portable: unverified
+      *> GR6: the second record of F2 is out of descending order,
+      *> so "the EC-SORT-MERGE-SEQUENCE exception condition is set to
+      *> exist" and "the results of the merge operation are undefined".
+      *> The records are not shown, and the USE procedure ends the run
+      *> unit: when the merge meets the record is not said. Fails if the
+      *> condition is not set to exist (AFTER).
        >>TURN EC-SORT-MERGE-SEQUENCE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G6DSC.
@@ -42,7 +47,7 @@
            USE AFTER EXCEPTION CONDITION EC-SORT-MERGE-SEQUENCE.
        H-P.
            DISPLAY "SEQUENCE".
-           RESUME AT NEXT STATEMENT.
+           STOP RUN.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-P.
@@ -62,6 +67,6 @@
        OP-P.
            PERFORM UNTIL EOF-SW = "Y"
                RETURN SM AT END MOVE "Y" TO EOF-SW
-               NOT AT END DISPLAY SM-REC
+               NOT AT END CONTINUE
                END-RETURN
            END-PERFORM.

@@ -1,19 +1,14 @@
       *>--- conformance-case
       *> id: 2002-GR-7_1_2_3-4
-      *> rules: [2002-GR-7.1.2.3-4]
+      *> rules: [2002-FMT-7.1.2.1, 2014-FMT-7.2.2.1]
       *> accept: [2002, 2014]
       *> files: [CPYSUPA.cpy]
       *> source-format: fixed
       *>---
-      *> §2002:7.1.2.3 GR4 (COPY statement). An output test: the program
-      *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from
-      *> written and run by the review pass of the suite-2002 stage 1
-      *> (kb/Work PB7257), its verdict on the earlier test WRONG: GR4:
-      *> SUPPRESS means library text "is not listed"; GR6 still copies
-      *> it. Output is unaffected, but DISPLAY WS-B shows an unedited
-      *> numeric item, breaking the portability rule; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:7.1.2.1 and §2014:7.2.2.1: the SUPPRESS phrase after the
+      *> text-name, without the optional word PRINTING.
+      *> Fails if the phrase is refused, or if the library text is not
+      *> copied.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CPYSUP.
        DATA DIVISION.

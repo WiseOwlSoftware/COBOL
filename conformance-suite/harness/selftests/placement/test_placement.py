@@ -179,7 +179,7 @@ def case_11_an_unchanged_test_whose_twin_differs_is_a_miss(expect):
         (root / "b.out").write_bytes(b"Y\n")
 
         def case(test_id, accept, outputs=None, flag_at=None, stream="PROGRAM-ID . P WORKING-STORAGE ."):
-            return NS(test_id=test_id, accept=accept, outputs=outputs or {}, flag=NS(at=flag_at) if flag_at else None, stream=stream)
+            return NS(test_id=test_id, accept=accept, outputs=outputs or {}, flag=NS(at=flag_at, refused_at=flag_at) if flag_at else None, stream=stream)
 
         mine = case("t-a_85", ["85"], {(None, ()): Path("a.out")})
         same = case("t-a_2002", ["2002"], {(None, ()): Path("a.out")})

@@ -12,7 +12,6 @@
       *> written and run by inventory-2014 r14 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
       *> draft for 2014-SR-13.18.54.2-6: expression and identifier addends from the file, local-storage and linkage sections
-      *> portable: unverified
       *> source-format: fixed
        IDENTIFICATION DIVISION.
        PROGRAM-ID. H1.
