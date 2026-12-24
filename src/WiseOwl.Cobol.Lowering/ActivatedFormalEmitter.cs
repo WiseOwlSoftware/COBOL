@@ -240,8 +240,8 @@ internal sealed class ActivatedFormalEmitter
         {
             if (linkage.SuppressedRootFields.Contains(root.ClrName)) continue;
             if (root.IsAliasView) continue;   // Tier-A view — no field
-            if (fields.MethodRedefinesBackingDeclNode(root) is var (backing, image))   // Tier-B canonical → the ONE string backing
-                yield return b.Commented(b.Do(b.Store(tree.Places.MemberPlace(backing, Text), image)),
+            if (fields.MethodRedefinesBackingDeclNode(root) is var (backing, image))   // Tier-B canonical → the ONE character area
+                yield return b.Commented(b.Do(b.Store(tree.Places.MemberPlace(backing, RuntimeRefs.Types.CharacterArea), SeedNodes.Area(b, image))),
                     $"LOCAL-STORAGE {root.CobolName} (Tier-B backing) — initial state each activation (§2023:13.6.4 GR1 / §2023:14.6.2.3.2)");
             else if (root.Class is { Tier: RedefinesTier.StringCanonical })
                 continue;   // a non-canonical Tier-B member — a window over the backing, no field

@@ -39,7 +39,7 @@ facts scattered across three layers and, for the pivotal case, **mutated late**:
 | Native `long` / `ulong` / `Int128` / `UInt128` | `PicInfo.Carrier` → `DataItem.Carrier` (`DataItem.cs:242,304`); the unsigned carriers are the R10 full-container-range rule (`PicInfo.IsUnsignedLongBinary` / `IsUnsignedWideBinary`) | PICTURE analysis (early) |
 | Native `float` / `double` | `PicInfo.Carrier` (`PicInfo.cs:244`) | PICTURE/USAGE analysis (early) |
 | `string` character image | `DataItem.StoreAsImage` flips `Carrier` to `CarrierKind.String` (`DataItem.cs:304`) | **late mutation** |
-| Tier-B `(offset,width)` window over one shared `string` | `RedefViewPlace` + `RedefinesClass.Tier` (`Place.cs:82`, `RedefinesModel.cs:46`) | REDEFINES classification pass |
+| Tier-B `(offset,width)` window over one shared `CharacterArea` | `RedefViewPlace` + `RedefinesClass.Tier` (`Place.cs:82`, `RedefinesModel.cs:46`) | REDEFINES classification pass |
 | Out-of-line `CobolDynTable<T>` | `DataItem.ListedFieldType`, the lowering's `EmitFieldType()` | OCCURS DYNAMIC (early) |
 | ~~(declared, unimplemented) Tier-C `byte[]`~~ | **RESOLVED — no such representation exists.** `RedefinesTier.ByteCanonical` and `StorageForm.TierCWindow` are DELETED (Step D): a mixed-USAGE pun is an ordinary Tier-B byte window, because every numeric usage has a pinned `NumericByteForm`. | — |
 
@@ -141,7 +141,7 @@ public abstract record StorageForm
     /// numeric-DISPLAY leaf promoted to its zoned image because it is used under a whole-group operand (§2023:14.9.25.4 GR4).
     /// Category is retained so the numeric pipeline decodes/encodes zoned images (ParseDisplay/FormatDisplay).
     public sealed record CharImage(int Width, PicCategory Category) : StorageForm { … }
-    /// A Tier-B REDEFINES view: a typed (offset, width) window over the class's ONE shared string backing.
+    /// A Tier-B REDEFINES view: a typed (offset, width) window over the class's ONE shared character area.
     public sealed record TierBWindow(RedefinesClass Class, int Offset, int Width) : StorageForm { … }
     // (No Tier-C form. A mixed-USAGE REDEFINES view is a TierBWindow like any other — Step D.)
     /// An out-of-line OCCURS DYNAMIC table (CobolDynTable<T>, D9); Element is the per-occurrence element's form.
@@ -325,7 +325,7 @@ The lattice is now **3 tiers — A Alias ⊑ B StringCanonical ⊑ D Rejected** 
 RedefinesTier`). Tier C (`ByteCanonical`) and `StorageForm.TierCWindow` are **DELETED**: Step D's arm-1
 dissolution established that a mixed-USAGE pun is not a separate representation at all — every
 numeric usage has a pinned `NumericByteForm` (zoned, radix-2, BCD, IEEE, the R40 index bytes), so a mixed-usage
-class is an ORDINARY Tier-B byte-window class over the one string backing. There was never a second codec to
+class is an ORDINARY Tier-B byte-window class over the one character area. There was never a second codec to
 build; there was a predicate that stopped short.
 
 - Tier classification produces `StorageForm` for each member: Tier-A view → the canonical's form; Tier-B view →

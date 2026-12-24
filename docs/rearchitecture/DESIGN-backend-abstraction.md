@@ -100,7 +100,7 @@ present in a **target-independent** form, and no fact presupposes C#.
   DONE). An access path rooted at a local starts at a `LocalRootSegment`; a `RootFieldSegment` holds only the CLR name
   of a MEMBER of the program class. A METHOD's own data is a local too: each level-1 LOCAL-STORAGE and
   LINKAGE root is a `MethodDataLocal` (`DataItem.ActivationLocal`), as is each compiler temporary of its statements and of a
-  clause operand's evaluation (`CompilerTemps.Create`), and a method Tier-B REDEFINES class's string backing a
+  clause operand's evaluation (`CompilerTemps.Create`), and a method Tier-B REDEFINES class's character area a
   `MethodRedefinesBackingLocal` (`RedefinesClass.BackingLocal`), so a backend never infers slot versus field from an
   item's section and owner. The current leaks of this shape are §1.3 L4; L7, the access text, is removed. A field that carries a C# spelling or fragment is named for it
   (`CsName`, `*Path`, `*Field`), and the §6 contract never counts such a name neutral.

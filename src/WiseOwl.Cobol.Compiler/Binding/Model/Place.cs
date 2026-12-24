@@ -361,7 +361,7 @@ public sealed record RedefViewPlace(AccessPath Backing, Position Offset, int Wid
     /// the class, already in bit units (<see cref="BitLayout.StrideBits"/> per level). Null or empty when none.</param>
     /// <param name="cell">The structural path to the class's backing <c>StorageCell</c> — supplied only by the
     /// three CELL-BACKED surfaces (BASED, EXTERNAL, ADDRESS OF; <c>RedefinesClass.BackingCellClrName</c>) and
-    /// null for a REDEFINES class, whose backing is a plain stored string field. It is what a
+    /// null for a REDEFINES class, whose backing is a stored <c>CharacterArea</c>. It is what a
     /// <see cref="SlotWindow"/> member needs; see <see cref="SlotWindow.CarriedBySlot"/> for
     /// why a REDEFINES class can never hold one.</param>
     /// <param name="dynOrdinal">The member's first component ordinal, typed (a <see cref="PositionOffset"/>), in its
