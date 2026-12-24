@@ -1440,7 +1440,8 @@
     "COBOL9700",
     "COBOL9740",
     "COBOL9741",
-    "COBOL9742"
+    "COBOL9742",
+    "COBOL9743"
   ],
   "cliOptions": [
     "--backend",
