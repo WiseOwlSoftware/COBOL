@@ -132,7 +132,8 @@ public sealed record CarrierValueSegment : AccessSegment
 /// <summary>The character-string BACKING of a CELL-BACKED area: the step from the area's <c>StorageCell</c> (the
 /// accumulated path: the class's cell, or an element cell of a dynamic-capacity table) to the storage
 /// the area's members are read from and written to. A structural step, so no model string spells the runtime cell's
-/// member; each backend lowers it, the Roslyn backend to <c>StorageCell.Ref</c> (DESIGN-backend-abstraction §1.3 L7).</summary>
+/// member (DESIGN-backend-abstraction §1.3 L7). A view reads and stores its window through the cell itself
+/// (<c>PlaceTree.AreaRead</c>, <c>PlaceTree.AreaWrite</c>), so the whole image this step names, <c>StorageCell.Ref</c>, is composed for no view.</summary>
 public sealed record CellBackingSegment : AccessSegment
 {
     /// <summary>The one instance: the step carries no data, and its storage is always the character string (<see cref="StorageType.Characters"/>).</summary>
@@ -240,8 +241,8 @@ public sealed record FixedTableSegment : AccessSegment
 /// The SUPERORDINATE reference was already checked where a group's current extent is computed
 /// (<c>CobolTable.OdoExtent</c>); a reference to the SUBJECT or to an item SUBORDINATE to it passes through this
 /// table level's subscript, so the check rides the segment: <c>CobolTable.At(path, index, count, min, max)</c>.
-/// Attached only when the compilation group can enable EC-BOUND-ODO at all (<c>UnitChecking.OdoReferenceChecking</c>,
-/// the zero-scaffolding invariant): with no such >>TURN the raise could never fire and the reference renders as
+/// Attached only when the compilation group can enable EC-BOUND-ODO at all (<see cref="CheckingReach.OdoReference"/>,
+/// the zero-scaffolding invariant): where nothing enables it the raise could never fire and the reference renders as
 /// before. <paramref name="Depending"/> is data-name-1's place, resolved in the referencing unit's context.</summary>
 public sealed record OdoReferenceCheck(Place Depending, int MinOccurs, int MaxOccurs);
 

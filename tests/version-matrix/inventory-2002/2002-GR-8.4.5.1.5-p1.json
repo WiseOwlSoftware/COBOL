@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindLinageClause; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection",
  "test-ref": "conformance:cases/13.4.5-File-description/l1c11_linage_counter_external_global",
- "notes": "Own verdict from the read lineage-reads-2002/x-12.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer GR-13.4.5.4-3, witnessed at 2002 by the cases test-ref names. The read: The 1985 rule restated with the local arm stated; the 1985 record is KEPT to GR-13.4.5.4-3. The local arm holds at --std 2002 (probe pl_linage_local; its diagnostic cites §2002:13.16.32.3 GR7, the contained program having no LINAGE clause of its own). Cited: §2002:8.4.5.1.5 p1."
+ "notes": "§2002:8.4.5.1.5 p1: the same requirement as GR-13.4.5.4-3, whose verdict holds here: the code location is where the compiler meets it, and the cases test-ref names show it at 2002 (lineage-reads-2002/x-12.json). The 1985 rule restated with the local arm stated; the 1985 record is KEPT to GR-13.4.5.4-3. The local arm holds at --std 2002 (probe pl_linage_local; its diagnostic cites §2002:13.16.32.3 GR7, the contained program having no LINAGE clause of its own). Cited: §2002:8.4.5.1.5 p1."
 }

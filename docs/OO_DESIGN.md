@@ -814,11 +814,12 @@ prescribes:
   and the typed lane asks the same relation at compile time (`OoBinder.ByReferenceArgumentReason`, §2002:14.8.22.2 SR5c). An
   alphanumeric ELEMENTARY formal opposite a larger alphanumeric group (§2002:14.7.1.1) is carried by
   `UniversalGroupCarrier.FixedImage` like a smaller group formal. The standard class BASE's New and FactoryObject, which the
-  runtime implements, take the same edition from the object they are invoked on: both halves of every emitted class override
-  `CobolObject.__Edition` with their compile's edition, and `StandardMethodCrossing.Binds` binds by name below 2014, stopping a
+  runtime implements, are bound by the same rule. **The edition is the one of the unit that contains the INVOKE**, never the class's (docs/manual/separately-compiled-units.md):
+  every arm of every `__CobolInvoke`, emitted or the runtime's, asks `UniversalInvocation.Binds`, which reads the edition of the running element (`ExceptionState.Edition`) before the
+  method is entered. Below 2014 it binds by name and stops a
   §2002:14.7.1 / §2002:14.7.2 / §2002:14.7.2.2 violation as EC-OO-UNIVERSAL (checked) or with no condition (unchecked), so
   `INVOKE aFactoryObject "New" RETURNING typed` (the NOTE under §2002:16.1.2.1 GR1) runs New with checking off (kb/Work PB7676).
-  A plain BASE object or BASE's own factory, of no compiled class, answers 2023. The root's EC-OO-METHOD message cites
+  An INVOKE a .NET host makes, whose edition nothing states, answers 2023. The root's EC-OO-METHOD message cites
   §2002:9.3.5 GRL2.2 below 2014.
 - **GR7 c) — the bound method's conformance: `ArgumentConformance.ParameterViolation` / `ReturningConformance.ReturningViolation`.** An ANY
   LENGTH formal or returning item ("neither a formal parameter nor the returning item in the invoked method shall be
@@ -1284,7 +1285,7 @@ definitions"):
   that type. A class of the compilation renders the targets `OoClassTable.ResolveSuperCalls` records
   (`OoClassSymbol.SuperTargets`); a class whose module publishes its repository record (every class a module can import)
   renders EVERY method's target in every type of its derivation, and the runtime's BASE renders New's and FactoryObject's
-  (`__SUPER_4_BASE___New`, `__SUPER_4_BASE___FactoryObject`), so a SUPER selecting a method of BASE or of an imported
+  (`__SUPER_44_WISEOWL_u002E_COBOL_u002E_RUNTIME_u002E_BASE___New`, `__SUPER_44_WISEOWL_u002E_COBOL_u002E_RUNTIME_u002E_BASE___FactoryObject`), so a SUPER selecting a method of BASE or of an imported
   class, even one an imported class's module emitted in a copy, reaches its body.
 - **SUPER: the runtime class.** An unqualified SUPER searches the methods of the RUNTIME class, ignoring the containing
   class and its subclasses (§2023:8.4.3.8.4 GR3; docs/conformance/3/D-SUPER-RUNTIME-CLASS.md;
@@ -1397,8 +1398,8 @@ REPOSITORY, re-parses from its carried text to the tree its group read.
 **Slice 2, built.** The schema is 5. `[CobolSkeleton]` holds a skeleton's formals and `[CobolDefinition(source, …)]` its carried definition
 (`RepositoryAttributes.SkeletonAttribute` / `DefinitionAttribute`, read by `RepositoryReader.Definition`); a class's type carries a
 `[CobolDefinition]` too, read as `ClassRecord.Definition`, when its module is compiled with `--repository-definitions on` (R1). The producer
-is `CarriedDefinitions.OfClass` (Binding/Repository), called by `RepositoryPublication.Publish` for every class written in the group that is
-not FINAL and not an expansion; `CarriedDefinitions.Resolution` is the one resolution of a carried definition's specifier, the skeleton's
+is `CarriedDefinitions.OfClass` (Binding/Repository), called by `RepositoryPublication.Publish` for every class of the group that is
+not FINAL, an expansion included; `CarriedDefinitions.Resolution` is the one resolution of a carried definition's specifier, the skeleton's
 included. `ExpansionKey.Normalized` drops a class's definition: an expansion generated against a class reads its signatures, never its bodies.
 - **Every class that is not FINAL is carried** (R3): `OoClassTableBuilder.Build` sets `IsCarried` on every such class written in the group, so
   it emits `__CLASSIF_<CLASS>`/`__FACTORYIF_<CLASS>` and every reference to it that is not ONLY is typed by them. A class's interface extends
@@ -1407,9 +1408,10 @@ included. `ExpansionKey.Normalized` drops a class's definition: an expansion gen
   type only by an explicit conversion, so the three places that hand an object reference to a universal crossing (the ACTIVE-CLASS formal
   carrier, an INVOKE argument temporary, a RETURNING delivered through `CobolArgAdapt.StoreReturn`) convert through
   `CallEmitter.ObjectReferenceAs`; an interface-name reference needed it before and has it now.
-- **An expansion keeps its class type.** A class of an expansion assembly (`BinderDriver.CollectUnits(…, expansionAssembly)`) and an
-  expansion placed in its group are not carried: an expansion is referenced across assemblies by its placement, which names its class type,
-  and a later module copies a class from its definition, which an expansion is not published with.
+- **An expansion is carried as any class is**, wherever it is placed: it "is treated in all respects the same as if it were a class that is not a
+  parameterized class" (§2023:9.3.12), so it can be one superclass of several. A module names the types of an expansion that lives in another
+  assembly by the placement (`ExpansionPlacement.Types`: the two halves, the class interfaces and the copy types, `OoClassSymbol.ClrNamesAs`), and an expansion that is a
+  class is published with its definition under `--repository-definitions on`, in its own assembly too.
 - **A directive inside the definition withholds it (COBOL9437).** A carried definition states ONE `CompileState`, taken at its first line,
   and its text holds no directive line, so a definition with a token on a line compiled under another state (a `>>TURN`, `>>PROPAGATE`,
   `>>REF-MOD-ZERO-LENGTH` or `>>DEFINE` written inside it, or a `>>POP` of one) is published without it, with warning COBOL9437 naming the

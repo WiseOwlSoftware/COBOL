@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-7.2.10.2-10",
  "rule-digest": "f9545b5fb8bc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#MatchWhen",
  "test-ref": "conformance:cases/7.3.13-EVALUATE/directive_expressions",
+ "notes": "§2002:7.2.10.2 SR10: \"Literal-1, arithmetic-expression-1, and boolean-expression-1 are selection subjects\". Observed at --std 2002: DEFINE variables read in IF, EVALUATE, a boolean expression and CONSTANT FROM, literal comparison by value and by length, and THRU beside THROUGH give the derived output. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-7.3.13.3-10).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

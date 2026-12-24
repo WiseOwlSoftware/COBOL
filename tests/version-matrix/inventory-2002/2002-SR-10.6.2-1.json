@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-10.6.2-1",
  "rule-digest": "69363e81b4a0",
- "test-ref": "conformance:cases/10.7-End-markers/pb988_end_markers; conformance:cases/10.7-End-markers/pb7806-contained-program-without-end-marker; conformance:cases/10.7-End-markers/pb7806_contained_program_with_end_marker",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SourceUnitShape.cs#Screen; src/WiseOwl.Cobol.Compiler/Validation/EndMarkerPass.cs#ScreenPrograms",
+ "test-ref": "conformance:cases/10.7-End-markers/pb988_end_markers; conformance:cases/10.7-End-markers/pb7806-contained-program-without-end-marker; conformance:cases/10.7-End-markers/pb7806_contained_program_with_end_marker; conformance:cases/10.7-End-markers/pb988-end-program-missing-container",
+ "notes": "§2002:10.6.2 SR1: \"An end marker shall be present in every source unit that contains, is contained in, or precedes another source unit\". Observed at --std 2002: missing markers are refused with COBOL2793. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-10.7.3-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

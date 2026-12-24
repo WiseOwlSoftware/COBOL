@@ -60,6 +60,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 - **D-SEQ** (determination): the statement-sequence placement rules, and what "a discreet block of code" is
 - **DOC-A.1-167** (Annex A.1, implementor-defined): Run unit — the relationship and interaction between COBOL and non-COBOL components
+- **DOC-A.1-193** (Annex A.1, implementor-defined): STOP and GOBACK statements — mechanism for error termination
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->

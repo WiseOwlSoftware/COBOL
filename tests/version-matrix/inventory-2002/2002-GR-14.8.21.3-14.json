@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.21.3-14",
  "rule-digest": "2362456ed2b4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#CheckReplacingSizes; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#RangeInspectSizeError",
  "test-ref": "conformance:cases/14.9.22-INSPECT/pb1126_inspect_size_ec",
+ "notes": "§2002:14.8.21.3 GR14 \"When the CHARACTERS phrase is used, the data item referenced by identifier-5 shall be one character ...\" Observed at 2002: CHARACTERS BY a two-character item raised EC-RANGE-INSPECT-SIZE, a one-character reference modification did not. Link right: GR-14.9.22.4-15 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

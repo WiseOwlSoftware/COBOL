@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.45.2-8",
  "rule-digest": "84f74c522eb3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConstructOperandRegister.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse",
  "test-ref": "conformance:cases/14.9.49-USE/l1-use-sr8-file-in-two-statements",
+ "notes": "§2002:14.8.45.2 SR8 \"The same file-name shall not appear in more than one USE AFTER EXCEPTION statement within the ...\" Observed at 2002: a file in two format 1 USE statements is refused COBOL0897; with format 3 beside format 1 it compiles. Link right: SR-14.9.49.3-8 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

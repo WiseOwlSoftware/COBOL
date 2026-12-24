@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-11.6.3-4",
  "rule-digest": "00a00a5ff545",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/Model/OoClassSymbol.cs#FindMethod",
  "test-ref": "conformance:cases/11.7-METHOD-ID/oo_hello",
+ "notes": "§2002:11.6.3 GR4: \"The name of this method may be referenced in the invocation of a method for an object of the class in which this method is defined\". Observed at --std 2002: the AS name, not the word, is what INVOKE finds; property methods serve property references. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-11.7.4-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

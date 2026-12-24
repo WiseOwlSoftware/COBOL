@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.3.15.3-7",
  "rule-digest": "6952487ac6a5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportLineClauses; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportGroupRules.cs#GroupKindOf",
  "test-ref": "conformance:cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/g85_f30_05",
+ "notes": "§1985:XIII.3.15.3 SR7 \"A LINE NUMBER clause with the NEXT PAGE phrase may appear only ...\". Observed at 85: refused in PH, RH and PF; accepted in DE, CH, CF and RF. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-13.18.35.3-8).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

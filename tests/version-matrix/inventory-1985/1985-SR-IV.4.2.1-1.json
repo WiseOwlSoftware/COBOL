@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-IV.4.2.1-1",
  "rule-digest": "46f678ffba54",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#WS; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#SEMICOLON; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#FNARG_SEPARATOR",
  "test-ref": "conformance:cases/8.3.5-Separators/l1c17_separator_spaces",
+ "notes": "§1985:IV.4.2.1 SR1: \"The punctuation character space is a separator. Anywhere a space is used as a separator or as part of a separator, more than one space may ...\" Observed at --std 85: runs of spaces around and after comma, semicolon and period accepted. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-8.3.5-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

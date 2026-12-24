@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.39.3-6",
  "rule-digest": "377ab2dad190",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Verbs/CobolStringOps.cs#StringTransfer; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitString",
  "test-ref": "conformance:cases/14.9.43-STRING/pb664_string_operand_screen; conformance:cases/14.9.43-STRING/pb1179_string_into_national_receiver",
+ "notes": "§2002:14.8.39.3 GR6 \"When characters are transferred to the data item referenced by identifier-3, the moves behave as though ...\" Observed at 2002: the pointer ended one past the last character moved, 11 after the tenth and 5 after a full four, without overflow when all fitted. Link right: GR-14.9.43.4-6 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

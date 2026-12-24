@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.36.3-13",
  "rule-digest": "9a5d0b50d892",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#ReturnStatement; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitSort",
  "test-ref": "conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_implicit_goback_sort_output_procedure; conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_sort_merge_procedure_ends_at_last_paragraph; conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_implicit_goback_sort_merge_called_program",
+ "notes": "§2002:14.8.36.3 GR13 \"If an output procedure is specified, control passes to it after the file referenced by file-name-1 ...\" Observed at 2002: the output procedure returned the records in order and control then went to the statement after SORT. Link right: GR-14.9.40.4-14 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.3.2.4-1",
  "rule-digest": "f5573691ab4a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#Registration; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#FileRegistration",
  "test-ref": "conformance:cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_f17_02",
+ "notes": "§1985:VII.3.2.4 GR1: each FD names its own connector. The code location is that of the linked rule (GR-13.4.5.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-AR-15.34.2-1",
  "rule-digest": "5e4a69b9f544",
- "test-ref": "conformance:cases/15.44.3-Argument-rule/l1_integer_floor_85",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
+ "test-ref": "conformance:cases/15.44.3-Argument-rule/l1_integer_floor_85; conformance:cases/15.3-Arguments/intrinsic-index-argument; conformance:cases/15.44.3-Argument-rule/l1-integer-class",
+ "notes": "§2002:15.34.2 AR1: \"Argument-1 shall be of class numeric\". Observed at --std 2002: an alphanumeric argument is refused with COBOL1627. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (AR-15.44.3-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

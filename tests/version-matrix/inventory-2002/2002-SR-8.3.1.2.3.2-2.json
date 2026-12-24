@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-8.3.1.2.3.2-2",
  "rule-digest": "91afd79ef573",
- "test-ref": "conformance:cases/8.3.3.4-Boolean-literals/w73a-boolean-literal-non-boolean-character",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#RepertoireViolation; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#BOOL_BODY; src/WiseOwl.Cobol.Frontend/Parsing/LiteralScreen.cs#Screen",
+ "test-ref": "conformance:cases/8.3.3.4-Boolean-literals/w73a-boolean-literal-non-boolean-character; conformance:cases/8.3.1.2.3@2002-BOOLEAN-LITERALS/2002-SR-8_3_1_2_3_2-2",
+ "notes": "§2002:8.3.1.2.3.2 SR2: \"Boolean-character-1 shall be a boolean character, '0' or '1', from the computer's coded character set\". Observed at --std 2002: refused with COBOL2630. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-8.3.3.4.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

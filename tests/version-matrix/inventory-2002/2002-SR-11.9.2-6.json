@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-11.9.2-6",
  "rule-digest": "8edbef759fb9",
- "test-ref": "conformance:cases/11.10-PROGRAM-ID/pb154_cancel_cascade",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#MakeUnit",
+ "test-ref": "conformance:cases/11.10-PROGRAM-ID/pb154_cancel_cascade; conformance:cases/11.9@2002-PROGRAM-ID-PARAGRAPH/2002-SR-11_9_2-6; conformance:cases/11.10-PROGRAM-ID/pb1507-recursive-in-initial-program",
+ "notes": "§2002:11.9.2 SR6: \"The RECURSIVE clause shall not be specified if any program that directly or indirectly contains this program is an initial program\". Observed at --std 2002: refused with COBOL2755, also two levels down. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-11.10.3-6).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

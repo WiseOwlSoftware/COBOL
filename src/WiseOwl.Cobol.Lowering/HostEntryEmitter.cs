@@ -470,8 +470,8 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             {
                 var value = b.Stamp(new ParameterDecl("__v", Str, Nullability.Oblivious, null));
                 carrier = b.Call(RuntimeRefs.ManagedPointer_1.OverField.On(Str), null,
-                    b.Lambda(null, [], b.Block(b.Return(b.Load(b.FieldAt(Cell(f), RuntimeRefs.StorageCell.Ref)))), new GenericInstance(RuntimeRefs.Types.Func_1, [Str]), isStatic: false),
-                    b.Lambda(null, [value], b.Block(b.Do(b.Store(b.FieldAt(Cell(f), RuntimeRefs.StorageCell.Ref), b.Load(b.ParamAt(0, "__v", Str))))),
+                    b.Lambda(null, [], b.Block(b.Return(b.Call(RuntimeRefs.StorageCell.get_Ref, Cell(f)))), new GenericInstance(RuntimeRefs.Types.Func_1, [Str]), isStatic: false),
+                    b.Lambda(null, [value], b.Block(b.Do(b.Call(RuntimeRefs.StorageCell.set_Ref, Cell(f), b.Load(b.ParamAt(0, "__v", Str))))),
                         new GenericInstance(RuntimeRefs.Types.Action_1, [Str]), isStatic: false));
                 // A record that also holds variable-length components states the group's §2023:8.5.1.12 atoms and its first component
                 // (ordinal 0 of its own cell), as a CALL's area of such a group does (CallEmitter.AreaOf): the formal of the

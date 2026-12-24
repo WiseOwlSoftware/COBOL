@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.35.2-2",
  "rule-digest": "b393da6fdb8b",
- "test-ref": "conformance:cases/14.9.17-GO-TO/pb212_operand_class_screens",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetIndexBinder.cs#IndexAssignmentSenderOf",
+ "test-ref": "conformance:cases/14.9.17-GO-TO/pb212_operand_class_screens; conformance:cases/14.9.39-SET/pb155-set-to-edited",
+ "notes": "§2002:14.8.35.2 SR2 \"Identifier-2 shall reference a data item of class index.\" Observed at 2002: an alphanumeric or pointer sender is refused; index data items compile. Link right: SR-14.9.39.3-2 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

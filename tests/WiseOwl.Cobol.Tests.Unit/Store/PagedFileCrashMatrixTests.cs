@@ -320,14 +320,17 @@ public sealed class PagedFileCrashMatrixTests
                 Assert.Equal(fault != Fault.Refuse, died);
                 if (fault == Fault.Refuse) Assert.True((n == ops) == replaced, $"{where}: replaced {replaced}");
                 bool created = fault == Fault.Refuse ? n == ops : fault == Fault.DeathAfter || n > 1;
+                // Once the store's file is as long as its meta pages, or was empty (page 2 is then the first write), the created store is read;
+                // a death before that leaves one readable meta page beside bytes of the previous file: '30', never the empty store of a file cut short.
+                bool readable = created && (length == 0 || fault == Fault.Refuse || (fault == Fault.DeathAfter ? n : n - 1) >= 3);
                 if (!created)
                 {
                     Assert.True(length == medium.Length, $"{where}: length {medium.Length}");
                     Assert.True(previous.AsSpan().SequenceEqual(medium.Contents()), $"{where}: the bytes differ");
                 }
                 var (_, status, c) = StoreKit.OpenAs(medium, "C");
-                Assert.True((created ? StoreStatus.Ok : StoreStatus.PermanentError) == status, where);
-                if (created) Assert.Equal("", StoreKit.Show(c!));
+                Assert.True((readable ? StoreStatus.Ok : StoreStatus.PermanentError) == status, where);
+                if (readable) Assert.Equal("", StoreKit.Show(c!));
             }
     }
 
@@ -563,10 +566,11 @@ public sealed class PagedFileCrashMatrixTests
         }
     }
 
-    /// <summary>A torn fresh page and a torn work slot: the committed meta, with the rejected ledger's pages returned to
+    /// <summary>A torn work slot over a completed statement's pages is '30': the committed meta is the state before a statement that was answered
+    /// (<see cref="MetaSlots"/>). A torn fresh page: the committed meta, with the rejected ledger's pages returned to
     /// the FREE set by the fence.</summary>
     [Fact]
-    public void Matrix_a_torn_fresh_page_or_a_torn_work_slot_adopts_the_committed_meta()
+    public void Matrix_a_torn_fresh_page_adopts_the_committed_meta_and_a_torn_work_slot_is_30()
     {
         foreach (bool tearWork in new[] { false, true })
         {
@@ -575,15 +579,15 @@ public sealed class PagedFileCrashMatrixTests
             var fresh = s.A.LedgerEntries.Where(e => e.Value.State == LedgerState.Fresh).Select(e => e.Key).ToList();
             s.Medium.Tear(tearWork ? MetaPage.WorkSlot : fresh[0]);
             var (_, status, c) = StoreKit.OpenAs(s.Medium, "C");
-            Assert.Equal(StoreStatus.Ok, status);
-            Assert.Equal(tearWork ? WorkSlotClass.Foreign : WorkSlotClass.Descendant, c!.Adoption.WorkSlot);
+            Assert.Equal(tearWork ? StoreStatus.PermanentError : StoreStatus.Ok, status);
+            if (tearWork) continue;
+            Assert.Equal(WorkSlotClass.Descendant, c!.Adoption.WorkSlot);
             Assert.False(c.Adoption.WorkAdopted);
             Assert.Equal(Base, StoreKit.Show(c));
             // The rejected history's never-committed pages are reclaimed: each is in the FREE set, or taken by the
             // fence's own retirement, or past the committed page count (reached by nothing; the next growth reuses it).
-            if (!tearWork)
-                Assert.All(fresh, p => Assert.True(c.FreePages.Contains(p) || c.LedgerEntries.ContainsKey(p) || p >= c.Meta.PageCount,
-                    $"rejected page {p} leaked"));
+            Assert.All(fresh, p => Assert.True(c.FreePages.Contains(p) || c.LedgerEntries.ContainsKey(p) || p >= c.Meta.PageCount,
+                $"rejected page {p} leaked"));
             StoreKit.AssertSlotsAndWorkAgree(s.Medium);
             StoreKit.AssertR2(s.Medium);
         }

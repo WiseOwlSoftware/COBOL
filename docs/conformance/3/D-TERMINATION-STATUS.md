@@ -24,11 +24,11 @@
   makes it a predefined address / object reference and §2023:8.4.3.10.3 SR1 admits it only in INITIALIZE/SET, a
   prototype argument, or a pointer-or-object-reference relation condition — so `STATUS NULL` is rejected
   (COBOL1704), not mapped. The error-termination mechanism
-  (A.1 item 192; item 193, the implementor-defined error-termination mechanism, is recorded in §7 as not provided): when a status phrase specifies `ERROR` with **no** STATUS value, the exit code is 1; `NORMAL` (or
+  (A.1 item 192; item 193, the implementor-defined error-termination mechanism, is recorded in §7: records lost at the end of the run unit): when a status phrase specifies `ERROR` with **no** STATUS value, the exit code is 1; `NORMAL` (or
   no phrase) is 0. When a STATUS value is present it wins regardless of ERROR/NORMAL. A main-program GOBACK
   (§2023:14.9.18.4 GR3) uses the same mapping; a status phrase on a GOBACK executed in a **called** program is inert
-  (GR2). Programs with no status phrase leave the exit code at 0 (the abnormal-fatal case still forces item 44's
-  nonzero exit). The status is the run unit's own `RunUnit.ExitStatus`, written by the STOP statement wherever in the
+  (GR2). Programs with no status phrase leave the exit code at 0, or at 1 when the end of the run unit lost records (item 193; the
+  abnormal-fatal case still forces item 44's nonzero exit). The status is the run unit's own `RunUnit.ExitStatus`, written by the STOP statement wherever in the
   run unit it executes (so it crosses assembly boundaries — a separately-compiled module's STOP RUN … WITH STATUS
   reaches the process exit code) and delivered to `Environment.ExitCode` ONCE, when the run unit has ended, by the
   boundary that IS the process (`ProgramTable.RunModule`, the generated `Main`'s statement). A run unit embedded in a host

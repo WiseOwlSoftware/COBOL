@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-AR-A.2.9.3-2",
  "rule-digest": "3743df4ca6c7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LiteralPhraseCollation.cs#PositionCount",
  "test-ref": "conformance:cases/A.2.9@1985-CHAR-FUNCTION/g85_f06_09; conformance:cases/A.2.9@1985-CHAR-FUNCTION/pb6019_argument_breach_text_85",
+ "notes": "§1989:A.2.9.3 AR2 \"The value of argument-1 must be greater than zero and less than or equal ...\" 0 and -1 terminate the run unit; 1 and 256 work. The native sequence has 65536 positions here, so CHAR (257) is in range. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

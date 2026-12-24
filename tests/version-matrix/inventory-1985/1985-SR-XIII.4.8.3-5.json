@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.4.8.3-5",
  "rule-digest": "7f33710f23a7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUseF3; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitDispatchSelector",
  "test-ref": "conformance:cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/g85_bf28_04",
+ "notes": "§1985:XIII.4.8.3 SR5 \"The files implicitly or explicitly referenced in the USE statement need not ...\". Observed at 85: a report file and a relative file in one USE. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-14.9.49.3-5).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

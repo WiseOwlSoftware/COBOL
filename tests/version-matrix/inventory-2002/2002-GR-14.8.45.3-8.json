@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.45.3-8",
  "rule-digest": "fe4c0afca299",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#RunBeforeReporting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentPageHeading; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentPageFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody; src/WiseOwl.Cobol.Lowering/EmitterState.cs#RunUseNode",
  "test-ref": "conformance:cases/13.18.27-GLOBAL/pb369_global_report_use_selection",
+ "notes": "§2002:14.8.45.3 GR8 \"The declarative is invoked just before the named report group is produced during the execution of ...\" Observed at 2002: the declarative ran just before its group was printed, with the values of that moment. Link right: GR-14.9.49.4-8 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

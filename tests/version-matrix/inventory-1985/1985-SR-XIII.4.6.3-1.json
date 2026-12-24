@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.4.6.3-1",
  "rule-digest": "07e8223b3a1b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindSuppress; src/WiseOwl.Cobol.Compiler/Binding/Procedure/EnclosingContext.cs#Declarative",
  "test-ref": "conformance:cases/XIII.4.6@1985-SUPPRESS-STATEMENT/g85_f31_03",
+ "notes": "§1985:XIII.4.6.3 SR1 \"The SUPPRESS statement may only appear in a USE BEFORE REPORTING procedure. ...\". Observed at 85: refused in the main procedure and in a USE AFTER ERROR procedure (COBOL1581). The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-14.9.45.3-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

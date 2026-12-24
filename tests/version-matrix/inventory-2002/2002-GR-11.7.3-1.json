@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-11.7.3-1",
  "rule-digest": "136fbf638ec1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ValidateImplements; src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build; src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs",
  "test-ref": "conformance:cases/11.8-OBJECT/oo_interface",
+ "notes": "§2002:11.7.3 GR1: \"The IMPLEMENTS clause specifies the names of the interfaces that are implemented by the object of the containing class according to 9.3.11, Interface implementation\". Observed at --std 2002: methods are reached by name through class, interface, universal and factory references. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-11.8.4-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

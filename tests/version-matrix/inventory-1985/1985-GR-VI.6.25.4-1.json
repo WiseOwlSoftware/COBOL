@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.25.4-1",
  "rule-digest": "1640121d1e1d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString",
  "test-ref": "conformance:cases/14.9.43-STRING/l1c31_string_operand_roles",
+ "notes": "§1985:VI.6.25.4 GR1: Only identifier-3 receives.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

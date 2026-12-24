@@ -392,6 +392,47 @@ public sealed class EditionMessageTextTests
         }
     }
 
+    private const string Head = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PB9231U.\n";
+    private const string Stop = "       PROCEDURE DIVISION.\n       MAIN-P.\n           STOP RUN.\n";
+
+    /// <summary>⛔ A MESSAGE SPEAKS OF THE EDITION IN FORCE (kb/Work PB9231): it names what is wrong by the edition's own rule and words. A word
+    /// of a later edition is reported as that and draws no second message about the phrase it stands in for (READ PREVIOUS, §2002:14.8.29.2
+    /// SR6); an index-name is no function-identifier (§1985:VI.6.15.3 SR1); a redefinition across a lower level-number cites the rule that
+    /// forbids it (§1985:VI.5.10.3 SR10); the first sentence of a declarative section cites the edition's own USE rule.</summary>
+    [Theory]
+    [InlineData("read-previous", 85, "COBOL0900", "READ PREVIOUS requires COBOL-2002")]
+    [InlineData("index-name-depending", 85, "COBOL2324", "'IX' is an index-name, which is not a data item")]
+    [InlineData("index-name-depending", 2002, "COBOL2324", "(ISO §2002:14.8.16.2 SR1); 'IX' is an index-name, which is not a data item")]
+    [InlineData("redefines-across-a-lower-level", 85, "COBOL1654", "(§1985:VI.5.10.3 SR10)")]
+    [InlineData("redefines-across-a-lower-level", 2002, "COBOL1654", "(ISO §2002:13.16.42.2 SR5)")]
+    [InlineData("declarative-without-use", 85, "COBOL0897", "(§1985:VII.4.6.3 SR1)")]
+    [InlineData("declarative-without-use", 2002, "COBOL0897", "(ISO §2002:14.8.45.2 SR1)")]
+    [InlineData("currency-numeric", 85, "COBOL0892", "literal-6 shall be a nonnumeric literal")]
+    [InlineData("justified-numeric", 85, "COBOL2405", "(§1985:VI.5.6.3 SR3)")]
+    public void AMessage_SpeaksOfTheEditionInForce(string name, int edition, string code, string expected)
+    {
+        string source = Head + name switch
+        {
+            "read-previous" => "       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n"
+                + "           SELECT F ASSIGN TO \"pb9231.dat\" ORGANIZATION IS RELATIVE\n               ACCESS MODE IS DYNAMIC RELATIVE KEY IS N.\n"
+                + "       DATA DIVISION.\n       FILE SECTION.\n       FD F.\n       01 R PIC X(4).\n       WORKING-STORAGE SECTION.\n       01 N PIC 9(4).\n"
+                + "       PROCEDURE DIVISION.\n       P1.\n           READ F PREVIOUS AT END DISPLAY \"E\".\n           STOP RUN.\n",
+            "index-name-depending" => "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 TB.\n          05 TE PIC X OCCURS 4 INDEXED BY IX.\n"
+                + "       PROCEDURE DIVISION.\n       P1.\n           GO TO P1 P2 DEPENDING ON IX.\n       P2.\n           STOP RUN.\n",
+            "redefines-across-a-lower-level" => "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 A.\n          05 G.\n"
+                + "             10 B PIC XX.\n          05 C.\n             10 D REDEFINES B PIC XX.\n" + Stop,
+            "declarative-without-use" => "       PROCEDURE DIVISION.\n       DECLARATIVES.\n       D1 SECTION.\n       P1.\n           CONTINUE.\n"
+                + "       END DECLARATIVES.\n       M SECTION.\n       P2.\n           STOP RUN.\n",
+            "currency-numeric" => "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           CURRENCY SIGN IS 5.\n" + Stop,
+            "justified-numeric" => "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 J PIC 9(4) JUSTIFIED.\n" + Stop,
+            _ => throw new ArgumentOutOfRangeException(nameof(name)),
+        };
+        var errors = Compile(source, edition);
+        Assert.True(errors.Count == 1, $"[{name}] expected exactly one diagnostic, got:\n{string.Join("\n", errors)}");
+        Assert.Contains($" {code}:", errors[0], StringComparison.Ordinal);
+        Assert.Contains(expected, errors[0], StringComparison.Ordinal);
+    }
+
     private static IReadOnlyList<string> Compile(string source, int edition)
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_EditionText_");

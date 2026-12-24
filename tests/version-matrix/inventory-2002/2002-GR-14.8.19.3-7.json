@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.19.3-7",
  "rule-digest": "78d7f71a2d4c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#TableCount; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#ExpandInitialize; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#BindInitializeTarget; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs#OccurrenceCount",
  "test-ref": "conformance:cases/14.9.20-INITIALIZE/pb393_initialize_odo_group; conformance:cases/14.9.11-DISPLAY/initialize_phrases",
+ "notes": "§2002:14.8.19.3 GR7 \"If identifier-1 references a group data item, affected elementary data items are initialized in the sequence ...\" Observed at 2002: a table with DEPENDING ON outside the group was initialized for its current 2 occurrences; with the object inside the group, the maximum was. Link right: GR-14.9.20.4-8 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

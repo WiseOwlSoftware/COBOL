@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.35.3-21",
  "rule-digest": "d45d5e5538a6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#SetFromLocale; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#LocaleMissingError; src/WiseOwl.Cobol.Runtime/Globalization/LocaleIdentification.cs#LocaleIdentification",
  "test-ref": "conformance:cases/14.6.6-Locale-identification/pb64t1_ec_locale_missing",
+ "notes": "§2002:14.8.35.3 GR21 \"If the locale specified by locale-name-1 is not available, the EC-LOCALE-MISSING exception condition is set to ...\" Observed at 2002: a locale-name that is not available raised EC-LOCALE-MISSING, for a category and for USER-DEFAULT, and the locale stayed. Link right: GR-14.9.39.4-24 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

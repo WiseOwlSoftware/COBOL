@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.6.25.3-4",
  "rule-digest": "f523b5cc5a6e",
- "test-ref": "conformance:cases/14.9.43-STRING/pb88-string-into-edited",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#Reject",
+ "test-ref": "conformance:cases/14.9.43-STRING/pb88-string-into-edited; conformance:cases/VI.6.25@1985-STRING-STATEMENT/r85-string-into-justified",
+ "notes": "§1985:VI.6.25.3 SR4: Edited and JUSTIFIED receivers rejected; group and alphabetic accepted.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.41.3-15",
  "rule-digest": "c915825bef81",
- "test-ref": "conformance:cases/8.5.4-Zero-length-items/pb721_zero_length_record; conformance:cases/13.18.32-JUSTIFIED/pb339_into_current_record_2023",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#LastReturnedLength; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs",
+ "test-ref": "conformance:cases/8.5.4-Zero-length-items/pb721_zero_length_record; conformance:cases/13.18.32-JUSTIFIED/pb339_into_current_record_2023; conformance:cases/13.3.5@2002-SORT-MERGE-FILE-DESCRIPTION-ENTRY/pb5658_sd_depending_subscripted",
+ "notes": "§2002:13.16.41.3 GR15: \"If data-name-1 is specified, after the successful execution of a READ or RETURN statement for the ...\" Observed: 5, 2, 8 after sequential READs, 5, 3, 7 on a relative file, 5 and 3 after RETURN, 0 for a zero-length record.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

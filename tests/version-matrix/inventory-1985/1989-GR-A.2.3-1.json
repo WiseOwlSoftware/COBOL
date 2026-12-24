@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-GR-A.2.3-1",
  "rule-digest": "8126f9e600b6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#CategoryOf",
  "test-ref": "conformance:cases/A.2@1985-GENERAL-DESCRIPTION/g85_f13_05",
+ "notes": "§1989:A.2.3 GR1 \"Alphanumeric functions. These are of the class and category alphanumeric. The number of character ...\" An alphanumeric function is class alphanumeric: refused in COMPUTE, legal in MOVE, IF, DISPLAY, STRING, INSPECT TALLYING, EVALUATE, with reference modification; refused as every receiving operand tried (MOVE, STRING, UNSTRING, INSPECT REPLACING, INITIALIZE). Sizes as each definition gives them (1, 21, size of the argument). Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

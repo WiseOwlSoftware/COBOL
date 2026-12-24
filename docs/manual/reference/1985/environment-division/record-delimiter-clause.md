@@ -75,6 +75,11 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **DOC-A.1-129** (Annex A.1, implementor-defined): OPEN statement — validation of fixed file attributes
 - **DOC-A.1-151** (Annex A.1, implementor-defined): RECORD DELIMITER clause — the method for determining the length of a variable-length record when the clause is NOT specified
 - **DOC-A.1-72** (Annex A.1, implementor-defined): FILE-CONTROL entry, ASSIGN clause — consistency rules for external file connectors
+
+These rules of the entry are documented as not supported (the traceability inventory records why):
+
+- [§1985:VII.2.8.3 SR2](../../../../standard/1985/section-vii/#vii-2-8-3-sr2)
+- [§1985:VII.2.8.4 GR2](../../../../standard/1985/section-vii/#vii-2-8-4-gr2)
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->

@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-RV-A.2.35.4-2",
  "rule-digest": "e565aaf52c56",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Random",
  "test-ref": "conformance:cases/A.2.35@1985-RANDOM-FUNCTION/g85_f38_07",
+ "notes": "§1989:A.2.35.4 RV2 \"For a given seed value on a given implementation, the sequence of pseudo-random numbers ...\" Seed 4242 gives the same first value in two processes; seed 77 repeats three values in one. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

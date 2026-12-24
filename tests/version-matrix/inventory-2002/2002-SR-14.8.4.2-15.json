@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.4.2-15",
  "rule-digest": "3ce1cdb33d22",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindCall; src/WiseOwl.Cobol.Frontend/Expressions/ActivationArguments.cs#Reduce",
  "test-ref": "conformance:cases/14.9.4-CALL/pb46_call_format2_as_nested; conformance:cases/14.9.4-CALL/pb238_call_sr20_object_property; conformance:cases/14.9.4-CALL/pb613_gr8_one_reduction; conformance:cases/14.9.4-CALL/rc17-as-nested-common-within-itself; conformance:cases/14.9.4-CALL/rc17-as-nested-sibling-not-common",
+ "notes": "§2002:14.8.4.2 SR15 \"Identifier-4 and any identifier specified in arithmetic-expression-1 or boolean-expression-1 is a sending operand.\" Observed at 2002: BY CONTENT items, expressions and functions were only sent: the callee's ADD did not change them. Link right: SR-14.9.4.3-17 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

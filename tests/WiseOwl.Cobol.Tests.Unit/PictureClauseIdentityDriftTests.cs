@@ -61,6 +61,18 @@ public sealed class PictureClauseIdentityDriftTests
         Assert.NotNull(Difference(usdDollar, eurDollar));
     }
 
+    /// <summary>A refusal spells a picture whose symbol the source element chose (<c>CURRENCY "USD" WITH PICTURE SYMBOL "K"</c>) with
+    /// <c>$</c>, and says that <c>$</c> is the currency symbol; a clause written with another symbol for the same string is spelled the
+    /// same (§2023:9.3.8.2.3 GR3a), and one without a currency symbol says nothing of it.</summary>
+    [Fact]
+    public void ACurrencySymbolOfTheSourceElement_IsSpelledAsTheCurrencySymbol()
+    {
+        string[] spelled = ["PICTURE $99 ($ stands for the currency symbol)", "CURRENCY SIGN IS \"USD\""];
+        Assert.Equal(spelled, Item("K99", new Dictionary<char, CurrencyDefinition> { ['K'] = Alnum("USD") }).Pic!.Clause!.Phrases());
+        Assert.Equal(spelled, Item("$99", new Dictionary<char, CurrencyDefinition> { ['$'] = Alnum("USD") }).Pic!.Clause!.Phrases());
+        Assert.Equal(["PICTURE Z99"], Item("Z99").Pic!.Clause!.Phrases());
+    }
+
     [Fact]
     public void PeriodAndCommaSymbols_MatchOnlyUnderTheSameDecimalPointSetting()
     {
@@ -113,8 +125,8 @@ public sealed class PictureClauseIdentityDriftTests
         foreach (var formal in items)
             foreach (var arg in items)
             {
-                var df = ActivationDescriptions.Of(formal, classes: null, EditionInfo.Latest)!;
-                var da = ActivationDescriptions.Of(arg, classes: null, EditionInfo.Latest)!;
+                var df = ActivationDescriptions.Of(formal, classes: null)!;
+                var da = ActivationDescriptions.Of(arg, classes: null)!;
                 pairs++;
                 bool same = Difference(formal, arg) is null;
                 bool matches = ActivationMatch.Matches(da, null, df, null!)

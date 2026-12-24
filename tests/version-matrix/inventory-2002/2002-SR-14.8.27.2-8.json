@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.27.2-8",
  "rule-digest": "e4b51b7d41d0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs",
  "test-ref": "conformance:cases/8.7.5-Relational-operators/l1_perform_until_condition_forms",
+ "notes": "§2002:14.8.27.2 SR8 \"Condition-1, condition-2, ... , may be any conditional expression. (See 8.8.4, Conditional expressions.)\" Observed at 2002: condition-name, combined, negated abbreviated, sign, class and boolean conditions ran in UNTIL. Link right: SR-14.9.28.3-7 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.23.4-6",
  "rule-digest": "862808183bb9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAlterBinder.cs#SwitchBindSet",
  "test-ref": "conformance:cases/8.8.4.6-Simple-switch-status-condition/pb400_evaluate_condition_subject_forms",
+ "notes": "§1985:VI.6.23.4 GR6: SET switch ON or OFF is reflected by its condition-names.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

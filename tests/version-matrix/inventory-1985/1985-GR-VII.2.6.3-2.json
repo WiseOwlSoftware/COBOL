@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VII.2.6.3-2",
  "rule-digest": "458883fe73aa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#organizationType; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#MapOrganization; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#ReleaseRecord",
  "test-ref": "conformance:cases/VII.2.6@1985-ORGANIZATION-IS-SEQUENTIAL-CLAUSE/g85_bf21_01",
+ "notes": "§1985:VII.2.6.3 GR2: records keep the order in which they were written. The code location is that of the linked rule (GR-12.4.5.10.3-3, GR-12.4.5.5.3-2, GR-14.9.51.4-17).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

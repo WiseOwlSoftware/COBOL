@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VIII.4.6.4-12",
  "rule-digest": "e3d26975d3a5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Rewrite; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#Stored; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#VaryingLength; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#RecordOutsideRange; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#RewriteRecordSequential; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#RewriteLine",
  "test-ref": "conformance:cases/14.9.35-REWRITE/l1c26_rewrite_relative_invalid_key; conformance:cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb1168_rs_rewrite_size_gr16; conformance:cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb1190_varying_advancing_bounds",
+ "notes": "§1985:VIII.4.6.4 GR12: \"The number of character positions in the record referenced by record-name-1 must not be ...\" Observed at --std 85: REWRITE with 9 and with 1 character for bounds 3 to 8 gave 44, changed neither the file nor the record area. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.35.4-20, GR-14.9.35.4-14, GR-9.1.13.7-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-8.8.4.3-1",
  "rule-digest": "7f69a7ca9913",
- "test-ref": "conformance:cases/8.8.4.13-Order-of-evaluation-of-conditions/udf_per_eval; conformance:cases/8.8.4.13-Order-of-evaluation-of-conditions/pb1432_operand_eval_resume",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindFlatSequence; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandEvaluationWindow.cs#DrainPending; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit; src/WiseOwl.Cobol.Lowering/StatementEmitter.cs#EmitStatement; src/WiseOwl.Cobol.Lowering/EmitterState.cs#ResumeTransferNode",
+ "test-ref": "conformance:cases/8.8.4.13-Order-of-evaluation-of-conditions/udf_per_eval; conformance:cases/8.8.4.13-Order-of-evaluation-of-conditions/pb1432_operand_eval_resume; conformance:cases/8.8.4@2002-Conditional-expressions/2002-GR-8_8_4_3-1",
+ "notes": "§2002:8.8.4.3 GR1: \"The constituent connected conditions within a hierarchical level are evaluated in order from left to right, and evaluation of that hierarchical level terminates as soon as a truth value for it is determined regardless of whether\". Observed at --std 2002: functions with side effects show that each level stops as soon as its value is known, in IF, EVALUATE and PERFORM UNTIL. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-8.8.4.13-1).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

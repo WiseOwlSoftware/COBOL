@@ -935,8 +935,8 @@ def change_records(ed: Edition, disp: dict[str, dict[str, Any]], source: str,
     (DESIGN-spec-conformance-review.md section 10.2). A contested or unadjudicated rule is the fleet's, and not in it; nor
     is a rule whose record in the store (`held`, by rule id) another source decided: a fleet adjudication outranks the
     audit's detection, so re-running the batch never reverts one. A held record with a verdict of its own (an own
-    verdict, the golden lane's or a fix's) is such a decision too: a change record beside it would make the row both
-    chained and adjudicated, which record_verdicts refuses (kb/Work PB5675). A held change record of the decision's
+    verdict, the golden lane's or a fix's) is such a decision too: a detection never writes beside it
+    (kb/Work PB5675). A held change record of the decision's
     kind into the decision's targets is recorded already and left as it is, as own-verdict-batch leaves one: the batch
     is the rows it decides anew, and the stored record's answers and witnesses (witness-batch's) are never rewritten."""
     held = held or {}

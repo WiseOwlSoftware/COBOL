@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.15.2-2",
  "rule-digest": "0c0b43559109",
- "test-ref": "conformance:cases/13.18.16-CONTROL/pb205-control-operand-report-section",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandNames.cs#IsReportSectionOnlyName",
+ "test-ref": "conformance:cases/13.18.16-CONTROL/pb205-control-operand-report-section; conformance:cases/13.18.16-CONTROL/pb5775-control-homonym",
+ "notes": "§2002:13.16.15.2 SR2: \"Data-name-1 shall not be defined in the report section.\" Observed: the legal form compiles and runs in ctl; 1 illegal form(s) refused (ctlrs; COBOL1699).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.5.3-7",
  "rule-digest": "588c7f0d29c6",
- "test-ref": "conformance:cases/11.10-PROGRAM-ID/pb154_cancel_cascade",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode",
+ "test-ref": "conformance:cases/11.10-PROGRAM-ID/pb154_cancel_cascade; conformance:cases/14.8.5@2002-CANCEL-STATEMENT/r02_cancel_of_a_program_not_called_does_nothing",
+ "notes": "§2002:14.8.5.3 GR7 \"No action is taken when a CANCEL statement is executed referencing a program that has not ...\" Observed at 2002: CANCEL before the first call and twice in a row did nothing. Link right: GR-14.9.5.4-7 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

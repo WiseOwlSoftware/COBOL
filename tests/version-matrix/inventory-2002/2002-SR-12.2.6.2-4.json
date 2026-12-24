@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-12.2.6.2-4",
  "rule-digest": "2f81ecc4839d",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportCursorClause",
  "test-ref": "conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-cursor; conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-crt-status",
+ "notes": "§2002:12.2.6.2 SR4: \"In a program definition, data-name-1 and data-name-2 shall be described with the GLOBAL clause if the program definition contains one or more program definitions\". Observed at --std 2002: every screen construct is refused by name (COBOL1560), so the item does not arise: the screen facility is processor-dependent (§2002:B.3 item 1) and not claimed, §2002:3.1.5 (docs/conformance/10/2002-DOC-B.1-25.md). The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-12.3.7.3-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

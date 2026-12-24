@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XII.3.3-5",
  "rule-digest": "649cd1f136e8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ContinueFixed",
  "test-ref": "conformance:cases/XII.3@1985-REPLACE-STATEMENT/g85_f28_02",
+ "notes": "§1985:XII.3.3 SR5: \"Character-strings within pseudo-text-1 and pseudo-text-2 may be continued. (See page IV-43, Pseudo-Text.)\" Observed at --std 85: the word LONG-W/ORD and the literal continued with a hyphen in column 7 were read as one. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-7.2.4.3-8).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

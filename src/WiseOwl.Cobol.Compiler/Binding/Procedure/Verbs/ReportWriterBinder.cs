@@ -712,31 +712,59 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     /// <returns>True HAVING REPORTED a violation.</returns>
     public bool CheckControlDataStores(BoundStatement core)
     {
-        List<DataItem>? controls = null;
-        foreach (var r in ctx.Data.State.Reports.Visible)
-            foreach (var c in r.Controls)
-                if (c.Item is { } item) (controls ??= []).Add(item);
-        if (controls is null) return false;
-
-        DataItem? hit = null;
-        if (!BoundStores.StoresInto(core, stored =>
-            {
-                foreach (var c in controls)
-                    if (StorageExtent.SameStorageLine(stored, c)) { hit = c; return true; }
-                return false;
-            }, ctx.Refs.Places.ConnectorStores))
-            return false;
+        if (ControlDataStoredBy(core, ControlDataItems()) is not { } hit) return false;
         ctx.Edition.Error(DiagnosticCatalog.UseBeforeReportingRestriction,
-            $"this statement alters control data item '{hit!.DisplayName}' in USE BEFORE REPORTING declarative section "
-            + $"'{ctx.Enclosing.Declarative!.SectionName}' — \"A USE BEFORE REPORTING procedure "
-            + ctx.Edition.Edition.Cite("must", "shall", y2002: "shall", y2014: "shall") + " not alter the value of any control data item\" ("
-            + ctx.Edition.Edition.Cite(
-                "§1985:XIII.4.9.3 SR4)",
-                "ISO §2023:14.9.49.3 SR11)",
-                y2002: "ISO §2002:14.8.45.2 SR11)",
-                y2014: "ISO §2014:14.9.45.2 SR11)"));
+            $"this statement alters control data item '{hit.DisplayName}' in USE BEFORE REPORTING declarative section "
+            + $"'{ctx.Enclosing.Declarative!.SectionName}' — {ControlDataStoreRule()}");
         return true;
     }
+
+    /// <summary>COBOL9760, the advisory for a store into a control data item in the range of a PERFORM of a USE BEFORE REPORTING procedure
+    /// (<see cref="ProcedureReach.PerformedBeforeReporting"/>). The store is legal at every edition: SR11 is about the statements of the
+    /// procedure, and where the standard means the range of a PERFORM too it says so (§1985:XIII.4.9.3 SR3, second sentence, of GENERATE,
+    /// INITIATE and TERMINATE; SR4 has no such sentence). Reported once per PERFORM, at the PERFORM. Asked once per unit, after its
+    /// procedures are bound.</summary>
+    public void WarnOfPerformedControlDataStores(IReadOnlyList<BoundParagraph> paragraphs)
+    {
+        if (ctx.Table.Declaratives.Count == 0) return;
+        var controls = ControlDataItems();
+        if (controls.Count == 0) return;
+        foreach (var (section, perform, reached) in ProcedureReach.PerformedBeforeReporting(paragraphs, ctx.Table.Declaratives))
+            foreach (var paragraph in reached)
+            {
+                if (paragraph.Statements.Select(s => ControlDataStoredBy(s, controls)).FirstOrDefault(i => i is not null) is not { } hit) continue;
+                using var _ = ctx.Edition.At(perform.At);
+                ctx.Edition.Warning(DiagnosticCatalog.BeforeReportingPerformAltersControl,
+                    $"the performed range changes the control data item '{hit.DisplayName}' (paragraph '{paragraph.CobolName}'), and the "
+                    + $"PERFORM is in USE BEFORE REPORTING declarative section '{section.SectionName}': the next GENERATE statement tests the changed "
+                    + $"value for a control break. The store is legal in a performed procedure; written in the section itself it is refused — {ControlDataStoreRule()}");
+                break;
+            }
+    }
+
+    /// <summary>The control data items of every report of the source element.</summary>
+    private List<DataItem> ControlDataItems() =>
+        [.. ctx.Data.State.Reports.Visible.SelectMany(r => r.Controls).Select(c => c.Item).OfType<DataItem>()];
+
+    /// <summary>The first of <paramref name="controls"/> whose storage <paramref name="statement"/>, or a statement nested in it, stores into; or null.</summary>
+    private DataItem? ControlDataStoredBy(BoundStatement statement, List<DataItem> controls)
+    {
+        if (controls.Count == 0) return null;
+        DataItem? hit = null;
+        BoundStores.StoresInto(statement, stored =>
+        {
+            foreach (var c in controls)
+                if (StorageExtent.SameStorageLine(stored, c)) { hit = c; return true; }
+            return false;
+        }, ctx.Refs.Places.ConnectorStores);
+        return hit;
+    }
+
+    /// <summary>The edition's rule that a USE BEFORE REPORTING procedure alters no control data item, quoted and cited.</summary>
+    private string ControlDataStoreRule() =>
+        "\"A USE BEFORE REPORTING procedure " + ctx.Edition.Edition.Cite("must", "shall", y2002: "shall", y2014: "shall")
+        + " not alter the value of any control data item\" ("
+        + ctx.Edition.Edition.CiteRule("§1985:XIII.4.9.3 SR4", "§2023:14.9.49.3 SR11", y2002: "§2002:14.8.45.2 SR11", y2014: "§2014:14.9.45.2 SR11") + ")";
 
     /// <summary>§1985:XIII.3.20.3 SR5, its USE half: "In control footing, page heading, page footing, and
     /// report footing report groups, SOURCE clauses and associated USE statements must not reference any of the following"

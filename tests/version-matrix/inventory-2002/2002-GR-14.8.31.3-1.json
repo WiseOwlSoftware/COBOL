@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.31.3-1",
  "rule-digest": "700579ec37cf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#EmitRunGlobalUse; src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#EmitResume; src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#InGlobalDeclarativeRange",
  "test-ref": "conformance:cases/14.9.33-RESUME/pb1160_resume_in_global_scope; conformance:cases/14.9.33-RESUME/pb8101_resume_in_method_global_scope",
+ "notes": "§2002:14.8.31.3 GR1 \"If the RESUME statement is executed within the scope of execution of a global declarative, it ...\" Observed at 2002: RESUME AT P9 in a section performed from a GLOBAL declarative went on with the next statement; performed from outside it, it went to P9. Link right: GR-14.9.33.4-1 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

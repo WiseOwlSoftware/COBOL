@@ -1,20 +1,23 @@
 {
  "rule-id": "1985-GR-VI.6.3.1.1.2-L2.1",
  "rule-digest": "4d95c48d8718",
- "test-ref": "conformance:cases/8.4.3.3-Reference-modification/pb297_figurative_refmod_relation; conformance:wiseowl/cases/8.8.4.2-Simple-relation-conditions/pb1470_relation_of_two_literals_runs",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Compare; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#ConditionRenderer; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#ForComparison",
+ "test-ref": "conformance:cases/8.4.3.3-Reference-modification/pb297_figurative_refmod_relation; conformance:wiseowl/cases/8.8.4.2-Simple-relation-conditions/pb1470_relation_of_two_literals_runs; conformance:cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/r85_nonnumeric_comparison_by_character_positions",
+ "notes": "§1985:VI.6.3.1.1.2 GRL2.1: operands of equal size compare character by character from the left, the first unequal pair decides by the program collating sequence, and all pairs equal make them equal.",
  "next": {
   "kind": "KEPT",
   "to": [
    "GR-8.8.4.2.7-1",
-   "GR-8.8.4.2.1-13"
+   "GR-8.8.4.2.1-p5"
   ],
-  "reason": "1985: equal-size operands compared character by character from the high-order end until an unequal pair or the low-order end; equal if all pairs equal; the first unequal pair decides by collating sequence. §2023:8.8.4.2.7 GR1 restates this ('The operands are determined to be equal if all pairs of corresponding alphanumeric characters are equal'; the first unequal pair decides by the alphanumeric collating sequence), and §2023:8.8.4.2.1 GR13 ('For comparison, an alphanumeric group item shall be treated as an elementary alphanumeric data item', alphabetic as alphanumeric) keeps group and alphabetic operands under it as in 1985. Zero-length equality and national operands are new cases, and locale-based comparison applies only 'when the alphanumeric program collating sequence in effect is locale based' (§2023:8.8.4.2.7), which no 1985 program can specify. Same results.",
+  "reason": "1985: equal-size operands compared character by character from the high-order end until an unequal pair or the low-order end; equal if all pairs equal; the first unequal pair decides by collating sequence. §2023:8.8.4.2.7 GR1 restates this ('The operands are determined to be equal if all pairs of corresponding alphanumeric characters are equal'; the first unequal pair decides by the alphanumeric collating sequence), and §2023:8.8.4.2.1 p5 ('For comparison, an alphanumeric group item shall be treated as an elementary alphanumeric data item', alphabetic as alphanumeric) keeps group and alphabetic operands under it as in 1985. Zero-length equality and national operands are new cases, and locale-based comparison applies only 'when the alphanumeric program collating sequence in effect is locale based' (§2023:8.8.4.2.7), which no 1985 program can specify. Same results.",
   "edition": 2023,
   "bridge": true,
-  "source": "adjudicate-712/slice-13",
+  "source": "assist/85-VI-b",
   "digests": {
    "GR-8.8.4.2.7-1": "2a73d7b1a3e8",
-   "GR-8.8.4.2.1-13": "f18f1ad84d9f"
+   "GR-8.8.4.2.1-p5": "bc2d1e342505"
   }
  }
 }

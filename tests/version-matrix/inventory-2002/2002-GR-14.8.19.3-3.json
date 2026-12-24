@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.19.3-3",
  "rule-digest": "c6e4eb367fc6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#Bind; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundImplicitSeries; src/WiseOwl.Cobol.Lowering/StatementEmitter.cs#Visit; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcNameSetBinder.cs#EcWrap; src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementBinder.cs#ImplicitStatement",
  "test-ref": "conformance:cases/14.9.20-INITIALIZE/pb419_initialize_resume_boundary",
+ "notes": "§2002:14.8.19.3 GR3 \"If more than one identifier-1 is specified in an INITIALIZE statement, the result of executing this ...\" Observed at 2002: two identifiers were initialized in the order written, each as its own statement; the RESUME boundary by the suite test. Link right: GR-14.9.20.4-3 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

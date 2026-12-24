@@ -273,6 +273,48 @@ public sealed class DeclarativesStructuralRulesTests
         Assert.DoesNotContain(d, x => x.Contains("COBOL2378"));
     }
 
+    /// <summary>COBOL9760: SR11 is about the statements of the procedure itself. Of GENERATE, INITIATE and TERMINATE §1985:XIII.4.9.3 SR3 says
+    /// that a PERFORM of the procedure must not have them in its range; of a store into a control data item SR4 does not. So a
+    /// store the procedure reaches through a PERFORM is legal at every edition, and is warned of, once, at the PERFORM (kb/Work PB9230). The
+    /// range is the whole of what runs under the PERFORM: a paragraph, a THRU range, and a paragraph performed from one.</summary>
+    [Theory]
+    [InlineData(85, "PERFORM E-P", "§1985:XIII.4.9.3 SR4")]
+    [InlineData(2002, "PERFORM E-P", "§2002:14.8.45.2 SR11")]
+    [InlineData(2014, "PERFORM E-P", "§2014:14.9.45.2 SR11")]
+    [InlineData(2023, "PERFORM E-P", "§2023:14.9.49.3 SR11")]
+    [InlineData(85, "PERFORM E-N THRU E-Q", "§1985:XIII.4.9.3 SR4")]
+    [InlineData(2023, "PERFORM E-N THRU E-Q", "§2023:14.9.49.3 SR11")]
+    [InlineData(2023, "IF WS-N = 0 PERFORM E-Q 2 TIMES END-IF", "§2023:14.9.49.3 SR11")]
+    public void AStoreIntoAControlDataItemInAPerformedRange_IsLegalAndWarnedOf(int level, string statement, string citation)
+    {
+        var d = BindDiagnostics(PerformingReportProgram(statement), level);
+        Assert.Single(d, x => x.Contains("COBOL9760") && x.Contains("changes the control data item 'WS-GRP'") && x.Contains(citation));
+        Assert.DoesNotContain(d, x => x.Contains("COBOL2378"));
+    }
+
+    /// <summary>The control: a performed range that changes no control data item is not warned of, whatever the paragraphs outside it store.</summary>
+    [Theory]
+    [InlineData(85)]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void APerformedRangeThatChangesNoControlDataItem_IsNotWarnedOf(int level) =>
+        Assert.DoesNotContain(BindDiagnostics(PerformingReportProgram("PERFORM E-N"), level), x => x.Contains("COBOL9760") || x.Contains("COBOL2378"));
+
+    /// <summary><see cref="ReportProgram"/> with a second declarative section: E-N changes no control data item, E-P does, E-Q performs E-P.</summary>
+    private static string PerformingReportProgram(string statement) => ReportProgram(statement).Replace("END DECLARATIVES.",
+        """
+        E-SEC SECTION.
+                       USE AFTER ERROR PROCEDURE ON OUTPUT.
+                   E-N.
+                       ADD 1 TO WS-N.
+                   E-Q.
+                       PERFORM E-P.
+                   E-P.
+                       MOVE 9 TO WS-GRP.
+                   END DECLARATIVES.
+        """);
+
     /// <summary>A statement that names only a FILE stores through its connector: a READ makes the record
     /// available in the record area (§2023:14.9.30.4 GR13) of every record description of the file and of a SAME RECORD AREA
     /// file, moves the relative record number into the RELATIVE KEY item (GR25) and the record's length into the DEPENDING ON

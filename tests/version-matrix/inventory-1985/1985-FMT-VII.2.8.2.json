@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-FMT-VII.2.8.2",
  "rule-digest": "98577947ea10",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl; src/WiseOwl.Cobol.Compiler/Binding/RecordDelimiterNames.cs#IsName; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#recordDelimiterClause; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#RecordDelimiterUnsupported; src/WiseOwl.Cobol.Compiler/Binding/RecordDelimiterNames.cs#TryMethod; docs/CONFORMANCE.md#DOC-A.1-150",
  "test-ref": "conformance:cases/12.4.5.11-RECORD-DELIMITER/pb292_record_delimiter_witness; conformance:wiseowl/cases/12.4.5.11-RECORD-DELIMITER/pb5844_rd_implementor_names; conformance:wiseowl/cases/12.4.5.11-RECORD-DELIMITER/pb5844_rd_word_not_a_name",
+ "notes": "§1985:VII.2.8.2 General format: RECORD DELIMITER IS STANDARD-1 and implementor-name accepted; a missing operand, a literal and a word that is no such name refused (COBOL7598). The code location is that of the linked rule (FMT-12.4.5.11.2, SR-12.4.5.11.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

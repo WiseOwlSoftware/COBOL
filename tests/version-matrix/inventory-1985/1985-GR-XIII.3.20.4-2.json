@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-XIII.3.20.4-2",
  "rule-digest": "40a2b610bcdc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentOrPageHeadings; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#AdvancePage; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ApplyNextGroup; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PageFeed",
  "test-ref": "conformance:cases/XIII.3.20@1985-TYPE-CLAUSE/g85_bf35_05",
+ "notes": "§1985:XIII.3.20.4 GR2 \"The REPORT HEADING phrase specifies a report group that is processed by ...\". Observed at 85: the independent whole-report model rw.py (560 random 1985 reports, printed lines, counters after each GENERATE and USE trace compared) agrees with the program: the report heading once, first, at the first GENERATE. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.57.4-6, GR-14.9.16.4-4).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

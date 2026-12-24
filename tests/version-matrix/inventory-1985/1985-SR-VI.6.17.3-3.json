@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-VI.6.17.3-3",
  "rule-digest": "5a8aeff59e73",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckInitializeCategoryUnique",
  "test-ref": "conformance:cases/14.9.20-INITIALIZE/l1-initialize-replacing-category-repeat; conformance:cases/14.9.20-INITIALIZE/pb415-initialize-category-repeated-word",
+ "notes": "§1985:VI.6.17.3 SR3: A repeated category is rejected.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

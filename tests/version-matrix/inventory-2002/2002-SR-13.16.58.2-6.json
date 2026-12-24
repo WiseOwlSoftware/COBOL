@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.58.2-6",
  "rule-digest": "101e1c040055",
- "test-ref": "conformance:cases/13.18.14-COLUMN/pb541_report_national_item",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportUsage",
+ "test-ref": "conformance:cases/13.18.14-COLUMN/pb541_report_national_item; conformance:cases/13.15-Report-group-description/pb541-report-usage-comp",
+ "notes": "§2002:13.16.58.2 SR6: \"Only the DISPLAY or NATIONAL phrase may be specified in any USAGE clause associated with a ...\" Observed: 4 legal form(s) accepted (usg0, usg1, usg2, usg3), 7 illegal form(s) refused (usg4, usg5, usg6, usg7, usg8, usg9, usggrp; COBOL2198, COBOL2247).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

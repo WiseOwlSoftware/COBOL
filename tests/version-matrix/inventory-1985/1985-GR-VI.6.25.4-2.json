@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.25.4-2",
  "rule-digest": "ef6625507f03",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString",
  "test-ref": "conformance:cases/VI.6.25@1985-STRING-STATEMENT/g85_bf02_03",
+ "notes": "§1985:VI.6.25.4 GR2: DELIMITED BY literal, identifier and SIZE each move the right part.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

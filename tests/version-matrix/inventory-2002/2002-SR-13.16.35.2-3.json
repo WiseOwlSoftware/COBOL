@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.35.2-3",
  "rule-digest": "0985e8ed4597",
- "test-ref": "conformance:cases/13.18.14-COLUMN/pb951_relative_sign_synonyms",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportNextGroupBinder.cs#BindNextGroupClauses",
+ "test-ref": "conformance:cases/13.18.14-COLUMN/pb951_relative_sign_synonyms; conformance:cases/13.18.37-NEXT-GROUP/pb957-next-group-absolute-unpaged",
+ "notes": "§2002:13.16.35.2 SR3: \"If the report is not divided into pages, only the relative form of the clause may ...\" Observed: 1 legal form(s) accepted (ngunprel), 2 illegal form(s) refused (ngunpabs, ngunpnp; COBOL2284).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

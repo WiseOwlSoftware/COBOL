@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-IX.4.6.4-7",
  "rule-digest": "b12994dc235e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OverwriteInPlace; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite",
  "test-ref": "conformance:cases/14.9.35-REWRITE/l1c25_rewrite_position_unaffected",
+ "notes": "§1985:IX.4.6.4 GR7: the file position is not moved by REWRITE; READ NEXT continues from the earlier position (suite run l1c25_rewrite_position_unaffected). The code location is that of the linked rule (GR-14.9.35.4-13).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

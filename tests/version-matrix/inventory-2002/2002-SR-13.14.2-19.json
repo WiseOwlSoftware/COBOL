@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.14.2-19",
  "rule-digest": "e5e63da4f8d3",
- "test-ref": "conformance:cases/13.16-Data-description/pb1650_property_typed",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ScreenComposedBased; src/WiseOwl.Cobol.Compiler/Binding/ClausePlacementRules.cs#ClausePlacementRules",
+ "test-ref": "conformance:cases/13.16-Data-description/pb1650_property_typed; conformance:cases/13.16-Data-description/pb1650-property-composed-based; conformance:cases/13.16-Data-description/pb521-property-with-based; conformance:cases/13.16-Data-description/pb521-property-with-typedef",
+ "notes": "§2002:13.14.2 SR19: \"The PROPERTY clause shall not be specified in the same data description entry as: a) a ...\" Observed: 1 legal form(s) accepted (propok), 3 illegal form(s) refused (propbased, proptd, proptd2; COBOL2333, COBOL2404).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.12.2-2",
  "rule-digest": "f0b8f2f6e134",
- "test-ref": "conformance:cases/13.14-Report-description/pb483_control_final_first",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportDescriptionEntry; src/WiseOwl.Cobol.Compiler/Binding/UnrepeatedElements.cs#AtMostOnce; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#BindReportDescriptionClauses",
+ "test-ref": "conformance:cases/13.14-Report-description/pb483_control_final_first; conformance:cases/13.12@2002-Report-description-entry/2002-SR-13_12_2-2; conformance:cases/13.14-Report-description/pb483-report-format-element-repeated",
+ "notes": "§2002:13.12.2 SR2: \"The clauses that follow report-name-1 may appear in any order.\" Observed: 3 legal form(s) accepted (rdorder, rdorder2, pageorder), 1 illegal form(s) refused (rddup; COBOL2423).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

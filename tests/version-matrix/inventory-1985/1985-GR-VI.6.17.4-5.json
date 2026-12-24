@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-GR-VI.6.17.4-5",
  "rule-digest": "434e103a460b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#ExpandInitialize",
  "test-ref": "conformance:cases/VI.6.17@1985-INITIALIZE-STATEMENT/g85_bf13_04",
+ "notes": "§1985:VI.6.17.4 GR5: Spaces and zeros by category; FILLER is unchanged.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

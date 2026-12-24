@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.4.2.3-1",
  "rule-digest": "bd6653c35fa9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindClose; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitClose",
  "test-ref": "conformance:cases/XIII.4.2@1985-CLOSE-STATEMENT/g85_bf18_09",
+ "notes": "§1985:XIII.4.2.3 SR1 \"The files referenced in the CLOSE statement need not all have the ...\". Observed at 85: a report file and a relative file in one CLOSE. The named suite cases were run at 85 and pass. The code location is that of the linked rule (FMT-14.9.6.2, GR-14.9.6.4-10).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

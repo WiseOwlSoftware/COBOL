@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-12.3.6.2-2",
  "rule-digest": "40d21285f330",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#ScreenSameOperands",
  "test-ref": "conformance:cases/12.4.6.4-SAME/pb1087-same-file-not-in-file-control",
+ "notes": "§2002:12.3.6.2 SR2: \"File-name-1 and file-name-2 shall be specified in the FILE-CONTROL paragraph of the source element that contains this SAME clause\". Observed at --std 2002: legal and illegal SAME clauses: the violations are refused with COBOL2738 naming this rule, the legal clauses run. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-12.4.6.4.3-2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

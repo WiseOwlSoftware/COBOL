@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.35.2-7",
  "rule-digest": "19762772b7a6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportNextGroupBinder.cs#BindNextGroupClauses; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#MinimumLastLine",
  "test-ref": "conformance:cases/13.18.37-NEXT-GROUP/pb957-next-group-report-heading-relative; conformance:cases/13.18.37-NEXT-GROUP/pb957-next-group-page-footing-relative",
+ "notes": "§2002:13.16.35.2 SR7: \"If the relative form is used, the following checks apply: a) If the current report group ...\" Observed: 2 legal form(s) accepted (ngrhr2, ngpfr1), 2 illegal form(s) refused (ngrhr3, ngpfr2; COBOL2284).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

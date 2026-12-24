@@ -1,8 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.30.2-1",
  "rule-digest": "6fdacb013faf",
- "test-ref": "conformance:cases/14.9.32-RELEASE/pb347_record_name_identity; conformance:cases/14.9.32-RELEASE/pb347_record_name_identity_85; conformance:cases/14.9.32-RELEASE/l1_release_from_sender_available; conformance:cases/14.8.30@2002-RELEASE-STATEMENT/pb7684_release_global_sort_record_contained_2002; conformance:cases/14.9.32-RELEASE/pb7684-release-global-fd-record-contained",
- "notes": " A contained program releases the GLOBAL record of the containing program's sort file, and the GLOBAL record of an FD file is refused (§2002:14.8.30.2 SR1, kb/Work PB7684).",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ResolveRecordName; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckReleaseRecord; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindRelease",
+ "test-ref": "conformance:cases/14.9.32-RELEASE/pb347_record_name_identity; conformance:cases/14.9.32-RELEASE/pb347_record_name_identity_85; conformance:cases/14.9.32-RELEASE/l1_release_from_sender_available; conformance:cases/14.8.30@2002-RELEASE-STATEMENT/pb7684_release_global_sort_record_contained_2002; conformance:cases/14.9.32-RELEASE/pb7684-release-global-fd-record-contained; conformance:cases/14.9.32-RELEASE/pb236-release-record-not-sd; conformance:cases/14.9.32-RELEASE/pb6488-s2-release-not-sd-2002",
+ "notes": "§2002:14.8.30.2 SR1 \"Record-name-1 shall be the name of a logical record in a sort-merge file description entry and ...\" Observed at 2002: an FD record and a field of an SD record are refused COBOL1757; SR OF S and SR IN T compile, the unqualified SR is refused. Link right: SR-14.9.32.3-1 has the same words and effect.  A contained program releases the GLOBAL record of the containing program's sort file, and the GLOBAL record of an FD file is refused (§2002:14.8.30.2 SR1, kb/Work PB7684).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

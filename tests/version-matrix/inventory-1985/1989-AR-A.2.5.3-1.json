@@ -1,7 +1,10 @@
 {
  "rule-id": "1989-AR-A.2.5.3-1",
  "rule-digest": "26bcf8aadcad",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses",
  "test-ref": "conformance:cases/A.2.5@1985-ACOS-FUNCTION/g85_f32_02",
+ "notes": "§1989:A.2.5.3 AR1 \"Argument-1 must be class numeric.\" 14 illegal argument lists refused (alphanumeric, alphabetic, edited, group, SPACE, condition-name, index operands), 3 legal accepted. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

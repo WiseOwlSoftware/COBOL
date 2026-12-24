@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-SR-XIII.3.9.3-9",
  "rule-digest": "6d35ae73619b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportLineNesting",
  "test-ref": "conformance:cases/13.15-Report-group-description/pb565-report-line-in-line",
+ "notes": "§1985:XIII.3.9.3 SR9 \"An entry that contains a LINE NUMBER clause must not have a ...\". Observed at 85: LINE under LINE refused, LINE in sibling entries accepted. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-13.15.3-8).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

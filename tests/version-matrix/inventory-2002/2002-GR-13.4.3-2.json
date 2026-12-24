@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-13.4.3-2",
  "rule-digest": "4c876f33408e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UnitStaticWs; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs",
  "test-ref": "conformance:cases/11.10-PROGRAM-ID/pb154_cancel_cascade",
+ "notes": "§2002:13.4.3 GR2: \"Data items in the working-storage section of a program that does have the initial attribute are ...\" Observed: Every working-storage item (level 1, table, level 77, COMP) of an INITIAL program and of the program contained in it has its initial value at the second CALL; a program without the attribute keeps it.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

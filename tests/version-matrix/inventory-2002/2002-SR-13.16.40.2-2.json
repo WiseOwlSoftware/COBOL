@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-SR-13.16.40.2-2",
  "rule-digest": "eb366234533c",
- "test-ref": "conformance:cases/13.18.42-PROPERTY/pb1273-property-under-occurs; conformance:cases/13.18.42-PROPERTY/pb7851-property-of-a-type-under-occurs; conformance:cases/13.18.42-PROPERTY/pb7851-property-same-as-in-a-table",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#OccursSubjectOf; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindPropertyClauses",
+ "test-ref": "conformance:cases/13.18.42-PROPERTY/pb1273-property-under-occurs; conformance:cases/13.18.42-PROPERTY/pb7851-property-of-a-type-under-occurs; conformance:cases/13.18.42-PROPERTY/pb7851-property-same-as-in-a-table; conformance:cases/13.16.40@2002-PROPERTY-CLAUSE/2002-SR-13_16_40_2-2",
+ "notes": "§2002:13.16.40.2 SR2: \"The PROPERTY clause shall not be specified for data items subject to an OCCURS clause.\" Observed: 1 legal form(s) accepted (propsub), 2 illegal form(s) refused (propocc, propocc2; COBOL2563).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

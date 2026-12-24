@@ -1,7 +1,10 @@
 {
  "rule-id": "1985-FMT-XIII.3.3.2",
  "rule-digest": "9c82164a7478",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#reportClause; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ResolveReports",
  "test-ref": "conformance:cases/13.18.12-CODE/pb1050_reports_share_file",
+ "notes": "§1985:XIII.3.3.2 general format. Observed at 85: REPORT [IS], REPORTS [ARE] with one and several names accepted; REPORT ARE and REPORTS IS refused. The named suite cases were run at 85 and pass. The code location is that of the linked rule (FMT-13.18.46.2).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

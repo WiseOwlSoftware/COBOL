@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.18.3-7",
  "rule-digest": "08c404699767",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs",
  "test-ref": "conformance:cases/14.9.19-IF/l1_if_format2_arms",
+ "notes": "§2002:14.8.18.3 GR7 \"If condition-1 is false and the ELSE phrase is not specified, the THEN phrase is ignored.\" Observed at 2002: with no ELSE the THEN phrase was ignored and the next sentence ran. Link right: GR-14.9.19.4-7 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

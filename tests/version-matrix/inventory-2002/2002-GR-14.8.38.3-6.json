@@ -1,7 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.38.3-6",
  "rule-digest": "96880ca6de96",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/Signals/StopRun.cs#StopRun; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#RunMain; src/WiseOwl.Cobol.Lowering/StatementEmitter.cs#Visit; src/WiseOwl.Cobol.Lowering/ModuleRegistrarEmitter.cs#EmitMain",
  "test-ref": "conformance:cases/14.9.42-STOP/l1c30_stop_run_from_called_program",
+ "notes": "§2002:14.8.38.3 GR6 \"Execution of the run unit terminates and control is transferred to the operating system.\" Observed at 2002: STOP RUN ended the run unit; from a called program by the suite test. Link right: GR-14.9.42.4-6 has the same words and effect.",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
