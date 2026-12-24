@@ -13,15 +13,14 @@
       *> negative/pb725-push-pop-display-below-2023.
       *>
       *> EXPECTED OUTPUT, DERIVED FROM THE SPEC:
-      *>   A=7      W-N is PIC 9 VALUE 7 and nothing has changed it.
+      *>   A=7      W-N holds "7" and nothing has changed it.
       *>   B=7      7.3.22.4 GR2 saves the state of every directive other than EVALUATE,
       *>            IF, PAGE, POP and PUSH; GR3 keeps the pushed directives' effects
       *>            ACTIVE. 7.3.20.4 GR3 restores what was saved. Neither has any effect
       *>            on run-unit data, so W-N still reads 7.
       *> >>DISPLAY contributes NOTHING to stdout: 7.3.12.1 sends it "to the source listing
       *> or an implementor defined compile-time-device", not to the run unit's display
-      *> device, and this implementation produces no listing and defines no such device.
-      *> A golden that showed the text here would be asserting a NON-conformance.
+      *> device. The form of that transfer and the listing are the implementor's (GR1, GR2).
       *>
       *> 7.3.20.3 SR3 / 7.3.22.3 SR3 confine the ALL form to a compilation unit, between
       *> statements in the procedure division - which is where they are written.
