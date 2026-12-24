@@ -5,7 +5,6 @@
       *> accept: {from: 2002}
       *> requires: [A.3-41]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.51.4 GR35 is the same rule in 2023. Fails if the
       *> records come in the native order of their keys.
