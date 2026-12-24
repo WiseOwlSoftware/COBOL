@@ -86,7 +86,8 @@ public sealed class RunUnitImplicitCloseProgramTests
     /// <summary>The control first: the medium's refusal makes the CLOSE statement unsuccessful with '30' (§2014:9.1.12.5) and the file's
     /// declarative runs. With the file left open the implicit CLOSE meets the same refusal, and nothing but the program's own lines is
     /// displayed. In both, A and Z are closed: each holds its record and the next run unit opens it for exclusive use; and STOP RUN is a normal
-    /// termination.</summary>
+    /// termination. The CLOSE statement told the program; the implicit CLOSE has no one to tell, so it names the file on standard error and the
+    /// termination status is the error one (docs/CONFORMANCE.md DOC-A.1-164).</summary>
     [Theory]
     [MemberData(nameof(BackEnds))]
     public async Task AFailingImplicitCloseOfA2014Program_ExecutesNoDeclarative_AndEveryOtherFileIsClosed(string backend)
@@ -126,8 +127,10 @@ public sealed class RunUnitImplicitCloseProgramTests
             },
         };
         var output = new StringWriter { NewLine = "\n" };
-        TextWriter saved = Console.Out;
+        var errors = new StringWriter();
+        TextWriter saved = Console.Out, savedErrors = Console.Error;
         Console.SetOut(output);
+        Console.SetError(errors);
         try
         {
             // A flow of its own, so the run unit is this test's alone.
@@ -140,9 +143,18 @@ public sealed class RunUnitImplicitCloseProgramTests
                     entry(ref name, ref close);
                 }));
                 Assert.False(ended.Abnormal, ended.Message);
+                Assert.Equal(close == "C" ? 0 : 1, ended.ExitStatus);
             });
         }
-        finally { Console.SetOut(saved); }
+        finally
+        {
+            Console.SetOut(saved);
+            Console.SetError(savedErrors);
+        }
+
+        if (close == "C") Assert.Equal("", errors.ToString());
+        else Assert.Matches($@"^WiseOwl COBOL: the implicit CLOSE of file F \('{System.Text.RegularExpressions.Regex.Escape(files + ".f")}'\) failed with I-O status 30: [^\n]*\n$",
+            errors.ToString().ReplaceLineEndings("\n"));
 
         Assert.True(refused > 0, "the medium refused nothing, so no CLOSE of F failed and the run shows nothing");
         Assert.Equal("RECORD-A", RecordOf(files + ".a"));
