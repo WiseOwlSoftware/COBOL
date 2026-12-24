@@ -169,7 +169,7 @@ the general format the [USE](../../compiler-directing/use-statement/) page shows
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-85-OPEN-OF-AN-OPEN-FILE** (determination): a second file connector's OPEN of a physical file another connector of the run unit holds open, each edition by its own text (the owner's decision at COBOL-85)
-- **D-FIXED-REWRITE-SIZE** (determination): the size of the record a sequential REWRITE releases through a record description shorter than a Format 1 file's integer-1, per edition
+- **D-FIXED-REWRITE-SIZE** (determination): a sequential REWRITE through a record description shorter than the file's fixed record size is unsuccessful, status '44', at every edition
 - **D-IO-STATUS-04** (determination): I-O status '04' (record-length mismatch, [§2023:14.9.30.4 GR14](../../../../standard/2023/clause-14-9-30/#14-9-30-4-gr14) / [§2023:9.1.13.2 GR3](../../../../standard/2023/clause-9/#9-1-13-2-gr3), [§2014:14.9.29.3 GR14](../../../../standard/2014/clause-14-9-29/#14-9-29-3-gr14) / [§2014:9.1.12.1 GR3](../../../../standard/2014/clause-9/#9-1-12-1-gr3))
 - **D-IO-STATUS-07-OPEN-CLOSE** (determination): I-O status '07' restricted to OPEN/CLOSE ([§2023:9.1.13.2 GR6](../../../../standard/2023/clause-9/#9-1-13-2-gr6); E.2 item 16)
 - **D-MEDIUM-85** (determination): the storage medium of a file at COBOL-85

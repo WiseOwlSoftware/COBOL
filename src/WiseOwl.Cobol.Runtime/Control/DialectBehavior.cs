@@ -327,14 +327,12 @@ public enum DialectBehavior
     /// successful OPEN put the file in an open mode. So at <c>--std 85</c> the OPEN is refused, the file is not open, and a WRITE answers
     /// '48', a CLOSE '42' (VCR row 7.84). Both editions are QUOTED. The consumer is <c>FileRegistry.SharedOpenAttempt</c>.</summary>
     LinageViolatingOpenLeavesFileOpen = 28,
-    /// <summary>§2014:14.9.24.3 GR6d.2.a and §2023:14.9.25.4 GR6d.2.a — "When a signed numeric item is the receiving item, the sign of
-    /// the numeric value shall be represented in the receiving operand": the value after alignment and truncation, so a sender
-    /// whose digits all truncate away stores a positive zero. §1985:VI.6.19.4 GR4b.1 and §2002:14.8.24.3 GR4b.1 say instead that "the
-    /// sign of the sending operand is placed in the receiving item", so at <c>--std 85</c> and <c>--std 2002</c> <c>MOVE -100 TO
-    /// S99</c> stores a NEGATIVE zero (VCR row 7.85; DESIGN-data-model §2.1.1). Both editions are QUOTED. The
-    /// consumers are <c>SendersSignStore.Applies</c>, which <c>StorageFormPass</c>'s promotion of the receivers that can be handed a
-    /// negative zero and <c>ElementaryMoveConverter.Convert</c>'s numeric store both ask.</summary>
-    MoveSignIsTheValuesSign = 29,
+    /// <summary>§2002:14.6.4 p2 (§2014:14.7.4 p2, §2023:14.7.5 p2): an exception condition "that is raised during item identification for the operands" of an arithmetic
+    /// statement "is processed as defined for that exception condition and execution of the arithmetic statement ceases"; the SIZE ERROR phrase takes a size error "other
+    /// than during item identification". COBOL-85 has no such paragraph: its phrase takes the size error of "the arithmetic operations specified by an arithmetic
+    /// statement" (§1985:VI.6.4.2 p2), a function argument's among them (kb/Work PB8201; VCR row 7.154). The consumers are <c>SizeErrorScope.EmitArith</c>, for the
+    /// statement's functions and its receivers' identification, and <c>EcNameSetBinder.EcWrap</c>, for a nonfatal condition.</summary>
+    SizeErrorPhraseExcludesItemIdentification = 29,
     /// <summary>§2002:9.1.12 and every later edition's I-O status clause list values the 1985 text does not have (§2002:9.1.12.7 —
     /// "I-O status = 51. The input-output statement is unsuccessful due to an attempt to access a record that is currently locked by
     /// another file connector"), and 2023 adds more ('06', '09', '71'). §1985:VII.1.3.5, §1985:VIII.1.3.4 and §1985:IX.1.3.4 give
@@ -813,17 +811,12 @@ public enum DialectBehavior
     /// outside the intermediate's range is legal. The consumer is <c>IntrinsicBinder</c>'s algebraic-range screen
     /// (COBOL1660).</summary>
     AlgebraicArgumentInArithmeticRange = 86,
-    /// <summary>§1985:II.2.1.4.1 — at COBOL-85 a Format 1 file has ONE record size ("All input-output operations on the file can
-    /// process only this one record size", Format 1 applying "regardless of the individual record descriptions"), and the 1985 RECORD
-    /// clause sizes a record by its description only when no RECORD clause is written (§1985:VII.3.8.4 GR1), so the record a
-    /// sequential REWRITE releases through a shorter description is the file's integer-1 positions and §1985:VII.4.5.4 GR10's size
-    /// test is met. §2002:13.16.41.3 GR3 sizes every record, in every format, by its description ("The size of a record is
-    /// determined by the sum of the number of bytes in all fixed length elementary items"; §2014 and §2023:13.18.43.4 GR3 the same)
-    /// and leaves the 1985 sentence to the informative annex (§2002:E.1.1.4.1), so from 2002 §2002:14.8.33.3 GR16 counts the
-    /// description's size and a shorter description is refused '44'. The Format 1 rule and the REWRITE size test
-    /// read the same in every edition and are not the edge (determination D-FIXED-REWRITE-SIZE; VCR row 7.143).
-    /// The consumer is <c>WriteEmitter.RewriteLengthArg</c>.</summary>
-    FixedFileRewriteCountsFileRecordSize = 87,
+    /// <summary>§2023:14.9.49.4 GR13 a) and §2023:14.9.28.4 GR20 — after the procedure of a nonfatal exception condition completes normally, control goes to an
+    /// implicit CONTINUE statement after the interrupted statement, so what that statement had not done is not done. §2002:14.5.12.1.3 2) and
+    /// §2014:14.6.12.1.3 2) go on "as specified in the statement for normal execution" and their USE statements say nothing else of a condition
+    /// that is not an input-output one, so there the statement finishes (kb/Work PB8012; VCR row 7.153; D-NONFATAL-PROCEDURE-COMPLETION). The
+    /// consumer is <c>ExceptionEngine.NonfatalOutcome</c>.</summary>
+    NonfatalProcedureLeavesTheStatement = 87,
     /// <summary>§2002:8.3.1.2.5.3 GR2b — a figurative constant used "in association with a data item, literal, or intermediate result" is
     /// repeated to "the number of character positions in the associated data item, literal, or intermediate result" (§2023:8.3.3.6.4
     /// GR2 the same). §1985:IV.4.2.2.2.3 GRL2.1 repeats it only to "the associated data item" and GRL2.3 gives <c>ALL literal</c> "not
@@ -883,18 +876,14 @@ public enum DialectBehavior
     /// numeric item, the SIGN phrase shall not be specified", so <c>--std 2014</c> refuses the phrase there. §2023:14.9.39.3 SR31 keeps only
     /// the two arms for a signed item, so from 2023 the phrase is admitted (VCR row 7.152). The consumer is <c>SetContentBinder.BindSetContent</c>.</summary>
     SetContentSignOfUnsignedAdmitted = 96,
-    /// <summary>§2023:14.9.49.4 GR13 a) and §2023:14.9.28.4 GR20 — after the procedure of a nonfatal exception condition completes normally, control goes to an
-    /// implicit CONTINUE statement after the interrupted statement, so what that statement had not done is not done. §2002:14.5.12.1.3 2) and
-    /// §2014:14.6.12.1.3 2) go on "as specified in the statement for normal execution" and their USE statements say nothing else of a condition
-    /// that is not an input-output one, so there the statement finishes (kb/Work PB8012; VCR row 7.153; D-NONFATAL-PROCEDURE-COMPLETION). The
-    /// consumer is <c>ExceptionEngine.NonfatalOutcome</c>.</summary>
-    NonfatalProcedureLeavesTheStatement = 97,
-    /// <summary>§2002:14.6.4 p2 (§2014:14.7.4 p2, §2023:14.7.5 p2): an exception condition "that is raised during item identification for the operands" of an arithmetic
-    /// statement "is processed as defined for that exception condition and execution of the arithmetic statement ceases"; the SIZE ERROR phrase takes a size error "other
-    /// than during item identification". COBOL-85 has no such paragraph: its phrase takes the size error of "the arithmetic operations specified by an arithmetic
-    /// statement" (§1985:VI.6.4.2 p2), a function argument's among them (kb/Work PB8201; VCR row 7.154). The consumers are <c>SizeErrorScope.EmitArith</c>, for the
-    /// statement's functions and its receivers' identification, and <c>EcNameSetBinder.EcWrap</c>, for a nonfatal condition.</summary>
-    SizeErrorPhraseExcludesItemIdentification = 98,
+    /// <summary>§2002:8.8.4.1.1.4 p2 — an integer compared with an alphanumeric operand is moved to an item "of a length the same as the number of digits in the integer".
+    /// §1985:VI.6.3.1.1.2 GR1 sizes that item as the numeric item "in terms of standard data format characters", which counts a separate sign (VCR row 7.158). The
+    /// consumer is <c>OperandCharacters.AsComparisonString</c>.</summary>
+    NumericComparandIsSizedInDigits = 97,
+    /// <summary>§2023:14.6.13.1.2 GR1 — a declarative procedure does not complete normally when "a fatal exception occurs within the scope of the declarative".
+    /// §2002:14.5.12.1.1 GR1 and §2014:14.6.12.1.1 GR1 list only the statements that leave it (VCR row 7.157). The consumer is
+    /// <c>ExceptionEngine.EnterDeclarative</c>.</summary>
+    FatalExceptionEndsDeclarativeAbnormally = 98,
     /// <summary>§2023:13.18.63.3 SR6 with §2023:E.2 item 28 — the figurative constant ZERO in the VALUE clause of a numeric-edited item is the numeric literal zero,
     /// edited by the item's picture. Before, "the VALUE for an edited item must be specified in an edited form" (§1985:VI.5.15.4 GR1b), so the constant is not
     /// edited and the item is filled with zeros (VCR row 35). The
@@ -916,14 +905,6 @@ public enum DialectBehavior
     /// I-O status 34. The status 34 of the earlier editions (§2014:9.1.12.5 GR3) is of an attempt to write only, and §1985:IX.4.5.4 GR18 truncates a longer record, so there
     /// the READ is successful (VCR row 7.156). The consumer is <c>ReadEmitter.OdoRecordExceedsMaximum</c>.</summary>
     OdoRecordPastMaximumIsUnsuccessful = 103,
-    /// <summary>§2023:14.6.13.1.2 GR1 — a declarative procedure does not complete normally when "a fatal exception occurs within the scope of the declarative".
-    /// §2002:14.5.12.1.1 GR1 and §2014:14.6.12.1.1 GR1 list only the statements that leave it (VCR row 7.157). The consumer is
-    /// <c>ExceptionEngine.EnterDeclarative</c>.</summary>
-    FatalExceptionEndsDeclarativeAbnormally = 104,
-    /// <summary>§2002:8.8.4.1.1.4 p2 — an integer compared with an alphanumeric operand is moved to an item "of a length the same as the number of digits in the integer".
-    /// §1985:VI.6.3.1.1.2 GR1 sizes that item as the numeric item "in terms of standard data format characters", which counts a separate sign (VCR row 7.158). The
-    /// consumer is <c>OperandCharacters.AsComparisonString</c>.</summary>
-    NumericComparandIsSizedInDigits = 105,
 }
 
 /// <summary>
@@ -1081,11 +1062,10 @@ public static class DialectBehaviors
             "an OPEN OUTPUT whose LINAGE values violate the value rules answers '90' and leaves the file open, its LINAGE-COUNTER "
             + "at 0 until the CLOSE, only from COBOL-2002; at COBOL-85 the '90' is an unsuccessful statement, the file is not "
             + "open afterwards, and a WRITE answers '48' and a CLOSE '42'"),
-        new(DialectBehavior.MoveSignIsTheValuesSign, "move-sign-is-the-values-sign", 2014,
-            "7.85", "§2014:14.9.24.3 GR6d.2.a", "§2002:14.8.24.3 GR4b.1",
-            "a signed numeric receiving item of a MOVE takes the sign of the value it stores, so a sender truncated to zero stores a "
-            + "positive zero, only from COBOL-2014; COBOL-85 and COBOL-2002 place the sign of the sending operand, so MOVE -100 TO S99 "
-            + "stores a negative zero"),
+        new(DialectBehavior.SizeErrorPhraseExcludesItemIdentification, "size-error-phrase-excludes-item-identification", 2002,
+            "7.154", "§2023:14.7.5 p2", "§1985:VI.6.4.2 p2",
+            "a size error raised while an arithmetic statement identifies its operands, a function's evaluation included, is processed as its "
+            + "own exception condition and runs neither SIZE ERROR phrase only from COBOL-2002; at COBOL-85 it runs the ON SIZE ERROR phrase"),
         new(DialectBehavior.IoStatusValuesOutside1985Lists, "io-status-values-outside-1985-lists", 2002,
             "7.86", "§2002:9.1.12", "§1985:VII.1.3.5",
             "the program's I-O status takes values the 1985 module lists do not have (the record operation and file sharing "
@@ -1344,11 +1324,10 @@ public static class DialectBehaviors
             "7.142", "§2014:15.39.3 RV1", "§2002:15.33.3 RV1",
             "the entry of a floating-point numeric-edited argument of HIGHEST-ALGEBRAIC or LOWEST-ALGEBRAIC shall be such that its "
             + "extreme passes an IN-ARITHMETIC-RANGE test only from COBOL-2014; COBOL-2002 has no such test and no such rule"),
-        new(DialectBehavior.FixedFileRewriteCountsFileRecordSize, "fixed-file-rewrite-counts-file-record-size", 2002,
-            "7.143", "§2002:13.16.41.3 GR3", "§1985:II.2.1.4.1",
-            "a sequential REWRITE of a record description shorter than the fixed record size of its file is refused '44' only from "
-            + "COBOL-2002, which sizes every record by its description; COBOL-85 lets a fixed file process only its one record size, so the "
-            + "record released equals the one replaced"),
+        new(DialectBehavior.NonfatalProcedureLeavesTheStatement, "nonfatal-procedure-leaves-the-statement", 2023,
+            "7.153", "§2023:14.9.49.4 GR13 a)", "§2014:14.6.12.1.3 2)",
+            "after the USE procedure of a nonfatal exception condition completes normally the interrupted statement is left where it was "
+            + "from COBOL-2023; at COBOL-2002 and COBOL-2014 it finishes"),
         new(DialectBehavior.FigurativeAssociatesWithLiteral, "figurative-associates-with-literal", 2002,
             "7.144", "§2002:8.3.1.2.5.3 GR2b", "§1985:IV.4.2.2.2.3 GRL2.1",
             "a figurative constant opposite a literal is repeated to the literal's size only from COBOL-2002; COBOL-85 repeats "
@@ -1387,14 +1366,13 @@ public static class DialectBehaviors
             "7.152", "§2023:14.9.39.3 SR31", "§2014:14.9.35.2 SR31a",
             "the SIGN phrase of SET CONTENT TO FARTHEST-FROM-ZERO or NEAREST-TO-ZERO is admitted for an unsigned item only from "
             + "COBOL-2023; COBOL-2014 forbids it"),
-        new(DialectBehavior.NonfatalProcedureLeavesTheStatement, "nonfatal-procedure-leaves-the-statement", 2023,
-            "7.153", "§2023:14.9.49.4 GR13 a)", "§2014:14.6.12.1.3 2)",
-            "after the USE procedure of a nonfatal exception condition completes normally the interrupted statement is left where it was "
-            + "from COBOL-2023; at COBOL-2002 and COBOL-2014 it finishes"),
-        new(DialectBehavior.SizeErrorPhraseExcludesItemIdentification, "size-error-phrase-excludes-item-identification", 2002,
-            "7.154", "§2023:14.7.5 p2", "§1985:VI.6.4.2 p2",
-            "a size error raised while an arithmetic statement identifies its operands, a function's evaluation included, is processed as its "
-            + "own exception condition and runs neither SIZE ERROR phrase only from COBOL-2002; at COBOL-85 it runs the ON SIZE ERROR phrase"),
+        new(DialectBehavior.NumericComparandIsSizedInDigits, "numeric-comparand-is-sized-in-digits", 2002,
+            "7.158", "§2002:8.8.4.1.1.4 p2", "§1985:VI.6.3.1.1.2 GR1",
+            "an integer compared with an alphanumeric operand is moved to an item as long as its digits only from COBOL-2002; at "
+            + "COBOL-85 the item is as long as the numeric item, a separate sign included"),
+        new(DialectBehavior.FatalExceptionEndsDeclarativeAbnormally, "fatal-exception-ends-declarative-abnormally", 2023,
+            "7.157", "§2023:14.6.13.1.2 GR1", "§2014:14.6.12.1.1 GR1",
+            "a declarative procedure within whose scope a fatal exception occurs does not complete normally only from COBOL-2023"),
         new(DialectBehavior.NumericEditedValueZeroIsEdited, "numeric-edited-value-zero-is-edited", 2023,
             "35", "§2023:13.18.63.3 SR6", "§2023:E.2 item 28",
             "the figurative constant ZERO as the VALUE of a numeric-edited item is the numeric value zero, edited by its picture, "
@@ -1415,13 +1393,6 @@ public static class DialectBehaviors
             "7.156", "§2023:9.1.13.6 GR4b", "§1985:IX.4.5.4 GR18",
             "a READ of a record whose OCCURS DEPENDING ON count makes it longer than the file description allows is unsuccessful "
             + "with I-O status 34 only from COBOL-2023; before, it is successful"),
-        new(DialectBehavior.FatalExceptionEndsDeclarativeAbnormally, "fatal-exception-ends-declarative-abnormally", 2023,
-            "7.157", "§2023:14.6.13.1.2 GR1", "§2014:14.6.12.1.1 GR1",
-            "a declarative procedure within whose scope a fatal exception occurs does not complete normally only from COBOL-2023"),
-        new(DialectBehavior.NumericComparandIsSizedInDigits, "numeric-comparand-is-sized-in-digits", 2002,
-            "7.158", "§2002:8.8.4.1.1.4 p2", "§1985:VI.6.3.1.1.2 GR1",
-            "an integer compared with an alphanumeric operand is moved to an item as long as its digits only from COBOL-2002; at "
-            + "COBOL-85 the item is as long as the numeric item, a separate sign included"),
     ];
 
     static DialectBehaviors()
