@@ -2,10 +2,12 @@
 *> id: pb1587_write_released_line_sequential
 *> rules: [GR-14.9.51.4-12, GR-9.1.15-2]
 *> accept: {from: 2023}
-*> requires: [A.3-34, A.4.7]
+*> requires: [A.3-34, A.4.7,
+*>    A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---
+*> Fails if a record written is not there for the other file connector.
       *> kb/Work PB1587 - a record a WRITE released is in the physical
       *> file when the WRITE returns, so a second file connector open
       *> for input on the same physical file READs it, whatever the
@@ -108,6 +110,7 @@
            USE AFTER STANDARD EXCEPTION PROCEDURE ON R.
        R-ERR-1.
            DISPLAY "DECLARATIVE R " R-ST.
+           RESUME AT NEXT STATEMENT.
        END DECLARATIVES.
        MAIN-SECTION SECTION.
        MAIN-PARA.
