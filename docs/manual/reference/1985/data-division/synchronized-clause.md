@@ -166,7 +166,7 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-8 conformance-suite test(s) name a rule of this entry in their header:
+9 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/1985-SR-VI_5_13_3-1`
 - `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_bf04_02`
@@ -176,4 +176,5 @@ No diagnostic's descriptor cites a rule of this entry.
 - `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_f09_02`
 - `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/pb6842_synchronized_items_keep_their_values_85`
 - `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/pb7029-synchronized-elementary-85`
+- `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/r85_sync_abbreviates_synchronized`
 <!-- /generated:proven-by -->

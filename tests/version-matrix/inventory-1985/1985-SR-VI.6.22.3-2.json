@@ -3,7 +3,7 @@
  "rule-digest": "8cd5ba94ffcd",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SearchBinder.cs#BindSearch",
- "test-ref": "conformance:cases/14.9.17-GO-TO/pb212_operand_class_screens",
+ "test-ref": "conformance:cases/14.9.17-GO-TO/pb212_operand_class_screens; conformance:cases/VI.6.22@1985-SEARCH-STATEMENT/r85-search-varying-not-integer; conformance:cases/VI.6.22@1985-SEARCH-STATEMENT/r85-search-varying-subscripted-by-its-index",
  "notes": "§1985:VI.6.22.3 SR2: VARYING takes an index data item or an integer item; one subscripted by the search index is rejected.",
  "next": {
   "kind": "KEPT",

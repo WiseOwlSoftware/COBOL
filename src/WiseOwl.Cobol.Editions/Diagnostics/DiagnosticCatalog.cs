@@ -6321,7 +6321,7 @@ public static class DiagnosticCatalog
         + "zero BY literal outright, in every case — the augment value would be zero, so no induction variable "
         + "would ever change and the UNTIL condition could never become true through the phrase.",
         "ISO §2023:14.9.28.3 SR4 / SR5 / SR6",
-        Rule1985: "§1985:VI.6.21.3 / §1985:VI.6.21.3 SR4 / §1985:VI.6.21.3 SR7a / §1985:VI.6.21.3 SR9");
+        Rule1985: "§1985:VI.6.21.3 / §1985:VI.6.21.3 SR4 / §1985:VI.6.21.3 SR7 / §1985:VI.6.21.3 SR8 / §1985:VI.6.21.3 SR9");
     /// <summary>A TYPE entry violates §2023:13.16.3 SR14's same-entry composition rule — the TYPE clause's twin of
     /// SR12, which COBOL1555 carries for SAME AS. The two rules are the WARRANT for the one description copy
     /// (<c>DescriptionCopier</c>, whose receiver-wins <c>??=</c> is safe only while neither

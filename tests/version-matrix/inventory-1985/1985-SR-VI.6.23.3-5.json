@@ -3,7 +3,7 @@
  "rule-digest": "67f68e51141b",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAlterBinder.cs#SwitchBindSet",
- "test-ref": "conformance:cases/12.3-Configuration-section/nested_special_names_inheritance",
+ "test-ref": "conformance:cases/12.3-Configuration-section/nested_special_names_inheritance; conformance:cases/VI.6.23@1985-SET-STATEMENT/r85-set-of-a-switch-by-its-implementor-name",
  "notes": "§1985:VI.6.23.3 SR5: Only the mnemonic-name of an external switch is accepted; a condition-name or data item is rejected.",
  "next": {
   "kind": "KEPT",

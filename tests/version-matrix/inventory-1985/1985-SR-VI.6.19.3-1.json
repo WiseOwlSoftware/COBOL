@@ -3,7 +3,7 @@
  "rule-digest": "79b96182ceca",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#Bind",
- "test-ref": "conformance:cases/8.4.3.1-Identifier/pb428-inline-method-invocation-below-2002; conformance:cases/8.4.3.1-Identifier/pb429_page_counter_receiving",
+ "test-ref": "conformance:cases/8.4.3.1-Identifier/pb428-inline-method-invocation-below-2002; conformance:cases/8.4.3.1-Identifier/pb429_page_counter_receiving; conformance:cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-to-nonnumeric-literal; conformance:cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-to-numeric-literal; conformance:cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-to-figurative-literal; conformance:cases/VI.6.19@1985-MOVE-STATEMENT/pb6711-move-of-a-switch-mnemonic-name-85",
  "notes": "§1985:VI.6.19.3 SR1: Sender and receiver roles; a literal receiver is rejected.",
  "next": {
   "kind": "KEPT",

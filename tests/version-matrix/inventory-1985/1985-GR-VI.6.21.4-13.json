@@ -3,7 +3,7 @@
  "rule-digest": "1e24fad40719",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformBinder.cs#BindPerform",
- "test-ref": "conformance:cases/8.4.4-Condition-name/pb390_procedure_and_condition_operands; conformance:cases/14.9.17-GO-TO/pb3491_go_to_depending_out_of_perform_range",
+ "test-ref": "conformance:cases/8.4.4-Condition-name/pb390_procedure_and_condition_operands; conformance:cases/14.9.17-GO-TO/pb3491_go_to_depending_out_of_perform_range; conformance:cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-paragraph-of-contained-program; conformance:cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-paragraph-of-containing-program; conformance:cases/VI.6.21@1985-PERFORM-STATEMENT/r85_perform_range_reaches_another_program_by_call",
  "notes": "§1985:VI.6.21.4 GR13: A PERFORM naming a paragraph of a contained program is rejected; the statements of a called program run normally within a PERFORM.",
  "next": {
   "kind": "KEPT",

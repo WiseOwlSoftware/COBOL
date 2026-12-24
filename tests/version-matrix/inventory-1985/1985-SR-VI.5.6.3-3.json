@@ -1,7 +1,7 @@
 {
  "rule-id": "1985-SR-VI.5.6.3-3",
  "rule-digest": "7926b8dca50c",
- "test-ref": "conformance:cases/13.16-Data-description/pb518_clause_placement_legal",
+ "test-ref": "conformance:cases/13.16-Data-description/pb518_clause_placement_legal; conformance:cases/VI.5.6@1985-JUSTIFIED-CLAUSE/r85-justified-numeric-item; conformance:cases/VI.5.6@1985-JUSTIFIED-CLAUSE/r85-justified-numeric-edited-item; conformance:cases/VI.5.6@1985-JUSTIFIED-CLAUSE/r85-justified-alphanumeric-edited-item",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

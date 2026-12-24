@@ -1,7 +1,7 @@
 {
  "rule-id": "1985-SR-VI.5.14.3-1",
  "rule-digest": "d779b585a5aa",
- "test-ref": "conformance:cases/VI.5.14@1985-USAGE-CLAUSE/g85_f10_01",
+ "test-ref": "conformance:cases/VI.5.14@1985-USAGE-CLAUSE/g85_f10_01; conformance:cases/VI.5.14@1985-USAGE-CLAUSE/r85-usage-on-a-level-66-entry; conformance:cases/VI.5.14@1985-USAGE-CLAUSE/r85-usage-on-a-level-88-entry",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

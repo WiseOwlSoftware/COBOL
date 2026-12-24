@@ -3,7 +3,7 @@
  "rule-digest": "9db408bc8556",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindGoTo",
- "test-ref": "conformance:cases/14.9.17-GO-TO/pb212_operand_class_screens",
+ "test-ref": "conformance:cases/14.9.17-GO-TO/pb212_operand_class_screens; conformance:cases/VI.6.15@1985-GO-TO-STATEMENT/r85-go-to-depending-on-not-integer",
  "notes": "§1985:VI.6.15.3 SR1: Only an integer numeric elementary item is accepted. For an index-name (go1d) the rejection is right, but the text of COBOL2324 calls it a numeric function-identifier.",
  "next": {
   "kind": "KEPT",

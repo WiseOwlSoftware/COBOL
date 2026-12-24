@@ -3,7 +3,7 @@
  "rule-digest": "d0c315b2e579",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4",
- "test-ref": "conformance:cases/14.9.28-PERFORM/pb432_varying_brace_group",
+ "test-ref": "conformance:cases/14.9.28-PERFORM/pb432_varying_brace_group; conformance:cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-procedure-name-with-end-perform; conformance:cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-in-line-without-statement; conformance:cases/14.9.28-PERFORM/pb9222-inline-perform-not-closed",
  "notes": "§1985:VI.6.21.3 SR1: A procedure-name with END-PERFORM, and an in-line PERFORM without statements or without END-PERFORM, are rejected.",
  "next": {
   "kind": "KEPT",

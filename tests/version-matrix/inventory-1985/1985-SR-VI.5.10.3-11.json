@@ -1,7 +1,7 @@
 {
  "rule-id": "1985-SR-VI.5.10.3-11",
  "rule-digest": "1eed3ce10b9c",
- "test-ref": "conformance:cases/13.18.44-REDEFINES/pb2518_redefines_only_redefinitions_between",
+ "test-ref": "conformance:cases/13.18.44-REDEFINES/pb2518_redefines_only_redefinitions_between; conformance:cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-past-an-item-of-a-group; conformance:cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-past-a-level-77-item",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

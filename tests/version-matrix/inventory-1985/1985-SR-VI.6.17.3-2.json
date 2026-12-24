@@ -3,7 +3,7 @@
  "rule-digest": "32631728d173",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundInitialize.cs#Table16Receiver",
- "test-ref": "conformance:cases/14.9.20-INITIALIZE/pb416_initialize_operand_screens_85",
+ "test-ref": "conformance:cases/14.9.20-INITIALIZE/pb416_initialize_operand_screens_85; conformance:cases/VI.6.17@1985-INITIALIZE-STATEMENT/r85-initialize-alphabetic-by-numeric-literal",
  "notes": "§1985:VI.6.17.3 SR2: Category pairs that MOVE does not permit are rejected; permitted ones accepted.",
  "next": {
   "kind": "KEPT",

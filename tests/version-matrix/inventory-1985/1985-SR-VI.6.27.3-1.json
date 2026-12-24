@@ -3,7 +3,7 @@
  "rule-digest": "9563454e2e6e",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring",
- "test-ref": "conformance:cases/14.9.43-STRING/pb1181_string_unstring_screen_controls",
+ "test-ref": "conformance:cases/14.9.43-STRING/pb1181_string_unstring_screen_controls; conformance:cases/VI.6.27@1985-UNSTRING-STATEMENT/r85-unstring-delimited-by-all-figurative; conformance:cases/VI.6.27@1985-UNSTRING-STATEMENT/r85-unstring-delimited-by-a-numeric-literal",
  "notes": "§1985:VI.6.27.3 SR1: Numeric literals and a figurative constant beginning with ALL rejected as delimiters.",
  "next": {
   "kind": "KEPT",

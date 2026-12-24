@@ -1,7 +1,7 @@
 {
  "rule-id": "1985-SR-VI.5.11.3-2",
  "rule-digest": "528102242eba",
- "test-ref": "conformance:cases/13.18.45-RENAMES/pb1283_renames_legal",
+ "test-ref": "conformance:cases/13.18.45-RENAMES/pb1283_renames_legal; conformance:cases/VI.5.11@1985-RENAMES-CLAUSE/r85-renames-before-the-last-entry",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

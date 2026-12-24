@@ -3,7 +3,7 @@
  "rule-digest": "e29352c0695e",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#BindInitializeTarget",
- "test-ref": "conformance:cases/14.9.20-INITIALIZE/pb416_initialize_operand_screens_85",
+ "test-ref": "conformance:cases/14.9.20-INITIALIZE/pb416_initialize_operand_screens_85; conformance:cases/VI.6.17@1985-INITIALIZE-STATEMENT/r85-initialize-of-an-index-data-item; conformance:cases/VI.6.17@1985-INITIALIZE-STATEMENT/r85-initialize-by-an-index-data-item",
  "notes": "§1985:VI.6.17.3 SR5: An index data item is rejected as identifier-1 and as the REPLACING value.",
  "next": {
   "kind": "KEPT",
