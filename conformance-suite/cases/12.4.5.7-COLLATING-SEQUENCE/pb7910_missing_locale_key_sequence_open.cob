@@ -4,6 +4,7 @@
       *> accept: {from: 2002}
       *> requires: [A.3-41, A.3-46, A.4.9, A.4.12]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2023:8.2.1 (§2002:8.2, §2014:8.2, the same words): "If the
       *> locale is not found during an operation requiring a locale,

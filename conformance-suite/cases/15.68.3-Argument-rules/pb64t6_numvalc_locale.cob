@@ -8,6 +8,7 @@
 *> accept: [2002, 2014]
 *> requires: [2014-A.3-40, 2014-A.4.8, 2014-A.4.11]
 *> source-format: free
+*> portable: unverified
 *>---
       *> PB64 T6 — the NUMVAL-C / TEST-NUMVAL-C LOCALE arm (ISO 15.68.3 r5, 15.68.4 r1-r3, 15.94.4; A.4.9 item
       *> 12). The CURRENT locale is the harness-pinned INVARIANT (currency U+00A4, decimal '.', grouping ',',
