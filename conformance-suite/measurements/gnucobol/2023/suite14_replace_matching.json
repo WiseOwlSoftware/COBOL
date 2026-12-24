@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 7.2.4-REPLACE", "cause": "gnucobol-nonconformance", "citation": "§2023:7.2.4.4 GR8"}
+{"verdict": "FAIL", "bucket": "output: 7.2.4-REPLACE", "cause": "gnucobol-nonconformance", "citation": "§2023:7.2.4.4 GR8", "defects": ["PB8818"]}

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.12-DIVIDE", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.12.4 GR6"}
+{"verdict": "FAIL", "bucket": "output: 14.9.12-DIVIDE", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.12.4 GR6", "defects": ["PB4533"]}

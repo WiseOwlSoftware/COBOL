@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected FOR", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected FOR", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.13.2", "defects": ["PB4544"]}

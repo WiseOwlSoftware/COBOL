@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.27-OPEN", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:9.1.15 GR1"}
+{"verdict": "FAIL", "bucket": "output: 14.9.27-OPEN", "cause": "gnucobol-nonconformance", "citation": "§2023:9.1.15 GR1", "defects": ["PB8552"]}

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: _unassigned", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: _unassigned", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:14.8.4.2 p1", "defects": ["PB9167"]}
