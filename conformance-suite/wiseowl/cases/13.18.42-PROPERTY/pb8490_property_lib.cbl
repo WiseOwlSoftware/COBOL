@@ -1,0 +1,39 @@
+      *> The first compilation group of pb8490_property_of_another_group:
+      *> the interface whose accessor prototypes the class's PROPERTY
+      *> clauses implement, and the class.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. P8490-HasBalance.
+       PROCEDURE DIVISION.
+       METHOD-ID. GET PROPERTY BAL.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 R PIC S9(5)V99.
+       PROCEDURE DIVISION RETURNING R.
+       END METHOD.
+       METHOD-ID. SET PROPERTY BAL.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 A PIC S9(5)V99.
+       PROCEDURE DIVISION USING A.
+       END METHOD.
+       END INTERFACE P8490-HasBalance.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. P8490-Account INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           INTERFACE P8490-HasBalance.
+       OBJECT. IMPLEMENTS P8490-HasBalance.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 BAL PIC S9(5)V99 VALUE -12.5 PROPERTY.
+       01 CNT PIC S9(4) COMP VALUE -3 PROPERTY.
+       01 PCK PIC 9(5) PACKED-DECIMAL VALUE 41 PROPERTY.
+       01 SEP PIC S99 SIGN LEADING SEPARATE VALUE -6 PROPERTY.
+       01 FLT FLOAT-LONG VALUE 1.5 PROPERTY.
+       01 NAM PIC X(4) VALUE "ACCT" PROPERTY.
+       PROCEDURE DIVISION.
+       END OBJECT.
+       END CLASS P8490-Account.

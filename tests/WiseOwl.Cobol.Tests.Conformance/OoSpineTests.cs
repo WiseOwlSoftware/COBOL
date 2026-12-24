@@ -2124,15 +2124,12 @@ public sealed class OoSpineTests
             END CLASS CSPK51.
             """), "COBOL0841");
 
-    /// <summary>The P6 phase-review find (DEVLOG 775): the crossing-form harmonize must cover
-    /// interface-IMPLEMENTATION pairs, not just override chains. The implementing method's body flips its
-    /// numeric-DISPLAY formal to image storage (a ref-mod store — StoreAsImage), while the interface PROTOTYPE's
-    /// identical formal has no body and stays native: without the implements-pair unification the emitted C# is
-    /// interface member `M(ref long)` vs class method `M(ref string)` — Roslyn CS0535/CS0738 on legal COBOL
-    /// (§2023:9.3.11 / §2023:9.3.8.2.3: the descriptions ARE identical; the storage form is a compile-time decision the
-    /// harmonize must settle on BOTH sides).</summary>
+    /// <summary>A method's signature follows the description of its formal, never how a body stores it. The implementing
+    /// method stores into its numeric DISPLAY formal by reference modification, so it holds the item as characters; the
+    /// interface PROTOTYPE's identical formal has no body. §2023:9.3.11 and §2023:9.3.8.2.3 ask that the descriptions be the
+    /// same, and they are, so the program is legal and the two emitted members have one signature.</summary>
     [Fact]
-    public void Implements_RefModStoreInFormal_HarmonizesInterfaceCrossing()
+    public void Implements_RefModStoreInFormal_HasThePrototypesSignature()
     {
         var (ok, stdout, detail) = CompileAndRun($$"""
             {{SpeakerInterface}}

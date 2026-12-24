@@ -532,9 +532,11 @@ internal sealed class EcState
     /// from the immutable <c>BoundCompilation</c>.</summary>
     public bool Active { get; set; }
 
-    /// <summary>Build <see cref="PdRaisingObjectCsTypes"/> for an element whose header RAISING phrase's classes and
-    /// interfaces the binder resolved to <paramref name="raising"/> (<see cref="Binding.Model.RaisingObject"/>).</summary>
-    public static IReadOnlyList<string> RaisingObjectCsTypes(IEnumerable<Binding.Model.RaisingObject> raising) =>
+    /// <summary>Build <see cref="PdRaisingObjectCsTypes"/> for an element whose header RAISING phrase is
+    /// <paramref name="raising"/>: the §2023:14.6.13.1.5 items 1 and 3 census of its classes and interfaces (an exception object is
+    /// applicable when it is an instance of the class, the factory of the class, or of a class that implements the
+    /// interface).</summary>
+    public static IReadOnlyList<string> RaisingObjectCsTypes(IEnumerable<Binding.Model.RaisingTarget> raising) =>
         [.. raising.SelectMany(r => r switch
         {
             { Class: { } c } => (IEnumerable<string>)[r.Factory ? c.FactoryClrName : c.ClrName],

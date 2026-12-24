@@ -290,12 +290,10 @@ file:line in the cited `SURVEY-*.md` ROADMAP GAP CHECK sections).
   `CobolTable.Scratch<T>.Slot` (a `ref`-returning process-global generic static) as un-homed run-unit state — so the
   "ONE owner of run-unit state" exit criterion is NOT actually met and concurrent/repeat in-process run units collide
   on RANDOM/SORT/switches. Home ALL of them on `RunUnit`. *(SURVEY-runtime-io-control.md)*
-- **R4 — Data-model: the OO cross-unit `StorageForm` harmonization is the real risk** *(→ PHASE-05).* The `StorageForm`
+- **R4 — Data-model: `StorageForm`** *(→ PHASE-05).* The `StorageForm`
   bet is validated (COMP-3 is the same `long` as DISPLAY; the ~5 concurrent numeric representations the
-  pre-rearchitecture engine reconciled only by mutating a public `StoreAsImage` flag are now one computed `StorageForm`). But the OO override-
-  harmonize step (the OO crossing harmonize in `BindPipeline`) is a *pairwise cross-unit* reconciliation between two independently-bound
-  formals — the design assumes it collapses to "one declarative per-item rule" and under-specifies it; it is the hardest
-  parity risk. Also: the Tier-C `byte[]` codec (D8) stays unimplemented, so the "unified" model still cannot represent
+  pre-rearchitecture engine reconciled only by mutating a public `StoreAsImage` flag are now one computed `StorageForm`). A method's signature does not follow it: the crossing form is one
+  declarative per-item rule over the description (`ActivationCrossing.MethodCrossesAsCharacters`). Open: the Tier-C `byte[]` codec (D8) stays unimplemented, so the "unified" model still cannot represent
   common mixed-usage REDEFINES; and the `Place`-from-`StorageForm` mapping must distinguish *phantom* items (CAPACITY
   register, RENAMES alias) from real stored ones. *(SURVEY-xcut-data-model-coherence.md)*
 - **R5 — Encapsulation: pillars adequate, 4 refinements** *(→ PHASE-06/07/09).* The plan's `BinderContext` +

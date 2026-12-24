@@ -22,9 +22,9 @@ using Core = CobolParserCore;
 /// <list type="bullet">
 /// <item>a WRITTEN object-class-name or interface-name resolves through <see cref="Resolve"/> or its non-diagnosing half
 /// <see cref="Lookup"/>, in the referring source element's §2023:8.4.6.4 scope (<see cref="RepositoryScope"/>);</item>
-/// <item>a name a SYMBOL carries as text (an object-reference description's class, a RAISING element) is resolved here from the
-/// carrier (<see cref="ClassOf(ObjectRefDescriptor)"/> and its siblings), as slice 6 resolves a restricted program-pointer's
-/// prototype;</item>
+/// <item>a name a SYMBOL carries as text (an object-reference description's class) is resolved here from the
+/// carrier (<see cref="ClassOf"/> and its siblings), as slice 6 resolves a restricted program-pointer's
+/// prototype; a RAISING element carries the symbol itself (<see cref="RaisingTarget"/>);</item>
 /// <item>an identity the external repository publishes (§2023:8.13; DESIGN-external-repository §8.4) is looked up or imported
 /// by that identity (<see cref="FindByExternalizedName"/>, <see cref="ImportClass"/>): the operating environment's name, no
 /// word of the program;</item>
@@ -351,14 +351,7 @@ internal sealed class ObjectClassNames
     /// <summary>The interface an object-reference description names, or null.</summary>
     internal OoInterfaceSymbol? InterfaceOf(ObjectRefDescriptor described) => described.Name is { } n ? InterfaceKeyed(n) : null;
 
-    /// <summary>The class a RAISING element names (its table key, resolved where the phrase is written), or null.</summary>
-    internal OoClassSymbol? ClassOf(RaisingTarget raised) => ClassKeyed(raised.Name);
-
-    /// <summary>The interface a RAISING element names, or null.</summary>
-    internal OoInterfaceSymbol? InterfaceOf(RaisingTarget raised) => InterfaceKeyed(raised.Name);
-
-    /// <summary>The class or interface a table key <paramref name="name"/> names (an object-reference description's, a RAISING
-    /// element's), printed for a diagnostic: its definition's <see cref="OoClassSymbol.DisplayName"/> or
+    /// <summary>The class or interface a table key <paramref name="name"/> names (an object-reference description's), printed for a diagnostic: its definition's <see cref="OoClassSymbol.DisplayName"/> or
     /// <see cref="OoInterfaceSymbol.DisplayName"/>, never the key, which below 2023 may hold a private-use stand-in; the key itself
     /// when it names neither.</summary>
     internal string DisplayNameOf(string name) => ClassKeyed(name)?.DisplayName ?? InterfaceKeyed(name)?.DisplayName ?? name;
