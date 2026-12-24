@@ -6,6 +6,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> Fails if the characters are converted, or a position that is not written changes.
       *> PB4089 - a numeric item of usage display as the STRING statement's
       *>   identifier-3 holds CHARACTERS, and only the positions written change.
       *> cite.py --check 14.9.43.3 "all identifiers, except identifier-4, shall
@@ -61,7 +62,7 @@
            MOVE 123456 TO N
            MOVE 3 TO PT
            STRING "CD" DELIMITED BY SIZE INTO N WITH POINTER PT
-           DISPLAY "B[" N(1:6) "] " PT
+           DISPLAY "B[" N(1:6) "] " PT (1:)
            STRING "AB" DELIMITED BY SIZE INTO SS
            DISPLAY "C[" SS(1:7) "]"
            MOVE 123456 TO SS
@@ -72,9 +73,9 @@
            MOVE 5 TO PT
            STRING "99" DELIMITED BY SIZE INTO N WITH POINTER PT
            ADD 1 TO N
-           DISPLAY "E[" N "]"
+           DISPLAY "E[" N (1:) "]"
            STRING "ZZ" DELIMITED BY SIZE INTO TE(IX)
-           DISPLAY "F[" TE(1) "/" TE(2)(1:4) "/" TE(3) "]"
+           DISPLAY "F[" TE(1) (1:) "/" TE(2)(1:4) "/" TE(3) (1:) "]"
            STRING "AB" DELIMITED BY SIZE INTO G1
            DISPLAY "G[" G2(1:4) "]"
            STRING "XY" DELIMITED BY SIZE INTO G4

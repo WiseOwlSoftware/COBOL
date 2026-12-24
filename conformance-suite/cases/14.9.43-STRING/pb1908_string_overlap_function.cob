@@ -1,10 +1,15 @@
       *>--- conformance-case
       *> id: pb1908_string_overlap_function
       *> rules: [GR-14.9.43.4-10, 2002-GR-14.8.39.3-10,
-      *>    2014-GR-14.9.39.3-10]
-      *> accept: [2002, 2014]
+      *>     2014-GR-14.9.39.3-10]
+      *> accept: {from: 2002}
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> §2023:14.9.43.4 GR10 is the same rule in 2023. A function's
+      *> result is no storage of identifier-3, so the result is
+      *> defined. Fails if the function is evaluated after the receiver
+      *> is changed.
       *> PB1908/PB4973 -- STRING with a FUNCTION operand whose
       *> argument shares storage with the receiving item
       *> (identifier-3).
