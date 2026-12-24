@@ -127,11 +127,11 @@ internal sealed class BinderDriver
         // bound (ISO §2023:13.18.42.4 GR1/GR2), and every signature comparison below reads the marking.
         // The checks over the group's class and interface DEFINITIONS are entered only when it has some: each is a loop over those
         // rosters, and entering one costs the JIT of its whole body. Each step is gated on the rosters it READS:
-        // ResolveOverrides marks the class rosters and then names every method slot, an interface prototype's included
-        // (NameMethodSlots, CS0542), so an interface-only group enters it too.
+        // ResolveOverrides marks the class rosters, and NameMethodSlots names every method slot, an interface prototype's included
+        // (CS0542), so an interface-only group enters that one too.
         bool hasClassDefinitions = table.ClassDefinitions.Any();
         bool hasInterfaceDefinitions = table.InterfaceDefinitions.Any();
-        if (hasClassDefinitions || hasInterfaceDefinitions) OverrideResolver.ResolveOverrides(table, sources, edition);
+        if (hasClassDefinitions) OverrideResolver.ResolveOverrides(table, sources, edition);
         // The checking slices of every class half and every method (CheckingFold), folded once every method
         // symbol exists and before any body binds: §2023:14.9.23.4 GR7c's METHOD-side half at the method's PROCEDURE
         // DIVISION HEADER (TurnState.EnabledAtHeader), §2023:14.8.4.1's activated-method EC-EXTERNAL mask and
@@ -183,6 +183,7 @@ internal sealed class BinderDriver
         // §2023:11.6.3 SR5's presented prototype is a RESOLUTION fact: the IMPLEMENTS check, the class bodies'
         // INVOKE binding and StorageFormPass below read it, so it resolves here, after the pointer types exist and before them all;
         // the validation after it only reports what it could not choose.
+        if (hasClassDefinitions || hasInterfaceDefinitions) OverrideResolver.NameMethodSlots(table);   // a method's C# name states its parameters
         if (hasClassDefinitions) OverrideResolver.DescribeSignatures(table, edition);   // §2023:9.3.5.3 — what §2023:9.3.6 tells two methods of one name apart by
         if (hasInterfaceDefinitions) table.ResolveInheritedPrototypes(edition.Edition);
         if (hasInterfaceDefinitions) OoConformance.ValidateInterfaceInheritance(table, sources, edition);   // §2023:11.6.3 SR5 — an inheriting interface conforms to all it inherits
