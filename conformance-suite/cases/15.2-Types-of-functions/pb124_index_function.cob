@@ -4,7 +4,6 @@
 *>    2014-GR-15.2-6, 2014-AR-15.3-4]
 *> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB124 wave 5b (GR-15.2-6 / AR-15.3-5 / AR-15.3-10) — INDEX functions. ISO 15.2 item 6:
       *> "Index functions. These are of the class and category index." MAX/MIN over index arguments is one
@@ -15,6 +14,13 @@
       *> select the Index result row (the adjudication's only-bare-matches concern measured false here).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB124IF.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+*> The sequence is named, so no order rests on the native one.
+OBJECT-COMPUTER.
+    PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+SPECIAL-NAMES.
+    ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 TIX.

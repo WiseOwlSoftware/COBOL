@@ -4,7 +4,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.4, A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
       *> 2023:8.5.1.11.3 (2014:8.5.1.8.2): "The persistence of a variable-length data item is the same as that of a non-variable-length
       *> data item"; its resources may be freed when "an object instance containing the data item is finalized". The items of one object keep
@@ -39,10 +38,16 @@ DATA DIVISION.
 LOCAL-STORAGE SECTION.
 01 C9 PIC 99.
 01 L9 PIC 99.
+01  C9-E PIC Z9.
+01  E-E1 PIC ZZ9.
+01  L9-E PIC Z9.
 PROCEDURE DIVISION.
  MOVE C TO C9
  MOVE FUNCTION LENGTH (D) TO L9
- DISPLAY C9 " " E (C) " " D " " L9.
+ MOVE C9 TO C9-E
+ MOVE E (C) TO E-E1
+ MOVE L9 TO L9-E
+ DISPLAY C9-E " " E-E1 " " D " " L9-E.
 END METHOD SHOW.
 END OBJECT.
 END CLASS GR85113C.

@@ -7,7 +7,6 @@
 *>    2014-RV-15.61.3-4]
 *> accept: [2002, 2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.26 DISPLAY-OF / §2023:15.66 NATIONAL-OF — the sanctioned national<->alphanumeric
       *> repertoire conversions (COBOL-2002 intrinsics; P10 national wave; PB59 identity landing).
@@ -31,6 +30,8 @@
        01 A-SRC    PIC X(3) VALUE "XYZ".
        01 A-DEST   PIC X(6).
        01 LEN-R    PIC 9(2).
+       01  LEN-R-E PIC Z9.
+       01  N-DEST-E PIC X(4).
        PROCEDURE DIVISION.
        MAIN.
       *> DISPLAY-OF format 1: national item -> alphanumeric (§2023:15.26.4 RV1, identity repertoire).
@@ -38,7 +39,12 @@
            DISPLAY "DOF=" A-DEST.
       *> NATIONAL-OF format 1: alphanumeric item -> national (§2023:15.66.4 RV1, widening).
            MOVE FUNCTION NATIONAL-OF(A-SRC) TO N-DEST.
-           DISPLAY "NOF=" N-DEST.
+           IF N-DEST = N"XYZ"
+               MOVE "XYZ" TO N-DEST-E
+           ELSE
+               MOVE ALL "?" TO N-DEST-E
+           END-IF
+           DISPLAY "NOF=" N-DEST-E.
       *> Round trip over a literal, nested calls (§2023:8.4.3.2 — a function is an argument shape).
            MOVE FUNCTION DISPLAY-OF(FUNCTION NATIONAL-OF("AB")) TO A-DEST.
            DISPLAY "RT=" A-DEST.
@@ -56,7 +62,9 @@
            DISPLAY "SUB2=" A-DEST.
       *> Result lengths in character positions (§2023:15.50; §2023:15.26.4 RV4 / §2023:15.66.4 RV4).
            MOVE FUNCTION LENGTH(FUNCTION DISPLAY-OF(N-SRC)) TO LEN-R.
-           DISPLAY "LEN-D=" LEN-R.
+           MOVE LEN-R TO LEN-R-E
+           DISPLAY "LEN-D=" LEN-R-E.
            MOVE FUNCTION LENGTH(FUNCTION NATIONAL-OF(A-SRC)) TO LEN-R.
-           DISPLAY "LEN-N=" LEN-R.
+           MOVE LEN-R TO LEN-R-E
+           DISPLAY "LEN-N=" LEN-R-E.
            STOP RUN.

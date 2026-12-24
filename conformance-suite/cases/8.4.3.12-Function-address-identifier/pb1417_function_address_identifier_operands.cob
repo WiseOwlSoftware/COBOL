@@ -4,7 +4,6 @@
 *>    2014-SR-8.4.2.12.2-1]
 *> accept: [2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1417 — ISO/IEC 1989:2023 §2023:8.4.3.12.3 SR1: "Identifier-1 shall be of category alphanumeric or
       *> national" (the function-address-identifier, ADDRESS OF FUNCTION { function-prototype-name-1 | identifier-1 }).

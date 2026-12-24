@@ -5,7 +5,6 @@
 *> accept: [2014]
 *> requires: [2014-A.3-3]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB252 — under ARITHMETIC IS STANDARD-DECIMAL §2023:15.4.1 rule 1 leaves NO latitude: "the
       *> returned value shall equal the value of the equivalent arithmetic expression", and

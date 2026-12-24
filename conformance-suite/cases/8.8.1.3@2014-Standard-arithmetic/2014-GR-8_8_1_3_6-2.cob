@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> requires: [2014-A.4.2]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:8.8.1.3.6 GR2 (Standard arithmetic). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the

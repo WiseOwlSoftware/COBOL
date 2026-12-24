@@ -4,7 +4,6 @@
       *> accept: {from: 2014}
       *> requires: [A.4.4, A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7862. The report section's OCCURS DEPENDING ON reads
       *> the CAPACITY register (2014 13.18.38.3 GR15, 2023 13.18.38.4
@@ -28,6 +27,7 @@
        01  WS-LINE PIC X(40) VALUE SPACES.
        01 T.
           05 E PIC X OCCURS DYNAMIC CAPACITY IN CAP FROM 2 TO 9.
+       01  WS-L-E PIC Z9.
        REPORT SECTION.
        RD  R PAGE LIMIT 40 LINES.
        01  DET TYPE DE LINE PLUS 1.
@@ -62,7 +62,8 @@
            END-IF.
        SHOW-LINE.
            IF WS-I > 0
-               DISPLAY WS-L " [" WS-LINE (1:WS-I) "]"
+               MOVE WS-L TO WS-L-E
+               DISPLAY WS-L-E " [" WS-LINE (1:WS-I) "]"
                MOVE SPACES TO WS-LINE
                MOVE 0 TO WS-I
            END-IF.

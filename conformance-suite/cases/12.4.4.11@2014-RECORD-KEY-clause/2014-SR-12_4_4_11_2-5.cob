@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> requires: [2014-A.3-34, 2014-A.3-35]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:12.4.4.11.2 SR5 (RECORD KEY clause). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the

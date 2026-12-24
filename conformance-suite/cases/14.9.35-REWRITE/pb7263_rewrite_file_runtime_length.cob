@@ -6,7 +6,6 @@
       *> accept: {from: 2002}
       *> requires: [A.3-32, A.3-35, A.4.13]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7263 - the length of the implicit record of REWRITE
       *> FILE file-name-1 FROM an operand whose length is known only at
@@ -66,6 +65,7 @@
        01  WS-NSRC PIC N(4) VALUE N"abcd".
        01  FS PIC XX.
        01  N PIC 99 VALUE 10.
+       01  NREC-E PIC X(4).
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT TFILE
@@ -104,6 +104,11 @@
            CLOSE NFILE
            OPEN INPUT NFILE
            READ NFILE
-           DISPLAY NREC
+           IF NREC = N"ABCD"
+               MOVE "ABCD" TO NREC-E
+           ELSE
+               MOVE ALL "?" TO NREC-E
+           END-IF
+           DISPLAY NREC-E
            CLOSE NFILE
            STOP RUN.

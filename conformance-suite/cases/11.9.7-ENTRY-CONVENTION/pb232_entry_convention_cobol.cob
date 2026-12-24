@@ -6,7 +6,6 @@
 *>    2014-SR-11.9.6.2-1, 2014-GR-14.9.4.3-10]
 *> accept: [2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO/IEC 1989:2023 §2023:11.9.7 ENTRY-CONVENTION clause (kb/Work PB232) - the POSITIVE control.
       *> §2023:11.9.7.2: ENTRY-CONVENTION IS { COBOL | entry-convention-name-1 }. §2023:11.9.7.3 SR1 permits the clause

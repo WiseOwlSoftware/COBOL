@@ -5,7 +5,6 @@
       *> accept: {from: 2014}
       *> requires: [A.4.4]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7861. SR30 forbids a second definition in "the
       *> source element". The container's GLOBAL constant CAPS is
@@ -18,9 +17,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 CAPS CONSTANT IS GLOBAL AS 7.
+       01  CAPS-E PIC X.
        PROCEDURE DIVISION.
            CALL "PB7861I".
-           DISPLAY CAPS.
+           MOVE CAPS TO CAPS-E
+           DISPLAY CAPS-E.
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7861I.
@@ -29,12 +30,15 @@
        01 T.
           05 E PIC X OCCURS DYNAMIC CAPACITY IN CAPS FROM 2 TO 9.
        01 ED PIC 9.
+       01  ED-E PIC X.
        PROCEDURE DIVISION.
            MOVE CAPS TO ED.
-           DISPLAY ED.
+           MOVE ED TO ED-E
+           DISPLAY ED-E.
            SET CAPS TO 5.
            MOVE CAPS TO ED.
-           DISPLAY ED.
+           MOVE ED TO ED-E
+           DISPLAY ED-E.
            EXIT PROGRAM.
        END PROGRAM PB7861I.
        END PROGRAM PB7861C.

@@ -5,7 +5,6 @@
 *> accept: [2002, 2014]
 *> requires: [2002-B.3-3, 2014-A.3-9]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB613 / PB3101 - an activation argument's parse node is reduced ONCE, by 14.9.4.4 GR8 (CALL)
       *> and its INVOKE twin 14.9.23.4 GR4, before its shape is dispatched. In each statement below the LAST
@@ -40,22 +39,30 @@
        PROCEDURE DIVISION.
        METHOD-ID. MR.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  Y-E PIC X(4).
        LINKAGE SECTION.
        01 X PIC 9(4).
        01 Y PIC 1(4).
        PROCEDURE DIVISION USING X Y.
-           DISPLAY "G4 Y=" Y
+           MOVE Y TO Y-E
+           DISPLAY "G4 Y=" Y-E
            MOVE 42 TO X
            GOBACK.
        END METHOD MR.
        METHOD-ID. MT.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  P-E PIC X.
+       01  R-E PIC ZZZ9.
        LINKAGE SECTION.
        01 P PIC 9.
        01 Q PIC XX.
        01 R PIC 9(4).
        PROCEDURE DIVISION USING P Q R.
-           DISPLAY "G5 " P Q R
+           MOVE P TO P-E
+           MOVE R TO R-E
+           DISPLAY "G5 " P-E Q R-E
            GOBACK.
        END METHOD MT.
        END FACTORY.
@@ -73,44 +80,59 @@
        01 N3 PIC 9(4) VALUE 5.
        01 B1 PIC 1(4) VALUE B"1100".
        01 B2 PIC 1(4) VALUE B"1010".
+       01  N-E PIC ZZZ9.
+       01  N2-E PIC ZZZ9.
        PROCEDURE DIVISION.
            CALL "S613R" AS NESTED USING N B1 B-AND B2
-           DISPLAY "G1 N=" N
+           MOVE N TO N-E
+           DISPLAY "G1 N=" N-E
            CALL "S613V" AS NESTED USING 5 B1 B-AND B2
            CALL "S613L" AS NESTED USING "AB" B1 B-AND B2
            INVOKE K613G "MR" USING N2 B1 B-AND B2
-           DISPLAY "G4 N=" N2
+           MOVE N2 TO N2-E
+           DISPLAY "G4 N=" N2-E
            INVOKE K613G "MT" USING 7 "AB" N3
            GOBACK.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S613R.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  Y-E PIC X(4).
        LINKAGE SECTION.
        01 X PIC 9(4).
        01 Y PIC 1(4).
        PROCEDURE DIVISION USING X Y.
-           DISPLAY "G1 Y=" Y
+           MOVE Y TO Y-E
+           DISPLAY "G1 Y=" Y-E
            MOVE 42 TO X
            GOBACK.
        END PROGRAM S613R.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S613V.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  X-E PIC ZZZ9.
+       01  Y-E PIC X(4).
        LINKAGE SECTION.
        01 X PIC 9(4) BINARY.
        01 Y PIC 1(4).
        PROCEDURE DIVISION USING BY VALUE X BY REFERENCE Y.
-           DISPLAY "G2 X=" X " Y=" Y
+           MOVE X TO X-E
+           MOVE Y TO Y-E
+           DISPLAY "G2 X=" X-E " Y=" Y-E
            GOBACK.
        END PROGRAM S613V.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S613L.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  Y-E PIC X(4).
        LINKAGE SECTION.
        01 Q PIC XX.
        01 Y PIC 1(4).
        PROCEDURE DIVISION USING Q Y.
-           DISPLAY "G3 Q=" Q " Y=" Y
+           MOVE Y TO Y-E
+           DISPLAY "G3 Q=" Q " Y=" Y-E
            GOBACK.
        END PROGRAM S613L.
        END PROGRAM P613G.

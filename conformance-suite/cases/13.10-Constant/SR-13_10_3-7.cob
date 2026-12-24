@@ -3,7 +3,6 @@
       *> rules: [SR-13.10.3-7, 2014-SR-13.10.2-7]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.10.3 SR7 (Constant entry). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines

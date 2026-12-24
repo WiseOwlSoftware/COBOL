@@ -7,7 +7,6 @@
       *> accept: {from: 2002}
       *> requires: [A.3-32, A.3-35, A.4.13]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB8135 - REWRITE FILE file-name-1 FROM an operand of
       *> the wrong size on a file with RECORD IS VARYING ... DEPENDING
@@ -106,6 +105,7 @@
        01 W4 PIC X(4) VALUE "ABCD".
        01 W5 PIC X(5) VALUE "ABCDE".
        01 W7 PIC X(7) VALUE "ABCDEFG".
+       01  L-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            PERFORM RECORD-SEQUENTIAL
@@ -150,7 +150,8 @@
            OPEN INPUT F
            PERFORM 8 TIMES
                READ F
-               DISPLAY "F " L " [" R (1:4) "]"
+               MOVE L TO L-E
+               DISPLAY "F " L-E " [" R (1:4) "]"
            END-PERFORM
            CLOSE F.
        RELATIVE-DYNAMIC.
@@ -191,7 +192,8 @@
            READ K INVALID KEY DISPLAY "K NONE" END-READ
            MOVE L TO M
            IF M = 6 MOVE 5 TO M END-IF
-           DISPLAY "K " L " [" KR (1:M) "]".
+           MOVE L TO L-E
+           DISPLAY "K " L-E " [" KR (1:M) "]".
        INDEXED-RANDOM.
            OPEN OUTPUT X
            MOVE 4 TO L
@@ -216,7 +218,8 @@
            MOVE 0 TO L
            MOVE "A" TO XK
            READ X INVALID KEY DISPLAY "X NONE" END-READ
-           DISPLAY "X " L " [" XR (1:L) "]".
+           MOVE L TO L-E
+           DISPLAY "X " L-E " [" XR (1:L) "]".
        KEYED-SEQUENTIAL.
            OPEN I-O S Y
            READ S
@@ -232,9 +235,12 @@
            CLOSE S Y
            OPEN INPUT S Y
            READ S
-           DISPLAY "S " L " [" SR (1:L) "]"
+           MOVE L TO L-E
+           DISPLAY "S " L-E " [" SR (1:L) "]"
            READ S
-           DISPLAY "S " L " [" SR (1:L) "]"
+           MOVE L TO L-E
+           DISPLAY "S " L-E " [" SR (1:L) "]"
            READ Y
-           DISPLAY "Y " L " [" YR (1:L) "]"
+           MOVE L TO L-E
+           DISPLAY "Y " L-E " [" YR (1:L) "]"
            CLOSE S Y.

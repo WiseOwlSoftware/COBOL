@@ -3,7 +3,6 @@
       *> rules: [2014-SR-14.9.5.2-1]
       *> accept: [2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:14.9.5.2 SR1 (CANCEL statement). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
@@ -28,9 +27,11 @@
        working-storage section.
        01 k pic 9 value 0.
        01 e pic 9.
+       01  E-E PIC X.
        procedure division.
            add 1 to k
            move k to e
-           display e
+           MOVE E TO E-E
+           display E-E
            goback.
        end program cns1.

@@ -8,7 +8,6 @@
       *> accept: [85, 2002, 2014]
       *> requires: [2002-B.3-21, 2014-A.3-31]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1190 -- a WRITE with an ADVANCING phrase on a RECORD
       *> VARYING ... DEPENDING file is bound by the VARYING clause like

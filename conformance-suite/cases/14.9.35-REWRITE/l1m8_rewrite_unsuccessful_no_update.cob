@@ -5,7 +5,6 @@
 *> accept: {from: 2002}
 *> requires: [A.3-32, A.3-35]
 *> source-format: free
-*> portable: unverified
 *>---
       *> AT 2002 (the same program and .out, judged on the 2002 text):
       *>   §2002:14.8.33.3 GR14 "If the execution of the REWRITE

@@ -4,7 +4,6 @@
 *>    2014-AR-15.36.2-1]
 *> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.40.3 AR1 - "Argument-1 shall be a national or alphanumeric
       *> literal." BOTH admitted spellings, and the OBSERVABLE that tells
@@ -43,6 +42,7 @@
        01 NR PIC N(40).
        01 D  PIC 9(7) VALUE 143951.
        01 S  PIC 9(5) VALUE 45296.
+       01  NR-E PIC X(40).
        PROCEDURE DIVISION.
        MAIN.
       *> The ALPHANUMERIC-literal row of §2023:15.40.1's table.
@@ -51,7 +51,12 @@
       *> The NATIONAL-literal row of the same table.
            MOVE FUNCTION FORMATTED-DATETIME(N"YYYYMMDDThhmmss" D S)
                TO NR
-           DISPLAY "NAT-BASIC=" NR
+           IF NR = N"19950215T123456"
+               MOVE "19950215T123456" TO NR-E
+           ELSE
+               MOVE ALL "?" TO NR-E
+           END-IF
+           DISPLAY "NAT-BASIC=" NR-E
       *> Both rows again over an EXTENDED combined format, so the spelling of
       *> the literal cannot be confused with the shape of the format.
            MOVE FUNCTION FORMATTED-DATETIME("YYYY-MM-DDThh:mm:ss" D S)
@@ -59,5 +64,10 @@
            DISPLAY "AN-EXT=" R
            MOVE FUNCTION FORMATTED-DATETIME(N"YYYY-MM-DDThh:mm:ss" D S)
                TO NR
-           DISPLAY "NAT-EXT=" NR
+           IF NR = N"1995-02-15T12:34:56"
+               MOVE "1995-02-15T12:34:56" TO NR-E
+           ELSE
+               MOVE ALL "?" TO NR-E
+           END-IF
+           DISPLAY "NAT-EXT=" NR-E
            STOP RUN.

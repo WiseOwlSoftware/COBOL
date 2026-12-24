@@ -7,7 +7,6 @@
       *> accept: {from: 2002}
       *> requires: [A.3-32, A.4.7]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:12.4.5.9.4 GR7 — "The implementor shall specify the
       *> maximum number of record locks that may be held by a file

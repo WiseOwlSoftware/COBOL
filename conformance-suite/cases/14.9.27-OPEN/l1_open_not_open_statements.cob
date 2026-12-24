@@ -5,7 +5,6 @@
       *> accept: [85, 2002, 2014]
       *> requires: [2002-B.3-19, 2014-A.3-29]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.27.4 GR6 — "When a file connector is not open, no
       *> statement shall be executed that references the associated

@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.9]
 *> source-format: free
-*> portable: unverified
 *>---
 *> A picture with locale-name-1 is edited by that locale whatever is current; one without a name follows the current
 *> locale at the time of the edit, so only F changes after SET LOCALE.

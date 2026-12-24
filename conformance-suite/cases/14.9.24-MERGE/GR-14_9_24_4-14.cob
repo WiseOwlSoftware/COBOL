@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.24.4-14, 2014-GR-14.9.23.3-14]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.24.4 GR14 (MERGE statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -14,6 +13,12 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MRGTEST.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+      *> The sequence is named, so no order rests on the native one.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT IN1 ASSIGN TO "MRGIN1.DAT"

@@ -6,7 +6,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.9]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB1123 / GR-14.6.4-1 - ISO 14.6.4 lists "1) locale identification" first in the item identification of an
       *>   identifier, and 14.6.6 r6 says what that identification yields for an edited item: "For a data item

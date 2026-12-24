@@ -5,7 +5,6 @@
       *> accept: {from: 2014}
       *> requires: [A.3-32]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5125 - a random or dynamic WRITE of a relative file whose key is outside the file's boundaries, from 2014:
       *> I-O status 34, a permanent error, so neither the INVALID KEY nor the NOT INVALID KEY phrase runs.
@@ -37,6 +36,7 @@
        01  FS PIC XX.
        01  RK PIC 9(10).
        01  BR PIC X(7).
+       01  RK-E PIC ZZZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT RV.
@@ -62,7 +62,8 @@
            OPEN INPUT RV.
            MOVE SPACES TO RVR.
            READ RV NEXT RECORD AT END DISPLAY "READ1 AT END".
-           DISPLAY "READ1=" FS " " RK " " RVR.
+           MOVE RK TO RK-E
+           DISPLAY "READ1=" FS " " RK-E " " RVR.
            READ RV NEXT RECORD AT END DISPLAY "READ2 AT END".
            DISPLAY "READ2=" FS.
            CLOSE RV.

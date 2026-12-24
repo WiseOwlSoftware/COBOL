@@ -7,7 +7,6 @@
 *> accept: [2002, 2014]
 *> requires: [2002-B.3-15, 2002-B.3-16, 2014-A.3-25, 2014-A.3-26]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB144IXD.

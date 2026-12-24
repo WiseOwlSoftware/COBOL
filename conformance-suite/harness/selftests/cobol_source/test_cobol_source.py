@@ -512,6 +512,11 @@ def case_initialization_reads_of_an_item_nothing_sets_are_refused(expect):
          "       01 D PIC X(2).", "       01 E1 PIC X.", "       01 E2 PIC X.", "       66 E-ALL RENAMES E1 THRU E2."],
         "DISPLAY A", "MOVE 'X' TO B", "DISPLAY B", "SET C-ON TO TRUE", "DISPLAY C", "DISPLAY FS",
         "MOVE FUNCTION LENGTH (D) TO FS", "MOVE 'Z' TO E-ALL", "DISPLAY E1"), [])
+    expect.equal("a constant entry is no data item, a constant record's content is the standard's, a type declaration has no "
+                 "storage and VALIDATE writes a VALIDATE-STATUS item (§2014:13.18.15.3 GR1, 13.18.58.3 GR2, 13.18.62.3 GR4)", found(
+        ["       01 K CONSTANT AS 5.", "       01 CR CONSTANT RECORD.", "          05 C1 PIC ZZ9.", "       01 T TYPEDEF.",
+         "          05 T1 PIC X.", "       01 S PIC X VALIDATE-STATUS 'E' WHEN ERROR FOR FS.", "       01 W PIC X."],
+        "DISPLAY K", "DISPLAY C1", "DISPLAY T1", "DISPLAY S", "DISPLAY W"), ["W"])
     expect.equal("a group's VALUE covers the items below it, a group's write too", found(
         ["       01 G VALUE 'AB'.", "          05 G1 PIC X.", "          05 G2 PIC X.", "       01 H.",
          "          05 H1 PIC X."], "DISPLAY G1", "MOVE SPACE TO H", "DISPLAY H1"), [])

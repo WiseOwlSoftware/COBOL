@@ -6,7 +6,6 @@
       *> accept: {from: 2002}
       *> requires: [A.3-31, A.3-32, A.3-34, A.3-35]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.27.4 GR8 — "In Table 20, Permissible I-O statements
       *> by access mode and open mode, 'X' at an intersection indicates

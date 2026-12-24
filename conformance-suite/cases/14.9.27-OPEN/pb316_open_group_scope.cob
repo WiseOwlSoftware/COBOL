@@ -7,7 +7,6 @@
 *> accept: [2002, 2014]
 *> requires: [2002-B.3-24, 2002-B.3-28, 2014-A.4.6]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB316OPNGRP.

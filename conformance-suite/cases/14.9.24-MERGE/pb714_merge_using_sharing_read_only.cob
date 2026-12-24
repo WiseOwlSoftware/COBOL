@@ -5,7 +5,6 @@
 *> accept: {from: 2014}
 *> requires: [A.3-34, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB714MRO.
@@ -32,6 +31,12 @@
       *> status item is seeded "ZZ" so a status that was never stored would
       *> show as such.
        ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+*> The sequence is named, so no order rests on the native one.
+OBJECT-COMPUTER.
+    PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+SPECIAL-NAMES.
+    ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
       *> LEG 1 — the USING arm.  FA declares the ALL phrase, so its implicit
@@ -120,6 +125,7 @@
        01 FGO-ST   PIC XX.
        01 N        PIC 9 VALUE 0.
        01 EOF-FLAG PIC X VALUE "N".
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        DA-SEC SECTION.
@@ -163,7 +169,8 @@
                END-READ
            END-PERFORM.
            CLOSE FM-OUT.
-           DISPLAY "M1-COUNT=" N " FA=" FA-ST.
+           MOVE N TO N-E
+           DISPLAY "M1-COUNT=" N-E " FA=" FA-ST.
        SEED-LEG-2.
            MOVE "ZZ" TO FG-ST.
            OPEN OUTPUT FC.
@@ -198,5 +205,6 @@
                END-READ
            END-PERFORM.
            CLOSE FG-OUT.
-           DISPLAY "M2-COUNT=" N.
+           MOVE N TO N-E
+           DISPLAY "M2-COUNT=" N-E.
            STOP RUN.

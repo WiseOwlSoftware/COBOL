@@ -5,7 +5,6 @@
       *> accept: {from: 2014}
       *> requires: [A.3-17, A.3-18]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7881 - ISO 2023:13.18.44.4 GR2: the name of any
       *> entry of a redefinition "may be used to reference that storage

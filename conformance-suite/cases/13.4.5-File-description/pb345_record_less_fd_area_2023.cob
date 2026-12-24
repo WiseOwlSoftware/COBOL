@@ -7,7 +7,6 @@
 *> accept: {from: 2002}
 *> requires: [A.3-32, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO/IEC 1989:2023 §2023:13.4.5.3 SR3 -- "When no record description entries are
       *> specified: a) a RECORD clause shall be specified in the file description entry,
@@ -91,6 +90,7 @@
        01  BUF    PIC X(20).
        01  NUMBUF PIC 9(5).
        01  RBUF   PIC X(5).
+       01  NUMBUF-E PIC ZZZZ9.
        PROCEDURE DIVISION.
            OPEN OUTPUT FOUT
            MOVE "ABCDEFGHIJKLMNOPQRST" TO OREC
@@ -108,7 +108,8 @@
            READ FIN INTO NUMBUF
                AT END DISPLAY "UNEXPECTED-AT-END-2"
            END-READ
-           DISPLAY "R2=" FS-IN " [" NUMBUF "]"
+           MOVE NUMBUF TO NUMBUF-E
+           DISPLAY "R2=" FS-IN " [" NUMBUF-E "]"
            READ FIN INTO BUF
                AT END DISPLAY "R3=" FS-IN
            END-READ

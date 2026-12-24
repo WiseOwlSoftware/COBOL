@@ -7,7 +7,6 @@
       *> accept: {from: 85}
       *> requires: [A.3-31, A.3-32]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 14.9.10.4 GR11 - transfer of control after a DELETE RECORD
       *> depends on the presence or absence of the optional INVALID KEY

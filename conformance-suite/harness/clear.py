@@ -3,9 +3,11 @@
 edition accepts and restore every test the evidence does not carry (DESIGN-conformance-suite.md §8 Stage 2; kb/Work
 PB6562, PB6046).
 
-    python conformance-suite/harness/clear.py --edition <85|2002|...> [--report DIR] [<case folder name> ...]
+    python conformance-suite/harness/clear.py --edition <85|2002|...> [--report DIR] [--from FILE] [<case folder name> ...]
         run at the repository root; a folder name is a directory of conformance-suite/cases, e.g.
-        `VI.6.18@1985-INSPECT-STATEMENT`; with no folder named, every folder of conformance-suite/cases
+        `VI.6.18@1985-INSPECT-STATEMENT`; with no folder named, every folder of conformance-suite/cases;
+        FILE names tests, one path a line (as rewrite.py's --from): only those are candidates, for a pass whose reading of
+        the edition's text covers some tests of a folder and not all of them
 
 A test is CLEARED at an edition when (a) its portability lint passes (§3.3), (b) WiseOwl passes it there (a failure
 record withdraws it at that edition, `Case.cleared_at`), (c) its expected output is the one the edition's text gives
@@ -194,12 +196,18 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("folders", nargs="*", help="directory names under conformance-suite/cases (default: every one)")
     ap.add_argument("--edition", required=True, help="the edition's spelling, as 85 or 2002")
+    ap.add_argument("--from", dest="listing", type=Path, metavar="FILE", help="clear only the tests this file names, one path a line")
     ap.add_argument("--report", type=Path, metavar="DIR", help="write cleared.txt and refused.txt here")
     args = ap.parse_args(argv)
     root = Path(".").resolve()
     suite = root / "conformance-suite"
     cases, measured, populations = _repository_cases()
     marked = candidates(cases, args.edition, args.folders or None)
+    if args.listing:
+        named = {(root / x).resolve() for x in args.listing.read_text(encoding="utf-8").splitlines() if x.strip()}
+        if missing := sorted(str(p) for p in named if not p.is_file()):
+            ap.error(f"{args.listing} names no such test: {', '.join(missing[:5])}")
+        marked = [c for c in marked if (suite / c.path).resolve() in named]
     held = held_back(marked, measured, populations)
     files = [suite / c.path for c in marked if Path(c.path).as_posix() not in held]
     try:

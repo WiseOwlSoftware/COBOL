@@ -3,7 +3,6 @@
 *> rules: [AR-15.48.3-3, 2014-AR-15.44.2-3]
 *> accept: [2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB4507 - ISO §2023:15.48.3 AR3: "Argument-2 shall be a data item of the same type as argument-1." (cite.py --check
       *> 15.48.3 OK) and §2023:8.4.3.2.4 GR1: "A function-identifier references a temporary data item whose value is
@@ -26,19 +25,24 @@
        01 WS-D   PIC X(10) VALUE "2000-03-01".
        01 WS-P   PIC X(12) VALUE "  1995-02-15".
        01 R7     PIC 9(7).
+       01  R7-E PIC ZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R7 =
                FUNCTION INTEGER-OF-FORMATTED-DATE("YYYY-MM-DD" WS-D)
-           DISPLAY "ITEM=" R7
+           MOVE R7 TO R7-E
+           DISPLAY "ITEM=" R7-E
            COMPUTE R7 = FUNCTION INTEGER-OF-FORMATTED-DATE
                ("YYYY-MM-DD", FUNCTION UPPER-CASE(WS-D))
-           DISPLAY "UPPER=" R7
+           MOVE R7 TO R7-E
+           DISPLAY "UPPER=" R7-E
            COMPUTE R7 = FUNCTION INTEGER-OF-FORMATTED-DATE
                ("YYYY-MM-DD" FUNCTION TRIM(WS-P))
-           DISPLAY "TRIM=" R7
+           MOVE R7 TO R7-E
+           DISPLAY "TRIM=" R7-E
            COMPUTE R7 = FUNCTION INTEGER-OF-FORMATTED-DATE
                ("YYYY-MM-DD" WS-D(1:10))
-           DISPLAY "REFMOD=" R7
+           MOVE R7 TO R7-E
+           DISPLAY "REFMOD=" R7-E
            STOP RUN.
        END PROGRAM PB4507IOFD.

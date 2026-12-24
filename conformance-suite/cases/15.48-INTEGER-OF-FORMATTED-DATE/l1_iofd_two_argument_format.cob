@@ -3,7 +3,6 @@
 *> rules: [FMT-15.48.2, 2014-RV-15.6-T22.38, 2014-FMT-15.44.1]
 *> accept: [2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:15.48.2 general format — FUNCTION INTEGER-OF-FORMATTED-DATE
       *> ( argument-1 argument-2 ): exactly two arguments, both required.
@@ -41,19 +40,24 @@
        01 A10  PIC X(10) VALUE "1995-02-15".
        01 A7   PIC X(7)  VALUE "1995046".
        01 R7   PIC 9(7).
+       01  R7-E PIC ZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R7 =
                FUNCTION INTEGER-OF-FORMATTED-DATE("YYYYMMDD" A8)
-           DISPLAY "BASIC=" R7
+           MOVE R7 TO R7-E
+           DISPLAY "BASIC=" R7-E
            COMPUTE R7 =
                FUNCTION INTEGER-OF-FORMATTED-DATE("YYYYMMDD", A8)
-           DISPLAY "BASIC-COMMA=" R7
+           MOVE R7 TO R7-E
+           DISPLAY "BASIC-COMMA=" R7-E
            COMPUTE R7 =
                FUNCTION INTEGER-OF-FORMATTED-DATE("YYYY-MM-DD" A10)
-           DISPLAY "EXTENDED=" R7
+           MOVE R7 TO R7-E
+           DISPLAY "EXTENDED=" R7-E
            COMPUTE R7 =
                FUNCTION INTEGER-OF-FORMATTED-DATE("YYYYDDD" A7)
-           DISPLAY "ORDINAL=" R7
+           MOVE R7 TO R7-E
+           DISPLAY "ORDINAL=" R7-E
            STOP RUN.
        END PROGRAM L1IFD01.

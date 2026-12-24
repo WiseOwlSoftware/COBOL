@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> requires: [2014-A.4.4]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:13.18.43.3 GR5 (RECORD clause). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
@@ -31,6 +30,7 @@
        WORKING-STORAGE SECTION.
        01  FS PIC XX.
        01  N PIC 99.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
        P0.
            OPEN OUTPUT G.
@@ -47,7 +47,8 @@
            PERFORM 4 TIMES
              READ F AT END DISPLAY "END" END-READ
              MOVE FUNCTION LENGTH(A2) TO N
-             DISPLAY FS " " N
+             MOVE N TO N-E
+             DISPLAY FS " " N-E
            END-PERFORM.
            CLOSE F.
            STOP RUN.

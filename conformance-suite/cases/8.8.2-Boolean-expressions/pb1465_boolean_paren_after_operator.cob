@@ -5,7 +5,6 @@
 *>    2014-SR-8.8.2-3, 2014-SR-8.8.2-5]
 *> accept: [2002, 2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1465 - a parenthesized boolean sub-expression may follow every binary boolean
       *> operator and B-NOT. ISO 1989:2023 8.8.2 GR6: "The permissible combinations of operands,
@@ -35,6 +34,7 @@
        01 BR PIC 1 USAGE BIT.
        01 BTAB.
           05 BT PIC 1 USAGE BIT OCCURS 3.
+       01  BR-E PIC X.
        PROCEDURE DIVISION.
            MOVE B"0" TO BT(1).
            MOVE B"1" TO BT(2).
@@ -52,11 +52,15 @@
            IF BZ B-OR (BT(1) B-OR BT(2))
                DISPLAY "C6 T" ELSE DISPLAY "C6 F" END-IF.
            COMPUTE BR = BZ B-OR (BW B-AND BW).
-           DISPLAY "K1 " BR.
+           MOVE BR TO BR-E
+           DISPLAY "K1 " BR-E.
            COMPUTE BR = B-NOT (BW B-XOR BZ).
-           DISPLAY "K2 " BR.
+           MOVE BR TO BR-E
+           DISPLAY "K2 " BR-E.
            COMPUTE BR = BW B-XOR (BW B-AND BZ).
-           DISPLAY "K3 " BR.
+           MOVE BR TO BR-E
+           DISPLAY "K3 " BR-E.
            COMPUTE BR = B-NOT (BZ B-OR (BZ B-AND BW)).
-           DISPLAY "K4 " BR.
+           MOVE BR TO BR-E
+           DISPLAY "K4 " BR-E.
            STOP RUN.

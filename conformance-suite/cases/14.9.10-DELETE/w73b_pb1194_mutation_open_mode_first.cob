@@ -5,7 +5,6 @@
       *> accept: [2002, 2014]
       *> requires: [2002-B.3-15, 2002-B.3-16, 2002-B.3-19, 2002-B.3-24, 2002-B.3-28, 2014-A.3-25, 2014-A.3-26, 2014-A.3-29, 2014-A.4.6]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1194 - a REWRITE or DELETE RECORD through a file
       *> connector that is not open in the I-O mode answers '49' even

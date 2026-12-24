@@ -4,7 +4,6 @@
 *>    2014-RV-15.12.3-1]
 *> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB68 - a BOOLEAN-result function reference (15.13.1 "The function type is boolean"; 15.2 item 2 makes
       *> its class and category boolean; 8.4.3.2.4 GR1 - a function-identifier references a temporary data
@@ -36,6 +35,9 @@
        01 BD PIC 1(8).
        01 X8 PIC X(8).
        01 L PIC 9(3).
+       01  L-E PIC ZZ9.
+       01  BR-E PIC X(8).
+       01  BD-E PIC X(8).
        PROCEDURE DIVISION.
            IF FUNCTION BOOLEAN-OF-INTEGER(544, 6) = B"100000"
                DISPLAY "REL-EQ=TRUE" ELSE DISPLAY "REL-EQ=FALSE" END-IF
@@ -48,19 +50,24 @@
            IF FUNCTION BOOLEAN-OF-INTEGER(6, 8) NOT = BV
                DISPLAY "REL-NE=TRUE" ELSE DISPLAY "REL-NE=FALSE" END-IF
            COMPUTE BR = FUNCTION BOOLEAN-OF-INTEGER(5, 8) B-AND B"00000100"
-           DISPLAY "BAND=" BR
+           MOVE BR TO BR-E
+           DISPLAY "BAND=" BR-E
            COMPUTE BR = BV B-XOR FUNCTION BOOLEAN-OF-INTEGER(3, 8)
-           DISPLAY "BXOR=" BR
+           MOVE BR TO BR-E
+           DISPLAY "BXOR=" BR-E
            COMPUTE L = FUNCTION LENGTH(FUNCTION BOOLEAN-OF-INTEGER(5, 8))
-           DISPLAY "LEN=" L
+           MOVE L TO L-E
+           DISPLAY "LEN=" L-E
            IF FUNCTION BOOLEAN-OF-INTEGER(5, 8) B-AND B"00000001" = B"00000001"
                DISPLAY "BEXPR-REL=TRUE" ELSE DISPLAY "BEXPR-REL=FALSE" END-IF
            IF FUNCTION BOOLEAN-OF-INTEGER(1, 1)
                DISPLAY "SIMPLE=TRUE" ELSE DISPLAY "SIMPLE=FALSE" END-IF
            MOVE FUNCTION BOOLEAN-OF-INTEGER(5, 8) TO BR
-           DISPLAY "MV-BIT=" BR
+           MOVE BR TO BR-E
+           DISPLAY "MV-BIT=" BR-E
            MOVE FUNCTION BOOLEAN-OF-INTEGER(5, 8) TO BD
-           DISPLAY "MV-DSP=" BD
+           MOVE BD TO BD-E
+           DISPLAY "MV-DSP=" BD-E
            MOVE FUNCTION BOOLEAN-OF-INTEGER(5, 8) TO X8
            DISPLAY "MV-X=" X8
            EVALUATE FUNCTION BOOLEAN-OF-INTEGER(5, 8)

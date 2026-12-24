@@ -4,7 +4,6 @@
       *>    2014-RV-15.74.3-1]
       *> accept: [2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:15.3.1.2.1.2 p4 (Common time formats). An output test:
       *> the program must translate and run at 2014 and DISPLAY exactly
@@ -22,6 +21,7 @@
        01 R PIC 9(3).
        01 S PIC 9(5),99.
        01 T PIC X(30).
+       01  R-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE FUNCTION FORMATTED-TIME("hh:mm:ss,ss" 45296,5) TO T
@@ -30,16 +30,20 @@
            DISPLAY "BAS=[" FUNCTION TRIM(T) "]"
            MOVE FUNCTION TEST-FORMATTED-DATETIME("hh:mm:ss,s"
                "12:34:56.5") TO R
-           DISPLAY "PERIODDATA=" R
+           MOVE R TO R-E
+           DISPLAY "PERIODDATA=" R-E
            MOVE FUNCTION TEST-FORMATTED-DATETIME("hhmmss,s" "1234565")
                TO R
-           DISPLAY "B-OK=" R
+           MOVE R TO R-E
+           DISPLAY "B-OK=" R-E
            MOVE FUNCTION TEST-FORMATTED-DATETIME("hhmmss,s" "123456,5")
                TO R
-           DISPLAY "B-SEPDATA=" R
+           MOVE R TO R-E
+           DISPLAY "B-SEPDATA=" R-E
            MOVE FUNCTION TEST-FORMATTED-DATETIME("hh:mm:ss,s"
                "12:34:56,5") TO R
-           DISPLAY "E-OK=" R
+           MOVE R TO R-E
+           DISPLAY "E-OK=" R-E
            MOVE FUNCTION SECONDS-FROM-FORMATTED-TIME(
                "hh:mm:ss,ss" "12:34:56,50") TO S
            DISPLAY "SFT=" S

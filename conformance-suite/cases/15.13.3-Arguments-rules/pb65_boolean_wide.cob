@@ -4,7 +4,6 @@
 *>    2014-AR-15.12.2-2, 2014-RV-15.12.3-1, 2014-AR-15.12.2-1]
 *> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB65 / RV-15.13.4-1 D1 — BOOLEAN-OF-INTEGER's argument-1 rides the WIDE (Int128) bridge.
       *> ISO §2023:15.13.4 RV1: the returned value "has the same bit configuration as the binary
@@ -23,15 +22,22 @@
        01 V63M  PIC 9(25) VALUE 9223372036854775807.
        01 V63   PIC 9(25) VALUE 9223372036854775808.
        01 V64   PIC 9(25) VALUE 18446744073709551621.
+       01  B70-E PIC X(70).
+       01  B6-E PIC X(6).
        PROCEDURE DIVISION.
            MOVE FUNCTION BOOLEAN-OF-INTEGER(V62, 70) TO B70
-           DISPLAY "P62 =" B70
+           MOVE B70 TO B70-E
+           DISPLAY "P62 =" B70-E
            MOVE FUNCTION BOOLEAN-OF-INTEGER(V63M, 70) TO B70
-           DISPLAY "P63M=" B70
+           MOVE B70 TO B70-E
+           DISPLAY "P63M=" B70-E
            MOVE FUNCTION BOOLEAN-OF-INTEGER(V63, 70) TO B70
-           DISPLAY "P63 =" B70
+           MOVE B70 TO B70-E
+           DISPLAY "P63 =" B70-E
            MOVE FUNCTION BOOLEAN-OF-INTEGER(V64, 70) TO B70
-           DISPLAY "P64 =" B70
+           MOVE B70 TO B70-E
+           DISPLAY "P64 =" B70-E
            MOVE FUNCTION BOOLEAN-OF-INTEGER(544, 6) TO B6
-           DISPLAY "T544=" B6
+           MOVE B6 TO B6-E
+           DISPLAY "T544=" B6-E
            STOP RUN.

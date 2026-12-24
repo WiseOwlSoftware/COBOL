@@ -6,7 +6,6 @@
       *> accept: {from: 2014}
       *> requires: [A.4.4]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.6.9.2 GR1 — MOVE of a dynamic-capacity table into a
       *> fixed or occurs-depending table of lower capacity: the

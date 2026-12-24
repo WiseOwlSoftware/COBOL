@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> requires: [2014-A.3-26, 2014-A.3-29]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:9.1.12.6 GR4 (I-O status). An output test: the program
       *> must translate and run at 2014 and DISPLAY exactly the lines

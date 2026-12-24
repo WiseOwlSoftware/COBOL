@@ -4,7 +4,6 @@
       *> accept: {from: 2014}
       *> files: [REC.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:7.2.3.3 SR11 (COPY statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -16,7 +15,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        COPY REC REPLACING LEADING ==PRE== BY ==NEW==.
+       01  NEW-A-E PIC X(3).
+       01  NEW-B-E PIC X(3).
        PROCEDURE DIVISION.
-           DISPLAY NEW-A
-           DISPLAY NEW-B
+           MOVE NEW-A TO NEW-A-E
+           DISPLAY NEW-A-E
+           MOVE NEW-B TO NEW-B-E
+           DISPLAY NEW-B-E
            STOP RUN.

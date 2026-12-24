@@ -4,7 +4,6 @@
 *> accept: [2014]
 *> requires: [2014-A.3-5, 2014-A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB5575 review finding R2-1. Under INTERMEDIATE ROUNDING IS PROHIBITED (§2014:8.8.1.3.1.3.3) no 31-digit rounding
 *> situation exists, and a standard intermediate data item holds 32 digits: B + C is 1.0000000000000000000000000000005
@@ -21,8 +20,10 @@ WORKING-STORAGE SECTION.
 01 C PIC V9(31) VALUE .0000000000000000000000000000005.
 01 R PIC 9V9(30) VALUE 0.
 01 F PIC X VALUE "N".
+01  R-E PIC 9.999999999999999999999999999999.
 PROCEDURE DIVISION.
     COMPUTE R = B + C ON SIZE ERROR MOVE "Y" TO F END-COMPUTE.
-    DISPLAY "R=" R " SIZE=" F.
+    MOVE R TO R-E
+    DISPLAY "R=" R-E " SIZE=" F.
     IF B + C > B DISPLAY "GT" ELSE DISPLAY "NOT-GT" END-IF.
     STOP RUN.

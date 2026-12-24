@@ -7,7 +7,6 @@
 *> accept: [2002, 2014]
 *> requires: [2014-A.4.10]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1137 - INVOKE arguments bind through the rules CALL's
       *> operands take (ISO 14.9.23.3 / 14.9.23.4 GR6). Every value below is
@@ -147,10 +146,17 @@
        END METHOD TAKEX.
        METHOD-ID. TAKENAT.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  LNN-E PIC X(5).
        LINKAGE SECTION.
        01 LNN PIC N(5).
        PROCEDURE DIVISION USING LNN.
-           DISPLAY "NAT LNN=" LNN.
+           IF LNN = N"ABCDE"
+               MOVE "ABCDE" TO LNN-E
+           ELSE
+               MOVE ALL "?" TO LNN-E
+           END-IF
+           DISPLAY "NAT LNN=" LNN-E.
        END METHOD TAKENAT.
        METHOD-ID. TAKEO.
        DATA DIVISION.

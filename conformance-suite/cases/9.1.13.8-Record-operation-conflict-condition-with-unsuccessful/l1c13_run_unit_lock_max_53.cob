@@ -5,7 +5,6 @@
       *> accept: [2002, 2014]
       *> requires: [2002-B.3-16, 2002-B.3-24, 2002-B.3-28, 2014-A.3-26, 2014-A.4.6]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:9.1.13.8 GR3 — I-O status 53: the run unit's record-lock
       *> maximum (255, CONFORMANCE.md DOC-A.1-154) is reached.
@@ -262,6 +261,7 @@
        01 S17 PIC XX.
        01 K18 PIC 9(4).
        01 S18 PIC XX.
+       01  GRANTED-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT SEEDF.
@@ -357,7 +357,8 @@
                READ C17 WITH LOCK
                IF S17 = "00" ADD 1 TO GRANTED END-IF
            END-PERFORM.
-           DISPLAY "GRANTED=" GRANTED.
+           MOVE GRANTED TO GRANTED-E
+           DISPLAY "GRANTED=" GRANTED-E.
            MOVE 256 TO K18.
            READ C18 WITH LOCK.
            DISPLAY "C18-256=" S18.

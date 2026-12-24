@@ -5,7 +5,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.49.4 GR11: "The exception condition that is used to
       *> determine which USE statement to select is the first one that
@@ -53,6 +52,13 @@
       *> same operand shapes in range and shows the values arrive.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB370MF.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+*> The sequence is named, so no order rests on the native one.
+OBJECT-COMPUTER.
+    PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+SPECIAL-NAMES.
+    ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 TB.
@@ -68,6 +74,8 @@
        01 NEG PIC S99 VALUE -4.
        01 V  PIC X VALUE "M".
        01 BX PIC X(4) BASED.
+       01  N-E1 PIC ZZZ9.
+       01  O-E1 PIC ZZZ9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D-SUB SECTION.
@@ -134,6 +142,8 @@
            MOVE X (1:L) TO T (I)
            MOVE FUNCTION SQRT (NEG) TO N (I)
            MOVE N (I) TO O (1)
-           DISPLAY "CONTROL T (2) = " T (2) " N (2) = " N (2)
-               " O (1) = " O (1)
+           MOVE N (2) TO N-E1
+           MOVE O (1) TO O-E1
+           DISPLAY "CONTROL T (2) = " T (2) " N (2) = " N-E1
+               " O (1) = " O-E1
            STOP RUN.

@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.39.3-20, GR-8.4.3.12.4-3, 2014-GR-13.18.60.3-25]
 *> accept: [2014]
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO §2023:14.9.39.3 SR20 over a receiving LIST - identifier-12 is written `{ identifier-12 } ...`, so the last
 *> sentence applies to each receiver and WHERE one stands decides nothing:

@@ -4,7 +4,6 @@
       *>    2014-SR-12.3.7.2-13]
       *> accept: [2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> FUNCTION ALL INTRINSIC NAMES THE TARGETED EDITION'S FUNCTIONS
       *> (kb/Work PB1083). ISO/IEC 1989:2023 Annex E.2 item 13: "If
@@ -28,6 +27,12 @@
        01 CONCAT PIC 9 VALUE 1.
        01 FIND-STRING PIC 9 VALUE 2.
        01 BASECONVERT PIC 9 VALUE 3.
+       01  CONCAT-E PIC X.
+       01  FIND-STRING-E PIC X.
+       01  BASECONVERT-E PIC X.
        PROCEDURE DIVISION.
-           DISPLAY CONCAT FIND-STRING BASECONVERT
+           MOVE CONCAT TO CONCAT-E
+           MOVE FIND-STRING TO FIND-STRING-E
+           MOVE BASECONVERT TO BASECONVERT-E
+           DISPLAY CONCAT-E FIND-STRING-E BASECONVERT-E
            STOP RUN.
