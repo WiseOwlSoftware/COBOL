@@ -1,10 +1,15 @@
       *>--- conformance-case
       *> id: l1_display_no_advancing
-      *> rules: [GR-14.9.11.4-9, GR-A.3-24, 2014-FMT-14.9.10.1,
-      *>    2014-GR-14.9.10.3-9, 2014-GR-14.9.10.3-10]
+      *> rules: [GR-14.9.11.4-10, GR-14.9.11.4-9, GR-A.3-24,
+      *>     2014-FMT-14.9.10.1, 2014-GR-14.9.10.3-9,
+      *>     2014-GR-14.9.10.3-10]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---
+      *> §2023:14.9.11.4 GR10: GH and what follows the DISPLAY
+      *> statements without the phrase start on lines of their own.
+      *> Fails if a line break is missing after them or comes after one
+      *> with the phrase.
       *> ISO 14.9.11.4 GR9 - "If the WITH NO ADVANCING phrase is
       *> specified, then the positioning of the device shall not be
       *> reset to the next line or changed in any other way following

@@ -1,11 +1,14 @@
       *>--- conformance-case
       *> id: pb664_string_operand_screen
-      *> rules: [SR-14.9.43.3-1, GR-14.9.43.4-5, GR-14.9.43.4-6,
-      *>    2014-GR-14.9.39.3-1, 2014-GR-14.9.39.3-5,
-      *>    2014-GR-14.9.39.3-6]
-      *> accept: [85, 2002, 2014]
+      *> rules: [GR-14.9.43.4-1, SR-14.9.43.3-1, GR-14.9.43.4-5,
+      *>     GR-14.9.43.4-6, 2014-GR-14.9.39.3-1,
+      *>     2014-GR-14.9.39.3-5, 2014-GR-14.9.39.3-6]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
+      *> §2023:14.9.43.4 GR1 is the same rule in 2023. Fails if L1 does
+      *> not stop at the delimiter or L2 to L4 do not move the whole
+      *> sending item.
       *> kb/Work PB664 - THE POSITIVE CONTROL FOR ISO 14.9.43.3 SR1 AND 14.9.48.3 SR2.  The fix those rules
       *> needed is a REJECTION (a class-pointer / COMP / index / numeric-literal operand of STRING or UNSTRING
       *> was accepted and rendered the CLR carrier's type name), and the failure mode of a rejection is that it

@@ -3,8 +3,8 @@
 *> rules: [GR-14.9.40.4-3, 2014-GR-14.9.36.3-12, 2014-GR-14.9.36.3-3]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
+*> Fails if records or elements with equal keys do not keep the order of the files or of the table.
       *> kb/Work PB704 - the OTHER TWO ARMS of ISO 14.9.40.4 GR3, the rule the DUPLICATES phrase exists to
       *> buy.  The phrase is ONE grammar rule serving BOTH general formats (14.9.40.2 Format 1 file sort and
       *> Format 2 table sort), so a fix proven only on the arm the defect was reported against is the shape
@@ -26,6 +26,11 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB704GR3.
        ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+OBJECT-COMPUTER.
+    PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+SPECIAL-NAMES.
+    ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT I1 ASSIGN TO "pb704gr3a.dat"

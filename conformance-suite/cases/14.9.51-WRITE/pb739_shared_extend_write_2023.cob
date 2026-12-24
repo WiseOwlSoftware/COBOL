@@ -4,8 +4,8 @@
 *> accept: {from: 2023}
 *> requires: [A.3-34, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
+*> Fails if a record of one connector overwrites that of another, or is lost.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB739EXW.
       *> kb/Work PB739 - TWO file connectors extending ONE shared
@@ -266,13 +266,13 @@
            CLOSE LB
            MOVE 0 TO N
            OPEN INPUT LS
-           PERFORM UNTIL 1 = 2
+           PERFORM UNTIL N < 0
              READ LS AT END EXIT PERFORM END-READ
              ADD 1 TO N
-             DISPLAY "L-R" N "=" LS-REC
+             DISPLAY "L-R" N (1:) "=" LS-REC
            END-PERFORM
            CLOSE LS
-           DISPLAY "L-COUNT=" N.
+           DISPLAY "L-COUNT=" N (1:).
 
        FIXED-CASE.
            OPEN OUTPUT FS
@@ -291,13 +291,13 @@
            CLOSE FB
            MOVE 0 TO N
            OPEN INPUT FS
-           PERFORM UNTIL 1 = 2
+           PERFORM UNTIL N < 0
              READ FS AT END EXIT PERFORM END-READ
              ADD 1 TO N
-             DISPLAY "F-R" N "=" FS-REC
+             DISPLAY "F-R" N (1:) "=" FS-REC
            END-PERFORM
            CLOSE FS
-           DISPLAY "F-COUNT=" N.
+           DISPLAY "F-COUNT=" N (1:).
 
        VARY-CASE.
            OPEN OUTPUT VS
@@ -319,13 +319,13 @@
            CLOSE VB
            MOVE 0 TO N
            OPEN INPUT VS
-           PERFORM UNTIL 1 = 2
+           PERFORM UNTIL N < 0
              READ VS AT END EXIT PERFORM END-READ
              ADD 1 TO N
-             DISPLAY "V-R" N "=" V-LEN " " VS-REC
+             DISPLAY "V-R" N (1:) "=" V-LEN (1:) " " VS-REC
            END-PERFORM
            CLOSE VS
-           DISPLAY "V-COUNT=" N.
+           DISPLAY "V-COUNT=" N (1:).
 
        LOCKMODE-CASE.
            OPEN OUTPUT KS
@@ -344,13 +344,13 @@
            CLOSE KB
            MOVE 0 TO N
            OPEN INPUT KS
-           PERFORM UNTIL 1 = 2
+           PERFORM UNTIL N < 0
              READ KS AT END EXIT PERFORM END-READ
              ADD 1 TO N
-             DISPLAY "K-R" N "=" KS-REC
+             DISPLAY "K-R" N (1:) "=" KS-REC
            END-PERFORM
            CLOSE KS
-           DISPLAY "K-COUNT=" N.
+           DISPLAY "K-COUNT=" N (1:).
 
        EXCLUSIVE-CASE.
            OPEN OUTPUT NS
@@ -367,13 +367,13 @@
            CLOSE NA
            MOVE 0 TO N
            OPEN INPUT NS
-           PERFORM UNTIL 1 = 2
+           PERFORM UNTIL N < 0
              READ NS AT END EXIT PERFORM END-READ
              ADD 1 TO N
-             DISPLAY "N-R" N "=" NS-REC
+             DISPLAY "N-R" N (1:) "=" NS-REC
            END-PERFORM
            CLOSE NS
-           DISPLAY "N-COUNT=" N.
+           DISPLAY "N-COUNT=" N (1:).
 
        RELATIVE-CASE.
            OPEN OUTPUT RS
@@ -388,18 +388,18 @@
            MOVE "BBBB" TO RB-REC
            WRITE RB-REC
            DISPLAY "R-W A=" ST-A " B=" ST-B
-           DISPLAY "R-KA=" RK-A " R-KB=" RK-B
+           DISPLAY "R-KA=" RK-A (1:) " R-KB=" RK-B (1:)
            CLOSE RA
            CLOSE RB
            MOVE 0 TO N
            OPEN INPUT RS
-           PERFORM UNTIL 1 = 2
+           PERFORM UNTIL N < 0
              READ RS AT END EXIT PERFORM END-READ
              ADD 1 TO N
-             DISPLAY "R-R" N "=" RK-S " " RS-REC
+             DISPLAY "R-R" N (1:) "=" RK-S (1:) " " RS-REC
            END-PERFORM
            CLOSE RS
-           DISPLAY "R-COUNT=" N.
+           DISPLAY "R-COUNT=" N (1:).
 
        INDEXED-CASE.
            OPEN OUTPUT XS
@@ -421,10 +421,10 @@
            CLOSE XB
            MOVE 0 TO N
            OPEN INPUT XS
-           PERFORM UNTIL 1 = 2
+           PERFORM UNTIL N < 0
              READ XS AT END EXIT PERFORM END-READ
              ADD 1 TO N
-             DISPLAY "X-R" N "=" XS-REC
+             DISPLAY "X-R" N (1:) "=" XS-REC
            END-PERFORM
            CLOSE XS
-           DISPLAY "X-COUNT=" N.
+           DISPLAY "X-COUNT=" N (1:).

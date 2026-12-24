@@ -3,8 +3,8 @@
 *> rules: [SR-14.9.40.3-3]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
+*> Fails if one of the tables is refused or is not sorted.
       *> kb/Work PB1139 - THE FORMAT-2 TABLE SORT IS NOT SUBJECT TO SORT SR3.
       *>   cite.py --check 14.9.40.3 "A SORT statement shall not appear in imperative-statement-1 of an
       *>     exception-checking PERFORM statement, in an input or output procedure, or in a declarative
@@ -20,6 +20,11 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1139TL.
        ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+OBJECT-COMPUTER.
+    PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+SPECIAL-NAMES.
+    ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SW ASSIGN TO "pb1139tl.tmp".

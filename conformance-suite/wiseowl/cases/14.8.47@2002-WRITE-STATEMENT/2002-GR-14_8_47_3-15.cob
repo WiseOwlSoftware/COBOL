@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_47_3-15
-      *> rules: [2002-GR-14.8.47.3-15]
-      *> accept: [2002]
+      *> rules: [GR-14.9.51.4-16, 2002-GR-14.8.47.3-15]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---
@@ -15,6 +15,7 @@
       *> is successful at once. The row is ruled implementor-only
       *> (conformance-suite/implementor-only.json); this test pins the
       *> choice.
+      *> §2023:14.9.51.4 GR16 has the same words.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. WRRETRY.
        ENVIRONMENT DIVISION.

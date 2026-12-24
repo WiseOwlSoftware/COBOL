@@ -3,23 +3,34 @@
       *> rules: [SR-14.9.40.3-11]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2023:14.9.40.3 SR11 (SORT statement). An output test: the
-      *> program must translate and run at 2023 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.9.40.3 SR11, its fixed-length arm: "If the file description
+      *> entry for file-name-3 describes fixed-length records, the file
+      *> description entry for file-name-1 shall not describe a record that is
+      *> larger than the record described for file-name-3." SORT-FILE's record
+      *> is as large as OUT-FILE's and smaller than OUT-2's: both are legal.
+      *> The variable-length arm is sort_merge_record_ranges_2023.
+      *> Fails if the compiler refuses either file-name-3, or if a record of
+      *> OUT-2 does not hold the eight characters and two spaces.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SRTGIV.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SORT-FILE ASSIGN TO "SORTWK".
            SELECT OUT-FILE ASSIGN TO "SORTOUT"
                ORGANIZATION IS SEQUENTIAL.
+           SELECT OUT-2 ASSIGN TO "SORTOUT2"
+               ORGANIZATION IS SEQUENTIAL.
        DATA DIVISION.
        FILE SECTION.
+       FD  OUT-2.
+       01  OUT-2-REC PIC X(10).
        SD  SORT-FILE.
        01  SORT-REC.
            05 SORT-KEY  PIC X(3).
@@ -32,7 +43,7 @@
        MAIN-PARA.
            SORT SORT-FILE ON ASCENDING KEY SORT-KEY
                INPUT PROCEDURE IS FEED-PARA
-               GIVING OUT-FILE
+               GIVING OUT-FILE OUT-2
            OPEN INPUT OUT-FILE
            PERFORM UNTIL WS-EOF = "Y"
                READ OUT-FILE
@@ -41,6 +52,14 @@
                END-READ
            END-PERFORM
            CLOSE OUT-FILE
+           OPEN INPUT OUT-2
+           PERFORM 3 TIMES
+               READ OUT-2
+                   AT END DISPLAY "NO RECORD"
+                   NOT AT END DISPLAY "[" OUT-2-REC "]"
+               END-READ
+           END-PERFORM
+           CLOSE OUT-2
            STOP RUN.
        FEED-PARA.
            MOVE "CCCTHIRD" TO SORT-REC

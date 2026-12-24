@@ -2,10 +2,10 @@
 *> id: pb8111_sort_using_record_size
 *> rules: [2002-GR-14.8.36.3-11, 2014-GR-14.9.36.3-12, GR-14.9.40.4-12]
 *> accept: {from: 2002}
-*> requires: [A.4.12]
+*> requires: [A.3-46, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
+*> Fails if a record outside the sizes of the sort file is accepted without the exception.
 *> kb/Work PB8111. §2002:14.8.36.3 GR11 b), §2014:14.9.36.3 GR12 b), §2023:14.9.40.4 GR12 b): "If the size of the record read from the file
 *> referenced by file-name-2 is larger than the largest record allowed in the file description entry for file-name-1, the
 *> EC-SORT-MERGE-RELEASE exception condition is set to exist and the execution of the SORT statement is terminated", and for
@@ -21,6 +21,11 @@
 IDENTIFICATION DIVISION.
 PROGRAM-ID. PB8111S.
 ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+OBJECT-COMPUTER.
+    PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+SPECIAL-NAMES.
+    ALPHABET SUITE-SEQUENCE IS STANDARD-1.
 INPUT-OUTPUT SECTION.
 FILE-CONTROL.
     SELECT W1 ASSIGN TO "sort8111a.dat".
@@ -62,6 +67,7 @@ SD SF.
 WORKING-STORAGE SECTION.
 01 LW PIC 9.
 01 LV PIC 9.
+01 LV-S PIC X.
 01 E PIC 9.
 PROCEDURE DIVISION.
 DECLARATIVES.
@@ -95,7 +101,7 @@ OV SECTION.
 OV-P.
     PERFORM UNTIL E = 1
         RETURN SV AT END MOVE 1 TO E
-            NOT AT END DISPLAY "SV " LV " " SV-REC(1:LV)
+            NOT AT END MOVE LV TO LV-S DISPLAY "SV " LV-S " " SV-REC(1:LV)
         END-RETURN
     END-PERFORM.
 OF1 SECTION.
