@@ -1,0 +1,31 @@
+*>--- conformance-case
+*> id: pb9185_signed_floating_literals_in_expressions
+*> rules: [SR-8.3.3.3.3-4, 2014-SR-8.3.1.2.2.2-4, 2002-SR-8.3.1.2.2.2-4]
+*> accept: {from: 2002}
+*> source-format: free
+*>---
+*> §2023:8.3.3.3.3 SR4 (§2014:8.3.1.2.2.2 SR4, §2002:8.3.1.2.2.2 SR4) forbids a negative sign in a floating-point literal
+*> of value zero. It forbids no other one, and a unary operator, which a space follows (§2023:8.8.1.1), is no part of the
+*> literal after it.
+*>   1  - 0.0E0 = 0        2  +0.0E0 = 0        3  -1.5E1 = -15        4  2 * -1.5E1 = -30
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB9185A.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 D PIC S9(5)V9(3) VALUE 1.
+01 E PIC -(5)9.9.
+PROCEDURE DIVISION.
+MAIN.
+    COMPUTE D = - 0.0E0
+    MOVE D TO E
+    DISPLAY "1 " E
+    COMPUTE D = +0.0E0
+    MOVE D TO E
+    DISPLAY "2 " E
+    COMPUTE D = -1.5E1
+    MOVE D TO E
+    DISPLAY "3 " E
+    COMPUTE D = 2 * -1.5E1
+    MOVE D TO E
+    DISPLAY "4 " E
+    STOP RUN.
