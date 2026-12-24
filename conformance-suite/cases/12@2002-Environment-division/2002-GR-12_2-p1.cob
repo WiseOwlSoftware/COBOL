@@ -3,7 +3,6 @@
       *> rules: [2002-GR-12.2-p1, 2014-GR-12.3-p1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.2 p1 (Environment division). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
@@ -15,7 +14,7 @@
 000300 ENVIRONMENT DIVISION.
 000400 CONFIGURATION SECTION.
 000500 SPECIAL-NAMES.
-000600     CLASS HEXDIG IS "0" THRU "9" "A" THRU "F".
+000600     CLASS HEXDIG IS "0123456789ABCDEF".
 000700 REPOSITORY.
 000800     FUNCTION UPPER-CASE INTRINSIC.
 000900 DATA DIVISION.

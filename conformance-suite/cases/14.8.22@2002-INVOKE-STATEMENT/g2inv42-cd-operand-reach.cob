@@ -7,7 +7,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> INVOKE operands that are communication-section items at 2002:
       *> the record CR under CD CDOUT, the level-1 object reference and
@@ -77,6 +76,10 @@
        01 FL PIC X VALUE "?".
        01 WR PIC X(4) VALUE SPACES.
        01 WX PIC X(4) VALUE "WXYZ".
+       01  RV-E PIC ZZZ9.
+       01  BR-E PIC ZZZ9.
+       01  BV-E PIC ZZZ9.
+       01  OTL-E PIC ZZZ9.
        COMMUNICATION SECTION.
        CD CDOUT FOR OUTPUT.
        01 CR.
@@ -97,23 +100,32 @@
            SET FO TO G2INV42C.
            INVOKE FO "NEW" RETURNING CO.
            INVOKE CO "GET7" RETURNING RV.
-           DISPLAY "1 RV=" RV.
+           MOVE RV TO RV-E
+           DISPLAY "1 RV=" RV-E.
            INVOKE CO "SET42" USING BR.
-           DISPLAY "2 BR=" BR.
+           MOVE BR TO BR-E
+           DISPLAY "2 BR=" BR-E.
            MOVE 1 TO BR.
            INVOKE CO "SET42" USING BY CONTENT BR.
-           DISPLAY "3 BR=" BR.
+           MOVE BR TO BR-E
+           DISPLAY "3 BR=" BR-E.
            INVOKE CO "SET42" USING BY REFERENCE BR.
-           DISPLAY "4 BR=" BR.
+           MOVE BR TO BR-E
+           DISPLAY "4 BR=" BR-E.
            INVOKE CO "TWICE" USING BY VALUE BV RETURNING RV.
-           DISPLAY "5 RV=" RV " BV=" BV.
+           MOVE RV TO RV-E
+           MOVE BV TO BV-E
+           DISPLAY "5 RV=" RV-E " BV=" BV-E.
            MOVE 0 TO RV.
            INVOKE CO "TWICE" USING BV RETURNING RV.
-           DISPLAY "6 RV=" RV " BV=" BV.
+           MOVE RV TO RV-E
+           MOVE BV TO BV-E
+           DISPLAY "6 RV=" RV-E " BV=" BV-E.
            SET U TO CO.
            MOVE 1 TO BR.
            INVOKE U MN USING BR.
-           DISPLAY "7 BR=" BR.
+           MOVE BR TO BR-E
+           DISPLAY "7 BR=" BR-E.
            INVOKE CO "ISSELF" USING BY VALUE CO RETURNING FL.
            DISPLAY "8 SELF=" FL.
            SET CP TO ADDRESS OF WX.
@@ -128,13 +140,16 @@
            DISPLAY "11 R=" WR.
            MOVE 0 TO OTL.
            INVOKE CO "SET42" USING BY REFERENCE OTL.
-           DISPLAY "12 OTL=" OTL.
+           MOVE OTL TO OTL-E
+           DISPLAY "12 OTL=" OTL-E.
            MOVE 0 TO OTL.
            INVOKE CO "GET7" RETURNING OTL.
-           DISPLAY "13 OTL=" OTL.
+           MOVE OTL TO OTL-E
+           DISPLAY "13 OTL=" OTL-E.
            MOVE 0 TO RV.
            INVOKE CO "TRYA2" RETURNING RV.
-           DISPLAY "14 RV=" RV.
+           MOVE RV TO RV-E
+           DISPLAY "14 RV=" RV-E.
            STOP RUN.
        END PROGRAM G2INV42.
 

@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.13.2 AR1 - "Argument-1 shall be an integer."
       *> §2002:15.2 type 5 - "An arithmetic expression that will
@@ -30,6 +29,12 @@
       *> ordinal reaches CHAR off by one (CHAR's ordinal is 1-based).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2CHR01.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  W-ORD   PIC 9(4).

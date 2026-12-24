@@ -5,20 +5,21 @@
       *> requires: [A.3-46]
       *> source-format: fixed
       *>---
-      *> §2002:14.6.5 p5 (Common phrases and features for statements).
-      *> An output test: the program must translate and run at 2002 and
-      *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from written and run by the review pass of the
-      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test IMPLEMENTOR: 14.6.5 p5: with no SIZE ERROR phrase, the
-      *> level-3 EC-SIZE for the last implied statement that raised a
-      *> size error is set to exist after all of the implied statements
-      *> are completed; what the text leaves to the implementor, which
-      *> this test does not show: GRL2.1/2.2 keep a resultant
-      *> 'unchanged' only when the SIZE ERROR phrase is specified. With
-      *> no phrase, 14.6.4 leaves the overflowed resultant's value open,
-      *> so B's 7 is not required; by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> §2002:14.6.5 p5: "For the arithmetic statements with the
+      *> CORRESPONDING phrase, if the SIZE ERROR phrase is not
+      *> specified and any of the implied statements raises a size
+      *> error condition, the level-3 EC-SIZE exception condition for
+      *> the last of the implied statements that raised a size error
+      *> condition is set to exist after all of the implied statements
+      *> are completed." The second of the three implied additions, 5
+      *> to 7 in a PIC 9 item, raises the size error condition. The USE
+      *> procedure for EC-SIZE displays the results of the first and
+      *> the third: 1 to 3 is 4, and 2 to 4 is 6. What the item of the
+      *> second holds is not fixed when the SIZE ERROR phrase is
+      *> absent, and is not displayed.
+      *> A compiler that raises the exception condition at the second
+      *> addition displays 4 for the third result, which that addition
+      *> has not reached. One that raises none displays NO EXCEPTION.
        >>TURN EC-SIZE CHECKING ON
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. CORRSZ.

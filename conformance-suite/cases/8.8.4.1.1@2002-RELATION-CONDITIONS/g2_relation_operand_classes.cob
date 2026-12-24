@@ -3,7 +3,6 @@
       *> rules: [2002-SR-8.8.4.1.1.2-2, 2014-SR-8.8.4.1.1.2-2]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.8.4.1.1.2 SR2 (cite.py OK): "All identifiers shall be
       *> of class alphabetic, alphanumeric, national, or numeric or
@@ -26,6 +25,12 @@
       *> class is refused or compared by the wrong rule.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2REL06.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  AL1 PIC A(3) VALUE "ABC".

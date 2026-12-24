@@ -3,7 +3,6 @@
       *> rules: [2002-GR-8.8.4.1.1.5-p1, 2014-GR-8.8.4.1.1.5-p1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.8.4.1.1.5 p1 (Relation conditions). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
@@ -15,9 +14,12 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        OBJECT-COMPUTER. SUITE-COMPUTER
-           PROGRAM COLLATING SEQUENCE IS REV.
+           PROGRAM COLLATING SEQUENCE
+               FOR ALPHANUMERIC IS REV
+               FOR NATIONAL IS UCS.
        SPECIAL-NAMES.
-           ALPHABET REV IS "B" "A".
+           ALPHABET REV IS "B" "A"
+           ALPHABET UCS FOR NATIONAL IS UCS-4.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 XA PIC X VALUE "A".

@@ -4,20 +4,18 @@
       *> accept: [2002]
       *> source-format: fixed
       *>---
-      *> §2002:8.2 Table 1 row 5 (Language fundamentals). An output
-      *> test: the program must translate and run at 2002 and DISPLAY
-      *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from written and run by the review pass of the
-      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test IMPLEMENTOR: 8.2 p13: "The locale categories LC_MESSAGES
-      *> and LC_NUMERIC are not used directly by COBOL"; editing by
-      *> PICTURE 9,999.99 yields 1,234.50 whatever any locale says; what
-      *> the text leaves to the implementor, which this test does not
-      *> show: 8.2 p6: "The implementor shall specify the manner in
-      *> which the user default locale is defined". What the LC_NUMERIC
-      *> category contains is left open, so a program can show only that
-      *> SET LOCALE LC_NUMERIC is accepted; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:8.2 Table 1 row 5: "LC_NUMERIC | Numeric formatting".
+      *> §2002:8.2 p13: "The locale categories LC_MESSAGES and
+      *> LC_NUMERIC are not used directly by COBOL; however, the
+      *> ability to set and query these locale categories is provided
+      *> so that applications may use it." The category is set to the
+      *> user default locale and to the system default one. The editing
+      *> of PIC 9,999.99 gives 1,234.50 after each, whatever separators
+      *> the two locales have.
+      *> A compiler that does not accept the category in the SET
+      *> statement does not compile the program. One that takes the
+      *> separators of a picture without the LOCALE phrase from the
+      *> category displays others where the locale has others.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LCNUM.
        DATA DIVISION.

@@ -66,6 +66,7 @@
        01 FS PIC XX.
        01 GS PIC XX.
        01 WS-USE PIC 9 VALUE 0.
+       01 WS-USE-X PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        IO-F SECTION.
@@ -84,16 +85,19 @@
        MAIN SECTION.
        LEG-1.
            OPEN INPUT F
-           DISPLAY "AFTER1=" FS " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-X
+           DISPLAY "AFTER1=" FS " USE=" WS-USE-X
            OPEN INPUT F
-           DISPLAY "AGAIN=" FS " USE=" WS-USE.
+           MOVE WS-USE TO WS-USE-X
+           DISPLAY "AGAIN=" FS " USE=" WS-USE-X.
        LEG-2.
            OPEN OUTPUT G
            DISPLAY "OPEN-G=" GS
            MOVE "AAAA" TO G-REC
            WRITE G-REC
            OPEN OUTPUT G
-           DISPLAY "AFTER2=" GS " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-X
+           DISPLAY "AFTER2=" GS " USE=" WS-USE-X
            MOVE "BBBB" TO G-REC
            WRITE G-REC
            DISPLAY "W2=" GS

@@ -1,6 +1,7 @@
 """What the suite generator learns from the TEXT of one test (DESIGN-conformance-suite.md §3, §4): its words, the names it
 defines, the program the compiler reads as a line of words, where it observes an exception or reads standard input, its marked
-line, and every refusal its text alone draws (an undeclared COPY, the marked line, the portability lint of §3.3).
+line, and every refusal its text alone draws (an undeclared COPY, the marked line, a result line a terminal may cut in a
+test that shows a screen, the portability lint of §3.3).
 
 `read` is a function of one value, `Program`, and of the code of the modules in `READERS`: it opens no file and reads no
 inventory. So a reading holds wherever the same program is read by the same code, and `Store` keeps it: a test whose text did not
@@ -27,11 +28,12 @@ from typing import Any
 import cobol_source as cobol
 import cobol_text
 import reach
+import requires
 
 HARNESS = Path(__file__).resolve().parent
 
 #: The modules whose code a reading depends on: this one and every harness module it reads a program through.
-READERS = ("program_reading.py", "cobol_source.py", "cobol_text.py", "implementor_names.py", "reach.py")
+READERS = ("program_reading.py", "cobol_source.py", "cobol_text.py", "implementor_names.py", "reach.py", "requires.py")
 
 #: What marks a flagged test's line (§3.2), by reference format.
 FIXED_MARK = "<<"
@@ -115,6 +117,10 @@ def read(program: Program) -> Reading:
     r.observes_at = (observed.source or rel, observed.line) if observed is not None else None
     accepts = cobol.device_accepts(expanded)
     r.device_accept_at = (accepts[0].source or rel, accepts[0].line) if accepts else None
+    if program.accept and requires.comparison(r.stream) == requires.RESULT_LINES:
+        for display, why in cobol.result_line_issues(expanded):
+            r.refuse(display.source or rel, display.line, f"{why} (the test shows a screen, so it is compared by its result lines: "
+                                                          f"§3.3, kb/Work PB9019)")
     if program.in_suite:
         _portability(program, copies, expanded, r)
     return r
@@ -154,15 +160,18 @@ def _portability(program: Program, copies: list[cobol_text.CopyStatement], expan
             for number in cobol_text.program_text_past_margin(program_text):
                 r.refuse(path, number, f"program text past column {cobol_text.FIXED_TEXT_END}: margin R is "
                                        f"implementor-defined (ISO 6.3.1)")
-    for issue in cobol.display_issues(expanded, refused=not program.accept):
+    expanded = cobol.without_directives(expanded)
+    # A program refused at every edition shows nothing: only an accepted one's output and words are judged.
+    runs = program.accept or program.flag_line is not None
+    for issue in cobol.display_issues(expanded, refused=not program.accept) if runs else ():
         r.refuse(issue.source or rel, issue.line, f"portability lint: DISPLAY {issue.operand}: "
                                                   f"{issue.why} (§3.3; ISO 14.9.11.4 GR 1 makes its device "
                                                   f"form the implementor's)")
     accept = program.accept
     for issue in (cobol.usage_issues(expanded, accept) + cobol.storage_issues(expanded)
-                  + cobol.collating_issues(expanded) + cobol.ordering_issues(expanded)
+                  + cobol.collating_issues(expanded) + cobol.ordering_issues(expanded, accept)
                   + cobol.initialization_issues(expanded) + cobol.system_name_issues(expanded, accept, program.requires)
-                  + cobol.relation_of_literals_issues(expanded, accept)):
+                  + cobol.relation_of_literals_issues(expanded, accept) + (cobol.extended_letter_issues(expanded) if runs and "A.4.6" not in program.requires else [])):
         r.refuse(issue.source or rel, issue.line, f"portability lint: {issue.operand}: {issue.why} (§3.3)")
     r.written_out = [(issue.source or rel, issue.line, f"portability lint: {issue.operand}: {issue.why} (§3.3)")
                      for issue in cobol.written_out_names(expanded)]
@@ -192,7 +201,31 @@ def _library(program: Program, name: str) -> list[cobol_text.Token] | None:
     if found is None:
         return None
     path, text = found
-    return cobol_text.tokenize(cobol_text.read_lines(text, program.source_format), path)
+    return cobol_text.tokenize(cobol_text.read_lines(text, _library_format(program, name)), path)
+
+
+def _library_format(program: Program, name: str, copying: frozenset[str] = frozenset()) -> str:
+    """The reference format the library text `name` begins in: "the reference format that was in effect for the COPY
+    statement that resulted in processing of this library text" (§2002:7.2.18.2 GR3), the first one that names it in the test's
+    text or in a library text it copies."""
+    texts = [(program.path, program.text, None), *((f.path, cobol_text.decode(f.content), Path(f.name).stem)
+                                                   for f in program.files if f.content is not None)]
+    for _path, text, own in texts:
+        if own == name or own in copying:
+            continue
+        form = program.source_format if own is None else None
+        lines = text.split("\n")
+        for number, raw in enumerate(lines, start=1):
+            if (m := _COPY_NAME.search(raw)) is None or (m.group(1) or m.group(2) or m.group(3)) != name:
+                continue
+            if form is None:
+                form = _library_format(program, own, copying | {name})
+            return cobol_text.format_at(text, form, number)
+    return program.source_format
+
+
+#: A COPY statement's word and the text-name or literal after it, as one line of a text writes them.
+_COPY_NAME = re.compile(r"""(?i)\bCOPY\s+(?:"([^"]+)"|'([^']+)'|([A-Z0-9_-]+))""")
 
 
 def _all_copies(program: Program, tokens: list[cobol_text.Token]) -> list[cobol_text.CopyStatement]:

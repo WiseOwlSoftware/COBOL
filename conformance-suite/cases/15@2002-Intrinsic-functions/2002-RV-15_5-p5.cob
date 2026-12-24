@@ -3,7 +3,6 @@
       *> rules: [2002-RV-15.5-p5, 2014-RV-15.6-p5]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.5 p5 (Intrinsic functions). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
@@ -22,8 +21,8 @@
        PROCEDURE DIVISION.
            MOVE "A" TO T-A OF P
            MOVE "BC" TO T-B OF P
-           DISPLAY FUNCTION REVERSE(P)
            MOVE FUNCTION REVERSE(P) TO R
+           DISPLAY R
            IF R = "CBA"
                DISPLAY "ALNUM CBA"
            ELSE

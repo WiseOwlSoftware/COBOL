@@ -34,6 +34,7 @@
        01 WS-NAME PIC X(10) VALUE SPACES.
        01 WS-AGE PIC X(3) VALUE "042".
        01 WS-RUN PIC 9 VALUE 0.
+       01 RESULT-GAP PIC X(60) VALUE ALL "*".
        SCREEN SECTION.
        01 ENTRY-SCREEN.
           05 LINE 1 COLUMN 1 VALUE "NAME:".
@@ -45,6 +46,8 @@
                ACCEPT ENTRY-SCREEN
            END-IF
            MOVE WS-CURSOR TO WS-CUR-ED
+           DISPLAY RESULT-GAP
            DISPLAY WS-CUR-ED
+           DISPLAY RESULT-GAP
            DISPLAY WS-AGE
            STOP RUN.

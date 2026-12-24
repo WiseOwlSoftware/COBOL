@@ -3,35 +3,41 @@
       *> rules: [2002-RV-15.5-T22.9]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:15.5 Table 22 row 9 (Intrinsic functions). An output
-      *> test: the program must translate and run at 2002 and DISPLAY
-      *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:15.5, table 22, CHAR-NATIONAL: an integer argument, a
+      *> national result, "Character in position Int1 of the national
+      *> program collating sequence". The national program collating
+      *> sequence is an alphabet of literals that puts C first, so
+      *> position 1 is N"C", and N"A" follows it.
+      *> N"A" and N"B" share position 2, so they compare equal in
+      *> that sequence, and the character returned is the first
+      *> defined for the position (§2002:15.14.3 RV2). The values are
+      *> therefore converted and compared in the alphanumeric
+      *> sequence, where A is not B.
+      *> The function itself is the argument of DISPLAY-OF, which
+      *> "shall be of class national" (§2002:15.21.2 AR1), so its
+      *> result is national; no MOVE converts it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CHNAT.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 N1 PIC N.
-       01 N2 PIC N.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ NAT-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1
+           ALPHABET NAT-SEQ FOR NATIONAL IS N"C" N"A" ALSO N"B" N"D".
        PROCEDURE DIVISION.
-           MOVE FUNCTION CHAR-NATIONAL(1) TO N1
-           MOVE FUNCTION CHAR-NATIONAL(2) TO N2
-           IF N1 < N2
-               DISPLAY "ORDER OK"
+       MAIN-P.
+           IF FUNCTION DISPLAY-OF
+               (FUNCTION CHAR-NATIONAL (1)) = "C"
+               DISPLAY "POSITION 1 OK"
            ELSE
-               DISPLAY "ORDER BAD"
+               DISPLAY "POSITION 1 WRONG"
            END-IF
-           IF N1 = FUNCTION CHAR-NATIONAL(1)
-               DISPLAY "SAME OK"
+           IF FUNCTION DISPLAY-OF
+               (FUNCTION CHAR-NATIONAL (2)) = "A"
+               DISPLAY "POSITION 2 OK"
            ELSE
-               DISPLAY "SAME BAD"
-           END-IF
-           IF N2 NOT = N1
-               DISPLAY "DIFF OK"
-           ELSE
-               DISPLAY "DIFF BAD"
+               DISPLAY "POSITION 2 WRONG"
            END-IF
            STOP RUN.

@@ -4,7 +4,6 @@
       *> accept: [2002, 2014]
       *> requires: [A.4.7]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.3.4.8.3 GR4 (LOCK MODE clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

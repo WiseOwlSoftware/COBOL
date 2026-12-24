@@ -7,7 +7,6 @@
 *> constructs: [format-clause-2002]
 *> requires: [A.3-23]
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO/IEC 1989:2023 13.18.24 (ISO/IEC 1989:2002 13.16.22) FORMAT clause. Records written to the file are formatted to an external
 *> representation and converted back on input: "For a READ statement, each selected data item is formatted as necessary to the appropriate

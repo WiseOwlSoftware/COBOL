@@ -372,7 +372,7 @@ def plan_case(cob: Path, suite: Path = generate.SUITE, reserved: dict[str, froze
     for name, division in _libraries(text, rel, h.fields.get("files") or [], cob.parent).items():
         lib = cob.parent / name
         others = [p for p in cob.parent.glob("*.cob") if p != cob and name in (generate.read_header(
-            p.read_bytes().decode("utf-8"))[0] or generate.Header({}, {}, "", 0)).fields.get("files", [])]
+            p.read_bytes().decode("utf-8"))[0] or generate.Header({}, {}, "", False, 0)).fields.get("files", [])]
         if others:
             raise Refused(LIBRARY, rel, 1, f"the library text {name} is also declared by {others[0].name}")
         files[lib] = convert_text(cobol_text.decode(lib.read_bytes()), f"{rel}:{name}", reserved, editions, division,

@@ -7,7 +7,6 @@
       *> constructs: [format-clause-2002]
       *> requires: [A.3-15, A.3-23, A.4.8]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB8241, the control of
       *> pb8241_format_restores_every_content: the values a MOVE

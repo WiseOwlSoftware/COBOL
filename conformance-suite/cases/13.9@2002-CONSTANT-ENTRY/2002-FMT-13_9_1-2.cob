@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-13.9.1]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.9.1 (Constant entry). An output test: the program must
       *> translate and run at 2002 and DISPLAY exactly the lines its
@@ -14,9 +13,11 @@
        PROGRAM-ID. CONSTTST.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
+       01  ANSWER-X PIC XX.
        01 GREETING CONSTANT AS "HELLO".
        01 ANSWER CONSTANT AS 42.
        PROCEDURE DIVISION.
            DISPLAY GREETING
-           DISPLAY ANSWER
+           MOVE ANSWER TO ANSWER-X
+           DISPLAY ANSWER-X
            STOP RUN.

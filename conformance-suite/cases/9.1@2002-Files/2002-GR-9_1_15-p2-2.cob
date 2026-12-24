@@ -5,13 +5,20 @@
       *> accept: [2002, 2014]
       *> requires: [A.4.7]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:9.1.15 p2 (Files). An output test: the program must
-      *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. Placed from written
-      *> and run by inventory-2002 w1 by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> §2002:9.1.15 p2: "For automatic single-record locking, the
+      *> runtime system controls the setting and releasing of locks.
+      *> For automatic multiple-record locking, the runtime system
+      *> controls the setting of locks, and the application controls
+      *> the releasing of locks by the execution of an explicit UNLOCK
+      *> statement." A second file connector finds out whether the lock
+      *> exists. With single locking the lock of record 1 is gone after
+      *> the next READ of the holder; with multiple locking it is still
+      *> there, and the UNLOCK statement releases it. The holder has
+      *> one record locked at a time. A compiler that sets no lock on
+      *> an automatic READ, that keeps a single lock after the next
+      *> READ, or that releases a multiple lock before the UNLOCK,
+      *> prints another line.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AUTOREL.
        ENVIRONMENT DIVISION.

@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.3.1.2.5.3 GR6 - at runtime LOW-VALUE is the character
       *> with the lowest ordinal position in the runtime collating
@@ -34,7 +33,7 @@
        PROGRAM-ID. G2FIG01.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. G2HOST
+       OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE FOR ALPHANUMERIC IS AL
                                       FOR NATIONAL IS NAL.
        SPECIAL-NAMES.
@@ -60,7 +59,11 @@
            MOVE LOW-VALUE TO W-X3.
            DISPLAY "LX=[" W-X3 "]".
            MOVE LOW-VALUES TO W-N3.
-           DISPLAY "LN=[" W-N3 "]".
+           IF W-N3 = N"CCC"
+               DISPLAY "LN=[CCC]"
+           ELSE
+               DISPLAY "NOT LN=[CCC]"
+           END-IF.
            MOVE LOW-VALUE TO F-LOW.
            DISPLAY "LCD=[" F-LOW "]".
            IF FUNCTION CHAR(1) = LOW-VALUE
@@ -77,7 +80,11 @@
            MOVE ALL "AB" TO W-A5.
            DISPLAY "AX=[" W-A5 "]".
            MOVE ALL N"XY" TO W-N5.
-           DISPLAY "AN=[" W-N5 "]".
+           IF W-N5 = N"XYXYX"
+               DISPLAY "AN=[XYXYX]"
+           ELSE
+               DISPLAY "NOT AN=[XYXYX]"
+           END-IF.
            MOVE ALL "AB" & "C" TO W-A5.
            DISPLAY "AC=[" W-A5 "]".
            DISPLAY "ACD=[" F-ALL "]".

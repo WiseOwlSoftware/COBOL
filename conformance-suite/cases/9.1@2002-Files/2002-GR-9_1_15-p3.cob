@@ -1,51 +1,75 @@
-      *>--- conformance-case
-      *> id: 2002-GR-9_1_15-p3
-      *> rules: [2002-GR-9.1.15-p3]
-      *> accept: [2002]
-      *> requires: [A.3-32, A.4.7]
-      *> source-format: fixed
-      *>---
-      *> §2002:9.1.15 p3 (Files). An output test: the program must
-      *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. Placed from written
-      *> and run by the review pass of the suite-2002 stage 1 (kb/Work
-      *> PB7257), its verdict on the earlier test IMPLEMENTOR: 9.1.15
-      *> p3: for manual locking the application sets and releases locks
-      *> with locking phrases on I-O statements and the UNLOCK
-      *> statement; what the text leaves to the implementor, which this
-      *> test does not show: B.3 item 28: LOCK MODE and all record
-      *> locking phrases 'are dependent on the capability of the
-      *> processor'; item 24 does the same for SHARING. Whether READ
-      *> WITH LOCK locks, and whether BFILE then gets 51, is left open
-      *> (WiseOwl COBOL's determination: docs/CONFORMANCE.md row
-      *> 2002-DOC-B.3-28); by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. LOCKMAN2.
-       ENVIRONMENT DIVISION.
-       INPUT-OUTPUT SECTION.
-       FILE-CONTROL.
-           SELECT AFILE ASSIGN TO "LOCKTST"
-               ORGANIZATION IS SEQUENTIAL
-               LOCK MODE IS MANUAL WITH LOCK ON RECORD
-               FILE STATUS IS WS-STA.
-       DATA DIVISION.
-       FILE SECTION.
-       FD  AFILE.
-       01  AREC PIC X(5).
-       WORKING-STORAGE SECTION.
-       01  WS-STA PIC XX VALUE SPACES.
-       PROCEDURE DIVISION.
-       MAIN-PARA.
-           OPEN OUTPUT AFILE
-           MOVE "ALPHA" TO AREC
-           WRITE AREC
-           CLOSE AFILE
-           OPEN I-O AFILE
-           READ AFILE WITH LOCK
-           DISPLAY WS-STA
-           DISPLAY AREC
-           UNLOCK AFILE RECORD
-           CLOSE AFILE
-           DISPLAY "DONE"
-           STOP RUN.
+*>--- conformance-case
+*> id: 2002-GR-9_1_15-p3
+*> rules: [2002-GR-9.1.15-p3, 2014-GR-9.1.15-p3, GR-9.1.16-p3]
+*> accept: {from: 2002}
+*> requires: [A.3-32, A.4.7]
+*> source-format: free
+*>---
+*> §2002:9.1.15 p3: "For manual single-record and multiple-record locking, the application controls the setting and
+*> releasing of locks by the use of locking phrases on input-output statements and the use of the UNLOCK statement." A
+*> second file connector finds out whether the lock exists. A READ of the first connector without a locking phrase sets
+*> no lock, the READ WITH LOCK sets it (51 for the second connector), and the UNLOCK statement releases it. A compiler
+*> that locks on every READ, that does not lock with the phrase, or whose UNLOCK releases nothing, prints another line.
+*> The later texts have the same rule: §2014:9.1.15 p3, §2023:9.1.16 p3.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. LKMAN.
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT FW ASSIGN TO "LKMAN"
+        ORGANIZATION IS RELATIVE
+        ACCESS MODE IS SEQUENTIAL
+        FILE STATUS IS SW.
+    SELECT FA ASSIGN TO "LKMAN"
+        ORGANIZATION IS RELATIVE
+        ACCESS MODE IS RANDOM
+        RELATIVE KEY IS KA
+        SHARING WITH ALL OTHER
+        LOCK MODE IS MANUAL
+        FILE STATUS IS SA.
+    SELECT FB ASSIGN TO "LKMAN"
+        ORGANIZATION IS RELATIVE
+        ACCESS MODE IS RANDOM
+        RELATIVE KEY IS KB
+        SHARING WITH ALL OTHER
+        LOCK MODE IS MANUAL
+        FILE STATUS IS SB.
+DATA DIVISION.
+FILE SECTION.
+FD  FW.
+01  RW PIC X(4).
+FD  FA.
+01  RA PIC X(4).
+FD  FB.
+01  RB PIC X(4).
+WORKING-STORAGE SECTION.
+01  SW PIC XX VALUE "??".
+01  KA PIC 9(4).
+01  SA PIC XX VALUE "??".
+01  KB PIC 9(4).
+01  SB PIC XX VALUE "??".
+PROCEDURE DIVISION.
+MAIN-PARA.
+    OPEN OUTPUT FW
+    MOVE "ONE " TO RW
+    WRITE RW
+    CLOSE FW
+    OPEN I-O FA
+    OPEN I-O FB
+    MOVE 1 TO KA
+    MOVE 1 TO KB
+    READ FA
+    DISPLAY "A READS, NO LOCK PHRASE " SA
+    READ FB
+    DISPLAY "B READS " SB
+    READ FA WITH LOCK
+    DISPLAY "A READS WITH LOCK " SA
+    READ FB
+    DISPLAY "B READS LOCKED " SB
+    UNLOCK FA RECORD
+    DISPLAY "A UNLOCKS " SA
+    READ FB
+    DISPLAY "B READS FREE " SB " " RB
+    CLOSE FA
+    CLOSE FB
+    STOP RUN.

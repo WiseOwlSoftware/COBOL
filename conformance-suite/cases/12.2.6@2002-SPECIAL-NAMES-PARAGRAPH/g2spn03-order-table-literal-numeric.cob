@@ -2,7 +2,6 @@
       *> id: g2spn03-order-table-literal-numeric
       *> rules: [2002-SR-12.2.6.2-10, 2014-SR-12.3.6.2-10]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.2.6.2 SR10 - a numeric literal-9 is refused.
       *>   cite.py --check "§2002:12.2.6.2 SR10" "Literal-4 and literal-9

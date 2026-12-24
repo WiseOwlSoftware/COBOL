@@ -4,6 +4,7 @@
       *> accept: {from: 2023}
       *> requires: [A.4.6, A.4.11]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB4420 - ISO 8.1.3.2 4) b): "An uppercase extended
       *> letter is treated as though it were folded to its corresponding

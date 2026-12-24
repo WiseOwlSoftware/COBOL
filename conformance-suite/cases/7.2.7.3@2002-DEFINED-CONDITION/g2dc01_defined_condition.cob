@@ -4,7 +4,6 @@
       *>    2014-GR-7.3.7.3.3-1, 2014-GR-7.3.7.3.3-2, 2014-GR-7.3.9.3-1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.2.7.3.3 GR1 - "A defined condition using the IS DEFINED
       *>   syntax evaluates TRUE if compilation-variable-name-1 is

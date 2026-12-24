@@ -5,7 +5,6 @@
       *>     2002-SR-8.4.1.2.2-5]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5658 - the sort-merge file description entry prints
       *> the RECORD clause's "DEPENDING ON data-name-1".
@@ -37,6 +36,11 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P5658SD.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SW ASSIGN TO "P5658SD.TMP".
@@ -51,6 +55,8 @@
        01 LNT.
           05 LN PIC 99 OCCURS 2.
        01 EOF-SW PIC X VALUE "N".
+       01  LN-E1 PIC Z9.
+       01  LN-E2 PIC Z9.
        PROCEDURE DIVISION.
        MAIN-S SECTION.
        MAIN-P.
@@ -74,6 +80,8 @@
                RETURN SW
                    AT END MOVE "Y" TO EOF-SW
                    NOT AT END
-                       DISPLAY LN (2) " " LN (1) " " SW-REC (1:LN (2))
+                       MOVE LN (2) TO LN-E1
+                       MOVE LN (1) TO LN-E2
+                       DISPLAY LN-E1 " " LN-E2 " " SW-REC (1:LN (2))
                END-RETURN
            END-PERFORM.

@@ -3,7 +3,6 @@
       *> rules: [2002-SR-13.16.61.2-23]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.61.2 SR23 (VALUE clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
@@ -15,10 +14,10 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           ALPHABET ALPHA-REV IS "C" "B" "A".
+           ALPHABET ALPHA-REV IS "C" "B" "A" "D".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 WS-CH PIC X.
+       01 WS-CH PIC X VALUE "C".
           88 IN-REV-RANGE VALUE "C" THRU "A" IN ALPHA-REV.
        PROCEDURE DIVISION.
            MOVE "B" TO WS-CH

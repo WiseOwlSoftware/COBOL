@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.36.2-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.36.2 SR3 (SORT statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
@@ -14,7 +13,10 @@
        PROGRAM-ID. SRTNAT.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
        SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1
            ALPHABET NAT-SEQ FOR NATIONAL IS UCS-4.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
@@ -30,7 +32,7 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            SORT SORT-FILE ON ASCENDING KEY SR-KEY
-               COLLATING SEQUENCE FOR NATIONAL IS NAT-SEQ
+               COLLATING SEQUENCE IS ISO-SEQ NAT-SEQ
                INPUT PROCEDURE IS IN-PROC
                OUTPUT PROCEDURE IS OUT-PROC
            STOP RUN.

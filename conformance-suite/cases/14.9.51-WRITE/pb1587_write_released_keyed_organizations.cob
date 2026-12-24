@@ -38,9 +38,9 @@
       *>     RW releases two records (relative record numbers 1 and 2 by
       *>     §2023:14.9.51.4 GR29a); a fresh RR reads both, then '10'.
       *>   IDX the file is empty: IR's READ is '10'; IW releases K001
-      *>     and K002; a third WRITE of K002 is not in ascending
+      *>     and K002; a third WRITE, of K000, is not in ascending
       *>     sequence (GR38): '21', handled by the INVALID KEY phrase,
-      *>     and the fourth, K001, is the same refusal with NO phrase
+      *>     and the fourth, K000 again, the same refusal with NO phrase
       *>     (the FILE STATUS item carries it and the run goes on).
       *>     Neither refused record is released, so a fresh IR reads
       *>     exactly K001 and K002, then '10'.
@@ -135,12 +135,12 @@
            MOVE "K002BBBB" TO IW-REC
            WRITE IW-REC
            DISPLAY "IDX WRITE " IW-ST
-           MOVE "K002CCCC" TO IW-REC
+           MOVE "K000CCCC" TO IW-REC
            WRITE IW-REC
                INVALID KEY DISPLAY "IDX WRITE INVALID KEY " IW-ST
                NOT INVALID KEY DISPLAY "IDX WRITE ACCEPTED " IW-ST
            END-WRITE
-           MOVE "K001DDDD" TO IW-REC
+           MOVE "K000DDDD" TO IW-REC
            WRITE IW-REC
            DISPLAY "IDX WRITE " IW-ST
            OPEN INPUT IR

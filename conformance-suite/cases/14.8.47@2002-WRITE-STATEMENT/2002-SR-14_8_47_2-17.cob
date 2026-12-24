@@ -5,22 +5,15 @@
       *> requires: [A.3-37]
       *> source-format: fixed
       *>---
-      *> §2002:14.8.47.2 SR17 (WRITE statement). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: SR17: ADVANCING PAGE and END-OF-PAGE shall not
-      *> both be specified in a single WRITE; the test puts each in its
-      *> own WRITE, the permitted form, so acceptance shows the rule;
-      *> what the text leaves to the implementor, which this test does
-      *> not show: GR21: 'If the physical file does not support vertical
-      *> positioning, the ADVANCING and END-OF-PAGE phrases are
-      *> ignored.' Whether the disk file PRTOUT supports vertical
-      *> positioning is left open, so 'NOT EOP' need not appear (WiseOwl
-      *> COBOL's determination: docs/CONFORMANCE.md row
-      *> 2002-DOC-B.3-21); by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
+      *> §2002:14.8.47.2 SR17: "The phrases ADVANCING PAGE and
+      *> END-OF-PAGE shall not both be specified in a single WRITE
+      *> statement." The legal side: ADVANCING PAGE in one WRITE
+      *> statement and END-OF-PAGE in another, for a file with a LINAGE
+      *> clause, are accepted, and both statements are successful. A
+      *> compiler that refuses either phrase alone fails. The tests
+      *> pb5620-write-2002-order-advancing-page and
+      *> pb6488-s2-write-page-eop-2002 hold the refusal of both in one
+      *> statement.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. WRPAGE.
        ENVIRONMENT DIVISION.

@@ -1,34 +1,56 @@
       *>--- conformance-case
       *> id: 2002-RV-15_47-T1_3
-      *> rules: [2002-RV-15.47-T1.3, 2014-RV-15.55-T1.3]
+      *> rules: [2002-RV-15.47-T1.3, 2014-RV-15.55-T1.3,
+      *>    2002-RV-15.5-T22.42]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:15.47 Table 1 row 3 (Intrinsic functions). An output
-      *> test: the program must translate and run at 2002 and DISPLAY
-      *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the confirmation pass's redraft (WRONG
-      *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:15.47, table of types: index arguments, an index
+      *> result. The implementor gives the value of an index for an
+      *> occurrence number (§2002:13.16.58.3 GR9), so which of the
+      *> two is the greater is not known here: the relation W1 > W2
+      *> tells it, and the function, which compares by the rules of
+      *> simple conditions, must agree with it. Both orders of the
+      *> arguments are given.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAXIDX.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 T VALUE "ABC".
-          05 E PIC X OCCURS 3 TIMES INDEXED BY IX.
-       01 D1 USAGE INDEX.
-       01 D2 USAGE INDEX.
+       01 TBL VALUE "ABCDE".
+          05 ELT PIC X OCCURS 5 TIMES INDEXED BY IX.
+       01 W1 USAGE INDEX.
+       01 W2 USAGE INDEX.
+       01 HI-E PIC X.
+       01 LO-E PIC X.
        PROCEDURE DIVISION.
-           SET IX TO 1
-           SET D1 TO IX
-           SET IX TO 3
-           SET D2 TO IX
-           SET IX TO FUNCTION MAX(D1 D2)
-           DISPLAY E(IX)
+       MAIN-P.
            SET IX TO 2
-           SET D1 TO IX
-           SET IX TO 1
-           SET D2 TO IX
-           SET IX TO FUNCTION MAX(D1 D2)
-           DISPLAY E(IX)
+           SET W1 TO IX
+           SET IX TO 4
+           SET W2 TO IX
+           IF W1 > W2
+               MOVE "B" TO HI-E
+               MOVE "D" TO LO-E
+           ELSE
+               MOVE "D" TO HI-E
+               MOVE "B" TO LO-E
+           END-IF
+           SET IX TO FUNCTION MAX (W1 W2)
+           IF ELT (IX) = HI-E
+               DISPLAY "MAX FIRST ORDER OK"
+           ELSE
+               DISPLAY "MAX FIRST ORDER WRONG"
+           END-IF
+           SET IX TO FUNCTION MAX (W2 W1)
+           IF ELT (IX) = HI-E
+               DISPLAY "MAX OTHER ORDER OK"
+           ELSE
+               DISPLAY "MAX OTHER ORDER WRONG"
+           END-IF
            STOP RUN.

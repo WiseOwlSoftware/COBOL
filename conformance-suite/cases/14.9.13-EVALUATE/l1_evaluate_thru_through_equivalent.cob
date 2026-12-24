@@ -14,15 +14,12 @@
       *> hits N=2,3,4 only, and THAT is a spec obligation.  §2023:14.7.8 GR2
       *> does not fix the alphanumeric one: with no IN alphabet-name
       *> phrase "the collating sequence is defined by the implementor".
-      *> So whether "B" THRU "D" holds W-A="C" is IMPLEMENTOR-DEFINED,
-      *> and what SR1 mandates about that line is only that the THRU
-      *> and THROUGH columns AGREE, which is all the line shows.
+      *> "C" THRU "C" with W-A="C" is a HIT in every sequence: the range
+      *> includes "all values collating at the starting value".
       *> The NOT line rests on §2023:14.9.13.4 GR4a.5 instead, whose NOT
       *> form is the explicit conditional  subject < left-part OR
       *> subject > right-part  (and its operands are numeric anyway).
       *> Selection / WHEN OTHER per §2023:14.9.13.4 GR4 b)-d), GR5 a)-b).
-      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
-      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1EVT01.
        ENVIRONMENT DIVISION.
@@ -75,17 +72,16 @@
       *> An alphanumeric range: the equivalence is not numeric-only.
            MOVE "C" TO W-A.
            EVALUATE W-A
-               WHEN "B" THRU "D"
+               WHEN "C" THRU "C"
                    MOVE "HIT" TO W-T
                WHEN OTHER
                    MOVE "MIS" TO W-T
            END-EVALUATE.
            EVALUATE W-A
-               WHEN "B" THROUGH "D"
+               WHEN "C" THROUGH "C"
                    MOVE "HIT" TO W-G
                WHEN OTHER
                    MOVE "MIS" TO W-G
            END-EVALUATE.
-           IF W-T = W-G DISPLAY "ALPHA-C AGREE"
-             ELSE DISPLAY "ALPHA-C DIFFER".
+           DISPLAY "ALPHA-C THRU=" W-T " THROUGH=" W-G.
            STOP RUN.

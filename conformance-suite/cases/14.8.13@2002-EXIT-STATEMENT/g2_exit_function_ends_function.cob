@@ -4,7 +4,6 @@
       *>    2014-GR-14.6.2.1.1-p2, 2014-GR-14.6.3-p7]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.13.2 SR9 - "An EXIT FUNCTION statement may be
       *>   specified only in a function procedure division." The granted
@@ -39,9 +38,13 @@
        CONFIGURATION SECTION.
        REPOSITORY.
            FUNCTION G2EXT04F.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 W PIC X(4) VALUE SPACES.
        PROCEDURE DIVISION.
        MAIN.
-           DISPLAY "R=" FUNCTION G2EXT04F.
+           MOVE FUNCTION G2EXT04F TO W.
+           DISPLAY "R=" W.
            DISPLAY "AFTER-FUNCTION".
            STOP RUN.
        END PROGRAM G2EXT04.

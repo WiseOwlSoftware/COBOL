@@ -237,7 +237,7 @@ def bucket_of(result: dict[str, Any], own: bool = False) -> str:
         message = first[tagged.end():] if tagged else _UNTAGGED.sub("", first, count=1)
         message = re.sub(r"'[^']*'|‘[^’]*’", "'N'", message)
         return ("refused-legal: " if own else "compile: ") + re.sub(r"\d+", "#", message)
-    if reason.startswith(("the output differs", "the output file")):
+    if reason.startswith("the output "):   # `run.py`'s `difference`, of either comparison, and a declared output file
         return f"{'output-differs' if own else 'output'}: {result['clause']}"
     raise ValueError(f"{result['id']}: a FAIL of no known kind: {reason!r}")
 

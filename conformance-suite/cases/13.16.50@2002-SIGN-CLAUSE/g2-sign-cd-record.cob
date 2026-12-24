@@ -62,6 +62,13 @@
        01  K5 PIC 9.
        01  K6 PIC 9.
        01  K7 PIC 9.
+       01  K1-E PIC X.
+       01  K2-E PIC X.
+       01  K3-E PIC X.
+       01  K4-E PIC X.
+       01  K5-E PIC X.
+       01  K6-E PIC X.
+       01  K7-E PIC X.
        COMMUNICATION SECTION.
        CD  CDOUT FOR OUTPUT
            DESTINATION COUNT IS DC
@@ -89,7 +96,15 @@
            MOVE FUNCTION LENGTH(G1) TO K5
            MOVE FUNCTION LENGTH(NN1) TO K6
            MOVE FUNCTION LENGTH(SS OF SGW) TO K7
-           DISPLAY "LEN " K1 " " K2 " " K3 " " K4 " " K5 " " K6 " " K7
+           MOVE K1 TO K1-E
+           MOVE K2 TO K2-E
+           MOVE K3 TO K3-E
+           MOVE K4 TO K4-E
+           MOVE K5 TO K5-E
+           MOVE K6 TO K6-E
+           MOVE K7 TO K7-E
+           DISPLAY "LEN " K1-E " " K2-E " " K3-E " " K4-E " " K5-E " "
+               K6-E " " K7-E
            DISPLAY "L1-REST [" CDREC(2:2) "][" LP(2:2) "]"
            IF CDREC(1:1) NOT = LP(1:1)
               DISPLAY "L1-SIGNPOS DIFFER"

@@ -4,7 +4,6 @@
       *>    2002-GR-7.1.3.3-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> WITH DEBUGGING MODE: every D line is compiled, so no leg
       *> depends on where replaced text is placed (§2002:H.2 "The
@@ -30,7 +29,7 @@
        PROGRAM-ID. G2RPL07.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. COMPUTER-1 WITH DEBUGGING MODE.
+       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 XX-VAL PIC X(3) VALUE "NEW".

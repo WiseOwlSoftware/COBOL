@@ -6,6 +6,10 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> SR13 of §2002:13.16.33.2 (LINE) and of §2002:13.16.14.2
+      *> (COLUMN) forbid PLUS on the first elementary item of a
+      *> screen record, so an item with an absolute LINE and COLUMN
+      *> comes first.
       *> §2002:13.16.36.2 SR11 (OCCURS clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
@@ -20,6 +24,7 @@
              10 WCELL OCCURS 3 TIMES PIC X(2).
        SCREEN SECTION.
        01 SCR.
+          05 LINE 1 COLUMN 1 VALUE "H".
           05 SROW OCCURS 2 TIMES LINE PLUS 1.
              10 SCELL OCCURS 3 TIMES COLUMN PLUS 2
                 PIC X(2) FROM WCELL.

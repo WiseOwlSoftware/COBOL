@@ -3,6 +3,6 @@
  "rule-digest": "e7e448016be8",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.Table.cs#CobolCharacterRepertoire.C2002Letters",
- "test-ref": "conformance:cases/C.2@2002-Rules/2002-GR-C_2_1-T1_24-2",
- "notes": "§2014:B.3.1 Table 1 Hangul AC00-D7A3 (same range as 2002). Arms: first code point U+AC00 and last U+D7A3 usable in user-defined words (2002-GR-C_2_1-T1_24-2 prints 0 then 1; a dropped end fails to compile)."
+ "test-ref": "conformance:wiseowl/cases/C.2@2002-Rules/2002-GR-C_2_1-T1_24-2",
+ "notes": "§2014:B.3.1 Table 1 Hangul AC00-D7A3 (same range as 2002). Arms: first code point U+AC00 and last U+D7A3 usable in user-defined words (2002-GR-C_2_1-T1_24-2 prints 0 then 1; a dropped end fails to compile). retired-witness: conformance:cases/C.2@2002-Rules/2002-GR-C_2_1-T1_24-2 (the test moved to the wiseowl tree, as its result is the implementor's)"
 }

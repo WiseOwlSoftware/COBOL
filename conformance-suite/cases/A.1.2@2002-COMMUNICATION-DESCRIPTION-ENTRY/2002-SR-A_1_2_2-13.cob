@@ -5,19 +5,13 @@
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
-      *> §2002:A.1.2.2 SR13 (Communication description entry). An output
-      *> test: the program must translate and run at 2002 and DISPLAY
-      *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from written and run by the review pass of the
-      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test IMPLEMENTOR: SR13 is in the output-CD rules (SR7-SR13),
-      *> where data-name-1 is DESTINATION COUNT; the test sets the input
-      *> CD's SYMBOLIC QUEUE instead; what the text leaves to the
-      *> implementor, which this test does not show: The CD entry
-      *> belongs to the communication facility of Annex A, an optional
-      *> element an implementation may omit. Whether a CD compiles at
-      *> all is left open, so only acceptance and the stored value can
-      *> be shown; by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:A.1.2.2 SR13: "There is no restriction on the value of
+      *> the data item referenced by data-name-1." Data-name-1 is the
+      *> item of the DESTINATION COUNT clause. The table has 2
+      *> destinations, and the item is given 9999: the program is
+      *> accepted and the item keeps the value. A compiler or a run
+      *> time that refuses or changes a value outside 1 to 2 prints
+      *> another line. No SEND is executed with the value.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CDTEST.
        DATA DIVISION.

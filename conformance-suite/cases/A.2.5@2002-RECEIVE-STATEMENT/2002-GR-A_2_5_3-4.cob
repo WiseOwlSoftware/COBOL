@@ -1,55 +1,67 @@
-      *>--- conformance-case
-      *> id: 2002-GR-A_2_5_3-4
-      *> rules: [2002-GR-A.2.5.3-4]
-      *> accept: [2002]
-      *> requires: [communication-facility-removed-2014]
-      *> source-format: fixed
-      *>---
-      *> §2002:A.2.5.3 GR4 (RECEIVE statement). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: GR4: when data is available, NO DATA is ignored
-      *> and control goes to imperative-statement-2, then to the end of
-      *> RECEIVE; GR5a: no data runs imperative-statement-1; what the
-      *> text leaves to the implementor, which this test does not show:
-      *> GR5: 'The conditions under which data is not made available are
-      *> defined by the implementor.' Which branch runs is open. The
-      *> Annex A communication facility is optional. The test also
-      *> DISPLAYs unedited numeric WS-CNT (WiseOwl COBOL's
-      *> determination: docs/CONFORMANCE.md row 2002-DOC-B.1-113); by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. RCVTEST.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 WS-MSG            PIC X(80) VALUE SPACES.
-       01 WS-FLAG           PIC X VALUE "N".
-       COMMUNICATION SECTION.
-       CD CD-IN FOR INPUT.
-       01 CD-IN-REC.
-          05 CD-QUEUE       PIC X(12).
-          05 CD-SUBQ1       PIC X(12).
-          05 CD-SUBQ2       PIC X(12).
-          05 CD-SUBQ3       PIC X(12).
-          05 CD-MSG-DATE    PIC 9(6).
-          05 CD-MSG-TIME    PIC 9(8).
-          05 CD-SOURCE      PIC X(12).
-          05 CD-TEXT-LEN    PIC 9(4).
-          05 CD-END-KEY     PIC X.
-          05 CD-STATUS-KEY  PIC XX.
-          05 CD-MSG-COUNT   PIC 9(6).
-       PROCEDURE DIVISION.
-       MAIN-PARA.
-           MOVE SPACES TO CD-IN-REC
-           MOVE "INQUEUE" TO CD-QUEUE
-           RECEIVE CD-IN MESSAGE INTO WS-MSG
-               NO DATA
-                   MOVE "Y" TO WS-FLAG
-               WITH DATA
-                   MOVE "Y" TO WS-FLAG
-           END-RECEIVE
-           DISPLAY "FLAG " WS-FLAG
-           DISPLAY "AFTER RECEIVE"
-           STOP RUN.
+*>--- conformance-case
+*> id: 2002-GR-A_2_5_3-4
+*> rules: [2002-GR-A.2.5.3-4, 2002-GR-A.2.5.3-5]
+*> accept: [2002]
+*> requires: [communication-facility-removed-2014]
+*> source-format: free
+*>---
+*> §2002:A.2.5.3 GR4: "the NO DATA phrase, if specified, is ignored and control is transferred to the end of the RECEIVE
+*> statement or, if the WITH DATA phrase is specified, to imperative-statement-2" §2002:A.2.5.3 GR5: "the RECEIVE
+*> operation is terminated with the indication that action is complete and control is transferred to
+*> imperative-statement-1" Whether there is data depends on the message control system, but the control does not:
+*> exactly one of the two phrases is executed, once, and then control goes to the end of the RECEIVE statement, or where
+*> the GO TO of the phrase says. With status 20, a queue that is unknown, control goes as if data had been made
+*> available (GR5c), to the WITH DATA phrase. A compiler that executes both phrases or none, or a run time that waits
+*> although NO DATA is written, prints other lines or does not end.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. ONEBRNCH.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  BUF PIC X(5).
+01  TRACE-LINE PIC X(8) VALUE SPACES.
+COMMUNICATION SECTION.
+CD  ICD FOR INPUT
+    SYMBOLIC QUEUE IS I-Q
+    SYMBOLIC SUB-QUEUE-1 IS I-Q1
+    SYMBOLIC SUB-QUEUE-2 IS I-Q2
+    SYMBOLIC SUB-QUEUE-3 IS I-Q3
+    MESSAGE DATE IS I-DATE
+    MESSAGE TIME IS I-TIME
+    SYMBOLIC SOURCE IS I-SRC
+    TEXT LENGTH IS I-LEN
+    END KEY IS I-END
+    STATUS KEY IS I-STAT
+    MESSAGE COUNT IS I-CNT.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    MOVE SPACES TO I-Q1 I-Q2 I-Q3
+    MOVE "Q1" TO I-Q
+    MOVE "S1" TO I-SRC
+    MOVE "ZZ" TO I-STAT
+    RECEIVE ICD MESSAGE INTO BUF
+        NO DATA MOVE "N" TO TRACE-LINE (1:1)
+        WITH DATA MOVE "D" TO TRACE-LINE (2:1)
+    END-RECEIVE
+    IF TRACE-LINE = "N" OR " D"
+        DISPLAY "ONE BRANCH"
+    ELSE
+        DISPLAY "BRANCHES [" TRACE-LINE "]"
+    END-IF
+    IF I-STAT = "20" AND TRACE-LINE NOT = " D"
+        DISPLAY "UNKNOWN QUEUE TAKES NO DATA"
+    ELSE
+        DISPLAY "STATUS AND BRANCH AGREE"
+    END-IF
+    MOVE SPACES TO TRACE-LINE
+    RECEIVE ICD MESSAGE INTO BUF
+        NO DATA GO TO NO-DATA-PARA
+        WITH DATA GO TO DATA-PARA
+    END-RECEIVE
+    DISPLAY "NEITHER GO TO RAN"
+    STOP RUN.
+NO-DATA-PARA.
+    DISPLAY "GO TO OF ONE BRANCH"
+    STOP RUN.
+DATA-PARA.
+    DISPLAY "GO TO OF ONE BRANCH"
+    STOP RUN.

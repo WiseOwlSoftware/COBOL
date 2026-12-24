@@ -4,20 +4,17 @@
       *> accept: [2002]
       *> source-format: fixed
       *>---
-      *> §2002:15.62.2 AR4 (RANDOM function). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: 15.62.2 AR4: first reference without argument-1,
-      *> seed defined by implementor; 15.62.3 RV1: returned value is >=
-      *> zero and < one; what the text leaves to the implementor, which
-      *> this test does not show: "the seed value is defined by the
-      *> implementor" leaves open which sequence, and so which values,
-      *> an argumentless first reference yields; only acceptance of the
-      *> form and the RV1 range are portable. FLOAT-LONG is
-      *> processor-dependent (B.3 item 5); by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:15.62.2 AR4: "If the first reference to this function in
+      *> the run unit does not specify argument-1, the seed value is
+      *> defined by the implementor." The first reference to the
+      *> function in the run unit has no argument. Which value it
+      *> returns is the implementor's. §2002:15.62.3 RV1: "The returned
+      *> value is greater than or equal to zero and less than one",
+      *> which holds for it and for the reference after it.
+      *> A compiler that refuses a first reference without an argument,
+      *> or that has no seed for it and fails, does not display the two
+      *> lines. One that returns a value outside the range displays OUT
+      *> OF RANGE.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RNDTST.
        DATA DIVISION.

@@ -1,9 +1,8 @@
 *>--- conformance-case
 *> id: pb5612_merge_using_open_fatal_2002
-*> rules: [2002-GR-14.8.23.3-7]
+*> rules: [2002-GR-14.8.23.3-7, 2002-GR-14.5.12.1.5-T14.108]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB5612 (VCR row 7.133). §2002:14.8.23.3 GR7 (cite.py --check): "shall not be in the open mode, otherwise the EC-SORT-MERGE-FILE-OPEN exception condition is set to exist and the execution of the MERGE statement terminates".
 *> Here the MERGE names MI1, a USING file, while the program holds it open. EC-SORT-MERGE-FILE-OPEN is Fatal (Table 14) and
@@ -16,6 +15,11 @@
 IDENTIFICATION DIVISION.
 PROGRAM-ID. PB5612MU2.
 ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
 INPUT-OUTPUT SECTION.
 FILE-CONTROL.
     SELECT SW ASSIGN TO "pb5612_merge_using_open_fatal_2002-w.srt".

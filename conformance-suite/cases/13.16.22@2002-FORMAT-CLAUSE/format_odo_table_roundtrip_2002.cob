@@ -6,7 +6,6 @@
 *> constructs: [format-clause-2002]
 *> requires: [A.3-23, A.4.8]
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO/IEC 1989:2002 13.16.22 FORMAT clause over a record description entry that holds a variable-occurrence table (13.16.36 OCCURS, Format 2).
 *> GR3: "Elementary data description entries of the selected record description entry are used to determine the data items to be formatted."
@@ -39,6 +38,7 @@ FD F RECORD IS VARYING IN SIZE FROM 1 TO 100 CHARACTERS DEPENDING ON WS-SIZE
         10 E-PRICE PIC S9(3)V99 PACKED-DECIMAL.
         10 E-CODE PIC 9(2).
 WORKING-STORAGE SECTION.
+01  R-X PIC X.
 01 WS-NAMES PIC X(8) VALUE "AABBCCDD".
 01 WS-TAGS PIC X(9) VALUE "ONETWOTHR".
 01 WS-COUNTS.
@@ -82,9 +82,11 @@ MAIN.
             END-IF
         END-PERFORM
         IF WS-BAD = 0
-            DISPLAY "RECORD " R " RESTORED"
+            MOVE R TO R-X
+            DISPLAY "RECORD " R-X " RESTORED"
         ELSE
-            DISPLAY "RECORD " R " WRONG"
+            MOVE R TO R-X
+            DISPLAY "RECORD " R-X " WRONG"
         END-IF
     END-PERFORM.
     CLOSE F.
