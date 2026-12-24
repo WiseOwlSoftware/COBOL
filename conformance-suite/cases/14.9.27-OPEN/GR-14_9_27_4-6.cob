@@ -5,6 +5,8 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> Fails if SORT needs the files opened, or does not write the
+      *> sorted records.
       *> §2023:14.9.27.4 GR6 (OPEN statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
@@ -13,7 +15,12 @@
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. OPENRULE.
-000300 ENVIRONMENT DIVISION.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
 000400 INPUT-OUTPUT SECTION.
 000500 FILE-CONTROL.
 000600     SELECT INFILE ASSIGN TO "OPENIN.DAT"

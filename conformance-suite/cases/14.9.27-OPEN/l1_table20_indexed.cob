@@ -5,9 +5,12 @@
       *>    2014-GR-14.9.37.3-1]
       *> accept: {from: 2002}
       *> portable: unverified
-      *> requires: [A.3-31, A.3-32, A.3-34, A.3-35]
+      *> requires: [A.3-31, A.3-32, A.3-34, A.3-35,
+      *>    A.4.12]
       *> source-format: fixed
       *>---
+      *> Fails if one statement is accepted or refused in an open
+      *> mode against its cell of Table 20.
       *> ISO §2023:14.9.27.4 GR8 — "In Table 20, Permissible I-O statements
       *> by access mode and open mode, 'X' at an intersection indicates
       *> that the specified statement, used in the access mode given
@@ -69,6 +72,14 @@
        01 ST-R PIC XX.
        01 ST-V PIC XX.
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       IO-USE SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON
+               XS XR XV.
+       IO-USE-P.
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       IO-MAIN SECTION.
        MAIN.
       *> ================= INDEXED organization, ACCESS SEQUENTIAL
            OPEN OUTPUT XS
