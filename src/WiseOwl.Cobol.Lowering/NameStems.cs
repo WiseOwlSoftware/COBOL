@@ -83,6 +83,9 @@ internal static class NameStems
     public static readonly NameStem IoResult = new("__ior", NameSequence.Exception);
     public static readonly NameStem IoRan = new("__ran", NameSequence.Exception);
     public static readonly NameStem IoItem8 = new("__item8_", NameSequence.Exception);
+    /// <summary>The EC-I-O names in force for an input-output statement whose checking turns on the file's open mode, and those of them with LOCATION.</summary>
+    public static readonly NameStem IoChecked = new("__chk", NameSequence.Exception);
+    public static readonly NameStem IoLocated = new("__chl", NameSequence.Exception);
     public static readonly NameStem TransactionRefused = new("__refused", NameSequence.Exception);
     public static readonly NameStem ValidateIndicator = new("__vi", NameSequence.Exception, Indices: 1);
     public static readonly NameStem ValidateTarget = new("__vt", NameSequence.Exception, Indices: 1);

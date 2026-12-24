@@ -2363,3 +2363,4 @@ WiseOwl.Cobol.Runtime.ModuleStack.PushMethod(string! name, string! className, in
 WiseOwl.Cobol.Runtime.UniversalInvocation
 static WiseOwl.Cobol.Runtime.UniversalInvocation.Binds(WiseOwl.Cobol.Runtime.CobolObject! receiver, string! what, bool enabledInMethod, WiseOwl.Cobol.Runtime.CobolInvokeArg![]! args, WiseOwl.Cobol.Runtime.CobolInvokeArg? returning, WiseOwl.Cobol.Runtime.ActivationDescription![]! formals, WiseOwl.Cobol.Runtime.ActivationDescription? returned) -> bool
 static WiseOwl.Cobol.Runtime.UniversalInvocation.MatchesNone(bool enabledInMethod, string! detail) -> void
+static WiseOwl.Cobol.Runtime.IO.CobolFile.CheckedInModes(string! name, int modes, int mask) -> int

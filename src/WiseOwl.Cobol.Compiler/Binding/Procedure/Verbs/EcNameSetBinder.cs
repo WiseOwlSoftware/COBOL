@@ -76,17 +76,19 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
         // ⛔ THE NAME THE EDITION'S TEXT RAISES: a table names a condition by its 2014/2023 spelling; at 2002 the
         // function's locate miss and the omitted-argument reference are EC-PROGRAM-NOT-FOUND and EC-PROGRAM-ARG-OMITTED
         // (ExceptionNameRule.NameInEdition), which is what a 2002 program can write in a TURN directive or a USE statement.
-        var enabled = StatementRaiseDeclarations.DeclaredRaisableNames(bound, scope)
+        var declared = StatementRaiseDeclarations.DeclaredRaisableNames(bound, scope)
             .Select(d => (Ec: ExceptionNameRule.NameInEdition(d.Ec, scope.EditionYear), d.File))
-            .Where(d => ctx.EcState.Turn.Enabled(d.Ec, d.File, line))
             .Distinct()   // a sequence's steps can re-contribute a family (two hoisted activations ⇒ ProgramNames twice)
             .ToList();
+        var enabled = declared.Where(d => ctx.EcState.Turn.Enabled(d.Ec, d.File, line)).ToList();
+        // What an open mode of a WHEN phrase enables is known when the condition is detected (§2023:14.9.28.4 GR14): the names travel with their modes.
+        var inModes = declared.Select(d => (d.Ec, d.File, Modes: ctx.EcState.Turn.EnabledInModes(d.Ec, d.File, line))).Where(d => d.Modes.Modes != 0).ToList();
 
-        if (enabled.Count == 0 && !activationEnds) return bound;
-        if (enabled.Count > 0) ctx.EcState.Checked = true;
+        if (enabled.Count == 0 && inModes.Count == 0 && !activationEnds) return bound;
+        if (enabled.Count > 0 || inModes.Count > 0) ctx.EcState.Checked = true;
         // The names an after-verb hook raises: the EC-I-O family, of a file or of the run unit's files together (COMMIT, ROLLBACK), and what
         // else a statement pairs with its file (StatementRaiseDeclarations.KeySequenceRaise).
-        if (enabled.Any(e => e.File is not null || e.Ec.StartsWith("EC-I-O", StringComparison.Ordinal))) ctx.EcState.IoChecked = true;
+        if (inModes.Count > 0 || enabled.Any(e => e.File is not null || e.Ec.StartsWith("EC-I-O", StringComparison.Ordinal))) ctx.EcState.IoChecked = true;
         // §2023:15.32.3 RV3: the recorded name comes from Table 12's 'Statement name' column, resolved from the
         // statement KIND (the parse rule) — the first TOKEN gave GO where Table 12 requires GO TO, and no token
         // can repair it because TO is an optional word (`GO PARA.` never spells one). kb/Work R04.
@@ -99,6 +101,7 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
             Table12StatementNames.NameOf(s), EcLocation(line))
         {
             Identification = identification,
+            EnabledInModes = inModes,
         };
         // ⛔ THE WRAPPER DISTRIBUTES OVER AN IMPLICIT-STATEMENT SERIES, IT DOES NOT ENCLOSE IT. A multi-operand
         // CLOSE / FREE / INITIALIZE / INITIATE / OPEN / TERMINATE / VALIDATE *is* a separate statement per operand
