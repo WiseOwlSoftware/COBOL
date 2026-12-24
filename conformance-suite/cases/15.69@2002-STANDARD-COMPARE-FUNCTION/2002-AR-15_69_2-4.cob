@@ -21,6 +21,9 @@
            PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
        SPECIAL-NAMES.
            ALPHABET ISO-SEQ IS STANDARD-1.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 X-B PIC X VALUE "B".
        PROCEDURE DIVISION.
        MAIN-P.
            IF FUNCTION STANDARD-COMPARE ("a" "B") = "<"
@@ -38,7 +41,7 @@
            ELSE
                DISPLAY "C AFTER B WRONG"
            END-IF
-           IF "B" < "a"
+           IF X-B < "a"
                DISPLAY "COLLATING SEQUENCE OK"
            ELSE
                DISPLAY "COLLATING SEQUENCE WRONG"
