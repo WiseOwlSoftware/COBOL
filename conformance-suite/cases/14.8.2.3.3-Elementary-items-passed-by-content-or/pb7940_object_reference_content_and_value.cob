@@ -8,6 +8,8 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> Fails if a sender that SET would accept is refused, or the
+      *> callee does not receive its reference.
       *> kb/Work PB7940. An object reference passed BY CONTENT or BY
       *> VALUE conforms to its formal parameter when a SET statement
       *> with the argument as the sending operand and the formal
@@ -91,9 +93,13 @@
            MOVE "DERI" TO R.
        END METHOD NAME-IT.
        METHOD-ID. SEND-SELF.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01 W-N PIC X(4).
        PROCEDURE DIVISION.
        P.
-           DISPLAY "SELF " FUNCTION PB7940F(SELF).
+           MOVE FUNCTION PB7940F(SELF) TO W-N
+           DISPLAY "SELF " W-N.
        END METHOD SEND-SELF.
        END OBJECT.
        END CLASS PB7940D.
@@ -111,22 +117,23 @@
        01 I USAGE OBJECT REFERENCE PB7940I.
        01 U USAGE OBJECT REFERENCE.
        01 X PIC X VALUE "X".
+       01 X-N PIC X(4).
        01 PT USAGE POINTER.
        01 TT TYPEDEF STRONG.
           05 TD USAGE OBJECT REFERENCE PB7940D OCCURS 2.
        01 T TYPE TT.
        PROCEDURE DIVISION.
        M-P.
-           DISPLAY FUNCTION PB7940F(D)
+           MOVE FUNCTION PB7940F(D) TO X-N DISPLAY X-N
            CALL "PB7940S1" AS NESTED USING BY CONTENT D
            CALL "PB7940S2" AS NESTED USING BY VALUE D
            INVOKE PB7940D "NEW" RETURNING D
            INVOKE PB7940B "NEW" RETURNING B
            INVOKE PB7940D "NEW" RETURNING TD(2)
            SET I TO D SET U TO D
-           DISPLAY FUNCTION PB7940F(D)
-           DISPLAY FUNCTION PB7940F(B)
-           DISPLAY FUNCTION PB7940F(TD(2))
+           MOVE FUNCTION PB7940F(D) TO X-N DISPLAY X-N
+           MOVE FUNCTION PB7940F(B) TO X-N DISPLAY X-N
+           MOVE FUNCTION PB7940F(TD(2)) TO X-N DISPLAY X-N
            CALL "PB7940S1" AS NESTED USING BY CONTENT D
            CALL "PB7940S1" AS NESTED USING BY CONTENT TD(2)
            CALL "PB7940S2" AS NESTED USING BY VALUE D
