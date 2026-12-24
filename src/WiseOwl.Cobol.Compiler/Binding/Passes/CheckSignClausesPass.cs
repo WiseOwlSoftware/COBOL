@@ -57,9 +57,13 @@ internal sealed class CheckSignClausesPass : IBindPass
             else if (item.IsGroup && item.Writes(DataClauseKind.Sign))
                 GateGroupSignSubordinates(binder, item);
         }
-        foreach (var item in defective) item.OwnSign = null;
+        foreach (var item in defective)
+        {
+            item.OwnSign = null;
+            item.DescriptionRefused |= !item.IsGroup;   // the clause and the PICTURE or usage contradict each other
+        }
 
-        string? Defect(DataItem item) => !HoldsWrittenSign(item) ? null
+        string? Defect(DataItem item) => !HoldsWrittenSign(item) || item is { IsGroup: false, IsUndescribed: true } ? null
             : item.IsGroup ? SignClauseGroupDefect(ItemCategory.GroupKindsOf(item), binder.Edition.Edition)
             : ClauseSubjectRules.SignClauseElementaryDefect(item.Pic, item.PictureText, "data description entry", binder.Edition.Edition,
                 reportGroup: false);

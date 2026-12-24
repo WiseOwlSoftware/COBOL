@@ -298,6 +298,7 @@ public sealed partial class FileControlBinder
             // adds later would then be screened by a rule that does not mention it.
             if (file.IsSequential && file.AccessMode is FileAccessMode.Random or FileAccessMode.Dynamic)
             {
+                file.KindUndecided = true;   // the clause belongs to another organization's entry
                 using var acc2 = Edition.At(accessAt);   // the ACCESS MODE clause itself (null ⇒ the entry cursor)
                 Edition.Error(DiagnosticCatalog.AccessModeNotSequentialOnSequentialFile,
                     $"file '{name}': ACCESS MODE IS {file.AccessMode.ToString().ToUpperInvariant()} may not be "

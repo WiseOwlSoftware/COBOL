@@ -24,6 +24,32 @@ public sealed class DataItem
     /// rule about the description the entry lacks, is asked of it (kb/Work PB9120).</summary>
     public bool LevelRefused { get; init; }
 
+    /// <summary>A rule refused a description its clauses, or its place in the record, contradict: a PICTURE beside a usage that has none, a PICTURE
+    /// and subordinate entries, a SIGN or JUSTIFIED clause its PICTURE has no use for. Which of the two the program meant is not known, so the
+    /// item is described as little as one whose PICTURE was refused (<see cref="IsUndescribed"/>; kb/Work PB9201).</summary>
+    public bool DescriptionRefused { get; set; }
+
+    /// <summary>⛔ THE ONE "does anything say what this item is?" question a reference and a clause that names the item ask: its description was refused, and
+    /// the report at the entry is the one diagnostic of everything that follows from it (docs/rearchitecture/DESIGN-data-model.md §2.7).</summary>
+    public bool IsUndescribed => DescriptionRefused || Pic is { IsPlaceholder: true };
+
+    /// <summary>The OCCURS clause of this entry was refused, by its placement (§2023:13.18.38.3 SR1) or because its number of occurrences is none,
+    /// so the item is bound as no table, and whether it is one is not known (<see cref="OccurrencesUndecidedBy"/>).</summary>
+    public bool OccursRefused { get; set; }
+
+    /// <summary>The refused entry, this one or one it is subordinate to, that leaves open how many subscripts a reference to this item has: an entry with
+    /// a refused OCCURS clause, or an elementary entry whose refused level-number leaves open which group it belongs to. Null when the
+    /// number is known. A rule about the subscripts of a reference asks this before it finds the reference wrong (kb/Work PB9201).</summary>
+    public DataItem? OccurrencesUndecidedBy
+    {
+        get
+        {
+            for (DataItem? x = this; x is not null; x = x.Parent)
+                if (x.OccursRefused || x is { LevelRefused: true, Pic: not null }) return x;
+            return null;
+        }
+    }
+
     /// <summary>
     /// A globally-unique id assigned at bind time. It backs the collision-free names for an item's
     /// <c>record struct</c> type (<see cref="StructName"/>) and its numeric profile field (<see cref="ProfileName"/>)
@@ -605,6 +631,13 @@ public sealed class DataItem
         _occurs = occurs;
         _occursSpec = spec;
         TableBoundsPending = false;
+    }
+
+    /// <summary>The OCCURS clause <see cref="DeferTableBounds"/> left pending was refused (<see cref="OccursRefused"/>).</summary>
+    public void RefuseTable()
+    {
+        BindTableBounds(null, null);
+        OccursRefused = true;
     }
 
     /// <summary>True for a Format-4 DYNAMIC-capacity table (ISO §2023:13.18.38, data-model D9): capacity varies at run
@@ -1510,7 +1543,7 @@ public sealed class DataItem
     /// refusal at the entry is the one diagnostic (kb/Work PB7383).</summary>
     internal static bool HasRefusedDescription(DataItem item)
     {
-        if (item.Pic is { IsRecovery: true }) return true;
+        if (item.DescriptionRefused || item.Pic is { IsRecovery: true }) return true;
         if (item.Renames is not null) return SubordinatesOf(item).Any(static i => i.Pic is { IsRecovery: true });   // a RENAMES entry's items are the renamed ones
         foreach (var c in item.Children)
             if (HasRefusedDescription(c)) return true;

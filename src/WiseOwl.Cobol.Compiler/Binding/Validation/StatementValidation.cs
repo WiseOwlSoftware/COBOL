@@ -278,6 +278,7 @@ internal sealed class StatementValidation(DataBinder data)
         if (file is not null)
         {
             data.State.ResolvedOperands.RecordFile(written, file);   // the file this operand names
+            if (data.Edition.NoteCauseReportedAtEntry(file)) return false;   // reported where the file is described
             return (admitsReportFile || ScreenReportFileReference(file, verb, statementRule))
                 && ScreenImplicitLinkageFileOperands(file, verb, written);
         }
@@ -754,6 +755,8 @@ internal sealed class StatementValidation(DataBinder data)
                     y2014: "Condition-name-1 shall be associated with a conditional variable") + "\" (" + SetConditionRule(data.Edition.Edition) + "), "
                 + "so this operand is not admitted in Format 4. Set the switch through Format 3 — "
                 + "SET <mnemonic-name> TO ON or OFF (SR5).");
+        else if (data.Edition.NoteCauseReportedAtEntry(data.UnplacedEntryNamed(name)))
+            return false;   // the entry may be the condition-name entry the statement needs: its level-number was refused
         else if (name is not null && WrongCategoryOf(name, qualifiers, declared, isProcedureName) is { } category)
             // ⛔ THE NAME IDENTIFIES A RESOURCE, AND IT IS NOT ONE THIS FORMAT TAKES. §1985:IV.4.3.8 asks that a reference
             // identify a resource (COBOL1639's rule); this one does, so "identifies no resource" would be false and would send the user to
@@ -998,7 +1001,11 @@ internal sealed class StatementValidation(DataBinder data)
                     + "alone; to send part of a record, use the FROM phrase or a MOVE.");
                 return false;
             }
-        if (data.Symbols.Files.FileWhoseRecordIs(record.Item) is { } owner) { file = Recorded(owner); return true; }
+        if (data.Symbols.Files.FileWhoseRecordIs(record.Item) is { } owner) 
+        {
+            file = Recorded(owner);
+            return !data.Edition.NoteCauseReportedAtEntry(owner);   // (reported where the file is described)
+        }
         if (data.State.Inherited.ContainerLocalFiles.FirstOrDefault(f => f.HoldsRecord(record.Item)) is { } hiddenFile)
         {
             // The containing-program rule begins at 2002 (§2002:13.16.25.2 SR3). COBOL-85 has none: a global name "may be
@@ -1151,6 +1158,7 @@ internal sealed class StatementValidation(DataBinder data)
         // SR2, first sentence — the OCCURS clause and its INDEXED phrase. Reported FIRST and alone: SR2's second
         // sentence and SR3 are both about "the level for which the SEARCH is applicable", which a non-table has
         // not got, so screening them against one would name a level that does not exist.
+        if (!table.IsTable && data.Edition.NoteCauseReportedAtEntry(table.OccurrencesUndecidedBy)) return null;
         if (!table.IsTable)
         {
             Identifier1(verb, written, $"'{table.DisplayName}' is not a table — {SearchOccursQuote} "
