@@ -58,6 +58,7 @@ internal sealed class SiblingModuleProbe(ProgramCatalog catalog)
             return ProbeFailed(name, wantFunction, $"'{hit.Path}' and '{other}' are different assemblies that both carry the {kindWord} {name}");
         if (Repository.RepositoryCompatibility.Skew(hit.SchemaVersion, hit.RuntimeVersion, hit.CallAbi) is { } skew)
             return ProbeFailed(name, wantFunction, $"'{hit.Path}': {skew}");
+        if (ModuleStandIns.LateReason(hit.AssemblyName) is { } late) return ProbeFailed(name, wantFunction, $"'{hit.Path}': {late}");
         try
         {
             var asm = System.Runtime.Loader.AssemblyLoadContext.Default.LoadFromAssemblyPath(hit.Path);

@@ -64,9 +64,14 @@ arguments another way is refused at run time with a message that names the assem
 a function reference activates a unit in it, and, for an assembly your program takes a class or an interface from,
 before the program's first statement. Recompile the assembly.
 
+The run unit's assemblies are found in the application directory, and that is the same directory for every form of application: one
+started with `dotnet CALLER.dll`, a .NET application that references `CALLER.dll`, and a single-file executable. Put the assembly there and both its programs and its
+classes are available. The application need not have been built with it.
+
 A program can run without an assembly it takes a class from. It runs until a statement needs a method or a new object of
 the class, or of a class that inherits from it; that statement raises EC-OO-METHOD, which a USE procedure can handle when checking
-for it is on. With checking off, the run unit ends at the statement with a message that names the assembly. An assembly that is
+for it is on. With checking off, the run unit ends at the statement with a message that names the assembly, and so it does at a
+SET statement that names the class, which has no exception condition for it. An assembly that is
 there but is damaged is reported before the first statement of the program that uses it, or as EC-PROGRAM-NOT-FOUND at the CALL
 of that program.
 

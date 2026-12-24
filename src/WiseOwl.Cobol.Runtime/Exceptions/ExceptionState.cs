@@ -974,9 +974,12 @@ public sealed class ExceptionEngine
     /// <see cref="ArgumentFunctionViolation"/>, <see cref="OoNullViolation"/> and <see cref="OoMethodViolation"/>, and the RAISE of a fatal exception-name whose checking is not enabled
     /// (<see cref="ExceptionState.RaiseNotEnabled"/>). No runtime or emitted site throws a condition-naming exception except
     /// through <see cref="FatalIfEnabled"/> or an always-raised condition.</para></summary>
-    internal static CobolImplementorFatalException UncheckedAbort(string ec, string detail) =>
+    /// <param name="ec">The exception-name.</param>
+    /// <param name="detail">What was violated.</param>
+    /// <param name="where">Where checking is not enabled, when that is not the element's directives alone.</param>
+    internal static CobolImplementorFatalException UncheckedAbort(string ec, string detail, string where = "") =>
         new(
-            $"{detail}; checking for {ec} is not enabled, so no exception condition is raised and the run unit is terminated "
+            $"{detail}; checking for {ec} is not enabled{where}, so no exception condition is raised and the run unit is terminated "
             + "(implementor-defined, ISO §2023:14.6.13.1.1)");
 
     /// <summary>The flag-gated raise of EC-BOUND-REF-MOD alone: it records the condition and throws when checking is
