@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.42.4-3, 2002-GR-14.8.38.3-3]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.42.4 GR3 is the same rule in 2023. Fails if the
       *> phrase is refused, if the run goes on after the statement, or
