@@ -2,7 +2,7 @@
  "rule-id": "AR-15.40.3-2",
  "rule-digest": "0ceb2d4ffd85",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#Classify; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#FormatKindsAdmittedBy",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#Classify; src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatArgument.cs#DateTimeFormatArgument",
  "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar; conformance:cases/15.38.3-Argument-rules/pb11-format-kind-chimera",
  "editions": "2014,2023",
  "notes": "Was NOT-IMPLEMENTED. 15.3.4 pairs BASIC with BASIC and EXTENDED with EXTENDED, so the negative fixture is the chimera 'YYYY-MM-DDThhmmss' - every subfield legal, the whole not a format. That case is why the fix is a recogniser rather than more per-field checks.",

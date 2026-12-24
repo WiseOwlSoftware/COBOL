@@ -20,7 +20,7 @@ internal sealed partial class ConditionRenderer
     {
         var b = K.B;
         var tree = ctx.RequiredTree("the comparison of two dynamic-capacity tables");
-        // the loop's variables and environment are identities of the body it stands in, which its own builder allocates: one of another builder's could be a parameter's
+        // the loop's variables are identities of the body it stands in, which its own builder allocates: one of another builder's could be a parameter's
         var (places, ids) = (tree.Places, tree.Builder);
         string name = LocalNames.Of(n.Var);
         var occurrence = ids.NewLocal(name, OccurrenceNumber);
@@ -33,10 +33,8 @@ internal sealed partial class ConditionRenderer
         Block body = left is null ? Step(n.RightOnly!) : right is null ? Step(n.LeftOnly!)
             : b.Block(b.If(b.Logical(LogicalOp.AndAlso, Has(left), Has(right)), Step(n.Both!), b.Block(b.If(Has(left), Step(n.LeftOnly!), Step(n.RightOnly!)))));
         var next = b.Store(b.LocalAt(occurrence), b.Binary(BinaryOp.Add, b.Load(b.LocalAt(occurrence)), b.Constant(OccurrenceNumber, 1L)));
-        // A step's condition may be evaluated in a lambda of its own (a table in the element, compared by this node again), which reads this loop's
-        // counter: the loop's variables are then captured in its environment (Closures).
         using var family = ids.Family(EmitFamily.Conditions);
-        return K.Evaluated(b.Block(Closures.Convert(ids, [b.For(init.ToImmutable(), within, next, body), b.Return(K.Flag(!n.Orders))])));
+        return K.Evaluated(b.Block(b.For(init.ToImmutable(), within, next, body), b.Return(K.Flag(!n.Orders))));
 
         Local? Capacity(AllCount? count, string suffix)
         {

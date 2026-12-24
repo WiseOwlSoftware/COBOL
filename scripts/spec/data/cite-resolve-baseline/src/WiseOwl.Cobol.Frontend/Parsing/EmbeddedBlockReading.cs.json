@@ -1,8 +1,0 @@
-[
- {
-  "line": 148,
-  "citation": "§2023:8.3.5",
-  "kind": "designator-not-canonical",
-  "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
- }
-]

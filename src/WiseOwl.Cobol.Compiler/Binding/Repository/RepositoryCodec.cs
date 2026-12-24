@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Repository;
 using static WiseOwl.Cobol.Compiler.Binding.Repository.RepositoryVocabulary;
@@ -233,7 +234,7 @@ internal static class RepositoryCodec
             Aligned: d.IsAligned, AlignedAsLevelOne: d.AlignedAsLevelOne, AnyLength: d.IsAnyLength, Based: d.IsBased,
             DynamicLength: d.IsDynamicLength, DynMaxSize: d.DynMaxSize,
             DynStructure: d.DynStructure is { } s ? StructureOf(s) : null,
-            TypeName: d.TypeName, Strong: d.StrongType, External: d.HasExternalClause, IsTypedef: d.IsTypedef,
+            TypeName: d.TypeName, Strong: d.StrongType, External: d.Writes(DataClauseKind.External) || d.IsImportedExternal, IsTypedef: d.IsTypedef,
             TypedefStrong: d.TypedefStrong, IsExternalTypedef: d.IsExternalTypedef, ExternalFromType: d.ExternalFromType,
             TypeDeclaration: d.TypeDeclaration is { } declaration ? TypeDeclarationOf(declaration) : null,
             GroupUsage: Persisted(d.GroupUsage), Pic: d.Pic is { } p ? Pic(d, p) : null,
@@ -438,7 +439,7 @@ internal static class RepositoryCodec
             {
                 Level = r.Level, CobolName = r.Name, ClrName = $"__rd{serial}", Uid = -serial, IsImported = true,
                 IsTypedef = r.IsTypedef, TypedefStrong = r.TypedefStrong, IsExternalTypedef = r.IsExternalTypedef,
-                HasExternalClause = r.External, Occurs = r.Occurs,
+                IsImportedExternal = r.External, Occurs = r.Occurs,
                 OccursSpec = r.Table is { } t ? new OccursSpec
                 {
                     Min = t.Min, Max = t.Max, DependingOperand = t.Depending is { } depending ? new WrittenDataName(depending) : null,

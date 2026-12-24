@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 
@@ -177,8 +178,8 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
                         + $"'{t.Text}' names no data item, index-name or constant-name (subscripting, ISO §2002:8.4.1.2.2)");
                 else if (function is not null)
                 {
-                    if (IntrinsicArgumentRules.ConstantArgumentClause(function, argument, constant.Category, owner.Edition.Edition)
-                        is { } clause)
+                    if (IntrinsicFunctionNames.Named(function) is { } intrinsic
+                        && IntrinsicArgumentRules.ConstantArgumentClause(intrinsic, argument, constant.Category, owner.Edition.Edition) is { } clause)
                         owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}': the argument "
                             + $"constant-name '{t.Text}' is not of a class FUNCTION {function} admits ({clause})");
                     else if (topLevel && constant.Category != PicCategory.Numeric && IntrinsicCatalog.TryGet(function, out var decided)

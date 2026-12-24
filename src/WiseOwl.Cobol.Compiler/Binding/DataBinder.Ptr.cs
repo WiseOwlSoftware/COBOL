@@ -29,7 +29,7 @@ public sealed partial class DataBinder
     /// <item><see cref="CellLifetime.Static"/> — a RECURSIVE unit's static WORKING-STORAGE and a method's WORKING-STORAGE
     /// (<see cref="StorageTierSlice.StaticAddressableCells"/>): one copy, re-seeded IN PLACE by <c>__ResetStatics</c> at a CANCEL, which
     /// ends the old life (<c>StorageCell.Reinitialize</c>).</item>
-    /// <item><see cref="CellLifetime.Activation"/> — LOCAL-STORAGE and non-formal LINKAGE (a program's, a method's):
+    /// <item><see cref="CellLifetime.Activation"/> — LOCAL-STORAGE and non-formal LINKAGE (a program's, a method's) and a compiler temporary of a method's or a clause operand's code:
     /// "persists while that instance of the runtime element is in active state", so the cell ends at the activation's exit
     /// — inside <c>Call</c> for a program, in the method's <c>finally</c> (<c>OoEmitter.ActivationPointerSeeds</c>).</item>
     /// <item><see cref="CellLifetime.Instance"/> — a program's WORKING-STORAGE cell owned by its instance: an INITIAL
@@ -42,7 +42,7 @@ public sealed partial class DataBinder
     private CellLifetime LifetimeOfCell(string cellField, DataItem canonical) =>
         State.StorageTier.StaticAddressableCells.Contains(cellField) ? CellLifetime.Static
         : Oo.MethodScopedRoots.Contains(canonical) || State.Forest.LocalStorageRoots.Contains(canonical)
-          || Linkage.Roots.Contains(canonical) ? CellLifetime.Activation
+          || Linkage.Roots.Contains(canonical) || canonical is { IsCompilerTemp: true, ActivationLocal: not null } ? CellLifetime.Activation
         : CellLifetime.Instance;
 
     /// <summary>Each cell of <see cref="StorageTierSlice.AddressableBackings"/> with its storage duration (<see cref="LifetimeOfCell"/>),
@@ -53,7 +53,7 @@ public sealed partial class DataBinder
     /// <summary>Claim <paramref name="root"/> onto a cell when it is a group whose values ride managed slots (a
     /// strongly-typed group with an object-reference or pointer leaf), which a program activation carries only as a cell
     /// AREA: a program's RETURNING item, claimed by <c>PtrBindBasedAndAddressablesPass</c> with the other cell
-    /// claims, in the data phase. The user-defined function's result temporary is the same claim made LATE, by
+    /// claims, in the data phase. A compiler temporary's is the same claim made LATE, by
     /// <see cref="ClaimTemporarySlotCarriedCell"/>.</summary>
     internal void ClaimSlotCarriedCell(DataItem root, string what)
     {
@@ -61,11 +61,12 @@ public sealed partial class DataBinder
             State.StorageTier.ClaimAddressableCell(cls);
     }
 
-    /// <summary>⛔ THE LATE DOOR OF <see cref="StorageTierSlice"/> (design §8.3 (1)): the same claim for a user-defined
-    /// function's caller-side result temporary (§2023:8.4.3.2.4 GR1 — the receiver of the function's RETURNING delivery), which
-    /// exists only once the function-identifier binds, in the PROCEDURE phase, after the cell claims were made and the static
+    /// <summary>⛔ THE LATE DOOR OF <see cref="StorageTierSlice"/> (design §8.3 (1)): the same claim for a compiler temporary
+    /// (a user-defined function's result, §2023:8.4.3.2.4 GR1; a property reference's; an inline invocation's; a held sending
+    /// value), which exists only once its reference binds, in the PROCEDURE phase, after the cell claims were made and the static
     /// channels routed. The temporary is the procedure binders' own and per-activation, so the claim never reaches a static
-    /// channel; <see cref="StorageTierSlice.ClaimTemporaryCell"/> says so, and <c>UdfBinder</c> is its one caller.</summary>
+    /// channel; <see cref="StorageTierSlice.ClaimTemporaryCell"/> says so, and <see cref="CompilerTemps.Create"/>, the one constructor
+    /// of a temporary, is its one caller.</summary>
     internal void ClaimTemporarySlotCarriedCell(DataItem temp, string what)
     {
         if (SlotCarriedCellClass(temp, what) is { } cls)
@@ -216,15 +217,20 @@ public sealed partial class DataBinder
             (int at, int bit) = (node.ClassOffset, node.ClassBitOffset);
             AssignClassOffsets(node, 0, node.Class!);   // the element's own layout, relative to its element cell
             (node.ClassOffset, node.ClassBitOffset) = (at, bit);   // the table keeps its reservation in its parent scope
-            int inner = 0;
-            foreach (var c in node.StorageChildren)
-                inner = AssignCellComponents(c, inner);
+            AssignMemberComponents(node, 0);
             return next + 1;
         }
-        if (DynSlotWindow.CarriedBySlot(node)) return next + 1;
-        int k = next;
-        foreach (var c in node.StorageChildren)
-            k = RecordLayout.ItemSize(RecordLayout.Plus(k, RecordLayout.Times(AssignCellComponents(c, k) - k, c)));
-        return k;
+        return DynSlotWindow.CarriedBySlot(node) ? next + 1 : AssignMemberComponents(node, next);
+    }
+
+    /// <summary>⛔ THE ONE COUNT OF A SCOPE'S SLOTS: number the components of <paramref name="group"/>'s storage children, or of a
+    /// dynamic-capacity table's element, from ordinal <paramref name="next"/> and return the next free one. A fixed or occurs-depending table
+    /// takes its components times its (maximum) occurrences, so the item after it never shares a slot with an occurrence of it, at whatever
+    /// depth the scope lies.</summary>
+    private static int AssignMemberComponents(DataItem group, int next)
+    {
+        foreach (var c in group.StorageChildren)
+            next = RecordLayout.ItemSize(RecordLayout.Plus(next, RecordLayout.Times(AssignCellComponents(c, next) - next, c)));
+        return next;
     }
 }

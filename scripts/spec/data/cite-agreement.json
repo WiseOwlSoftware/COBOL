@@ -1,0 +1,75 @@
+{"differences": [
+  {"rule": "§2023:4.2.6; §2023:8.8.1.4.1", "edition": 2002, "citations": ["§2014:3.2.5"],
+   "reason": "STANDARD-BINARY began in COBOL-2014: targeting COBOL-2002, the sentence names the edition that introduced it."},
+
+  {"rule": "§2023:5.2.6.2; §2023:14.9.13.2; §2023:14.9.28.2", "edition": 2002, "citations": ["§2002:5.1.5.1; §2002:14.8.12.1"],
+   "reason": "PERFORM's WHEN OTHER phrase is COBOL-2023's; COBOL-2002 prints it in EVALUATE alone."},
+  {"rule": "§2023:5.2.6.2; §2023:14.9.13.2; §2023:14.9.28.2", "edition": 2014, "citations": ["§2014:5.2.5.1; §2014:14.9.12.1"],
+   "reason": "PERFORM's WHEN OTHER phrase is COBOL-2023's; COBOL-2014 prints it in EVALUATE alone."},
+
+  {"rule": "§2023:7.3.25.3 SR3", "edition": 2002, "citations": ["§2002:7.2.19.2 SR3", "§2002:7.2.19.2 SR4"],
+   "reason": "COBOL-2023's one rule replaces two of COBOL-2002's; each site names the one its refusal states."},
+  {"rule": "§2023:7.3.25.3 SR3", "edition": 2014, "citations": ["§2014:7.3.20.2 SR3", "§2014:7.3.20.2 SR4"],
+   "reason": "COBOL-2023's one rule replaces two of COBOL-2014's; each site names the one its refusal states."},
+
+  {"rule": "§2023:8.3.2.1", "edition": 2002, "citations": ["§2002:8.3.1.1", "§2002:8.1.2.1 GR4b", "§2002:8.3.1.1; §2002:8.1.2.1 GR4"],
+   "reason": "COBOL-2023 gathers under 8.3.2.1 rules COBOL-2002 prints in 8.3.1.1 and in 8.1.2.1 GR4."},
+  {"rule": "§2023:8.3.2.1", "edition": 2014, "citations": ["§2014:8.3.1.1", "§2014:8.1.2.1 GR4b", "§2014:8.3.1.1; §2014:8.1.2.1 GR4"],
+   "reason": "COBOL-2023 gathers under 8.3.2.1 rules COBOL-2014 prints in 8.3.1.1 and in 8.1.2.1 GR4."},
+
+  {"rule": "§2023:8.4.2.1", "edition": 2002, "citations": ["§2002:8.4.1", "§2002:8.4.1.1"],
+   "reason": "COBOL-2002 states uniqueness of reference in 8.4.1 and the sentences on global and external names under Qualification, 8.4.1.1."},
+
+  {"rule": "§2023:8.4.2.3.4 GR2", "edition": 2002, "citations": ["§2002:8.4.1.2.3 GR2", ""],
+   "reason": "The one site with no COBOL-2002 citation speaks of a dynamic-capacity table's ceiling, which COBOL-2014 introduced."},
+
+  {"rule": "§2023:8.4.3.2.2", "edition": 2002, "citations": [""],
+   "reason": "The site refuses a function-pointer item as a function name; COBOL-2002 has no function-pointer."},
+
+  {"rule": "§2023:9.3.9", "edition": 2002, "citations": ["§2002:11.2.2 SR7"],
+   "reason": "§2002:11.2.2 SR7 is the rule itself (an inherited method redefined with the same name); §2002:9.3.9 is the general description of inheritance."},
+
+  {"rule": "§2023:12.3.7.3 SR11", "edition": 2002, "citations": ["§2002:12.2.6.2 SR11", "§2002:12.2.6.2 SR11; §2002:8.3.1.2.1.2 SR1", "§2002:8.3.1.2.1.2 SR1", "§2002:8.3.1.2.4.2 SR1"],
+   "reason": "COBOL-2002's SR11 names the symbolic-character figurative constant alone; a zero-length literal is refused there by the literal's own length rule."},
+
+  {"rule": "§2023:13.16.2", "edition": 2002, "citations": ["§2002:13.16.61.2 SR9"],
+   "reason": "One site quotes the condition-name rule, which COBOL-2002 states as a syntax rule of VALUE."},
+  {"rule": "§2023:13.16.2", "edition": 2014, "citations": ["§2014:13.18.63.2 SR10"],
+   "reason": "One site quotes the condition-name rule, which COBOL-2014 states as a syntax rule of VALUE."},
+
+  {"rule": "§2023:13.16.3 SR3", "edition": 2002, "citations": ["§2002:13.14.2 SR3", ""],
+   "reason": "The one site with no COBOL-2002 citation refuses REDEFINES with CONSTANT RECORD, a clause COBOL-2014 introduced."},
+
+  {"rule": "§2023:13.18.22.3 SR3", "edition": 2002, "citations": ["§2002:13.16.20.2 SR3", "§2002:13.16.20.2 SR3; §2002:8.3.1.2.1.2 SR1"],
+   "reason": "COBOL-2002's rule of the AS literal does not exclude a zero-length one; the literal's own length rule does, and the site refusing that literal cites both."},
+
+  {"rule": "§2023:13.18.38.2", "edition": 2002, "citations": [""],
+   "reason": "The sites with no COBOL-2002 citation speak of OCCURS DYNAMIC, a format COBOL-2014 introduced."},
+
+  {"rule": "§2023:13.18.54.3", "edition": 2002, "citations": [""],
+   "reason": "The site's clause is read for the ROUNDED rules of SUM, which COBOL-2014 introduced."},
+
+  {"rule": "§2023:13.18.60.2", "edition": 2002, "citations": [""],
+   "reason": "The site speaks of USAGE FUNCTION-POINTER, which COBOL-2014 introduced."},
+
+  {"rule": "§2023:13.18.63.3 SR2", "edition": 2002, "citations": ["§2002:13.16.61.2 SR2", ""],
+   "reason": "The one site with no COBOL-2002 citation speaks of the FLOAT-BINARY usages, which COBOL-2014 introduced."},
+
+  {"rule": "§2023:13.18.63.3 SR6; §2023:13.18.63.3 SR7", "edition": 2002, "citations": ["§2002:13.16.61.2 SR4", "§2002:13.16.61.2 SR5"],
+   "reason": "COBOL-2002 states the rule by the item's class: SR4 for alphanumeric items, SR5 for national ones."},
+  {"rule": "§2023:13.18.63.3 SR6; §2023:13.18.63.3 SR7", "edition": 2014, "citations": ["§2014:13.18.63.2 SR4", "§2014:13.18.63.2 SR5"],
+   "reason": "COBOL-2014 states the rule by the item's class: SR4 for alphanumeric items, SR5 for national ones."},
+
+  {"rule": "§2023:14.9.1; §2023:14.9.11; §2023:14.9.39", "edition": 2002, "citations": ["§2002:B.3 item 1; §2002:14.8.1; §2002:14.8.10; §2002:14.8.35"],
+   "reason": "Screen handling is item 1 of COBOL-2002's processor-dependent list (B.3); the later editions list it in Annex A."},
+
+  {"rule": "§2023:14.9.22.3 SR3", "edition": 2002, "citations": ["§2002:14.8.21.2 SR3", "§2002:8.3.1.2.1.2 SR1"],
+   "reason": "COBOL-2002's INSPECT rule does not exclude a zero-length literal; the literal's own length rule does."},
+  {"rule": "§2023:14.9.23.3 SR2", "edition": 2002, "citations": ["§2002:14.8.22.2 SR2", "§2002:8.3.1.2.1.2 SR1"],
+   "reason": "COBOL-2002's INVOKE rule does not exclude a zero-length literal; the literal's own length rule does."},
+  {"rule": "§2023:14.9.48.3 SR1", "edition": 2002, "citations": ["§2002:14.8.44.2 SR1", "§2002:8.3.1.2.1.2 SR1"],
+   "reason": "COBOL-2002's UNSTRING rule does not exclude a zero-length literal; the literal's own length rule does."},
+
+  {"rule": "§2023:14.9.23.4 GR7b; §2023:9.3.6", "edition": 2002, "citations": ["§2002:14.8.22.3 GR7b", ""],
+   "reason": "Method resolution by the arguments' descriptions (9.3.6) began in COBOL-2014: COBOL-2002 locates a method by its name, which GR7b states; the one site with no citation is a warning of that resolution."}
+]}

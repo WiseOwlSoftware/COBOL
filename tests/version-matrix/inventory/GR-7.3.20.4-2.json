@@ -2,9 +2,9 @@
  "rule-id": "GR-7.3.20.4-2",
  "rule-digest": "b734fc041f3d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/DirectiveSiteProcessor.cs#Process; src/WiseOwl.Cobol.Frontend/Preprocessor/DirectiveStateStack.cs#Apply",
- "test-ref": "unit:DirectiveStateStackTests.ANamedPopWithNothingStored_Warns_AndPopAllDoesNot; conformance:cases/7.3-Compiler-directives/pb941_push_pop_directive_state",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/DirectiveSiteProcessor.cs#Process; src/WiseOwl.Cobol.Frontend/Preprocessor/DirectiveStateStack.cs#Apply; src/WiseOwl.Cobol.Frontend/Preprocessor/SavedFormats.cs#SavedFormatWalk",
+ "test-ref": "unit:DirectiveStateStackTests.ANamedPopWithNothingStored_Warns_AndPopAllDoesNot; conformance:cases/7.3-Compiler-directives/pb941_push_pop_directive_state; conformance:cases/7.3.20-POP/pb8026-pop-in-library-text-exhausts-the-stack; conformance:cases/7.3.20-POP/pb8340-pop-of-source-in-a-false-path-exhausts-the-stack; unit:SavedFormatFlowTests.APushOrPopOfSourceInAFalsePath_HasOneAnswer; conformance:cases/7.3.20-POP/pb8340-pop-of-source-below-2023; unit:SavedFormatFlowTests.BelowItsEdition_APopIsRefusedAndNoMore",
  "editions": "2023",
- "notes": "kb/Work PB941 (landed): an unsuccessful named POP (nothing saved, or already restored) is the COBOL2297 warning, issued once by DirectiveSiteProcessor over the final text; it restores nothing (golden L4). POP ALL with nothing stored draws no warning (GR2 speaks of directive-name only).",
+ "notes": "kb/Work PB941 (landed): an unsuccessful named POP (nothing saved, or already restored) is the COBOL2297 warning, issued once by DirectiveSiteProcessor over the final text; it restores nothing (golden L4). POP ALL with nothing stored draws no warning (GR2 speaks of directive-name only). || kb/Work PB8026 (landed): the stack is one across COPY statements for the SOURCE FORMAT directive too, whose texts are read one at a time (SavedFormatFlow). || kb/Work PB8340 (landed): a PUSH or POP of SOURCE in the false path of an IF or EVALUATE directive acts (§2023:7.2.1 step 1), and the format stage alone judges a POP SOURCE. || kb/Work PB8340: an edition without the POP directive refuses the line (COBOL0900) and reports no unsuccessful POP.",
  "facility": "construct:pop-directive-2023"
 }

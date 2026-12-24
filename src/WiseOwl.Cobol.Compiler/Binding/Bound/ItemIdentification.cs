@@ -203,18 +203,15 @@ internal static class ItemIdentification
 
     /// <summary>A cell window's own address fragments: the cell path — which, inside a
     /// dynamic-capacity table's element, carries that table's subscript — and the component ordinal, which carries a
-    /// subscript term per enclosing fixed table.
-    /// <para>A <see cref="BitWindow"/>'s offset is not hoisted, because no verb that identifies its operands here can
-    /// receive a USAGE BIT item with a run-time subscript: a BY REFERENCE bit argument's subscripts "consist of only
-    /// fixed-point numeric literals or arithmetic expressions … in which all operands are numeric literals" (ISO
-    /// §2023:14.9.4.3 SR6, COBOL1683; INVOKE's twin is §2023:14.9.23.3 SR12), and INSPECT, STRING and UNSTRING take only
-    /// usage display or national operands (§2023:14.9.22.3 SR1, §2023:14.9.43.3 SR1, §2023:14.9.48.3 SR4). The view's byte <see cref="RedefViewPlace.Offset"/>, which every other coding reads, is
-    /// hoisted above.</para></summary>
+    /// subscript term per enclosing fixed table. A <see cref="BitWindow"/>'s position is hoisted like the byte <see cref="RedefViewPlace.Offset"/>
+    /// every other coding reads: a bit group with a run-time subscript is an operand of MOVE CORRESPONDING, whose pairs all lie in the
+    /// occurrence identified when the statement starts (§2023:14.7.6).</summary>
     private static WindowCoding? FreezeCoding(WindowCoding? coding, IIdentificationHoist hoist) => coding switch
     {
         SlotWindow s => s with { Cell = FreezePath(s.Cell, hoist) },
         DynSlotWindow d => d with { Cell = FreezePath(d.Cell, hoist), Ordinal = Hoist(d.Ordinal, hoist) },
         VarGroupWindow g => g with { Cell = FreezePath(g.Cell, hoist), DynBase = Hoist(g.DynBase, hoist) },
+        BitWindow b => b with { Offset = Hoist(b.Offset, hoist) },
         _ => coding,
     };
 

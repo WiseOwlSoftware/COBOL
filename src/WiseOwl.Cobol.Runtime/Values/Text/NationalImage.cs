@@ -58,17 +58,30 @@ public static class NationalImage
     /// the storage image of one that cannot is decided once, DOC-A.1-33) — never the code unit's truncated low-order
     /// byte, which would turn U+20AC into U+00AC through a national REDEFINES view.</para></summary>
     [GeneratedCodeCallable]
-    public static string ReadWindow(string image, int startByte, int positions)
+    public static string ReadWindow(string? image, int startByte, int positions)
     {
+        if (image is null || startByte < 0) return "";   // no storage (CobolString.Window)
         var chars = new char[positions];
         for (int i = 0; i < positions; i++)
         {
             int hi = startByte + BytesPerNational * i;
-            chars[i] = hi >= 0 && hi + 1 < image.Length
+            chars[i] = hi + 1 < image.Length
                 ? (char)((StorageByte.ImageByte(image[hi]) << 8) | StorageByte.ImageByte(image[hi + 1]))
                 : ' ';
         }
         return new string(chars);
+    }
+
+    /// <summary>⛔ THE CHARACTER POSITIONS A FIXED WINDOW OF A RECORD IMAGE HOLDS: the read a caller that knows an item only as
+    /// bytes at a place (a SORT or MERGE key, the data item an OCCURS DEPENDING ON table of a translated record depends on)
+    /// takes before the item's own profile or comparison sees it. <paramref name="unit"/> is the bytes one character position
+    /// of the item's usage occupies: <see cref="BytesPerNational"/> decodes the UTF-16BE pairs through
+    /// <see cref="ReadWindow"/>, and 1 is the bytes themselves. A window past the end of the image is completed with spaces.</summary>
+    internal static string Characters(string image, int startByte, int byteLength, int unit)
+    {
+        if (unit == BytesPerNational) return ReadWindow(image, startByte, byteLength / unit);
+        int needed = startByte + byteLength;
+        return (image.Length < needed ? image.PadRight(needed) : image).Substring(startByte, byteLength);
     }
 
     /// <summary>The receiving twin of <see cref="ReadWindow"/>: splice <paramref name="value"/>, fitted to
@@ -78,14 +91,14 @@ public static class NationalImage
     /// bytes of another). Fitting happens in POSITIONS, before serialization: padding the BYTES with 0x20 would
     /// manufacture U+2020 national characters instead of national spaces.</summary>
     [GeneratedCodeCallable]
-    public static string WriteWindow(string image, int startByte, int positions, string value)
+    public static string WriteWindow(string? image, int startByte, int positions, string value)
     {
+        if (image is null || startByte < 0) return image ?? "";   // a store into no storage is lost (CobolString.Window)
         var edit = new ImageEdit(image);   // the one copy-on-write edit
         var buf = edit.Buffer;
         for (int i = 0; i < positions; i++)
         {
             int hi = startByte + BytesPerNational * i;
-            if (hi < 0) continue;
             if (hi + 1 >= edit.Length) break;
             Put(buf, hi, i < value.Length ? value[i] : ' ');
         }

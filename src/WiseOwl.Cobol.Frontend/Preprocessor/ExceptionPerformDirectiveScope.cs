@@ -35,17 +35,11 @@ using Core = CobolParserCore;
 public static class ExceptionPerformDirectiveScope
 {
     /// <summary>Every exception-checking PERFORM's implicit PUSH ALL / POP ALL in <paramref name="tree"/>, in
-    /// source order.
-    /// <para><paramref name="tree"/> may be the parser's RECOVERED tree of a text that did not parse: the
-    /// state a POP restores is what misreads the text after it — a handler's <c>&gt;&gt;SOURCE FORMAT</c> left in force
-    /// turns END-PERFORM itself into a syntax error — so such a PERFORM reaches here with no END-PERFORM token.
-    /// <paramref name="locateEndPerform"/> then names the RESULTANT line the phrase is written on, given the construct
-    /// (0 or less: not found, and the PERFORM yields no ops, as it did before). The guess is verified by the caller's
-    /// fixed point: ops that do not make the text parse are discarded with the speculative run.</para></summary>
-    public static IReadOnlyList<DirectiveStackOp> ImplicitOps(Antlr4.Runtime.Tree.IParseTree tree,
-        Func<Core.PerformStatementContext, int>? locateEndPerform = null)
+    /// source order. <paramref name="tree"/> is the tree of a text that parsed; the ops of one that did not, or that was read in the
+    /// wrong reference format, are read off its tokens (<c>EndPerformLocator</c>).</summary>
+    public static IReadOnlyList<DirectiveStackOp> ImplicitOps(Antlr4.Runtime.Tree.IParseTree tree)
     {
-        var collector = new Collector(locateEndPerform);
+        var collector = new Collector();
         collector.Visit(tree);
         // Ordered by KEY, stably (OrderBy), never by an unstable Sort. The key is the BOUNDARY between tokens an op sits
         // on — the boundary b lies between token b − 1 and token b: a PUSH is "at the end of" imperative-statement-1,
@@ -83,7 +77,7 @@ public static class ExceptionPerformDirectiveScope
         return pairs;
     }
 
-    private sealed class Collector(Func<Core.PerformStatementContext, int>? locateEndPerform) : CobolParserCoreBaseVisitor<object?>
+    private sealed class Collector : CobolParserCoreBaseVisitor<object?>
     {
         public List<(long Key, DirectiveStackOp Op)> Ops { get; } = [];
 
@@ -95,10 +89,8 @@ public static class ExceptionPerformDirectiveScope
             {
                 // The two ops are a PAIR — one without the other has nothing to save or restore — so both or neither.
                 (long Key, DirectiveStackOp Op)? pop = null;
-                if (p.END_PERFORM() is { } end)
-                    pop = (end.Symbol.TokenIndex, new DirectiveStackOp(end.Symbol.Line, DirectiveStackKind.Pop, null));
-                else if (locateEndPerform is not null && locateEndPerform(p) is var line and > 0)
-                    pop = ((p.Stop ?? imp1End).TokenIndex + 1L, new DirectiveStackOp(line, DirectiveStackKind.Pop, null));
+                if (p.END_PERFORM()?.Symbol is { } end)
+                    pop = (end.TokenIndex, new DirectiveStackOp(end.Line, DirectiveStackKind.Pop, null));
                 if (pop is { } closing)
                 {
                     Ops.Add((imp1End.TokenIndex + 1L, new DirectiveStackOp(imp1End.Line, DirectiveStackKind.Push, null)));

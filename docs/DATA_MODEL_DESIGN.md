@@ -673,7 +673,8 @@ content-validation half is answered by the same conjunction: a content-validatio
   the same mechanism one level down, and every capacity rule (§2023:8.5.1.9.2–.6, SET Format 14, EC-BOUND-*) stays
   `CobolDynTable`'s. In the fixed run a table RESERVES its one-element `ByteWidth` (the D-SLOT pointer reason: every
   following offset is the byte-addressed walk's) and the cell composers cut the reservations out
-  (`VarGroupWindow.DynTable` = each component's element width, 0 for a dynamic-length item). A reference walks its
+  (`VarGroupWindow.DynTable` = `CellComponents.TableWidthOf`: each table's element width, 0 when its element has no
+  fixed part, and `CellGroupShape.DynamicLengthItem` for a dynamic-length item). A reference walks its
   subscript levels through ONE walk (`PlaceBuilder.WindowScopeOf`, folding the one per-level step `WindowScope.Cross` the
   group cursor `ViewCursor.Indexed` takes too): a fixed level displaces offset, bit offset
   and ordinal; a dynamic-capacity level enters the occurrence's element cell (`CellTableSegment` +
@@ -1407,9 +1408,19 @@ a dynamic table's occurrences into the receiver's dynamic-length item when the s
 `VarGroupComparison.Compare` walks the corresponding pairs — fixed material and component pairs in order, each a §2023:8.8.4.2.7
 comparison with space extension (a dynamic-length item at its current length, a table element-wise with the larger
 table's remainder against spaces, §2023:14.6.9.3), the material after the last pair as it lies in the contiguous images.
-A USAGE BIT member takes its place in both shapes by the §2023:8.5.1.6.3 bit runs (`BitLayout.RunsOf`): a run that is not
-byte-granular is ONE fixed atom of `BitLayout.RunCharacters` bytes, the slice the carrier gives it, so a group holding
-bit items is reshaped and compared by the same walk; a dynamic-capacity table of bit items is no run
+An atom states two lengths of an item: `Bytes`, by which the walk decides correspondence and matching, and `Chars`, the length it has in
+the operand's carrier (`RecordLayout.StorageCharacters`: a national position is two). An atom
+that is a national item, a national table or a national dynamic-length item says so (`GroupAtom.National`). `VarGroupGeometry.SpaceImage` states
+the spaces of a shape position by position from it: what §2023:14.9.25.4 GR9b fills the excess part of a longer receiver with, §2023:14.6.9.2
+an element the other table lacks, and what the comparison extends the shorter group with. A position of a national item is the national space
+(§2023:8.1.2), any other one the alphanumeric space, a byte of a bit or numeric item included. The space-filled element of a dynamic-capacity
+table of groups that hold national items rides in the carrier (`VarComponent.Blank`), because the receiving store knows only an element's width.
+A USAGE BIT member takes its place in both shapes by the §2023:8.5.1.6.3 bit runs (`BitLayout.RunsOf`): the items of a run, those of
+its bit groups included, are placed by their bits, items that share a byte are ONE fixed atom, and an item that shares none has an atom of
+its own (`VariableLengthCompatibility.AddByByte`, which places the parts of a RENAMES window too). A fixed table that shares no byte with
+another item is therefore a table atom whatever stands beside it. One whose occurrences share bytes (`GroupAtom.Packed`) states its element's bits,
+and its element is ceil(n / 8) bytes long as the dynamic one's is (§2023:15.14.4 RV4): `VarGroupGeometry.Content` reads it as occurrences of whole
+bytes and `Fitted` packs them again. So a group holding bit items is reshaped and compared by the same walk; a dynamic-capacity table of bit items is no run
 member: it is out-of-line storage that starts a byte of its own, one element of ceil(n / 8) bytes long for
 the comparison, so it keeps the relative byte position §2023:8.5.1.12.2 pairs tables by, and the item after it starts on the next byte boundary. The relation is screened at bind by §2023:8.5.1.12.1 through the MOVE's own reader
 (`VariableLengthCompatibility.PairRefusal`) → **COBOL2492**. Only the operations that genuinely need a FIXED record

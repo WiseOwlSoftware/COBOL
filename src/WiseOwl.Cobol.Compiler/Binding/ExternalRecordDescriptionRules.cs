@@ -43,7 +43,7 @@ internal static class ExternalRecordDescriptionRules
 {
     public static void Check(IReadOnlyList<ExternalRecordNameRules.Element> elements, EditionContext edition)
     {
-        if (edition.DialectLevel >= 2023) return;   // the run time's EC-EXTERNAL-FORMAT-CONFLICT (§2023:14.8.4.3), above
+        if (edition.Edition.ExternalRecordConflictIsRunTime) return;   // the run time's EC-EXTERNAL-FORMAT-CONFLICT (§2023:14.8.4.3), above
         // Each external record of every element, by its externalized name, in the run-unit store's own comparison.
         Dictionary<string, (string Describer, ExternalRecordDescriptor Descriptor)>? first = null;
         foreach (var e in elements)
@@ -52,7 +52,7 @@ internal static class ExternalRecordDescriptionRules
             var describedHere = new HashSet<string>(ExternalizedNames.Comparer);
             foreach (var record in ExternalRecordDescription.DescribedBy(e.Data))
             {
-                if (edition.DialectLevel < 2002 && record.Record.RecordOfFile is not null) continue;   // §1985:VII.3.8.4 GR2's, above
+                if (edition.Edition.ExternalFileRecordsAreOneLength && record.Record.RecordOfFile is not null) continue;   // §1985:VII.3.8.4 GR2's, above
                 if (!describedHere.Add(record.Name) || Model.DataItem.HasRefusedDescription(record.Record)) continue;
                 string describer = e.Unit is { } u ? $"program '{u.WrittenName}'" : "a class";
                 first ??= new Dictionary<string, (string, ExternalRecordDescriptor)>(ExternalizedNames.Comparer);
@@ -90,7 +90,7 @@ internal static class ExternalRecordDescriptionRules
     /// (§2014:14.6.12.2 item 6, the suite's pb1042_dyn_table_agreement).</summary>
     private static string? Difference(ExternalRecordDescriptor a, ExternalRecordDescriptor b, EditionContext edition)
     {
-        var compared = edition.DialectLevel >= 2002 ? ExternalRecordFacts.Size | ExternalRecordFacts.ValueClause : ExternalRecordFacts.Size;
+        var compared = edition.Edition.ExternalRecordsAgreeInValue ? ExternalRecordFacts.Size | ExternalRecordFacts.ValueClause : ExternalRecordFacts.Size;
         return a.Disagreement(b, compared) switch
         {
             ExternalRecordFacts.Size =>

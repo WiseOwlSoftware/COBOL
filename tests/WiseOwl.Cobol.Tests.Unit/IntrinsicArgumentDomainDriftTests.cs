@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE ARGUMENT-1 VALUE DOMAINS OF THE binary64 FAMILY, HELD TO THE STANDARD AND TO THE EXACT OPERAND. ISO §2023:15.3 AR14 sets EC-ARGUMENT-FUNCTION for "an incorrect value for that argument", and the seven
-/// §15.x.3 rules that state such a value domain for a <c>Float: true</c> catalog row are ONE catalog column
+/// §15.x.3 rules that state such a value domain for a function of <c>NativeFamily.Binary64</c> are ONE catalog column
 /// (<see cref="IntrinsicSig.Domain"/>) screened by ONE runtime seam on the argument's own carrier BEFORE the
 /// binary64 conversion — because a correctly-rounded conversion moves a value across the bound (ASIN(1 + 10^-18)
 /// answered π/2 under armed checking).
@@ -29,10 +29,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Sweep", "tree")]
 public sealed class IntrinsicArgumentDomainDriftTests
 {
-    private static readonly Regex Row = new(
-        "Add\\(new\\(\"(?<n>[A-Z0-9-]+)\",\\s*IntrinsicType\\.\\w+,\\s*IntrinsicArity\\.\\w+,\\s*[-\\w]+,\\s*[-\\w]+,\\s*IntrinsicBind\\.\\w+,\\s*true",
-        RegexOptions.Compiled);
-
     /// <summary>The §15.x.3 phrase → domain the rule states. The minus sign is matched loosely: the transcription
     /// renders it as a bold en-dash (or a replacement character) inside the rule text.</summary>
     private static IntrinsicDomain? DomainOf(string rule) =>
@@ -49,14 +45,13 @@ public sealed class IntrinsicArgumentDomainDriftTests
         string spec1985 = File.ReadAllText(TestRepo.Specs("ANSI_COBOL_1985.md")).Replace("\r\n", "\n");
         var sections = SpecClauseText.FunctionSections(spec)
             .ToDictionary(f => f.Name, f => f.Section, StringComparer.OrdinalIgnoreCase);
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "IntrinsicCatalog.cs"));
-        var rows = Row.Matches(src).Select(m => m.Groups["n"].Value).ToList();
-        Assert.True(rows.Count >= 18, $"only {rows.Count} Float catalog rows parsed — the Add(new(...)) shape changed; fix the regex.");
+        var rows = IntrinsicCatalog.All.Where(s => s.IsOfTheBinary64Family).ToList();
+        Assert.True(rows.Count >= 18, $"only {rows.Count} Float catalog rows found — §2023:15.4.1's floating-math family has eighteen.");
         var problems = new List<string>();
         int withRule = 0;
-        foreach (string name in rows)
+        foreach (var sig in rows)
         {
-            Assert.True(IntrinsicCatalog.TryGet(name, out var sig), $"catalog row {name} not resolvable");
+            string name = sig.Name;
             Assert.True(sections.TryGetValue(name, out string? sec), $"no §15 section for {name}");
             var rules = Regex.Match(spec, @"\n#### " + Regex.Escape(sec!) + @"\.3 (.*?)\n#### " + Regex.Escape(sec!) + @"\.4 ", RegexOptions.Singleline);
             // E and PI take no argument, so their §15.x has no .3 subclause at all.
@@ -78,7 +73,7 @@ public sealed class IntrinsicArgumentDomainDriftTests
                 problems.Add($"{name}: DomainRule \"{sig.DomainRule}\", but the rule is {cite}");
             // The 1989 amendment's rule, which the screen's message cites at COBOL-85: §1989:A.2.<p>.3, read
             // from the 1985 text's own "(k) The value of argument-1 must be ..." rule of the function's paragraph.
-            if (IntrinsicCatalog.Paragraph1989(name) is not { } p)
+            if (IntrinsicCatalog.Paragraph1989(sig.Id) is not { } p)
             {
                 if (sig.DomainRule1989 is not null) problems.Add($"{name}: carries DomainRule1989 but is not a function of the 1989 module");
                 continue;
@@ -104,15 +99,14 @@ public sealed class IntrinsicArgumentDomainDriftTests
     public void EveryDomainRule_CitesTheRuleOfTheEditionInForce(int year)
     {
         string spec = File.ReadAllText(year == 2002 ? TestRepo.Specs("ISO_COBOL_2002.md") : TestRepo.Specs("ISO_COBOL_2014.md")).Replace("\r\n", "\n");
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "IntrinsicCatalog.cs"));
         var problems = new List<string>();
         int checkedRows = 0;
-        foreach (string name in Row.Matches(src).Select(m => m.Groups["n"].Value))
+        foreach (var sig in IntrinsicCatalog.All.Where(s => s.IsOfTheBinary64Family))
         {
-            Assert.True(IntrinsicCatalog.TryGet(name, out var sig), $"catalog row {name} not resolvable");
+            string name = sig.Name;
             if (sig.Domain is IntrinsicDomain.None) continue;
-            Assert.True(IntrinsicCatalog.Paragraph(year, name) is not null, $"{name}: COBOL-{year} defines the function, so the catalog numbers its clause");
-            int m = IntrinsicCatalog.Paragraph(year, name)!.Value;
+            Assert.True(IntrinsicCatalog.Paragraph(year, sig.Id) is not null, $"{name}: COBOL-{year} defines the function, so the catalog numbers its clause");
+            int m = IntrinsicCatalog.Paragraph(year, sig.Id)!.Value;
             var rules = Regex.Match(spec, @"\n#{4,6} 15\." + m + @"\.2 Arguments\n(.*?)\n#{3,6} 15\.", RegexOptions.Singleline);
             var valueRule = Regex.Match(rules.Success ? rules.Groups[1].Value : "", @"\n(\d+)\\?\) The value of argument-1 shall be ([^\n]*)");
             string expected = valueRule.Success && DomainOf(valueRule.Value) == sig.Domain

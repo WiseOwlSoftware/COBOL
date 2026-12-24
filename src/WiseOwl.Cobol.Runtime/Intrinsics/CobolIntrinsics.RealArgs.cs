@@ -42,9 +42,9 @@ namespace WiseOwl.Cobol.Runtime;
 /// <c>CS0121: The call is ambiguous between 'MaxScaled(params Int128[])' and 'MaxScaled(params double[])'</c>,
 /// breaking six previously-green corpus programs that had nothing to do with floats.
 /// <para>
-/// So the real bodies carry a <c>…Real</c> name, and the renderer names each through its <c>nameof</c>-anchored <c>IntrinsicBody</c> constant in ONE table keyed on
-/// the function, <c>IntrinsicRenderer.Binary64Bodies</c>: a missing or renamed body fails the build, and
-/// <c>FunctionCarrierLawTests</c> holds the table to every function whose argument run can carry a binary64.
+/// So the real bodies carry a <c>…Real</c> name, and the renderer names each through its <c>nameof</c>-anchored <c>IntrinsicBody</c> constant in the
+/// function's recipe (<c>NumericRecipe.Binary64</c>): a missing or renamed body fails the build, and the recipe table is refused when a
+/// function that declares a binary64 body has none.
 /// </para>
 /// <para>
 /// ⛔ <b>NO BODY HERE TAKES A §2023:15.3 TYPE-6 (INTEGER) ARGUMENT AS A DOUBLE</b>. An integer has no

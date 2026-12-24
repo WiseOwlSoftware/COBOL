@@ -136,7 +136,7 @@ public static class StrongTypeModel
 
     /// <summary>ISO §2023:8.5.3.1 — "Two type declarations are considered equivalent when …". Takes either form the
     /// model has of a declaration: a TYPE-clause SUBJECT (whose subtree <c>TypeExpansion.ExpandType</c> cloned
-    /// from the template through the ONE <c>CopyEntryDescription</c>, so it IS the declaration)
+    /// from the template through the one <c>DescriptionCopier</c>, so it IS the declaration)
     /// or the TYPEDEF TEMPLATE itself (a <c>ForestSlice.TypeDeclarations</c> entry — also fully expanded, because
     /// <c>ExpandTypes</c> walks the templates too). <see cref="DeclaredTypeName"/> /
     /// <see cref="DeclaredStrong"/> / <see cref="DeclaredExternal"/> read the three level-1 identity facts from
@@ -560,7 +560,7 @@ public static class StrongTypeModel
     /// <summary>"…both have the same presence or absence of the EXTERNAL clause …" AT LEVEL 1 OF THE TYPE
     /// DECLARATION (§2023:8.5.3.1 ¶1) — so the fact read is the TYPE DECLARATION's own EXTERNAL clause
     /// (<see cref="DataItem.IsExternalTypedef"/>), never the referencing record's
-    /// (<see cref="DataItem.HasExternalClause"/>), and on a TYPE subject the one of the declaration it references
+    /// (<see cref="DataItem.Written"/>), and on a TYPE subject the one of the declaration it references
     /// (<see cref="DataItem.TypeDeclaration"/>), whether or not the subject may be external: a refused one keeps its type, so no
     /// second message says that its type is another. A record described with no declaration in hand carries the fact in
     /// <see cref="DataItem.ExternalFromType"/> (§2023:13.18.22.4 GR3).</summary>

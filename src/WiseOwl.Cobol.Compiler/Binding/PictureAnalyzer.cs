@@ -109,7 +109,7 @@ public static class PictureAnalyzer
         var analysed = clause is null ? pic : (pic with { Clause = clause }).WithBlankWhenZeroSeparateSign(sign);
         // A national or boolean PICTURE, or a 2002 usage beside it, below its edition: the description is refused by its gate
         // and binds as a refused one, so no later rule reads a category the edition does not have (kb/Work PB7430).
-        return DataDescriptionGates.RefuseIfGated(analysed, explicitUsage ? usage : null, edition);
+        return DataDescriptionGates.RefuseIfUnavailable(analysed, explicitUsage ? usage : null, edition);
     }
 
     /// <summary>The body of <see cref="Analyze"/>; <paramref name="clause"/> is the PICTURE clause identity, set
@@ -505,7 +505,7 @@ public static class PictureAnalyzer
         // is no editing symbol ("The 'S' is not counted in determining the size", §1985:VI.5.9.4 GR8), and a numeric edited
         // item holds no operational sign, so it leaves the edit mask: PIC S9(4) BLANK WHEN ZERO edits as 9999, zero as
         // four spaces. (Validate refuses S beside any editing symbol, so only this arm brings an S here.)
-        if (anyEdit || (blankWhenZero && digits > 0 && (!signed || edition.DialectLevel < 2002) && UsageFamilies.IsDisplayOrNational(usage)))
+        if (anyEdit || (blankWhenZero && digits > 0 && (!signed || edition.Edition.BlankWhenZeroAdmitsSignedPicture) && UsageFamilies.IsDisplayOrNational(usage)))
         {
             string mask = signed ? expanded.Replace("S", "", StringComparison.Ordinal) : expanded;
             // Numeric-edited: the .NET storage is the formatted display image (string); width = edited symbol
@@ -963,7 +963,7 @@ public static class PictureAnalyzer
     /// or the SR2 whitelist refuses it, by name (the national and boolean introduction gates, COBOL0900), and a currency
     /// symbol is in the list whatever letter it is (E and N may be the 1985 currency symbol).</para></summary>
     private static bool RepeatableSymbol(char symbol, int dialectLevel, Func<char, bool> isCurrencySymbol, bool decimalPointIsComma) =>
-        dialectLevel >= 2002 || isCurrencySymbol(symbol)
+        EditionInfo.Of(dialectLevel).PictureFactorFollowsAnySymbol || isCurrencySymbol(symbol)
         || !(symbol is 'S' or 'V' or 'C' or 'R' or 'D' || symbol == PictureComposition.DecimalSeparator(decimalPointIsComma));
 
     /// <summary>The character-string with the case equivalence of <paramref name="dialectLevel"/> applied, the one fold every
@@ -987,7 +987,7 @@ public static class PictureAnalyzer
 
     /// <summary><see cref="FoldPictureCase(string, int)"/> of one character.</summary>
     private static char FoldPictureCase(char c, int dialectLevel) =>
-        dialectLevel >= 2002 || c is (< 'a' or > 'z') or 'a' or 'b' or 'p' or 's' or 'v' or 'x' or 'z' or 'c' or 'r' or 'd'
+        EditionInfo.Of(dialectLevel).PictureFoldsEveryLetter || c is (< 'a' or > 'z') or 'a' or 'b' or 'p' or 's' or 'v' or 'x' or 'z' or 'c' or 'r' or 'd'
             ? CurrencySymbolEquivalence.Fold(c, dialectLevel) : c;
 
     /// <summary>SR6's integer, read ONCE: the digits of the factor with no sign, no space and no other

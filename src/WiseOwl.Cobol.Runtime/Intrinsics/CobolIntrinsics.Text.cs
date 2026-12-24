@@ -456,12 +456,12 @@ public static partial class CobolIntrinsics
     /// no substitution sentence because the spec's model assumes the serialization is total, so where ours is partial
     /// the r1/r3-analogous substitution+EC is the smallest extension of the standard's own machinery): '?' and
     /// EC-DATA-CONVERSION, visible under checking, never silent. ⚠ NOT the item-33 character correspondence (that is
-    /// total, and raises nothing). The substitution is <see cref="StorageByte.ImageByte"/>, the ONE runtime
-    /// storage-image reader every byte channel shares.</summary>
+    /// total, and raises nothing). The substitution is <see cref="StorageByte.ReturnedByte"/>, the one runtime
+    /// storage-image reader's (<see cref="StorageByte.ImageByte"/>) for a returned value.</summary>
     private static byte[] RawBytes(string s)
     {
         var b = new byte[s.Length];
-        for (int i = 0; i < s.Length; i++) b[i] = StorageByte.ImageByte(s[i]);
+        for (int i = 0; i < s.Length; i++) b[i] = StorageByte.ReturnedByte(s[i]);
         return b;
     }
 

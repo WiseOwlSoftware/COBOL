@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.74.2-2",
  "rule-digest": "847e46458176",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#FormatKindsAdmittedBy",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatArgument.cs#DateTimeFormatArgument",
  "test-ref": "conformance:cases/15.74@2014-SECONDS-FROM-FORMATTED-TIME-function/2014-AR-15_74_2-2; conformance:cases/15.79-SECONDS-FROM-FORMATTED-TIME-function/FMT-15_79_2; conformance:cases/15.74@2014-SECONDS-FROM-FORMATTED-TIME-function/2014-AR-15_74_2-5",
  "notes": "§2014:15.74.2 AR2. Arms: a time format accepted (FMT-15_79_2); a combined format accepted (2014-AR-15_74_2-5); a date format refused (the placed case)."
 }

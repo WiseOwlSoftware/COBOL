@@ -155,11 +155,12 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     /// program-name (<see cref="ExternalizedProgramName"/>), which a CALL's literal-1 names.</summary>
     internal IReadOnlyDictionary<ExternalizedProgramName, CalleeSignature>? NestedCallables { get; set; }
 
-    /// <summary>The programs of the compilation group a CALL or CANCEL literal-1 of THIS unit can name, each by its externalized name: the
-    /// run-time resolver's four scope arms asked at bind time (<c>BinderDriver.ProgramsVisibleFrom</c>), which the cross-reference's CALL graph
-    /// reads (DESIGN-listing.md section 6.7.1, "The program-name literal"). A name not in it is an external program. Null unless the listing
-    /// records references (section 9). Set where <see cref="NestedCallables"/> is.</summary>
-    internal IReadOnlyDictionary<ExternalizedProgramName, BoundUnit>? ProgramsInScope { get; set; }
+    /// <summary>The program of the compilation group a CALL or CANCEL literal-1 of THIS source element reaches by an externalized name, or
+    /// null when the name is of a program compiled elsewhere: the run-time resolver's four scope arms asked at bind time
+    /// (<c>BinderDriver.ProgramVisibleFrom</c>). A CALL that writes a literal beside a program-prototype-name asks it whether the
+    /// literal reaches the prototype's program, and the cross-reference's CALL graph reads it (DESIGN-listing.md section 6.7.1, "The
+    /// program-name literal"). Set by every maker of a statement binder that binds a procedure division, a class body's included.</summary>
+    internal Func<ExternalizedProgramName, BoundUnit?>? ProgramReached { get; set; }
 
     /// <summary>The unit's RECURSIVE attribute — explicit, or inherited per §2023:11.10.4 GR4 (§2023:14.9.7.3 SR1 bans COMMIT/ROLLBACK in a recursive source element). Set by BinderDriver.</summary>
     public bool UnitRecursive { get; set; }
@@ -332,7 +333,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
             // The method's DATA (LINKAGE → params-as-locals, LOCAL-STORAGE → locals, method-WS → statics) was
             // bound by OoDataBinder.BindMethodData before any body binds; here we link its name scope so the
             // per-pc switch below activates §2023:11.7.4 GR5 shadowing while this method's statements bind.
-            var scope = new OoMethodScope { Data = m.DataScope, MethodName = m.Name, Formals = m.Binding!.Formals };
+            var scope = new OoMethodScope { Data = m.DataScope, MethodName = m.Name, Formals = m.Binding!.Formals, Temporaries = m.Binding!.Temporaries };
             scopeToMethod[scope] = m;         // §9.10 — handler pc-ranges map back to this method via its scope
             Ctx.CurrentMethodScope = scope;   // the COLLECTION cursor (AddParagraph registers method-locally)
             // …and its procedure-names are words of the METHOD's source element, declared in its own §2023:8.3.2.2 census,

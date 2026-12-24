@@ -53,6 +53,57 @@ public sealed class BoundaryGroupCorrespondenceTests
     }
 
     [Fact]
+    public void ANationalElementTheOtherTableLacks_IsNationalSpaces()
+    {
+        // 05 X(2) · 05 N OCCURS 3 · 05 X(2) opposite the same with a dynamic table of two occurrences: §2023:14.6.9.2 "all the remaining
+        // elements of the receiving table are space filled", and §2023:14.6.9.3 compares them with spaces. A national space is (00, 20).
+        GroupAtom[] fixedShape = [Fx(2), new(GroupAtomKind.Table, 6, 6, 2, 2) { National = true }, Fx(2)];
+        GroupAtom[] dynamic = [Fx(2), new(GroupAtomKind.DynamicTable, 2, 2, 2, 2) { National = true }, Fx(2)];
+        var sender = VarGroupConversion.FromImage("AB\0n\0mCD", [Fx(2), new(GroupAtomKind.Table, 4, 4, 2, 2) { National = true }, Fx(2)], dynamic);
+        var moved = VarGroupConversion.Reshape(sender, dynamic, fixedShape);
+        Assert.Equal("AB\0n\0m\0 CD", moved.Fixed);
+        Assert.Equal(0, VarGroupComparison.Compare(sender, dynamic, moved, fixedShape));
+        Assert.NotEqual(0, VarGroupComparison.Compare(sender, dynamic, CobolVarGroup.OfImage("AB\0n\0m  CD"), fixedShape));
+    }
+
+    [Fact]
+    public void TheExcessPart_IsFilledWithTheSpaceOfEachPosition()
+    {
+        // 05 X · 05 N OCCURS DYNAMIC moved to 05 X · 05 N OCCURS 2 · 05 N(2) · 05 X · 05 (N, X) OCCURS 2. §2023:14.9.25.4 GR9b: "All other character
+        // positions are filled with space characters", and §2023:8.1.2 gives a national position the national space (00, 20).
+        GroupAtom[] element = [new(GroupAtomKind.Fixed, 2, 2) { National = true }, Fx(1)];
+        GroupAtom[] longer = [Fx(1), new(GroupAtomKind.Table, 4, 4, 2, 2) { National = true }, new(GroupAtomKind.Fixed, 4, 4) { National = true },
+            Fx(1), new(GroupAtomKind.Table, 6, 6, 3, 3, element)];
+        GroupAtom[] dynamic = [Fx(1), new(GroupAtomKind.DynamicTable, 2, 2, 2, 2) { National = true }];
+        var sender = new CobolVarGroup("A", ["\0n"]);
+        var moved = VarGroupConversion.Reshape(sender, dynamic, longer);
+        Assert.Equal("A\0n\0 " + "\0 \0 " + " " + "\0  \0  ", moved.Fixed);
+        Assert.Equal(0, VarGroupComparison.Compare(sender, dynamic, moved, longer));
+        Assert.Equal(0, VarGroupComparison.Compare(moved, longer, sender, dynamic));
+        Assert.NotEqual(0, VarGroupComparison.Compare(sender, dynamic, CobolVarGroup.OfImage("A\0n\0 " + new string(' ', 11)), longer));
+    }
+
+    [Fact]
+    public void APackedBitTable_IsMovedElementByElement()
+    {
+        // 05 X · 05 1(4) BIT OCCURS 3 · 05 X opposite the same with a dynamic table: elements of one byte each (§2023:15.14.4 RV4), moved by number
+        // (§2023:14.6.9.2). The fixed table holds 1010 0101 | 1111 and four filler bits.
+        GroupAtom[] packed = [Fx(1), new(GroupAtomKind.Table, 2, 2, 1, 1) { ElementBits = 4, Occurs = 3 }, Fx(1)];
+        GroupAtom[] dynamic = [Fx(1), new(GroupAtomKind.DynamicTable, 1, 1, 1, 1) { ElementBits = 4 }, Fx(1)];
+        Assert.Null(GroupCompatibility.Walk(packed, dynamic));
+        var v = VarGroupConversion.FromImage("A\u00A5\u00F0B", packed, dynamic);
+        Assert.Equal("AB", v.Fixed);
+        Assert.Equal(["\u00A0\u0050\u00F0"], v.Contents());
+        Assert.Equal("A\u00A5\u00F0B", VarGroupConversion.Reshape(v, dynamic, packed).Fixed);
+        // An element the sender lacks is the space's leading bits, 0010, and the groups are equal (§2023:14.6.9.3).
+        var shorter = new CobolVarGroup("AB", ["\u00A0"]);
+        var moved = VarGroupConversion.Reshape(shorter, dynamic, packed);
+        Assert.Equal("A\u00A2\u0020B", moved.Fixed);
+        Assert.Equal(0, VarGroupComparison.Compare(shorter, dynamic, moved, packed));
+        Assert.NotEqual(0, VarGroupComparison.Compare(v, dynamic, moved, packed));
+    }
+
+    [Fact]
     public void ThePairFails_WhereSection8_5_1_12Fails()
     {
         // No table where the dynamic table stands (§2023:8.5.1.12.1 GR1).

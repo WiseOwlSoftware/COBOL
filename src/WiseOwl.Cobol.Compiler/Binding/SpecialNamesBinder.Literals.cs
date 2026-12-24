@@ -221,7 +221,7 @@ public sealed partial class SpecialNamesBinder
                 if (IsZeroLengthOperand(lit))
                 {
                     Edition.Error(r.Code, $"{r.What}: {ConcatFolder.Spelling(lit)} — an operand shall not be a zero-length "
-                        + $"literal ({EditionInfo.Designated(ZeroLengthBarRule())})");
+                        + $"literal ({EditionInfo.Designated(ZeroLengthBarRule(r.National))})");
                     return null;
                 }
                 // ⛔ WHICH RULE is decided by the literal's FORM — an integer literal is held to the ordinal rule
@@ -253,7 +253,7 @@ public sealed partial class SpecialNamesBinder
                 if (IsZeroLengthConstant(k))
                 {
                     Edition.Error(r.Code, $"{r.What}: {spec} — an operand shall not be a zero-length literal "
-                        + $"({EditionInfo.Designated(ZeroLengthBarRule())})");
+                        + $"({EditionInfo.Designated(ZeroLengthBarRule(r.National))})");
                     return null;
                 }
                 LiteralClass? constantClass = k.Category switch
@@ -382,11 +382,17 @@ public sealed partial class SpecialNamesBinder
     private string TextLiteralBarRule() => Edition.Edition.CiteFrom2002(
         "§2002:12.2.6.2 SR11; §2002:8.3.1.2.1.2 SR1", "§2023:12.3.7.3 SR11", y2014: "§2014:12.3.6.2 SR11");
 
-    /// <summary>The rule that bars a zero-length literal from an ALPHABET or CLASS literal operand: SR11 of §2023:12.3.7.3; COBOL-85
-    /// has no such sentence, only the length of a nonnumeric literal, "1 through 160 characters" (§1985:IV.4.2.2.2.1).</summary>
-    private string ZeroLengthBarRule() => Edition.Edition.Cite("§1985:IV.4.2.2.2.1", "§2023:12.3.7.3 SR11",
-        y2002: "§2002:12.2.6.2 SR11",
-        y2014: "§2014:12.3.6.2 SR11");
+    /// <summary>The rule that bars a zero-length literal from an ALPHABET or CLASS literal operand: SR11 of §2023:12.3.7.3.
+    /// COBOL-2002's SR11 (§2002:12.2.6.2) names the symbolic character alone, so there the literal's own rule refuses it, the
+    /// national literal's for a national operand; COBOL-85 has no such sentence, only the length of a nonnumeric literal, "1
+    /// through 160 characters" (§1985:IV.4.2.2.2.1).</summary>
+    private string ZeroLengthBarRule(bool national) => national
+        ? Edition.Edition.Cite("§1985:IV.4.2.2.2.1", "§2023:12.3.7.3 SR11",
+            y2002: "§2002:8.3.1.2.4.2 SR1",
+            y2014: "§2014:12.3.6.2 SR11")
+        : Edition.Edition.Cite("§1985:IV.4.2.2.2.1", "§2023:12.3.7.3 SR11",
+            y2002: "§2002:8.3.1.2.1.2 SR1",
+            y2014: "§2014:12.3.6.2 SR11");
 
     /// <summary>The rule that bars a symbolic-character figurative constant from an ALPHABET or CLASS literal operand: SR11 of
     /// §2023:12.3.7.3, SR5 of §1985:VI.4.5.3.</summary>

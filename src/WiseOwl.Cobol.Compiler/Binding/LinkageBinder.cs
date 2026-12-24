@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -181,6 +182,18 @@ internal sealed record ProgramPrototype(string Name, string ExternalizedName, Pr
     /// containing program), so the program a CALL through the prototype activates by its externalized name is the one
     /// whose formals the bind checked (DESIGN-external-repository §4.2).</summary>
     public bool DefinitionCompiledHere => Details.Origin.IsDefinitionCompiledHere;
+
+    /// <summary>⛔ THE PATH OF THE PROGRAM THAT DIRECTLY CONTAINS THE PROGRAM THIS PROTOTYPE NAMES, empty when that one is outermost: the scope a
+    /// CALL or CANCEL through the prototype locates it in, whatever program executes the statement. A prototype names ONE program, and the
+    /// scope of the statement's own element (§2023:8.4.6.3) can hold another of the same name. GR10 a) takes the details from a program
+    /// definition of that externalized name, "which is the program that will be called", and b) and c) name the program by its
+    /// externalized name too; only outermost programs have one (§2023:8.3.2.2), so a program contained in the caller is not it.
+    /// A containing program definition named by its program-name (§2023:8.4.6.8) can be contained itself, and is then found where it is
+    /// contained: §2023:8.4.6.3 SR1 gives that name to its container's statements, not to those of the programs within it.</summary>
+    public string ScopePath => Details.Origin is GroupUnitOrigin { Unit.Parent: { } container } ? container.RegistryKey : "";
+
+    /// <summary>Whether <paramref name="unit"/> is the program definition of this compilation group that this prototype names.</summary>
+    public bool Names(BoundUnit? unit) => Details.Origin is GroupUnitOrigin { Unit: var named } && ReferenceEquals(named, unit);
 }
 
 /// <summary>
@@ -453,7 +466,7 @@ internal sealed class LinkageBinder(DataBinder data)
 
     /// <summary>
     /// Collect the roots whose EXTERNAL / GLOBAL clause the clause-placement screen ADMITTED
-    /// (<see cref="DataItem.HasExternalClause"/> / <see cref="DataItem.HasGlobalClause"/> — ISO §2023:13.18.22.3 SR1,
+    /// (<see cref="DataItem.Written"/> — ISO §2023:13.18.22.3 SR1,
     /// §2023:13.18.27.3 SR1b, §2023:13.16.3 SR5–SR7) and re-base each EXTERNAL record onto a run-unit <c>ExternalStore</c>
     /// cell. Runs at the END of <c>Bind</c>
     /// (after REDEFINES classification) so an EXTERNAL record that is also a redefines anchor folds its whole
@@ -472,7 +485,7 @@ internal sealed class LinkageBinder(DataBinder data)
         // screen (DataBinder.ClausePlacement.cs) has already ADMITTED or REFUSED every EXTERNAL / GLOBAL clause at
         // its entry — level 1 (§2023:13.16.3 SR6, §2023:13.18.22.3 SR1, §2023:13.18.27.3 SR1b), the data-name format (SR7), the
         // section (EXTERNAL: working-storage only), and EXTERNAL×REDEFINES/BASED (SR5) — and only an admitted
-        // clause sets HasExternalClause / HasGlobalClause. The parse-tree scan this replaces re-derived the rule
+        // clause is in the written entry. The parse-tree scan this replaces re-derived the rule
         // as `continue` filters, so a misplaced clause was accepted and silently annulled; it never read the FILE
         // SECTION, so a GLOBAL record there (legal per SR1b) was UNDEFINED in every containee; and it re-based
         // an EXTERNAL REDEFINES entry, folding the redefines ANCHOR onto the external cell and discarding its VALUE.
@@ -485,7 +498,7 @@ internal sealed class LinkageBinder(DataBinder data)
             // containment bridges (GR2: container storage, contained visibility). The file-NAME half of the rule is the contained
             // unit's file lookup (FileNames.InheritFiles).
             if (item.IsGlobalName && !_globalRoots.Contains(item)) _globalRoots.Add(item);
-            if (!item.HasExternalClause) continue;
+            if (!item.Writes(DataClauseKind.External)) continue;
             // §2023:13.16.3 SR5 makes this unreachable (the screen refuses EXTERNAL beside REDEFINES), and it must STAY
             // unreachable: re-basing a redefinER re-homes its whole class — the anchor included — onto the cell.
             if (item.RedefinesTargetName is not null)
@@ -505,7 +518,7 @@ internal sealed class LinkageBinder(DataBinder data)
         // (`FD F IS EXTERNAL. 01 R TYPE TG.` with `TG IS TYPEDEF STRONG EXTERNAL`) must not take a second cell and backing
         // under its own name: both declared `_scell_R` / `_redef_R` (CS0102).
         foreach (var item in data.State.Forest.Roots)
-            if (item is { ExternalFromType: true, HasExternalClause: false, CobolName: not null } && item.RecordOfFile is not { IsExternal: true })
+            if (item is { ExternalFromType: true, CobolName: not null } && !item.Writes(DataClauseKind.External) && item.RecordOfFile is not { IsExternal: true })
                 CallMakeExternal(item);
 
         // EXTERNAL FDs: the record area is run-unit storage keyed by the externalized FILE name (§2023:13.18.22.4
@@ -632,7 +645,8 @@ internal sealed class LinkageBinder(DataBinder data)
             // The silent-skip left the record as ORDINARY storage — the program ran with its EXTERNAL
             // sharing semantics silently dropped (the W1-test finding, Phase 4a). Loud at bind: the
             // interpolated reason names the actual leaf (the RESIDUE-11 national layout, the bit-packing
-            // residue, or a pointer-class leaf with no byte form).
+            // residue, or a pointer-class leaf with no byte form). A refused description in the record was reported at its entry.
+            if (DataItem.AreaHasRefusedDescription(item.Class?.Members ?? [item])) return;
             data.Edition.Error(DiagnosticCatalog.ExternalRecordNotCellBacked, $"EXTERNAL record '{item.DisplayName}' cannot be cell-backed — "
                 + $"{item.Class?.RejectReason ?? "unsupported leaf"} — recognized but not yet implemented");
             return;

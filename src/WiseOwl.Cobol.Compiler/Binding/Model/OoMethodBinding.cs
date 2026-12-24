@@ -65,6 +65,12 @@ public sealed class OoMethodBinding
     /// <summary>LOCAL-STORAGE roots → C# locals, re-initialized on every activation (§2023:8.6.4).</summary>
     public List<DataItem> LocalRoots { get; } = [];
 
+    /// <summary>The compiler temporaries the method's statements hold values in (<c>CompilerTemps</c>: a sending value, a function's or an
+    /// invocation's result, an identified object): C# locals like <see cref="LocalRoots"/>, because "A method always possesses the
+    /// recursive attribute and may call itself." (§2023:9.3.4), so a value held by one activation shall survive the activations it starts.
+    /// They are no entries of the method's data division, so no clause that governs its LOCAL-STORAGE SECTION reaches them.</summary>
+    public List<DataItem> Temporaries { get; } = [];
+
     /// <summary>The method's contiguous pc range in its class's one dispatch space — assigned by
     /// <c>StatementBinder.BindClassBody</c> (the exit-bounded range IS the fall-through guard: running past
     /// the last paragraph returns from the method, never into a sibling's paragraphs — the legacy trap #4).

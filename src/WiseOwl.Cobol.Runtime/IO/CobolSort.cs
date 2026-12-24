@@ -64,6 +64,12 @@ public static class CobolSort
     public readonly record struct Key(int Offset, int Length, bool Descending, KeyClass Class, NumProfile Profile,
         CobolContiguousLayout? Layout = null, bool StandardFloat = false)
     {
+        /// <summary>The bytes one character position of the key's USAGE occupies, two for usage national (§2023:13.18.60.4 GR8,
+        /// D-N1) and one for every other. It is a fact of the usage and not of the class: a numeric key may be of usage
+        /// national.</summary>
+        [GeneratedCodeCallable]
+        public int Unit { get; init; } = 1;
+
         /// <summary>The key's window holds an ISO/IEC 60559 interchange form (a floating-point usage, standard or not).</summary>
         internal bool IsFloat => Profile.ByteForm is NumericByteForm.Ieee32 or NumericByteForm.Ieee64;
 

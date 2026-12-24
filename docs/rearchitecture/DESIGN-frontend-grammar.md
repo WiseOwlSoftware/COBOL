@@ -268,7 +268,7 @@ Key decisions, each expanded below:
   so a gating/stamping predicate mis-attributes constructs). The pass reads the annotation (or a
   self-identifying bound node) and gates via `ConstructRegistry.Check`. No signature table, no
   reverse-signature recogniser — `ReservedWordEditionHints` does not exist in the end state. The two
-  load-bearing forward-detects survive: the `openClause` `{is2002() || retryPhraseAhead()}?` and the
+  load-bearing forward-detects survive: the `openClause` `{editionHasRetryPhrase() || retryPhraseAhead()}?` and the
   `boolExprAhead()`-based boolean-condition ENTRY (§3.2).
 - **D4. Move the canonical edition registry to a shared lowest assembly** (`WiseOwl.Cobol.Editions`) both the
   frontend and compiler reference, deleting the frontend's + preprocessor's metadata/severity copies. (Owned
@@ -367,14 +367,14 @@ signature step).
 **The two load-bearing forward-detects.** Exactly two semantic predicates survive in the grammar, and both
 are *disambiguation* devices (choosing between two parses that are each legal somewhere), not edition gates:
 
-1. **`openClause` — `{is2002() || retryPhraseAhead()}?`.** `retryPhraseAhead()` is true iff, with `RETRY` at
+1. **`openClause` — `{editionHasRetryPhrase() || retryPhraseAhead()}?`.** `retryPhraseAhead()` is true iff, with `RETRY` at
    the lookahead in the OPEN-clause position, the following tokens form a complete retry tail
    (arithmetic-expression `TIMES` | `FOR?` arithmetic-expression `SECONDS` | `FOREVER`) AND at least one
    further candidate file-name token remains before the sentence terminator (`openFileSpec+` must stay
    satisfiable). Consequences: `OPEN INPUT RETRY FOREVER.` (no trailing name) stays a two-file-name list at
    85; `OPEN INPUT RETRY 5 TIMES F.` forward-detects (an integer can never be a file name); the genuinely
    ambiguous `OPEN INPUT RETRY FOREVER F.` resolves to file names below 2002 (`RETRY` is a legal §2023:8.9 user
-   word there) and to the phrase at ≥2002 (`is2002()` is true; the §2023:8.9 funnel reserves RETRY). Fail-safe: a
+   word there) and to the phrase at ≥2002 (`editionHasRetryPhrase()` is true; the §2023:8.9 funnel reserves RETRY). Fail-safe: a
    missed real gate degrades to a neutral parse error, never a wrong edition claim.
 2. **The boolean-expression ENTRY — `boolExprAhead()`** (one operand: a COMPUTE Format 2 source, a selection operand, an
    argument, a compile-time operand) **and `boolRelationAhead()`** (the operands of one relation or simple condition),
@@ -385,7 +385,8 @@ are *disambiguation* devices (choosing between two parses that are each legal so
    Legality of the boolean operators themselves is decided by the pass
    (`Check(BooleanOperators2002)`).
 
-No other `is85()/is2002()/is2014()/is2023()` predicate survives in the grammar.
+The one other edition predicate of the grammar is `performLocationPhrase`'s `{editionHasExceptionCheckingPerform()}? LOCATION`: a bare
+`PERFORM LOCATION` performs a procedure of that name below 2023. Each asks a construct row; none compares a year.
 
 ### 3.3 Lexer & token organization — one word source, shared literal fragments
 
@@ -993,7 +994,7 @@ decides what the match is:
   vocabulary's literal names MEAN "the lexer makes this word a keyword token" to `CobolKeywordTokens` (the
   `>>COBOL-WORDS` word → token map) — a token-context keyword must never publish one;
 - `FNARG_SEPARATOR` matches the §2023:8.3.5 SR2 comma/semicolon-space separator everywhere and `Skip()`s it outside a
-  function-argument region (the unpredicated `COMMA_SEP` twin it needed is deleted);
+  list region (§9.4) (the unpredicated `COMMA_SEP` twin it needed is deleted);
 - the `FN_SIGNED_*` twins match `[+-]` + a numeric body, one twin per body (integer, decimal, comma decimal, float,
   comma float; the comma-decimal body exists only for its twin, because the UNSIGNED comma decimal assembles in
   `numericLiteralCore` from contiguous tokens ), and `OnSignedLiteral` keeps the signed literal where
@@ -1238,6 +1239,17 @@ reference formats, and the only place source comments are recognized. Its model:
   line in fixed form, the whole line in free form; §2023:7.3.3 SR2/SR3), `>>SOURCE` and a format-changing `>>POP` update the
   state, and a SOURCE FORMAT directive on the first line may be in either format (§2023:7.3.24.3 GR4).
   `CompilerDirectiveLine.TryParse` has ONE reading — only spaces before `>>` — shared with every later stage.
+- **The formats PUSH saved are one stack across COPY** (§2023:7.3.4 GR3, §2023:7.3.20.4 GR1; `SavedFormats.cs`), though each
+  text has its own walk (`SavedFormatWalk`, over a `DirectiveStateStack`): the end of a library text reverts the format in
+  effect (§2023:7.3.24.3 GR5), not what is saved. The text that writes a COPY statement is converted before the statement is
+  expanded, so `CopyProcessor` records, for each inclusion, the formats saved where it begins and what its text did to them
+  (`SavedFormatFlow`), and `TextStages.Run` runs the stages again with that until a run finds what it was run with. The first
+  run is the last unless a POP asks for a format saved in another text or a library text leaves one saved. It settles before
+  a comment-entry candidate is pinned, because a candidate is decided on text read in the right format.
+- **A PUSH or POP of SOURCE acts in a false path** (§2023:7.2.1 step 1: "SOURCE FORMAT directives in the false path shall be
+  processed to correctly interpret input lines"; kb/Work PB8340). The conversion does not ask which path a line is in, so the
+  format's saved states are decided there alone, the SOURCE part of a PUSH ALL or POP ALL included, and the warning of an
+  unsuccessful POP SOURCE is issued there. Every other directive in a false path stays unprocessed.
 
 - **ONE `LogicalLineBuilder` both formats feed**: the resultant compilation group is a
   list of lines with a parallel origin list — one resultant line per physical line, except a continuation
@@ -1628,23 +1640,32 @@ code:
   - **the reference-format normalizer's state** — the SOURCE FORMAT in force (§2023:7.3.22.4 GR2: ALL includes it), the one
     pushable state settled before every other stage, because the §2023:6.5 logical conversion reads the PHYSICAL lines in
     order with the format as state. The same fixed point covers it, keyed in the normalizer's own frame:
-    `ImplicitFormatOps.Place` maps each op from the resultant-line frame through the source-line map to its FILE and
-    PHYSICAL line (each file — the compilation group and every library text — is converted by its own walker with its
-    own format state, §2023:7.3.24.3 3 and 5), keeps only a bracket that encloses a written format directive of that file
-    (`ReferenceFormatMap.DirectiveLines`; a pair across two files is kept by neither), and the walker
+    `ImplicitFormatOps.Place` maps each op from the resultant-line frame through the source-line map to its
+    PHYSICAL line and through `ConditionalCompilationResult.InclusionAt` to the INCLUSION it stands in (each text — the
+    source text and every inclusion of a library text — is converted by its own walker with its own format state,
+    §2023:7.3.24.3 GR3 and GR5), keeps a bracket of one text only when it encloses a written format directive of that text
+    (`ReferenceFormatMap.DirectiveLines`) and one that crosses into another text when any text writes one, and the walker
     (`LogicalLineConverter.FormatSegments`, through the same `DirectiveStateStack` the written `>>PUSH`/`>>POP` use)
     applies each op as a BOUNDARY between physical lines (`ImplicitBoundaries`): the PUSH after the line that ends
     imperative-statement-1, the POP BEFORE the line that holds END-PERFORM — so the restored format governs the
     END-PERFORM line itself ("immediately preceding the END PERFORM phrase"; §2023:7.3.24.3 1: a format governs the text
     following the directive). `Frontend.Parse` re-normalizes each pass and `CopyProcessor` hands each library text its
-    own ops. **Bootstrap:** the unrestored format often makes the text after the handler unparsable (a free-form
-    `END-PERFORM` read as a sequence area), so a pass that did not parse reads its ops off the parser's RECOVERED tree
-    and, where the recovered construct has no END-PERFORM token, `ImplicitOpFixedPoint.LocateEndPerform` finds the phrase in the
-    PHYSICAL text (the first `END-PERFORM` word after imperative-statement-1 outside a comment line and outside a nested
-    PERFORM that parsed). That is a guess, verified by the fixed point: speculative re-runs are made while they place
-    ops the previous run did not have (each settles at least one more bracket; at most `SpeculationBound` — the
-    directives the text holds, plus two), and if none parses the FIRST failure's diagnostics — the source's own — are
-    reported. The TURN OFF ALL half is
+    own ops. **Bootstrap:** the format is settled before COPY and before any token exists, and only the statements can say which
+    PERFORM a line closes, so a pass that does not know a POP yet reads the END-PERFORM line in the format the handler left in
+    force: a free-form `END-PERFORM` is a sequence area then, and the text from that line on is other text, which may or may not
+    parse, and whose tree says nothing of the program. What stands BEFORE the first line so misread was read rightly, and its scope
+    terminators bracket its statements. So `EndPerformLocator` reads the pass's tokens forward once, keeping the statements open
+    (`OpenStatements`), and knows at each line which PERFORM an END-PERFORM there closes. While an exception-checking PERFORM is open
+    that saved another format than the one in force, each physical line whose text the two formats read differently is read by the
+    areas of the format saved, and nothing else of it counts; the phrase is the first line that closes the PERFORM so, or the
+    END-PERFORM the pass read. A line may be whole in both formats: a comment, text past margin R, a literal or a word of a COPY
+    statement in the one in force, and the phrase in the other. It is read as the first, and only a source that has no legal text
+    so is read a second time with such a line as the phrase (`ImplicitOpFixedPoint.Run`). The search parses nothing and is linear in
+    the text; a program none of whose handlers changes the format is read once. The tokens also place the ops of a pass that did not
+    parse, so no recovered tree is asked. Each pass finds one phrase, and the next reads the text after it: re-runs are made
+    while they place ops the previous run did not have (each settles at least one more bracket; at most `SpeculationBound` — the
+    directives the text holds, plus two). The run that settles is the answer, whether it parsed or not: it read every line in the
+    format in force there, so its errors are the source's own. When none settles, the FIRST failure's diagnostics are reported. The TURN OFF ALL half is
     `TurnState.WithAllDisabledFrom` (the handler floor) in `EcBinder`.
 * **Where the ALL form may be written** (§2023:7.3.22.3 SR3 / §2023:7.3.20.3 SR3: "only in a compilation unit, between clauses
   in divisions other than the procedure division, and between statements in the procedure division") is decided by
@@ -2207,7 +2228,7 @@ join the table the same way, which is the table doing its job: a tenth format is
   NoViableAlt at that token when its predicate fails (`05 Y` would draw one). The parse layer refuses `1,5` instead:
   the 0g arm's after-period exclusion spares a token that heads a longer literal
   (`CobolParserCoreBase.NumericLiteralWidth`, the one reading of a literal's extent, shared with
-  `numericLiteralIsLeftOperand`), and the refusal quotes the literal whole. The tail is the `literal` rule
+  `numericExpressionAhead`), and the refusal quotes the literal whole. The tail is the `literal` rule
   less its reserved words: a figurative constant (and NULL) is a reserved word, and in the run it read
   `OBJECT-COMPUTER. XYZ ZERO.` as the run `XYZ ZERO`; every other literal shape stays, so a sign-led numeric
   literal, a DECIMAL-POINT IS COMMA literal and a concatenation (whose `&` continues the run) never end the run at a
@@ -3406,7 +3427,9 @@ is, and Option B would reject legal source. §2023:8.3.3.3.2 SR2 ("If a sign is 
 character of the literal") and §2023:8.7.1 (the operators "shall be preceded by a space and followed by a space") make
 `X (I -1)` two subscripts and `X (I - 1)` one.
 **The mechanism, as built.** No lexer MODE: the lexer's paren stack (`_parenRegions`, the mechanism the FUNCTION
-argument list already had) records which open parens are LIST REGIONS — an argument list (`FNARG_LPAREN`) or a
+argument list already had) records which open parens are LIST REGIONS — an argument list (`FNARG_LPAREN`: after `FUNCTION
+function-name`, and after the literal-1 of an inline method invocation, `O :: "M" (A, B)`, written as a literal, a
+concatenation or a constant-name) or a
 reference's parenthesized tail (`REF_LPAREN`, typed by the `PreviousTokenCouldBeDataName` trigger).
 Inside a list region the §2023:8.3.5 SR2 separator survives as `FNARG_SEPARATOR` where it is a BOUNDARY between
 two items — the token before it ends an item and the character after it begins one (`CobolLexer.ListItemBoundary`);

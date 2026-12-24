@@ -23,16 +23,6 @@ public sealed class EditionInfoTests
         => Assert.Equal(expected, EditionInfo.Of(year).MaxDigits);
 
     [Fact]
-    public void Has_IsAtOrAfterIntroduction()
-    {
-        var ed = EditionInfo.Of(2014);
-        Assert.True(ed.Has(85));
-        Assert.True(ed.Has(2002));
-        Assert.True(ed.Has(2014));
-        Assert.False(ed.Has(2023));
-    }
-
-    [Fact]
     public void Latest_Is2023_Strict()
     {
         Assert.Equal(2023, EditionInfo.Latest.Year);
@@ -54,7 +44,7 @@ public sealed class EditionInfoTests
     {
         EditionInfo none = default;
         Assert.Throws<InvalidOperationException>(() => none.Year);
-        Assert.Throws<InvalidOperationException>(() => none.Has(2002));
+        Assert.Throws<InvalidOperationException>(() => none.HasClassNational);
         Assert.Throws<InvalidOperationException>(() => none.MaxDigits);
         Assert.Throws<InvalidOperationException>(() => none.Cite("§1985:X.5.4.3 SR2", "§2023:14.9.14.3 SR2", y2002: "§2002:14.8.13.2 SR2", y2014: "§2014:14.9.13.2 SR2"));
         Assert.Equal("EditionInfo { Year = 0, Permissive = False }", none.ToString());
