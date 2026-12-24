@@ -11,6 +11,11 @@
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from written and run by inventory-2014 r4 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> INTEGER: BIG + H has 32 digits and is rounded to 31, half
+      *> away from zero, so to BIG + 1. Unrounded, or rounded by the
+      *> DEFAULT ROUNDED clause, which has no ROUNDED phrase to apply
+      *> to (§2014:11.9.5.2 GR1), the value would be BIG. The other
+      *> lines keep the 32 digits.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. STTRUNC.
        OPTIONS.
@@ -26,7 +31,7 @@
        01 E   PIC -9(31).
        01 M   PIC 99.
        PROCEDURE DIVISION.
-           COMPUTE R = FUNCTION INTEGER (0 - (BIG + H))
+           COMPUTE R = FUNCTION INTEGER (BIG + H)
            MOVE R TO E
            DISPLAY "INTEGER " E
            COMPUTE M = (FUNCTION ABS (1 / K * K)
