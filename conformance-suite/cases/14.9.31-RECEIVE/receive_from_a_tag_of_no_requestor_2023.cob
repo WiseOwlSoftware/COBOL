@@ -2,7 +2,7 @@
 *> id: receive_from_a_tag_of_no_requestor_2023
 *> rules: [GR-14.9.31.4-1]
 *> accept: {from: 2023}
-*> requires: [A.3-4]
+*> requires: [A.3-4, A.3-46]
 *> source-format: free
 *>---
 *> §2023:14.9.31.4 GR1 b): "If the content of the message tag does not identify a requestor or is not a correct format for the MCS,
