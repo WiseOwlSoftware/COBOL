@@ -153,12 +153,35 @@ def _clause_words(s: Screen, year: int, clause: str) -> list[str] | None:
     return s.once(f"words {year} {clause}", lambda: screen.diff_words(PAGE.sub("", texts.subtree(clause)))) if clause in texts.own else None
 
 
+#: What stands between the two clause numbers of a range: `9.1.12.1 through 9.1.12.9`, `8.4.5.1, Local and global names, through 8.4.5.10`.
+_THROUGH = re.compile(r"(?:, [A-Z][^.;,]*,?)? (?:through|thru|to) ")
+
+
+def cited_clauses(text: str, order: Iterable[str]) -> list[str]:
+    """The clauses a rule cites, in the order of its words. A range stands for every clause of `order` (the text's own clauses) between
+    its two ends, on their level: a subclause belongs to the clause above it."""
+    found = list(CLAUSE.finditer(text))
+    out: list[str] = []
+    for i, m in enumerate(found):
+        out.append(m[0])
+        if i + 1 < len(found) and _THROUGH.fullmatch(text[m.end():found[i + 1].start()]):
+            (above, _, first), (beside, _, last) = m[0].rpartition("."), found[i + 1][0].rpartition(".")
+            if above == beside:
+                held = [c for c in order if c.rpartition(".")[0] == above]
+                out += [c for c in held if int(first) < int(c.rpartition(".")[2]) < int(last)]
+    return out
+
+
 def _cited_clause(s: Screen, p: dict[str, Any]) -> Marks:
-    """A clause the two texts cite in one place is not the same words on the two sides, its subclauses included."""
+    """A clause the two texts cite in one place is not the same words on the two sides, its subclauses included; a range cites every
+    clause inside it, and a range that holds another number of clauses differs."""
     out = {}
     for old, new in _pairs_of(s):
         why = set()
-        for a, b in zip(CLAUSE.findall(old["text"]), CLAUSE.findall(new["text"])):
+        cited = cited_clauses(old["text"], s.clauses(s.year).own), cited_clauses(new["text"], s.clauses(s.newer_year).own)
+        if len(cited[0]) != len(cited[1]):
+            why.add("a range of clauses holds another number of them")
+        for a, b in zip(*cited):
             x, y = _clause_words(s, s.year, a), _clause_words(s, s.newer_year, b)
             if x is None or y is None or x != y:
                 why.add(f"§{s.year}:{a} against §{s.newer_year}:{b}")
@@ -278,8 +301,70 @@ def _register(s: Screen, p: dict[str, Any]) -> Marks:
     return out
 
 
+_CONTAINER = r"(?P<name>(?:[A-Za-z][\w-]* ){1,4}?(?:paragraph|clause|statement|phrase|entry|directive))\b"
+_OF = r"(?: \w+){0,2}? (?:in|of|for|within|under|from) (?:the|an?|any|that|this|each|every|its)"
+#: The members a general format prints, named by what holds them: `the clauses in the OPTIONS paragraph`.
+_MEMBERS = re.compile(rf"\b(?:clauses|phrases|options|paragraphs|(?:any|each|every|no) (?:other |optional )?(?:clause|phrase|option)){_OF} {_CONTAINER}")
+#: The same members left out: `a CLOSE statement without any optional phrases`.
+_WITHOUT = re.compile(rf"\b{_CONTAINER} without (?:any|either)(?: of the)?(?: optional)? (?:phrase|clause|option)s?\b")
+#: The members of the rule's own construct: `the clauses that follow file-name-1`, `the remaining clauses`, `none of the phrases`.
+_OWN_MEMBERS = re.compile(
+    r"\b(?:(?:all|any|other|remaining|each|every|optional|permitted|both|either|none)(?: of the| of these| other| remaining| optional| permitted)*"
+    r" (?:clause|phrase|option)s?\b|(?:clause|phrase|option)s that (?:follow|precede)\b)", re.I)
+#: What the whole clause of another construct settles: its rules, its formats by number, what it admits as an operand.
+_WHOLE = re.compile(rf"\b(?:rules?(?: \d+[a-z]?)?|formats? \d+|(?:sending |receiving )?operands?){_OF} {_CONTAINER}", re.I)
+
+#: The same whole clause, deferred to by validity: `a SET statement shall be valid`, `the same as for a MOVE statement`.
+_DEFERS = re.compile(r"(?:the same as (?:if|for|in) (?:an?|the)|in accordance with the|(?=an? [A-Z][A-Z -]* \w+ (?:shall be|is|would be) valid)an?)"
+                     r" (?:[a-z]+ ){0,3}(?P<name>(?:[A-Z][A-Z-]+ )+(?:paragraph|clause|statement|phrase|entry|directive))\b")
+
+
+def _containers(s: Screen, name: str) -> list[str | None]:
+    """The clause of each edition whose title is `name` (`OPTIONS paragraph`), None where the text has none. The pattern may take a word
+    before the name with it (`associated file description entry`), so the longest ending of `name` that is a title is the container."""
+    out: list[str | None] = []
+    words = name.lower().split()
+    for y in (s.year, s.newer_year):
+        titles = s.once(f"titles {y}", lambda y=y: {t.lower(): c for c, t in reversed(list(s.clauses(y).title.items()))})
+        out.append(next((titles[n] for i in range(len(words) - 1) if (n := " ".join(words[i:])) in titles), None))
+    return out
+
+
+def _named_set(s: Screen, p: dict[str, Any]) -> Marks:
+    """The rule speaks of a set it does not list, and the set is not the same on the two sides. A set is named by what holds it: the
+    clauses, phrases or options of a construct (the construct's general format prints them), those of the rule's own construct, the
+    rules or the operands of another construct (its whole clause settles them), or by a general name (`p["sets"]`: the set, a pattern,
+    and the clause of each edition that lists its members)."""
+    formats = s.once("formats older", lambda: _formats(s.rules)), s.once("formats newer", lambda: _formats(s.newer_rules))
+
+    def printed(clauses: Iterable[str | None]) -> bool:
+        a, b = ([key({"kind": "", "text": t}) for t in f.get(c or "", [])] for f, c in zip(formats, clauses))
+        return bool(a) and a == b
+
+    def worded(clauses: Iterable[str | None]) -> bool:
+        a, b = (_clause_words(s, y, c) if c else None for y, c in zip((s.year, s.newer_year), clauses))
+        return a is not None and a == b
+
+    out = {}
+    for old, new in _pairs_of(s):
+        text, why = " ".join(old["text"].split()), set()
+        for pattern in (_MEMBERS, _WITHOUT):
+            why |= {f"the members of the {m['name']}" for m in pattern.finditer(text) if not printed(_containers(s, m["name"]))}
+        why |= {f"what the {m['name']} settles" for m in _WHOLE.finditer(text) if not worded(_containers(s, m["name"]))}
+        for m in _DEFERS.finditer(text):
+            deferred = _containers(s, m["name"])
+            if deferred[0] != construct_clause(old) and not worded(deferred):
+                why.add(f"what the {m['name']} settles")
+        if old["kind"] != "FMT" and _OWN_MEMBERS.search(text) and not printed((construct_clause(old), construct_clause(new))):
+            why.add("the members of its own general format")
+        why |= {name for name, pattern, a, b in p.get("sets", []) if re.search(pattern, text, re.I) and not worded((a, b))}
+        if why:
+            out[old["id"]] = "; ".join(sorted(why))
+    return out
+
+
 MECHANISMS: dict[str, Callable[[Screen, dict[str, Any]], Marks]] = {
-    "cited-clause": _cited_clause, "cited-rule": _cited_rule, "format-operand": _format_operand,
+    "named-set": _named_set, "cited-clause": _cited_clause, "cited-rule": _cited_rule, "format-operand": _format_operand,
     "exception-condition": _exception_condition, "register": _register}
 screen.MECHANISMS.update(MECHANISMS)
 

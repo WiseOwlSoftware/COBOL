@@ -93,7 +93,8 @@
    },
    "2014-GR-14.9.29.3-9": {
     "cited-clause": "§2002:14.6.8 against §2014:14.7.8",
-    "deferral": "the rules for "
+    "deferral": "the rules for ",
+    "named-set": "what the RETRY phrase settles"
    },
    "2014-GR-14.9.47.3-16": {
     "cited-clause": "§2002:14.6.8 against §2014:14.7.8"
@@ -123,7 +124,8 @@
    "2014-GR-13.18.38.3-3": {
     "format-operand": "the numbers of its formats",
     "band-formats": "band-formats [1, 2] against [[1, 2, 4]]",
-    "deferral": "the rules for "
+    "deferral": "the rules for ",
+    "named-set": "the members of its own general format"
    },
    "2014-GR-14.9.35.3-5": {
     "format-operand": "the numbers of its formats"
@@ -140,7 +142,8 @@
     "band-formats": "band-formats [11] against [[12]]"
    },
    "2014-GR-9.1.13-2": {
-    "deferral": "the rules for "
+    "deferral": "the rules for ",
+    "named-set": "the statements"
    },
    "2014-GR-9.1.16-p1": {
     "deferral": "The rules for "
@@ -167,7 +170,8 @@
     "deferral": "The rules for "
    },
    "2014-SR-14.9.28.2-1": {
-    "cited-clause": "§2002:14.5.12.1 against §2014:14.6.12.1"
+    "cited-clause": "§2002:14.5.12.1 against §2014:14.6.12.1",
+    "named-set": "the exception-names"
    },
    "2014-FMT-11.2.1": {
     "cited-clause": "§2002:11.2 against §2014:11.3; §2002:11.4 against §2014:11.5; §2002:11.5 against §2014:11.6; §2002:11.6 against §2014:11.7; §2002:11.8 against §2014:11.9; §2002:11.9 against §2014:11.10"
@@ -1619,7 +1623,8 @@
     ],
     "flags-answered": {
      "cited-clause: §2002:14.6.8 against §2014:14.7.8": "The RETRY clause differs by the spelling 'mass storage control system' for MSCS alone",
-     "deferral: the rules for": "the rules deferred to are those of the RETRY phrase, the same in both"
+     "deferral: the rules for": "the rules deferred to are those of the RETRY phrase, the same in both",
+     "named-set: what the RETRY phrase settles": "The RETRY phrase differs by the spelling 'mass storage control system' for MSCS alone."
     }
    },
    {
@@ -1928,7 +1933,8 @@
     "flags-answered": {
      "format-operand: the numbers of its formats": "formats 1 and 2 are the same formats in both",
      "band-formats: band-formats [1, 2] against [[1, 2, 4]]": "2014 adds format 4, the dynamic-capacity table, which 2002 does not have",
-     "deferral: the rules for": "the comparison rules a SEARCH ALL or a table SORT uses are rows of their own"
+     "deferral: the rules for": "the comparison rules a SEARCH ALL or a table SORT uses are rows of their own",
+     "named-set: the members of its own general format": "The ASCENDING and DESCENDING phrases, the only members of the format the rule speaks of, are the same; 2014 adds a fourth format, which 2002 does not have."
     }
    },
    {
@@ -2100,7 +2106,8 @@
      }
     ],
     "flags-answered": {
-     "deferral: the rules for": "the rules deferred to are those of whatever statement the imperative-statement holds, rows of their own"
+     "deferral: the rules for": "the rules deferred to are those of whatever statement the imperative-statement holds, rows of their own",
+     "named-set: the statements": "The statements that left the language are those of communication; how control passes to an imperative statement is the same."
     }
    },
    {
@@ -2375,7 +2382,8 @@
      }
     ],
     "flags-answered": {
-     "cited-clause: §2002:14.5.12.1 against §2014:14.6.12.1": "14.6.12.1 has more level-3 names and renames one; the levels are the same and a name outside level 3 is refused by both"
+     "cited-clause: §2002:14.5.12.1 against §2014:14.6.12.1": "14.6.12.1 has eleven more level-3 names and lacks none; the levels are the same and a name outside level 3 is refused by both",
+     "named-set: the exception-names": "2014 adds level-3 exception-names and takes none away; each name 2002 lists may be raised under both."
     }
    },
    {
@@ -3995,8 +4003,8 @@
   "disputed-different": []
  },
  "imported": {
-  "asked": "bf4b4a13bae49bd20ec013cc3f5be11c592654657226066687d3cf67d8d6b26c",
-  "read": "322cb025b4d5a928aaaebaa4931fae3f1868b911be9c8beb7b76dfc52015f482",
+  "asked": "5bdee85c1be45ff84533479e06586f8f7b9ef916cb4894290f178aeb575e84f2",
+  "read": "c6da015468e33741c80705fc745323605da5c25195e52e648c01564ecfc496cb",
   "refute": "67698704ae11ecd8a26b1e10b3a748825fde31a629a7afdae5380bc3f66ab750"
  }
 }

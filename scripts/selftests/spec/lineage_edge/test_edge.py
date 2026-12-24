@@ -152,6 +152,71 @@ def case_08_a_file_computed_from_other_content_credits_nothing(expect):
             expect("a changed text is refused, naming it and the command", "text.md" in str(e) and "--write" in str(e), str(e))
 
 
+def _titled(older, newer, own_older, own_newer, sets=()):
+    """`_screen` whose clause bodies are given as {clause: (title, body)}, with the general names of `named-set`."""
+    s = _screen(older, newer)
+    texts = {y: S.Clauses({c: t for c, (t, _) in own.items()}, {c: b for c, (_, b) in own.items()}, tuple(own))
+             for y, own in ((2002, own_older), (2014, own_newer))}
+    s.clauses = texts.__getitem__
+    next(t for t in s.table["triggers"] if t["name"] == "named-set")["params"] = {"sets": list(sets)}
+    return s
+
+
+def case_09_a_range_of_clauses_cites_every_clause_inside_it(expect):
+    text = "The values are given in {}.1 through {}.3."
+    old, new = [_rule("o-1", text.format("9.1.12", "9.1.12"), "9.1.12")], [_rule("n-1", text.format("9.1.13", "9.1.13"), "9.1.13")]
+    own = {"9.1.12.1": "One.", "9.1.12.2": "Two.", "9.1.12.2.1": "Below two.", "9.1.12.3": "Three.", "9.1.12.4": "Beyond."}
+    newer = {c.replace("9.1.12", "9.1.13"): b for c, b in own.items()}
+    expect.equal("the clauses between the two ends, on their level", T.cited_clauses(old[0]["text"], own), ["9.1.12.1", "9.1.12.2", "9.1.12.3"])
+    expect.equal("two clauses joined by `and` are no range", T.cited_clauses("See 9.1.12.1 and 9.1.12.3.", own), ["9.1.12.1", "9.1.12.3"])
+    expect.equal("a title may stand between the ends", T.cited_clauses("See 9.1.12.1, Successful completion, through 9.1.12.3, Other.", own),
+                 ["9.1.12.1", "9.1.12.2", "9.1.12.3"])
+    expect.equal("the same clauses inside", _flags(_screen(old, new, own, newer | {"9.1.13.4": "Changed beyond."})), {})
+    for what, change in (("inside", {"9.1.13.2": "Two, changed."}), ("below one inside", {"9.1.13.2.1": "Changed."})):
+        expect.equal(f"a clause {what} differs", _flags(_screen(old, new, own, newer | change)), {"cited-clause": {"o-1"}})
+    fewer = {c: b for c, b in newer.items() if not c.startswith("9.1.13.2")}
+    expect.equal("a range that lost a clause", _flags(_screen(old, new, own, fewer)), {"cited-clause": {"o-1"}})
+
+
+def case_10_a_set_named_by_its_container_flags_the_rule_when_the_set_changed(expect):
+    def sides(text, printed_newer, body_newer="Same.", kind="GR"):
+        texts = ({"11.8": ("OPTIONS paragraph", "Same."), "11.8.1": ("General format", "")},
+                 {"11.9": ("OPTIONS paragraph", body_newer), "11.9.1": ("General format", "")})
+        old = [_rule("o-f", "OPTIONS. [ arithmetic-clause ]", "11.8.1", kind="FMT", subject="OPTIONS paragraph"),
+               _rule("o-1", text, "14.8.24.3", kind=kind)]
+        new = [_rule("n-f", printed_newer, "11.9.1", kind="FMT", subject="OPTIONS paragraph"), _rule("n-1", text, "14.9.24.3", kind=kind)]
+        return _flags(_titled(old, new, *texts)).get("named-set", set())
+    same, larger = "OPTIONS. [ arithmetic-clause ]", "OPTIONS. [ arithmetic-clause ] [ rounding-clause ]"
+    clauses = "The clauses in the OPTIONS paragraph apply to every contained element."
+    expect.equal("the paragraph prints another clause", sides(clauses, larger), {"o-1"})
+    expect.equal("the paragraph prints the same clauses", sides(clauses, same), set())
+    expect.equal("one clause of a paragraph is named, not the set", sides("The ARITHMETIC clause in the OPTIONS paragraph applies.", larger), set())
+    expect.equal("the members left out", sides("An OPTIONS paragraph without any optional clauses is implied.", larger), {"o-1"})
+    expect.equal("a word before the container's name", sides("The clauses of the associated OPTIONS paragraph apply.", larger), {"o-1"})
+    expect.equal("a container no text titles is asked about", sides("The clauses in the CHOICES paragraph apply.", same), {"o-1"})
+    rules = "The item is described by the rules of the OPTIONS paragraph."
+    expect.equal("what the whole clause settles: its words differ", sides(rules, same, "Changed."), {"o-1"})
+    expect.equal("what the whole clause settles: its words are the same", sides(rules, same), set())
+    for deferral in ("The argument is such that an OPTIONS paragraph is valid.", "The rules are the same as for an OPTIONS paragraph."):
+        expect.equal(f"another construct's rules by validity: {deferral}", (sides(deferral, same, "Changed."), sides(deferral, same)), ({"o-1"}, set()))
+
+
+def case_11_the_members_of_the_own_format_and_a_set_known_by_a_general_name(expect):
+    def sides(text, printed_newer, words_newer="ABS SUM", sets=()):
+        old = [_rule("o-f", "MOVE a [ b-phrase ]", "14.8.24.1", kind="FMT"), _rule("o-1", text, "14.8.24.2", kind="SR")]
+        new = [_rule("n-f", printed_newer, "14.9.24.1", kind="FMT"), _rule("n-1", text, "14.9.24.2", kind="SR")]
+        texts = ({"14.8.24": ("MOVE statement", ""), "8.11": ("Intrinsic function names", "ABS SUM")},
+                 {"14.9.24": ("MOVE statement", ""), "8.11": ("Intrinsic function names", words_newer)})
+        return _flags(_titled(old, new, *texts, sets=sets)).get("named-set", set())
+    order = "The remaining phrases may appear in any order."
+    expect.equal("the rule's own format prints another phrase", sides(order, "MOVE a [ b-phrase ] [ c-phrase ]"), {"o-1"})
+    expect.equal("the rule's own format is the same", sides(order, "MOVE a [ b-phrase ]"), set())
+    names = [["the names", "names of the intrinsic functions", "8.11", "8.11"]]
+    text, form = "None of the names of the intrinsic functions is a user-defined word.", "MOVE a [ b-phrase ]"
+    expect.equal("a set known by a general name grew", sides(text, form, "ABS CONCATENATE SUM", names), {"o-1"})
+    expect.equal("the set is the same", sides(text, form, sets=names), set())
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

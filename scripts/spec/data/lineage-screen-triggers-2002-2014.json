@@ -137,6 +137,64 @@
    "reason": "the rule refers to a table by number, whose content may differ"
   },
   {
+   "name": "named-set",
+   "mechanism": "named-set",
+   "params": {
+    "sets": [
+     [
+      "the names of the intrinsic functions",
+      "\\b(?:names? of the intrinsic functions?|intrinsic function names?)\\b",
+      "8.11",
+      "8.11"
+     ],
+     [
+      "the reserved words",
+      "\\breserved words?\\b",
+      "8.9",
+      "8.9"
+     ],
+     [
+      "the context-sensitive words",
+      "\\bcontext-sensitive words?\\b",
+      "8.10",
+      "8.10"
+     ],
+     [
+      "the compiler-directive words",
+      "\\bcompiler-directive (?:reserved )?words?\\b",
+      "8.12",
+      "8.12"
+     ],
+     [
+      "the exception-names",
+      "\\b(?:all|each of the|these|any|level-\\d) (?:the )?exception-names?\\b|\\bexception-names that are\\b",
+      "14.5.12.1",
+      "14.6.12.1"
+     ],
+     [
+      "the statements",
+      "\\b(?:imperative|conditional|delimited scope|procedural|compiler[- ]directing|declarative) statements?\\b",
+      "14.4",
+      "14.5"
+     ],
+     [
+      "the COBOL character repertoire",
+      "\\bcharacter repertoire\\b",
+      "8.1.2",
+      "8.1.2"
+     ],
+     [
+      "the arithmetic statements",
+      "\\barithmetic statements?\\b",
+      "14.6.6",
+      "14.7.6"
+     ]
+    ]
+   },
+   "source": "both texts",
+   "reason": "the rule speaks of a set it does not list (the clauses of a paragraph, the names of the intrinsic functions), and the set is not the same in 2014"
+  },
+  {
    "name": "format-operand",
    "mechanism": "format-operand",
    "params": {},
