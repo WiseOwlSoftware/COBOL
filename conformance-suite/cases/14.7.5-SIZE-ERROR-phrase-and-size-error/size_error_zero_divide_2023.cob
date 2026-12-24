@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-46, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:14.7.5, with the SIZE ERROR phrase: "If the size error condition occurred during the arithmetic operations specified
 *> by the arithmetic statement, the values of all of the resultant data items remain unchanged from the values they had at
