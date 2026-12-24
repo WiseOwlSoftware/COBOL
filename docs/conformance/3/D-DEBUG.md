@@ -123,7 +123,8 @@
   (Annex A.1 item 157), so a bare `>>D` there is followed by spaces and is a debugging line of spaces, a blank line (§2023:6.5 GR2).
   (c) SR8: `>>D` as the first character-string of a line whose indicator area holds the fixed `D` or the continuation
   hyphen is refused, COBOL5770, at the indicator; the line is then read as its fixed indicator says. SR8 is a 2002 rule
-  and binds from `--std 2002`: COBOL-85 has no floating debugging indicator, so a `D` line there holds no indicator of its own and SR8 is not asked
+  and binds at `--std 2002`, and from 2014 only where `--permissive` keeps the removed indicator (a strict 2014 or 2023 compile refuses the indicator,
+  COBOL0902, and nothing more): COBOL-85 has no floating debugging indicator, so a `D` line there holds no indicator of its own and SR8 is not asked
   (no COBOL5770). Its text `>>D` is not source either, and §1985:VI.7.3 requires a debugging line whose program parses with it
   as source as well as without it, so a `D` line holding `>>D` is COBOL7061 at 85, with or without the mode (witness `conformance:cases/_unassigned/pb4298_floating_debugging_text_on_d_line_85`). **Edition window
   (registry row `floating-debugging-indicator-2002`):** introduced WITH the floating indicators at 2002 (COBOL0900 below,

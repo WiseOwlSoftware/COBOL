@@ -44,7 +44,7 @@ internal readonly record struct IntegerSlot(IntegerSlotKind Kind, string Basis, 
 
     /// <summary>This slot at the targeted edition: a zero-permitting rule the edition does not have is the default.</summary>
     internal IntegerSlot At(int dialectLevel) =>
-        Kind == IntegerSlotKind.ZeroPermitted && dialectLevel < Since ? Default : this;
+        Kind == IntegerSlotKind.ZeroPermitted && !new EditionWindow(Since).IsInForceAt(dialectLevel) ? Default : this;
 }
 
 /// <summary>
@@ -440,7 +440,7 @@ internal static class IntegerOperandRules
             "§1985:III.2 p142: an integer \"must be neither signed nor zero unless explicitly allowed by the rules for that format\"",
             "§2023:5.5 SR1: an integer-n \"shall be unsigned and nonzero unless otherwise specified in the associated rules\"",
             y2002: "§2002:5.4 SR1: an integer-n \"shall be unsigned and non-zero unless otherwise specified in the associated rules\"",
-            y2014: "§2014:5.5 item 1: an integer-n \"shall be unsigned and nonzero unless otherwise specified in the associated rules\"");
+            y2014: "§2014:5.5 SR1: an integer-n \"shall be unsigned and nonzero unless otherwise specified in the associated rules\"");
 
     /// <summary>The construct named in the diagnostic: the source text of the clause or phrase that spells the
     /// operand (an OCCURS bound names its whole OCCURS clause).</summary>

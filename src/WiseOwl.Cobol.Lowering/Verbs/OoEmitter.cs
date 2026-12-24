@@ -281,7 +281,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
 
     /// <summary>⛔ THE PER-ACTIVATION DATA-POINTER SEEDS — ONE function for the method arm AND the
     /// cached-singleton program arm (<c>ActivatedFormalEmitter.EmitCallMethod</c>): for each cell-backed root of
-    /// <paramref name="roots"/> — the activation's LOCAL-STORAGE roots and its non-formal LINKAGE roots — the member and
+    /// <paramref name="roots"/> — the activation's LOCAL-STORAGE roots, its non-formal LINKAGE roots and the temporaries of its statements — the member and
     /// the fresh value an activation starts from. A BASED root's implicit pointer starts NULL (§2023:13.18.5.4 GR2 "The implicit
     /// data-address pointer has an initial value of NULL"; §2023:14.6.2.3.2 action 5 for local storage, and §2023:8.6.5 ends a
     /// linkage-section association "at the end of the execution of the runtime element"); an ADDRESS-OF-taken record
@@ -292,7 +292,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     /// fresh value — the cell seeded with the SAME VALUE-honoring image the member's declaration takes (<c>DataEmitter.NewCellNode</c>; a default image loses VALUE) — and
     /// the statement that ends this activation's life of a cell at its exit (§2023:8.6.4: LOCAL-STORAGE "persists while that instance of the runtime element is in active
     /// state"); a BASED pointer owns no storage, so it has none.</summary>
-    internal IEnumerable<ActivationPointerSeed> ActivationPointerSeeds(EmitBuilder b, ModuleType self, DataBindResult data, IEnumerable<DataItem> roots)
+    internal static IEnumerable<ActivationPointerSeed> ActivationPointerSeeds(EmitContext ctx, EmitBuilder b, ModuleType self, DataBindResult data, IEnumerable<DataItem> roots)
     {
         foreach (var root in roots)
         {
@@ -303,7 +303,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             else if (data.StorageTier.AddressableCellOf.TryGetValue(cls, out var cell))
             {
                 var member = new FieldRef(self, cell, CellType, data.LifetimeOfCell(cell) == CellLifetime.Static);
-                yield return new(member, new DataEmitter(Ctx).NewCellNode(root, cls.Width),
+                yield return new(member, new DataEmitter(ctx).NewCellNode(root, cls.Width),
                     b.Do(b.Call(RuntimeRefs.StorageCell.End, b.Load(ActivationPointerSeed.At(b, member)), b.Constant(RuntimeRefs.Types.StorageEnd, (int)StorageEnd.ActivationEnded))));
             }
         }
@@ -955,7 +955,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             var b = tree.Builder;
             using var family = b.Family(EmitFamily.ObjectOrientedStatements);
             var parameters = OoSignatureNodes.Parameters(b, m, record);
-            // The body reads and stores the method's parameters as locals, one per parameter (Closures.Body makes them the parameters, captured where a view's lambda reads one).
+            // The body reads and stores the method's parameters as locals, one per parameter (Closures.Body makes them the parameters).
             var parameterLocals = parameters.Select(p => b.NewLocal(p.Name, p.Type)).ToImmutableArray();
             tree.Places.DeclareParameters(parameterLocals);   // a place of the body reads a formal's presence, and the area a forwarded formal passes on, by name
             EmitExpr Parameter(int index) => b.Load(b.LocalAt(parameterLocals[index]));
@@ -1020,15 +1020,9 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             // The per-ACTIVATION data-pointer members: save the activator's, start this activation
             // fresh, and restore in the activation's finally — so a recursive INVOKE on the same object neither
             // inherits nor clobbers its caller's based address or LOCAL-STORAGE cell (§2023:8.6.4; §2023:8.6.5).
-            var ptrSeeds = ActivationPointerSeeds(b, tree.Self, Ctx.Data, m.Binding!.LocalRoots.Concat(m.Binding!.LinkageRoots)).ToList();
-            var ptrSaved = new List<Local>(ptrSeeds.Count);
-            foreach (var seed in ptrSeeds)
-            {
-                var saved = b.NewLocal($"__ptrSv{ptrSaved.Count}", seed.Member.Type);
-                ptrSaved.Add(saved);
-                body.Add(b.Commented(b.LocalDecl(saved, b.Load(seed.At(b))), "the activator's data-pointer storage, restored at the exit (ISO §2023:8.6.4)"));
-                body.Add(b.Commented(b.Do(b.Store(seed.At(b), seed.Fresh)), "per-activation data-pointer storage (ISO §2023:8.6.4)"));
-            }
+            var ptrSeeds = ActivationPointerSeeds(Ctx, b, tree.Self, Ctx.Data, [.. m.Binding!.LocalRoots, .. m.Binding!.LinkageRoots, .. m.Binding!.Temporaries]).ToList();
+            var (ptrEntry, ptrExit) = ActivationPointerSeed.Around(b, ptrSeeds);
+            body.AddRange(ptrEntry);
             // An AREA formal's carrier is its class's data-address pointer, one of the seeds above (FormalCarrier.AreaPointerName).
             EmitPlace AreaPointer(OoFormal f) => (ptrSeeds.FirstOrDefault(s => s.Member.Name == f.AreaPointerClrName)
                 ?? throw new InvalidOperationException($"OO method: the area formal '{f.Item.CobolName}' has no per-activation data-address pointer '{f.AreaPointerClrName}'")).At(b);
@@ -1045,6 +1039,8 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 // The class's CHARACTER CLASSIFICATION, resolved at THIS method's activation (ISO §2023:12.3.6.4 GR8; §2023:14.6.6 GR2 —
                 // a method is a runtime element) into a local the method's dispatch local function captures.
                 activation.Add(ObjectComputerEmit.ClassificationLocal(tree, cls));
+            // The temporaries the method's statements hold values in: this activation's own, so an activation a statement starts, of this method included, leaves them alone (§2023:9.3.4).
+            activation.AddRange(fields.TemporaryLocals(m.Binding!.Temporaries));
             // LINKAGE roots → locals: a formal seeds from its parameter (copy-in; the copy-out below realizes
             // the BY REFERENCE write-through at the method boundary); the RETURNING item and unattached
             // entries start at their initial state (§2023:14.2.3 GR6 — callee-allocated). An OMITTED formal
@@ -1322,16 +1318,11 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             // This activation's cells end BEFORE the activator's are restored (§2023:8.6.4 / §2023:8.6.5): a pointer
             // taken into the method's LOCAL-STORAGE is not a valid address once the method returns.
             var ending = ImmutableArray.CreateBuilder<EmitStmt>();
-            for (int i = 0; i < ptrSeeds.Count; i++)
-            {
-                if (ptrSeeds[i].End is { } end) ending.Add(end);
-                ending.Add(b.Do(b.Store(ptrSeeds[i].At(b), b.Load(b.LocalAt(ptrSaved[i])))));
-            }
+            ending.AddRange(ptrExit);
             ending.Add(b.Do(b.Call(RuntimeRefs.ModuleStack.Pop, Stack())));
-            // the activation's locals a view or a selector reads are captured variables of its scope (Closures.Convert), as C# captures them
-            body.Add(b.Commented(b.Try(b.Block(Closures.Convert(b, activation.ToImmutable())), [], b.Block(ending.ToImmutable())),
+            body.Add(b.Commented(b.Try(b.Block(activation.ToImmutable()), [], b.Block(ending.ToImmutable())),
                 "§2023:15.65.4 — the activation ends with the method, and its frame's facts with it (kb/Work PB6294)", CommentPlacement.OwnLine));
-            return Declared(b, parameters, b.Block(Closures.Body(b, parameterLocals, body.ToImmutable())));
+            return Declared(b, parameters, b.Block(Closures.Body(parameterLocals, body.ToImmutable())));
         }
     }
 
@@ -1433,4 +1424,22 @@ internal sealed record ActivationPointerSeed(FieldRef Member, EmitExpr Fresh, Em
     /// <summary>The place of <see cref="Member"/>.</summary>
     public EmitPlace At(EmitBuilder b) => At(b, Member);
 
+    /// <summary>⛔ THE ONE SAVE AND RESTORE OF PER-ACTIVATION CELLS HELD BY MEMBERS OF A SHARED OBJECT (a method's activation; a clause operand's evaluation,
+    /// <c>ClauseSubscriptMembers</c>): on entry each member's value is saved in a local and the member starts afresh, and on exit — a <c>finally</c> of what runs between —
+    /// this activation's cell ends and the member is the activator's again.</summary>
+    public static (ImmutableArray<EmitStmt> Entry, ImmutableArray<EmitStmt> Exit) Around(EmitBuilder b, IReadOnlyList<ActivationPointerSeed> seeds)
+    {
+        var entry = ImmutableArray.CreateBuilder<EmitStmt>();
+        var exit = ImmutableArray.CreateBuilder<EmitStmt>();
+        for (int i = 0; i < seeds.Count; i++)
+        {
+            var seed = seeds[i];
+            var saved = b.NewLocal($"__ptrSv{i}", seed.Member.Type);
+            entry.Add(b.Commented(b.LocalDecl(saved, b.Load(seed.At(b))), "the activator's data-pointer storage, restored at the exit (ISO §2023:8.6.4)"));
+            entry.Add(b.Commented(b.Do(b.Store(seed.At(b), seed.Fresh)), "per-activation data-pointer storage (ISO §2023:8.6.4)"));
+            if (seed.End is { } end) exit.Add(end);
+            exit.Add(b.Do(b.Store(seed.At(b), b.Load(b.LocalAt(saved)))));
+        }
+        return (entry.ToImmutable(), exit.ToImmutable());
+    }
 }

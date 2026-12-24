@@ -23,11 +23,11 @@ internal sealed class GroupParse(FrontendOptions options)
     /// Phase 1 — lex + parse. Each parse is the one whole-group pass (<see cref="CobolTokenStream.ParsePass"/>: fast SLL
     /// prediction first, falling back to full LL on failure) inside the §2023:8.9 gate loop. The <c>ZERO</c>→<c>ZERO_ARITH</c> token rewrite runs between lexing and parsing to avoid an
     /// exponential-prediction ambiguity. Returns the tree the parser built and whether it is the program's (no syntax
-    /// error was reported); the tree of a parse that reported errors is the parser's RECOVERED one, for the one reader that
-    /// can use it (<see cref="ImplicitOpFixedPoint.Run"/>'s §2023:14.9.28.4 GR14 op placement) and never an answer to hand on.
+    /// error was reported); the tree of a parse that reported errors is the parser's RECOVERED one, for the
+    /// source listing and never an answer to hand on. <c>Tokens</c> is the stream the parse read, for <see cref="EndPerformLocator"/>.
     /// </summary>
     internal (CobolParserCore.CompilationUnitContext Tree, bool Parsed, IReadOnlyList<IToken> SourceDebuggingLines, IReadOnlySet<int> CommentLines,
-        IReadOnlyList<SourceTextSpan>? TextClasses, IReadOnlyList<OtherDebuggingReading> OtherDebuggingReadings) LexAndParse(
+        IReadOnlyList<SourceTextSpan>? TextClasses, IReadOnlyList<OtherDebuggingReading> OtherDebuggingReadings, IList<IToken> Tokens) LexAndParse(
         string text, string sourcePath, CobolWordsMap cobolWordsMap, DiagnosticBag diagnostics, FixedFormAreas areas,
         ReferenceFormatDiagnostics gates)
     {
@@ -63,7 +63,7 @@ internal sealed class GroupParse(FrontendOptions options)
     /// <summary>One lex + parse of <paramref name="text"/> with <paramref name="retypes"/> priming the lexer (see
     /// <see cref="LexAndParse"/>), reporting into <paramref name="diagnostics"/>.</summary>
     private (CobolParserCore.CompilationUnitContext Tree, bool Parsed, IReadOnlyList<IToken> SourceDebuggingLines, IReadOnlySet<int> CommentLines,
-        IReadOnlyList<SourceTextSpan>? TextClasses, IReadOnlyList<OtherDebuggingReading> OtherDebuggingReadings) LexAndParseOnce(
+        IReadOnlyList<SourceTextSpan>? TextClasses, IReadOnlyList<OtherDebuggingReading> OtherDebuggingReadings, IList<IToken> Tokens) LexAndParseOnce(
         string text, string sourcePath, CobolWordsMap cobolWordsMap, TokenRetypes retypes, EditionInfo edition,
         bool priorErrors, DiagnosticBag diagnostics, FixedFormAreas areas, ReferenceFormatDiagnostics gates)
     {
@@ -210,7 +210,7 @@ internal sealed class GroupParse(FrontendOptions options)
         // carry the facility as obsolete or not at all (docs/CONFORMANCE.md D-DEBUG).
         // A reading that parses clean goes on to the binder's syntax rules (OtherDebuggingReading).
         List<OtherDebuggingReading> otherReadings = [];
-        if (options.DialectLevel < 2002)
+        if (edition.ProgramIsCorrectWithoutDebuggingLines)
         {
             if (parser.NumberOfSyntaxErrors == 0 && !embeddedBlocks.Any
                 && DebuggingLineSyntax.ReportBreakingTheProgram(tree, tokens.GetTokens(), sourceDebuggingLines, retypes, edition, cobolWordsMap,
@@ -229,7 +229,7 @@ internal sealed class GroupParse(FrontendOptions options)
             : SourceTextClassifier.Classify(tokens.GetTokens(), tree, commentStarts, text, edition.Year,
                 ReservedWordSet.Compose(cobolWordsMap));
         return (tree, parser.NumberOfSyntaxErrors == 0 && !embeddedBlocks.Any, sourceDebuggingLines, reading.CommentLines, textClasses,
-            otherReadings);
+            otherReadings, tokens.GetTokens());
     }
 
     /// <summary>The syntax rules decided from the token stream and its text, before any parse: a literal its line ends inside

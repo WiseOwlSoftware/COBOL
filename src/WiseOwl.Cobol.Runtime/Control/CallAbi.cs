@@ -93,8 +93,15 @@ public readonly record struct CobolArg(CobolPassMode Mode, ManagedPointer Carrie
     [property: GeneratedCodeCallable] int Length = CobolArg.Unstated, [property: GeneratedCodeCallable] ActivationDescription? Description = null, CellPointer? Area = null,
     [property: GeneratedCodeCallable] MoveSending? Sending = null)
 {
-    /// <summary><see cref="Length"/> of an item with no fixed character length.</summary>
+    /// <summary><see cref="Length"/> of an item with no fixed character length, and <see cref="Occurrences"/> of one that states none.</summary>
     public const int Unstated = -1;
+
+    /// <summary>⛔ THE OCCURRENCES IN USE OF AN OCCURS DEPENDING GROUP PASSED BY CONTENT: the value of the DEPENDING operand, by which "the length of
+    /// the argument is determined" (§2023:14.8.2.2) and which is the capacity of its table opposite a dynamic-capacity one (§2023:8.5.1.12.3). Stated when
+    /// the occurrences share bytes (<see cref="GroupAtom.Packed"/>), because the length of the image on <see cref="Carrier"/> then does not tell it;
+    /// <see cref="Unstated"/> for every other argument.</summary>
+    [GeneratedCodeCallable]
+    public int Occurrences { get; init; } = Unstated;
 
     /// <summary>The description facts of this item that a dynamic CALL can compare with the activated unit's own
     /// (<see cref="BoundaryItem"/>).</summary>
@@ -315,16 +322,24 @@ public sealed class MoveLanding(Func<MoveSending, string> Record) : CarrierLandi
 /// (<see cref="BoundaryItem.Land"/>) in BOTH of GR9's regimes, as it lands every BY VALUE argument.</param>
 /// <param name="NationalGroup">The sender is a national group item: an elementary national sender (§2023:14.9.25.4 GR4) that no
 /// receiver edits, "no editing or de-editing takes place" (GR6).</param>
+/// <param name="DeEdit">A numeric-edited sender's exact value, established from its <paramref name="Characters"/> by the record that
+/// reads it. "De-editing takes place only when the sending operand is a numeric-edited data item and the receiving item is a
+/// numeric or a numeric-edited data item" (§2023:14.9.25.4 GR5), and content that is not an editing result is
+/// EC-DATA-INCOMPATIBLE only there (§2023:14.6.13.2 GR4), so the activating element, which does not see the formal, states the
+/// conversion and does not perform it. Null for every other sender, whose value <paramref name="Unscaled"/> or
+/// <paramref name="Real"/> states.</param>
 [method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public readonly record struct MoveSending([property: GeneratedCodeCallable] string Characters, [property: GeneratedCodeCallable] bool Group = false, [property: GeneratedCodeCallable] bool Fill = false, [property: GeneratedCodeCallable] bool Numeric = false,
     [property: GeneratedCodeCallable] Int128 Unscaled = default, [property: GeneratedCodeCallable] int Scale = 0, [property: GeneratedCodeCallable] double? Real = null, [property: GeneratedCodeCallable] string? StorageImage = null, bool Approximate = false,
-    [property: GeneratedCodeCallable] bool Computed = false, [property: GeneratedCodeCallable] bool NationalGroup = false)
+    [property: GeneratedCodeCallable] bool Computed = false, [property: GeneratedCodeCallable] bool NationalGroup = false,
+    [property: GeneratedCodeCallable] Func<string, CobolDec>? DeEdit = null)
 {
     /// <summary>The value aligned at <paramref name="scale"/> — §2023:14.6.8.2's alignment, which truncates (a MOVE has no
     /// ROUNDED phrase).</summary>
     [GeneratedCodeCallable]
-    public Int128 AtScale(int scale) => Real is { } r
+    public Int128 AtScale(int scale) => DeEdit is { } deEdit ? deEdit(Characters).ToUnscaled(scale, CobolRounding.Truncation)
+        : Real is { } r
         ? (Approximate ? CobolFloat.ToScaledApproximationUnchecked(r, scale, CobolRounding.Truncation)
                        : CobolFloat.ToScaledUnchecked(r, scale, CobolRounding.Truncation))
         : CobolNum.Rescale(Unscaled, Scale, scale, CobolRounding.Truncation);
@@ -335,7 +350,8 @@ public readonly record struct MoveSending([property: GeneratedCodeCallable] stri
     /// (§2023:14.6.8.4 GR1: "the algebraic value of the sending operand"). It is never routed through binary64: the fixed
     /// value 0.3 as a double is 0.299999999999999988897769753748..., and the receiver's mask would show that noise.</summary>
     [GeneratedCodeCallable]
-    public CobolDec ExactValue => Real is not { } r ? CobolDec.From(Unscaled, Scale)
+    public CobolDec ExactValue => DeEdit is { } deEdit ? deEdit(Characters)
+        : Real is not { } r ? CobolDec.From(Unscaled, Scale)
         : Approximate ? CobolDec.FromNativeApproximation(r) : CobolDec.FromBinary64ToOdd(r);
 }
 
@@ -484,6 +500,23 @@ public static class CobolArgAdapt
                 present: true, areaWidth, formalShape, fresh)
             : Area(null, present: false, areaWidth, formalShape, fresh);
 
+    /// <summary>The carrier of a BY REFERENCE argument that stands at <paramref name="position"/>: <paramref name="view"/>, its
+    /// storage, or a cell of its own when the position is below zero, that is, when a subscript selected no occurrence
+    /// (docs/conformance D-FATAL-UNCHECKED). Such an argument has no storage to share, so the formal parameter is an area no item of the
+    /// activating element names, and it holds the empty value; that is so whether the formal is held in this carrier or as an area
+    /// (<see cref="Area(CellPointer, bool, int, GroupAtom[], Func{StorageCell})"/>). With checking on the view stands as it is: the
+    /// activated element's first use of it sets the condition.</summary>
+    [GeneratedCodeCallable]
+    public static ManagedPointer<T> Selected<T>(long position, ManagedPointer<T> view) =>
+        OwnArea(position) ? ManagedPointer<T>.Cell(view.Value) : view;
+
+    /// <summary><see cref="Selected{T}"/> for an argument that crosses as <paramref name="width"/> characters: the empty value is spaces.</summary>
+    [GeneratedCodeCallable]
+    public static ManagedPointer<string> Selected(long position, ManagedPointer<string> view, int width) =>
+        OwnArea(position) ? ManagedPointer<string>.Cell(CobolString.Store(view.Value, width)) : view;
+
+    private static bool OwnArea(long position) => position < 0 && !ExceptionState.BoundSubscriptChecking;
+
     /// <summary>⛔ THE BY CONTENT RECORD OF A GROUP WHOSE VALUES RIDE MANAGED SLOTS (ISO §2023:14.2.3 GR9 — "as if
     /// the record in the linkage section were allocated by the activating runtime element … and as if this record does
     /// not occupy the same storage area as the argument"): a detached copy of the <paramref name="width"/> positions of
@@ -506,12 +539,14 @@ public static class CobolArgAdapt
     /// receiver that states no area cannot hold the references, and §2023:14.9.4.4 GR3d answers the non-conforming pair
     /// with EC-PROGRAM-ARG-MISMATCH — never a silent character image without them. A variable-length group's
     /// <paramref name="components"/> components travel with its positions, from the returning item's
-    /// <see cref="CellPointer.DynBase"/> to the receiver area's.</summary>
+    /// <see cref="CellPointer.DynBase"/> to the receiver area's. A receiver that is an occurrence out of range is an area below the
+    /// cell's first position, no storage, and the delivery is lost as any store into it is.</summary>
     [GeneratedCodeCallable]
     public static void StoreReturnArea(CobolArg? ret, CellPointer source, int width, int components)
     {
         if (ret is not { } r || r.Carrier.IsNull) return;
-        if (r.Area is not { } a || a.Generation != a.Cell.Generation || a.Offset < 0 || a.Offset > (long)a.Cell.Ref.Length - width)
+        if (r.Area is { Offset: < 0 }) return;
+        if (r.Area is not { } a || a.Generation != a.Cell.Generation || a.Offset > (long)a.Cell.Ref.Length - width)
             throw new CobolCallException(
                 "RETURNING delivery: the receiver of a strongly-typed group with an object-reference or pointer leaf states "
                 + "no storage area to hold its references — ISO §2023:14.6.5; §2023:14.9.4.4 GR3d — EC-PROGRAM-ARG-MISMATCH",
@@ -1261,7 +1296,7 @@ public static class CobolArgAdapt
             ManagedPointer<CobolVarGroup> vp => vp,
             ManagedPointer<string> sp when FixedToVariableShape(args[i], sp, formalAtoms) is { } fixedShape =>
                 ManagedPointer<CobolVarGroup>.OverField(
-                    () => VarGroupConversion.FromImage(sp.Value ?? "", fixedShape, formalAtoms),
+                    () => VarGroupConversion.Reshape(FixedCarrier(args[i], sp), fixedShape, formalAtoms),
                     v => sp.Value = VarGroupConversion.OverlaidImage(sp.Value ?? "", fixedShape, v, formalAtoms)),
             _ => Unreadable<CobolVarGroup>(args, i, "a variable-length group formal"),
         };
@@ -1315,7 +1350,7 @@ public static class CobolArgAdapt
                     : Unreadable<CobolVarGroup>(args, i, "a BY VALUE variable-length group formal of an incompatible shape"),
             ManagedPointer<CobolVarGroup> vp => ManagedPointer<CobolVarGroup>.Cell(vp.Value ?? CobolVarGroup.Empty),
             ManagedPointer<string> sp when FixedToVariableShape(args[i], sp, formalAtoms) is { } fixedShape =>
-                ManagedPointer<CobolVarGroup>.Cell(VarGroupConversion.FromImage(sp.Value ?? "", fixedShape, formalAtoms)),
+                ManagedPointer<CobolVarGroup>.Cell(VarGroupConversion.Reshape(FixedCarrier(args[i], sp), fixedShape, formalAtoms)),
             _ => Unreadable<CobolVarGroup>(args, i, "a BY VALUE variable-length group formal"),
         };
     }
@@ -1618,6 +1653,11 @@ public static class CobolArgAdapt
     /// null otherwise — the pair does not conform (§2023:14.8.2.2 via §2023:14.9.4.4 GR3d) and the caller takes the loud arm.</summary>
     private static GroupAtom[]? FixedToVariableShape(in CobolArg a, ManagedPointer<string> sp, GroupAtom[] formalAtoms) =>
         FixedShapeOf(a, sp) is var shape && GroupCompatibility.Walk(shape, formalAtoms) is null ? shape : null;
+
+    /// <summary>A fixed-length group argument as a carrier in its own shape: its image, with the occurrences in use when it states them
+    /// (<see cref="CobolArg.Occurrences"/>).</summary>
+    private static CobolVarGroup FixedCarrier(in CobolArg a, ManagedPointer<string> sp) =>
+        CobolVarGroup.OfImage(sp.Value ?? "") is var image && a.Occurrences == CobolArg.Unstated ? image : image.WithOccurrences(a.Occurrences);
 
     /// <summary>The ARGUMENT's atoms when <paramref name="a"/> is a variable-length group whose shape is not
     /// <paramref name="formalAtoms"/>' — the pair <see cref="VarGroupConversion.Reshape"/> and

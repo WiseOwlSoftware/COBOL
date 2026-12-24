@@ -33,6 +33,7 @@ internal sealed partial class CallEmitter
     private static readonly EmitType NullableArg = new GenericInstance(RuntimeRefs.Types.Nullable_1, [RuntimeRefs.Types.CobolArg]);
     private static readonly EmitType NullableSending = new GenericInstance(RuntimeRefs.Types.Nullable_1, [RuntimeRefs.Types.MoveSending]);
     private static readonly EmitType NullableReal = new GenericInstance(RuntimeRefs.Types.Nullable_1, [new PrimitiveType(Primitive.Double)]);
+    private static readonly EmitType DeEditFunction = new GenericInstance(RuntimeRefs.Types.Func_2, [new PrimitiveType(Primitive.String), RuntimeRefs.Types.CobolDec]);
     private static readonly EmitType AtomArray = new ArrayType(RuntimeRefs.Types.GroupAtom);
     private static readonly EmitType VarGroup = RuntimeRefs.Types.CobolVarGroup;
 
@@ -89,11 +90,11 @@ internal sealed partial class CallEmitter
         if (a.Omitted) return NewArg(CobolPassMode.Reference, b.Load(b.FieldAt(null, RuntimeRefs.ManagedPointer.Null)));
         // §2023:14.9.4.2 Format 2's boolean-expression-1 — FIRST, because a boolean value is string-carried like an alphanumeric one and the arms below read a place or an
         // operand this argument does not have. A known formal's record is filled by GR9's MOVE through the one boolean-argument record the INVOKE lane uses; with no formal
-        // known the value crosses as itself at §2023:8.8.2 rule 10's width (GR9's first regime).
+        // known the value crosses as itself at the length §2023:8.8.2 rule 10 gives it (GR9's first regime).
         if (a.ContentBool is { } cb)
             return NewArg(a.Mode, Cell(Text, a.Formal is { } bf
                 ? BooleanArgumentRecord(b, cb, bf)
-                : BooleanRenderer.NodeAtItemWidth(cb, num)));
+                : BooleanRenderer.Node(cb, num)));
         // ⛔ AN ADDRESS-IDENTIFIER CROSSES AS A DETACHED POINTER VALUE IN EVERY MODE: §2023:14.9.4.3 SR4 makes it a SENDING operand even BY REFERENCE and SR5 withholds the
         // receiving role, so the carrier is a cell holding "the unique data item of class pointer" §2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1 create (Annex D.6.5.6.4: "it will
         // never be updated even when passed by reference"). The mode still rides the wire for the activated element's adapters.
@@ -153,13 +154,17 @@ internal sealed partial class CallEmitter
             ? ReadOnlyTextView(ContentImage(p))
             : ActivationCrossing.Of(p) switch
             {
-                CallCrossing.VarGroup => Cell(VarGroup, Tree.Places.VarGroupBoundaryImage(p, "CALL argument")),
-                CallCrossing.Text => Cell(Text, ContentImage(p)),
+                CallCrossing.VarGroup => Cell(VarGroup, Tree.Places.VarGroupContentImage(p, "CALL argument")),
+                CallCrossing.Text => Cell(Text, WholeContent(p, ContentImage(p))),
                 // Native and Managed both snapshot the storage's own value into a detached cell of its own carrier — GR9/GR10's allocated record, whose filling is "a COMPUTE
                 // statement without the ROUNDED phrase" for a numeric formal and "a SET statement" for one of class object or pointer.
                 _ => Cell(p.Item.ElementTreeType(), CarrierRead(p)),
             };
-        return NewArg(a.Mode, Forwarded(probe, snapshot), profile, atoms, contentRecord);
+        var argument = NewArg(a.Mode, Forwarded(probe, snapshot), profile, atoms, contentRecord);
+        // an OCCURS DEPENDING group's length by content is its current one (§2023:14.8.2.2), which the image of packed occurrences does not tell
+        if (VariableLengthCompatibility.GroupAtoms(p.Item) is not { } shape || Tree.Places.OccurrencesInUse(p, shape) is not { } count) return argument;
+        return b.CloneWith(argument, b.PropertyInit(RuntimeRefs.CobolArg.Occurrences,
+            probe is null ? count : b.Conditional(Omitted(probe), b.Constant(Int, CobolArg.Unstated), count)));
     }
 
     /// <summary>⛔ THE CARRIER OF A NUMERIC ITEM THAT §2023:14.2.3 GR9 OR GR10 SENDS IN "a COMPUTE statement without the ROUNDED phrase", READ AS THAT STATEMENT'S SENDING OPERAND
@@ -533,8 +538,8 @@ internal sealed partial class CallEmitter
         return ctx.Element.WholeFormalProbe(p) is { } probe ? b.Conditional(Omitted(probe), b.Constant(NullableSending, null), sending) : sending;
     }
 
-    /// <summary>An elementary sender's characters as a MOVE sends them and the value of a numeric or numeric-edited one (§2023:14.9.25.4 GR5's de-editing is the numeric read's
-    /// own); a sender of usage national or bit states its representation beside its characters (<see cref="StorageImage.IfDiffers"/>). ⛔ A NUMERIC FUNCTION THE BINDER FOLDED TO
+    /// <summary>An elementary sender's characters as a MOVE sends them and the value of a numeric one; a numeric-edited one states its de-edit, which the record performs where
+    /// §2023:14.9.25.4 GR5 has it take place (<see cref="DeEditOf"/>). A sender of usage national or bit states its representation beside its characters (<see cref="StorageImage.IfDiffers"/>). ⛔ A NUMERIC FUNCTION THE BINDER FOLDED TO
     /// A LITERAL (FUNCTION LENGTH) is still a function's returned value (§2023:15.4.1), so it is marked computed.</summary>
     private EmitExpr ElementarySending(BoundOperand op)
     {
@@ -544,9 +549,12 @@ internal sealed partial class CallEmitter
         bool numeric = op switch
         {
             BoundNumericLiteral => true,
-            BoundFieldOperand f => f.Place.DescribedItem?.Pic?.Category is PicCategory.Numeric or PicCategory.NumericEdited,
+            BoundFieldOperand f => f.Place.DescribedItem?.Pic?.Category is PicCategory.Numeric,
             _ => false,
         };
+        if (op is BoundFieldOperand { Place.DescribedItem: { Pic: { Category: PicCategory.NumericEdited } edited } item }
+            && (edited.LocaleEdit is not null || edited.EditMask is not null))
+            return NewSending(chars, image, deEdit: DeEditOf(item));
         if (!numeric) return NewSending(chars, image, nationalGroup: MoveClassifier.IsNationalGroupSender(op));
         bool computed = op is BoundNumericLiteral { FunctionValue: true };
         NumX x = NumericRenderer.DeU(num.AsNum(op, ReceiverContext.None, SendingRef.MoveToNumeric));
@@ -555,17 +563,28 @@ internal sealed partial class CallEmitter
             : NewSending(chars, image, value: (ToWide(x.Node), x.Scale), computed: computed);
     }
 
-    /// <summary><c>new MoveSending(characters, Group, Fill, Numeric, Unscaled, Scale, Real, StorageImage, Approximate, Computed, NationalGroup)</c>, every argument stated, as a
-    /// <c>MoveSending?</c> (the argument's <c>Sending</c>).</summary>
-    private EmitExpr NewSending(EmitExpr characters, EmitExpr? image, bool group = false, bool fill = false, (EmitExpr Unscaled, int Scale)? value = null,
-        EmitExpr? real = null, bool computed = false, bool nationalGroup = false)
+    /// <summary>A numeric-edited sender's de-edit, <c>static __e => value</c> over the characters it sends (§2023:14.9.25.4 GR5; <see cref="NumValue.DeEditedExact"/>, which holds
+    /// the §2023:14.6.13.2 GR4 test).</summary>
+    private EmitExpr DeEditOf(DataItem item)
     {
         var b = B;
-        bool numeric = value is not null || real is not null;
+        using var family = b.Family(EmitFamily.EditedData);
+        var parameter = b.Stamp(new ParameterDecl("__e", Text, Nullability.Oblivious, null));
+        return b.Lambda(null, [parameter], b.Block(b.Return(NumValue.DeEditedExact(b, b.Load(b.ParamAt(0, "__e", Text)), item))), DeEditFunction, isStatic: true);
+    }
+
+    /// <summary><c>new MoveSending(characters, Group, Fill, Numeric, Unscaled, Scale, Real, StorageImage, Approximate, Computed, NationalGroup, DeEdit)</c>, every argument stated, as a
+    /// <c>MoveSending?</c> (the argument's <c>Sending</c>).</summary>
+    private EmitExpr NewSending(EmitExpr characters, EmitExpr? image, bool group = false, bool fill = false, (EmitExpr Unscaled, int Scale)? value = null,
+        EmitExpr? real = null, bool computed = false, bool nationalGroup = false, EmitExpr? deEdit = null)
+    {
+        var b = B;
+        bool numeric = value is not null || real is not null || deEdit is not null;
         var sending = b.New(RuntimeRefs.MoveSending.New, characters, b.Constant(Bool, group), b.Constant(Bool, fill), b.Constant(Bool, numeric),
             value is { } v ? v.Unscaled : b.Default(Wide), b.Constant(Int, value?.Scale ?? 0),
             real is null ? b.Constant(NullableReal, null) : b.New(RuntimeRefs.Nullable_1.New.On(Real), real),
-            image ?? b.Constant(Text, null), b.Constant(Bool, false), b.Constant(Bool, computed), b.Constant(Bool, nationalGroup));
+            image ?? b.Constant(Text, null), b.Constant(Bool, false), b.Constant(Bool, computed), b.Constant(Bool, nationalGroup),
+            deEdit ?? b.Constant(DeEditFunction, null));
         return b.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.MoveSending), sending);
     }
 
@@ -585,30 +604,63 @@ internal sealed partial class CallEmitter
             case CallCrossing.VarGroup:
             {
                 var read = tree.Places.VarGroupBoundaryImage(p, "CALL argument", byReference: true);
-                return OverField(VarGroup, read, value => tree.Places.WriteVarGroupImage(p, value, "CALL boundary copy into"));
+                return OverField(p, VarGroup, read, value => tree.Places.WriteVarGroupImage(p, value, "CALL boundary copy into"));
             }
             case CallCrossing.Text:
-                return OverField(Text, BoundaryImage(p), value => BoundaryCopy(p, value));
+                return OverField(p, Text, BoundaryImage(p), value => BoundaryCopy(p, value));
             // Native AND Managed share one rendering — the item's own carrier over its own field — because both ARE their storage rather than an image of it (GR8's "same
             // storage area"); two arms so the activated element's matching arms have something to be matched against.
             default:
             {
                 var carrier = p.Item.ElementTreeType();
-                return OverField(carrier, CarrierRead(p), value => tree.Places.Write(p, value));
+                return OverField(p, carrier, CarrierRead(p), value => tree.Places.Write(p, value));
             }
         }
     }
 
-    /// <summary><c>ManagedPointer&lt;T&gt;.OverField(() =&gt; read, __v =&gt; { write(__v); })</c>, both lambdas of the activation's closure environment.</summary>
-    private EmitExpr OverField(EmitType carrier, EmitExpr read, Func<EmitExpr, EmitStmt> write)
+    /// <summary><c>ManagedPointer&lt;T&gt;.OverField(() =&gt; read, __v =&gt; { write(__v); })</c>, both lambdas of the activation's closure environment
+    /// (<see cref="Selected"/>).</summary>
+    private EmitExpr OverField(Place p, EmitType carrier, EmitExpr read, Func<EmitExpr, EmitStmt> write)
     {
         var b = B;
         // an object reference's carrier is held as possibly null (StorageTypes.ElementTreeType): the parameter states it by its annotation, the type argument by its type
         var (parameterType, nullability) = carrier is NullableType { Inner: var inner and not PrimitiveType } ? (inner, Nullability.Nullable) : (carrier, Nullability.Oblivious);
         var value = b.Stamp(new ParameterDecl("__v", parameterType, nullability, null));
         var store = b.Lambda(null, [value], b.Block(write(b.Load(b.ParamAt(0, "__v", parameterType)))), Setter(carrier), isStatic: false);
-        return b.Call(RuntimeRefs.ManagedPointer_1.OverField.On(carrier), null, Getter(carrier, read), store);
+        return Selected(p, carrier, b.Call(RuntimeRefs.ManagedPointer_1.OverField.On(carrier), null, Getter(carrier, read), store),
+            p.Item.IsGroup && !p.Item.IsAsIfElementary ? CallEmitter.BoundaryImageWidth(p.Item) : null);
     }
+
+    /// <summary>The carrier <paramref name="view"/> of the BY REFERENCE argument <paramref name="p"/>, a CALL's or an INVOKE's: the view itself, and where a subscript can
+    /// select no occurrence (<see cref="PlaceTree.SelectionOf"/>) <c>CobolArgAdapt.Selected</c>, which then gives the formal parameter an area of its own that holds the empty value
+    /// (D-FATAL-UNCHECKED). A character argument's is spaces, <paramref name="width"/> of them or the item's own number; a number, a boolean item, a pointer and a
+    /// variable-length group are whole as the view reads them.</summary>
+    internal EmitExpr Selected(Place p, EmitType carrier, EmitExpr view, int? width = null)
+    {
+        if (Tree.Places.SelectionOf(p) is not { } position) return view;
+        var b = B;
+        int positions = EmitTypeText.Is(carrier, Primitive.String) ? EmptyPositions(p, width) : 0;
+        return positions == 0 ? b.Call(new MethodInstance(RuntimeRefs.CobolArgAdapt.Selected_Int64_ManagedPointer_T, [carrier]), null, position, view)
+            : b.Call(RuntimeRefs.CobolArgAdapt.Selected_Int64_ManagedPointer_String_Int32, null, position, view, b.Constant(Int, positions));
+    }
+
+    /// <summary>The characters <paramref name="image"/> of a BY CONTENT argument as the record the activating element allocates for it (§2023:14.2.3 GR9): at the item's own
+    /// number of positions, which an occurrence out of range does not have, so its record is spaces.</summary>
+    internal EmitExpr WholeContent(Place p, EmitExpr image)
+    {
+        if (!PlaceTree.CanSelectNone(p)) return image;
+        int positions = EmptyPositions(p, p.Item.IsGroup && !p.Item.IsAsIfElementary ? CallEmitter.BoundaryImageWidth(p.Item) : null);
+        return positions == 0 ? image
+            : B.Call(RuntimeRefs.CobolString.Store, null, image, B.Constant(Int, positions), B.Constant(Bool, false), B.Constant(new PrimitiveType(Primitive.Char), ' '));
+    }
+
+    /// <summary>How many spaces stand for the empty value of <paramref name="p"/> as an argument, <paramref name="width"/> when it is stated; zero where the value read is
+    /// whole already (a number, a boolean item) or the item states no number of positions.</summary>
+    private static int EmptyPositions(Place p, int? width) =>
+        width ?? (p is RefModPlace || p.Item.IsDynamicLength || p.Item.IsAnyLength ? 0
+            : p.Item.OperandPic is { Category: PicCategory.Numeric or PicCategory.Boolean } ? 0
+            : p.Item.IsAsIfElementary ? p.Item.AsIfPic!.Length
+            : p.Item.Pic is { } pic ? p.Item.ByteWidth / Math.Max(1, pic.BytesPerPosition) : 0);
 
     /// <summary><c>() =&gt; value</c>, a <c>Func&lt;T&gt;</c> of the activation's closure environment.</summary>
     private Lambda Getter(EmitType carrier, EmitExpr value) =>
@@ -674,8 +726,8 @@ internal sealed partial class CallEmitter
     /// as well as 'N' and 'X', so a category-BOOLEAN formal can carry ANY LENGTH — and §2023:13.18.2.4 GR1b then makes n "the
     /// length of the corresponding argument", not the one symbol its PICTURE spells (measured: `01 AL PIC 1 ANY LENGTH`
     /// received B"1000" as B"1" while the category test came first). Otherwise §2023:14.8.2.3.3 rule 2d makes the crossing a MOVE
-    /// with the argument as its sending operand, so the value is that MOVE's sender (<see cref="BoundBoolOperand"/>, at
-    /// §2023:8.8.2 GR10's width) and the record is the MOVE's own (<see cref="MovedRecordBuilder.RecordValue"/>): the one receiving
+    /// with the argument as its sending operand, so the value is that MOVE's sender (<see cref="BoundBoolOperand"/>, of the
+    /// length §2023:8.8.2 GR10 gives the expression) and the record is the MOVE's own (<see cref="MovedRecordBuilder.RecordValue"/>): the one receiving
     /// store of every category — a BOOLEAN receiver pads and truncates in boolean ZEROS (§2023:14.6.8.6), an ALPHANUMERIC or
     /// NATIONAL one in spaces with the boolean characters moved as-is (§2023:14.9.25.4 GR6a — "If the sending item is of class
     /// boolean, its boolean value shall be moved"), an alphanumeric-edited or national-edited one EDITS them (GR6 —
@@ -685,7 +737,7 @@ internal sealed partial class CallEmitter
     /// A NUMERIC formal never reaches here: §2023:14.8.2.3.3 rule 2 a) refuses a boolean sender at bind (COBOL0828).</para></summary>
     internal EmitExpr BooleanArgumentRecord(EmitBuilder b, BoundBoolExpr value, DataItem formal)
     {
-        var sender = new BoundBoolOperand(value, AtItemWidth: true);
+        var sender = new BoundBoolOperand(value);
         if (formal.IsAnyLength) return new OperandCharacters(num).AsString(sender);
         if (formal.IsPlainGroup)
             return AlphanumericMove.Fit(b, new OperandCharacters(num).AsString(sender), BoundaryImageWidth(formal), justified: false);

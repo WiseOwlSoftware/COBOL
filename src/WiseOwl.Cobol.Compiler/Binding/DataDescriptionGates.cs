@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// The edition gates a data description's PICTURE and USAGE carry, and the one rule that keeps them first and alone.
 /// <para>⛔ ONE MAPPING, TWO READERS. <c>VersionConformancePass.GateDataItem</c> reports the introduction gate of each
 /// resolved item from <see cref="Of(PicInfo?, Usage?)"/>, and the binder asks the same mapping whether a description it is
-/// about to screen is the targeted edition's language at all (<see cref="RefuseIfGated"/>, <see cref="UsageRefused"/>).
+/// about to screen is the targeted edition's language at all (<see cref="RefuseIfUnavailable"/>, <see cref="UsageRefused"/>).
 /// Two copies of the mapping would let the binder stand down for a construct the pass never reports, or screen one it
 /// does.</para>
 /// <para>⛔ THE GATE FIRST AND ALONE (kb/Work PB7384, PB7430). Below the edition that introduced a national or boolean
@@ -19,6 +19,9 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// SR10, §2023:13.18.60.3, the VALUE, BLANK WHEN ZERO and SIGN rules written against its category) are not asked, and the
 /// description binds as a refused one: <see cref="PicInfo.RefusedByGate(PicInfo, string)"/>, which every later screen
 /// already reads as "no category, no size" (docs/rearchitecture/DESIGN-data-model.md §2.7).</para>
+/// <para>⛔ A USAGE THIS IMPLEMENTATION DOES NOT PROVIDE IS REFUSED THE SAME WAY (<see cref="UsageFamilies.IsNotProvided"/>; kb/Work PB8596):
+/// FLOAT-BINARY-128 and FLOAT-DECIMAL-16/-34 (Annex A.3 items 17 and 19) are refused by <c>PictureAnalyzer.ParseUsage</c> under COBOL1564 where
+/// the clause is written, so the description binds refused (<see cref="PicInfo.NotProvided"/>) and that is its one report.</para>
 /// </summary>
 internal static class DataDescriptionGates
 {
@@ -66,16 +69,18 @@ internal static class DataDescriptionGates
         : pu is Usage.FloatBinary64 || ou is Usage.FloatBinary64 ? Constructs.UsageFloatBinary642014
         : null;
 
-    /// <summary>Whether <paramref name="usage"/> is a construct the edition in force lacks — its gate is then the entry's
-    /// report, and the rules written about the usage (§2023:13.16.3 SR8's PICTURE prohibition, SR10's VALUE prohibition,
+    /// <summary>Whether <paramref name="usage"/> is a construct the edition in force lacks, or one this implementation does not provide —
+    /// its gate, or COBOL1564, is then the entry's report, and the rules written about the usage (§2023:13.16.3 SR8's PICTURE prohibition, SR10's VALUE prohibition,
     /// the TO phrase of the pointer usages) are not asked.</summary>
     internal static bool UsageRefused(Usage usage, EditionContext edition) =>
-        OfUsage(usage) is { } gate && edition.GateRefuses(gate);
+        UsageFamilies.IsNotProvided(usage) || OfUsage(usage) is { } gate && edition.GateRefuses(gate);
 
     /// <summary>The profile the entry binds: <paramref name="pic"/> itself, or its refused form when its
-    /// description is a construct the edition in force lacks. Idempotent, and a profile already refused stays as it is.</summary>
-    internal static PicInfo RefuseIfGated(PicInfo pic, Usage? ownUsage, EditionContext edition) =>
-        !pic.IsRecovery && Of(pic, ownUsage) is { } gate && edition.GateRefuses(gate)
-            ? PicInfo.RefusedByGate(pic, gate)
-            : pic;
+    /// description is a construct the edition in force lacks or a usage this implementation does not provide. Idempotent, and a
+    /// profile already refused stays as it is.</summary>
+    internal static PicInfo RefuseIfUnavailable(PicInfo pic, Usage? ownUsage, EditionContext edition) =>
+        pic.IsRecovery ? pic
+        : UsageFamilies.IsNotProvided(pic.Usage) ? PicInfo.NotProvided(pic)
+        : Of(pic, ownUsage) is { } gate && edition.GateRefuses(gate) ? PicInfo.RefusedByGate(pic, gate)
+        : pic;
 }

@@ -224,14 +224,16 @@ internal static class RecordLayout
     /// <paramref name="group"/> — see <see cref="ImageWidth"/>: its own width, doubled to storage characters when
     /// the enclosing group is alphanumeric and the child is of class national.</summary>
     private static long ImageContribution(DataItem group, DataItem child)
-    {
-        long w = ExactImageWidth(child);
-        return !InNationalGroup(group) && IsNationalClass(child) ? Product(w, PicInfo.BytesPerPositionOf(Usage.National)) : w;
-    }
+        => InNationalGroup(group) ? ExactImageWidth(child) : StorageCharacters(child);
+
+    /// <summary>ONE occurrence of <paramref name="item"/> in storage characters: its <see cref="ImageWidth"/>, a national position counted as the
+    /// pair it is stored as.</summary>
+    public static long StorageCharacters(DataItem item) =>
+        IsNationalClass(item) ? Product(ExactImageWidth(item), PicInfo.BytesPerPositionOf(Usage.National)) : ExactImageWidth(item);
 
     /// <summary>A national item is an elementary item of usage national or a national group
     /// (§2023:13.18.29.4 GR2b treats the group as an elementary national item).</summary>
-    private static bool IsNationalClass(DataItem item) =>
+    public static bool IsNationalClass(DataItem item) =>
         item.IsElementary ? item.Pic?.Usage is Usage.National : InNationalGroup(item);
 
     /// <summary>The item is a GROUP-USAGE NATIONAL group or beneath one. Asked of the ancestor chain rather than of

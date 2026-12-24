@@ -194,12 +194,12 @@ public sealed class CobolVarGroupContiguousTests
     [InlineData(0, "Habc")]      // below integer-1: the extent is what the count names (the caller clamps to the minimum)
     [InlineData(9, "Habcxyz")]   // above integer-2: clamped to the maximum
     public void ACellWindow_ComposesItsContiguousImage_AtTheOdoCount(int count, string expected) =>
-        Assert.Equal(expected, Cell().ContiguousAt(0, 4, 0, [1], [0], Tail, count));
+        Assert.Equal(expected, Cell().ContiguousAt(0, 4, 0, [1], [CellGroupShape.DynamicLengthItem], Tail, count));
 
     [Fact]
     public void ACellWindowsCarrier_CutsItsFixedRun_AtTheOdoCount()
     {
-        var carrier = Cell().VarGroupAt(0, 4, 0, [1], [0], Tail, 2);
+        var carrier = Cell().VarGroupAt(0, 4, 0, [1], [CellGroupShape.DynamicLengthItem], Tail, 2);
         Assert.Equal("Hxy", carrier.Fixed);
         Assert.Equal(["abc"], carrier.Contents());
     }
@@ -207,7 +207,7 @@ public sealed class CobolVarGroupContiguousTests
     [Fact]
     public void ACellWindowsExtents_CarryTheTableAsTheLastComponent()
     {
-        var extents = Cell().ContiguousExtentsAt(4, 0, [1], [5], [0], [0], Tail, 2);
+        var extents = Cell().ContiguousExtentsAt(4, 0, [1], [5], [0], [CellGroupShape.DynamicLengthItem], Tail, 2);
         Assert.Equal([3, 2], extents.Lengths);   // D "abc", T "xy"
         Assert.Equal([1, 1], extents.FixedAt);
     }
@@ -217,15 +217,15 @@ public sealed class CobolVarGroupContiguousTests
     {
         // The record travels with its extent table (D-FRA (v)): D "abc" then the table's two occurrences.
         var cell = Cell();
-        var extents = cell.ContiguousExtentsAt(4, 0, [1], [5], [0], [0], Tail, 2);
+        var extents = cell.ContiguousExtentsAt(4, 0, [1], [5], [0], [CellGroupShape.DynamicLengthItem], Tail, 2);
         var receiver = new StorageCell { Ref = "H   " };
-        receiver.StoreContiguousAt(0, 4, 0, [1], [5], [0], [0], Tail, "Habcxy", extents);
+        receiver.StoreContiguousAt(0, 4, 0, [1], [5], [0], [CellGroupShape.DynamicLengthItem], Tail, "Habcxy", extents);
         Assert.Equal("abc", receiver.DynAt(0));
         Assert.Equal("Hxy ", receiver.Ref);   // the table's third occurrence is the excess: space-filled
         // With no table to say where D ends, the take step (D-FRA) gives the EARLIER component, D, the whole excess
         // up to its maximum - the same answer a declared group's layout gives (OdoTailLayout test above).
         var taken = new StorageCell { Ref = "H   " };
-        taken.StoreContiguousAt(0, 4, 0, [1], [5], [0], [0], Tail, "Habcxy");
+        taken.StoreContiguousAt(0, 4, 0, [1], [5], [0], [CellGroupShape.DynamicLengthItem], Tail, "Habcxy");
         Assert.Equal("abcxy", taken.DynAt(0));
     }
 
@@ -234,6 +234,9 @@ public sealed class CobolVarGroupContiguousTests
     // table's components (one per occurrence, ordinals 0..2, each BEFORE its occurrence's FX) "a", "bb", "ccc".
 
     private static readonly OdoTail ElementTail = new(1, 3, Comps: 1);
+
+    /// <summary>The three components are dynamic-length items, none a dynamic-capacity table.</summary>
+    private static readonly int[] NoTables = [CellGroupShape.DynamicLengthItem, CellGroupShape.DynamicLengthItem, CellGroupShape.DynamicLengthItem];
 
     private static StorageCell ElementCell()
     {
@@ -251,12 +254,12 @@ public sealed class CobolVarGroupContiguousTests
     [InlineData(0, "H")]
     [InlineData(9, "Haxbbyccc" + "z")]
     public void ACellWindowOfElementsWithComponents_DropsTheOccurrencesBeyondTheCount_WithTheirComponents(int count, string expected) =>
-        Assert.Equal(expected, ElementCell().ContiguousAt(0, 4, 0, [1, 2, 3], [0, 0, 0], ElementTail, count));
+        Assert.Equal(expected, ElementCell().ContiguousAt(0, 4, 0, [1, 2, 3], NoTables, ElementTail, count));
 
     [Fact]
     public void ACellWindowOfElementsWithComponents_CarriesOnlyTheCurrentOccurrencesComponents()
     {
-        var carrier = ElementCell().VarGroupAt(0, 4, 0, [1, 2, 3], [0, 0, 0], ElementTail, 2);
+        var carrier = ElementCell().VarGroupAt(0, 4, 0, [1, 2, 3], NoTables, ElementTail, 2);
         Assert.Equal("Hxy", carrier.Fixed);
         Assert.Equal(["a", "bb"], carrier.Contents());
         Assert.Equal(1, ElementTail.CutAt(2));
@@ -271,12 +274,12 @@ public sealed class CobolVarGroupContiguousTests
         // specified by the value of the data item ... at the start of the operation will be used" - occurrence 1 of 3.
         var carrier = new CobolVarGroup("HNEW", ["n1", "n2", "n3"]);
         var cell = ElementCell();
-        cell.StoreVarGroupAt(0, 4, 0, [1, 2, 3], [5, 5, 5], [0, 0, 0], [0, 0, 0], ElementTail, 1, carrier);
+        cell.StoreVarGroupAt(0, 4, 0, [1, 2, 3], [5, 5, 5], [0, 0, 0], NoTables, ElementTail, 1, carrier);
         Assert.Equal("HNyz", cell.Ref);   // H and occurrence 1 stored; occurrences 2 and 3 keep "y", "z"
         Assert.Equal(["n1", "bb", "ccc"], [cell.DynAt(0), cell.DynAt(1), cell.DynAt(2)]);
         // the maximum count (a depending item inside the group, a record read back, a boundary) stores them all
         var whole = ElementCell();
-        whole.StoreVarGroupAt(0, 4, 0, [1, 2, 3], [5, 5, 5], [0, 0, 0], [0, 0, 0], ElementTail, int.MaxValue, carrier);
+        whole.StoreVarGroupAt(0, 4, 0, [1, 2, 3], [5, 5, 5], [0, 0, 0], NoTables, ElementTail, int.MaxValue, carrier);
         Assert.Equal("HNEW", whole.Ref);
         Assert.Equal(["n1", "n2", "n3"], [whole.DynAt(0), whole.DynAt(1), whole.DynAt(2)]);
     }
@@ -294,7 +297,7 @@ public sealed class CobolVarGroupContiguousTests
         var second = table.RefReceiving(2);
         second.Ref = "2";
         second.SetDynAt(0, "c");
-        var shape = new CellGroupShape(1, [0], [0], [5], [0]);
+        var shape = new CellGroupShape(1, [0], [CellGroupShape.DynamicLengthItem], [5], [0]);
         Assert.Equal("Hab1c2", cell.ContiguousAt(0, 2, 0, [1], [1], default, 0, [shape]));
         // Without the shape the element is its fixed run only - the
         // fixed-element lane (an element with no components of its own).
@@ -378,17 +381,17 @@ public sealed class CobolVarGroupContiguousTests
     public void ACellWindowOfElementsWithComponents_IsWrittenAndReadBack_AtTheCountItsExtentTableStates()
     {
         // the ElementCell above at count 2: "H", (a, x), (bb, y)
-        var extents = ElementCell().ContiguousExtentsAt(4, 0, [1, 2, 3], [5, 5, 5], [0, 0, 0], [0, 0, 0], ElementTail, 2);
+        var extents = ElementCell().ContiguousExtentsAt(4, 0, [1, 2, 3], [5, 5, 5], [0, 0, 0], NoTables, ElementTail, 2);
         Assert.Equal([1, 2], extents.Lengths);
         Assert.Equal([1, 2], extents.FixedAt);
         var receiver = new StorageCell { Ref = "H   " };
-        Assert.True(receiver.StoreContiguousAt(0, 4, 0, [1, 2, 3], [5, 5, 5], [0, 0, 0], [0, 0, 0], ElementTail,
+        Assert.True(receiver.StoreContiguousAt(0, 4, 0, [1, 2, 3], [5, 5, 5], [0, 0, 0], NoTables, ElementTail,
             "Haxbby", extents, count: 1));
         Assert.Equal("Hxy ", receiver.Ref);   // the third occurrence is beyond the record: space-filled
         Assert.Equal(["a", "bb", ""], [receiver.DynAt(0), receiver.DynAt(1), receiver.DynAt(2)]);
         // no table: the count is the one the READ supplies, and the call says the record did not state it
         var taken = new StorageCell { Ref = "H   " };
-        Assert.False(taken.StoreContiguousAt(0, 4, 0, [1, 2, 3], [5, 5, 5], [0, 0, 0], [0, 0, 0], ElementTail,
+        Assert.False(taken.StoreContiguousAt(0, 4, 0, [1, 2, 3], [5, 5, 5], [0, 0, 0], NoTables, ElementTail,
             "Hax", null, count: 1));
         Assert.Equal("Hx  ", taken.Ref);
         Assert.Equal("a", taken.DynAt(0));

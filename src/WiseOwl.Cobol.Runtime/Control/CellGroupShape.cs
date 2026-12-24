@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <param name="Width">The element's window width: its fixed run plus the one-element extent each nested dynamic-capacity
 /// table reserves (<paramref name="DynTable"/>).</param>
 /// <param name="DynFixedAt">Each component's position in the window, relative to the element.</param>
-/// <param name="DynTable">Each component's table element width, 0 for a dynamic-length item.</param>
+/// <param name="DynTable">Each component's table element width, <see cref="DynamicLengthItem"/> for a dynamic-length item.</param>
 /// <param name="DynMax">Each component's maximum size: a dynamic-length item's in characters (§2023:8.5.1.10.1), a table's
 /// maximum capacity — what a store into the element truncates at (an element receives its own
 /// §2023:8.5.1.12 carrier, §2023:14.6.9.2).</param>
@@ -24,4 +24,16 @@ namespace WiseOwl.Cobol.Runtime;
 /// variable-length group; null where every component's element is a fixed image.</param>
 [method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
-public sealed record CellGroupShape(int Width, int[] DynFixedAt, int[] DynTable, int[] DynMax, int[] DynLayout, CellGroupShape?[]? Elems = null);
+public sealed record CellGroupShape(int Width, int[] DynFixedAt, int[] DynTable, int[] DynMax, int[] DynLayout, CellGroupShape?[]? Elems = null)
+{
+    /// <summary>⛔ WHAT A LIST OF TABLE ELEMENT WIDTHS HOLDS FOR A COMPONENT THAT IS NO TABLE: a dynamic-length elementary item. It is no width,
+    /// because a dynamic-capacity table can have elements of width 0: an element whose items are all of variable length has no fixed
+    /// character position (ISO §2023:8.5.1.12.3: "all dynamic-length elementary items are considered to be of zero length").</summary>
+    public const int DynamicLengthItem = -1;
+
+    /// <summary>Whether <paramref name="tableWidth"/> is the element width of a dynamic-capacity table, not <see cref="DynamicLengthItem"/>.</summary>
+    internal static bool IsTable(int tableWidth) => tableWidth != DynamicLengthItem;
+
+    /// <summary>The positions of the window a component reserves: a table's one element, none for a dynamic-length item.</summary>
+    internal static int Reserved(int tableWidth) => IsTable(tableWidth) ? tableWidth : 0;
+}

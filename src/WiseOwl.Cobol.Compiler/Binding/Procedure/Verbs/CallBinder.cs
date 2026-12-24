@@ -177,6 +177,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // ── Target: literal (static) or identifier (dynamic, resolved at run time — GR3b) ──
         string? literalName = null;
         BoundOperand? dynamicName = null;
+        string? scopePath = null;   // where the program a program-prototype-name identifies is located (§2023:12.3.8.4 GR10)
         bool isPointerTarget = false;   // identifier-1 is a PROGRAM-POINTER item (§2023:14.9.4.3 SR1; P10 Step 7)
         if (literal1 is { } lit)
         {
@@ -255,10 +256,13 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         if (prototype is { } proto2)
         {
             // GR3 b): with neither identifier-1 nor literal-1 written, the program activated IS the prototype's; a written
-            // target names a program by its own value, which only a literal naming that same program pins at bind time.
+            // target names a program by its own value, and only a literal that reaches that same program by the scope of
+            // program-names pins it at bind time: a program contained in the caller can have the prototype's externalized name
+            // (§2023:8.4.6.3 SR1).
             bool activatesPrototypeProgram = dynamicName is null
-                && (literalName is null || ExternalizedNames.Same(literalName, proto2.ExternalizedName));
-            if (literalName is null && dynamicName is null) literalName = proto2.ExternalizedName;
+                && (literalName is null || proto2.Names(host.ProgramReached?.Invoke(new(literalName))));
+            if (literalName is null && dynamicName is null)
+                (literalName, scopePath) = (proto2.ExternalizedName, proto2.ScopePath);
             if (callee is null)
                 (callee, calleeCompiledHere) = (proto2.Signature, proto2.DefinitionCompiledHere && activatesPrototypeProgram);
         }
@@ -941,6 +945,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             Identify = identification.Step(),
             UsedOverflowSpelling = usedOverflow,
             IsPointerTarget = isPointerTarget,
+            ScopePath = scopePath,
             CalleeSignatureKnown = callee is not null,
             CalleeCompiledHere = calleeCompiledHere,
             ReturningDescription = !calleeCompiledHere && returning is { } described ? ActivationDescriptions.OfPlace(described, host.OoClasses, ctx.Edition.Edition) : null,
@@ -1153,9 +1158,10 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                     $"CALL {written} AS {named.Name}: '{written}' is a "
                     + $"restricted program-pointer declared with program-prototype '{held}', and the signature of "
                     + $"'{held}' is not the same as the signature of program-prototype-name-1 '{named.Name}' ("
-                    // The rule is no COBOL-2002 or COBOL-85 rule (the predicate above), so its 2014 text, the first to state it, stands at both.
+                    // SR14 is no COBOL-2002 or COBOL-85 rule (the predicate above), so its 2014 text, the first to state it, stands at both;
+                    // the pointer's restriction is COBOL-2002's too.
                     + ctx.Edition.Edition.CiteRuleFrom2014("§2014:14.9.4.2 SR14", "§2023:14.9.4.3 SR14") + "; "
-                    + ctx.Edition.Edition.CiteFrom2014("§2014:13.18.60.3 GR24", "§2023:13.18.60.4 GR25") + ")");
+                    + ctx.Edition.Edition.Cite("§2014:13.18.60.3 GR24", "§2023:13.18.60.4 GR25", y2002: "§2002:13.16.58.3 GR17", y2014: "§2014:13.18.60.3 GR24") + ")");
             }
             return null;
         }
@@ -1250,8 +1256,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     {
         if (written is null) return;
         var program = new ExternalizedProgramName(name);
-        ctx.Symbols.Prototypes.RecordProgramName(written, program,
-            host.ProgramsInScope is { } scope && scope.TryGetValue(program, out var reached) ? reached : null);
+        ctx.Symbols.Prototypes.RecordProgramName(written, program, () => host.ProgramReached?.Invoke(program));
     }
 
     /// <summary>THE program-prototype-name lookup — ONE place, because §2023:14.9.4.3 syntax rule 16
@@ -1317,7 +1322,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// <summary>Bind <c>CANCEL {literal|identifier}…</c> (ISO §2023:14.9.5 — targets resolved like CALL's, §2023:8.4.6.3).</summary>
     public BoundStatement BindCancel(Core.CancelStatementContext cancel)
     {
-        var targets = new List<(string?, BoundOperand?)>();
+        var targets = new List<(string?, BoundOperand?, string?)>();
         var order = host.OperandOrder.Operands();   // the targets, as written (§2023:14.6.4 GR7)
         foreach (var cancelTarget in cancel.cancelTarget())
         {
@@ -1329,7 +1334,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 // literal-1 too (§2023:13.10.3 SR2).
                 if (ProgramName(lit, "CANCEL", new("§2023:14.9.5.3 SR2", "§2002:14.8.5.2 SR2", "§2014:14.9.5.2 SR2"), "§1985:X.5.3.3 SR1") is { } pn)
                 {
-                    targets.Add((pn, null));
+                    targets.Add((pn, null, null));
                     RecordProgramName(cancelTarget.litProgramName1, pn);
                 }
             }
@@ -1351,7 +1356,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 {
                     if (ctx.Symbols.Identify(cWord, NameClasses.ProgramPrototype, report: true)?.Symbol is { } cProto)
                     {
-                        targets.Add((cProto.ExternalizedName, null));
+                        targets.Add((cProto.ExternalizedName, null, cProto.ScopePath));
                         continue;
                     }
                 }
@@ -1394,8 +1399,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 }
                 if (computed is BoundOperandError) continue;
                 int at = targets.Count;
-                targets.Add((null, computed));
-                order.Bound(beforeTarget, targets[at].Item2, h => targets[at] = (null, h.Operand(targets[at].Item2!)));
+                targets.Add((null, computed, null));
+                order.Bound(beforeTarget, targets[at].Item2, h => targets[at] = (null, h.Operand(targets[at].Item2!), null));
             }
         }
         order.Settle();
@@ -1693,7 +1698,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                                    bool isReturning)
     {
         var item = p.Item;
-        string? name = item.CobolName;
+        string? name = item.DisplayName;
         string role = isReturning ? "RETURNING item" : "USING argument";
 
         // SR3 sentence 1 / SR7 — "a data item defined in the file, working-storage, local-storage, or linkage
@@ -1705,7 +1710,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // USING phrase and admits no address-identifier (the 1985 CALL has no 2002+ Format 2, so formatTwo is
         // false and every operand was always screened): the '85
         // DEBUG-ITEM register is refused under that rule, not under a 2023 rule about a register that edition lacks.
-        if (ctx.Edition.Edition.Year < 2002)
+        if (ctx.Edition.Edition.CallUsingHasOneSectionRule)
             host.Params.ScreenSection(p, written, DiagnosticCatalog.CallOperandSection, $"CALL {role}",
                 StorageSectionRule.CallUsing(ctx.Edition.Edition), addressAdmitted: false);
         else if (isReturning || !formatTwo || mode is CobolPassMode.Reference)

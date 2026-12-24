@@ -146,7 +146,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
             : $" (counting {(count == 1 ? "a REPORT SECTION entry" : $"{count} REPORT SECTION entries")} of that spelling)";
         string msg;
         // The uniqueness rule is the edition's own: §1985:IV.4.3.8.1 SRL2.1 below COBOL-2002.
-        string rule = data.Edition.Edition.Cite("§1985:IV.4.3.8.1 SRL2.1", "ISO §2023:8.4.2.2", y2002: "ISO §2002:8.4.1.1", y2014: "ISO §2014:8.4.1.1");
+        string rule = data.Edition.Edition.CiteRule("§1985:IV.4.3.8.1 SRL2.1", "§2023:8.4.2.2", y2002: "§2002:8.4.1.1", y2014: "§2014:8.4.1.1");
         // ⛔ A DECLARED CONDITION-NAME: one qualified by a data-name it is NOT subordinate to (`IS-A OF
         // H1`, H1 an unrelated record; `IS-A OF G1 OF S`, real ancestors in reversed order) is worded by the one
         // misqualified-condition text. Every other kind — an alphabet-name (GnuCOBOL's INSPECT CONVERTING

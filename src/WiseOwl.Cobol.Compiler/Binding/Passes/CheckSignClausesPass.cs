@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Cst;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
@@ -42,7 +43,7 @@ internal sealed class CheckSignClausesPass : IBindPass
     {
         foreach (var item in binder.ConformanceForest())
         {
-            if (item.OwnSign is null || !binder.State.Clauses.SignClauseWritten.Contains(item)) continue;
+            if (!item.Writes(DataClauseKind.Sign)) continue;
             string? defect = item.IsGroup
                 ? SignClauseGroupDefect(ItemCategory.GroupKindsOf(item), binder.Edition.Edition)
                 : ClauseSubjectRules.SignClauseElementaryDefect(item.Pic, item.PictureText, "data description entry", binder.Edition.Edition,
@@ -71,7 +72,6 @@ internal sealed class CheckSignClausesPass : IBindPass
     /// clause applies neither to it nor below it.</summary>
     private static void GateGroupSignSubordinates(DataBinder binder, DataItem group)
     {
-        if (binder.Edition.DialectLevel >= 2002) return;
         string where = $"data item '{group.DisplayName}'";
         using var _ = binder.Edition.At(group);
         if (!DataItem.DescendantsOf(group).Any(IsSignedNumericEntry))

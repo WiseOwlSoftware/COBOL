@@ -53,6 +53,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **D-COLUMN-ALIGNMENT** (determination): COLUMN alignment ([§2023:13.18.14.4 GR6](../../../../standard/2023/clause-13-18-14/#13-18-14-4-gr6) c)/d))
+- **D-FUNCTION-NOT-ACTIVATED** (determination): a function or a method in line that a condition in one of its arguments keeps from being activated ends the statement it is written in (COBOL-2002 and later)
 - **D-RW-85** (determination): Report Writer at --std 85 — four rules the 1985 text states differently from 2002 and 2023, the GENERATE report-name rule that only the 1985 text words, and the clause-combination table
 - **REPORT-LAYOUT-SCREENS** (documented non-support): the compile-time screens of the report layout rules refuse what no presentation can excuse &gt; ([§2023:13.18.14.3 SR7](../../../../standard/2023/clause-13-18-14/#13-18-14-3-sr7)/SR8, [§2023:13.18.35.3 SR6](../../../../standard/2023/clause-13-18-35/#13-18-35-3-sr6), [§2023:13.18.57.4 GR7](../../../../standard/2023/clause-13-18-57/#13-18-57-4-gr7)/GR8)
 - **A.4.11** (Annex A.4, optional module): Report Writer

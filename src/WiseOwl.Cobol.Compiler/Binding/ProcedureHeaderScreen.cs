@@ -103,7 +103,7 @@ internal sealed class ProcedureHeaderScreen(EditionContext edition, string where
     internal static void ReturningIndexItem(EditionContext edition, DataItem item, string subject)
     {
         // COBOL-85 has no RETURNING phrase: its edition gate is the one report there.
-        if (edition.Edition.Has(2002) && IntrinsicArgumentRules.ClassOfItem(item) is CobolClass.Index)
+        if (ConstructRegistry.IsAvailable(edition.Edition, Constructs.ProcedureReturning2002) && IntrinsicArgumentRules.ClassOfItem(item) is CobolClass.Index)
             edition.Error(DiagnosticCatalog.IndexDataItemContext, $"{subject} is an index data item "
                 + $"({EditionInfo.Designated(MoveTable16.IndexExplicitReferenceRule(edition.Edition, procedureDivisionStatement: true))})");
     }

@@ -29,7 +29,10 @@ Semantics (§2023:7.3.10.4 GRs):
   syntax requiring lit3 is unavailable.
 - **SUBSTITUTE lit4 BY lit5** (GR4): lit5 **takes over lit4's role** in the syntax; lit4 becomes a user word
   and is not reserved.
-- **RESERVE lit6** (GR5): lit6 **shall not be used as a user-defined word** (a new reserved word).
+- **RESERVE lit6** (GR5): lit6 **shall not be used as a user-defined word**. It stays usable as a system-name: GR5 bars the
+  user-defined words alone, and §2023:7.3.10.1 names the prohibition of "specified user-defined names" apart from the change of
+  the reserved words, whose rule (§2023:8.3.2.1 SR1) is the one that bars a system-name too. Annex D.12.5's "creates a new
+  reserved word" is informative (kb/Work PB8028).
 - GR6: `>>COBOL-WORDS` does **not** affect compiler-directing statements or directives. The directing statements are
   exactly COPY and REPLACE (§2023:7.2.2.2; `CobolWordsMap.CompilerDirectingStatementWords`, the one owner of the pair), and the
   stage order of §2023:7.2.1 agrees: COPY is found in Step 1, COPY REPLACING applies in Step 2, REPLACE in Step 3, and the
@@ -210,7 +213,9 @@ is the user-word token type.
   data-name-aware, as UNDEFINE); `IDENTIFIER("lit5")` → `T(lit4)`. If lit4 intrinsic-only: `substFn[lit5]=lit4`,
   `undefFn+=lit4`.
 - **RESERVE lit6.** lit6 added to the ReservedWordSet reserve overlay (high-confidence, reserved at the target
-  edition) ⇒ `VisitCobolWord`→`RejectsAt`→COBOL0901 at every user-word occurrence.
+  edition) ⇒ `VisitCobolWord`→`RejectsAt`→COBOL0901 at every user-word occurrence. A system-name position
+  (`VersionConformancePass.IsSystemNamePosition`, the one list of them) takes the word: GR5 bars it from the user-defined words
+  alone. A word §2023:8.9 reserves and a synonym of one are refused there (§2023:8.3.2.1 SR1).
 - **A synonym of a reserved word is reserved** (GR2, GR4 with §2023:8.3.2.1 SR1). The retype above makes a
   synonym its original's keyword token only where the original HAS a token; the §2023:8.9 words with none (COPY, REPLACE,
   LOCALE, NESTED, ANYCASE, SYSTEM-DEFAULT, USER-DEFAULT, EXCEPTION-OBJECT, COMMA, MINUS) left their synonym a plain

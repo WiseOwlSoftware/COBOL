@@ -206,9 +206,11 @@ internal static class IlIdioms
         static int Count(string behaviour, string prefix) => behaviour == prefix + "0" ? 0 : behaviour.Split('_').Length;
     }
 
-    private readonly record struct Instruction(int Offset, OpCode Op, int Operand, int Size, ImmutableArray<int> Targets);
+    /// <summary>One decoded instruction: its offset, its operand (a token, an index, an integer), its size and its branch targets.</summary>
+    internal readonly record struct Instruction(int Offset, OpCode Op, int Operand, int Size, ImmutableArray<int> Targets);
 
-    private static List<Instruction> Decode(byte[] il)
+    /// <summary>The instructions of a method body's IL, in order.</summary>
+    internal static List<Instruction> Decode(byte[] il)
     {
         var code = new List<Instruction>();
         for (int at = 0; at < il.Length;)

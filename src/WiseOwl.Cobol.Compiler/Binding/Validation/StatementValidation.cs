@@ -859,7 +859,7 @@ internal sealed class StatementValidation(DataBinder data)
         // what reaches here is a level-66 entry (the DENOTED item, as below) and a group whose OWN entry
         // carries the USAGE IS INDEX clause (a group's USAGE reaches its elementary items, not a subordinate group:
         // §2023:13.18.60.4 GR1).
-        if (data.Edition.DialectLevel < 2002 && Level85Forbidden(operand) is { } what)
+        if (data.Edition.Edition.CorrespondingBarsRenamesAndIndex && Level85Forbidden(operand) is { } what)
         {
             data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
                 $"{rule.Verb} CORRESPONDING operand '{refText}' {what} — \"The description of D1 and D2 must not "
@@ -912,7 +912,7 @@ internal sealed class StatementValidation(DataBinder data)
         if (operand.DenotedItem?.Renames is not null) return "is described with level-number 66";
         // The operand's OWN entry only: a group-level USAGE "applies to each elementary item in the
         // group" (§1985:VI.5.14.4 GR1), not to a subordinate group, whose own entry carries no USAGE clause.
-        if (operand.Item.OwnUsage is Usage.Index) return "is described with the USAGE IS INDEX clause";
+        if (operand.Item.Written?.Get<WrittenUsageClause>()?.Usage is Usage.Index) return "is described with the USAGE IS INDEX clause";
         return null;
     }
 
@@ -1003,7 +1003,7 @@ internal sealed class StatementValidation(DataBinder data)
             // referenced" by every contained program "without describing it again" (§1985:X.4.6.4 GR2), the record-name
             // statements ask only that record-name-1 be a logical record of the file, so the record
             // resolves to the containing program's file and its one connector.
-            if (containedRule is null || data.Edition.DialectLevel < 2002) { file = Recorded(hiddenFile); return true; }
+            if (containedRule is null || !data.Edition.Edition.ContainedInputOutputNeedsGlobalFile) { file = Recorded(hiddenFile); return true; }
             data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
                 $"{verb} '{refText}' — '{refText}' is a logical record of '{hiddenFile.DisplayName}', which a containing "
                 + "program describes without the GLOBAL clause; the record's own GLOBAL clause (ISO §2023:13.18.27.3 SR1b) "
@@ -1223,7 +1223,7 @@ internal sealed class StatementValidation(DataBinder data)
             + "allocated at a particular time is referred to as the current capacity of the table\"), and neither "
             + "identifier-1 nor any WHEN phrase subscripts it: \"The subscript that is used to determine the "
             + "occurrence of each superordinate table to search is specified by the user in the WHEN phrases\" "
-            + $"({data.Edition.Edition.CiteRuleFrom2014("§2014:14.9.34.3 GR1", "§2023:14.9.37.4 GR1")}). "
+            + $"({data.Edition.Edition.CiteRule("§2014:14.9.34.3 GR1", "§2023:14.9.37.4 GR1", y2002: "§2002:14.8.34.3 GR1", y2014: "§2014:14.9.34.3 GR1")}). "
             + (IdentifierOneMayWriteEnclosingSubscripts ? "Write the enclosing subscripts on identifier-1, or reference" : "Reference")
             + $" an element of '{table.DisplayName}' in a WHEN phrase"
             + (IdentifierOneMayWriteEnclosingSubscripts ? "." : " (COBOL-2023 first lets identifier-1 write the enclosing subscripts)."));
@@ -1657,7 +1657,7 @@ internal sealed class StatementValidation(DataBinder data)
                 // ⛔ AT ITS VALUE'S POSITIONS: the operands are superimposed "aligned on their decimal points", and the literal's value is
                 // its significand times the power of ten (§2002:8.3.1.2.2.2 rule 5), so the exponent moves the point: 1.0E-100 has
                 // 101 fraction positions, and a 31-digit significand times 10 ** 30 is a 31-digit integer.
-                case BoundNumLiteral lit when data.Edition.DialectLevel < 2014
+                case BoundNumLiteral lit when !data.Edition.Edition.CompositeLeavesOutFloatingLiterals
                                               || !WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsFloatingPointForm(lit.Text):
                     // The significand's written digits, and their scale moved by the exponent, from the one numeric-literal split.
                     // A bound numeric literal's text is canonical (ExpressionBinder.CheckLiteral, the folds' FormatFunctionText),
@@ -1671,7 +1671,7 @@ internal sealed class StatementValidation(DataBinder data)
                 case BoundNumLiteral: leftOut = true; break;   // a floating-point literal, from COBOL-2014
             }
         }
-        bool receiversOnly = members is CompositeMembers.ReceivingItems85 && data.Edition.Edition.Year < 2002;
+        bool receiversOnly = members is CompositeMembers.ReceivingItems85 && data.Edition.Edition.CompositeOfProductIsOfReceivers;
         if (!receiversOnly) foreach (var e in operands) OfExpr(e);
         foreach (var r in receivers)
             if (r.Place.Item.Pic is { } rp)
@@ -1841,7 +1841,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// 2002 the message cites the edition's own rule (<see cref="SortMergeRecordRuleCite"/>).</para></summary>
     public void ScreenSortMergeRecordReferences(Core.StatementContext s, ReferenceResolver refs)
     {
-        if (data.Edition.DialectLevel < 2002) return;
+        if (!data.Edition.Edition.SortMergeRecordIsBarredFromInputOutput) return;
         if (InputOutputStatementForms.Of(s, data.Edition.Edition) is not { } statement) return;
         string verb = statement.Start.Text.ToUpperInvariant();
         Walk(statement);
@@ -1994,7 +1994,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// NEXT it reads either way, the refusal being reported beside it. Returns true when the statement conforms.</summary>
     public bool CheckReadDynamicNextWritten(FileModel file, bool atEnd, bool notAtEnd, bool next)
     {
-        if (data.Edition.Edition.Year >= 2002 || file.AccessMode != FileAccessMode.Dynamic || next || !(atEnd || notAtEnd))
+        if (!data.Edition.Edition.DynamicReadWritesNext || file.AccessMode != FileAccessMode.Dynamic || next || !(atEnd || notAtEnd))
             return true;
         // Each organization's rule is quoted as its own module prints it: the indexed SR5 has a comma the relative SR3 lacks.
         string rule = file.Organization == FileOrganization.Indexed
@@ -2018,7 +2018,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// Returns true when the operand is acceptable; false after reporting.</summary>
     public bool CheckPhraseOperandIsNotRecordArea(FileModel file, Place operand, RecordAreaVerb verb, string statement)
     {
-        if (!RecordAreaRule.InForce(data.Edition.Edition.Year) || !StorageSharing.IsRecordAreaOf(file, operand)) return true;
+        if (!data.Edition.Edition.PhraseOperandIsOutsideRecordArea || !StorageSharing.IsRecordAreaOf(file, operand)) return true;
         var (cite, words) = RecordAreaRule.Describe(verb, file.Organization, data.Edition.Edition.Year);
         data.Edition.Error(DiagnosticCatalog.IoPhraseOperandIsRecordArea,
             // The operand's own item names it: a reference modification or a table element of the record names no item of its own

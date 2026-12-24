@@ -88,18 +88,18 @@ internal static class CilWitness
     }
 
     /// <summary>A new instance of the back end <paramref name="id"/>, constructed directly (the CLI's <c>Backends.Create</c>
-    /// is internal to the CLI).</summary>
-    public static CodeGenBackend Create(BackendId id) => id switch
+    /// is internal to the CLI). It divides a body past <paramref name="bodyBound"/> (null: the bound in force, <see cref="BodyDivision"/>).</summary>
+    public static CodeGenBackend Create(BackendId id, int? bodyBound = null) => id switch
     {
-        BackendId.CSharp => new RoslynBackend(),
-        BackendId.CilSrm => new SrmBackend(),
-        BackendId.CilCecil => new CecilBackend(),
+        BackendId.CSharp => new RoslynBackend { BodyBound = bodyBound },
+        BackendId.CilSrm => new SrmBackend { BodyBound = bodyBound },
+        BackendId.CilCecil => new CecilBackend { BodyBound = bodyBound },
         _ => throw new ArgumentOutOfRangeException(nameof(id), id, "no such back end"),
     };
 
     /// <summary>Compile <paramref name="witness"/> with <paramref name="backend"/> into a new scratch directory. The caller
     /// removes <see cref="CilCompilation.Directory"/>.</summary>
-    public static CilCompilation Compile(CilWitnessProgram witness, BackendId backend)
+    public static CilCompilation Compile(CilWitnessProgram witness, BackendId backend, int? bodyBound = null)
     {
         string dir = ScratchDirectory.Create($"cil-{witness.Name}-{BackendNames.Of(backend)}-");
         if (witness.Repository is { } repository)
@@ -117,7 +117,7 @@ internal static class CilWitness
         File.WriteAllText(source, witness.Source);
         var options = new CompilerDriver.Options(source, EditionInfo.Of(witness.Edition), Path.Combine(dir, witness.AssemblyFile),
             SourceFormat: witness.Format, NumericDisplay: witness.NumericDisplay);
-        return new CilCompilation(backend, CompilerDriver.Compile(options, Create(backend)), dir) { Witness = witness };
+        return new CilCompilation(backend, CompilerDriver.Compile(options, Create(backend, bodyBound)), dir) { Witness = witness };
     }
 
     /// <summary>Run the assembly <paramref name="compilation"/> wrote, in its directory.</summary>
@@ -131,12 +131,12 @@ internal static class CilWitness
 
     /// <summary>Compile <paramref name="witness"/> with every back end of <paramref name="backends"/>, hand the compilations to
     /// <paramref name="use"/>, and remove their directories however it ends.</summary>
-    public static void WithEach(CilWitnessProgram witness, IReadOnlyList<BackendId> backends, Action<IReadOnlyList<CilCompilation>> use)
+    public static void WithEach(CilWitnessProgram witness, IReadOnlyList<BackendId> backends, Action<IReadOnlyList<CilCompilation>> use, int? bodyBound = null)
     {
         var compilations = new List<CilCompilation>();
         try
         {
-            foreach (BackendId backend in backends) compilations.Add(Compile(witness, backend));
+            foreach (BackendId backend in backends) compilations.Add(Compile(witness, backend, bodyBound));
             use(compilations);
         }
         finally

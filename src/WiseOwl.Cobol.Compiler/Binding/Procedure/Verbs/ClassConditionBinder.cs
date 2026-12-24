@@ -99,7 +99,7 @@ internal sealed class ClassConditionBinder(BinderContext ctx)
         // (IntrinsicBinder.VariableLengthGroupSum): the binder's FunctionValue statement is read, never the tree shape.
         bool function = op is BoundComputedOperand { Expr: BoundIntrinsicCall } or BoundComputedOperand { FunctionValue: true } or BoundNumericLiteral { FunctionValue: true };
         // The edition's rule set: §1985:VI.6.3.1.2 at COBOL-85, §2023:8.8.4.4.3 (worded so from the 2002 text) after.
-        var rules = alt.RulesAt(ctx.Edition.DialectLevel);
+        var rules = alt.RulesAt(ctx.Edition.Edition);
         // §1985:VI.6.3.1.2's NUMERIC bar reads two more facts of the operand's own DESCRIPTION: an item
         // described as alphabetic, and a group holding an elementary item described with an operational sign.
         // ⛔ ALPHABETIC IS A CATEGORY OF THE OPERAND AS REFERENCED, read off the ONE operand classifier
@@ -114,6 +114,8 @@ internal sealed class ClassConditionBinder(BinderContext ctx)
         // a group item of its own (GR1), and asked of Place.DenotedItem both escape COBOL6917.
         // The group is walked only when the rule is asked.
         var described = MoveTable16.OperandItem(op);
+        // A refused description has no usage, category or sign to judge: its entry's report is the one diagnostic (kb/Work PB8596).
+        if (described is not null && DataItem.HasRefusedDescription(described)) return;
         bool signedGroup = described is not null && ItemCategory.IsGroupItem(described)
             && Array.IndexOf(rules, ClassOperandRule.NumericNotAlphabeticOrSignedGroup1985) >= 0
             && DataItem.SubordinatesOf(described).Any(i => i.Pic is { Signed: true });

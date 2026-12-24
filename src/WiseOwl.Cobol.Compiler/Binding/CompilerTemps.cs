@@ -9,7 +9,8 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// The compiler-synthesized TEMPORARY items of one <see cref="DataBinder"/> (docs/rearchitecture/DESIGN-architecture-review.md §8.3
 /// (1)): the level-1 items the procedure binders mint — a property reference's, an inline method invocation's, a
 /// user function's result, an object view's, SELF's, a sending value's — each CLONED from a model item's description and
-/// appended to the binder's roots so the FieldEmitter declares it like any other item. <see cref="Create"/> is THE ONE
+/// appended to the binder's roots so the FieldEmitter declares it like any other item, or, while a method or a clause operand is bound
+/// (<c>ProcedureBindState.TemporaryOwner</c>), given to that owner, whose code declares it as a local of the activation. <see cref="Create"/> is THE ONE
 /// constructor; the <c>For…</c> members name the object-reference families that go through it.
 /// </summary>
 internal sealed class CompilerTemps(DataBinder data)
@@ -128,9 +129,8 @@ internal sealed class CompilerTemps(DataBinder data)
     /// description, class, and category" of the RETURNING item — the whole entry, not a chosen subset — and
     /// this constructor spells none of its clauses by hand (a hand-written PICTURE, SIGN, JUSTIFIED, BLANK WHEN ZERO and USAGE on a subordinate
     /// would lose GROUP-USAGE, so a <c>GROUP-USAGE NATIONAL</c> result would measure 8 where
-    /// the byte-identical working-storage item measures 4). Every clause goes through
-    /// <see cref="DataBinder.CopyDescriptionToTemp"/> in its <see cref="DescriptionCopyScope.CompilerTemp"/> scope, and
-    /// <c>DescriptionCopyCompletenessDriftTests</c> fails if a hand copy reappears.</para>
+    /// the byte-identical working-storage item measures 4). Every clause goes through the one
+    /// <see cref="DescriptionCopier"/>, for a <see cref="DescriptionReceiver.Temporary"/>.</para>
     /// <para><paramref name="written"/> is the identifier the temporary stands for, as the source writes it: a diagnostic that names the
     /// temporary (<see cref="DataItem.DisplayName"/>) names that, for the source spells no other name of it. Null for a temporary that
     /// holds a value already screened under its own operand's name.</para></summary>
@@ -147,12 +147,23 @@ internal sealed class CompilerTemps(DataBinder data)
             // (P5.7: the clone-time StoreAsImage seed is gone — StorageFormPass's promoted-set re-sync derives
             //  the temp's storage from its model's PRE-whole-group facts, the fused pipeline's re-sync ordering.)
         };
-        DataBinder.CopyDescriptionToTemp(model, t);
+        DescriptionCopier.Copy(model, t, DescriptionReceiver.Temporary);
+        // a group subordinate to a strongly-typed item is strongly typed with no TYPE clause of its own (ISO §2023:8.5.3.1), which its clone, a record, has no other item to say
+        t.StrongType |= StrongTypeModel.IsStrongGroup(model);
         t.Uid = data.TakeUid();
-        if (model.IsGroup)
-            foreach (var child in model.Children)
-                AddClone(t, CloneNode(child, t));
+        // ⛔ A TEMPORARY BELONGS TO THE ACTIVATION THAT EXECUTES ITS STATEMENT (§2023:9.3.4, §2023:14.6.4): in a method, or in a clause
+        // operand's evaluation, it is a local of the code that runs, never a member of the object every activation shares.
+        if (data.Procedure.TemporaryOwner.Current is { } owner)
+        {
+            t.ActivationLocal = new MethodDataLocal(t);
+            data.Linkage.SuppressRootField(t.ClrName);
+            owner.Add(t);
+        }
+        if (model.IsGroup) CloneSubordinates(model, t);
         data.State.Forest.AddTemporaryRoot(t);
+        // A value that rides managed slots crosses a program or function activation only as an AREA, delivered into the temporary
+        // (a function's result) or passed from it (§2023:14.8.2.2), so its storage is a cell.
+        data.ClaimTemporarySlotCarriedCell(t, "temporary");
         Clones.Add((t, model));
         return t;
     }
@@ -162,7 +173,7 @@ internal sealed class CompilerTemps(DataBinder data)
     /// table has <paramref name="occurs"/> occurrences, or - when that is null - is a dynamic-capacity table (§2023:8.5.1.9) whose
     /// capacity the holder sets. It goes through <see cref="Create"/> like every other temporary, over a scratch group
     /// model whose one member is <see cref="CloneNode"/>'s clone of the element with this table's OCCURS clause in place of the
-    /// element's own, so the description clauses are copied by the one <see cref="DataBinder.CopyDescriptionToTemp"/> and none is listed here.
+    /// element's own, so the description clauses are copied by the one <see cref="DescriptionCopier"/> and none is listed here.
     /// <paramref name="cell"/> is the table's member, the item an occurrence of it is addressed by; a dynamic table's CAPACITY
     /// register is the one every cloned table gets (<see cref="AddClone"/>).</summary>
     internal DataItem CreateTable(DataItem element, int? occurs, string cobolPrefix, string csPrefix, string tag, out DataItem cell)
@@ -214,31 +225,28 @@ internal sealed class CompilerTemps(DataBinder data)
     /// fresh <see cref="DataItem.Uid"/> (StructName/ProfileName ride on it), the immutable
     /// <see cref="DataItem.Pic"/> shared, the <see cref="DataItem.ClrName"/> uniquified among siblings — and,
     /// unlike the TYPEDEF <c>CloneItem</c>, NOT registered (no by-name entry, no 88s, no index-names: a temp's
-    /// subordinates are unreachable by reference). The initializer carries only identity and the
-    /// <see cref="DescriptionCopyKind.MemberOnly"/> fields a subordinate reproduces (level, name, OCCURS); every
-    /// data description CLAUSE goes through <see cref="DataBinder.CopyDescriptionToTemp"/>, the same ONE copy the TYPE /
-    /// SAME AS clone uses, so the temp's subtree cannot lose a clause the model's has (GROUP-USAGE, SYNCHRONIZED and ALIGNED
-    /// included, the last two of which decide a group's slack bytes).</summary>
+    /// subordinates are unreachable by reference). The name, the position and OCCURS come from
+    /// <see cref="DescriptionCopier.NewMember"/> and the clauses from <see cref="DescriptionCopier.Copy"/>, as a TYPE or SAME AS
+    /// clone's do.</summary>
     /// <param name="table">When given, the clone carries this OCCURS clause in place of the source's own
     /// (<see cref="CreateTable"/>); a subordinate always keeps its own.</param>
     private DataItem CloneNode(DataItem src, DataItem newParent, (int? Occurs, OccursSpec? Spec)? table = null)
     {
-        var clone = new DataItem
-        {
-            Level = src.Level,
-            DeclaredAt = src.DeclaredAt,
-            CobolName = src.CobolName,
-            WrittenName = src.WrittenName,
-            ClrName = src.ClrName,   // the base name: newParent.AddMember allocates it among the NEW siblings
-            Occurs = table is { } t ? t.Occurs : src.Occurs,
-            OccursSpec = table is { } u ? u.Spec : src.OccursSpec is { } os ? DataBinder.CloneOccursSpec(os) : null,
-        };
-        DataBinder.CopyDescriptionToTemp(src, clone);
+        var clone = DescriptionCopier.NewMember(src, src.Level, table);
+        DescriptionCopier.Copy(src, clone, DescriptionReceiver.Temporary);
         clone.Uid = data.TakeUid();
         clone.Parent = newParent;
-        foreach (var child in src.Children)
-            AddClone(clone, CloneNode(child, clone));
+        CloneSubordinates(src, clone);
         return clone;
+    }
+
+    /// <summary>The subordinates of <paramref name="src"/>, cloned under <paramref name="clone"/>, but for one that redefines another: it
+    /// describes storage the other already has (ISO §2023:13.18.44.4 GR1) and is no larger (§2023:13.18.44.3 SR8), and no reference reaches a
+    /// subordinate of a temporary, so without it the temporary has the size and the content of the item it stands for.</summary>
+    private void CloneSubordinates(DataItem src, DataItem clone)
+    {
+        foreach (var child in src.Children)
+            if (child.RedefinesTargetName is null) AddClone(clone, CloneNode(child, clone));
     }
 
     /// <summary>Adds <paramref name="clone"/> to its place in a compiler temporary, and gives a dynamic-capacity table its CAPACITY

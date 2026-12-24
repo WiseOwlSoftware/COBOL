@@ -120,8 +120,8 @@ internal sealed partial class PlaceTree
 
     /// <summary>Declare that the method being built reads each of its parameters as the local of <paramref name="locals"/> named for it (<see cref="MethodParameter"/>): a formal's
     /// presence parameter (<see cref="OmittedProbe.MethodFlag"/>, a <c>bool</c> TRUE when the argument was omitted) and its area parameter, which a forward of the formal passes on.
-    /// The method's body names its parameters as locals and <see cref="Closures.Body"/> makes each the parameter, the enclosing method's in a local function's body, or a captured
-    /// variable where a lambda reads it: the one parameter mapping. Every method declares its own parameters before its body, replacing the last method's.</summary>
+    /// The method's body names its parameters as locals and <see cref="Closures.Body"/> makes each the parameter, the enclosing method's in a local function's body: the one
+    /// parameter mapping. Every method declares its own parameters before its body, replacing the last method's.</summary>
     public void DeclareParameters(ImmutableArray<Local> locals)
     {
         _parameters.Clear();
@@ -131,8 +131,7 @@ internal sealed partial class PlaceTree
     private readonly Dictionary<string, Local> _parameters = [];
 
     /// <summary>⛔ THE ONE BINDING OF A STATEMENT LOCAL TO A PLACE THAT IS NO LOCAL OF THE BODY, for the returned scope's life: a lambda's own parameter (<see cref="ParamPlace"/>, a
-    /// table(ALL) enumeration's index vector, which the runtime hands each element and range lambda), or the local <see cref="Closures.Lambda"/> turns into one, or a variable a closure
-    /// environment holds (<see cref="CapturedPlace"/>, a captured parameter among them). Every position that names <paramref name="identity"/> inside the scope reads
+    /// table(ALL) enumeration's index vector, which the runtime hands each element and range lambda), or the local <see cref="Closures.Lambda"/> turns into one. Every position that names <paramref name="identity"/> inside the scope reads
     /// <paramref name="place"/>; a binding of an identity already bound is an internal fault (two scopes of one statement local never nest).</summary>
     public IDisposable Bind(MethodLocal identity, EmitPlace place)
     {
@@ -193,14 +192,86 @@ internal sealed partial class PlaceTree
     /// <summary>The local a family declared for <paramref name="identity"/> (<see cref="Declare"/>), or false when no family declared it.</summary>
     public bool TryLocal(MethodLocal identity, [NotNullWhen(true)] out Local? local) => _locals.TryGetValue(identity, out local);
 
-    /// <summary>Whether a capture frame is open around the statement being emitted (<see cref="PlaceIdentification.InCaptureFrame"/>), which a capturing statement inside it joins.</summary>
-    public bool CaptureFrameOpen { get; set; }
-
     /// <summary>The value of <paramref name="p"/>: an elementary or table-element place (<see cref="MemberPlace"/>, <see cref="DynTablePlace"/>), and of
     /// a REDEFINES view whose window is the byte window (a <see cref="RedefViewPlace"/> of no <see cref="RedefViewPlace.Coding"/>) or a bit, national or dynamic-length slot window
     /// (<see cref="CodedWindowWrite"/>'s three codings): the characters of the class's one backing at
-    /// the view's offset and width (§2023:13.18.44.4 GR1, the same storage area).</summary>
-    public EmitExpr Read(Place p) => p switch
+    /// the view's offset and width (§2023:13.18.44.4 GR1, the same storage area). A number held as its image and a boolean item, reached through a subscript that can be out of
+    /// range, are <c>CobolNum.SelectedImage</c> and <c>CobolBool.Selected</c> of what is there: with no occurrence selected they are zero, as a number held on its native
+    /// carrier is, where an item of another category is empty.</summary>
+    public EmitExpr Read(Place p)
+    {
+        var stored = ReadStored(p);
+        if (p.Item is not { IsElementary: true, IsDynamicLength: false, Pic: { Category: PicCategory.Numeric or PicCategory.Boolean } pic }
+            || !EmitTypeText.Is(stored.Type, Primitive.String) || !CanSelectNone(p)) return stored;
+        return pic.Category is PicCategory.Numeric ? _b.Call(RuntimeRefs.CobolNum.SelectedImage, null, stored, Profile(p.Item))
+            : _b.Call(RuntimeRefs.CobolBool.Selected, null, stored, _b.Constant(Int, pic.Length));
+    }
+
+    /// <summary>Whether a subscript of <paramref name="p"/>'s fixed tables can be out of range, a run-time value or a constant that is (<see cref="Position.IsOccurrenceOf"/>): in
+    /// the path of the storage, and for a window in the terms of its offset.</summary>
+    internal static bool CanSelectNone(Place p)
+    {
+        return p switch
+        {
+            Compiler.Binding.Model.MemberPlace m => InPath(m.Path),
+            DynTablePlace d => InPath(d.Path),
+            RedefViewPlace v => WindowCanSelectNone(v) || InPath(v.Backing),
+            _ => false,
+        };
+
+        static bool InPath(AccessPath path) => path.Segments.Any(s => s switch
+        {
+            FixedTableSegment t => !t.OneBasedIndex.IsOccurrenceOf(t.Highest),
+            CellTableSegment c => CanSelectNone(c.Ordinal),
+            _ => false,
+        });
+    }
+
+    /// <summary>Whether a term of the offset of the window <paramref name="v"/> can be out of range.</summary>
+    private static bool WindowCanSelectNone(RedefViewPlace v) => CanSelectNone(v.Offset) || v.Bit is { } bit && CanSelectNone(bit.Offset);
+
+    /// <summary>Whether a subscript term of <paramref name="position"/> can be out of range. A local holds an offset an identification point computed, whatever its terms were.</summary>
+    private static bool CanSelectNone(Position position) => position switch
+    {
+        PositionLocal => true,
+        PositionOffset o => CanSelectNone(o.Origin) || o.Terms.Any(t => t.Bound is { } bound && !t.Index.IsOccurrenceOf(bound.Highest)),
+        PositionBinary b => CanSelectNone(b.Left) || CanSelectNone(b.Right),
+        PositionGroup g => CanSelectNone(g.Inner),
+        _ => false,
+    };
+
+    /// <summary>Where <paramref name="p"/> stands, for a statement that passes its storage on: a <c>long</c> below zero when a subscript selects no occurrence, a window's position
+    /// or zero otherwise, and null when every subscript is known to select one. A dynamic-capacity table is asked its current capacity, after the statement referenced the element
+    /// (<see cref="ReferenceElements"/>); the table inside an occurrence out of range has none. A slice stands where its item does.</summary>
+    public EmitExpr? SelectionOf(Place p)
+    {
+        return p.Undecorated switch
+        {
+            RefModPlace slice => SelectionOf(slice.Inner),
+            MemberPlace m => Along(m.Path, null),
+            DynTablePlace d => Along(d.Path, null),
+            RedefViewPlace v => Along(v.Backing, WindowCanSelectNone(v) ? PositionAsLong(v.Bit is { } bit ? bit.Offset : v.Offset) : null),
+            _ => null,
+        };
+
+        EmitExpr? Along(AccessPath path, EmitExpr? position)
+        {
+            List<EmitExpr> tests = [];
+            for (int i = 0; i < path.Segments.Count; i++)
+                if (path.Segments[i] is FixedTableSegment t && !t.OneBasedIndex.IsOccurrenceOf(t.Highest))
+                    tests.Add(Selects(t.OneBasedIndex, LongConstant(t.Highest)));
+                else if (path.Segments[i] is DynTableSegment d)
+                    tests.Add(Selects(d.OneBasedIndex, Capacity(path.Segments.Take(i).Aggregate(default(Access), (at, s) => Step(at, s, AccessDir.Sending)))));
+            return tests.Count == 0 ? position
+                : _b.Conditional(_b.Chain(LogicalOp.AndAlso, [.. tests]), position ?? LongConstant(0), LongConstant(-1));
+        }
+    }
+
+    /// <summary>Whether <paramref name="oneBasedIndex"/> selects an occurrence of a table of <paramref name="highest"/>, with no condition set (<c>CobolTable.Selects</c>).</summary>
+    private EmitExpr Selects(Position oneBasedIndex, EmitExpr highest) => _b.Call(RuntimeRefs.CobolTable.Selects, null, ToOccurrence(PositionOf(oneBasedIndex)), highest);
+
+    /// <summary><see cref="Read"/>'s dispatch: what the storage of <paramref name="p"/> holds.</summary>
+    private EmitExpr ReadStored(Place p) => p switch
     {
         // a dynamic-length LINKAGE item is read through a description that does not own its storage, so §2023:14.6.13.2 GR5's agreement with this one's maximum is asked at every
         // sending read (§2023:14.2.3 GR8: the formal occupies the argument's storage, which the caller wrote through its own DYNAMIC LENGTH clause)
@@ -213,7 +284,7 @@ internal sealed partial class PlaceTree
         // (CobolBits.ReadWindow), a national member's UTF-16BE pairs transcoded to its value (NationalImage.ReadWindow, the offset counted from zero), and a dynamic-length
         // member's content on its cell's slot, agreed with this description's maximum (§2023:14.6.13.2 GR5, CobolDynString.Agree)
         RedefViewPlace { Coding: BitWindow bits } v =>
-            _b.Call(RuntimeRefs.CobolBits.ReadWindow, null, Value(Walk(v.Backing, AccessDir.Sending)), BitPositionOf(bits.Offset), _b.Constant(Int, bits.Bits)),
+            _b.Call(RuntimeRefs.CobolBits.ReadWindow, null, Value(Walk(v.Backing, AccessDir.Sending)), Int32Of(bits.Offset), _b.Constant(Int, bits.Bits)),
         RedefViewPlace { Coding: NationalWindow national } v =>
             _b.Call(RuntimeRefs.NationalImage.ReadWindow, null, Value(Walk(v.Backing, AccessDir.Sending)), Int32Of(v.Offset), _b.Constant(Int, national.Positions)),
         RedefViewPlace { Coding: DynSlotWindow slot } v => _b.Call(RuntimeRefs.CobolDynString.Agree, null, SlotContent(v, slot), _b.Constant(Int, v.ViewItem.DynMaxSize)),
@@ -355,9 +426,12 @@ internal sealed partial class PlaceTree
     {
         if (!recordReceipt || !PlaceFacts.RecordsReceipt(v) || v is not { Cell.Segments: [RootSegment area, ..] cell }) return store;
         var areaCell = Value(Walk(new AccessPath([area]), AccessDir.Sending));
-        var offset = ToLong(PositionOf(v.Offset));
-        var width = _b.Constant(Int, v.Width);
-        if (cell.Count == 1) return _b.Block(store, _b.Do(_b.Call(RuntimeRefs.StorageCell.Received_Int64_Int32, areaCell, offset, width)));
+        // a bit item's reference is to its bits: the other items of its byte (§2023:8.5.1.6.3) were not stored into
+        var bits = v.Coding as BitWindow;
+        var offset = ToLong(PositionOf(bits?.Offset ?? v.Offset));
+        var width = _b.Constant(Int, bits?.Bits ?? v.Width);
+        if (cell.Count == 1)
+            return _b.Block(store, _b.Do(_b.Call(bits is null ? RuntimeRefs.StorageCell.Received_Int64_Int32 : RuntimeRefs.StorageCell.ReceivedBits_Int64_Int32, areaCell, offset, width)));
         var path = ImmutableArray.CreateBuilder<EmitExpr>(cell.Count - 1);
         for (int i = 1; i < cell.Count; i += 2)
         {
@@ -367,7 +441,8 @@ internal sealed partial class PlaceTree
             path.Add(ToLong(PositionOf(table.Ordinal)));
             path.Add(ToLong(PositionOf(occurrence.OneBasedIndex)));
         }
-        return _b.Block(store, _b.Do(_b.Call(RuntimeRefs.StorageCell.Received_ReadOnlySpan_Int64_Int64_Int32, areaCell, _b.SpanInit(Long, path.ToImmutable()), offset, width)));
+        return _b.Block(store, _b.Do(_b.Call(bits is null ? RuntimeRefs.StorageCell.Received_ReadOnlySpan_Int64_Int64_Int32
+            : RuntimeRefs.StorageCell.ReceivedBits_ReadOnlySpan_Int64_Int64_Int32, areaCell, _b.SpanInit(Long, path.ToImmutable()), offset, width)));
     }
 
     /// <summary>⛔ A BOUNDARY COPY OF A GROUP'S WHOLE IMAGE (<c>CallArgumentNodes.BoundaryCopy</c>: the write half of a BY REFERENCE argument's view or universal box, and a
@@ -400,7 +475,7 @@ internal sealed partial class PlaceTree
         var backing = Value(Walk(v.Backing, AccessDir.Receiving));
         var spliced = v.Coding switch
         {
-            BitWindow bits => _b.Call(RuntimeRefs.CobolBits.WriteWindow, null, backing, BitPositionOf(bits.Offset),
+            BitWindow bits => _b.Call(RuntimeRefs.CobolBits.WriteWindow, null, backing, Int32Of(bits.Offset),
                 _b.Call(RuntimeRefs.CobolBool.Store, null, rhs, _b.Constant(Int, bits.Bits), _b.Constant(Bool, false))),
             NationalWindow national => _b.Call(RuntimeRefs.NationalImage.WriteWindow, null, backing, Int32Of(v.Offset), _b.Constant(Int, national.Positions), rhs),
             _ => throw new InvalidOperationException($"CodedWindowWrite has no arm for a {v.Coding!.GetType().Name}"),
@@ -419,15 +494,8 @@ internal sealed partial class PlaceTree
     /// <summary>A position as the <c>int</c> a runtime window helper takes (<see cref="ToInt32"/>).</summary>
     public EmitExpr Int32Of(Position position) => ToInt32(PositionOf(position));
 
-    /// <summary>A position counted in bits as an <c>int</c>, by the saturating <c>CobolNum.Position32</c>: 2^30 bits may lie inside a record.</summary>
-    private EmitExpr BitPositionOf(Position position)
-    {
-        var at = PositionOf(position);
-        return IsFixed(at) || IsInt(at) ? ToInt32(at) : _b.Call(Position32, null, WideOf(at));
-    }
-
     /// <summary><paramref name="e"/> as the <c>int</c> a runtime window helper takes: an <c>int</c> position (a component ordinal base) as it is, one of
-    /// constants alone narrowed, and any other by <c>CobolTable.WindowPosition</c>, which keeps a position <c>int</c> cannot hold outside the record.</summary>
+    /// constants alone narrowed, and any other by <c>CobolTable.WindowPosition</c>, which marks the position of an occurrence out of range.</summary>
     private EmitExpr ToInt32(EmitExpr e) => EmitTypeText.Is(e.Type, Primitive.Int32) ? e
         : IsFixed(e) ? _b.Convert(ToLong(e), Int, ConversionKind.NumericNarrowUnchecked)
         : _b.Call(RuntimeRefs.CobolTable.WindowPosition, null, ToLong(e));
@@ -827,10 +895,34 @@ internal sealed partial class PlaceTree
         // the wrapper is unwrapped before the capability guard: a wrapper over a REDEFINES view's window has the window's image
         OdoGroupPlace o => GroupImage(o.Inner, transfer, context),
         _ when !(transfer ? group.TransferImageCapable : group.ImageCapable) => Loud(Text, TierCIsland.Reason(group.Item, context)),
-        MemberPlace m => StructCall(m.Path, AccessDir.Sending, RecordStructMembers.AsImage),
-        DynTablePlace d => StructCall(d.Path, AccessDir.Sending, RecordStructMembers.AsImage),
+        MemberPlace m => Selected(m, StructCall(m.Path, AccessDir.Sending, RecordStructMembers.AsImage)),
+        DynTablePlace d => Selected(d, StructCall(d.Path, AccessDir.Sending, RecordStructMembers.AsImage)),
         _ => throw new InvalidOperationException($"PlaceTree.GroupImage has no arm for a {group.GetType().Name}"),
     };
+
+    /// <summary><paramref name="image"/>, the image or the carrier of the record struct at <paramref name="group"/>, or no character when a subscript of its path selects no
+    /// occurrence (docs/conformance D-FATAL-UNCHECKED: a group out of range has no content, as its window has none). The empty record a table answers there gives no character
+    /// for a field held as characters, so only a group with a field that is not (<see cref="HoldsValues"/>) asks the question, a second reading of its subscripts
+    /// after the composed image has tested them; and so does a value <paramref name="composed"/> at the group's own length whatever its fields give (a national group's).</summary>
+    private EmitExpr Selected(Place group, EmitExpr image, bool composed = false)
+    {
+        var path = group switch
+        {
+            MemberPlace m => m.Path,
+            DynTablePlace d => d.Path,
+            _ => throw new InvalidOperationException($"a {group.GetType().Name}, which holds no record struct"),
+        };
+        var levels = path.Segments.OfType<FixedTableSegment>().Where(t => !t.OneBasedIndex.IsOccurrenceOf(t.Highest)).ToList();
+        if (levels.Count == 0 || !composed && !HoldsValues(group.Item)) return image;
+        var tests = levels.Select(t => Selects(t.OneBasedIndex, LongConstant(t.Highest)));
+        var imageOf = EmitTypeText.Is(image.Type, Primitive.String) ? RuntimeRefs.CobolTable.ImageOf_String_Boolean : RuntimeRefs.CobolTable.ImageOf_CobolVarGroup_Boolean;
+        return _b.Call(imageOf, null, image, _b.Chain(LogicalOp.AndAlso, [.. tests]));
+    }
+
+    /// <summary>Whether a field of <paramref name="item"/> is held as a value whose storage image is composed from it, not as characters: a number on its native carrier, a
+    /// pointer.</summary>
+    private static bool HoldsValues(DataItem item) =>
+        item.IsGroup ? item.Children.Any(HoldsValues) : !EmitTypeText.Is(item.ElementTreeType(), Primitive.String);
 
     /// <summary>⛔ THE VALUE OF A GROUP OPERAND IN A SENDING CONTEXT, the dispatch over §2023:13.18.29.4's three kinds of group written once: an alphanumeric group (GR3) sends its
     /// storage image (<see cref="SendingGroupImage"/>); a bit group is "treated as though it were an elementary data item of usage bit … described with PICTURE 1(m)" (GR1b), so
@@ -871,8 +963,8 @@ internal sealed partial class PlaceTree
     {
         RedefViewPlace v => Read(v),
         OdoGroupPlace o => GroupPositions(o.Inner, dir),
-        MemberPlace m => StructCall(m.Path, AccessDir.Sending, ChannelMember(group.Item)),
-        DynTablePlace d => StructCall(d.Path, dir, ChannelMember(group.Item)),
+        MemberPlace m => Selected(m, StructCall(m.Path, AccessDir.Sending, ChannelMember(group.Item)), composed: group.Item.GroupUsage is GroupUsage.National),
+        DynTablePlace d => Selected(d, StructCall(d.Path, dir, ChannelMember(group.Item)), composed: group.Item.GroupUsage is GroupUsage.National),
         _ => throw new InvalidOperationException($"the positions of a bit or national {group.GetType().Name}, which no bit or national group is"),
     };
 

@@ -52,7 +52,7 @@ internal static class ExternalRecordNameRules
                 }
         if (records is null) return;
 
-        bool runUnit = edition.DialectLevel >= 2002;
+        bool runUnit = edition.Edition.ExternalRecordNameIsUniqueInRunUnit;
         foreach (var e in elements)
             foreach (var (name, items) in e.Symbols.DataNames.DataNameDeclarations())
             {

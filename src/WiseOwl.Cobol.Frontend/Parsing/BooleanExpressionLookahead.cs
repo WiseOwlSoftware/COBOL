@@ -224,9 +224,12 @@ internal ref struct BooleanExpressionLookahead
                     break;
                 case CobolLexer.COLONCOLON:                // :: literal-1 [ ( argument … ) ]
                     Advance();
-                    if (!Literal() && IsWord(Type)) Advance();
-                    if (Type == CobolLexer.LPAREN) Parentheses();
-                    break;
+                    do
+                    {
+                        if (!Literal() && !Figurative() && IsWord(Type)) Advance();
+                    }
+                    while (Take(CobolLexer.AMPERSAND));
+                    break;                                 // its argument list is the FNARG_LPAREN above
                 default:
                     return;
             }

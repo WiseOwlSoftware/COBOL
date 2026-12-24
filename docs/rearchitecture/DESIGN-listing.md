@@ -356,17 +356,17 @@ follows: one `TextStageTrace` per pass, created in `TextStages.Run` beside `pass
 `TextStageTrace.None`, whose methods do nothing.
 
 **Which pass is listed.** The listing takes EVERY fact from ONE pass, the pass whose diagnostics are the compilation's:
-the settled pass when the parse succeeds, and on a failed parse the pass `Frontend.Parse` already reports
-(`firstFailure ?? this pass`: the FIRST failing pass when a speculative re-run did no better, else the last). Each pass is
+the settled pass, whether its parse succeeds or fails, and when no pass settles the FIRST failing pass
+(`ImplicitOpFixedPoint.Run`'s `firstFailure`). Each pass is
 built as one `FrontendResult` (its `LineMap`, `Directives`, `Areas`, `CopyNames` and its `ListedPass`: `TextStageTrace`, format
 maps (`ReferenceFormatMap` per file), `SourceUnitFacts`, resultant text and text classes), the `firstFailure` pair holds that
 pass's diagnostics and result, and `FrontendDriver.Parse` returns the one record from every exit. So the
 line index, the inclusion ranges and the anchored diagnostics always describe one resultant frame. A test covers the
-failed case: the shape (a `>>SOURCE FORMAT` in an exception-checking PERFORM's WHEN phrase) plus a syntax error,
-which forces the speculative re-run, and the listing anchors each syntax error on the line `diagnostics` names. The test (`ListingOutcomeTests.AFailedParse_ListsThePassWhoseDiagnosticsAreReported`)
-checks the pass itself: the lines after the WHEN phrase's directive are listed in the form the REPORTED pass read them in (free;
-the speculative re-run reads them fixed from END-PERFORM on), and the line the reported error names is a listed line
-holding the offending word; listing the last pass instead turns it red. The same test asserts the anchoring: the
+failed case: a `>>SOURCE FORMAT` in an exception-checking PERFORM's WHEN phrase plus a syntax error after END-PERFORM,
+and the listing anchors each syntax error on the line `diagnostics` names. The test (`ListingOutcomeTests.AFailedParse_ListsThePassWhoseDiagnosticsAreReported`)
+checks the pass itself: the lines between the directive and END-PERFORM are listed as free form and every other line as fixed
+(§2023:14.9.28.4 GR14 restores the format immediately before END-PERFORM), and the line the reported error names is a
+listed line holding the offending word. The same test asserts the anchoring: the
 error naming the offending word is placed on its line at its column, and every reported error at the line and column its record
 names.
 
@@ -1946,7 +1946,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     the name reaches by the scope of a program-name (§2023:8.4.6.3 SR1, SR2, SR3: `BinderDriver.ProgramVisibleFrom`: arms 1 to 3
     are `ProgramNameScope.FirstVisible`, the one spelling of the rule the run-time resolver and the AS NESTED table also ask, with the COMMON
     exception, and arm 4 is an outermost unit of the compilation group, `ListingCallGraphTests` checks every arm). Every
-    statement binder carries that scope, made by the one `BinderDriver.ProgramsInScopeOf`: a method or factory method contains no program
+    statement binder carries that question (`StatementBinder.ProgramReached`): a method or factory method contains no program
     and is contained in none, so its binders (`OoDriver.BindClassBody`) carry arm 4 alone. The occurrence is, where the group defines none, of the group's
     one entry of class `ExternalProgram` of that externalized name (`ListingSymbolKind.ExternalProgram`, declared nowhere, so no `Defined`
     reference and never flagged unreferenced). **Decided (section 6.7 was silent):** an unresolved literal target is an edge to a named

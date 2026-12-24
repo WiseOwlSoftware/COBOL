@@ -105,7 +105,7 @@ is this closed, documented set:
    and the `EditionContext.Permissive` contract. **There is no exception: there is no site where
    an introduction is lenient.**
 
-Any OTHER `DialectLevel` comparison appearing in `Binding/**` is a defect: relocate it into the pass.
+No other introduction gate stands in `Binding/**`, and no comparison of the edition's year stands there at all (§2.4.3).
 
 **The introduction axis is tested, not documented-and-hoped.**
 `VersionMatrixTests.IntroducedConstruct_IsRejectedUnderPermissive` runs every active row × every edition below
@@ -169,16 +169,17 @@ the **same** conformance pass emits the exact diagnostic. Forward-detection is n
 steers the parse so the single pass can do the diagnosing. Contrast with the residue: the guesser infers identity
 *after* a failed parse; forward-detection *proves* identity *during* the parse, then defers the verdict to the one pass.
 
-The OPEN site's predicate is `{is2002() || retryPhraseAhead()}?`. **`retryPhraseAhead()` canonical spec:** true iff,
+The OPEN site's predicate is `{editionHasRetryPhrase() || retryPhraseAhead()}?`. **`retryPhraseAhead()` canonical spec:** true iff,
 with RETRY at the lookahead in the OPEN-clause position, the tail after RETRY is an **UNAMBIGUOUS numeric** retry tail
 (`n TIMES` | `FOR`? `n SECONDS`, where `n` contains an integer literal — an integer can never be a file name, so RETRY
 must be the phrase keyword) **AND** at least one further candidate file-name token remains before the sentence
 terminator (`openFileSpec+` must stay satisfiable). A bare `RETRY FOREVER` (FOREVER is a §2023:8.10 user-legal word) or a
-`RETRY <name>` count is *genuinely ambiguous* below 2002 and is EXCLUDED — those defer to `is2002()`. Consequences:
+`RETRY <name>` count is *genuinely ambiguous* below 2002 and is EXCLUDED — those defer to `editionHasRetryPhrase()`, the
+`retry-phrase-2002` construct row. Consequences:
 - `OPEN INPUT RETRY FOREVER.` (no numeric tail, no trailing name) stays a two-file-name list at 85;
 - `OPEN INPUT RETRY 5 TIMES F.` forward-detects (the integer `5` disambiguates; `F` remains);
 - the genuinely ambiguous `OPEN INPUT RETRY FOREVER F.` resolves to file names below 2002 (RETRY/FOREVER are legal user
-  words there) and to the phrase at ≥2002 (`is2002()` is true; the §2023:8.9 funnel reserves RETRY).
+  words there) and to the phrase at ≥2002 (`editionHasRetryPhrase()` is true; the §2023:8.9 funnel reserves RETRY).
 
 Fail-safe: a missed real gate (an ambiguous below-2002 tail) degrades to a neutral parse error, never a wrong edition
 claim. The other five RETRY sites name their file BEFORE the phrase, so they carry no ambiguity and are gated by the
@@ -352,16 +353,20 @@ not reached there, and exempting SOURCE from the driver gate would reintroduce a
 `#### 7.3.N <WORD> directive` headings of `specs/ISO_COBOL_2023.md`; each row cites its own clause, and every recognized word is
 rejected at 85.
 
-#### 2.4.3 A RULE that differs by edition: the behaviour register, never an inline year
+#### 2.4.3 A RULE that differs by edition: asked by name, never an inline year
 
 This pass gates a CONSTRUCT an edition lacks (a `tests/version-matrix/constructs/` row, COBOL0900). A rule that every
 edition has but words differently (a syntax screen of the 1985 Report Writer, a comparison's arithmetic, a size rule
-that 2002 made a general rule) is asked where the binder or emitter applies it, and its edge lives in the BEHAVIOUR
-register: a member of `WiseOwl.Cobol.Runtime.DialectBehavior` (its row in `DialectBehaviors`: the edition it changed in,
+that 2002 made a general rule) is asked where the binder or emitter applies it. Where the edge is one of what a valid program DOES
+it lives in the BEHAVIOUR register: a member of `WiseOwl.Cobol.Runtime.DialectBehavior` (its row in `DialectBehaviors`: the edition it changed in,
 the new and old edges' citations, a title) asked through the one predicate `DialectBehaviors.IsActive`, with its
 `docs/VERSION_CHANGE_REFERENCE.md` row (Table 1 for 2014 to 2023, Table 7 for earlier windows; both edges quoted,
-`cite.py --check`; the `<!-- behavior:id -->` anchor). A
-site never writes `Edition.DialectLevel < 2002`, `edition.Year >= 2014`, a switch arm `< 2002 =>` or `Year is 2002`. A move is behaviour-neutral by construction when the member's `ChangedIn` is
+`cite.py --check`; the `<!-- behavior:id -->` anchor). Any other rule (what a syntax rule requires of the program, a size, the place of
+a paragraph) is a named property of `EditionInfo`, in its file by area (`EditionInfo.Source.cs`, `.DataDivision.cs`, `.Files.cs`,
+`.Procedure.cs`), which cites the text of each side. Two sites that ask one question read one name. A
+site never writes `Edition.DialectLevel < 2002`, `edition.Year >= 2014`, a switch arm `< 2002 =>` or `Year is 2002`: `EditionComparisonAnalyzer`
+(WOCA0010, `src/WiseOwl.Cobol.Analyzers`) makes one a build error outside the `WiseOwl.Cobol.Editions` assembly, generated code and the run time's two
+deciders, `DialectBehaviors` and `IsoCitations`. A row that carries the edition it begins in asks `EditionWindow.IsInForceAt`. A move is behaviour-neutral by construction when the member's `ChangedIn` is
 the year the site compared with; a window that is not one edge (`is2023 || DialectLevel < 2002`) is two members.
 
 ### 2.5 Bind/emit phase separation (the "no codegen on errors" fix)
