@@ -32,10 +32,12 @@ using Core = CobolParserCore;
 /// <c>UsageInheritancePass</c>. So the pass sits right after it, beside the §2023:13.18.1.3 SR1 ALIGNED screen for the
 /// same reason.</para>
 ///
-/// <para><b>The subject is the entry the clause is SPECIFIED for.</b> That is the entry that writes it, and the subject of a SAME AS clause
-/// that has it from data-name-1 or from a group above data-name-1 (§2023:13.18.49.4 GR1, GR5). A TYPE subject
-/// assumes its template's clause (§2023:13.18.57.4 GR1), and a copy reports only a fault its source does not have
-/// (<see cref="DataItem.FaultIsOfCopySource"/>).</para>
+/// <para><b>The subject is the entry whose own description holds the clause</b>: the one that writes it, and the subject of a SAME AS clause
+/// whose data-name-1 writes it (§2023:13.18.49.4 GR1), which reports only a fault data-name-1 does not have
+/// (<see cref="DataItem.FaultIsOfCopySource"/>). <see cref="DataItem.OwnSign"/> also records two clauses that are not screened. A TYPE subject
+/// assumes its template's clause (§2023:13.18.57.4 GR1), and the template is screened where it is declared. A SAME AS subject has the clause of a
+/// group above data-name-1 (GR5), which applies to the items it can apply to (§2023:13.18.52.4 GR1), so that the copy of a legal item is
+/// legal (determination D-SAME-AS-GROUP-SIGN).</para>
 /// </summary>
 public sealed partial class DataBinder
 {

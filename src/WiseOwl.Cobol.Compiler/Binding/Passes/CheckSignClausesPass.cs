@@ -36,9 +36,9 @@ internal sealed class CheckSignClausesPass : IBindPass
     private const GroupKinds SignClauseGroupKinds =
         GroupKinds.Alphanumeric | GroupKinds.National | GroupKinds.StronglyTyped;
 
-    /// <summary>§2023:13.18.52.3 SR1/SR2 over every data description entry a SIGN clause is specified for: the entry that wrote it, the subject of a
-    /// SAME AS clause that has it from data-name-1 or from a group above data-name-1 (§2023:13.18.49.4 GR1, GR5). A fault the source of the copy does not have is the copy's
-    /// (<see cref="DataItem.FaultIsOfCopySource"/>). A violation
+    /// <summary>§2023:13.18.52.3 SR1/SR2 over every data description entry that wrote a SIGN clause, and over the subject of a SAME AS
+    /// clause whose data-name-1 wrote one: the clause is as though coded there (§2023:13.18.49.4 GR1), beside a usage that may be another
+    /// (GR3), so a fault the source does not have is the subject's (<see cref="DataItem.FaultIsOfCopySource"/>). A violation
     /// CLEARS the clause, so the item binds under an already-failed compile exactly as if it had not been written
     /// (the <c>CheckAlignedClauses</c> discipline).</summary>
     public void Run(DataBinder binder)
@@ -59,22 +59,18 @@ internal sealed class CheckSignClausesPass : IBindPass
         }
         foreach (var item in defective) item.OwnSign = null;
 
-        string? Defect(DataItem item) => !IsSignSpecifiedFor(item) ? null
+        string? Defect(DataItem item) => !HoldsWrittenSign(item) ? null
             : item.IsGroup ? SignClauseGroupDefect(ItemCategory.GroupKindsOf(item), binder.Edition.Edition)
             : ClauseSubjectRules.SignClauseElementaryDefect(item.Pic, item.PictureText, "data description entry", binder.Edition.Edition,
                 reportGroup: false);
     }
 
-    /// <summary>Is a SIGN clause specified for <paramref name="item"/>? One its own entry writes is, and so is the one a SAME AS clause gives
-    /// its subject: data-name-1's own, "as though ... coded in place" (§2023:13.18.49.4 GR1), or that of a group above data-name-1, "as though that
-    /// SIGN clause had been specified for the subject of the entry" (GR5; <c>TypeExpansion.ExpandSameAs</c> records both as
-    /// <see cref="DataItem.OwnSign"/>). The clause of a group is not one its subordinate items specify: it applies to those it can apply to
-    /// (§2023:13.18.52.4 GR1), so data-name-1 itself can conform where the subject does not.
-    /// A copied subordinate is not asked: no group above the copy may write a USAGE or SIGN clause (§2023:13.18.49.3 SR9, §2023:13.18.57.3 SR5), so its source
-    /// answers for it.</summary>
-    private static bool IsSignSpecifiedFor(DataItem item) =>
-        item.Writes(DataClauseKind.Sign)
-        || item is { ClonedFrom: null, SameAsSource: not null, OwnSign: not null };
+    /// <summary>Does the entry of <paramref name="item"/> write the SIGN clause, or the entry its SAME AS clause names, through any number of them? A
+    /// clause that only a group writes "applies only to numeric items whose picture character-string contains the symbol 'S'"
+    /// (§2023:13.18.52.4 GR1), at the subject that has it by §2023:13.18.49.4 GR5 as at data-name-1, and breaks no rule of either
+    /// (determination D-SAME-AS-GROUP-SIGN).</summary>
+    private static bool HoldsWrittenSign(DataItem item) =>
+        item.Writes(DataClauseKind.Sign) || item.ClonedFrom is null && item.SameAsSource is { } source && HoldsWrittenSign(source);
 
     /// <summary>⛔ THE COBOL-85 GROUP SUBJECT IS NARROWER. §1985:VI.5.12.3 SR1 admits the clause on "a
     /// group item containing at least one such numeric data description entry", and §1985:VI.5.12.3 SR2 requires that
