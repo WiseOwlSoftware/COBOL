@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: 2002-GR-14_8_29_3-9
-*> rules: [2002-GR-14.8.29.3-9, 2014-GR-14.9.29.3-10, GR-14.9.30.4-10]
-*> accept: {from: 2002}
+*> rules: [2002-GR-14.8.29.3-9, 2014-GR-14.9.29.3-10]
+*> accept: [2002, 2014]
 *> requires: [A.3-32, A.4.7]
 *> source-format: free
 *> portable: unverified
@@ -16,7 +16,8 @@
 *> A compiler that moves the file position indicator at the unsuccessful READ statement displays A3 on the fourth line.
 *> One that goes back to the prime record key displays another record. One that ignores the lock displays 00 on the
 *> second line. BLOCK CONTAINS 1 RECORDS keeps the records in physical blocks of their own (§2002:9.1.15).
-*> The later texts have the same rule: §2014:14.9.29.3 GR10, §2023:14.9.30.4 GR10.
+*> The text of 2014 has the same rule: §2014:14.9.29.3 GR10. The text of 2023 also sets status 46 for a sequential READ
+*> after an unsuccessful one (§2023:14.9.30.4 GR21), so what it requires here is a determination: DETERMINATION READ-STATUS-46.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. LKCONF.
 ENVIRONMENT DIVISION.
