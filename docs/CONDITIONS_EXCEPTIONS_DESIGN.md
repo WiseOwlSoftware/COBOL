@@ -353,7 +353,10 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
     travels because a hierarchy name expands to that edition's names only (§2002:7.2.19.3 GR3; kb/Work PB7675). `TurnState.ProfileAt(line)` builds it; `EcNameSetBinder.EcWrap` stamps it on every
     `IProfiledStatement` at the one `BindStatement` exit, recursing into a desugar sequence, so a new
     activating node inherits it by implementing the interface. Whether the pickup is EMITTED still gates on the
-    group's EC participation (zero scaffolding); whether it RAISES gates on the profile.
+    group's EC participation (zero scaffolding); whether it RAISES gates on the profile. The participation is what an element
+    of the group DOES with a condition (an enabling TURN, a USE, RAISE, RESUME or RAISING, an EXCEPTION-* function, an
+    exception-checking PERFORM, `>>PROPAGATE ON`), never whether one can reach it: the activated element can be another
+    compilation's, and an exception object it propagates needs no TURN here (§2023:14.6.13.1.5; kb/Work PB9154).
   - **An OPERAND-EVALUATION step — a function reference, an inline method invocation, an object-property
     accessor, a D18 function-bearing subscript's §2023:15.4 temporary store, a sending-value temp — has no statement of
     its own, and ONE landing gives it one**. §2023:14.9.33.4 GR2a.2 makes the applicable

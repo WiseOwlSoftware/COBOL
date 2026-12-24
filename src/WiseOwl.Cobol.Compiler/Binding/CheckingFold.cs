@@ -28,7 +28,6 @@ internal static class CheckingFold
             // before-Environment-division point is §2023:14.8.4.1's rule for the EC-EXTERNAL conditions ALONE, and §2023:7.3.25.4
             // GR6 / GR8 scope a TURN to the "procedure division headers that follow".
             ArgMismatchChecking: turn.EnabledAtHeader("EC-PROGRAM-ARG-MISMATCH", unit.procedureDivision(), int.MaxValue),
-            ExternalDescribe: ExternalDescribe(turn),
             OdoReferenceChecking: OdoReferenceChecking(turn),
             OperandBoundsChecking: OperandBoundsChecking(turn),
             DataConversionChecking: DataConversionChecking(turn),
@@ -38,12 +37,11 @@ internal static class CheckingFold
             AutomaticPropagation: propagate.IsOnAt(unit.identificationDivision().Start.Line));
     }
 
-    /// <summary>The checking slice of a class definition's OBJECT or FACTORY half: the two group-level gates only. The
+    /// <summary>The checking slice of a class definition's OBJECT or FACTORY half: the group-level gates only. The
     /// activated-element mask, the argument-mismatch gate and automatic propagation are each a METHOD's
     /// (<see cref="Method"/>), since the half activates nothing of its own.</summary>
     public static UnitChecking ClassHalf(TurnState turn) => UnitChecking.None with
     {
-        ExternalDescribe = ExternalDescribe(turn),
         OdoReferenceChecking = OdoReferenceChecking(turn),
         OperandBoundsChecking = OperandBoundsChecking(turn),
         DataConversionChecking = DataConversionChecking(turn),
@@ -79,10 +77,6 @@ internal static class CheckingFold
             if (turn.Enabled(name, null, divLine)) mask |= (int)check;
         return mask;
     }
-
-    /// <summary>Any EC-EXTERNAL enabling event anywhere in the group (the zero-scaffolding gate of <see
-    /// cref="UnitChecking.ExternalDescribe"/>).</summary>
-    private static bool ExternalDescribe(TurnState turn) => ExternalConditions.Names.Any(turn.AnyEnabledFor);
 
     /// <summary>Any EC-BOUND-ODO enabling event anywhere in the group (§2023:13.18.38.4 GR7).</summary>
     private static bool OdoReferenceChecking(TurnState turn) => turn.AnyEnabledFor("EC-BOUND-ODO");

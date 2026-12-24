@@ -135,8 +135,7 @@ internal sealed class BinderDriver
         // The checking slices of every class half and every method (CheckingFold), folded once every method
         // symbol exists and before any body binds: §2023:14.9.23.4 GR7c's METHOD-side half at the method's PROCEDURE
         // DIVISION HEADER (TurnState.EnabledAtHeader), §2023:14.8.4.1's activated-method EC-EXTERNAL mask and
-        // §2023:7.3.21.4's automatic propagation; and the group-level Describe gate, which reaches the class halves too:
-        // a method activation registers its factory's or object's external descriptions (§2023:14.9.23.4 GR7d).
+        // §2023:7.3.21.4's automatic propagation; and the group-level gates of a class half.
         foreach (var cls in table.Classes.Concat(table.CopySources))
             foreach (var m in cls.Methods.Concat(cls.FactoryMethods))
                 m.Checking = CheckingFold.Method(turn, propagate, m, cls, sources);
@@ -279,10 +278,13 @@ internal sealed class BinderDriver
         var interfaceData = session.Binders.Freeze(units, classes);
 
         // The group EC gate: ANY use of the EC model (an enabling TURN, a RAISE/RESUME/F3/RAISING, an
-        // EXCEPTION-* function) turns the machinery on; otherwise the generated source is byte-identical to a
-        // pre-EC build (the zero-scaffolding invariant, SSOT §18.16).
-        bool ecActive = turn.AnyEnabled || units.Any(u => u.Bound.Ec is { Any: true })
-            || classes.Any(c => c.Bound.Ec is { Any: true } || c.FactoryBound.Ec is { Any: true });
+        // EXCEPTION-* function, automatic propagation) turns the machinery on; otherwise the generated source is byte-identical to a
+        // pre-EC build (the zero-scaffolding invariant, SSOT §18.16). ⛔ Each term is something an element of the group DOES with a condition,
+        // never whether one can reach it: the element an activation returns from can be another compilation group's, and an exception object
+        // it propagates needs no TURN here. An element under >>PROPAGATE ON passes that object on (§2014:14.6.12.1.4) in a group that raises nothing itself.
+        bool ecActive = turn.AnyEnabled || units.Any(u => u.Bound.Ec is { Any: true } || u.Data.UnitChecking.AutomaticPropagation)
+            || classes.Any(c => c.Bound.Ec is { Any: true } || c.FactoryBound.Ec is { Any: true }
+                || c.Symbol.Methods.Concat(c.Symbol.FactoryMethods).Any(static m => m.Checking.AutomaticPropagation));
 
         // Each program's file connectors take their run-unit registry keys (FileConnectorKey: a program's file is internal to it,
         // §2023:8.6.3, an EXTERNAL file is one connector per run unit, §2023:13.18.22.4 GR4a). Each FileModel lives in exactly ONE
@@ -690,7 +692,7 @@ internal sealed class BinderDriver
         session.Binders.Add(unit, data);
 
         // The unit's checking slice: its EC-EXTERNAL enablement facts (ISO §2023:14.8.4.1), its
-        // EC-PROGRAM-ARG-MISMATCH header fold (§2023:14.9.4.4 GR3d), the group-level Describe and EC-BOUND-ODO gates and its
+        // EC-PROGRAM-ARG-MISMATCH header fold (§2023:14.9.4.4 GR3d), the group-level EC-BOUND-ODO gate and its
         // automatic propagation (§2023:7.3.21.4 GR1/GR3), folded after its data phases and before its procedure division binds.
         data.State.UnitChecking = CheckingFold.Unit(session.Turn, session.Propagate, definition);
 
