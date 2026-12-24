@@ -5,7 +5,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.7, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:14.8.26.3 GR20: "The SHARING phrase is effective only for files that are shareable." Table 14 of
 *> §2002:14.5.12.1.5 gives EC-I-O-FILE-SHARING the category NF and the I-O status 6x. The file is opened through two

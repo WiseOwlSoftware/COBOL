@@ -3,7 +3,6 @@
 *> rules: [2002-GR-8.3.1.1.1-p9, 2014-GR-8.3.1.1.1-p9, GR-8.3.2.2-p9]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:8.3.1.1.1 p9: "For any externalized user-defined words for which the AS phrase is not specified, the
 *> implementor defines the mapping between the user-defined word and the corresponding name that is externalized to the

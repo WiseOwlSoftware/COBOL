@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.48.2 GR2: "The SECURE clause has an effect only during the execution of an ACCEPT statement referencing
 *> the screen item." So a DISPLAY treats a SECURE item as any other. §2002:14.8.10.3 GR12: "If two or more of these

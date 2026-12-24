@@ -5,7 +5,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:14.8.10.3 GR14: "If the LINE phrase is not specified, the screen record starts on line 1." §2002:14.8.10.3
 *> GR15: "If the COLUMN phrase is not specified, the screen record starts in column 1." After a DISPLAY at line 99999

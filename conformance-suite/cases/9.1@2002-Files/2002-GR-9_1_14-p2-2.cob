@@ -4,7 +4,6 @@
       *> accept: [2002, 2014]
       *> requires: [A.4.7]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:9.1.14 p2: "The SHARING phrase on an OPEN statement
       *> overrides the SHARING clause in the file control entry for

@@ -3,7 +3,6 @@
 *> rules: [2002-GR-14.8.3.3-5, 2014-GR-14.9.3.3-5, GR-14.9.3.4-5]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:14.8.3.3 GR5: "If the specified amount of storage is not available for allocation". §2002:14.8.3.3 GR5a: "if
 *> the RETURNING phrase is specified, the data item referenced by data-name-2 is set to the predefined address NULL".

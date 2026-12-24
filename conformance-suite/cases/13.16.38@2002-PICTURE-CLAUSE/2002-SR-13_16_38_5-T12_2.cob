@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.9]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.38.5 Table 12 row 2: "cs | | | | X |" §2002:13.16.38.5 p9: "An 'x' at an intersection indicates that the
 *> symbol at the top of the column may precede (but not necessarily immediately) in character-string-1 the symbol at the

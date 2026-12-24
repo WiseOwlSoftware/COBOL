@@ -4,7 +4,6 @@
 *> accept: [2002]
 *> requires: [communication-facility-removed-2014]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:A.1.2.3 GR16: "A record area of contiguous alphanumeric character positions is allocated for each output CD
 *> according to the following formula: (10 plus (13 times integer-1))." The 36 positions of an entry with two

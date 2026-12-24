@@ -3,7 +3,6 @@
 *> rules: [2002-RV-15.3.1-p5, 2014-RV-15.4.1-p5, RV-15.4.1-p5]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:15.3.1 p5: "When native arithmetic is in effect and an equivalent arithmetic expression is specified, the value
 *> returned is an implementor-defined approximation of the value of that expression." The text states no size of

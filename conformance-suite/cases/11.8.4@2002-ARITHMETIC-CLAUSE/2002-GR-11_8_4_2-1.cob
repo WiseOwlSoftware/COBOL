@@ -4,7 +4,6 @@
 *>    GR-11.9.5.2-4]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:11.8.4.2 GR1: "If the NATIVE phrase is specified, the techniques used in handling arithmetic expressions and
 *> intrinsic functions shall be those specified by the implementor, and the techniques used in handling arithmetic

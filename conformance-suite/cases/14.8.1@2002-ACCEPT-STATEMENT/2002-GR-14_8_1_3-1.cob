@@ -5,7 +5,6 @@
 *> accept: {from: 2002}
 *> source-format: free
 *> stdin: 2002-GR-14_8_1_3-1.txt
-*> portable: unverified
 *>---
 *> §2002:14.8.1.3 GR1: "The ACCEPT statement causes the transfer of data from the hardware device. This data replaces
 *> the content of the data item referenced by identifier-1". §2002:14.8.1.3 GR3: "If a hardware device is capable of

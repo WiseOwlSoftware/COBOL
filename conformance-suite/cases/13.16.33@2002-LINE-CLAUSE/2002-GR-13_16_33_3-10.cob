@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.33.3 GR10: "Positioning of the screen record and within the screen record appears the same on the
 *> terminal display regardless of whether the whole screen record or just a portion of it is referenced in an ACCEPT

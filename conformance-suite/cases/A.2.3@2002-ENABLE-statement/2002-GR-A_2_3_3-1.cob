@@ -4,7 +4,6 @@
 *> accept: [2002]
 *> requires: [communication-facility-removed-2014]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:A.2.3.3 GR1: "No action is taken when an ENABLE statement is executed that specifies a source or destination
 *> that is already connected, except that the value in the status key data item indicates this condition." Each of the

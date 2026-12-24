@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.36.3 GR6: "If the description of a screen item includes the OCCURS clause, the positioning within the
 *> screen record of each occurrence of that screen item is as follows:" The four pairs of screens show the cases a) to

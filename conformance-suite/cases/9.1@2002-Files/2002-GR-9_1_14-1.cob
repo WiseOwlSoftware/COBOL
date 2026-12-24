@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:9.1.14 GR1: "The sharing with no other mode specifies exclusive access to a physical file." Two file connectors
 *> of one run unit show both halves: the OPEN with NO OTHER gives 61 while the first connector has the file open, and an

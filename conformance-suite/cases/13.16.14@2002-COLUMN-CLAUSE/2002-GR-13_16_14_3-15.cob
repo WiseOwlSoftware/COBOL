@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.14.3 GR15: "If the PLUS or MINUS phrase is specified in the COLUMN clause, the column number is relative
 *> to the end of the preceding screen item in the same screen record, such that if COLUMN PLUS 1 is specified, the

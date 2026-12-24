@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.3-25, A.4.9]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:15.5 Table 22 row 64: "A character indicating the result of comparing argument-1 to argument-2 using the
 *> ordering specified by argument-3 at the comparison level specified by argument-4" §2002:15.69.3 RV2: "the

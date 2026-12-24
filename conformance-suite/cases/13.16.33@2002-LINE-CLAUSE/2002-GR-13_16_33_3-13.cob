@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.33.3 GR13: "If the LINE clause is omitted, the following apply: a) if no previous screen item has been
 *> defined, LINE 1 of the screen record is assumed. b) if a previous screen item has been defined, the line of that

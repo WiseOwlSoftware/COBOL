@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.3-37, A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:14.8.47.3 GR21: "If the ADVANCING phrase is not used, automatic advancing shall be provided by the implementor
 *> to act as if the user has specified AFTER ADVANCING 1 LINE". §2002:14.8.47.3 GR21a: "If integer-1 or the value of the

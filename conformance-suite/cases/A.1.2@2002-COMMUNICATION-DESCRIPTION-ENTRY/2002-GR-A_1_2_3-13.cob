@@ -4,7 +4,6 @@
 *> accept: [2002]
 *> requires: [communication-facility-removed-2014]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:A.1.2.3 GR13: "The content of the data item referenced by data-name-10 indicates the status condition of the
 *> previously executed RECEIVE, ACCEPT MESSAGE COUNT, ENABLE INPUT, or DISABLE INPUT statement." Before each of the four

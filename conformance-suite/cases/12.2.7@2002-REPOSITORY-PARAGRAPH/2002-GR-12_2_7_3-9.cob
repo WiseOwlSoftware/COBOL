@@ -3,7 +3,6 @@
 *> rules: [2002-GR-12.2.7.3-9, 2014-GR-12.3.7.3-9, GR-12.3.8.4-9]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:12.2.7.3 GR9: "The compiler shall use the information specified for interface-name-2 together with the external
 *> repository to determine the details of the interface that is to be used". The program invokes a method through an

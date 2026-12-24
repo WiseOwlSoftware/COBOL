@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.9]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:14.5.12.1.5 Table 14 row 42: EC-LOCALE-MISSING, category Fatal, "The specified locale is not available".
 *> §2002:14.8.28.3 GR1: "If exception-name-1 is specified, the associated exception condition is raised". RAISE raises

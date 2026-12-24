@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:12.2.6.3 GR16: "Data-name-2 shall be updated during the execution of an ACCEPT screen statement as described in
 *> 9.2.3, CRT status." The screen record has one input item and its LINE NUMBER is zero. §2002:13.16.33.3 GR14: "If the

@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.41.3 GR19: "If the number of bytes in the logical record to be written is less than integer-4 or greater
 *> than integer-5, the following occurs". §2002:13.16.41.3 GR19a: "If a REWRITE or WRITE statement is being executed,

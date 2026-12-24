@@ -5,7 +5,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.45.2 GR1: "The REQUIRED clause has an effect only during the execution of an ACCEPT statement referencing
 *> the screen item." §2002:13.16.45.2 GR2: "The REQUIRED clause has no effect until the cursor enters a screen item

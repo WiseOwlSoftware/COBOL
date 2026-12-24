@@ -4,7 +4,6 @@
 *> accept: [2002]
 *> requires: [communication-facility-removed-2014]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:8.3.1.1.1.2 p1: "A cd-name identifies an MCS interface area described in a communication description entry
 *> within the communication section of the data division." Two communication description entries for input have items of

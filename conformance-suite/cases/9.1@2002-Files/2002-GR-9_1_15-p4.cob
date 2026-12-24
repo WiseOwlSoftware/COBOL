@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.3-32, A.3-35, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:9.1.15 p4: "While locked by a given file connector, a record is not accessible to another file connector in the
 *> same or a different run unit, except by the execution of a READ statement with the IGNORING LOCK phrase. A locked

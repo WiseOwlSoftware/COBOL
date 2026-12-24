@@ -4,7 +4,6 @@
 *> accept: [2002]
 *> requires: [communication-facility-removed-2014]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:A.2.6.3 GR9: "If the content of the data item referenced by identifier-2 is other than 1, 2, or 3, and
 *> identifier-1 is not specified, then an error is indicated by the value in the status key" The SEND has no FROM

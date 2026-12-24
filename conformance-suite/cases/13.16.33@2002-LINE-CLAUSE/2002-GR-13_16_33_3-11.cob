@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.33.3 GR11: "If the LINE clause does not specify PLUS or MINUS, the clause gives the line number relative
 *> to the start of the screen record. A line number of 1 represents the first line of the screen record." The item is on

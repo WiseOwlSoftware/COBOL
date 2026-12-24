@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.9]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:14.5.6 GR5: "For a SORT or MERGE statement specifying an alphabet-name associated with a locale in the
 *> COLLATING SEQUENCE phrase, category LC_COLLATE in the associated locale is used for that statement. A locale switch

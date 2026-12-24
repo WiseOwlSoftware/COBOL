@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.3-32, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:14.8.47.3 GR8: "If record locks have an effect for the write file connector and the WITH LOCK phrase is
 *> specified, the record lock associated with the record written is set when the execution of the WRITE statement is

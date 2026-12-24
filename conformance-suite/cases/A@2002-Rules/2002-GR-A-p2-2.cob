@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:A p2: "it is an obsolete element and is to be deleted
       *> from the next revision of standard COBOL" An implementation

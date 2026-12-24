@@ -7,7 +7,6 @@
 *> accept: [2002, 2014]
 *> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1137 - INVOKE arguments bind through the rules CALL's
       *> operands take (ISO 14.9.23.3 / 14.9.23.4 GR6). Every value below is

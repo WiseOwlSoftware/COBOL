@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.8]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.22.3 GR12: "If the associated file connector is an external file connector, all file description entries
 *> in the run unit that are associated with that file connector shall specify the same FORMAT clause." Two programs

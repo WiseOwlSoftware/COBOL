@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.14.3 GR16: "A setting of COLUMN 1 is assumed for screen descriptions that specify the LINE clause but
 *> omit the COLUMN clause." The item of two characters has LINE 2 and no COLUMN clause after an item in column 5 of line

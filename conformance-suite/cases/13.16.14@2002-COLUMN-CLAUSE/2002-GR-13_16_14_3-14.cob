@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.14.3 GR14: "If the COLUMN clause does not specify PLUS or MINUS, the clause gives the column number
 *> relative to the first column of the screen record. A column number of 1 represents the first column of the screen

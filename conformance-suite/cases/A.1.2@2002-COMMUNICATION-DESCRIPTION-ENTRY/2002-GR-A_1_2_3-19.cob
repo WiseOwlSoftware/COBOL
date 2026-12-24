@@ -4,7 +4,6 @@
 *> accept: [2002]
 *> requires: [communication-facility-removed-2014]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:A.1.2.3 GR19: "As part of the execution of a SEND statement, the MCS will interpret the content of the data
 *> item referenced by data-name-2 to be the user's indication of the number of leftmost alphanumeric character positions

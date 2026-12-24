@@ -4,7 +4,6 @@
 *> accept: [2002]
 *> requires: [communication-facility-removed-2014]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:A.1.1 p1: "The communication description entry is followed by none, one, or more record description entries."
 *> §2002:A p3: "The communications facility may be used only in a program definition." A program has three communication

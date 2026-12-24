@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.61.3 GR11: "If a VALUE clause is specified for a screen item, literal-1 specifies the value of the screen
 *> item that is displayed on the screen when directly or indirectly referenced by an ACCEPT screen statement or a

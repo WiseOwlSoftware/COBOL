@@ -4,7 +4,6 @@
 *> accept: [2002]
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:12.2.6.2 SR2: "In a factory definition or instance definition, the only clauses that may be specified are the
 *> CURSOR and CRT STATUS clauses." The legal side: the SPECIAL-NAMES paragraph of an instance definition has both

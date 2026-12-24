@@ -4,7 +4,6 @@
 *> accept: [2002]
 *> requires: [communication-facility-removed-2014]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:A.2.5.3 GR4: "the NO DATA phrase, if specified, is ignored and control is transferred to the end of the RECEIVE
 *> statement or, if the WITH DATA phrase is specified, to imperative-statement-2" §2002:A.2.5.3 GR5: "the RECEIVE

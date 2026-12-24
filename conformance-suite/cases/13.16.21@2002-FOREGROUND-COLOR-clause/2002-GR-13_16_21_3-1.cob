@@ -5,7 +5,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.21.3 GR1: "the content of the data item referenced by identifier-1 shall be in the range of 0 to 7" The
 *> rule for the background color, §2002:13.16.4.3 GR1, is the same. Each value from 0 to 7 is the foreground color of

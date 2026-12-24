@@ -5,7 +5,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.21.3 GR4: "When a FOREGROUND-COLOR clause is not specified or the value is not in the range 0 to 7, the
 *> foreground color is implementor-defined." §2002:13.16.4.3 GR4: "When a BACKGROUND-COLOR clause is not specified or

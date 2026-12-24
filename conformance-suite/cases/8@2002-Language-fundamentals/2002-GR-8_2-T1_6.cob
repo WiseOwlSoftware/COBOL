@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.9]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:8.2 Table 1 row 6: "LC_TIME | Date and time formats". The characters of a locale's date and time are not
 *> portable. But they belong to LC_TIME alone, so LOCALE-DATE and LOCALE-TIME return the same characters after a SET

@@ -3,7 +3,6 @@
       *> rules: [2002-RV-15.62-p1, 2014-RV-15.70-p1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.62 p1: "The RANDOM function returns a numeric value
       *> that is a pseudo-random number from a rectangular

@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.54.3 GR2: "The TO clause has an effect only during execution of an ACCEPT screen statement referencing
 *> the screen item." A DISPLAY references the FROM, USING and VALUE items only (§2002:14.8.10.3 GR12), so a TO item on

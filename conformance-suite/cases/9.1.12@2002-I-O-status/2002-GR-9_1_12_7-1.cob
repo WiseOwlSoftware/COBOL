@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.3-31, A.3-32, A.3-35, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:9.1.12.7 GR1: "I-O status = 51. The input-output statement is unsuccessful due to an attempt to access a record
 *> that is currently locked by another file connector." Two file connectors of one run unit are associated with the same

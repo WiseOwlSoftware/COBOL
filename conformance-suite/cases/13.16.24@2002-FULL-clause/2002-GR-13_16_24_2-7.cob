@@ -5,7 +5,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.24.2 GR7: "The FULL clause is ignored for a field that is not an input field." §2002:13.16.3.2 GR2: "The
 *> AUTO clause is ignored for a field that is not an input field." The FROM item has both clauses and stands on line 1;

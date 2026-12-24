@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.13.3 GR2: "the USAGE, PICTURE, BLANK WHEN ZERO and JUSTIFIED clauses are the same clauses as those that are
 *> described under the general format for a data description entry and shall obey the syntax rules and general rules

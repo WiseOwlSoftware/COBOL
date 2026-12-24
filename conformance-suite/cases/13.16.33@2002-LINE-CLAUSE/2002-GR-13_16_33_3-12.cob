@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.33.3 GR12: "If the PLUS or MINUS phrase is specified in the LINE clause, the line number is relative to
 *> the end of the preceding screen item in the same screen record." The preceding item is on line 4, so PLUS 1 gives

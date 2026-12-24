@@ -3,7 +3,6 @@
 *> rules: [2002-GR-C.2.1-T1.1, 2014-GR-B.3.1-T1.1]
 *> accept: [2002, 2014]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:C.2.1 Table 1 row 1: "Latin: | 0041-005A, 0061-007A, 00AA, 00BA, 00C0-00D6, 00D8-00F6, 00F8-01F5, 01FA-0217,
 *> 0250-02A8, 1E00-1E9B, 1EA0-1EF9, 207F" The row lists the letters of the Latin script that a user-defined word may

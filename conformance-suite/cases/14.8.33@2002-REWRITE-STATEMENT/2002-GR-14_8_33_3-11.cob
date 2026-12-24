@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.3-32, A.3-35, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:14.8.33.3 GR11a1: "If that file connector holds a record lock on the record to be logically replaced, that lock
 *> is released at completion unless the WITH LOCK phrase is specified". §2002:14.8.33.3 GR11a2: "If that file connector

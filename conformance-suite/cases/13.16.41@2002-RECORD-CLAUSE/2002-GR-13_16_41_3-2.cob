@@ -3,7 +3,6 @@
 *> rules: [2002-GR-13.16.41.3-2, 2014-GR-13.18.43.3-2, GR-13.18.43.4-2]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.41.3 GR2: "The implicit or explicit RECORD clause specifies the size of records in the record area". The
 *> record descriptions have 4 characters and the RECORD clauses say 80, so each WRITE statement writes a record of 80

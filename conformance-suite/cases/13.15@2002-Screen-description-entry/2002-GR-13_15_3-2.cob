@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.15.3 GR2: "If the HIGHLIGHT and LOWLIGHT clauses are both specified in the hierarchy of a screen item, the
 *> clause that appears at the lowest level of the hierarchy is the one that takes effect." An item with LOWLIGHT stands

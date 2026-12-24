@@ -4,7 +4,6 @@
 *> accept: [2002, 2014]
 *> requires: [A.3-32, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:14.8.29.3 GR9a: "The file position indicator is unchanged". §2002:14.8.29.3 GR9b: "A value is placed into the
 *> I-O status associated with file-name-1 to indicate the record operation conflict condition". §2002:14.8.29.3 GR9d:

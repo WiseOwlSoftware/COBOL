@@ -4,7 +4,6 @@
 *> accept: [2002]
 *> requires: [communication-facility-removed-2014]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:8.4.5 p7: "A cd-name (obsolete element) may be referenced only by statements and entries in the source element
 *> that contains the communication section in which it is declared" Two programs, one contained in the other, each have

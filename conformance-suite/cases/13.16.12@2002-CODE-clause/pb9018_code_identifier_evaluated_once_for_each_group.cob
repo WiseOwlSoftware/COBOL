@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB9018. §2002:13.16.12.3 GR3 (§2014:13.18.12.3 GR3, §2023:13.18.12.4 GR3): "If identifier-1 is specified, it is
 *> evaluated at the start of the processing for each body group, either during page advance processing, as detailed in the

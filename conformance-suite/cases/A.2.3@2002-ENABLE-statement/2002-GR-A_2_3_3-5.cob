@@ -4,7 +4,6 @@
 *> accept: [2002]
 *> requires: [communication-facility-removed-2014]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:A.2.3.3 GR5: "When the OUTPUT phrase is specified, the logical paths are activated for all destinations
 *> specified by the content of each occurrence of data-name-5 up to and including the occurrence specified by the

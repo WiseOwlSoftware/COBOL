@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.12.3 GR2: "The characters occupied by literal-1 or identifier-1 are not included in the descriptions of
 *> the lines in the report, but are included in the logical record size." The page has ten columns and the CODE clause

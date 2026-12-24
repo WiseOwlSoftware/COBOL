@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.9]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:14.5.6 GR2: "On activation of a runtime element, if the CHARACTER CLASSIFICATION clause is specified in the
 *> OBJECT-COMPUTER paragraph, category LC_CTYPE in the specified locale is used for character classification in the

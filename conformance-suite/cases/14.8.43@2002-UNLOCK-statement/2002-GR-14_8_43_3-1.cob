@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.3-32, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:14.8.43.3 GR1: "Any record locks associated with the file connector referenced by file-name-1 are released by
 *> the execution of the UNLOCK statement. The presence or absence of any record locks does not affect the success of the

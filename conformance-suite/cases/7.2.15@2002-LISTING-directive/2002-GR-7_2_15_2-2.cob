@@ -4,7 +4,6 @@
       *>    2014-GR-7.3.16.2-1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.2.15.1, the LISTING directive with OFF and with ON.
       *> The directives act on the listing alone: the item described

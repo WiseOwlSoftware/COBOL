@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.3-32, A.3-35, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:14.8.33.3 GR10: "If the RETRY phrase is not specified or the record is not successfully rewritten as specified
 *> by the RETRY phrase, the record operation conflict condition exists". §2002:14.8.33.3 GR10a: "The file position

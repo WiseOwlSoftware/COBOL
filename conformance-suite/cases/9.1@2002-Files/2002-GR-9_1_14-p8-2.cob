@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:9.1.14 p8: "The setting of a file lock is part of the atomic operation of an I-O statement." The lock is there
 *> when a successful OPEN completes: the second connector is refused with status 61, a non-fatal condition, so the

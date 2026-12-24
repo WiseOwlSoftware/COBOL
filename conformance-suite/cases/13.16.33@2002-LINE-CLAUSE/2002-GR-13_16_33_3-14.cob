@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.33.3 GR14: "If the explicit or implicit line number of a screen item is zero or exceeds the number of
 *> lines available for a terminal, the EC-SCREEN-LINE-NUMBER exception condition is set to exist and that screen item

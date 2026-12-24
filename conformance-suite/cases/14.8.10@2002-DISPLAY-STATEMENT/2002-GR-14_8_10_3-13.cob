@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:14.8.10.3 GR13: "The LINE and COLUMN phrases give the position on the terminal display screen at which the
 *> screen record associated with screen-name-1 is to start." The record starts at line 1 and column 1, then at line

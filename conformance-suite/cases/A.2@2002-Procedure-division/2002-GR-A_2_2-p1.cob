@@ -4,7 +4,6 @@
 *> accept: [2002]
 *> requires: [communication-facility-removed-2014]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:A.2.2 p1: "The DISABLE statement notifies the message control system (MCS) to inhibit data transfer between
 *> specified output queues and destinations for output or between specified sources and input queues for input or

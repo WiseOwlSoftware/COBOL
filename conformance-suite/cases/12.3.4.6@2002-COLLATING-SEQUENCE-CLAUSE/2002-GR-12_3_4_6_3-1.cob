@@ -5,7 +5,6 @@
 *> accept: {from: 2002}
 *> requires: [A.3-41]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:12.3.4.6.3 GR1: "Each collating sequence is a fixed file attribute and the collating sequence is set upon the
 *> successful execution of an OPEN statement that creates the physical file". §2002:12.3.4.6.3 GR2: "An alphanumeric

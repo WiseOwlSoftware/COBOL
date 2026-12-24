@@ -3,7 +3,6 @@
 *> rules: [2002-GR-14.5.12.1.5-T14.12, 2014-GR-14.6.12.1.5-T14.15, GR-14.6.13.1.6-T13.19]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:14.5.12.1.5 Table 14 row 12: "EC-DATA-CONVERSION | NF | Conversion failed because of incomplete character
 *> correspondence". Which national characters have no alphanumeric counterpart is the implementor's (§2002:15.21.3 RV1),

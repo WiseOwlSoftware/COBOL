@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.14.3 GR17: "If both the LINE clause and the COLUMN clause are omitted, the following apply: a) if no
 *> previous screen item has been defined, LINE 1 COLUMN 1 of the screen is assumed. b) if a previous screen item has

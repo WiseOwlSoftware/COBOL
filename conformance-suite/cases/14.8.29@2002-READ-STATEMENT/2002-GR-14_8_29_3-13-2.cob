@@ -3,7 +3,6 @@
 *> rules: [2002-GR-14.8.29.3-13, 2014-GR-14.9.29.3-14, GR-14.9.30.4-14]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:14.8.29.3 GR13: "If the number of bytes in the record that is read is greater than the maximum size specified
 *> by the record description entries for file-name-1, the record is truncated on the right to the maximum size. In

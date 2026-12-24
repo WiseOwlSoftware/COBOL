@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:12.3.4.8.3 GR6: "Single record locking is specified explicitly by the LOCK ON phrase without the MULTIPLE
 *> phrase and implicitly when the LOCK MODE clause is specified with the LOCK ON phrase omitted. Single record locking

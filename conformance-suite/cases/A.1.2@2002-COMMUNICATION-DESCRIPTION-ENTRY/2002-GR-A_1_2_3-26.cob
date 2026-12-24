@@ -4,7 +4,6 @@
 *> accept: [2002]
 *> requires: [communication-facility-removed-2014]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:A.1.2.3 GR26: "The content of the data item referenced by data-name-1 is updated only by the MCS as part of the
 *> execution of a RECEIVE statement." §2002:A.1.2.3 GR27: "The content of the data item referenced by data-name-2 is

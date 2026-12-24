@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.3-32, A.3-34, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:9.1.12.8 GR1: "A file sharing conflict condition exists because an OPEN statement is attempted on a physical
 *> file and that physical file is already open by another file connector in a manner that conflicts with this request."

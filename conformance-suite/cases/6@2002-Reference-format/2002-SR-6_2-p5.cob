@@ -3,7 +3,6 @@
       *> rules: [2002-SR-6.2-p5, 2014-SR-6.3-p5, SR-6.3.1-p5]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:6.2 p5: "Margin R is immediately to the right of the
       *> rightmost character position of the program-text area. The

@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.4.2]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.10.2 SR3: "Identifier-2 and identifier-3 shall be
       *> unsigned integer data items." The legal side: the line and the

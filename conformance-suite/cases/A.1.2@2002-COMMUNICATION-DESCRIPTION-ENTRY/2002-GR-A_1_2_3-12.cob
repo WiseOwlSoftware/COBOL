@@ -4,7 +4,6 @@
 *> accept: [2002]
 *> requires: [communication-facility-removed-2014]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:A.1.2.3 GR12: "The content of the data item referenced by data-name-9 is set only by the MCS as part of the
 *> execution of a RECEIVE statement" ACCEPT MESSAGE COUNT, ENABLE and DISABLE leave the X that the program put in the

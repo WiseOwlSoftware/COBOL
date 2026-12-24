@@ -5,7 +5,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.9]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:14.5.6 GR4: "If an alphabet-name specified in the PROGRAM COLLATING SEQUENCE clause of the OBJECT-COMPUTER
 *> paragraph is associated with a locale, category LC_COLLATE in the associated locale is used for comparisons and

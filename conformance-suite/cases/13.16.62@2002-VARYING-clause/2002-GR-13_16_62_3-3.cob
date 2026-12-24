@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.14]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.62.3 GR3: "the content of data-name-1 is established for each repetition of the associated data item
 *> during each stage of execution of the VALIDATE statement or each repetition of the report item". §2002:13.16.62.3

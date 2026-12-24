@@ -4,7 +4,6 @@
 *> accept: [2002]
 *> requires: [communication-facility-removed-2014]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:A.1.2.3 GR20: "Each occurrence of the data item referenced by data-name-5 contains a symbolic destination name
 *> previously known to the MCS. These symbolic destination names shall follow the rules for the formation of

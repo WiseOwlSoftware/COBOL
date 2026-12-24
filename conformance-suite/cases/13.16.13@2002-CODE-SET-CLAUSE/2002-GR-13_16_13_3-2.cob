@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.3-27, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.13.3 GR2: "Upon successful processing of an OPEN statement for the file referenced in this file
 *> description entry, the coded character set used to represent alphanumeric data on the storage medium is the one

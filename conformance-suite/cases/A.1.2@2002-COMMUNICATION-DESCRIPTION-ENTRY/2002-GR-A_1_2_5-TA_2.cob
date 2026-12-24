@@ -4,7 +4,6 @@
 *> accept: [2002]
 *> requires: [communication-facility-removed-2014]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:A.1.2.5 p1: "indicates the possible content of the data item referenced by data-name-4 for format 2 at the
 *> completion of each statement shown" §2002:A.1.2.3 GR22: "the content of each occurrence of data-name-4, up to and

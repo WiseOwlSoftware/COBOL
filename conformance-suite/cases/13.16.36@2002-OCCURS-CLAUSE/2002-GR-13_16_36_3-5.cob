@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.36.3 GR5: "During a DISPLAY screen or an ACCEPT screen statement that references a screen item whose
 *> description includes the OCCURS clause and whose description or whose subordinate's description includes a FROM, TO,

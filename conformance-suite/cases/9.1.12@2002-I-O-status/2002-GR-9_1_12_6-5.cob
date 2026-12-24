@@ -3,7 +3,6 @@
 *> rules: [2002-GR-9.1.12.6-5]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:9.1.12.6 GR5: "I-O status = 45. Record identification failure. The input-output statement was unsuccessful
 *> because no record description entry was selected for processing with the FORMAT clause or the CODE-SET clause."

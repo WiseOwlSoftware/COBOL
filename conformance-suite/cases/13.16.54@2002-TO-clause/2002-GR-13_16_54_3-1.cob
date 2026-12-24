@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.54.3 GR1: "The subject of the entry is an input screen item." The TO item is the only input item of the
 *> screen; without one the ACCEPT is refused (§2002:14.8.1.2 SR4). It is on line 0, where it takes no part

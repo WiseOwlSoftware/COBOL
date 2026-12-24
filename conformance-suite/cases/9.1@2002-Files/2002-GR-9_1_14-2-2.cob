@@ -6,7 +6,6 @@
       *> accept: {from: 2002}
       *> requires: [A.3-32, A.4.7]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:9.1.14 GR2: "The sharing with read only mode restricts
       *> concurrent access to a physical file through file connectors

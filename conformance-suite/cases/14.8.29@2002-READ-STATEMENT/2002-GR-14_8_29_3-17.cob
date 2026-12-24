@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.3-39]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:14.8.29.3 GR17: "If the PREVIOUS phrase is specified, the physical file associated with the file connector
 *> referenced by file-name-1 shall be a single reel/unit mass storage file." The relative file of this program is such a

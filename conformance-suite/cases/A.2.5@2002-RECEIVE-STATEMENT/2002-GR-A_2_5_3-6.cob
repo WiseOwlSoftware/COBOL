@@ -4,7 +4,6 @@
 *> accept: [2002]
 *> requires: [communication-facility-removed-2014]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:A.2.5.3 GR6: "The data items identified by cd-name-1 are appropriately updated by the message control system
 *> (MCS) at each execution of a RECEIVE statement. (See A.1.2, Communication description entry.)" The status key is one

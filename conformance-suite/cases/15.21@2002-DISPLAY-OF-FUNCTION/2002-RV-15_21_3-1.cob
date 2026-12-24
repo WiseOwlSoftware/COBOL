@@ -3,7 +3,6 @@
 *> rules: [2002-RV-15.21.3-1, 2014-RV-15.23.3-1, RV-15.26.4-1]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:15.21.3 RV1: "A character string is returned with each national character of argument-1 converted to its
 *> corresponding alphanumeric character representation, if any." The correspondence is the implementor's, but each

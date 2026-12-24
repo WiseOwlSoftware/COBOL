@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.3-32, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:9.1.15 p3: "For manual single-record and multiple-record locking, the application controls the setting and
 *> releasing of locks by the use of locking phrases on input-output statements and the use of the UNLOCK statement." A

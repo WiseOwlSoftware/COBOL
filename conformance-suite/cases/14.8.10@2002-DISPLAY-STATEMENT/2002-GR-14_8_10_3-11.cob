@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:14.8.10.3 GR11: "Column and line number positions are specified in terms of alphanumeric character positions."
 *> The unit decides whether two items overlap. §2002:14.8.10.3 GR12: "If two or more of these elementary screen items

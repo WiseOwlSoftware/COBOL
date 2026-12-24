@@ -5,7 +5,6 @@
       *> accept: [2002, 2014]
       *> requires: [A.4.7]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:9.1.15 p2: "For automatic single-record locking, the
       *> runtime system controls the setting and releasing of locks.

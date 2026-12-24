@@ -3,7 +3,6 @@
 *> rules: [2002-GR-7.2.18.2-1, 2014-GR-7.3.19.2-1, GR-7.3.24.3-1]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:7.2.18.2 GR1: "The SOURCE FORMAT directive indicates that the source text or library text following the
 *> directive and continuing through a subsequent SOURCE FORMAT directive shall be treated as fixed form if FIXED is

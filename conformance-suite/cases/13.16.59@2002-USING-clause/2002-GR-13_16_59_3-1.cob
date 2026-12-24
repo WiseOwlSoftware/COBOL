@@ -5,7 +5,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.59.3 GR1: "Specifying the USING clause is equivalent to specifying both the TO and FROM clauses, each
 *> specifying the same identifier." §2002:13.16.59.3 GR2: "The subject of the entry is both an input screen item and an

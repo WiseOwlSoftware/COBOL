@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.23.3 GR1: "The subject of the entry is an output screen item." Output: the DISPLAY references the FROM
 *> item, so the item that overlaps it makes the DISPLAY unsuccessful (§2002:14.8.10.3 GR12 and GR18). Output only: the

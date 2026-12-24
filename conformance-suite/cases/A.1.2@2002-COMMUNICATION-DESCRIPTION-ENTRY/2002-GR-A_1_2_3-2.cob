@@ -4,7 +4,6 @@
 *> accept: [2002]
 *> requires: [communication-facility-removed-2014]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:A.1.2.3 GR2: "For each input CD entry, a record area of 87 contiguous alphanumeric character positions is
 *> allocated." The 87 positions are written through the record described after the entry and read through each

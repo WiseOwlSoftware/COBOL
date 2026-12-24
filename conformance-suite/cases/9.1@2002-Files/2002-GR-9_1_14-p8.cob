@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:9.1.14 p8: "The setting of a file lock is part of the atomic operation of an I-O statement." §2023:9.1.15 p8:
 *> "The successful opening of a file establishes a file lock for the applicable sharing rules". An OPEN that succeeds

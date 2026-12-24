@@ -4,7 +4,6 @@
       *> accept: [2002, 2014]
       *> requires: [A.4.7]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:9.1.14 p7: "Multiple paths of access may exist in the
       *> same runtime element, contained elements, separate runtime
