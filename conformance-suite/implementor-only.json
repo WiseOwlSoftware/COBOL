@@ -2297,6 +2297,12 @@
       "quote": "The report writer logical record structure of the file associated with file-name-1 is defined by the implementor",
       "argument": "The rule gives the structure to the implementor and asks nothing of it. The documented item is §2023:A.1 item 159, a DOC row of its own. The structure shows only in the bytes of the report file, which has no record description and which a program can read only through a second file description. No rule states that two reports with the same lines have the same bytes. The rows 2002-GR-13.3.4.3-4 and 1985-GR-XIII.3.2.4-2 are the same rule.",
       "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-annex-dd.jsonl"
+    },
+    "GR-8.3.2.3.8-p1": {
+      "citation": "§2023:12.3.7.3 SR8",
+      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
+      "argument": "Two statements and clauses take a feature-name, and neither shows what it identifies. WRITE accepts the mnemonic-name, and the page is advanced by the implementor's rules for the device (§2023:14.9.51.4 GR25). RECORD DELIMITER takes the name, and its method is not reflected in the record area or the record size (§2023:12.4.5.11.4 GR1). The refusals follow from other rules: §2023:12.3.7.3 SR6 and §2023:8.3.2.3.1 p3.",
+      "refuted": "conformance-suite/implementor-only-refutations/feature-name-rulings.jsonl"
     }
   }
 }
