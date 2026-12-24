@@ -154,7 +154,8 @@ internal sealed partial class EcEmitter(EmitContext ctx, EcState ecState, Dispat
         // element with an APPLY COMMIT clause in effect by a runtime element for which commit and rollback is not
         // permitted", the ACTIVATING element's condition (§2023:12.4.6.3.4 GR3/GR4). The CALL's guard sets the flag, the
         // activation boundary latches it before the callee's checking scope opens (ProgramTable.CallProgram), and the
-        // clause's activation raises under the latch (TransactionControl.Activate).
+        // clause's activation raises under the latch (TransactionControl.Activate). GR6's changed address is the SET or ALLOCATE
+        // statement's own (TransactionControl.ChangeAddress).
         ("EC-FLOW-APPLY-COMMIT", "FlowApplyCommitChecking"),
         ("EC-FLOW-SEARCH", "FlowSearchChecking"),               // §2023:14.9.39.4 GR31 — capacity SET during a SEARCH
         ("EC-FLOW-USE", "FlowUseChecking"),                     // §2023:14.9.49.4 GR2 — a USE procedure re-entered while active

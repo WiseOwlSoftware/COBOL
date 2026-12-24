@@ -2,6 +2,7 @@
 *> id: file_name_is_a_file_connector
 *> rules: [GR-8.3.2.2.9-p1]
 *> accept: {from: 2023}
+*> requires: [A.4.7]
 *> source-format: free
 *>---
 *> §2023:8.3.2.2.9: "A file-name identifies a file connector described in a file description entry or a sort-merge file description
@@ -9,6 +10,8 @@
 *> F1 and F2 have file description entries and are assigned to one physical file; SF has a sort-merge entry. A connector has its
 *> own open mode, position and record area, so the names tell the connectors apart: F1 is read twice and F2 once, and each has
 *> its own record; after CLOSE F1, F2 is still open and goes on with its second record. SF gives back the records in the order of its own key.
+*> Each OPEN statement has SHARING WITH READ ONLY, which allows the other one, for input (§2023:9.1.15). Without it "the implementor
+*> defines the sharing mode in which the file is opened", and that may be exclusive access.
 *> Fails if the name identifies the physical file, or one connector for both.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. S23C8FCN.
@@ -41,8 +44,8 @@ MAIN-P.
     WRITE R1 FROM "3RD"
     WRITE R1 FROM "1ST"
     CLOSE F1
-    OPEN INPUT F1
-    OPEN INPUT F2
+    OPEN INPUT SHARING WITH READ ONLY F1
+    OPEN INPUT SHARING WITH READ ONLY F2
     READ F1
     READ F2
     READ F1

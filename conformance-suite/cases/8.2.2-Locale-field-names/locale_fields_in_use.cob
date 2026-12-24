@@ -12,8 +12,9 @@
 *>         mon_thousands_sep, mon_grouping, positive_sign, negative_sign, frac_digits, p_cs_precedes, n_cs_precedes) as the same
 *>         values, for each of two locales that write money differently.
 *>  DATE   LOCALE-DATE writes the date by d_fmt (§2023:15.52.4 RV2), which SUITE-OTHER-LC-TIME has another of.
-*>  TIME   LOCALE-TIME and LOCALE-TIME-FROM-SECONDS both write by t_fmt: 13:15:14 is second 47714, and 13:15:15 is another text.
-*> Fails if one of the uses takes a field from elsewhere than from the named locale.
+*>  TIME   LOCALE-TIME and LOCALE-TIME-FROM-SECONDS both write by t_fmt: 13:45:07 is second 49507, and SUITE-OTHER-LC-TIME, which has
+*>         another t_fmt, writes it as another text.
+*> Fails if one of the uses takes a field from elsewhere than from the named locale, or if the locale has no effect on it.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. S23C8LFN.
 ENVIRONMENT DIVISION.
@@ -49,9 +50,9 @@ MAIN-P.
     MOVE FUNCTION LOCALE-DATE("20021230" L1) TO D2
     MOVE FUNCTION LOCALE-DATE("20021231" LD) TO D3
     IF D1 NOT = D2 AND D1 NOT = D3 DISPLAY "DATE FORMAT" ELSE DISPLAY "DATE WRONG" END-IF
-    MOVE FUNCTION LOCALE-TIME("131514" L1) TO T1
-    MOVE FUNCTION LOCALE-TIME-FROM-SECONDS(47714 L1) TO T2
-    MOVE FUNCTION LOCALE-TIME("131515" L1) TO T3
+    MOVE FUNCTION LOCALE-TIME("134507" L1) TO T1
+    MOVE FUNCTION LOCALE-TIME-FROM-SECONDS(49507 L1) TO T2
+    MOVE FUNCTION LOCALE-TIME("134507" LD) TO T3
     IF T1 = T2 AND T1 NOT = T3 DISPLAY "TIME FORMAT" ELSE DISPLAY "TIME WRONG" END-IF
     STOP RUN.
 READ-BACK.
