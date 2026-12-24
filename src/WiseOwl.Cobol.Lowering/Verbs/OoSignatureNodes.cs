@@ -77,7 +77,7 @@ internal static class OoSignatureNodes
     }
 
     /// <summary>The trailing parameter in which an invocation states how it meets every method of the name the object's class can have (§2023:9.3.6;
-    /// <see cref="OoMethodSymbol.TakesInvocation"/>). Optional: a .NET caller binds by the name, as COBOL-2002 does.</summary>
+    /// <see cref="OoMethodSymbol.TakesInvocation"/>). Optional: a call that states nothing is met by the method it names, as at COBOL-2002.</summary>
     public const string InvocationParam = "__invocation";
 
     /// <summary>The trailing parameter in which an invocation asks how much of the result is in use (<c>ResultLength</c>; ISO §2023:14.6.5, §2023:13.18.38.4 GR8 a). Optional: an

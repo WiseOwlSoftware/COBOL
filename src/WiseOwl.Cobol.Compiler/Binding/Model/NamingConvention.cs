@@ -135,7 +135,7 @@ public static class NamingConvention
     /// <summary>The <see cref="ClassNamedMethodName"/> family's tag.</summary>
     public const string ClassNamedMethodPrefix = "__method_";
 
-    /// <summary>⛔ THE C# NAME OF A METHOD THAT HAS A PARAMETER OR A RETURNING ITEM: its name and the digest of their descriptions (<c>MethodSignatureKey.Digest</c>), <c>SHOW_s1a2b3c4d</c>. A module compiled against
+    /// <summary>⛔ THE C# NAME OF A METHOD THAT HAS A PARAMETER OR A RETURNING ITEM: its name and the digest of their descriptions (<c>MethodSignatureKey.Digest</c>), <c>SHOW_s1a2b3c4d5e6f7081</c>. A module compiled against
     /// another description names another method, so the CLR does not find it and the invocation answers as §2023:9.3.6 6) does, where the CLR signature alone would be the same for <c>PIC 9(4)</c>
     /// and <c>PIC 9(2)V99</c> (DESIGN-external-repository §15.4). No name of a user-defined word ends so: those are in upper case.</summary>
     public static string DescribedMethodName(string methodClrName, string digest) => digest.Length == 0 ? methodClrName : $"{methodClrName}_s{digest}";

@@ -67,7 +67,10 @@ public sealed class RedescribedMethodTests
 
         ["the class of an object reference"] = new("OBJECT REFERENCE K", "OBJECT REFERENCE BASE", false, false),
         ["the FACTORY phrase"] = new("OBJECT REFERENCE K", "OBJECT REFERENCE FACTORY OF K", false, false),
-        ["the ONLY phrase"] = new("OBJECT REFERENCE K", "OBJECT REFERENCE K ONLY", false, null),
+        ["the ONLY phrase"] = new("OBJECT REFERENCE K", "OBJECT REFERENCE K ONLY", false, false),
+        ["no ONLY phrase"] = new("OBJECT REFERENCE K ONLY", "OBJECT REFERENCE K", false, false),
+        ["the ONLY phrase of a factory"] = new("OBJECT REFERENCE FACTORY OF K", "OBJECT REFERENCE FACTORY OF K ONLY", false, false),
+        ["no ONLY phrase of a factory"] = new("OBJECT REFERENCE FACTORY OF K ONLY", "OBJECT REFERENCE FACTORY OF K", false, false),
         ["a universal reference"] = new("OBJECT REFERENCE", "OBJECT REFERENCE K", false, false),
         ["a pointer"] = Other("INDEX", "POINTER"),
 
@@ -204,6 +207,23 @@ public sealed class RedescribedMethodTests
 
     private const string Before = "PIC 9(4)", After = "PIC 9(2)V99";
 
+    /// <summary>A factory method that returns an object reference of the description <paramref name="before"/>, and of <paramref name="after"/> when it is compiled again.</summary>
+    private static Way Made(string before, string after)
+    {
+        static string Maker(string description) => Class("K", "BASE", "CLASS BASE CLASS K", $"""
+            METHOD-ID. MAKE.
+            DATA DIVISION.
+            LINKAGE SECTION.
+            01 R OBJECT REFERENCE {description}.
+            PROCEDURE DIVISION RETURNING R.
+                DISPLAY "MADE".
+                SET R TO NULL.
+            END METHOD MAKE.
+            """, "");
+        return new([(K, Maker(before))], Client("CLASS K", $"01 R OBJECT REFERENCE {before.Replace("ACTIVE-CLASS", "K", StringComparison.Ordinal)}.", "    INVOKE K \"MAKE\" RETURNING R."),
+            "MADE|END 0001", [(K, Maker(after))], "EC-OO-METHOD|END 0001");
+    }
+
     /// <summary>Each way an invocation reaches a method of another module.</summary>
     private static readonly Dictionary<string, Way> Ways = new()
     {
@@ -218,6 +238,12 @@ public sealed class RedescribedMethodTests
                 MOVE P OF O TO A.
                 MOVE 8 TO P OF O.
             """), "END 0003", [(K, Class("K", "BASE", "CLASS BASE", "", "", data: $"DATA DIVISION.\nWORKING-STORAGE SECTION.\n01 P {After} PROPERTY VALUE 3."))], "EC-OO-METHOD|EC-OO-METHOD|END 0001"),
+
+        // §2023:9.3.8.2.3 rule 5 d): the phrase is in both descriptions or they do not conform.
+        ["a method that returned ACTIVE-CLASS"] = Made("ACTIVE-CLASS", "K"),
+        ["a method that returns ACTIVE-CLASS now"] = Made("K", "ACTIVE-CLASS"),
+        ["a method that returned the factory of ACTIVE-CLASS"] = Made("FACTORY OF ACTIVE-CLASS", "FACTORY OF K"),
+        ["a method that returns ACTIVE-CLASS and not its factory"] = Made("FACTORY OF ACTIVE-CLASS", "ACTIVE-CLASS"),
 
         ["an inherited method"] = new([(K, Class("K", "BASE", "CLASS BASE", "", Give("GIVE", Before, "K"))), ("P8495S", Class("S", "K", "CLASS K", "", Method("OWN", "DISPLAY \"OWN\".")))],
             Client("CLASS S", "01 O OBJECT REFERENCE S.", """
