@@ -112,6 +112,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **DOC-A.1-150** (Annex A.1, implementor-defined): RECORD DELIMITER clause — feature-name-1 and the method associated with it
 - **DOC-A.1-198** (Annex A.1, implementor-defined): System-names — rules for the formation of a system-name
+- **DOC-A.1-71** (Annex A.1, implementor-defined): FILE-CONTROL entry, ASSIGN clause — TO phrase meaning and rules
 - **DRV-1985-GR-IV.4.2.2.1.1-15** (signed derivation): unpopulatable-antecedent
 - **DRV-1985-GR-IV.4.2.2.1.2-3** (signed derivation): unpopulatable-antecedent
 - **DRV-1985-SR-IV.4.2.2.1.1-L2.12** (signed derivation): unpopulatable-antecedent
@@ -121,7 +122,6 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-RW1** (determination): reserved words added for nonstandard extensions ([§2023:4.2.10](../../../../standard/2023/clause-4/#4-2-10))
 - **D-RW2** (determination): METHOD is reserved at COBOL-2002 and COBOL-2014 and is a user-defined word at COBOL-2023 ([§2023:4.2.8](../../../../standard/2023/clause-4/#4-2-8), [§2023:8.9](../../../../standard/2023/clause-8-9/#8-9))
 - **SCREEN** (documented non-support): Screen handling
-- **DOC-A.1-71** (Annex A.1, implementor-defined): FILE-CONTROL entry, ASSIGN clause — TO phrase meaning and rules
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
