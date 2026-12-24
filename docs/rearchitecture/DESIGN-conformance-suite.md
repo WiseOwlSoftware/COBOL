@@ -255,11 +255,6 @@ a claim of each name means:
 | `A.1-159` | the file is the print lines as text, each line's characters from column 1 and a line end at each line advance, and a program reads it as a sequential file | `requires.py` finds it in the program: the physical file of a file description entry with a REPORT clause is opened INPUT or I-O, or named in the USING phrase of SORT or MERGE, under a file description entry without one, or is the test's `output-file`. `generate.py` refuses a test that omits it |
 | `A.1-159-page` | a page ends at a form feed | the author, where the expected result depends on it (the test counts pages, or numbers lines within a page, by the form feed). No syntax shows this: most programs that name the form feed skip it or end a line at it, and give the same result without one. A run of WiseOwl COBOL with line ends written in place of the form feed shows which tests depend on it |
 
-**A code set that is not the native one** (`A.1-184-ebcdic`). The coded character sets the standard names for an ALPHABET clause may all be
-the native set (§2023:12.3.7.4 GR7c, GR7d, GR7h), and then a CODE-SET clause converts nothing a program can see. The names of others are the
-implementor's (§2023:12.3.7.3 SR15), so a test of the conversion assumes one: EBCDIC, under which `requires.ASSUMED` gives the codes a
-claim answers for. `requires.py` finds it in the ALPHABET clause, and every other code-name is refused in a cleared test (§3.3).
-
 The names go through the one mechanism of `requires`: a profile claims them in `elements` from a measurement, `Profile.declines` gives
 NOT APPLICABLE where it does not, and they apply at every edition. An A.1 item whose values the standard enumerates is no such name
 (§3.3, `implementor-defined`). A rule that LINE-COUNTER, PAGE-COUNTER, a USE BEFORE REPORTING procedure or an exception condition shows
@@ -581,7 +576,7 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   | `SUITE-PARTIAL-LC-COLLATE` | a literal of a locale whose LC_COLLATE orders A and B and does not order at least one character CHAR gives and at least one CHAR-NATIONAL gives |
   | `SUITE-LOCALE-NATIONAL` | a national literal the LOCALE clause accepts, of the locale `SUITE-LOCALE` gives |
   | `SUITE-ORDER-TABLE-NATIONAL` | a national literal the ORDER TABLE clause accepts, of the table `SUITE-ORDER-TABLE` names |
-  | `SUITE-CODE-NAME` | a code-name the ALPHABET clause accepts for an alphanumeric alphabet, whose collating sequence puts the letter A and the digit 0 in the other order than NATIVE does (§2023:12.3.7.3 SR15) |
+  | `SUITE-CODE-NAME` | a code-name the ALPHABET clause accepts for an alphanumeric alphabet, whose collating sequence puts the letter A and the digit 0 in the other order than NATIVE does, and whose coded character set represents each of A, B, 1 to 4, + and - by another character code than the native set (§2023:12.3.7.3 SR15); the sets the standard names may all be the native one (§2023:12.3.7.4 GR7), so only such a name shows that a CODE-SET clause converts |
 
   Each adapter's `implementor-names` (§5) holds the names its compiler has. Every one is optional: a test whose program writes
   a placeholder the adapter gives no name is NOT APPLICABLE for that compiler, the reason naming the placeholder (the
