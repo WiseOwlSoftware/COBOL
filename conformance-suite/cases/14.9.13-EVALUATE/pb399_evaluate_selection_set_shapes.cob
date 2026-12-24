@@ -30,8 +30,8 @@
        01 WS-A     PIC 9    VALUE 2.
        01 WS-B     PIC X    VALUE "M".
        01 WS-P     PIC A(3) VALUE "BBB".
-       01 WS-LOA   PIC A(3) VALUE "AAA".
-       01 WS-HIA   PIC A(3) VALUE "CCC".
+       01 WS-LOA   PIC A(3) VALUE "BBB".
+       01 WS-HIA   PIC A(3) VALUE "BBB".
        01 WS-S     PIC X(3) VALUE "BBB".
        01 WS-N1    PIC 9    VALUE 3.
        01 WS-G1.
@@ -71,8 +71,9 @@
                    DISPLAY "NUM-OUT"
            END-EVALUATE.
       *> A class-ALPHABETIC range (both ends PIC A) against a class-alphabetic subject: SR4's same-class
-      *> test is satisfied, and §2023:8.8.4.2.1 then compares them as alphanumeric operands over the program
-      *> collating sequence — "AAA" <= "BBB" <= "CCC" in the native sequence.
+      *> test is satisfied. The ends are equal, and a range "includes all values collating at the starting value",
+      *> so it holds "BBB" in every collating sequence: from 2002 the implementor defines the one that a range
+      *> without an IN phrase is evaluated in (§2023:14.7.8 GR2). The ODO range below has equal ends too.
            EVALUATE WS-P
                WHEN WS-LOA THRU WS-HIA
                    DISPLAY "ALPHA-RANGE"
@@ -81,8 +82,8 @@
            END-EVALUATE.
       *> An OCCURS DEPENDING ON group at BOTH ends — a fixed-length group by §2023:8.5.1.12.1, so SR9 does not
       *> reach it.  With WS-N1 = 3 both images are three characters.
-           MOVE "AAA" TO WS-G1.
-           MOVE "CCC" TO WS-G2.
+           MOVE "BBB" TO WS-G1.
+           MOVE "BBB" TO WS-G2.
            EVALUATE WS-S
                WHEN WS-G1 THRU WS-G2
                    DISPLAY "ODO-RANGE"

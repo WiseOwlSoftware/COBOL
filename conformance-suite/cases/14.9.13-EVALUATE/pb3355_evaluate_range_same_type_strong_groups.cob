@@ -16,7 +16,9 @@
       *> refused EVERY strongly-typed range end (a type-name never "the same class" as anything) would pass those two
       *> and fail here, where the ends are one type. A screen that took a strong group for plain alphanumeric would
       *> pass this program and fail the pair.
-      *> Expected: AA <= BB <= CC is IN; ZZ is OUT.
+      *> Expected: both ends hold BB. A range "includes all values collating at the starting value", so a group that
+      *> holds BB is IN; ZZ is OUT. No order between two characters is asked: these ends, of the class REC-T, cannot
+      *> take the IN phrase, and without it "the collating sequence is defined by the implementor" (14.7.8 GR2).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB3355EVOK.
        DATA DIVISION.
@@ -28,8 +30,8 @@
        01 V TYPE REC-T.
        PROCEDURE DIVISION.
        MAIN.
-           MOVE "AA" TO F1 OF LO
-           MOVE "CC" TO F1 OF HI
+           MOVE "BB" TO F1 OF LO
+           MOVE "BB" TO F1 OF HI
            MOVE "BB" TO F1 OF V
            EVALUATE V
              WHEN LO THRU HI DISPLAY "BB=IN"

@@ -131,7 +131,8 @@ SPECIAL-NAMES.
            MOVE BX TO X (1:L)
            DISPLAY "H EVALUATE V WHEN Z THRU A WHEN T (I)"
            EVALUATE V
-               WHEN "Z" THRU "A" DISPLAY "  WHEN-1"
+               WHEN "Z" THRU "A" IN SUITE-SEQUENCE
+                   DISPLAY "  WHEN-1"
                WHEN T (I) DISPLAY "  WHEN-2"
                WHEN OTHER DISPLAY "  WHEN-OTHER"
            END-EVALUATE

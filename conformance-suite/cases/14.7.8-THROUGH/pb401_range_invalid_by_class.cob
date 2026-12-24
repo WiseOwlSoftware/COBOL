@@ -21,12 +21,20 @@
       *> specified in the THROUGH phrase are of class alphabetic, alphanumeric, or national".
       *> Witness for kb/Work PB401. >>TURN and FUNCTION EXCEPTION-STATUS are COBOL-2002 (ISO 7.3.25, 15.22), which
       *> is why this case is filed at 2002; the range forms themselves are EVALUATE's own since 1985.
+      *> The two rule 2 ranges name A7 (STANDARD-1): with no IN phrase "the collating sequence is defined by the
+      *> implementor". A7 is the program collating sequence too, so it is the sequence in effect at runtime.
       *> ORDER IS LOAD-BEARING: FUNCTION EXCEPTION-STATUS is STICKY, so every arm that must set NOTHING is written
       *> BEFORE the first arm that sets the exception. Reversing them is how the original probe reported a false
       *> positive from the literal arm's own carry-over.
        >>TURN EC-RANGE-INVALID CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB401-RNG-CLS.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS A7.
+       SPECIAL-NAMES.
+           ALPHABET A7 IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-C   PIC X    VALUE "C".
@@ -53,7 +61,7 @@
            DISPLAY "B[" FUNCTION EXCEPTION-STATUS "]".
       *> Rule 2, WELL-ORDERED identifier ends: "C" is inside "A" THRU "Z", and no exception.
            EVALUATE WS-C
-               WHEN WS-A THRU WS-Z DISPLAY "OK-IN"
+               WHEN WS-A THRU WS-Z IN A7 DISPLAY "OK-IN"
                WHEN OTHER          DISPLAY "OK-OUT"
            END-EVALUATE.
            DISPLAY "C[" FUNCTION EXCEPTION-STATUS "]".
@@ -61,7 +69,7 @@
       *> empty AND EC-RANGE-INVALID is set. The inversion is invisible in the source, which is exactly the case
       *> GR2's "in the collating sequence in effect at runtime" is written for.
            EVALUATE WS-C
-               WHEN WS-M THRU WS-A DISPLAY "IDINV-IN"
+               WHEN WS-M THRU WS-A IN A7 DISPLAY "IDINV-IN"
                WHEN OTHER          DISPLAY "IDINV-OUT"
            END-EVALUATE.
            DISPLAY "D[" FUNCTION EXCEPTION-STATUS "]".

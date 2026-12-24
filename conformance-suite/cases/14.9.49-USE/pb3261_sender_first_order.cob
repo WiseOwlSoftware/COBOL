@@ -110,7 +110,8 @@
            INITIALIZE T(I) REPLACING ALPHANUMERIC DATA BY X(1:L)
            DISPLAY "E1 EVALUATE V WHEN Z THRU A WHEN T(I)"
            EVALUATE V
-               WHEN "Z" THRU "A" DISPLAY "  W1"
+               WHEN "Z" THRU "A" IN SUITE-SEQUENCE
+                   DISPLAY "  W1"
                WHEN T(I) DISPLAY "  W2"
                WHEN OTHER DISPLAY "  W3"
            END-EVALUATE
