@@ -74,15 +74,16 @@ internal sealed class OperandUnit(EmitBuilder b, NameAllocator names, bool every
         return steps.ToImmutable();
     }
 
-    /// <summary><paramref name="value"/>, the unit's whole tree, with its operands evaluated first where the tree would not evaluate them so: a held operand is captured by a
-    /// pattern test round the value, and the unit stays one expression, evaluated where it stands.</summary>
+    /// <summary><paramref name="value"/>, the unit's whole tree, with its operands evaluated first where the tree would not evaluate them so: each held operand is captured by a
+    /// pattern test, which always holds, and the value follows the one chain of them. The unit stays one expression, evaluated where it stands, and as deep as its value however many
+    /// operands are held.</summary>
     public EmitExpr Evaluated(EmitExpr value)
     {
         EmitExpr[] values = [value];
         var held = Order(values);
         value = values[0];
-        for (int i = held.Count - 1; i >= 0; i--)
-            value = b.Conditional(b.IsPattern(held[i].Operand, b.VarPattern(), held[i].Local), value, b.Default(value.Type));
+        if (held.Count > 0)
+            value = b.Conditional(b.Chain(LogicalOp.AndAlso, [.. held.Select(h => b.IsPattern(h.Operand, b.VarPattern(), h.Local))]), value, b.Default(value.Type));
         return value;
     }
 
@@ -118,6 +119,7 @@ internal sealed class OperandUnit(EmitBuilder b, NameAllocator names, bool every
     /// <summary>The unit's tree walked in the order it is evaluated: what a node reads before the node.</summary>
     private sealed class EvaluationWalk(OperandUnit unit) : IEmitShapeSink
     {
+        private readonly HashSet<EmitExpr> _met = new(ReferenceEqualityComparer.Instance);
         private int _last = -1;
         private bool _operatorBefore;
 
@@ -140,7 +142,7 @@ internal sealed class OperandUnit(EmitBuilder b, NameAllocator names, bool every
             {
                 if (_operatorBefore || written < _last) First = Math.Max(First, written + 1);
                 _last = Math.Max(_last, written);
-                if (!Operands.Exists(o => ReferenceEquals(o.Node, e))) Operands.Add((e, written));
+                if (_met.Add(e)) Operands.Add((e, written));
                 return;
             }
             EmitShape.Describe(e, this);
