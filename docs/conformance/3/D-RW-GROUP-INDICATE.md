@@ -22,5 +22,6 @@
   In code: `ReportGroup.SetGroupIndicated`, `ReportGroupPresentation.IndicatedWhenPrinted`, `CobolReport.GenerateCore`. Witnesses:
   `conformance:cases/13.18.28@2014-GROUP-INDICATE-clause/2014-GR-13_18_28_3-1` (the rule),
   `conformance:cases/13.18.28-GROUP-INDICATE/pb5495_group_indicate_only_line` and
-  `conformance:cases/XIII.3.13@1985-GROUP-INDICATE-CLAUSE/pb5495_group_indicate_only_line_85` (the line, from 2002 and at 1985) and
-  `conformance:wiseowl/cases/13.18.28-GROUP-INDICATE/pb9166_group_indicate_occasions` (a, b).
+  `conformance:cases/XIII.3.13@1985-GROUP-INDICATE-CLAUSE/pb5495_group_indicate_only_line_85` (the line, from 2002 and at 1985),
+  `conformance:wiseowl/cases/13.18.28-GROUP-INDICATE/pb9166_group_indicate_occasions` (a, b) and
+  `conformance:wiseowl/cases/13.18.28-GROUP-INDICATE/pb9166_group_indicate_line_and_suppress` (a, with SUPPRESS and a sum in another report).
