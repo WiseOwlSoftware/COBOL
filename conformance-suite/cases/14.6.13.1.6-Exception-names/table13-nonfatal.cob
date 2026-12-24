@@ -14,7 +14,16 @@
       *>    GR-14.6.13.1.6-T13.149, GR-14.6.13.1.6-T13.156,
       *>    GR-14.6.13.1.6-T13.159,
       *>     GR-14.6.13.1.6-T13.71,
-      *>     GR-14.6.13.1.6-T13.77]
+      *>     GR-14.6.13.1.6-T13.77,
+      *>    GR-14.6.13.1.6-T13.5, GR-14.6.13.1.6-T13.6,
+      *>    GR-14.6.13.1.6-T13.9, GR-14.6.13.1.6-T13.12,
+      *>    GR-14.6.13.1.6-T13.15, GR-14.6.13.1.6-T13.17,
+      *>    GR-14.6.13.1.6-T13.19, GR-14.6.13.1.6-T13.48,
+      *>    GR-14.6.13.1.6-T13.50, GR-14.6.13.1.6-T13.52,
+      *>    GR-14.6.13.1.6-T13.70, GR-14.6.13.1.6-T13.111,
+      *>    GR-14.6.13.1.6-T13.116, GR-14.6.13.1.6-T13.123,
+      *>    GR-14.6.13.1.6-T13.125, GR-14.6.13.1.6-T13.153,
+      *>    GR-14.6.13.1.6-T13.154, GR-14.6.13.1.6-T13.157]
       *> accept: {from: 2023}
       *> requires: [A.3-4, A.4.4, A.4.7, A.4.11, A.4.14]
       *> source-format: fixed
@@ -24,6 +33,9 @@
       *> by RAISE and execution continues. An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
       *> its .out holds.
+      *> Fails if a name of the table is unknown, is subordinate to
+      *> another level-2 name or is fatal: the run unit then ends
+      *> after the declarative and the next AFTER is missing.
        >>TURN EC-BOUND-FUNC-RET-VALUE CHECKING ON
        >>TURN EC-BOUND-OVERFLOW CHECKING ON
        >>TURN EC-BOUND-SET CHECKING ON
@@ -55,6 +67,7 @@
        >>TURN EC-REPORT-PAGE-WIDTH CHECKING ON
        >>TURN EC-STORAGE-NOT-ALLOC CHECKING ON
        >>TURN EC-STORAGE-NOT-AVAIL CHECKING ON
+       >>TURN EC-USER-SUITE CHECKING ON
        >>TURN EC-VALIDATE-CONTENT CHECKING ON
        >>TURN EC-VALIDATE-FORMAT CHECKING ON
        >>TURN EC-VALIDATE-RELATION CHECKING ON
@@ -114,6 +127,11 @@
            USE AFTER EXCEPTION CONDITION EC-VALIDATE.
        D10-P.
            DISPLAY "VALIDATE "
+               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+       D11 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-USER.
+       D11-P.
+           DISPLAY "USER "
                FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
        END DECLARATIVES.
        MAIN SECTION.
@@ -179,6 +197,8 @@
            RAISE EXCEPTION EC-STORAGE-NOT-ALLOC.
            DISPLAY "AFTER".
            RAISE EXCEPTION EC-STORAGE-NOT-AVAIL.
+           DISPLAY "AFTER".
+           RAISE EXCEPTION EC-USER-SUITE.
            DISPLAY "AFTER".
            RAISE EXCEPTION EC-VALIDATE-CONTENT.
            DISPLAY "AFTER".

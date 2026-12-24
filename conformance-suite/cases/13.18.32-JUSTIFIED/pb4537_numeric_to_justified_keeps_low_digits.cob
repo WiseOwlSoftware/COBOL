@@ -4,7 +4,6 @@
 *>    2014-GR-14.6.8.4-p1]
 *> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB4537, PB4613. Fails on the fault that record is of: MOVE of a longer unsigned numeric DISPLAY item to a
 *> JUSTIFIED RIGHT alphanumeric item keeps the leftmost digits.
