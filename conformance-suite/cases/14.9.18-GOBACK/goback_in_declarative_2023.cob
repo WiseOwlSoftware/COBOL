@@ -3,7 +3,6 @@
 *> rules: [SR-14.9.18.3-1]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:14.9.18.3 SR1 keeps GOBACK out of a declarative procedure whose USE statement has the GLOBAL phrase. This USE
 *> statement has none, so the GOBACK in its procedure is allowed, and it returns to the calling program. The procedure is

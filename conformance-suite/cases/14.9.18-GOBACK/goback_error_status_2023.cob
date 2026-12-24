@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.18.4-7]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:14.9.18.4 GR7: "If the GOBACK is executing in a main program and the ERROR phrase is specified, the operating system
 *> will indicate an error termination of the run unit if such a capability exists within the operating system."

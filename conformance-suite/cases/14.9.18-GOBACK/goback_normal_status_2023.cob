@@ -3,7 +3,6 @@
 *> rules: [GR-14.9.18.4-8]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:14.9.18.4 GR8: "If the GOBACK statement is executing in a main program and the NORMAL phrase is specified, the
 *> operating system will indicate a normal termination of the run unit if such a capability exists within the operating system."
