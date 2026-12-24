@@ -4,7 +4,6 @@
       *>    GR-9.1.14-L2.2, GR-14.9.10.4-11, GR-9.1.13.1-p1,
       *>    GR-9.1.14-p1, GR-9.1.14-p3]
       *> accept: {from: 2023}
-      *> portable: unverified
       *> requires: [A.3-31, A.3-32,
       *>    A.4.12]
       *> source-format: fixed
