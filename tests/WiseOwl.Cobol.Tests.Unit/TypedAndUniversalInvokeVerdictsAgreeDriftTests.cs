@@ -67,8 +67,8 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
             foreach (var argument in arguments)
             {
                 var oof = new OoFormal(formal, 0, "p");
-                var da = ActivationDescriptions.OfPlace(argument, classes: null, EditionInfo.Latest)!;
-                var df = ActivationDescriptions.OfFormal(oof, classes: null, EditionInfo.Latest)!;
+                var da = ActivationDescriptions.OfPlace(argument, classes: null)!;
+                var df = ActivationDescriptions.OfFormal(oof, classes: null)!;
                 bool relation = ActivationMatch.Matches(da, null, df, null!)
                     && ArgumentConformance.ParameterViolation(da, df) is null;
                 var verdict = OoBinder.ByReferenceArgumentVerdict(argument, oof, null, ObjectRefDescriptor.Universal,
@@ -110,8 +110,8 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
             foreach (var argument in arguments)
             {
                 var oof = new OoFormal(formal, 0, "p");
-                var da = ActivationDescriptions.OfPlace(argument, classes: null, EditionInfo.Of(2002))!;
-                var df = ActivationDescriptions.OfFormal(oof, classes: null, EditionInfo.Of(2002))!;
+                var da = ActivationDescriptions.OfPlace(argument, classes: null)!;
+                var df = ActivationDescriptions.OfFormal(oof, classes: null)!;
                 bool relation = ArgumentConformance.NameBoundParameterViolation(da, df) is null;
                 bool binder = OoBinder.ByReferenceArgumentVerdict(argument, oof, null, ObjectRefDescriptor.Universal,
                     "§2002:14.8.35.2", EditionInfo.Of(2002), ConformanceClauses.Iso2002).Refusal is null;

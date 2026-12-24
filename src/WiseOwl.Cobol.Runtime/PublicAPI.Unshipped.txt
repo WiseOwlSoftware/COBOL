@@ -215,7 +215,7 @@
 *REMOVED*static WiseOwl.Cobol.Runtime.ReturningConformance.CallReturningViolation(WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ActivationDescription! sending) -> string?
 *REMOVED*static WiseOwl.Cobol.Runtime.ReturningConformance.ReturningViolation(WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ActivationDescription! sending) -> string?
 *REMOVED*virtual WiseOwl.Cobol.Runtime.CobolObject.__CobolInvoke(string! name, WiseOwl.Cobol.Runtime.CobolInvokeArg![]! args, WiseOwl.Cobol.Runtime.CobolInvokeArg? returning) -> void
-WiseOwl.Cobol.Runtime.ActivationDescription.Aligned.get -> WiseOwl.Cobol.Runtime.AlignedIdentity
+WiseOwl.Cobol.Runtime.ActivationDescription.Aligned.get -> bool
 WiseOwl.Cobol.Runtime.ActivationDescription.Aligned.init -> void
 WiseOwl.Cobol.Runtime.ActivationDescription.AnyLengthClauses.get -> string?
 WiseOwl.Cobol.Runtime.ActivationDescription.AnyLengthClauses.init -> void
@@ -233,10 +233,6 @@ WiseOwl.Cobol.Runtime.ActivationDescription.PointerType.get -> string?
 WiseOwl.Cobol.Runtime.ActivationDescription.PointerType.init -> void
 WiseOwl.Cobol.Runtime.ActivationMatch
 WiseOwl.Cobol.Runtime.ActivationSignature
-WiseOwl.Cobol.Runtime.AlignedIdentity
-WiseOwl.Cobol.Runtime.AlignedIdentity.Absent = 0 -> WiseOwl.Cobol.Runtime.AlignedIdentity
-WiseOwl.Cobol.Runtime.AlignedIdentity.NotCompared = 2 -> WiseOwl.Cobol.Runtime.AlignedIdentity
-WiseOwl.Cobol.Runtime.AlignedIdentity.Specified = 1 -> WiseOwl.Cobol.Runtime.AlignedIdentity
 WiseOwl.Cobol.Runtime.ArgumentConformance
 WiseOwl.Cobol.Runtime.AsyncMessaging
 WiseOwl.Cobol.Runtime.BASE.__SUPER_44_WISEOWL_u002E_COBOL_u002E_RUNTIME_u002E_BASE___FactoryObject() -> WiseOwl.Cobol.Runtime.CobolObject?
@@ -366,6 +362,7 @@ WiseOwl.Cobol.Runtime.ConformanceClauses.ArithmeticExpressions.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.ByContent.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.ByReference.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.ByReferenceClauses.get -> string!
+WiseOwl.Cobol.Runtime.ConformanceClauses.ComparesStrongAndAligned.get -> bool
 WiseOwl.Cobol.Runtime.ConformanceClauses.Field.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.GroupItems.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.GroupMove.get -> string!
@@ -643,7 +640,7 @@ WiseOwl.Cobol.Runtime.ExternalRecordDescriptor.ByteCount.init -> void
 WiseOwl.Cobol.Runtime.ExternalRecordDescriptor.ConstantRecord.get -> bool
 WiseOwl.Cobol.Runtime.ExternalRecordDescriptor.ConstantRecord.init -> void
 WiseOwl.Cobol.Runtime.ExternalRecordDescriptor.Deconstruct(out int? ByteCount, out string? ValueImage, out string? StrongTypeKey, out bool ConstantRecord) -> void
-WiseOwl.Cobol.Runtime.ExternalRecordDescriptor.Disagreement(WiseOwl.Cobol.Runtime.ExternalRecordDescriptor! other, WiseOwl.Cobol.Runtime.ExternalRecordFacts compared) -> WiseOwl.Cobol.Runtime.ExternalRecordFacts
+WiseOwl.Cobol.Runtime.ExternalRecordDescriptor.Disagreement(WiseOwl.Cobol.Runtime.ExternalRecordDescriptor! other, WiseOwl.Cobol.Runtime.ExternalRecordFacts compared, WiseOwl.Cobol.Runtime.ConformanceClauses! clauses) -> WiseOwl.Cobol.Runtime.ExternalRecordFacts
 WiseOwl.Cobol.Runtime.ExternalRecordDescriptor.Equals(WiseOwl.Cobol.Runtime.ExternalRecordDescriptor? other) -> bool
 WiseOwl.Cobol.Runtime.ExternalRecordDescriptor.ExternalRecordDescriptor(int? ByteCount = null, string? ValueImage = null, string? StrongTypeKey = null, bool ConstantRecord = false) -> void
 WiseOwl.Cobol.Runtime.ExternalRecordDescriptor.StrongTypeKey.get -> string?
@@ -684,6 +681,7 @@ WiseOwl.Cobol.Runtime.ResultLength.Answer(WiseOwl.Cobol.Runtime.Occurrence count
 WiseOwl.Cobol.Runtime.ResultLength.AnswerCapacity(long capacity) -> void
 WiseOwl.Cobol.Runtime.ResultLength.Occurrences(int minimum, int maximum, int elementBits) -> long
 WiseOwl.Cobol.Runtime.ResultLength.ResultLength() -> void
+static WiseOwl.Cobol.Runtime.ActivationSignature.SignatureDifference(WiseOwl.Cobol.Runtime.ActivationDescription! first, WiseOwl.Cobol.Runtime.ActivationDescription! second, WiseOwl.Cobol.Runtime.ConformanceClauses! clauses, string! firstRole = "item", string! secondRole = "corresponding item", bool everyClause = false) -> string?
 static WiseOwl.Cobol.Runtime.CobolArgAdapt.AskedLength(WiseOwl.Cobol.Runtime.CobolArg? ret) -> WiseOwl.Cobol.Runtime.ResultLength?
 static WiseOwl.Cobol.Runtime.CobolArgAdapt.Selected(long position, WiseOwl.Cobol.Runtime.ManagedPointer<string!>! view, int width) -> WiseOwl.Cobol.Runtime.ManagedPointer<string!>!
 static WiseOwl.Cobol.Runtime.CobolArgAdapt.Selected<T>(long position, WiseOwl.Cobol.Runtime.ManagedPointer<T>! view) -> WiseOwl.Cobol.Runtime.ManagedPointer<T>!
@@ -1623,7 +1621,6 @@ static WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation(WiseOwl.Cobol
 static WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal, WiseOwl.Cobol.Runtime.ConformanceClauses! clauses) -> string?
 static WiseOwl.Cobol.Runtime.ActivationMatch.NoMatchingMethod(string! method, string! reason) -> void
 static WiseOwl.Cobol.Runtime.ActivationSignature.InterfaceDifference(WiseOwl.Cobol.Runtime.ActivationDescription! first, WiseOwl.Cobol.Runtime.ActivationDescription! second, WiseOwl.Cobol.Runtime.ConformanceClauses! clauses, string! firstRole = "item", string! secondRole = "corresponding item") -> string?
-static WiseOwl.Cobol.Runtime.ActivationSignature.SignatureDifference(WiseOwl.Cobol.Runtime.ActivationDescription! first, WiseOwl.Cobol.Runtime.ActivationDescription! second, WiseOwl.Cobol.Runtime.ConformanceClauses! clauses, string! firstRole = "item", string! secondRole = "corresponding item") -> string?
 static WiseOwl.Cobol.Runtime.ArgumentConformance.ActiveClassFormalViolation(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal, WiseOwl.Cobol.Runtime.ConformanceClauses? clauses = null) -> string?
 static WiseOwl.Cobol.Runtime.ArgumentConformance.CallArgumentViolation(WiseOwl.Cobol.Runtime.CobolPassMode mode, WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal, bool specifiedProgram, WiseOwl.Cobol.Runtime.ConformanceClauses? clauses = null) -> string?
 static WiseOwl.Cobol.Runtime.ArgumentConformance.NameBoundParameterViolation(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal) -> string?
@@ -2225,8 +2222,11 @@ static WiseOwl.Cobol.Runtime.SetIndexTableRange.AugmentWithinTable(long index, S
 static WiseOwl.Cobol.Runtime.SetIndexTableRange.WithinTable(long occurrence, long highest, string! detail) -> bool
 static WiseOwl.Cobol.Runtime.SwitchStore.IsVariableName(string! variableName) -> bool
 static WiseOwl.Cobol.Runtime.SwitchStore.Names.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static WiseOwl.Cobol.Runtime.TypeIdentityText.Common(string? text) -> string?
 static WiseOwl.Cobol.Runtime.TypeIdentityText.LocaleBlock(System.Collections.Generic.IReadOnlyList<(string! External, bool FromLiteral, long Count)>! locales) -> string!
+static WiseOwl.Cobol.Runtime.TypeIdentityText.Of(string! common, string! complete) -> string!
 static WiseOwl.Cobol.Runtime.TypeIdentityText.Same(string? a, string? b) -> bool
+static WiseOwl.Cobol.Runtime.TypeIdentityText.Same(string? a, string? b, WiseOwl.Cobol.Runtime.ConformanceClauses! clauses) -> bool
 static WiseOwl.Cobol.Runtime.TypeIdentityText.WithoutLocales(string! text, out string! locales) -> string!
 static WiseOwl.Cobol.Runtime.UniversalGroupCarrier.WriteBackFixed(object? box, WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal, string! image, WiseOwl.Cobol.Runtime.ReceivingReferences? received) -> object!
 static WiseOwl.Cobol.Runtime.UniversalGroupCarrier.WriteBackVariable(object? box, WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal, WiseOwl.Cobol.Runtime.CobolVarGroup! carrier, WiseOwl.Cobol.Runtime.ReceivingReferences? received) -> object!
