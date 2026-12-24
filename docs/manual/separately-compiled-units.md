@@ -71,9 +71,11 @@ classes are available. The application need not have been built with it.
 A program can run without an assembly it takes a class from. It runs until a statement needs a method or a new object of
 the class, or of a class that inherits from it; that statement raises EC-OO-METHOD, which a USE procedure can handle when checking
 for it is on. With checking off, the run unit ends at the statement with a message that names the assembly, and so it does at a
-SET statement that names the class, which has no exception condition for it. An assembly that is
-there but is damaged is reported before the first statement of the program that uses it, or as EC-PROGRAM-NOT-FOUND at the CALL
-of that program.
+SET statement that names the class, which has no exception condition for it. The same happens when the assembly is there but its
+file is damaged, or when it was compiled again and no longer has the class or the method as your program was compiled to use it: the
+method is gone or takes or returns items of another description, the class no longer inherits from a class or implements an interface
+your program uses it by, or its superclass has become FINAL. Statements that do not need what changed run as before. Recompile the
+program to use the new version.
 
 A specifier that names a definition that follows the REPOSITORY paragraph in the same compilation group is not
 satisfied by it (ISO 12.3.8.3 syntax rule 14: "specified previously"); write a program prototype definition of it

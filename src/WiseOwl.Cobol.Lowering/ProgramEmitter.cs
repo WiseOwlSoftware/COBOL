@@ -218,7 +218,7 @@ internal sealed class ProgramEmitter
             return references;
         }
         ModuleNeeds Needs() => ooTypes.Count == 0 ? new ModuleNeeds([], [], []) : new ModuleNeeds(References(),
-            ModuleConversions.In(types, comp.Imported.Classes.Concat(classes.Select(c => c.Symbol)), comp.Imported.Interfaces, ooTypes.ContainsKey),
+            ModuleConversions.In(types, comp.Imported.Classes.Concat(classes.Select(c => c.Symbol)), comp.Imported.Interfaces.Concat(comp.Interfaces), ooTypes.ContainsKey),
             [.. types.Where(t => t.Interfaces.Append(t.BaseType).Any(s => s is ModuleType super && ooTypes.ContainsKey(super.QualifiedName))).Select(t => new ModuleType(t.Name))]);
         if (units.Count == 0)
             Unit("module trailer", null, ModuleRegistrarEmitter.EmitEmptyEntry(ns, Needs()));

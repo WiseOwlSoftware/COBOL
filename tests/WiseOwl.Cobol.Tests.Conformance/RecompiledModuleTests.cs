@@ -365,4 +365,37 @@ public sealed class RecompiledModuleTests
         }
         finally { ScratchDirectory.Remove(dir); }
     }
+
+    /// <summary>A class made by EXPANDS from another module's skeleton is in an assembly of its own (DESIGN-external-repository §10.5), so it is changed, damaged and absent as any class is. "An expansion of
+    /// a parameterized class is treated in all respects the same as if it were a class that is not a parameterized class" (§2023:9.3.12).</summary>
+    [Theory]
+    [InlineData(BackendId.CSharp)]
+    [InlineData(BackendId.CilCecil)]
+    [InlineData(BackendId.CilSrm)]
+    public void AnExpansionInAnAssemblyOfItsOwn_IsAnsweredAsAnyClass(BackendId backend)
+    {
+        const string Expansion = "HOLD-BOX", Repository = "CLASS K CLASS HOLD CLASS HOLD-BOX EXPANDS HOLD USING K";
+        static string Skeleton(string more) => Class("HOLD", "BASE", "CLASS BASE CLASS ELEM", "", Method("HI", "DISPLAY \"HI\".") + more).Replace("INHERITS FROM BASE.", "INHERITS FROM BASE USING ELEM.");
+        string create = "    INVOKE HOLD-BOX \"NEW\" RETURNING X.\n    IF X NOT = NULL INVOKE X \"HI\"", second = " INVOKE X \"MORE\"";
+        string dir = ScratchDirectory.Create("recompiled-expansion"), other = ScratchDirectory.Create("recompiled-expansion-other");
+        try
+        {
+            Deploy(dir, [("P8495K", ClassK + Skeleton(Method("MORE", "DISPLAY \"MORE\"."))), (Program, Client(Repository, "01 X OBJECT REFERENCE HOLD-BOX.", create + second + " END-IF."))], 2023, backend);
+            string deployed = Path.Combine(dir, Expansion + ".dll");
+            Assert.True(File.Exists(deployed), "the expansion has no assembly of its own");
+            Assert.Equal((0, "START|HI|MORE|END 0001", ""), Run(dir));
+            Deploy(other, [("P8495K", ClassK + Skeleton("")), (Program, Client(Repository, "01 X OBJECT REFERENCE HOLD-BOX.", create + " END-IF."))], 2023, backend);
+            File.Copy(Path.Combine(other, Expansion + ".dll"), deployed, overwrite: true);
+            Assert.Equal((0, "START|HI|EC-OO-METHOD|END 0001", ""), Run(dir));
+            Deploy(dir, [(Expansion, Damaged)], 2023, backend);
+            Assert.Equal((0, "START|EC-OO-METHOD|END 0001", ""), Run(dir));
+            File.Delete(deployed);
+            Assert.Equal((0, "START|EC-OO-METHOD|END 0001", ""), Run(dir));
+        }
+        finally
+        {
+            ScratchDirectory.Remove(dir);
+            ScratchDirectory.Remove(other);
+        }
+    }
 }

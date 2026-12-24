@@ -17,7 +17,7 @@ internal static class ModuleConversions
     /// <summary>Every such conversion under <paramref name="types"/>, each once. A conversion the other way is tested where it is executed, and is none.</summary>
     /// <param name="types">The module's declarations.</param>
     /// <param name="classes">The classes the module names.</param>
-    /// <param name="interfaces">The interfaces of other modules it names.</param>
+    /// <param name="interfaces">The interfaces the module names.</param>
     /// <param name="isOfAnotherModule">Whether the type of a name is of another module.</param>
     public static IReadOnlyList<ModuleConversion> In(IEnumerable<TypeDecl> types, IEnumerable<OoClassSymbol> classes, IEnumerable<OoInterfaceSymbol> interfaces, Func<string, bool> isOfAnotherModule)
     {
