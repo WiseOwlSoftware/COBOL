@@ -15,3 +15,13 @@ order: 25
 > Enterprise COBOL take the AT END phrase for the at end condition only. The status→condition table is written
 > once, in `CodeGen/Verbs/IoStatusClass.cs` (guarded by `IoStatusClassDriftTests`), and the determination is
 > pinned on all three organizations — both emitter arms — by `conformance:cases/14.9.30-READ/pb810_read_46_takes_no_at_end`.
+>
+> ⚖ **DETERMINATION — a sequential READ after a READ that a record lock refused is not given '46' (§2023:14.9.30.4 GR21
+> beside GR10 a)).** The 2023 text says in GR21 that after an unsuccessful READ or START the next sequential READ "is
+> unsuccessful and the I-O status is set to '46'", without an exception; 2002 and 2014 do not have the sentence. GR10 a)
+> says of the record operation conflict condition: "The file position indicator is unchanged." The two cannot both have
+> effect for the READ that follows a refused one: a position that is kept for a READ that must fail serves nothing.
+> §2023:9.1.13.7 GR6 decides it: '46' is the status when "no valid next record has been established", and after a conflict
+> the unchanged file position indicator still establishes one. So the READ is attempted again: '51' while the lock stands,
+> the record when it is released, as at 2002 and 2014. Pinned on the three organizations by `pb338_read_conflict_position`
+> and `pb338_random_read_conflict_position`.

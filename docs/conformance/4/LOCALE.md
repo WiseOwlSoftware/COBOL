@@ -111,9 +111,10 @@ reallocated.
    > one-to-one correspondence does not exercise; `ß` stays `ß`, never `SS`) and a letter without a correspondence is
    > unchanged (r6). (b) **The classification's LC_CTYPE is the .NET culture of the locale tag** (nearest predefined
    > culture, as LC_TIME — `LocaleFacts`): `ALPHABETIC` under a classification is "characters identified as alphabetic
-   > in LC_CTYPE" = a Unicode LETTER (`Rune.IsLetter` — POSIX `alpha`), `ALPHABETIC-UPPER` / `-LOWER` a letter that is
-   > uppercase / lowercase or that the locale's case mapping lowers / uppers to something else (the round-trip —
-   > Turkish dotted/dotless I are classified as the locale says); **and, exactly as the rule reads, SPACE is NOT
+   > in LC_CTYPE" = a Unicode LETTER (`Rune.IsLetter`) or a character of either case below (POSIX `alpha`),
+   > `ALPHABETIC-UPPER` / `-LOWER` a letter that is uppercase / lowercase or any character `LOWER-CASE` / `UPPER-CASE`
+   > changes under the locale, since the functions replace letters of that case only (§2023:15.57.4 RV1, §2023:15.97.4
+   > RV1; the Turkish dotted/dotless I, the Roman numerals U+2160 to U+217F, the circled letters U+24B6 to U+24E9); **and, exactly as the rule reads, SPACE is NOT
    > alphabetic under a classification locale** — §2023:8.8.4.4.4 GR3 b2 (no locale) lists "space" explicitly, b1 (a locale
    > in effect) names only the characters LC_CTYPE identifies as alphabetic, and POSIX `alpha` excludes space; so
    > `"ab cd" IS ALPHABETIC` is TRUE without a classification and FALSE under one (golden

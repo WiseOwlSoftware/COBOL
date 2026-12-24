@@ -553,7 +553,6 @@ BRAVO IS RECORD 0002
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb1190_varying_advancing_bounds-max-use-85`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb1190_varying_advancing_bounds-min-use-85`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb5486-write-from-function-cites-1985`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb5683_print_close_ends_the_line_85`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb5805-write-advancing-plus-sign-85`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb5914_line_delimited_advancing_keeps_size_85`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb5984_line_delimited_advancing_one_record_per_write_85`
@@ -586,6 +585,7 @@ BRAVO IS RECORD 0002
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/pb6888-rel-write-size-large-85`
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/pb6888-rel-write-size-small-85`
 - `conformance-suite/wiseowl/cases/IX.4.9@1985-WRITE-STATEMENT/pb5591_indexed_input_use_excuses_write_85`
+- `conformance-suite/wiseowl/cases/VII.4.7@1985-WRITE-STATEMENT/pb5683_print_close_ends_the_line_85`
 - `conformance-suite/wiseowl/cases/VII.4.7@1985-WRITE-STATEMENT/pb5766_external_advancing_separate_unit`
 - `conformance-suite/wiseowl/cases/VII.4.7@1985-WRITE-STATEMENT/w85_pb7151_pin_write_feature`
 - `conformance-suite/wiseowl/cases/VII.4.7@1985-WRITE-STATEMENT/w85_pb7178_pin_sequential_boundary`

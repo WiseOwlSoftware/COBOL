@@ -3,6 +3,6 @@
  "rule-digest": "e7e448016be8",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.Table.cs#CobolCharacterRepertoire.C2002Letters",
- "test-ref": "conformance:cases/C.2@2002-Rules/2002-GR-C_2_1-T1_24-2",
- "notes": "§2002:C.2.1 Table 1 row 24 (Hangul) with §2002:8.1.2.1 GR4a: the range ends U+AC00 and U+D7A3 are extended letters in user-defined words. The cited case uses ASCII names only. C2002Letters holds every range of the row (checked against the spec table)."
+ "test-ref": "conformance:wiseowl/cases/C.2@2002-Rules/2002-GR-C_2_1-T1_24-2",
+ "notes": "§2002:C.2.1 Table 1 row 24 (Hangul) with §2002:8.1.2.1 GR4a: the range ends U+AC00 and U+D7A3 are extended letters in user-defined words. The cited case uses ASCII names only. C2002Letters holds every range of the row (checked against the spec table). retired-witness: conformance:cases/C.2@2002-Rules/2002-GR-C_2_1-T1_24-2 (the test moved to the wiseowl tree, as its result is the implementor's)"
 }
