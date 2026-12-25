@@ -1,0 +1,85 @@
+*>--- conformance-case
+*> id: argument-of-an-inheriting-interface-by-reference
+*> rules: [GR-14.8.2.3.2-2, 2014-SR-14.8.1.2.1-2, 2002-SR-14.7.1.2.1-2]
+*> flag: {kind: syntax, at: {from: 2002}, why: "the 2023 text states the rule among its general rules of conformance"}
+*> control: argument_of_the_same_class_and_interface
+*> source-format: free
+*>---
+*> §2023:14.8.2.3.2 (§2014:14.8.1.2.1, §2002:14.7.1.2.1): "If either the argument or the formal parameter is
+*> described with an interface-name, the corresponding formal parameter or argument shall be described with the
+*> same interface-name."
+*> The argument is described with an interface that inherits the interface of the formal parameter. A SET
+*> statement from it to an item like the formal parameter is valid, as the program shows. A compiler that takes
+*> the rules of SET for an argument by reference accepts the marked line. Fails if the marked line is accepted in
+*> silence.
+IDENTIFICATION DIVISION.
+CLASS-ID. AIBRA INHERITS FROM BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS BASE.
+END CLASS AIBRA.
+IDENTIFICATION DIVISION.
+CLASS-ID. AIBRB INHERITS FROM AIBRA.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS AIBRA.
+END CLASS AIBRB.
+IDENTIFICATION DIVISION.
+INTERFACE-ID. AIBRI.
+PROCEDURE DIVISION.
+END INTERFACE AIBRI.
+IDENTIFICATION DIVISION.
+INTERFACE-ID. AIBRJ INHERITS FROM AIBRI.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    INTERFACE AIBRI.
+PROCEDURE DIVISION.
+END INTERFACE AIBRJ.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. AIBRM.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS AIBRA
+    CLASS AIBRB
+    INTERFACE AIBRI
+    INTERFACE AIBRJ.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 CA USAGE OBJECT REFERENCE AIBRA.
+01 CB USAGE OBJECT REFERENCE AIBRB.
+01 IA USAGE OBJECT REFERENCE AIBRI.
+01 IB USAGE OBJECT REFERENCE AIBRJ.
+PROCEDURE DIVISION.
+M-P.
+    DISPLAY "RUNS"
+    SET CA TO CB
+    SET IA TO IB
+    CALL "AIBRC" AS NESTED USING BY REFERENCE CA
+    CALL "AIBRD" AS NESTED USING BY REFERENCE IB *> <<
+    DISPLAY "BACK"
+    STOP RUN.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. AIBRC.
+DATA DIVISION.
+LINKAGE SECTION.
+01 P USAGE OBJECT REFERENCE AIBRA.
+PROCEDURE DIVISION USING BY REFERENCE P.
+S-P.
+    DISPLAY "CLASS"
+    GOBACK.
+END PROGRAM AIBRC.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. AIBRD.
+DATA DIVISION.
+LINKAGE SECTION.
+01 P USAGE OBJECT REFERENCE AIBRI.
+PROCEDURE DIVISION USING BY REFERENCE P.
+S-P.
+    DISPLAY "INTERFACE"
+    GOBACK.
+END PROGRAM AIBRD.
+END PROGRAM AIBRM.
