@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1m7-program-address-receiving-control
-      *> rules: [SR-8.4.3.13.3-4, 2014-SR-8.4.2.13.2-4]
-      *> accept: {from: 2014}
+      *> rules: [SR-8.4.3.13.3-4, 2014-SR-8.4.2.13.2-4,
+      *>    2002-SR-8.4.2.12.2-4]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> The control of

@@ -2,7 +2,8 @@
       *> id: 1985-SR-IV_4_3_8_1-L2_8
       *> rules: [1985-SR-IV.4.3.8.1-L2.8]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-IV_4_3_8_1-L2_8-control
       *>---
       *> §1985:IV.4.3.8.1 SRL2.8 (Uniqueness of Reference). A refusal:
       *> the rule forbids line 17 of the program below, and WiseOwl
@@ -14,8 +15,8 @@
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT PFILE1 ASSIGN TO PRINTA.
-           SELECT PFILE2 ASSIGN TO PRINTB.
+           SELECT PFILE1 ASSIGN TO "lcqa85.txt".
+           SELECT PFILE2 ASSIGN TO "lcqb85.txt".
        DATA DIVISION.
        FILE SECTION.
        FD  PFILE1 LINAGE IS 20 LINES.
@@ -25,6 +26,6 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT PFILE1 PFILE2.
-           DISPLAY LINAGE-COUNTER.
+<<         IF LINAGE-COUNTER = 1 DISPLAY "ONE".
            CLOSE PFILE1 PFILE2.
            STOP RUN.

@@ -6,6 +6,12 @@
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: hex-literal-odd-number-of-digits-control
       *>---
+      *> §2023:8.3.3.2.3 SR6: "Each hex-character-sequence-1 shall
+      *> consist of the number of hexadecimal digits that the
+      *> implementor has specified as the number of hexadecimal digits
+      *> that map to an alphanumeric character." The test assumes that
+      *> the implementor specifies two digits, or four; three then form
+      *> no whole number of characters.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. HEXODD.
        DATA DIVISION.

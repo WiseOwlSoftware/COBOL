@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: same-data-name-for-two-external-items
-      *> rules: [2002-SR-8.4.1.1-p3]
+      *> rules: [2002-SR-8.4.1.1-p3, 2014-SR-8.4.1-p3, SR-8.4.2.1-p3]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: [2002]}
+      *> flag: {kind: syntax, at: {from: 2002}}
       *> control: same-data-name-for-two-external-items-control
       *>---
        IDENTIFICATION DIVISION.

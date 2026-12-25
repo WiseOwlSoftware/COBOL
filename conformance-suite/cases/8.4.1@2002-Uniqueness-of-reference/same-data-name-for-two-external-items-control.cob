@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: same-data-name-for-two-external-items-control
-      *> rules: [2002-SR-8.4.1.1-p3]
-      *> accept: [2002]
+      *> rules: [2002-SR-8.4.1.1-p3, 2014-SR-8.4.1-p3, SR-8.4.2.1-p3]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> The control of

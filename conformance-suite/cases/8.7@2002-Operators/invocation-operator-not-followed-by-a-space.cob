@@ -32,7 +32,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 CN CONSTANT AS "GETV".
-       01 X PIC 9(2).
+       01 X PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
 <<         MOVE IOPC ::CN TO X.

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: floating-literal-exponent-with-decimal-point-control
-      *> rules: [2002-SR-8.3.1.2.2.2-3]
-      *> accept: [2002]
+      *> rules: [2002-SR-8.3.1.2.2.2-3, 2014-SR-8.3.1.2.2.2-3,
+      *>    SR-8.3.3.3.3-3]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> The control of

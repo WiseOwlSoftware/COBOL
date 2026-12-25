@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: floating-literal-exponent-with-decimal-point
-      *> rules: [2002-SR-8.3.1.2.2.2-3]
+      *> rules: [2002-SR-8.3.1.2.2.2-3, 2014-SR-8.3.1.2.2.2-3,
+      *>    SR-8.3.3.3.3-3]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: [2002]}
+      *> flag: {kind: syntax, at: {from: 2002}}
       *> control: floating-literal-exponent-with-decimal-point-control
       *>---
        IDENTIFICATION DIVISION.
