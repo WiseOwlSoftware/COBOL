@@ -10,6 +10,8 @@
   {"test": "c13r-picture-strings-legal", "test-digest": "9cde1198f1e6a513", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-two-suppression-strings-flagged", "test-digest": "ac5eb22c09d2e874", "shows": ["z-star"], "how": "read", "reader": "opus"},
   {"test": "pb530_picture_floating_anchor_85", "test-digest": "c304c755312dbe02", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-counts-and-places-control", "test-digest": "17f957907ec70115", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-minus-and-currency-floating", "test-digest": "c6bc54342fdd75f8", "shows": ["minus"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-two-floating-strings", "test-digest": "0240aa41af1e62f0", "shows": ["plus-cs"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-two-floating-strings-control", "test-digest": "096e8153f7efc97f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-picture-z-with-asterisk", "test-digest": "7daca532c45ac111", "shows": ["z-star"], "how": "read", "reader": "opus"},

@@ -8,6 +8,8 @@
  "pairs": [
   {"test": "2002-SR-13_16_58_2-3", "test-digest": "1fa63b5e3adc7324", "shows": ["binary"], "how": "read", "reader": "opus"},
   {"test": "pb7029-usage-numeric-pictures-index-items-85", "test-digest": "5bc68948efa1759f", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "r85-usage-computational-group-of-alphanumeric", "test-digest": "41f3779a0ed912a1", "shows": ["in-group"], "how": "read", "reader": "opus"},
+  {"test": "r85-usage-computational-group-of-alphanumeric-control", "test-digest": "72ec7c986fba43a1", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "usage-computational-alphanumeric-picture", "test-digest": "e667f8ea1c3b37bc", "shows": ["computational"], "how": "read", "reader": "opus"},
   {"test": "usage-packed-decimal-alphanumeric-picture", "test-digest": "e384561f72b12197", "shows": ["packed-decimal"], "how": "read", "reader": "opus"},
   {"test": "usage_computational_numeric_picture", "test-digest": "00ec68b9f9cc97e7", "shows": ["numeric"], "how": "read", "reader": "opus"},

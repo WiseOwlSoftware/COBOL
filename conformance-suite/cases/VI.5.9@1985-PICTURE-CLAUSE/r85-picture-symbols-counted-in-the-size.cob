@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: r85-picture-symbols-counted-in-the-size
-      *> rules: [1985-GR-VI.5.9.4-8]
+      *> rules: [1985-GR-VI.5.9.4-8, 1985-GR-VI.5.9.5-6]
       *> accept: [85]
       *> source-format: fixed
       *>---

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: r85-picture-repetition-of-each-symbol
-      *> rules: [1985-GR-VI.5.9.4-7]
+      *> rules: [1985-GR-VI.5.9.4-7, 1985-GR-VI.5.9.4-8,
+      *>    1985-SR-VI.5.9.6-p1]
       *> accept: [85]
       *> source-format: fixed
       *>---

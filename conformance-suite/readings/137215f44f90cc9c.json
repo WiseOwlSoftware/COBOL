@@ -5,5 +5,5 @@
   {"id": "positive-root", "text": "of a positive and a negative result the positive is returned", "observable": "yes", "restricts": "no"},
   {"id": "no-real", "text": "no real result is a size error", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_2_3-5", "test-digest": "1c1fee098fd4d571", "shows": ["zero-base", "positive-root"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_2_3-5", "test-digest": "4ea6a6c9a713b746", "shows": ["zero-base", "zero-base-above", "positive-root"], "how": "read", "reader": "opus"},
   {"test": "pb5186_negative_base_real_root_85", "test-digest": "cc1d756743008cec", "shows": ["no-real"], "how": "read", "reader": "opus"}]}
