@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: fatal_status_ignores_not_phrases
 *> rules: [GR-9.1.13.1-p3, GR-9.1.14-L2.1, 2014-GR-9.1.12-p3, 2014-GR-9.1.13-L2.1, 2002-GR-9.1.12-p3, 2002-GR-9.1.13-L2.1,
-*>    2002-GR-14.6.2-p1, 2014-GR-14.7.2-p1, GR-14.7.3-p1]
+*>    2002-GR-14.6.2-p1, 2014-GR-14.7.2-p1, GR-14.7.3-p1,
+*>    2014-GR-9.1.12-p5]
 *> accept: {from: 2002}
 *> requires: [A.3-35, A.4.12]
 *> source-format: free

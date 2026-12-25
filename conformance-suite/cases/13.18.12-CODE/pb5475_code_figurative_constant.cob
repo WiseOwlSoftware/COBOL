@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5475_code_figurative_constant
-      *> rules: [SR-13.18.12.3-1]
+      *> rules: [SR-13.18.12.3-1, 2002-SR-13.16.12.2-1]
       *> accept: {from: 2002}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed

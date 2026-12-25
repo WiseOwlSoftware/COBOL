@@ -2,7 +2,7 @@
 *> id: dynamic_length_figurative
 *> rules: [GR-14.9.25.4-2, GR-14.9.25.4-8, RV-15.50.4-6,
 *>    2014-GR-8.5.1.7.3-p2, 2014-GR-14.9.24.3-8, 2014-GR-14.9.24.3-2,
-*>    GR-8.5.1.10.4-p2]
+*>    GR-8.5.1.10.4-p2, 2014-GR-8.3.1.2.5.3-2]
 *> accept: {from: 2014}
 *> requires: [A.4.5]
 *> source-format: free

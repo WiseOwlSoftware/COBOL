@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-dde-cd-elementary-only-clauses-ws
-      *> rules: [2002-SR-13.14.2-11]
+      *> rules: [2002-SR-13.14.2-11, 2014-SR-13.16.2-11]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
