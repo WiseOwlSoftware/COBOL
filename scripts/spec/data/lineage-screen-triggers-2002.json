@@ -476,6 +476,22 @@
     "14.8.29"
    ],
    "why": "the permanent error conditions, §2002:9.1.12.5, whose status 34 (GR3) is of \"an attempt\" to write alone, and the READ statement, §2002:14.8.29, which ends successfully for a record longer than the file description allows, where §2023:9.1.13.6 GR4b makes it unsuccessful (VCR row 7.156)"
+  },
+  "incorrect-returned-value-is-argument-error": {
+   "sections": [
+    "15.2",
+    "15.6",
+    "15.10",
+    "15.15",
+    "15.32",
+    "15.34",
+    "15.38",
+    "15.64",
+    "15.66",
+    "15.67",
+    "15.72"
+   ],
+   "why": "the arguments of a function, §2002:15.2, which sets EC-ARGUMENT-FUNCTION for \"an incorrect value for that argument\" alone, where §2023:15.3 adds the returned value, and the ten functions that have no value for an infinity or a NaN: ABS, ATAN, COS, FRACTION-PART, INTEGER, INTEGER-PART, REM, SIGN, SIN and TAN (VCR row 7.162)"
   }
  },
  "holds": {
