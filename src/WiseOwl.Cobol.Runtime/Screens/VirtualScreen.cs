@@ -17,8 +17,10 @@ public readonly record struct ScreenCell(char Character, ScreenAttributes Attrib
 /// <para>Every operation that writes cells keeps to the screen: the part of a run of characters or of a clearing that lies outside
 /// the grid is left out. A statement's placement stands when the terminal's size changes during the statement (row U10), so a field
 /// placed on the old size can lie outside the new one.</para>
-/// <para>The screen records which cells changed since <see cref="MarkPresented"/>, one column range for each line, so that a device
-/// writes only the difference. A new screen, a resized one and one after <see cref="Invalidate"/> have every cell changed.</para>
+/// <para>The screen records what happened to it since <see cref="MarkPresented"/>, so that a device writes only the difference:
+/// how many lines it scrolled (<see cref="ScrolledLines"/>), and one range of changed columns for each line
+/// (<see cref="TryGetChanged"/>). The ranges describe the difference from what the device shows after it has scrolled by that
+/// many lines. A new screen, a resized one and one after <see cref="Invalidate"/> have every cell changed and no scroll.</para>
 /// </remarks>
 public sealed class VirtualScreen
 {
@@ -57,11 +59,20 @@ public sealed class VirtualScreen
     /// <summary>The screen's default background color (§2023:13.18.7.3 GR3), or -1 for the terminal's own.</summary>
     public int DefaultBackground { get; set; } = -1;
 
-    /// <summary>Whether any cell changed since the screen was presented.</summary>
+    /// <summary>
+    /// The lines the screen scrolled since it was presented, at most its number of lines. A device that shows what the screen held
+    /// when it was presented shows the screen again after it scrolls up by this many lines (a line feed for each, with the cursor
+    /// in the last line), takes each line that came in at the bottom as unknown, and writes the changed columns. At the number of
+    /// lines nothing the device showed is left, and every cell is changed.
+    /// </summary>
+    public int ScrolledLines { get; private set; }
+
+    /// <summary>Whether the screen scrolled or any cell changed since the screen was presented.</summary>
     public bool HasChanges
     {
         get
         {
+            if (ScrolledLines != 0) return true;
             foreach (int from in _changedFrom)
             {
                 if (from != 0) return true;
@@ -142,12 +153,18 @@ public sealed class VirtualScreen
         Clear();
     }
 
-    /// <summary>Move every line up by one and clear the last. The cursor keeps its position.</summary>
+    /// <summary>Move every line up by one and clear the last in the default colors. The cursor keeps its position. The scroll is
+    /// recorded as a scroll: the changed columns of each line move up with the line, and the new last line is changed in every
+    /// column, so a device scrolls and writes one line where a redraw would write them all.</summary>
     public void Scroll()
     {
         Array.Copy(_cells, Size.Columns, _cells, 0, _cells.Length - Size.Columns);
         _cells.AsSpan(_cells.Length - Size.Columns).Fill(Blank);
-        Invalidate();
+        Array.Copy(_changedFrom, 1, _changedFrom, 0, Size.Lines - 1);
+        Array.Copy(_changedTo, 1, _changedTo, 0, Size.Lines - 1);
+        _changedFrom[^1] = 1;
+        _changedTo[^1] = Size.Columns;
+        if (ScrolledLines < Size.Lines) ScrolledLines++;
     }
 
     /// <summary>Take another size: what fits stays, a new cell is a space in the default colors, the cursor moves into the screen,
@@ -170,7 +187,8 @@ public sealed class VirtualScreen
         Invalidate();
     }
 
-    /// <summary>The columns of a line that changed since the screen was presented: false when none did.</summary>
+    /// <summary>The columns of a line that changed since the screen was presented: false when none did. After a scroll the
+    /// line is compared with the line that moved up into its place, not with the one it replaced.</summary>
     public bool TryGetChanged(int line, out int firstColumn, out int lastColumn)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(line, 1);
@@ -180,16 +198,19 @@ public sealed class VirtualScreen
         return firstColumn != 0;
     }
 
-    /// <summary>The device shows the screen: no cell is changed.</summary>
+    /// <summary>The device shows the screen: no cell is changed and no scroll is outstanding.</summary>
     public void MarkPresented()
     {
+        ScrolledLines = 0;
         Array.Clear(_changedFrom);
         Array.Clear(_changedTo);
     }
 
-    /// <summary>The device may show anything (another program wrote to it): every cell is changed.</summary>
+    /// <summary>The device may show anything (another program wrote to it): every cell is changed, and a scroll of what it
+    /// shows would bring nothing, so none is outstanding.</summary>
     public void Invalidate()
     {
+        ScrolledLines = 0;
         Array.Fill(_changedFrom, 1);
         Array.Fill(_changedTo, Size.Columns);
     }

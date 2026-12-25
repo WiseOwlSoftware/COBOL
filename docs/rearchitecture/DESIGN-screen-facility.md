@@ -465,8 +465,9 @@ column, visible), and the screen's default colors (§2023:13.18.7.3 GR3). Operat
 of line, clear to end of screen, clear all, BLANK SCREEN (set the default colors a color clause gives, then clear all), scroll one line,
 resize, and the screen as text (`ToText`: the lines without trailing spaces, for the dump setting and the tests). A color of -1 in a put
 is the screen's default color (row I5). Every operation keeps to the grid, so a placement made for a larger terminal is clipped (row
-U10). It records which cells changed since it was last presented, one column range for each line; a new screen, a resized one and one
-that scrolled are changed in every cell.
+U10). It records what happened since it was last presented: the lines it scrolled, and one range of changed columns for each line,
+counted from the scrolled lines. A device DISPLAY at the last line (row I13) therefore costs the device one line feed and one line,
+not a redraw. A new screen and a resized one are changed in every cell.
 
 It exists for four reasons: rules are applied to it with no device present (a service, a test); the device layer writes only differences;
 a resize or a return from another program's output is repaired by presenting it again; and a test reads it directly. One `VirtualScreen`
