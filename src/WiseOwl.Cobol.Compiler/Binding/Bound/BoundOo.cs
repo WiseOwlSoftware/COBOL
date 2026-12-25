@@ -71,7 +71,15 @@ public sealed record BoundInvoke(
 
     /// <inheritdoc/>
     public BoundStatement WithCheckingProfile(WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile profile)
-        => this with { CheckingProfile = profile };
+        => this with { CheckingProfile = profile, OfSubclasses = [.. OfSubclasses.Select(call => (BoundInvoke)call.WithCheckingProfile(profile))] };
+
+    /// <summary>⛔ THE SAME INVOCATION ON AN OBJECT OF A CLASS THAT RESOLVES IT IN ANOTHER CLR MEMBER (§2023:9.3.6: "it is the class of the actual object referenced at runtime that is used in
+    /// resolving a method invocation"): one for each such class the compilation knows (<see cref="FoundClass"/>), in the order the class of the object is asked for. The first
+    /// whose class the object is of is made, and this one on any other object. Each has this statement's operands, evaluated once, and its own method's marshaling.</summary>
+    public IReadOnlyList<BoundInvoke> OfSubclasses { get; init; } = [];
+
+    /// <summary>For one of <see cref="OfSubclasses"/>, the class (or its factory object) the object was found to be of; null otherwise.</summary>
+    public ObjectRefDescriptor? FoundClass { get; init; }
 
     /// <summary>⛔ WHAT THE INVOCATION TELLS THE CLASS OF THE OBJECT, which resolves the method (§2023:9.3.6): the last argument of a method that takes it
     /// (<see cref="OoMethodSymbol.TakesInvocation"/>). Null when the object's class is known and has one method of the name, and at COBOL-2002,

@@ -406,7 +406,7 @@ public static class ActivationDescriptions
         new() { Shape = shape, Category = category, Table16 = table16 };
 
     /// <summary>⛔ THE DATA ITEM A LITERAL ARGUMENT IS CONSIDERED TO BE EQUIVALENT TO "for the purpose of determining an exact match" (§2014:9.3.6, §2023:9.3.6). An alphanumeric, boolean or
-    /// national literal is "a data item with no PICTURE clause and a VALUE clause that specifies that literal", to which §2023:13.16.3 SR9 (§2014:13.14.3 SR9) gives an elementary item's
+    /// national literal is "a data item with no PICTURE clause and a VALUE clause that specifies that literal", to which §2023:13.16.3 SR9 (§2014:13.16.2 SR9) gives an elementary item's
     /// PICTURE clause of the length of the literal (<see cref="ImpliedPicture"/>). A numeric one is an item of usage DISPLAY whose picture has a '9' for each digit, the literal's sign
     /// and its decimal separator. The implied character-string is read by the analyzer that reads a written one, so the two describe one item alike. Null for a literal no picture describes.</summary>
     internal static ActivationDescription? OfLiteral(BoundCallArg argument, EditionContext edition)

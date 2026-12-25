@@ -25,8 +25,8 @@
       *> stays reachable.
       *> An inline invocation resolves as an INVOKE does: Q2PN
       *> inherits Q2P (group formal, P-R) and Q2N (PIC X(4) formal,
-      *> N-R); the literal "ABCD" is an item with no PICTURE
-      *> clause, an exact match of the group's.
+      *> N-R); the literal "ABCD" is an item of the implied
+      *> PICTURE X(4) (§2023:13.16.3 SR9), an exact match of N-R's.
       *> "if the identified object is a factory object, the method
       *> invocation will resolve to a factory method": Q2FA
       *> inherits Q2FE Q2FG and Q2FB the reverse, invoked by

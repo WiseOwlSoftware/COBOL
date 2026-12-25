@@ -195,6 +195,15 @@ internal static class OverrideResolver
     private static bool Refused(DataItem item) =>
         DataItem.HasRefusedDescription(item) || item.LengthClauseRefused || item.Pic?.ObjectRef is { NameRefused: true };
 
+    /// <summary>The method of <paramref name="roster"/>'s class whose CLR member the prototype <paramref name="proto"/> is implemented by, or null when the class has none of the name: of the
+    /// several members a class can have of one name (<see cref="OoMethodSymbol.Slot"/>), the one described as the prototype is, since methods that conform have one description.</summary>
+    internal static OoMethodSymbol? Implementing(MethodRoster roster, OoMethodSymbol proto)
+    {
+        var first = roster.Find(proto.RosterKey);
+        return first is null || first.Slot.Digest == proto.Slot.Digest ? first
+            : roster.Class!.Lineage().Select(c => c.OwnMethod(proto.RosterKey, roster.Factory)).FirstOrDefault(m => m?.Slot.Digest == proto.Slot.Digest) ?? first;
+    }
+
     /// <summary>⛔ ONE C# MEMBER NAME PER METHOD SLOT, NEVER THE NAME OF A TYPE THAT DECLARES IT.
     /// Every method that C# requires to share one member name is one SLOT: an override and the method it overrides
     /// (C# overrides by name; §2023:11.7.3 SR3 pairs them by method resolution signature), and a class's method and every
@@ -272,14 +281,6 @@ internal static class OverrideResolver
                         if (impl.HasFixedClrName) Add(impl, "");
                         if (parent.ContainsKey(impl) && parent.ContainsKey(proto)) Join(impl, proto);
                     }
-
-        // The class's method whose CLR member the prototype is implemented by: of several members of the name, the one described as the prototype is.
-        static OoMethodSymbol? Implementing(MethodRoster roster, OoMethodSymbol proto)
-        {
-            var first = roster.Find(proto.RosterKey);
-            return first is null || first.Slot.Digest == proto.Slot.Digest ? first
-                : roster.Class!.Lineage().Select(c => c.OwnMethod(proto.RosterKey, roster.Factory)).FirstOrDefault(m => m?.Slot.Digest == proto.Slot.Digest) ?? first;
-        }
 
         foreach (var slot in order.GroupBy(Root, ReferenceEqualityComparer.Instance))
         {

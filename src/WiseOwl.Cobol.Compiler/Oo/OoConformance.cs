@@ -95,6 +95,11 @@ public static class OoConformance
                                 $"class '{cls.DisplayName}' inherits the {kind}s {owners}, whose prototypes no one method conforms to; a "
                                 + "method with the same method-name shall be declared in this class ("
                                 + EditionInfo.Designated("§2002:11.2.2 SR7") + ")");
+                        foreach (var member in different.GroupBy(m => m.Slot))
+                            if (member.Skip(1).FirstOrDefault(other => !MemberHoldsResult(table, edition.Edition, member.First(), other)) is { } unheld)
+                                edition.Error(DiagnosticCatalog.InheritedReturningClasses,
+                                    $"class '{cls.DisplayName}' inherits the {kind}s {Named([member.First(), unheld])}, which have the same parameters and return object references of two classes "
+                                    + "that do not conform to each other. This is recognized but not yet implemented: declare a method of that name in the class");
                         continue;
                     }
                     foreach (var baseM in inherited.Concat(different.Where(m => inherited.TrueForAll(i => i.Slot != m.Slot)).DistinctBy(m => m.Slot)).Where(m => !ReferenceEquals(m, own.OverrideOf)))
@@ -105,6 +110,16 @@ public static class OoConformance
                 }
             }
         }
+    }
+
+    /// <summary>Whether the CLR member of <paramref name="first"/>, which returns the type of its returning item, can present <paramref name="other"/> too, a method of the same description
+    /// but for the class of the object it returns (<see cref="MethodSignatureKey"/>): the class conforms to that of <paramref name="first"/>, or no invocation binds
+    /// <paramref name="other"/>, since each it matches <paramref name="first"/> matches as well (§2023:9.3.6 match rule 6 and step 2).</summary>
+    private static bool MemberHoldsResult(OoClassTable table, EditionInfo edition, OoMethodSymbol first, OoMethodSymbol other)
+    {
+        if (first.Binding?.Returning?.Pic is not { Category: PicCategory.ObjectReference } held || other.Binding?.Returning?.Pic is not { Category: PicCategory.ObjectReference } returned) return true;
+        return ObjectRefAssignmentMismatch(table, returned, held, SetRules(edition), activeClassSenderAdmitted: false) is null
+            || first.ParameterKinds == other.ParameterKinds && ObjectRefAssignmentMismatch(table, held, returned, SetRules(edition), activeClassSenderAdmitted: false) is null;
     }
 
     /// <summary>⛔ ISO §2023:8.4.3.9.3 SR7 — THE TWO ACCESSORS OF ONE PROPERTY DESCRIBE IT THE SAME: "The
