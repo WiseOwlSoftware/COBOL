@@ -66,7 +66,7 @@ internal static class FileDescriptionIdentity
         [
             new(FdClause.Block, "the BLOCK CONTAINS clause", Item("a"), BlocksAgree, AbsentCite: Item("a")),
             new(FdClause.CodeSet, "the CODE-SET clause", Item("b"), string.Equals, AbsentCite: Item("b")),
-            new(FdClause.Linage, "the LINAGE clause", Item("c"), edition.ExternalFileItemsShallBeExternal ? LiteralOperandsAgree : OperandsAgree, AbsentCite: Item("c")),
+            new(FdClause.Linage, "the LINAGE clause", Item("c"), OperandsAgree, AbsentCite: Item("c")),
             new(FdClause.Report, "the REPORT clause", Item("e"), static (_, _) => true, AbsentCite: Item("e")),
         ];
     }
@@ -153,8 +153,9 @@ internal static class FileDescriptionIdentity
     /// <summary>What a BLOCK CONTAINS value that counts records ends in (FileControlBinder.BindBlock).</summary>
     internal const string BlockInRecords = " RECORDS";
 
-    /// <summary><see cref="OperandsAgree"/> over the integer operands alone: a data-name's external data item is the run time's to compare.</summary>
-    private static bool LiteralOperandsAgree(string a, string b)
+    /// <summary><see cref="OperandsAgree"/> of two LINAGE clauses over the integer operands alone: the data items of the others are the subject of a condition too
+    /// (§2023:14.8.4.2), which the integers are not.</summary>
+    internal static bool LiteralOperandsAgree(string a, string b)
     {
         static string Literals(string v) => string.Join("|", v.Split('|').Select(o => o.StartsWith('@') ? Undecided : o));
         return OperandsAgree(Literals(a), Literals(b));

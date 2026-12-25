@@ -3679,7 +3679,7 @@
      "CORRESPONDING order and item identification. The order of execution of the implied statements created for corresponding operands for ADD, MOVE, and SUBTRACT with the CORRESPONDING"
     ]
    ],
-   "why": "the previous standard specified no order for the implied statements; FLAG-85 CORRESPONDING"
+   "why": "The previous standard specified no order for the implied statements: that half of the item is undefined in 1985 (FLAG-85 CORRESPONDING). The other half, the subscripts evaluated once, is judged by R:1985-GR-VI.6.19.4-1 for MOVE, whose 1985 rules evaluate them for each pair; it changes nothing for ADD and SUBTRACT, which §1985:IV.4.3.8 governs."
   },
   {
    "id": "F.1-18",
@@ -4646,7 +4646,11 @@
     "VCR-7.149",
     "VCR-7.150",
     "VCR-7.151",
-    "VCR-7.152"
+    "VCR-7.152",
+    "VCR-7.153",
+    "VCR-7.156",
+    "VCR-7.157",
+    "VCR-7.161"
    ],
    "verdict": "not-variant",
    "class": "later-edge",
@@ -23835,7 +23839,8 @@
   {
    "id": "R:1985-GR-VI.6.19.4-1",
    "sources": [
-    "RULE-1985-GR-VI.6.19.4-1"
+    "RULE-1985-GR-VI.6.19.4-1",
+    "VCR-7.155"
    ],
    "rows-older": [
     "1985-GR-VI.6.19.4-1"
@@ -23844,21 +23849,34 @@
     [
      "§1985:VI.6.19.4 GR1",
      "The results are the same as if the user had referred to each pair of corresponding identifiers in separate MOVE statements."
+    ],
+    [
+     "§1985:VI.6.19.4 GR2",
+     "Any length evaluation or subscripting associated with identifier-2 is evaluated immediately before the data is moved to the respective data item"
+    ],
+    [
+     "§1985:IV.4.3.8",
+     "Unless otherwise specified by the rules for a statement, any subscripting and reference modification are evaluated only once as the first operation of the execution of that statement."
     ]
    ],
-   "title": "§1985:VI.6.19.4 GR1 (THE MOVE STATEMENT)",
+   "title": "MOVE CORRESPONDING identifies its two groups before each pair in 1985, once at the start of the statement from 2002",
    "rows-newer": [
-    "2002-GR-14.8.24.3-6"
+    "2002-GR-14.8.24.3-6",
+    "2002-GR-14.6.5-p3"
    ],
    "quotes-newer": [
     [
      "§2002:14.8.24.3 GR6",
      "except that if subscripting is specified for identifier-3 or identifier-4, the subscript value used is that resulting from the evaluation of the subscript at the start of the execution of the statement"
+    ],
+    [
+     "§2002:14.6.5 p3",
+     "Any item identification associated with a corresponding pair of operands is done at the start of the execution of the statement containing the CORRESPONDING phrase"
     ]
    ],
-   "verdict": "not-variant",
-   "class": "same-rule",
-   "why": "Both editions move each corresponding pair as a separate MOVE with the group subscripts evaluated once at statement start: 1985 by its general once-only evaluation rule (IV.4.3.8, Amendment 1), 2002 by the explicit exception in GR6."
+   "verdict": "variant",
+   "why": "The 1985 rule of MOVE says otherwise than the general once-only evaluation: the results are those of separate MOVE statements, each of which evaluates its subscripts, so a pair that stores into a subscript of a group operand moves the element of the later pairs. 2002 takes the subscripts out of that sentence and evaluates them at the start. The 1985 text gives the pairs no order (F.1-16); a source whose two subscripts are both stored shows the change in either order. §2002:F.1 item 16 remarks that the previous standard implied the single evaluation; the remark is informative and does not outweigh the 1985 rule.",
+   "change": "alters"
   },
   {
    "id": "R:1985-GR-VI.6.19.4-3",
@@ -42198,7 +42216,8 @@
   {
    "id": "R:1985-GR-VI.6.3.1.1.2-1",
    "sources": [
-    "RULE-1985-GR-VI.6.3.1.1.2-1"
+    "RULE-1985-GR-VI.6.3.1.1.2-1",
+    "VCR-7.158"
    ],
    "rows-older": [
     "1985-GR-VI.6.3.1.1.2-1"
@@ -42578,6 +42597,82 @@
    "verdict": "variant",
    "change": "relaxes",
    "why": "1985 required a BY CONTENT parameter to have the same data description as the formal parameter (no conversion, extension or truncation); 2002 requires only MOVE-conformance or the same length, so a 9(4) argument to an X(4) formal is accepted."
+  },
+  {
+   "id": "VCR-7.154",
+   "sources": [
+    "VCR-7.154"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "A size error in the argument of a function an arithmetic statement refers to: the SIZE ERROR phrase's in 1985, an exception condition of item identification from 2002",
+   "rows-older": [
+    "1985-GR-VI.6.4.2-1",
+    "1985-GR-VI.6.4.2-2",
+    "1985-GR-VI.6.4.2-p2"
+   ],
+   "rows-newer": [
+    "2002-GR-14.6.4-p2"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VI.6.4.2 GR2",
+     "Division by zero always terminates the arithmetic operation and always causes a size error condition."
+    ],
+    [
+     "§1985:VI.6.4.2",
+     "control is transferred to the imperative-statement specified in the ON SIZE ERROR phrase"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:14.6.4 p2",
+     "Any exception condition, including EC-SIZE, that is raised during item identification for the operands used during the execution of the arithmetic statement is processed as defined for that exception condition and execution of the arithmetic statement ceases."
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.159",
+   "sources": [
+    "VCR-7.159"
+   ],
+   "verdict": "not-variant",
+   "class": "flag-only",
+   "title": "NEXT SENTENCE of IF and SEARCH: an archaic element from 2002",
+   "quotes-newer": [
+    [
+     "§2002:G.1 item 3",
+     "NEXT SENTENCE phrase in the IF and SEARCH statements"
+    ]
+   ],
+   "why": "2002 lists the phrase among its archaic elements and keeps its effect; the designation changes what a compiler flags, not what the program does"
+  },
+  {
+   "id": "VCR-7.160",
+   "sources": [
+    "VCR-7.160"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "Report Writer: LINE-COUNTER when a body group of relative lines does not fit after a saved NEXT GROUP integer: the saved integer in 1985, not moved into it from 2002",
+   "rows-older": [
+    "1985-GR-XIII.3.10.8-3"
+   ],
+   "rows-newer": [
+    "2002-GR-13.16.35.3-4"
+   ],
+   "quotes-older": [
+    [
+     "§1985:XIII.3.10.8 GR3",
+     "moves the saved next group integer into LINE-COUNTER, resets saved next group integer to zero, and computes a trial sum in a work location"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.35.3 GR4",
+     "its first line will be printed on the next line following the line number in the save location, unless this will result in some line of this body group being printed beyond its lower permitted limit"
+    ]
+   ]
   }
  ],
  "flag-85": {

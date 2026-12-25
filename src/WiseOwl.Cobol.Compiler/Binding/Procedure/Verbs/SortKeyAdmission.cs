@@ -118,11 +118,6 @@ internal static class SortKeyAdmission
                         y2002: "class boolean, object, or pointer", y2014: "class boolean, object, or pointer"))
                 + $"\" ({clause} c))";
 
-        // An index data item: a KEY phrase references its key explicitly, and no edition's list of the contexts an index
-        // data item may be referenced in names a sort or merge key (§2023:13.18.60.3 SR10; §1985:VI.5.14.3 SR5).
-        if (!key.IsGroup && IntrinsicArgumentRules.ClassOfItem(key) == CobolClass.Index)
-            return $"{verb} key '{name}' is an index data item: {edition.IndexDataItemRule()} ({clause})";
-
         // SR6 d) / SR14 d): the key's SHAPE — its length must not vary.
         string? shape = null;
         if (key.IsDynamicLength)

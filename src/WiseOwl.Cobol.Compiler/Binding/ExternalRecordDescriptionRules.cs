@@ -44,7 +44,7 @@ internal static class ExternalRecordDescriptionRules
 {
     public static void Check(IReadOnlyList<ExternalRecordNameRules.Element> elements, EditionContext edition)
     {
-        if (edition.Edition.ExternalRecordConflictIsRunTime) return;   // the run time's EC-EXTERNAL-FORMAT-CONFLICT (§2023:14.8.4.3), above
+        if (edition.Edition.ExternalDisagreementIsRunTime) return;   // the run time's EC-EXTERNAL-FORMAT-CONFLICT (§2023:14.8.4.3), above
         // Each external record of every element, by its externalized name, in the run-unit store's own comparison.
         Dictionary<string, (string Describer, ExternalRecordDescriptor Descriptor)>? first = null;
         foreach (var e in elements)

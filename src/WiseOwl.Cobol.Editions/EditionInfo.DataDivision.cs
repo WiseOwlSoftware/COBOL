@@ -30,10 +30,10 @@ public readonly partial record struct EditionInfo
     /// §2014:13.18.22.2 SR4).</summary>
     public bool StrongTypeRuleReachesEveryExternalRecord => Year >= 2023;
 
-    /// <summary>Whether two descriptions of one external record that disagree are a condition of the run unit, EC-EXTERNAL-FORMAT-CONFLICT
-    /// (§2023:14.8.4.3). Before COBOL-2023 no text states a result, and the descriptions of a compilation group break the rule of the
+    /// <summary>Whether two runtime elements that describe one external item differently are a condition of the run unit: EC-EXTERNAL-FORMAT-CONFLICT
+    /// for a record (§2023:14.8.4.3), EC-EXTERNAL-FILE-MISMATCH and EC-EXTERNAL-DATA-MISMATCH for a file connector (§2023:14.8.4.4, §2023:14.8.4.2). Before COBOL-2023 no text states a result, and the descriptions of a compilation group break the rule of the
     /// EXTERNAL clause (§1985:X.4.5.4 GR2; §2002:13.16.20.3 GR4; §2014:13.18.22.3 GR4).</summary>
-    public bool ExternalRecordConflictIsRunTime => Year >= 2023;
+    public bool ExternalDisagreementIsRunTime => Year >= 2023;
 
     /// <summary>Whether the descriptions of one external record agree in the VALUE clause of the record-name (§2002:13.16.20.3 GR4;
     /// §2014:13.18.22.3 GR4). A COBOL-85 external record writes no VALUE clause (§1985:X.4.5.3 SR3), so its descriptions agree in size.</summary>

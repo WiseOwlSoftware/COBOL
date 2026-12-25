@@ -7691,7 +7691,7 @@ public static class DiagnosticCatalog
     //    reallocated.
 
     /// <summary>§2023:14.9.49.3 SR3 — a statement in a declarative procedure references a nondeclarative procedure, and
-    /// the statement is not RESUME. A WARNING by determination (docs/CONFORMANCE.md §3): §2023:4.2.2 asks
+    /// the statement is not RESUME (of a debugging section, §1985:XV.3.2.3 SR2). A WARNING by determination (docs/CONFORMANCE.md §3): §2023:4.2.2 asks
     /// only for a warning mechanism, the reference is executable as written, and the owner's precedence follows
     /// GnuCOBOL, which warns.</summary>
     public static readonly DiagnosticDescriptor DeclarativeReferencesNondeclarative = new(
@@ -7701,7 +7701,7 @@ public static class DiagnosticCatalog
         + "nondeclarative procedures except in a RESUME statement.\" The program compiles and the statement runs "
         + "as written; the warning is the §2023:4.2.2 indication that the source is outside the standard.",
         "ISO §2023:14.9.49.3 SR3",
-        Rule1985: "§1985:IX.4.8.4 GR2 / §1985:VII.4.6.4 GR2 / §1985:VIII.4.8.4 GR2");
+        Rule1985: "§1985:IX.4.8.4 GR2 / §1985:VII.4.6.4 GR2 / §1985:VIII.4.8.4 GR2 / §1985:XIII.4.8.4 GR2 / §1985:XV.3.2.3 SR2");
 
     /// <summary>§2023:14.9.49.3 SR4 — a procedure of a declarative section is referenced from outside that section by a
     /// statement other than PERFORM. An ERROR by determination (docs/CONFORMANCE.md §3).</summary>
@@ -7741,18 +7741,18 @@ public static class DiagnosticCatalog
         "ISO §2023:14.9.49.3 SR10 / SR11",
         Rule1985: "§1985:XIII.4.9.3 SR3 / §1985:XIII.4.9.3 SR4");
 
-    /// <summary>COBOL9760 — a PERFORM in a USE BEFORE REPORTING procedure whose range stores into a control data item. §2023:14.9.49.3 SR11
-    /// ("A USE BEFORE REPORTING procedure shall not alter the value of any control data item") is a rule about the procedure's own
-    /// statements: §1985:XIII.4.9.3 SR3 says of GENERATE, INITIATE and TERMINATE, in a sentence of its own, that a PERFORM of the
-    /// procedure must not have them in its range, and SR4 says no such thing of a store. The program is legal at every edition, so this is
-    /// an advisory, never a refusal: the store changes the value the control break test compares.</summary>
+    /// <summary>COBOL9760 — a PERFORM in a USE BEFORE REPORTING procedure whose range stores into a control data item. §2023:14.9.49.3 SR11:
+    /// "A USE BEFORE REPORTING procedure shall not alter the value of any control data item." The rule speaks of the effect of the
+    /// procedure and does not say whether a performed statement counts (§1985:XIII.4.9.3 SR3 names the range of a PERFORM for
+    /// GENERATE, INITIATE and TERMINATE; SR4 does not), so this is a warning, never a refusal (docs/CONFORMANCE.md
+    /// D-RW-PERFORMED-CONTROL-STORE): the store changes the value the control break test compares.</summary>
     public static readonly DiagnosticDescriptor BeforeReportingPerformAltersControl = new(
         "COBOL9760", "before-reporting-perform-alters-control", DiagnosticSeverity.Warning,
-        "The range of a PERFORM statement in a USE BEFORE REPORTING procedure stores into a control data item. The rule \"A USE BEFORE "
-        + "REPORTING procedure shall not alter the value of any control data item\" (ISO §2023:14.9.49.3 SR11) is about the statements of the "
-        + "procedure itself, so the program is legal, but the store has the effect the rule guards against: \"A control break occurs when a change of value is "
-        + "detected in a control data item during the execution of a GENERATE statement\" (§2023:13.8.6.3), and the changed value is the one "
-        + "the next GENERATE statement tests.",
+        "The range of a PERFORM statement in a USE BEFORE REPORTING procedure stores into a control data item. The standard forbids the "
+        + "procedure to alter the item (ISO §2023:14.9.49.3 SR11: \"A USE BEFORE REPORTING procedure shall not alter the value of any control "
+        + "data item.\") and does not say whether a performed statement counts, so the program compiles. The store affects the control "
+        + "break: \"A control break occurs when a change of value is detected in a control data item during the execution of a GENERATE "
+        + "statement\" (§2023:13.8.6.3), and the changed value is the one the next GENERATE statement tests.",
         "ISO §2023:14.9.49.3 SR11", Rule1985: "§1985:XIII.4.9.3 SR4");
 
     /// <summary>§2023:11.9.7 — an ENTRY-CONVENTION clause written where §2023:11.9.7.3 SR1 does not permit it, or naming an

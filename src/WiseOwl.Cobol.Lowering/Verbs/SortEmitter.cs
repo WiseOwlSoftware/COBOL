@@ -423,10 +423,10 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
     }
 
     /// <summary>Whether the short-record fill of a SORT/MERGE transfer INTO <paramref name="file"/> is national (§2023:14.9.40.4 GR7, GR16; §2023:14.9.24.4 GR2, GR13): a constant
-    /// where the file's one record description decides it (<c>FileModel.ShortRecordFillNational</c>), and the run-time answer where several record description entries carry
+    /// where the file's one record description decides it (<c>FileModel.ShortRecordFillNational</c>), and the run-time answer where its record description entries carry
     /// SELECT WHEN clauses and "the rules of the SELECT WHEN clause are applied to the record to select its description" (<c>CobolFile.SelectedRecordIsNational</c>).</summary>
     private EmitExpr ShortRecordFillNational(FileModel file, EmitExpr image) =>
-        file.TranslatesByRecord && file.HasSelectWhen && file.Records.Count > 1
+        file.SelectsRecordEntry
             ? B.Call(RuntimeRefs.CobolFile.SelectedRecordIsNational, null, Key(file), image)
             : B.Constant(Flag, file.ShortRecordFillNational);
 

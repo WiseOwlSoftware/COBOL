@@ -44,8 +44,8 @@ internal static class FileEntryIdentity
     /// can make differ: a) OPTIONAL, b) the ASSIGN operands, c) the RECORD DELIMITER phrase, d) RESERVE integer-1,
     /// e) organization, f) access mode, g) the COLLATING SEQUENCE clauses, j) the prime key's description and relative
     /// location, k) each alternate key's description, relative location, DUPLICATES and SUPPRESS WHEN phrase (and so
-    /// their number), l) sharing mode, m) lock mode. h) RELATIVE KEY and i) FILE STATUS are the §2023:14.8.4.2 external-item
-    /// references the descriptor carries beside it (<c>RelativeKeyRef</c> / <c>FileStatusRef</c>). The split-key
+    /// their number), l) sharing mode, m) lock mode. h) RELATIVE KEY and i) FILE STATUS are external-item
+    /// references (<see cref="RelativeKeyRef"/>, <see cref="FileStatusRef"/>), which the descriptor carries beside it, because §2023:14.8.4.2 has a rule for their items too. The split-key
     /// <c>SOURCE IS</c> operands of j)/k) ("each data-name-6" / "each data-name-3") enter as the record-key-name
     /// followed by each operand's own entry in order (kb/Work PB1099). Every segment is built from the bound <see cref="FileModel"/> measured c), d), g), j)'s and k)'s descriptions and locations, and k)'s SUPPRESS WHEN missing from it,
     /// so a mismatch in any of them ran the activated program with no condition.
@@ -119,6 +119,16 @@ internal static class FileEntryIdentity
             }),
         ];
     }
+
+    /// <summary>§2023:12.4.5.3 GR1 i): the FILE STATUS item of <paramref name="f"/> as the two checks compare it (<see cref="ExternalFileDescriptor.ConditionsOfReferences"/>).</summary>
+    public static string? FileStatusRef(FileModel f) =>
+        f.FileStatusOperand is null ? null : Ref(f.FileStatusItem?.ExternalItemIdentity(f.FileStatusOccurrence));
+
+    /// <summary>§2023:12.4.5.3 GR1 h): the RELATIVE KEY item of <paramref name="f"/>, as <see cref="FileStatusRef"/>.</summary>
+    public static string? RelativeKeyRef(FileModel f) =>
+        f.RelativeKeyOperand is null ? null : Ref(f.RelativeKeyItem?.ExternalItemIdentity(f.RelativeKeyOccurrence));
+
+    private static string Ref(ExternalDataItemIdentity? identity) => identity?.Key ?? ExternalFileDescriptor.NotExternal;
 
     /// <summary>The number of input-output areas an entry that writes no RESERVE clause has (DOC-A.1-164: one area).</summary>
     private const int DefaultReserveAreas = 1;

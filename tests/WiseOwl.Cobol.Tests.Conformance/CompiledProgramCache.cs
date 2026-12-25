@@ -158,6 +158,22 @@ internal static class CompiledProgramCache
     /// own drift tests). ⛔ The ONLY direct <see cref="CompilerDriver.Compile"/> call in this assembly.</summary>
     public static CompilerDriver.Result CompileCold(CompilerDriver.Options options, BackendId? backend = null)
     {
+        var unrecorded = new List<string>();
+        return Recorded(CompileWith(options with { UnrecordedReferences = unrecorded }, backend), unrecorded, options);
+    }
+
+    /// <summary><paramref name="result"/>, when every name of a data item that a bound statement of <paramref name="options"/>'s program writes
+    /// was recorded by its bind. The rules that list where a data item may be referenced explicitly (§2023:13.18.60.3 SR8-SR10) are asked of
+    /// that record (<c>ExplicitReferenceRules</c>), so a binder that finds an item and records nothing lets the reference pass in silence. Asked
+    /// of every compile this assembly makes, so a case that reaches such a binder fails, naming the reference (kb/Work PB9354).</summary>
+    private static CompilerDriver.Result Recorded(CompilerDriver.Result result, List<string> unrecorded, CompilerDriver.Options options) =>
+        unrecorded.Count == 0 ? result : throw new InvalidOperationException(
+            $"the bind of {options.SourcePath} recorded nothing for {unrecorded.Count} written name(s) of a data item, so no rule of where "
+            + "the item may be referenced was asked of them; the binder that identifies the name records it (ResolvedOperands): "
+            + string.Join("; ", unrecorded.Take(10)));
+
+    private static CompilerDriver.Result CompileWith(CompilerDriver.Options options, BackendId? backend)
+    {
         BackendId chosen = backend ?? s_census.Value?.Backend ?? DefaultBackend;
         // The CIL census (kb/Work PB6861) states the C# printer it compiles with itself, so it can hear what the compile lowered (TreePrinterBackend.Lowered).
         if (chosen == BackendId.CSharp && s_census.Value?.Lowered is { } lowered)
