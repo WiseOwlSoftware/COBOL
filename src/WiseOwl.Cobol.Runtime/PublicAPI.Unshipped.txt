@@ -1665,6 +1665,7 @@ WiseOwl.Cobol.Runtime.Screens.ScreenPositionKind.Absent = 0 -> WiseOwl.Cobol.Run
 WiseOwl.Cobol.Runtime.Screens.ScreenPositionKind.Absolute = 1 -> WiseOwl.Cobol.Runtime.Screens.ScreenPositionKind
 WiseOwl.Cobol.Runtime.Screens.ScreenPositionKind.Minus = 3 -> WiseOwl.Cobol.Runtime.Screens.ScreenPositionKind
 WiseOwl.Cobol.Runtime.Screens.ScreenPositionKind.Plus = 2 -> WiseOwl.Cobol.Runtime.Screens.ScreenPositionKind
+WiseOwl.Cobol.Runtime.Screens.ScreenStatement
 WiseOwl.Cobol.Runtime.Screens.TerminalKey
 WiseOwl.Cobol.Runtime.Screens.TerminalKey.Character.get -> char
 WiseOwl.Cobol.Runtime.Screens.TerminalKey.Character.init -> void
@@ -2563,6 +2564,13 @@ static WiseOwl.Cobol.Runtime.Screens.ScreenCell.operator !=(WiseOwl.Cobol.Runtim
 static WiseOwl.Cobol.Runtime.Screens.ScreenCell.operator ==(WiseOwl.Cobol.Runtime.Screens.ScreenCell left, WiseOwl.Cobol.Runtime.Screens.ScreenCell right) -> bool
 static WiseOwl.Cobol.Runtime.Screens.ScreenOperand.operator !=(WiseOwl.Cobol.Runtime.Screens.ScreenOperand left, WiseOwl.Cobol.Runtime.Screens.ScreenOperand right) -> bool
 static WiseOwl.Cobol.Runtime.Screens.ScreenOperand.operator ==(WiseOwl.Cobol.Runtime.Screens.ScreenOperand left, WiseOwl.Cobol.Runtime.Screens.ScreenOperand right) -> bool
+static WiseOwl.Cobol.Runtime.Screens.ScreenStatement.Characters(string! text, int size) -> string!
+static WiseOwl.Cobol.Runtime.Screens.ScreenStatement.CursorLocator(WiseOwl.Cobol.Runtime.Screens.ScreenOutcome! outcome) -> long
+static WiseOwl.Cobol.Runtime.Screens.ScreenStatement.CursorLocatorOf(string! locator) -> long
+static WiseOwl.Cobol.Runtime.Screens.ScreenStatement.CursorLocatorText(WiseOwl.Cobol.Runtime.Screens.ScreenOutcome! outcome) -> string!
+static WiseOwl.Cobol.Runtime.Screens.ScreenStatement.IsException(WiseOwl.Cobol.Runtime.Screens.ScreenOutcome! outcome, WiseOwl.Cobol.Runtime.Screens.ScreenConditions enabled) -> bool
+static WiseOwl.Cobol.Runtime.Screens.ScreenStatement.Raised(WiseOwl.Cobol.Runtime.Screens.ScreenOutcome! outcome, WiseOwl.Cobol.Runtime.Screens.ScreenConditions enabled) -> int
+static WiseOwl.Cobol.Runtime.Screens.ScreenStatement.StoresCursor(WiseOwl.Cobol.Runtime.Screens.ScreenOutcome! outcome) -> bool
 static WiseOwl.Cobol.Runtime.Screens.TerminalKey.Function(int number) -> WiseOwl.Cobol.Runtime.Screens.TerminalKey
 static WiseOwl.Cobol.Runtime.Screens.TerminalKey.Of(char character) -> WiseOwl.Cobol.Runtime.Screens.TerminalKey
 static WiseOwl.Cobol.Runtime.Screens.TerminalKey.operator !=(WiseOwl.Cobol.Runtime.Screens.TerminalKey left, WiseOwl.Cobol.Runtime.Screens.TerminalKey right) -> bool
