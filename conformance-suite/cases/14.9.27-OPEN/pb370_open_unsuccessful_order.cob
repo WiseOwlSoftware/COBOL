@@ -4,7 +4,6 @@
       *> accept: {from: 2023}
       *> requires: [A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.27.4 GR25: "If the execution of the OPEN statement is
       *> unsuccessful, the file is not affected and the following
@@ -67,7 +66,8 @@
        D-FN SECTION.
            USE AFTER STANDARD EXCEPTION PROCEDURE ON FN.
        D-FN-P.
-           DISPLAY "F1-USE " STN.
+           DISPLAY "F1-USE " STN
+           RESUME AT NEXT STATEMENT.
        D-EC SECTION.
            USE AFTER EXCEPTION CONDITION EC-I-O-PERMANENT-ERROR.
        D-EC-P.

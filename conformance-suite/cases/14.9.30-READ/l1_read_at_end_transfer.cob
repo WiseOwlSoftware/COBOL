@@ -2,8 +2,8 @@
       *> id: l1_read_at_end_transfer
       *> rules: [GR-14.9.30.4-24]
       *> accept: {from: 2023}
+      *> requires: [A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.30.4 GR24 — what happens, in the order specified,
       *> when the at end condition exists during a READ.
@@ -31,6 +31,8 @@
       *> "A3-ATEND".  A3 is also GR24 b)'s only observable: the file
       *> position indicator now designates no next or previous logical
       *> record, and the following sequential READ is unsuccessful.
+      *> The condition of 46 is fatal, so the declarative ends with a
+      *> RESUME statement, which continues after the READ.
       *> LEG B (file G, no AT END phrase).  B2 is the at end read: the
       *> declarative runs — "DG=10" — per GR24 d).
        IDENTIFICATION DIVISION.
@@ -58,7 +60,8 @@
        ERR-F-SECT SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON F.
        ERR-F-PARA.
-           DISPLAY "DF=" F-ST.
+           DISPLAY "DF=" F-ST
+           RESUME AT NEXT STATEMENT.
        ERR-G-SECT SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON G.
        ERR-G-PARA.
