@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb1367_define_general_format_alternatives
-*> rules: [FMT-7.3.11.2, 2014-FMT-7.3.9.1, 2002-FMT-7.2.9.1]
-*> accept: [2002, 2014]
+*> rules: [FMT-7.3.11.2, 2014-FMT-7.3.9.1, 2002-FMT-7.2.9.1,
+*>    2002-GR-7.2.9.3-3, 2014-GR-7.3.9.3-3, GR-7.3.11.4-3]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> ISO/IEC 1989:2023 7.3.11.2 general format (kb/Work PB1367):

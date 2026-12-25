@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2014-GR-7_3_19_2-4
-      *> rules: [2014-GR-7.3.19.2-4]
-      *> accept: [2014]
+      *> rules: [2014-GR-7.3.19.2-4, 2002-GR-7.2.18.2-4,
+      *>    GR-7.3.24.3-4]
+      *> accept: {from: 2002}
       *> files: [SFFIXED.cpy, SFFREE.cpy]
       *> source-format: fixed
       *>---

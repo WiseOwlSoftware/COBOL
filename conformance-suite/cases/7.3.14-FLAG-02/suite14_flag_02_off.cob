@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite14_flag_02_off
       *> rules: [GR-7.3.14.4-3, 2014-GR-7.3.11.3-3, GR-7.3.14.4-2,
-      *>    2014-GR-7.3.11.3-2]
+      *>    2014-GR-7.3.11.3-2, GR-7.3.14.4-4, 2014-GR-7.3.11.3-4]
       *> accept: {from: 2014}
       *> flag: {kind: directive, at: {from: 2014}}
       *> control: suite14_flag_02_off_control

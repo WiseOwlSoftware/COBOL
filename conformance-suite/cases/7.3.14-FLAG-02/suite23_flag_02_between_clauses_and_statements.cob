@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: suite23_flag_02_between_clauses_and_statements
-      *> rules: [SR-7.3.14.3-1]
+      *> rules: [SR-7.3.14.3-1, FMT-7.3.14.2]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---
