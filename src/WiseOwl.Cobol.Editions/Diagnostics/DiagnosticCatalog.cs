@@ -4038,8 +4038,8 @@ public static class DiagnosticCatalog
 
     /// <summary>COBOL2574 — a replacing action that produces text its statement's rule forbids:
     /// §2023:7.2.3.4 GR13 (COPY: a COPY statement, a SOURCE FORMAT directive, a comment or a blank line) and §2023:7.2.4.4 GR9
-    /// (REPLACE: the same, and a REPLACE statement). Checked on the text each match produces — a pseudo-text-2 once
-    /// per operand pair, a LEADING/TRAILING result word per match (ReplacingMatcher.ForbiddenIn). A blank line cannot be
+    /// (REPLACE: the same, and a REPLACE statement). Checked on the resultant text, where a replacement forms words
+    /// with the text beside it, and reported once per operand pair (ReplacingResultScreen). A blank line cannot be
     /// produced: logical conversion discarded every blank line before text manipulation (§2023:6.5 GR2). Before, such text
     /// was spliced and processed (or silently lost downstream).</summary>
     public static readonly DiagnosticDescriptor ReplacingResultForbidden = new(
