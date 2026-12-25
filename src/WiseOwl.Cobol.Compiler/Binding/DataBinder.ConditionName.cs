@@ -6,8 +6,9 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// THE §2023:13.16.3 SR24 CONDITION-NAME ASSOCIATION SCREEN — which entry a level-88 condition-name
-/// entry may be associated with, and whether it follows one at all. Partial-class extension over
+/// THE §2023:13.16.3 SR24 CONDITION-NAME ASSOCIATION SCREEN — which entry a level-88
+/// entry may be associated with, and whether it follows one at all. It serves both formats of a level-88 entry, format 3
+/// (condition-name) and format 4 (validation), whose condition-name is optional. Partial-class extension over
 /// <c>DataBinder</c>, run as the declared <c>CheckConditionNameAssociations</c> pass (see <c>BindPipeline</c>).
 ///
 /// <para><b>Why this exists.</b> <c>DataBinder.BindCondition</c> was a VALUE decoder: it captured the level-88
@@ -68,7 +69,8 @@ public sealed partial class DataBinder
 {
     /// <summary>Record one condition-name → conditional-variable association for
     /// <see cref="CheckConditionNameAssociationsPass.Run"/>. Called from <c>BindEntries</c>' level-88 arm for EVERY
-    /// written 88, including the ones it cannot bind.</summary>
-    private void RecordConditionAssociation(string name, DataItem? variable) =>
+    /// written 88 of format 3 or 4, including the ones it cannot bind; <paramref name="name"/> is null for a format 4 entry that
+    /// writes no condition-name.</summary>
+    private void RecordConditionAssociation(string? name, DataItem? variable) =>
         State.Clauses.RecordConditionAssociation(new ConditionAssociation(name, variable, Edition.Cursor));
 }

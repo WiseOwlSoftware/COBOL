@@ -81,19 +81,6 @@ public static class CobolBool
         return new string(arr);
     }
 
-    /// <summary>Equality of two boolean values (ISO §2023:8.8.4.2.2 Format 2 / §2023:8.8.4.2.8): a positionwise VALUE
-    /// comparison, usage-independent, the shorter operand right-extended with boolean zeros; two zero-length
-    /// operands are EQUAL. (Boolean relations are equality-only — no ordering is defined for class boolean.)</summary>
-    [GeneratedCodeCallable]
-    public static bool Equal(string? a, string? b)
-    {
-        a ??= ""; b ??= "";
-        int n = System.Math.Max(a.Length, b.Length);
-        for (int i = 0; i < n; i++)
-            if (Bit(a, i) != Bit(b, i)) return false;
-        return true;
-    }
-
     /// <summary>The truth value of a boolean value used as a condition (ISO §2023:8.8.4.3.4 GR1 — a simple boolean
     /// condition is true iff the value is boolean 1). The bind guarantees a length-1 operand (SR1); a longer
     /// value defensively tests position 1.</summary>
@@ -193,20 +180,16 @@ public static class CobolBool
         FromCharacters(CobolString.Store(value, width, justifiedRight, pad: '0'));
 
     /// <summary>A binary operation against a figurative <c>ALL "bits"</c> operand (ISO §2023:8.3.3.6.4 GR2): the
-    /// pattern <paramref name="bits"/> is repeated/truncated to the concrete operand's length, then combined —
-    /// so the concrete side is evaluated ONCE (never double-rendered). The result length is the concrete
-    /// operand's length (the ALL side is positionless, rule 10).</summary>
+    /// pattern <paramref name="bits"/> is repeated/truncated to the concrete operand's length by the ONE sizing
+    /// (<see cref="CobolString.FigToWidth"/>, which a relation's figurative constant takes too), then combined —
+    /// so the concrete side is evaluated ONCE (never double-rendered). The result has the concrete operand's length,
+    /// or the one position GR2 leaves the constant beside a zero-length operand (§2023:8.8.2 GR10, "the larger item").</summary>
     [GeneratedCodeCallable]
     public static string AndAll(string? concrete, string bits) => CombineAll(concrete, bits, And);
     [GeneratedCodeCallable]
     public static string OrAll(string? concrete, string bits) => CombineAll(concrete, bits, Or);
     [GeneratedCodeCallable]
     public static string XorAll(string? concrete, string bits) => CombineAll(concrete, bits, Xor);
-
-    /// <summary>Equality against a figurative <c>ALL "bits"</c> operand: the pattern materializes to the
-    /// concrete operand's length (§2023:8.3.3.6.4 GR2) before the §2023:8.8.4.2.8 compare.</summary>
-    public static bool EqualAll(string? concrete, string bits) =>
-        Equal(concrete, Fill(bits, (concrete ?? "").Length));
 
     private static string Combine(string? a, string? b, System.Func<char, char, bool> op)
     {
@@ -221,17 +204,6 @@ public static class CobolBool
     private static string CombineAll(string? concrete, string bits, System.Func<string?, string?, string> op)
     {
         concrete ??= "";
-        return op(concrete, Fill(bits, concrete.Length));
-    }
-
-    /// <summary>The figurative <c>ALL "bits"</c> pattern repeated (and truncated) to <paramref name="width"/>
-    /// positions (ISO §2023:8.3.3.6.4 GR2). An empty pattern yields boolean zeros.</summary>
-    private static string Fill(string bits, int width)
-    {
-        if (width <= 0) return "";
-        if (bits.Length == 0) return new string('0', width);
-        var sb = new System.Text.StringBuilder(width);
-        while (sb.Length < width) sb.Append(bits);
-        return sb.ToString()[..width];
+        return op(concrete, CobolString.FigToWidth(bits, concrete.Length));
     }
 }
