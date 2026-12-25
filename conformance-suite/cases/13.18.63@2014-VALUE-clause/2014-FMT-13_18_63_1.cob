@@ -1,22 +1,26 @@
       *>--- conformance-case
       *> id: 2014-FMT-13_18_63_1
-      *> rules: [2014-FMT-13.18.63.1]
+      *> rules: [SR-13.18.63.3-33, 2014-SR-13.18.63.2-28,
+      *>    2002-SR-13.16.61.2-25, 2014-FMT-13.18.63.1]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-FMT-13_18_63_1-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:13.18.63.1 (VALUE clause). A refusal: the rule forbids
-      *> line 7 of the program below, and WiseOwl refuses it at 2014
-      *> with COBOL1585 there; a compiler that accepts it fails. Placed
-      *> from written and run by inventory-2014 r38 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:13.18.63.2 SR28 (§2002:13.16.61.2 SR25 and
+      *> §2023:13.18.63.3 SR33 say the same): "Formats 3 and 5 may be
+      *> specified only when the level-number of the subject of the
+      *> entry is 88." Of the formats of the VALUE clause outside the
+      *> report section, those that take more than one literal without
+      *> a FROM phrase are formats 3 and 5.
+      *> B has level 1 and a VALUE clause with two literals. Fails if
+      *> only the THROUGH and FALSE phrases of format 3 are refused at
+      *> another level than 88.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. P1.
+       PROGRAM-ID. M52L88.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 A PIC X(3).
-       01 N PIC 9.
-       01 B PIC X VALUE "A" "B".
+<<     01 B PIC X VALUE "A" "B".
        PROCEDURE DIVISION.
-       M.
-           DISPLAY B.
+       MAIN-P.
+           DISPLAY "DONE"
            STOP RUN.
