@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `select-without-file-description`
 - **Rule:** ISO [§2023:12.4.5.2 SR3](../../../standard/2023/clause-12/#12-4-5-2-sr3)
-- **At `--std 85`:** [§1985:VII.2.3.3 SR2](../../../standard/1985/section-vii/#vii-2-3-3-sr2) / [§1985:VIII.2.3.3 SR2](../../../standard/1985/section-viii/#viii-2-3-3-sr2) / [§1985:IX.2.3.3 SR2](../../../standard/1985/section-ix/#ix-2-3-3-sr2)
+- **At `--std 85`:** [§1985:VII.2.3.3 SR2](../../../standard/1985/section-vii/#vii-2-3-3-sr2) / [§1985:VIII.2.3.3 SR2](../../../standard/1985/section-viii/#viii-2-3-3-sr2) / [§1985:IX.2.3.3 SR2](../../../standard/1985/section-ix/#ix-2-3-3-sr2) / [§1985:XIII.2.3.3 SR2](../../../standard/1985/section-xiii/#xiii-2-3-3-sr2) / [§1985:XI.2.3.3 SR1](../../../standard/1985/section-xi/#xi-2-3-3-sr1)
 
 A file control entry names a file that has no file description entry (FD) and no sort-merge file description entry (SD). ISO [§2023:12.4.5.2 SR3](../../../standard/2023/clause-12/#12-4-5-2-sr3): "For each file-name specified in a SELECT clause, there shall be a file description entry or a sort-merge file description entry in the file section of the factory, function, object, or program in which the SELECT clause is specified." Add the FD or SD, or remove the SELECT.
 <!-- /generated:summary -->

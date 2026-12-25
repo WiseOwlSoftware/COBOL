@@ -7,7 +7,7 @@
       "severity": "error",
       "title": "A file-name is specified in more than one SELECT clause. ISO §2023:12.4.5.2 SR2: \"A given file-name may be specified in only one SELECT clause within a factory, function, object, or program.\" Give each file control entry its own file-name, or remove the duplicate entry.",
       "rule": "ISO §2023:12.4.5.2 SR2",
-      "rule1985": "§1985:VII.2.3.3 SR2"
+      "rule1985": "§1985:VII.2.3.3 SR2 / §1985:VIII.2.3.3 SR2 / §1985:IX.2.3.3 SR2 / §1985:XIII.2.3.3 SR2 / §1985:XI.2.3.3 SR1"
     }
   ]
 }
