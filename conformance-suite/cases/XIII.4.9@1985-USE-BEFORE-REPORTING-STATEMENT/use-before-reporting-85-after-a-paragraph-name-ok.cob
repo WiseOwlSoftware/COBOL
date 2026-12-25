@@ -27,8 +27,8 @@
                10  COLUMN NUMBER IS 1 PIC X(4) VALUE "LINE".
        PROCEDURE DIVISION.
        DECLARATIVES.
-       U-S SECTION.
-           USE BEFORE REPORTING DL.
+<<     U-S SECTION.
+<<         USE BEFORE REPORTING DL.
        U-P.
            CONTINUE.
        END DECLARATIVES.

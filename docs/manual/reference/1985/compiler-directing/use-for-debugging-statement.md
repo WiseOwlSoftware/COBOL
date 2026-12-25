@@ -234,6 +234,7 @@ FINAL 002
 ## Diagnostics
 
 <!-- generated:diagnostics -->
+- [COBOL2375](../../../../reference/diagnostics/cobol2375/) (warning): A statement in a declarative procedure names a procedure in the nondeclarative portion of the procedure division.
 - [COBOL2377](../../../../reference/diagnostics/cobol2377/) (error): A USE statement appears somewhere other than immediately after a section header in the declaratives portion.
 - [COBOL5848](../../../../reference/diagnostics/cobol5848/) (error): The identifier-1 of the X3.23-1985 USE FOR DEBUGGING operand ALL [REFERENCES OF] identifier-1 is a data item.
 - [COBOL6334](../../../../reference/diagnostics/cobol6334/) (error): The identifier-1 of the X3.23-1985 USE FOR DEBUGGING operand [ALL REFERENCES OF] identifier-1 is written without…
