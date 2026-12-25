@@ -355,6 +355,7 @@ CLOSE: 00
 - `conformance-suite/cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4-3-control`
 - `conformance-suite/cases/12.4.4@2014-File-control-entry/g85-assign-to-numeric-literal`
 - `conformance-suite/cases/12.4.4@2014-File-control-entry/g85-assign-to-numeric-literal-control`
+- `conformance-suite/cases/12.4.5-File-control/assign-second-literal-numeric`
 - `conformance-suite/cases/12.4.5-File-control/l1c11-select-not-first`
 - `conformance-suite/cases/12.4.5-File-control/l1c11-select-not-first-control`
 - `conformance-suite/cases/12.4.5-File-control/l1c11_select_clause_any_order`
