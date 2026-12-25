@@ -21,6 +21,7 @@
   other pair is an error under either, because the operating environment would have two entities to find. GnuCOBOL compiles no class, so it
   gives no precedent. Witnesses:
   `conformance:cases/8.3.2.2-User-defined-words/pb8150_externalized_names_of_one_kind`,
+  `conformance:wiseowl/cases/8.3.2.2-User-defined-words/pb8150_program_new_beside_the_method_of_base` (the program named NEW),
   `conformance:cases/8.3.2.2-User-defined-words/pb8150-method-and-class`,
   `conformance:cases/8.3.2.2-User-defined-words/pb8150-method-and-program`,
   `conformance:cases/8.3.2.2-User-defined-words/pb8150-property-and-method`,

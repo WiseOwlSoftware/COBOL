@@ -216,7 +216,7 @@ takes the LAST DETAIL value 6 ([§1985:XIII.3.8.4 GR2](../../../../standard/1985
 ## Proven by
 
 <!-- generated:proven-by -->
-26 conformance-suite test(s) name a rule of this entry in their header:
+27 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.37-NEXT-GROUP/c13d-next-group-absolute-unpaged`
 - `conformance-suite/cases/13.18.37-NEXT-GROUP/c13d-next-group-absolute-unpaged-control`
@@ -237,6 +237,7 @@ takes the LAST DETAIL value 6 ([§1985:XIII.3.8.4 GR2](../../../../standard/1985
 - `conformance-suite/cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/1985-SR-XIII_3_16_3-1-control`
 - `conformance-suite/cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/g85_bf36_03`
 - `conformance-suite/cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/g85_f01_06`
+- `conformance-suite/cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/next-group-of-a-lower-control-footing-85`
 - `conformance-suite/cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/pb5252_next_group_plus_1000_refused_at_85`
 - `conformance-suite/cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/pb5252_next_group_plus_1000_refused_at_85_control`
 - `conformance-suite/cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/pb5824_terminate_break_at_final_85`

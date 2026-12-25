@@ -219,9 +219,10 @@ functions here, so each appears in the arithmetic expression of a COMPUTE statem
 ## Proven by
 
 <!-- generated:proven-by -->
-42 conformance-suite test(s) name a rule of this entry in their header:
+43 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/15.3-Arguments/pb7934_present_value_run_time_count`
+- `conformance-suite/cases/15.3-Arguments/table-all-as-the-repeated-argument`
 - `conformance-suite/cases/8.4.3.2-Function-identifier/lower-case-numeric-argument`
 - `conformance-suite/cases/8.4.3.2-Function-identifier/ord-numeric-argument`
 - `conformance-suite/cases/8.4.3.2-Function-identifier/reverse-numeric-argument`
