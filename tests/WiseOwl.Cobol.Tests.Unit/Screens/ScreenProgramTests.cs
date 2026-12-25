@@ -33,7 +33,7 @@ public sealed class ScreenProgramTests
             string path = Path.Combine(dir, id + ".cob"), dll = Path.Combine(dir, id + ".dll");
             File.WriteAllText(path, source.Replace("PROGID", id, StringComparison.Ordinal));
             CompilerDriver.Result result = CompilerDriver.Compile(
-                new CompilerDriver.Options(path, EditionInfo.Of(edition), dll, SourceFormat: TestSourceFormat.Inline) { ScreenUnderConstruction = true },
+                new CompilerDriver.Options(path, EditionInfo.Of(edition), dll, SourceFormat: TestSourceFormat.Inline),
                 CilWitness.Create(CilWitness.All.Single(b => BackendNames.Of(b) == backend)));
             Assert.True(result.Success, $"{backend}: {result.Status}: {string.Join(" | ", result.Errors)}");
             Action call = ScratchDirectory.LoadAssembly(dll).GetTypes()

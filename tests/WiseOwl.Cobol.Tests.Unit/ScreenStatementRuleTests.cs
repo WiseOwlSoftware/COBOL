@@ -360,7 +360,6 @@ public sealed class ScreenStatementRuleTests
             .Replace("PROCEDURE DIVISION.\nP1.", "PROCEDURE DIVISION.\nDECLARATIVES.\nD1 SECTION.\n    USE AFTER EXCEPTION CONDITION EC-SCREEN.\nD1-P.\n    CONTINUE.\nEND DECLARATIVES.\nM1 SECTION.\nP1.")
             .Replace("    STOP RUN.\n", "");
         Assert.Empty(Bind(source, edition).Diagnostics.Select(d => d[..Math.Min(d.Length, 300)]));
-        Assert.Contains(Bind(source, edition, constructing: false).Diagnostics, d => d.Contains("COBOL1707", StringComparison.Ordinal) && d.Contains("EC-SCREEN", StringComparison.Ordinal));
     }
 
     // ── EC-SCREEN names and OPTIONS INITIALIZE SCREEN ────────────────────────────────────────────────────────
