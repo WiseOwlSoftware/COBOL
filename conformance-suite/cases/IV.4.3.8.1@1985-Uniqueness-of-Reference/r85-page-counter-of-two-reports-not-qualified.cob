@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: r85-page-counter-of-two-reports-not-qualified
-      *> rules: [1985-SR-IV.4.3.8.1-L2.10]
+      *> rules: [1985-SR-IV.4.3.8.1-L2.10, 1985-SR-XIII.3.5.5-3]
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [85]}
+      *> control: r85-page-counter-of-two-reports-not-qualified-control
       *>---
       *> §1985:IV.4.3.8.1 SRL2.10: "PAGE-COUNTER must be qualified each
       *> time it is referenced in the Procedure Division if more than
@@ -36,5 +38,10 @@
            02  COLUMN 1 PIC 99 SOURCE N.
        PROCEDURE DIVISION.
        M.
-           MOVE PAGE-COUNTER TO N.
+           OPEN OUTPUT P1 P2.
+           INITIATE R1 R2.
+<<         MOVE PAGE-COUNTER TO N.
+           TERMINATE R1 R2.
+           CLOSE P1 P2.
+           DISPLAY "OK".
            STOP RUN.

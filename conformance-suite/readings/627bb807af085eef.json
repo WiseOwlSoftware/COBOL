@@ -1,0 +1,4 @@
+{"rule-digest": "627bb807af085eef",
+ "parts": [
+  {"id": "permission", "text": "Character-1 may be any character in the coded character set that the implementor has chosen for source code representation and designated as a character in the compile-time alphanumeric coded character set.", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

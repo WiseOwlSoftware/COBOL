@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2014-SR-8_4_2_12_2-2
-      *> rules: [2014-SR-8.4.2.12.2-2]
+      *> rules: [2014-SR-8.4.2.12.2-2, SR-8.4.3.12.3-2]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: 2014-SR-8_4_2_12_2-2-control
       *>---
       *> §2014:8.4.2.12.2 SR2 (Function-address-identifier). A refusal:
       *> the rule forbids line 32 of the program below, and WiseOwl
@@ -40,6 +41,7 @@
        01  FP USAGE FUNCTION-POINTER TO PSR2H.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           SET FP TO ADDRESS OF FUNCTION PSR2G
+<<         SET FP TO ADDRESS OF FUNCTION PSR2G
+           DISPLAY "OK"
            STOP RUN.
        END PROGRAM PSR2GM.

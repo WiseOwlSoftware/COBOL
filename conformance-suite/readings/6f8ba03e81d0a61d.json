@@ -1,0 +1,6 @@
+{"rule-digest": "6f8ba03e81d0a61d",
+ "parts": [
+  {"id": "procedure", "text": "PAGE-COUNTER must be qualified each time it is referenced in the Procedure Division if more than one report description entry is specified in the source program.", "observable": "yes", "restricts": "yes"},
+  {"id": "report-section", "text": "In the Report Section, an unqualified reference to PAGE-COUNTER is qualified implicitly by the name of the report in whose report description entry the reference is made. Whenever the PAGE-COUNTER of a different report is referenced, PAGE-COUNTER must be qualified explicitly by the report-name associated with the different report.", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "r85-page-counter-of-two-reports-not-qualified", "test-digest": "7ce6d9e5e21d31b0", "shows": ["procedure"], "how": "read", "reader": "opus"}]}

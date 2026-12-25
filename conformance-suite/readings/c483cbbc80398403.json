@@ -1,0 +1,5 @@
+{"rule-digest": "c483cbbc80398403",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "subscript-data-item-with-a-decimal-place", "test-digest": "da593d72d59ddb92", "shows": ["rule"], "how": "read", "reader": "opus"}]}

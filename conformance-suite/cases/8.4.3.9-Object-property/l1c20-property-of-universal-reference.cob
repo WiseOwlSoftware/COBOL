@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: l1c20-property-of-universal-reference
-*> rules: [SR-8.4.3.9.3-2, 2014-SR-8.4.2.9.2-2]
+*> rules: [SR-8.4.3.9.3-2, 2002-SR-8.4.2.9.2-2,
+*>    2014-SR-8.4.2.9.2-2]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: l1c20-property-of-universal-reference-control
 *>---
       *> ISO §2023:8.4.3.9.3 SR2 — an object property whose identifier-1 is
       *> a universal object reference.
@@ -32,13 +34,19 @@
        01 W PIC 9(5).
        PROCEDURE DIVISION.
        MAIN.
-           MOVE BAL OF U TO W.
-           DISPLAY "W=" W.
+            INVOKE L1C20LC "NEW" RETURNING A.
+            SET U TO A.
+           MOVE BAL OF U TO W.  *> <<
+           DISPLAY "OK".
            STOP RUN.
        END PROGRAM L1C20L.
 
        IDENTIFICATION DIVISION.
-       CLASS-ID. L1C20LC.
+       CLASS-ID. L1C20LC INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
        IDENTIFICATION DIVISION.
        OBJECT.
        DATA DIVISION.
