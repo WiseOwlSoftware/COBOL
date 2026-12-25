@@ -1,11 +1,13 @@
 {"rule-digest": "7c2b853896f3215b",
  "parts": [
-  {"id": "name", "text": "the exception-name is an exception-name", "observable": "yes", "restricts": "no"},
-  {"id": "category", "text": "its category, as the Cat column gives it", "observable": "yes", "restricts": "no"},
-  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"}],
+  {"id": "name", "text": "EC-SORT-MERGE-RELEASE is an exception-name of the table", "observable": "yes", "restricts": "no"},
+  {"id": "fatality", "text": "the condition is fatal", "observable": "yes", "restricts": "no"},
+  {"id": "long", "text": "a RELEASE of a record that is too long raises it", "observable": "yes", "restricts": "no"},
+  {"id": "short", "text": "a RELEASE of a record that is too short raises it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_12_1_5-T14_110", "test-digest": "4ae85f6f32e39970", "shows": ["name", "condition"], "how": "read", "reader": "sonnet"},
-  {"test": "pb5760-release-resume-ends-sort", "test-digest": "c2b5a0f2393ec25e", "shows": ["name", "condition"], "how": "read", "reader": "sonnet"},
-  {"test": "strong14_ec_sort_merge_release_is_fatal", "test-digest": "b873689f858ca478", "shows": ["category", "condition"], "how": "read", "reader": "sonnet"},
-  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "category"], "how": "read", "reader": "sonnet"},
-  {"test": "table14-fatal", "test-digest": "ce3d89e60ae3667b", "shows": ["name", "category"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-14_5_12_1_5-T14_110", "test-digest": "4ae85f6f32e39970", "shows": ["name", "short"], "how": "read", "reader": "opus"},
+  {"test": "pb5760-release-resume-ends-sort", "test-digest": "c2b5a0f2393ec25e", "shows": ["name", "long"], "how": "read", "reader": "opus"},
+  {"test": "strong14_ec_sort_merge_release_is_fatal", "test-digest": "b873689f858ca478", "shows": ["name", "fatality", "short"], "how": "read", "reader": "opus"},
+  {"test": "suite23_record_size_out_of_range", "test-digest": "1f06aaac28b98f6c", "shows": ["name", "long", "short"], "how": "read", "reader": "opus"},
+  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "fatality"], "how": "read", "reader": "opus"},
+  {"test": "table14-fatal", "test-digest": "ce3d89e60ae3667b", "shows": ["name", "fatality"], "how": "read", "reader": "opus"}]}

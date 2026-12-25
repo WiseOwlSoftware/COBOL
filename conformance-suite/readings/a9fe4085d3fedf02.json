@@ -1,8 +1,9 @@
 {"rule-digest": "a9fe4085d3fedf02",
  "parts": [
-  {"id": "sum", "text": "the initial evaluation is the sum of the operands", "observable": "yes", "restricts": "no"},
-  {"id": "stored", "text": "the sum of it and identifier-2 is the new value of each identifier-2", "observable": "yes", "restricts": "no"},
-  {"id": "standard", "text": "standard arithmetic: equivalent to the arithmetic expression", "observable": "yes", "restricts": "no"}],
+  {"id": "one", "text": "a single operand: the value to be added is literal-1 or the value of the data item referenced by identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "several", "text": "if more than one operand is specified, the sum of such operands", "observable": "yes", "restricts": "no"},
+  {"id": "stored", "text": "the sum of the initial evaluation and identifier-2 is stored as the new value of each data item referenced by identifier-2", "observable": "yes", "restricts": "no"},
+  {"id": "standard", "text": "when standard arithmetic is in effect, equivalent to the arithmetic expression (operand-11 + ... + operand-1n)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_2_3-1", "test-digest": "06de5cbda88eb332", "shows": ["sum", "stored", "standard"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-14_8_2_3-1-2", "test-digest": "39f4975b41323d04", "shows": ["sum", "stored"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_2_3-1", "test-digest": "06de5cbda88eb332", "shows": ["several", "stored", "standard"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_2_3-1-2", "test-digest": "39f4975b41323d04", "shows": ["one", "several", "stored"], "how": "read", "reader": "opus"}]}

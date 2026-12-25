@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: evaluate-true-object-against-identifier
       *> rules: [1985-SR-VI.6.13.3-6, 2002-SR-14.8.12.2-7,
-      *>    2014-SR-14.9.12.2-7, SR-14.9.13.3-7]
+      *>    2014-SR-14.9.12.2-7, SR-14.9.13.3-7, 2002-SR-14.8.12.2-9,
+      *>    2014-SR-14.9.12.2-10, SR-14.9.13.3-10]
       *> flag: {kind: syntax, at: {from: 85}}
       *> control: evaluate-true-object-against-identifier-ok
       *> source-format: fixed

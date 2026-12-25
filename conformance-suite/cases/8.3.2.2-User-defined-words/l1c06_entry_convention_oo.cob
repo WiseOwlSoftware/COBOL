@@ -2,88 +2,21 @@
       *> id: l1c06_entry_convention_oo
       *> rules: [GR-8.3.2.2-L4.2, GR-11.9.7.4-2, 2014-GR-11.9.6.3-4,
       *>    2014-GR-11.9.6.3-2, 2014-SR-11.9.6.2-1]
-      *> accept: [2014]
+      *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> ISO §2023:11.9.7.4 GR2 + GR4 a) b) c) ENTRY-CONVENTION — COBOL
-      *>   method-name mapping, inherited convention
-      *> GR2: "When COBOL is specified, the naming convention and
-      *>   mapping of method-names
-      *> and program-names are as specified in 8.3.2.2, User-defined
-      *>   words; other aspects of
-      *> the entry convention are implementor-defined."
-      *>   cite.py --check 11.9.7.4 "When COBOL is specified, the naming
-      *>     convention and
-      *>   mapping of method-names and program-names are as specified in
-      *>     8.3.2.2"
-      *>   -> OK  §2023:11.9.7.4 GR2  (General rules)
-      *> GR4: "When ENTRY-CONVENTION is not specified, the entry
-      *>   convention used is as
-      *> follows: a) If a class definition includes the INHERITS clause,
-      *>   the entry
-      *> convention is inherited from the first class specified in the
-      *>   INHERITS clause.
-      *> b) If an interface definition includes the INHERITS clause, the
-      *>   entry convention
-      *> is inherited from the first interface specified in the INHERITS
-      *>   clause. c) In all
-      *> other cases, the entry convention is COBOL."
-      *>   cite.py --check 11.9.7.4 "If a class definition includes the
-      *>     INHERITS clause,
-      *>   the entry convention is inherited from the first class
-      *>     specified in the INHERITS
-      *>   clause."  -> OK  §2023:11.9.7.4 GR4  (a)
-      *>   cite.py --check 11.9.7.4 "If an interface definition includes
-      *>     the INHERITS
-      *>   clause, the entry convention is inherited from the first
-      *>     interface specified in
-      *>   the INHERITS clause."  -> OK  §2023:11.9.7.4 GR4  (b)
-      *>   cite.py --check 11.9.7.4 "In all other cases, the entry
-      *>     convention is COBOL."
-      *>   -> OK  §2023:11.9.7.4 GR4  (c)
-      *>   cite.py --check 11.9.7.3 "The ENTRY-CONVENTION clause may be
-      *>     specified only in a
-      *>   class definition"  -> OK  §2023:11.9.7.3 SR1  (Syntax rule)
-      *> §2023:8.3.2.2: method-names are externalized user-defined words and,
-      *>   without an AS
-      *> phrase, the implementor defines their mapping:
-      *>   cite.py --check 8.3.2.2 "program-names of outermost programs,
-      *>   object-class-names, function-prototype-names,
-      *>     interface-names, method-names"
-      *>   -> OK  §2023:8.3.2.2 1)  (User-defined words)
-      *>   cite.py --check 8.3.2.2 "the implementor defines the mapping
-      *>     between the
-      *>   user-defined word and the corresponding name"  -> OK
-      *>     §2023:8.3.2.2 2)
-      *> WiseOwl COBOL's mapping (docs/CONFORMANCE.md DOC-A.1-64):
-      *>   case-insensitive, i.e. the
-      *> §2023:8.3.2.2 equivalence of upper- and lowercase letters in a
-      *>   user-defined word.
-      *> The only entry convention WiseOwl COBOL provides is COBOL, so the
-      *>   observable of "the
-      *> convention is COBOL" is the GR2 name mapping: a method whose
-      *>   METHOD-ID is SayHi is
-      *> found by the method-name literal "sayhi" / "SAYHI".
-      *> Derivation of each expected line:
-      *>   BASE-HI     L1C06JB states ENTRY-CONVENTION IS COBOL (GR2);
-      *>     INVOKE "sayhi"
-      *>               reaches METHOD-ID SayHi.
-      *>   BASE-HI     the derived L1C06JD has no clause and INHERITS
-      *>     FROM L1C06JB: by
-      *>               GR4 a) its convention is L1C06JB's, COBOL, so
-      *>                 "SAYHI" on a
-      *>               L1C06JD object finds the inherited SayHi.
-      *>   DER-EXTRA   likewise its OWN method Extra is found by "extra"
-      *>     (GR4 a).
-      *>   IF-PING     interface L1C06JIB has no clause and INHERITS
-      *>     FROM L1C06JIA,
-      *>               which states COBOL: GR4 b) gives COBOL, so "ping"
-      *>                 invoked through
-      *>               an L1C06JIB-typed reference reaches Ping of
-      *>                 L1C06JC.
-      *>   MAIN-END    the outermost program L1C06J has no clause: GR4
-      *>     c), COBOL.
+      *> §2023:11.9.7.4 GR2 (§2014:11.9.6.3 GR2): "When COBOL is
+      *> specified, the naming convention and mapping of method-names and
+      *> program-names are as specified in 8.3.2.2, User-defined words".
+      *> There a method-name of the COBOL convention is a COBOL word, in
+      *> which a small letter and the capital one are the same. So the
+      *> literals "sayhi", "SAYHI" and "ping" reach the methods SayHi and
+      *> Ping of a class and of an interface whose clause is
+      *> ENTRY-CONVENTION IS COBOL.
+      *> L1C06JD and L1C06JIB have no clause; each inherits the
+      *> convention of the first class or interface that it names (GR4 a,
+      *> b), here COBOL too.
+      *> Fails if a method-name is matched letter by letter.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C06J.
        ENVIRONMENT DIVISION.

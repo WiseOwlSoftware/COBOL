@@ -1,5 +1,6 @@
 {"rule-digest": "21730437858e85f4",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "zero", "text": "a group of dynamic-capacity tables whose capacity is zero is a zero-length item", "observable": "yes", "restricts": "no"},
+  {"id": "each", "text": "each table counts: one table of a capacity above zero, and the group is no zero-length item", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-8_5_4-7", "test-digest": "c0147aadca85bf65", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-8_5_4-7", "test-digest": "dbf100cd480e4ac5", "shows": ["zero", "each"], "how": "read", "reader": "opus"}]}

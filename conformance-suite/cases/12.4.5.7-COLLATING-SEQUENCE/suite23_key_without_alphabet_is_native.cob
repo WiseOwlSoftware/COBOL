@@ -1,11 +1,12 @@
 *>--- conformance-case
 *> id: suite23_key_without_alphabet_is_native
-*> rules: [GR-12.4.5.7.4-4, GR-12.4.5.7.4-5]
-*> accept: {from: 2023}
+*> rules: [GR-12.4.5.7.4-4, GR-12.4.5.7.4-5, 2002-GR-12.3.4.6.3-5, 2014-GR-12.4.4.6.3-5,
+*>    2002-GR-12.3.4.6.3-4, 2014-GR-12.4.4.6.3-4]
+*> accept: {from: 2002}
 *> requires: [A.3-41]
 *> source-format: free
 *>---
-*> §2023:12.4.5.7.4: "4) If alphabet-name-1 is not specified in the file control entry, the native alphanumeric
+*> §2023:12.4.5.7.4 (§2014:12.4.4.6.3 and §2002:12.3.4.6.3 the same): "4) If alphabet-name-1 is not specified in the file control entry, the native alphanumeric
 *> collating sequence applies to any record keys of class alphanumeric, whether primary or alternate, not specified in
 *> a key-level format of another COLLATING SEQUENCE clause. 5) If alphabet-name-2 is not specified in the file control
 *> entry, the native national collating sequence applies to any record keys of class national, whether primary or
@@ -16,8 +17,9 @@
 *>   F1: the file-level clause gives alphabet-name-2 only: its alphanumeric keys are native.
 *>   F2: the file-level clause gives alphabet-name-1 only: its national keys are native.
 *>   F3: a key-level clause names the prime key only: the alternate key is native, the prime key is not.
+*>   F4: a key-level clause names the national alternate key only: the prime key is native, the alternate key is not.
 *> Fails if a key that no clause names takes the alphabet of the other class or of the other key: 22 for F1 or F2,
-*> or for the alternate key of F3.
+*> or for the alternate key of F3 or the prime key of F4.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. S23KDEF.
 ENVIRONMENT DIVISION.
@@ -36,6 +38,9 @@ FILE-CONTROL.
     SELECT F3 ASSIGN TO "S23KDEF3.DAT" ORGANIZATION IS INDEXED ACCESS MODE IS RANDOM
         RECORD KEY IS K3 ALTERNATE RECORD KEY IS A3
         COLLATING SEQUENCE OF K3 IS ONE-X FILE STATUS IS ST.
+    SELECT F4 ASSIGN TO "S23KDEF4.DAT" ORGANIZATION IS INDEXED ACCESS MODE IS RANDOM
+        RECORD KEY IS K4 ALTERNATE RECORD KEY IS A4
+        COLLATING SEQUENCE OF A4 IS ONE-N FILE STATUS IS ST.
 DATA DIVISION.
 FILE SECTION.
 FD F1.
@@ -50,6 +55,10 @@ FD F3.
 01 R3.
     05 K3 PIC X.
     05 A3 PIC X.
+FD F4.
+01 R4.
+    05 K4 PIC N.
+    05 A4 PIC N.
 WORKING-STORAGE SECTION.
 01 ST PIC XX VALUE "??".
 PROCEDURE DIVISION.
@@ -75,5 +84,20 @@ MAIN-P.
     MOVE "BY" TO R3
     WRITE R3 INVALID KEY CONTINUE END-WRITE
     DISPLAY "THE KEY THAT THE CLAUSE NAMES " ST
-    CLOSE F1 F2 F3
+    OPEN OUTPUT F4
+    MOVE N"A" TO K4
+    MOVE N"1" TO A4
+    WRITE R4 INVALID KEY CONTINUE END-WRITE
+    MOVE N"B" TO K4
+    MOVE N"2" TO A4
+    WRITE R4 INVALID KEY CONTINUE END-WRITE
+    DISPLAY "THE NATIONAL KEY THAT THE CLAUSE DOES NOT NAME " ST
+    MOVE N"X" TO K4
+    MOVE N"A" TO A4
+    WRITE R4 INVALID KEY CONTINUE END-WRITE
+    MOVE N"Y" TO K4
+    MOVE N"B" TO A4
+    WRITE R4 INVALID KEY CONTINUE END-WRITE
+    DISPLAY "THE NATIONAL KEY THAT THE CLAUSE NAMES " ST
+    CLOSE F1 F2 F3 F4
     STOP RUN.

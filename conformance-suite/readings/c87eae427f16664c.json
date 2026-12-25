@@ -1,10 +1,11 @@
 {"rule-digest": "c87eae427f16664c",
  "parts": [
-  {"id": "use", "text": "the applicable USE declarative, at the name or a higher level, is executed", "observable": "yes", "restricts": "no"},
+  {"id": "name", "text": "the USE declarative that names the exception-name is executed", "observable": "yes", "restricts": "no"},
+  {"id": "level", "text": "a USE declarative that names a higher level is executed", "observable": "yes", "restricts": "no"},
   {"id": "end", "text": "if it completes normally the run unit is terminated abnormally", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_6_13_1_6-T13_33", "test-digest": "4d304d7f0d6c6176", "shows": ["use", "end"], "how": "read", "reader": "sonnet"},
-  {"test": "ec_bound_subscript", "test-digest": "0083cddfab23e16e", "shows": ["use"], "how": "read", "reader": "sonnet"},
-  {"test": "pb3543_item8_not_with_checking_enabled", "test-digest": "6cbac7c6a865e361", "shows": ["use"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7522-record-depending-subscript-bound", "test-digest": "8467ea9166f3c230", "shows": ["use", "end"], "how": "read", "reader": "sonnet"},
-  {"test": "pb9162_checked_statements_in_a_loop", "test-digest": "87daf91e27496a75", "shows": ["use"], "how": "read", "reader": "sonnet"}]}
+  {"test": "GR-14_6_13_1_6-T13_33", "test-digest": "4d304d7f0d6c6176", "shows": ["level", "end"], "how": "read", "reader": "opus"},
+  {"test": "ec_bound_subscript", "test-digest": "0083cddfab23e16e", "shows": ["name"], "how": "read", "reader": "opus"},
+  {"test": "pb3543_item8_not_with_checking_enabled", "test-digest": "6cbac7c6a865e361", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7522-record-depending-subscript-bound", "test-digest": "8467ea9166f3c230", "shows": ["name", "end"], "how": "read", "reader": "opus"},
+  {"test": "pb9162_checked_statements_in_a_loop", "test-digest": "87daf91e27496a75", "shows": ["level"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,7 @@
 {"rule-digest": "c81a47d1a0b0ea68",
  "parts": [
   {"id": "perform", "text": "a PERFORMed paragraph with no statements acts as CONTINUE", "observable": "yes", "restricts": "no"},
-  {"id": "goto", "text": "so does one reached by GO TO (execution goes on)", "observable": "yes", "restricts": "no"}],
+  {"id": "goto", "text": "so does one reached by GO TO (execution goes on)", "observable": "yes", "restricts": "no"},
+  {"id": "implicit", "text": "so does one reached from the paragraph before it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_3-p5", "test-digest": "3b3abe879e5eb74b", "shows": ["perform", "goto"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_5_3-p5", "test-digest": "941877a1c3f19afa", "shows": ["perform", "goto", "implicit"], "how": "read", "reader": "opus"}]}

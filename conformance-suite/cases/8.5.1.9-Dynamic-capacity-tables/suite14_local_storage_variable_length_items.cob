@@ -2,7 +2,8 @@
       *> id: suite14_local_storage_variable_length_items
       *> rules: [2014-SR-8.5.1.6.3-3, SR-8.5.1.9.1-3,
       *>    2014-GR-8.5.1.6.3-p1, GR-8.5.1.9.1-p1, 2014-GR-8.6.3-p12,
-      *>    GR-8.6.4-p12]
+      *>    GR-8.6.4-p12, 2014-GR-14.6.2.1.2.1-L2.6,
+      *>    GR-14.6.2.3.2-L2.7]
       *> accept: {from: 2014}
       *> requires: [A.4.4, A.4.5]
       *> source-format: fixed

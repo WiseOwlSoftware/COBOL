@@ -1,17 +1,16 @@
       *>--- conformance-case
       *> id: GR-8_5_3_1-p7-legal
-      *> rules: [GR-8.5.3.1-p7, 2014-GR-8.5.3-p7]
-      *> accept: {from: 2014}
+      *> rules: [GR-8.5.3.1-p7, 2014-GR-8.5.3-p7, 2002-GR-8.5.3-p7]
+      *> accept: {from: 2002}
       *> requires: [A.4.9]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2023:8.5.3.1 (Types). An output test: the program must
-      *> translate and run at 2023 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. Placed from written
-      *> and run by inventory-2023 new-04 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> control: both LOCALE without a locale-name; prints CONFORMS
+      *> §2023:8.5.3.1 p7 (§2014:8.5.3, §2002:8.5.3): locale
+      *> specifications of two PICTURE clauses match if "both specify the
+      *> same SIZE phrase in the LOCALE phrase of the PICTURE clause, and
+      *> both specify the LOCALE phrase without a locale-name". Neither
+      *> LOCALE phrase has a locale-name and the sizes are equal, so the
+      *> two declarations of T1 are equivalent and the CALL is legal.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. EQSUB IS PROTOTYPE.
        DATA DIVISION.

@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb1366-define-name-is-directive-word-exception-name
       *> rules: [SR-7.3.11.3-1, SR-8.12-p1, SR-8.12-p2,
-      *>    2014-SR-7.3.9.2-1, 2014-SR-8.12-p2]
-      *> flag: {kind: syntax, at: {from: 2014}}
+      *>    2014-SR-7.3.9.2-1, 2014-SR-8.12-p2, 2002-SR-8.12-p2,
+      *>    2002-SR-7.2.9.2-1]
+      *> flag: {kind: syntax, at: {from: 2002}}
       *> control: compilation_variable_like_an_exception_name_control
       *> source-format: fixed
       *>---

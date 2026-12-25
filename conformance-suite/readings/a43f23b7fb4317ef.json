@@ -4,6 +4,6 @@
   {"id": "not-exception", "text": "the NOT ON EXCEPTION phrase is executed, the ON EXCEPTION phrase is ignored", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "delete_file_absent", "test-digest": "bdc250865afdc5d5", "shows": ["status", "not-exception"], "how": "read", "reader": "opus"},
-  {"test": "delete_file_each_name_its_own_statement", "test-digest": "94b0d3c3d8638744", "shows": ["status", "not-exception"], "how": "read", "reader": "opus"},
+  {"test": "delete_file_each_name_its_own_statement", "test-digest": "f02bb933c8b04b90", "shows": ["status", "not-exception"], "how": "read", "reader": "opus"},
   {"test": "pb3237_delete_file_handled_warning_by_use_declarative_skips_not_on_exception", "test-digest": "1ff519e98ae2624a", "shows": ["status", "not-exception"], "how": "read", "reader": "opus"},
   {"test": "pb3237_delete_file_handled_warning_by_when_phrase_skips_not_on_exception", "test-digest": "52b3d83bb298592c", "shows": ["status", "not-exception"], "how": "read", "reader": "opus"}]}

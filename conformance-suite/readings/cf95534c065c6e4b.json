@@ -7,9 +7,12 @@
   {"id": "assign-using", "text": "ASSIGN USING data-name", "observable": "yes", "restricts": "no"},
   {"id": "to-using", "text": "ASSIGN TO ... USING", "observable": "implementor", "restricts": "no", "clause": "§2002:12.3.4.2 SR6", "quote": "The allowable and required syntactical combinations of data-name-1 with device-name-1 and of data-name-1 with literal-1 are defined by the implementor"},
   {"id": "device-name", "text": "ASSIGN TO device-name, and more than one", "observable": "implementor", "restricts": "no", "clause": "§2002:12.3.4.2 SR5", "quote": "The meaning and rules for the allowable specification of device-name-1 and the value of literal-1 are defined by the implementor"},
-  {"id": "record-delimiter", "text": "RECORD DELIMITER IS STANDARD-1 and feature-name", "observable": "yes", "restricts": "no"}],
+  {"id": "record-delimiter", "text": "RECORD DELIMITER IS STANDARD-1 and feature-name", "observable": "yes", "restricts": "no"},
+  {"id": "prime-key-source", "text": "RECORD KEY IS record-key-name-2 SOURCE IS data-name-6", "observable": "yes", "restricts": "no"},
+  {"id": "optional-words", "text": "the entry without its optional words (TO, MODE, KEY, IS, FILE, WITH, ON, OTHER)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "every_clause_of_the_four_formats", "test-digest": "39aea76f5cc0a19c", "shows": ["indexed", "relative", "sequential", "sort-merge"], "how": "read", "reader": "opus"},
+  {"test": "every_clause_of_the_four_formats", "test-digest": "5e8a726ab3d7a5f8", "shows": ["indexed", "relative", "sequential", "sort-merge", "optional-words"], "how": "read", "reader": "opus"},
   {"test": "g2asg01_assign_using_content", "test-digest": "3d8a44e3d9fac3a6", "shows": ["assign-using"], "how": "read", "reader": "opus"},
   {"test": "record_delimiter_of_a_feature_name", "test-digest": "37ff1b3710962d4c", "shows": ["record-delimiter"], "how": "read", "reader": "opus"},
-  {"test": "record_delimiter_standard_1_varying", "test-digest": "e5ce8baffb3b1097", "shows": ["record-delimiter"], "how": "read", "reader": "opus"}]}
+  {"test": "record_delimiter_standard_1_varying", "test-digest": "7b5ddf1a7d925bbd", "shows": ["record-delimiter"], "how": "read", "reader": "opus"},
+  {"test": "suite14_file_control_optional_words", "test-digest": "80957424bc6039a1", "shows": ["prime-key-source", "optional-words"], "how": "read", "reader": "opus"}]}

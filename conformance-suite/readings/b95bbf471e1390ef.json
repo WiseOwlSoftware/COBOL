@@ -17,7 +17,9 @@
   {"test": "SR-8_10-all-words", "test-digest": "2cdd7cec431248ff", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
   {"test": "g2002_open_sharing_all_lock_mode", "test-digest": "9d6ff2eee04062b6", "shows": ["sharing-phrase"], "how": "read", "reader": "opus"},
   {"test": "l1_read_lock_mode_governs", "test-digest": "6a70688dc2a8bb8a", "shows": ["sharing-clause"], "how": "read", "reader": "opus"},
+  {"test": "pb321_table19_open_arbitration", "test-digest": "3dd4686176ca71f9", "shows": ["sharing-clause"], "how": "read", "reader": "opus"},
   {"test": "pb6969_class_reference_holds_subclass_object", "test-digest": "8e42e1707e6fd732", "shows": ["usage"], "how": "read", "reader": "opus"},
-  {"test": "pb8160-object-view-only-qualified", "test-digest": "5a15f312f88cf920", "shows": ["object-view", "sharing-clause", "sharing-phrase", "usage", "elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "pb8160-object-view-only-qualified", "test-digest": "5a15f312f88cf920", "shows": ["object-view"], "how": "read", "reader": "opus"},
+  {"test": "pb8160-object-view-only-qualified-control", "test-digest": "445b3a2602dbf279", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
   {"test": "pb8163_object_view_interface_only", "test-digest": "eb9d98046ab71c8f", "shows": ["object-view", "elsewhere"], "how": "read", "reader": "opus"},
   {"test": "suite14_context_sensitive_words_as_names", "test-digest": "22cd8d4d842f8aae", "shows": ["elsewhere"], "how": "read", "reader": "opus"}]}

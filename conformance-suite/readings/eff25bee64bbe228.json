@@ -1,5 +1,16 @@
 {"rule-digest": "eff25bee64bbe228",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "prototype-refused", "text": "with function-prototype-name-1, an argument of another class for a BY VALUE parameter is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "pointer-refused", "text": "with function-pointer-name-1, an argument of another class for a BY VALUE parameter is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric", "text": "an argument of class numeric", "observable": "yes", "restricts": "no"},
+  {"id": "object", "text": "an argument of class object", "observable": "yes", "restricts": "no"},
+  {"id": "pointer", "text": "an argument of class pointer", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-8_4_2_2_2-8", "test-digest": "77c49099f8a47429", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_4_2_2_2-8", "test-digest": "77c49099f8a47429", "shows": ["prototype-refused"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_2_2_2-8-control", "test-digest": "3e37fc6e22bfa12d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-8_4_3_2_3-10", "test-digest": "3e146e7251b8fe6d", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "function-pointer-by-value-alphanumeric-argument", "test-digest": "3f420e0a21b81356", "shows": ["pointer-refused"], "how": "read", "reader": "opus"},
+  {"test": "function-pointer-by-value-alphanumeric-argument-control", "test-digest": "86c7c0cc0cbdc058", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "pb7940_object_reference_content_and_value", "test-digest": "3fd5f4e8f81ce439", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "pb9352_returned_function_pointer_argument", "test-digest": "05445f2213cb41c0", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "suite14_address_identifier_as_operand", "test-digest": "ad81dd42436f7985", "shows": ["pointer"], "how": "read", "reader": "opus"}]}

@@ -3,5 +3,5 @@
   {"id": "length", "text": "a variable-length item's length is evaluated when the identifier is identified", "observable": "yes", "restricts": "no"},
   {"id": "order", "text": "that step follows subscript and property evaluation and precedes reference modification", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_4-6", "test-digest": "6d7e79a4e96b1292", "shows": ["length"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_5_4-6", "test-digest": "3ad252164dcc5c52", "shows": ["length"], "how": "read", "reader": "opus"},
   {"test": "suite02_length_before_reference_modification", "test-digest": "66b55eec4196187a", "shows": ["order"], "how": "read", "reader": "sonnet"}]}

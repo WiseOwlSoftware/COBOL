@@ -1,10 +1,13 @@
 {"rule-digest": "94c73cb3784be5bd",
  "parts": [
-  {"id": "args", "text": "the arguments are the parenthesized operands", "observable": "yes", "restricts": "no"},
-  {"id": "desc", "text": "the temporary has the RETURNING item's description, class and category", "observable": "yes", "restricts": "no"},
-  {"id": "identifier", "text": "the identifier-1 forms", "observable": "yes", "restricts": "no"},
-  {"id": "class", "text": "the class-name-1 forms", "observable": "yes", "restricts": "no"}],
+  {"id": "identifier-using", "text": "INVOKE identifier-1 literal-1 USING arguments RETURNING temp-identifier", "observable": "yes", "restricts": "no"},
+  {"id": "identifier-alone", "text": "INVOKE identifier-1 literal-1 RETURNING temp-identifier, without arguments", "observable": "yes", "restricts": "no"},
+  {"id": "class-using", "text": "INVOKE class-name-1 literal-1 USING arguments RETURNING temp-identifier", "observable": "yes", "restricts": "no"},
+  {"id": "class-alone", "text": "INVOKE class-name-1 literal-1 RETURNING temp-identifier, without arguments", "observable": "yes", "restricts": "no"},
+  {"id": "arguments", "text": "arguments are the operands specified within parentheses in the inline method invocation", "observable": "yes", "restricts": "no"},
+  {"id": "description", "text": "temp-identifier has the same description, class, and category as the RETURNING parameter", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_4_2_4_3-1", "test-digest": "6c17dc448ae27752", "shows": ["args", "desc", "class"], "how": "read", "reader": "sonnet"},
-  {"test": "pb5598-base-inline-new-2002", "test-digest": "5d998a8e4467e318", "shows": ["class"], "how": "read", "reader": "sonnet"},
-  {"test": "pb9174_result_count_of_another_description", "test-digest": "100b380ca9c1f7cb", "shows": ["args", "desc", "identifier", "class"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-8_4_2_4_3-1", "test-digest": "6c17dc448ae27752", "shows": ["class-using", "arguments", "description"], "how": "read", "reader": "opus"},
+  {"test": "pb1425_computed_object_reference_operands", "test-digest": "b098ac1cd9e13679", "shows": ["identifier-alone"], "how": "read", "reader": "opus"},
+  {"test": "pb5598-base-inline-new-2002", "test-digest": "5d998a8e4467e318", "shows": ["class-alone"], "how": "read", "reader": "opus"},
+  {"test": "pb9174_result_count_of_another_description", "test-digest": "100b380ca9c1f7cb", "shows": ["identifier-using", "class-using", "arguments", "description"], "how": "read", "reader": "opus"}]}

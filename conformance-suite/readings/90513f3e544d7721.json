@@ -1,5 +1,11 @@
 {"rule-digest": "90513f3e544d7721",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "object", "text": "no get property method in the object referenced by identifier-1: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "factory", "text": "no get property method in the factory object of the class: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "g2opr04-factory-property-sender-no-get", "test-digest": "0746f05b608f26a6", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-8_4_3_9_3-3", "test-digest": "c7d890e53ca0d28a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2opr04-factory-property-sender-no-get", "test-digest": "0746f05b608f26a6", "shows": ["factory"], "how": "read", "reader": "opus"},
+  {"test": "g2opr04-factory-property-sender-no-get-control", "test-digest": "ce55d6846fce67eb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2opr06-instance-property-sender-no-get", "test-digest": "4e47f3607b9ba8f5", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "g2opr06-instance-property-sender-no-get-control", "test-digest": "78d723ac00be6d9b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1275_property_set_formats", "test-digest": "1201a5a989adb91d", "shows": [], "how": "read", "reader": "opus"}]}

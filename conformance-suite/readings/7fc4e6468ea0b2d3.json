@@ -1,8 +1,10 @@
 {"rule-digest": "7fc4e6468ea0b2d3",
  "parts": [
-  {"id": "fill", "text": "OPTIONS INITIALIZE sets the storage of the implied or associated sections to the fill character", "observable": "yes", "restricts": "no"}],
+  {"id": "implied", "text": "OPTIONS INITIALIZE without a named section (ALL) sets the storage of the implied sections to the fill character", "observable": "yes", "restricts": "no"},
+  {"id": "associated", "text": "with a named section, the storage of that section", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb152_options_initialize_local_storage", "test-digest": "41bd8fe5fc9febb0", "shows": ["fill"], "how": "read", "reader": "sonnet"},
-  {"test": "pb3563_options_initialize_redefined_numeric_leaf", "test-digest": "f6b9444937c0bdfa", "shows": ["fill"], "how": "read", "reader": "sonnet"},
-  {"test": "pb6261_options_initialize_redefined_figurative_value", "test-digest": "13dfb23154dc62c9", "shows": ["fill"], "how": "read", "reader": "sonnet"},
-  {"test": "pb8030_longer_redefinition_in_a_class", "test-digest": "e0f7e91f7820f06a", "shows": ["fill"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb152_options_initialize_local_storage", "test-digest": "41bd8fe5fc9febb0", "shows": ["implied"], "how": "read", "reader": "opus"},
+  {"test": "pb3563_options_initialize_redefined_numeric_leaf", "test-digest": "f6b9444937c0bdfa", "shows": ["associated"], "how": "read", "reader": "opus"},
+  {"test": "pb6259_options_initialize_alias_index_float", "test-digest": "c44020f259d5b854", "shows": ["associated"], "how": "read", "reader": "opus"},
+  {"test": "pb6261_options_initialize_redefined_figurative_value", "test-digest": "13dfb23154dc62c9", "shows": ["associated"], "how": "read", "reader": "opus"},
+  {"test": "pb8030_longer_redefinition_in_a_class", "test-digest": "e0f7e91f7820f06a", "shows": ["implied"], "how": "read", "reader": "opus"}]}

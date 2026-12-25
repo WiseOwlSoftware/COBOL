@@ -1,5 +1,7 @@
 {"rule-digest": "914be57afe8e680c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "without-is", "text": "IS left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-FMT-8_8_4_1_7_1", "test-digest": "014ad1349dc68da7", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-FMT-8_8_4_1_7_1", "test-digest": "014ad1349dc68da7", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2014-FMT-8_8_4_1_7_1", "test-digest": "284d81d7fbb3fed5", "shows": ["without-is"], "how": "read", "reader": "opus"}]}

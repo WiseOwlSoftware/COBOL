@@ -2,9 +2,13 @@
  "parts": [
   {"id": "entity", "text": "an indicator is a conceptual entity for each function, method or program", "observable": "no", "restricts": "no", "clause": "§2023:14.6.13.1.1", "quote": "An exception status indicator is a conceptual entity that exists for each function, method, or program"},
   {"id": "initial", "text": "the initial state of every indicator is cleared", "observable": "yes", "restricts": "no"},
-  {"id": "turn", "text": "set when checking is enabled by a TURN directive and the exception occurs, not otherwise", "observable": "yes", "restricts": "no"},
-  {"id": "when", "text": "set when checking is enabled by a WHEN phrase of PERFORM and the exception occurs", "observable": "yes", "restricts": "no"},
-  {"id": "select", "text": "the exception-names determine the declarative or WHEN statements executed", "observable": "yes", "restricts": "no"}],
+  {"id": "turn", "text": "an indicator is set when checking is enabled by a TURN directive and the exception occurs, not otherwise", "observable": "yes", "restricts": "no"},
+  {"id": "when", "text": "an indicator is set when checking is enabled by a WHEN phrase of PERFORM and the exception occurs", "observable": "yes", "restricts": "no"},
+  {"id": "sel-name", "text": "an exception-name selects the declarative", "observable": "yes", "restricts": "no"},
+  {"id": "sel-class", "text": "a class-name selects the declarative", "observable": "yes", "restricts": "no"},
+  {"id": "sel-interface", "text": "an interface-name selects the declarative", "observable": "yes", "restricts": "no"},
+  {"id": "sel-when", "text": "the exception-names of a WHEN phrase select the statements executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "checking_enabled_by_turn_or_when", "test-digest": "c0a87fe4d90e8118", "shows": ["when"], "how": "read", "reader": "sonnet"},
-  {"test": "pb867_raise_checking_not_enabled", "test-digest": "6883204472e099e1", "shows": ["initial", "turn", "select"], "how": "read", "reader": "sonnet"}]}
+  {"test": "checking_enabled_by_turn_or_when", "test-digest": "c0a87fe4d90e8118", "shows": ["turn", "when", "sel-name", "sel-when"], "how": "read", "reader": "opus"},
+  {"test": "pb815_raising_factory_interface", "test-digest": "2737000fb77589ea", "shows": ["sel-class", "sel-interface"], "how": "read", "reader": "opus"},
+  {"test": "pb867_raise_checking_not_enabled", "test-digest": "6883204472e099e1", "shows": ["initial", "turn", "sel-name", "sel-class"], "how": "read", "reader": "opus"}]}

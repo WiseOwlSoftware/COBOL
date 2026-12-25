@@ -1,8 +1,16 @@
 {"rule-digest": "30afa09082381202",
  "parts": [
+  {"id": "signed", "text": "the exponent may be signed", "observable": "yes", "restricts": "no"},
+  {"id": "at-4", "text": "an exponent of four digits is accepted", "observable": "yes", "restricts": "no"},
   {"id": "digits", "text": "shall have a maximum of four digits", "observable": "yes", "restricts": "yes"},
   {"id": "no-point", "text": "and no decimal point", "observable": "yes", "restricts": "yes"},
   {"id": "range", "text": "The maximum permitted value and minimum permitted value of the exponent is implementor-defined.", "observable": "implementor", "restricts": "no", "clause": "§2014:8.3.1.2.2.2 SR3", "quote": "The maximum permitted value and minimum permitted value of the exponent is implementor-defined."}],
  "pairs": [
+  {"test": "2002-SR-8_3_1_2_2_2-3-legal", "test-digest": "401cff00d040e94b", "shows": ["signed"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_3_1_2_2_2-3", "test-digest": "073d6c9af92bc4a2", "shows": ["digits"], "how": "read", "reader": "opus"},
-  {"test": "floating-literal-exponent-with-decimal-point", "test-digest": "ec3db1c384bc7b29", "shows": ["no-point"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-8_3_1_2_2_2-3-control", "test-digest": "3158b797d987d652", "shows": ["at-4"], "how": "read", "reader": "opus"},
+  {"test": "floating-literal-exponent-with-decimal-point", "test-digest": "ec3db1c384bc7b29", "shows": ["no-point"], "how": "read", "reader": "opus"},
+  {"test": "floating-literal-exponent-with-decimal-point-control", "test-digest": "b4788f6ab9a01e7d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb156_float_literal_exact_native", "test-digest": "f24cfaaae2809f18", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5613-floating-literal-wide-limits-2014", "test-digest": "39bfe7aecf516164", "shows": ["signed", "at-4"], "how": "read", "reader": "opus"},
+  {"test": "pb99_floating_literal_extremes", "test-digest": "5d9435cbe5787014", "shows": ["signed", "at-4"], "how": "read", "reader": "opus"}]}

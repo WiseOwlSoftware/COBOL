@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb258_call_address_identifier_sending
 *> rules: [SR-14.9.4.3-5, 2014-SR-14.9.4.2-4, 2014-SR-14.9.4.2-5,
-*>    2014-SR-14.9.4.2-3, SR-14.9.4.3-4]
+*>    2014-SR-14.9.4.2-3, SR-14.9.4.3-4, SR-14.9.4.3-3]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

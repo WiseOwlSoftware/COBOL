@@ -1,5 +1,10 @@
 {"rule-digest": "4ee341aae386d12e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "data", "text": "data-pointers: equal when they reference the same address, unequal otherwise", "observable": "yes", "restricts": "no"},
+  {"id": "other-category", "text": "function-pointers and program-pointers: the same", "observable": "yes", "restricts": "no"},
+  {"id": "same-category", "text": "both operands of the same category: a mix is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "GR-8_8_4_2_1-11", "test-digest": "31b98a180f745a7f", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-13_18_60_4-26", "test-digest": "c3f15c49f86369c8", "shows": ["other-category"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_8_4_2_1-11", "test-digest": "31b98a180f745a7f", "shows": ["data"], "how": "read", "reader": "opus"},
+  {"test": "pb399-pointer-relation-category-mix", "test-digest": "4c7cc26764854c12", "shows": ["same-category"], "how": "read", "reader": "opus"},
+  {"test": "program_pointer", "test-digest": "279307545a1476e3", "shows": ["other-category"], "how": "read", "reader": "opus"}]}

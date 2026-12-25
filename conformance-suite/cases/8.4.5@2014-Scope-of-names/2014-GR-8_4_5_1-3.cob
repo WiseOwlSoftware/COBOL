@@ -7,20 +7,33 @@
       *> §2023:8.4.6.2.1 GR3 b: S11B does not declare X, nor does S11A,
       *> which contains it; S11P, the next one, declares it, so the item
       *> is the one of S11P ("PARNT") and not the one of S11QP, which
-      *> contains them all.
+      *> contains them.
+      *> No one of S11B, S11A and S11P declares Y, but S11QP and S11QR,
+      *> which contains S11QP, both do. "This rule is applied to further
+      *> containing source elements until a single valid name has been
+      *> found": the item is the one of S11QP ("Y-NEAR").
       *> §2014:8.4.5.1 GR3 (Scope of names). An output test: the program
       *> must translate and run at 2014 and DISPLAY exactly the lines
       *> its .out holds, the outcome the rule requires. Placed from
       *> written and run by inventory-2014 r7 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
+       PROGRAM-ID. S11QR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 Y GLOBAL PIC X(6) VALUE "Y-FAR".
+       PROCEDURE DIVISION.
+           CALL "S11QP".
+           STOP RUN.
+       IDENTIFICATION DIVISION.
        PROGRAM-ID. S11QP.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 X GLOBAL PIC X(5) VALUE "GRAND".
+       01 Y GLOBAL PIC X(6) VALUE "Y-NEAR".
        PROCEDURE DIVISION.
            CALL "S11P".
-           STOP RUN.
+           EXIT PROGRAM.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S11P.
        DATA DIVISION.
@@ -38,8 +51,10 @@
        PROGRAM-ID. S11B.
        PROCEDURE DIVISION.
            DISPLAY X.
+           DISPLAY Y.
            EXIT PROGRAM.
        END PROGRAM S11B.
        END PROGRAM S11A.
        END PROGRAM S11P.
        END PROGRAM S11QP.
+       END PROGRAM S11QR.

@@ -1,5 +1,11 @@
 {"rule-digest": "39bc735411171181",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "repository", "text": "a name of the REPOSITORY paragraph of the source element", "observable": "yes", "restricts": "no"},
+  {"id": "containing-repository", "text": "a name of the REPOSITORY paragraph of a containing source element", "observable": "yes", "restricts": "no"},
+  {"id": "undeclared", "text": "a name declared in neither is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-8_4_5_10-p1", "test-digest": "43c4d70319523c45", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_4_5_10-p1", "test-digest": "43c4d70319523c45", "shows": ["undeclared"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_5_10-p1-control", "test-digest": "4ea82d112b70db2e", "shows": ["repository"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_5_10-p1-legal", "test-digest": "d40412558367510f", "shows": ["repository"], "how": "read", "reader": "opus"},
+  {"test": "GR-12_3_8_4-15", "test-digest": "ba3fd97f4cd93476", "shows": ["repository"], "how": "read", "reader": "opus"},
+  {"test": "repository_names_in_a_contained_program", "test-digest": "5f8a58747a516d2b", "shows": ["containing-repository"], "how": "read", "reader": "opus"}]}

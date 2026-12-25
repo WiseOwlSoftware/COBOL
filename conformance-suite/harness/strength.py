@@ -10,8 +10,9 @@
 the rule, so each witnessed row is one of four here, computed from the readings (`readings.py`) and the tests cleared AT the
 edition, those it accepts and those it flags:
 
-  strong      every observable part of the rule is shown by a current reading of such a test: a part that restricts the source text
-              by a test the edition refuses, a part of another syntax rule or format by one it accepts, any other part by either.
+  strong      every observable part of the rule, less those its reading leaves open at the edition, is shown by a current reading of
+              such a test: a part that restricts the source text by a test the edition refuses, a part of another syntax rule or
+              format by one it accepts, any other part by either.
   not-shown   the row cannot be strong as it stands: `no-refusal`, the rule restricts the source text and no cleared test is refused
               at the edition; `all-read`, every cleared test was read and a part is left.
   unread      a cleared test is still to be read: `no-reading`, or `stale`, when a test, its expected output or a file of it has
@@ -105,13 +106,14 @@ def strength_of(row: str, kind: str, edition: str, claims: readings.Claims, held
     def is_(state: str, reason: str = "") -> RowStrength:
         return RowStrength(row, kind, state, reason, digest, tuple(c.test_id for c in tests), to_read)
 
-    if not reading.observable:
+    owed = reading.owed_at(edition)
+    if not owed:
         return replace(is_(NOT_OBSERVABLE, IMPLEMENTOR if any(p.observable == "implementor" for p in reading.parts) else NO_PROGRAM),
                        clauses=tuple(dict.fromkeys(p.clause for p in reading.parts if p.clause)))
-    if any(p.owes_refusal(edition) for p in reading.observable) and not any(refused(c, edition) for c in tests):
+    if any(p.owes_refusal(edition) for p in owed) and not any(refused(c, edition) for c in tests):
         return is_(NOT_SHOWN, NO_REFUSAL)
     if all(any(p.id in current[c.test_id].shows and can_show(p, kind, c, edition) for c in tests if c.test_id in current)
-           for p in reading.observable):
+           for p in owed):
         return is_(STRONG)
     if to_read:
         return is_(UNREAD, STALE if any(c.test_id in pairs and pairs[c.test_id].test_digest != digest_of(c) for c in tests) else NO_READING)

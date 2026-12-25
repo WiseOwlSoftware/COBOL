@@ -3,11 +3,15 @@
   {"id": "outside", "text": "a) data-name-1 outside the group: only the current part, sent and received", "observable": "yes", "restricts": "no"},
   {"id": "zero", "text": "a) no other items and the value zero: a zero-length item", "observable": "yes", "restricts": "no"},
   {"id": "send", "text": "b) data-name-1 inside, sending: only the current part", "observable": "yes", "restricts": "no"},
-  {"id": "receive", "text": "b) data-name-1 inside, receiving: the maximum length", "observable": "yes", "restricts": "no"}],
+  {"id": "receive", "text": "b) data-name-1 inside, receiving: the maximum length", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "the rule holds for a national group", "observable": "yes", "restricts": "no"},
+  {"id": "bit", "text": "the rule holds for a bit group", "observable": "yes", "restricts": "no"},
+  {"id": "strongly-typed", "text": "the rule holds for a strongly-typed group", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-13_18_38_3-16", "test-digest": "8ddc5dc9f267996b", "shows": ["zero"], "how": "read", "reader": "sonnet"},
-  {"test": "pb202_odo_refmod_group_direction", "test-digest": "eeb78f227610dc9d", "shows": ["send", "receive"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb5776_string_odo_group_receiver_maximum_length_2023", "test-digest": "91e2470a764f5170", "shows": ["receive"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb80_based_odo_group", "test-digest": "2144e9c9b21f3aa0", "shows": ["outside"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "strong_group_element_order", "test-digest": "f7d2da9f8398faf9", "shows": ["send"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite02_occurs_depending_length_every_group_kind", "test-digest": "f66cb148be493512", "shows": ["outside", "zero", "send", "receive"], "how": "read", "reader": "sonnet"}]}
+  {"test": "SR-13_18_38_3-16", "test-digest": "8ddc5dc9f267996b", "shows": ["zero"], "how": "read", "reader": "opus"},
+  {"test": "pb202_odo_refmod_group_direction", "test-digest": "d8fd9b3902f1215c", "shows": ["send", "receive"], "how": "read", "reader": "opus"},
+  {"test": "pb202_odo_refmod_national_group", "test-digest": "db6c64dc49b8cc5c", "shows": ["send", "receive", "national"], "how": "read", "reader": "opus"},
+  {"test": "pb5776_string_odo_group_receiver_maximum_length_2023", "test-digest": "86849408a9bf559b", "shows": ["receive"], "how": "read", "reader": "opus"},
+  {"test": "pb80_based_odo_group", "test-digest": "2e119c9f34bfdb1a", "shows": ["outside"], "how": "read", "reader": "opus"},
+  {"test": "strong_group_element_order", "test-digest": "f7d2da9f8398faf9", "shows": ["send"], "how": "read", "reader": "opus"},
+  {"test": "suite02_occurs_depending_length_every_group_kind", "test-digest": "f6d9f4028d7ed7c1", "shows": ["outside", "zero", "send", "receive", "national", "bit", "strongly-typed"], "how": "read", "reader": "opus"}]}

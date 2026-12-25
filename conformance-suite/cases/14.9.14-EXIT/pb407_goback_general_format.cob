@@ -56,13 +56,13 @@
            GOBACK WITH NORMAL STATUS 0 RAISING EXCEPTION EC-USER-PBFMT.
        END PROGRAM PB407B.
 
-      *> STATUS omitted before the operand - an optional word per 5.2.3.
+      *> WITH and STATUS omitted - optional words per 5.2.3.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB407C.
        PROCEDURE DIVISION.
        P.
            DISPLAY "IN-C".
-           GOBACK WITH NORMAL 0.
+           GOBACK NORMAL 0.
        END PROGRAM PB407C.
 
       *> LAST without the trailing EXCEPTION, written in a declarative procedure - the position

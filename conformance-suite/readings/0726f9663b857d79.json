@@ -3,7 +3,8 @@
   {"id": "switch", "text": "a switch entry is not permitted", "observable": "yes", "restricts": "yes"},
   {"id": "symbolic", "text": "SYMBOLIC CHARACTERS is not permitted", "observable": "yes", "restricts": "yes"},
   {"id": "class", "text": "CLASS is not permitted", "observable": "yes", "restricts": "yes"},
-  {"id": "others", "text": "ORDER TABLE, DYNAMIC LENGTH STRUCTURE, CRT STATUS and CURSOR are not permitted", "observable": "yes", "restricts": "yes"},
+  {"id": "others", "text": "ORDER TABLE and DYNAMIC LENGTH STRUCTURE are not permitted", "observable": "yes", "restricts": "yes"},
+  {"id": "screen", "text": "CRT STATUS and CURSOR are not permitted", "observable": "yes", "restricts": "yes"},
   {"id": "permitted", "text": "ALPHABET, CURRENCY, DECIMAL-POINT and LOCALE are permitted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-12_2_6_2-3", "test-digest": "9ebc92d46e12c0c1", "shows": [], "how": "read", "reader": "opus"},

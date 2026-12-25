@@ -18,21 +18,31 @@
       *> DERIVATION. The factory of PB1086GB describes the file FF,
       *> assigned to the name in its factory item FNAME, and the
       *> factory methods SETN, OPN, WRT, CLS and RDB. The class
-      *> PB1086GS inherits it and defines nothing, so its factory has
-      *> its own copy of FNAME and its own file connector FF. The
+      *> PB1086GS inherits it, so its factory has its own copy of FNAME
+      *> and its own file connector FF. The
       *> program names a different file for each factory, opens both
       *> (neither connector is open, so each OPEN OUTPUT succeeds:
       *> status 00 twice), writes one record to each, closes both
       *> (00 twice: each connector was open) and reads each file back,
       *> so each factory finds only the record it wrote. Were the
       *> connector shared, the second OPEN would find it already open.
+      *> PB1086GS defines a file FF of its own, "in addition to, not in
+      *> place of" the inherited one: OWN writes and reads it, and RDB
+      *> still reads the record of the inherited file. "The inherited
+      *> factory data is accessible only via methods and properties": the
+      *> property LABL is read and set through PB1086GS, and the copy of
+      *> PB1086GB keeps its initial value.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1086GD.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
            CLASS PB1086GB
-           CLASS PB1086GS.
+           CLASS PB1086GS
+           PROPERTY LABL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 W PIC X(4).
        PROCEDURE DIVISION.
        MAIN-PARA.
            INVOKE PB1086GB "SETN" USING "pb1086gb.dat"
@@ -45,6 +55,13 @@
            INVOKE PB1086GS "CLS"
            INVOKE PB1086GB "RDB"
            INVOKE PB1086GS "RDB"
+           INVOKE PB1086GS "OWN"
+           INVOKE PB1086GS "RDB"
+           MOVE "SUBL" TO LABL OF PB1086GS
+           MOVE LABL OF PB1086GS TO W
+           DISPLAY W
+           MOVE LABL OF PB1086GB TO W
+           DISPLAY W
            STOP RUN.
        END PROGRAM PB1086GD.
 
@@ -67,6 +84,7 @@
        WORKING-STORAGE SECTION.
        01 FNAME PIC X(40).
        01 FFS PIC XX.
+       01 LABL PIC X(4) VALUE "BASL" PROPERTY.
        PROCEDURE DIVISION.
        METHOD-ID. SETN.
        DATA DIVISION.
@@ -110,4 +128,30 @@
        CONFIGURATION SECTION.
        REPOSITORY.
            CLASS PB1086GB.
+       IDENTIFICATION DIVISION.
+       FACTORY.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT FF ASSIGN TO "pb1086gx.dat"
+               FILE STATUS IS FFS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD FF.
+       01 FREC PIC X(10).
+       WORKING-STORAGE SECTION.
+       01 FFS PIC XX.
+       PROCEDURE DIVISION.
+       METHOD-ID. OWN.
+       PROCEDURE DIVISION.
+           OPEN OUTPUT FF
+           MOVE "OWN-REC" TO FREC
+           WRITE FREC
+           CLOSE FF
+           OPEN INPUT FF
+           READ FF
+           DISPLAY "OWN " FFS " " FREC
+           CLOSE FF.
+       END METHOD OWN.
+       END FACTORY.
        END CLASS PB1086GS.

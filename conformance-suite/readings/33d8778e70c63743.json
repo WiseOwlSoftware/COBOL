@@ -1,5 +1,17 @@
 {"rule-digest": "33d8778e70c63743",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "infinity", "text": "FLOAT-INFINITY is refused for an item with no standard floating-point usage", "observable": "yes", "restricts": "yes"},
+  {"id": "nan", "text": "FLOAT-NOT-A-NUMBER is refused for such an item", "observable": "yes", "restricts": "yes"},
+  {"id": "nan-quiet", "text": "FLOAT-NOT-A-NUMBER-QUIET is refused for such an item", "observable": "yes", "restricts": "yes"},
+  {"id": "nan-signaling", "text": "FLOAT-NOT-A-NUMBER-SIGNALING is refused for such an item", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2014-SR-8_8_4_1_3_2-7", "test-digest": "2d8958c82fcf0daf", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-8_8_4_1_3_2-7", "test-digest": "2d8958c82fcf0daf", "shows": ["nan"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_8_4_1_3_2-7-control", "test-digest": "b4c31078b9e08e5f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_4_4_3-7", "test-digest": "9d605f1638609853", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "nan-quiet-of-a-float-long-item", "test-digest": "27e1a82d67140d42", "shows": ["nan-quiet"], "how": "read", "reader": "opus"},
+  {"test": "nan-quiet-of-a-float-long-item-control", "test-digest": "3286ed52cec986b2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "nan-signaling-of-a-float-long-item", "test-digest": "469b2d84a8eb2c53", "shows": ["nan-signaling"], "how": "read", "reader": "opus"},
+  {"test": "nan-signaling-of-a-float-long-item-control", "test-digest": "ea2332370502f743", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb225-float-class-not-standard-float", "test-digest": "5af316de171d84d1", "shows": ["infinity"], "how": "read", "reader": "opus"},
+  {"test": "pb225-float-class-not-standard-float-control", "test-digest": "61a6d8b87334103c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "standard_float_class_conditions", "test-digest": "06d3635d19b6ef12", "shows": [], "how": "read", "reader": "opus"}]}

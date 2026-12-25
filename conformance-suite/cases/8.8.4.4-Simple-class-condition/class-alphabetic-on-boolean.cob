@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: class-alphabetic-on-boolean
-*> rules: [SR-8.8.4.4.3-4, 2014-SR-8.8.4.1.3.2-4]
+*> rules: [SR-8.8.4.4.3-4, 2014-SR-8.8.4.1.3.2-4, 2002-SR-8.8.4.1.3.2-5]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: class-alphabetic-on-boolean-control
 *>---
 *> ISO 8.8.4.4.3 SR4, as written: "ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER, or class-name-1
 *> shall not be specified if the category of the data item referenced by identifier-1 is boolean,
@@ -18,5 +19,5 @@ WORKING-STORAGE SECTION.
 01 W-B PIC 1(4) VALUE B"0101".
 PROCEDURE DIVISION.
 MAIN.
-    IF W-B IS ALPHABETIC DISPLAY "A".
+    IF W-B IS ALPHABETIC DISPLAY "A".  *> <<
     STOP RUN.

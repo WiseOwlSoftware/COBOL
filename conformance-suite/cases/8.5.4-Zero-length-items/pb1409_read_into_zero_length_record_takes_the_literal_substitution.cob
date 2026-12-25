@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1409_read_into_zero_length_record_takes_the_literal_substitution
-*> rules: [GR-8.5.4-5, 2014-GR-8.5.4-5]
-*> accept: {from: 2014}
+*> rules: [GR-8.5.4-5, 2014-GR-8.5.4-5, 2002-GR-8.5.4-4]
+*> accept: {from: 2002}
 *> requires: [A.3-43]
 *> source-format: free
 *>---

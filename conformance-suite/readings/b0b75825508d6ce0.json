@@ -20,6 +20,7 @@
   {"test": "GR-13_14_4-1", "test-digest": "6c68c7b10bbf9f23", "shows": ["global-short"], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_57_4-8", "test-digest": "b54525731340d0b4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_54_3-3", "test-digest": "0a3b64d5614863b5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-sum-without-picture-control", "test-digest": "f1d8152725409abe", "shows": ["control-short"], "how": "read", "reader": "opus"},
   {"test": "pb1046_report_sum_counter_in_contained_program", "test-digest": "96d216c58c17478e", "shows": ["global-short"], "how": "read", "reader": "opus"},
   {"test": "pb1129_rd_code_literal", "test-digest": "80016dd0ebab28de", "shows": ["global-code", "code-short"], "how": "read", "reader": "opus"},
   {"test": "pb3751_page_limit_optional_words", "test-digest": "b777196ebc4b14aa", "shows": ["page", "page-short"], "how": "read", "reader": "opus"},

@@ -4,4 +4,5 @@
   {"id": "program-prototype", "text": "program-prototypes", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-10_6_2-1", "test-digest": "0e45ca08615ebc1f", "shows": ["function-prototype"], "how": "read", "reader": "opus"},
+  {"test": "SR-10_6_2-1", "test-digest": "8f068380d22cefc1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002-program-prototype-after-class", "test-digest": "0a79711f5d5cd60b", "shows": ["program-prototype"], "how": "read", "reader": "opus"}]}

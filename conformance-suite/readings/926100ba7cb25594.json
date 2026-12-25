@@ -2,6 +2,12 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-GR-14_8_7_3-3", "test-digest": "6493238357ef47a7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "boolean_ops", "test-digest": "9245c640e261d16b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb157_compute_bit_group", "test-digest": "64453a1c45fe24bb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "s14-compute-boolean-into-alphanumeric", "test-digest": "c8da1ce04eb1e987", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "s14-compute-boolean-into-alphanumeric-ok", "test-digest": "7709bc4013a26317", "shows": [], "how": "read", "reader": "opus"},
   {"test": "s14-compute-boolean-into-group", "test-digest": "cf82975c30527956", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "s14-compute-boolean-into-numeric", "test-digest": "2a4ca20259c48bc4", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "s14-compute-boolean-into-group-ok", "test-digest": "b3c69273f96e81fd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "s14-compute-boolean-into-numeric", "test-digest": "2a4ca20259c48bc4", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "s14-compute-boolean-into-numeric-ok", "test-digest": "ac28f72ac0aa473a", "shows": [], "how": "read", "reader": "opus"}]}

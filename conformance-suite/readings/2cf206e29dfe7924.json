@@ -1,5 +1,7 @@
 {"rule-digest": "2cf206e29dfe7924",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "dynamic", "text": "compared with another dynamic-capacity table", "observable": "yes", "restricts": "no"},
+  {"id": "depending", "text": "compared with an occurs-depending table", "observable": "yes", "restricts": "no"},
+  {"id": "fixed", "text": "compared with a fixed-capacity table", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-8_5_1_6_3_5_2-p1", "test-digest": "29c98ff914402f42", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-GR-8_5_1_6_3_5_2-p1", "test-digest": "29c98ff914402f42", "shows": ["dynamic", "depending", "fixed"], "how": "read", "reader": "opus"}]}

@@ -1,10 +1,11 @@
 {"rule-digest": "32418d7855b99d15",
  "parts": [
-  {"id": "levels", "text": "level-1 and level-2 names cover the level-3 names for checking and declaratives", "observable": "yes", "restricts": "no"},
+  {"id": "level-1", "text": "the level-1 name EC-ALL covers the level-3 names for checking and for a declarative", "observable": "yes", "restricts": "no"},
+  {"id": "level-2", "text": "a level-2 name covers its level-3 names for checking and for a declarative", "observable": "yes", "restricts": "no"},
   {"id": "status", "text": "only level-3 names are recorded in the exception status", "observable": "yes", "restricts": "no"},
   {"id": "noreq", "text": "an implementor need not raise names of unimplemented elements", "observable": "implementor", "restricts": "no", "clause": "§2014:14.6.12.1", "quote": "The implementor is not required to raise any exception conditions for level-3 exception-names"}],
  "pairs": [
-  {"test": "2002-GR-14_5_12_1-p5", "test-digest": "03dbb437dd85edbd", "shows": ["levels", "status"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-GR-14_5_12_1_5-T14_1", "test-digest": "435946e6da20e3b1", "shows": ["levels"], "how": "read", "reader": "sonnet"},
-  {"test": "l1_dns_a1_99_ec_imp_level2_valid", "test-digest": "5fbe480807e1ef1b", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_level_2_names_select_declaratives", "test-digest": "f555533f4b07eb5e", "shows": ["levels", "status"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_5_12_1-p5", "test-digest": "03dbb437dd85edbd", "shows": ["level-2", "status"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_5_12_1_5-T14_1", "test-digest": "435946e6da20e3b1", "shows": ["level-1"], "how": "read", "reader": "opus"},
+  {"test": "l1_dns_a1_99_ec_imp_level2_valid", "test-digest": "5fbe480807e1ef1b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_level_2_names_select_declaratives", "test-digest": "f555533f4b07eb5e", "shows": ["level-2", "status"], "how": "read", "reader": "opus"}]}

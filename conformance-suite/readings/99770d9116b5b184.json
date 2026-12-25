@@ -7,7 +7,13 @@
   {"id": "pointer", "text": "shall not be of class pointer", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "evaluate-range-of-object-references", "test-digest": "b89ee692f2f0bba7", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "evaluate-range-of-object-references-ok", "test-digest": "25dc73a2f61b4553", "shows": [], "how": "read", "reader": "opus"},
   {"test": "evaluate-range-of-two-classes", "test-digest": "a904782113a4a203", "shows": ["same-class"], "how": "read", "reader": "opus"},
+  {"test": "evaluate-range-of-two-classes-ok", "test-digest": "097d145c6deea402", "shows": [], "how": "read", "reader": "opus"},
   {"test": "message-tag-refused-evaluate-range", "test-digest": "58dde37576931c09", "shows": ["message-tag"], "how": "read", "reader": "opus"},
+  {"test": "message-tag-refused-evaluate-range-ok", "test-digest": "9ab4f73133c00cd7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb3355_evaluate_range_same_type_strong_groups", "test-digest": "7de4b6c7e1927965", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb399-evaluate-range-boolean-class", "test-digest": "ea99cbe0a7404054", "shows": ["boolean"], "how": "read", "reader": "opus"},
-  {"test": "pb399-evaluate-range-pointer-class", "test-digest": "e295217c206f55c1", "shows": ["pointer"], "how": "read", "reader": "opus"}]}
+  {"test": "pb399-evaluate-range-boolean-class-ok", "test-digest": "956daf3eba9e65ee", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb399-evaluate-range-pointer-class", "test-digest": "e295217c206f55c1", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb399-evaluate-range-pointer-class-ok", "test-digest": "08331377ed786f99", "shows": [], "how": "read", "reader": "opus"}]}

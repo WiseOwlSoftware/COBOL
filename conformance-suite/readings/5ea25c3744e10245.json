@@ -2,8 +2,19 @@
  "parts": [
   {"id": "factory", "text": "if and only if that source element is a function definition, a function prototype definition, a method definition, a program definition, or a program prototype definition (not in a factory definition)", "observable": "yes", "restricts": "yes"},
   {"id": "instance", "text": "if and only if that source element is a function definition, a function prototype definition, a method definition, a program definition, or a program prototype definition (not in an instance definition)", "observable": "yes", "restricts": "yes"},
-  {"id": "interface", "text": "if and only if that source element is a function definition, a function prototype definition, a method definition, a program definition, or a program prototype definition (not in an interface definition)", "observable": "yes", "restricts": "yes"}],
+  {"id": "interface", "text": "if and only if that source element is a function definition, a function prototype definition, a method definition, a program definition, or a program prototype definition (not in an interface definition)", "observable": "yes", "restricts": "yes"},
+  {"id": "function", "text": "accepted in a function definition", "observable": "yes", "restricts": "no"},
+  {"id": "function-prototype", "text": "accepted in a function prototype definition", "observable": "yes", "restricts": "no"},
+  {"id": "method", "text": "accepted in a method definition", "observable": "yes", "restricts": "no"},
+  {"id": "program", "text": "accepted in a program definition", "observable": "yes", "restricts": "no"},
+  {"id": "program-prototype", "text": "accepted in a program prototype definition", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-14_1_2-10-2", "test-digest": "64ea9c36f386fb2c", "shows": ["function-prototype", "program-prototype"], "how": "read", "reader": "opus"},
+  {"test": "SR-10_6_2-1", "test-digest": "8f068380d22cefc1", "shows": ["function-prototype"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_2_2-10", "test-digest": "beeb3609fc7baedf", "shows": ["program"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_2_2-3", "test-digest": "7a4af9b2b9395c81", "shows": ["function"], "how": "read", "reader": "opus"},
   {"test": "l1c22-factory-pd-not-format3", "test-digest": "137edd3020071fd9", "shows": ["factory"], "how": "read", "reader": "opus"},
   {"test": "l1c22-interface-pd-not-format3", "test-digest": "75afca929182a408", "shows": ["interface"], "how": "read", "reader": "opus"},
-  {"test": "l1c22-object-pd-not-format3", "test-digest": "eb2777b44486f834", "shows": ["instance"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c22-object-pd-not-format3", "test-digest": "eb2777b44486f834", "shows": ["instance"], "how": "read", "reader": "opus"},
+  {"test": "l1c22_returning_three_arms", "test-digest": "698547aef1c0591c", "shows": ["program-prototype"], "how": "read", "reader": "opus"},
+  {"test": "strong14-pd-object-format-legal", "test-digest": "560cf827e9fcd5ad", "shows": ["function", "method", "program"], "how": "read", "reader": "opus"}]}

@@ -1,10 +1,12 @@
 {"rule-digest": "2e2dce6b7e454422",
  "parts": [
-  {"id": "automatic", "text": "automatic data is in the initial state at every activation", "observable": "yes", "restricts": "no"},
+  {"id": "auto-program", "text": "automatic data of a program is in the initial state at every activation", "observable": "yes", "restricts": "no"},
+  {"id": "auto-function", "text": "so is that of a function", "observable": "yes", "restricts": "no"},
+  {"id": "auto-method", "text": "and of a method", "observable": "yes", "restricts": "no"},
   {"id": "initial", "text": "initial data (of an initial program) too", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_2_1-p1", "test-digest": "77ccfd64a155878b", "shows": ["initial"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-GR-14_5_2_1_2_1-p1", "test-digest": "e73376fd15d21d10", "shows": ["automatic"], "how": "read", "reader": "sonnet"},
-  {"test": "GR-13_5_4-1", "test-digest": "68d1b28fd62dbee8", "shows": ["initial"], "how": "read", "reader": "sonnet"},
-  {"test": "GR-13_6_4-1", "test-digest": "e9772f00f059adb9", "shows": ["automatic"], "how": "read", "reader": "sonnet"},
-  {"test": "automatic_data_initial_in_function_and_method", "test-digest": "d2961ee5765c9df6", "shows": ["automatic"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_5_2_1-p1", "test-digest": "77ccfd64a155878b", "shows": ["initial"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_5_2_1_2_1-p1", "test-digest": "e73376fd15d21d10", "shows": ["auto-program"], "how": "read", "reader": "opus"},
+  {"test": "GR-13_5_4-1", "test-digest": "68d1b28fd62dbee8", "shows": ["initial"], "how": "read", "reader": "opus"},
+  {"test": "GR-13_6_4-1", "test-digest": "e9772f00f059adb9", "shows": ["auto-program"], "how": "read", "reader": "opus"},
+  {"test": "automatic_data_initial_in_function_and_method", "test-digest": "d2961ee5765c9df6", "shows": ["auto-function", "auto-method"], "how": "read", "reader": "opus"}]}

@@ -8,7 +8,7 @@
  "pairs": [
   {"test": "2002-SR-14_7_1_2_2-L2_2-2", "test-digest": "ff498d8fcadb1059", "shows": ["refused"], "how": "read", "reader": "sonnet"},
   {"test": "2002-SR-14_7_1_2_2-L2_2-legal", "test-digest": "e7459ab52b1c1e70", "shows": ["any-length"], "how": "read", "reader": "opus"},
-  {"test": "oo-any-length-occurs-depending", "test-digest": "296b3440b7c8ef47", "shows": ["any-length"], "how": "read", "reader": "opus"},
+  {"test": "oo-any-length-occurs-depending", "test-digest": "ef2ec63bd9cf252c", "shows": ["any-length"], "how": "read", "reader": "opus"},
   {"test": "pb165_repository_prototype_description_check", "test-digest": "066f71ad35596304", "shows": ["numeric", "other"], "how": "read", "reader": "opus"},
   {"test": "pb8202_group_and_index_by_content", "test-digest": "bab2e5bf31da6861", "shows": ["index", "other"], "how": "read", "reader": "sonnet"},
   {"test": "suite02_index_argument_by_content", "test-digest": "45c85a947a42ae92", "shows": ["index"], "how": "read", "reader": "sonnet"}]}
