@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: search-varying-an-alphanumeric-item
-      *> rules: [1985-SR-VI.6.22.3-2]
-      *> flag: {kind: syntax, at: [85]}
+      *> rules: [1985-SR-VI.6.22.3-2, SR-14.9.37.3-5,
+      *>    2014-SR-14.9.34.2-3, 2002-SR-14.8.34.2-3]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: pb211-search-varying-noninteger-control
       *> source-format: fixed
       *>---
@@ -9,6 +10,9 @@
       *> described as USAGE IS INDEX or as a numeric elementary data
       *> item without any positions to the right of the assumed decimal
       *> point."
+      *> §2023:14.9.37.3 SR5 (§2014:14.9.34.2 SR3, §2002:14.8.34.2 SR3)
+      *> asks for "a data item whose usage is index or a data item that
+      *> is an integer".
       *> V is alphanumeric: neither an index data item nor numeric.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SRVALN.

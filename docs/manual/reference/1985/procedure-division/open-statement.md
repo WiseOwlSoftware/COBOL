@@ -460,7 +460,7 @@ THREE
 ## Proven by
 
 <!-- generated:proven-by -->
-197 conformance-suite test(s) name a rule of this entry in their header:
+198 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.26@2002-OPEN-STATEMENT/open-report-file-input`
 - `conformance-suite/cases/14.8.26@2002-OPEN-STATEMENT/open-report-file-input-control`
@@ -655,6 +655,7 @@ THREE
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/pb7034_open_attribute_conflict_85`
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/report-multiple-file-reel-relative-member-85`
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/report-multiple-file-reel-relative-member-85-control`
+- `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/rw85-open-extend-of-an-optional-file-that-is-there`
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/rw85-open-output-of-an-existing-file`
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/r85-use-output-of-a-report-file-open-in-output-mode`
 - `conformance-suite/wiseowl/cases/14.9.27-OPEN-STATEMENT/pb6161_second_select_opens_an_open_file_85`

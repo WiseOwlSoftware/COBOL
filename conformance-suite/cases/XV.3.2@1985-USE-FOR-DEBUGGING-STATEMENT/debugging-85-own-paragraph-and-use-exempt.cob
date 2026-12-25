@@ -18,6 +18,9 @@
       *> that applies the rule to the USE statement, refuses the
       *> program. No error arises, so no section of the declaratives
       *> is executed, whatever the switch for debugging is.
+      *> SR5 keeps "Procedure-names defined within debugging sections"
+      *> out of the USE statement: E1-PARA is a name of the
+      *> declaratives, and of no debugging section.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DBGOWNP.
        ENVIRONMENT DIVISION.
