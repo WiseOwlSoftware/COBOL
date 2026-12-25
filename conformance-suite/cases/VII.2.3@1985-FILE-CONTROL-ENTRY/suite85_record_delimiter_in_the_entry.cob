@@ -2,7 +2,6 @@
       *> id: suite85_record_delimiter_in_the_entry
       *> rules: [1985-FMT-VII.2.3.2]
       *> accept: [85]
-      *> requires: [A.3-26]
       *> source-format: fixed
       *>---
       *> §1985:VII.2.3.2: a file control entry may have a RECORD
