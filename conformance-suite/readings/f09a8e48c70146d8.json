@@ -2,8 +2,16 @@
  "parts": [
   {"id": "two-character", "text": "two-character data item", "observable": "yes", "restricts": "yes"},
   {"id": "category", "text": "category alphanumeric", "observable": "yes", "restricts": "yes"},
-  {"id": "section", "text": "defined in the working-storage, local-storage, or linkage section", "observable": "yes", "restricts": "yes"}],
+  {"id": "section", "text": "an item defined in another section", "observable": "yes", "restricts": "yes"},
+  {"id": "working-storage", "text": "an item of the working-storage section is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "local-storage", "text": "an item of the local-storage section is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "linkage", "text": "an item of the linkage section is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-12_3_4_7_3-1", "test-digest": "e4258e601904518a", "shows": ["working-storage"], "how": "read", "reader": "opus"},
   {"test": "pb1080-file-status-in-file-section", "test-digest": "80dbcba207ba5460", "shows": ["section"], "how": "read", "reader": "opus"},
+  {"test": "pb1080-file-status-in-file-section-control", "test-digest": "13ae48bec7ffefd2", "shows": ["working-storage"], "how": "read", "reader": "opus"},
   {"test": "pb1080-file-status-three-characters", "test-digest": "9ed81ad3b22fe8b6", "shows": ["two-character"], "how": "read", "reader": "opus"},
-  {"test": "pb850-file-status-alphanumeric-edited", "test-digest": "f4549607401cc48f", "shows": ["category"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1080-file-status-three-characters-control", "test-digest": "20cc557c85323a06", "shows": ["working-storage"], "how": "read", "reader": "opus"},
+  {"test": "pb5801_file_status_level66", "test-digest": "8461341ff2015387", "shows": ["working-storage"], "how": "read", "reader": "opus"},
+  {"test": "pb850-file-status-alphanumeric-edited", "test-digest": "f4549607401cc48f", "shows": ["category"], "how": "read", "reader": "opus"},
+  {"test": "pb850-file-status-alphanumeric-edited-control", "test-digest": "b04646d6dc4aabb9", "shows": ["working-storage"], "how": "read", "reader": "opus"}]}

@@ -10,7 +10,10 @@
   {"id": "locale", "text": "LOCALE locale-name-1", "observable": "yes", "restricts": "no"},
   {"id": "names", "text": "switch-name, feature-name and device-name entries", "observable": "yes", "restricts": "no"},
   {"id": "symbolic", "text": "SYMBOLIC CHARACTERS", "observable": "yes", "restricts": "no"},
-  {"id": "order", "text": "ORDER TABLE", "observable": "yes", "restricts": "no"}],
+  {"id": "order", "text": "ORDER TABLE", "observable": "yes", "restricts": "no"},
+  {"id": "national-current", "text": "ALPHABET ... FOR NATIONAL IS LOCALE without a locale-name", "observable": "yes", "restricts": "no"},
+  {"id": "switch-forms", "text": "a switch entry with ON only, with OFF before ON, without a mnemonic-name, and with a mnemonic-name alone", "observable": "yes", "restricts": "no"},
+  {"id": "optional-words", "text": "the optional words FOR, IS, ARE, SIGN, WITH, STATUS and CHARACTERS left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_1_3-20", "test-digest": "3197e2c5ae63e127", "shows": ["screen"], "how": "read", "reader": "opus"},
   {"test": "alphabet_of_the_current_locale", "test-digest": "c03086ca5ce18f35", "shows": [], "how": "read", "reader": "opus"},

@@ -1,7 +1,9 @@
 {"rule-digest": "fa4b1f92f083efea",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "prime", "text": "a prime key of class national", "observable": "yes", "restricts": "no"},
+  {"id": "alternate", "text": "an alternate key of class national", "observable": "yes", "restricts": "no"},
+  {"id": "key-level", "text": "a national key named in a key-level clause takes the sequence of that clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "national_key_defaults_to_the_native_sequence", "test-digest": "11fec48cf348b26a", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb1074_file_collating_key_class", "test-digest": "fcf6d6435080ebb1", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "suite23_key_without_alphabet_is_native", "test-digest": "f3d555892ccd311a", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}
+  {"test": "national_key_defaults_to_the_native_sequence", "test-digest": "11fec48cf348b26a", "shows": ["prime"], "how": "read", "reader": "opus"},
+  {"test": "pb1074_file_collating_key_class", "test-digest": "fcf6d6435080ebb1", "shows": ["prime"], "how": "read", "reader": "opus"},
+  {"test": "suite23_key_without_alphabet_is_native", "test-digest": "f3d555892ccd311a", "shows": ["prime", "alternate"], "how": "read", "reader": "opus"}]}

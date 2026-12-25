@@ -1,5 +1,9 @@
 {"rule-digest": "39b978ee9710dd4c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "relative", "text": "the clause for a file that is not sequential, subject of an APPLY COMMIT clause", "observable": "yes", "restricts": "yes"},
+  {"id": "sequential", "text": "the clause for a sequential file, subject of an APPLY COMMIT clause", "observable": "yes", "restricts": "yes"},
+  {"id": "without", "text": "the file of an APPLY COMMIT clause without the clause is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "apply-commit-lock-mode", "test-digest": "3cd26c024db7d292", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-12_4_5_9_3-1", "test-digest": "ea8593fa8437bab3", "shows": ["without"], "how": "read", "reader": "opus"},
+  {"test": "apply-commit-lock-mode", "test-digest": "3cd26c024db7d292", "shows": ["relative"], "how": "read", "reader": "opus"},
+  {"test": "apply-commit-lock-mode-control", "test-digest": "0e455ce1183af026", "shows": ["without"], "how": "read", "reader": "opus"}]}

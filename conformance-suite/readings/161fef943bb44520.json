@@ -1,6 +1,8 @@
 {"rule-digest": "161fef943bb44520",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "data-name-1", "text": "the location of data-name-1 in one record holds for every record", "observable": "yes", "restricts": "no"},
+  {"id": "data-name-2", "text": "the locations of the data-name-2 items in one record hold for every record", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-12_4_5_12_4-4", "test-digest": "c25ba31ccaac6b42", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb354_start_generic_key_ok", "test-digest": "fe6e6aa5e1143a2f", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-12_4_5_12_4-4", "test-digest": "c25ba31ccaac6b42", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
+  {"test": "pb1099_record_key_source", "test-digest": "12b2b2f127f2b2ec", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb354_start_generic_key_ok", "test-digest": "fe6e6aa5e1143a2f", "shows": ["data-name-1"], "how": "read", "reader": "opus"}]}

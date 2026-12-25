@@ -1,6 +1,12 @@
 {"rule-digest": "1d7c3a7e39f9cc28",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "conforms", "text": "a factory interface that does not conform to its implemented interface is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "each", "text": "a factory interface that conforms to one implemented interface and not to another is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "g2002-factory-lacks-interface-method", "test-digest": "bce026fd888d54e1", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "l1c09-factory-implements-nonconforming-method", "test-digest": "06db0f6e5d5ad925", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "SR-11_4_3-2", "test-digest": "79163a597acc3be7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2002-factory-lacks-interface-method", "test-digest": "bce026fd888d54e1", "shows": ["conforms"], "how": "read", "reader": "opus"},
+  {"test": "g2002-factory-lacks-interface-method-control", "test-digest": "f0f50c6942e2e691", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2fac01_factory_conforms", "test-digest": "db4ff4edb0a32be3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c09-factory-implements-nonconforming-method", "test-digest": "06db0f6e5d5ad925", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c09-factory-implements-nonconforming-method-control", "test-digest": "7c9e0e89c05043ce", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5580_multiple_inheritance", "test-digest": "e78106fad21395ac", "shows": [], "how": "read", "reader": "opus"}]}

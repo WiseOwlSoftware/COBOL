@@ -1,8 +1,16 @@
 {"rule-digest": "28abd958fe79010e",
  "parts": [
-  {"id": "sequential-file", "text": "Format 3 shall be specified only for a sequential file or a report file", "observable": "yes", "restricts": "yes"},
-  {"id": "not-sort-merge", "text": "shall not be a sort-merge file description entry", "observable": "yes", "restricts": "yes"}],
+  {"id": "refused", "text": "format 3 is refused for a file that is neither a sequential file nor a report file", "observable": "yes", "restricts": "yes"},
+  {"id": "not-sort-merge", "text": "shall not be a sort-merge file description entry", "observable": "yes", "restricts": "yes"},
+  {"id": "sequential", "text": "a sequential file is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "report-file", "text": "a report file is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb773-record-delimiter-on-indexed-file", "test-digest": "b800f9f52a2f85d3", "shows": ["sequential-file"], "how": "read", "reader": "opus"},
+  {"test": "2002-FMT-13_13_1", "test-digest": "a060d6f1db3d4833", "shows": ["report-file"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-12_3_4_2-12", "test-digest": "631c0d08da4cb13d", "shows": ["sequential"], "how": "read", "reader": "opus"},
+  {"test": "SR-12_4_5_2-11", "test-digest": "572ce2196784bb95", "shows": ["sequential"], "how": "read", "reader": "opus"},
+  {"test": "pb773-record-delimiter-on-indexed-file", "test-digest": "b800f9f52a2f85d3", "shows": ["refused"], "how": "read", "reader": "opus"},
+  {"test": "pb773-record-delimiter-on-indexed-file-control", "test-digest": "701306a8be04b165", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb773-sd-file-status-clause", "test-digest": "115ef3ad0f835173", "shows": ["not-sort-merge"], "how": "read", "reader": "opus"},
-  {"test": "pb773-sd-record-delimiter-clause", "test-digest": "47c2afa1c256622a", "shows": ["not-sort-merge"], "how": "read", "reader": "opus"}]}
+  {"test": "pb773-sd-file-status-clause-control", "test-digest": "c184f3aa829acdb2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb773-sd-record-delimiter-clause", "test-digest": "47c2afa1c256622a", "shows": ["not-sort-merge"], "how": "read", "reader": "opus"},
+  {"test": "pb773-sd-record-delimiter-clause-control", "test-digest": "5797d9f018aef760", "shows": [], "how": "read", "reader": "opus"}]}

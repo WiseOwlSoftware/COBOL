@@ -1,7 +1,14 @@
 {"rule-digest": "b99bd95022a5cb8b",
  "parts": [
   {"id": "literal", "text": "Literal-3, if specified", "observable": "yes", "restricts": "yes"},
-  {"id": "name", "text": "function-prototype-name-1, if literal-3 is not specified", "observable": "yes", "restricts": "yes"}],
+  {"id": "name", "text": "function-prototype-name-1, if literal-3 is not specified", "observable": "yes", "restricts": "yes"},
+  {"id": "prototype", "text": "the name of a prototype of the compilation group", "observable": "yes", "restricts": "no"},
+  {"id": "definition", "text": "the name of a definition specified previously", "observable": "yes", "restricts": "no"},
+  {"id": "external", "text": "a name for which the external repository has information", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-12_2_7_2-10", "test-digest": "347daad04c5971fc", "shows": ["definition"], "how": "read", "reader": "opus"},
   {"test": "g2002-repository-function-names-nothing", "test-digest": "11267205afce109a", "shows": ["name"], "how": "read", "reader": "opus"},
-  {"test": "pb7833-function-literal-names-nothing", "test-digest": "a064a48299bc7c09", "shows": ["literal"], "how": "read", "reader": "opus"}]}
+  {"test": "g2002-repository-function-names-nothing-control", "test-digest": "120044e05bfaca5f", "shows": ["definition"], "how": "read", "reader": "opus"},
+  {"test": "pb7833-function-literal-names-nothing", "test-digest": "a064a48299bc7c09", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "pb7833-function-literal-names-nothing-control", "test-digest": "d36c0a3fa115068d", "shows": ["definition"], "how": "read", "reader": "opus"},
+  {"test": "udf_prototype", "test-digest": "2643c7b3624dedb9", "shows": ["prototype"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,11 @@
 {"rule-digest": "a2799bb3c40ccc19",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "neither", "text": "a parameter-name that neither a class-specifier nor an interface-specifier declares", "observable": "yes", "restricts": "yes"},
+  {"id": "class-specifier", "text": "the parameter-name in a class-specifier", "observable": "yes", "restricts": "no"},
+  {"id": "interface-specifier", "text": "the parameter-name in an interface-specifier", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-11_2_2-9-2", "test-digest": "1dbb6fc857d306c7", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-11_2_2-9", "test-digest": "cae9a776cfd741bd", "shows": ["class-specifier"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-11_2_2-9-2", "test-digest": "1dbb6fc857d306c7", "shows": ["neither"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-11_2_2-9-2-control", "test-digest": "c6cb858ad062bebb", "shows": ["class-specifier"], "how": "read", "reader": "opus"},
+  {"test": "SR-11_3_3-8", "test-digest": "6fc3eb172af87aa1", "shows": ["class-specifier"], "how": "read", "reader": "opus"},
+  {"test": "pb759_parameterized_class", "test-digest": "6dfadb2c7392b158", "shows": ["class-specifier"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,8 @@
 {"rule-digest": "26fe1f61b17258e8",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "write", "text": "a WRITE of a record whose key equals literal-1 gives no alternate path", "observable": "yes", "restricts": "no"},
+  {"id": "rewrite", "text": "a REWRITE of a record whose key equals literal-1 gives no alternate path", "observable": "yes", "restricts": "no"},
+  {"id": "not-equal", "text": "a record whose key is not equal to literal-1 keeps its path", "observable": "yes", "restricts": "no"},
+  {"id": "record-key-name", "text": "the value of record-key-name-1, the items of SOURCE together, is compared", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite23_suppress_when_literals", "test-digest": "2636428c08d254a7", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "suite23_suppress_when_literals", "test-digest": "2636428c08d254a7", "shows": ["write", "rewrite", "not-equal"], "how": "read", "reader": "opus"}]}

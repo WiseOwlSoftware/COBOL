@@ -6,7 +6,9 @@
   {"id": "alphanumeric-length", "text": "b 3) two characters with THROUGH or ALSO", "observable": "yes", "restricts": "yes"},
   {"id": "national-numeric", "text": "c 1) FOR NATIONAL: a signed, noninteger or out-of-range ordinal", "observable": "yes", "restricts": "yes"},
   {"id": "national-literal", "text": "c 2) an alphanumeric literal", "observable": "yes", "restricts": "yes"},
-  {"id": "national-length", "text": "c 3) two characters with THROUGH or ALSO", "observable": "yes", "restricts": "yes"}],
+  {"id": "national-length", "text": "c 3) two characters with THROUGH or ALSO", "observable": "yes", "restricts": "yes"},
+  {"id": "alphanumeric-upper", "text": "b 1) an ordinal above the number of characters of the native alphanumeric set", "observable": "yes", "restricts": "yes"},
+  {"id": "national-upper", "text": "c 1) an ordinal above the number of characters of the native national set", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "alphabet-literals-control", "test-digest": "f32af14279afba4e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "alphabet-national-literal", "test-digest": "4cfa3663884745a0", "shows": ["alphanumeric-literal"], "how": "read", "reader": "opus"},

@@ -1,6 +1,7 @@
 {"rule-digest": "3c09811b2cd43bd1",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "implied", "text": "no clause names $: the clause CURRENCY SIGN \"$\" PICTURE SYMBOL \"$\" is implied", "observable": "yes", "restricts": "no"},
+  {"id": "dollar-named", "text": "a clause names $ as the symbol: no clause is implied", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb60_currency_sign_bare_implied_dollar", "test-digest": "d56ffec842c28d4a", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb60_currency_sign_set", "test-digest": "f78c72afebb24e77", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb60_currency_sign_bare_implied_dollar", "test-digest": "d56ffec842c28d4a", "shows": ["implied"], "how": "read", "reader": "opus"},
+  {"test": "pb60_currency_sign_set", "test-digest": "f78c72afebb24e77", "shows": ["implied"], "how": "read", "reader": "opus"}]}

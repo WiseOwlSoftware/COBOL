@@ -3,7 +3,8 @@
   {"id": "string", "text": "literal-7 is the currency string of any length, literal-8 the symbol", "observable": "yes", "restricts": "no"},
   {"id": "nonspace", "text": "a) at least one non-space character", "observable": "yes", "restricts": "yes"},
   {"id": "digits", "text": "b) no digit", "observable": "yes", "restricts": "yes"},
-  {"id": "characters", "text": "b) none of + - , . *", "observable": "yes", "restricts": "yes"}],
+  {"id": "characters", "text": "b) none of + - , . *", "observable": "yes", "restricts": "yes"},
+  {"id": "digits-ends", "text": "b) the ends of the range, 0 and 9", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb1920-currency-string-refused-symbol-stands", "test-digest": "39c0a6356c618eda", "shows": ["digits"], "how": "read", "reader": "opus"},
   {"test": "pb1920-currency-string-refused-symbol-stands-control", "test-digest": "b1555158ccc2e70f", "shows": ["string"], "how": "read", "reader": "opus"},

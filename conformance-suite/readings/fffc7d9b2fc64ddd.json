@@ -2,8 +2,16 @@
  "parts": [
   {"id": "type", "text": "Literal-1 shall be an alphanumeric literal, a national literal, or a figurative constant", "observable": "yes", "restricts": "yes"},
   {"id": "same-category", "text": "shall be of the same category as data-name-1 or data-name-2", "observable": "yes", "restricts": "yes"},
-  {"id": "all-literal", "text": "If ALL literal is specified, the literal shall be one character long", "observable": "yes", "restricts": "yes"}],
+  {"id": "all-literal", "text": "If ALL literal is specified, the literal shall be one character long", "observable": "yes", "restricts": "yes"},
+  {"id": "alphanumeric", "text": "an alphanumeric literal is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "a national literal is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "figurative", "text": "a figurative constant is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "data-name-2", "text": "a literal of the category of the data-name-2 items is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2023-suppress-when-all-two-characters", "test-digest": "affb352ef23fa56f", "shows": ["all-literal"], "how": "read", "reader": "opus"},
+  {"test": "g2023-suppress-when-all-two-characters-control", "test-digest": "4b2730e802f7b28a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2023-suppress-when-other-category", "test-digest": "b12995e79544074d", "shows": ["same-category"], "how": "read", "reader": "opus"},
-  {"test": "pb1072-suppress-when-numeric", "test-digest": "3ebe593e18cb9911", "shows": ["type"], "how": "read", "reader": "opus"}]}
+  {"test": "g2023-suppress-when-other-category-control", "test-digest": "a8a6e6708638beeb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1072-suppress-when-numeric", "test-digest": "3ebe593e18cb9911", "shows": ["type"], "how": "read", "reader": "opus"},
+  {"test": "pb1072-suppress-when-numeric-control", "test-digest": "a3090d0c920f92ff", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite23_suppress_when_literals", "test-digest": "2636428c08d254a7", "shows": ["alphanumeric", "national", "figurative"], "how": "read", "reader": "opus"}]}

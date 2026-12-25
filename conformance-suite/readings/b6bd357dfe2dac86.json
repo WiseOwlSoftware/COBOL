@@ -1,5 +1,16 @@
 {"rule-digest": "b6bd357dfe2dac86",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "factory", "text": "a second SELECT clause of the file-name in the same factory", "observable": "yes", "restricts": "yes"},
+  {"id": "function", "text": "a second SELECT clause of the file-name in the same function", "observable": "yes", "restricts": "yes"},
+  {"id": "object", "text": "a second SELECT clause of the file-name in the same object", "observable": "yes", "restricts": "yes"},
+  {"id": "program", "text": "a second SELECT clause of the file-name in the same program", "observable": "yes", "restricts": "yes"},
+  {"id": "other-element", "text": "the same file-name in the SELECT clauses of two source elements is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-SR-12_4_4_2-2", "test-digest": "61cbfb470c65b0e9", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-12_4_4_2-2", "test-digest": "61cbfb470c65b0e9", "shows": ["factory"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_4_4_2-2-control", "test-digest": "a262a53080945940", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-12_4_5_2-2", "test-digest": "38601f72a5eedf81", "shows": ["other-element"], "how": "read", "reader": "opus"},
+  {"test": "pb7031_same_clause_forms_85", "test-digest": "c51fc86e55b0d0d8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_access_and_keys_85", "test-digest": "9e188b1ce8175edb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_access_modes_85", "test-digest": "ae5024236fdc4682", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb773_legal_file_control_entries_85", "test-digest": "8739cbb7688a5216", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w73b_pb1077_select_scope_per_program", "test-digest": "a5a5e3a5e6ce95c6", "shows": ["other-element"], "how": "read", "reader": "opus"}]}

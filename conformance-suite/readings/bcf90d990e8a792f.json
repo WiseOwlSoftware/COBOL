@@ -1,11 +1,13 @@
 {"rule-digest": "bcf90d990e8a792f",
  "parts": [
   {"id": "symbolic-alphabet", "text": "a symbolic-character as literal-1, -2, -3", "observable": "yes", "restricts": "yes"},
-  {"id": "symbolic-class", "text": "as literal-5, -6", "observable": "yes", "restricts": "yes"},
+  {"id": "symbolic-class", "text": "a symbolic-character as literal-5", "observable": "yes", "restricts": "yes"},
+  {"id": "symbolic-class-through", "text": "a symbolic-character as literal-6", "observable": "yes", "restricts": "yes"},
   {"id": "symbolic-locale", "text": "as literal-4", "observable": "yes", "restricts": "yes"},
   {"id": "symbolic-order", "text": "as literal-9", "observable": "yes", "restricts": "yes"},
   {"id": "zero-alphabet", "text": "a zero-length literal-1, -2, -3", "observable": "yes", "restricts": "yes"},
-  {"id": "zero-class", "text": "literal-5, -6", "observable": "yes", "restricts": "yes"},
+  {"id": "zero-class", "text": "a zero-length literal-5", "observable": "yes", "restricts": "yes"},
+  {"id": "zero-class-through", "text": "a zero-length literal-6", "observable": "yes", "restricts": "yes"},
   {"id": "zero-locale", "text": "literal-4", "observable": "yes", "restricts": "yes"},
   {"id": "zero-order", "text": "literal-9", "observable": "yes", "restricts": "yes"}],
  "pairs": [

@@ -9,7 +9,12 @@
   {"id": "program", "text": "PROGRAM, AS", "observable": "yes", "restricts": "no"},
   {"id": "property", "text": "PROPERTY, AS", "observable": "yes", "restricts": "no"},
   {"id": "function", "text": "FUNCTION function-prototype-name, AS", "observable": "yes", "restricts": "no"},
-  {"id": "refused", "text": "no second period, INTRINSIC required, ALL or a list", "observable": "yes", "restricts": "yes"}],
+  {"id": "refused", "text": "no second period, INTRINSIC required, ALL or a list", "observable": "yes", "restricts": "yes"},
+  {"id": "actual-interface", "text": "USING interface-name", "observable": "yes", "restricts": "no"},
+  {"id": "program-bare", "text": "PROGRAM without AS", "observable": "yes", "restricts": "no"},
+  {"id": "property-bare", "text": "PROPERTY without AS", "observable": "yes", "restricts": "no"},
+  {"id": "function-bare", "text": "FUNCTION function-prototype-name without AS", "observable": "yes", "restricts": "no"},
+  {"id": "none", "text": "the paragraph header without a specifier", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_4_3-18", "test-digest": "6f46a132fae7a8cb", "shows": ["program"], "how": "read", "reader": "opus"},
   {"test": "as_phrase_of_each_specifier", "test-digest": "643036b17044c01a", "shows": ["class", "interface", "list", "property", "function"], "how": "read", "reader": "opus"},

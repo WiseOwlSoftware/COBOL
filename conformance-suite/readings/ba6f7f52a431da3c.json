@@ -1,9 +1,20 @@
 {"rule-digest": "ba6f7f52a431da3c",
  "parts": [
-  {"id": "category", "text": "data item of category alphanumeric or national", "observable": "yes", "restricts": "yes"},
-  {"id": "within-record", "text": "within a record description entry associated with the file-name", "observable": "yes", "restricts": "yes"},
-  {"id": "same-category", "text": "All occurrences of data-name-2 shall be of the same category", "observable": "yes", "restricts": "yes"}],
+  {"id": "category-1", "text": "data-name-1 of another category", "observable": "yes", "restricts": "yes"},
+  {"id": "category-2", "text": "data-name-2 of another category", "observable": "yes", "restricts": "yes"},
+  {"id": "outside-1", "text": "data-name-1 outside the record description entries of the file", "observable": "yes", "restricts": "yes"},
+  {"id": "outside-2", "text": "data-name-2 outside the record description entries of the file", "observable": "yes", "restricts": "yes"},
+  {"id": "same-category", "text": "All occurrences of data-name-2 shall be of the same category", "observable": "yes", "restricts": "yes"},
+  {"id": "alphanumeric", "text": "a key of category alphanumeric is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "a key of category national is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb699-alternate-key-outside-record", "test-digest": "24429a0a2686ffce", "shows": ["within-record"], "how": "read", "reader": "opus"},
+  {"test": "SR-12_4_5_6_3-2", "test-digest": "8133461b583e3529", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb5602-indexed-keys-subscripted-2002", "test-digest": "b945389cad88e96d", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb5871-keys-status-alphabetic-2002", "test-digest": "fd1fefcf3541d092", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb6123-keys-status-alphabetic-abnormal-2002", "test-digest": "64d7c7e76390a173", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb699-alternate-key-outside-record", "test-digest": "24429a0a2686ffce", "shows": ["outside-1"], "how": "read", "reader": "opus"},
+  {"test": "pb699-alternate-key-outside-record-control", "test-digest": "ca199986d4eab7f1", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "pb743-alternate-key-mixed-categories", "test-digest": "b28d60ae6af719eb", "shows": ["same-category"], "how": "read", "reader": "opus"},
-  {"test": "pb743-alternate-key-numeric", "test-digest": "05779019eac9771a", "shows": ["category"], "how": "read", "reader": "opus"}]}
+  {"test": "pb743-alternate-key-mixed-categories-control", "test-digest": "fdaa6f58a7d9a324", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb743-alternate-key-numeric", "test-digest": "05779019eac9771a", "shows": ["category-1"], "how": "read", "reader": "opus"},
+  {"test": "pb743-alternate-key-numeric-control", "test-digest": "c17159ab44523b0c", "shows": ["alphanumeric"], "how": "read", "reader": "opus"}]}
