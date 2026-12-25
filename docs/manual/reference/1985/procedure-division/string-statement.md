@@ -192,7 +192,7 @@ ABCD
 ## Proven by
 
 <!-- generated:proven-by -->
-36 conformance-suite test(s) name a rule of this entry in their header:
+38 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.39@2002-STRING-STATEMENT/g2str02-usage-packed`
 - `conformance-suite/cases/14.8.39@2002-STRING-STATEMENT/g2str02-usage-packed-control`
@@ -200,6 +200,8 @@ ABCD
 - `conformance-suite/cases/14.9.39@2014-STRING-statement/2014-SR-14_9_39_2-5-2-control`
 - `conformance-suite/cases/14.9.43-STRING/da7-string-into-binary`
 - `conformance-suite/cases/14.9.43-STRING/da7-string-into-binary-control`
+- `conformance-suite/cases/14.9.43-STRING/pb1029-string-all-literal`
+- `conformance-suite/cases/14.9.43-STRING/pb1029-string-all-literal-control`
 - `conformance-suite/cases/14.9.43-STRING/pb1182-string-non-integer-sender`
 - `conformance-suite/cases/14.9.43-STRING/pb1182-string-non-integer-sender-control`
 - `conformance-suite/cases/14.9.43-STRING/pb5607-string-pointer-too-small`
@@ -212,6 +214,8 @@ ABCD
 - `conformance-suite/cases/14.9.43-STRING/pb88-string-into-refmod-control`
 - `conformance-suite/cases/14.9.43-STRING/pb88-string-pointer-not-integer`
 - `conformance-suite/cases/14.9.43-STRING/pb88-string-pointer-not-integer-control`
+- `conformance-suite/cases/14.9.43-STRING/string-delimiter-all-literal`
+- `conformance-suite/cases/14.9.43-STRING/string-delimiter-all-literal-control`
 - `conformance-suite/cases/14.9.43-STRING/string-pointer-with-p-symbol`
 - `conformance-suite/cases/14.9.43-STRING/string-pointer-with-p-symbol-control`
 - `conformance-suite/cases/14.9.43-STRING/string-sender-with-p-symbol`
@@ -228,6 +232,4 @@ ABCD
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/pb7030_string_forms_85`
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/r85-string-into-justified`
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/r85-string-of-a-not-integer-item`
-- `conformance-suite/cases/_unassigned/pb1029-string-all-literal`
-- `conformance-suite/cases/_unassigned/pb1029-string-all-literal-control`
 <!-- /generated:proven-by -->

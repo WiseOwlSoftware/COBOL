@@ -275,13 +275,15 @@ RED NOT FOUND FROM 4
 ## Proven by
 
 <!-- generated:proven-by -->
-53 conformance-suite test(s) name a rule of this entry in their header:
+59 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.34-RETURN/pb351_delimited_conditional_operand`
 - `conformance-suite/cases/14.9.37-SEARCH/pb211-search-varying-noninteger`
 - `conformance-suite/cases/14.9.37-SEARCH/pb211-search-varying-noninteger-control`
 - `conformance-suite/cases/14.9.37-SEARCH/pb211-search-varying-self-subscript`
 - `conformance-suite/cases/14.9.37-SEARCH/pb211-search-varying-self-subscript-control`
+- `conformance-suite/cases/14.9.37-SEARCH/pb443-search-all-condition-name-skips-preceding-key`
+- `conformance-suite/cases/14.9.37-SEARCH/pb443-search-all-condition-name-skips-preceding-key-control`
 - `conformance-suite/cases/14.9.37-SEARCH/pb443-search-identifier-1-no-indexed-phrase`
 - `conformance-suite/cases/14.9.37-SEARCH/pb443-search-identifier-1-no-indexed-phrase-control`
 - `conformance-suite/cases/14.9.37-SEARCH/pb443-search-identifier-1-reference-modified`
@@ -301,12 +303,16 @@ RED NOT FOUND FROM 4
 - `conformance-suite/cases/14.9.37-SEARCH/pb445-search-all-sending-is-key-control`
 - `conformance-suite/cases/14.9.37-SEARCH/pb445-search-all-sending-uses-index`
 - `conformance-suite/cases/14.9.37-SEARCH/pb445-search-all-sending-uses-index-control`
+- `conformance-suite/cases/14.9.37-SEARCH/pb445-search-all-skips-preceding-key`
+- `conformance-suite/cases/14.9.37-SEARCH/pb445-search-all-skips-preceding-key-control`
 - `conformance-suite/cases/14.9.37-SEARCH/pb445-search-all-when-literal-subscript`
 - `conformance-suite/cases/14.9.37-SEARCH/pb445-search-all-when-literal-subscript-control`
 - `conformance-suite/cases/14.9.37-SEARCH/pb445-search-all-when-not-a-key`
 - `conformance-suite/cases/14.9.37-SEARCH/pb445-search-all-when-not-a-key-control`
 - `conformance-suite/cases/14.9.37-SEARCH/pb6096-search-all-no-when`
 - `conformance-suite/cases/14.9.37-SEARCH/pb6096-search-no-when`
+- `conformance-suite/cases/14.9.37-SEARCH/search-all-key-second-index`
+- `conformance-suite/cases/14.9.37-SEARCH/search-all-key-second-index-control`
 - `conformance-suite/cases/VI.6.22@1985-SEARCH-STATEMENT/1985-GR-VI_6_22_4-1`
 - `conformance-suite/cases/VI.6.22@1985-SEARCH-STATEMENT/1985-GR-VI_6_22_4-10`
 - `conformance-suite/cases/VI.6.22@1985-SEARCH-STATEMENT/1985-GR-VI_6_22_4-2`
