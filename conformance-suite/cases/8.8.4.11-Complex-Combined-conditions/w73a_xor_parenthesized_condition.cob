@@ -11,7 +11,8 @@
       *>  (8.9), so the '(' can open no subscript. A = 1, B = 2, C = 3.
       *>  Derived: X1 (A = 1) XOR (B = 9) = T XOR F = T; X2 (A = 1)
       *>  EXCLUSIVE-OR (B = 9 OR C = 3) = T XOR T = F; X3 (A = 9) XOR (B
-      *>  = 2) = F XOR T = T.
+      *>  = 2) = F XOR T = T. X4 and X5 write X1 and X3 with the other
+      *>  word: T each, so EXCLUSIVE-OR is not always false.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W73AXOR.
        DATA DIVISION.
@@ -26,4 +27,8 @@
               DISPLAY "X2 T" ELSE DISPLAY "X2 F" END-IF.
            IF (A = 9) XOR (B = 2)
               DISPLAY "X3 T" ELSE DISPLAY "X3 F" END-IF.
+           IF A = 1 EXCLUSIVE-OR (B = 9)
+              DISPLAY "X4 T" ELSE DISPLAY "X4 F" END-IF.
+           IF (A = 9) EXCLUSIVE-OR B = 2
+              DISPLAY "X5 T" ELSE DISPLAY "X5 F" END-IF.
            STOP RUN.
