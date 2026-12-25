@@ -182,7 +182,7 @@ FIRSTSECOND
 ## Proven by
 
 <!-- generated:proven-by -->
-109 conformance-suite test(s) name a rule of this entry in their header:
+110 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.33-Level-number/pb1246-level-number-three-digits`
 - `conformance-suite/cases/13.18.33-Level-number/pb1246_level_number_two_digits`
@@ -194,6 +194,7 @@ FIRSTSECOND
 - `conformance-suite/cases/6.3.5-Continuation-of-lines/pb7946_special_character_word_broken`
 - `conformance-suite/cases/6.3.5-Continuation-of-lines/pb8148-hyphen-line-in-literal`
 - `conformance-suite/cases/6.3.5-Continuation-of-lines/pb8148_hyphen_line_between_words`
+- `conformance-suite/cases/IV.4.2.2.2.1@1985-Nonnumeric-Literals/nonnumeric-literal-of-160-with-doubled-quotation-marks-85`
 - `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/1985-SR-IV_7_2_3-p1`
 - `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/1985-SR-IV_7_2_5-p1`
 - `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/continued-literal-and-word-at-any-margin-r-85`

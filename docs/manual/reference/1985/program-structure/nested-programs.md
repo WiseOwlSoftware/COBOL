@@ -176,7 +176,7 @@ COUNTER CALL 1
 ## Proven by
 
 <!-- generated:proven-by -->
-35 conformance-suite test(s) name a rule of this entry in their header:
+36 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/10.7-End-markers/pb988-end-program-missing-container`
 - `conformance-suite/cases/10.7-End-markers/pb988-end-program-missing-container-control`
@@ -189,6 +189,7 @@ COUNTER CALL 1
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-level-number-indentation-85`
 - `conformance-suite/cases/VI.2.3@1985-STRUCTURE/1985-FMT-VI_2_3_1`
 - `conformance-suite/cases/VI.2@1985-A-COBOL-SOURCE-PROGRAM/1985-GR-VI_2_2-p2`
+- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_3_1-p1-division-85`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb7033_scope_of_names_85`
 - `conformance-suite/cases/X.2.3@1985-STRUCTURE/1985-FMT-X_2_3_1`
 - `conformance-suite/cases/X.2.3@1985-STRUCTURE/1985-GR-X_2_3_3-1`
