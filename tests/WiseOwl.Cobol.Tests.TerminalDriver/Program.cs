@@ -16,8 +16,8 @@ namespace WiseOwl.Cobol.Tests.TerminalDriver;
 /// (<c>draw</c>), reads a field's keys (<c>accept</c>, and <c>interrupt</c> with the cursor hidden), reads a line as a device
 /// ACCEPT does while the terminal is in screen mode (<c>line</c>), writes more lines than the terminal has as a device
 /// DISPLAY does (<c>log</c>), or reads a field's keys only after three of them have been typed, while its screen is shown
-/// (<c>ahead</c>) or before the terminal is in screen mode (<c>early</c>), each with the milliseconds it waits for them at
-/// most.
+/// (<c>ahead</c>) or before the terminal is in screen mode (<c>early</c>, which says <c>WAITING FOR KEYS</c> first), each
+/// with the milliseconds it waits for them at most.
 /// </summary>
 internal static class Program
 {
@@ -27,7 +27,11 @@ internal static class Program
         // interrupt back, as a program started from a shell has it.
         if (OperatingSystem.IsWindows()) SetConsoleCtrlHandler(0, false);
         StandardStreams.EnsureUtf8();
-        if (args[0] == "early" && !KeysArrive(3, int.Parse(args[1], CultureInfo.InvariantCulture))) return 65;
+        if (args[0] == "early")
+        {
+            Console.Out.WriteLine("WAITING FOR KEYS");
+            if (!KeysArrive(3, int.Parse(args[1], CultureInfo.InvariantCulture))) return 65;
+        }
         var terminal = new ConsoleTerminal();
         var screen = new VirtualScreen(terminal.Size);
         terminal.EnterScreenMode(screen);
