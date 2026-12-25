@@ -14,7 +14,9 @@
   {"id": "default-without-clause", "text": "a) a default value without a DEFAULT clause", "observable": "yes", "restricts": "no"},
   {"id": "content-order", "text": "c) content validation of the subordinate item before that of its group", "observable": "yes", "restricts": "no"},
   {"id": "relation-order", "text": "d) relation validation of the subordinate item before that of its group, and several INVALID clauses joined by OR", "observable": "yes", "restricts": "no"},
-  {"id": "group-invalid", "text": "e) a group is invalid by a subordinate item or by its own indicator; the status items are updated in the order of their entries", "observable": "yes", "restricts": "no"}],
+  {"id": "group-invalid", "text": "e) a group is invalid by a subordinate item or by its own indicator; the status items are updated in the order of their entries", "observable": "yes", "restricts": "no"},
+  {"id": "group-format", "text": "e) a group is invalid on format by a subordinate item", "observable": "yes", "restricts": "no"},
+  {"id": "group-content", "text": "e) a group is invalid on content by a subordinate item", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_11_3-1", "test-digest": "34db0b1ac7bb8644", "shows": ["content-class", "status"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_16_3-3-2", "test-digest": "53919a95da00dd2c", "shows": ["distribution", "default-without-clause"], "how": "read", "reader": "opus"},

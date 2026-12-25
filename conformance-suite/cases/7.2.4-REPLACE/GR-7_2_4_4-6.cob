@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-7_2_4_4-6
-      *> rules: [GR-7.2.4.4-6]
-      *> accept: {from: 2023}
+      *> rules: [GR-7.2.4.4-6, 2002-GR-7.1.3.3-6, 2014-GR-7.2.3.3-6]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:7.2.4.4 GR6 (REPLACE statement). An output test: the

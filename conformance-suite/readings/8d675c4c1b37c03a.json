@@ -1,5 +1,7 @@
 {"rule-digest": "8d675c4c1b37c03a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "first", "text": "format 2: the first of several index-names is used", "observable": "yes", "restricts": "no"},
+  {"id": "only", "text": "format 2: the only index-name is used", "observable": "yes", "restricts": "no"},
+  {"id": "others", "text": "any other index-names remain unchanged", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "w85_l1_search_all_index_and_others", "test-digest": "01445f398da1fd7b", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "w85_l1_search_all_index_and_others", "test-digest": "01445f398da1fd7b", "shows": ["first", "others"], "how": "read", "reader": "opus"}]}

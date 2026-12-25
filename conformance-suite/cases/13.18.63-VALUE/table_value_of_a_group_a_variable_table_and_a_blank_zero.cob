@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: table_value_of_a_group_a_variable_table_and_a_blank_zero
 *> rules: [GR-13.18.63.4-11, SR-13.18.63.3-8, GR-13.18.63.4-6,
-*>    2002-GR-13.16.61.3-6, 2002-GR-13.16.61.3-8, 2014-GR-13.18.63.3-8]
+*>    2002-GR-13.16.61.3-6, 2002-GR-13.16.61.3-8, 2014-GR-13.18.63.3-8,
+*>    2014-GR-13.18.63.3-6]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

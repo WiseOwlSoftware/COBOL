@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: generate_inactive_both_operands
-*> rules: [GR-14.9.16.4-7, GR-14.6.13.1.6-T13.121]
+*> rules: [GR-14.9.16.4-7, GR-14.6.13.1.6-T13.121, DOC-A.4.11-25]
 *> accept: {from: 2023}
 *> requires: [A.1-159, A.3-46, A.4.11, A.4.12]
 *> source-format: free

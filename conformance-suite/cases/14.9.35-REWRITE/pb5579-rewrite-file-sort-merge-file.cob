@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb5579-rewrite-file-sort-merge-file
       *> rules: [SR-14.9.35.3-11, 2002-SR-14.8.33.2-11, SR-13.4.6.3-3,
-      *>    SR-9.1.19-p2, 2014-SR-13.4.5.2-3, 2014-SR-14.9.33.2-10]
+      *>    SR-9.1.19-p2, 2014-SR-13.4.5.2-3, 2014-SR-14.9.33.2-10,
+      *>    2002-SR-13.3.5.2-3]
       *> requires: [A.3-35, A.4.13]
       *> source-format: fixed
       *> flag: {kind: syntax, at: {from: 2002}}

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2-local-storage-placement
-      *> rules: [2002-SR-13.5.2-1, 2014-SR-13.6.2-1, SR-13.6.3-1]
+      *> rules: [2002-SR-13.5.2-1, 2014-SR-13.6.2-1, SR-13.6.3-1,
+      *>    2002-GR-13.5.3-1, 2014-GR-13.6.3-1, GR-13.6.4-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

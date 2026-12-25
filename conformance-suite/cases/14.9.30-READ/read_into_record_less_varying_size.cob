@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: read_into_record_less_varying_size
       *> rules: [2002-GR-14.8.29.3-5, 2014-GR-14.9.29.3-6,
-      *>    GR-14.9.30.4-6]
+      *>    GR-14.9.30.4-6, 2002-SR-13.16.41.2-1, 2014-SR-13.18.43.2-1,
+      *>    SR-13.18.43.3-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

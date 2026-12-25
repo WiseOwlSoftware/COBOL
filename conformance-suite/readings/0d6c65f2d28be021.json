@@ -2,7 +2,8 @@
  "parts": [
   {"id": "identifier", "text": "an argument that is a single identifier is regarded as an identifier: it is passed by reference and the activated element changes it", "observable": "yes", "restricts": "no"},
   {"id": "literal", "text": "an argument that is a single literal is regarded as a literal, alphanumeric, or numeric opposite a numeric formal parameter", "observable": "yes", "restricts": "no"},
-  {"id": "numeric-literal", "text": "An argument that consists merely of a single identifier or literal is regarded as an identifier or literal rather than an arithmetic or boolean expression (numeric literal)", "observable": "yes", "restricts": "no"}],
+  {"id": "numeric-literal", "text": "An argument that consists merely of a single identifier or literal is regarded as an identifier or literal rather than an arithmetic or boolean expression (numeric literal)", "observable": "yes", "restricts": "no"},
+  {"id": "boolean-identifier", "text": "an argument that is a single boolean identifier is regarded as an identifier, not as a boolean expression", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_22_3-4", "test-digest": "9127d40c5cd510a7", "shows": ["identifier"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_4_3-8", "test-digest": "1644166fd78d9b53", "shows": [], "how": "read", "reader": "opus"},
@@ -15,4 +16,5 @@
   {"test": "pb46_call_format2_as_nested", "test-digest": "65c0ab50034ddbf7", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "pb46_invoke_by_content_expression", "test-digest": "f139702202785507", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "pb5129_call_by_content_function_identifier", "test-digest": "c90745cc92cb9435", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb613_gr8_one_reduction", "test-digest": "b435b19611995a81", "shows": ["identifier", "literal"], "how": "read", "reader": "opus", "places": 2}]}
+  {"test": "pb613_gr8_one_reduction", "test-digest": "b435b19611995a81", "shows": ["identifier", "literal"], "how": "read", "reader": "opus", "places": 2},
+  {"test": "w61b_pb1166_picture_identity", "test-digest": "0fae72ec2dc1b053", "shows": ["identifier", "boolean-identifier"], "how": "read", "reader": "opus"}]}

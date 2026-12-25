@@ -32,6 +32,33 @@ public sealed class ScreenDumpTests
             ScreenDump.Render(screen, 7));
     }
 
+    /// <summary>The heading says the audio tones since the dump before (the BELL clause "sounds once" however many entries
+    /// write it, §2023:13.18.6.3 GR1, and each key the editor refuses sounds one) and the default colors BLANK SCREEN gave the
+    /// screen (§2023:13.18.7.3 GR3 and GR4), each only when set.</summary>
+    [Fact]
+    public void TheHeading_SaysTheBellsAndTheDefaultColors_WhenThereAreAny()
+    {
+        var screen = new VirtualScreen(new TerminalSize(1, 3));
+        Assert.Equal("=== screen 2: 1 lines, 3 columns, cursor 1,1 shown, bell 3 ===\n\n", ScreenDump.Render(screen, 2, bells: 3));
+
+        screen.BlankScreen(foreground: 6, background: -1);
+        Assert.Equal(
+            "=== screen 3: 1 lines, 3 columns, cursor 1,1 shown, default foreground 6 ===\n\n1,1-3: foreground 6\n",
+            ScreenDump.Render(screen, 3));
+
+        screen.BlankScreen(foreground: -1, background: 1);
+        Assert.Equal(
+            "=== screen 4: 1 lines, 3 columns, cursor 1,1 shown, bell 1, default foreground 6 background 1 ===\n\n"
+            + "1,1-3: foreground 6 background 1\n",
+            ScreenDump.Render(screen, 4, bells: 1));
+
+        var background = new VirtualScreen(new TerminalSize(1, 3));
+        background.BlankScreen(foreground: -1, background: 0);
+        Assert.Equal(
+            "=== screen 1: 1 lines, 3 columns, cursor 1,1 shown, default background 0 ===\n\n1,1-3: background 0\n",
+            ScreenDump.Render(background, 1));
+    }
+
     [Fact]
     public void ARunEndsAtTheEndOfItsLine_AndAHiddenCursorIsSaid()
     {

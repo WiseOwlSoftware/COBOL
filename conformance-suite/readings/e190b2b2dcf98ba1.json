@@ -5,7 +5,8 @@
   {"id": "numeric", "text": "the same for one of usage national and category numeric", "observable": "yes", "restricts": "no"},
   {"id": "numeric-edited", "text": "the same for category numeric-edited", "observable": "yes", "restricts": "no"},
   {"id": "boolean", "text": "the same for category boolean", "observable": "yes", "restricts": "no"},
-  {"id": "select-when", "text": "the same as chosen by SELECT WHEN", "observable": "yes", "restricts": "no"}],
+  {"id": "select-when", "text": "the same as chosen by SELECT WHEN", "observable": "yes", "restricts": "no"},
+  {"id": "variable", "text": "a sort file with variable-length records: a shorter record is not filled", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_36_3-6", "test-digest": "784d4c9d69dd9b72", "shows": ["alphanumeric", "national"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_36_3-6-2", "test-digest": "d5791607acebcedb", "shows": ["alphanumeric", "select-when"], "how": "read", "reader": "opus"},

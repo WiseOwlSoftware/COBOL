@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb355_start_length_past_operand
       *> rules: [GR-14.9.41.4-13, GR-14.9.41.4-17, 2014-GR-14.9.37.3-13,
-      *>    2014-GR-14.9.37.3-17, 2014-GR-14.9.37.3-14]
+      *>    2014-GR-14.9.37.3-17, 2014-GR-14.9.37.3-14, GR-14.9.41.4-14]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
