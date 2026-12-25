@@ -244,7 +244,7 @@ its page footing and starts a new page with its page heading. TERMINATE prints t
 ## Proven by
 
 <!-- generated:proven-by -->
-32 conformance-suite test(s) name a rule of this entry in their header:
+40 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-clause-heading-region-legal`
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-clause-paged-legal`
@@ -264,6 +264,12 @@ its page footing and starts a new page with its page heading. TERMINATE prints t
 - `conformance-suite/cases/13.18.39-PAGE/c13r-page-heading-zero-flagged`
 - `conformance-suite/cases/13.18.39-PAGE/c13r-page-last-detail-before-first-detail-flagged`
 - `conformance-suite/cases/13.18.39-PAGE/c13r-page-no-integer-flagged`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/1985-GR-XIII_3_10_8-3`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-page-heading-on-first-detail`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-footing-after-the-footing-line-ok`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-footing-on-the-footing-line`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-heading-before-first-detail-ok`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-heading-on-first-detail`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/1985-FMT-XIII_3_8_2`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/1985-GR-XIII_3_8_4-1`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/1985-SR-XIII_3_8_3-2`
@@ -275,6 +281,8 @@ its page footing and starts a new page with its page heading. TERMINATE prints t
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/pb5981_report_heading_lower_limit_first_detail_85`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/pb7034_page_clause_forms_and_single_page_85`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/r85_report_without_page_clause_is_one_page`
+- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/rw85-first-detail-omitted-after-heading`
+- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/rw85-page-footing-on-the-footing-line`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/w85_l1c20_page_clause_defaults`
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb7034_report_group_clause_forms_85`
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb7034_report_group_line_sum_forms_85`

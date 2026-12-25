@@ -98,10 +98,12 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-4 conformance-suite test(s) name a rule of this entry in their header:
+6 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/A.2.42@1985-SUM-FUNCTION/1989-RV-A_2_42_4-3`
 - `conformance-suite/cases/A.2.42@1985-SUM-FUNCTION/g85_bf05_09`
 - `conformance-suite/cases/A.2.42@1985-SUM-FUNCTION/g85_bf40_08`
 - `conformance-suite/cases/A.2.42@1985-SUM-FUNCTION/g85_f33_08`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-argument-classes-ok`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-sum-of-an-alphanumeric-item`
 <!-- /generated:proven-by -->

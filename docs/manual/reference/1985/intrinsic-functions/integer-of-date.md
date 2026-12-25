@@ -103,9 +103,11 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-3 conformance-suite test(s) name a rule of this entry in their header:
+5 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/A.2.16@1985-INTEGER-OF-DATE-FUNCTION/1989-GR-A_2_16_1-p1`
 - `conformance-suite/cases/A.2.16@1985-INTEGER-OF-DATE-FUNCTION/1989-RV-A_2_16_4-1`
 - `conformance-suite/cases/A.2.16@1985-INTEGER-OF-DATE-FUNCTION/pb5130_integer_date_year_10000_85`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-arguments-ok`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-of-date-argument-with-a-fraction`
 <!-- /generated:proven-by -->

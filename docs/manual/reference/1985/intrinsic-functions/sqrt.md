@@ -99,8 +99,9 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-4 conformance-suite test(s) name a rule of this entry in their header:
+5 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/8.4.3.2-Function-identifier/sqrt-alphanumeric-argument`
 - `conformance-suite/cases/A.2.14@1985-FACTORIAL-FUNCTION/pb6019_argument_breach_85`
 - `conformance-suite/cases/A.2.40@1985-SQRT-FUNCTION/1989-RV-A_2_40_1-p1`
 - `conformance-suite/cases/A.2.40@1985-SQRT-FUNCTION/1989-RV-A_2_40_4-1`

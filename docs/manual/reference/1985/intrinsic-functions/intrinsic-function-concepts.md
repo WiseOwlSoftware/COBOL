@@ -219,9 +219,13 @@ functions here, so each appears in the arithmetic expression of a COMPUTE statem
 ## Proven by
 
 <!-- generated:proven-by -->
-22 conformance-suite test(s) name a rule of this entry in their header:
+42 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/15.3-Arguments/pb7934_present_value_run_time_count`
+- `conformance-suite/cases/8.4.3.2-Function-identifier/lower-case-numeric-argument`
+- `conformance-suite/cases/8.4.3.2-Function-identifier/ord-numeric-argument`
+- `conformance-suite/cases/8.4.3.2-Function-identifier/reverse-numeric-argument`
+- `conformance-suite/cases/8.4.3.2-Function-identifier/upper-case-numeric-argument`
 - `conformance-suite/cases/A.2.23@1985-MAX-FUNCTION/1989-GR-A_2_23_1-T1_1`
 - `conformance-suite/cases/A.2.23@1985-MAX-FUNCTION/w85_pb7024_max_min_alpha`
 - `conformance-suite/cases/A.2@1985-EVOLUTION-OF-CODASYL-COBOL/1989-AR-A_2_2-p1`
@@ -236,6 +240,22 @@ functions here, so each appears in the arithmetic expression of a COMPUTE statem
 - `conformance-suite/cases/A.2@1985-EVOLUTION-OF-CODASYL-COBOL/pb5924-fn-sending-elementary-85`
 - `conformance-suite/cases/A.2@1985-EVOLUTION-OF-CODASYL-COBOL/w85_pb7024_fn_table`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/1989-AR-A_2_2-4`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-annuity-argument-2-with-a-fraction`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-char-argument-with-a-fraction`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-date-of-integer-argument-with-a-fraction`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-day-of-integer-argument-with-a-fraction`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-factorial-argument-with-a-fraction`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-function-as-a-receiving-item`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-arguments-ok`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-function-as-a-sending-item`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-of-date-argument-with-a-fraction`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-of-day-argument-with-a-fraction`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-mod-argument-1-with-a-fraction`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-mod-argument-2-with-a-fraction`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numeric-function-as-a-sending-item`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numeric-function-as-an-integer`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-random-argument-with-a-fraction`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-types-of-the-functions`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/g85_bf04_07`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/g85_f13_05`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/g85_f32_01`

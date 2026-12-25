@@ -227,7 +227,7 @@ SECOND FILE
 ## Proven by
 
 <!-- generated:proven-by -->
-32 conformance-suite test(s) name a rule of this entry in their header:
+35 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.6.4-SAME/l1c28_same_area_mixed_org`
 - `conformance-suite/cases/IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O/1985-GR-IX_1_1-p1`
@@ -252,6 +252,7 @@ SECOND FILE
 - `conformance-suite/cases/XI.2.4@1985-I-O-CONTROL-PARAGRAPH/1985-SR-XI_2_4_3-1`
 - `conformance-suite/cases/XI.2.4@1985-I-O-CONTROL-PARAGRAPH/g85_bf07_10`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb7033_sort_sd_forms_85`
+- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/rw85-report-file-clauses-ok`
 - `conformance-suite/cases/XIII.2.4@1985-I-O-CONTROL-PARAGRAPH/1985-FMT-XIII_2_4_2`
 - `conformance-suite/cases/XIII.2.4@1985-I-O-CONTROL-PARAGRAPH/1985-GR-XIII_2_4_1-p1`
 - `conformance-suite/cases/XIII.2.4@1985-I-O-CONTROL-PARAGRAPH/1985-GR-XIII_2_4_4-1`
@@ -260,5 +261,7 @@ SECOND FILE
 - `conformance-suite/cases/XIII.2.4@1985-I-O-CONTROL-PARAGRAPH/pb5250_same_sort_area_report_file_85`
 - `conformance-suite/cases/XIII.2.4@1985-I-O-CONTROL-PARAGRAPH/pb5479_extend_report_file_on_multiple_file_reel_85`
 - `conformance-suite/cases/XIII.2.4@1985-I-O-CONTROL-PARAGRAPH/pb7034_io_control_and_select_forms_85`
+- `conformance-suite/cases/XIII.2.4@1985-I-O-CONTROL-PARAGRAPH/rw85-report-file-same-record-area`
+- `conformance-suite/cases/XIII.2.4@1985-I-O-CONTROL-PARAGRAPH/rw85-same-area-of-three-files`
 - `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7034_file_and_io_clause_forms_85`
 <!-- /generated:proven-by -->

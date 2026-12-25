@@ -1,0 +1,5 @@
+PICTURE      [A B]
+ALPHANUMERIC [abc]
+NUMERIC      [5]
+ORD-MAX      [2]
+ORD-MIN      [3]

@@ -219,7 +219,7 @@ new page for it and prints it on line 4, below the new page heading ([§1985:XII
 ## Proven by
 
 <!-- generated:proven-by -->
-33 conformance-suite test(s) name a rule of this entry in their header:
+34 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-clause-paged-legal`
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-clause-unpaged-legal`
@@ -236,6 +236,7 @@ new page for it and prints it on line 4, below the new page heading ([§1985:XII
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-next-page-not-first-flagged`
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-relative-line-past-lower-limit-flagged`
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-unpaged-absolute-flagged`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/g85_bf36_02`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/pb7034_page_advance_and_fit_test_85`
 - `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/1985-FMT-XIII_3_15_2`
 - `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/1985-GR-XIII_3_15_4-1`

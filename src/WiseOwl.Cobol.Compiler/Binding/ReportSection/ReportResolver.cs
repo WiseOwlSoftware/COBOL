@@ -314,7 +314,9 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
             // share its file with others (§2023:13.18.46.4 GR1 — each has its own engine over the one connector).
             model.File = _d.State.Files.Declared.FirstOrDefault(f =>
                 f.ReportNames.Any(rn => _d.Symbols.Declared.NamesReport(rn, model)));
-            if (model.File is null)
+            // A clause that names it and was refused with its entry is a clause all the same: that refusal is the report.
+            if (model.File is null
+                && !_d.State.Files.Declared.Any(f => f.RefusedReportNames.Any(rn => _d.Symbols.Declared.NamesReport(rn, model))))
                 Edition.Error(DiagnosticCatalog.ReportClauseNameRule, $"RD '{model.DisplayName}' is not named in any file description "
                     + "entry's REPORT clause: there shall be one and only one REPORT clause specifying report-name-1 "
                     + $"({Edition.Edition.CiteRuleByChain("§2023:13.14.3 SR1", y2002: "§2002:13.12.2 SR1", y2014: "§2014:13.14.2 SR1")})");

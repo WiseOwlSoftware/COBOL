@@ -227,7 +227,8 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
                         + "only when it is global, its file description entry specifying the GLOBAL clause ("
                         + data.Edition.Edition.CiteRule("§1985:II.6.2.1", "§2023:8.4.6.2.1", y2002: "§2002:8.4.5.1", y2014: "§2014:8.4.5.1") + ")");
             }
-            else
+            // A LINAGE clause of the file that was refused where the file is described is the one report of it.
+            else if (!(named.LinageWritten && data.Edition.NoteCauseReportedAtEntry(named)))
                 data.Edition.Error(DiagnosticCatalog.FileKeyClauseRule, $"LINAGE-COUNTER OF '{q.GetText()}': the qualifier shall name a "
                     + $"file whose file description entry contains a LINAGE clause, and the entry of '{named.DisplayName}' has none "
                     + $"({EditionInfo.Designated(LinageCounterRule)})");
@@ -253,6 +254,8 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
             linageFiles = own.Count > 0 ? own : NearestContainerLevel(linageFiles);
         }
         if (linageFiles.Count == 1) return linageFiles[0];
+        if (linageFiles.Count == 0
+            && data.Edition.NoteCauseReportedAtEntry(data.Symbols.Files.FilesOfContainingChain.Where(f => f.LinageWritten && f.Linage is null))) return null;
         data.Edition.Error(DiagnosticCatalog.LinageCounterWithoutLinage, linageFiles.Count == 0
             ? data.State.Inherited.ContainerLocalFiles.FirstOrDefault(f => f.Linage is not null) is { } local
                 ? $"LINAGE-COUNTER referenced, but no file described in this program has a LINAGE clause, and the file '{local.DisplayName}' of a "
