@@ -1,12 +1,12 @@
       *>--- conformance-case
       *> id: pb7819_active_class_content_only
       *> rules: [GR-14.8.2.3.3-2, 2014-SR-14.8.1.2.2-2,
+      *>    2002-SR-14.7.1.2.2-2,
       *>    2014-SR-14.8.1.2.1-4, GR-14.8.2.3.2-4, GR-9.3.6-L3.4,
       *>    GR-9.3.6-L4.2, 2014-GR-9.3.6-L3.4, 2014-GR-9.3.6-L4.2]
       *> accept: {from: 2002}
       *> requires: [A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7819 - an argument described class-name ONLY, by
       *> content and by value, for a formal parameter described
@@ -131,7 +131,7 @@
            CLASS Q7819S.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 N PIC 99.
+       01 N PIC Z9.
        01 X USAGE OBJECT REFERENCE Q7819K ONLY.
        01 Y USAGE OBJECT REFERENCE Q7819K ONLY.
        01 XS USAGE OBJECT REFERENCE Q7819S ONLY.

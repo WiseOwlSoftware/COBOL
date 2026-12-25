@@ -8,7 +8,8 @@
 *> §2023:14.9.2.3 SR1 a) (§2014:14.9.2.2 SR1, §2002:14.8.2.2 SR1): in format 1 the composite of operands is
 *> determined "by using all of the operands in the statement". When native arithmetic is in effect, the composite
 *> of operands "shall not contain more than 31 digits" (§2023:14.7.7 SR2, §2014:14.7.6, §2002:14.6.6). A has 20
-*> integer digits and B, the receiving operand, 12 decimal digits: 32 digits. The program that has the statement
+*> integer digits and B 12 decimal digits: 32 digits. Each is the second of its list: with the first sending operand
+*> alone the composite has 21 digits, with the first receiving operand alone 20. The program that has the statement
 *> is not called. Fails if the marked line is accepted in silence.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. ACO3DM.
@@ -27,6 +28,6 @@ WORKING-STORAGE SECTION.
 01 R PIC 9(9).
 PROCEDURE DIVISION.
 P1.
-    ADD A TO B ON SIZE ERROR CONTINUE END-ADD. *> <<
+    ADD C A TO R B ON SIZE ERROR CONTINUE END-ADD. *> <<
     GOBACK.
 END PROGRAM ACO3DS.

@@ -79,6 +79,7 @@
   "pb7810_search_returning_item",
   "pb7811_redefinition_by_signature",
   "pb7814_implements_by_second_superclass",
+  "pb7819_active_class_content_only",
   "pb8101_goback_in_method_global_range_returns",
   "pb9174_result_count_within_bounds",
   "pb9610_line_above_the_line_before_it",

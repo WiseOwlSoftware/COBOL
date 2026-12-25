@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-14_7_4_3-1
       *> rules: [GR-14.7.4.3-1, 2014-FMT-14.7.3.1, 2014-GR-14.7.3.2-1,
-      *>    DOC-A.3-14]
+      *>    DOC-A.3-14, 2014-GR-14.7.3.2-2, GR-14.7.4.3-2]
       *> accept: {from: 2014}
       *> requires: [A.3-9]
       *> source-format: fixed
@@ -11,6 +11,10 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> GR2: "If the ROUNDED phrase is not specified, execution is as
+      *> if ROUNDED MODE IS TRUNCATION had been specified." So the last
+      *> COMPUTE, which has no ROUNDED phrase, stores 3 for 3.5. Fails
+      *> if the mode of the DEFAULT ROUNDED clause is applied: 4.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RNDDEF.
        OPTIONS.
@@ -26,6 +30,9 @@
            MOVE R TO R-E
            DISPLAY R-E
            COMPUTE R ROUNDED = B
+           MOVE R TO R-E
+           DISPLAY R-E
+           COMPUTE R = B
            MOVE R TO R-E
            DISPLAY R-E
            STOP RUN.
