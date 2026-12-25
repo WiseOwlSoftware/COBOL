@@ -3801,7 +3801,7 @@ def _thru_ranges_of_characters(tokens: list[Token], bounds: _Sequences, held: Ca
     settled for the values `held` gives for the word at an index (`_range_settled`), nor for every value of an item of the size
     `width` gives for it (`_range_settled_for_any_value`): the values they bound are the
     characters between the two in the sequence of the operands' class among `bounds`, or
-    of the alphabet an IN phrase after the range names (§2002:14.8.13.1; §2002:13.16.61.1)."""
+    of the alphabet named after the range (`_sequence_named`)."""
     def unsettled(j: int) -> _Places | None:
         low, high = _characters(tokens[j - 1]), _characters(tokens[j + 1])
         fixed = bounds.of(tokens[j - 1].kind == NATIONAL)
@@ -3817,12 +3817,13 @@ def _thru_ranges_of_characters(tokens: list[Token], bounds: _Sequences, held: Ca
             and tokens[j - 1].text != tokens[j + 1].text and (sequence := unsettled(j)) is not None]
 
 
-def _sequence_named(sentence: list[Token], environment: list[Token]) -> str | None:
-    """The alphabet the IN phrase of a condition-name's VALUE clause (§2002:13.16.61.1) or of an EVALUATE's range
-    (§2002:14.8.13.1) names, whose sequence bounds the range in place of the program's, or None."""
-    words = [t.upper for t in sentence]
-    named = words[words.index("IN") + 1] if "IN" in words[:-1] else None
-    return named if named is not None and _alphabet_start(environment, named) is not None else None
+def _sequence_named(phrase: list[Token], environment: list[Token]) -> str | None:
+    """The alphabet-name-1 of `phrase`, a condition-name's or a content-validation entry's VALUE clause (§2002:13.16.61.1,
+    §2014:13.18.63.1, §2023:13.18.63.2, formats 3 and 5) or the words after the range of an EVALUATE's WHEN (§2002:14.8.13.1,
+    §2014:14.9.13.1, §2023:14.9.13.2), whose sequence bounds the range in place of the implementor's, or None. Each format
+    prints `[ IN alphabet-name-1 ]` with IN an optional word, so the name is known by the ALPHABET clause that defines it and
+    not by the word before it: no other operand of these formats may be an alphabet-name."""
+    return next((t.upper for t in phrase if t.kind == WORD and _alphabet_start(environment, t.upper) is not None), None)
 
 
 def _of_evaluate_subject[T](proc: list[Token], j: int, known: Callable[[str], T | None]) -> T | None:
@@ -4003,7 +4004,7 @@ def ordering_issues(tokens: list[Token], editions: Iterable[str] = (), runs: boo
     character's place is fixed by a sequence that is a locale's (an alphabet that IS LOCALE); a read of it is settled when
     the program judges what it compares by FUNCTION LOCALE-COMPARE (`_judged_by_the_locale`), one of index data items when a relation and a function judge each
     other (`_judged_by_a_relation`), and one of a code-name's sequence when the native one judges it (`_judged_by_the_code_name`). A THRU
-    range with no IN phrase is read by the implementor's sequence, whatever the program's is, when one of `editions`, those
+    range that names no alphabet is read by the implementor's sequence, whatever the program's is, when one of `editions`, those
     the test is accepted at, is 2002 or later (`_RANGE_IN_PROGRAM_SEQUENCE`).
     A CLASS clause's THRU range of alphanumeric literals (`_class_ranges_of_characters`) is the native character set's, which no
     PROGRAM COLLATING SEQUENCE clause changes. Only the statements a run can execute are judged

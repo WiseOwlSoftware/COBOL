@@ -15,8 +15,8 @@
       *> set.
       *> The first two contents are valid in every item, the third
       *> one in none but the national one: F for E, CR for DB, and
-      *> one digit after the point followed by a space and by an
-      *> asterisk. A compiler that checks no format prints periods
+      *> a value of 1 with a space and one of 5 with an asterisk in
+      *> the rightmost digit position. A compiler that checks no format prints periods
       *> in the third line.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S02VES.
@@ -25,10 +25,10 @@
        01  R.
            05  F-E  PIC 9.9E+9.
            05  F-DB PIC 99DB.
-           05  F-Z  PIC ZZ.ZZ.
-           05  F-A  PIC **.**.
+           05  F-Z  PIC ZZVZ.
+           05  F-A  PIC **.*.
            05  F-N  PIC N(2).
-       01  R-X REDEFINES R PIC X(20).
+       01  R-X REDEFINES R PIC X(17).
        01  ST.
            05  S-E PIC X
                VALIDATE-STATUS IS "E" WHEN ERROR ON FORMAT
@@ -58,11 +58,11 @@
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE N"AB" TO F-N
-           MOVE "1.5E+212DB 1.25*1.25" TO R-X
+           MOVE "1.5E+212DB 12*1.2" TO R-X
            PERFORM CHECK-P
-           MOVE "1.5E-212       **.**" TO R-X
+           MOVE "1.5E-212     **.*" TO R-X
            PERFORM CHECK-P
-           MOVE "1.5F+212CR  .5 **.5*" TO R-X
+           MOVE "1.5F+212CR 1 *5.*" TO R-X
            PERFORM CHECK-P
            STOP RUN.
        CHECK-P.

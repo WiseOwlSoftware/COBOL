@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: report_file_perform_when
-*> rules: [SR-13.18.46.3-3]
+*> rules: [SR-13.18.46.3-3, SR-13.4.5.3-9]
 *> accept: {from: 2023}
 *> requires: [A.4.11]
 *> source-format: free
