@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: cd-output-second-value
-      *> rules: [2002-SR-A.1.2.2-9]
-      *> flag: {kind: syntax, at: [2002]}
+      *> rules: [2002-SR-A.1.2.2-9, 1985-SR-XIV.2.2.3-9]
+      *> flag: {kind: syntax, at: [85, 2002]}
       *> control: cd-entry-refusal-control
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed

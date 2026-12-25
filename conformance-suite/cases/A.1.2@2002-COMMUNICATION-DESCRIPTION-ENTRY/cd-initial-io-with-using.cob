@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: cd-initial-io-with-using
-      *> rules: [2002-SR-A.1.2.2-2]
-      *> flag: {kind: syntax, at: [2002],
+      *> rules: [2002-SR-A.1.2.2-2, 1985-SR-XIV.2.2.3-2]
+      *> flag: {kind: syntax, at: [85, 2002],
       *>     conflict: "the CD entry that specifies INITIAL and the
       *>       procedure division header that specifies USING"}
       *> control: cd-initial-using-io-refusal-control

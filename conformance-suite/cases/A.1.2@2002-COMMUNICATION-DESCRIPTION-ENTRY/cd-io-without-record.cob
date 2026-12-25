@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: cd-io-without-record
-      *> rules: [2002-SR-A.1.2.2-4]
-      *> flag: {kind: syntax, at: [2002]}
+      *> rules: [2002-SR-A.1.2.2-4, 1985-SR-XIV.2.2.3-4]
+      *> flag: {kind: syntax, at: [85, 2002]}
       *> control: cd-io-record-required-refusal-control
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed

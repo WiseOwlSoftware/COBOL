@@ -3,7 +3,7 @@
       *> rules: [SR-14.9.49.3-1, 2014-SR-14.9.45.2-1,
       *>     2002-SR-14.8.45.2-1]
       *> flag: {kind: syntax, at: {from: 2002}}
-      *> control: use-declaratives-reference-refusal-control
+      *> control: use-outside-declaratives-refusal-control
       *> source-format: fixed
       *>---
       *> ISO 14.9.49.3 SR1: "A USE statement, when present, shall
@@ -36,9 +36,9 @@
            PERFORM DP1.
        END DECLARATIVES.
        MAIN SECTION.
+<<         USE AFTER STANDARD ERROR PROCEDURE ON F2.
        M1.
            PERFORM DP1.
-<<         USE AFTER STANDARD ERROR PROCEDURE ON F2.
            DISPLAY "OK".
            STOP RUN.
        M-END.

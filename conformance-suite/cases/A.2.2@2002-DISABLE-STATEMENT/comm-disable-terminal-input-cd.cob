@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: comm-disable-terminal-input-cd
-      *> rules: [2002-SR-A.2.2.2-2]
-      *> flag: {kind: syntax, at: [2002]}
+      *> rules: [2002-SR-A.2.2.2-2, 1985-SR-XIV.3.2.3-2]
+      *> flag: {kind: syntax, at: [85, 2002]}
       *> control: comm-disable-refusal-control-terminal
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed

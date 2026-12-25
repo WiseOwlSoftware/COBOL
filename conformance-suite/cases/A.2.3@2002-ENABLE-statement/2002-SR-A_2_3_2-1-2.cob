@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-A_2_3_2-1-2
-      *> rules: [2002-SR-A.2.3.2-1]
-      *> flag: {kind: syntax, at: [2002]}
+      *> rules: [2002-SR-A.2.3.2-1, 1985-SR-XIV.3.3.3-1]
+      *> flag: {kind: syntax, at: [85, 2002]}
       *> control: comm-enable-refusal-control
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed

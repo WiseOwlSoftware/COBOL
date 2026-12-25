@@ -1,0 +1,41 @@
+      *>--- conformance-case
+      *> id: use-before-reporting-perform-range-refusal-control-85
+      *> rules: [1985-SR-XIII.4.9.3-3]
+      *> accept: [85]
+      *> requires: [A.4.11]
+      *> source-format: fixed
+      *>---
+      *> The legal twin of a report statement in the range of a PERFORM
+      *> in a USE BEFORE REPORTING procedure (§1985:XIII.4.9.3 SR3):
+      *> the performed paragraph holds CONTINUE.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. C5PR.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT F1 ASSIGN TO "C5PRF1.rpt".
+       DATA DIVISION.
+       FILE SECTION.
+       FD F1 REPORT IS R1.
+       REPORT SECTION.
+       RD R1.
+       01 D-A TYPE DETAIL LINE PLUS 1.
+          05 COLUMN 1 PIC X VALUE "A".
+       01 D-B TYPE DETAIL LINE PLUS 1.
+          05 COLUMN 1 PIC X VALUE "B".
+       01 D-C TYPE DETAIL LINE PLUS 1.
+          05 COLUMN 1 PIC X VALUE "C".
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       D1 SECTION. USE BEFORE REPORTING D-A.
+       DP1.
+           PERFORM DP2.
+       D2 SECTION.
+           USE BEFORE REPORTING D-B.
+       DP2.
+           CONTINUE.
+       END DECLARATIVES.
+       MAIN SECTION.
+       M1.
+           DISPLAY "OK".
+           STOP RUN.

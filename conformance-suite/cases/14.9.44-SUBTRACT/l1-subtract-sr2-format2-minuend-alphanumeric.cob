@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: l1-subtract-sr2-format2-minuend-alphanumeric
       *> rules: [SR-14.9.44.3-2, 2014-SR-14.9.40.2-2,
-      *>     2002-SR-14.8.40.2-2]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>     2002-SR-14.8.40.2-2, 1985-SR-VI.6.26.3-1]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: subtract-operand-refusal-control
       *> source-format: fixed
       *>---

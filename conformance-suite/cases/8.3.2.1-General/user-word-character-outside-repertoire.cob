@@ -1,12 +1,12 @@
       *>--- conformance-case
       *> id: user-word-character-outside-repertoire
-      *> rules: [SR-B.1-p1]
+      *> rules: [SR-8.3.2.1-p1]
       *> flag: {kind: syntax, at: {from: 2023}}
       *> control: user-word-repertoire-refusal-control
       *> requires: [A.4.6]
       *> source-format: fixed
       *>---
-      *> ISO B.1: "This annex presents the repertoire of characters
+      *> ISO 8.3.2.1 and B.1: "This annex presents the repertoire of characters
       *> permitted in user-defined words." The marked line declares a
       *> data-name holding EURO SIGN (U+20AC), which is no identifier
       *> character of UAX #31 and neither of the two characters the

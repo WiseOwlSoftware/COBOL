@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: r02-use-before-reporting-group-twice
       *> rules: [SR-14.9.49.3-9, 2014-SR-14.9.45.2-9,
-      *>     2002-SR-14.8.45.2-9]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>     2002-SR-14.8.45.2-9, 1985-SR-XIII.4.9.3-2]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: use-before-reporting-refusal-control
       *> requires: [A.4.11]
       *> source-format: fixed

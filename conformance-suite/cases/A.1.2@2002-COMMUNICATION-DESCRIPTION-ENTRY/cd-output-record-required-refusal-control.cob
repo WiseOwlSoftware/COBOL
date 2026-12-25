@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: cd-output-record-required-refusal-control
-      *> rules: [2002-SR-A.1.2.2-8]
-      *> accept: [2002]
+      *> rules: [2002-SR-A.1.2.2-8, 1985-SR-XIV.2.2.3-8]
+      *> accept: [85, 2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---

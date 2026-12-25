@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: cd-entry-in-local-storage
-      *> rules: [2002-SR-A.1.2.2-1]
-      *> flag: {kind: syntax, at: [2002]}
+      *> rules: [2002-SR-A.1.2.2-1, 1985-SR-XIV.2.2.3-1]
+      *> flag: {kind: syntax, at: [85, 2002]}
       *> control: cd-entry-section-refusal-control
       *> source-format: fixed
       *>---

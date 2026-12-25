@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: g2-terminate-operand-not-a-report
       *> rules: [SR-14.9.46.3-1, 2014-SR-14.9.42.2-1,
-      *>     2002-SR-14.8.42.2-1]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>     2002-SR-14.8.42.2-1, 1985-SR-XIII.4.7.3-1]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: terminate-operand-refusal-control
       *> requires: [A.4.11]
       *> source-format: fixed

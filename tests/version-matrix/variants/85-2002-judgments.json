@@ -16650,6 +16650,48 @@
     "reached": false,
     "why": "Every figurative constant moved is SPACES, to a group item (T, U1, V); no digit fill is moved to a numeric receiver."
    }
+  },
+  "suppress-refusal-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The report lines are one or two columns wide, far under the 2002 default page width of 999, so the page width changes nothing."
+   }
+  },
+  "terminate-operand-refusal-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The report lines are one or two columns wide, far under the 2002 default page width of 999, so the page width changes nothing."
+   }
+  },
+  "use-before-reporting-refusal-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The report lines are one or two columns wide, far under the 2002 default page width of 999, so the page width changes nothing."
+   },
+   "VCR-7.92": {
+    "reached": false,
+    "why": "The one CONTROL clause names one data item, once."
+   }
+  },
+  "write-advancing-refusal-control": {
+   "F.1-30": {
+    "reached": false,
+    "why": "END-OF-PAGE and NOT END-OF-PAGE stand in separate WRITE statements, and the few lines written never reach the end of the 20-line page, so no statement chooses between the two."
+   },
+   "VCR-7.84": {
+    "reached": false,
+    "why": "LINAGE IS 20 LINES is a literal within the value rules, so no OPEN finds an invalid value."
+   },
+   "VCR-7.145": {
+    "reached": false,
+    "why": "LINAGE IS 20 LINES is a literal within the value rules, so no WRITE finds an invalid value."
+   }
+  },
+  "cd-record-area-redefinition": {
+   "VCR-7.138": {
+    "reached": false,
+    "why": "MOVE ALL \"Z\" goes to three alphanumeric record items; no digit fill reaches a numeric receiver."
+   }
   }
  }
 }

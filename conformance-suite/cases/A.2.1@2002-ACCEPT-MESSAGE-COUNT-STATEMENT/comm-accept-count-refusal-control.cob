@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: comm-accept-count-refusal-control
-      *> rules: [2002-SR-A.2.1.2-1]
-      *> accept: [2002]
+      *> rules: [2002-SR-A.2.1.2-1, 1985-SR-XIV.3.1.3-1]
+      *> accept: [85, 2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---

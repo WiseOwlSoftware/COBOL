@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_45_2-10-2
       *> rules: [SR-14.9.49.3-10, 2014-SR-14.9.45.2-10,
-      *>     2002-SR-14.8.45.2-10]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>     2002-SR-14.8.45.2-10, 1985-SR-XIII.4.9.3-3]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: use-before-reporting-refusal-control
       *> requires: [A.4.11]
       *> source-format: fixed

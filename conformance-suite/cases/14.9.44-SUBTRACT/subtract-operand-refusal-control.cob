@@ -3,8 +3,9 @@
       *> rules: [SR-14.9.44.3-2, 2014-SR-14.9.40.2-2,
       *>     2002-SR-14.8.40.2-2, SR-14.9.44.3-3, 2014-SR-14.9.40.2-3,
       *>     2002-SR-14.8.40.2-3, SR-14.9.44.3-4, 2014-SR-14.9.40.2-4,
-      *>     2002-SR-14.8.40.2-4]
-      *> accept: {from: 2002}
+      *>     2002-SR-14.8.40.2-4, 1985-SR-VI.6.26.3-1,
+      *>     1985-SR-VI.6.26.3-2]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The legal twin of the refused SUBTRACT operand forms: numeric

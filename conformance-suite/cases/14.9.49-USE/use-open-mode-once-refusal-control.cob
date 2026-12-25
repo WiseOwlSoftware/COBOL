@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: use-open-mode-once-refusal-control
       *> rules: [SR-14.9.49.3-7, 2014-SR-14.9.45.2-7,
-      *>     2002-SR-14.8.45.2-7]
-      *> accept: {from: 2002}
+      *>     2002-SR-14.8.45.2-7, 1985-SR-VII.4.6.3-6,
+      *>     1985-SR-VIII.4.8.3-6, 1985-SR-IX.4.8.3-6,
+      *>     1985-SR-XIII.4.8.3-6]
+      *> accept: {from: 85}
       *> requires: [A.3-36]
       *> source-format: fixed
       *>---

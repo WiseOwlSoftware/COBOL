@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: suppress-refusal-control
       *> rules: [SR-14.9.45.3-1, 2014-SR-14.9.41.2-1,
-      *>     2002-SR-14.8.41.2-1]
-      *> accept: {from: 2002}
+      *>     2002-SR-14.8.41.2-1, 1985-SR-XIII.4.6.3-1]
+      *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---

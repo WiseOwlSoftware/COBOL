@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: cd-input-duplicate-name
-      *> rules: [2002-SR-A.1.2.2-6]
-      *> flag: {kind: syntax, at: [2002]}
+      *> rules: [2002-SR-A.1.2.2-6, 1985-SR-XIV.2.2.3-6]
+      *> flag: {kind: syntax, at: [85, 2002]}
       *> control: cd-entry-refusal-control-input-names
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed

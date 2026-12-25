@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: user-word-repertoire-refusal-control
-      *> rules: [SR-B.1-p1]
+      *> rules: [SR-8.3.2.1-p1]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

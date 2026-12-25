@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: comm-purge-input-cd
-      *> rules: [2002-SR-A.2.4.2-1]
-      *> flag: {kind: syntax, at: [2002]}
+      *> rules: [2002-SR-A.2.4.2-1, 1985-SR-XIV.3.4.3-1]
+      *> flag: {kind: syntax, at: [85, 2002]}
       *> control: comm-purge-refusal-control
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed

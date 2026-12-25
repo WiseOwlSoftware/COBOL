@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: w-advancing-alphanumeric-item
       *> rules: [SR-14.9.51.3-14, 2014-SR-14.9.47.2-14,
-      *>     2002-SR-14.8.47.2-14]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>     2002-SR-14.8.47.2-14, 1985-SR-VII.4.7.3-4]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: write-advancing-refusal-control
       *> requires: [A.3-37, A.4.11]
       *> source-format: fixed

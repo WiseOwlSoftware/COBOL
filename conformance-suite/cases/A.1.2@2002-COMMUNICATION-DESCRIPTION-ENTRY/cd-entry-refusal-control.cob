@@ -2,8 +2,10 @@
       *> id: cd-entry-refusal-control
       *> rules: [2002-SR-A.1.2.2-5, 2002-SR-A.1.2.2-6,
       *>     2002-SR-A.1.2.2-9, 2002-SR-A.1.2.2-10, 2002-SR-A.1.2.2-12,
-      *>     2002-SR-A.1.2.2-14, 2002-SR-A.1.2.2-15]
-      *> accept: [2002]
+      *>     2002-SR-A.1.2.2-14, 2002-SR-A.1.2.2-15, 2002-SR-A.1.2.2-4,
+      *>     1985-SR-XIV.2.2.3-12, 1985-SR-XIV.2.2.3-14,
+      *>     1985-SR-XIV.2.2.3-5, 1985-SR-XIV.2.2.3-9]
+      *> accept: [85, 2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---

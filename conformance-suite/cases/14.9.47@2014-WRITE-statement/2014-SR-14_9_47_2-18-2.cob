@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_47_2-18-2
       *> rules: [SR-14.9.51.3-19, 2014-SR-14.9.47.2-18,
-      *>     2002-SR-14.8.47.2-18]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>     2002-SR-14.8.47.2-18, 1985-SR-VII.4.7.3-8]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: write-advancing-refusal-control
       *> requires: [A.3-37, A.4.11]
       *> source-format: fixed

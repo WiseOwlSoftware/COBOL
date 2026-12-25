@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: l1-use-input-phrase-twice
       *> rules: [SR-14.9.49.3-7, 2014-SR-14.9.45.2-7,
-      *>     2002-SR-14.8.45.2-7]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>     2002-SR-14.8.45.2-7, 1985-SR-VII.4.6.3-6,
+      *>     1985-SR-VIII.4.8.3-6, 1985-SR-IX.4.8.3-6]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: use-open-mode-once-refusal-control
       *> requires: [A.3-36]
       *> source-format: fixed
