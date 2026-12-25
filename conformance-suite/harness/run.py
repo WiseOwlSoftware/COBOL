@@ -41,9 +41,11 @@ THE VERDICTS (§5):
   NOT APPLICABLE  the profile lacks the edition, a module or element the test requires, or the test uses a word the
                   profile reserves beyond the standard (ISO 4.2.10); or the flagged test's control did not compile,
                   so the compiler lacks what the test needs and a diagnostic would prove nothing.
-  NO VERDICT      the compiler crashed (a signal, or an exit code the adapter declares a crash), a process exceeded
+  NO VERDICT      the compiler crashed (a signal, an exit code the adapter declares a crash, or its own report of one
+                  whatever status it exits with), a process exceeded
                   the hang guard (a generous limit, never a time expectation) or a size guard (OUTPUT_LIMIT on each
-                  output stream, FILE_LIMIT on the files under the test's working directory), or the harness could
+                  output stream, FILE_LIMIT on the files under the test's working directory, MEMORY_LIMIT on the memory
+                  the process and its children hold), or the harness could
                   not run the test.
 
 RESULTS go to `--out` (default `conformance-suite/results/<compiler>/`, git-ignored): `results.json` (every verdict
@@ -93,6 +95,7 @@ sys.path.insert(0, str(HARNESS))
 import requires  # noqa: E402  (this directory's: the two comparisons a manifest entry names)
 import config  # noqa: E402  (this directory's: the adapter, profile and baseline formats)
 import implementor_names  # noqa: E402  (this directory's: the placeholders of the names only the implementor gives)
+import process_memory  # noqa: E402  (this directory's: what a process and its children hold, for MEMORY_LIMIT)
 from config import FAIL, NO_VERDICT, NOT_APPLICABLE, PASS, UNLOCATED, VERDICTS, Step, StepContext  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "scripts"))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
@@ -108,8 +111,12 @@ OUTPUT_LIMIT = 64 * 1024 * 1024
 #: never fills a disk. Its temporary files count: the process's temporary directory is one inside the working directory
 #: (`TEMPORARY_VARIABLES`). Generous: no test of the suite comes within a hundredth of it.
 FILE_LIMIT = 1024 * 1024 * 1024
-#: How often the file guard measures the working directory, in seconds.
-FILE_WATCH_INTERVAL = 0.25
+#: The most memory one process of a test and the processes it starts may hold together: a compiler or a program that
+#: allocates without end is ended there, so it never takes the machine's memory (two runaway compiles held 46 GiB within
+#: their 600 s). Generous: no test of the suite comes within a tenth of it.
+MEMORY_LIMIT = 4 * 1024 * 1024 * 1024
+#: How often the file and memory guards measure a running process, in seconds.
+WATCH_INTERVAL = 0.25
 #: The variables that name a process's directory for temporary files (POSIX TMPDIR; Windows TMP and TEMP): every process
 #: of a test, a compile worker's request among them, gets `.tmp` inside the test's working directory
 #: (`temporary_environment`), which the file guard measures and the run removes with the working directory.
@@ -197,14 +204,21 @@ def temporary_environment(work: Path) -> dict[str, str]:
     return {name: str(temporary) for name in TEMPORARY_VARIABLES}
 
 
-def _watch_files(proc: subprocess.Popen, work: Path, cap: int, over: threading.Event, kill) -> None:
-    """While `proc` runs, end it (`kill`) once the files under `work` hold more than `cap` bytes, and say so (`over`)."""
+def _watch(proc: subprocess.Popen, work: Path, memory: process_memory.Gauge, filled: threading.Event,
+           outgrew: threading.Event, kill) -> None:
+    """While `proc` runs, end it (`kill`) once the files under `work` hold more than FILE_LIMIT bytes, or it and its
+    children more than MEMORY_LIMIT bytes of memory, and say which (`filled`, `outgrew`)."""
     while proc.poll() is None:
-        if _tree_size(work) > cap:
-            over.set()
-            kill()
-            return
-        time.sleep(FILE_WATCH_INTERVAL)
+        if _tree_size(work) > FILE_LIMIT:
+            filled.set()
+        elif memory.used() > MEMORY_LIMIT:
+            outgrew.set()
+            memory.end()
+        else:
+            time.sleep(WATCH_INTERVAL)
+            continue
+        kill()
+        return
 
 
 def _kill_tree(proc: subprocess.Popen) -> None:
@@ -252,7 +266,8 @@ def execute(argv: tuple[str, ...], work: Path, environment: dict[str, str], time
     The files under `work`, its temporary directory among them (`temporary_environment`, which the caller puts in
     `environment`), may hold FILE_LIMIT bytes: a process that writes more is ended there and reported as `filled`,
     because a runaway writes a disk full long before the hang guard fires (a GnuCOBOL preprocessor loop wrote about
-    100 GB in its 600 s).
+    100 GB in its 600 s). The process and its children may hold MEMORY_LIMIT bytes of memory (`process_memory`): one
+    that holds more is ended and reported as `outgrew`.
 
     ⛔ The process holds ONE slot of the host-wide child budget for its life (`child_slots`, kb/Work PB6807), and its hang guard
     starts when it holds the slot: a wait for a slot is never charged to the program, so one program's hang costs another
@@ -269,14 +284,16 @@ def _execute_holding_slot(argv: tuple[str, ...], work: Path, environment: dict[s
                                 start_new_session=os.name == "posix")
     except OSError as e:
         return Step(None, error=f"{argv[0]}: {e.strerror or e}")
-    out, err, over, filled = bytearray(), bytearray(), threading.Event(), threading.Event()
+    out, err = bytearray(), bytearray()
+    over, filled, outgrew = threading.Event(), threading.Event(), threading.Event()
+    memory = process_memory.Gauge(proc)
 
     def kill() -> None:
         _kill_tree(proc)
 
     pumps = [threading.Thread(target=_drain, args=(proc.stdout, out, OUTPUT_LIMIT, over, kill), daemon=True),
              threading.Thread(target=_drain, args=(proc.stderr, err, OUTPUT_LIMIT, over, kill), daemon=True),
-             threading.Thread(target=_watch_files, args=(proc, work, FILE_LIMIT, filled, kill), daemon=True)]
+             threading.Thread(target=_watch, args=(proc, work, memory, filled, outgrew, kill), daemon=True)]
     if stdin is not None:
         # Fed from a thread of its own, as the output is drained: a program that never reads an input larger than the
         # pipe's buffer would block a write on this thread before the hang guard below is reached (kb/Work PB6562 R1-2).
@@ -292,6 +309,9 @@ def _execute_holding_slot(argv: tuple[str, ...], work: Path, environment: dict[s
         proc.wait()
     for r in pumps:
         r.join()
+    memory.close()
+    if outgrew.is_set():
+        return Step(None, bytes(out), bytes(err), outgrew=True)
     if filled.is_set():
         return Step(None, bytes(out), bytes(err), filled=True)
     if over.is_set():
@@ -311,20 +331,25 @@ class CompileWorker:
     its own after it, so no request sees another's. THE CRASH AND HANG RULE: a worker that ends before it answers, or
     does not answer within the hang guard, ends THAT request only: the request's Step says so (`died`, or `timed_out`),
     the worker is killed, and the next request starts a fresh one. The file guard is `execute`'s: while the worker
-    compiles a request, the files under the request's working directory may hold FILE_LIMIT bytes, and a request that
-    makes them hold more ends the worker and is `filled`. A program is never run in a worker."""
+    compiles a request, the files under the request's working directory may hold FILE_LIMIT bytes and the worker
+    MEMORY_LIMIT bytes of memory, and a request that makes them hold more ends the worker and is `filled` or `outgrew`.
+    A program is never run in a worker."""
 
     def __init__(self, command: tuple[str, ...]):
         self.command = command
         self.proc: subprocess.Popen[bytes] | None = None
         self.answers: queue.Queue[bytes | None] = queue.Queue()
         self.stderr = bytearray()
+        self.memory: process_memory.Gauge | None = None
 
     def _start(self) -> None:
         # Its working directory is a request's own, set per request, so the worker starts where the harness is.
         self.proc = subprocess.Popen(list(self.command), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                      stderr=subprocess.PIPE)
         self.answers, self.stderr = queue.Queue(), bytearray()
+        if self.memory is not None:
+            self.memory.close()
+        self.memory = process_memory.Gauge(self.proc)
         threading.Thread(target=self._read_answers, args=(self.proc.stdout, self.answers), daemon=True).start()
         threading.Thread(target=self._keep_stderr, args=(self.proc.stderr, self.stderr), daemon=True).start()
 
@@ -355,6 +380,9 @@ class CompileWorker:
         except (OSError, subprocess.TimeoutExpired):
             proc.kill()
             proc.wait()
+        if self.memory is not None:
+            self.memory.close()
+            self.memory = None
 
     def request(self, args: list[str], cwd: Path, environment: dict[str, str], timeout: float) -> Step:
         try:
@@ -375,12 +403,16 @@ class CompileWorker:
         deadline = time.monotonic() + timeout
         while True:
             try:
-                answer = self.answers.get(timeout=min(FILE_WATCH_INTERVAL, max(0.0, deadline - time.monotonic())))
+                answer = self.answers.get(timeout=min(WATCH_INTERVAL, max(0.0, deadline - time.monotonic())))
                 break
             except queue.Empty:
                 if _tree_size(cwd) > FILE_LIMIT:
                     self.stop(kill=True)
                     return Step(None, filled=True)
+                if self.memory is not None and self.memory.used() > MEMORY_LIMIT:
+                    self.memory.end()
+                    self.stop(kill=True)
+                    return Step(None, outgrew=True)
                 if time.monotonic() >= deadline:
                     self.stop(kill=True)
                     return Step(None, timed_out=True)
@@ -567,16 +599,27 @@ class Run:
         return execute(argv, work, ctx.environment, self.timeout, stdin)
 
     def crashed(self, step: Step) -> bool:
-        return step.returncode is not None and (step.returncode < 0 or step.returncode in self.adapter.crash_exit_codes)
+        if step.returncode is not None and (step.returncode < 0 or step.returncode in self.adapter.crash_exit_codes):
+            return True
+        report = self.adapter.crash_report
+        return report is not None and any(report.search(line) for line in step.text().splitlines())
+
+    def guarded(self, step: Step) -> str | None:
+        """What a process did that made a guard of the harness end it, or None: the time guard or a size guard."""
+        if step.timed_out:
+            return f"exceeded the hang guard ({self.timeout:g} s)"
+        if step.overflowed:
+            return f"wrote more than {OUTPUT_LIMIT >> 20} MiB (a runaway)"
+        if step.filled:
+            return f"wrote more than {FILE_LIMIT >> 20} MiB of files (a runaway)"
+        if step.outgrew:
+            return f"held more than {MEMORY_LIMIT >> 20} MiB of memory (a runaway)"
+        return None
 
     def unjudgeable(self, step: Step, what: str) -> str | None:
-        """Why a compile cannot be judged (NO VERDICT), or None: a hang, a crash, a compiler that did not start."""
-        if step.timed_out:
-            return f"{what} exceeded the hang guard ({self.timeout:g} s)"
-        if step.overflowed:
-            return f"{what} wrote more than {OUTPUT_LIMIT >> 20} MiB (a runaway)"
-        if step.filled:
-            return f"{what} wrote more than {FILE_LIMIT >> 20} MiB of files (a runaway)"
+        """Why a compile cannot be judged (NO VERDICT), or None: a guard ended it, a crash, a compiler that did not start."""
+        if ended := self.guarded(step):
+            return f"{what} {ended}"
         if step.error is not None:
             return f"{what} did not start: {step.error}"
         if step.died is not None:
@@ -586,13 +629,14 @@ class Run:
         return None
 
     def diagnostics(self, step: Step, source: str) -> list[Diagnostic]:
-        """Each diagnostic the compiler reported, as the adapter reads them, by line; one of another file than `source` (a
-        copybook, the command line) stands at line 0, which no program marks."""
+        """Each diagnostic of the source the compiler reported, as the adapter reads them, by line; one of another file than
+        `source` (a copybook, the command line) stands at line 0, which no program marks. A line in which the compiler speaks
+        of itself (the adapter's `compiler-remark`) is none."""
         found: list[Diagnostic] = []
-        pattern = self.adapter.diagnostic
+        pattern, remark = self.adapter.diagnostic, self.adapter.compiler_remark
         for line in step.text().splitlines():
             m = pattern.search(line)
-            if m is None:
+            if m is None or (remark is not None and remark.search(line)):
                 continue
             at = int(m.group("line"))
             if "file" in pattern.groupindex and m.group("file") is not None:
@@ -651,12 +695,8 @@ class Run:
         if "control" in entry and (why := self.not_flagged(entry, self.diagnostics(step, source), unflagged)):
             return FAIL, why
         ran = self.operation("run", edition, entry, work, source, program)
-        if ran.timed_out:
-            return NO_VERDICT, f"the program exceeded the hang guard ({self.timeout:g} s)"
-        if ran.overflowed:
-            return NO_VERDICT, f"the program wrote more than {OUTPUT_LIMIT >> 20} MiB (a runaway)"
-        if ran.filled:
-            return NO_VERDICT, f"the program wrote more than {FILE_LIMIT >> 20} MiB of files (a runaway)"
+        if ended := self.guarded(ran):
+            return NO_VERDICT, f"the program {ended}"
         if ran.error is not None:
             return FAIL, f"it did not run: {ran.error}"
         key = ".".join(f"{item}={self.profile.implementor_defined[item]}" for item in sorted(entry["implementor-defined"]))
@@ -1172,6 +1212,12 @@ if op == "run":
         elif word == "run-flood":
             while True:
                 sys.stdout.buffer.write(b"x" * 65536)
+        elif word == "run-swell":
+            held = []
+            while len(held) < 128:   # 2 GiB at most, whatever becomes of the guard
+                held.append(b"x" * (16 << 20))
+                time.sleep(0.02)
+            sys.exit(3)
         elif word == "run-fill":
             if not Path(os.environ["TMPDIR"]).resolve().is_relative_to(Path.cwd().resolve()):
                 print("run-fill: TMPDIR is outside the working directory", file=sys.stderr)   # never outside the guard
@@ -1211,8 +1257,19 @@ for d in directives:
         print(source + ":" + line + ": " + severity + ": [" + code + "] said")
     elif word == "crash" and op in ("compile", "flag"):
         sys.exit(77)
+    elif word == "own-report" and op in ("compile", "flag"):   # its own report of a fault, with the status of a refusal
+        print("stubcc: please report this fault", file=sys.stderr)
+        sys.exit(1)
+    elif word == "remark" and op == "flag":   # what the compiler says of itself, at the line given
+        print(source + ":" + rest + ": warning: a facility used here is not implemented")
     elif word == "hang" and op == "compile":
         time.sleep(60)
+    elif word == "swell" and op == "compile":
+        held = []
+        while len(held) < 128:   # 2 GiB at most, whatever becomes of the guard
+            held.append(b"x" * (16 << 20))
+            time.sleep(0.02)
+        sys.exit(3)
     elif word == "fill" and op == "compile":
         if not Path(os.environ["TMPDIR"]).resolve().is_relative_to(Path.cwd().resolve()):
             print("fill: TMPDIR is outside the working directory", file=sys.stderr)   # never write outside the guard
@@ -1258,6 +1315,13 @@ for line in sys.stdin:
     text = "".join(Path(cwd, a).read_text(encoding="utf-8") for a in args if a.endswith(".cob") and Path(cwd, a).is_file())
     if "STUB worker-dies" in text:
         os._exit(9)
+    if "STUB worker-swells" in text:
+        import time
+        held = []
+        while len(held) < 128:   # 2 GiB at most, whatever becomes of the guard
+            held.append(b"x" * (16 << 20))
+            time.sleep(0.02)
+        os._exit(3)
     for word, answer in (("worker-refuses", {"exit": 64, "stdout": "", "stderr": "", "refused": "no"}),
                          ("worker-floods", {"exit": 0, "stdout": "", "stderr": "", "overflowed": True})):
         if "STUB " + word in text:
@@ -1308,7 +1372,8 @@ def _stub_adapter(name: str, stub: Path, **extra: Any) -> dict[str, Any]:
         "run": ["{python}", "{stub}", "run", "{program}"],
         "flag": ["{python}", "{stub}", "flag", "{source}", "{program}"],
         "diagnostic": r"^(?P<file>[^:\s]+):(?P<line>[0-9]+): (?P<severity>error|warning)(?:: \[(?P<code>\w+)\])?",
-        "crash-exit-codes": [77], "termination": {"normal": [0], "error": [5, 6]}, "assign": {"environment": {"DD_{name}": "{path}"}},
+        "crash-exit-codes": [77], "crash-report": "^stubcc: please report this", "compiler-remark": "is not implemented$",
+        "termination": {"normal": [0], "error": [5, 6]}, "assign": {"environment": {"DD_{name}": "{path}"}},
     }
     adapter.update(extra)
     return adapter
@@ -1356,13 +1421,15 @@ def _entry(test_id: str, clause: str, expect: str = "accept", files: tuple[str, 
 
 
 def self_test() -> int:
-    global FILE_LIMIT
+    global FILE_LIMIT, MEMORY_LIMIT
     rc = 0
-    file_limit, FILE_LIMIT = FILE_LIMIT, 8 * 1024 * 1024   # the file guard's arms write megabytes, not a gigabyte
+    limits = FILE_LIMIT, MEMORY_LIMIT
+    # the file and memory guards' arms write megabytes and hold hundreds of them, not gigabytes
+    FILE_LIMIT, MEMORY_LIMIT = 8 * 1024 * 1024, 512 * 1024 * 1024
     try:
         return _self_test(rc)
     finally:
-        FILE_LIMIT = file_limit
+        FILE_LIMIT, MEMORY_LIMIT = limits
 
 
 def _self_test(rc: int) -> int:
@@ -1501,6 +1568,11 @@ def _self_test(rc: int) -> int:
         # A refusal in words that name no line, the control translated, is a diagnosis; a silent refusal is none.
         "flag-unlocated": (["refuse-unlocated"], None, _entry("flag-unlocated", c, "flag", line=4, control="control")),
         "flag-crash": (["crash"], None, _entry("flag-crash", c, "flag", line=4, control="control")),
+        "own-report": (["own-report"], "x\n", _entry("own-report", c)),
+        "flag-own-report": (["own-report"], None, _entry("flag-own-report", c, "flag", line=4, control="control")),
+        "flag-remark-marked": (["remark 4"], None, _entry("flag-remark-marked", c, "flag", line=4, control="control")),
+        "flag-remark-away": (["remark 9"], None, _entry("flag-remark-away", c, "flag", line=4, control="control")),
+        "flag-remark-and-away": (["remark 4", "diag 9"], None, _entry("flag-remark-and-away", c, "flag", line=4, control="control")),
         "weak-control": (["refuse"], "x\n", _entry("weak-control", c)),
         "flag-na": (["diag 4"], None, _entry("flag-na", c, "flag", line=4, control="weak-control")),
         # Kind `directive` (§3.2): an accepted test that must also draw a diagnostic at its marked line, one that its control does
@@ -1549,6 +1621,9 @@ def _self_test(rc: int) -> int:
         # gigabyte. Its temporary directory is inside its working directory, where the guard measures.
         "compile-fills": (["fill"], "x\n", _entry("compile-fills", c)),
         "run-fills": (["run run-fill"], "x\n", _entry("run-fills", c)),
+        # A compile or a run that allocates without end is ended at MEMORY_LIMIT, NO VERDICT, which the self-test lowers.
+        "compile-swells": (["swell"], "x\n", _entry("compile-swells", c)),
+        "run-swells": (["run run-swell"], "x\n", _entry("run-swells", c)),
         "tmp-inside": (["run tmpdir"], "TMP=INSIDE\n", _entry("tmp-inside", c)),
     }
     # The hang arms run as a suite of their own, under a short hang guard: a stub that sleeps far beyond the guard is
@@ -1570,12 +1645,14 @@ def _self_test(rc: int) -> int:
         "reserved-word": NOT_APPLICABLE, "named": PASS, "unnamed": NOT_APPLICABLE, "a-very-long-test-identifier": PASS, "control": PASS, "flag-pass": PASS,
         "flag-elsewhere": UNLOCATED, "flag-copybook": UNLOCATED, "flag-silent": FAIL, "flag-crash": NO_VERDICT,
         "flag-unlocated": UNLOCATED,
+        "own-report": NO_VERDICT, "flag-own-report": NO_VERDICT, "flag-remark-marked": FAIL, "flag-remark-away": FAIL,
+        "flag-remark-and-away": UNLOCATED,
         "dir-control": PASS, "dir-noisy-control": PASS, "dir-pass": PASS, "dir-ignored": FAIL, "dir-elsewhere": FAIL, "dir-same-remark": FAIL,
         "dir-remark-twice": FAIL, "obs-control": PASS, "obs-alone": FAIL, "obs-twice": FAIL, "obs-other-code": PASS, "obs-refused": PASS,
         "obs-unmarked": PASS, "conflict-first": PASS, "conflict-second": PASS, "conflict-between": UNLOCATED,
         "dir-flag-beside-remark": PASS, "dir-differs": FAIL, "dir-refused": FAIL, "dir-na": NOT_APPLICABLE,
         "weak-control": FAIL, "flag-na": NOT_APPLICABLE, "repo-pass": PASS, "repo-bad": FAIL, "repo-flag": PASS, "repo-flag-na": NOT_APPLICABLE, "run-floods": NO_VERDICT, "compile-fills": NO_VERDICT,
-        "run-fills": NO_VERDICT, "tmp-inside": PASS,
+        "run-fills": NO_VERDICT, "compile-swells": NO_VERDICT, "run-swells": NO_VERDICT, "tmp-inside": PASS,
     }
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
@@ -1663,6 +1740,10 @@ def _self_test(rc: int) -> int:
         check("arm: a run that writes files without end is ended at the file limit, NO VERDICT naming it",
               "the program wrote more than 8 MiB of files (a runaway)" in reasons.get("run-fills", ""),
               reasons.get("run-fills"))
+        check("arm: a compile and a run that hold more memory than the limit are NO VERDICT, the reason saying so",
+              "the compiler held more than 512 MiB of memory (a runaway)" in reasons.get("compile-swells", "")
+              and "the program held more than 512 MiB of memory (a runaway)" in reasons.get("run-swells", ""),
+              (reasons.get("compile-swells"), reasons.get("run-swells")))
         check("arm: a declared output file that differs FAILs naming the file and the line",
               "the output file R.DAT differs from cases/1.1.1-Rule/of-pass.exp at line 2: expected 'B', got 'C'"
               in reasons.get("of-differs", ""), reasons.get("of-differs"))
@@ -1887,10 +1968,11 @@ def _self_test(rc: int) -> int:
               not list(root.glob("requests.log.*")) and {t["id"]: t["verdict"] for t in doc.get("tests", []) if t["edition"] == "85"} == verdicts85)
         (root / "cases" / c / "worker-dies.cob").write_text("      * STUB worker-dies\n", encoding="utf-8", newline="\n")
         (root / "cases" / c / "worker-dies.out").write_text("x\n", encoding="utf-8", newline="\n")
-        for word in ("worker-refuses", "worker-floods"):
+        for word in ("worker-refuses", "worker-floods", "worker-swells"):
             (root / "cases" / c / f"{word}.cob").write_text(f"      * STUB {word}\n", encoding="utf-8", newline="\n")
             (root / "cases" / c / f"{word}.out").write_text("x\n", encoding="utf-8", newline="\n")
-        dies = [_entry("worker-dies", c), _entry("worker-refuses", c), _entry("worker-floods", c), stub_tests["passes"][2],
+        dies = [_entry("worker-dies", c), _entry("worker-refuses", c), _entry("worker-floods", c), _entry("worker-swells", c),
+                stub_tests["passes"][2],
                 stub_tests["flag-pass"][2], stub_tests["control"][2]]
         (root / "served-suites" / "85").mkdir(parents=True)
         (root / "served-suites" / "85" / "manifest.json").write_text(json.dumps({"edition": "85", "tests": dies}),
@@ -1907,6 +1989,9 @@ def _self_test(rc: int) -> int:
         check("arm: a compile whose output passes the limit is NO VERDICT, the reason naming the runaway",
               died.get("worker-floods", ("", ""))[0] == NO_VERDICT and "wrote more than 64 MiB (a runaway)" in died["worker-floods"][1],
               died.get("worker-floods"))
+        check("arm: a compile whose worker holds more memory than the limit is NO VERDICT, the reason naming the runaway",
+              died.get("worker-swells", ("", ""))[0] == NO_VERDICT and "held more than 512 MiB of memory" in died["worker-swells"][1],
+              died.get("worker-swells"))
         check("arm: the tests after a dead worker get a fresh one and keep their verdicts",
               [died.get(i, ("",))[0] for i in ("passes", "flag-pass", "control")] == [PASS, PASS, PASS], died)
         hangs = [hang_tests["hangs"][2], stub_tests["passes"][2]]

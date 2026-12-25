@@ -9,7 +9,9 @@
       *> §2014:7.2.2.2 SR10: "Word-1 or word-2 may be any single COBOL
       *> word except 'COPY', the compiler directive indicator, or the
       *> comment indicator."
-      *> Word-2 is COPY.
+      *> Word-2 is COPY. Word-1 of its pair, NOWHERE, is no word of the
+      *> library text, so nothing is replaced by it and the library text
+      *> is that of the control: the pair alone is wrong.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. WT01HCK.
        DATA DIVISION.
@@ -19,5 +21,6 @@
        PROCEDURE DIVISION.
        MAIN-P.
            COPY W14WRD REPLACING WA BY WB
-<<             SHOW BY COPY.
+               SHOW BY DISPLAY
+<<             NOWHERE BY COPY.
            STOP RUN.

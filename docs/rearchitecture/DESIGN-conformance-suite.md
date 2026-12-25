@@ -421,6 +421,14 @@ UNLOCATED says nothing of what the diagnostic is about: its exact lines are kept
 reader to see whether the compiler spoke of something else.
 The in-process runner judges WiseOwl alone and says FAIL where `run.py` says UNLOCATED.
 
+*As built, what a compiler says of itself.* A compiler that has not implemented or not finished a facility may say so wherever the source uses
+it, legal or not (`TYPEDEF STRONG is not implemented`). Such a line reports no violation. The adapter names them (`compiler-remark`), and one is
+no diagnostic of the source: it flags nothing, at the marked line or away from it, so a program accepted with nothing but such remarks is a
+FAIL at step 5, not a PASS and not UNLOCATED. Every other warning is a diagnostic wherever it stands, because a compiler that warns has flagged
+(decision 2): one away from the mark is UNLOCATED whether the program was accepted or refused, unless the control draws as many of its severity
+and code (step 4's count). Warnings alone do not make a FAIL: a report of the violation made elsewhere as a warning (a prototype that does not
+match its definition) is a diagnostic away from the marked site.
+
 *As built, kinds `directive` and `repository`:* the test names the editions in `accept` and in `flag: {kind: directive, at: ...}`, marks one line, and names its
 `control`, an accepted test that marks the same place and in which the flagged text or the enabled option is missing: the directive is
 not there, or it says OFF. The manifest entry is that of an accepted test with `flag`, `control` and `lines` beside its output, and the entry of
@@ -1405,7 +1413,9 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
 - **`harness/run.py`, Python 3 standard library only**, runs on Windows, Linux and z/OS, and executes manifests.
 - **An adapter is configuration**: command templates for compile, run, flag-mode and `conformance` (absent, the
   `conformance` tests are NOT APPLICABLE); how a diagnostic's file and line are read; ASSIGN mapping; file-name limits;
-  crash exit codes; the exit statuses that indicate a normal and an error termination (`termination`, §3.2); the way a compiler makes the compilations of a test that is several (`repository`: the
+  crash exit codes, and the report by which a compiler that catches its own fault says so (`crash-report`: cobc exits with 1 on its own
+  SIGSEGV, as for a refused program), either of which makes the compile NO VERDICT; the lines in which it speaks of itself
+  (`compiler-remark`, §3.2); the exit statuses that indicate a normal and an error termination (`termination`, §3.2); the way a compiler makes the compilations of a test that is several (`repository`: the
   command that compiles a unit that is not the test's program, and the arguments that ask for the update of the external repository and
   for the flagging of differences, on and off, which replace the `{repository-options}` argument of the three compile commands; absent,
   the tests with `compilations` are NOT APPLICABLE); the edition map; the names the implementor supplies (`implementor-names`, required, each entry optional:
@@ -1456,13 +1466,16 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   NO VERDICT (`its compile worker ended (exit N)`, or the hang guard's reason), and the next request starts a fresh worker. A flagged
   test's control is compiled once per edition and run, however many flagged tests name it: only whether it translated is read of it.
   The WiseOwl adapter's worker is `cobol serve`.
-- **No process of a test can fill a disk or the harness's memory.** Each compile, run or worker request gets a temporary
+- **No process of a test can fill a disk or take the machine's memory.** Each compile, run or worker request gets a temporary
   directory (`TMPDIR`, `TMP`, `TEMP`) inside the test's working directory, so its temporary files are the test's files. While it
-  runs, `run.py` keeps each output stream to `OUTPUT_LIMIT` (64 MiB) and the files under the working directory to `FILE_LIMIT`
-  (1 GiB); a process past either is ended (on POSIX with every process it started, since it leads its own session) and the test
-  is NO VERDICT, the reason naming the limit (`wrote more than 1024 MiB of files (a runaway)`). The working directory goes with
-  the test. The case is a GnuCOBOL preprocessor loop on a REPLACE test, which wrote about 100 GB of temporary file in the
-  600 s of the hang guard.
+  runs, `run.py` keeps each output stream to `OUTPUT_LIMIT` (64 MiB), the files under the working directory to `FILE_LIMIT`
+  (1 GiB), and the memory the process and its children hold to `MEMORY_LIMIT` (4 GiB; `harness/process_memory.py`: measured,
+  never set as a limit of the process, which would keep a .NET runtime from starting). A process past any of them is ended (on
+  POSIX with every process it started, since it leads its own session) and the test is NO VERDICT, the reason naming the limit
+  (`wrote more than 1024 MiB of files (a runaway)`, `held more than 4096 MiB of memory (a runaway)`), as a crash is, and the
+  hang guard is the limit of its time. The working directory goes with the test. The cases are a GnuCOBOL preprocessor loop on a
+  REPLACE test, which wrote about 100 GB of temporary file in the 600 s of the hang guard, and two compiles of a partial-word
+  REPLACING test (kb/Work PB8658), which came to hold 46 GiB.
 - **A case file runs in three steps** (17d, 17g), so one failing test never hides another or fails the file. (1) Compile
   the profile's grouped program (§4), which holds only tests the profile can apply; if it does not translate, compile
   each of them solo, since "Translation may be unsuccessful due to factors other than lack of conformance of a

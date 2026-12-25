@@ -68,6 +68,6 @@
   "compile-server": {"command": ["{cobol}", "serve"], "operations": ["compile", "flag"]},
   "diagnostic": "^\\s*(?P<file>[^\\s(][^(]*)\\((?P<line>[0-9]+),[0-9]+\\): (?P<severity>[a-z]+) (?P<code>[A-Z]+[0-9]+):",
   "termination": {"normal": [0], "error": [1]},
-  "crash-exit-codes": [3762504530, 3221225477, 3221225725, 4294967295],
+  "crash-exit-codes": [70, 3762504530, 3221225477, 3221225725, 4294967295],
   "environment": {"WISEOWL_COBOL_USER_LOCALE": "INVARIANT", "WISEOWL_COBOL_SYSTEM_LOCALE": "INVARIANT", "WISEOWL_COBOL_MCS": "{work}"}
 }

@@ -87,7 +87,8 @@ PLACEHOLDERS: dict[str, Placeholder] = {
                                                "SUITE-LOCALE's, both in UPPER-CASE and in LOWER-CASE"),
     SUITE_OTHER_LC_MONETARY: Placeholder(LITERAL, "the same for a locale that edits the amount 12 by the picture $Z9 in another way "
                                                   "than SUITE-LOCALE's, and gives TEST-NUMVAL-C another result for 1,234.50, for the "
-                                                  "two have other separators; each has a decimal separator"),
+                                                  "two have other separators; each has a decimal separator, and its currency "
+                                                  "code has three letters"),
     SUITE_LOCALE_NAME: Placeholder(SYSTEM_NAME, "an external-locale-name, a word, of the locale SUITE-LOCALE gives"),
     SUITE_LOCALE_MISSING: Placeholder(LITERAL, "a literal the LOCALE clause accepts though no locale of it is available when the "
                                                "program runs"),
