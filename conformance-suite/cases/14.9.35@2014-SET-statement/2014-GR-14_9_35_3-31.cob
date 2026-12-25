@@ -1,16 +1,19 @@
       *>--- conformance-case
       *> id: 2014-GR-14_9_35_3-31
-      *> rules: [2014-GR-14.9.35.3-31]
-      *> accept: [2014]
-      *> requires: [A.4.4, A.4.12]
+      *> rules: [2014-GR-14.9.35.3-31, GR-14.9.39.4-31]
+      *> accept: {from: 2014}
+      *> requires: [A.3-46, A.4.4, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.35.3 GR31 (SET statement). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r20 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:14.9.35.3 GR31 (§2023:14.9.39.4 GR31): the SET of a
+      *> capacity "shall not be executed during the execution of a SEARCH
+      *> statement referring to the same table"; else EC-FLOW-SEARCH is
+      *> set to exist "and the SET statement is not executed".
+      *> While the SEARCH ALL of E runs, SET CAP2 changes another table
+      *> and is executed, with no condition; SET CAP changes the table
+      *> of E: the condition exists once and CAP stays 3.
+      *> Fails if any dynamic table set during a SEARCH raises it, or if
+      *> the capacity of E is changed.
        >>TURN EC-FLOW-SEARCH CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. GR31ARMS.
@@ -21,7 +24,7 @@
              ASCENDING KEY E INDEXED BY IX.
        01 H.
           05 F PIC 9 OCCURS DYNAMIC CAPACITY IN CAP2 FROM 1 TO 8.
-       01 N PIC 9.
+       01 N PIC Z.
        PROCEDURE DIVISION.
        DECLARATIVES.
        S-H SECTION.

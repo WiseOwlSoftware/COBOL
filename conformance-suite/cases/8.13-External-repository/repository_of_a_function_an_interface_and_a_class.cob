@@ -21,7 +21,10 @@
       *> function (21 * 2 = 42); invokes the method through the
       *> interface (0 + 42 = 42, and the argument, passed by reference,
       *> becomes 43); sets the property to 7 and invokes the method
-      *> again (7 + 43 = 50); and shows the property.
+      *> again (7 + 43 = 50); and shows the property. The method-name is
+      *> ADDTO and its externalized name ADD-TO, by which it is invoked:
+      *> literal-1, "if specified, is the name of method that is
+      *> externalized to the operating environment" (§2023:11.7.4 GR1 b).
       *> Fails if one of these facts is not in the repository: the unit
       *> that needs it is refused.
        IDENTIFICATION DIVISION.
@@ -47,10 +50,10 @@
            DISPLAY E
            INVOKE C8BRCL "NEW" RETURNING O
            SET I TO O
-           INVOKE I "ADDTO" USING N RETURNING R
+           INVOKE I "ADD-TO" USING N RETURNING R
            PERFORM SHOW-P
            MOVE 7 TO TOTAL OF O
-           INVOKE I "ADDTO" USING N RETURNING R
+           INVOKE I "ADD-TO" USING N RETURNING R
            PERFORM SHOW-P
            MOVE TOTAL OF O TO E
            DISPLAY E

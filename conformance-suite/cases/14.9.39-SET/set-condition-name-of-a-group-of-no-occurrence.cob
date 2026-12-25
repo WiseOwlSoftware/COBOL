@@ -17,8 +17,13 @@
       *> With the counter at 5 the group is five characters long, and
       *> each SET stores its literal in W: the called program does reach
       *> the storage of W.
+      *> With the counter at 2 the group is two characters long: "only
+      *> that part of the table area that is specified by the value of
+      *> the data item referenced by data-name-1" is used
+      *> (§2023:13.18.38.4 GR8a, §2002:13.16.36.3 GR8a), so a SET stores the first two characters
+      *> of its literal, and the other three of W stay "cde".
       *> Fails if a SET writes in the storage of the group of length
-      *> zero.
+      *> zero, or beyond the current length of the group.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. R7KZG.
        DATA DIVISION.
@@ -41,6 +46,15 @@
            MOVE "F" TO P.
            CALL "R7KZH" USING W N P.
            DISPLAY "5 FALSE " W.
+           MOVE 2 TO N.
+           MOVE "abcde" TO W.
+           MOVE "T" TO P.
+           CALL "R7KZH" USING W N P.
+           DISPLAY "2 TRUE  " W.
+           MOVE "abcde" TO W.
+           MOVE "F" TO P.
+           CALL "R7KZH" USING W N P.
+           DISPLAY "2 FALSE " W.
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. R7KZH.

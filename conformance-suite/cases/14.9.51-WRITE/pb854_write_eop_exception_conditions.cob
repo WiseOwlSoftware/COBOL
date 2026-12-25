@@ -39,6 +39,10 @@
       *>         END-OF-PAGE phrase is not specified") -- but the
       *>         condition still EXISTS (a)), so EXCEPTION-STATUS inside
       *>         the phrase names it.
+      *>   The file is opened again, so the counter is 1:
+      *>   W6 -> counter 2: GR26 b) -> EC-I-O-EOP, the declarative
+      *>   W7 (AT EOP, the short word) -> counter 3: GR26 b); the PHRASE
+      *>         runs, as in W5, and the declarative does not
       *>   No WRITE stops on line 4, the page size, where GR26 a) and b)
       *>   do not agree.
       *>
@@ -84,6 +88,13 @@
            END-PERFORM
            DISPLAY "W5"
            WRITE PREC FROM "EOPPH" AT END-OF-PAGE
+               DISPLAY "PHRASE " FUNCTION EXCEPTION-STATUS END-WRITE
+           CLOSE PRTF
+           OPEN OUTPUT PRTF
+           DISPLAY "W6"
+           WRITE PREC FROM "LINE"
+           DISPLAY "W7"
+           WRITE PREC FROM "EOPP2" AT EOP
                DISPLAY "PHRASE " FUNCTION EXCEPTION-STATUS END-WRITE
            CLOSE PRTF
            STOP RUN.

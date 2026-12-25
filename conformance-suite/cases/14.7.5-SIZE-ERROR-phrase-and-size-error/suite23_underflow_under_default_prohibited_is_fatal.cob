@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: suite23_underflow_under_default_prohibited_is_fatal
-      *> rules: [GR-14.7.5-L3.5]
+      *> rules: [GR-14.7.5-4, GR-14.7.5-L3.5]
       *> accept: {from: 2023}
       *> requires: [A.3-9, A.3-17, A.3-44, A.3-46]
       *> termination: error
@@ -18,6 +18,11 @@
       *> procedure completes normally, so the run unit ends abnormally
       *> there. A compiler that looks for the word PROHIBITED in the
       *> statement alone stores zero and prints NOT SIZE ERROR.
+      *> 0.5 - 0.5 is zero: "the nonzero result of an arithmetic
+      *> statement" (4 of the list of cases) and "a nonzero value nearer
+      *> to zero" (5) both leave it out, so ZERO STORED is displayed. A
+      *> compiler that takes every stored zero for an underflow ends
+      *> the run unit there.
        >>TURN EC-SIZE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S23UDPR.
@@ -37,6 +42,9 @@
        MAIN-P.
            COMPUTE F ROUNDED = 0.5
                NOT ON SIZE ERROR DISPLAY "STORED"
+           END-COMPUTE
+           COMPUTE F ROUNDED = 0.5 - 0.5
+               NOT ON SIZE ERROR DISPLAY "ZERO STORED"
            END-COMPUTE
            COMPUTE F ROUNDED = 1.0E-60
                NOT ON SIZE ERROR DISPLAY "NOT SIZE ERROR"

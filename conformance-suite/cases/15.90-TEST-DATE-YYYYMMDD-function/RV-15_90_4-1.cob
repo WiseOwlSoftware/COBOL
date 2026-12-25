@@ -10,6 +10,8 @@
       *> exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The number of days is that of the month of that year: April has
+      *> 30, and February 2000 has 29 where February 1900 has 28.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TDATE.
        DATA DIVISION.
@@ -41,4 +43,13 @@
            MOVE FUNCTION TEST-DATE-YYYYMMDD (99991231) TO R
            MOVE R TO R-E
            DISPLAY "H " R-E
+           MOVE FUNCTION TEST-DATE-YYYYMMDD (20230430) TO R
+           MOVE R TO R-E
+           DISPLAY "I " R-E
+           MOVE FUNCTION TEST-DATE-YYYYMMDD (20230431) TO R
+           MOVE R TO R-E
+           DISPLAY "J " R-E
+           MOVE FUNCTION TEST-DATE-YYYYMMDD (20000229) TO R
+           MOVE R TO R-E
+           DISPLAY "K " R-E
            STOP RUN.
