@@ -8,4 +8,6 @@
   {"id": "extend-reel", "text": "a CLOSE with REEL does not, after OPEN EXTEND", "observable": "yes", "restricts": "no"},
   {"id": "extend-unit", "text": "a CLOSE with UNIT does not, after OPEN EXTEND", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-III_2-p205-use-85", "test-digest": "24303d3e9b0fd280", "shows": ["output", "extend", "until", "output-reel"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-III_2-p122-reel-85", "test-digest": "1c568c073498a1e4", "shows": ["extend", "extend-reel", "extend-unit"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-III_2-p205-use-85", "test-digest": "24303d3e9b0fd280", "shows": ["output", "extend", "until", "output-reel"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-III_2-p245", "test-digest": "5f326d2a556e2b8c", "shows": ["output", "output-reel", "output-unit"], "how": "read", "reader": "opus"}]}

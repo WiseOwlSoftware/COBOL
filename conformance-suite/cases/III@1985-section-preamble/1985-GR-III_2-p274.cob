@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-III_2-p274
-      *> rules: [1985-GR-III.2-p274, 1985-SR-III.2-p275]
+      *> rules: [1985-GR-III.2-p274, 1985-SR-III.2-p275,
+      *>    1985-GR-III.2-p80]
       *> accept: [85]
       *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed

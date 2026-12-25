@@ -7,4 +7,6 @@
   {"id": "entry-one", "text": "one entry", "observable": "yes", "restricts": "no"},
   {"id": "entry-more", "text": "more than one entry", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-SR-III_2-p212", "test-digest": "df43eb30ecef8e06", "shows": ["proc-zero", "proc-one", "proc-more", "entry-zero"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-III_2-p253", "test-digest": "5ce23ccac53d10fc", "shows": ["entry-more"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-III_2-p212", "test-digest": "df43eb30ecef8e06", "shows": ["proc-zero", "proc-one", "proc-more", "entry-zero"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-III_2-p213", "test-digest": "6ef97306ac478b2e", "shows": ["entry-one"], "how": "read", "reader": "opus"}]}

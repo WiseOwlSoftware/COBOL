@@ -10,4 +10,5 @@
   {"test": "1985-SR-III_2-p69-qualified-85", "test-digest": "e2e71bdfd5d65ba6", "shows": ["qualified"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-III_2-p69-reference-modified-85", "test-digest": "d5a59a7fd5777fc3", "shows": ["ref-mod"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-III_2-p69-subscripted-85", "test-digest": "64048bf2e1d9c44f", "shows": ["subscripted"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VII_2_5_3-1", "test-digest": "e251dc50a2a26fa9", "shows": ["names", "permitted"], "how": "read", "reader": "opus"},
   {"test": "pb7028_glossary_words_85", "test-digest": "864e7d8abdc48f06", "shows": ["names"], "how": "read", "reader": "opus"}]}

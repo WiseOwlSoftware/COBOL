@@ -4,4 +4,5 @@
   {"id": "explicit", "text": "an explicit RECORD clause determines its current number of character positions", "observable": "yes", "restricts": "no"},
   {"id": "implicit", "text": "the implicit RECORD clause determines it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-III_2-p239", "test-digest": "2e1a07cda726a14d", "shows": ["area", "explicit"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-III_2-p239", "test-digest": "2e1a07cda726a14d", "shows": ["area", "explicit"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VII_3_8_4-1", "test-digest": "a9f3f6ad5553b659", "shows": ["area", "implicit"], "how": "read", "reader": "opus"}]}

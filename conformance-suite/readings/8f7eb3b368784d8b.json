@@ -6,6 +6,8 @@
   {"id": "optional", "text": "clauses that are optional must appear in the sequence shown if they are used", "observable": "yes", "restricts": "yes"},
   {"id": "exception", "text": "where a rule says so the clauses may appear in another sequence", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "optional-phrases-out-of-sequence-85", "test-digest": "dc65cb85c45e6f5b", "shows": ["optional"], "how": "read", "reader": "opus"},
+  {"test": "optional-phrases-out-of-sequence-85-control", "test-digest": "80782b4cbb38d009", "shows": ["legal"], "how": "read", "reader": "opus"},
   {"test": "pb5924-clause-sequence-legal-85", "test-digest": "49b41ee7892da627", "shows": ["legal"], "how": "read", "reader": "opus"},
   {"test": "pb5924-clause-sequence-refused-85", "test-digest": "22a82ce71b4315f6", "shows": ["sequence"], "how": "read", "reader": "opus"},
   {"test": "pb5924-clause-sequence-refused-85-control", "test-digest": "53683d011bc1a24b", "shows": ["legal"], "how": "read", "reader": "opus"},

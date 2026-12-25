@@ -12,6 +12,7 @@
   {"test": "1985-SR-IV_4_2_1-4", "test-digest": "591135c3d607c6aa", "shows": ["subscripts", "expressions", "conditions"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_3_2-4", "test-digest": "6038f624dd747b11", "shows": ["balanced"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_3_2-4-control", "test-digest": "84240dc54a5210dd", "shows": ["expressions"], "how": "read", "reader": "opus"},
+  {"test": "l1c17_parentheses_balanced", "test-digest": "e2cb711c3987594b", "shows": ["subscripts", "arguments", "modifier", "expressions", "conditions", "pseudo-text"], "how": "read", "reader": "opus"},
   {"test": "parentheses-around-a-move-operand", "test-digest": "c57dc53170ddc3b3", "shows": ["delimiting"], "how": "read", "reader": "opus"},
   {"test": "parentheses-around-a-move-operand-control", "test-digest": "e6b9df08eccf2a4a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5793_list_separator_where_space", "test-digest": "c5530e83c1603ae6", "shows": ["subscripts", "arguments", "modifier"], "how": "read", "reader": "opus"}]}

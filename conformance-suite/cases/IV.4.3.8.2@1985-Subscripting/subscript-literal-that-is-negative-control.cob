@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: subscript-literal-that-is-negative-control
-      *> rules: [1985-SR-IV.4.3.8.2.3-6]
+      *> rules: [1985-SR-IV.4.3.8.2.3-6, 1985-SR-III.2-p142]
       *> accept: [85]
       *> source-format: fixed
       *>---

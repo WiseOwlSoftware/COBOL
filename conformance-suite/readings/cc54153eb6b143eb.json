@@ -3,4 +3,5 @@
   {"id": "braces", "text": "the ellipsis after } applies to the portion between the matching braces: the group is repeated whole", "observable": "yes", "restricts": "no"},
   {"id": "brackets", "text": "the ellipsis after ] applies to the portion between the matching brackets", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-VI_6_13_4-2", "test-digest": "b3e4066f9634087c", "shows": ["brackets"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IV_2_1_4-p1", "test-digest": "601601a8acb5a005", "shows": ["braces"], "how": "read", "reader": "opus"}]}

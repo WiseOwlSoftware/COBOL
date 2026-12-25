@@ -7,4 +7,6 @@
   {"id": "pseudo-text", "text": "in pseudo-text", "observable": "yes", "restricts": "no"},
   {"id": "margins", "text": "the characters between margin A and margin R", "observable": "implementor", "restricts": "no", "clause": "§1985:IV.7.2", "quote": "Area B occupies a finite number of character positions specified by the"}],
  "pairs": [
+  {"test": "copy-replacing-ignores-the-case-of-words-85", "test-digest": "b5cfe9d95638fea8", "shows": ["contiguous", "library"], "how": "read", "reader": "opus"},
+  {"test": "pb1350_text_words_85", "test-digest": "d7786ed2b48f5bec", "shows": ["contiguous", "character", "source", "pseudo-text"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_text_word", "test-digest": "1ab50608de484b33", "shows": ["contiguous", "source", "pseudo-text"], "how": "read", "reader": "opus"}]}

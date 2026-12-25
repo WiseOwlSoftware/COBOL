@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5422-replace-library-text-after-period
-      *> rules: [1985-SR-XII.3.3-1]
+      *> rules: [1985-SR-XII.3.3-1, 1985-GR-III.2-p229]
       *> files: [PB5422LB.cpy]
       *> accept: [85]
       *> source-format: fixed
