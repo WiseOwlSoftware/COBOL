@@ -111,7 +111,8 @@ PLACEHOLDERS: dict[str, Placeholder] = {
                                                   "letters, none of them I, and is not its currency_symbol, whatever the "
                                                   "case of the letters"),
     SUITE_OTHER_LC_MONETARY_SIGN: Placeholder(LITERAL, "the same for a locale that edits a negative amount by a picture with the symbol + in "
-                                                       "another way than SUITE-LOCALE's; each has a sign of a negative amount"),
+                                                       "another way than SUITE-LOCALE's; each has a sign of a negative amount; the locale has a "
+                                                       "currency string and writes it after a positive and after a negative amount"),
     SUITE_OTHER_LC_MONETARY_GROUP: Placeholder(LITERAL, "the same for a locale that edits the amount 1234567 with more than one digit before the "
                                                         "first separator, and with another number of them than SUITE-LOCALE's, which has a "
                                                         "separator there too"),

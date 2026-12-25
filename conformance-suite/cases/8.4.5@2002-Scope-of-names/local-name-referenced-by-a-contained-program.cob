@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: local-name-referenced-by-a-contained-program
-      *> rules: [2002-SR-8.4.5.1-p1, 2014-SR-8.4.5.1-p1]
+      *> rules: [2002-SR-8.4.5.1-p1, 2014-SR-8.4.5.1-p1,
+      *>    2002-GR-8.4.5.1.1-p1]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> flag: {kind: syntax, at: [2002, 2014], why: "a name described
+      *>    without the GLOBAL clause is not a global name, so the
+      *>    contained program refers to a name it does not have"}
       *> control: local-name-referenced-by-a-contained-program-control
       *>---
        IDENTIFICATION DIVISION.

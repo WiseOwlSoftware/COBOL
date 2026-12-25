@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: archaic-2002-word-continuation
-      *> rules: [2002-SR-6.2.4-p2, 2014-SR-6.3.4-p2]
+      *> rules: [2002-SR-6.2.4-p2, 2014-SR-6.3.4-p2, 2002-GR-6.2.4-p9]
       *> accept: [2002, 2014]
       *> flag: {kind: archaic, at: [2002, 2014]}
       *> control: archaic-2002-word-continuation-control

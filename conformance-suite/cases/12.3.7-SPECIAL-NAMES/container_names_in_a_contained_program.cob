@@ -11,8 +11,9 @@
 *> of the containing source unit may be referenced from any directly or indirectly contained source unit." The contained programs
 *> S23CNIN and S23CNSI have no SPECIAL-NAMES paragraph. S23CNIN sorts a table by the alphabet AL of its container, B before A
 *> before C, where the native order gives A first, and moves the symbolic-character SYM-B, the character of ordinal position 1
-*> of AL, which is B (GR7 k, GR11). S23CNSI sets the switch by the mnemonic-name of its container and reads its two
-*> condition-names.
+*> of AL, which is B (GR7 k, GR11). The VALUE clause of its item Y names SYM-B too: such names "may be
+*> referenced only by statements and entries" of those elements (§2023:8.4.6.1), so an entry may do so.
+*> S23CNSI sets the switch by the mnemonic-name of its container and reads its two condition-names.
 *> Fails if one of the names is unknown in the contained program or has another meaning there.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. S23CNOUT.
@@ -33,6 +34,7 @@ WORKING-STORAGE SECTION.
 01 T.
    05 E PIC X OCCURS 3 TIMES.
 01 X PIC X VALUE "?".
+01 Y PIC X VALUE SYM-B.
 PROCEDURE DIVISION.
 MAIN-P.
     MOVE "C" TO E (1)
@@ -42,6 +44,7 @@ MAIN-P.
     DISPLAY "ALPHABET " T
     MOVE SYM-B TO X
     DISPLAY "SYMBOLIC-CHARACTER " X
+    DISPLAY "VALUE CLAUSE " Y
     GOBACK.
 END PROGRAM S23CNIN.
 END PROGRAM S23CNOUT.
