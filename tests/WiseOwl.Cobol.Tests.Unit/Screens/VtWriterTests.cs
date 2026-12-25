@@ -115,6 +115,85 @@ public sealed class VtWriterTests
         }
     }
 
+    /// <summary>A screen that scrolled (a device DISPLAY in the last line, design row I13) is scrolled on the device: one line
+    /// feed with the cursor in the last line, then the line that came in, and the cursor. Nothing is erased and no other line
+    /// is drawn, however many lines scroll. The first scroll also selects the plain rendition, so the line that comes in is
+    /// empty in the device's own colors.</summary>
+    [Fact]
+    public void AScreenThatScrolled_IsScrolledOnTheDevice_AndOnlyTheLineThatCameInIsDrawn()
+    {
+        var size = new TerminalSize(24, 80);
+        var screen = new VirtualScreen(size);
+        var device = new Device(size);
+        device.Writer.Begin(size);
+        device.Read();
+        for (int line = 1; line <= size.Lines; line++)
+            screen.Put(line, 1, $"SCREEN LINE {line} ".PadRight(size.Columns, '*'), ScreenAttributes.Highlight, 4, 1);
+        screen.CursorLine = size.Lines;
+        screen.CursorColumn = 1;
+        device.Present(screen);
+        AssertShows(screen, device.Shows);
+        for (int n = 1; n <= 2000; n++)
+        {
+            screen.Scroll();
+            screen.Put(size.Lines, 1, $"line {n}", ScreenAttributes.None, -1, -1);
+            string written = device.Present(screen);
+            string plain = n == 1 ? Esc + "[0m" : "";
+            Assert.Equal($"{plain}{Esc}[24;1H\n{Esc}[24;1Hline {n}{Esc}[24;1H", written);
+            if (n <= size.Lines + 1 || n % 97 == 0) AssertShows(screen, device.Shows);
+        }
+        AssertShows(screen, device.Shows);
+    }
+
+    /// <summary>A screen with default colors of its own (BLANK SCREEN with a color clause) that scrolled: the line that came in
+    /// is empty in the device's colors after the line feed, so the writer draws it in the screen's.</summary>
+    [Fact]
+    public void ALineThatCameIn_IsDrawnInTheDefaultColorsOfTheScreen()
+    {
+        var screen = new VirtualScreen(Small);
+        screen.BlankScreen(7, 1);
+        var device = new Device(Small);
+        device.Writer.Begin(Small);
+        screen.Put(Small.Lines, 1, "LAST", ScreenAttributes.None, -1, -1);
+        device.Present(screen);
+        screen.Scroll();
+        screen.Put(Small.Lines, 3, "NEW", ScreenAttributes.Underline, -1, -1);
+        string written = device.Present(screen);
+        Assert.DoesNotContain(Esc + "[2J", written, StringComparison.Ordinal);
+        AssertShows(screen, device.Shows);
+        Assert.Equal(new Ecma48Screen.Cell(" ", ScreenAttributes.None, 7, 1), device.Shows[Small.Lines, Small.Columns]);
+        Assert.Equal("LAST", device.Shows.Line(Small.Lines - 1));
+    }
+
+    /// <summary>Several scrolls between two presentations, with lines changed before, between and after them: the device shows
+    /// the screen, and the display is not erased while a line the device shows is still on the screen.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    [InlineData(5)]
+    [InlineData(6)]
+    [InlineData(9)]
+    public void SeveralScrollsBetweenTwoPresentations_AreOneScrollOfTheDevice(int scrolls)
+    {
+        var screen = new VirtualScreen(Small);
+        var device = new Device(Small);
+        device.Writer.Begin(Small);
+        for (int line = 1; line <= Small.Lines; line++) screen.Put(line, line, $"L{line}", ScreenAttributes.None, -1, -1);
+        device.Present(screen);
+        screen.Put(Small.Lines, 10, "BEFORE", ScreenAttributes.ReverseVideo, -1, -1);
+        for (int n = 1; n <= scrolls; n++)
+        {
+            screen.Scroll();
+            screen.Put(Small.Lines, 1, $"IN{n}", ScreenAttributes.None, -1, -1);
+        }
+        screen.Put(1, 15, "AFTER", ScreenAttributes.None, -1, -1);
+        string written = device.Present(screen);
+        AssertShows(screen, device.Shows);
+        // Six lines: after six scrolls nothing the device showed is left, and the display is drawn whole.
+        Assert.Equal(scrolls >= Small.Lines, written.Contains(Esc + "[2J", StringComparison.Ordinal));
+        if (scrolls < Small.Lines) Assert.Equal(scrolls, written.Count(c => c == '\n'));
+    }
+
     [Fact]
     public void AScreenThatDidNotChange_WritesOnlyTheCursorPosition()
     {
@@ -351,6 +430,7 @@ public sealed class VtWriterTests
             {
                 int line = random.Next(1, size.Lines + 1), column = random.Next(1, size.Columns + 1);
                 if (random.Next(10) == 0) { screen.ClearToEndOfLine(line, column); continue; }
+                if (random.Next(12) == 0) { screen.Scroll(); continue; }   // the runs and their layout move up with their lines
                 char[] text = new char[random.Next(1, 9)];
                 for (int i = 0; i < text.Length; i++) text[i] = Characters[random.Next(Characters.Length)];
                 screen.Put(line, column, text, random.Next(3) == 0 ? ScreenAttributes.Underline : ScreenAttributes.None, -1, -1);
