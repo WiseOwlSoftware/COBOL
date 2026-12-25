@@ -16,7 +16,7 @@
            CALL "W5WIN1T2"
            STOP RUN.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. W5WIN1T2.
+<<     PROGRAM-ID. W5WIN1T2.
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "INNER".

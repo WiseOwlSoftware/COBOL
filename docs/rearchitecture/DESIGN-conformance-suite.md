@@ -195,8 +195,10 @@ outermost names in 10 tests and 2 external file names in 4 (`rev3e/outer_names.p
 
 ### 3.1 Fields
 
-The file block holds one field, `source-format` (`fixed` or `free`, required; fixed in any file with a test accepted at
-85). A test's block holds the rest (17b):
+The file block holds one field, `source-format` (`fixed`, `free` or `default`, required; fixed form in any file with a test accepted at
+85). `default` is a text in fixed form that is compiled without telling the compiler its reference format, for the rule "The default
+reference format of a compilation group is fixed form" (§2023:7.3.24.3 GR2): each adapter then passes no option, or, where its compiler's own default is another
+one, the option that gives the standard's default (`source-formats`, §5). The manifest entry says `source-format: fixed` and `format-option: false`. A test's block holds the rest (17b):
 
 | Field | Meaning |
 |---|---|
@@ -213,9 +215,10 @@ The file block holds one field, `source-format` (`fixed` or `free`, required; fi
 | `termination` | `normal` or `error`: how the run unit tells the operating system it ended (§3.2), judged on the exit status after the output. The test names `A.3-44`, and an adapter says which statuses mean which. Only an accepted test declares it, at 2002 or later; the exit status of a test that declares none is not judged |
 | `main` | `yes`: the test runs as the run unit's main program, alone; the only test that may write a STOP statement |
 | `build` | WiseOwl tests only: ordered compile steps of a multi-unit test, `"<file>"` or `"<file> > <output>"`, `"{self}"` for the test; it runs solo. Refused in `cases/`, whose tests state `compilations` |
-| `compilations` | The compilations of a test that is several, in order, for a rule of the external repository (§2023:8.13): each `<declared file> [update] [check]`, `"{self}"` for the test's own source, the last one. A word asks for its mechanism, and a compilation without the word is made with the mechanism declined; the implementor provides both and documents them (§2023:8.13 p3, p4; §2023:A.1 item 66), so the adapter says how its compiler does each (`repository`, §5), and a test of several compilations is NOT APPLICABLE to a compiler whose adapter names none. They run in the test's one working directory, whose repository holds nothing at the start; a control makes its own, from its own list. A unit has the name of its program as its file name and the extension `.cbl` (a `.cob` file is a test), and writes no placeholder of §3.3. Not at 85, and not with `build` |
+| `compilations` | The compilations of a test that is several, in order, for a rule of the external repository (§2023:8.13): each `<declared file> [update] [check]`, `"{self}"` for the test's own source, the last one. A word asks for its mechanism, and a compilation without the word is made with the mechanism declined; the implementor provides both and documents them (§2023:8.13 p3, p4; §2023:A.1 item 66), so the adapter says how its compiler does each (`repository`, §5), and a test of several compilations is NOT APPLICABLE to a compiler whose adapter names none. They run in the test's one working directory, whose repository holds nothing at the start; a control makes its own, from its own list. A unit has the name of its program as its file name and the extension `.cbl` (a `.cob` file is a test). Not at 85, and not with `build` |
 | `servers` | WiseOwl tests only (DESIGN-message-control.md §0 Q9): a map from a message server name to a declared file, `{BALANCE: balsrv.cbl}`. The in-process runner compiles each file as a `build` unit is (its options `wiseowl/options/<id>.<file>.json`) and starts its main program, before the test, as a concurrent run unit serving the name in the test's own MCS directory; it ends them with the test. A name is compared as a server name is (trailing spaces removed, without regard to case); a file's assembly is neither the test's nor a build step's nor another server's. It runs solo. Refused in `cases/`: how a second run unit is started and found is implementor-defined |
 | `environment` | WiseOwl tests only: a map from a runtime variable to its value, `{WISEOWL_COBOL_MCS_SCHEDULED: T1}`, set in the program's process before its run, in that test's process alone (a compile, another test and the harness never see it). A name is `WISEOWL_COBOL_` then upper-case letters, digits and `_`, so no test sets a variable that is not the runtime's; the variables the runner sets for every program (`WISEOWL_COBOL_MCS`, the two default locales) are refused, so each test keeps the pinned locales and its own MCS directory; a value is not empty (the empty string removes a variable on Windows and keeps it on Linux); a name is not blank or repeated. Both runners apply it to the run: the in-process runner through `CutRunner.ProgramPins` (the pins first, then the test's), `run.py` in its operation for a run. A test of `wiseowl/` reaches only the in-process runner (§4), so `generate.py`'s `RUNNER_ENVIRONMENT` names the variables of `ProgramPins`. Refused in `cases/`: which variable configures a run unit is the implementor's. Only an accepted test declares it |
+| `default-locales` | `{user: <placeholder>, system: <placeholder>}`: the locales that are to be the user default and the system default of the run (§2023:8.2.1), for a rule that tells the two apart (SET LOCALE to USER-DEFAULT and to SYSTEM-DEFAULT; the current locale when a run unit begins). A run otherwise has one locale as both, so no other test can show which is used. Each value is a placeholder of a locale (`implementor_names.DEFAULT_LOCALES`), one of them `SUITE-LOCALE` and the other not: an adapter promises how the others differ from that one, and nothing of two others. So the promise is the smallest one: the two locales exist, the adapter can make each a default, and they differ in the category the placeholder names. The test shows the locale by the same operation under the named locale (LOCALE-DATE with its locale-name argument), never by a text of its own. An adapter says how it sets each default (its own `default-locales`, §5), and the test is NOT APPLICABLE to one that does not. Only an accepted test asks |
 | `portable` | `unverified` on every migrated test until its clause pass clears it; the suites carry only cleared tests. The field stands in the metadata block: `portable: unverified` in a comment below it marks nothing and is refused (`generate.STRAY_MARK`). A test a decision withdrew from the portable suites carries a comment line `*> NOT PORTABLE: <reason>` (or `*> kb/Work PB<n>: NOT PORTABLE.` when a decision note names it), and the generator refuses it without `portable: unverified`, so no clearing (`harness/clear.py`, an edit) puts it back while the note stands. A cleared test whose expectation one edition's text leaves to the implementor, where the other editions' texts fix it, carries `*> NOT PORTABLE AT <edition>[, <edition>]...: <reason>` instead: it stays cleared, and those editions' suites omit it (`Case.withdrawn_at`, as a WiseOwl failure record withdraws a test at its edition); the generator refuses the line on an unverified test and an edition the test is not accepted at |
 
 A flagged test has no block of its own: it is one line of its file's `<file>.flagged.jsonl` (§3.2).
@@ -349,15 +352,28 @@ once and no other of that kind, because §2023:4.2.13 asks for a mechanism "to i
 compilation group" (§2023:4.2.12: "to indicate use of an archaic language element in a compilation group"), and a compiler
 reporting such use once per group would give control and test the same diagnostic. So the generator refuses such a
 line at an edition where its control holds another element of that kind; a diagnostic per use is a WiseOwl pin. A site
-in a declared library text is found at that file's line or at the COPY statement's.
+in a declared library text is found at that file's line or at the COPY statement's: the mark stands in the library text, spelled for the
+reference format in effect at the COPY statement, the manifest entry gives its lines as `library-lines` (the text's place beside the test, then
+its lines) and adds the line of each COPY statement on the way to it, and a runner reads the file of a diagnostic as the declared file, or the test's source, whose place the
+reported path ends in.
 *As built:* a test marks its line with `<<` alone, spelled for the reference format in effect at the line, as SOURCE FORMAT, PUSH and POP directives
 leave it. No runner takes a mark out of the program, so in free form `<<` in columns 1-6 would be program text that every compiler refuses, and the
-test would pass without its rule: the generator refuses it. **A site of several lines** is for a rule about entries that disagree, such as a prototype
+test would pass without its rule: the generator refuses it. A free-form line that ends with a floating literal continuation indicator holds no comment
+("An inline comment may be written on any line of a compilation group except on a line that contains a floating literal continuation indicator",
+§2023:6.4.4.3), so in free form a comment line that holds the mark and nothing else marks the line after it, which holds program text. **A site of several lines** is for a rule about entries that disagree, such as a prototype
 and its definition: the text says that they shall agree and not which of them is wrong, so a compiler reports at the one it reads last, or at
 the other. The test marks one line of each entry in conflict, and no other line, and its `flag` says in `conflict` which entries they are and
 why each is one. A diagnostic at any one of the marked lines is the flag. The generator refuses several marks without `conflict`, a
 `conflict` on a test of another kind than `syntax`, and two marks in one entry or statement; that each marked entry is in the conflict is the
 reader's to judge (§6.1.1).
+
+**A construct that is never closed.** A pseudo-text, a literal, a directive or a source unit without its end is a violation at no one line: a compiler
+can report it where it opens, or at any later line, up to the end of the text, where it finds that the end is missing. The flag says so in `unclosed`,
+a sentence that names what is never closed: `flag: {kind: syntax, at: {from: 2002}, unclosed: "the literal of Q has no closing quotation symbol"}`. The
+site is then the marked line, where the construct opens, and every later line of the same text (the manifest entry's `unclosed`). A compiler could
+report something else there, so the control marks the same place, and what it draws from there to its end is no flag of the test. The generator refuses
+`unclosed` on another kind than `syntax`, with several marked lines, with less than a sentence, and where the control marks no line; that the construct is never closed
+is the reader's to judge. WiseOwl's own diagnosis stays held to the marked line.
 
 **A site that holds an archaic or obsolete element.** Where a flagged test of kind `syntax` marks a clause of the VALIDATE facility, a compiler that
 indicates the use of an obsolete element (§2023:4.2.13) reports at the marked line whether or not it sees the violation. So the control marks
@@ -603,6 +619,14 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   records of one FD, SAME RECORD AREA) is judged by that entry too. The lint reads declarations, not data flow, and
   refuses `UPON` any device but SUITE-DISPLAY-DEVICE's, fixed-form text past column 72 and any name it cannot classify. As first measured, 1,084 of 2,869
   accepted tests pass it.
+- **A floating-point item whose order is stated has the standard's bytes.** From 2014 FLOAT-BINARY-32, FLOAT-BINARY-64 and FLOAT-BINARY-128 are the basic
+  binary interchange formats of ISO/IEC 60559 (§2023:13.18.60.4 GR14 to GR16), and HIGH-ORDER-LEFT or HIGH-ORDER-RIGHT orders their bytes, stated in the USAGE clause of
+  the item or of a group it belongs to, or by the FLOAT-BINARY clause of the OPTIONS paragraph (§2023:11.9.8). Such an item, not SYNCHRONIZED, is
+  portable storage in both directions. FLOAT-DECIMAL-16 and FLOAT-DECIMAL-34 need the encoding stated too (BINARY-ENCODING or DECIMAL-ENCODING), and are let through
+  only where a value is read from bytes the program wrote: one decimal value has several representations, so the bytes of a stored value are not
+  fixed. A usage whose order or encoding is not stated, FLOAT-SHORT, FLOAT-LONG and FLOAT-EXTENDED (§2023:13.18.60.4 GR21) and every other
+  computational usage stay the implementor's. No earlier edition has the interchange usages. A test shows the bytes only of a value the format holds
+  exactly.
 - **The lint judges where a value's bytes came from** (`cobol_source.storage_issues`). An
   item whose representation is the implementor's (computational, binary, packed, a sign that is not separate:
   §1985:VI.5.14.4 GR3, GR4; §2023:13.18.60.4 GR4, GR6) has a portable value only while its own description writes it, so
@@ -703,8 +727,11 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   Whatever else compiles or parses a test's program reads it through one of the two: a C# test through `SuiteSource`, a script (`run_probe.py`, `lineage_reads.py`) through `staged`. The fixed form's
   sequence number area, indicator area and the columns past 72 are kept, and a name that would carry program text past
   column 72 is the harness's refusal (NO VERDICT), never a moved margin; a declared name that is the placeholder stages the
-  bytes unchanged, as WiseOwl's and GnuCOBOL's adapters do for `SUITE-COMPUTER`. The rule exists in the two languages by nature, both reading one fixture (`harness/implementor-names-fixture.json`). A library text is copied as it is, so a placeholder is
-  refused there and anywhere outside the place of its own kind of name. The portability lint refuses a name written out: a
+  bytes unchanged, as WiseOwl's and GnuCOBOL's adapters do for `SUITE-COMPUTER`. The rule exists in the two languages by nature, both reading one fixture (`harness/implementor-names-fixture.json`). The files a test declares are staged the same way: a library text in the
+  reference format in effect at the COPY statement, a separately compiled unit in the test's, and any other file (a data file, the standard input) as data, where every
+  whole word that is a placeholder is replaced, quotes and `*>` being ordinary characters. The manifest entry names each file that holds one and how it is read
+  (`placeholders-in`), and no other file is touched; a placeholder in a text of UTF-16 or UTF-32 is refused, and an expected output is not substituted. In a program or a library text a
+  placeholder is refused anywhere outside the place of its own kind of name. The portability lint refuses a name written out: a
   LOCALE or ORDER TABLE operand (`cobol_source.written_out_names`, except the operand a syntax rule refuses everywhere: a
   literal of another class, of no characters, a figurative constant), with the tests that still hold one listed in
   `harness/implementor-names-baseline.json`, a list that only shrinks; and (`cobol_source.system_name_issues`) the
@@ -1415,12 +1442,14 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   `conformance` tests are NOT APPLICABLE); how a diagnostic's file and line are read; ASSIGN mapping; file-name limits;
   crash exit codes, and the report by which a compiler that catches its own fault says so (`crash-report`: cobc exits with 1 on its own
   SIGSEGV, as for a refused program), either of which makes the compile NO VERDICT; the lines in which it speaks of itself
-  (`compiler-remark`, §3.2); the exit statuses that indicate a normal and an error termination (`termination`, §3.2); the way a compiler makes the compilations of a test that is several (`repository`: the
+  (`compiler-remark`, §3.2); the arguments that state a test's reference format (`source-formats`, a list for each of `fixed`, `free` and `default`, §3.1, which replaces the
+  `{source-format}` argument of the compile commands); how the user default and the system default locale of a run are set (`default-locales`: for each, the environment variables, whose
+  value holds `{locale}`, the adapter's name for the placeholder the test gives; absent, the tests with `default-locales` are NOT APPLICABLE); the exit statuses that indicate a normal and an error termination (`termination`, §3.2); the way a compiler makes the compilations of a test that is several (`repository`: the
   command that compiles a unit that is not the test's program, and the arguments that ask for the update of the external repository and
   for the flagging of differences, on and off, which replace the `{repository-options}` argument of the three compile commands; absent,
   the tests with `compilations` are NOT APPLICABLE); the edition map; the names the implementor supplies (`implementor-names`, required, each entry optional:
   the name the harness writes over a test's placeholder, §3.3); how
-  its compile command makes a group's driver the entry (§3; S3 verifies it on both compilers). GnuCOBOL: `cobc -std={std} -fformat={source-format} {edition-options} -x -I . -o {program} {source}`, `{85: cobol85,
+  its compile command makes a group's driver the entry (§3; S3 verifies it on both compilers). GnuCOBOL: `cobc -std={std} {source-format} {edition-options} -x -I . -o {program} {source}`, `{85: cobol85,
   2002: cobol2002, 2014: cobol2014, 2023: cobol2014}` (cobc 3.2 has no 2023 dialect, so 2023 runs at the standard dialect
   nearest the 2023 text, and a 2023 facility cobc lacks is a measured FAIL whose cause cites the 2023 text), base names of at
   most 31 characters. Its flag command enables the

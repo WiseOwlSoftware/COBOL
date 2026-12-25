@@ -1390,6 +1390,42 @@ def case_storage_a_computational_item_written_only_by_its_own_description(expect
                  ["B", "BR", "P"])
 
 
+def case_storage_the_bytes_of_an_interchange_format_are_the_standards(expect):
+    """§2023:13.18.60.4 GR14 to GR19: FLOAT-BINARY-64 HIGH-ORDER-LEFT is binary64 of ISO/IEC 60559, its high-order byte first; GR20: a
+    decimal format has an encoding too; GR21: "The representation and length of a data item described with USAGE ... FLOAT-LONG ...
+    is implementor-defined"."""
+    def read(usage, *more):
+        return _storage(["       01 X PIC X(8).", "       01 F REDEFINES X", f"          USAGE {usage}.", *more], 'MOVE X"8000000000000000" TO X',
+                        'IF F IS NEGATIVE DISPLAY "NEG" END-IF')
+
+    def written(usage):
+        return _storage(["       01 X PIC X(8).", "       01 F REDEFINES X", f"          USAGE {usage}."], "MOVE 1 TO F", 'IF X = "A" DISPLAY "A" END-IF')
+
+    for usage in ("FLOAT-BINARY-64 HIGH-ORDER-LEFT", "FLOAT-BINARY-32 HIGH-ORDER-RIGHT"):
+        expect.equal(f"{usage}: its value is read from bytes, and its bytes are read", (read(usage), written(usage)), ([], []))
+    for usage in ("FLOAT-BINARY-64", "FLOAT-LONG", "FLOAT-DECIMAL-16 HIGH-ORDER-LEFT", "FLOAT-DECIMAL-16 DECIMAL-ENCODING", "COMP"):
+        expect.equal(f"{usage}: the implementor's", (read(usage), written(usage)), ([("F", READ)], [("X", HOLDS)]))
+    decimal = "FLOAT-DECIMAL-16 DECIMAL-ENCODING HIGH-ORDER-LEFT"
+    expect.equal("a decimal value is read from bytes, and has several representations", (read(decimal), written(decimal)), ([], [("X", HOLDS)]))
+    in_group = ["       01 G.", "          05 X PIC X(8).", "          05 F REDEFINES X USAGE FLOAT-BINARY-64 HIGH-ORDER-LEFT."]
+    use = ('MOVE X"80" TO X', 'IF F IS NEGATIVE DISPLAY "NEG" END-IF')
+    expect.equal("in a record of items whose size is the standard's", _storage([*in_group, "          05 N PIC 9(4)."], *use), [])
+    expect.equal("beside one whose size is the implementor's", _storage([*in_group, "          05 N PIC 9(4) COMP."], *use), [("F", READ)])
+    expect.equal("synchronized", read("FLOAT-BINARY-64 HIGH-ORDER-LEFT SYNC"), [("F", READ)])
+
+    def implied(outer, inner):
+        toks = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", *outer, "       PROCEDURE DIVISION.", "           STOP RUN.",
+                     "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. Q.", *inner, "       DATA DIVISION.",
+                     "       WORKING-STORAGE SECTION.", "       01 X PIC X(8).", "       01 F REDEFINES X USAGE FLOAT-BINARY-64.",
+                     "       PROCEDURE DIVISION.", '           MOVE X"80" TO X', '           IF F IS NEGATIVE DISPLAY "NEG" END-IF.',
+                     "       END PROGRAM Q.", "       END PROGRAM P.")
+        return [i.operand for i in T.storage_issues(toks)]
+
+    clause = ["       OPTIONS.", "           FLOAT-BINARY DEFAULT IS HIGH-ORDER-LEFT."]
+    expect.equal("the OPTIONS paragraph says the order, for the programs it contains too (§2023:11.9.4 GR1)",
+                 (implied([], []), implied([], clause), implied(clause, [])), (["F"], [], []))
+
+
 def case_storage_a_bit_group_is_an_elementary_item(expect):
     # §2002:13.16.27.3 GR1b: a bit group "is treated as though it were an elementary data item of usage bit"; its
     # items sit at the bit positions §2002:8.5.1.5.3 gives, and a group within it is a bit group too (§2002:13.14.3

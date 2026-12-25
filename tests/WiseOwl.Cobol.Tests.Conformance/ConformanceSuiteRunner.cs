@@ -100,7 +100,7 @@ internal static partial class ConformanceSuiteRunner
         {
             foreach (SuiteBuildStep step in (refusal.Build ?? []).TakeWhile(s => s.File is not null))
             {
-                var (unit, unitCrash) = Compile(UnitOptions(refusal.Source, refusal.SourceFormat, refusal.Files, step.File!, step.Output!, step.Options, edition, work),
+                var (unit, unitCrash) = Compile(UnitOptions(refusal, step.File!, step.Output!, step.Options, edition, work),
                     null, "", "");
                 if (unit is not { Success: true })
                     throw new SuiteHarnessException($"the unit {step.File} of {refusal.Id} did not translate at {edition}: {unitCrash ?? FirstLines(unit!.Errors)}");
@@ -130,36 +130,33 @@ internal static partial class ConformanceSuiteRunner
     /// <summary>The ordinary compile of an accepted test at <paramref name="edition"/>, its source and declared files
     /// staged in <paramref name="work"/> (the one compile <see cref="Judge"/> and <see cref="ArchOracle"/> make).</summary>
     internal static CompilerDriver.Options AcceptOptions(SuiteTest test, string edition, string work) =>
-        Options(Stage(test.Id, test.Source, test.SourceFormat, test.Files, work), Path.Combine(work, test.Id + ".dll"), edition,
+        Options(Stage(test, work), Path.Combine(work, test.Id + ".dll"), edition,
             test.SourceFormat, flag: false, test.Options);
 
     /// <summary>A flagged test's compile at <paramref name="edition"/> with the warning mechanism invoked, staged in
     /// <paramref name="work"/> (its control compiles as an accepted test, in a directory inside it).</summary>
     internal static CompilerDriver.Options FlagOptions(SuiteTest test, string edition, string work) =>
-        Options(Stage(test.Id, test.Source, test.SourceFormat, test.Files, work), Path.Combine(work, test.Id + ".dll"), edition,
+        Options(Stage(test, work), Path.Combine(work, test.Id + ".dll"), edition,
             test.SourceFormat, flag: true, test.Options);
 
-    /// <summary>The compile of one declared unit (<paramref name="file"/>) of a multi-unit test, whose source is <paramref name="source"/>: the unit
-    /// staged beside the test's declared files, its assembly <c>&lt;output&gt;.dll</c> in
+    /// <summary>The compile of one declared unit (<paramref name="file"/>) of <paramref name="program"/>, a test of several: the unit
+    /// staged beside the declared files, its assembly <c>&lt;output&gt;.dll</c> in
     /// <paramref name="work"/>, compiled as the test is at <paramref name="edition"/> with the step's own WiseOwl options.</summary>
-    private static CompilerDriver.Options UnitOptions(string source, string sourceFormat, IReadOnlyList<string> files, string file, string output,
+    private static CompilerDriver.Options UnitOptions(ISuiteProgram program, string file, string output,
         IReadOnlyDictionary<string, string> unitOptions, string edition, string work)
     {
         string compileDir = Path.Combine(work, "compile");
-        string unit = Path.Combine(compileDir, Path.GetFileName(file));
-        string folder = Path.GetDirectoryName(source)!;
-        var companions = files.ToDictionary(
-            declared => Path.GetRelativePath(folder, declared).Replace('\\', '/'),
-            declared => File.ReadAllBytes(Path.Combine(SuiteManifest.Root, declared)), StringComparer.Ordinal);
+        var companions = program.Files.ToDictionary(f => PlaceOf(program, f), f => Named(program, f, p => SuiteSource.Bytes(program, p)), StringComparer.Ordinal);
         Directory.CreateDirectory(compileDir);
-        string staged = CompiledProgramCache.StageSource(unit, File.ReadAllText(Path.Combine(SuiteManifest.Root, file)), companions);
-        return Options(staged, Path.Combine(work, output + ".dll"), edition, sourceFormat, flag: false, unitOptions);
+        string staged = CompiledProgramCache.StageSource(Path.Combine(compileDir, Path.GetFileName(file)),
+            Named(program, file, p => SuiteSource.Text(program, p)), companions);
+        return Options(staged, Path.Combine(work, output + ".dll"), edition, program.SourceFormat, flag: false, unitOptions);
     }
 
     /// <summary>The ordinary compile of a refused program at <paramref name="edition"/>, staged in
     /// <paramref name="work"/> (the one compile <see cref="CompileRefusal"/> and <see cref="ArchOracle"/> make).</summary>
     internal static CompilerDriver.Options RefusalOptions(SuiteRefusal refusal, string edition, string work) =>
-        Options(Stage(refusal.Id, refusal.Source, refusal.SourceFormat, refusal.Files, work), Path.Combine(work, refusal.Id + ".dll"), edition,
+        Options(Stage(refusal, work), Path.Combine(work, refusal.Id + ".dll"), edition,
             refusal.SourceFormat, flag: false, refusal.Options);
 
     private static SuiteResult Accept(string edition, SuiteTest test, string work, SuiteObservation seen)
@@ -174,27 +171,29 @@ internal static partial class ConformanceSuiteRunner
         if (own is null) return new(NoVerdict, $"the compiler crashed on it: {ownCrash}", FailureKind.Abend);
         if (!own.Success) return new(Fail, $"it did not translate ({own.Status}): {FirstLines(own.Errors)}", FailureKind.RefusedLegal);
         if (test.Control is not null
-            && NotFlagged(test, Diagnostics(own, Path.GetFileName(options.SourcePath)), unflagged) is { } silent) return silent;
-        if (WarnsVerdict(own, test.Warns, test.Control is null ? null : test.Lines, Path.GetFileName(options.SourcePath)) is { } unwarned)
+            && NotFlagged(test, Diagnostics(own, test), unflagged) is { } silent) return silent;
+        if (WarnsVerdict(own, test, sited: test.Control is not null) is { } unwarned)
             return unwarned;
         if (Units(test, LaterSteps, edition, work, seen) is { } unbuiltLater) return unbuiltLater;
         foreach (SuiteServer server in test.Servers ?? [])
         {
-            var (result, crash) = Compile(UnitOptions(test.Source, test.SourceFormat, test.Files, server.File, server.Output, server.Options, edition, work), null, "", "");
+            var (result, crash) = Compile(UnitOptions(test, server.File, server.Output, server.Options, edition, work), null, "", "");
             if (result is null) return new(NoVerdict, $"the compiler crashed on server {server.Name}, {Path.GetFileName(server.File)}: {crash}", FailureKind.Abend);
             if (!result.Success) return new(Fail, $"server {server.Name}, {Path.GetFileName(server.File)}, did not translate ({result.Status}): {FirstLines(result.Errors)}", FailureKind.RefusedLegal);
         }
 
         // The servers run beside the test and end with it (DESIGN-message-control.md §0 Q9); the exit status is judged where the test declares its termination.
         using var servers = RunningServers.Start(test.Servers ?? [], work);
-        // The test's declared environment (its header's `environment`, design §3.1) is set in the program's process alone, so no other test and no compile sees it.
+        // The test's declared environment (its header's `environment` and `default-locales`, design §3.1) is set in the program's process alone, so no other test and no compile sees it.
         // The test's declared standard input is fed to the run (its header's `stdin`, design §3.1); with none, input is closed.
         int exit;
         string stdout;
+        string? stdin = test.Stdin is null ? null : Path.Combine(SuiteManifest.Root, test.Stdin);
+        if (test.Stdin is not null && test.PlaceholdersIn?.ContainsKey(test.Stdin) == true)
+            File.WriteAllBytes(stdin = Path.Combine(work, "compile", Path.GetFileName(test.Stdin)), Named(test, test.Stdin, p => SuiteSource.Bytes(test, p)));
         try
         {
-            (exit, stdout, _) = CutRunner.RunExit(dll, work, test.Stdin is null ? null : Path.Combine(SuiteManifest.Root, test.Stdin),
-                test.Environment?.ToDictionary(v => v.Key, v => (string?)v.Value));
+            (exit, stdout, _) = CutRunner.RunExit(dll, work, stdin, SuiteSource.RunEnvironment(test));
         }
         catch (HarnessNonObservationException)
         {
@@ -249,7 +248,7 @@ internal static partial class ConformanceSuiteRunner
         foreach (SuiteBuildStep step in before ? steps.TakeWhile(s => s.File is not null) : steps.SkipWhile(s => s.File is not null).Skip(1))
         {
             string unit = Path.GetFileName(step.File!);
-            var (result, crash) = Compile(UnitOptions(test.Source, test.SourceFormat, test.Files, step.File!, step.Output!, step.Options, edition, work), seen, "compile", $"{test.Id}/{unit}");
+            var (result, crash) = Compile(UnitOptions(test, step.File!, step.Output!, step.Options, edition, work), seen, "compile", $"{test.Id}/{unit}");
             if (result is null) return new(NoVerdict, $"the compiler crashed on its unit {unit}: {crash}", FailureKind.Abend);
             if (!result.Success) return new(Fail, $"its unit {unit} did not translate ({result.Status}): {FirstLines(result.Errors)}", FailureKind.RefusedLegal);
         }
@@ -262,13 +261,12 @@ internal static partial class ConformanceSuiteRunner
         if ((ControlVerdict(edition, test, work, seen, out IReadOnlySet<DiagnosticKind> unflagged) ?? Units(test, OwnStep, edition, work, seen)) is { } settled) return settled;
         var (flagged, flagCrash) = Compile(flagOptions, seen, "flag", test.Id);
         if (flagged is null) return new(NoVerdict, $"the compiler crashed: {flagCrash}", FailureKind.Abend);
-        return NotFlagged(test, Diagnostics(flagged, Path.GetFileName(flagOptions.SourcePath)), unflagged)
-            ?? WarnsVerdict(flagged, test.Warns, test.Lines, Path.GetFileName(flagOptions.SourcePath)) ?? new(Pass, "");
+        return NotFlagged(test, Diagnostics(flagged, test), unflagged) ?? WarnsVerdict(flagged, test, sited: true) ?? new(Pass, "");
     }
 
     /// <summary>What the control of a flagged test says of the test (design §3.2), as <c>run.py</c>'s <c>control_of</c>: the verdict it settles,
     /// or null when the test is to be judged; <paramref name="unflagged"/> is the kinds of the diagnostics the control draws at the place
-    /// it marks, under the mechanism the test is judged by.</summary>
+    /// it marks (to the end of its text for a test of an unclosed construct), under the mechanism the test is judged by.</summary>
     private static SuiteResult? ControlVerdict(string edition, SuiteTest test, string work, SuiteObservation seen, out IReadOnlySet<DiagnosticKind> unflagged)
     {
         if (test.Control is null || !SuiteManifest.Manifest.Editions[edition].TryGetValue(test.Control, out SuiteTest? control))
@@ -283,55 +281,70 @@ internal static partial class ConformanceSuiteRunner
         if (!compiled.Success)
             return new(NotApplicable, $"its control {control.Id} did not compile ({compiled.Status}), so the compiler "
                 + "lacks what the test needs (§2023:3.2)");
-        if (control.Lines.Count == 0) return null;
+        if (!control.Site.Any()) return null;
         if (test.Expect == "flag")
         {
             CompilerDriver.Options flagOptions = FlagOptions(control, edition, controlWork);
             (compiled, crash) = Compile(flagOptions, seen, "flag", control.Id);
             if (compiled is null) return new(NoVerdict, $"the compiler, on its control {control.Id}, crashed: {crash}", FailureKind.Abend);
         }
-        unflagged = KindsAt(control.Lines, Diagnostics(compiled, Path.GetFileName(options.SourcePath)));
+        unflagged = KindsAt(control.Site, Diagnostics(compiled, control), test.Unclosed);
         return null;
     }
 
     /// <summary>What tells two diagnostics apart, for no judgement reads a message: the severity and the code the adapter's pattern reads.</summary>
     internal readonly record struct DiagnosticKind(string Severity, string Code);
 
-    /// <summary>One diagnostic at a line of the test's source.</summary>
-    internal readonly record struct Diagnostic(int Line, DiagnosticKind Kind);
+    /// <summary>One diagnostic at a line of the test: of its source (<paramref name="File"/> is empty), or of the declared file at that place
+    /// beside it.</summary>
+    internal readonly record struct Diagnostic(int Line, DiagnosticKind Kind, string File = "")
+    {
+        /// <summary>The line as a verdict names it, as <c>run.py</c>'s <c>place</c>.</summary>
+        internal string Place => PlaceName(File, Line);
+    }
+
+    private static string PlaceName(string file, int line) => file.Length == 0 ? $"{line}" : $"{file}:{line}";
 
     /// <summary>The kinds of diagnostics at a place that draws none.</summary>
     internal static readonly IReadOnlySet<DiagnosticKind> NoKinds = new HashSet<DiagnosticKind>();
 
-    /// <summary>The kinds of the diagnostics <paramref name="reported"/> at one of <paramref name="lines"/>.</summary>
-    internal static IReadOnlySet<DiagnosticKind> KindsAt(IReadOnlyList<int> lines, IEnumerable<Diagnostic> reported) =>
-        reported.Where(d => lines.Contains(d.Line)).Select(d => d.Kind).ToHashSet();
+    /// <summary>The kinds of the diagnostics <paramref name="reported"/> at one of the lines of <paramref name="site"/>, or,
+    /// <paramref name="toEnd"/>, at one of them or a later line of its file, as <c>run.py</c>'s <c>kinds_at</c>.</summary>
+    internal static IReadOnlySet<DiagnosticKind> KindsAt(IEnumerable<(string File, int Line)> site, IEnumerable<Diagnostic> reported, bool toEnd = false)
+    {
+        var places = site.ToHashSet();
+        var first = places.GroupBy(p => p.File, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Min(p => p.Line), StringComparer.Ordinal);
+        return reported.Where(d => places.Contains((d.File, d.Line)) || (toEnd && first.TryGetValue(d.File, out int from) && d.Line > from))
+            .Select(d => d.Kind).ToHashSet();
+    }
 
     /// <summary>The failure of a flagged test whose compile <paramref name="reported"/> those diagnostics, or null, as <c>run.py</c>'s
     /// <c>not_flagged</c>: at no marked line does the compiler report one of a kind its control does not draw where it marks
-    /// (<paramref name="unflagged"/>), however many of each.</summary>
+    /// (<paramref name="unflagged"/>), however many of each. A construct that is never closed may be reported at any later line too.</summary>
     internal static SuiteResult? NotFlagged(SuiteTest test, IReadOnlyList<Diagnostic> reported, IReadOnlySet<DiagnosticKind> unflagged)
     {
-        if (KindsAt(test.Lines, reported).Except(unflagged).Any()) return null;
-        string where = reported.Count > 0 ? $"diagnostics at line(s) {string.Join(", ", reported.Select(d => d.Line).Distinct())}" : "no diagnostic reported";
+        if (KindsAt(test.Site, reported, test.Unclosed).Except(unflagged).Any()) return null;
+        string where = reported.Count > 0 ? $"diagnostics at line(s) {string.Join(", ", reported.Select(d => d.Place).Distinct())}" : "no diagnostic reported";
         string beyond = unflagged.Count > 0 ? $" of a kind its control {test.Control} does not draw there" : "";
-        return new(Fail, $"no diagnostic at the marked line {string.Join(" or ", test.Lines)}{beyond} ({where})", FailureKind.AcceptedMustReject);
+        return new(Fail, $"no diagnostic at the marked line {SiteName(test)}{(test.Unclosed ? " or after it" : "")}{beyond} ({where})", FailureKind.AcceptedMustReject);
     }
 
+    private static string SiteName(SuiteTest test) => string.Join(" or ", test.Site.Select(p => PlaceName(p.File, p.Line)));
+
     /// <summary>The verdict on a test's WiseOwl warning pin (<c>wiseowl/diagnostics/</c>'s <c>warn-at</c>): null when the
-    /// test pins none or the compile of the program REPORTED <paramref name="warns"/> as a warning (at one of <paramref name="lines"/> of the
-    /// source when a flagged test's marked lines are given), otherwise the failure. The program must have compiled: a warning pins what
+    /// test pins none or the compile of the program REPORTED it as a warning (at a line of the test's site when it is
+    /// <paramref name="sited"/>), otherwise the failure. The program must have compiled: a warning pins what
     /// WiseOwl accepts and reports, never a refusal (that is <c>refuse-at</c>).</summary>
-    private static SuiteResult? WarnsVerdict(CompilerDriver.Result result, string? warns, IReadOnlyList<int>? lines, string sourceName)
+    private static SuiteResult? WarnsVerdict(CompilerDriver.Result result, SuiteTest test, bool sited)
     {
-        if (warns is null) return null;
+        if (test.Warns is not { } warns) return null;
         if (!result.Success)
             return new(Fail, $"WiseOwl must compile it with the warning {warns}; it ended {result.Status}: {FirstLines(result.Errors)}");
         string[] warnings = [.. result.Warnings.SelectMany(w => w.ReplaceLineEndings("\n").Split('\n'))];
         bool reported = warnings.Any(w => w.Contains(warns, StringComparison.OrdinalIgnoreCase)
-            && (lines is null || (ReadDiagnostic(w, sourceName) is { } d && lines.Contains(d.Line))));
+            && (!sited || (ReadDiagnostic(w, test) is { } d && test.Site.Contains((d.File, d.Line)))));
         return reported ? null
-            : new(Fail, $"WiseOwl reports no warning {warns}{(lines is null ? "" : $" at line {string.Join(" or ", lines)}")}: {FirstLines(result.Warnings)}");
+            : new(Fail, $"WiseOwl reports no warning {warns}{(sited ? $" at line {SiteName(test)}" : "")}: {FirstLines(result.Warnings)}");
     }
 
     /// <summary>Put a test's declared files in <paramref name="work"/> (byte copies, for its run) and its source with
@@ -339,21 +352,20 @@ internal static partial class ConformanceSuiteRunner
     /// compiles from the same path every run; returns the source path to compile. The compile directory is the
     /// program's copy library. A declared file keeps its place beside the test: a WiseOwl test's library folder
     /// (<c>&lt;library&gt;/&lt;file&gt;</c>) is staged as that folder, and every file as its bytes (a library text in
-    /// UTF-16 is what a test of reading one witnesses). The source is staged with every placeholder of its program
-    /// text replaced by the adapter's name (<see cref="SuiteSource"/>, DESIGN-conformance-suite.md §3.3),
+    /// UTF-16 is what a test of reading one witnesses). The source, and a declared file that holds one, is staged with every placeholder
+    /// of its program text replaced by the adapter's name (<see cref="SuiteSource"/>, DESIGN-conformance-suite.md §3.3),
     /// as <c>run.py</c>'s <c>stage</c> stages it.</summary>
-    private static string Stage(string id, string source, string sourceFormat, IReadOnlyList<string> files, string work)
+    private static string Stage(ISuiteProgram program, string work)
     {
         Directory.CreateDirectory(work);
-        string sourceName = id + ".cob";
-        string folder = Path.GetDirectoryName(source)!;
+        string sourceName = program.Id + ".cob";
         var companions = new Dictionary<string, byte[]>(StringComparer.Ordinal);
-        foreach (string declared in files)
+        foreach (string declared in program.Files)
         {
-            string name = Path.GetRelativePath(folder, declared).Replace('\\', '/');
+            string name = PlaceOf(program, declared);
             if (name == sourceName)
                 throw new SuiteHarnessException($"its declared file {declared} has the name the harness gives its source");
-            byte[] bytes = File.ReadAllBytes(Path.Combine(SuiteManifest.Root, declared));
+            byte[] bytes = Named(program, declared, p => SuiteSource.Bytes(program, p));
             string to = Path.Combine(work, name);
             Directory.CreateDirectory(Path.GetDirectoryName(to)!);
             File.WriteAllBytes(to, bytes);
@@ -361,16 +373,26 @@ internal static partial class ConformanceSuiteRunner
         }
         string compileDir = Path.Combine(work, "compile");
         Directory.CreateDirectory(compileDir);
-        string text;
+        return CompiledProgramCache.StageSource(Path.Combine(compileDir, sourceName),
+            Named(program, program.Source, p => SuiteSource.Text(program, p)), companions);
+    }
+
+    /// <summary>Where a declared file lies in the working directory: at its place beside the test's source, as <c>run.py</c>'s <c>staged</c>.</summary>
+    private static string PlaceOf(ISuiteProgram program, string declared) =>
+        Path.GetRelativePath(Path.GetDirectoryName(program.Source)!, declared).Replace('\\', '/');
+
+    /// <summary>What <paramref name="read"/> gives of a file of <paramref name="program"/> with the adapter's names written over its placeholders; one
+    /// that cannot hold them is a harness problem.</summary>
+    private static T Named<T>(ISuiteProgram program, string path, Func<string, T> read)
+    {
         try
         {
-            text = SuiteSource.Text(source, sourceFormat);
+            return read(path);
         }
         catch (ArgumentException e)
         {
-            throw new SuiteHarnessException($"its source cannot hold the adapter's implementor-names: {e.Message}");
+            throw new SuiteHarnessException($"its {(path == program.Source ? "source" : $"declared file {path}")} cannot hold the adapter's implementor-names: {e.Message}");
         }
-        return CompiledProgramCache.StageSource(Path.Combine(compileDir, sourceName), text, companions);
     }
 
     /// <summary>The compile of <paramref name="source"/> the adapter's <c>compile</c> (or, with <paramref name="flag"/>,
@@ -447,26 +469,39 @@ internal static partial class ConformanceSuiteRunner
         return options;
     }
 
-    /// <summary>Each diagnostic the compile reported at a line of the source named <paramref name="sourceName"/>, by line, read from what the <c>cobol</c> command prints (its compile-time output, its warnings and its
-    /// errors) with the adapter's pattern; a diagnostic of another file (a copybook's) is not the test's.</summary>
-    private static Diagnostic[] Diagnostics(CompilerDriver.Result result, string sourceName)
+    /// <summary>Each diagnostic the compile reported at a line of <paramref name="program"/>, its source or a file it declares, by line, read from
+    /// what the <c>cobol</c> command prints (its compile-time output, its warnings and its errors) with the adapter's pattern.</summary>
+    private static Diagnostic[] Diagnostics(CompilerDriver.Result result, ISuiteProgram program)
     {
         IEnumerable<string> printed = result.CompileOutput.Select(c => c.Text).Concat(result.Warnings).Concat(result.Errors)
             .SelectMany(text => text.ReplaceLineEndings("\n").Split('\n'));
-        return [.. printed.Select(l => ReadDiagnostic(l, sourceName)).OfType<Diagnostic>().OrderBy(d => d.Line)];
+        return [.. printed.Select(l => ReadDiagnostic(l, program)).OfType<Diagnostic>().OrderBy(d => d.Line)
+            .ThenBy(d => d.Kind.Severity, StringComparer.Ordinal).ThenBy(d => d.Kind.Code, StringComparer.Ordinal).ThenBy(d => d.File, StringComparer.Ordinal)];
     }
 
-    /// <summary>The diagnostic at a line of <paramref name="sourceName"/> that one printed line reports, read with the adapter's pattern;
-    /// null for a line that is no diagnostic or one of another file (a copybook's).</summary>
-    private static Diagnostic? ReadDiagnostic(string printed, string sourceName)
+    /// <summary>The diagnostic at a line of <paramref name="program"/> that one printed line reports, read with the adapter's pattern;
+    /// null for a line that is no diagnostic or one of another file.</summary>
+    internal static Diagnostic? ReadDiagnostic(string printed, ISuiteProgram program)
     {
         var m = ConformanceSuite.Diagnostic.Match(printed);
         if (!m.Success) return null;
         var file = m.Groups["file"];
-        if (file.Success && !string.Equals(Path.GetFileName(file.Value.Trim()), sourceName, StringComparison.OrdinalIgnoreCase))
-            return null;
+        if ((file.Success ? FileOf(file.Value, program) : "") is not { } named) return null;
         return new Diagnostic(int.Parse(m.Groups["line"].Value, CultureInfo.InvariantCulture),
-            new DiagnosticKind(m.Groups["severity"].Value, m.Groups["code"].Value));   // empty for a group the pattern does not have
+            new DiagnosticKind(m.Groups["severity"].Value, m.Groups["code"].Value), named);   // empty for a group the pattern does not have
+    }
+
+    /// <summary>The file of <paramref name="program"/> a diagnostic names, as <c>run.py</c>'s <c>file_of</c>: empty for its source, a declared file by
+    /// its place beside it, null for another. The longest place the reported path ends in is meant.</summary>
+    private static string? FileOf(string reported, ISuiteProgram program)
+    {
+        static string[] Parts(string path) => path.Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries);
+        string[] written = Parts(reported.Trim());
+        string source = program.Id + ".cob";
+        string? named = program.Files.Select(f => PlaceOf(program, f)).Prepend(source)
+            .Where(p => Parts(p) is var parts && written.TakeLast(parts.Length).SequenceEqual(parts, StringComparer.OrdinalIgnoreCase))
+            .MaxBy(p => Parts(p).Length);
+        return named == source ? "" : named;
     }
 
     private static string FirstLines(IReadOnlyList<string> text)

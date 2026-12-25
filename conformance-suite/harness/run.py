@@ -516,24 +516,31 @@ class Run:
 
     # ── the working directory ──
 
+    def content(self, entry: dict[str, Any], path: str) -> bytes:
+        """The bytes of a file of the test as the run reads it: the adapter's names written over the placeholders of its source and of
+        each declared file the manifest says holds one (§3.3, implementor_names.py), read byte for byte (Latin-1) so no other byte
+        of it changes; any other file as it is."""
+        data = (self.root / path).read_bytes()
+        form = entry["source-format"] if path == entry["source"] else entry.get("placeholders-in", {}).get(path)
+        if form is None:
+            return data
+        try:
+            return implementor_names.staged(data, form, self.adapter.implementor_names)
+        except ValueError as e:
+            what = "source" if path == entry["source"] else f"declared file {path}"
+            raise HarnessError(f"its {what} cannot hold the adapter's implementor-names: {e}") from None
+
     def stage(self, entry: dict[str, Any], work: Path) -> tuple[str, str]:
-        """Put a test's source and declared files in `work`; return the source file's and the program's names. The
-        source is staged with every placeholder of its program text replaced by the adapter's name (§3.3, implementor_names.py),
-        read byte for byte (Latin-1) so no other byte of it changes; a declared file is copied as it is."""
+        """Put a test's source and declared files in `work` (`content`); return the source file's and the program's names."""
         source, name = self.names(entry)
         work.mkdir(parents=True)
-        try:
-            staged_source = implementor_names.staged((self.root / entry["source"]).read_bytes(), entry["source-format"],
-                                                     self.adapter.implementor_names)
-        except ValueError as e:
-            raise HarnessError(f"its source cannot hold the adapter's implementor-names: {e}") from None
-        (work / source).write_bytes(staged_source)
+        (work / source).write_bytes(self.content(entry, entry["source"]))
         for declared in entry["files"]:
             staged = self.staged(entry, declared)
             if staged == source:
                 raise HarnessError(f"its declared file {declared} has the name the harness gives its source")
             (work / staged).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(self.root / declared, work / staged)
+            (work / staged).write_bytes(self.content(entry, declared))
         return source, name
 
     def names(self, entry: dict[str, Any]) -> tuple[str, str]:
@@ -555,8 +562,7 @@ class Run:
     def placeholders(self, edition: str, entry: dict[str, Any], work: Path, source: str,
                      program: str) -> dict[str, str]:
         return {**self.variables, "source": source, "program": program, "work": str(work),
-                "std": self.adapter.editions[edition], "source-format": self.adapter.source_formats[entry["source-format"]],
-                "python": sys.executable}
+                "std": self.adapter.editions[edition], "python": sys.executable}
 
     def environment_for(self, entry: dict[str, Any], work: Path, values: dict[str, str]) -> dict[str, str]:
         env = dict(self.environment)
@@ -572,11 +578,14 @@ class Run:
         it has them, or of `unit`, an earlier step (§3.1)."""
         values = self.placeholders(edition, entry, work, source, program)
         compilation = unit or (entry["compilations"][-1] if "compilations" in entry and op != "run" else None)
-        template = self.adapter.arguments(op, edition, compilation)
+        stated = config.DEFAULT_FORMAT if entry.get("format-option") is False else entry["source-format"]
+        template = self.adapter.arguments(op, edition, stated, compilation)
         argv = tuple(fill(a, values) for a in template) if template is not None else None
         # Only the program's run reads the test's declared input (§3.1 `stdin`); a compile always sees it closed.
-        stdin = (self.root / entry["stdin"]).read_bytes() if op == "run" and "stdin" in entry else None
+        stdin = self.content(entry, entry["stdin"]) if op == "run" and "stdin" in entry else None
         environment = self.environment_for(entry, work, values) | temporary_environment(work)
+        if op == "run" and "default-locales" in entry:
+            environment.update(self.adapter.locale_environment(entry["default-locales"]))
         # The variables a test sets in its program's process (§3.1 `environment`): the run's alone, never a compile's, and this
         # test's alone, since each process gets its own copy.
         if op == "run":
@@ -628,22 +637,31 @@ class Run:
             return f"{what} crashed (exit {step.returncode})"
         return None
 
-    def diagnostics(self, step: Step, source: str) -> list[Diagnostic]:
-        """Each diagnostic of the source the compiler reported, as the adapter reads them, by line; one of another file than
-        `source` (a copybook, the command line) stands at line 0, which no program marks. A line in which the compiler speaks
-        of itself (the adapter's `compiler-remark`) is none."""
+    def diagnostics(self, step: Step, source: str, entry: dict[str, Any]) -> list[Diagnostic]:
+        """Each diagnostic the compiler reported, as the adapter reads them, by line; one of a file that is neither the test's `source`
+        nor one it declares (the command line, a file of the compiler's) stands at line 0, which no program marks. A line in which
+        the compiler speaks of itself (the adapter's `compiler-remark`) is none."""
         found: list[Diagnostic] = []
         pattern, remark = self.adapter.diagnostic, self.adapter.compiler_remark
         for line in step.text().splitlines():
             m = pattern.search(line)
             if m is None or (remark is not None and remark.search(line)):
                 continue
-            at = int(m.group("line"))
-            if "file" in pattern.groupindex and m.group("file") is not None:
-                if Path(m.group("file").strip()).name.casefold() != source.casefold():
-                    at = 0
-            found.append(Diagnostic(at, tuple(m.groupdict().get(part) or "" for part in ("severity", "code")), line.strip()))
+            file = self.file_of(m.group("file"), source, entry) if m.groupdict().get("file") is not None else ""
+            found.append(Diagnostic(0 if file is None else int(m.group("line")),
+                                    tuple(m.groupdict().get(part) or "" for part in ("severity", "code")), file or "", line.strip()))
         return sorted(found)
+
+    def file_of(self, reported: str, source: str, entry: dict[str, Any]) -> str | None:
+        """The file of the test a diagnostic names: "" for its source, a declared file by its place in the working directory, None for
+        another. A compiler may write a name or a path, so the longest place the path ends in is meant."""
+        def parts(path: str) -> tuple[str, ...]:
+            return PurePosixPath(path.replace("\\", "/").casefold()).parts
+
+        written = parts(reported.strip())
+        there = [p for p in (source, *(self.staged(entry, f) for f in entry["files"])) if written[-len(parts(p)):] == parts(p)]
+        named = max(there, key=lambda p: len(parts(p)), default=None)
+        return "" if named == source else named
 
     # ── one test ──
 
@@ -692,7 +710,7 @@ class Run:
             return NO_VERDICT, why
         if step.returncode != 0:
             return FAIL, f"it did not translate (exit {step.returncode}): {first_lines(step.text())}"
-        if "control" in entry and (why := self.not_flagged(entry, self.diagnostics(step, source), unflagged)):
+        if "control" in entry and (why := self.not_flagged(entry, self.diagnostics(step, source, entry), unflagged)):
             return FAIL, why
         ran = self.operation("run", edition, entry, work, source, program)
         if ended := self.guarded(ran):
@@ -743,9 +761,8 @@ class Run:
 
     def control_compile(self, edition: str, control: dict[str, Any], work: Path, source: str,
                         program: str, op: str = "compile") -> Control:
-        """What a flagged test's control shows under `op`, the ordinary compile or the one that invokes the warning mechanism: (why it
-        cannot be judged, or None; its exit status; the kinds of the diagnostics it draws at the place it marks, none for one that
-        marks none; the kind of each diagnostic it draws elsewhere). Only those are read of the control's compile, and they depend on the control, the edition and `op` alone, so a
+        """What a flagged test's control shows under `op`, the ordinary compile or the one that invokes the warning mechanism
+        (`Control`). Only that is read of the control's compile, and it depends on the control, the edition and `op` alone, so a
         judged compile is made ONCE per run however many flagged tests name it (kb/Work PB6808)."""
         key = (edition, control["id"], op)
         with self.control_guard:
@@ -755,11 +772,10 @@ class Run:
                 return self.controls[key]
             if (settled := self.units(edition, control, work)) is not None:
                 verdict, why = settled
-                return Control(f"on its control {control['id']}: {why}" if verdict == NO_VERDICT else None, 1, NOTHING, ())
+                return Control(f"on its control {control['id']}: {why}" if verdict == NO_VERDICT else None, 1, ())
             compiled = self.operation(op, edition, control, work, source, program)
-            reported, marked = self.diagnostics(compiled, source), control.get("lines", ())
             judged = Control(self.unjudgeable(compiled, f"the compiler, on its control {control['id']},"), compiled.returncode,
-                             kinds_at(marked, reported), tuple(sorted(d.kind for d in reported if d.line not in marked)))
+                             tuple(self.diagnostics(compiled, source, control)))
             if judged.why is None:
                 # Only a JUDGED compile is kept: a crash or a hang ends the one request it was in, so the next test naming this
                 # control compiles it again, as a cold run would.
@@ -768,37 +784,39 @@ class Run:
 
     def control_of(self, edition: str, entry: dict[str, Any], work: Path) -> tuple[tuple[str, str] | None, frozenset[tuple[str, ...]]]:
         """What the control of a flagged test, staged inside the test's directory, says of the test (§3.2): the verdict it settles,
-        or None when the test is to be judged; and the kinds of the diagnostics the control draws at the place it marks, under the
-        mechanism the test is judged by."""
+        or None when the test is to be judged; and the kinds of the diagnostics the control draws at the place it marks (to the end of
+        its text for a test of an unclosed construct), under the mechanism the test is judged by."""
         control = self.tests[edition].get(entry["control"])
         if control is None:
             raise HarnessError(f"its control {entry['control']} is not a test of the {edition} suite")
         control_work = work / "control"
         source, program = self.stage(control, control_work)
-        why, returncode, reported, _ = self.control_compile(edition, control, control_work, source, program)
+        why, returncode, reported = self.control_compile(edition, control, control_work, source, program)
         if why:
-            return (NO_VERDICT, why), reported
+            return (NO_VERDICT, why), NOTHING
         if returncode != 0:
             return (NOT_APPLICABLE, f"its control {control['id']} did not compile (exit {returncode}), so "
-                                    f"the compiler lacks what the test needs (§3.2)"), reported
+                                    f"the compiler lacks what the test needs (§3.2)"), NOTHING
         if entry["expect"] == "flag" and "lines" in control:
-            why, _, reported, _ = self.control_compile(edition, control, control_work, source, program, "flag")
+            why, _, reported = self.control_compile(edition, control, control_work, source, program, "flag")
             if why:
-                return (NO_VERDICT, why), reported
-        return None, reported
+                return (NO_VERDICT, why), NOTHING
+        return None, kinds_at(site_of(control), reported, "unclosed" in entry)
 
     @staticmethod
     def not_flagged(entry: dict[str, Any], reported: list[Diagnostic], unflagged: frozenset[tuple[str, ...]]) -> str | None:
         """Why a flagged test whose compile `reported` those diagnostics fails, or None: at no marked line does the compiler report one
         of a kind its control does not draw where it marks (`unflagged`). A compiler that ignores a FLAG directive, or that sees only
-        the obsolete element at the place, gives both programs the same kinds, however many of each."""
-        if kinds_at(entry["lines"], reported) - unflagged:
+        the obsolete element at the place, gives both programs the same kinds, however many of each. A construct that is never closed
+        (`unclosed`) may be reported at any later line of its text too."""
+        site, to_end = site_of(entry), "unclosed" in entry
+        if kinds_at(site, reported, to_end) - unflagged:
             return None
-        lines = dict.fromkeys(d.line for d in reported if d.line)
-        where = (f"diagnostics at line(s) {', '.join(map(str, lines))}" if lines
+        lines = dict.fromkeys(place(d.file, d.line) for d in reported if d.line)
+        where = (f"diagnostics at line(s) {', '.join(lines)}" if lines
                  else "diagnostics in another file only" if reported else "no diagnostic reported")
         beyond = f" of a kind its control {entry['control']} does not draw there" if unflagged else ""
-        return f"no diagnostic at the marked line {' or '.join(map(str, entry['lines']))}{beyond} ({where})"
+        return f"no diagnostic at the marked line {' or '.join(place(*at) for at in site)}{' or after it' if to_end else ''}{beyond} ({where})"
 
     def off_the_mark(self, edition: str, entry: dict[str, Any], work: Path, step: Step, reported: list[Diagnostic],
                      unflagged: frozenset[tuple[str, ...]], why: str) -> Outcome:
@@ -811,12 +829,13 @@ class Run:
             return FAIL, why
         control = self.tests[edition][entry["control"]]
         source, program = self.names(control)
-        unjudged, returncode, _, control_away = self.control_compile(edition, control, work / "control", source, program, "flag")
+        unjudged, returncode, control_reported = self.control_compile(edition, control, work / "control", source, program, "flag")
         if unjudged:
             return NO_VERDICT, unjudged
-        away = Counter(d.kind for d in reported if d.line not in entry["lines"])
+        to_end = "unclosed" in entry
+        away = away_from(site_of(entry), reported, to_end) - away_from(site_of(control), control_reported, to_end)
         refused = step.returncode != 0 and returncode == 0
-        if not (away - Counter(control_away)) and not refused:
+        if not away and not refused:
             return FAIL, why
         said = [d.text for d in reported] or [line.strip() for line in step.text().splitlines() if line.strip()]
         if not said:
@@ -833,7 +852,7 @@ class Run:
         why = self.unjudgeable(step, "the compiler")
         if why:
             return NO_VERDICT, why
-        reported = self.diagnostics(step, source)
+        reported = self.diagnostics(step, source, entry)
         why = self.not_flagged(entry, reported, unflagged)
         return (PASS, "") if why is None else self.off_the_mark(edition, entry, work, step, reported, unflagged, why)
 
@@ -845,6 +864,8 @@ class Diagnostic(NamedTuple):
     #: its severity and its code, each empty where the adapter's pattern does not read it: what tells two diagnostics apart, for no
     #: judgement reads a message
     kind: tuple[str, ...]
+    #: the declared file of the line, by its place in the working directory, "" for the test's source
+    file: str = ""
     #: the line of the compiler's output that reports it, kept with an UNLOCATED verdict
     text: str = ""
 
@@ -852,10 +873,10 @@ class Diagnostic(NamedTuple):
 class Control(NamedTuple):
     """What is read of one compile of a control (`control_compile`)."""
 
+    #: why it cannot be judged, or None
     why: str | None
     returncode: int | None
-    at_mark: frozenset[tuple[str, ...]]
-    away: tuple[tuple[str, ...], ...]
+    reported: tuple[Diagnostic, ...]
 
 
 #: A verdict and its reason, and for UNLOCATED what the compiler said.
@@ -866,10 +887,34 @@ Outcome = tuple[str, str] | tuple[str, str, tuple[str, ...]]
 NOTHING: frozenset[tuple[str, ...]] = frozenset()
 
 
-def kinds_at(lines: Iterable[int], reported: Iterable[Diagnostic]) -> frozenset[tuple[str, ...]]:
-    """The kinds of the diagnostics `reported` at one of `lines`."""
-    lines = frozenset(lines)
-    return frozenset(d.kind for d in reported if d.line in lines)
+def site_of(entry: dict[str, Any]) -> list[tuple[str, int]]:
+    """The site a test marks (§3.2), each line with its file (`Diagnostic.file`): the marked lines, and for a marked library text
+    the lines of the COPY statements that bring it in."""
+    return [("", n) for n in entry.get("lines", ())] + [(f, n) for f, lines in entry.get("library-lines", {}).items() for n in lines]
+
+
+def place(file: str, line: int) -> str:
+    """A line as a verdict names it: its number, after its file where that is not the test's source."""
+    return f"{file}:{line}" if file else str(line)
+
+
+def kinds_at(site: Iterable[tuple[str, int]], reported: Iterable[Diagnostic], to_end: bool = False) -> frozenset[tuple[str, ...]]:
+    """The kinds of the diagnostics `reported` at the site (`at_site`)."""
+    return frozenset(d.kind for d in at_site(site, reported, to_end))
+
+
+def away_from(site: Iterable[tuple[str, int]], reported: Iterable[Diagnostic], to_end: bool = False) -> Counter[tuple[str, ...]]:
+    """How many diagnostics of each kind are `reported` anywhere but at the site (`at_site`)."""
+    reported = list(reported)
+    return Counter(d.kind for d in reported) - Counter(d.kind for d in at_site(site, reported, to_end))
+
+
+def at_site(site: Iterable[tuple[str, int]], reported: Iterable[Diagnostic], to_end: bool = False) -> list[Diagnostic]:
+    """The diagnostics `reported` at one of the lines of `site`, or, `to_end`, at one of them or a later line of its file."""
+    first: dict[str, int] = {}
+    for file, line in (site := frozenset(site)):
+        first[file] = min(line, first.get(file, line))
+    return [d for d in reported if (d.file, d.line) in site or to_end and d.line > first.get(d.file, d.line)]
 
 
 class HarnessError(Exception):
@@ -1367,10 +1412,10 @@ def compile(ctx):
 def _stub_adapter(name: str, stub: Path, **extra: Any) -> dict[str, Any]:
     adapter = {
         "compiler": name, "profile": "stub", "editions": {"85": "85", "2002": "2002", "2023": "2023"},
-        "source-formats": {"fixed": "fixed", "free": "free"}, "implementor-names": {"SUITE-COMPUTER": "SUITE-COMPUTER"},
-        "variables": {"stub": str(stub)}, "compile": ["{python}", "{stub}", "compile", "{source}", "{program}"],
+        "source-formats": {"fixed": [], "free": ["-free"], "default": []}, "implementor-names": {"SUITE-COMPUTER": "SUITE-COMPUTER"},
+        "variables": {"stub": str(stub)}, "compile": ["{python}", "{stub}", "compile", "{source}", "{program}", "{source-format}"],
         "run": ["{python}", "{stub}", "run", "{program}"],
-        "flag": ["{python}", "{stub}", "flag", "{source}", "{program}"],
+        "flag": ["{python}", "{stub}", "flag", "{source}", "{program}", "{source-format}"],
         "diagnostic": r"^(?P<file>[^:\s]+):(?P<line>[0-9]+): (?P<severity>error|warning)(?:: \[(?P<code>\w+)\])?",
         "crash-exit-codes": [77], "crash-report": "^stubcc: please report this", "compiler-remark": "is not implemented$",
         "termination": {"normal": [0], "error": [5, 6]}, "assign": {"environment": {"DD_{name}": "{path}"}},
@@ -1381,7 +1426,7 @@ def _stub_adapter(name: str, stub: Path, **extra: Any) -> dict[str, Any]:
 
 def _repository(stub: Path, **changed: Any) -> dict[str, Any]:
     """The fields of a stub adapter whose compiler has the two mechanisms of the external repository, `changed` in place of some."""
-    compile_unit = ["{python}", "{stub}", "compile", "{source}", "{program}", "{repository-options}"]
+    compile_unit = ["{python}", "{stub}", "compile", "{source}", "{program}", "{source-format}", "{repository-options}"]
     return {"compile": compile_unit, "flag": ["{python}", "{stub}", "flag", *compile_unit[3:]], "repository": {
         "compile": compile_unit, "update": {"on": ["u+"], "off": ["u-"]}, "check": {"on": ["c+"], "off": ["c-"]}, **changed}}
 
@@ -1465,7 +1510,7 @@ def _self_test(rc: int) -> int:
         def crashed(self, step: Step) -> bool:
             return False
 
-        def diagnostics(self, step: Step, source: str) -> list[Diagnostic]:
+        def diagnostics(self, step: Step, source: str, entry) -> list[Diagnostic]:
             return []
 
         def operation(self, op: str, edition: str, entry: dict[str, Any], work: Path, source: str, program: str) -> Step:
@@ -1477,7 +1522,7 @@ def _self_test(rc: int) -> int:
         answers = list(pool.map(lambda _: counting.control_compile("85", {"id": "ctl"}, Path("control"), "ctl.cob", "ctl"),
                                 range(40)))
     check("arm: a control that compiles is compiled once for forty flag tests on eight threads",
-          set(answers) == {(None, 0, NOTHING, ())} and counting.operations == [("compile", "ctl")], (set(answers), counting.operations))
+          set(answers) == {(None, 0, ())} and counting.operations == [("compile", "ctl")], (set(answers), counting.operations))
     for edition, ident in [("85", "b"), ("2002", "ctl"), ("85", "ctl"), ("85", "b")]:
         counting.control_compile(edition, {"id": ident}, Path("control"), ident + ".cob", ident)
     check("arm: each distinct (edition, control) is compiled once",
@@ -1485,7 +1530,7 @@ def _self_test(rc: int) -> int:
     broken = CountingRun(control_exit=1)
     first = broken.control_compile("85", {"id": "bad"}, Path("control"), "bad.cob", "bad")
     check("arm: a control that does not compile answers every flag test alike from one compile",
-          first == (None, 1, NOTHING, ())
+          first == (None, 1, ())
           and broken.control_compile("85", {"id": "bad"}, Path("control"), "bad.cob", "bad") == first
           and broken.operations == [("compile", "bad")],
           (first, broken.operations))
@@ -1880,15 +1925,98 @@ def _self_test(rc: int) -> int:
         (root / "adapters" / "optioned.json").write_text(json.dumps(optioned), encoding="utf-8", newline="\n")
         loaded, problems = config.load_adapter(root / "adapters" / "optioned.json")
         check("arm: an edition's own arguments reach its compile and its flag check, and no other edition's",
-              loaded is not None and [loaded.arguments(op, e)[-3:] for op in ("compile", "flag") for e in ("85", "2023")]
+              loaded is not None and [loaded.arguments(op, e, "fixed")[-3:] for op in ("compile", "flag") for e in ("85", "2023")]
               == [("{program}", "-w=63", "-c"), ("compile", "{source}", "{program}"),
-                  ("{program}", "-w=63", "-c"), ("flag", "{source}", "{program}")], (problems, loaded and loaded.arguments("compile", "2023")))
+                  ("{program}", "-w=63", "-c"), ("flag", "{source}", "{program}")], (problems, loaded and loaded.arguments("compile", "2023", "fixed")))
         (root / "adapters" / "optioned.json").write_text(json.dumps({**plain, "edition-options": {"85": ["-c"], "2002": ["{x}"]}}),
                                                         encoding="utf-8", newline="\n")
         _, problems = config.load_adapter(root / "adapters" / "optioned.json")
         check("arm: arguments no template asks for, of an edition the adapter does not run, or with a placeholder are refused",
               [s in "\n".join(problems) for s in ("compile has no {edition-options}", "flag has no {edition-options}",
                                                   "names the edition '2002'", "uses {x}")] == [True] * 4, problems)
+
+        # The arguments of a reference format (`source-formats`, §3.1): `default` gets those of the standard's default, and an adapter
+        # that leaves one out, gives two forms the same ones, or has no place for them is refused.
+        formats = {"fixed": ["-f", "x"], "free": ["-f", "r"], "default": []}
+        (root / "adapters" / "formatted.json").write_text(json.dumps(_stub_adapter("formatted", stub, **{"source-formats": formats})),
+                                                          encoding="utf-8", newline="\n")
+        loaded, problems = config.load_adapter(root / "adapters" / "formatted.json")
+        check("arm: a compile gets the arguments of its test's reference format, and none where the test states none",
+              loaded is not None and [loaded.arguments("compile", "85", s)[4:] for s in config.SOURCE_FORMATS]
+              == [("{program}", "-f", "x"), ("{program}", "-f", "r"), ("{program}",)], problems)
+        refused = []
+        for change in ({"source-formats": {"fixed": [], "free": ["-free"]}}, {"source-formats": {**formats, "free": ["-f", "x"]}},
+                       {"source-formats": {**formats, "fixed": ["{std}"]}}, {"flag": ["{python}", "{stub}", "flag", "{source}"]}):
+            (root / "adapters" / "formatted.json").write_text(json.dumps(_stub_adapter("formatted", stub, **change)), encoding="utf-8",
+                                                              newline="\n")
+            refused.append(sum("source-formats" in p for p in config.load_adapter(root / "adapters" / "formatted.json")[1]))
+        check("arm: source-formats without `default`, with one spelling of two forms, with a placeholder or with no place is refused",
+              refused == [1] * 4, refused)
+
+        # The default locales of a run (`default-locales`, §3.1).
+        def localed(**locales: Any) -> tuple[config.Adapter | None, list[str]]:
+            (root / "adapters" / "localed.json").write_text(json.dumps(_stub_adapter("localed", stub, **{
+                "implementor-names": {"SUITE-LOCALE": '"aa"', "SUITE-LOCALE-2": '"bb"'}, "default-locales": locales})),
+                encoding="utf-8", newline="\n")
+            return config.load_adapter(root / "adapters" / "localed.json")
+
+        loaded, problems = localed(user={"U": "{locale}.x"}, system={"S": "{locale}"})
+        check("arm: a run gets each default locale its test asks for by the adapter's own variables",
+              loaded is not None and loaded.locale_environment({"user": "SUITE-LOCALE-2", "system": "SUITE-LOCALE"}) == {"U": "bb.x", "S": "aa"},
+              problems)
+        check("arm: default-locales with one default, one environment for both or a value that is no locale is refused",
+              [len(localed(**x)[1]) for x in ({"user": {"U": "{locale}"}}, {"user": {"U": "{locale}"}, "system": {"U": "{locale}"}},
+                                              {"user": {"U": "{locale}"}, "system": {"S": "x"}})] == [1] * 3)
+        plain_adapter, _ = config.load_adapter(root / "adapters" / "stub.json")
+        stub_profile, _ = config.load_profile(root / "profiles" / "stub.json")
+        asks = {**_entry("passes", "1.1.1-Rule"), "default-locales": {"user": "SUITE-COMPUTER", "system": "SUITE-COMPUTER"}}
+        why = stub_profile.declines("85", asks, plain_adapter)
+        check("arm: a test that asks for them is NOT APPLICABLE to an adapter without them", why is not None and "default locale" in why, why)
+
+        # A site in a library text (§3.2): the text's own line or the COPY statement's, by the file each diagnostic names.
+        here = Run(root, plain_adapter, stub_profile, {}, {}, root / "sites", 1.0, False)
+        copying = {**_entry("t", "c", "flag", ("B.cpy", "LIB/B.cpy"), line=4, control="k"), "library-lines": {"LIB/B.cpy": [2]}}
+        said = config.Step(1, "\n".join(("t.cob:4: error: [E1]", "x/LIB\\B.cpy:2: error: [E2]", "B.cpy:2: error: [E3]",
+                                         "other.cpy:4: error: [E4]")).encode())
+        reported = here.diagnostics(said, "t.cob", copying)
+        check("arm: a diagnostic is read with its file: the source, or the declared file its path ends in, and one of another file stands at line 0",
+              sorted((d.file, d.line, d.kind[1]) for d in reported) == [("", 0, "E4"), ("", 4, "E1"), ("B.cpy", 2, "E3"), ("LIB/B.cpy", 2, "E2")],
+              reported)
+        check("arm: a site in a library text is the marked line there and the COPY statement's line",
+              kinds_at(site_of(copying), reported) == {("error", "E1"), ("error", "E2")}
+              and away_from(site_of(copying), reported) == {("error", "E3"): 1, ("error", "E4"): 1}
+              and Run.not_flagged(copying, [d for d in reported if d.file == "B.cpy"], NOTHING) is not None, kinds_at(site_of(copying), reported))
+
+        # A construct that is never closed (`unclosed`, §3.2): reported where it opens or at a later line of its text, less what the
+        # control draws from its own place on; before the place, and in another file, a diagnostic is none of it.
+        open_at = {**_entry("t", "c", "flag", line=4, control="k"), "unclosed": True}
+        late, early, elsewhere = (config.Step(0, f"{x}: error: [E1]".encode()) for x in ("t.cob:9", "t.cob:3", "other.cpy:9"))
+        late, early, elsewhere = (here.diagnostics(x, "t.cob", open_at) for x in (late, early, elsewhere))
+        check("arm: an unclosed construct is flagged at any later line, unless its control draws the same there",
+              [Run.not_flagged(open_at, x, known) is None for x, known in ((late, NOTHING), (early, NOTHING), (elsewhere, NOTHING),
+                                                                          (late, frozenset({("error", "E1")})))] == [True, False, False, False])
+        check("arm: ... and only a diagnostic before the place or in another file is away from it",
+              [sum(away_from(site_of(open_at), x, True).values()) for x in (late, early, elsewhere)] == [0, 1, 1])
+        check("arm: ... and at its marked line alone where the test does not say so",
+              Run.not_flagged({k: v for k, v in open_at.items() if k != "unclosed"}, late, NOTHING) is not None)
+        in_library = {**open_at, "library-lines": {"B.cpy": [2]}, "files": [{"at": "B.cpy", "path": "c/B.cpy"}]}
+        check("arm: in a library text the later lines are those of the text", kinds_at(site_of(in_library), [
+            Diagnostic(1, ("1",), "B.cpy"), Diagnostic(3, ("3",), "B.cpy"), Diagnostic(3, ("0",))], True) == {("3",)})
+
+        # The adapter's names are written over the placeholders of the files the manifest names (§3.3), and no other file is touched.
+        folder = root / "cases" / "c"
+        folder.mkdir(parents=True, exist_ok=True)
+        for name, text in (("t.cob", "       COPY L."), ("L.cpy", "       SUITE-COMPUTER"), ("D.dat", "'suite-computer'"), ("K.dat", "SUITE-COMPUTER"),
+                           ("IN.txt", "SUITE-COMPUTER")):
+            (folder / name).write_text(text, encoding="utf-8", newline="\n")
+        named = dataclasses.replace(here, adapter=dataclasses.replace(plain_adapter, implementor_names={"SUITE-COMPUTER": "HOST-9"}))
+        holds = {**_entry("t", "c", files=("L.cpy", "D.dat", "K.dat"), stdin="IN.txt"),
+                 "placeholders-in": {"cases/c/L.cpy": "fixed", "cases/c/D.dat": "data", "cases/c/IN.txt": "data"}}
+        named.stage(holds, root / "sites" / "names")
+        check("arm: a library text and a data file get the adapter's name for a placeholder, and a file the manifest does not name is copied",
+              [(root / "sites" / "names" / n).read_text(encoding="utf-8") for n in ("L.cpy", "D.dat", "K.dat")] + [named.content(holds, holds["stdin"])]
+              == ["       HOST-9", "'HOST-9'", "SUITE-COMPUTER", b"HOST-9"])
+        shutil.rmtree(folder)
 
         # An adapter's `repository` (§5): without it a test of several compilations is NOT APPLICABLE, and a malformed one is refused.
         (root / "adapters" / "apart.json").write_text(json.dumps(_stub_adapter("apart", stub)), encoding="utf-8", newline="\n")
@@ -2077,7 +2205,7 @@ def _self_test(rc: int) -> int:
 
         # A compiler that does not start is NO VERDICT, never FAIL.
         broken = _stub_adapter("broken", stub)
-        broken["compile"] = [str(root / "no-such-compiler"), "{source}"]
+        broken["compile"] = [str(root / "no-such-compiler"), "{source}", "{source-format}"]
         (root / "adapters" / "broken.json").write_text(json.dumps(broken), encoding="utf-8", newline="\n")
         code, doc = results_of(quiet(["--compiler", "broken", "--out", str(out), "--editions", "85", "--test", "passes"]))
         check("arm: a compiler that does not start is NO VERDICT",
