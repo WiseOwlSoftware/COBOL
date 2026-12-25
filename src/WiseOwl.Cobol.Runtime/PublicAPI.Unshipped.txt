@@ -1575,7 +1575,7 @@ WiseOwl.Cobol.Runtime.RunUnitEndedException.ExitStatus.get -> long
 WiseOwl.Cobol.Runtime.RunUnitEndedException.RunUnitEndedException(long exitStatus, bool abnormal, string! message) -> void
 WiseOwl.Cobol.Runtime.Screens.CobolScreen
 WiseOwl.Cobol.Runtime.Screens.CobolScreen.Accept(int item, long line, long column, long cursorLocator) -> WiseOwl.Cobol.Runtime.Screens.ScreenOutcome!
-WiseOwl.Cobol.Runtime.Screens.CobolScreen.CobolScreen(WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec![]! layout, System.Func<int, int, int, string!>! load, System.Func<int, int, int, string!, bool>! store, System.Func<int, string!, bool>! consistent, System.Func<int, long>! operand, System.Func<int, string!>! unchanged, bool decimalPointIsComma, string! currencySigns) -> void
+WiseOwl.Cobol.Runtime.Screens.CobolScreen.CobolScreen(WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec![]! layout, WiseOwl.Cobol.Runtime.Screens.ScreenAttributeSettings! attributes, System.Func<int, int, int, string!>! load, System.Func<int, int, int, string!, bool>! store, System.Func<int, string!, bool>! consistent, System.Func<int, long>! operand, System.Func<int, string!>! unchanged, bool decimalPointIsComma, string! currencySigns) -> void
 WiseOwl.Cobol.Runtime.Screens.CobolScreen.Display(int item, long line, long column) -> WiseOwl.Cobol.Runtime.Screens.ScreenOutcome!
 WiseOwl.Cobol.Runtime.Screens.CobolScreen.SetAttribute(int item, WiseOwl.Cobol.Runtime.Screens.ScreenAttributes attributes, bool on) -> void
 WiseOwl.Cobol.Runtime.Screens.ITerminal
@@ -1616,6 +1616,8 @@ WiseOwl.Cobol.Runtime.Screens.PlacedField.PlacedField() -> void
 WiseOwl.Cobol.Runtime.Screens.PlacedField.PlacedField(int Item, int Occurrence1, int Occurrence2, int Line, int Column, int VisibleLength, bool Participates, WiseOwl.Cobol.Runtime.Screens.ScreenConditions Conditions) -> void
 WiseOwl.Cobol.Runtime.Screens.PlacedField.VisibleLength.get -> int
 WiseOwl.Cobol.Runtime.Screens.PlacedField.VisibleLength.init -> void
+WiseOwl.Cobol.Runtime.Screens.ScreenAttributeSettings
+WiseOwl.Cobol.Runtime.Screens.ScreenAttributeSettings.ScreenAttributeSettings() -> void
 WiseOwl.Cobol.Runtime.Screens.ScreenAttributes
 WiseOwl.Cobol.Runtime.Screens.ScreenAttributes.Bell = 1 -> WiseOwl.Cobol.Runtime.Screens.ScreenAttributes
 WiseOwl.Cobol.Runtime.Screens.ScreenAttributes.Blink = 2 -> WiseOwl.Cobol.Runtime.Screens.ScreenAttributes
