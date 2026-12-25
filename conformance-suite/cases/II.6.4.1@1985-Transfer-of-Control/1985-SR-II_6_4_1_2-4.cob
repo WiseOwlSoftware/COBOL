@@ -4,17 +4,25 @@
       *> accept: [85]
       *> source-format: fixed
       *>---
-      *> §1985:II.6.4.1.2 SR4 (Transfer of Control). An output test: the
-      *> program must translate and run at 85 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §1985:II.6.4.1.2 SR4: a calling program may call a program
+      *> that is neither common nor separately compiled "if, and only
+      *> if, that program is directly contained within the calling
+      *> program." OUTER contains INNERA and INNERB, and INNERB
+      *> contains INNERC. INNERA may not call its sibling INNERB. OUTER
+      *> may call INNERB and INNERB may call INNERC, but OUTER may not
+      *> call INNERC, which it contains indirectly.
+      *> Fails if a program may call every program it contains, at any
+      *> depth, or a sibling.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OUTER.
        PROCEDURE DIVISION.
        MAIN-PARA.
            DISPLAY "OUTER START".
            CALL "INNERA".
+           CALL "INNERB".
+           CALL "INNERC"
+               ON EXCEPTION DISPLAY "INNERC NOT CALLABLE"
+               NOT ON EXCEPTION DISPLAY "INNERC CALLED".
            DISPLAY "OUTER END".
            STOP RUN.
        IDENTIFICATION DIVISION.
@@ -32,6 +40,14 @@
        PROCEDURE DIVISION.
        B-PARA.
            DISPLAY "IN INNERB".
+           CALL "INNERC".
            EXIT PROGRAM.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INNERC.
+       PROCEDURE DIVISION.
+       C-PARA.
+           DISPLAY "IN INNERC".
+           EXIT PROGRAM.
+       END PROGRAM INNERC.
        END PROGRAM INNERB.
        END PROGRAM OUTER.
