@@ -222,7 +222,7 @@ INDEPENDENT: ALTERED PATH
 ## Proven by
 
 <!-- generated:proven-by -->
-85 conformance-suite test(s) name a rule of this entry in their header:
+86 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.2-Procedure-division-structure/pb5084_independent_segment_initial_state_85`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/1985-GR-VI_6_21_4-16`
