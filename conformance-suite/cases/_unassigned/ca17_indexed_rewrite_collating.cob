@@ -1,10 +1,9 @@
 *>--- conformance-case
 *> id: ca17_indexed_rewrite_collating
-*> rules: [2014-GR-14.9.33.3-24]
+*> rules: [2014-GR-14.9.33.3-24, 2002-GR-14.8.33.3-24]
 *> accept: [2002, 2014]
 *> requires: [A.3-32, A.3-35, A.3-41]
 *> source-format: free
-*> portable: unverified
 *>---
       *> CA17 (CONFORMANCE-FIX-QUEUE): a sequential-access INDEXED REWRITE checks that the replaced record's prime
       *> key EQUALS the last record read (ISO §2023:14.9.35.4 GR22, '21' if not). That equality is COLLATING-SEQUENCE-based

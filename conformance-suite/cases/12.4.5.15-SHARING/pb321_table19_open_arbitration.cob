@@ -6,10 +6,9 @@
 *>    2014-GR-9.1.14-2, 2014-GR-9.1.14-3, 2014-GR-9.1.12.8-1,
 *>    2014-GR-12.4.4.14.2-1, 2014-GR-14.9.26.3-2, 2014-GR-14.9.26.3-21,
 *>    2014-GR-14.9.26.3-22, 2014-SR-8.10-T1.50, 2014-GR-9.1.14-p1,
-*>    2014-GR-9.1.14-p5]
+*>    2014-GR-9.1.14-p5, 2002-GR-14.8.26.3-2]
 *> accept: [2002, 2014]
-*> portable: unverified
-*> requires: [A.4.7]
+*> requires: [A.4.7, A.4.12]
 *> source-format: free
 *>---
        IDENTIFICATION DIVISION.
@@ -76,6 +75,13 @@
        01 NO-ST     PIC XX.
        01 PL-ST     PIC XX.
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       IO-USE SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON F-ALL1.
+       IO-USE-P.
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       IO-MAIN SECTION.
        MAIN.
            OPEN OUTPUT F-SEED.
            MOVE "SEEDVALUE" TO SEED-REC.

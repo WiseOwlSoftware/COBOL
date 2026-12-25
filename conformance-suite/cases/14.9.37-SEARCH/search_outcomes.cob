@@ -2,8 +2,8 @@
 *> id: search_outcomes
 *> rules: [GR-14.9.37.4-1]
 *> accept: {from: 2023}
+*> requires: [A.3-46]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:14.9.37.4 GR1: a) the index stays at the occurrence that satisfied WHEN; the subscripting of a WHEN phrase is evaluated
 *> at each test (E2 (N), N varied by the search); a GO TO in imperative-statement-2 leaves the statement; NEXT SENTENCE goes to the
@@ -44,6 +44,7 @@ M.
     SET I TO 1.
     SEARCH E WHEN E(1 I) = 9 DISPLAY "BAD" END-SEARCH.
     DISPLAY "END 1".
+    SET I TO 5.
     SEARCH E WHEN E(1 I) = 1 DISPLAY "BAD" END-SEARCH.
     DISPLAY "END 2".
     SET I TO 1.
