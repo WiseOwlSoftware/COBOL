@@ -1,5 +1,10 @@
 {"rule-digest": "c483cbbc80398403",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "qualified", "text": "data-name-2 may be qualified", "observable": "yes", "restricts": "no"},
+  {"id": "numeric", "text": "data-name-2 must be numeric", "observable": "yes", "restricts": "yes"},
+  {"id": "elementary", "text": "data-name-2 must be an elementary item", "observable": "yes", "restricts": "yes"},
+  {"id": "integer", "text": "data-name-2 must represent an integer", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "subscript-data-item-with-a-decimal-place", "test-digest": "da593d72d59ddb92", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-IV_4_3_8_2_3-5-renames-alias", "test-digest": "fcbc29ce9c5034b8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "subscript-data-item-with-a-decimal-place", "test-digest": "da593d72d59ddb92", "shows": ["integer"], "how": "read", "reader": "opus"},
+  {"test": "subscript-data-item-with-a-decimal-place-control", "test-digest": "9457e098e8ccbefc", "shows": [], "how": "read", "reader": "opus"}]}

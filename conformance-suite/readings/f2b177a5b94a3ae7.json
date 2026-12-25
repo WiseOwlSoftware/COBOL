@@ -1,5 +1,9 @@
 {"rule-digest": "f2b177a5b94a3ae7",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "words", "text": "it holds text words", "observable": "yes", "restricts": "no"},
+  {"id": "comments", "text": "it may hold comment lines", "observable": "yes", "restricts": "no"},
+  {"id": "space", "text": "it may hold the separator space", "observable": "yes", "restricts": "no"},
+  {"id": "bounded", "text": "the delimiters bound it and are no part of it", "observable": "yes", "restricts": "no"},
+  {"id": "library", "text": "it may stand in a COBOL library", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-III_2-p229", "test-digest": "a19fb8da7ac226c4", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-III_2-p229", "test-digest": "a19fb8da7ac226c4", "shows": ["words", "comments", "space", "bounded"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,11 @@
 {"rule-digest": "225a4d8c1d1c419b",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "must", "text": "a table element reference is subscripted", "observable": "yes", "restricts": "yes"},
+  {"id": "debugging", "text": "except in a USE FOR DEBUGGING statement", "observable": "yes", "restricts": "no"},
+  {"id": "search", "text": "except as the subject of a SEARCH statement", "observable": "yes", "restricts": "no"},
+  {"id": "redefines", "text": "except in a REDEFINES clause", "observable": "yes", "restricts": "no"},
+  {"id": "key", "text": "except in the KEY IS phrase of an OCCURS clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "table-element-named-without-a-subscript", "test-digest": "ca147ba2db43eaa1", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "table-element-named-without-a-subscript", "test-digest": "ca147ba2db43eaa1", "shows": ["must"], "how": "read", "reader": "opus"},
+  {"test": "table-element-named-without-a-subscript-control", "test-digest": "95fc6a59361f7338", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w85_1985-SR-IV_4_3_8_2_3", "test-digest": "a5414dee118cc758", "shows": ["search", "key"], "how": "read", "reader": "opus"}]}

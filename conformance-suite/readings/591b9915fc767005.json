@@ -1,7 +1,9 @@
 {"rule-digest": "591b9915fc767005",
  "parts": [
   {"id": "level", "text": "level-number 77 describes a noncontiguous item", "observable": "yes", "restricts": "no"},
-  {"id": "divided", "text": "it is not a subdivision and is not subdivided", "observable": "yes", "restricts": "yes"}],
+  {"id": "not-subdivision", "text": "an item of level 77 is not a subdivision of another item, such as a record written before it", "observable": "yes", "restricts": "no"},
+  {"id": "not-subdivided", "text": "it is not itself subdivided", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-GR-IV_4_3_2_1-p5", "test-digest": "8ddcbc1b5dcf756a", "shows": ["divided"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-IV_4_3_2_1-p5", "test-digest": "8ddcbc1b5dcf756a", "shows": ["not-subdivided"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-IV_4_3_2_1-p5-control", "test-digest": "06d6c066b37fab0d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7028_level_numbers_85", "test-digest": "c352a84ed8b20d3f", "shows": ["level"], "how": "read", "reader": "opus"}]}

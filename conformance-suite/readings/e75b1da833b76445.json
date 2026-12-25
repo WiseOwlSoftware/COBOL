@@ -2,6 +2,7 @@
  "parts": [
   {"id": "lowest", "text": "the character of the lowest ordinal position in the program collating sequence", "observable": "yes", "restricts": "no"},
   {"id": "fills", "text": "one or more of it", "observable": "yes", "restricts": "no"},
+  {"id": "all", "text": "ALL may precede the word", "observable": "yes", "restricts": "no"},
   {"id": "special-names", "text": "not in SPECIAL-NAMES, where it is that of the native sequence", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-IV_4_2_2_2_3-4", "test-digest": "02963c6a69bc510e", "shows": ["fills"], "how": "read", "reader": "opus"},

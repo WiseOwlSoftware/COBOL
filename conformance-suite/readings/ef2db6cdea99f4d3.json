@@ -2,7 +2,8 @@
  "parts": [
   {"id": "state", "text": "after OPEN EXTEND the file is in the extend mode", "observable": "yes", "restricts": "no"},
   {"id": "until", "text": "the CLOSE without REEL or UNIT ends it", "observable": "yes", "restricts": "no"},
-  {"id": "reel", "text": "a CLOSE with REEL or UNIT does not", "observable": "yes", "restricts": "no"}],
+  {"id": "reel", "text": "a CLOSE with REEL does not", "observable": "yes", "restricts": "no"},
+  {"id": "unit", "text": "a CLOSE with UNIT does not", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-III_2-p122-reel-85", "test-digest": "e91bfdc41382941f", "shows": ["reel"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-III_2-p122-use-47-85", "test-digest": "bbebda20bb59ee43", "shows": ["state", "until"], "how": "read", "reader": "opus"},

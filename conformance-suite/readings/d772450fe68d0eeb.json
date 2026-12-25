@@ -1,9 +1,9 @@
 {"rule-digest": "d772450fe68d0eeb",
  "parts": [
-  {"id": "legal", "text": "ALL literal longer than one character with a numeric or numeric edited item is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "obsolete", "text": "the association with a numeric or numeric edited item is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"}],
+  {"id": "numeric", "text": "ALL literal longer than one character with a numeric item is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "numeric-edited", "text": "ALL literal longer than one character with a numeric edited item is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "obsolete", "text": "the feature is an obsolete element", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_3_1_1_2-1-sign-separate", "test-digest": "72374bd2af8e03ab", "shows": ["legal"], "how": "read", "reader": "opus"},
-  {"test": "1985-SR-IV_4_2_2_2_3-L3_2", "test-digest": "490fff371f64b9cc", "shows": ["legal"], "how": "read", "reader": "opus"},
-  {"test": "obsolete-85-all-literal-numeric", "test-digest": "d888ca41ed6043cf", "shows": ["legal", "obsolete"], "how": "read", "reader": "opus"},
-  {"test": "pb7790_value_all_multichar_edited_85", "test-digest": "e1b689ed7022b40f", "shows": ["legal"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_6_3_1_1_2-1-sign-separate", "test-digest": "72374bd2af8e03ab", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IV_4_2_2_2_3-L3_2", "test-digest": "490fff371f64b9cc", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "pb7790_value_all_multichar_edited_85", "test-digest": "e1b689ed7022b40f", "shows": ["numeric-edited"], "how": "read", "reader": "opus"}]}

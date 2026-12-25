@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb6007-merge-output-reach-out-and-back-85-control
-      *> rules: [1985-SR-XVI.3.3.3-p1, 1985-SR-XVI.3.3.3-1]
+      *> rules: [1985-SR-XVI.3.3.3-p1, 1985-SR-XVI.3.3.3-1,
+      *>    1985-SR-B.2.1-97]
       *> accept: [85]
       *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed

@@ -1,10 +1,13 @@
 {"rule-digest": "fcdebb9a5728ccb5",
  "parts": [
   {"id": "names", "text": "it names a data item", "observable": "yes", "restricts": "no"},
-  {"id": "bare", "text": "it must not be reference-modified, subscripted or qualified", "observable": "yes", "restricts": "yes"}],
+  {"id": "ref-mod", "text": "it must not be reference-modified", "observable": "yes", "restricts": "yes"},
+  {"id": "subscripted", "text": "it must not be subscripted", "observable": "yes", "restricts": "yes"},
+  {"id": "qualified", "text": "it must not be qualified", "observable": "yes", "restricts": "yes"},
+  {"id": "permitted", "text": "unless the rules of the format permit it: the permitted form is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-III_2-p69-control-85", "test-digest": "5d37f716e3f5580a", "shows": ["names"], "how": "read", "reader": "opus"},
-  {"test": "1985-SR-III_2-p69-qualified-85", "test-digest": "e2e71bdfd5d65ba6", "shows": ["bare"], "how": "read", "reader": "opus"},
-  {"test": "1985-SR-III_2-p69-reference-modified-85", "test-digest": "d5a59a7fd5777fc3", "shows": ["bare"], "how": "read", "reader": "opus"},
-  {"test": "1985-SR-III_2-p69-subscripted-85", "test-digest": "64048bf2e1d9c44f", "shows": ["bare"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-III_2-p69-qualified-85", "test-digest": "e2e71bdfd5d65ba6", "shows": ["qualified"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-III_2-p69-reference-modified-85", "test-digest": "d5a59a7fd5777fc3", "shows": ["ref-mod"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-III_2-p69-subscripted-85", "test-digest": "64048bf2e1d9c44f", "shows": ["subscripted"], "how": "read", "reader": "opus"},
   {"test": "pb7028_glossary_words_85", "test-digest": "864e7d8abdc48f06", "shows": ["names"], "how": "read", "reader": "opus"}]}

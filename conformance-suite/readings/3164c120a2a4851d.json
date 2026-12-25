@@ -1,7 +1,13 @@
 {"rule-digest": "3164c120a2a4851d",
  "parts": [
-  {"id": "written", "text": "a format with a special character word is accepted with it written", "observable": "yes", "restricts": "no"},
-  {"id": "required", "text": "the special character word is required", "observable": "yes", "restricts": "yes"}],
+  {"id": "written-equal", "text": "a format with '=' is accepted with it written", "observable": "yes", "restricts": "no"},
+  {"id": "written-greater-less", "text": "a format with '>' and with '<' is accepted with it written", "observable": "yes", "restricts": "no"},
+  {"id": "written-or-equal", "text": "a format with '>=' and with '<=' is accepted with it written", "observable": "yes", "restricts": "no"},
+  {"id": "written-sign", "text": "a format with '+' and with '-' is accepted with it written", "observable": "yes", "restricts": "no"},
+  {"id": "required-equal", "text": "the special character word '=' is required", "observable": "yes", "restricts": "yes"},
+  {"id": "required-relation", "text": "a relation character is required in the relation condition written with one", "observable": "yes", "restricts": "yes"},
+  {"id": "required-sign", "text": "'+' or '-' is required in the portion of a format that has it", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb5924-special-char-word-legal-85", "test-digest": "571ef7efff43916b", "shows": ["written"], "how": "read", "reader": "opus"},
-  {"test": "pb5924-special-char-word-refused-85", "test-digest": "28bc54eec1122a21", "shows": ["required"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5924-special-char-word-legal-85", "test-digest": "571ef7efff43916b", "shows": ["written-equal"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-special-char-word-refused-85", "test-digest": "28bc54eec1122a21", "shows": ["required-equal"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-special-char-word-refused-85-control", "test-digest": "c2380e1b946c9863", "shows": ["written-equal"], "how": "read", "reader": "opus"}]}

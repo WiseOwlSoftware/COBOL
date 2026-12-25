@@ -1,5 +1,10 @@
 {"rule-digest": "3c3ad783eea2dd4c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "proc-zero", "text": "Procedure Division: a paragraph-name, a period and no sentence", "observable": "yes", "restricts": "no"},
+  {"id": "proc-one", "text": "one sentence", "observable": "yes", "restricts": "no"},
+  {"id": "proc-more", "text": "more than one sentence", "observable": "yes", "restricts": "no"},
+  {"id": "entry-zero", "text": "Identification and Environment Divisions: a paragraph header and no entry", "observable": "yes", "restricts": "no"},
+  {"id": "entry-one", "text": "one entry", "observable": "yes", "restricts": "no"},
+  {"id": "entry-more", "text": "more than one entry", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-SR-III_2-p212", "test-digest": "df43eb30ecef8e06", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-III_2-p212", "test-digest": "df43eb30ecef8e06", "shows": ["proc-zero", "proc-one", "proc-more", "entry-zero"], "how": "read", "reader": "opus"}]}

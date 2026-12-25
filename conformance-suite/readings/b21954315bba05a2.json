@@ -1,5 +1,8 @@
 {"rule-digest": "b21954315bba05a2",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "zero", "text": "a division body of zero sections or paragraphs", "observable": "yes", "restricts": "no"},
+  {"id": "paragraphs", "text": "a division body of more than one paragraph", "observable": "yes", "restricts": "no"},
+  {"id": "sections", "text": "a division body of one section and of more", "observable": "yes", "restricts": "no"},
+  {"id": "header", "text": "each division consists of its header and its body, and the program has the four divisions", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-III_2-p80", "test-digest": "6697bd8de6f35a06", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-III_2-p80", "test-digest": "6697bd8de6f35a06", "shows": ["zero", "header"], "how": "read", "reader": "opus"}]}

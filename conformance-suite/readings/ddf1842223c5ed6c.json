@@ -1,5 +1,11 @@
 {"rule-digest": "ddf1842223c5ed6c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "output", "text": "after OPEN OUTPUT the file is in the output mode", "observable": "yes", "restricts": "no"},
+  {"id": "extend", "text": "after OPEN EXTEND the file is in the output mode", "observable": "yes", "restricts": "no"},
+  {"id": "until", "text": "the CLOSE without REEL or UNIT ends it", "observable": "yes", "restricts": "no"},
+  {"id": "output-reel", "text": "a CLOSE with REEL does not, after OPEN OUTPUT", "observable": "yes", "restricts": "no"},
+  {"id": "output-unit", "text": "a CLOSE with UNIT does not, after OPEN OUTPUT", "observable": "yes", "restricts": "no"},
+  {"id": "extend-reel", "text": "a CLOSE with REEL does not, after OPEN EXTEND", "observable": "yes", "restricts": "no"},
+  {"id": "extend-unit", "text": "a CLOSE with UNIT does not, after OPEN EXTEND", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-III_2-p205-use-85", "test-digest": "24303d3e9b0fd280", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-III_2-p205-use-85", "test-digest": "24303d3e9b0fd280", "shows": ["output", "extend", "until", "output-reel"], "how": "read", "reader": "opus"}]}
