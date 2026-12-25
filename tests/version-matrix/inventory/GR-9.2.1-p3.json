@@ -1,9 +1,9 @@
 {
  "rule-id": "GR-9.2.1-p3",
  "rule-digest": "cd9fb3769527",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportSection; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.30-HIGHLIGHT/a42-screen-highlight",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/VirtualScreen.cs#ScreenCell",
+ "test-ref": "conformance:wiseowl/cases/13.18.9-BLINK/scr-dump-attributes",
  "editions": "2002,2014,2023",
- "notes": "§2023:A.4.2 lists Screens (9.2) as optional; not claimed (docs/conformance/5/A.4.2.md). The row is visible attributes; the case's construct is refused at 2023 (COBOL1560/1707)."
+ "notes": "Each cell of the virtual screen holds its character, its attributes and its two colors. The case scr-dump-attributes shows it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/13.18.30-HIGHLIGHT/a42-screen-highlight (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportSection (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

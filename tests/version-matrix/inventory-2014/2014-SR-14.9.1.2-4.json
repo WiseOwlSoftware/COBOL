@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-SR-14.9.1.2-4",
  "rule-digest": "669f1f797768",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportAcceptScreen",
- "test-ref": "conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal",
- "notes": "The rule governs screen-name-1 of the screen format, part of the optional screen handling (§2014:A.4.1), which docs/conformance/4/SCREEN.md declines at 2014: the format 3 ACCEPT is refused COBOL1707 (§2014:A.4)."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ScreenStatementBinder.cs#BindAccept",
+ "test-ref": "conformance:cases/13.16.23@2002-FROM-clause/2002-GR-13_16_23_3-1-2; conformance:cases/14.8.1@2002-ACCEPT-STATEMENT/scr-sr-accept-group-of-value-items",
+ "notes": "ACCEPT of a record with no input item is refused. The programs 2002-GR-13_16_23_3-1-2 and scr-sr-accept-group-of-value-items, which break the rule, are refused. retired-witness: conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportAcceptScreen (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

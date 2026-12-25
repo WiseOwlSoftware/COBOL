@@ -1,9 +1,10 @@
 {
  "rule-id": "GR-13.9.1-p1",
  "rule-digest": "602d207a4009",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportSection",
- "test-ref": "conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#BindSection; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#BindRecord",
+ "test-ref": "conformance:cases/13@2002-Data-division/2002-GR-13_8-p1",
  "editions": "2002,2014,2023",
- "notes": "§2023:13.9.1. The screen facility is processor-dependent and not claimed (docs/conformance/5/A.4.2.md); a42-screen-section is refused at 2023 with COBOL1560."
+ "notes": "Each entry of level 1 with its subordinate entries is a screen record, which the screen statements name. The program 2002-GR-13_8-p1 shows it through what it prints. retired-witness: conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportSection (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)",
+ "facility": "construct:screen-section-2002"
 }

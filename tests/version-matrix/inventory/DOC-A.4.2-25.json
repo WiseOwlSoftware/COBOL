@@ -1,10 +1,10 @@
 {
  "rule-id": "DOC-A.4.2-25",
  "rule-digest": "2f67ea3e10e4",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "docs/CONFORMANCE.md#A.4.2; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility",
- "test-ref": "conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-cursor; conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-crt-status",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.2; src/WiseOwl.Cobol.Compiler/Binding/ScreenSpecialNameClauses.cs#Resolve",
+ "test-ref": "conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-GR-12_2_6_3-15; conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-GR-12_2_6_3-16",
  "editions": "2014,2023",
- "notes": "Screen handling is not claimed (docs/conformance/5/A.4.2.md); §2023:A.4.1 admits an optional element's syntax only when claimed. Both arms: COBOL1560 names the CURSOR clause and the CRT STATUS clause.",
+ "notes": "WiseOwl COBOL claims and provides the CURSOR and CRT STATUS clauses of the SPECIAL-NAMES paragraph (docs/CONFORMANCE.md, the item of the optional screen module). The programs 2002-GR-12_2_6_3-15 and 2002-GR-12_2_6_3-16 show it through what they print. retired-witness: conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-crt-status (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-cursor (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)",
  "enumerates": "none"
 }

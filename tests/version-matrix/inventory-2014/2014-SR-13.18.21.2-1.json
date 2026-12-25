@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-SR-13.18.21.2-1",
  "rule-digest": "01047f56fd02",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.21-ERASE/a42-screen-erase",
- "notes": "§2014:13.18.21.2 SR1. The ERASE clause belongs to ACCEPT and DISPLAY screen handling (§2014:A.4.1 item 12), not claimed (docs/conformance/14/2014-DOC-A.4.1-12.md); the witness is its refusal at 2014 (COBOL1560)."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenEraseClause; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#ReadClauses",
+ "test-ref": "conformance:cases/13.16.19@2002-ERASE-clause/2002-SR-13_16_19_2-1",
+ "notes": "EOL and END OF LINE are read as one clause. The program 2002-SR-13_16_19_2-1 shows it through what it prints. retired-witness: conformance:wiseowl/cases/13.18.21-ERASE/a42-screen-erase (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

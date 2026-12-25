@@ -1,0 +1,11 @@
+=== screen 1: 6 lines, 30 columns, cursor 2,6 shown ===
+AA BB
+CC DD
+
+
+
+
+1,1-2: HIGHLIGHT
+1,4-5: LOWLIGHT
+2,1-2: LOWLIGHT
+2,4-5: HIGHLIGHT

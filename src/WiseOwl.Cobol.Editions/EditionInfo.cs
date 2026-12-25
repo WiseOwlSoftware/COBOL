@@ -120,6 +120,11 @@ public readonly partial record struct EditionInfo
     /// write it. COBOL-85's SUM clause has no ROUNDED phrase.</summary>
     public bool SumRoundedRequiresColumn => Year >= 2014;
 
+    /// <summary>The FROM, TO and USING clauses of a screen description entry have the rules COBOL-2014 added: "Identifier-1 shall not
+    /// reference a variable-length group" (§2014:13.18.25.2 SR4; §2014:13.18.56.2 SR2 and §2014:13.18.61.2 SR3 say it of TO and USING)
+    /// and "Literal-1 shall not be a zero-length literal" (§2014:13.18.25.2 SR5). §2002:13.16.23.2 has neither.</summary>
+    public bool ScreenOperandRulesOf2014 => Year >= 2014;
+
     /// <summary>⛔ WHETHER TWO EQUIVALENT TYPE DECLARATIONS NEED THE SAME STRONG PHRASE AND EXTERNAL CLAUSE: COBOL-2023 makes it a
     /// conjunct of the equivalence ("Two type declarations are considered equivalent when they have the same type-name, both have the
     /// same presence or absence of the EXTERNAL clause and the STRONG phrase, and for each elementary item", §2023:8.5.3.1), so a STRONG

@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-DOC-A.1-3",
  "rule-digest": "e24ce1715cfb",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-3; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility",
- "test-ref": "conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal",
- "notes": "§2014:A.1 item 3. The case is refused at 2014 with COBOL1560 and COBOL1707."
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-3; src/WiseOwl.Cobol.Runtime/Screens/CobolScreen.cs#TestOverlap; src/WiseOwl.Cobol.Lowering/Verbs/ScreenSectionEmitter.cs#Store",
+ "test-ref": "conformance:wiseowl/cases/14.9.1-ACCEPT/scr-dump-overlapping-input-items",
+ "notes": "Input fields that share a position keep a content each, and each content is transferred; the screen shows the later field over the earlier. The case scr-dump-overlapping-input-items shows it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

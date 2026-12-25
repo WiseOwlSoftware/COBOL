@@ -314,6 +314,13 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     public Lowered Visit(BoundStringStmt n) => Lowered.Through(_strings.EmitString(n));
     public Lowered Visit(BoundUnstringStmt n) => Lowered.Through(_strings.EmitUnstring(n));
     public Lowered Visit(BoundAccept n) => Lowered.Through(_acceptDisplay.EmitAccept(n));
+
+    // ── Screen handling (docs/rearchitecture/DESIGN-screen-facility.md section 3.4) ───────────────────────────
+    // The lowering of each screen statement is
+    // ScreenStatementEmitter's.
+    public Lowered Visit(BoundAcceptScreen n) => Lowered.Through(_u.ScreenStatements.Emit(n));
+    public Lowered Visit(BoundDisplayScreen n) => Lowered.Through(_u.ScreenStatements.Emit(n));
+    public Lowered Visit(BoundSetScreenAttribute n) => Lowered.Through(_u.ScreenStatements.Emit(n));
     public Lowered Visit(BoundInitialize n) => Lowered.Through(_initialize.Emit(n));
     public Lowered Visit(BoundValidate n) => Lowered.Through(_validate.Emit(n));
 

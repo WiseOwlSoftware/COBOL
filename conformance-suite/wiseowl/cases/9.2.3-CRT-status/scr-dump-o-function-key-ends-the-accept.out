@@ -1,0 +1,4 @@
+1 CRT=0000 A=AB . B=C .
+2 CRT=1002 A=Q  . B=  .
+3 CRT=2002 A=R  . B=S .
+4 CRT=2005 A=T  . B=  .

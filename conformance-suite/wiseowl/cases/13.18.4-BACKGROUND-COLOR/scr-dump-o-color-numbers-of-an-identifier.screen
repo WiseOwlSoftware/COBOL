@@ -1,0 +1,49 @@
+=== screen 1: 6 lines, 30 columns, cursor 1,6 shown ===
+AB CD
+
+
+
+
+
+1,1-2: foreground 7 background 0
+=== screen 2: 6 lines, 30 columns, cursor 1,6 shown ===
+AB CD
+
+
+
+
+
+1,1-2: foreground 0 background 7
+=== screen 3: 6 lines, 30 columns, cursor 1,6 shown ===
+AB CD
+
+
+
+
+
+1,1-2: foreground 3
+=== screen 4: 6 lines, 30 columns, cursor 1,6 shown ===
+AB CD
+
+
+
+
+
+1,1-2: background 4
+=== screen 5: 6 lines, 30 columns, cursor 2,2 shown ===
+AB CD
+K
+
+
+
+
+1,1-2: background 4
+2,1-2: foreground 6 background 1
+=== screen 6: 6 lines, 30 columns, cursor 2,1 shown ===
+AB CD
+
+
+
+
+
+1,1-2: background 4

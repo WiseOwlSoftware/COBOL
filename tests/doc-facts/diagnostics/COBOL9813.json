@@ -1,0 +1,13 @@
+{
+  "code": "COBOL9813",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "display-screen-position-operand",
+      "severity": "error",
+      "title": "The LINE or COLUMN phrase of a DISPLAY screen statement names an identifier that is not an unsigned integer data item. ISO §2023:14.9.11.3 SR3: \"Identifier-2 and identifier-3 shall be unsigned integer data items.\"",
+      "rule": "ISO §2023:14.9.11.3 SR3",
+      "no1985Rule": "The screen facility (SCREEN SECTION, screen description entries, ACCEPT and DISPLAY of a screen, SET ... ATTRIBUTE, EC-SCREEN) is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    }
+  ]
+}

@@ -74,10 +74,7 @@ internal readonly record struct ImpliedPicture(LiteralClass Class, int Length)
 /// the same rule, and it is <see cref="ImpliedReportPicture"/>, sharing this classifier and this edition gate;
 /// before that it was the <c>feedback_two_arm_dispatch</c> shape at its purest — the report binder REJECTED
 /// <c>02 COLUMN 1 VALUE "HELLO".</c> while the identical data-division entry compiled. §2023:13.17.3 SR10 is the
-/// SCREEN description entry, and it has no site because the whole SCREEN SECTION is a DECLINED Annex A.4.2
-/// module (<c>ScreenFacility</c>, COBOL1560, docs/CONFORMANCE.md §5): the entry never binds, so the rule has
-/// nothing to apply to. If that module is ever claimed, its implied PICTURE is one more call to
-/// <see cref="Sr9ImpliedFor"/>.</para>
+/// SCREEN description entry, whose binder (<c>ScreenSectionBinder</c>) asks the same <see cref="Sr9ImpliedFor"/>.</para>
 ///
 /// <para><b>The figurative constant is inside SR9's grant</b> (kb/Work PB828, the adjudication).
 /// §2023:8.3.3.1 makes a figurative constant a LITERAL — "A literal is

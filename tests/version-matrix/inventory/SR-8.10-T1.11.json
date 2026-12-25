@@ -3,9 +3,9 @@
  "rule-digest": "789c228084bf",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord",
- "test-ref": "conformance:wiseowl/cases/13.18.6-BELL/a42-screen-bell; conformance:cases/_unassigned/pb301_screen_words_as_user_words_2023; conformance:cases/8.10-Context-sensitive-words/SR-8_10-all-words; conformance:wiseowl/cases/8.10-Context-sensitive-words/SR-8_10-T1_11",
+ "test-ref": "conformance:cases/_unassigned/pb301_screen_words_as_user_words_2023; conformance:cases/8.10-Context-sensitive-words/SR-8_10-all-words; conformance:cases/8@2002-Language-fundamentals/scr-show-word-bell",
  "editions": "2002,2014,2023",
- "notes": "§2023:8.10. Keyword arm: the screen description entry is the declined screen facility (A.4.2); a42-screen-bell draws COBOL1560 naming the BELL clause, so the word is read as the keyword. User-word arm: pb301_screen_words_as_user_words_2023 declares and DISPLAYs BELL. SET attribute statement context: probe only (COBOL1707). The other arm, \"otherwise it is treated as a user-defined word\": the word declared as a data item and read back (SR-8_10-all-words).",
+ "notes": "§2023:8.10. Keyword arm: in a screen description entry the word is read as the keyword of its clause (scr-show-word-bell). User-word arm: pb301_screen_words_as_user_words_2023 declares and DISPLAYs BELL. SET attribute statement context: the same program writes SET F1 ATTRIBUTE BELL OFF. The other arm, \"otherwise it is treated as a user-defined word\": the word declared as a data item and read back (SR-8_10-all-words). retired-witness: conformance:wiseowl/cases/13.18.6-BELL/a42-screen-bell (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/8.10-Context-sensitive-words/SR-8_10-T1_11 (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)",
  "restricts": "no",
  "identified-as": "other"
 }

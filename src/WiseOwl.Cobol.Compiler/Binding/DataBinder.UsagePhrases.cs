@@ -40,8 +40,8 @@ public sealed partial class DataBinder
     /// <para>It is asked at every grammar host of <c>usageClause</c> the binder accepts: a data description entry
     /// (<c>BindEntry</c>) and a report group description entry (<c>DescribeReportItem</c>), whose USAGE clause
     /// §2023:13.15.4 GR2 makes "the same clauses as those that are described under the general format for a data
-    /// description entry". The third host, a screen description entry, is declined with its whole module
-    /// (<c>ScreenFacility</c>, COBOL1560). <c>UsageClausePhraseDriftTests</c> reads every host out of the
+    /// description entry". The third host, a screen description entry, has the rule of its own section
+    /// (§2023:13.18.60.3 SR17: DISPLAY or NATIONAL only, <c>ScreenSectionBinder</c>). <c>UsageClausePhraseDriftTests</c> reads every host out of the
     /// grammar and probes each, so a fourth cannot ship unscreened.</para>
     /// <para>The FLOAT-DECIMAL-16/-34 tail is a bracketed choice-indicator group, and the FLOAT-BINARY-* tail a
     /// single bracket, so the float phrases are also screened for REPEAT: §2023:5.2.6.4, "any single alternative may

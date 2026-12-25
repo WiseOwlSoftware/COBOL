@@ -1,10 +1,10 @@
 {
  "rule-id": "2002-SR-14.8.10.2-3",
  "rule-digest": "f578b87e372b",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportDisplayScreen; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindDeclarations; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#displayStatement",
- "test-ref": "conformance:wiseowl/cases/14.9.11-DISPLAY/a42-display-screen-minimal; conformance:wiseowl/cases/14.9.11-DISPLAY/a42-display-screen-positioned",
- "notes": "§2002:14.8.10.2 SR3 \"Identifier-2 and identifier-3 shall be unsigned integer data items.\" Screen handling (§2002:B.3 item 1) is not claimed: docs/conformance/11/2002-DOC-B.3-1.md. The screen section is refused by name (COBOL1560), so the statement can never reach the rule. Link right: SR-14.9.11.3-3 has the same words and effect.",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ScreenStatementBinder.cs#Position",
+ "test-ref": "conformance:cases/14.8.10@2002-DISPLAY-STATEMENT/2002-SR-14_8_10_2-3-2; conformance:cases/14.8.10@2002-DISPLAY-STATEMENT/2002-SR-14_8_10_2-3-3; conformance:cases/14.8.10@2002-DISPLAY-STATEMENT/2002-SR-14_8_10_2-3-4; conformance:cases/14.8.10@2002-DISPLAY-STATEMENT/2002-SR-14_8_10_2-3; conformance:cases/14.8.10@2002-DISPLAY-STATEMENT/scr-sr-display-at-column-signed",
+ "notes": "The operand of the LINE and COLUMN phrases is an unsigned integer item or an integer; any other is refused. The program 2002-SR-14_8_10_2-3 shows it through what it prints. The programs 2002-SR-14_8_10_2-3-2, 2002-SR-14_8_10_2-3-3, 2002-SR-14_8_10_2-3-4 and scr-sr-display-at-column-signed, which break the rule, are refused. retired-witness: conformance:wiseowl/cases/14.9.11-DISPLAY/a42-display-screen-minimal (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/14.9.11-DISPLAY/a42-display-screen-positioned (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportDisplayScreen (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

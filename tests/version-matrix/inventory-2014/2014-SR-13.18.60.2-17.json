@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-SR-13.18.60.2-17",
  "rule-digest": "f80bfa699057",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.60-USAGE/a42-screen-usage",
- "notes": "Screen description entries are not claimed at 2014; the case is the refusal of USAGE there (COBOL1560)."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#UsageOf",
+ "test-ref": "conformance:cases/13.16.58@2002-USAGE-CLAUSE/2002-SR-13_16_58_2-16-2; conformance:cases/13.16.58@2002-USAGE-CLAUSE/scr-sr-usage-packed-decimal-on-a-group",
+ "notes": "A usage other than DISPLAY or NATIONAL is refused. The programs 2002-SR-13_16_58_2-16-2 and scr-sr-usage-packed-decimal-on-a-group, which break the rule, are refused. retired-witness: conformance:wiseowl/cases/13.18.60-USAGE/a42-screen-usage (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

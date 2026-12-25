@@ -69,6 +69,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// placement rules differ per unit kind). Set by <c>BinderDriver.BindUnitData</c> from the unit's Parent.</summary>
     public bool UnitIsContained { get; init; }
 
+    /// <summary>The unit is a program definition that contains program definitions (ISO §2023:12.3.7.3 SR4).</summary>
+    public bool UnitContainsPrograms { get; init; }
+
     /// <summary>True when this binder binds a FUNCTION-ID unit (ISO §2023:13.18.2.3 SR2/SR4). Set by
     /// <c>BinderDriver.BindUnitData</c> from <c>BoundUnit.IsFunction</c>.</summary>
     public bool UnitIsFunction { get; init; }
@@ -143,7 +146,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <para>The static-reset condition, the ONE condition for both EMITTING <c>__ResetStatics</c> and REGISTERING it as the
     /// unit's initial-state hook: static storage exists, or the unit-scoped file-registration flag does — the
     /// flag must return to false on the §2023:14.6.2.3.2 initial-state cases so a run-unit re-run and a post-CANCEL activation
-    /// re-register their connectors. The static channel is populated for one kind of storage — a <see cref="UnitStaticWs"/>
+    /// re-register their connectors — or a <see cref="UnitStaticWs"/> unit declares a screen record, whose attribute settings are
+    /// static items (§2023:8.6.4), which the same cases set as their screen description entry specifies. The static channel is populated for one kind of storage — a <see cref="UnitStaticWs"/>
     /// unit's WORKING-STORAGE (<see cref="RouteStaticUnitStoragePass.Run"/>) — so a non-empty channel IS the condition, with no
     /// unit-kind conjunct (a METHOD owns no WORKING-STORAGE at any edition, §2023:13.5.3 SR1).</para>
     /// <para>The declared CAPACITY registers: the element's own (an inherited register's profile is its container's, whose
@@ -159,6 +163,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             Communication = State.Communication,
             StorageTier = State.StorageTier,
             Reports = State.Reports,
+            Screens = State.Screens,
             UnitChecking = State.UnitChecking,
             Linkage = new LinkageFacts(Linkage.Roots, Linkage.Formals, Linkage.Returning, Linkage.SuppressedRootFields,
                 Linkage.ExternalBackings),
@@ -169,7 +174,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             NumericDisplay = Edition.NumericDisplay,
             LeapSecond = LeapSecond,
             UnitStaticWs = UnitStaticWs,
-            EmitsStaticReset = State.StorageTier.HasStaticMembers || (UnitStaticWs && State.Files.Declared.Count > 0),
+            EmitsStaticReset = State.StorageTier.HasStaticMembers || (UnitStaticWs && (State.Files.Declared.Count > 0 || State.Screens.Declared.Count > 0)),
             DeclaredCapacityRegisterTables = [.. Symbols.CapacityRegisters.DeclaredCapacityRegisterTables],
             CellLifetimes = CellLifetimes(),
         };
@@ -627,20 +632,22 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         ReportSection.BindReportSection(program);               // RD entries → ReportModels (ISO §2023:13.14; ReportSectionBinder.cs)
         FileControl.BindIoControl(program);                  // I-O-CONTROL: SAME RECORD AREA → cross-file shared record area (§2023:12.4.6.4.4 GR2)
 
-        // SCREEN SECTION (ISO §2023:13.9) is an OPTIONAL element of Annex A.4.2, the module docs/CONFORMANCE.md §5
-        // records as Not claimed. A.4.1 admits an optional element's syntax ONLY when support is claimed, so the
-        // section, every entry in it and every clause inside those entries are refused BY NAME (COBOL1560) —
-        // ScreenFacility is the one funnel and names the construct the user actually wrote. The declared
-        // screen-names are recorded there as well, so a later reference reports "declared in a refused section"
-        // rather than the §2023:8.4.2.1 UNDEFINED verdict (kb/Work R32; the differential's syn_screen:221 flip).
-        // ⚠ A declined facility is an ERROR, never a WARNING: the program would compile with the screen behavior absent,
-        // and a DISPLAY of the screen record would print its characters.
+        // SCREEN SECTION (ISO §2023:13.9; §2002:13.8). Its entries bind to the unit's screen records (ScreenSectionBinder). At an
+        // edition without screen handling the section's gate is the one report (screen-section-2002, VersionConformancePass): the
+        // binder binds no entry there and only declares the screen-names (§2023:8.3.2.2), on the refusal ledger, so a reference to
+        // one is that report's consequence and no §2023:8.4.2.1 UNDEFINED report of its own.
         if (program.dataDivision()?.screenSection() is { } scr)
         {
-            List<string> screenNames = [];
-            ScreenFacility.ReportSection(Edition, scr, screenNames);
-            // The section is refused, but its screen-names are declared all the same (§2023:8.3.2.2).
-            foreach (var sn in Symbols.DataNames.DeclareScreenNames(scr, screenNames)) Words.DeclareUserWord(sn, UserWordKind.ScreenName);
+            if (Edition.GateRefuses(Constructs.ScreenSection2002)) DeclareRefusedScreenSection(scr);
+            else
+            {
+                List<string> screenNames = [];
+                List<Core.ScreenDescriptionEntryContext> refusedEntries = [];
+                ScreenSection.BindSection(scr, screenNames, refusedEntries);
+                foreach (var sn in Symbols.DataNames.DeclareScreenNames(null, screenNames)) Words.DeclareUserWord(sn, UserWordKind.ScreenName);
+                foreach (var refused in refusedEntries)
+                    if (refused.dataName()?.cobolWord()?.GetText() is { } refusedName) DeclareRefusedScreenNames(refused, [refusedName]);
+            }
             // A constant entry among the screen entries (§2023:13.9.2) is a constant of this source element
             // like any other (§2023:13.10), bound as the report section binds its own (BindReportSectionEntries).
             foreach (var constant in scr.constantEntry())

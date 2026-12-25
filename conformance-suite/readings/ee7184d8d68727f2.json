@@ -20,12 +20,12 @@
   {"id": "screen-is-omitted", "text": "IS left out in the CRT STATUS clause and in the CURSOR clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1989-RV-A_2_9_4-1", "test-digest": "1e61f59061618a85", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-14_8_1_3-20", "test-digest": "3197e2c5ae63e127", "shows": ["screen"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-12_2_6_2-27", "test-digest": "cabbc93018f48ec0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-GR-9_3_6-L3_3", "test-digest": "0e7148fda4b83041", "shows": [], "how": "read", "reader": "opus"},
   {"test": "AR-15_51_3-4", "test-digest": "050ab2e6caea4e0a", "shows": ["locale"], "how": "read", "reader": "opus"},
   {"test": "GR-12_3_7_4-2", "test-digest": "e51c7adcc9dab828", "shows": ["names", "switch-status-only"], "how": "read", "reader": "opus"},
   {"test": "GR-12_3_7_4-9", "test-digest": "189699364ac81fe4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_1_4-20", "test-digest": "b83a169589c7b000", "shows": ["screen"], "how": "read", "reader": "opus read this program as 2002-GR-14_8_1_3-20; claude-fable-5-2 read it again under this id"},
   {"test": "SR-12_3_6_3-1", "test-digest": "57707081a045103c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-12_3_7_3-5", "test-digest": "65e8baf9475eb785", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_39_3-26", "test-digest": "62504adcc24f60de", "shows": ["locale"], "how": "read", "reader": "opus"},

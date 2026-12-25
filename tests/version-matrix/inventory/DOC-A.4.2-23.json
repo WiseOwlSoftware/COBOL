@@ -1,10 +1,10 @@
 {
  "rule-id": "DOC-A.4.2-23",
  "rule-digest": "5bc13a370caf",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "docs/CONFORMANCE.md#A.4.2; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.50-SECURE/a42-screen-secure",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.2; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenSecureClause; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#ReadClauses",
+ "test-ref": "conformance:cases/13.16.48@2002-SECURE-clause/2002-GR-13_16_48_2-2",
  "editions": "2023",
- "notes": "Screen handling is not claimed (docs/conformance/5/A.4.2.md); §2023:A.4.1 admits an optional element's syntax only when claimed. COBOL1560 names \"the SECURE clause\"; accepting the clause removes that line.",
+ "notes": "WiseOwl COBOL claims and provides the SECURE clause (docs/CONFORMANCE.md, the item of the optional screen module). The program 2002-GR-13_16_48_2-2 shows it through what it prints. retired-witness: conformance:wiseowl/cases/13.18.50-SECURE/a42-screen-secure (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)",
  "enumerates": "none"
 }
