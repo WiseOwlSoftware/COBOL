@@ -7,3 +7,6 @@
            DISPLAY "7 " K5
        >>DEFINE ZV AS 1
                K6.
+           DISPLAY "8 " S1; T1.
+           IF PQ = N"P""Q" DISPLAY "9 pq"
+           ELSE DISPLAY "9 not matched".

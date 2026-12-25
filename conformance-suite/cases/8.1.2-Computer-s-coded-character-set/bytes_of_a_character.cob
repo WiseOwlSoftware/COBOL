@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: bytes_of_a_character
-*> rules: [GR-8.1.2-1, GR-8.1.2-3, GR-8.1.2-p6]
-*> accept: {from: 2023}
+*> rules: [GR-8.1.2-1, GR-8.1.2-3, GR-8.1.2-p6, 2002-GR-8.1.1-1, 2014-GR-8.1.1-1]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
 *> §2023:8.1.2 p6: "The COBOL specification is independent of the encoding used to represent a computer's coded character set",

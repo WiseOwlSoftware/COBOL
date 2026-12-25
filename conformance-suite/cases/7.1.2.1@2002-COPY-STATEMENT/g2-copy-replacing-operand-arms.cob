@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2-copy-replacing-operand-arms
-      *> rules: [2002-FMT-7.1.2.1, 2014-FMT-7.2.2.1]
+      *> rules: [2002-FMT-7.1.2.1, 2014-FMT-7.2.2.1, 2002-SR-7.1.2.2-9,
+      *>    2014-SR-7.2.2.2-9]
       *> accept: [2002, 2014]
       *> files: [G2CPF.cpy]
       *> source-format: fixed

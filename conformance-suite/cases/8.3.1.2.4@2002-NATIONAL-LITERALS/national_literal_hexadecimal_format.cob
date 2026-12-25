@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: national_literal_hexadecimal_format
       *> rules: [2002-FMT-8.3.1.2.4.1, 2014-FMT-8.3.1.2.4.1,
-      *>    2014-SR-8.3.1.2-p3]
+      *>    2014-SR-8.3.1.2-p3, 2002-GR-8.1.2.1-3]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
