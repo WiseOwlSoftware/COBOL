@@ -239,7 +239,7 @@ receiving item is aligned by its decimal point and truncated on the left
 ## Proven by
 
 <!-- generated:proven-by -->
-73 conformance-suite test(s) name a rule of this entry in their header:
+75 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/7.2.2.5-Text-words/pb1350_text_words_85`
 - `conformance-suite/cases/7.2.2@2014-COPY-statement/suite14-copy-replacing-copy-by-word`
@@ -306,6 +306,8 @@ receiving item is aligned by its decimal point and truncated on the left
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-pseudo-text-1-comma-control`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-pseudo-text-1-semicolon`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-pseudo-text-1-semicolon-control`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-second-pseudo-text-1-comma`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-second-pseudo-text-1-comma-control`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-text-words-of-322-characters`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-without-space-before`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-without-space-before-control`

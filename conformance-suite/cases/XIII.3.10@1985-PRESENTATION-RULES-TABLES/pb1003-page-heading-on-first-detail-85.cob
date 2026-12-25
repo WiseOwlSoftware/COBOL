@@ -1,8 +1,12 @@
       *>--- conformance-case
       *> id: pb1003-page-heading-on-first-detail-85
       *> rules: [1985-GR-XIII.3.10.7-2]
+      *> flag: {kind: syntax, at: [85],
+      *>    why: "the integers of the PAGE clause and the LINE NUMBER
+      *>    clauses of both headings are in the source"}
+      *> control: pb1003_page_heading_after_report_heading_85
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1003. The report heading RHG ends on line 3 and has
       *>   no NEXT GROUP clause, so its final LINE-COUNTER setting is 3
@@ -21,7 +25,7 @@
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT PF1 ASSIGN TO P1003PH.
+           SELECT PF1 ASSIGN TO "P1003PH.TXT".
        DATA DIVISION.
        FILE SECTION.
        FD PF1 REPORT IS R1.
@@ -36,7 +40,7 @@
        01 PHG TYPE PH.
           02 LINE PLUS 1.
              03 COLUMN 1 PIC X(3) VALUE "PHA".
-          02 LINE PLUS 1.
+<<        02 LINE PLUS 1.
              03 COLUMN 5 PIC X(3) VALUE "PHB".
        01 D1 TYPE DE LINE PLUS 1.
           02 COLUMN 9 PIC X(2) VALUE "DE".

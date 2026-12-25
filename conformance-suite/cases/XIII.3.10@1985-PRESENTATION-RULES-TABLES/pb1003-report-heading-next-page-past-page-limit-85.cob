@@ -1,8 +1,12 @@
       *>--- conformance-case
       *> id: pb1003-report-heading-next-page-past-page-limit-85
       *> rules: [1985-GR-XIII.3.10.6-2]
+      *> flag: {kind: syntax, at: [85],
+      *>    why: "the integers of the PAGE clause, the LINE NUMBER
+      *>    clauses and the NEXT GROUP clause are in the source"}
+      *> control: rw85-report-heading-on-its-own-page-ok
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1003 (review R1-1). The report heading has NEXT GROUP
       *>   NEXT PAGE, so it is alone on the first page and its lower
@@ -20,7 +24,7 @@
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT PF1 ASSIGN TO P1003RN.
+           SELECT PF1 ASSIGN TO "P1003RN.TXT".
        DATA DIVISION.
        FILE SECTION.
        FD PF1 REPORT IS R1.
@@ -32,7 +36,7 @@
              03 COLUMN 1 PIC X(3) VALUE "RHA".
           02 LINE PLUS 10.
              03 COLUMN 1 PIC X(3) VALUE "RHB".
-          02 LINE PLUS 10.
+<<        02 LINE PLUS 10.
              03 COLUMN 1 PIC X(3) VALUE "RHC".
        01 D1 TYPE DE LINE PLUS 1.
           02 COLUMN 9 PIC X(2) VALUE "DE".

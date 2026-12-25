@@ -1,0 +1,26 @@
+      *>--- conformance-case
+      *> id: sign-of-an-item-of-a-comp-group-85
+      *> rules: [1985-SR-VI.5.12.3-2]
+      *> flag: {kind: syntax, at: [85]}
+      *> control: sign-and-usage-of-a-group-and-its-items-85
+      *> source-format: fixed
+      *>---
+      *> §1985:VI.5.12.3 SR2: "The numeric data description entries
+      *> to which the SIGN clause applies must be described,
+      *> implicitly or explicitly, as USAGE IS DISPLAY." The USAGE
+      *> clause of the group L "applies to each elementary item in
+      *> the group" (§1985:VI.5.14.4 GR1), so L1 is COMP and has a
+      *> SIGN clause. Both entries are on the marked line, since
+      *> either can be named. Fails if a compiler reads only the
+      *> USAGE clause of the entry itself.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. M607SUF.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  K SIGN IS LEADING. 05 K1 PIC S9(3).
+           05  K2 PIC S9(3).
+<<     01  L USAGE COMP. 05 L1 PIC S9(3) SIGN IS LEADING.
+       PROCEDURE DIVISION.
+       MAIN-P.
+           DISPLAY "OK".
+           STOP RUN.

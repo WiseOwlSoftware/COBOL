@@ -9,8 +9,18 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the confirmation pass's redraft (WEAK original) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The second and the third pseudo-text-1 are a text word of 322
+      *> characters. So is the fourth pseudo-text-2, a nonnumeric
+      *> literal of two delimiters and 160 pairs of quotation marks:
+      *> its value is 160 quotation marks, which the last line counts.
+      *> It fails if a replacing text word is refused or cut.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RPLTST.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  W PIC X(200).
+       01  N PIC 999 VALUE 0.
+       01  N-X REDEFINES N PIC XXX.
        PROCEDURE DIVISION.
            REPLACE ==X== BY =="A"==
                ==ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCDEFGHIJKLMNOPQRS
@@ -26,7 +36,14 @@
       -    """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
       -    """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
       -    """"""""""""""""""""""""""==
-               BY =="C"==.
+               BY =="C"==
+               ==Y== BY
+             =="""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+      -    """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+      -    """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+      -    """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+      -    """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+      -    """"""""""""""""""""""""""==.
        P1.
            DISPLAY X.
            DISPLAY ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCDEFGHIJKLMNOPQ
@@ -41,4 +58,7 @@
       -    """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
       -    """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
       -    """""""""""""""""""""""""""""".
+           MOVE Y TO W.
+           INSPECT W TALLYING N FOR ALL QUOTE.
+           DISPLAY N-X.
            STOP RUN.
