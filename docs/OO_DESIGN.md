@@ -558,9 +558,11 @@ FactoryImplements (the factory SINGLETON classes make factory IMPLEMENTS emittab
 A REPEATED interface-name in either IMPLEMENTS clause is legal and absorbed into the set:
 §2023:11.8.3 / §2023:11.4.3 carry no repetition rule, unlike §2023:11.3.3 SR7 and §2023:11.6.3 SR6 for the two INHERITS clauses.
 INTERFACE INHERITS (CONFORMANCE.md D-INH1): SR6 is keyed on the WRITTEN interface-name (two REPOSITORY aliases
-of one externalized interface are one base); §2023:11.7.3 SR4b refuses a prototype that matches one anywhere in
-`OoInterfaceSymbol.InheritedClosure()` (pass-1, the roster key); §2023:11.6.3 SR5 is `OoConformance.ValidateInterfaceInheritance`
-(after the formals bind): a name inherited from several interfaces needs ONE inherited prototype that conforms to the rest,
+of one externalized interface are one base); `OverrideResolver.CheckPrototypes` compares a declared prototype with each of its name in
+`OoInterfaceSymbol.InheritedClosure()`: the same method resolution signature is refused (§2023:11.7.3 SR4b, COBOL2761; at 2002 the
+same name), another one is legal and conforms (§2023:11.7.3 SR9, §2023:9.3.10, COBOL0829), and is the one the interface presents,
+emitted as a hiding member; §2023:11.6.3 SR5 is `OoConformance.ValidateInterfaceInheritance`
+(after the formals bind): a name inherited from several interfaces, which the interface does not declare, needs ONE inherited prototype that conforms to the rest,
 recorded as the interface's presentation (`ChooseInheritedPrototype`) — `AllPrototypes()` and the IMPLEMENTS pass read it,
 and `EmitInterfaceUnit` declares it as a hiding `new` member of the C# interface (two base-interface members of one name
 are ambiguous at every call, CS0121).
@@ -697,6 +699,8 @@ the method the class of the object at run time gives it: the factory half for a 
 6. Otherwise EC-OO-METHOD.
 
 SUPER runs the same steps over a restricted set of classes (§2023:8.4.3.8.4 GR3, GR4). An interface is never searched: the object's class is.
+For a reference described with an interface, the compiler asks which prototype of the name the invocation matches (`MethodRoster.Candidates`: the one the
+interface presents, then every inherited one of another signature), because the interface "has all the method specifications" it inherits (§2023:9.3.10).
 A match is match rules 1 to 7. An exact match adds the three criteria, and "a method invocation is considered to match exactly if all
 parameters match exactly": an argument passed by reference or omitted always does, one passed by content or by value does when it is
 described as its formal is, an alphanumeric, boolean or national literal counts as an item with no PICTURE clause (a group's description),

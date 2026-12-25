@@ -449,7 +449,7 @@ public static class OoConformance
     public static bool InterfaceConformsTo(OoClassTable table, EditionInfo edition, OoInterfaceSymbol interface1, OoInterfaceSymbol interface2)
     {
         if (ReferenceEquals(interface1, interface2)) return true;
-        var mine = MethodRoster.Of(table.Names.AllPrototypes(interface1));   // the first declaration of a name wins
+        var mine = MethodRoster.Of(interface1, table.Names.AllPrototypes(interface1));   // the prototype presented conforms to every other of its name
         foreach (var m2 in table.Names.AllPrototypes(interface2))
             if (mine.Find(m2.RosterKey) is not { } m1
                 || MethodConformanceMismatches(table, edition, m1, m2, $"the '{interface2.DisplayName}' prototype",
@@ -462,7 +462,8 @@ public static class OoConformance
     /// THEM: "If a given method-name is inherited from more than one interface, the method prototype in
     /// each inherited interface shall be such that this interface conforms to all inherited interfaces", with §2023:9.3.10's
     /// "The inheriting interface shall always conform to each of the inherited interfaces". The inheriting interface
-    /// presents ONE method of that name (it may declare none of its own, §2023:11.7.3 SR4b), so the rule is satisfied exactly
+    /// presents ONE method of that name: the prototype it declares, whose conformance to each inherited one §2023:11.7.3 SR9 asks
+    /// (<see cref="OverrideResolver.CheckPrototypes"/>), or, where it declares none, an inherited one, so that the rule is satisfied exactly
     /// when ONE inherited prototype conforms to every other (<see cref="InheritedPrototypeMismatches"/>). The choice is a
     /// resolution fact of the class table (<see cref="OoClassTable.ResolveInheritedPrototypes"/>); this
     /// pass only REPORTS the interfaces it left with no conforming prototype, COBOL2762 on the INHERITING interface

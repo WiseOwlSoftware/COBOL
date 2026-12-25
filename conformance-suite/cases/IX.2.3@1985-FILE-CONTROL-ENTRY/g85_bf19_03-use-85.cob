@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g85_bf19_03-use-85
-      *> rules: [1985-GR-IX.2.3.4-4]
+      *> rules: [1985-GR-IX.2.3.4-4, 1985-GR-IX.1.3.4-L2.1]
       *> accept: [85, 2002, 2014]
       *> requires: [A.3-32, A.3-34]
       *> source-format: fixed
@@ -85,8 +85,8 @@
            WRITE OPT-EX-REC
                INVALID KEY DISPLAY "BAD WRITE".
            CLOSE OPT-EX.
-           MOVE SPACES TO OPT-EX-KEY.
            OPEN INPUT OPT-EX.
+           MOVE SPACES TO OPT-EX-KEY.
            DISPLAY "OPT EXTEND REOPEN " ST-EX.
            READ OPT-EX AT END
                DISPLAY "OPT EXTEND NO RECORD".

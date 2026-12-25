@@ -83,7 +83,6 @@
        01  XL-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           MOVE "K001" TO X-KEY
            START X KEY IS EQUAL TO X-KEY
                INVALID KEY DISPLAY "NOTOPEN-INVALID"
            END-START

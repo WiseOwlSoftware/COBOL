@@ -1,16 +1,19 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_57_2-11-2
-      *> rules: [2014-SR-13.18.57.2-11]
-      *> accept: [2014]
+      *> rules: [2014-SR-13.18.57.2-11, 2002-SR-13.16.55.2-11,
+      *>    SR-13.18.57.3-11]
+      *> accept: {from: 2002}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:13.18.57.2 SR11 (TYPE clause). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r14 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.57.3 SR11 (§2014:13.18.57.2 SR11,
+      *> §2002:13.16.55.2 SR11): "Following CONTROL HEADING or CONTROL
+      *> FOOTING, data-name-1, data-name-2, or FINAL may be omitted only
+      *> if the CONTROL clause in the corresponding report description
+      *> entry contains exactly one operand." The one operand is FINAL,
+      *> and both groups leave it out. The heading is printed before the
+      *> first detail and the footing at the end. Fails if a group
+      *> without an operand is given a data-name as its control only.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. D2014SR131857211BFINAL.
        ENVIRONMENT DIVISION.
@@ -27,7 +30,6 @@
        01  WS-EOF PIC X VALUE "N".
        01  WS-BYTE PIC X.
        01  WS-I PIC 99 VALUE 0.
-       01  WS-LN PIC 99 VALUE 0.
        01  WS-LINE PIC X(20) VALUE SPACES.
        01  WS-KEY PIC XX VALUE "AA".
        01  WS-N PIC 9 VALUE 1.
@@ -69,8 +71,6 @@
                    IF WS-I > 0
                        PERFORM SHOW-LINE
                    END-IF
-                   DISPLAY "(page)"
-                   MOVE 0 TO WS-LN
                WHEN WS-BYTE = X"0D"
                    CONTINUE
                WHEN OTHER
@@ -78,9 +78,8 @@
                    MOVE WS-BYTE TO WS-LINE(WS-I:1)
            END-EVALUATE.
        SHOW-LINE.
-           ADD 1 TO WS-LN.
            IF WS-LINE NOT = SPACES
-               DISPLAY "LINE " WS-LN " [" WS-LINE(1:6) "]"
+               DISPLAY "[" WS-LINE(1:6) "]"
            END-IF.
            MOVE SPACES TO WS-LINE.
            MOVE 0 TO WS-I.

@@ -1,15 +1,18 @@
       *>--- conformance-case
       *> id: 2014-GR-14_9_5_3-9
-      *> rules: [2014-GR-14.9.5.3-9, 2014-GR-14.6.2.1.2.2-p1]
-      *> accept: [2014]
+      *> rules: [2014-GR-14.9.5.3-9, 2014-GR-14.6.2.1.2.2-p1,
+      *>    GR-14.9.5.4-9]
+      *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.5.3 GR9 (CANCEL statement). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r16 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:14.9.5.3 GR9 (§2023:14.9.5.4 GR9): the CANCEL closes each
+      *> open file "associated with an internal file connector". F1 and
+      *> F2 are closed, so the next call opens them (status 00, not 41).
+      *> The file connector of FX is external: FX stays open, so the
+      *> next call writes its second record without an OPEN (status 00;
+      *> on a closed file the WRITE would give 48), and both records
+      *> are read back. The file status of an external file is an
+      *> external data item (§2023:14.8.4.2).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. R50CL.
        DATA DIVISION.
@@ -42,7 +45,7 @@
        WORKING-STORAGE SECTION.
        01 S1 PIC XX.
        01 S2 PIC XX.
-       01 SX PIC XX.
+       01 SX PIC XX IS EXTERNAL.
        LINKAGE SECTION.
        01 LK PIC X.
        PROCEDURE DIVISION USING LK.
@@ -58,6 +61,7 @@
                OPEN INPUT F1
                OPEN INPUT F2
                DISPLAY "AGAIN " S1 " " S2
+               MOVE "NO" TO SX
                MOVE "XXX2" TO RX
                WRITE RX
                DISPLAY "EXTERNAL WRITE " SX

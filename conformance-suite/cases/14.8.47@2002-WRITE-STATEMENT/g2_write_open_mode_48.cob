@@ -2,8 +2,8 @@
       *> id: g2_write_open_mode_48
       *> rules: [2002-GR-14.8.47.3-1, 2014-GR-9.1.12.6-8,
       *>    2014-GR-14.9.47.3-1, 2014-GR-14.9.47.3-11,
-      *>    2002-GR-14.8.47.3-10]
-      *> accept: [2002, 2014]
+      *>    2002-GR-14.8.47.3-10, GR-14.9.51.4-3]
+      *> accept: {from: 2002}
       *> requires: [A.3-32, A.3-34, A.4.12]
       *> source-format: fixed
       *>---
@@ -61,17 +61,17 @@
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-P.
-           MOVE "AAAA" TO SR
-           OPEN OUTPUT SF WRITE SR DISPLAY "SEQ-OUTPUT " FS CLOSE SF
+           OPEN OUTPUT SF MOVE "AAAA" TO SR WRITE SR
+           DISPLAY "SEQ-OUTPUT " FS CLOSE SF
            OPEN INPUT SF WRITE SR DISPLAY "SEQ-INPUT " FS CLOSE SF
            OPEN EXTEND SF WRITE SR DISPLAY "SEQ-EXTEND " FS CLOSE SF
            OPEN I-O SF WRITE SR DISPLAY "SEQ-I-O " FS CLOSE SF
-           MOVE "BBBB" TO RSR
-           OPEN OUTPUT RSF WRITE RSR DISPLAY "RELSEQ-OUTPUT " FS
+           OPEN OUTPUT RSF MOVE "BBBB" TO RSR WRITE RSR
+           DISPLAY "RELSEQ-OUTPUT " FS
            CLOSE RSF
            OPEN I-O RSF WRITE RSR DISPLAY "RELSEQ-I-O " FS CLOSE RSF
-           MOVE "CCCC" TO RDR
-           OPEN OUTPUT RDF MOVE 1 TO RK WRITE RDR
+           OPEN OUTPUT RDF MOVE "CCCC" TO RDR
+           MOVE 1 TO RK WRITE RDR
            DISPLAY "RELDYN-OUTPUT " FS CLOSE RDF
            OPEN I-O RDF MOVE 2 TO RK WRITE RDR
            DISPLAY "RELDYN-I-O " FS CLOSE RDF

@@ -18,7 +18,8 @@
       *> FROM or INTO is §2002:13.3.5.2 SR4 and later, so this program is
       *> accepted at 85 alone (the program refused from 2002 is
       *> pb1291-sd-record-advancing).  The program prints WROTE; the
-      *> test fails if the compiler refuses the WRITE.
+      *> test fails if the compiler refuses the WRITE. The WRITE stands
+      *> in the input procedure, where the record area of SW is in use.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
@@ -34,10 +35,18 @@
        01  OF-REC PIC X(4).
        PROCEDURE DIVISION.
        P0.
+           SORT SW ON ASCENDING KEY SW-K
+               INPUT PROCEDURE IS P1
+               OUTPUT PROCEDURE IS P2.
+           STOP RUN.
+       P1.
            MOVE 2 TO SW-N.
+           MOVE "KEY" TO SW-K.
            OPEN OUTPUT OF1.
            MOVE "AAAA" TO OF-REC.
            WRITE OF-REC AFTER ADVANCING SW-N LINES.
            CLOSE OF1.
            DISPLAY "WROTE".
-           STOP RUN.
+           RELEASE SW-REC.
+       P2.
+           RETURN SW AT END DISPLAY "NO RECORD".

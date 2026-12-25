@@ -43,10 +43,12 @@
        01  WN-E1 PIC Z9.
        01  SUM-N-E PIC Z9.
        PROCEDURE DIVISION.
+           OPEN OUTPUT F
            MOVE "AB12CD" TO R-TEXT
            MOVE WN OF R-TYPED TO WN-E1
            DISPLAY "WA=" WA OF R-TYPED " WN=" WN-E1
            COMPUTE SUM-N = NB + 1
            MOVE SUM-N TO SUM-N-E
            DISPLAY "NB+1=" SUM-N-E " NC=" NC
+           CLOSE F
            STOP RUN.

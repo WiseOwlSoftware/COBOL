@@ -186,7 +186,7 @@ TOTAL= 47
 ## Proven by
 
 <!-- generated:proven-by -->
-35 conformance-suite test(s) name a rule of this entry in their header:
+40 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.7.7-Arithmetic-statements/l1c04_arith_multiple_receivers`
 - `conformance-suite/cases/14.9.2-ADD/pb6096-add-corr-two-receivers`
@@ -205,18 +205,23 @@ TOTAL= 47
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-composite-format-3-ok`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-1-receiving-edited`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-1-receiving-edited-ok`
+- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-1-second-receiving-edited`
+- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-1-second-sending-edited`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-1-sending-edited`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-1-sending-edited-ok`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-1-sending-group`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-1-sending-group-ok`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-2-giving-alphanumeric`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-2-giving-alphanumeric-ok`
+- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-2-operand-after-to-edited`
+- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-2-second-giving-alphanumeric`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-2-sending-edited`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-2-sending-edited-ok`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-3-not-a-group`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-3-not-a-group-ok`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-3-receiver-not-a-group`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-3-receiver-not-a-group-ok`
+- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-operand-lists-ok`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/g85_bf04_06`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/g85_bf14_03`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/pb5814_add_corresponding_subscript_once_85`

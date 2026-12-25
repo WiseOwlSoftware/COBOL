@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite23_dynamic_table_with_keys_and_indexes
-      *> rules: [FMT-13.18.38.2]
-      *> accept: {from: 2023}
+      *> rules: [FMT-13.18.38.2, GR-13.18.38.4-3,
+      *>    2014-GR-13.18.38.3-3, 2014-FMT-13.18.38.1]
+      *> accept: {from: 2014}
       *> requires: [A.4.4]
       *> source-format: fixed
       *>---
@@ -11,6 +12,8 @@
       *> by its key, and SEARCH ALL finds the value 5 with the
       *> index. A compiler that drops the KEY phrase refuses the
       *> SORT or leaves the order 5, 7, 3.
+      *> §2023:13.18.38.4 GR3 (§2014:13.18.38.3 GR3): the KEY phrase
+      *> gives the order for the SORT and for the SEARCH ALL.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S23DKI.
        DATA DIVISION.

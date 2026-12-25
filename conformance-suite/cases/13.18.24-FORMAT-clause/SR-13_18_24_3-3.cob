@@ -34,8 +34,8 @@
            OPEN OUTPUT F1
            WRITE F1-REC FROM WS-OUT
            CLOSE F1
-           MOVE SPACES TO F1-REC
            OPEN INPUT F1
+           MOVE SPACES TO F1-REC
            READ F1
                AT END DISPLAY "EOF"
            END-READ

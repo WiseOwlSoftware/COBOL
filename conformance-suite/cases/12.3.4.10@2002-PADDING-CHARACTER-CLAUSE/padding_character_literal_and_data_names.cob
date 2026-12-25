@@ -60,8 +60,8 @@
            MOVE "ABCD" TO R1
            WRITE R1
            CLOSE F1
-           MOVE "NONE" TO R1
            OPEN INPUT F1
+           MOVE "NONE" TO R1
            READ F1
            DISPLAY "F1 " R1
            CLOSE F1
@@ -69,8 +69,8 @@
            MOVE "EFGH" TO R2
            WRITE R2
            CLOSE F2
-           MOVE "NONE" TO R2
            OPEN INPUT F2
+           MOVE "NONE" TO R2
            READ F2
            DISPLAY "F2 " R2
            CLOSE F2
@@ -78,8 +78,8 @@
            MOVE "IJKL" TO R3
            WRITE R3
            CLOSE F3
-           MOVE "NONE" TO R3
            OPEN INPUT F3
+           MOVE "NONE" TO R3
            READ F3
            DISPLAY "F3 " R3
            CLOSE F3
@@ -87,8 +87,8 @@
            MOVE "MNOP" TO R4
            WRITE R4
            CLOSE F4
-           MOVE "NONE" TO R4
            OPEN INPUT F4
+           MOVE "NONE" TO R4
            READ F4
            DISPLAY "F4 " R4
            CLOSE F4
@@ -114,8 +114,8 @@
            MOVE "QRST" TO R5
            WRITE R5
            CLOSE F5
-           MOVE "NONE" TO R5
            OPEN INPUT F5
+           MOVE "NONE" TO R5
            READ F5
            DISPLAY "F5 " R5
            CLOSE F5

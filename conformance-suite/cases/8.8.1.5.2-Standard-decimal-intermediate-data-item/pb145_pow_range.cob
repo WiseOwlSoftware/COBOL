@@ -19,8 +19,8 @@
       *> escape raised a spurious size error); (-1) to an even exponent
       *> past the long range is +1 in BOTH exponent signs (the old code
       *> took the parity of the SATURATED long - always odd); an SDIDI
-      *> base outside binary64 does not collapse (1.0E-400**0.5 = 1.0E-200
-      *> exactly; 2.0E+400**0.5 ~ 1.4142E+200); and the two out-of-range
+      *> base outside binary64 does not collapse (1.0E-400**0.5 = 1.0E-200,
+      *> shown rounded; 2.0E+400**0.5 ~ 1.4142E+200); and the two out-of-range
       *> directions carry their OWN names - 0.5**600000 is TOO SMALL
       *> (EC-SIZE-UNDERFLOW, was OVERFLOW), 2**600000 too large.
        OPTIONS.
@@ -44,7 +44,7 @@
            COMPUTE R2 = B ** NN
            MOVE R2 TO R2-E
            DISPLAY "EVENNEG=" R2-E
-           COMPUTE T1 = (1.0E-400 ** 0.5) * 1.0E+200
+           COMPUTE T1 ROUNDED = (1.0E-400 ** 0.5) * 1.0E+200
            DISPLAY "TINY=" T1
            COMPUTE T1 = (2.0E+400 ** 0.5) / 1.0E+200
            DISPLAY "HUGE=" T1

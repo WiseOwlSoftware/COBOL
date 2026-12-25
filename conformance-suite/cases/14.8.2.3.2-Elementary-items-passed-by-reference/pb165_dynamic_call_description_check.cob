@@ -28,7 +28,8 @@
       *> A user-defined function and a CALL ... AS NESTED take rule 2
       *> (a conversion by MOVE or COMPUTE, not a length equality), so
       *> a longer or shorter formal is LEGAL for a BY CONTENT argument
-      *> and raises nothing (cases 10 and 11).
+      *> and raises nothing (cases 10 and 11). Case 12: an elementary
+      *> alphanumeric item is the other item of rule 1), and conforms.
        >>TURN EC-PROGRAM-ARG-MISMATCH CHECKING ON
        IDENTIFICATION DIVISION.
        FUNCTION-ID. PB165UF.
@@ -51,7 +52,6 @@
        01 A4 PIC X(4) VALUE "ABCD".
        01 A8 PIC X(8) VALUE "ABCDEFGH".
        01 N4 PIC 9(4) VALUE 1234.
-       01 N8 PIC 9(8) VALUE 12345678.
        01 G8.
           05 G8A PIC X(4) VALUE "WXYZ".
           05 G8B PIC X(4) VALUE "WXYZ".
@@ -99,13 +99,9 @@
            MOVE FUNCTION PB165UF("ABCD") TO UFR
            DISPLAY "10 UDF X4->X6 [" UFR "]"
            CALL "PB165OUT" USING BY CONTENT N4
-           CALL "PB165G8" USING BY REFERENCE N8
-               ON EXCEPTION DISPLAY "12 N8->G8 REF EXC"
-               NOT ON EXCEPTION DISPLAY "12 N8->G8 REF OK"
-           END-CALL
            CALL "PB165G8" USING BY REFERENCE A8
-               ON EXCEPTION DISPLAY "13 X8->G8 REF EXC"
-               NOT ON EXCEPTION DISPLAY "13 X8->G8 REF OK"
+               ON EXCEPTION DISPLAY "12 X8->G8 REF EXC"
+               NOT ON EXCEPTION DISPLAY "12 X8->G8 REF OK"
            END-CALL
            STOP RUN.
        END PROGRAM PB165DYN.

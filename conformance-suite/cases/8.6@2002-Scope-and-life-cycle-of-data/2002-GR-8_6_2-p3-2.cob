@@ -46,7 +46,6 @@
        WORKING-STORAGE SECTION.
        01  ST PIC XX.
        PROCEDURE DIVISION.
-           MOVE "ABCD" TO FR
            WRITE FR
            DISPLAY "ST=" ST
            GOBACK.

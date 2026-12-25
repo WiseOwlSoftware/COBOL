@@ -91,9 +91,9 @@
            MOVE "pb1094ele4.seq" TO RAW-NAME.
            PERFORM DUMP-RAW.
       *> Read back through the typed descriptions.
+           OPEN INPUT F-SHORT F-DELIM F-NDEL F-NSHORT.
            MOVE "QQQQQQ" TO R-SHORT R-DELIM.
            MOVE N"QQQQ" TO R-NDEL R-NSHORT.
-           OPEN INPUT F-SHORT F-DELIM F-NDEL F-NSHORT.
            READ F-SHORT.
            DISPLAY "SHORT [" R-SHORT "] " FUNCTION LENGTH(R-SHORT).
            READ F-SHORT.

@@ -40,8 +40,8 @@
            WRITE VREC
            CLOSE VFILE
            MOVE 0 TO WS-LEN
-           MOVE SPACES TO VREC
            OPEN INPUT VFILE
+           MOVE SPACES TO VREC
            READ VFILE
                AT END DISPLAY "EOF"
            END-READ

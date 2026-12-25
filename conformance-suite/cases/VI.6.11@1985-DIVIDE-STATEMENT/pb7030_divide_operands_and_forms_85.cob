@@ -2,8 +2,8 @@
       *> id: pb7030_divide_operands_and_forms_85
       *> rules: [1985-SR-VI.6.11.3-1, 1985-SR-VI.6.11.3-2,
       *>     1985-SR-VI.6.11.3-3, 1985-FMT-VI.6.11.2,
-      *>    2014-FMT-14.9.11.1]
-      *> accept: [85, 2014]
+      *>    2002-FMT-14.8.11.1, 2014-FMT-14.9.11.1, FMT-14.9.12.2]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §1985:VI.6.11.3 SR1 - each identifier is an elementary numeric
@@ -14,7 +14,8 @@
       *> (" 1"). SR3 - the composite of operands is at most 18 digits.
       *> L2: DIVIDE 3 INTO X18, an 18 digit item, gives
       *> 333333333333333333.
-      *> §1985:VI.6.11.2 - in each of the five formats the word ON of
+      *> §1985:VI.6.11.2 (§2002:14.8.11.1, §2014:14.9.11.1,
+      *> §2023:14.9.12.2) - in each of the five formats the word ON of
       *> ON SIZE ERROR and NOT ON SIZE ERROR is optional. A division by
       *> zero is a size error (§1985:VI.6.4.2) that leaves the receivers
       *> as they were. Each format, with Z zero: statement A divides by

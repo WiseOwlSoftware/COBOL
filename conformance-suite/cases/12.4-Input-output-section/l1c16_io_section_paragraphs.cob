@@ -84,8 +84,8 @@
            MOVE "CCCC" TO R1.
            WRITE R1.
            CLOSE F1.
-           MOVE SPACES TO R1.
            OPEN INPUT F1.
+           MOVE SPACES TO R1.
            READ F1 AT END CONTINUE END-READ
            .
            DISPLAY "C FILE-CONTROL ONLY " R1.
@@ -116,8 +116,8 @@
            MOVE "DDDD" TO R2.
            WRITE R2.
            CLOSE F2.
-           MOVE SPACES TO R2.
            OPEN INPUT F2.
+           MOVE SPACES TO R2.
            READ F2 AT END CONTINUE END-READ
            .
            DISPLAY "D BOTH PARAGRAPHS " R2.

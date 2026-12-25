@@ -63,8 +63,8 @@
            MOVE "ZZ" TO T
            WRITE R
            CLOSE F
-           MOVE SPACE TO T
            OPEN INPUT F
+           MOVE SPACE TO T
            READ F AT END MOVE "Y" TO DONE END-READ
            MOVE N TO N-E
            DISPLAY "N=[" N-E "]"

@@ -48,8 +48,8 @@
            WRITE F-REC.
            DISPLAY "WRITE " FS.
            CLOSE F.
-           MOVE LOW-VALUES TO F-REC.
            OPEN INPUT F.
+           MOVE LOW-VALUES TO F-REC.
            READ F AT END DISPLAY "END" END-READ.
            DISPLAY "READ " FS.
            DISPLAY "G1=[" G1 "]".

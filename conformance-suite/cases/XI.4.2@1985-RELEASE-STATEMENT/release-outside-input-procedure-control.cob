@@ -23,7 +23,6 @@
        PROCEDURE DIVISION.
        MAIN SECTION.
        M1.
-           MOVE ZERO TO SK.
            CONTINUE.
            DISPLAY "DONE".
            STOP RUN.

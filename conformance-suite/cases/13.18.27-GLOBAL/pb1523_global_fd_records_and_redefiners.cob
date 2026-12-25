@@ -49,7 +49,9 @@
        01  WS-D    REDEFINES WS-C GLOBAL PIC X(4).
        PROCEDURE DIVISION.
        MAIN-P.
+           OPEN OUTPUT F.
            CALL "PB1523B".
+           CLOSE F.
            DISPLAY WS-A "/" WS-C.
            STOP RUN.
        IDENTIFICATION DIVISION.

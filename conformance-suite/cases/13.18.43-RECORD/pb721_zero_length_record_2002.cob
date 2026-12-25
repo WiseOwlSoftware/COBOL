@@ -45,8 +45,8 @@
        MAIN.
            MOVE ALL "-" TO WS-Z
            MOVE 0 TO WS-LEN
-           MOVE SPACES TO SQ-REC
            OPEN OUTPUT SQ
+           MOVE SPACES TO SQ-REC
            WRITE SQ-REC
            DISPLAY "SQ W=" WS-ST
            CLOSE SQ
@@ -61,8 +61,8 @@
 
            MOVE ALL "-" TO WS-Z
            MOVE 0 TO WS-LEN
-           MOVE SPACES TO RL-REC
            OPEN OUTPUT RL
+           MOVE SPACES TO RL-REC
            WRITE RL-REC INVALID KEY CONTINUE END-WRITE
            DISPLAY "RL W=" WS-ST
            CLOSE RL

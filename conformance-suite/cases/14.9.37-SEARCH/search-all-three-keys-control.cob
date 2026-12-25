@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: search-all-three-keys-control
       *> rules: [SR-14.9.37.3-11, 2014-SR-14.9.34.2-9,
-      *>    2002-SR-14.8.34.2-9]
-      *> accept: {from: 2002}
+      *>    2002-SR-14.8.34.2-9, 1985-SR-VI.6.22.3-4]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The legal program of search-all-middle-key-left-out: every key

@@ -88,6 +88,5 @@
            DISPLAY "SQ3=" SQ-REC.
            READ SQ AT END DISPLAY "SQ-EOF".
            CLOSE SQ.
-           MOVE "K001" TO XF-KEY.
            DELETE XF RECORD.
            STOP RUN.

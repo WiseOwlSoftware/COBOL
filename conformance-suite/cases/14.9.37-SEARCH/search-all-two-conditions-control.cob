@@ -2,8 +2,8 @@
       *> id: search-all-two-conditions-control
       *> rules: [SR-14.9.37.3-8, 2014-SR-14.9.34.2-6,
       *>    2002-SR-14.8.34.2-6, SR-14.9.37.3-10, 2014-SR-14.9.34.2-8,
-      *>    2002-SR-14.8.34.2-8]
-      *> accept: {from: 2002}
+      *>    2002-SR-14.8.34.2-8, 1985-SR-VI.6.22.3-4]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The legal program of search-all-key-index-minus,

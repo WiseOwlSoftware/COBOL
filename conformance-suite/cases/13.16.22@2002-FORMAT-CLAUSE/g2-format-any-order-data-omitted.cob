@@ -59,8 +59,8 @@
            MOVE -345 TO F1-BIN.
            WRITE F1-REC.
            CLOSE F1.
-           INITIALIZE F1-REC.
            OPEN INPUT F1.
+           INITIALIZE F1-REC.
            READ F1.
            MOVE F1-ZONED TO WS-E3.
            MOVE F1-BIN TO WS-E4.
@@ -71,8 +71,8 @@
            MOVE "ABC" TO F2-TXT.
            WRITE F2-REC.
            CLOSE F2.
-           INITIALIZE F2-REC.
            OPEN INPUT F2.
+           INITIALIZE F2-REC.
            READ F2.
            MOVE F2-NUM TO F2-NUM-E
            DISPLAY "F2 " F2-NUM-E " " F2-TXT.

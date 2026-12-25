@@ -18,7 +18,9 @@
       *> PIC 99, sums -5 and 8: -5 after the first GENERATE, 3 after
       *> the second (8 or 13 without the sign). T-2 has the same
       *> addend; a USE procedure adds 50 to it, and T-1 keeps 3. T-3,
-      *> PIC Z9.99, sums 0.25 and 0.50: two decimals.
+      *> PIC Z9.99, sums 0.25 and 0.50: two decimals. T-8, PIC Z9.9,
+      *> has the same addend and one decimal: 0.2 and then 0.7, as each
+      *> addition truncates (0.75 with the decimals of the addend).
       *> GR6: the value added is that of the sum counter for T-6 (C-1,
       *> the sums 1 and 2 of two control groups), of the SOURCE
       *> operand for T-5 (1 and 2), of the VALUE operand for T-4 (4
@@ -56,6 +58,7 @@
            03  T-6 COLUMN 23 PIC 99 SUM C-1.
            03  T-7 COLUMN 27 PIC 99 OCCURS 2 TIMES STEP 3
                   SUM D-V.
+           03  T-8 COLUMN 35 PIC Z9.9 SUM W-D.
        PROCEDURE DIVISION.
        DECLARATIVES.
        F-S SECTION.
@@ -78,6 +81,8 @@
            DISPLAY "REPEATED, OCCURRENCE 1    " E.
            MOVE T-7 (2) TO E.
            DISPLAY "REPEATED, OCCURRENCE 2    " E.
+           MOVE T-8 TO E.
+           DISPLAY "ONE DECIMAL               " E.
        END DECLARATIVES.
        MAIN-S SECTION.
        MAIN-P.

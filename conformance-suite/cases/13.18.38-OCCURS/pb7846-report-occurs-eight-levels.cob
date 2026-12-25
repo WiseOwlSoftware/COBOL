@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb7846-report-occurs-eight-levels
       *> rules: [SR-13.18.38.3-10, 2014-SR-13.18.38.2-10, 2002-SR-13.16.36.2-9]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb7846_report_seven_levels_are_legal
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO/IEC 1989:2002 13.16.36.2 SR9 (2014 13.18.38.2 SR10, 2023 13.18.38.3 SR10), headed "FORMATS 1 AND 3" (format 3 is
       *> report-writer): "If the DEPENDING ON phrase is not specified, an OCCURS clause may be subordinate to a data description
@@ -31,7 +33,7 @@
            06  OCCURS 1 TIMES.
            07  OCCURS 1 TIMES.
            08  OCCURS 1 TIMES.
-           09  OCCURS 1 TIMES.
+<<         09  OCCURS 1 TIMES.
            10  COLUMN PLUS 1 PIC X VALUE "X".
        PROCEDURE DIVISION.
        MAIN-PARA.

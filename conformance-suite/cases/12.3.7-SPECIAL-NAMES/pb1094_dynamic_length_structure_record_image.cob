@@ -117,10 +117,10 @@
            END-PERFORM.
            CLOSE RAW-FILE.
       *> What the program gets back through the typed description.
+           OPEN INPUT TYPED-FILE.
            MOVE "ZZ" TO TK.
            MOVE "QQQQQQ" TO TA TB TC TD TE TG.
            MOVE "?" TO TZ.
-           OPEN INPUT TYPED-FILE.
            PERFORM 2 TIMES
                READ TYPED-FILE
                    AT END DISPLAY "END"

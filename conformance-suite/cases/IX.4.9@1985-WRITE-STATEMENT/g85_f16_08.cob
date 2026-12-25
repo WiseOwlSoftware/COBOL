@@ -15,10 +15,18 @@
       *>  D22AO c. open OUTPUT, the alternate key X001 (no DUPLICATES)
       *>        already exists (22);
       *>  D22AI c. the same with the file open I-O (22).
+      *>  EXEQ  a. in the extend mode a key EQUAL to the highest one,
+      *>        A002: "not greater", so the phrase is taken. The
+      *>        first digit of the status is 2; which of 21 and 22
+      *>        is not asked;
+      *>  X22   c. in the extend mode, the alternate key Y001 already
+      *>        exists in the file as it was opened (22); E003Y003
+      *>        then succeeds.
       *>  Item d (the externally defined boundary) is the host's file
       *>  size; a run that reaches it is not made here.
       *> §1985:IX.4.9.4 GR18 - each of those WRITEs is unsuccessful
-      *> (CHK: only A002, A003 and K001X001 are in the files), the
+      *> (CHK: only A002, A003, K001X001, E001Y001 and
+      *> E003Y003 are in the files), the
       *> record area keeps what the program put there (AREA lines),
       *> the I-O status shows the cause, and control goes by the
       *> invalid key rules: with INVALID KEY that branch runs (IK)
@@ -42,6 +50,12 @@
                RECORD KEY IS DY-KEY
                ALTERNATE RECORD KEY IS DY-ALT
                FILE STATUS IS FS2.
+           SELECT XTF ASSIGN TO "g85f1608x.dat"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS SEQUENTIAL
+               RECORD KEY IS XT-KEY
+               ALTERNATE RECORD KEY IS XT-ALT
+               FILE STATUS IS FS3.
        DATA DIVISION.
        FILE SECTION.
        FD  SQF
@@ -54,9 +68,18 @@
        01  DYREC.
            05 DY-KEY           PIC X(4).
            05 DY-ALT           PIC X(4).
+       FD  XTF
+           LABEL RECORDS ARE STANDARD.
+       01  XTREC.
+           05 XT-KEY           PIC X(4).
+           05 XT-ALT           PIC X(4).
        WORKING-STORAGE SECTION.
        01  FS                  PIC XX.
        01  FS2                 PIC XX.
+       01  FS3                 PIC XX.
+       01  FS-SPLIT REDEFINES FS3.
+           05 FS3-1            PIC X.
+           05 FILLER           PIC X.
        01  BR                  PIC X(3).
        PROCEDURE DIVISION.
        DECLARATIVES.
@@ -82,6 +105,10 @@
            PERFORM W-SQ.
            DISPLAY "EX21 " FS " " BR.
            DISPLAY "AREA " SQREC.
+           MOVE "A002EQUAL" TO SQREC.
+           PERFORM W-SQ.
+           MOVE FS TO FS3.
+           DISPLAY "EXEQ " FS3-1 " " BR.
            MOVE "A003THREE" TO SQREC.
            PERFORM W-SQ.
            DISPLAY "W2 " FS " " BR.
@@ -112,6 +139,20 @@
            DISPLAY "NOPH " FS2.
            DISPLAY "AREA " DYREC.
            CLOSE DYNF.
+       M-EXT-ALT.
+           OPEN OUTPUT XTF.
+           MOVE "E001Y001" TO XTREC.
+           PERFORM W-XT.
+           DISPLAY "W4 " FS3 " " BR.
+           CLOSE XTF.
+           OPEN EXTEND XTF.
+           MOVE "E002Y001" TO XTREC.
+           PERFORM W-XT.
+           DISPLAY "X22 " FS3 " " BR.
+           MOVE "E003Y003" TO XTREC.
+           PERFORM W-XT.
+           DISPLAY "W5 " FS3 " " BR.
+           CLOSE XTF.
        M-CHK.
            OPEN INPUT SQF.
            PERFORM 3 TIMES
@@ -128,10 +169,23 @@
                END-READ
            END-PERFORM.
            CLOSE DYNF.
+           OPEN INPUT XTF.
+           PERFORM 3 TIMES
+               READ XTF
+                   AT END DISPLAY "CHK AT END " FS3
+                   NOT AT END DISPLAY "CHK " XTREC
+               END-READ
+           END-PERFORM.
+           CLOSE XTF.
            STOP RUN.
        W-SQ.
            MOVE "NO" TO BR.
            WRITE SQREC INVALID KEY MOVE "IK" TO BR
+               NOT INVALID KEY MOVE "NIK" TO BR
+           END-WRITE.
+       W-XT.
+           MOVE "NO" TO BR.
+           WRITE XTREC INVALID KEY MOVE "IK" TO BR
                NOT INVALID KEY MOVE "NIK" TO BR
            END-WRITE.
        W-DY.

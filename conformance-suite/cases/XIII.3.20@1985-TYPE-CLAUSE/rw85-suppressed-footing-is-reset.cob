@@ -13,6 +13,9 @@
       *> forward, so the footing of FINAL has 12. Fails if a suppressed
       *> footing is not reset (12), or is not rolled forward (7 in the
       *> footing of FINAL).
+      *> A suppressed footing is not presented: before the footing of
+      *> FINAL two details and one footing of KA are on the page, so
+      *> LINE-COUNTER is 3, and 4 if the first footing was printed.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SE85AR06.
        ENVIRONMENT DIVISION.
@@ -26,6 +29,7 @@
        01  KA         PIC X VALUE "1".
        01  WS-AMT     PIC 99.
        01  WS-TIMES   PIC 9 VALUE ZERO.
+       01  WS-LC      PIC Z.
        01  WS-TOTAL   PIC 999.
        01  WS-TOTAL-X REDEFINES WS-TOTAL PIC X(3).
        REPORT SECTION.
@@ -51,6 +55,8 @@
        D-2-P.
            MOVE TOT-F TO WS-TOTAL.
            DISPLAY "FOOTING OF FINAL " WS-TOTAL-X.
+           MOVE LINE-COUNTER TO WS-LC.
+           DISPLAY "LINES PRINTED    " WS-LC.
        END DECLARATIVES.
        M-1 SECTION.
        P-1.

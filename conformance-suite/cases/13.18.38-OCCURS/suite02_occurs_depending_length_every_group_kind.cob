@@ -12,7 +12,9 @@
       *> and when the data-name is inside the group the receiver
       *> has the maximum length. G is an alphanumeric group, H one
       *> with its count inside, GN a national group, GB a bit group
-      *> and GS a strongly-typed group.
+      *> and GS a strongly-typed group. K has an elementary item
+      *> before its table, so with no occurrence it has the length 1
+      *> and is no zero-length item, as G is.
       *> A compiler that uses the maximum length in the first case
       *> has no overflow at A and E, and prints 5 in place of 2 and 0
       *> and more than 111 at G; one that
@@ -28,6 +30,9 @@
        01  L PIC Z9.
        01  G.
            05  E PIC X OCCURS 0 TO 5 DEPENDING ON N.
+       01  K.
+           05  KX PIC X VALUE "K".
+           05  KE PIC X OCCURS 0 TO 5 DEPENDING ON N.
        01  H.
            05  HN PIC 9.
            05  HE PIC X OCCURS 1 TO 5 DEPENDING ON HN.
@@ -57,6 +62,9 @@
            MOVE G TO T
            MOVE FUNCTION LENGTH (G) TO L
            DISPLAY "C [" T "]" L
+           MOVE K TO T
+           MOVE FUNCTION LENGTH (K) TO L
+           DISPLAY "K [" T "]" L
            MOVE 1 TO HN
            MOVE "3ABCDE" TO H
            DISPLAY "D [" H "]"
