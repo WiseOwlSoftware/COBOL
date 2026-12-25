@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: suite14_alphanumeric_and_national_equivalent
-      *> rules: [GR-8.1.2-p16, 2014-GR-8.1.1-p16]
+      *> rules: [GR-8.1.2-p16, 2014-GR-8.1.1-p16, GR-8.1.3.2-3]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

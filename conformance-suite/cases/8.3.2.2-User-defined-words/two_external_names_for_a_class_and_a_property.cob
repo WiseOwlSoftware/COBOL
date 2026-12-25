@@ -1,0 +1,28 @@
+*>--- conformance-case
+*> id: two_external_names_for_a_class_and_a_property
+*> rules: [GR-8.3.2.2-L2.1, GR-8.3.2.2-p10, 2014-GR-8.3.1.1.1-p10, 2002-GR-8.3.1.1.1-p10]
+*> accept: {from: 2002}
+*> source-format: free
+*>---
+*> The control of one-external-name-for-a-class-and-a-property: the class and its property have two externalized names.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. S24PMN.
+PROCEDURE DIVISION.
+MAIN-P.
+    DISPLAY "ACCEPTED"
+    STOP RUN.
+END PROGRAM S24PMN.
+IDENTIFICATION DIVISION.
+CLASS-ID. S24PCL AS "OTHERPROP" INHERITS FROM BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS BASE.
+IDENTIFICATION DIVISION.
+OBJECT.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 SHAREDPROP PIC X VALUE "V" PROPERTY.
+PROCEDURE DIVISION.
+END OBJECT.
+END CLASS S24PCL.

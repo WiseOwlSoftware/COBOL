@@ -4,7 +4,7 @@
       *>    2014-GR-8.1.2-T2.3, 2014-SR-8.3.2-p1, 2014-SR-8.3.2-1,
       *>    2014-SR-8.3.2-3, 2014-SR-8.3.2-9, 2014-SR-8.3.2-2,
       *>    2002-SR-8.3.2-8, 2014-SR-8.3.2-8]
-      *> accept: [85, 2002, 2014]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO §2023:8.3.5 1) and 9) — space separators; literal delimiters

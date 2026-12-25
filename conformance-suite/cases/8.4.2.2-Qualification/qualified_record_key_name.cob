@@ -1,10 +1,9 @@
 *>--- conformance-case
 *> id: qualified_record_key_name
-*> rules: [FMT-8.4.2.2.2, 2002-FMT-8.4.1.1.1, 2014-FMT-8.4.1.1.1]
+*> rules: [FMT-8.4.2.2.2, 2002-FMT-8.4.1.1.1, 2014-FMT-8.4.1.1.1, GR-8.3.2.2-p2]
 *> accept: {from: 2002}
 *> requires: [A.3-40]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The qualified record-key-name of §2023:8.4.2.2.2 format 6 (§2014:8.4.1.1.1, §2002:8.4.1.1.1): record-key-name-1
 *> IN or OF file-name-1. Both files name their key RK, so each reference is unique through its file-name alone. The key

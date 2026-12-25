@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: high_value_of_the_program_sequence
-*> rules: [GR-8.3.3.6.4-6]
-*> accept: {from: 2023}
+*> rules: [GR-8.3.3.6.4-6, GR-8.3.3.6.4-7, 2014-GR-8.3.1.2.5.3-5, 2002-GR-8.3.1.2.5.3-5, 2014-GR-8.3.1.2.5.3-6,
+*>    2002-GR-8.3.1.2.5.3-6]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
 *> §2023:8.3.3.6.4 GR6. In the SPECIAL-NAMES paragraph HIGH-VALUE is the character with "the highest ordinal position in the

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: order_selected_by_a_locale
-*> rules: [GR-8.1.5-p2, GR-8.1.5-p3]
-*> accept: {from: 2023}
+*> rules: [GR-8.1.5-p2, GR-8.1.5-p3, 2014-GR-8.1.4-p2, 2002-GR-8.1.4-p2]
+*> accept: {from: 2002}
 *> requires: [A.3-25, A.3-41, A.4.9]
 *> source-format: free
 *>---
