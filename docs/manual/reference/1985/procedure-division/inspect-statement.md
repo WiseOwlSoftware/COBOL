@@ -370,8 +370,10 @@ AC"XEYXFYZX#AB"D
 ## Proven by
 
 <!-- generated:proven-by -->
-49 conformance-suite test(s) name a rule of this entry in their header:
+51 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.8.21@2002-INSPECT-STATEMENT/2002-GR-14_8_21_3-3`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect_replacing_keeps_the_sign`
 - `conformance-suite/cases/14.9.22-INSPECT/pb1907_inspect_converting_overlap`
 - `conformance-suite/cases/14.9.22-INSPECT/pb1907_inspect_replacing_overlap`
 - `conformance-suite/cases/14.9.22-INSPECT/pb8183_inspect_unsigned_as_alphanumeric`
