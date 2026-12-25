@@ -167,7 +167,7 @@ SHORT FORM
 ## Proven by
 
 <!-- generated:proven-by -->
-42 conformance-suite test(s) name a rule of this entry in their header:
+43 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.3.5-Separators/w73a_separator_context_conforming`
 - `conformance-suite/cases/8.7.5-Relational-operators/pb1034_printed_relational_operator_set`
@@ -208,6 +208,7 @@ SHORT FORM
 - `conformance-suite/cases/IV.2@1985-NOTATION-USED-IN-FORMATS/pb5924-optional-sequence-legal-85`
 - `conformance-suite/cases/IV.2@1985-NOTATION-USED-IN-FORMATS/pb5924-optional-sequence-refused-85`
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/pb5793_list_separator_where_space`
+- `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/pb5867_picture_separator_85`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/pb7028_subscript_forms_85`
 - `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/1985-GR-VI_6_13_4-2`
 - `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7034_file_and_io_clause_forms_85`

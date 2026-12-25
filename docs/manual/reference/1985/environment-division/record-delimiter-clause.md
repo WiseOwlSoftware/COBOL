@@ -182,8 +182,9 @@ clause's DEPENDING ON phrase names, to the length that was written
 ## Proven by
 
 <!-- generated:proven-by -->
-12 conformance-suite test(s) name a rule of this entry in their header:
+13 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/suite85_record_delimiter_in_the_entry`
 - `conformance-suite/cases/VII.2.8@1985-RECORD-DELIMITER/pb5844_rd_external_specs_differ_85`
 - `conformance-suite/cases/VII.2.8@1985-RECORD-DELIMITER/pb5844_rd_on_fixed_length_85`
 - `conformance-suite/cases/VII.2.8@1985-RECORD-DELIMITER/w85_pb292_record_delimiter_witness`

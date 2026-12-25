@@ -748,14 +748,21 @@ one has; `MethodRoster.Resolve` states the steps. Its askers:
 digest of the method at the root of the override chain. Methods that conform to each other have one key and share one member, whatever their signatures (`OverrideOf` is that C# relation);
 methods of one name that do not are members of two names, each inherited, overridden, copied and implemented for itself.
 
-- **The class of the object chooses the member.** A call on the member the described class resolves to dispatches over that member's overrides only. An object of a subclass that inherits
-  a method of another member too can resolve the invocation to that one ("it is the class of the actual object referenced at runtime that is used", §2023:9.3.6). So the invocation carries
-  the answer of each class of the compilation, its imported classes included, that inherits several members of the name (`BoundInvoke.OfSubclasses`, the most derived class first), and the statement tests the object for them
-  (`OoStatements.EmitByClassOfObject`), only where one answers with another member. The operands are evaluated once. The answer for an unqualified SUPER is that of
-  the restricted search in the runtime class (§2023:8.4.3.8.4 GR3), called as its SUPER target. A subclass that a later compilation adds is not among them, and a reference to an object
-  property calls the described class's accessor: kb/Work PB9754.
-- **One member returns one C# type.** Two methods of the same parameters that return object references of two classes have one key. Where neither class conforms to the other, no
-  member holds both, and the class that inherits them is refused as not yet implemented (COBOL0899 `inherited-returning-classes`, kb/Work PB9753).
+- **The class of the object chooses the member.** A call on the member the described class resolves to dispatches over that member's overrides only. An object of a class that inherits a method of
+  another member too can resolve the invocation to that one ("it is the class of the actual object referenced at runtime that is used", §2023:9.3.6), and that class can be compiled after
+  the statement. So the statement names no other class. It asks the object whether its class resolves the name by a search no one CLR member leads through (`CobolObject.ResolvesApart`, which each such
+  class overrides from `OoClassSymbol.SearchedApart`). If not, which is the answer of every object whose class has one member of the name, the call is the CLR's own virtual dispatch. If so, the
+  statement invokes by the name (`OoEmitter.EmitByClassOfObject`), through the switch a universal INVOKE goes to, `__CobolInvoke` of the object's class. The two arms evaluate the operands once each.
+  An unqualified SUPER asks by a key of its own (`NamingConvention.SuperSearchKey`), for the restricted search in the runtime class (§2023:8.4.3.8.4 GR3). A reference to an object property asks the
+  same question: its accessor is invoked "in accordance with the rules of the INVOKE statement" (§2023:8.4.3.9.4 GR1), and the description of temp-1 and temp-2 is the described class's.
+- **An invocation by the name states its operands, not the parameters** (`BoundInvoke.ByName`, `CobolInvokeArg.Passed`, `CobolInvokeArg.Receiving`): the statement does not see the method. Each
+  argument crosses with its description, by reference as a universal one's does, and by content or by value as the sending operand a CALL states to a program it does not see. The arm of the class
+  asks `UniversalInvocation.BindsOneOfSeveral` whether the method matches in the step at hand (exact, then match, then a match that truncates a literal: `MethodMatchStep`), and lands each sending
+  operand in its own parameter's record by the MOVE or SET the rules name (`OoEmitter.LandedValue`, the adapters a program's formals are read through). The result returns by a MOVE when the
+  item is described otherwise (match rule 7, `CobolInvokeArg.Deliver`). When no arm of a step binds, the class goes on to the next step (`CobolInvokeArg.Searched`), and the last raises EC-OO-METHOD.
+- **One member returns one C# type.** Two methods of the same parameters that return object references of two classes have one key and one member. Where neither class conforms to the other, the member
+  returns the objects of the first only (`OoConformance.MembersHoldResults`), so the class that inherits the two resolves the name apart, as it does for two members, and an invocation finds each by its
+  returning item (match rule 6). The class interface of the second superclass is implemented there by an adapter (`OoClassMembers.ClassInterfaceAdapters`).
 
 - **The member takes the invocation.** Every method whose name can have a second signature (`OoMethodSymbol.TakesInvocation`: an alphanumeric group or
   elementary parameter or returning item, or an object reference returned) has a last parameter `MethodInvocation? __invocation = null`, at every edition, so a class of one

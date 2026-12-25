@@ -152,10 +152,11 @@ TALLY 1
 ## Proven by
 
 <!-- generated:proven-by -->
-14 conformance-suite test(s) name a rule of this entry in their header:
+15 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.14-EXIT/pb404-exit-program-in-global-declarative`
 - `conformance-suite/cases/14.9.14-EXIT/pb404-exit-program-in-global-declarative-ok`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85_perform_range_reaches_another_program_by_call`
 - `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/1985-FMT-X_5_4_2`
 - `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/1985-GR-X_5_4_4-2`
 - `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/1985-GR-X_5_4_4-4`

@@ -166,8 +166,10 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-19 conformance-suite test(s) name a rule of this entry in their header:
+23 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.18.46-REPORT/c13d-report-name-without-rd`
+- `conformance-suite/cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/cd-initial-using-refusal-control`
 - `conformance-suite/cases/IV.4.3.8.5@1985-Identifier/1985-FMT-IV_4_3_8_5_2`
 - `conformance-suite/cases/IV.6.3.2.2@1985-Data-Division-Structure/1985-FMT-IV_6_3_2_2_1`
 - `conformance-suite/cases/IV.6.3.2.2@1985-Data-Division-Structure/data-division-sections-without-entries-85`
@@ -186,5 +188,7 @@ No diagnostic's descriptor cites a rule of this entry.
 - `conformance-suite/cases/IV.6.3.2@1985-Physical-and-Logical-Aspects-of-Data/record-description-of-a-report-file-85-control`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/1985-GR-IV_7_4-p3`
 - `conformance-suite/cases/VI.4@1985-ENVIRONMENT-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_4_1-p1`
+- `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-VII_3_2_3-3`
+- `conformance-suite/cases/XIII.3.18@1985-SOURCE-CLAUSE/source_from_file_and_linkage_section_85`
 - `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/w85_pb7024_receive_forms_accepted`
 <!-- /generated:proven-by -->

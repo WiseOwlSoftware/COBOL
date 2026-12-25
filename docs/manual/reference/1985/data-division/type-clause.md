@@ -317,7 +317,7 @@ the two details, then the page footing and, last, the report footing ([§1985:XI
 ## Proven by
 
 <!-- generated:proven-by -->
-71 conformance-suite test(s) name a rule of this entry in their header:
+74 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-body-group-legal`
 - `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-groups-legal`
@@ -343,6 +343,8 @@ the two details, then the page footing and, last, the report footing ([§1985:XI
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/pb5789_page_heading_nonprintable_85`
 - `conformance-suite/cases/XIII.3.18@1985-SOURCE-CLAUSE/g85_bf09_08`
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/pb5789_generate_report_name_no_detail_85`
+- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/pb5894_crossfoot_in_definition_order_85`
+- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/pb7034_sum_counters_roll_forward_85`
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/rw85-subtotal-before-the-detail`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/1985-GR-XIII_3_20_4-10`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/1985-GR-XIII_3_20_4-11`
@@ -389,5 +391,6 @@ the two details, then the page footing and, last, the report footing ([§1985:XI
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-85-report-footing-source-part-of-control-ok`
 - `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/pb5573_qualified_control_name_85`
 - `conformance-suite/cases/XIII.4.3@1985-GENERATE-STATEMENT/g85_bf35_02`
+- `conformance-suite/cases/XIII.4.3@1985-GENERATE-STATEMENT/g85_f29_05`
 - `conformance-suite/cases/XIII.4.7@1985-TERMINATE-STATEMENT/g85_bf35_03`
 <!-- /generated:proven-by -->

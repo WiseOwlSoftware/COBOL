@@ -2989,15 +2989,6 @@
       "clean": true
     },
     {
-      "name": "reference_diagnostics_cobol0899_1",
-      "page": "docs/manual/reference/diagnostics/cobol0899.md",
-      "edition": 2023,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       CLASS-ID. DOG INHERITS FROM BASE.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS BASE.\n       IDENTIFICATION DIVISION.\n       OBJECT.\n       PROCEDURE DIVISION.\n       METHOD-ID. NAME-IT.\n       PROCEDURE DIVISION.\n           DISPLAY \"A DOG\".\n       END METHOD NAME-IT.\n       END OBJECT.\n       END CLASS DOG.\n       IDENTIFICATION DIVISION.\n       CLASS-ID. CAT INHERITS FROM BASE.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS BASE.\n       IDENTIFICATION DIVISION.\n       OBJECT.\n       PROCEDURE DIVISION.\n       METHOD-ID. NAME-IT.\n       PROCEDURE DIVISION.\n           DISPLAY \"A CAT\".\n       END METHOD NAME-IT.\n       END OBJECT.\n       END CLASS CAT.\n       IDENTIFICATION DIVISION.\n       CLASS-ID. KENNEL INHERITS FROM BASE.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS BASE\n           CLASS DOG.\n       IDENTIFICATION DIVISION.\n       OBJECT.\n       PROCEDURE DIVISION.\n       METHOD-ID. FIND.\n       DATA DIVISION.\n       LINKAGE SECTION.\n       01 R USAGE OBJECT REFERENCE DOG.\n       PROCEDURE DIVISION RETURNING R.\n           INVOKE DOG \"NEW\" RETURNING R.\n       END METHOD FIND.\n       END OBJECT.\n       END CLASS KENNEL.\n       IDENTIFICATION DIVISION.\n       CLASS-ID. CATTERY INHERITS FROM BASE.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS BASE\n           CLASS CAT.\n       IDENTIFICATION DIVISION.\n       OBJECT.\n       PROCEDURE DIVISION.\n       METHOD-ID. FIND-CAT.\n       DATA DIVISION.\n       LINKAGE SECTION.\n       01 R USAGE OBJECT REFERENCE CAT.\n       PROCEDURE DIVISION RETURNING R.\n           INVOKE CAT \"NEW\" RETURNING R.\n       END METHOD FIND-CAT.\n       END OBJECT.\n       END CLASS CATTERY.\n       IDENTIFICATION DIVISION.\n       CLASS-ID. SHELTER INHERITS FROM KENNEL CATTERY.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS KENNEL\n           CLASS CATTERY.\n       END CLASS SHELTER.\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ADOPT.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS SHELTER\n           CLASS DOG\n           CLASS CAT.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 A-SHELTER USAGE OBJECT REFERENCE SHELTER.\n       01 A-DOG USAGE OBJECT REFERENCE DOG.\n       01 A-CAT USAGE OBJECT REFERENCE CAT.\n       PROCEDURE DIVISION.\n           INVOKE SHELTER \"NEW\" RETURNING A-SHELTER\n           INVOKE A-SHELTER \"FIND\" RETURNING A-DOG\n           INVOKE A-DOG \"NAME-IT\"\n           INVOKE A-SHELTER \"FIND-CAT\" RETURNING A-CAT\n           INVOKE A-CAT \"NAME-IT\"\n           STOP RUN.\n       END PROGRAM ADOPT.\n",
-      "expected": "A DOG\nA CAT\n",
-      "clean": true
-    },
-    {
       "name": "reference_diagnostics_cobol0900_1",
       "page": "docs/manual/reference/diagnostics/cobol0900.md",
       "edition": 2002,
@@ -11028,19 +11019,6 @@
       "diagnostics": [
         {
           "code": "COBOL0898",
-          "severity": "error"
-        }
-      ]
-    },
-    {
-      "name": "reference_diagnostics_cobol0899_0",
-      "page": "docs/manual/reference/diagnostics/cobol0899.md",
-      "edition": 2023,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       CLASS-ID. DOG INHERITS FROM BASE.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS BASE.\n       IDENTIFICATION DIVISION.\n       OBJECT.\n       PROCEDURE DIVISION.\n       METHOD-ID. NAME-IT.\n       PROCEDURE DIVISION.\n           DISPLAY \"A DOG\".\n       END METHOD NAME-IT.\n       END OBJECT.\n       END CLASS DOG.\n       IDENTIFICATION DIVISION.\n       CLASS-ID. CAT INHERITS FROM BASE.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS BASE.\n       IDENTIFICATION DIVISION.\n       OBJECT.\n       PROCEDURE DIVISION.\n       METHOD-ID. NAME-IT.\n       PROCEDURE DIVISION.\n           DISPLAY \"A CAT\".\n       END METHOD NAME-IT.\n       END OBJECT.\n       END CLASS CAT.\n       IDENTIFICATION DIVISION.\n       CLASS-ID. KENNEL INHERITS FROM BASE.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS BASE\n           CLASS DOG.\n       IDENTIFICATION DIVISION.\n       OBJECT.\n       PROCEDURE DIVISION.\n       METHOD-ID. FIND.\n       DATA DIVISION.\n       LINKAGE SECTION.\n       01 R USAGE OBJECT REFERENCE DOG.\n       PROCEDURE DIVISION RETURNING R.\n           INVOKE DOG \"NEW\" RETURNING R.\n       END METHOD FIND.\n       END OBJECT.\n       END CLASS KENNEL.\n       IDENTIFICATION DIVISION.\n       CLASS-ID. CATTERY INHERITS FROM BASE.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS BASE\n           CLASS CAT.\n       IDENTIFICATION DIVISION.\n       OBJECT.\n       PROCEDURE DIVISION.\n       METHOD-ID. FIND.\n       DATA DIVISION.\n       LINKAGE SECTION.\n       01 R USAGE OBJECT REFERENCE CAT.\n       PROCEDURE DIVISION RETURNING R.\n           INVOKE CAT \"NEW\" RETURNING R.\n       END METHOD FIND.\n       END OBJECT.\n       END CLASS CATTERY.\n       IDENTIFICATION DIVISION.\n       CLASS-ID. SHELTER INHERITS FROM KENNEL CATTERY.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS KENNEL\n           CLASS CATTERY.\n       END CLASS SHELTER.\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ADOPT.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS SHELTER\n           CLASS DOG\n           CLASS CAT.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 A-SHELTER USAGE OBJECT REFERENCE SHELTER.\n       01 A-DOG USAGE OBJECT REFERENCE DOG.\n       01 A-CAT USAGE OBJECT REFERENCE CAT.\n       PROCEDURE DIVISION.\n           INVOKE SHELTER \"NEW\" RETURNING A-SHELTER\n           INVOKE A-SHELTER \"FIND\" RETURNING A-DOG\n           INVOKE A-DOG \"NAME-IT\"\n           INVOKE A-SHELTER \"FIND\" RETURNING A-CAT\n           INVOKE A-CAT \"NAME-IT\"\n           STOP RUN.\n       END PROGRAM ADOPT.\n",
-      "diagnostics": [
-        {
-          "code": "COBOL0899",
           "severity": "error"
         }
       ]

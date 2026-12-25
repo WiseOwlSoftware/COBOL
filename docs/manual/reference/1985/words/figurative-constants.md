@@ -175,8 +175,9 @@ ABABA
 ## Proven by
 
 <!-- generated:proven-by -->
-37 conformance-suite test(s) name a rule of this entry in their header:
+40 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/8.3.3.6-Figurative-constant-values/figurative_constant_beside_a_group_of_no_positions`
 - `conformance-suite/cases/8.3.3.6-Figurative-constant-values/l1c10_figurative_space_quote_zero_chars`
 - `conformance-suite/cases/8.3.3.6-Figurative-constant-values/pb1415_all_zero_numeric_85`
 - `conformance-suite/cases/8.3.3.6-Figurative-constant-values/pb3846_all_zero_in_expression_85`
@@ -185,6 +186,8 @@ ABABA
 - `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/high-value-low-value-of-the-program-sequence-85`
 - `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/obsolete-85-all-literal-numeric`
 - `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/obsolete-85-all-literal-numeric-control`
+- `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/obsolete-85-all-literal-numeric-edited`
+- `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/obsolete-85-all-literal-numeric-edited-control`
 - `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/pb7005_all_literal_opposite_literal_85`
 - `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/pb9231-all-numeric-literal-85`
 - `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/pb9231-all-numeric-literal-85-control`

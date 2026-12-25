@@ -64,6 +64,7 @@ internal static class BackendAnswers
         void Describe(OoMethodBinding binding)
         {
             binding.FormalDescriptions = [.. binding.Formals.Select(f => ActivationDescriptions.OfFormal(f, table))];
+            binding.FormalCapacities = [.. binding.Formals.Select(f => LiteralTruncation.CapacityOf(f.Item))];
             binding.ReturningDescription = binding.Returning is { } returning ? ActivationDescriptions.Of(returning, table) : null;
         }
     }

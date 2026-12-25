@@ -206,12 +206,13 @@ GRAND  750
 ## Proven by
 
 <!-- generated:proven-by -->
-18 conformance-suite test(s) name a rule of this entry in their header:
+19 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.15@2002-GENERATE-STATEMENT/g2-generate-non-detail-group`
 - `conformance-suite/cases/14.8.15@2002-GENERATE-STATEMENT/g2-generate-non-detail-group-ok`
 - `conformance-suite/cases/14.9.16-GENERATE/l1-generate-report-name-no-control`
 - `conformance-suite/cases/14.9.16-GENERATE/l1-generate-report-name-no-control-ok`
+- `conformance-suite/cases/14.9.16-GENERATE/pb1131_control_break_collating_85`
 - `conformance-suite/cases/14.9.16-GENERATE/pb5078-generate-report-two-details`
 - `conformance-suite/cases/14.9.16-GENERATE/pb5078-generate-report-two-details-ok`
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/pb5910_reset_plain_qualified_control_85`

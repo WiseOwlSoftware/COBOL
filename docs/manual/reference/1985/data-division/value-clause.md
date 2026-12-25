@@ -277,7 +277,7 @@ conditional variable holds one of the values, or a value within one of the range
 ## Proven by
 
 <!-- generated:proven-by -->
-103 conformance-suite test(s) name a rule of this entry in their header:
+104 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr10-sub-ws`
 - `conformance-suite/cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr10-sub-ws-ok`
@@ -315,6 +315,7 @@ conditional variable holds one of the values, or a value within one of the range
 - `conformance-suite/cases/13.18.63-VALUE/pb8221-report-value-through`
 - `conformance-suite/cases/13.18.63-VALUE/pb94-value-alphanumeric-on-numeric`
 - `conformance-suite/cases/13.18.63-VALUE/pb94-value-alphanumeric-on-numeric-ok`
+- `conformance-suite/cases/IV.4.2.2.1.3@1985-Reserved-Words/1985-GR-IV_4_2_2_1_3_2-p1`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/r85-usage-on-a-level-88-entry`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/r85-usage-on-a-level-88-entry-control`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/1985-FMT-VI_5_15_2`

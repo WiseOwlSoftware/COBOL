@@ -269,11 +269,12 @@ NO OVERFLOW
 ## Proven by
 
 <!-- generated:proven-by -->
-51 conformance-suite test(s) name a rule of this entry in their header:
+52 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.6.4-Item-identification/pb5119_odo_object_changed_by_statement`
 - `conformance-suite/cases/14.9.43-STRING/pb5607-string-unstring-pointer-fits`
 - `conformance-suite/cases/14.9.48-UNSTRING/l1c35_unstring_multichar_delimiter`
+- `conformance-suite/cases/14.9.48-UNSTRING/l1c35_unstring_or_delimiter_sequence`
 - `conformance-suite/cases/14.9.48-UNSTRING/l1c35_unstring_or_operands_equal`
 - `conformance-suite/cases/14.9.48-UNSTRING/l1c35_unstring_receiving_operands`
 - `conformance-suite/cases/14.9.48-UNSTRING/l1c35_unstring_tallying_accessed`

@@ -195,11 +195,12 @@ PARAGRAPH 100
 ## Proven by
 
 <!-- generated:proven-by -->
-93 conformance-suite test(s) name a rule of this entry in their header:
+97 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16-Data-description/pb501_condition_name_entry_format`
 - `conformance-suite/cases/8.1.3-COBOL-character-repertoire/pb4278-leading-hyphen-in-a-word`
 - `conformance-suite/cases/8.1.3-COBOL-character-repertoire/pb4278-trailing-hyphen-in-a-word`
+- `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p331`
 - `conformance-suite/cases/IV.4.2.2.1.1@1985-User-Defined-Words/1985-GR-IV_4_2_2_1_1_1-p3`
 - `conformance-suite/cases/IV.4.2.2.1.1@1985-User-Defined-Words/1985-GR-IV_4_2_2_1_1_2-p1`
 - `conformance-suite/cases/IV.4.2.2.1.1@1985-User-Defined-Words/1985-SR-IV_4_2_2_1_1_3-p1`
@@ -268,11 +269,13 @@ PARAGRAPH 100
 - `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/sum-as-a-data-name-85-control`
 - `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/sum-as-computer-name-85`
 - `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/system-name-that-begins-with-a-hyphen-85`
+- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/system_name_as_a_data_name_85`
 - `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/w85_pb7151_ddiv_cond_name`
 - `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/word-with-a-number-sign`
 - `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/word_with_an_inner_hyphen`
 - `conformance-suite/cases/IV.4.2.2@1985-Character-Strings/1985-SR-IV_4_2_2_1-1`
 - `conformance-suite/cases/IV.4.2.2@1985-Character-Strings/1985-SR-IV_4_2_2_1-p1`
+- `conformance-suite/cases/IV.4.2.2@1985-Character-Strings/1985-SR-IV_4_2_2_1-p1-control`
 - `conformance-suite/cases/IV.4.2.2@1985-Character-Strings/1985-SR-IV_4_2_2_1-p2`
 - `conformance-suite/cases/IV.4.2.2@1985-Character-Strings/g85_f03_02`
 - `conformance-suite/cases/IV.4.2.2@1985-Character-Strings/pb5924-word-hyphen-legal-85`
@@ -285,6 +288,7 @@ PARAGRAPH 100
 - `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/pb6714-hyphen-ended-computer-name-85`
 - `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/w85_pb7151_computer_name_placeholder`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/pb7029-external-switches-85`
+- `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/r85-switch-status-is-a-simple-condition`
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/1985-GR-XIII_3_19_4-1`
 - `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-2`
 - `conformance-suite/wiseowl/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-L2_7`
