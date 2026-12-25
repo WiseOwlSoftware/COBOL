@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2lct02-linage-counter-move-receiving
-      *> rules: [2002-SR-8.4.2.13.2-2, SR-8.4.3.14.3-2]
+      *> rules: [2002-SR-8.4.2.13.2-2, SR-8.4.3.14.3-2,
+      *>    2014-SR-8.4.2.14.2-2]
       *> requires: [A.4.11]
       *> source-format: fixed
       *> flag: {kind: syntax, at: {from: 2002}}

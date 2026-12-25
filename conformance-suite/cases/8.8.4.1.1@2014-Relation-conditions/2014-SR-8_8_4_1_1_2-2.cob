@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2014-SR-8_8_4_1_1_2-2
-      *> rules: [2014-SR-8.8.4.1.1.2-2, 2014-SR-8.8.4.1.1.2-5]
+      *> rules: [2014-SR-8.8.4.1.1.2-2, 2014-SR-8.8.4.1.1.2-5,
+      *>    2002-SR-8.8.4.1.1.2-5]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> control: 2014-SR-8_8_4_1_1_2-2-control
       *>---
       *> §2014:8.8.4.1.1.2 SR2; §2014:8.8.4.1.1.2 SR5 (Relation
       *> conditions). A refusal: the rule forbids line 10 of the program
@@ -19,7 +21,7 @@
        01  N2 PIC 9 VALUE 1.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           IF O1 = N1
+<<         IF O1 = N1
                DISPLAY "EQ T"
            ELSE
                DISPLAY "EQ F"

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: gn1-data-address-receiving-initialize
-      *> rules: [SR-8.4.3.11.3-5, 2002-SR-8.4.2.11.2-5]
+      *> rules: [SR-8.4.3.11.3-5, 2002-SR-8.4.2.11.2-5,
+      *>    2014-SR-8.4.2.11.2-6]
       *> source-format: fixed
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: gn1-data-address-receiving-initialize-control

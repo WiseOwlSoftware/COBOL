@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: program-address-identifier-numeric-operand
-      *> rules: [2002-SR-8.4.2.12.2-1, SR-8.4.3.13.3-1]
+      *> rules: [2002-SR-8.4.2.12.2-1, SR-8.4.3.13.3-1,
+      *>    2014-SR-8.4.2.13.2-1]
       *> source-format: fixed
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: program-address-identifier-numeric-operand-control

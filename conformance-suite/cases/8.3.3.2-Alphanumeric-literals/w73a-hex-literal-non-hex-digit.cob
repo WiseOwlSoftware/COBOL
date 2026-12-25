@@ -3,7 +3,8 @@
       *> rules: [SR-8.3.3.2.3-5, SR-8.3.3.1-p3, 2014-SR-8.3.1.2.1.2-5,
       *>    2014-SR-8.3.1.2-p3, 2014-FMT-8.3.1.2.1.1, 2014-SR-8.1.2-p1]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [2014]}
+      *> control: w73a-hex-literal-non-hex-digit-control
       *>---
       *> kb/Work PB1394 - ISO 8.3.3.2.3 SR5: "Hex-character-sequence-1
       *>  shall be composed of hexadecimal digits". 8.3.5 rule 5 makes
@@ -19,5 +20,5 @@
        WORKING-STORAGE SECTION.
        01 X PIC X(3) VALUE "ZZZ".
        PROCEDURE DIVISION.
-           DISPLAY X"GG".
+<<         DISPLAY X"GG".
            STOP RUN.

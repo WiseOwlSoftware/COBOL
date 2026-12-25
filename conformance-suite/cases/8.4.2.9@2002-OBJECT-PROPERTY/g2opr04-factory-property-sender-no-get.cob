@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2opr04-factory-property-sender-no-get
-      *> rules: [2002-SR-8.4.2.9.2-3]
+      *> rules: [2002-SR-8.4.2.9.2-3, 2014-SR-8.4.2.9.2-3]
       *> source-format: fixed
       *> flag: {kind: syntax, at: [2002, 2014]}
       *> control: g2opr04-factory-property-sender-no-get-control

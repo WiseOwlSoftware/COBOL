@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2002-SR-8_7_4-p1
-      *> rules: [2002-SR-8.7.4-p1]
+      *> rules: [2002-SR-8.7.4-p1, 2014-SR-8.7.4-p1]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> control: 2002-SR-8_7_4-p1-control
       *>---
       *> §2002:8.7.4 p1 (Operators). A refusal: the rule forbids line 24
       *> of the program below, and WiseOwl refuses it at 2002 with
@@ -32,7 +33,7 @@
        WORKING-STORAGE SECTION.
        01 X PIC 9(2).
        PROCEDURE DIVISION.
-           MOVE C1::"GETV" TO X
-           DISPLAY X
+<<         MOVE C1::"GETV" TO X
+           DISPLAY "OK"
            STOP RUN.
        END PROGRAM P1.

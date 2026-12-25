@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1431-linage-counter-report-present-when
-*> rules: [SR-8.4.3.14.3-1, 2002-SR-8.4.2.13.2-1]
+*> rules: [SR-8.4.3.14.3-1, 2002-SR-8.4.2.13.2-1,
+*>    2014-SR-8.4.2.14.2-1]
 *> requires: [A.4.11]
 *> source-format: free
 *> flag: {kind: syntax, at: {from: 2002}}

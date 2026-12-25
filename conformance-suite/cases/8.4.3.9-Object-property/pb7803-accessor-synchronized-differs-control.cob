@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7803-accessor-synchronized-differs-control
-      *> rules: [SR-8.4.3.9.3-7, 2002-SR-8.4.2.9.2-7]
+      *> rules: [SR-8.4.3.9.3-7, 2002-SR-8.4.2.9.2-7,
+      *>    2014-SR-8.4.2.9.2-7]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

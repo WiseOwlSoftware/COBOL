@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: report-counter-in-present-when-clause-control
-      *> rules: [2002-SR-8.4.2.14.2-1, SR-8.4.3.15.3-1]
+      *> rules: [2002-SR-8.4.2.14.2-1, SR-8.4.3.15.3-1,
+      *>    2014-SR-8.4.2.15.2-1]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1551-self-receiving-control
-*> rules: [SR-8.4.3.8.3-2, 2002-SR-8.4.2.8.2-2]
+*> rules: [SR-8.4.3.8.3-2, 2002-SR-8.4.2.8.2-2,
+*>    2014-SR-8.4.2.8.2-2]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

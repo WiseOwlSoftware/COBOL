@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 2002-SR-8_4_5-p2-2-control
-      *> rules: [2002-SR-8.4.5-p2]
+      *> rules: [2002-SR-8.4.5-p2, 2014-SR-8.4.5-p2]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
