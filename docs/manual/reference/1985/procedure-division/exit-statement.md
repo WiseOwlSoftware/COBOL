@@ -114,8 +114,12 @@ DONE
 ## Proven by
 
 <!-- generated:proven-by -->
-3 conformance-suite test(s) name a rule of this entry in their header:
+7 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.8.13@2002-EXIT-STATEMENT/2002-SR-14_8_13_2-1`
+- `conformance-suite/cases/14.8.13@2002-EXIT-STATEMENT/2002-SR-14_8_13_2-1-ok`
+- `conformance-suite/cases/14.9.14-EXIT/pb397-exit-not-alone`
+- `conformance-suite/cases/14.9.14-EXIT/pb397-exit-not-alone-ok`
 - `conformance-suite/cases/VI.6.14@1985-EXIT-STATEMENT/1985-SR-VI_6_14_3-1`
 - `conformance-suite/cases/VI.6.14@1985-EXIT-STATEMENT/g85_f13_02`
 - `conformance-suite/cases/VI.6.14@1985-EXIT-STATEMENT/pb7030_exit_only_sentence_85`
