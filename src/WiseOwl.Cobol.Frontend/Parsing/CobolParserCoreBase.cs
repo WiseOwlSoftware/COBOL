@@ -449,8 +449,8 @@ public closed class CobolParserCoreBase : Parser
     /// token — the same reason ORDER and LOCALE are read as text here.</para>
     /// <para>⛔ NOT EDITION-GATED, the ORDER TABLE precedent. `SET x ATTRIBUTE …` has no other reading at any
     /// edition: Format 1 requires TO, Format 2 requires UP/DOWN BY, and a bare `SET x y` is not a SET at all — so
-    /// there is no COBOL-85 reading to protect, and recognizing the shape everywhere is what lets the named
-    /// COBOL1707 refusal replace a raw parse error below 2002 as well as above it.</para></summary>
+    /// there is no COBOL-85 reading to protect, and recognizing the shape everywhere is what lets the gate of the
+    /// format (set-screen-attribute-2002, COBOL0900) replace a raw parse error below 2002.</para></summary>
     protected bool setAttributeAhead()
     {
         for (int i = 2; i <= 12; i++)

@@ -171,9 +171,8 @@ screenUsingClause
 // ⛔ THE EXCEPTION PHRASES ARE THE STATEMENT'S OWN `conditionalPhrases`, NOT A TAIL OF THIS PHRASE (kb/Work PB1528).
 // The printed formats (pages 607 and 640) put the AT group and the [| ON EXCEPTION | NOT ON EXCEPTION |] group in two
 // INDEPENDENT brackets, so `ACCEPT screen-name-1 ON EXCEPTION …` is the screen format too. The phrases used to be bound
-// to this phrase (a rule `screenTail`), which made that unpositioned spelling a parse error ("unexpected 'ON'") where
-// docs/CONFORMANCE.md §5 promises the named Annex A.4.2 refusal COBOL1707. The coupling existed to stop an inner
-// DISPLAY STEALING an enclosing statement's arm:
+// to this phrase (a rule `screenTail`), which made that unpositioned spelling a parse error ("unexpected 'ON'").
+// The coupling existed to stop an inner DISPLAY STEALING an enclosing statement's arm:
 //
 //     DELETE FILE F ON EXCEPTION DISPLAY X NOT ON EXCEPTION DISPLAY "NOEXC" END-DELETE
 //

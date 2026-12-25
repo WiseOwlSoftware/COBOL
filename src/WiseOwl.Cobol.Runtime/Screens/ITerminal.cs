@@ -57,8 +57,12 @@ public readonly record struct TerminalKey(TerminalKeyKind Kind, char Character =
     public static TerminalKey Function(int number) => new(TerminalKeyKind.Function, '\0', number);
 }
 
-/// <summary>The device of a run unit's screens (docs/rearchitecture/DESIGN-screen-facility.md section 4.2). The run unit owns it, as
-/// it owns its clock; a host or a test supplies another.</summary>
+/// <summary>The device of a run unit's screens (docs/rearchitecture/DESIGN-screen-facility.md section 4.2). A run unit is given
+/// one, as it is given its clock; a host or a test supplies another. The terminal owns its screen and its screen mode, and the run
+/// units that have it use them: the runtime calls <see cref="EnterScreenMode"/> when the first of them shows a screen,
+/// <see cref="LeaveScreenMode"/> when the last of them ends, and gives every <see cref="Present"/> between the two the screen it
+/// gave <see cref="EnterScreenMode"/>. An <see cref="IOException"/> of <see cref="EnterScreenMode"/>, <see cref="Present"/> or
+/// <see cref="Bell"/> says that the device does not show the screen (row I7 of that design).</summary>
 public interface ITerminal
 {
     /// <summary>The size now.</summary>
@@ -67,7 +71,8 @@ public interface ITerminal
     /// <summary>False: ACCEPT of a screen completes with CRT status 9001.</summary>
     bool HasKeyboard { get; }
 
-    /// <summary>The run unit's first screen statement. Idempotent.</summary>
+    /// <summary>The first screen statement on the terminal since it last left screen mode. <paramref name="screen"/> is the
+    /// terminal's screen until <see cref="LeaveScreenMode"/>.</summary>
     void EnterScreenMode(VirtualScreen screen);
 
     /// <summary>Make the device show the screen.</summary>
@@ -79,6 +84,7 @@ public interface ITerminal
     /// <summary>Sound the bell.</summary>
     void Bell();
 
-    /// <summary>The run unit ends, normally or abnormally. Idempotent.</summary>
+    /// <summary>The last run unit that uses the screen ends, normally or abnormally, or the device failed. Idempotent, and it
+    /// does not throw for a device that is gone.</summary>
     void LeaveScreenMode();
 }

@@ -809,7 +809,7 @@ cancelTarget
 
 setStatement
     : setLocaleStatement          // F11/F12 (A.4.9 item 9) — FIRST: predicated on the LOCALE word, so no other form can claim it (kb/Work PB92)
-    | setScreenAttributeStatement // F6 (A.4.2 item 24) — predicated on the ATTRIBUTE word, refused by name at bind (COBOL1707)
+    | setScreenAttributeStatement // F6 (A.4.2 item 24) — predicated on the ATTRIBUTE word; bound by ScreenStatementBinder
     | setLastExceptionStatement
     | setContentStatement       // F15 (numeric-content) — CONTENT is a reserved token, so no other form can claim it
     | setSwitchStatement
@@ -1087,11 +1087,9 @@ setIndexStatement
 // ACCEPT (§2023:14.9.1)
 // ==========================================
 
-// Formats 1 (device) and 2 (temporal) are IMPLEMENTED; format 3 (screen, §2023:14.9.1.2 — Annex A.4.2 item 1) is a
-// DECLINED optional element given a surface here purely so it draws the named COBOL1707 instead of a generic
-// parse error, and so its MINIMAL shape stops being invisible: `ACCEPT screen-name-1` is token-identical to the
-// format-1 device ACCEPT, so without the binder's screen-name test it silently transfers device input into a
-// screen record (kb/Work PB260). The positioning phrase lives in CobolScreen.g4; the exception phrases are the
+// Formats 1 (device), 2 (temporal) and 3 (screen, §2023:14.9.1.2 — Annex A.4.2 item 1). The MINIMAL shape of
+// format 3, `ACCEPT screen-name-1`, is token-identical to the format-1 device ACCEPT: the binder's screen-name
+// test tells them apart (kb/Work PB260). The positioning phrase lives in CobolScreen.g4; the exception phrases are the
 // statement's own `conditionalPhrases`, printed independently of it (kb/Work PB1528; see screenPositionPhrase).
 acceptStatement
     : ACCEPT receivingIdentifier (FROM refAcceptSource1=acceptSource)? screenPositionPhrase? conditionalPhrases END_ACCEPT?   // END-ACCEPT: 2002+ (gated in VersionConformancePass; kb/Work PB134)
@@ -1123,8 +1121,8 @@ acceptSource
 // An operand may be a function-identifier (ISO §2023:8.4.4.1 — an identifier includes a function-identifier;
 // §2023:14.9.11.2 identifier-1): DISPLAY FUNCTION EXCEPTION-STATUS is the EC model's canonical interrogation shape.
 // functionCall starts with the FUNCTION token, so the alternative is unambiguous.
-// Format 2 (screen, §2023:14.9.11.2 — Annex A.4.2 item 9) gets the same declined-but-named surface as ACCEPT
-// format 3. ⛔ THE OPERAND LOOP MUST STOP AT THE POSITIONING PHRASE. `DISPLAY SG COLUMN 5` used to bind as a
+// Format 2 (screen, §2023:14.9.11.2 — Annex A.4.2 item 9) is told from format 1 as ACCEPT format 3 is.
+// ⛔ THE OPERAND LOOP MUST STOP AT THE POSITIONING PHRASE. `DISPLAY SG COLUMN 5` used to bind as a
 // THREE-operand device DISPLAY because COL/COLS/COLUMN/COLUMNS are cobolWord alternatives while AT/LINE are
 // not — the same construct produced two different non-diagnoses (kb/Work PB260, GR-14.9.11.4-16).
 // `{!screenPositionAhead()}?` closes it, honouring reservedHere for COL/COLS/COLUMNS, which are §2023:8.9
