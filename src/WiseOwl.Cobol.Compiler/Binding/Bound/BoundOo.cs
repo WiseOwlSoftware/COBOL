@@ -202,6 +202,10 @@ public sealed record BoundInvokeArg(
     /// content or by value whose description is the formal's. Read by the method search alone.</summary>
     public bool MatchesExactly { get; init; }
 
+    /// <summary>Whether the argument is a literal that the MOVE to its formal truncates (<see cref="WiseOwl.Cobol.Compiler.Oo.LiteralTruncation"/>), so that the invocation matches the
+    /// method in resolution step 5 only (§2023:9.3.6). Read by the method search alone.</summary>
+    public bool Truncated { get; init; }
+
     /// <summary>How the argument meets the parameter of a method of the name whose parameter is of the other kind (<see cref="OoMethodSymbol.ParameterKinds"/>):
     /// an alphanumeric group for an elementary <see cref="Formal"/>, an elementary item for a group. <see cref="MethodMatch.None"/> for a formal
     /// of one kind.</summary>

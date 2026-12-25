@@ -59,17 +59,17 @@ public readonly record struct MethodRoster(OoClassSymbol? Class, IReadOnlyList<O
     }
 
     /// <summary>The methods of <paramref name="inspected"/>, the classes' own methods of one name in the order they are inspected, that an
-    /// invocation can bind (<see cref="Candidates"/>). Where every method that conforms to the first has its signature
-    /// (<see cref="OoMethodSymbol.TakesInvocation"/> is false), the first is the only one: a later one of another signature stands in the
-    /// class only when the compilation does not check conformance (§2023:4.2.2's suboption), the standard defines no result for it, and
-    /// the method the class of the object declares, or inherits first, is the one that runs.</summary>
+    /// invocation can bind (<see cref="Candidates"/>). A later method of another signature is one of them when it is of another CLR member
+    /// (<see cref="OoMethodSymbol.Slot"/>: two superclasses' methods that do not conform to each other), or when their one member can choose
+    /// (<see cref="OoMethodSymbol.TakesInvocation"/>). Two methods of one member that cannot choose stand in a class only when the compilation
+    /// does not check conformance (§2023:4.2.2's suboption): the standard defines no result for it, and the method the class of the object
+    /// declares, or inherits first, is the one that runs.</summary>
     internal static IReadOnlyList<OoMethodSymbol> Distinct(IEnumerable<OoMethodSymbol?> inspected)
     {
         var candidates = new List<OoMethodSymbol>();
         foreach (var own in inspected)
             if (own is { } m && !candidates.Exists(earlier => earlier.ResolutionSignature == m.ResolutionSignature)
-                && (candidates.Count == 0 || candidates[0] is { Binding: null } or { TakesInvocation: true })
-                && (m.Standard is StandardMethod.None || candidates.Count == 0))   // BASE's New and FactoryObject have a call of their own, and no method of another signature conforms to their ACTIVE-CLASS result
+                && (candidates.Find(earlier => earlier.Slot == m.Slot) is null or { Binding: null } or { TakesInvocation: true }))
                 candidates.Add(m);
         return candidates;
     }
@@ -82,9 +82,8 @@ public readonly record struct MethodRoster(OoClassSymbol? Class, IReadOnlyList<O
     /// <item>Steps 1 and 2: the first class whose method is an exact match. An exact match in any class is bound before an
     /// inexact one in a class inspected earlier.</item>
     /// <item>Steps 3 and 4: otherwise the first class whose method matches.</item>
-    /// <item>Step 5 repeats 3 and 4 for a literal argument that no parameter receives without truncation. The parameters of every
-    /// candidate have one length (§2023:11.7.3 SR9, and COBOL2791 for two inherited methods), so a literal is truncated by all of them or by none, and the match that ignores
-    /// truncation finds in steps 3 and 4 the method step 5 would.</item>
+    /// <item>Step 5: otherwise steps 3 and 4 again, with the methods whose only failing is that a SET or MOVE of a literal argument truncates it
+    /// (<see cref="MethodMatch.Truncating"/>).</item>
     /// <item>Step 6: otherwise null, EC-OO-METHOD when the statement runs.</item>
     /// </list>
     /// "A method invocation is considered to match exactly if all parameters match exactly": the returning item has to match, and its
@@ -93,14 +92,24 @@ public readonly record struct MethodRoster(OoClassSymbol? Class, IReadOnlyList<O
     /// method that matches is the answer: that is the search the universal dispatch makes at run time
     /// (<c>OoEmitter.CobolInvokeMembers</c>), in this same order.</summary>
     public static OoMethodSymbol? Resolve(IReadOnlyList<OoMethodSymbol> candidates, Func<OoMethodSymbol, MethodMatch> ask) =>
-        candidates.FirstOrDefault(m => ask(m) is MethodMatch.Exact) ?? candidates.FirstOrDefault(m => ask(m) is not MethodMatch.None);
+        candidates.FirstOrDefault(m => ask(m) is MethodMatch.Exact) ?? candidates.FirstOrDefault(m => ask(m) is MethodMatch.Match)
+        ?? candidates.FirstOrDefault(m => ask(m) is MethodMatch.Truncating);
 }
 
-/// <summary>How an invocation meets the method resolution signature of a method (§2023:9.3.6).</summary>
+/// <summary>⛔ ONE CLR MEMBER OF A CLASS: the method-name, the half (§2023:11.4) and the digest of what the parameters and the returning item are
+/// (<c>MethodSignatureKey</c>), which the member's C# name states. Methods that conform to each other have one, and a class has as many
+/// members of a name as it inherits methods that do not (§2023:11.3.3 has no rule against them; §2002:11.2.2 SR7 has).</summary>
+public readonly record struct MethodSlotKey(ExternalizedMethodName Name, bool Factory, string Digest);
+
+/// <summary>How an invocation meets the method resolution signature of a method (§2023:9.3.6), from the worst to the best: an invocation meets
+/// it as its worst argument does.</summary>
 public enum MethodMatch
 {
     /// <summary>A rule of the match fails: the method is not bound.</summary>
     None,
+
+    /// <summary>The invocation matches only when the requirement of match rules 4 and 5 that a literal is not truncated is ignored, which step 5 does.</summary>
+    Truncating,
 
     /// <summary>The invocation matches, and an argument passed by content or by value is described otherwise than its formal parameter.</summary>
     Match,
