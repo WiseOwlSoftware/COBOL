@@ -1,19 +1,24 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_38_2-9
-      *> rules: [2002-SR-13.16.38.2-9, 2014-SR-13.18.40.2-8]
+      *> rules: [2002-SR-13.16.38.2-9, 2014-SR-13.18.40.2-8,
+      *>    2002-SR-13.16.38.2-6, SR-13.18.40.3-12]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2002-SR-13_16_38_2-9-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:13.16.38.2 SR9 (PICTURE clause). A refusal: the rule
-      *> forbids line 5 of the program below, and WiseOwl refuses it at
-      *> 2002 with COBOL1934 there; a compiler that accepts it fails.
-      *> Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:13.16.38.2 SR9 (§2014:13.18.40.2 SR8): character-string-1
+      *> shall contain at least one of the symbols A, N, X, Z, 1, 9 and
+      *> *, or at least two occurrences of one of the symbols +, - and
+      *> the currency symbol. §2023:13.18.40.3 SR12 says so for an item
+      *> without the FOR phrase.
+      *> The character-string is one +, so there is no digit position
+      *> either, where §2002:13.16.38.2 SR6 wants 1 through 31.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. PICTEST.
+       PROGRAM-ID. PICONEPL.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 WS-ITEM PIC +.
+<<     01  A PIC +.
        PROCEDURE DIVISION.
-           DISPLAY "OK".
+       MAIN-P.
+           DISPLAY "OK"
            STOP RUN.

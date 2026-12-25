@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite14_perform_varying_index_range
       *> rules: [GR-14.6.13.1.6-T13.109, 2014-GR-14.6.12.1.5-T14.84,
-      *>    2002-GR-14.5.12.1.5-T14.73]
+      *>    2002-GR-14.5.12.1.5-T14.73, 2002-GR-13.16.36.3-2]
       *> accept: {from: 2002}
       *> requires: [A.3-46]
       *> source-format: fixed

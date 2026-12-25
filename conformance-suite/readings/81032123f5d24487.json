@@ -1,9 +1,15 @@
 {"rule-digest": "81032123f5d24487",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "with-else", "text": "text-1 and text-2 with the ELSE phrase", "observable": "yes", "restricts": "no"},
+  {"id": "no-else", "text": "the ELSE phrase left out", "observable": "yes", "restricts": "no"},
+  {"id": "no-text-1", "text": "text-1 left out", "observable": "yes", "restricts": "no"},
+  {"id": "no-text-2", "text": "text-2 left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "conditional_compilation", "test-digest": "a102b964e55a37fe", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "if_directive_each_phrase_on_its_line", "test-digest": "cd74423c011c2444", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb1363_conditional_compilation_structure_legal", "test-digest": "eb3f3f07736dc69b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "conditional_compilation", "test-digest": "a102b964e55a37fe", "shows": ["with-else"], "how": "read", "reader": "opus"},
+  {"test": "if_directive_each_phrase_on_its_line", "test-digest": "cd74423c011c2444", "shows": ["with-else"], "how": "read", "reader": "opus"},
+  {"test": "if_directive_without_text", "test-digest": "0a3aac6af1aac0e1", "shows": ["no-else", "no-text-1", "no-text-2"], "how": "read", "reader": "opus"},
+  {"test": "pb1363-if-opened-in-library-text", "test-digest": "9789a2df7554daca", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1363-if-opened-in-library-text-control", "test-digest": "01bba1a76fede175", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1363_conditional_compilation_structure_legal", "test-digest": "eb3f3f07736dc69b", "shows": ["with-else"], "how": "read", "reader": "opus"},
   {"test": "pb806-else-trailing-word", "test-digest": "f6150c1201a7ee3c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb806-end-if-trailing-word", "test-digest": "8e2919aba1f28397", "shows": [], "how": "read", "reader": "opus"}]}

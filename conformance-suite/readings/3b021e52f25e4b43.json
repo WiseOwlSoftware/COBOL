@@ -3,9 +3,13 @@
   {"id": "copy", "text": "'COPY'", "observable": "yes", "restricts": "yes"},
   {"id": "directive-indicator", "text": "the compiler directive indicator", "observable": "yes", "restricts": "yes"},
   {"id": "comment-indicator", "text": "or the comment indicator", "observable": "no", "restricts": "yes", "clause": "§2014:6.4.3", "quote": "All characters following the comment indicator up to the end of the line are comment-text."},
-  {"id": "any", "text": "Word-1 or word-2 may be any single COBOL word", "observable": "yes", "restricts": "no"}],
+  {"id": "any", "text": "Word-1 or word-2 may be any single COBOL word", "observable": "yes", "restricts": "no"},
+  {"id": "word-1", "text": "the excepted word stands as word-1", "observable": "yes", "restricts": "yes"},
+  {"id": "word-2", "text": "the excepted word stands as word-2", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g2-copy-replacing-word-operands", "test-digest": "70f907bfabecae3c", "shows": ["any"], "how": "read", "reader": "opus"},
-  {"test": "suite14-copy-replacing-copy-by-word", "test-digest": "1ff79df6b0023255", "shows": ["copy"], "how": "read", "reader": "opus"},
-  {"test": "suite14-copy-replacing-directive-indicator-by-word", "test-digest": "849c9213746905c0", "shows": ["directive-indicator"], "how": "read", "reader": "opus"},
+  {"test": "pb5085-replacing-directive-indicator", "test-digest": "9d48c5ca9f3d4927", "shows": ["directive-indicator", "word-1"], "how": "read", "reader": "opus"},
+  {"test": "pb5085_replacing_word_absent_from_the_text", "test-digest": "e428e35fac586bba", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14-copy-replacing-copy-by-word", "test-digest": "1ff79df6b0023255", "shows": ["copy", "word-2"], "how": "read", "reader": "opus"},
+  {"test": "suite14-copy-replacing-directive-indicator-by-word", "test-digest": "849c9213746905c0", "shows": ["directive-indicator", "word-2"], "how": "read", "reader": "opus"},
   {"test": "suite14_copy_replacing_words", "test-digest": "dc7b6d28ef13c5ba", "shows": ["any"], "how": "read", "reader": "opus"}]}

@@ -7,6 +7,8 @@
       *> requires: [A.3-27, A.4.11]
       *> source-format: fixed
       *>---
+      *> F-A complies; the rule is for "any" signed item of the record,
+      *> so F-N is refused although another item complies.
       *> §2023:13.18.52.3 SR3 "If the CODE-SET clause is specified in a
       *> file description entry, any signed numeric data description
       *> entries associated with that file description entry shall be
@@ -27,6 +29,7 @@
        FILE SECTION.
        FD  F CODE-SET IS AL1.
        01  F-REC.
+           05 F-A PIC S9(4) SIGN LEADING SEPARATE.
 <<         05 F-N PIC S9(4) SIGN IS LEADING.
        FD  P REPORT IS R1.
        WORKING-STORAGE SECTION.

@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: c13r-picture-s-not-first-flagged
       *> rules: [2002-SR-13.16.38.2-14, 2014-SR-13.18.40.2-15,
-      *>     SR-13.18.40.3-18, 1985-GR-VI.5.9.4-8]
+      *>     SR-13.18.40.3-18, 1985-GR-VI.5.9.4-8,
+      *>    2002-SR-13.16.38.5-p2, 2014-SR-13.18.40.5-p2,
+      *>    SR-13.18.40.6-p2]
       *> flag: {kind: syntax, at: {from: 85}, why: "The picture character-string shows the violation"}
       *> control: c13r-picture-strings-legal
       *> source-format: fixed

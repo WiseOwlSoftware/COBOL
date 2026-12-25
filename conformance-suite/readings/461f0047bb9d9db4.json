@@ -1,11 +1,13 @@
 {"rule-digest": "461f0047bb9d9db4",
  "parts": [
-  {"id": "set-by", "text": "OPEN, READ and START set the file position indicator", "observable": "yes", "restricts": "no"},
+  {"id": "set-by", "text": "READ and START set the file position indicator", "observable": "yes", "restricts": "no"},
+  {"id": "set-open", "text": "OPEN sets the file position indicator", "observable": "yes", "restricts": "no"},
   {"id": "not-write", "text": "WRITE does not affect it", "observable": "yes", "restricts": "no"},
   {"id": "not-rewrite", "text": "REWRITE does not affect it", "observable": "yes", "restricts": "no"},
   {"id": "not-delete", "text": "DELETE does not affect it", "observable": "yes", "restricts": "no"},
   {"id": "no-meaning", "text": "it has no meaning in the output or extend mode", "observable": "no", "restricts": "no", "clause": "§1985:VIII.1.3.3", "quote": "The concept of a file position indicator has no meaning for a file opened in the output or extend mode."}],
  "pairs": [
-  {"test": "1985-GR-IX_1_1-p1", "test-digest": "0c4e271036f9ebcb", "shows": ["set-by"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-VIII_1_3_1-p1-use-85", "test-digest": "975463760be368ae", "shows": ["set-by", "not-write", "not-rewrite"], "how": "read", "reader": "opus"},
-  {"test": "e85-idx-position-kept-by-update", "test-digest": "5cf37c19d7f50a96", "shows": ["not-write", "not-rewrite", "not-delete"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-IX_1_1-p1", "test-digest": "0c4e271036f9ebcb", "shows": ["set-by", "set-open"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VIII_1_3_1-p1-use-85", "test-digest": "054380e44a2b5b24", "shows": ["set-by", "not-write", "not-rewrite"], "how": "read", "reader": "opus"},
+  {"test": "e85-idx-position-kept-by-update", "test-digest": "5cf37c19d7f50a96", "shows": ["set-open", "not-write", "not-rewrite", "not-delete"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf30_03-use-85", "test-digest": "05803c138c5d528e", "shows": ["set-open", "not-delete"], "how": "read", "reader": "opus"}]}

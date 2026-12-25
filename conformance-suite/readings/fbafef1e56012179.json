@@ -8,6 +8,7 @@
   {"id": "rewrite", "text": "the same for the REWRITE statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VII_3_8_2", "test-digest": "2f90142e220c8029", "shows": ["a"], "how": "read", "reader": "opus"},
+  {"test": "e85-seq-rewrite-size-not-allowed", "test-digest": "61dfacafd257de7a", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "e85-varying-size-from-table", "test-digest": "e96e273761f63762", "shows": ["c"], "how": "read", "reader": "opus"},
   {"test": "pb1190_varying_advancing_bounds-min-use-85", "test-digest": "4cadff665040eb07", "shows": ["unsuccessful", "status"], "how": "read", "reader": "opus"},
   {"test": "pb339_into_current_record_85", "test-digest": "4d5c70572c041478", "shows": ["a", "b"], "how": "read", "reader": "opus"},

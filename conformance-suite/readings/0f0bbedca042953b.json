@@ -1,5 +1,7 @@
 {"rule-digest": "0f0bbedca042953b",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "free-form", "text": "The resultant text after replacement shall be in logical free-form reference format", "observable": "yes", "restricts": "no"},
+  {"id": "spaces", "text": "additional spaces may be introduced only between text-words where there already exists a space or at the end of a source line", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "gl2m2_copy_resultant_spacing", "test-digest": "227a352c777aa791", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}
+  {"test": "SR-7_2_3_3-8", "test-digest": "fe41656058f3fc19", "shows": ["free-form"], "how": "read", "reader": "opus"},
+  {"test": "gl2m2_copy_resultant_spacing", "test-digest": "227a352c777aa791", "shows": ["spaces"], "how": "read", "reader": "opus"}]}

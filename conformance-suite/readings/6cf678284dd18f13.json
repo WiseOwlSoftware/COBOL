@@ -5,5 +5,5 @@
   {"id": "subordinate", "text": "so is an item subordinate to it", "observable": "yes", "restricts": "no"},
   {"id": "after", "text": "the VALUE of the DEPENDING ON item is placed after that", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_61_3-6", "test-digest": "af371adf7d551ce8", "shows": ["subordinate", "after"], "how": "read", "reader": "opus"},
-  {"test": "pb577_odo_value_initial_state", "test-digest": "82ab4402f56d62bb", "shows": ["contains", "itself"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-13_16_61_3-6", "test-digest": "8aad09fabd7dd2e2", "shows": ["subordinate"], "how": "read", "reader": "opus"},
+  {"test": "pb577_odo_value_initial_state", "test-digest": "ae42115551d2e4d1", "shows": ["contains", "itself", "subordinate"], "how": "read", "reader": "opus"}]}

@@ -4,4 +4,5 @@
   {"id": "unqualified", "text": "each counter alone", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-8_4_3_15_2", "test-digest": "13a2c056b7bf4dc5", "shows": ["qualified"], "how": "read", "reader": "opus"},
+  {"test": "pb1456_other_report_counters_85", "test-digest": "e0599788ac95d02e", "shows": ["unqualified"], "how": "read", "reader": "opus"},
   {"test": "report_counters_over_pages", "test-digest": "70feee3f20f88f4d", "shows": ["unqualified"], "how": "read", "reader": "opus"}]}

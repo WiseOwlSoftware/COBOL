@@ -1,8 +1,9 @@
 {"rule-digest": "f0fdda9c96d76fd8",
  "parts": [
-  {"id": "replace", "text": "the text words of text-1 and text-2 are subject to the REPLACE statement", "observable": "yes", "restricts": "no"},
-  {"id": "copy", "text": "they are subject to the matching and replacing rules of the COPY statement", "observable": "yes", "restricts": "no"}],
+  {"id": "replace", "text": "the text words are subject to the matching and replacing rules of the REPLACE statement", "observable": "yes", "restricts": "no"},
+  {"id": "copy", "text": "and of the COPY statement", "observable": "yes", "restricts": "no"},
+  {"id": "text-2", "text": "the text words of text-2 too", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-7_3_16_4-1", "test-digest": "7807eec9ede1555b", "shows": ["replace"], "how": "read", "reader": "opus"},
-  {"test": "g2_if_directive_text_replaced", "test-digest": "7bc9b65e577d5276", "shows": ["replace", "copy"], "how": "read", "reader": "opus"},
-  {"test": "pb7902_copy_replacing_selected_lines", "test-digest": "2a9e7868a8ed608b", "shows": ["copy"], "how": "read", "reader": "opus"}]}
+  {"test": "g2_if_directive_text_replaced", "test-digest": "7bc9b65e577d5276", "shows": ["replace", "copy", "text-2"], "how": "read", "reader": "opus"},
+  {"test": "pb7902_copy_replacing_selected_lines", "test-digest": "2a9e7868a8ed608b", "shows": ["copy", "text-2"], "how": "read", "reader": "opus"}]}

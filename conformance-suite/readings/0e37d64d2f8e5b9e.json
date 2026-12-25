@@ -1,7 +1,8 @@
 {"rule-digest": "0e37d64d2f8e5b9e",
  "parts": [
   {"id": "fit", "text": "a report group fits on one page", "observable": "yes", "restricts": "yes"},
-  {"id": "split", "text": "the RWCS never splits a report group", "observable": "yes", "restricts": "no"}],
+  {"id": "split", "text": "the RWCS never splits a report group", "observable": "yes", "restricts": "no"},
+  {"id": "all", "text": "all report groups fit: one that fits does not excuse another", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-XIII_3_8_3-9", "test-digest": "c264107e849f21a0", "shows": ["fit"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XIII_3_8_3-9-control", "test-digest": "08775514a2d18a94", "shows": [], "how": "read", "reader": "opus"},

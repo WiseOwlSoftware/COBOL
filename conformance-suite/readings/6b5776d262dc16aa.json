@@ -1,8 +1,13 @@
 {"rule-digest": "6b5776d262dc16aa",
  "parts": [
+  {"id": "operator", "text": "the invocation operator is the two contiguous COBOL characters '::'", "observable": "yes", "restricts": "no"},
   {"id": "preceded", "text": "which shall be immediately preceded ... by a separator space", "observable": "yes", "restricts": "yes"},
   {"id": "followed", "text": "and followed by a separator space", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-8_7_4-p1", "test-digest": "bf00ba0a2f1791d6", "shows": ["preceded"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_7_4-p1-control", "test-digest": "3ab50cfa70024b30", "shows": [], "how": "read", "reader": "opus"},
   {"test": "invocation-operator-not-followed-by-a-space", "test-digest": "32d9625d26937d45", "shows": ["followed"], "how": "read", "reader": "opus"},
-  {"test": "pb1430-invocation-operator-spacing", "test-digest": "739996212c8646f6", "shows": ["preceded"], "how": "read", "reader": "opus"}]}
+  {"test": "invocation-operator-not-followed-by-a-space-control", "test-digest": "e7083dd422b4195f", "shows": ["operator"], "how": "read", "reader": "opus"},
+  {"test": "invocation_operator_spaces_2023", "test-digest": "5d6058c373a157d0", "shows": ["operator"], "how": "read", "reader": "opus"},
+  {"test": "pb1430-invocation-operator-spacing", "test-digest": "739996212c8646f6", "shows": ["preceded"], "how": "read", "reader": "opus"},
+  {"test": "pb1430-invocation-operator-spacing-control", "test-digest": "8270d6de63721a18", "shows": ["operator"], "how": "read", "reader": "opus"}]}

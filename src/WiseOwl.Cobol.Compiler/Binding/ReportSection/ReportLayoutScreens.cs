@@ -72,8 +72,9 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
     /// <item>a) "If any two or more absolute lines are defined using line numbers that are not in increasing numerical
     /// order, they shall each be subject to a different PRESENT WHEN clause."</item>
     /// <item>b) "If any two or more lines, or groups of lines, overlap each other, they shall each be subject to a
-    /// different PRESENT WHEN clause." Two absolute lines with the same number. A relative line overlaps nothing the
-    /// description fixes: its position is its predecessor's plus integer-2, and §2023:13.18.35.4 GR3 excepts the integer-2
+    /// different PRESENT WHEN clause." Two absolute lines with the same number; two groups of lines
+    /// with a line of the same number (a group is the lines it prints, not the space between them, §2023:13.18.35.4
+    /// GR7). A relative line overlaps nothing the description fixes: its position is its predecessor's plus integer-2, and §2023:13.18.35.4 GR3 excepts the integer-2
     /// of zero ("the non-space characters of a relative line specified with an integer-2 of zero will overwrite the
     /// corresponding characters of the preceding line") from the overlap rule altogether.</item>
     /// <item>c) "Any absolute report lines shall be defined in such a way that no line appears above the upper limit

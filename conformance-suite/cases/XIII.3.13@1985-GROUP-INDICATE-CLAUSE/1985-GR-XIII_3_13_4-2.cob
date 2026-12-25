@@ -5,6 +5,9 @@
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
+      *> The item of column 7 has a SOURCE clause and GROUP INDICATE:
+      *> spaces are presented in its place too, though its source
+      *> changes.
       *> §1985:XIII.3.13.4 GR2 (THE GROUP INDICATE CLAUSE). An output
       *> test: the program must translate and run at 85 and DISPLAY
       *> exactly the lines its .out holds, the outcome the rule
@@ -44,6 +47,7 @@
        01  DL TYPE IS DETAIL LINE PLUS 1.
            05  COLUMN 1 PIC X(3) VALUE "HDR" GROUP INDICATE.
            05  COLUMN 5 PIC 9 SOURCE WS-N.
+           05  COLUMN 7 PIC 9 SOURCE WS-N GROUP INDICATE.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT RPT-FILE.

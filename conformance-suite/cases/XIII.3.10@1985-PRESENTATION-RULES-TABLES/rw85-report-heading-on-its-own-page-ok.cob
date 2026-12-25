@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: rw85-report-heading-on-its-own-page-ok
-      *> rules: [1985-GR-XIII.3.10.6-2]
+      *> rules: [1985-GR-XIII.3.10.6-2, 1985-SR-XIII.3.8.3-8,
+      *>    1985-GR-XIII.3.8.4-1]
       *> accept: [85]
       *> requires: [A.4.11]
       *> source-format: fixed

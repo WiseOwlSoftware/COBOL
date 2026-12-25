@@ -1,5 +1,12 @@
 {"rule-digest": "c7d950148c515294",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "alphanumeric", "text": "For a continued alphanumeric literal, the first character of each continuation line shall be the quotation symbol used in the opening delimiter", "observable": "yes", "restricts": "yes"},
+  {"id": "boolean", "text": "For a continued boolean literal, the first character of each continuation line shall be the quotation symbol used in the opening delimiter", "observable": "yes", "restricts": "yes"},
+  {"id": "national", "text": "For a continued national literal, the first character of each continuation line shall be the quotation symbol used in the opening delimiter", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "g2002-continued-literal-without-quotation-symbol", "test-digest": "e4376c5864438125", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-6_1_2_1-6", "test-digest": "501c84ec42fe240a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "boolean-continuation-without-quotation-symbol", "test-digest": "535c1ca98901e94a", "shows": ["boolean"], "how": "read", "reader": "opus"},
+  {"test": "g2002-continued-literal-without-quotation-symbol", "test-digest": "e4376c5864438125", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "g2002-continued-literal-without-quotation-symbol-control", "test-digest": "1b9f57a18c3c9f81", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "national-continuation-with-the-other-symbol", "test-digest": "5ee2d8b2bee88108", "shows": ["national"], "how": "read", "reader": "opus"},
+  {"test": "pb7683_debugging_lines_continue_debugging_literal", "test-digest": "9a995470ce41a108", "shows": [], "how": "read", "reader": "opus"}]}

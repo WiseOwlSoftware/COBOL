@@ -3,4 +3,5 @@
   {"id": "transferred", "text": "without the end-of-page condition control goes to imperative-statement-2", "observable": "yes", "restricts": "no"},
   {"id": "after", "text": "and it does so after the input-output operation", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-VII_4_7_4-18", "test-digest": "ae46169fb0ea677a", "shows": ["transferred", "after"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VII_4_7_4-9", "test-digest": "cea6fdd86af09d79", "shows": ["transferred"], "how": "read", "reader": "opus"}]}

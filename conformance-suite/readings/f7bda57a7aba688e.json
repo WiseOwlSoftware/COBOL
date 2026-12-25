@@ -1,5 +1,11 @@
 {"rule-digest": "f7bda57a7aba688e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "separator", "text": "the period, comma or semicolon followed by a space is the separator", "observable": "yes", "restricts": "no"},
+  {"id": "only", "text": "without the space after it the character is no such separator, and a text that needs one is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-8_3_2-3-2", "test-digest": "01dc1123cf44abd3", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_3_2-3", "test-digest": "60a6853531149f65", "shows": ["separator"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_3_2-3-2", "test-digest": "01dc1123cf44abd3", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_3_2-3-2-control", "test-digest": "c426a8630b49ea77", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-8_3_5-3", "test-digest": "c33013b8c2895d23", "shows": ["separator"], "how": "read", "reader": "opus"},
+  {"test": "l1c17_separator_spaces", "test-digest": "0f4dddadc450eec2", "shows": ["separator"], "how": "read", "reader": "opus"},
+  {"test": "pb8166_comma_mode_trailing_periods", "test-digest": "6011e9d66d92b731", "shows": ["separator"], "how": "read", "reader": "opus"}]}

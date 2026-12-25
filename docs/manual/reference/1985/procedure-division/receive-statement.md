@@ -201,7 +201,7 @@ NO DATA
 ## Proven by
 
 <!-- generated:proven-by -->
-23 conformance-suite test(s) name a rule of this entry in their header:
+24 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/1985-FMT-XIV_3_5_2`
 - `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/1985-GR-XIV_3_5_4-1`
@@ -220,6 +220,7 @@ NO DATA
 - `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/pb5363-mcs-seeded-message-disabled-terminal-85`
 - `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/pb5377-receive-into-group-with-own-odo`
 - `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/pb5489_receive_into_numeric_characters_85`
+- `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/r85-end-receive-ends-the-statement`
 - `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/receive-from-output-cd`
 - `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/receive-from-output-cd-85`
 - `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/receive-from-output-cd-control`

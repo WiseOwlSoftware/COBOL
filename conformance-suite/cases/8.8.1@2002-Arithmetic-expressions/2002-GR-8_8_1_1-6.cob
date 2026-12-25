@@ -57,4 +57,12 @@
                NOT ON SIZE ERROR DISPLAY "C3 NO SIZE ERROR"
            END-COMPUTE
            MOVE R TO E DISPLAY "C3 R=" E
+      *> Rule 6 a) needs an exponent greater than zero for a base of
+      *> zero, and 2 is one: no size error, and 0 ** 2 is 0.
+           MOVE 7 TO R
+           COMPUTE R ROUNDED = B-ZERO ** 2
+               ON SIZE ERROR DISPLAY "A3 SIZE ERROR"
+               NOT ON SIZE ERROR DISPLAY "A3 NO SIZE ERROR"
+           END-COMPUTE
+           MOVE R TO E DISPLAY "A3 R=" E
            STOP RUN.

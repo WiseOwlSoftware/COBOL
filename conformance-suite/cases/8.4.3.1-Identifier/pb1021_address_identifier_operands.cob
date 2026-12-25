@@ -2,7 +2,7 @@
 *> id: pb1021_address_identifier_operands
 *> rules: [SR-8.4.3.1.3-10, SR-14.9.23.3-9, SR-14.9.23.3-19,
 *>    2014-SR-14.9.22.2-19, 2014-SR-14.9.22.2-9]
-*> accept: [2014]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> kb/Work PB1021 - an ADDRESS-IDENTIFIER as a relation operand and

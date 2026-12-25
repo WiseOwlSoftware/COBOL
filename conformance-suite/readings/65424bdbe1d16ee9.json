@@ -5,11 +5,15 @@
   {"id": "table", "text": "format 2 DESTINATION TABLE OCCURS with INDEXED BY", "observable": "yes", "restricts": "no"},
   {"id": "input-output", "text": "format 3 with every clause, INITIAL, and the series of data-names", "observable": "yes", "restricts": "no"},
   {"id": "io-clauses-left-out", "text": "format 3 with clauses left out", "observable": "yes", "restricts": "no"},
-  {"id": "optional-words", "text": "FOR, SYMBOLIC, IS, MESSAGE before COUNT, TIMES and BY left out", "observable": "yes", "restricts": "no"}],
+  {"id": "words-input", "text": "format 1 with FOR, SYMBOLIC, IS and the MESSAGE before COUNT left out", "observable": "yes", "restricts": "no"},
+  {"id": "words-output", "text": "format 2 with FOR, IS, SYMBOLIC, TIMES and BY left out", "observable": "yes", "restricts": "no"},
+  {"id": "words-io", "text": "format 3 with FOR, IS and SYMBOLIC left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-A_1_2_1", "test-digest": "29c9526eb4e31f93", "shows": ["output"], "how": "read", "reader": "opus"},
   {"test": "2002-FMT-A_1_2_1-2", "test-digest": "cefd92a86498f0a0", "shows": ["input", "output", "input-output"], "how": "read", "reader": "opus"},
   {"test": "communication_series_of_names_lays_out_the_record", "test-digest": "9f1e745fe212c37f", "shows": ["input", "input-output"], "how": "read", "reader": "opus"},
   {"test": "communication_status_and_error_keys_output", "test-digest": "17e52703e6369709", "shows": ["output", "table"], "how": "read", "reader": "opus"},
   {"test": "communication_status_input", "test-digest": "edf6d588e5b2a333", "shows": ["input"], "how": "read", "reader": "opus"},
-  {"test": "communication_status_input_output", "test-digest": "3958afdd4e7978f7", "shows": ["input-output"], "how": "read", "reader": "opus"}]}
+  {"test": "communication_status_input_output", "test-digest": "3958afdd4e7978f7", "shows": ["input-output"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7196_cd_io_optional_phrases", "test-digest": "8c2bf466a7d2ca3b", "shows": ["input-output", "io-clauses-left-out", "words-io"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7196_cd_output_optional_phrases", "test-digest": "36d10015abbcdf0f", "shows": ["output", "table", "words-output"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,7 @@
 {"rule-digest": "52a56cbc0550e9ab",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "special", "text": "comments may contain special characters that are not in the COBOL character repertoire", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "comments may contain any characters in the coded character set used for writing source code: other letters and scripts", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite14_other_characters_in_comments", "test-digest": "e8b51af1c8e1ecf3", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_1_1-p3-2", "test-digest": "84c50dbe5e046970", "shows": ["special", "other"], "how": "read", "reader": "opus"},
+  {"test": "suite14_other_characters_in_comments", "test-digest": "e8b51af1c8e1ecf3", "shows": ["special"], "how": "read", "reader": "opus"}]}

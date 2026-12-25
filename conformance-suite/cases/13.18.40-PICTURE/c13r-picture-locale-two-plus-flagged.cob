@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: c13r-picture-locale-two-plus-flagged
       *> rules: [2002-SR-13.16.38.2-29, 2014-SR-13.18.40.2-31,
-      *>     SR-13.18.40.3-34]
+      *>     SR-13.18.40.3-34, 2002-SR-13.16.38.5-T12.4,
+      *>    2014-SR-13.18.40.5-T12.4, SR-13.18.40.6-T11.4]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: c13r-picture-locale-legal
       *> requires: [A.4.9]

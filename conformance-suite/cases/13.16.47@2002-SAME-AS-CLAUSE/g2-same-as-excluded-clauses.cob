@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2-same-as-excluded-clauses
       *> rules: [2002-GR-13.16.47.3-1, 2014-GR-13.18.49.3-1,
-      *>    2014-FMT-13.16.1, 2014-SR-13.18.49.2-7, GR-13.18.49.4-1]
+      *>    2014-FMT-13.16.1, 2014-SR-13.18.49.2-7, GR-13.18.49.4-1,
+      *>    2002-SR-13.16.47.2-7, SR-13.18.49.3-7]
       *> accept: {from: 2002}
       *> requires: [A.4.8]
       *> source-format: fixed

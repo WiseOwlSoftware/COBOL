@@ -3,8 +3,8 @@
   {"id": "first", "text": "the SELECT clause is the first of the file control entry", "observable": "yes", "restricts": "yes"},
   {"id": "any-order", "text": "the clauses after it are written in any order", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1c11-select-not-first", "test-digest": "c51fb22559369492", "shows": ["first"], "how": "read", "reader": "opus"},
-  {"test": "l1c11-select-not-first-control", "test-digest": "71f7dbe5426821d9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c11-select-not-first", "test-digest": "c51fb22559369492", "shows": ["first"], "how": "read", "reader": "opus", "places": 4},
+  {"test": "l1c11-select-not-first-control", "test-digest": "71f7dbe5426821d9", "shows": [], "how": "read", "reader": "opus", "places": 4},
   {"test": "l1c11_select_clause_any_order", "test-digest": "3cbc2dde1883f5ef", "shows": ["any-order"], "how": "read", "reader": "opus", "places": 4},
   {"test": "r85-indexed-select-not-first", "test-digest": "91d7aa3bbbac5d46", "shows": ["first"], "how": "read", "reader": "opus"},
   {"test": "r85-indexed-select-not-first-control", "test-digest": "ba623500c8a36a34", "shows": ["any-order"], "how": "read", "reader": "opus"},

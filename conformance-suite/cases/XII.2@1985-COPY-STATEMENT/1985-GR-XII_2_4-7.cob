@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-XII_2_4-7
-      *> rules: [1985-GR-XII.2.4-7]
+      *> rules: [1985-GR-XII.2.4-7, 1985-GR-XII.1.2-p2,
+      *>    1985-GR-XII.2.4-3]
       *> accept: [85]
       *> files: [g7dbg.cpy, g7lib.cpy]
       *> source-format: fixed

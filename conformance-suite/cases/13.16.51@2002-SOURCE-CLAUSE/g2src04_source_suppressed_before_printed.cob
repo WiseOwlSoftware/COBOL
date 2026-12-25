@@ -3,11 +3,14 @@
       *> rules: [SR-13.18.53.3-6, 2002-GR-13.16.51.3-4,
       *>    2014-GR-13.15.3-3, 2014-SR-13.18.53.2-6,
       *>    2014-GR-13.18.53.3-4, GR-13.15.4-3, 2002-GR-13.13.3-3,
-      *>    GR-13.18.53.4-4]
+      *>    GR-13.18.53.4-4, 2002-SR-13.16.51.2-6]
       *> accept: {from: 2002}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
+      *> DLINES: the entry with SOURCES is not a repeating entry itself;
+      *> it is subordinate to one, and has one operand for each of the
+      *> two lines.
       *> §2002:13.16.51.3 GR4: "SOURCE operands are nevertheless assigned
       *> to them, even though they are not printed".  A multiple LINE
       *> entry (two lines) over a COLUMN entry OCCURS 1 TO 2 DEPENDING ON
@@ -57,11 +60,15 @@
                03  COLUMN 1 PIC X(3) OCCURS 1 TO 2 TIMES
                    DEPENDING ON WS-N STEP 4
                    SOURCES ARE CA CB CC CE.
+       01  DLINES TYPE DE.
+           02  LINE PLUS 1 OCCURS 2 TIMES.
+               03  COLUMN 1 PIC X(3) SOURCES ARE CA CB.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT PRT.
            INITIATE R1.
            GENERATE DMULTI.
+           GENERATE DLINES.
            TERMINATE R1.
            CLOSE PRT.
            OPEN INPUT CHK.

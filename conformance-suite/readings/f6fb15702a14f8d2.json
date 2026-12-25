@@ -1,9 +1,10 @@
 {"rule-digest": "f6fb15702a14f8d2",
  "parts": [
-  {"id": "direct", "text": "first activation after activating an initial program that directly contains it", "observable": "yes", "restricts": "no"},
-  {"id": "indirect", "text": "or indirectly contains it", "observable": "yes", "restricts": "no"}],
+  {"id": "direct", "text": "the first activation after activating an initial program that directly contains the program: initial state", "observable": "yes", "restricts": "no"},
+  {"id": "indirect", "text": "the same for a program that it indirectly contains", "observable": "yes", "restricts": "no"},
+  {"id": "first-only", "text": "a second activation within the same activation of the container keeps the last-used state", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_f02_03", "test-digest": "bafffec3b55c54e3", "shows": ["direct"], "how": "read", "reader": "sonnet"},
-  {"test": "initial_container_resets_contained", "test-digest": "2581c19b0037a88f", "shows": ["direct", "indirect"], "how": "read", "reader": "sonnet"},
-  {"test": "l1c15_initial_container_resets_nested", "test-digest": "6ce96319ff0499f5", "shows": ["direct", "indirect"], "how": "read", "reader": "sonnet"},
-  {"test": "l1c21_initial_program_state", "test-digest": "ab133495350e0098", "shows": ["direct"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g85_f02_03", "test-digest": "bafffec3b55c54e3", "shows": ["direct"], "how": "read", "reader": "opus"},
+  {"test": "initial_container_resets_contained", "test-digest": "2581c19b0037a88f", "shows": ["direct", "indirect", "first-only"], "how": "read", "reader": "opus"},
+  {"test": "l1c15_initial_container_resets_nested", "test-digest": "6ce96319ff0499f5", "shows": ["direct", "indirect"], "how": "read", "reader": "opus"},
+  {"test": "l1c21_initial_program_state", "test-digest": "ab133495350e0098", "shows": ["direct"], "how": "read", "reader": "opus"}]}

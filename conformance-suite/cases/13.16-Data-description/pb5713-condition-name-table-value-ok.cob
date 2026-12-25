@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb5713-condition-name-table-value-ok
 *> rules: [FMT-13.16.2, SR-13.16.3-24, 2014-SR-13.18.63.2-10,
-*>    2002-SR-13.16.61.2-9]
+*>    2002-SR-13.16.61.2-9, 2002-FMT-13.16.61.1, 2014-FMT-13.18.63.1, FMT-13.18.63.2]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

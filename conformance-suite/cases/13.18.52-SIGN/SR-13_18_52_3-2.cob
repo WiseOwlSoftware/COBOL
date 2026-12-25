@@ -4,6 +4,8 @@
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---
+      *> N3: the entry may be of usage national too; its sign is then the
+      *> national character - before the digits.
       *> §2023:13.18.52.3 SR2 (SIGN clause). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
       *> its .out holds, the outcome the rule requires. Placed from the
@@ -18,6 +20,8 @@
        01 G2.
           05 N2 PIC S9(3) USAGE DISPLAY
                 SIGN TRAILING SEPARATE CHARACTER.
+          01 N3 PIC S9(3) USAGE NATIONAL SIGN LEADING SEPARATE.
+          01 N4 REDEFINES N3 PIC N(4).
        PROCEDURE DIVISION.
            MOVE -12 TO N1
            MOVE 45 TO N2
@@ -25,4 +29,7 @@
            DISPLAY G2
            ADD N1 TO N2
            DISPLAY G2
+           MOVE N1 TO N3
+           IF N4 = N"-012" DISPLAY "NATIONAL"
+           ELSE DISPLAY "WRONG: NATIONAL" END-IF
            STOP RUN.

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: sum-counter-qualified-by-its-report-group-85
-      *> rules: [1985-SR-IV.4.3.8.1-4]
+      *> rules: [1985-SR-IV.4.3.8.1-4, 1985-SR-XIII.3.9.3-5]
       *> accept: [85]
       *> source-format: fixed
       *> requires: [A.4.11]

@@ -1,9 +1,9 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_49_2-7-2
-      *> rules: [2014-SR-13.18.49.2-7]
-      *> accept: [2014]
+      *> rules: [2014-SR-13.18.49.2-7, 2002-SR-13.16.47.2-7,
+      *>    SR-13.18.49.3-7]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:13.18.49.2 SR7 (SAME AS clause). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the

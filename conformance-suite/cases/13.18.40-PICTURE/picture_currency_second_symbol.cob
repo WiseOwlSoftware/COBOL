@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: picture_currency_second_symbol
-      *> rules: [SR-13.18.40.6-p3]
+      *> rules: [SR-13.18.40.6-p3, SR-13.18.40.3-26]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

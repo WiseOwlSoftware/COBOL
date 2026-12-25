@@ -16,6 +16,8 @@
   {"id": "long-library", "text": "a literal of the library text too long for the line is continued", "observable": "yes", "restricts": "no"},
   {"id": "debug-literal", "text": "a literal that would be continued on a debugging line is in error: its length against area B decides", "observable": "implementor", "restricts": "yes", "clause": "§1985:IV.7.2", "quote": "Area B occupies a finite number of character positions specified by the"}],
  "pairs": [
+  {"test": "1985-GR-XII_2_4-11", "test-digest": "58db46ce52e3541a", "shows": ["long-pseudo-text"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-XII_2_4-3", "test-digest": "4ca50ba0c334d9d8", "shows": ["operand-literal"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XII_2_4-9", "test-digest": "a932bb42c6f339b8", "shows": ["kept"], "how": "read", "reader": "opus"},
   {"test": "copy-replacing-areas-of-the-words-placed-85", "test-digest": "a2cc5ca9fd5798dd", "shows": ["pushed", "operand"], "how": "read", "reader": "opus"},
   {"test": "pb5214-debugging-line-copy-mode", "test-digest": "e09a3337ab0f35cb", "shows": [], "how": "read", "reader": "opus"},
@@ -23,5 +25,6 @@
   {"test": "pb5313-copy-pseudo-text-area-a", "test-digest": "c7239a03fe23346d", "shows": ["pseudo"], "how": "read", "reader": "opus"},
   {"test": "pb5382-copy-debugging-introduced-lines", "test-digest": "84174f57d0a5d2cc", "shows": ["debug-by", "debug-otherwise"], "how": "read", "reader": "opus"},
   {"test": "pb5471-identifier-2-over-debugging-line", "test-digest": "c2d0ed8af9620b2c", "shows": ["operand-identifier", "debug-otherwise"], "how": "read", "reader": "opus"},
+  {"test": "r85-copy-long-literals-continued", "test-digest": "c553483422896d33", "shows": ["long-literal-2"], "how": "read", "reader": "opus"},
   {"test": "r85-library-text-not-in-reference-format", "test-digest": "ebd2652c5a701aae", "shows": ["format"], "how": "read", "reader": "opus"},
   {"test": "r85-library-text-not-in-reference-format-control", "test-digest": "012e23e7f61c7842", "shows": [], "how": "read", "reader": "opus"}]}

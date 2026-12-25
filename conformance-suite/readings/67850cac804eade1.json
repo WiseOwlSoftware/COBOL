@@ -1,10 +1,12 @@
 {"rule-digest": "67850cac804eade1",
  "parts": [
-  {"id": "follows", "text": "ON, explicit or implied, enables the option for all text that follows, across the compilation units", "observable": "yes", "restricts": "no"},
-  {"id": "all-off", "text": "until a directive that turns off all flagging options", "observable": "yes", "restricts": "no"},
-  {"id": "option-off", "text": "until a directive that turns off that option", "observable": "yes", "restricts": "no"}],
+  {"id": "on", "text": "ON explicitly specified: the mechanism is enabled for that option for the text that follows", "observable": "yes", "restricts": "no"},
+  {"id": "implicit", "text": "ON implicitly specified", "observable": "yes", "restricts": "no"},
+  {"id": "group-end", "text": "until the end of the compilation group is reached", "observable": "yes", "restricts": "no"},
+  {"id": "all-off", "text": "or a directive turns off all flagging options", "observable": "yes", "restricts": "no"},
+  {"id": "option-off", "text": "or a directive turns off that option", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite23_flag_14_all_off", "test-digest": "07904b22789008b7", "shows": ["all-off"], "how": "read", "reader": "opus"},
-  {"test": "suite23_flag_14_all_off_control", "test-digest": "9652c133894686ab", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite23_flag_14_on_to_the_end_of_the_group", "test-digest": "487889672d4eca4f", "shows": ["follows", "option-off"], "how": "read", "reader": "opus"},
-  {"test": "suite23_flag_14_on_to_the_end_of_the_group_control", "test-digest": "f7123e540e2894bb", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "suite23_flag_14_all_off", "test-digest": "07904b22789008b7", "shows": ["on"], "how": "read", "reader": "opus"},
+  {"test": "suite23_flag_14_all_off_control", "test-digest": "9652c133894686ab", "shows": ["all-off"], "how": "read", "reader": "opus"},
+  {"test": "suite23_flag_14_on_to_the_end_of_the_group", "test-digest": "487889672d4eca4f", "shows": ["implicit", "group-end"], "how": "read", "reader": "opus"},
+  {"test": "suite23_flag_14_on_to_the_end_of_the_group_control", "test-digest": "f7123e540e2894bb", "shows": ["option-off"], "how": "read", "reader": "opus"}]}

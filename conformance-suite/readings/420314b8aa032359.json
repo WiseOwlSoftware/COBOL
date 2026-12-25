@@ -4,4 +4,4 @@
  "pairs": [
   {"test": "2002-SR-7_2_19_2-4-legal", "test-digest": "7f033afe5a10c789", "shows": [], "how": "read", "reader": "opus"},
   {"test": "turn-one-file-name-twice", "test-digest": "2674caa5b883ee20", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "turn_directive_with_a_file_name", "test-digest": "ba3627b40eff2cf1", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "turn_directive_with_a_file_name", "test-digest": "2205ae00650e6c37", "shows": [], "how": "read", "reader": "opus"}]}

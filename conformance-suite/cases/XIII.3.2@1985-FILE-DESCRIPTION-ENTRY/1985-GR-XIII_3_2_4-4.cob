@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-GR-XIII_3_2_4-4
-      *> rules: [1985-GR-XIII.3.2.4-4]
+      *> rules: [1985-GR-XIII.3.2.4-4, 2002-SR-13.16.41.2-1]
       *> accept: [85, 2002]
       *> requires: [A.4.11]
       *> source-format: fixed
