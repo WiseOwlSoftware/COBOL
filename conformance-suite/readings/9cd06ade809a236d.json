@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "scope_file_connector_persists", "test-digest": "dd4ab56394f75692", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "suite23_implicit_close_statements", "test-digest": "a55cd83317887ebd", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}

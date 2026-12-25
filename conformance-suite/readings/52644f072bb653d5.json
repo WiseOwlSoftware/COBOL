@@ -9,5 +9,6 @@
   {"test": "pb7726-initial-and-recursive", "test-digest": "19d9db10ef331b4b", "shows": ["one"], "how": "read", "reader": "opus"},
   {"test": "pb7726_conforming_twins", "test-digest": "2826b21dfc6d4bbd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "rc09_program_name_externalized", "test-digest": "15b51c3534a2c57d", "shows": ["as", "prototype"], "how": "read", "reader": "opus"},
+  {"test": "recursive_ws", "test-digest": "5bfdd90c5edf5dad", "shows": ["attributes"], "how": "read", "reader": "opus"},
   {"test": "suite02-id-comment-removed-control", "test-digest": "f33093a296fe1dc9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "w73d2_pb1460_common_recursive_nested", "test-digest": "92713f22ec4c5978", "shows": ["attributes"], "how": "read", "reader": "opus"}]}
