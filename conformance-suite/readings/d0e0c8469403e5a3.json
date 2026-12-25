@@ -9,4 +9,4 @@
  "pairs": [
   {"test": "pb1296_sum_counter_digits_85", "test-digest": "2b181cdbe2a7256c", "shows": ["integral", "editing"], "how": "read", "reader": "opus"},
   {"test": "suite02_sum_counter_digits_and_size_error", "test-digest": "775be183441a1a8c", "shows": ["independent", "indicator", "integral", "editing", "signed"], "how": "read", "reader": "opus"},
-  {"test": "suite23_sum_counter_signed_and_its_addends", "test-digest": "d82e3fa62bde5f06", "shows": ["independent", "fractional", "signed"], "how": "read", "reader": "opus"}]}
+  {"test": "suite23_sum_counter_signed_and_its_addends", "test-digest": "4c575aeeb1abbd02", "shows": ["independent", "fractional", "signed"], "how": "read", "reader": "opus"}]}

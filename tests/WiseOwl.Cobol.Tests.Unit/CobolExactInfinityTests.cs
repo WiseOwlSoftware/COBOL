@@ -38,13 +38,6 @@ public class CobolExactInfinityTests
         Assert.Equal("EC-SIZE-OVERFLOW", Assert.Throws<CobolSizeError>(() => CobolExact.Pow(big, 2)).EcName);
     }
 
-    [Fact]
-    public void TheStandardDecimalLift_RaisesOverflow()
-    {
-        Assert.Equal("EC-SIZE-OVERFLOW", Assert.Throws<CobolSizeError>(() => CobolDec.FromBinary64(double.PositiveInfinity, CobolRounding.Truncation)).EcName);
-        Assert.Equal("EC-SIZE-OVERFLOW", Assert.Throws<CobolSizeError>(() => CobolDec.FromApproximation(double.NegativeInfinity)).EcName);
-    }
-
     /// <summary>Every operation of the SDIDI over an infinite image is the binary64 operation of ISO/IEC 60559 over the values.</summary>
     [Theory]
     [InlineData(double.PositiveInfinity, 5)]

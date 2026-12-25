@@ -3,5 +3,5 @@
   {"id": "allowed", "text": "character-1 is accepted where the fixed currency symbol is", "observable": "yes", "restricts": "no"},
   {"id": "middle", "text": "it is refused between digits", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb530_picture_editing_order_2023", "test-digest": "5e3dd3ecda723121", "shows": ["allowed"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb530_picture_editing_order_2023", "test-digest": "2dfa650b1a5d7fbe", "shows": ["allowed"], "how": "read", "reader": "opus"},
   {"test": "pb855-picture-editing-es-mid-string", "test-digest": "cbae54b2c50b70a4", "shows": ["middle"], "how": "read", "reader": "claude-sonnet-5-6"}]}

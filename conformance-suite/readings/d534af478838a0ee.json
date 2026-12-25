@@ -6,4 +6,5 @@
   {"id": "national-group", "text": "the same for a national group", "observable": "yes", "restricts": "no"},
   {"id": "zero", "text": "length zero: the variable is unchanged", "observable": "no", "restricts": "no", "clause": "§2002:13.16.36.3", "quote": "The content of a data item whose occurrence number exceeds the value of the data item referenced by data-name-1 is undefined"}],
  "pairs": [
+  {"test": "2014-GR-14_9_35_3-6", "test-digest": "94618bdf53af8fe9", "shows": ["literal", "alphanumeric-group", "bit-group", "national-group"], "how": "read", "reader": "opus"},
   {"test": "pb455_set_false_group_length", "test-digest": "5bbafa377bff7005", "shows": ["literal", "alphanumeric-group"], "how": "read", "reader": "opus"}]}

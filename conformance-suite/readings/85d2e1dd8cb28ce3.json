@@ -1,9 +1,10 @@
 {"rule-digest": "85d2e1dd8cb28ce3",
  "parts": [
   {"id": "negative", "text": "the negative value in the manner of the locale", "observable": "yes", "restricts": "no"},
-  {"id": "positive", "text": "the positive value in the manner of the locale", "observable": "yes", "restricts": "no"}],
+  {"id": "positive", "text": "the positive value as the locale writes it: + where the locale has +, no sign where it has none", "observable": "yes", "restricts": "no"},
+  {"id": "positive-other", "text": "another manner of a positive value, such as a sign other than +", "observable": "implementor", "restricts": "no", "clause": "§2023:12.3.7.4", "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4.", "reason": "which locales a program can name, and so whether one has such a manner, is the choice of the implementor"}],
  "pairs": [
-  {"test": "edited_sign_conforms_to_the_locale", "test-digest": "b163d8e8281e9591", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "edited_sign_conforms_to_the_locale", "test-digest": "b163d8e8281e9591", "shows": [], "how": "read", "reader": "opus"},
   {"test": "locale_picture_sign_of_two_locales", "test-digest": "0a8048ca22a1dc36", "shows": ["negative"], "how": "read", "reader": "opus"},
-  {"test": "suite02_locale_picture_signs", "test-digest": "1ec29629e86576f6", "shows": ["negative", "positive"], "how": "read", "reader": "opus"},
-  {"test": "suite14_locale_picture_current", "test-digest": "61a105744ec435ac", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "suite02_locale_picture_signs", "test-digest": "1ec29629e86576f6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_locale_picture_current", "test-digest": "61a105744ec435ac", "shows": [], "how": "read", "reader": "opus"}]}

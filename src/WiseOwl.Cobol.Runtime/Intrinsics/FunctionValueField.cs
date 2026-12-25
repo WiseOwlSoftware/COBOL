@@ -140,7 +140,8 @@ public readonly struct FunctionValueField
     [GeneratedCodeCallable]
     public static FunctionValueField OfValue(CobolDec value)
     {
-        if (value.IsNonFinite) return OfFloat(value.ToDouble());   // no digits describe it: the floating-point temporary shows it
+        if (value.IsNonFinite)   // no digits describe it: the floating-point temporary shows it, and holds it as its arithmetic does
+            return new(Shape.Float, value, default, sizeof(double), CobolFloat.Display(value.ToDouble()));
         // The description is fixed when the temporary is made - its sign position follows the value's sign THEN, so ABS of a
         // negative expression is a signed item holding the magnitude, as GnuCOBOL's is. A value of more than 38 digits has no
         // Int128 unscaled form to show an item by; its text is composed from the value, and the description it keeps is the
@@ -231,8 +232,8 @@ public readonly struct FunctionValueField
     public static FunctionValueField OfFloatItem(CobolDec exactValue, in NumProfile item, string image, int bytes) =>
         new(Shape.Float, exactValue, item, bytes, image);
 
-    /// <summary><see cref="OfFloatItem(CobolDec, in NumProfile, string, int)"/> under native arithmetic, where an item's infinity is a value it returns and orders by:
-    /// only the standard-decimal lift refuses it (§2023:8.8.1.5.2 GR2).</summary>
+    /// <summary><see cref="OfFloatItem(CobolDec, in NumProfile, string, int)"/> under native arithmetic, whose infinity is the native one
+    /// (<see cref="CobolDec.OfNative"/>).</summary>
     [GeneratedCodeCallable]
     public static FunctionValueField OfNativeFloatItem(double content, CobolRounding mode, in NumProfile item, string image, int bytes) =>
         OfFloatItem(CobolDec.OfNative(content, mode), item, image, bytes);

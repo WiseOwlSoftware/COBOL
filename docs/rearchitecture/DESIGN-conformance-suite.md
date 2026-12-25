@@ -814,6 +814,7 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   **The reading is one mechanism, an execution.** WiseOwl runs each portable test that declares a file with the implementor's I-O
   STATUS TRACE on (`WISEOWL_COBOL_IO_TRACE`, `IoStatusTrace.cs`, registered in `RuntimeConfig`): one line per I-O status a connector
   is told (the status the program is told, whether the runtime calls it critical or fatal, how many USE procedures are executing), per
+  write to the standard output, per
   declarative's start (`enter`, naming the file whose I-O status selected it: the generated hook invokes the procedure inside
   `CobolFile.UseSelected`'s scope, written in every case `UseTierEmitter` renders and around the EC-I-O tier, so a procedure the
   invoker declines, already active by §2023:14.9.49.4 GR2, names nothing) and end, per RESUME, per STOP RUN (or a main program's
@@ -829,9 +830,12 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   is not executed; it returned, by falling off its end or EXIT PROGRAM; another input-output statement ran at d or less; STOP RUN or
   the end of the run unit came outside it). A critical status inside a USE procedure is judged the same way at its own depth, so a
   nested one whose procedure returns into the outer procedure is a continuation too, and a status the USE procedure merely counts
-  and returns from is as much a continuation as one the program displays. The reading's output is a RECORD of one file per test
+  and returns from is as much a continuation as one the program displays. One continuation shows nothing (`stops_next`): STOP RUN is
+  the event that follows the critical status, so nothing is displayed and no input-output statement is executed after it, and the
+  output is the same whether the implementor ends the run unit or goes on. Its verdict `stop-next` keeps the test portable unless it
+  expects a `termination` or an `output-file`. The reading's output is a RECORD of one file per test
   (§4), `wiseowl/status-reads/<edition>/<test id>.json`, for each portable test the edition accepts whose program declares a file:
-  the digest of its source, declared files and standard input, the reading that made it (a digest of the classifier), its verdict
+  the digest of its source, declared files and standard input, the reading that made it (a digest of the text that gave the verdict), its verdict
   and why. It is recorded with `status_reads.py --edition E --record` on a built tree (it runs the tests without a current
   entry; `--all` runs every one, for a change of the runtime's I-O) and read by
   `generate.py --check` (`critical_status.check_tree`, as the coverage record is read): a portable test with no current entry, a
