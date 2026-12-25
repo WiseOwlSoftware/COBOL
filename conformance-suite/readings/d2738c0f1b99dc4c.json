@@ -1,0 +1,8 @@
+{"rule-digest": "d2738c0f1b99dc4c",
+ "parts": [
+  {"id": "output-item", "text": "a USING item takes part in a DISPLAY as a FROM item does", "observable": "yes", "restricts": "no"},
+  {"id": "input-item", "text": "it is accepted as a TO item is", "observable": "yes", "restricts": "no"},
+  {"id": "initial-value", "text": "its initial value in an ACCEPT is that of the identifier, as with FROM", "observable": "yes", "restricts": "no"},
+  {"id": "keyed-value", "text": "the keyed value is moved to that same identifier, as with TO", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_59_3-1", "test-digest": "94c5fd3a6d9e320a", "shows": ["output-item", "input-item"], "how": "read", "reader": "opus-screen-1"}]}

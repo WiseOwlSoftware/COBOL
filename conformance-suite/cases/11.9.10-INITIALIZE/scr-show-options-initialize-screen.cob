@@ -5,7 +5,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-show-options-initialize-screen.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:11.9.10.4 GR3: "If SCREEN is specified, all data items in the screen section are initialized as indicated in
 *> the rules for initial state." The clause names the screen section alone, with the fill character Z, X"5A". §2023:14.9.1.4

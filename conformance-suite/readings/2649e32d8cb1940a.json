@@ -1,0 +1,7 @@
+{"rule-digest": "2649e32d8cb1940a",
+ "parts": [
+  {"id": "first-using", "text": "with no CURSOR clause the cursor starts in the first described item with USING, not in an earlier item without TO or USING", "observable": "yes", "restricts": "no"},
+  {"id": "first-to", "text": "with no CURSOR clause the cursor starts in the first described item with TO, before a later one with USING", "observable": "yes", "restricts": "no"},
+  {"id": "cursor-clause", "text": "with the CURSOR clause the cursor starts where that clause says", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_2_4-p4", "test-digest": "eae14a51e9ae9353", "shows": ["first-using"], "how": "read", "reader": "opus-screen-3"}]}

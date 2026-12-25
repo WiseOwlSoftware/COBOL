@@ -8,7 +8,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-show-occurs-two-dimensions-both-ways.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.36.3 GR5: "the data values for corresponding table elements are moved from the data table element to the
 *> screen table element or from the screen table element to the data table element." The screen table of S1 has two

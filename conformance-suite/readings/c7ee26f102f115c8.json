@@ -1,0 +1,7 @@
+{"rule-digest": "c7ee26f102f115c8",
+ "parts": [
+  {"id": "display-takes-part", "text": "SECURE does not keep the item from taking part in a DISPLAY", "observable": "yes", "restricts": "no"},
+  {"id": "display-picture", "text": "the contents are shown by a DISPLAY as without the clause", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.11.4 GR13", "quote": "each elementary screen item is displayed on the terminal display", "reason": "seen on the terminal alone; no program reads it back"},
+  {"id": "accept-effect", "text": "the clause has its effect during an ACCEPT", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.50.3 GR3", "quote": "any data keyed by the terminal operator will not be displayed", "reason": "seen on the terminal alone; no program reads it back"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_48_2-2", "test-digest": "33dce452d0fff6e3", "shows": ["display-takes-part"], "how": "read", "reader": "opus-screen-1"}]}

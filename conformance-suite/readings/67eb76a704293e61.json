@@ -1,0 +1,7 @@
+{"rule-digest": "67eb76a704293e61",
+ "parts": [
+  {"id": "applies", "text": "FULL on a group applies to an elementary input item in it", "observable": "yes", "restricts": "no"},
+  {"id": "each", "text": "it applies to each such item, not to the first alone", "observable": "yes", "restricts": "no"},
+  {"id": "justified-exempt", "text": "it does not apply to an item with the JUSTIFIED clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_24_2-1", "test-digest": "dc82f728f6b04196", "shows": ["applies", "justified-exempt"], "how": "read", "reader": "opus-screen-1"}]}

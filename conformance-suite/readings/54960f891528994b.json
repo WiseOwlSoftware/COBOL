@@ -1,0 +1,7 @@
+{"rule-digest": "54960f891528994b",
+ "parts": [
+  {"id": "data", "text": "the data of the literal or data item is made available to the screen item and displayed", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.11.1", "quote": "to be displayed on the terminal screen", "reason": "seen on the terminal alone; no result line of a program changes with it"},
+  {"id": "attributes", "text": "it is displayed with the specified attributes", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.11.1", "quote": "displayed on the terminal screen with specified attributes", "reason": "attributes are seen on the terminal alone; no result line of a program changes with it"},
+  {"id": "position", "text": "it is displayed at the specified position", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_10_3-13", "test-digest": "7ceff6ad96e11573", "shows": ["position"], "how": "read", "reader": "opus-screen-2"}]}

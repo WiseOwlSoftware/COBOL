@@ -5,7 +5,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2, A.3-46]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:14.8.10.3 GR17: "If the execution of the DISPLAY statement is unsuccessful, then: a) If the ON EXCEPTION
 *> phrase is specified in the DISPLAY statement, control is transferred to imperative-statement-1." Then b): "If the ON

@@ -1,0 +1,9 @@
+{"rule-digest": "42e829fdd566047b",
+ "parts": [
+  {"id": "to-item", "text": "the cursor reaches an item with a TO clause while the operator keys", "observable": "yes", "restricts": "no"},
+  {"id": "using-item", "text": "the cursor reaches an item with a USING clause while the operator keys", "observable": "yes", "restricts": "no"},
+  {"id": "other-item", "text": "the cursor reaches no item that has neither a TO nor a USING clause", "observable": "yes", "restricts": "no"},
+  {"id": "within", "text": "the cursor moves to the later characters of an item as they are keyed", "observable": "yes", "restricts": "no"},
+  {"id": "keys", "text": "the operator moves the cursor by keys to an item or a character of his choice", "observable": "implementor", "restricts": "no", "clause": "§2023:9.2.4", "quote": "The implementor shall specify any keys that change the position of the cursor and the associated cursor movement.", "reason": "Which keys move the cursor, if any, is the implementor's."}],
+ "pairs": [
+  {"test": "scr-show-keyed-data-moves-to-input-items-only", "test-digest": "fb556b0e3a9b246d", "shows": ["to-item", "using-item", "other-item", "within"], "how": "read", "reader": "opus-screen-7"}]}

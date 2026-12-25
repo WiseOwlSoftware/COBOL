@@ -1,0 +1,6 @@
+{"rule-digest": "79b9b747602349f2",
+ "parts": [
+  {"id": "enter-key", "text": "status 0000 after the enter key", "observable": "yes", "restricts": "no"},
+  {"id": "auto-last-character", "text": "status 0000 after data in the last character of an AUTO item with no logical next field", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_3_2-5", "test-digest": "64496ab301c4c6db", "shows": ["enter-key", "auto-last-character"], "how": "read", "reader": "opus-screen-1"}]}

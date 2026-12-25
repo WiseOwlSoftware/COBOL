@@ -1,0 +1,6 @@
+{"rule-digest": "4d48a8a87643f428",
+ "parts": [
+  {"id": "only-field", "text": "data in the last character of the only input field ends the ACCEPT successfully with normal termination", "observable": "yes", "restricts": "no"},
+  {"id": "last-of-several", "text": "the same for the last of several input fields", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_3_2-5", "test-digest": "64496ab301c4c6db", "shows": ["only-field"], "how": "read", "reader": "opus-screen-1"}]}

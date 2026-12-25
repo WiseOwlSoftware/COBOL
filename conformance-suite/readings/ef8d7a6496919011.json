@@ -1,0 +1,6 @@
+{"rule-digest": "ef8d7a6496919011",
+ "parts": [
+  {"id": "syntax", "text": "an implementation that claims the element accepts the syntax of format 6 (attribute) of the SET statement", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "an implementation that claims the element provides the functionality of format 6 (attribute) of the SET statement", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.39.4 GR11", "quote": "the settings of the specified attributes of the screen item referenced by screen-name-1 are turned on or off as specified", "reason": "the effect is on the terminal alone"}],
+ "pairs": [
+  {"test": "scr-show-word-underline", "test-digest": "fa9901d2f19a854c", "shows": ["syntax"], "how": "read", "reader": "opus-screen-8"}]}

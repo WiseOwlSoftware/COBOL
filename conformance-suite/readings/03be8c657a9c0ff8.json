@@ -1,0 +1,6 @@
+{"rule-digest": "03be8c657a9c0ff8",
+ "parts": [
+  {"id": "syntax", "text": "an implementation that claims the element accepts the syntax of the UNDERLINE clause", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "an implementation that claims the element provides the functionality of the UNDERLINE clause", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.59.3 GR2", "quote": "the characters that constitute the screen item are underlined", "reason": "the effect is on the terminal alone"}],
+ "pairs": [
+  {"test": "scr-show-word-underline", "test-digest": "fa9901d2f19a854c", "shows": ["syntax"], "how": "read", "reader": "opus-screen-8"}]}

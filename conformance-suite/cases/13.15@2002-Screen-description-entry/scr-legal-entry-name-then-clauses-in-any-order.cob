@@ -5,7 +5,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-legal-entry-name-then-clauses-in-any-order.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.15.2 SR1: "The entry-name clause, if specified, shall immediately follow level-number. If the entry-name
 *> clause is specified, only the screen-name format or filler format may be specified. If the entry-name clause is

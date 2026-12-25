@@ -5,7 +5,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-fmt-accept-screen-short-forms.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:14.8.1.1, format 3 of the ACCEPT statement, in the forms that leave something out. The first statement
 *> writes LINE and COLUMN without the optional word AT and both exception phrases without the optional word ON;

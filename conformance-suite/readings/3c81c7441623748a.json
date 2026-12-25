@@ -1,0 +1,9 @@
+{"rule-digest": "3c81c7441623748a",
+ "parts": [
+  {"id": "on-exception-ignored", "text": "a successful DISPLAY ignores its ON EXCEPTION phrase", "observable": "yes", "restricts": "no"},
+  {"id": "to-the-end", "text": "with no NOT ON EXCEPTION phrase control goes to the end of the DISPLAY", "observable": "yes", "restricts": "no"},
+  {"id": "not-on-exception", "text": "with that phrase control goes to imperative-statement-2", "observable": "yes", "restricts": "no"},
+  {"id": "explicit-transfer", "text": "an explicit transfer of control in imperative-statement-2 is followed", "observable": "yes", "restricts": "no"},
+  {"id": "completion", "text": "otherwise control goes to the end of the DISPLAY when imperative-statement-2 is complete", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_10_3-16", "test-digest": "7ac9201ea2eda4a6", "shows": ["on-exception-ignored", "to-the-end", "not-on-exception", "explicit-transfer", "completion"], "how": "read", "reader": "opus-screen-2"}]}

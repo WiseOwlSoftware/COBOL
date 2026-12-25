@@ -1,0 +1,13 @@
+{"rule-digest": "4af1c1d5f977a286",
+ "parts": [
+  {"id": "rejects-terminator", "text": "the terminator keystroke is rejected while the condition is not satisfied", "observable": "yes", "restricts": "no"},
+  {"id": "rejects-cursor-keys", "text": "other cursor-moving keystrokes that leave the item are rejected while the condition is not satisfied", "observable": "implementor", "restricts": "no", "clause": "§2023:9.2.4", "quote": "The implementor shall specify any keys that change the position of the cursor and the associated cursor movement.", "reason": "which keys move the cursor, if any, is the implementor's"},
+  {"id": "alphanumeric", "text": "an alphanumeric item with at least one non-space character satisfies the condition, an empty one does not", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric-edited", "text": "an alphanumeric-edited item with at least one non-space character satisfies the condition, an empty one does not", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "a national item with at least one non-space character satisfies the condition, an empty one does not", "observable": "yes", "restricts": "no"},
+  {"id": "national-edited", "text": "a national-edited item with at least one non-space character satisfies the condition, an empty one does not", "observable": "yes", "restricts": "no"},
+  {"id": "numeric", "text": "a numeric item with a nonzero value satisfies the condition, one with zero does not", "observable": "yes", "restricts": "no"},
+  {"id": "numeric-edited", "text": "a numeric-edited item with a nonzero value satisfies the condition, one with zero does not", "observable": "yes", "restricts": "no"},
+  {"id": "boolean", "text": "a boolean item with a nonzero value satisfies the condition, one with zero does not", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_45_2-3", "test-digest": "bb11495ea5c888ab", "shows": ["rejects-terminator", "alphanumeric"], "how": "read", "reader": "opus-screen-1"}]}

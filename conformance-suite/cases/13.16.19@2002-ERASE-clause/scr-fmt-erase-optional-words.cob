@@ -5,7 +5,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-fmt-erase-optional-words.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.19.1, the general format of the ERASE clause: in END OF LINE and END OF SCREEN the words END and OF
 *> are optional words (§2002:5.1.2: they are not underlined, so each may be left out). Four items write OF LINE

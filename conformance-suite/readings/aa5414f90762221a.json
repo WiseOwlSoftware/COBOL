@@ -1,0 +1,7 @@
+{"rule-digest": "aa5414f90762221a",
+ "parts": [
+  {"id": "six-characters", "text": "the cursor locator is six characters", "observable": "yes", "restricts": "no"},
+  {"id": "position-at-input", "text": "the value the runtime element sets gives the position of the cursor when the keyboard becomes enabled in an ACCEPT", "observable": "yes", "restricts": "no"},
+  {"id": "from-top-left", "text": "the position is relative to the top left corner of the screen", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_1_3-18", "test-digest": "e9c40591761b3d5d", "shows": ["six-characters", "position-at-input", "from-top-left"], "how": "read", "reader": "opus-screen-2"}]}

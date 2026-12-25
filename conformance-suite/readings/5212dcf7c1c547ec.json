@@ -23,6 +23,7 @@
   {"test": "GR-13_14_4-1", "test-digest": "6c68c7b10bbf9f23", "shows": ["page-counter", "line-counter"], "how": "read", "reader": "opus"},
   {"test": "SR-8_4_3_15_3-1", "test-digest": "8f1eec7997b0543d", "shows": ["counter-bare"], "how": "read", "reader": "opus"},
   {"test": "g2-qual-linage-counter-two-fds", "test-digest": "08d4a11be1a277f7", "shows": ["linage"], "how": "read", "reader": "opus"},
+  {"test": "index_name_qualified_by_its_file", "test-digest": "1e8439369ccf83f5", "shows": ["data", "index", "file"], "how": "read", "reader": "opus-screen-5"},
   {"test": "l1_fd_clauses_any_order", "test-digest": "9130b84dc42d7966", "shows": ["linage-bare"], "how": "read", "reader": "opus"},
   {"test": "names_qualified_by_a_file_name", "test-digest": "bec6899fa1591aa2", "shows": ["data", "condition", "index", "file"], "how": "read", "reader": "opus"},
   {"test": "names_qualified_by_a_report_name", "test-digest": "e23615bea21728c9", "shows": ["report", "page-counter", "line-counter"], "how": "read", "reader": "opus"},
@@ -31,4 +32,4 @@
   {"test": "pb567_condition_name_qualification", "test-digest": "1a4985950573391f", "shows": ["data", "condition", "file"], "how": "read", "reader": "opus"},
   {"test": "pb919_index_name_qualified", "test-digest": "b01268fed76bc77f", "shows": ["index"], "how": "read", "reader": "opus"},
   {"test": "qualified_record_key_name", "test-digest": "e4ab3ae3baf0b210", "shows": ["record-key"], "how": "read", "reader": "opus"},
-  {"test": "screen_name_qualified_by_a_screen_name", "test-digest": "5b9f250ee149b935", "shows": ["screen"], "how": "read", "reader": "opus"}]}
+  {"test": "screen_name_qualified_by_a_screen_name", "test-digest": "a0560c6805d56803", "shows": ["screen"], "how": "read", "reader": "opus-screen-5"}]}

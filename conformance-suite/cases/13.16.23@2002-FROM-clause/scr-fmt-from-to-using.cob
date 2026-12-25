@@ -7,7 +7,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-fmt-from-to-using.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.23.1, §2002:13.16.54.1 and §2002:13.16.59.1, the general formats of the FROM, TO and USING clauses:
 *> TO identifier-1, FROM identifier-1, FROM literal-1 and USING identifier-1. The keys XYZ fill the item with TO

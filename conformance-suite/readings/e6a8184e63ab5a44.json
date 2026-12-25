@@ -1,0 +1,5 @@
+{"rule-digest": "e6a8184e63ab5a44",
+ "parts": [
+  {"id": "rule", "text": "an implementation that claims the element accepts and executes the SECURE clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_48_2-2", "test-digest": "33dce452d0fff6e3", "shows": ["rule"], "how": "read", "reader": "opus-screen-1"}]}

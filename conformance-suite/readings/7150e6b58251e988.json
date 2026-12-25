@@ -1,0 +1,7 @@
+{"rule-digest": "7150e6b58251e988",
+ "parts": [
+  {"id": "starts-at-1", "text": "without the LINE phrase the screen record starts at line 1, and at no other", "observable": "yes", "restricts": "no"},
+  {"id": "not-carried-over", "text": "the omitted line is not taken from an earlier statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_10_3-14", "test-digest": "1d78df0f56e110cd", "shows": ["not-carried-over"], "how": "read", "reader": "opus-screen-2"},
+  {"test": "2002-GR-14_8_1_3-16", "test-digest": "47014291e80b6da3", "shows": ["starts-at-1", "not-carried-over"], "how": "read", "reader": "opus-screen-2"}]}

@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.2, A.3-46]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:14.9.11.4 GR18 b) and §2023:14.9.1.4 GR25 b) 1: "If the ACCEPT statement is specified in a statement that is
 *> in imperative-statement-1 in an exception-checking PERFORM statement and a WHEN phrase in that statement specifies

@@ -1,0 +1,21 @@
+{"rule-digest": "ef648e37f742bc0f",
+ "parts": [
+  {"id": "file-section", "text": "an unsigned integer data item of the file section is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "working-storage", "text": "an unsigned integer data item of the working-storage section is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "local-storage", "text": "an unsigned integer data item of the local-storage section is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "linkage", "text": "an unsigned integer data item of the linkage section is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "report-counter", "text": "an item that no section describes, the report counter PAGE-COUNTER, is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "communication", "text": "an item of the communication section is refused", "observable": "yes", "restricts": "yes", "open-at": ["2014", "2023"], "clause": "§2014:E.2", "quote": "have been removed from this International Standard: — Communication facility", "reason": "the section is gone from the later editions, so no program has such an item"},
+  {"id": "report-item", "text": "an item of the report section is refused", "observable": "no", "restricts": "yes", "clause": "§2002:13.7.5.1.3", "quote": "Report items shall not be accessed or referred to by any clauses in any other section of the data division", "reason": "every program that names a report item in the clause breaks this other rule too: a compiler without the rule read here still refuses it"},
+  {"id": "screen-item", "text": "an item of the screen section is refused", "observable": "no", "restricts": "yes", "clause": "§2002:8.4.2.1", "quote": "An identifier is a sequence of character-strings and separators used to reference a data item uniquely.", "reason": "a screen-name is no data item and so no identifier: a compiler without the rule read here still refuses it"},
+  {"id": "signed", "text": "a signed integer item is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "noninteger", "text": "a numeric item that is not an integer is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "nonnumeric", "text": "an item that is not numeric is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_21_2-1", "test-digest": "c01f5397205165f4", "shows": ["working-storage"], "how": "read", "reader": "opus-screen-4"},
+  {"test": "2002-SR-13_16_4_2-1", "test-digest": "87172719780d59fe", "shows": ["working-storage"], "how": "read", "reader": "opus-screen-4"},
+  {"test": "scr-legal-color-item-of-each-section", "test-digest": "882df25a27e48b48", "shows": ["file-section", "working-storage", "local-storage", "linkage"], "how": "read", "reader": "opus-screen-4", "places": 2},
+  {"test": "scr-sr-background-color-identifier-is-a-report-counter", "test-digest": "f4f371b5d74eae87", "shows": ["report-counter"], "how": "read", "reader": "opus-screen-4"},
+  {"test": "scr-sr-background-color-identifier-is-a-report-counter-control", "test-digest": "6369a07be87361f4", "shows": ["working-storage"], "how": "read", "reader": "opus-screen-4"},
+  {"test": "scr-sr-foreground-color-identifier-is-a-report-counter", "test-digest": "cb91dcd4afcfcacc", "shows": ["report-counter"], "how": "read", "reader": "opus-screen-4"},
+  {"test": "scr-sr-foreground-color-identifier-is-a-report-counter-control", "test-digest": "edc41dc5edfa1cc3", "shows": ["working-storage"], "how": "read", "reader": "opus-screen-4"}]}

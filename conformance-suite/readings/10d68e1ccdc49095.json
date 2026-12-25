@@ -1,0 +1,6 @@
+{"rule-digest": "10d68e1ccdc49095",
+ "parts": [
+  {"id": "syntax", "text": "an implementation that claims the element accepts the syntax of the LOWLIGHT clause", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "an implementation that claims the element provides the functionality of the LOWLIGHT clause", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.36.3 GR2", "quote": "the characters that constitute the screen item will be displayed in the foreground color at the lowest intensity", "reason": "the effect is on the terminal alone"}],
+ "pairs": [
+  {"test": "scr-show-word-lowlight", "test-digest": "cc4597b88b07e9dd", "shows": ["syntax"], "how": "read", "reader": "opus-screen-8"}]}

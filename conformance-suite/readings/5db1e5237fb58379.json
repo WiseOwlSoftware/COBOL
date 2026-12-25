@@ -1,0 +1,7 @@
+{"rule-digest": "5db1e5237fb58379",
+ "parts": [
+  {"id": "before-not-on", "text": "the item of the CURSOR clause is updated before a statement of NOT ON EXCEPTION is executed", "observable": "yes", "restricts": "no"},
+  {"id": "before-on", "text": "it is updated before a statement of ON EXCEPTION is executed", "observable": "yes", "restricts": "no"},
+  {"id": "position", "text": "it gives line and column of the cursor when the ACCEPT terminates", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_1_3-23", "test-digest": "014afcc60515104d", "shows": ["before-not-on", "position"], "how": "read", "reader": "opus-screen-2"}]}

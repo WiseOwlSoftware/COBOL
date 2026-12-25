@@ -1,0 +1,8 @@
+{"rule-digest": "2f8ef8beaab3a4b8",
+ "parts": [
+  {"id": "no-cursor-clause", "text": "a) without the CURSOR clause the cursor starts at the start of the first input field", "observable": "yes", "restricts": "no"},
+  {"id": "locator", "text": "b) with the clause it starts at the position the cursor locator holds", "observable": "yes", "restricts": "no"},
+  {"id": "locator-outside", "text": "b) a locator outside every input field: as if the clause had not been specified", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_1_3-18", "test-digest": "e9c40591761b3d5d", "shows": ["locator", "locator-outside"], "how": "read", "reader": "opus-screen-2"},
+  {"test": "scr-fmt-cursor-without-is", "test-digest": "3361199ad7d435a3", "shows": ["locator"], "how": "read", "reader": "opus-screen-2"}]}

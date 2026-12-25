@@ -6,7 +6,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-legal-line-column-item-of-each-section.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.33.2 SR12 and §2002:13.16.14.2 SR12, of the LINE and the COLUMN clause: "Identifier-1 shall be
 *> described in the file, working-storage, local-storage, or linkage section as an elementary unsigned integer data

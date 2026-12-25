@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: GLOBAL screen items is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2002:8.4.5.1.1 p1", "defects": ["PB9076"]}

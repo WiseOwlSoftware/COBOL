@@ -1,0 +1,9 @@
+{"rule-digest": "851154619d717083",
+ "parts": [
+  {"id": "name", "text": "EC-SCREEN-FIELD-OVERLAP is an exception-name", "observable": "yes", "restricts": "no"},
+  {"id": "level", "text": "it is a level-3 name below EC-SCREEN", "observable": "yes", "restricts": "no"},
+  {"id": "when", "text": "it exists when screen fields overlap", "observable": "yes", "restricts": "no"},
+  {"id": "nonfatal", "text": "it is nonfatal", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_5-T14_93", "test-digest": "1dc6a196ecc2519c", "shows": ["name"], "how": "read", "reader": "opus-screen-1"},
+  {"test": "scr-show-accept-input-items-overlap", "test-digest": "f3bbcf03570ed72f", "shows": ["name", "level", "when", "nonfatal"], "how": "read", "reader": "opus-screen-1"}]}

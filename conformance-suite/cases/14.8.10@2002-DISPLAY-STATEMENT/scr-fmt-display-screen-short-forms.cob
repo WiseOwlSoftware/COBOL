@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2, A.3-46]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:14.8.10.1, format 2 of the DISPLAY statement, in the forms that leave something out. The first statement
 *> writes LINE and COLUMN without the optional word AT and both exception phrases without the optional word ON;

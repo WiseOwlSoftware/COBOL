@@ -1,0 +1,8 @@
+{"rule-digest": "4d56ae5f5c74d82f",
+ "parts": [
+  {"id": "two", "text": "a table of two dimensions is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "three", "text": "a table of three dimensions is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_36_2-11", "test-digest": "d529585513889ec7", "shows": ["two"], "how": "read", "reader": "opus-screen-4"},
+  {"test": "scr-sr-occurs-three-dimensions", "test-digest": "1e76e5176c6b8e6a", "shows": ["three"], "how": "read", "reader": "opus-screen-4"},
+  {"test": "scr-sr-occurs-three-dimensions-control", "test-digest": "b1fd6a44888b42b1", "shows": ["two"], "how": "read", "reader": "opus-screen-4"}]}

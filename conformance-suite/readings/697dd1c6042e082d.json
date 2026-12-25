@@ -1,0 +1,10 @@
+{"rule-digest": "697dd1c6042e082d",
+ "parts": [
+  {"id": "level-1", "text": "an elementary screen item may have the level-number 1", "observable": "yes", "restricts": "no"},
+  {"id": "level-49", "text": "an elementary screen item may have the level-number 49", "observable": "yes", "restricts": "no"},
+  {"id": "below-1", "text": "a level-number less than 1 is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "above-49", "text": "a level-number greater than 49 is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-13_15_2-5", "test-digest": "a0e6f80aa2fc8510", "shows": ["level-49"], "how": "read", "reader": "opus-screen-3"},
+  {"test": "scr-sr-elementary-item-at-level-50", "test-digest": "a7d8c7e0a19e2f37", "shows": ["above-49"], "how": "read", "reader": "opus-screen-3"},
+  {"test": "scr-sr-elementary-item-at-level-50-control", "test-digest": "266c33c6b31f0ce9", "shows": ["level-49"], "how": "read", "reader": "opus-screen-3"}]}

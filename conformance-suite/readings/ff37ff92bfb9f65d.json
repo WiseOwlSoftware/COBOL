@@ -1,0 +1,21 @@
+{"rule-digest": "ff37ff92bfb9f65d",
+ "parts": [
+  {"id": "phrase", "text": "the ON EXCEPTION phrase, when specified, is executed after an unsuccessful DISPLAY", "observable": "yes", "restricts": "no"},
+  {"id": "phrase-transfer", "text": "a statement of that phrase that transfers control does so by its own rules", "observable": "yes", "restricts": "no"},
+  {"id": "phrase-end", "text": "after the phrase control goes to the end of the DISPLAY statement", "observable": "yes", "restricts": "no"},
+  {"id": "phrase-not", "text": "the NOT ON EXCEPTION phrase is ignored when the ON EXCEPTION phrase is executed", "observable": "yes", "restricts": "no"},
+  {"id": "phrase-before-declarative", "text": "with an ON EXCEPTION phrase an applicable declarative is not executed", "observable": "yes", "restricts": "no"},
+  {"id": "phrase-before-when", "text": "with an ON EXCEPTION phrase the WHEN phrase of a PERFORM around the DISPLAY is not executed", "observable": "yes", "restricts": "no"},
+  {"id": "when", "text": "without the phrase, the WHEN phrase of the PERFORM around the DISPLAY is executed", "observable": "yes", "restricts": "no"},
+  {"id": "when-end", "text": "after the WHEN phrase control goes to the end of the DISPLAY statement", "observable": "yes", "restricts": "no"},
+  {"id": "when-not", "text": "the NOT ON EXCEPTION phrase is ignored when the WHEN phrase is executed", "observable": "yes", "restricts": "no"},
+  {"id": "when-before-declarative", "text": "an applicable declarative is not executed when a WHEN phrase applies", "observable": "yes", "restricts": "no"},
+  {"id": "declarative", "text": "without the phrase, an applicable declarative is executed", "observable": "yes", "restricts": "no"},
+  {"id": "declarative-end", "text": "after the declarative control goes to the end of the DISPLAY statement", "observable": "yes", "restricts": "no"},
+  {"id": "declarative-not", "text": "the NOT ON EXCEPTION phrase is ignored when the declarative is executed", "observable": "yes", "restricts": "no"},
+  {"id": "none-end", "text": "without the phrase and there is no applicable exception processing procedure, control goes to the end of the DISPLAY statement", "observable": "yes", "restricts": "no"},
+  {"id": "none-not", "text": "the NOT ON EXCEPTION phrase is ignored in that case", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "scr-show-screen-condition-declarative", "test-digest": "a07990732e303bb5", "shows": ["phrase", "phrase-end", "phrase-before-declarative", "declarative", "declarative-end", "declarative-not", "none-end", "none-not"], "how": "read", "reader": "opus-screen-7"},
+  {"test": "scr-show-screen-condition-perform-when", "test-digest": "a3a76452b497d435", "shows": ["when", "when-end"], "how": "read", "reader": "opus-screen-7"},
+  {"test": "scr-show-screen-condition-phrase-before-when", "test-digest": "10023bb482555780", "shows": ["phrase", "phrase-end", "phrase-before-when"], "how": "read", "reader": "opus-screen-7"}]}

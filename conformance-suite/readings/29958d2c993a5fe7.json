@@ -1,0 +1,16 @@
+{"rule-digest": "29958d2c993a5fe7",
+ "parts": [
+  {"id": "program", "text": "a program definition may have a screen section", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "a function definition may have a screen section", "observable": "yes", "restricts": "no"},
+  {"id": "factory", "text": "a factory definition may have a screen section", "observable": "yes", "restricts": "no"},
+  {"id": "instance", "text": "an instance definition may have a screen section", "observable": "yes", "restricts": "no"},
+  {"id": "method", "text": "a screen section in a method definition is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "interface", "text": "a screen section within an interface definition is refused", "observable": "no", "restricts": "yes", "clause": "§2023:10.6.2 SR4", "quote": "The data division may contain only a linkage section.", "reason": "An interface definition has a data division only in its method prototypes, where this rule refuses every section but the linkage section, so no program shows the part alone."}],
+ "pairs": [
+  {"test": "2002-SR-13_8_2-1", "test-digest": "bb1ed804ba4c9768", "shows": ["program"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "scr-show-screen-section-in-a-class", "test-digest": "dddfce6f11d5ef65", "shows": ["factory", "instance"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "scr-show-screen-section-in-a-function", "test-digest": "ef07d07d7c408bcd", "shows": ["function"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "scr-sr-screen-section-in-a-method", "test-digest": "b302498ed0e915ec", "shows": ["method"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "scr-sr-screen-section-in-a-method-control", "test-digest": "3c5e8775569bbfcd", "shows": ["instance"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "scr-sr-screen-section-in-an-interface", "test-digest": "c2facf7cad3d1ddf", "shows": [], "how": "read", "reader": "opus-screen-5"},
+  {"test": "scr-sr-screen-section-in-an-interface-control", "test-digest": "0243e3701b722060", "shows": [], "how": "read", "reader": "opus-screen-5"}]}

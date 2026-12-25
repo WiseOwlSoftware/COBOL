@@ -1,0 +1,8 @@
+{"rule-digest": "bc6dabb420f38278",
+ "parts": [
+  {"id": "constant", "text": "the section with a constant-entry", "observable": "yes", "restricts": "no"},
+  {"id": "screen", "text": "the section with a screen-description-entry", "observable": "yes", "restricts": "no"},
+  {"id": "repeated", "text": "several entries of both kinds, in any order", "observable": "yes", "restricts": "no"},
+  {"id": "empty", "text": "the section header with no entry", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "scr-fmt-screen-section", "test-digest": "2c6c6b03222a94a0", "shows": ["constant", "screen", "repeated", "empty"], "how": "read", "reader": "opus-screen-6"}]}

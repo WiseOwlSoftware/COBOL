@@ -5,7 +5,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-legal-from-item-of-each-section.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.23.2 SR1: "Identifier-1 shall be defined in the file, working-storage, local-storage, or linkage
 *> section." The legal side: the program SLGFRS has four screen items with a FROM clause, and the four operands are

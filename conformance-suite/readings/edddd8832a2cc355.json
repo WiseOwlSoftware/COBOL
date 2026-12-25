@@ -3,4 +3,6 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13r-source-variable-length-group-flagged", "test-digest": "9ba31833311b5848", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "scr-sr-from-a-variable-length-group", "test-digest": "74993cc43b3770fe", "shows": ["rule"], "how": "read", "reader": "opus-screen-8"},
+  {"test": "scr-sr-from-a-variable-length-group-control", "test-digest": "9bb31b600a85bdad", "shows": [], "how": "read", "reader": "opus-screen-8"},
   {"test": "source-second-operand-a-variable-length-group", "test-digest": "91df72c7656a07c6", "shows": ["rule"], "how": "read", "reader": "opus"}]}

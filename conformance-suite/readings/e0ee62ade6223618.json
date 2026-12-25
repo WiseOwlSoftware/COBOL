@@ -1,0 +1,8 @@
+{"rule-digest": "e0ee62ade6223618",
+ "parts": [
+  {"id": "sign", "text": "a SIGN clause of the item prevails over the one of its group", "observable": "yes", "restricts": "no"},
+  {"id": "line-column", "text": "a LINE or COLUMN clause of the item prevails over the one of its group", "observable": "yes", "restricts": "no"},
+  {"id": "attributes", "text": "a color clause of the item prevails over the one of its group", "observable": "implementor", "restricts": "no", "clause": "§2023:9.2.7", "quote": "the actual color depends on the terminal capabilities", "reason": "seen on the terminal alone; no program reads it back"},
+  {"id": "occurs-excepted", "text": "an OCCURS clause at more than one level takes effect at each level", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_15_3-1", "test-digest": "8f59fd7cbb0f214b", "shows": ["sign"], "how": "read", "reader": "opus-screen-1"}]}

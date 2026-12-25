@@ -1,0 +1,7 @@
+{"rule-digest": "5b4d981ef15fb322",
+ "parts": [
+  {"id": "terminator-key", "text": "after a successful ACCEPT ended by the terminator key the cursor locator gives the position of the visible cursor when the key was pressed", "observable": "yes", "restricts": "no"},
+  {"id": "function-key", "text": "the same after a function key", "observable": "implementor", "restricts": "no", "clause": "§2023:9.2.2", "quote": "The implementor shall specify the method, if one exists, for enabling and disabling function keys and context-dependent function keys.", "reason": "which key is a function key, if any, is the implementor's"},
+  {"id": "unsuccessful", "text": "after an unsuccessful ACCEPT the value of the cursor locator is undefined", "observable": "no", "restricts": "no", "clause": "§2023:9.2.5", "quote": "the value of the cursor locator is undefined", "reason": "an undefined value: no result is required"}],
+ "pairs": [
+  {"test": "2002-GR-12_2_6_3-15", "test-digest": "cfadbb13fe71699a", "shows": ["terminator-key"], "how": "read", "reader": "opus-screen-1"}]}

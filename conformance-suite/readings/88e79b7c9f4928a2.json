@@ -1,0 +1,11 @@
+{"rule-digest": "88e79b7c9f4928a2",
+ "parts": [
+  {"id": "same-category", "text": "an item of the category of the screen item is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "other-category", "text": "an item of another category that MOVE allows to receive from the screen item is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "edited-to-numeric", "text": "an alphanumeric-edited screen item with a numeric item is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "noninteger", "text": "a numeric noninteger screen item with an alphanumeric item is refused: the sending operand has the PICTURE of the entry", "observable": "yes", "restricts": "yes"},
+  {"id": "other-pairs", "text": "the other pairs that MOVE does not allow (alphabetic to numeric, national to alphanumeric, numeric to alphabetic) are refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_59_2-1", "test-digest": "4cd0e156c8937ae9", "shows": ["other-category"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "scr-sr-using-a-category-move-does-not-receive", "test-digest": "4cb86358412bfa06", "shows": ["edited-to-numeric"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "scr-sr-using-a-category-move-does-not-receive-control", "test-digest": "c7234a4e3f0c933f", "shows": ["other-category"], "how": "read", "reader": "opus-screen-5"}]}

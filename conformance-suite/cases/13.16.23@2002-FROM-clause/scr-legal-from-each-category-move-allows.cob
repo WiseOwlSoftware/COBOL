@@ -5,7 +5,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-legal-from-each-category-move-allows.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.23.2 SR2: "The category of identifier-1 and literal-1 shall be a permissible category as a sending
 *> operand in a MOVE statement where the receiving operand has the same PICTURE clause as the subject of the entry."

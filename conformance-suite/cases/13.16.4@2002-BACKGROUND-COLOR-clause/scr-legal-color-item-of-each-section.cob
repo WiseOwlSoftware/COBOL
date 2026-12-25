@@ -6,7 +6,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-legal-color-item-of-each-section.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.4.2 SR1 and §2002:13.16.21.2 SR1, of the BACKGROUND-COLOR and the FOREGROUND-COLOR clause:
 *> "Identifier-1 shall be described in the file, working-storage, local-storage, or linkage section as an unsigned

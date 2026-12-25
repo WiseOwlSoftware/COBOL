@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: scr-dump-o-initial-attributes-as-described
-*> rules: [GR-8.6.4-p2, 2014-GR-8.6.3-p2, 2002-GR-8.6.3-p2]
+*> rules: [GR-8.6.4-p2, 2014-GR-8.6.3-p2, 2002-GR-8.6.3-p2, GR-13.9.4-1]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> output-file: {name: SCREEN.DMP, expected: scr-dump-o-initial-attributes-as-described.screen}

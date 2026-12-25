@@ -1,0 +1,6 @@
+{"rule-digest": "e6a73901fe1965db",
+ "parts": [
+  {"id": "column", "text": "a column number counts alphanumeric character positions", "observable": "yes", "restricts": "no"},
+  {"id": "line", "text": "a line number counts lines of alphanumeric character positions", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_10_3-11", "test-digest": "2064dd844eab5214", "shows": ["column", "line"], "how": "read", "reader": "opus-screen-2"}]}

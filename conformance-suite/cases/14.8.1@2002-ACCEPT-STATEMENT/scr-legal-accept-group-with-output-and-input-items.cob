@@ -5,7 +5,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-legal-accept-group-with-output-and-input-items.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:14.8.1.2 SR4: "Screen-name-1 may reference a group item containing screen items with FROM or VALUE clauses
 *> only if the group also contains screen items with TO or USING clauses." The legal side: four ACCEPT statements

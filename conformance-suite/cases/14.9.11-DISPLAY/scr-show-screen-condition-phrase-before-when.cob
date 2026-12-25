@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.4.2, A.3-46]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:14.9.11.4 GR18 a): "If the ON EXCEPTION phrase is specified in the DISPLAY statement, control is transferred
 *> to imperative-statement-1." Case b), the WHEN phrase of a PERFORM statement around the DISPLAY, begins "If the ON

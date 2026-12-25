@@ -1,0 +1,11 @@
+{"rule-digest": "19152573db97ebf9",
+ "parts": [
+  {"id": "display-moves", "text": "a DISPLAY moves every element of the data table to the screen table", "observable": "yes", "restricts": "no"},
+  {"id": "display-corresponds", "text": "each element goes to the corresponding occurrence on the screen in a DISPLAY", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.11.4 GR13", "quote": "each elementary screen item is displayed on the terminal display", "reason": "seen on the terminal alone; no program reads it back"},
+  {"id": "accept-from", "text": "the elements of a FROM table are the initial values of the corresponding occurrences in an ACCEPT", "observable": "yes", "restricts": "no"},
+  {"id": "accept-to", "text": "each occurrence is moved to the corresponding element of the TO table by an ACCEPT", "observable": "yes", "restricts": "no"},
+  {"id": "accept-using", "text": "a USING table is moved to the occurrences and back, element by element, by an ACCEPT", "observable": "yes", "restricts": "no"},
+  {"id": "subordinate", "text": "the rule holds when OCCURS is on the group and the clause on its subordinate", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_36_3-5", "test-digest": "9520c42a1ee80454", "shows": ["display-moves"], "how": "read", "reader": "opus-screen-1"},
+  {"test": "scr-show-occurs-two-dimensions-both-ways", "test-digest": "b4d6f2ff598c8a3f", "shows": ["accept-from", "accept-to", "subordinate"], "how": "read", "reader": "opus-screen-1"}]}

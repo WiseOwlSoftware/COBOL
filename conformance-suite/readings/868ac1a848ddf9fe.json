@@ -1,0 +1,7 @@
+{"rule-digest": "868ac1a848ddf9fe",
+ "parts": [
+  {"id": "entered", "text": "FULL is effective in an ACCEPT during which the cursor is in the item", "observable": "yes", "restricts": "no"},
+  {"id": "not-entered", "text": "FULL has no effect when the cursor never enters the item", "observable": "yes", "restricts": "no"},
+  {"id": "entered-and-left", "text": "FULL stays effective for an item the cursor has entered and left before the termination key", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_24_2-2", "test-digest": "9557cb4fe2d3b369", "shows": ["entered", "not-entered"], "how": "read", "reader": "opus-screen-1"}]}

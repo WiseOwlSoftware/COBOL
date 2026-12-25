@@ -1,0 +1,10 @@
+{"rule-digest": "915e4246620d2d24",
+ "parts": [
+  {"id": "end-of-line", "text": "ERASE END OF LINE", "observable": "yes", "restricts": "no"},
+  {"id": "end-of-screen", "text": "ERASE END OF SCREEN", "observable": "yes", "restricts": "no"},
+  {"id": "eol", "text": "ERASE EOL", "observable": "yes", "restricts": "no"},
+  {"id": "eos", "text": "ERASE EOS", "observable": "yes", "restricts": "no"},
+  {"id": "optional-words", "text": "the optional words left out: END alone, OF alone, and both", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "scr-fmt-erase", "test-digest": "be15800e9b8e1797", "shows": ["end-of-line", "end-of-screen", "eol", "eos"], "how": "read", "reader": "opus-screen-6"},
+  {"test": "scr-fmt-erase-optional-words", "test-digest": "92457694047f2899", "shows": ["optional-words"], "how": "read", "reader": "opus-screen-6"}]}

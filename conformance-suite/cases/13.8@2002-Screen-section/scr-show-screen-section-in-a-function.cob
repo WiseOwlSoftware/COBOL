@@ -5,7 +5,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-show-screen-section-in-a-function.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.8.2 SR1: "The screen section may be specified in a function definition or a program definition." The legal
 *> side for a function definition: the function SHWFSCR has a screen section, accepts its screen record and returns

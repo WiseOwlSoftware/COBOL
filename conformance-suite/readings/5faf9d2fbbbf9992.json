@@ -1,0 +1,9 @@
+{"rule-digest": "5faf9d2fbbbf9992",
+ "parts": [
+  {"id": "line", "text": "the LINE phrase gives the line at which the screen record starts", "observable": "yes", "restricts": "no"},
+  {"id": "column", "text": "the COLUMN phrase gives the column at which it starts", "observable": "yes", "restricts": "no"},
+  {"id": "origin", "text": "the position is relative to the first column of the topmost line, column 1 of line 1", "observable": "yes", "restricts": "no"},
+  {"id": "relative-items", "text": "each subordinate elementary item is located by its own position from the start of the record", "observable": "yes", "restricts": "no"},
+  {"id": "evaluated-once", "text": "identifier-2 and identifier-3 are evaluated once, at the start of execution", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_10_3-13", "test-digest": "7ceff6ad96e11573", "shows": ["line", "column"], "how": "read", "reader": "opus-screen-2"}]}

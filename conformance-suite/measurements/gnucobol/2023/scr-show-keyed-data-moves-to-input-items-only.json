@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 9.2@2002-Screens", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.1.4 GR13", "defects": ["PB9097"]}
