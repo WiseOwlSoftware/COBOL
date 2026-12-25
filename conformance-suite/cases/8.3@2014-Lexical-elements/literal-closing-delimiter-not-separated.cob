@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: literal-closing-delimiter-not-separated
-      *> rules: [2002-SR-8.3.2-5, 2014-SR-8.3.2-5]
+      *> rules: [2002-SR-8.3.2-5, 2014-SR-8.3.2-5, 1985-SR-IV.4.2.1-5]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> flag: {kind: syntax, at: [85, 2002, 2014]}
       *> control: literal-closing-delimiter-not-separated-control
       *>---
        IDENTIFICATION DIVISION.
@@ -11,5 +11,6 @@
        WORKING-STORAGE SECTION.
        01 N PIC X VALUE "Z".
        PROCEDURE DIVISION.
+       MAIN-PARA.
 <<         DISPLAY "AB"N.
            STOP RUN.

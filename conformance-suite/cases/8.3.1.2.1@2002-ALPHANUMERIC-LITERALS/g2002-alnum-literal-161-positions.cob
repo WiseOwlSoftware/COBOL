@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: g2002-alnum-literal-161-positions
-      *> rules: [2002-SR-8.3.1.2.1.2-1]
+      *> rules: [2002-SR-8.3.1.2.1.2-1, 1985-SR-IV.4.2.2.2.1-p1]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: [2002]}
+      *> flag: {kind: syntax, at: [85, 2002]}
       *> control: g2002-alnum-literal-161-positions-control
       *>---
       *> §2002:8.3.1.2.1.2 SR1 - the length "shall be greater than zero
@@ -16,8 +16,9 @@
        PROGRAM-ID. G2ALN05.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-           01 W PIC X(161).
+       01 W PIC X(161).
        PROCEDURE DIVISION.
+       MAIN-PARA.
 <<         MOVE "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
       -    "AAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
       -    "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"

@@ -1,9 +1,9 @@
       *>--- conformance-case
       *> id: 2014-SR-8_3_1_2_2_1-2
       *> rules: [2014-SR-8.3.1.2.2.1-2, 2002-SR-8.3.1.2.2.1-2,
-      *>    SR-8.3.3.3.2-2]
+      *>    SR-8.3.3.3.2-2, 1985-SR-IV.4.2.2.2.2-2]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: 2014-SR-8_3_1_2_2_1-2-control
       *>---
       *> §2014:8.3.1.2.2.1 SR2 (Numeric literals). A refusal: the rule
@@ -17,6 +17,7 @@
        WORKING-STORAGE SECTION.
        01 X PIC S9(5)V99.
        PROCEDURE DIVISION.
+       MAIN-PARA.
 <<         MOVE 5+ TO X
            DISPLAY "OK"
            STOP RUN.

@@ -1,9 +1,9 @@
       *>--- conformance-case
       *> id: 2002-SR-8_4_1_2_2-2
       *> rules: [2002-SR-8.4.1.2.2-2, 2014-SR-8.4.1.2.2-2,
-      *>    SR-8.4.2.3.3-2]
+      *>    SR-8.4.2.3.3-2, 1985-SR-IV.4.3.8.2.3-1]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: 2002-SR-8_4_1_2_2-2-control
       *>---
       *> §2002:8.4.1.2.2 SR2 (Subscripts). A refusal: the rule forbids
@@ -17,5 +17,6 @@
        WORKING-STORAGE SECTION.
        01 WS-ITEM PIC X(3) VALUE "ABC".
        PROCEDURE DIVISION.
+       MAIN-PARA.
 <<         DISPLAY WS-ITEM (1).
            STOP RUN.

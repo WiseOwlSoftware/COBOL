@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: 2002-SR-8_4_1_1_2-4
-      *> rules: [2002-SR-8.4.1.1.2-4]
+      *> rules: [2002-SR-8.4.1.1.2-4, 1985-SR-IV.4.3.8.1-L2.4]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: [2002]}
+      *> flag: {kind: syntax, at: [85, 2002]}
       *> control: 2002-SR-8_4_1_1_2-4-control
       *>---
       *> §2002:8.4.1.1.2 SR4 (Qualification). A refusal: the rule
@@ -18,5 +18,6 @@
           05 GRP-B.
              10 FLD PIC X VALUE "X".
        PROCEDURE DIVISION.
+       MAIN-PARA.
 <<         DISPLAY FLD OF GRP-A OF GRP-B.
            STOP RUN.
