@@ -14,6 +14,10 @@
       *> table, and no exception condition exists. Fails if the test is
       *> for a positive integer: the capacity stays 4 after TO 0, and
       *> EXCEPTION-STATUS names the condition.
+      *> §2023:14.9.39.3 SR30 (§2014:14.9.35.2 SR30): "Integer-1 shall
+      *> be nonnegative". The last three SET statements write the
+      *> literal 0, which is integer-1. Fails if a literal shall be
+      *> positive: the program is refused.
        >>TURN EC-BOUND-SUBSCRIPT CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SETCAPZ.
@@ -37,6 +41,14 @@
            SET CAP DOWN BY N
            PERFORM SHOW-CAP
            SET CAP TO N
+           PERFORM SHOW-CAP
+           DISPLAY "LITERAL"
+           SET CAP TO 4
+           SET CAP UP BY 0
+           PERFORM SHOW-CAP
+           SET CAP DOWN BY 0
+           PERFORM SHOW-CAP
+           SET CAP TO 0
            PERFORM SHOW-CAP
            DISPLAY "[" FUNCTION EXCEPTION-STATUS "]"
            STOP RUN.

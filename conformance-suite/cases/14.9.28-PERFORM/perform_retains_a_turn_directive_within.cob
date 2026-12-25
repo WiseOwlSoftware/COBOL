@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: perform_retains_a_turn_directive_within
-      *> rules: [GR-14.9.28.4-22]
+      *> rules: [GR-14.9.28.4-22, GR-14.9.28.4-14]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---
@@ -12,7 +12,9 @@
       *> Checking for EC-USER-C is turned on within the PERFORM
       *> statement, and its USE procedure runs after END-PERFORM.
       *> EC-USER-A was enabled by the WHEN phrase only: its USE
-      *> procedure does not run.
+      *> procedure does not run. §2023:14.9.28.4 GR14: before END
+      *> PERFORM stands "an implicit TURN directive with OFF specified
+      *> for any exception conditions that were implicitly turned on".
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PRFTRNKP.
        PROCEDURE DIVISION.

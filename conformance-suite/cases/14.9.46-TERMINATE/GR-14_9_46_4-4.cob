@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: GR-14_9_46_4-4
-      *> rules: [GR-14.9.46.4-4]
+      *> rules: [GR-14.9.46.4-4, SR-14.9.46.3-3]
       *> accept: {from: 2023}
       *> requires: [A.4.11]
       *> source-format: fixed
@@ -10,6 +10,9 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> SR3 bars a TERMINATE of more than one report-name in "an
+      *> exception checking PERFORM statement" only; TERMINATE R2 R1
+      *> stands in none. Fails if every such TERMINATE is refused.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TERMORD.
        ENVIRONMENT DIVISION.

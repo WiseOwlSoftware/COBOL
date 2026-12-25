@@ -7,8 +7,9 @@
       *> source-format: fixed
       *>---
       *> ISO 14.9.49.3 SR2: "File-name-1 or file-name-2 shall not be a
-      *> sort or a merge file." The marked line breaks it: file-name-2
-      *> is a sort file.
+      *> sort or a merge file." The marked line breaks it: the second
+      *> file-name-2 of EC-I-O is a sort file, a later one of the list.
+      *> Fails if only the first is checked.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1USE2B.
        ENVIRONMENT DIVISION.
@@ -36,7 +37,7 @@
        E1 SECTION. USE AFTER STANDARD ERROR PROCEDURE ON F2.
        E1P.
            CONTINUE.
-<<     E2 SECTION. USE AFTER EXCEPTION CONDITION EC-I-O FILE SW.
+<<     E2 SECTION. USE AFTER EXCEPTION CONDITION EC-I-O FILE F3 FILE SW.
        E2P.
            CONTINUE.
        END DECLARATIVES.
