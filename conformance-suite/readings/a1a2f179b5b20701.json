@@ -1,12 +1,15 @@
 {"rule-digest": "a1a2f179b5b20701",
  "parts": [
-  {"id": "value", "text": "a numeric value satisfies the comparison when it is equal to the subject", "observable": "yes", "restricts": "no"},
-  {"id": "range", "text": "a nonnumeric value, or one of a range of values, equal to the subject satisfies it", "observable": "yes", "restricts": "no"},
+  {"id": "numeric-value", "text": "a numeric value equal to the subject satisfies the comparison", "observable": "yes", "restricts": "no"},
+  {"id": "nonnumeric-value", "text": "a nonnumeric value equal to the subject satisfies it", "observable": "yes", "restricts": "no"},
+  {"id": "numeric-range", "text": "one of a range of numeric values equal to the subject satisfies it", "observable": "yes", "restricts": "no"},
+  {"id": "nonnumeric-range", "text": "one of a range of nonnumeric values equal to the subject satisfies it", "observable": "yes", "restricts": "no"},
   {"id": "truth", "text": "truth values satisfy it when they are identical", "observable": "yes", "restricts": "no"},
   {"id": "any", "text": "ANY always satisfies it", "observable": "yes", "restricts": "no"},
   {"id": "every", "text": "a WHEN phrase is selected only when every object of its set is satisfied", "observable": "yes", "restricts": "no"},
   {"id": "order", "text": "the sets are tried in the order of the source until one is selected", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-FMT-VI_6_13_2", "test-digest": "01679e0165dd3693", "shows": ["value", "range", "truth", "any", "every", "order"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-VI_6_13_4-2", "test-digest": "b3e4066f9634087c", "shows": ["value", "any", "every", "order"], "how": "read", "reader": "opus"},
-  {"test": "r85-evaluate-consecutive-when-phrases", "test-digest": "040c30a90be161fe", "shows": ["value", "range"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-FMT-VI_6_13_2", "test-digest": "01679e0165dd3693", "shows": ["numeric-value", "numeric-range", "nonnumeric-range", "truth", "any", "every", "order"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_13_4-2", "test-digest": "b3e4066f9634087c", "shows": ["numeric-value", "any", "every", "order"], "how": "read", "reader": "opus"},
+  {"test": "pb9161_numeric_edited_content_copied_85", "test-digest": "35a6e67486e827f5", "shows": ["nonnumeric-value"], "how": "read", "reader": "opus"},
+  {"test": "r85-evaluate-consecutive-when-phrases", "test-digest": "040c30a90be161fe", "shows": ["numeric-value", "numeric-range"], "how": "read", "reader": "opus"}]}

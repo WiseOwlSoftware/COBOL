@@ -1,5 +1,7 @@
 {"rule-digest": "0bb8f658a1c93173",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "qualified", "text": "data-name-2 is not qualified", "observable": "yes", "restricts": "yes"},
+  {"id": "bare", "text": "the name is written without a qualifier although it is not unique", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "redefines-qualified-data-name", "test-digest": "c5ebe69ab3c4e198", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1281_redefines_data_name_2_bare", "test-digest": "c2f11052047d39ec", "shows": ["bare"], "how": "read", "reader": "opus"},
+  {"test": "redefines-qualified-data-name", "test-digest": "c5ebe69ab3c4e198", "shows": ["qualified"], "how": "read", "reader": "opus"}]}

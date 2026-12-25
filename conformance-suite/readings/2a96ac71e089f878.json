@@ -2,8 +2,15 @@
  "parts": [
   {"id": "binary", "text": "a USAGE clause specifying BINARY", "observable": "yes", "restricts": "yes"},
   {"id": "computational", "text": "a USAGE clause specifying COMPUTATIONAL", "observable": "yes", "restricts": "yes"},
-  {"id": "packed-decimal", "text": "a USAGE clause specifying PACKED-DECIMAL", "observable": "yes", "restricts": "yes"}],
+  {"id": "packed-decimal", "text": "a USAGE clause specifying PACKED-DECIMAL", "observable": "yes", "restricts": "yes"},
+  {"id": "in-group", "text": "an item subordinate to a group so described has a PICTURE that is not numeric", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric", "text": "an item whose PICTURE has only 9, S, V and P is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_58_2-3", "test-digest": "1fa63b5e3adc7324", "shows": ["binary"], "how": "read", "reader": "opus"},
+  {"test": "pb7029-usage-numeric-pictures-index-items-85", "test-digest": "5bc68948efa1759f", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "r85-usage-computational-group-of-alphanumeric", "test-digest": "41f3779a0ed912a1", "shows": ["in-group"], "how": "read", "reader": "opus"},
+  {"test": "r85-usage-computational-group-of-alphanumeric-control", "test-digest": "72ec7c986fba43a1", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "usage-computational-alphanumeric-picture", "test-digest": "e667f8ea1c3b37bc", "shows": ["computational"], "how": "read", "reader": "opus"},
-  {"test": "usage-packed-decimal-alphanumeric-picture", "test-digest": "e384561f72b12197", "shows": ["packed-decimal"], "how": "read", "reader": "opus"}]}
+  {"test": "usage-packed-decimal-alphanumeric-picture", "test-digest": "e384561f72b12197", "shows": ["packed-decimal"], "how": "read", "reader": "opus"},
+  {"test": "usage_computational_numeric_picture", "test-digest": "00ec68b9f9cc97e7", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "usage_packed_decimal_numeric_picture", "test-digest": "b8fad95c4feae054", "shows": ["numeric"], "how": "read", "reader": "opus"}]}

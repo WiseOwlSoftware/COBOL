@@ -13,7 +13,6 @@
   {"test": "pb5602-indexed-keys-subscripted-2002", "test-digest": "b945389cad88e96d", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "pb5602-record-key-source-subscripted-2002", "test-digest": "374cfa315c553110", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "pb5871-keys-status-alphabetic-2002", "test-digest": "fd1fefcf3541d092", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb6123-keys-status-alphabetic-abnormal-2002", "test-digest": "64d7c7e76390a173", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb699-record-key-outside-record", "test-digest": "30815332e32d8226", "shows": ["outside-1"], "how": "read", "reader": "opus"},
   {"test": "pb699-record-key-outside-record-control", "test-digest": "6875496e460380fd", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "pb743-record-key-mixed-categories", "test-digest": "43f3b62e818205ea", "shows": ["same-category"], "how": "read", "reader": "opus"},

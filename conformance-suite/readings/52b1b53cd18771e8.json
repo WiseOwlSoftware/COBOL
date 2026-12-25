@@ -5,7 +5,7 @@
   {"id": "ref-alnum", "text": "argument-1 alphabetic or alphanumeric: an argument-2 of another class is refused", "observable": "yes", "restricts": "yes"},
   {"id": "ref-nat", "text": "argument-1 national: an argument-2 that is not national is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "argument_classes_of_character_functions", "test-digest": "ba759b48de141853", "shows": ["alnum", "nat"], "how": "read", "reader": "opus"},
+  {"test": "argument_classes_of_character_functions", "test-digest": "c56719ff5580a9f5", "shows": ["alnum", "nat"], "how": "read", "reader": "opus"},
   {"test": "argument_types_of_2023_functions_control", "test-digest": "0c5d8e267b6aed58", "shows": ["alnum"], "how": "read", "reader": "opus"},
   {"test": "find-string-in-a-national-item-of-an-alphanumeric-literal", "test-digest": "240d9e5612f1f079", "shows": ["ref-nat"], "how": "read", "reader": "opus"},
   {"test": "find-string-of-another-class", "test-digest": "a29eff0ec1178f25", "shows": ["ref-alnum"], "how": "read", "reader": "opus"}]}

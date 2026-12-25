@@ -7,5 +7,4 @@
   {"id": "zero", "text": "b) every position Z, value zero: spaces", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-13_18_40_5-15", "test-digest": "ac835323f68ed3f3", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "locale_picture_symbols_and_their_order", "test-digest": "b1206ca43653b325", "shows": ["stop-digit", "stop-position", "stop-point", "nonzero", "zero"], "how": "read", "reader": "opus"},
-  {"test": "suite23_locale_picture_every_pair", "test-digest": "49dfe9017b056629", "shows": ["stop-digit", "nonzero"], "how": "read", "reader": "opus"}]}
+  {"test": "locale_picture_symbols_and_their_order", "test-digest": "b1206ca43653b325", "shows": ["stop-digit", "stop-position", "stop-point", "nonzero", "zero"], "how": "read", "reader": "opus"}]}

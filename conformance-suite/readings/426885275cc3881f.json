@@ -3,8 +3,14 @@
   {"id": "literal-5", "text": "The size of literal-5", "observable": "yes", "restricts": "yes"},
   {"id": "identifier-7", "text": "the data item referenced by identifier-7", "observable": "yes", "restricts": "yes"},
   {"id": "literal-4", "text": "the size of literal-4", "observable": "yes", "restricts": "yes"},
-  {"id": "identifier-6", "text": "the data item referenced by identifier-6", "observable": "yes", "restricts": "yes"}],
+  {"id": "identifier-6", "text": "the data item referenced by identifier-6", "observable": "yes", "restricts": "yes"},
+  {"id": "figurative", "text": "When a figurative constant is used as literal-5, its size is equal to the size of literal-4 or of the data item referenced by identifier-6", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "inspect-converting-shorter-item", "test-digest": "a2d0fc42fc39ea9b", "shows": ["literal-5", "identifier-6"], "how": "read", "reader": "opus"},
+  {"test": "inspect-converting-shorter-item-control", "test-digest": "afbb61b3bb273a14", "shows": [], "how": "read", "reader": "opus"},
   {"test": "inspect-converting-to-shorter-item", "test-digest": "021b2eb6deff7a0a", "shows": ["identifier-7", "literal-4"], "how": "read", "reader": "opus"},
-  {"test": "r02-inspect-converting-literal-sizes", "test-digest": "8b8fc9cca84848d1", "shows": ["literal-5", "literal-4"], "how": "read", "reader": "opus"}]}
+  {"test": "inspect-converting-to-shorter-item-control", "test-digest": "f7fdb178ce5cc1b9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb3233_inspect_figurative_pattern_size", "test-digest": "be1f56b35e9f3f94", "shows": ["figurative"], "how": "read", "reader": "opus"},
+  {"test": "pb5425_static_sizes_accepted_85", "test-digest": "99206932081e8d14", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r02-inspect-converting-literal-sizes", "test-digest": "8b8fc9cca84848d1", "shows": ["literal-5", "literal-4"], "how": "read", "reader": "opus"},
+  {"test": "r02-inspect-converting-literal-sizes-control", "test-digest": "57a7f2516a33db0a", "shows": [], "how": "read", "reader": "opus"}]}

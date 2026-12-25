@@ -7,5 +7,4 @@
  "pairs": [
   {"test": "e85-start-no-key-after-alternate", "test-digest": "dff6f999c423e208", "shows": ["a", "b", "later"], "how": "read", "reader": "sonnet"},
   {"test": "e85-start-on-part-of-alternate-key", "test-digest": "4f362fcb9e50079c", "shows": ["c", "later"], "how": "read", "reader": "sonnet"},
-  {"test": "pb358_start_no_key_phrase", "test-digest": "95e76ccbe7e9ba27", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "5ea3910b1c2b36b9", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb358_start_no_key_phrase", "test-digest": "95e76ccbe7e9ba27", "shows": [], "how": "read", "reader": "opus"}]}

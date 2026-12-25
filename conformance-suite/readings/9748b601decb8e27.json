@@ -7,5 +7,4 @@
   {"id": "value", "text": "the time of argument-1 in the locale format", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-15_53_2", "test-digest": "bdc3b25442ebaaa1", "shows": ["anum", "type"], "how": "read", "reader": "sonnet"},
-  {"test": "RV-15_53_4-2", "test-digest": "e7a35164c42be87f", "shows": ["anum", "type", "value"], "how": "read", "reader": "sonnet"},
   {"test": "locale_time_in_every_locale", "test-digest": "ea6148dc75fdd535", "shows": ["anum", "nat", "loc", "type", "value"], "how": "read", "reader": "sonnet"}]}

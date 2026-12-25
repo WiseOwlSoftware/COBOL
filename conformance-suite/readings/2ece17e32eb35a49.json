@@ -6,6 +6,5 @@
  "pairs": [
   {"test": "1985-SR-VII_2_12_3-2", "test-digest": "6fa78ccac6e4b8cf", "shows": ["reel"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-VII_2_12_3-2-control", "test-digest": "48d8d0095b145d73", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7031_rerun_every_forms_85", "test-digest": "d0a3dafe242b871d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-rerun-unit-not-sequential", "test-digest": "abf4b562eb8d7a8a", "shows": ["unit"], "how": "read", "reader": "opus"},
   {"test": "r85-rerun-unit-not-sequential-control", "test-digest": "8ac6660f01a32236", "shows": [], "how": "read", "reader": "opus"}]}

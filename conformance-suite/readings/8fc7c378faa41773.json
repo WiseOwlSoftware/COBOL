@@ -8,7 +8,7 @@
   {"id": "alnum-2", "text": "an alphanumeric argument-2 of a national argument-1 is refused", "observable": "yes", "restricts": "yes"},
   {"id": "alnum-3", "text": "an alphanumeric argument-3 of a national argument-1 is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "argument_classes_of_character_functions", "test-digest": "8c5b1ab202d955e1", "shows": ["alph", "alnum", "nat"], "how": "read", "reader": "opus"},
+  {"test": "argument_classes_of_character_functions", "test-digest": "c56719ff5580a9f5", "shows": ["alph", "alnum", "nat"], "how": "read", "reader": "opus"},
   {"test": "one_class_of_the_arguments_of_trim_and_substitute", "test-digest": "bcf0b4fd08287f86", "shows": ["alnum", "nat"], "how": "read", "reader": "opus"},
   {"test": "substitute-alphanumeric-argument-2", "test-digest": "249d63d8be778275", "shows": ["alnum-2"], "how": "read", "reader": "opus"},
   {"test": "substitute-alphanumeric-argument-3", "test-digest": "b8e7a319a1cc9c16", "shows": ["alnum-3"], "how": "read", "reader": "opus"},

@@ -1,10 +1,13 @@
 {"rule-digest": "970717332d72f672",
  "parts": [
   {"id": "literal", "text": "the literal must be a figurative constant or a nonnumeric literal", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-kinds", "text": "a nonnumeric literal and a figurative constant are accepted", "observable": "yes", "restricts": "no"},
   {"id": "area", "text": "the group area is initialized without consideration for the individual items", "observable": "yes", "restricts": "no"},
   {"id": "subordinate", "text": "The VALUE clause cannot be stated at the subordinate levels within this group", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-GR-VI_5_15_6-3", "test-digest": "65d10c2bb1a0b8d7", "shows": ["area"], "how": "read", "reader": "opus"},
-  {"test": "pb184-group-value-subordinate-value", "test-digest": "6bc0437978504f35", "shows": ["literal", "subordinate"], "how": "read", "reader": "claude-sonnet-5-6"},
-  {"test": "pb206-group-value-numeric-literal", "test-digest": "e521b9e788dbf382", "shows": ["literal", "subordinate"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "1985-GR-VI_5_15_6-3", "test-digest": "65d10c2bb1a0b8d7", "shows": ["literal-kinds", "area"], "how": "read", "reader": "opus"},
+  {"test": "pb184-group-value-subordinate-value", "test-digest": "6bc0437978504f35", "shows": ["subordinate"], "how": "read", "reader": "opus"},
+  {"test": "pb184-group-value-subordinate-value-ok", "test-digest": "73cb915d2e5cec7e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb206-group-value-numeric-literal", "test-digest": "e521b9e788dbf382", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "pb206-group-value-numeric-literal-ok", "test-digest": "78d4c4b622d101ec", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8180_group_value_numeric_items", "test-digest": "cb6cd756bd7a4a8a", "shows": ["area"], "how": "read", "reader": "opus"}]}

@@ -2,6 +2,9 @@
  "parts": [
   {"id": "p-string", "text": "'P' can appear only as a continuous string of 'P's in the leftmost or rightmost digit positions", "observable": "yes", "restricts": "yes"},
   {"id": "p-point", "text": "'P' and the insertion symbol '.' cannot both occur", "observable": "yes", "restricts": "yes"},
+  {"id": "p-18", "text": "'P' counts toward the maximum of 18 digit positions of a numeric item", "observable": "yes", "restricts": "yes"},
+  {"id": "p-18-edited", "text": "'P' counts toward the maximum of 18 digit positions of a numeric edited item", "observable": "yes", "restricts": "yes"},
+  {"id": "p-v", "text": "'V' is redundant beside the 'P's as the leftmost or rightmost character of the string", "observable": "yes", "restricts": "no"},
   {"id": "s-leftmost", "text": "'S' must be written as the leftmost character", "observable": "yes", "restricts": "yes"},
   {"id": "v-once", "text": "'V' may only appear once", "observable": "yes", "restricts": "yes"},
   {"id": "z-leading", "text": "'Z' may only be used to represent the leftmost leading numeric character positions", "observable": "yes", "restricts": "yes"},
@@ -9,7 +12,9 @@
   {"id": "p", "text": "P is a scaling position: not in the size of the item, zero in the algebraic value of a numeric operation, ignored in other operations", "observable": "yes", "restricts": "no"},
   {"id": "p-edited", "text": "a numeric edited sending item with P has its algebraic value in a MOVE to a numeric or numeric edited item", "observable": "yes", "restricts": "no"},
   {"id": "s-v", "text": "S and V are not counted in the size, S only with SEPARATE CHARACTER; V locates the assumed decimal point", "observable": "yes", "restricts": "no"},
+  {"id": "a-size", "text": "each 'A' is a letter position and is counted in the size of the item", "observable": "yes", "restricts": "no"},
   {"id": "insertion", "text": "B, 0, /, comma, period, +, -, CR, DB, the currency symbol, Z and * place their character and are counted in the size", "observable": "yes", "restricts": "no"},
+  {"id": "cs-clause", "text": "the currency symbol is the character of the CURRENCY SIGN clause where there is one", "observable": "yes", "restricts": "no"},
   {"id": "comma", "text": "DECIMAL-POINT IS COMMA exchanges the period and the comma", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_5_9_4-8", "test-digest": "efe700a622901eb1", "shows": ["p"], "how": "read", "reader": "opus"},
@@ -21,7 +26,13 @@
   {"test": "c13r-picture-two-decimal-points-flagged", "test-digest": "48533b9e4403e2ae", "shows": ["v-once"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-z-after-digit-flagged", "test-digest": "b68989fc329915fb", "shows": ["z-leading"], "how": "read", "reader": "opus"},
   {"test": "g85_f08_03", "test-digest": "96d736a24627600a", "shows": ["comma"], "how": "read", "reader": "opus"},
+  {"test": "pb528_picture_composition_legal_85", "test-digest": "121f37dadde6f63a", "shows": ["p-v"], "how": "read", "reader": "opus"},
   {"test": "pb5375-inspect-scaled-numeric-characters", "test-digest": "cdab2887921175f1", "shows": ["p"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-19-positions-with-p", "test-digest": "be9b0109cc8ab597", "shows": ["p-18"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-counts-and-places-control", "test-digest": "17f957907ec70115", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-edited-19-positions-with-p", "test-digest": "e438bb0fe495f8c2", "shows": ["p-18-edited"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-lowercase-currency-symbol-control", "test-digest": "377319a0391309d3", "shows": ["cs-clause"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-repetition-of-each-symbol", "test-digest": "eb7f0653e4fc5928", "shows": ["a-size", "insertion"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-symbols-counted-in-the-size", "test-digest": "87b3517cb1fd27b7", "shows": ["p", "p-edited", "s-v", "insertion"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-v-twice", "test-digest": "b30142384cbee88e", "shows": ["v-once"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-v-twice-control", "test-digest": "d385bbf90ead6fca", "shows": [], "how": "read", "reader": "opus"}]}

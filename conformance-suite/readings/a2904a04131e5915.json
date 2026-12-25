@@ -1,7 +1,9 @@
 {"rule-digest": "a2904a04131e5915",
  "parts": [
-  {"id": "close", "text": "an implicit CLOSE for each open file", "observable": "no", "restricts": "no", "clause": "§1985:VI.6.24.4 GR2", "quote": "an implicit CLOSE statement without any optional phrases is executed for each file that is in the open mode in the run unit", "reason": "no statement of the run unit follows the implicit CLOSE; a second run unit or the external form of the file would have to show it"},
+  {"id": "close", "text": "an open file is closed by the STOP RUN", "observable": "yes", "restricts": "no"},
+  {"id": "close-each", "text": "each of two or more files open at the STOP RUN is closed", "observable": "yes", "restricts": "no"},
   {"id": "use", "text": "USE procedures of these files are not executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "debugging-procedure-does-not-follow-the-close-of-stop-run-85", "test-digest": "5af4aeb010363316", "shows": ["use"], "how": "read", "reader": "opus"},
-  {"test": "g85_z07", "test-digest": "bcec0fb0b29b5995", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "g85_z07", "test-digest": "bcec0fb0b29b5995", "shows": ["close"], "how": "read", "reader": "opus"},
+  {"test": "stop-run-closes-each-open-file-85", "test-digest": "4f1a58e9ce202974", "shows": ["close", "close-each"], "how": "read", "reader": "opus"}]}

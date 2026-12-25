@@ -5,5 +5,4 @@
  "pairs": [
   {"test": "g2col03_national_alphabet_name_2", "test-digest": "4da898da827d3ccb", "shows": ["applies"], "how": "read", "reader": "opus"},
   {"test": "national_file_key_sequence", "test-digest": "4452c5ccb80d7f37", "shows": ["applies", "unless"], "how": "read", "reader": "opus"},
-  {"test": "pb1074_file_collating_key_class", "test-digest": "fcf6d6435080ebb1", "shows": ["applies"], "how": "read", "reader": "opus"},
-  {"test": "pb7695_national_literal_key_sequence", "test-digest": "58115184e46d8ba4", "shows": ["applies", "unless"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1074_file_collating_key_class", "test-digest": "fcf6d6435080ebb1", "shows": ["applies"], "how": "read", "reader": "opus"}]}

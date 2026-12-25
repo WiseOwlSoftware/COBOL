@@ -3,5 +3,4 @@
   {"id": "io", "text": "REWRITE needs the I-O mode", "observable": "yes", "restricts": "no"},
   {"id": "mass", "text": "the file must be a mass storage file, which every indexed file is", "observable": "no", "restricts": "no", "clause": "§1985:IX.1.3.1 p1", "quote": "A file with indexed organization is a mass storage file"}],
  "pairs": [
-  {"test": "g85_bf26_07-use-85", "test-digest": "e8176b08cc86d9da", "shows": ["io"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "5ea3910b1c2b36b9", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf26_07-use-85", "test-digest": "e8176b08cc86d9da", "shows": ["io"], "how": "read", "reader": "sonnet"}]}

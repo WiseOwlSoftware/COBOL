@@ -6,5 +6,5 @@
   {"test": "pb5924-pic-content-symbols-85", "test-digest": "37a7150000e513c6", "shows": ["enough"], "how": "read", "reader": "opus"},
   {"test": "pb5924-pic-single-cs-85", "test-digest": "79808f498218ddba", "shows": ["needed"], "how": "read", "reader": "opus"},
   {"test": "pb5924-pic-single-cs-85-control", "test-digest": "23577928d9496a6a", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5924-pic-single-plus-85", "test-digest": "018e660df02b6db9", "shows": ["needed"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-pic-single-plus-85", "test-digest": "59c4e3c7bf76f2a9", "shows": ["needed"], "how": "read", "reader": "opus"},
   {"test": "pb5924-pic-single-plus-85-control", "test-digest": "af0c487014304113", "shows": [], "how": "read", "reader": "opus"}]}

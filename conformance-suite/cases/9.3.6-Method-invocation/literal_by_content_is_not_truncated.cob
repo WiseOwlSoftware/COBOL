@@ -7,9 +7,10 @@
 *>---
 *> §2023:9.3.6 and §2014:9.3.6, match rule 4 d): "If the sending data item is a literal, the MOVE statement shall not
 *> cause truncation."
-*> LITCC inherits M(PIC X(4)) from LITCA and M(PIC X(8)) from LITCB, in that order. An alphanumeric literal has no
-*> PICTURE clause for the exact match, so step 2 binds neither. In step 4 LITCA is inspected first, but "ABCDEFGH"
-*> would be truncated in PIC X(4), so its M does not match and the one of LITCB is bound. A compiler that leaves the
+*> LITCC inherits M(PIC X(4)) from LITCA and M(PIC X(8)) from LITCB, in that order. The literal has seven
+*> characters, so it is an exact match of neither and step 2 binds neither. In step 4 LITCA is inspected first, but
+*> "ABCDEFG" would be truncated in PIC X(4), so its M does not match and the one of LITCB is bound: P holds the seven
+*> characters and a space. A compiler that leaves the
 *> truncation out of the match binds the M of LITCA and prints A ABCD.
 *> A class that inherits two methods of one name with different method resolution signatures is legal: §2023:11.3.3
 *> and §2014:11.3.2 have no rule against it, as §2002:11.2.2 SR7 is one, so the test begins at 2014.
@@ -69,6 +70,6 @@ WORKING-STORAGE SECTION.
 PROCEDURE DIVISION.
 MAIN-PARA.
     INVOKE LITCC "NEW" RETURNING O
-    INVOKE O "M" USING BY CONTENT "ABCDEFGH"
+    INVOKE O "M" USING BY CONTENT "ABCDEFG"
     STOP RUN.
 END PROGRAM LITCP.

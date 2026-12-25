@@ -16,7 +16,7 @@
   {"id": "several-records", "text": "a key described in one record serves all records of the file", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_36_2-6-legal", "test-digest": "bed62f635f5bc663", "shows": ["qualified", "several-records"], "how": "read", "reader": "opus"},
-  {"test": "pb1173-sort-file-key-pointer", "test-digest": "b82105124574dd47", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1173-sort-file-key-pointer", "test-digest": "a0998790aee05dd5", "shows": ["class-pointer"], "how": "read", "reader": "opus"},
   {"test": "pb1173-sort-file-key-variable-group", "test-digest": "b20181a4df1b5311", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1173_sort_key_second_record", "test-digest": "d0c2230af2a23471", "shows": ["several-records"], "how": "read", "reader": "opus"},
   {"test": "sort-file-key-pointer-control", "test-digest": "13177662ad7f21ee", "shows": [], "how": "read", "reader": "opus"},
@@ -29,7 +29,7 @@
   {"test": "sort-key-of-occurs-depending-group", "test-digest": "fe3ad86b8863d51d", "shows": ["occurs-depending"], "how": "read", "reader": "opus"},
   {"test": "sort-key-of-variable-length", "test-digest": "43c1ff851665bc16", "shows": [], "how": "read", "reader": "opus"},
   {"test": "sort-key-of-variable-length-group", "test-digest": "a36db6f83be0d2d4", "shows": ["variable-group"], "how": "read", "reader": "opus"},
-  {"test": "sort-key-under-an-occurs-clause", "test-digest": "7252bc449d27e0c8", "shows": ["under-occurs"], "how": "read", "reader": "opus"},
+  {"test": "sort-key-under-an-occurs-clause", "test-digest": "d177a089fbff51ec", "shows": ["under-occurs"], "how": "read", "reader": "opus"},
   {"test": "sort-key-with-an-occurs-clause", "test-digest": "f6fee636adf9265e", "shows": ["occurs"], "how": "read", "reader": "opus"},
   {"test": "sort_key_beside_a_dynamic_length_item", "test-digest": "f012f127e8fa939b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "sort_key_beside_a_pointer", "test-digest": "655ee1dcd1560d38", "shows": [], "how": "read", "reader": "opus"},

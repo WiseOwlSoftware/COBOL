@@ -17017,6 +17017,12 @@
     "why": "No index-name is declared twice."
    }
   },
+  "inspect-delimiter-and-converting-operands-control": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "CONVERTING \"AB\" TO Y: Y is PIC X(2), the size of the literal, so the sizes never differ."
+   }
+  },
   "inspect-tallying-for-computational-item-control": {
    "VCR-7.113": {
     "reached": false,

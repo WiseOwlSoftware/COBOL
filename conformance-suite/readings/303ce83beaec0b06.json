@@ -7,5 +7,4 @@
   {"test": "c13r-picture-locale-currency-right-flagged", "test-digest": "535397715c7ad99a", "shows": ["currency"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-locale-legal", "test-digest": "1630f5eedf55a2f9", "shows": ["left"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-locale-plus-right-flagged", "test-digest": "b400ba05471915f6", "shows": ["plus"], "how": "read", "reader": "opus"},
-  {"test": "g2002-pic-cd-record-legal-forms", "test-digest": "7e320baf1ec17cbc", "shows": ["left"], "how": "read", "reader": "opus"},
-  {"test": "suite14_locale_picture_current", "test-digest": "61a105744ec435ac", "shows": ["left"], "how": "read", "reader": "opus"}]}
+  {"test": "g2002-pic-cd-record-legal-forms", "test-digest": "7e320baf1ec17cbc", "shows": ["left"], "how": "read", "reader": "opus"}]}

@@ -5,9 +5,11 @@
   {"id": "integer", "text": "an integer item takes the occurrence number of index-name-2", "observable": "yes", "restricts": "no"},
   {"id": "not-integer", "text": "neither identifier-2 nor integer-1 can be set to an item that is no index", "observable": "yes", "restricts": "yes"},
   {"id": "subscript", "text": "subscripts of identifier-1 are evaluated immediately before its value is changed", "observable": "yes", "restricts": "no"},
-  {"id": "beginning", "text": "the sending value is used as it was at the beginning", "observable": "yes", "restricts": "no"}],
+  {"id": "beginning", "text": "the sending value is used as it was at the beginning", "observable": "yes", "restricts": "no"},
+  {"id": "item-from-item", "text": "an index data item takes the content of another index data item", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_23_4-3", "test-digest": "50334034133ad76e", "shows": ["index", "index-item", "integer", "subscript"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_23_4-5", "test-digest": "160916f870f80d2b", "shows": ["item-from-item"], "how": "read", "reader": "opus"},
   {"test": "pb5978-set-index-data-item-cites-gr3b-85", "test-digest": "5363ce26bc69df94", "shows": ["not-integer"], "how": "read", "reader": "opus"},
   {"test": "pb5978-set-index-data-item-cites-gr3b-85-control", "test-digest": "b246d7c4d80b033b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5978-set-integer-item-cites-gr3c-85", "test-digest": "54c20bddd5a560b3", "shows": ["not-integer"], "how": "read", "reader": "opus"},

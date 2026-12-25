@@ -5,7 +5,6 @@
   {"id": "suppression", "text": "Z and * left and right", "observable": "yes", "restricts": "no"},
   {"id": "sign", "text": "floating + and - left and right", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_38_4-6", "test-digest": "9a38ce17b4c12e7e", "shows": ["currency"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "2002-GR-13_16_38_4-7", "test-digest": "995ddee19f84b364", "shows": ["suppression"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "2002-SR-13_16_38_5-p1", "test-digest": "5a398b1fe433f9d9", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "2002-SR-13_16_38_5-p6", "test-digest": "5fdba11d4306980f", "shows": ["p", "sign"], "how": "read", "reader": "claude-opus-5-6"},

@@ -1,6 +1,9 @@
 {"rule-digest": "861ffe86246b6767",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "invalid", "text": "the invalid key condition with the INVALID KEY phrase: control goes to its statement", "observable": "yes", "restricts": "no"},
+  {"id": "not-invalid", "text": "success with the NOT INVALID KEY phrase: control goes to its statement", "observable": "yes", "restricts": "no"},
+  {"id": "absent-invalid", "text": "the invalid key condition without the INVALID KEY phrase: the applicable USE procedure is executed", "observable": "yes", "restricts": "no"},
+  {"id": "absent-success", "text": "success without the NOT INVALID KEY phrase: control goes to the end of the statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1m8_rewrite_format_phrases", "test-digest": "7304ff9ad6e631ee", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb5076_keyed_statements_without_phrases_covered_by_use_io", "test-digest": "cb594d032d6b28fd", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "l1m8_rewrite_format_phrases", "test-digest": "ab737044e96325c5", "shows": ["invalid", "not-invalid", "absent-success"], "how": "read", "reader": "opus"},
+  {"test": "pb5076_keyed_statements_without_phrases_covered_by_use_io", "test-digest": "13dc5ba85f7c39c9", "shows": ["absent-invalid", "absent-success"], "how": "read", "reader": "opus"}]}

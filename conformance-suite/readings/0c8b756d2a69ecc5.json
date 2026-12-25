@@ -5,7 +5,6 @@
   {"id": "i-o", "text": "over USE ON I-O", "observable": "yes", "restricts": "no"},
   {"id": "extend", "text": "over USE ON EXTEND", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf26_08-use-85", "test-digest": "71e0591ce3c0b2ed", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_bf26_09-use-85", "test-digest": "071810293e673a63", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_bf26_09-use2-85", "test-digest": "d5c45bb16f9ad975", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_bf26_09-use3-85", "test-digest": "9181575f17eef1d6", "shows": [], "how": "read", "reader": "opus"},

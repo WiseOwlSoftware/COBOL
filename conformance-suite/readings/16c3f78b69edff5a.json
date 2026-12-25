@@ -12,7 +12,7 @@
   {"id": "t-int", "text": "the function is of type integer", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "the character position of argument-2 within argument-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "argument_classes_of_character_functions", "test-digest": "5ec7b77457e58cc1", "shows": ["alph1", "anum1", "nat1", "alph2", "nat2", "value"], "how": "read", "reader": "opus"},
+  {"test": "argument_classes_of_character_functions", "test-digest": "c56719ff5580a9f5", "shows": ["alph1", "anum1", "nat1", "alph2", "anum2", "nat2", "value"], "how": "read", "reader": "opus"},
   {"test": "find_string_argument1_classes", "test-digest": "ca4c0e8cec0bb1e7", "shows": ["alph1", "anum1", "nat1", "anum2", "nat2", "last", "value"], "how": "read", "reader": "opus"},
   {"test": "find_string_format_lattice", "test-digest": "83b013d07dd77651", "shows": ["anum1", "anum2", "last", "after", "any", "value"], "how": "read", "reader": "opus"},
   {"test": "table_integer_functions_of_2023", "test-digest": "999f8ebed664877b", "shows": ["anum1", "anum2", "t-int", "value"], "how": "read", "reader": "opus"}]}

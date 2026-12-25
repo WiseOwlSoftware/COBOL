@@ -17,7 +17,6 @@
   {"test": "pb5577-validate-activates-checking-off", "test-digest": "6c88c49682a6d249", "shows": ["order"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-content-order", "test-digest": "116f649f44549c96", "shows": ["order", "destination", "class-value", "occurs"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": ["picture", "class-value", "occurs"], "how": "read", "reader": "opus"},
-  {"test": "pb5577-validate-format-stage", "test-digest": "2582ed780f3fa051", "shows": ["picture", "occurs"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-no-checked-element", "test-digest": "510601c2724b4a7b", "shows": ["no-clause"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-present-when", "test-digest": "f768b1bde814e1f6", "shows": ["redefines", "present-when"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-relation-after-content-function", "test-digest": "f3541f4ffaf89c77", "shows": ["order", "class-value", "invalid", "occurs"], "how": "read", "reader": "opus"},

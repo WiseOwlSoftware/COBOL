@@ -7,7 +7,6 @@
   {"id": "restricted-sender-data-name-1", "text": "data-name-1 shall be a typed item of the type to which identifier-6 is restricted", "observable": "yes", "restricts": "yes"},
   {"id": "null", "text": "the predefined address NULL is allowed for a restricted data-pointer", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-14_8_35_2-19", "test-digest": "cf5be1787a5d4a0e", "shows": ["null"], "how": "read", "reader": "opus"},
   {"test": "address-of-a-restricted-pointer", "test-digest": "10d173f423110c6b", "shows": ["restricted-sender-identifier-5"], "how": "read", "reader": "opus"},
   {"test": "pb153-set-address-strong-to-unrestricted", "test-digest": "92b5d08a9f2fb957", "shows": ["strong-data-name-1"], "how": "read", "reader": "opus"},
   {"test": "pb153-set-address-strong-to-unrestricted-control", "test-digest": "9f6adfb8fa198afc", "shows": [], "how": "read", "reader": "opus"},
@@ -20,7 +19,6 @@
   {"test": "pb548-set-unrestricted-into-restricted-control", "test-digest": "d73b724744fa452d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb665-set-address-of-untyped-from-restricted", "test-digest": "76b081b6878339a8", "shows": ["restricted-sender-data-name-1"], "how": "read", "reader": "opus"},
   {"test": "pb665-set-address-of-untyped-from-restricted-control", "test-digest": "454b2fff8608448e", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb80_based_odo_group", "test-digest": "2144e9c9b21f3aa0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "set-address-of-strong-from-other-type", "test-digest": "63c5da358804184b", "shows": ["strong-data-name-1", "restricted-sender-data-name-1"], "how": "read", "reader": "opus"},
   {"test": "set-address-of-strong-from-other-type-control", "test-digest": "8a4439e982e0c994", "shows": ["null"], "how": "read", "reader": "opus"},
   {"test": "set-address-of-typed-from-other-type", "test-digest": "4d88a34e5ca21bb5", "shows": ["restricted-sender-data-name-1"], "how": "read", "reader": "opus"},

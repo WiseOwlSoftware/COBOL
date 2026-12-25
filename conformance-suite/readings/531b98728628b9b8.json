@@ -2,5 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2014:A.3", "quote": "is dependent on the capabilities of the processor"}],
  "pairs": [
-  {"test": "g2col01_one_file_level_clause", "test-digest": "4677ad90da497b25", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7695_national_literal_key_sequence", "test-digest": "58115184e46d8ba4", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "g2col01_one_file_level_clause", "test-digest": "4677ad90da497b25", "shows": [], "how": "read", "reader": "opus"}]}

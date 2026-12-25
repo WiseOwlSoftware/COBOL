@@ -5,7 +5,6 @@
   {"id": "restricted", "text": "and only those", "observable": "yes", "restricts": "yes"},
   {"id": "effect", "text": "Each implementor defines the precise effect upon alignment, size, representation and range of values", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.60.4 GR23", "quote": "Each implementor defines the precise effect of the USAGE POINTER clause upon alignment, size, representation, and range of values"}],
  "pairs": [
-  {"test": "file-record-pointer-keyed-round-trip", "test-digest": "779cdf923ee61cde", "shows": ["address"], "how": "read", "reader": "opus"},
   {"test": "pb153_restricted_pointer", "test-digest": "89dc99df5e617d35", "shows": ["address", "holds"], "how": "read", "reader": "opus"},
   {"test": "pb3817-initialize-replacing-restricted-data-pointer", "test-digest": "a74deed46d72e2ac", "shows": ["restricted"], "how": "read", "reader": "sonnet"},
   {"test": "pb548-set-restricted-into-unrestricted", "test-digest": "303960bb77891267", "shows": [], "how": "read", "reader": "sonnet"},

@@ -12,5 +12,4 @@
   {"test": "numval_c_of_a_locale_with_two_currency_strings", "test-digest": "78228255fbc8a4c1", "shows": ["with-locale"], "how": "read", "reader": "opus"},
   {"test": "one_currency_string_of_numval_c", "test-digest": "cd1b2170de3b629d", "shows": ["with-argument-2"], "how": "read", "reader": "opus"},
   {"test": "pb33_numval_c_format_validation", "test-digest": "42852b89b33ec517", "shows": ["default"], "how": "read", "reader": "opus"},
-  {"test": "pb60_currency_sign_bare_implied_dollar", "test-digest": "d56ffec842c28d4a", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb60_currency_sign_set", "test-digest": "f78c72afebb24e77", "shows": ["with-argument-2"], "how": "read", "reader": "opus"}]}
+  {"test": "pb60_currency_sign_bare_implied_dollar", "test-digest": "d56ffec842c28d4a", "shows": [], "how": "read", "reader": "opus"}]}

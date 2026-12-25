@@ -8,6 +8,6 @@
   {"id": "rewind", "text": "WITH NO REWIND", "observable": "yes", "restricts": "no"},
   {"id": "rewind-word", "text": "NO REWIND without the optional word WITH", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_26_3-23", "test-digest": "87e295b6a0953785", "shows": ["sharing", "retry"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_26_3-23", "test-digest": "d92ae48c8abbbd56", "shows": ["sharing", "sharing-read-only", "retry"], "how": "read", "reader": "opus"},
   {"test": "g2002_open_norewind_input_output", "test-digest": "689cebd5279b243c", "shows": ["rewind", "rewind-word"], "how": "read", "reader": "opus"},
   {"test": "g2opn-format-io-extend-sharing", "test-digest": "cab98abb29b4a62a", "shows": ["modes", "sharing-read-only", "sharing-words"], "how": "read", "reader": "opus"}]}

@@ -9,5 +9,4 @@
   {"id": "incomplete", "text": "c) NOTE: valid but incomplete characters give LENGTH + 1", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "intrinsics_test_validators", "test-digest": "d0f9303068bf2d5d", "shows": ["zero", "first-error", "after-spaces", "long", "only-spaces", "incomplete"], "how": "read", "reader": "opus"},
-  {"test": "pb5718_numval_family_31_digits_standard", "test-digest": "b9b54f9cf41b3da4", "shows": ["zero", "long"], "how": "read", "reader": "opus"},
   {"test": "pb7654_testnumval_lone_point_2002", "test-digest": "5386d748b2820591", "shows": ["zero", "first-error", "zero-length"], "how": "read", "reader": "opus"}]}

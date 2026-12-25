@@ -15,7 +15,7 @@
 *> The program does not know the code of a locale: it asks TEST-NUMVAL-C for
 *> each group of three letters whether it is the currency string of L2,
 *> before or after the digit, with and without a space. The code it finds is then written in small
-*> letters. It is not one of L1, as the two locales have other amounts.
+*> letters.
 *> Fails if LOCALE takes the currency sign of the program for the locale's, if
 *> ANYCASE changes nothing with LOCALE, or if case never matters.
 IDENTIFICATION DIVISION.

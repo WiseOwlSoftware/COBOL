@@ -1,5 +1,4 @@
 {"rule-digest": "002b3c95bf167eee",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2002:8.5.4", "quote": "A zero-length item is a data item whose minimum length is zero and whose length at execution time is zero."}],
- "pairs": [
-  {"test": "2002-GR-8_5_4-p1", "test-digest": "506a8f347dd82692", "shows": [], "how": "read", "reader": "opus"}]}
+ "pairs": []}

@@ -7,5 +7,4 @@
  "pairs": [
   {"test": "2002-FMT-13_16_40_1", "test-digest": "576ec426bb4de159", "shows": ["alone", "no-set", "final"], "how": "read", "reader": "opus"},
   {"test": "FMT-13_18_42_2", "test-digest": "4b63bd615fcc5f7d", "shows": ["no-set"], "how": "read", "reader": "opus"},
-  {"test": "l1c21_property_clause_format", "test-digest": "0bd1f79d22a4a9c0", "shows": ["no-get", "no-set", "final"], "how": "read", "reader": "opus"},
-  {"test": "pb1275_property_set_formats", "test-digest": "1201a5a989adb91d", "shows": ["alone", "no-get"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c21_property_clause_format", "test-digest": "0bd1f79d22a4a9c0", "shows": ["no-get", "no-set", "final"], "how": "read", "reader": "opus"}]}

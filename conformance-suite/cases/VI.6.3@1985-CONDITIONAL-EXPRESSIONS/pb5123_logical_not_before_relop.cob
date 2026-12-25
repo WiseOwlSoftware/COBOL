@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5123_logical_not_before_relop
-      *> rules: [1985-GR-VI.6.3.3-L2.1, 1985-GR-VI.6.3.3-L2.2]
+      *> rules: [1985-GR-VI.6.3.3-L2.1, 1985-GR-VI.6.3.3-L2.2,
+      *>    1985-SR-VI.6.3.3-2]
       *> accept: [85]
       *> source-format: fixed
       *>---
@@ -26,6 +27,9 @@
       *> and <= (§2002:F.1 item 22) and read NOT IS > with the NOT
       *> part of the operator (§2002:8.8.4.2.4.3 GR2b, T13 FALSE
       *> there), so the program is 85's alone.
+      *> T14 and T15: NOT GREATER and NOT = are carried on to the 6:
+      *> A NOT > 6 and A NOT = 6 are true. A logical NOT would carry
+      *> GREATER and = on, and A > 6 and A = 6 are false.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5123A.
        DATA DIVISION.
@@ -75,4 +79,8 @@
            MOVE 9 TO B. MOVE 6 TO C. MOVE 3 TO D.
            IF A > B AND NOT IS > C OR D DISPLAY "T13 TRUE"
            ELSE DISPLAY "T13 FALSE".
+           IF A > 9 OR NOT GREATER 3 OR 6 DISPLAY "T14 TRUE"
+           ELSE DISPLAY "T14 FALSE".
+           IF A > 9 OR NOT = 5 OR 6 DISPLAY "T15 TRUE"
+           ELSE DISPLAY "T15 FALSE".
            STOP RUN.

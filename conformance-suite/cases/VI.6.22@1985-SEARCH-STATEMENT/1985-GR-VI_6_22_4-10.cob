@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-VI_6_22_4-10
       *> rules: [1985-GR-VI.6.22.4-10, 1985-GR-VI.6.22.4-2,
-      *>    1985-GR-VI.6.23.4-2]
+      *>    1985-GR-VI.6.23.4-2, 1985-GR-VI.6.21.4-10]
       *> accept: [85]
       *> source-format: fixed
       *>---
@@ -13,6 +13,12 @@
       *> expectation derived from the rule's text and its citations
       *> checked with cite.py) by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
+      *> S6: §1985:VI.6.23.4 GR2, "The value of the index associated with
+      *> an index-name after the execution of a PERFORM or SEARCH
+      *> statement may be set to an occurrence number that is outside
+      *> the range of its associated table." The search S4 ends without
+      *> success and leaves IX beyond the table, so S6 is at its end at
+      *> once, where every element would meet its condition.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SRCHFG.
        DATA DIVISION.
@@ -53,6 +59,10 @@
                AT END DISPLAY "S4 AT END"
                WHEN ELT (IX) = "Q" DISPLAY "S4 Q"
                WHEN ELT (IX) = "R" DISPLAY "S4 R"
+           END-SEARCH.
+           SEARCH ELT
+               AT END DISPLAY "S6 AT END"
+               WHEN FLAG = "Y" DISPLAY "S6 WHEN"
            END-SEARCH.
            PERFORM NOTHING-PARA VARYING IX FROM 3 BY -1 UNTIL IX < 1.
            SEARCH ELT

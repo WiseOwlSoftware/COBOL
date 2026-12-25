@@ -192,8 +192,9 @@ ABCD
 ## Proven by
 
 <!-- generated:proven-by -->
-44 conformance-suite test(s) name a rule of this entry in their header:
+50 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.6.4-Item-identification/pb5119_odo_object_changed_by_statement`
 - `conformance-suite/cases/14.8.39@2002-STRING-STATEMENT/2002-GR-14_8_39_3-6`
 - `conformance-suite/cases/14.8.39@2002-STRING-STATEMENT/g2str02-usage-packed`
 - `conformance-suite/cases/14.8.39@2002-STRING-STATEMENT/g2str02-usage-packed-control`
@@ -207,8 +208,10 @@ ABCD
 - `conformance-suite/cases/14.9.43-STRING/pb1182-string-non-integer-sender-control`
 - `conformance-suite/cases/14.9.43-STRING/pb5607-string-pointer-too-small`
 - `conformance-suite/cases/14.9.43-STRING/pb5607-string-pointer-too-small-control`
+- `conformance-suite/cases/14.9.43-STRING/pb5607-string-unstring-pointer-fits`
 - `conformance-suite/cases/14.9.43-STRING/pb664-string-numeric-literal`
 - `conformance-suite/cases/14.9.43-STRING/pb664-string-numeric-literal-control`
+- `conformance-suite/cases/14.9.43-STRING/pb664_string_operand_screen`
 - `conformance-suite/cases/14.9.43-STRING/pb88-string-into-edited`
 - `conformance-suite/cases/14.9.43-STRING/pb88-string-into-edited-control`
 - `conformance-suite/cases/14.9.43-STRING/pb88-string-into-refmod`
@@ -232,10 +235,13 @@ ABCD
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/1985-GR-VI_6_25_4-4`
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/1985-GR-VI_6_25_4-9`
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/1985-SR-VI_6_25_3-2`
+- `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/1985-SR-VI_6_25_3-2-control`
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/g85_bf02_03`
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/g85_bf02_04`
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/g85_f14_01`
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/pb7030_string_forms_85`
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/r85-string-into-justified`
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/r85-string-of-a-not-integer-item`
+- `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/string-delimited-by-a-computational-item`
+- `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/string-delimited-by-a-computational-item-control`
 <!-- /generated:proven-by -->

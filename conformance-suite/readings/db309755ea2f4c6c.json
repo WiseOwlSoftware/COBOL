@@ -1,6 +1,11 @@
 {"rule-digest": "db309755ea2f4c6c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "numeric", "text": "identifier-1 is a numeric or a numeric edited item", "observable": "yes", "restricts": "yes"},
+  {"id": "elementary", "text": "identifier-1 is an elementary item", "observable": "yes", "restricts": "yes"},
+  {"id": "edited", "text": "identifier-1 may be a numeric edited item", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "s14-compute-receiver-alphanumeric", "test-digest": "c0ce86dd36917893", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "s14-compute-receiver-group", "test-digest": "b33012494996031b", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7030_compute_receivers_85", "test-digest": "10f73a5c96e69491", "shows": ["edited"], "how": "read", "reader": "opus"},
+  {"test": "s14-compute-receiver-alphanumeric", "test-digest": "c0ce86dd36917893", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "s14-compute-receiver-alphanumeric-ok", "test-digest": "dc9f07cf2d93f5a6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "s14-compute-receiver-group", "test-digest": "b33012494996031b", "shows": ["elementary"], "how": "read", "reader": "opus"},
+  {"test": "s14-compute-receiver-group-ok", "test-digest": "36b8a8d446c1f855", "shows": [], "how": "read", "reader": "opus"}]}

@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13d-code-not-on-every-report", "test-digest": "14e19f167bd1d6e2", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-code-not-on-every-report", "test-digest": "14e19f167bd1d6e2", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1050_reports_share_file", "test-digest": "68a96e0f22e6f53b", "shows": [], "how": "read", "reader": "opus"}]}

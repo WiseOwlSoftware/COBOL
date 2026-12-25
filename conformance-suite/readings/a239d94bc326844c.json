@@ -14,5 +14,4 @@
   {"test": "pb7903_rollback_open_state_line_sequential", "test-digest": "183c9454d7883a0a", "shows": ["lock", "rollback"], "how": "read", "reader": "opus"},
   {"test": "pb7903_rollback_open_state_of_several_files", "test-digest": "bc78957c3aa9bf59", "shows": ["lock", "rollback"], "how": "read", "reader": "opus"},
   {"test": "pb7903_rollback_open_state_relative", "test-digest": "91bb53e32cbeab38", "shows": ["lock", "rollback"], "how": "read", "reader": "opus"},
-  {"test": "pb7903_rollback_open_state_sequential", "test-digest": "4c5c37a8086608ac", "shows": ["lock", "rollback"], "how": "read", "reader": "opus"},
-  {"test": "pb7903_rollback_reopen_refused", "test-digest": "29cc087e5ba491b6", "shows": ["lock", "rollback"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7903_rollback_open_state_sequential", "test-digest": "4c5c37a8086608ac", "shows": ["lock", "rollback"], "how": "read", "reader": "opus"}]}

@@ -17,7 +17,7 @@
   {"test": "archaic-2002-move-figurative-numeric", "test-digest": "b38a6ef1b6755f82", "shows": ["archaic"], "how": "read", "reader": "opus"},
   {"test": "archaic-2002-move-figurative-numeric-control", "test-digest": "55e5ac6d4201ab94", "shows": [], "how": "read", "reader": "opus"},
   {"test": "move_all_symbolic_character", "test-digest": "ac976f495623e90b", "shows": ["all-symbolic"], "how": "read", "reader": "opus"},
-  {"test": "move_figurative_constant_categories", "test-digest": "2691c5bbe4f4abe7", "shows": ["high-low-quote", "space", "zero", "all-boolean", "all-national"], "how": "read", "reader": "opus"},
+  {"test": "move_figurative_constant_categories", "test-digest": "0f85ad94646cf8cf", "shows": ["space", "zero", "all-boolean", "all-national"], "how": "read", "reader": "opus"},
   {"test": "move_low_value_to_numeric_receivers", "test-digest": "a1353bc0fd3e6233", "shows": ["high-low-quote-numeric"], "how": "read", "reader": "opus"},
   {"test": "obsolete-2014-move-quote-numeric", "test-digest": "423d04d0d5c7eeac", "shows": ["obsolete"], "how": "read", "reader": "opus"},
   {"test": "obsolete-2014-move-quote-numeric-control", "test-digest": "01a0c01fa34fa425", "shows": [], "how": "read", "reader": "opus"},

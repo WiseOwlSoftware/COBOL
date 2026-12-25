@@ -2,5 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is optional; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "FMT-15_53_2", "test-digest": "bdc3b25442ebaaa1", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "RV-15_53_4-2", "test-digest": "e7a35164c42be87f", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "FMT-15_53_2", "test-digest": "bdc3b25442ebaaa1", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7030_add_operand_kinds_85
       *> rules: [1985-SR-VI.6.6.3-1, 1985-SR-VI.6.6.3-2,
-      *>     1985-SR-VI.6.6.3-3]
+      *>     1985-SR-VI.6.6.3-3, 1985-FMT-VI.6.6.2]
       *> accept: [85]
       *> source-format: fixed
       *>---

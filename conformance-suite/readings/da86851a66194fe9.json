@@ -18,5 +18,4 @@
   {"test": "g85_x18", "test-digest": "52551b9e4add4ba9", "shows": ["invalid-key", "rewrite"], "how": "read", "reader": "opus"},
   {"test": "g85_x19", "test-digest": "18e650dde7e49727", "shows": ["not-invalid-key", "rewrite"], "how": "read", "reader": "opus"},
   {"test": "g85_x20", "test-digest": "eb3377c57083ded8", "shows": ["invalid-key", "start"], "how": "read", "reader": "opus"},
-  {"test": "g85_x21", "test-digest": "1cebfc570aed8fcf", "shows": ["not-invalid-key", "start"], "how": "read", "reader": "opus"},
-  {"test": "g85_x39", "test-digest": "74df64accaa27bb5", "shows": ["invalid-key", "not-invalid-key", "delete", "read", "rewrite", "start", "write"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_x21", "test-digest": "1cebfc570aed8fcf", "shows": ["not-invalid-key", "start"], "how": "read", "reader": "opus"}]}
