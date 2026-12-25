@@ -18,10 +18,15 @@
 *> phrase tells whether an item is on the screen. The item of one character at line 1, column 1 of S1 is displayed AT
 *> LINE 1, 2, 3 and so on until the phrase is executed: the number before is that of the last line, WS-LAST. In the
 *> same way WS-WIDE becomes that of the last column. The terminal has 4 lines and 6 columns or more.
-*> The origin: S1 AT LINE 1 COLUMN 1 is displayed, and AT LINE 0 is not, since the topmost line is line 1.
+*> The origin: S1 AT LINE 1 COLUMN 1 is displayed, and AT LINE 0 is not, since the topmost line is line 1. AT LINE 1
+*> COLUMN 0 is not either, since the leftmost column is column 1: "If a column number of zero is specified, the
+*> EC-SCREEN-STARTING-COLUMN exception condition is set to exist" (§2002:13.16.14.3 GR18). A compiler that counts the
+*> lines or the columns from 0 prints OK there.
 *> The items: the item on line 3 of its record is on the last line when the record starts two lines above it, and
 *> beyond it when the record starts one line above. The item in column 5 of its record is in the last column when the
-*> record starts four columns before it, and beyond it when it starts three columns before.
+*> record starts four columns before it, and beyond it when it starts three columns before. Each of the two is the
+*> second item of its record, behind one at line 1, column 1, so a compiler that moves the first item of a record alone
+*> prints OK beyond the last line and the last column.
 *> No phrase: an item whose line number is WS-LAST is on the screen, and one with the next number is not, so the record
 *> starts on line 1. A record that starts one line higher has room for both, and one that starts on line 2 or later for
 *> neither. The same with the column. The statement directly before has AT LINE 2, or AT COLUMN 2, so a compiler that
@@ -77,14 +82,17 @@ WORKING-STORAGE SECTION.
     05  R9 PIC X(4) VALUE "NONE".
     05  R10 PIC X(4) VALUE "NONE".
     05  R11 PIC X(4) VALUE "NONE".
+    05  R12 PIC X(4) VALUE "NONE".
 01  RESULT-LINE PIC X(60).
 01  RESULT-GAP PIC X(60) VALUE ALL "*".
 SCREEN SECTION.
 01  S1.
     05  LINE 1 COLUMN 1 VALUE " ".
 01  S2.
+    05  LINE 1 COLUMN 1 VALUE " ".
     05  LINE 3 COLUMN 1 VALUE " ".
 01  S3.
+    05  LINE 1 COLUMN 1 VALUE " ".
     05  LINE 1 COLUMN 5 VALUE " ".
 01  S4.
     05  LINE WS-N COLUMN 1 VALUE " ".
@@ -99,6 +107,10 @@ MAIN-PARA.
     DISPLAY S1 AT LINE WS-N COLUMN 1
         ON EXCEPTION MOVE "EXC" TO R2
         NOT ON EXCEPTION MOVE "OK" TO R2
+    END-DISPLAY
+    DISPLAY S1 AT LINE 1 COLUMN WS-N
+        ON EXCEPTION MOVE "EXC" TO R12
+        NOT ON EXCEPTION MOVE "OK" TO R12
     END-DISPLAY
     PERFORM UNTIL WS-END = "Y" OR WS-LAST = 9999
         ADD 1 TO WS-LAST
@@ -174,6 +186,11 @@ MAIN-PARA.
     DISPLAY RESULT-LINE
     MOVE SPACES TO RESULT-LINE
     STRING "AT LINE 0 " R2 DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "AT COLUMN 0 " R12 DELIMITED BY SIZE
         INTO RESULT-LINE
     DISPLAY RESULT-GAP
     DISPLAY RESULT-LINE

@@ -8,9 +8,11 @@
 *>---
 *> §2023:12.3.7.3 SR3 (§2014:12.3.6.2 SR3 and §2002:12.2.6.2 SR3 the same): "In an interface definition, the ALPHABET
 *> clause, the CURRENCY clause, the DECIMAL-POINT clause, and the LOCALE clause are the only permitted clauses."
-*> The one clause of the interface is a CURSOR clause, and that clause is what makes the program wrong: an interface
-*> definition has no data division, so the data item it names cannot be described there. A compiler that accepts it, or
-*> that takes the clauses of a program in an interface, fails.
+*> The one clause of the interface is a CURSOR clause. The marked line breaks a second rule with it: "Data-name-1 shall
+*> be described in the working-storage or local-storage section" (§2002:12.2.6.2 SR25, §2014:12.3.6.2 SR29,
+*> §2023:12.3.7.3 SR29). An interface definition has no data division, so nothing describes WS-CUR, and every CURSOR
+*> clause of an interface breaks both rules. Nothing else in the program is wrong. A compiler that accepts the clause
+*> in an interface, with or without its data item, fails.
 IDENTIFICATION DIVISION.
 INTERFACE-ID. SRPIFCUI.
 ENVIRONMENT DIVISION.

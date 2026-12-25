@@ -16,7 +16,10 @@
 *> (GR18), so the result tells which position the item takes.
 *> The sign before an identifier: + WS-TWO, with 2 in the item, gives column 12 and line 6. The general formats
 *> (§2002:13.16.14.1, §2002:13.16.33.1) have the optional words NUMBER and IS before the sign, and the sign - for
-*> MINUS: COL NUMBER IS - 3 is column 7 and LINE NUMBER IS - 2 is line 2.
+*> MINUS: COL NUMBER IS - 3 is column 7 and LINE NUMBER IS - 2 is line 2. The last four records have the other
+*> alternatives of the two formats: the word MINUS, with COLUMN MINUS 3 for column 7 and LINE MINUS 2 for line 2, and
+*> an identifier with no sign, which is an absolute number: COLUMN WS-TWO is column 2 and LINE WS-TWO is line 2,
+*> wherever the preceding item is.
 *> A compiler that refuses a sign or an optional word does not translate the program, and one that reads the sign as
 *> part of an absolute number, or as the other direction, prints another line.
 *> The later texts have the same rules: §2014:13.18.14.2 SR2, §2014:13.18.35.2 SR1, §2023:13.18.14.3 SR2,
@@ -38,6 +41,10 @@ WORKING-STORAGE SECTION.
     05  R8 PIC X(4) VALUE "NONE".
     05  R9 PIC X(4) VALUE "NONE".
     05  R10 PIC X(4) VALUE "NONE".
+    05  R11 PIC X(4) VALUE "NONE".
+    05  R12 PIC X(4) VALUE "NONE".
+    05  R13 PIC X(4) VALUE "NONE".
+    05  R14 PIC X(4) VALUE "NONE".
 01  RESULT-LINE PIC X(60).
 01  RESULT-GAP PIC X(60) VALUE ALL "*".
 SCREEN SECTION.
@@ -81,6 +88,22 @@ SCREEN SECTION.
     05  LINE 4 COLUMN 10 VALUE " ".
     05  LINE NUMBER IS - 2 COLUMN 10 VALUE " ".
     05  LINE 2 COLUMN 10 VALUE " ".
+01  S11.
+    05  LINE 4 COLUMN 10 VALUE " ".
+    05  COLUMN MINUS 3 VALUE " ".
+    05  LINE 4 COLUMN 7 VALUE " ".
+01  S12.
+    05  LINE 4 COLUMN 10 VALUE " ".
+    05  LINE 4 COLUMN WS-TWO VALUE " ".
+    05  LINE 4 COLUMN 2 VALUE " ".
+01  S13.
+    05  LINE 4 COLUMN 10 VALUE " ".
+    05  LINE MINUS 2 COLUMN 10 VALUE " ".
+    05  LINE 2 COLUMN 10 VALUE " ".
+01  S14.
+    05  LINE 4 COLUMN 10 VALUE " ".
+    05  LINE WS-TWO COLUMN 10 VALUE " ".
+    05  LINE 2 COLUMN 10 VALUE " ".
 PROCEDURE DIVISION.
 MAIN-PARA.
     DISPLAY S1
@@ -122,6 +145,22 @@ MAIN-PARA.
     DISPLAY S10
         ON EXCEPTION MOVE "EXC" TO R10
         NOT ON EXCEPTION MOVE "OK" TO R10
+    END-DISPLAY
+    DISPLAY S11
+        ON EXCEPTION MOVE "EXC" TO R11
+        NOT ON EXCEPTION MOVE "OK" TO R11
+    END-DISPLAY
+    DISPLAY S12
+        ON EXCEPTION MOVE "EXC" TO R12
+        NOT ON EXCEPTION MOVE "OK" TO R12
+    END-DISPLAY
+    DISPLAY S13
+        ON EXCEPTION MOVE "EXC" TO R13
+        NOT ON EXCEPTION MOVE "OK" TO R13
+    END-DISPLAY
+    DISPLAY S14
+        ON EXCEPTION MOVE "EXC" TO R14
+        NOT ON EXCEPTION MOVE "OK" TO R14
     END-DISPLAY
     MOVE SPACES TO RESULT-LINE
     STRING "COLUMN PLUS 3 AND 13 " R1 DELIMITED BY SIZE
@@ -170,6 +209,26 @@ MAIN-PARA.
     DISPLAY RESULT-LINE
     MOVE SPACES TO RESULT-LINE
     STRING "LINE NUMBER IS - 2 AND 2 " R10 DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "COLUMN MINUS 3 AND 7 " R11 DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "COLUMN ITEM OF 2, NO SIGN, AND 2 " R12 DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "LINE MINUS 2 AND 2 " R13 DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "LINE ITEM OF 2, NO SIGN, AND 2 " R14 DELIMITED BY SIZE
         INTO RESULT-LINE
     DISPLAY RESULT-GAP
     DISPLAY RESULT-LINE

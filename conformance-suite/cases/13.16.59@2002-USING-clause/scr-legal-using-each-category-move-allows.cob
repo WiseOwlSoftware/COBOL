@@ -30,7 +30,7 @@
 *> The national items are in a record of their own, because the columns a national character takes are the
 *> implementor's.
 *> §2002:13.16.59.2 SR1 is the rule for the other direction: the item is "a permissible category as a receiving
-*> operand" of the screen item. The items of the first, second, fourth, fifth and ninth kinds have the category of
+*> operand" of the screen item. The items of the first, second, fourth, fifth and eighth kinds have the category of
 *> their screen item, and each gets the content of the screen item back.
 *> The later texts have the same rule: §2014:13.18.61.2 SR2 and SR1, §2023:13.18.61.3 SR2 and SR1.
 *> The standard input holds the keys of the operator; a line end is the enter key.
