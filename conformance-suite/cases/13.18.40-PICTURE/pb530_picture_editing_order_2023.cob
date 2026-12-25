@@ -37,6 +37,8 @@
       *>     them as one floating string and print "(0012".)
       *> E08 L$999F with -12 - the currency symbol second, between the two extended symbols, which are the
       *>     string's leftmost and rightmost symbols (SR25) => "($012)".
+      *> E09 $99L with -12 - the currency symbol leftmost, character-1 at the other end => "$12-".
+      *> E10 L99$ with -12 - the currency symbol rightmost, character-1 at the other end => "-12$".
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB530EOR.
        DATA DIVISION.
@@ -53,6 +55,8 @@
        01 E07 PIC L999L EDITING L FOR NEGATIVE IS "(".
        01 E08 PIC L$999F EDITING L FOR NEGATIVE IS "("
                          EDITING F FOR NEGATIVE IS ")".
+       01 E09 PIC $99L EDITING L FOR NEGATIVE IS "-".
+       01 E10 PIC L99$ EDITING L FOR NEGATIVE IS "-".
        PROCEDURE DIVISION.
            MOVE -1.5 TO E01
            MOVE -123.45 TO E02
@@ -62,6 +66,8 @@
            MOVE -12 TO E06
            MOVE -12 TO E07
            MOVE -12 TO E08
+           MOVE -12 TO E09
+           MOVE -12 TO E10
            DISPLAY "E01=[" E01 "]"
            DISPLAY "E02=[" E02 "]"
            DISPLAY "E03=[" E03 "]"
@@ -70,4 +76,6 @@
            DISPLAY "E06=[" E06 "]"
            DISPLAY "E07=[" E07 "]"
            DISPLAY "E08=[" E08 "]"
+           DISPLAY "E09=[" E09 "]"
+           DISPLAY "E10=[" E10 "]"
            STOP RUN.
