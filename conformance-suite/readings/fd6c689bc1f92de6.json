@@ -4,4 +4,6 @@
   {"id": "one", "text": "IMPLEMENTS with one interface-name", "observable": "yes", "restricts": "no"},
   {"id": "several", "text": "IMPLEMENTS with several interface-names", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "FMT-11_8_2", "test-digest": "6abe5713bb0e9d3a", "shows": ["one"], "how": "read", "reader": "opus"}]}
+  {"test": "FMT-11_8_2", "test-digest": "6abe5713bb0e9d3a", "shows": ["one"], "how": "read", "reader": "opus"},
+  {"test": "GR-11_7_4-2", "test-digest": "8c93687da9ea0897", "shows": ["none"], "how": "read", "reader": "opus"},
+  {"test": "pb7686_interfaces_beside_base", "test-digest": "d8da1a14608e8c7a", "shows": ["several"], "how": "read", "reader": "opus"}]}

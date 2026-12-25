@@ -6,6 +6,9 @@
   {"id": "files", "text": "the file definitions are inherited in the same way", "observable": "yes", "restricts": "no"},
   {"id": "methods", "text": "the subclass may define further methods and replace inherited ones", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-11_7_3-2", "test-digest": "c7547fc6faba0bc2", "shows": ["methods"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_3_9-p2", "test-digest": "afb27d127e78fc0a", "shows": ["hidden"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_3_9-p2-control", "test-digest": "a531acad37a9e56a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-GR-9_3_9-p2-legal", "test-digest": "db56a356b6dc8f16", "shows": ["factory"], "how": "read", "reader": "opus"},
   {"test": "GR-11_7_4-2", "test-digest": "8c93687da9ea0897", "shows": ["methods"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_42_3-4", "test-digest": "3f18f3016881201a", "shows": [], "how": "read", "reader": "opus"},

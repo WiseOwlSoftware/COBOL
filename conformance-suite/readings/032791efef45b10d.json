@@ -5,4 +5,4 @@
   {"id": "methods", "text": "the objects of a class share its methods", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "objects_9_3_1-p1", "test-digest": "210d66ca107a9ae1", "shows": ["data", "methods"], "how": "read", "reader": "opus"},
-  {"test": "oo_object_file_two_instances", "test-digest": "427da8f41553e13c", "shows": ["files"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "oo_object_file_two_instances", "test-digest": "7643349d28cc8886", "shows": ["files"], "how": "read", "reader": "claude-opus-5-6"}]}

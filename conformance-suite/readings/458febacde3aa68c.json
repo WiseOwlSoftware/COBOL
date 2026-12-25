@@ -9,6 +9,6 @@
   {"test": "SR-6_3_5-2", "test-digest": "76394c5097c45ba4", "shows": ["skip-comment", "skip-blank", "starts-after"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "fixed-continuation-with-the-other-quotation-symbol", "test-digest": "0e9054420acf8888", "shows": ["symbol"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "fixed-continuation-without-a-quotation-symbol", "test-digest": "5f018507bc0fe32d", "shows": ["symbol"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "fixed_continuation_with_the_same_symbol", "test-digest": "d9898513a04afc47", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite14-floating-continuation-other-symbol", "test-digest": "4d07f04e1bb3656d", "shows": ["symbol"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "fixed_continuation_with_the_same_symbol", "test-digest": "0f7fb23aa601397c", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14-floating-continuation-other-symbol", "test-digest": "8ab891d646cf4abf", "shows": ["symbol"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "suite14_floating_continuation_same_symbol", "test-digest": "b107713be0cb512d", "shows": ["starts-after"], "how": "read", "reader": "claude-opus-5-6"}]}

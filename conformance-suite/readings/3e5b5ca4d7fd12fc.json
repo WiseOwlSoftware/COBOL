@@ -5,4 +5,5 @@
   {"id": "several", "text": "an interface may have several formal parameters, replaced in their order", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-11_6_4-3", "test-digest": "f945348f2ade5137", "shows": ["class"], "how": "read", "reader": "opus"},
-  {"test": "GR-12_3_8_4-4", "test-digest": "1c014e1b52ba6514", "shows": ["interface"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-12_3_8_4-4", "test-digest": "1c014e1b52ba6514", "shows": ["interface"], "how": "read", "reader": "opus"},
+  {"test": "expands_two_parameters_in_order", "test-digest": "74e2f78142c67d44", "shows": ["class", "several"], "how": "read", "reader": "opus"}]}

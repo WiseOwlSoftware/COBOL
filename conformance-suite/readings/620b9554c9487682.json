@@ -3,4 +3,6 @@
   {"id": "compatible", "text": "variable-length groups of compatible description conform, though their fixed parts differ in length", "observable": "yes", "restricts": "no"},
   {"id": "corresponds", "text": "a variable-length item corresponds only to a variable-length item", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "implements-variable-length-group-does-not-correspond", "test-digest": "9b7f25df7cc57626", "shows": ["corresponds"], "how": "read", "reader": "opus"},
+  {"test": "implements-variable-length-group-does-not-correspond-control", "test-digest": "af2dfcd4eca1cf6b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7760_variable_length_group_lengths", "test-digest": "27ec87fd01308446", "shows": ["compatible"], "how": "read", "reader": "opus"}]}

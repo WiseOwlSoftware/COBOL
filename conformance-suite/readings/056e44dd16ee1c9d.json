@@ -5,9 +5,15 @@
   {"id": "final", "text": "OVERRIDE of a FINAL method is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "GR-11_7_4-2", "test-digest": "8c93687da9ea0897", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2mid03-override-final-method", "test-digest": "7503217b88ee7b09", "shows": ["final"], "how": "read", "reader": "opus"},
+  {"test": "g2mid03-override-final-method-control", "test-digest": "816a28cd0ecf3ce0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "oo_override_final", "test-digest": "e9c0c9051a2d03aa", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb3342_slot_named_like_its_class", "test-digest": "afcedaa60d18f8ce", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7811-override-group-parameter", "test-digest": "5f0ffcda72c884fd", "shows": ["signature"], "how": "read", "reader": "opus"},
+  {"test": "pb7811-override-group-parameter-control", "test-digest": "d99482bfa854546d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7811_redefined_and_overridden_methods", "test-digest": "7e83655c3cecdfd3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7813-final-method-of-same-signature", "test-digest": "e564edbd53c2a55a", "shows": ["final"], "how": "read", "reader": "opus"},
+  {"test": "pb7813-final-method-of-same-signature-control", "test-digest": "9e5a0f47e8510825", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7813_final_method_of_other_signature", "test-digest": "1d98fdb0afa80320", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-override-of-interface-method", "test-digest": "8ef63f476182752d", "shows": ["exists"], "how": "read", "reader": "opus"},
   {"test": "suite14_implemented_method_without_override", "test-digest": "9cb57b9ba614a53b", "shows": [], "how": "read", "reader": "opus"}]}

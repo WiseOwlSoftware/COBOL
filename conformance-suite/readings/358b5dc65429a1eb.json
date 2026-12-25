@@ -5,5 +5,5 @@
  "pairs": [
   {"test": "pb1354_copy_header_2002", "test-digest": "17bc5e26895c7750", "shows": ["two"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb7028_pseudo_text_delimiter_85", "test-digest": "0c0cf80da3b213cb", "shows": ["two"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pseudo-text-delimiter-on-two-lines", "test-digest": "833725cdb5f066e5", "shows": ["contiguous"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pseudo-text-delimiter-on-two-lines", "test-digest": "f9a5e87048197ae0", "shows": ["contiguous"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pseudo_text_delimiter_on_one_line", "test-digest": "03453a404ce3cafd", "shows": ["two"], "how": "read", "reader": "claude-opus-5-6"}]}

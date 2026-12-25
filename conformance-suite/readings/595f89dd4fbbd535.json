@@ -4,4 +4,7 @@
   {"id": "deactivate-canceled", "text": "it deactivates the APPLY COMMIT clauses of canceled elements", "observable": "yes", "restricts": "no"},
   {"id": "deactivate-initial", "text": "it deactivates the APPLY COMMIT clauses of exited initial programs", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb3340_sequential_file_under_apply_commit", "test-digest": "3862f526ad8f6bda", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "GR-9_1_16-p4", "test-digest": "6301dbc06c12b5ba", "shows": ["release"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "commit_deactivates_the_clause_of_an_exited_initial_program", "test-digest": "a7bb2b63dde53d68", "shows": ["deactivate-initial"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3340_sequential_file_under_apply_commit", "test-digest": "3862f526ad8f6bda", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3541_deactivated_clause_releases_its_file", "test-digest": "d2b1a1c5a8e0c326", "shows": ["deactivate-canceled"], "how": "read", "reader": "claude-opus-5-6"}]}

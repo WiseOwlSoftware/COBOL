@@ -6,6 +6,8 @@
   {"id": "files", "text": "the file definitions are inherited in the same way", "observable": "yes", "restricts": "no"},
   {"id": "methods", "text": "the subclass may define further methods and replace inherited ones", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-9_3_9-p2", "test-digest": "afb27d127e78fc0a", "shows": ["hidden"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_3_9-p2-control", "test-digest": "a531acad37a9e56a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-9_3_9-p5", "test-digest": "9e00d33d6fdd8208", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-property-superclass-names", "test-digest": "84c275575234f4f2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1086_inherited_factory_data_is_distinct", "test-digest": "1a7d8be4a7cbcc1d", "shows": ["factory"], "how": "read", "reader": "opus"},

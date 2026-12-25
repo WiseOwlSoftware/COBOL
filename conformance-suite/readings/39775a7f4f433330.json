@@ -4,4 +4,6 @@
   {"id": "one", "text": "IMPLEMENTS with one interface-name", "observable": "yes", "restricts": "no"},
   {"id": "several", "text": "IMPLEMENTS with several interface-names", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "FMT-11_4_2", "test-digest": "941df550744f1425", "shows": ["none"], "how": "read", "reader": "opus"}]}
+  {"test": "FMT-11_4_2", "test-digest": "941df550744f1425", "shows": ["none"], "how": "read", "reader": "opus"},
+  {"test": "GR-11_4_4-1", "test-digest": "b62925a658b753f5", "shows": ["one"], "how": "read", "reader": "opus"},
+  {"test": "factory_implements_two_interfaces", "test-digest": "27c8ff3684543d0e", "shows": ["several"], "how": "read", "reader": "opus"}]}

@@ -4,4 +4,6 @@
   {"id": "different", "text": "expanded with different actual parameters they are not the same instance", "observable": "yes", "restricts": "no"},
   {"id": "refused", "text": "two of different actual parameters shall not have the same externalized name", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "pb7958-one-externalized-class-two-actuals", "test-digest": "40080307f1b600c0", "shows": ["refused"], "how": "read", "reader": "opus"},
+  {"test": "pb7958-one-externalized-class-two-actuals-control", "test-digest": "ccff1fb272e147af", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7958_expansion_is_its_externalized_name", "test-digest": "722b779d5067421c", "shows": ["same", "different"], "how": "read", "reader": "opus"}]}

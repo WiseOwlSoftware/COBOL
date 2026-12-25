@@ -4,4 +4,6 @@
   {"id": "recursive", "text": "it may call itself without a RECURSIVE phrase", "observable": "yes", "restricts": "no"},
   {"id": "all", "text": "its arguments may not use the word ALL as a subscript", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "GR-9_4-p1", "test-digest": "c460ef20358650f2", "shows": ["all"], "how": "read", "reader": "opus"},
+  {"test": "GR-9_4-p1-control", "test-digest": "cd45fe8670b341b6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-12_3_8_3-11", "test-digest": "bf817ba8138b9bc3", "shows": ["value", "recursive"], "how": "read", "reader": "opus"}]}

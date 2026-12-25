@@ -6,6 +6,12 @@
   {"id": "active", "text": "an ACTIVE-CLASS parameter only to an ACTIVE-CLASS one with the same FACTORY phrase", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "GR-9_3_8_2_3-2", "test-digest": "1d9d5e0d07e21929", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "implements-parameter-active-class-factory-added", "test-digest": "e3b1291bf36acdb6", "shows": ["active"], "how": "read", "reader": "opus"},
+  {"test": "implements-parameter-active-class-factory-added-control", "test-digest": "78718d718464bc62", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "implements-parameter-class-for-universal", "test-digest": "77f82d4f20a31372", "shows": ["universal"], "how": "read", "reader": "opus"},
+  {"test": "implements-parameter-class-for-universal-control", "test-digest": "12a7ebce0dcc1205", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "implements-parameter-universal-for-active-class", "test-digest": "fbb9721799768355", "shows": ["active"], "how": "read", "reader": "opus"},
+  {"test": "implements-parameter-universal-for-active-class-control", "test-digest": "433a35efd73d8237", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-object-parameter-class-for-interface", "test-digest": "f06fddd3f9ac0fa1", "shows": ["interface"], "how": "read", "reader": "opus"},
   {"test": "suite14-object-parameter-factory-added", "test-digest": "bd7e853978d05987", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "suite14-object-parameter-factory-dropped", "test-digest": "044b45e9b24dfebb", "shows": ["class"], "how": "read", "reader": "opus"},

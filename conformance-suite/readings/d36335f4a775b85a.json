@@ -4,4 +4,6 @@
   {"id": "implicit", "text": "an implicit CLOSE (CANCEL of the program, end of an initial program) does so too", "observable": "yes", "restricts": "no"},
   {"id": "except", "text": "the record locks of a file subject to commit and rollback outlast the CLOSE", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-9_1_16-p5", "test-digest": "383a7be3b96c7a81", "shows": ["explicit"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-9_1_16-p4", "test-digest": "6301dbc06c12b5ba", "shows": ["except"], "how": "read", "reader": "opus"},
+  {"test": "GR-9_1_16-p5", "test-digest": "383a7be3b96c7a81", "shows": ["explicit"], "how": "read", "reader": "opus"},
+  {"test": "implicit_close_releases_record_locks", "test-digest": "32e7503924ba3934", "shows": ["implicit"], "how": "read", "reader": "opus"}]}

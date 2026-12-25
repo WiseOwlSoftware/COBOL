@@ -7,6 +7,7 @@
   {"id": "interface", "text": "an interface definition and its method prototypes are", "observable": "yes", "restricts": "no"},
   {"id": "no-marker", "text": "the last source unit may end with the compilation group", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-10_2-p1", "test-digest": "7bcccc2b0c930fc0", "shows": ["no-marker"], "how": "read", "reader": "opus"},
   {"test": "GR-10_7_4-1", "test-digest": "14b5478ee9dfb781", "shows": ["program"], "how": "read", "reader": "opus"},
   {"test": "SR-10_6_2-1", "test-digest": "8f068380d22cefc1", "shows": ["prototypes", "function"], "how": "read", "reader": "opus"},
   {"test": "pb3342_slot_named_like_its_class", "test-digest": "afcedaa60d18f8ce", "shows": ["class", "interface"], "how": "read", "reader": "opus"},

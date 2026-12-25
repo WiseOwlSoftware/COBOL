@@ -5,5 +5,5 @@
  "pairs": [
   {"test": "SR-7_3_12_3-1", "test-digest": "2b1fb137c3bcc53a", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "display-directive-after-other-text", "test-digest": "05d83f64a8d230e6", "shows": ["begin"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1360-display-directive-continued-fixed", "test-digest": "9ed786b838bd2feb", "shows": ["entirely"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1360-display-directive-continued-fixed", "test-digest": "fe6163866012f412", "shows": ["entirely"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "suite23_display_directives_well_formed", "test-digest": "124f15b2100245d5", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

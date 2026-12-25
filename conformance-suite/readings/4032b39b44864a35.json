@@ -3,4 +3,5 @@
   {"id": "matching", "text": "a variable-length group argument matches a corresponding variable-length group whose fixed parts differ in length", "observable": "yes", "restricts": "no"},
   {"id": "other", "text": "an argument whose variable-length items do not correspond does not match", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7760_variable_length_group_lengths", "test-digest": "27ec87fd01308446", "shows": ["matching"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7760_variable_length_group_lengths", "test-digest": "27ec87fd01308446", "shows": ["matching"], "how": "read", "reader": "opus"},
+  {"test": "universal_argument_variable_length_group_no_match", "test-digest": "ef95c18c41213337", "shows": ["other"], "how": "read", "reader": "opus"}]}

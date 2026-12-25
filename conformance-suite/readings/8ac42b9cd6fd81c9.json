@@ -7,4 +7,9 @@
   {"id": "final-alone", "text": "the FINAL phrase without OVERRIDE", "observable": "yes", "restricts": "no"},
   {"id": "final-override", "text": "the FINAL phrase with OVERRIDE", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "GR-11_7_4-2", "test-digest": "8c93687da9ea0897", "shows": ["override"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-11_7_4-3", "test-digest": "09af3147f3348b5a", "shows": ["final-alone"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-11_7_4-6", "test-digest": "0627d74cd0728cef", "shows": ["get"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-11_7_4-7", "test-digest": "2c0009790f58126e", "shows": ["get", "set"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "oo_override_final", "test-digest": "e9c0c9051a2d03aa", "shows": ["override", "final-override"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb303_as_module_name_and_invoke", "test-digest": "9efc226a24cbd8e6", "shows": ["name"], "how": "read", "reader": "claude-opus-5-6"}]}

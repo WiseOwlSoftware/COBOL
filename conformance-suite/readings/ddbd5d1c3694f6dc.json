@@ -6,4 +6,5 @@
   {"id": "items", "text": "it restores the data items of the APPLY COMMIT clauses", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb3338_apply_commit_rollback", "test-digest": "f648e043da775aed", "shows": ["restore", "items"], "how": "read", "reader": "opus"},
-  {"test": "pb3340_sequential_file_under_apply_commit", "test-digest": "3862f526ad8f6bda", "shows": ["stages", "restore"], "how": "read", "reader": "opus"}]}
+  {"test": "pb3340_sequential_file_under_apply_commit", "test-digest": "3862f526ad8f6bda", "shows": ["stages", "restore"], "how": "read", "reader": "opus"},
+  {"test": "pb7903_rollback_open_state_indexed", "test-digest": "b7eb611bf6b2dcfd", "shows": ["restore", "start"], "how": "read", "reader": "opus"}]}

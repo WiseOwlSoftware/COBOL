@@ -5,4 +5,5 @@
  "pairs": [
   {"test": "2002-GR-11_5_3-1", "test-digest": "05d363a2b2ad6b4e", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "GR-11_6_4-1", "test-digest": "f61c6d2bdcbb48ba", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "GR-11_6_4-2", "test-digest": "e08d95dfa7768cc1", "shows": ["name"], "how": "read", "reader": "opus"},
   {"test": "oo_interface", "test-digest": "196ba7312927a056", "shows": ["name"], "how": "read", "reader": "opus"}]}

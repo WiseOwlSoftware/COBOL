@@ -7,9 +7,9 @@
   {"id": "constants", "text": "constant entries specifying a FROM phrase", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-7_1-p2-falsepath-constant-flagged", "test-digest": "2d500f3e87ac2fe7", "shows": ["constants"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "2002-SR-7_1-p2-falsepath-control", "test-digest": "c8653550877f9341", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-SR-7_1-p2-falsepath-control", "test-digest": "f07db4742726a301", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "2002-SR-7_1-p2-falsepath-copy-flagged", "test-digest": "099798a91ecb0efd", "shows": ["copy"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "2002-SR-7_1-p2-falsepath-literal-flagged", "test-digest": "7fc785e930968c03", "shows": ["literals"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-SR-7_1-p2-falsepath-literal-flagged", "test-digest": "7d8de1e6b271b0d7", "shows": ["literals"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "SR-7_2_1-p2-falsepath-control", "test-digest": "2bf854ede0e1aa11", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "SR-7_2_1-p2-falsepath-indicator", "test-digest": "a4c44653ba30d162", "shows": ["indicators"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "false_path_correct_directive", "test-digest": "79b1dc5265cca749", "shows": [], "how": "read", "reader": "claude-opus-5-6"},

@@ -5,4 +5,8 @@
   {"id": "inherits", "text": "INHERITS with one and with several interface-names", "observable": "yes", "restricts": "no"},
   {"id": "using", "text": "USING with one and with several parameter-names", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "FMT-11_6_2", "test-digest": "fa825e86f5c784cc", "shows": ["name"], "how": "read", "reader": "opus"}]}
+  {"test": "FMT-11_6_2", "test-digest": "fa825e86f5c784cc", "shows": ["name"], "how": "read", "reader": "opus"},
+  {"test": "GR-11_6_4-1", "test-digest": "f61c6d2bdcbb48ba", "shows": ["as"], "how": "read", "reader": "opus"},
+  {"test": "GR-11_6_4-3", "test-digest": "f945348f2ade5137", "shows": ["using"], "how": "read", "reader": "opus"},
+  {"test": "expands_two_parameters_in_order", "test-digest": "74e2f78142c67d44", "shows": ["using"], "how": "read", "reader": "opus"},
+  {"test": "interface_inherits_several_through_levels", "test-digest": "182559db7c01cd67", "shows": ["inherits"], "how": "read", "reader": "opus"}]}

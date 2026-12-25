@@ -6,6 +6,7 @@
   {"id": "instance", "text": "an instance definition", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-12_2_2-3", "test-digest": "9ac2d84ab1374265", "shows": ["source-computer"], "how": "read", "reader": "opus"},
+  {"test": "SR-12_3_3-3", "test-digest": "d7f8c309bb640f6e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002-object-computer-in-factory", "test-digest": "bad27dc2aee02a58", "shows": ["object-computer"], "how": "read", "reader": "opus"},
   {"test": "g2002-repository-in-factory", "test-digest": "97db57995f506e28", "shows": ["repository"], "how": "read", "reader": "opus"},
   {"test": "g2002-source-computer-in-instance", "test-digest": "5ab70f216fdf0e6d", "shows": ["source-computer", "instance"], "how": "read", "reader": "opus"},

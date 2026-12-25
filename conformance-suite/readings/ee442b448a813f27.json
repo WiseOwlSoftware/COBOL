@@ -24,4 +24,6 @@
   {"test": "pb451-active-class-sender-unrelated-class-receiver", "test-digest": "a9cad26915c8ace5", "shows": ["active-class-class"], "how": "read", "reader": "opus"},
   {"test": "pb451-self-sender-factory-method-instance-receiver", "test-digest": "1d609d7c74f839d4", "shows": ["self-instance"], "how": "read", "reader": "opus"},
   {"test": "pb451-self-sender-instance-method-factory-receiver", "test-digest": "db7b4d0da28b74a8", "shows": ["self-factory"], "how": "read", "reader": "opus"},
-  {"test": "set-class-from-universal-object-reference", "test-digest": "45d4846a1e2e6181", "shows": ["one-of"], "how": "read", "reader": "opus"}]}
+  {"test": "set-class-from-universal-object-reference", "test-digest": "45d4846a1e2e6181", "shows": ["one-of"], "how": "read", "reader": "opus"},
+  {"test": "set-reference-to-object-of-an-unrelated-class", "test-digest": "0c302dab6d19fd24", "shows": ["subclass"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "set-reference-to-object-of-an-unrelated-class-control", "test-digest": "dda1c14fd8556dee", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

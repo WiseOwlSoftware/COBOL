@@ -1,62 +1,10 @@
-{
- "rule-digest": "13dce4cecc9642ea",
+{"rule-digest": "13dce4cecc9642ea",
  "parts": [
-  {
-   "id": "legal",
-   "text": "names of separate types are accepted, each in its place",
-   "observable": "yes",
-   "restricts": "no"
-  },
-  {
-   "id": "one-type",
-   "text": "a name shall not belong to two types",
-   "observable": "yes",
-   "restricts": "yes"
-  }
- ],
+  {"id": "legal", "text": "names of separate types are accepted, each in its place", "observable": "yes", "restricts": "no"},
+  {"id": "one-type", "text": "a name shall not belong to two types", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {
-   "test": "device_name_in_a_switch_entry",
-   "test-digest": "b1899f47d028e39c",
-   "shows": [
-    "one-type"
-   ],
-   "how": "read",
-   "reader": "opus"
-  },
-  {
-   "test": "feature_name_in_a_switch_entry",
-   "test-digest": "84f4b465375d8772",
-   "shows": [
-    "one-type"
-   ],
-   "how": "read",
-   "reader": "opus"
-  },
-  {
-   "test": "switch_name_in_a_switch_entry_control",
-   "test-digest": "8129be18a50b19d3",
-   "shows": [],
-   "how": "read",
-   "reader": "opus"
-  },
-  {
-   "test": "system_names_in_their_roles",
-   "test-digest": "1c54fc20117a09eb",
-   "shows": [
-    "legal"
-   ],
-   "how": "read",
-   "reader": "refute-tests-a1-c8a"
-  },
-  {
-   "test": "system_names_of_three_types",
-   "test-digest": "c80c6dd51df76d97",
-   "shows": [
-    "legal"
-   ],
-   "how": "read",
-   "reader": "opus"
-  }
- ]
-}
+  {"test": "device_name_in_a_switch_entry", "test-digest": "b1899f47d028e39c", "shows": ["one-type"], "how": "read", "reader": "opus"},
+  {"test": "feature_name_in_a_switch_entry", "test-digest": "84f4b465375d8772", "shows": ["one-type"], "how": "read", "reader": "opus"},
+  {"test": "switch_name_in_a_switch_entry_control", "test-digest": "8129be18a50b19d3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "system_names_in_their_roles", "test-digest": "1c54fc20117a09eb", "shows": ["legal"], "how": "read", "reader": "refute-tests-a1-c8a"},
+  {"test": "system_names_of_three_types", "test-digest": "c80c6dd51df76d97", "shows": ["legal"], "how": "read", "reader": "opus"}]}

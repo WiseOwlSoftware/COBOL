@@ -4,4 +4,8 @@
  "pairs": [
   {"test": "g85_f05_02", "test-digest": "780eec7a0392f3d9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7029-end-program-header-85", "test-digest": "4ad7697236c1960f", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7806_contained_program_with_end_marker", "test-digest": "e878c833c1a9ada9", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb7806_contained_program_with_end_marker", "test-digest": "e878c833c1a9ada9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb988-end-program-missing-container", "test-digest": "53d00399344acff2", "shows": ["needed"], "how": "read", "reader": "opus"},
+  {"test": "pb988-end-program-missing-container-control", "test-digest": "f4bb126967cbb4dd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14-contained-program-without-end-marker", "test-digest": "53d18bc8520d37d1", "shows": ["needed"], "how": "read", "reader": "opus"},
+  {"test": "suite14_contained_program_with_end_marker", "test-digest": "b16bb26fd1d73fc8", "shows": [], "how": "read", "reader": "opus"}]}

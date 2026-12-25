@@ -5,4 +5,5 @@
   {"id": "override", "text": "a clause of a contained element overrides it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-11_8_3-1", "test-digest": "51eda3eab55228b4", "shows": ["own", "contained", "override"], "how": "read", "reader": "opus"},
+  {"test": "nested_program_default_rounded", "test-digest": "ffc3a518ce6489f8", "shows": ["own", "contained", "override"], "how": "read", "reader": "opus"},
   {"test": "pb2296_method_options_arithmetic_reaches_body", "test-digest": "285131388f69dc3d", "shows": ["own"], "how": "read", "reader": "opus"}]}

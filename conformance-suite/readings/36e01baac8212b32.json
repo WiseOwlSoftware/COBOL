@@ -2,6 +2,7 @@
  "parts": [
   {"id": "search", "text": "the inherited classes are searched upward in the order of the INHERITS clause, and the first exact match is bound", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb1051_universal_by_value_no_match", "test-digest": "9ae6347394575ea3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7810_search_levels_and_factory", "test-digest": "3ae9f4d77675ce27", "shows": ["search"], "how": "read", "reader": "opus"},
   {"test": "pb7810_search_object_argument", "test-digest": "90648463052bbb3c", "shows": ["search"], "how": "read", "reader": "opus"},
   {"test": "pb7810_search_returning_item", "test-digest": "4f61fcd58bf6abb5", "shows": ["search"], "how": "read", "reader": "opus"},

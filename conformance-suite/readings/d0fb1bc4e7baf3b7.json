@@ -10,7 +10,7 @@
   {"test": "g2ins41-sr3-cd-figurative-class", "test-digest": "6b4629eff80f9941", "shows": ["one-character", "figurative-national", "figurative-boolean"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "inspect_literal_of_the_class_of_the_item", "test-digest": "fc4da478f8dcfc4f", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb1029-inspect-numeric-literal", "test-digest": "45347921ed2f9da8", "shows": ["literal-class"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1127-inspect-boolean-figurative-not-zero", "test-digest": "9fb5cdf3e32bb251", "shows": ["only-zero"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1127-inspect-boolean-figurative-not-zero", "test-digest": "de0c7c9f36e9417f", "shows": ["only-zero"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "suite14-inspect-all-figurative-after", "test-digest": "9281f573c36f7f4b", "shows": ["all-figurative"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "suite14-inspect-all-figurative-converting", "test-digest": "c2b9c35ee6618484", "shows": ["all-figurative"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "suite14-inspect-all-figurative-replacement", "test-digest": "e3f00010c30452f1", "shows": ["all-figurative"], "how": "read", "reader": "claude-opus-5-6"},

@@ -11,7 +11,7 @@
   {"test": "2014-SR-7_2_3_2-10-3", "test-digest": "c13d21283a1a736f", "shows": ["partial-word-2"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "SR-7_2_3_3-10", "test-digest": "b63b029e7eb48219", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "SR-7_2_4_3-10", "test-digest": "3381601fc0b070fb", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "copy-directive-line-in-pseudo-text-2", "test-digest": "4dd9d517b0b8fc37", "shows": ["pseudo-text-2"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "copy-directive-line-in-pseudo-text-2", "test-digest": "efc57b1ddbdf7b3d", "shows": ["pseudo-text-2"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "copy-replacing-introduces-a-source-format-directive", "test-digest": "b2e086c908bf4bac", "shows": ["pseudo-text-2"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "copy_leading_without_a_directive", "test-digest": "6cbc3cec84f581c3", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "copy_replacing_without_a_directive", "test-digest": "b789d8d0d07ddfe3", "shows": [], "how": "read", "reader": "claude-opus-5-6", "places": 2},

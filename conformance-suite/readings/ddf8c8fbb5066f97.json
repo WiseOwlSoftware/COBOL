@@ -5,4 +5,7 @@
   {"id": "refused", "text": "two of different actual parameters shall not have the same externalized name", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-9_3_13-p4", "test-digest": "a299755f9118c85a", "shows": ["same"], "how": "read", "reader": "opus"},
+  {"test": "expansions_with_different_parameters_are_two_interfaces", "test-digest": "838d657b55c5d0e3", "shows": ["different"], "how": "read", "reader": "opus"},
+  {"test": "pb7958-one-externalized-interface-two-actuals", "test-digest": "4f5484cb7b9cc1e1", "shows": ["refused"], "how": "read", "reader": "opus"},
+  {"test": "pb7958-one-externalized-interface-two-actuals-control", "test-digest": "57e4486d4995c330", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7958_interface_expansion_is_its_externalized_name", "test-digest": "bca9bf905798e7f7", "shows": ["same"], "how": "read", "reader": "opus"}]}

@@ -8,4 +8,7 @@
   {"test": "GR-11_7_4-2", "test-digest": "8c93687da9ea0897", "shows": ["name", "attributes"], "how": "read", "reader": "opus"},
   {"test": "GR-11_7_4-6", "test-digest": "0627d74cd0728cef", "shows": ["attributes"], "how": "read", "reader": "opus"},
   {"test": "GR-11_8_4-1", "test-digest": "71ce446848ff975a", "shows": ["name"], "how": "read", "reader": "opus"},
-  {"test": "oo_property_methods", "test-digest": "5111ea6ce0bef614", "shows": ["attributes"], "how": "read", "reader": "opus"}]}
+  {"test": "g2002-gr-11-6-3-3-final-method-overridden", "test-digest": "07bec6bf0a0d3066", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2002-gr-11-6-3-3-final-method-overridden-control", "test-digest": "42e95536721190d4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "oo_property_methods", "test-digest": "5111ea6ce0bef614", "shows": ["attributes"], "how": "read", "reader": "opus"},
+  {"test": "pb5580_multiple_inheritance", "test-digest": "e78106fad21395ac", "shows": ["name", "attributes"], "how": "read", "reader": "opus"}]}

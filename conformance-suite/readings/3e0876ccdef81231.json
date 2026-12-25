@@ -10,4 +10,6 @@
   {"test": "SR-11_6_3-3", "test-digest": "c579a7d6c2358243", "shows": ["inherited", "added"], "how": "read", "reader": "opus"},
   {"test": "interface_inherits_several_through_levels", "test-digest": "182559db7c01cd67", "shows": ["inherited", "several", "added"], "how": "read", "reader": "opus"},
   {"test": "l1p5_interface_inherits_multiple", "test-digest": "84105036efb5bad0", "shows": ["inherited", "several", "added"], "how": "read", "reader": "opus"},
+  {"test": "pb1502-interface-inherits-conflicting-prototypes", "test-digest": "0df3860dd9c7b9b5", "shows": ["conform"], "how": "read", "reader": "opus"},
+  {"test": "pb1502-interface-inherits-conflicting-prototypes-control", "test-digest": "ecba56775c95454a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7686_interfaces_beside_base", "test-digest": "d8da1a14608e8c7a", "shows": ["inherited", "added"], "how": "read", "reader": "opus"}]}
