@@ -450,7 +450,7 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-103 conformance-suite test(s) name a rule of this entry in their header:
+104 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.30-READ/pb344_use_mode_invalid_key_85`
 - `conformance-suite/cases/14.9.30-READ/pb810_read_46_takes_no_at_end`
@@ -504,6 +504,7 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/1985-GR-VII_4_4_4-9`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/1985-SR-VII_4_4_3-1`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/1985-SR-VII_4_4_3-2`
+- `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/e85-read-updates-status`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/e85-seq-read-into-numeric-record`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/e85-seq-read-into-numeric-record-control`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/g85_bf18_03`

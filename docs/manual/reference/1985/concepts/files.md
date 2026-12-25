@@ -382,7 +382,7 @@ WRITE, OPEN INPUT     48
 ## Proven by
 
 <!-- generated:proven-by -->
-112 conformance-suite test(s) name a rule of this entry in their header:
+115 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.30-READ/pb810_read_46_takes_no_at_end`
 - `conformance-suite/cases/9.1.13.4-At-end-condition-with-unsuccessful-completion/pb336_optional_absent_read_46_85`
@@ -469,6 +469,8 @@ WRITE, OPEN INPUT     48
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/pb810_read_46_takes_no_at_end-use-85`
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/g85_bf26_01-use-85`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/g85_f20_03-io-use-85`
+- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb1190_varying_advancing_bounds-max-use-85`
+- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb1190_varying_advancing_bounds-min-use-85`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_1-p1`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_1-p1-use-85`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_1-p3`
@@ -480,6 +482,7 @@ WRITE, OPEN INPUT     48
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_4-L2_5`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_4-L2_6`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_5-3`
+- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/e85-critical-status-runs-use`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/e85-rel-read-next-after-invalid-key`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/g85_bf18_04`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/g85_bf26_02`
