@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: debug-word-item-85
-      *> rules: [1985-GR-XV.1.3.2-p1]
+      *> rules: [1985-GR-XV.1.3.2-p1, 1985-SR-IV.8-T1]
       *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
       *> flag: {kind: syntax, at: [85], why: "the word stands in the

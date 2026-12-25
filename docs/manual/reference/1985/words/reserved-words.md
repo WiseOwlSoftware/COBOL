@@ -150,7 +150,7 @@ OVER LIMIT (SPECIAL CHARACTER WORD)
 ## Proven by
 
 <!-- generated:proven-by -->
-27 conformance-suite test(s) name a rule of this entry in their header:
+28 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/pb7028_general_format_words_85`
 - `conformance-suite/cases/IV.4.2.2.1.3@1985-Reserved-Words/1985-GR-IV_4_2_2_1_3_2-p1`
@@ -178,5 +178,6 @@ OVER LIMIT (SPECIAL CHARACTER WORD)
 - `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/reserved-word-zeroes-85`
 - `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/words-near-reserved-words-1-85`
 - `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/words-near-reserved-words-2-85`
+- `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/debug-word-item-85`
 - `conformance-suite/wiseowl/cases/IV.8@1985-Reserved-words/pb6712-address-unreserved-receiver`
 <!-- /generated:proven-by -->

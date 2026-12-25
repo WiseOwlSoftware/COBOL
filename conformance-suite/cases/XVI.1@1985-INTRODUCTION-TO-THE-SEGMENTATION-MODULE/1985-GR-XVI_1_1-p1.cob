@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-XVI_1_1-p1
-      *> rules: [1985-GR-XVI.1.1-p1, 1985-GR-XVI.1.4.2-p1, 1985-GR-XVI.1.4.2-p2]
+      *> rules: [1985-GR-XVI.1.1-p1, 1985-GR-XVI.1.4.2-p1, 1985-GR-XVI.1.4.2-p2,
+      *>    1985-GR-XVI.2.3.4-1]
       *> accept: [85]
       *> requires: [segment-limit-removed-2002, segment-numbers-removed-2002]
       *> source-format: fixed
