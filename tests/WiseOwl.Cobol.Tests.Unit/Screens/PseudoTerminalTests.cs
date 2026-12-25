@@ -135,7 +135,10 @@ public sealed class PseudoTerminalTests
         console.Send("BOX\u007FB\r");   // B O X, Backspace, B, Enter
         Assert.True(console.WaitFor(s => s.Text().Contains("LINE BOB", StringComparison.Ordinal), Limit), Shown(console));
         Assert.Equal(0u, console.WaitForExit(Limit));
-        Assert.True(console.Look(s => s.Line(1) == "TITLE" && s.Line(3) == "NAME? BOB" && s.Line(4) == "HELLO BOB" && s.Line(5) == "LINE BOB"), Shown(console));
+        // What the program writes to standard error is text of the screen as well: it stands on its own line and stays when
+        // the screen is shown again.
+        Assert.True(console.Look(s => s.Line(1) == "TITLE SHOWN AGAIN" && s.Line(3) == "NAME? BOB" && s.Line(4) == "HELLO BOB"
+            && s.Line(5) == "ON STANDARD ERROR" && s.Line(6) == "LINE BOB"), Shown(console));
     }
 
     /// <summary>Test 5: the window is resized during an ACCEPT: the screen is drawn again and the ACCEPT completes.</summary>

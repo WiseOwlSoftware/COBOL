@@ -17,7 +17,9 @@ namespace WiseOwl.Cobol.Runtime.Screens;
 /// of the next line, and the screen scrolls at its last line) and <see cref="Console.In"/> is a reader whose line is the field
 /// editor's over one alphanumeric field from the cursor to the end of the line. What the writer draws on a line, for as long
 /// as nothing else moves the cursor, is one run of the screen that takes as many positions as its characters take cells, so the
-/// text of a device DISPLAY is shown whole whatever the width of its characters, and the cursor stands after it. So a device DISPLAY of any module of the run
+/// text of a device DISPLAY is shown whole whatever the width of its characters, and the cursor stands after it.
+/// <see cref="Console.Error"/> is the same writer when standard error is the console too, so a DISPLAY UPON SYSERR and a
+/// report of the runtime are drawn like any other text of the program and the screen stays what the device shows. So a device DISPLAY of any module of the run
 /// unit lands on the screen the device shows, and the virtual screen stays what the device shows. A redirected standard input
 /// is left as it is: a device ACCEPT and a screen ACCEPT read it in order.</para>
 /// <para><b>Leaving.</b> <see cref="LeaveScreenMode"/> gives the console back its writer and reader, resets the rendition, shows
@@ -40,6 +42,7 @@ internal sealed class ConsoleTerminal : ITerminal
     private VirtualScreen? _screen;
     private VtWriter? _writer;
     private TextWriter? _consoleOut;
+    private TextWriter? _consoleError;
     private TextReader? _consoleIn;
     private uint? _consoleMode;
     private TerminalSize _shownSize;
@@ -100,6 +103,11 @@ internal sealed class ConsoleTerminal : ITerminal
             _wrapPending = false;
             _deviceLength = 0;
             Console.SetOut(new ScreenWriter(this, consoleOut.Encoding));
+            if (!Console.IsErrorRedirected)
+            {
+                _consoleError = Console.Error;
+                Console.SetError(new ScreenWriter(this, _consoleError.Encoding));
+            }
             if (_keyStream is null)
             {
                 _consoleIn = Console.In;
@@ -124,9 +132,9 @@ internal sealed class ConsoleTerminal : ITerminal
     /// <inheritdoc/>
     public TerminalKey? ReadKey()
     {
-        if (_keyStream is not null) return _keyStream.Read();
         try
         {
+            if (_keyStream is not null) return _keyStream.Read();
             while (!Console.KeyAvailable)
             {
                 FollowResize();
@@ -134,9 +142,9 @@ internal sealed class ConsoleTerminal : ITerminal
             }
             return Translate(Console.ReadKey(intercept: true));
         }
-        catch (InvalidOperationException)
+        catch (Exception e) when (e is InvalidOperationException or IOException or ObjectDisposedException)
         {
-            return null;   // the console has no keyboard to read: the input has ended
+            return null;   // the console has no keyboard to read, or the stream failed: the input has ended
         }
     }
 
@@ -157,6 +165,8 @@ internal sealed class ConsoleTerminal : ITerminal
             AppDomain.CurrentDomain.ProcessExit -= OnProcessExit;
             Console.CancelKeyPress -= OnCancelKeyPress;
             Console.SetOut(_consoleOut!);
+            if (_consoleError is not null) Console.SetError(_consoleError);
+            _consoleError = null;
             if (_consoleIn is not null) Console.SetIn(_consoleIn);
             _consoleIn = null;
             try

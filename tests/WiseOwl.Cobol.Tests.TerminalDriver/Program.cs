@@ -41,6 +41,9 @@ internal static class Program
                 Console.Out.Write("NAME? ");
                 string? line = Console.In.ReadLine();
                 Console.Out.WriteLine("HELLO " + line);
+                Console.Error.WriteLine("ON STANDARD ERROR");
+                screen.Put(1, 7, "SHOWN AGAIN", ScreenAttributes.None, -1, -1);
+                terminal.Present(screen);
                 terminal.LeaveScreenMode();
                 Console.Out.WriteLine("LINE " + (line ?? "(none)"));
                 return 0;
