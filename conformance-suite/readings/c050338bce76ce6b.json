@@ -8,9 +8,11 @@
   {"id": "under-test-after", "text": "under a PERFORM statement with the TEST AFTER phrase", "observable": "yes", "restricts": "yes"},
   {"id": "format-1", "text": "FORMATS 1 AND 2: out-of-line: PERFORM procedure-name-1 UNTIL EXIT with TEST BEFORE, TEST AFTER or VARYING is refused, and without them is accepted", "observable": "yes", "restricts": "yes"},
   {"id": "under-deep", "text": "under: another PERFORM statement stands between the UNTIL EXIT and the PERFORM statement with the VARYING phrase", "observable": "yes", "restricts": "yes"},
-  {"id": "format-1-under", "text": "FORMATS 1 AND 2: out-of-line: PERFORM procedure-name-1 UNTIL EXIT under a PERFORM statement with the VARYING phrase", "observable": "yes", "restricts": "yes"}],
+  {"id": "format-1-under", "text": "FORMATS 1 AND 2: out-of-line: PERFORM procedure-name-1 UNTIL EXIT under a PERFORM statement with the VARYING phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "until-exit-not-under-varying", "text": "UNTIL EXIT that is not under VARYING, TEST BEFORE or TEST AFTER is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "until-exit-accepted-when-not", "text": "UNTIL EXIT is accepted when not with or under VARYING or TEST (under TIMES and under a plain UNTIL)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb434_until_exit_unbarred", "test-digest": "85a5d0ba8d57e1e5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb434_until_exit_unbarred", "test-digest": "85a5d0ba8d57e1e5", "shows": ["until-exit-not-under-varying", "until-exit-accepted-when-not"], "how": "read", "reader": "opus"},
   {"test": "perform-until-exit-out-of-line-under-varying", "test-digest": "37713baf62442067", "shows": ["under-varying", "format-1-under"], "how": "read", "reader": "opus"},
   {"test": "perform-until-exit-out-of-line-with-test-after", "test-digest": "7f28192b7a3298b2", "shows": ["format-1"], "how": "read", "reader": "opus"},
   {"test": "perform-until-exit-out-of-line-with-test-before", "test-digest": "d69b03d5dea5b7c0", "shows": ["format-1"], "how": "read", "reader": "opus"},

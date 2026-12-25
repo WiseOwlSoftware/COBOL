@@ -1,5 +1,9 @@
 {"rule-digest": "4353e7a234eff7dd",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "another-file-connector-still-opens", "text": "another file connector still opens the same physical file", "observable": "yes", "restricts": "no"},
+  {"id": "file-closed-without-lock-can", "text": "a file closed without LOCK can be opened again", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_26_3-24", "test-digest": "b1bfb05ebec49aef", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-14_8_26_3-10", "test-digest": "33b9e4a9e23c7044", "shows": ["file-closed-without-lock-can"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_26_3-24", "test-digest": "b1bfb05ebec49aef", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5210_close_lock_locks_file_connector", "test-digest": "91757ae9a86a33b7", "shows": ["another-file-connector-still-opens"], "how": "read", "reader": "opus"}]}

@@ -2,6 +2,8 @@
  "parts": [
   {"id": "working-storage", "text": "Working-Storage data with a VALUE clause are initialized to the defined value", "observable": "yes", "restricts": "no"},
   {"id": "communication", "text": "Communication Section data with a VALUE clause are initialized to the defined value", "observable": "yes", "restricts": "no"},
-  {"id": "no-value", "text": "without a VALUE clause the initial value is undefined", "observable": "no", "restricts": "no", "clause": "§1985:X.2.4.1", "quote": "If a VALUE clause is not associated with a data item, the initial value of the data item is undefined."}],
+  {"id": "no-value", "text": "without a VALUE clause the initial value is undefined", "observable": "no", "restricts": "no", "clause": "§1985:X.2.4.1", "quote": "If a VALUE clause is not associated with a data item, the initial value of the data item is undefined."},
+  {"id": "outside-internal-data-external-data", "text": "outside \"internal data\": the external data of the program keep their values when it is placed in its initial state", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-X_2_4_1-1", "test-digest": "4364e37b4504928d", "shows": ["working-storage", "communication"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-X_2_4_1-1", "test-digest": "4364e37b4504928d", "shows": ["working-storage", "communication"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf31_09", "test-digest": "dc4a7a77e1230fc3", "shows": ["outside-internal-data-external-data"], "how": "read", "reader": "opus"}]}

@@ -5,9 +5,10 @@
   {"id": "by-phrase", "text": "so is a BY text whose first replaced text-word is on a debugging line", "observable": "yes", "restricts": "no"},
   {"id": "pseudo-text", "text": "so are the text-words on debugging lines within pseudo-text-2", "observable": "yes", "restricts": "no"},
   {"id": "only", "text": "no others are", "observable": "yes", "restricts": "no"},
-  {"id": "first-word", "text": "a BY text whose first replaced text-word is not on a debugging line is on none, though a later one is", "observable": "yes", "restricts": "no"}],
+  {"id": "first-word", "text": "a BY text whose first replaced text-word is not on a debugging line is on none, though a later one is", "observable": "yes", "restricts": "no"},
+  {"id": "text-introduced-copy-begins-on", "text": "the text introduced by a COPY that begins on a debugging line is compiled WITH DEBUGGING MODE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2-copy-debugging-pseudo-text-mode", "test-digest": "1a96c82c2fcd8e95", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-copy-debugging-pseudo-text-no-mode", "test-digest": "c368a44f832a96b7", "shows": ["library", "by-phrase", "pseudo-text", "only", "first-word"], "how": "read", "reader": "opus"},
-  {"test": "pb5214-debugging-line-copy-nested-mode", "test-digest": "3f48563734103c9f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5214-debugging-line-copy-nested-mode", "test-digest": "3f48563734103c9f", "shows": ["text-introduced-copy-begins-on"], "how": "read", "reader": "opus"},
   {"test": "pb5214-debugging-line-copy-nested-no-mode", "test-digest": "1bc4e7db0fbf9871", "shows": ["statement"], "how": "read", "reader": "opus"}]}

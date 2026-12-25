@@ -1,6 +1,7 @@
 {"rule-digest": "d0d37a72d6463192",
  "parts": [
-  {"id": "rule", "text": "functionality, which the item itself requires when the clause or phrase is supported: at least one of the listed phrases takes effect", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "functionality, which the item itself requires when the clause or phrase is supported: at least one of the listed phrases takes effect", "observable": "yes", "restricts": "no"},
+  {"id": "float-binary-clause-high-order", "text": "the FLOAT-BINARY clause with HIGH-ORDER-RIGHT", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "float_binary_default_high_order_left", "test-digest": "c1d8eca970bd2499", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "float_binary_default_high_order_right", "test-digest": "5a262d26897b347b", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "float_binary_default_high_order_right", "test-digest": "5a262d26897b347b", "shows": ["float-binary-clause-high-order"], "how": "read", "reader": "sonnet"}]}

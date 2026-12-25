@@ -1,7 +1,9 @@
 {"rule-digest": "c3aa217c0947a932",
  "parts": [
   {"id": "status", "text": "PURGE updates the status key", "observable": "yes", "restricts": "no"},
-  {"id": "error-key", "text": "PURGE updates the error key", "observable": "yes", "restricts": "no"}],
+  {"id": "error-key", "text": "PURGE updates the error key", "observable": "yes", "restricts": "no"},
+  {"id": "purge-input-output-cd-status", "text": "PURGE of an input-output CD: the status key is updated, there is no error key", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-A_2_4_3-3", "test-digest": "1032cad0ad023186", "shows": ["status"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "communication_status_and_error_keys_output", "test-digest": "17e52703e6369709", "shows": ["status", "error-key"], "how": "read", "reader": "sonnet"}]}
+  {"test": "communication_status_and_error_keys_output", "test-digest": "17e52703e6369709", "shows": ["status", "error-key"], "how": "read", "reader": "sonnet"},
+  {"test": "communication_status_input_output", "test-digest": "3958afdd4e7978f7", "shows": ["purge-input-output-cd-status"], "how": "read", "reader": "opus"}]}

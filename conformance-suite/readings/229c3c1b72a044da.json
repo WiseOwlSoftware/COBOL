@@ -3,9 +3,15 @@
   {"id": "object", "text": "of class object", "observable": "yes", "restricts": "yes"},
   {"id": "pointer", "text": "or pointer", "observable": "yes", "restricts": "yes"},
   {"id": "strongly-typed", "text": "a strongly-typed group item", "observable": "yes", "restricts": "yes"},
-  {"id": "subordinate", "text": "or an item subordinate to a strongly-typed group item", "observable": "yes", "restricts": "yes"}],
+  {"id": "subordinate", "text": "or an item subordinate to a strongly-typed group item", "observable": "yes", "restricts": "yes"},
+  {"id": "elementary-item-accepted", "text": "elementary item accepted", "observable": "yes", "restricts": "no"},
+  {"id": "weakly-typed-accepted", "text": "weakly typed accepted", "observable": "yes", "restricts": "no"},
+  {"id": "condition-restriction-does-not-apply", "text": "the condition or the restriction does not apply: accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb1282-redefines-in-strong-typedef", "test-digest": "5a15bf725038e94a", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "pb179-redefines-pointer-target", "test-digest": "4b984102ba2eccd4", "shows": ["pointer"], "how": "read", "reader": "opus"},
   {"test": "redefines-over-an-object-reference", "test-digest": "c1536f112ff5f5c1", "shows": ["object"], "how": "read", "reader": "opus"},
-  {"test": "redefines-strongly-typed-target", "test-digest": "63d575cb82577474", "shows": ["strongly-typed"], "how": "read", "reader": "opus"}]}
+  {"test": "redefines-strongly-typed-target", "test-digest": "63d575cb82577474", "shows": ["strongly-typed"], "how": "read", "reader": "opus"},
+  {"test": "redefines_inside_a_weak_typedef", "test-digest": "e719d439a9a8c87a", "shows": ["condition-restriction-does-not-apply"], "how": "read", "reader": "opus"},
+  {"test": "redefines_target_of_class_alphanumeric", "test-digest": "9555bc86933ccb1e", "shows": ["elementary-item-accepted"], "how": "read", "reader": "opus"},
+  {"test": "redefines_weakly_typed_target", "test-digest": "43cac1922641c89b", "shows": ["weakly-typed-accepted"], "how": "read", "reader": "opus"}]}

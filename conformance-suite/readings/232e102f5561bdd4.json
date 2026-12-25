@@ -1,5 +1,7 @@
 {"rule-digest": "232e102f5561bdd4",
  "parts": [
   {"id": "period", "text": "period is the decimal separator without DECIMAL-POINT IS COMMA", "observable": "yes", "restricts": "no"},
-  {"id": "comma-rejected", "text": "data with a comma as separator do not match the format where DECIMAL-POINT IS COMMA is not specified", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+  {"id": "comma-rejected", "text": "data with a comma as separator do not match the format where DECIMAL-POINT IS COMMA is not specified", "observable": "yes", "restricts": "no"},
+  {"id": "outside-qualifier-decimal-point-comma", "text": "outside the qualifier: with DECIMAL-POINT IS COMMA the comma is the separator, the period is not", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-GR-15_3_1_2_1_2-p4", "test-digest": "3eda2b1712800036", "shows": ["outside-qualifier-decimal-point-comma"], "how": "read", "reader": "opus"}]}

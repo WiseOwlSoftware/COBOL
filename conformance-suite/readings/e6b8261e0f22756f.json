@@ -1,9 +1,13 @@
 {"rule-digest": "e6b8261e0f22756f",
  "parts": [
   {"id": "only", "text": "the paragraph that an ALTER statement references holds no other statement", "observable": "yes", "restricts": "yes"},
-  {"id": "format-1", "text": "its GO TO statement is of format 1, not of format 2", "observable": "yes", "restricts": "yes"}],
+  {"id": "format-1", "text": "its GO TO statement is of format 1, not of format 2", "observable": "yes", "restricts": "yes"},
+  {"id": "second-sentence-after-go-statement", "text": "a second sentence after the GO TO statement of the paragraph that ALTER references", "observable": "yes", "restricts": "yes"},
+  {"id": "altered-paragraph-one-format-1", "text": "an altered paragraph of one format 1 GO TO is accepted, and a paragraph that no ALTER references may hold other statements before its GO TO", "observable": "yes", "restricts": "no"},
+  {"id": "paragraph-named-alter-whose-format", "text": "a paragraph named by ALTER whose format 1 GO TO is followed by a second sentence", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-VI_6_7_3-1", "test-digest": "24e8e032b5b4c90a", "shows": ["only"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-VI_6_7_3-1-control", "test-digest": "46b6b0de54ff08aa", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7030_go_to_forms_and_alter_85", "test-digest": "27e7573d5ef27703", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "r85-alter-go-to-depending", "test-digest": "5f776d221f2d3917", "shows": ["format-1"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7030_go_to_forms_and_alter_85", "test-digest": "27e7573d5ef27703", "shows": ["altered-paragraph-one-format-1"], "how": "read", "reader": "opus"},
+  {"test": "r85-alter-go-to-depending", "test-digest": "5f776d221f2d3917", "shows": ["format-1"], "how": "read", "reader": "opus"},
+  {"test": "r85-alter-paragraph-of-two-sentences", "test-digest": "d10358d566c11367", "shows": ["second-sentence-after-go-statement", "paragraph-named-alter-whose-format"], "how": "read", "reader": "opus"}]}

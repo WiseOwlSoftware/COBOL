@@ -1,7 +1,8 @@
 {"rule-digest": "48bf439b0b860b9a",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "group", "text": "an alphanumeric group item, of category alphanumeric, is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "group", "text": "an alphanumeric group item, of category alphanumeric, is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "alphabetic-data-item-accepted-2002", "text": "an alphabetic data item is accepted (2002:8.5.2.1, wherever an alphanumeric one is permitted)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-A_2_5_2-2", "test-digest": "889da0520d707540", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "comm-receive-boolean", "test-digest": "05929bf4c03a0074", "shows": ["rule"], "how": "read", "reader": "opus"},
@@ -10,4 +11,5 @@
   {"test": "comm-receive-national-edited", "test-digest": "b4aef303fb70bd86", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "comm-receive-numeric-edited", "test-digest": "aadc544a879a675e", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "comm-receive-refusal-control", "test-digest": "c7fc85619a0344af", "shows": ["group"], "how": "read", "reader": "opus"},
+  {"test": "pb5615-receive-into-alphabetic-2002", "test-digest": "0d0a206c8e758ab6", "shows": ["alphabetic-data-item-accepted-2002"], "how": "read", "reader": "opus"},
   {"test": "pb5722-receive-into-alphanumeric-edited-refused", "test-digest": "0b83d7de267783d7", "shows": ["rule"], "how": "read", "reader": "opus"}]}

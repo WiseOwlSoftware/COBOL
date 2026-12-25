@@ -2,13 +2,15 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
   {"id": "output", "text": "an output CD entry outside the communication section", "observable": "yes", "restricts": "yes"},
-  {"id": "io", "text": "an input-output CD entry outside the communication section", "observable": "yes", "restricts": "yes"}],
+  {"id": "io", "text": "an input-output CD entry outside the communication section", "observable": "yes", "restricts": "yes"},
+  {"id": "cd-entry-communication-section-accepted", "text": "a CD entry in the communication section is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "cd-entry-communication-section-accepted-2", "text": "a CD entry in the communication section is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-A_1_2_2-1", "test-digest": "81888010f0bcf978", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-A_1_2_2-1", "test-digest": "81888010f0bcf978", "shows": ["cd-entry-communication-section-accepted"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-A_1_2_2-1-2", "test-digest": "be07105c44b54fa9", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "cd-entry-in-linkage-section", "test-digest": "e4071911344d2fa5", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "cd-entry-in-local-storage", "test-digest": "9b840fac82f22b4e", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "cd-entry-section-refusal-control", "test-digest": "e5f008a776001305", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "cd-entry-section-refusal-control", "test-digest": "e5f008a776001305", "shows": ["cd-entry-communication-section-accepted-2"], "how": "read", "reader": "opus"},
   {"test": "cd-io-entry-in-working-storage", "test-digest": "0e8befc8af010fa8", "shows": ["io"], "how": "read", "reader": "opus"},
   {"test": "cd-io-record-required-refusal-control", "test-digest": "a46ca10aa3222238", "shows": [], "how": "read", "reader": "opus"},
   {"test": "cd-output-entry-in-working-storage", "test-digest": "dbd8b662de831b67", "shows": ["output"], "how": "read", "reader": "opus"},

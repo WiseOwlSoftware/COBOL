@@ -1,9 +1,10 @@
 {"rule-digest": "c8e241102ed8b00e",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "later", "text": "USE format 3 { exception-name-2 FILE ... } ...: a later exception-name-2 that does not begin with EC-I-O is refused, the first complying", "observable": "yes", "restricts": "yes"}],
+  {"id": "later", "text": "USE format 3 { exception-name-2 FILE ... } ...: a later exception-name-2 that does not begin with EC-I-O is refused, the first complying", "observable": "yes", "restricts": "yes"},
+  {"id": "exception-name-2-begins-ec", "text": "an exception-name-2 that begins with EC-I-O is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_49_3-13", "test-digest": "88734ce486f63006", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2_use_file_phrase_ec_i_o", "test-digest": "7c4d7285f7d16f0d", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "use-file-and-exception-once-refusal-control", "test-digest": "88c7b2cee96b0a50", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "use-file-and-exception-once-refusal-control", "test-digest": "88c7b2cee96b0a50", "shows": ["exception-name-2-begins-ec"], "how": "read", "reader": "opus"},
   {"test": "use-file-phrase-exception-not-i-o", "test-digest": "d9cf64fba46ede9c", "shows": ["rule", "later"], "how": "read", "reader": "opus"}]}

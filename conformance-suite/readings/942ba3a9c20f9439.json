@@ -3,8 +3,10 @@
   {"id": "open-first", "text": "an OPEN is successfully executed before any other input-output statement", "observable": "yes", "restricts": "no"},
   {"id": "permitted", "text": "each cell with an X permits the statement", "observable": "yes", "restricts": "no"},
   {"id": "blank", "text": "each blank cell does not", "observable": "yes", "restricts": "no"},
-  {"id": "start-random", "text": "START in random access has no X in any column", "observable": "yes", "restricts": "yes"}],
+  {"id": "start-random", "text": "START in random access has no X in any column", "observable": "yes", "restricts": "yes"},
+  {"id": "after-open-was-not-successful", "text": "after an OPEN that was NOT successful, another input-output statement is not permitted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "fatal_status_ignores_not_phrases", "test-digest": "1cc4406480273376", "shows": ["after-open-was-not-successful"], "how": "read", "reader": "opus"},
   {"test": "g2002_open_not_open_connector", "test-digest": "02a3ae836b444531", "shows": ["open-first"], "how": "read", "reader": "opus"},
   {"test": "g2002_open_table21_indexed", "test-digest": "2ad226467f033615", "shows": ["permitted", "blank"], "how": "read", "reader": "opus"},
   {"test": "g2002_open_table21_seq_relative", "test-digest": "5caf7d84cb352e1d", "shows": ["permitted", "blank"], "how": "read", "reader": "opus"},

@@ -1,5 +1,7 @@
 {"rule-digest": "e0f2213d0b70687b",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "top-margin-precedes-body-second", "text": "the top margin precedes the body of the SECOND logical page too", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7028_top_margin_linage_85", "test-digest": "38550f878a8a48c9", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb7028_top_margin_linage_85", "test-digest": "38550f878a8a48c9", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "w85_pb523_linage_margins_on_the_medium_85", "test-digest": "0b92a1de152f1164", "shows": ["top-margin-precedes-body-second"], "how": "read", "reader": "opus"}]}

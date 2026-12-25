@@ -10,11 +10,14 @@
   {"id": "inline", "text": "the argument list of an inline invocation of a method", "observable": "yes", "restricts": "no"},
   {"id": "function", "text": "an argument in a function-identifier", "observable": "yes", "restricts": "no"},
   {"id": "returning", "text": "the RETURNING phrase of an ALLOCATE statement", "observable": "yes", "restricts": "no"},
-  {"id": "free", "text": "a FREE statement", "observable": "yes", "restricts": "no"}],
+  {"id": "free", "text": "a FREE statement", "observable": "yes", "restricts": "no"},
+  {"id": "move-data-pointer-refused", "text": "MOVE to a data-pointer refused", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-group-holds-pointer-referenced", "text": "accepted: a group that holds the pointer, referenced elsewhere", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_3_3-1", "test-digest": "1276dfb49ebd400b", "shows": ["set", "relation", "returning", "free"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_60_3-9", "test-digest": "27cd2e9863ffda04", "shows": ["initialize", "set", "relation"], "how": "read", "reader": "opus"},
   {"test": "pb1630_null_argument_crossing", "test-digest": "956e0c803212a8ec", "shows": ["call", "set", "relation", "header", "function"], "how": "read", "reader": "opus"},
+  {"test": "pb423-move-pointer-receiver", "test-digest": "07f0eaa34cc8fd79", "shows": ["move-data-pointer-refused"], "how": "read", "reader": "opus"},
   {"test": "pb5604-output-cd-pointer-records", "test-digest": "5fafef2c6cd07a91", "shows": ["set", "relation", "returning"], "how": "read", "reader": "opus"},
   {"test": "pb8154_address_of_where_a_pointer_may_be", "test-digest": "6d5ed1c83697da2e", "shows": ["set", "relation"], "how": "read", "reader": "opus"},
   {"test": "pointer_arguments_of_inline_invocation", "test-digest": "0640760bac7a3f53", "shows": ["set", "relation", "header", "inline"], "how": "read", "reader": "opus"},
@@ -26,5 +29,5 @@
   {"test": "usage-data-pointer-table-searched", "test-digest": "777fd3138224ab39", "shows": ["only"], "how": "read", "reader": "opus"},
   {"test": "usage_data_pointer_based_by_set", "test-digest": "db67090db572633a", "shows": ["initialize", "set", "relation", "returning"], "how": "read", "reader": "opus"},
   {"test": "usage_group_holding_data_pointer_searched", "test-digest": "0dfe1d4c2fdb66fa", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "usage_group_record_holding_data_pointer_rewritten", "test-digest": "d031cf38e9a1878a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "usage_group_record_holding_data_pointer_rewritten", "test-digest": "d031cf38e9a1878a", "shows": ["accepted-group-holds-pointer-referenced"], "how": "read", "reader": "opus"},
   {"test": "usage_record_beside_data_pointer_written", "test-digest": "6878f182049bdae8", "shows": [], "how": "read", "reader": "opus"}]}

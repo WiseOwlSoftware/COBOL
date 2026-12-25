@@ -1,5 +1,8 @@
 {"rule-digest": "224c47cd0bf32c1e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "item-based-clause-accepted", "text": "an item with the BASED clause is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "accepted-side-allocate-based-item", "text": "the accepted side: ALLOCATE of a BASED item", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "allocate-non-based", "test-digest": "426622175fdbb91a", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "allocate-non-based", "test-digest": "426622175fdbb91a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "allocate-non-based-ok", "test-digest": "dd3edfd20c40e83d", "shows": ["item-based-clause-accepted", "accepted-side-allocate-based-item"], "how": "read", "reader": "opus"}]}

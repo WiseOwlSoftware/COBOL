@@ -2,13 +2,15 @@
  "parts": [
   {"id": "rule", "text": "the rule in its plain case", "observable": "yes", "restricts": "yes"},
   {"id": "one-file", "text": "with one LINAGE file description LINAGE-COUNTER needs no qualifier", "observable": "yes", "restricts": "no"},
-  {"id": "container", "text": "a GLOBAL file of the containing program counts", "observable": "yes", "restricts": "yes"}],
+  {"id": "container", "text": "a GLOBAL file of the containing program counts", "observable": "yes", "restricts": "yes"},
+  {"id": "second-file-description-linage-cannot", "text": "a second file description with LINAGE that cannot be referenced in the source element (in a separate, non-contained program): unqualified LINAGE-COUNTER is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-8_4_1_1_2-6", "test-digest": "78f36bfc13a8d21f", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_1_1_2-6-control", "test-digest": "bd49e860626c66e7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-8_4_2_2_3-8", "test-digest": "2f45ec3a111d96b2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-qual-linage-counter-two-fds-unqualified", "test-digest": "581583860162945d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-qual-linage-counter-two-fds-unqualified-control", "test-digest": "5aaf9152deff40d8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2lct04_linage_counter_format_forms", "test-digest": "a8e0054ca72ada78", "shows": ["second-file-description-linage-cannot"], "how": "read", "reader": "opus"},
   {"test": "l1_fd_clauses_any_order", "test-digest": "9130b84dc42d7966", "shows": ["one-file"], "how": "read", "reader": "opus"},
   {"test": "pb5166-linage-counter-visible-files-2014", "test-digest": "b601fc3118007f0a", "shows": ["container"], "how": "read", "reader": "opus"},
   {"test": "pb5166-linage-counter-visible-files-2014-control", "test-digest": "7fd2583106531d0a", "shows": [], "how": "read", "reader": "opus"},

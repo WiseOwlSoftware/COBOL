@@ -2,8 +2,10 @@
  "parts": [
   {"id": "write", "text": "the records written by WRITE have the length of the occurrences in data-name-1", "observable": "yes", "restricts": "no"},
   {"id": "rewrite", "text": "the same for REWRITE", "observable": "yes", "restricts": "no"},
-  {"id": "release", "text": "the same for RELEASE and a sort-merge description entry with VARYING", "observable": "yes", "restricts": "no"}],
+  {"id": "release", "text": "the same for RELEASE and a sort-merge description entry with VARYING", "observable": "yes", "restricts": "no"},
+  {"id": "record-occurs-depending-table-written", "text": "a record with an occurs-depending table written while RECORD VARYING DEPENDING ON is specified: the length is that of the DEPENDING item, not of the count", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-13_18_38_4-9", "test-digest": "a2a2092712211506", "shows": ["write"], "how": "read", "reader": "opus"},
   {"test": "occurs-depending-count-before-rewrite-and-release", "test-digest": "0b00ceb08233d40a", "shows": ["write", "rewrite", "release"], "how": "read", "reader": "opus"},
-  {"test": "pb7029-occurs-depending-variable-records-85", "test-digest": "3a0d783031bc0286", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb7029-occurs-depending-variable-records-85", "test-digest": "3a0d783031bc0286", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "record_varying_maximum_of_a_table", "test-digest": "2014b5b6ddd56465", "shows": ["record-occurs-depending-table-written"], "how": "read", "reader": "opus"}]}

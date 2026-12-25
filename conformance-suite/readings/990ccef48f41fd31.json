@@ -1,5 +1,9 @@
 {"rule-digest": "990ccef48f41fd31",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "program-pointer-without-prototype-name", "text": "PROGRAM-POINTER without a prototype name needs no TYPEDEF", "observable": "yes", "restricts": "no"},
+  {"id": "typedef-accepted", "text": "with TYPEDEF accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2002-program-pointer-to-no-typedef", "test-digest": "260018e9e6709e51", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g2002-program-pointer-to-no-typedef", "test-digest": "260018e9e6709e51", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "usage_program_pointer_level_01", "test-digest": "392c49b17d0f9b01", "shows": ["program-pointer-without-prototype-name"], "how": "read", "reader": "opus"},
+  {"test": "usage_restricted_program_pointer_in_typedef", "test-digest": "6d2deed007c25c4b", "shows": ["typedef-accepted"], "how": "read", "reader": "opus"}]}

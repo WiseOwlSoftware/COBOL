@@ -1,8 +1,10 @@
 {"rule-digest": "44867ae80d6fcd47",
  "parts": [
   {"id": "after-name", "text": "shall immediately follow the entry-name clause", "observable": "yes", "restricts": "yes"},
-  {"id": "after-level-number", "text": "if the entry-name clause is not specified, the REDEFINES clause shall immediately follow the level-number", "observable": "yes", "restricts": "yes"}],
+  {"id": "after-level-number", "text": "if the entry-name clause is not specified, the REDEFINES clause shall immediately follow the level-number", "observable": "yes", "restricts": "yes"},
+  {"id": "redefines-clause-directly-after-word", "text": "the REDEFINES clause directly after the word FILLER", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "redefines-after-picture-clause", "test-digest": "c42ad9cb764f1035", "shows": ["after-name"], "how": "read", "reader": "opus"},
   {"test": "redefines-after-picture-unnamed", "test-digest": "b8ed7f4c28a4ff81", "shows": ["after-level-number"], "how": "read", "reader": "opus"},
-  {"test": "redefines_first_after_level_number", "test-digest": "6dafaf992b536b8a", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "redefines_first_after_level_number", "test-digest": "6dafaf992b536b8a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "redefines_unnamed_and_filler_subject", "test-digest": "388bdcbe948b6c70", "shows": ["redefines-clause-directly-after-word"], "how": "read", "reader": "opus"}]}

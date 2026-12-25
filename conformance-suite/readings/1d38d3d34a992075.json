@@ -4,14 +4,15 @@
   {"id": "formal", "text": "the formal parameter is of class pointer, the corresponding argument shall be of class pointer", "observable": "yes", "restricts": "yes"},
   {"id": "category", "text": "the corresponding items shall be of the same category", "observable": "yes", "restricts": "yes"},
   {"id": "restricted", "text": "If either is a restricted pointer, both shall be restricted", "observable": "yes", "restricts": "yes"},
-  {"id": "type", "text": "of the same type", "observable": "yes", "restricts": "yes"}],
+  {"id": "type", "text": "of the same type", "observable": "yes", "restricts": "yes"},
+  {"id": "pointers-same-category-restricted-pointers", "text": "pointers of the same category, and restricted pointers of the same type, accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_7_1_2_1-p2", "test-digest": "66dca3d3b48057f8", "shows": ["category"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_7_1_2_1-p2-legal", "test-digest": "61202535ff580f68", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_8_1_2_1-p2", "test-digest": "abe4c56184802127", "shows": ["formal"], "how": "read", "reader": "opus"},
   {"test": "pb4107-call-byref-pointer-two-types-flagged", "test-digest": "09fad36db28808ae", "shows": ["type"], "how": "read", "reader": "opus"},
   {"test": "reference_arguments_of_classes_2023", "test-digest": "6cb386deea97109b", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "strong14-byref-legal", "test-digest": "7f850305047ff48f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "strong14-byref-legal", "test-digest": "7f850305047ff48f", "shows": ["pointers-same-category-restricted-pointers"], "how": "read", "reader": "opus"},
   {"test": "strong14-byref-pointer-argument", "test-digest": "f059160e7b3fe8fe", "shows": ["argument"], "how": "read", "reader": "opus"},
   {"test": "strong14-byref-restricted-argument", "test-digest": "652873bcc95ed2f8", "shows": ["restricted"], "how": "read", "reader": "opus"},
   {"test": "strong14-byref-restricted-formal", "test-digest": "dfc58129eb01a299", "shows": ["restricted"], "how": "read", "reader": "opus"}]}

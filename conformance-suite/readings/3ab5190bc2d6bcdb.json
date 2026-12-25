@@ -1,5 +1,9 @@
 {"rule-digest": "3ab5190bc2d6bcdb",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-level-77-type-name", "text": "accepted: level 77 with the type-name of an elementary type", "observable": "yes", "restricts": "no"},
+  {"id": "accepted-level-1-type-name", "text": "accepted: level 1 with the type-name of a group type", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-13_16_55_2-7-legal", "test-digest": "fb4a817c4c76444d", "shows": ["accepted-level-77-type-name"], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-clause-legal", "test-digest": "4ce1b9966f783870", "shows": ["accepted-level-1-type-name"], "how": "read", "reader": "opus"},
   {"test": "c13r-type-level-77-group-flagged", "test-digest": "f04d80948622be6f", "shows": ["rule"], "how": "read", "reader": "opus"}]}

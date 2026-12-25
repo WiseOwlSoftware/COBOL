@@ -2,8 +2,10 @@
  "parts": [
   {"id": "listed", "text": "exception-name-1 shall be one of the listed exception names", "observable": "yes", "restricts": "yes"},
   {"id": "unverified", "text": "no verification that a file-name in the directive is used within its range", "observable": "yes", "restricts": "no"},
-  {"id": "unverified-name", "text": "no verification that a user-defined exception-name is used within its range", "observable": "yes", "restricts": "no"}],
+  {"id": "unverified-name", "text": "no verification that a user-defined exception-name is used within its range", "observable": "yes", "restricts": "no"},
+  {"id": "exception-names-list-accepted", "text": "exception-names of the list are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "listed-exception-names-each-level", "text": "listed exception-names of each level accepted (EC-ALL, level 2, several in one directive)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-7_2_19_2-2", "test-digest": "2450e6518e95d341", "shows": ["unverified", "unverified-name"], "how": "read", "reader": "opus"},
   {"test": "turn-unknown-exception-name", "test-digest": "cbf01748802df826", "shows": ["listed"], "how": "read", "reader": "opus"},
-  {"test": "turn_directives_well_formed", "test-digest": "1b66190e76d5ab13", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "turn_directives_well_formed", "test-digest": "1b66190e76d5ab13", "shows": ["exception-names-list-accepted", "listed-exception-names-each-level"], "how": "read", "reader": "opus"}]}

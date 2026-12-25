@@ -1,5 +1,7 @@
 {"rule-digest": "76412daeaf7c18ed",
  "parts": [
-  {"id": "rule", "text": "the literal is in the first two character positions of each logical record", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the literal is in the first two character positions of each logical record", "observable": "yes", "restricts": "no"},
+  {"id": "records-different-kinds-report-group", "text": "records of different kinds of report group, and of two reports of one file with different literals: each has the literal of its own report", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XIII_3_6_4-1", "test-digest": "af2da817e63eeaaa", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XIII_3_6_4-1", "test-digest": "af2da817e63eeaaa", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_code_and_control_clauses_85", "test-digest": "492872afc206b5db", "shows": ["records-different-kinds-report-group"], "how": "read", "reader": "opus"}]}

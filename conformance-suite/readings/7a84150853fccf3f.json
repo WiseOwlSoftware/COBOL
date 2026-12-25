@@ -1,5 +1,7 @@
 {"rule-digest": "7a84150853fccf3f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "two-object-references-different-objects", "text": "two object references to different objects compare unequal", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-8_8_4_1_1_11-p2", "test-digest": "50c72ee5d0ee69ec", "shows": ["two-object-references-different-objects"], "how": "read", "reader": "opus"},
   {"test": "GR-8_8_4_2_1-10", "test-digest": "488306d565947218", "shows": ["rule"], "how": "read", "reader": "opus"}]}

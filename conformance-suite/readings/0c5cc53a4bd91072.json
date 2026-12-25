@@ -2,11 +2,13 @@
  "parts": [
   {"id": "strong-group", "text": "the address of a strongly-typed group is taken by a pointer restricted to its type", "observable": "yes", "restricts": "no"},
   {"id": "strong-group-refused", "text": "the address of a strongly-typed group is refused by a pointer that is not restricted to its type", "observable": "yes", "restricts": "no"},
-  {"id": "pointer", "text": "the address of a restricted data-pointer is restricted", "observable": "yes", "restricts": "no"}],
+  {"id": "pointer", "text": "the address of a restricted data-pointer is restricted", "observable": "yes", "restricts": "no"},
+  {"id": "address-weakly-typed-group-strong", "text": "the address of a WEAKLY typed group (no STRONG) is not restricted: an unrestricted pointer takes it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-8_4_3_11_4-2", "test-digest": "1ba39eef004ac582", "shows": ["strong-group"], "how": "read", "reader": "opus"},
   {"test": "address-of-a-restricted-pointer", "test-digest": "10d173f423110c6b", "shows": ["pointer"], "how": "read", "reader": "opus"},
   {"test": "address-of-a-restricted-pointer-control", "test-digest": "3b7fd50d8240490c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "address-of-a-strongly-typed-group-control", "test-digest": "1f96baa5ab971aff", "shows": ["strong-group"], "how": "read", "reader": "opus"},
   {"test": "address-of-a-strongly-typed-group-in-a-pointer-to-another-type", "test-digest": "ee82a24215bc7120", "shows": ["strong-group-refused"], "how": "read", "reader": "opus"},
-  {"test": "address-of-a-strongly-typed-group-in-an-unrestricted-pointer", "test-digest": "d9e65b961c83d59d", "shows": ["strong-group-refused"], "how": "read", "reader": "opus"}]}
+  {"test": "address-of-a-strongly-typed-group-in-an-unrestricted-pointer", "test-digest": "d9e65b961c83d59d", "shows": ["strong-group-refused"], "how": "read", "reader": "opus"},
+  {"test": "pb7702_null_where_admitted", "test-digest": "263413fe054edecc", "shows": ["address-weakly-typed-group-strong"], "how": "read", "reader": "opus"}]}

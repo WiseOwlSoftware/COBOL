@@ -3,7 +3,9 @@
   {"id": "record", "text": "record sequential: the length of the record does not count what the implementor adds", "observable": "yes", "restricts": "no"},
   {"id": "line", "text": "line sequential: the characters between two line delimiters", "observable": "yes", "restricts": "no"},
   {"id": "first", "text": "line sequential: the first record is what stands before the first line delimiter", "observable": "yes", "restricts": "no"},
-  {"id": "last", "text": "line sequential: the characters before an end of file without a line delimiter", "observable": "no", "restricts": "no", "clause": "§2023:12.4.5.10.3 GR2", "quote": "Each record in a line sequential file is terminated by an implementor-defined line delimiter."}],
+  {"id": "last", "text": "line sequential: the characters before an end of file without a line delimiter", "observable": "no", "restricts": "no", "clause": "§2023:12.4.5.10.3 GR2", "quote": "Each record in a line sequential file is terminated by an implementor-defined line delimiter."},
+  {"id": "line-sequential-last-record-ends", "text": "line sequential: the last record ends at the end of the file, with no line delimiter", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "GR-9_1_7_2-p3", "test-digest": "e6ed411a1d3491bb", "shows": ["line-sequential-last-record-ends"], "how": "read", "reader": "opus"},
   {"test": "pb1168_ls_rewrite_gr17", "test-digest": "853dc11a24e6fa3b", "shows": ["first"], "how": "read", "reader": "opus"},
   {"test": "suite23_record_length_of_two_types", "test-digest": "c3db797314ab6b96", "shows": ["record", "line", "first"], "how": "read", "reader": "opus"}]}

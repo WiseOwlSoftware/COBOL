@@ -2,7 +2,10 @@
  "parts": [
   {"id": "cultural", "text": "functionality, which the item itself names: culturally-dependent collating sequences", "observable": "yes", "restricts": "no"},
   {"id": "multiple", "text": "functionality, which the item itself names: alternate keys with different collating sequences", "observable": "yes", "restricts": "no"},
-  {"id": "differ", "text": "functionality, which the item itself names: a sequence different from the primary record key", "observable": "yes", "restricts": "no"}],
+  {"id": "differ", "text": "functionality, which the item itself names: a sequence different from the primary record key", "observable": "yes", "restricts": "no"},
+  {"id": "two-alternate-keys-one-file", "text": "two alternate keys of one file with different collating sequences (the test named for the part has one alternate key a file)", "observable": "yes", "restricts": "no"},
+  {"id": "two-more-alternate-record-keys", "text": "two or more alternate record keys of one file with different collating sequences (the test given part 'multiple' has one alternate key a file)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-12_4_5_7_4-2", "test-digest": "98e746e13306288b", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "key_sequence_of_a_locale_and_of_literals", "test-digest": "fb3567e0097cf337", "shows": ["cultural", "multiple", "differ"], "how": "read", "reader": "sonnet"}]}
+  {"test": "key_sequence_of_a_locale_and_of_literals", "test-digest": "fb3567e0097cf337", "shows": ["cultural", "multiple", "differ"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7695_national_literal_key_sequence", "test-digest": "4c062b89a744a407", "shows": ["two-alternate-keys-one-file", "two-more-alternate-record-keys"], "how": "read", "reader": "opus"}]}

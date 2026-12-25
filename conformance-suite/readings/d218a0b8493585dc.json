@@ -1,7 +1,9 @@
 {"rule-digest": "d218a0b8493585dc",
  "parts": [
   {"id": "level-3", "text": "Exception-name-1 shall be a level-3 exception-name", "observable": "yes", "restricts": "yes"},
-  {"id": "ec-user", "text": "If exception-name-1 is a level-3 exception-name for EC-USER, exception-name-1 shall be specified in the RAISING phrase of the procedure division header", "observable": "yes", "restricts": "yes"}],
+  {"id": "ec-user", "text": "If exception-name-1 is a level-3 exception-name for EC-USER, exception-name-1 shall be specified in the RAISING phrase of the procedure division header", "observable": "yes", "restricts": "yes"},
+  {"id": "non-user-unlisted-accepted", "text": "non user unlisted accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "strong14-goback-exception-legal", "test-digest": "0bbce7ff4cb4cb0d", "shows": ["non-user-unlisted-accepted"], "how": "read", "reader": "opus"},
   {"test": "strong14-goback-raising-level2", "test-digest": "0264f3f50e36f1b5", "shows": ["level-3"], "how": "read", "reader": "opus"},
   {"test": "strong14-goback-raising-user-not-listed", "test-digest": "7bcca188c1ba6f60", "shows": ["ec-user"], "how": "read", "reader": "opus"}]}

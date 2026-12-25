@@ -1,5 +1,9 @@
 {"rule-digest": "f812874122a59212",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "record-redefines-area-cd-for", "text": "the record redefines the area of a CD FOR OUTPUT and of a CD FOR I-O", "observable": "yes", "restricts": "no"},
+  {"id": "second-record-description-entry-after", "text": "a second record description entry after the CD redefines the record area too", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-A_1_1_2-p1", "test-digest": "84353bae5f13a821", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-A_1_1-p1", "test-digest": "6d8ab3fb53a180e3", "shows": ["second-record-description-entry-after"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-A_1_1_2-p1", "test-digest": "84353bae5f13a821", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "cd-record-area-redefinition", "test-digest": "5910ef8db264219b", "shows": ["record-redefines-area-cd-for"], "how": "read", "reader": "opus"}]}

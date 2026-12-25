@@ -1,5 +1,7 @@
 {"rule-digest": "cb5b6e68b4cf6acc",
  "parts": [
-  {"id": "packed", "text": "without ALIGNED a bit item follows the previous bit item in the same byte", "observable": "yes", "restricts": "no"}],
+  {"id": "packed", "text": "without ALIGNED a bit item follows the previous bit item in the same byte", "observable": "yes", "restricts": "no"},
+  {"id": "occurrences-table-bit-items-without", "text": "the occurrences of a table of bit items without ALIGNED follow one another in the same byte", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_1_3-3", "test-digest": "9d3876912e939ec7", "shows": ["packed"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-13_16_1_3-3", "test-digest": "9d3876912e939ec7", "shows": ["packed"], "how": "read", "reader": "opus"},
+  {"test": "bits_of_a_byte", "test-digest": "56eafcdbccd160e4", "shows": ["occurrences-table-bit-items-without"], "how": "read", "reader": "opus"}]}

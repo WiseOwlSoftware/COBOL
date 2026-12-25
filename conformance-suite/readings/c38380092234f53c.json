@@ -4,11 +4,14 @@
   {"id": "source", "text": "COLUMN with a SOURCE clause", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "COLUMN with a VALUE clause", "observable": "yes", "restricts": "no"},
   {"id": "sum", "text": "COLUMN with a SUM clause", "observable": "yes", "restricts": "no"},
-  {"id": "every-entry", "text": "Every elementary entry with a COLUMN clause [every]", "observable": "yes", "restricts": "yes"}],
+  {"id": "every-entry", "text": "Every elementary entry with a COLUMN clause [every]", "observable": "yes", "restricts": "yes"},
+  {"id": "elementary-entry-without-column-clause", "text": "an elementary entry without a COLUMN clause needs no SOURCE, VALUE or SUM clause", "observable": "yes", "restricts": "no"},
+  {"id": "elementary-entry-column-clause-source", "text": "an elementary entry with no COLUMN clause and no SOURCE, VALUE or SUM accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_13_2-10", "test-digest": "bc31c61e47666579", "shows": ["source", "value"], "how": "read", "reader": "opus"},
   {"test": "SR-13_15_3-10", "test-digest": "e5a8a112ceaf041f", "shows": ["source", "value"], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-column-without-content", "test-digest": "d41bce92c3eb9a7c", "shows": ["none", "every-entry"], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-column-without-content-control", "test-digest": "f92095ca2997c58a", "shows": ["value"], "how": "read", "reader": "opus"},
   {"test": "g2-rgd-elementary-clauses", "test-digest": "af1f63db37103d14", "shows": ["source", "value", "sum"], "how": "read", "reader": "opus"},
-  {"test": "global_report_two_groups_and_two_sums", "test-digest": "9f858610add2df8b", "shows": ["source", "sum"], "how": "read", "reader": "opus"}]}
+  {"test": "global_report_two_groups_and_two_sums", "test-digest": "9f858610add2df8b", "shows": ["source", "sum"], "how": "read", "reader": "opus"},
+  {"test": "pb5079-format-2-without-format-3-legal", "test-digest": "c5008450eb505018", "shows": ["elementary-entry-without-column-clause", "elementary-entry-column-clause-source"], "how": "read", "reader": "opus"}]}

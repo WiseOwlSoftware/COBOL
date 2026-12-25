@@ -1,7 +1,9 @@
 {"rule-digest": "7d35e44a40b4d1d7",
  "parts": [
   {"id": "least", "text": "a lesser number of character positions than that specified by integer-2", "observable": "yes", "restricts": "yes"},
-  {"id": "greatest", "text": "a greater number of character positions than that specified by integer-3", "observable": "yes", "restricts": "yes"}],
+  {"id": "greatest", "text": "a greater number of character positions than that specified by integer-3", "observable": "yes", "restricts": "yes"},
+  {"id": "records-exactly-integer-2-integer", "text": "records of exactly integer-2 and integer-3 characters are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "c13r-record-above-maximum-flagged", "test-digest": "103544e922ab788e", "shows": ["greatest"], "how": "read", "reader": "opus"},
-  {"test": "c13r-record-below-minimum-flagged", "test-digest": "5f0dad79377fbe78", "shows": ["least"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-record-below-minimum-flagged", "test-digest": "5f0dad79377fbe78", "shows": ["least"], "how": "read", "reader": "opus"},
+  {"test": "c13r-record-clause-legal", "test-digest": "899076d10f05185b", "shows": ["records-exactly-integer-2-integer"], "how": "read", "reader": "opus"}]}

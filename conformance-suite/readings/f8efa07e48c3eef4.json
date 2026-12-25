@@ -1,9 +1,10 @@
 {"rule-digest": "f8efa07e48c3eef4",
  "parts": [
   {"id": "rule", "text": "the GLOBAL clause on an item subordinate to another is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "level-77", "text": "the GLOBAL clause on a level 77 item is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "level-77", "text": "the GLOBAL clause on a level 77 item is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "global-clause-entry-level-number", "text": "the GLOBAL clause in an entry of level-number 01 is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_f06_06", "test-digest": "a8c664f2e231e482", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_f06_06", "test-digest": "a8c664f2e231e482", "shows": ["global-clause-entry-level-number"], "how": "read", "reader": "opus"},
   {"test": "global-clause-at-level-77", "test-digest": "9d441354168f4482", "shows": ["level-77"], "how": "read", "reader": "opus"},
   {"test": "pb518-global-below-level-1", "test-digest": "79f033bef5492d80", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb518-global-below-level-1-ok", "test-digest": "53d550cfd1d3bf2b", "shows": [], "how": "read", "reader": "opus"}]}

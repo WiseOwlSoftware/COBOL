@@ -1,7 +1,11 @@
 {"rule-digest": "46eb23b3f47967d4",
  "parts": [
   {"id": "global", "text": "data-name-1, if specified, must be a global name", "observable": "yes", "restricts": "yes"},
-  {"id": "same-division", "text": "and must reference a data item which is described in the same Data Division", "observable": "yes", "restricts": "yes"}],
+  {"id": "same-division", "text": "and must reference a data item which is described in the same Data Division", "observable": "yes", "restricts": "yes"},
+  {"id": "global-data-name-1-same", "text": "global data-name-1 of the same Data Division accepted", "observable": "yes", "restricts": "no"},
+  {"id": "outside-qualifier-table-not-global", "text": "outside the qualifier: a table that is not global may depend on an item of the containing program", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "c13d-occurs-depending-not-global", "test-digest": "66ee1efc3f026947", "shows": ["global"], "how": "read", "reader": "opus"},
-  {"test": "c13d-occurs-depending-outer-division", "test-digest": "0eca3fcb7d458d1d", "shows": ["same-division"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-occurs-depending-outer-division", "test-digest": "0eca3fcb7d458d1d", "shows": ["same-division"], "how": "read", "reader": "opus"},
+  {"test": "occurs-depending-on-the-counter-of-a-container", "test-digest": "8c60c0f62ac7797f", "shows": ["outside-qualifier-table-not-global"], "how": "read", "reader": "opus"},
+  {"test": "pb1261_depending_attributes_and_area", "test-digest": "b4030cceb2bbe74c", "shows": ["global-data-name-1-same"], "how": "read", "reader": "opus"}]}

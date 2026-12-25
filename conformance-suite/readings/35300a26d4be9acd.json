@@ -4,9 +4,12 @@
   {"id": "not-at-end", "text": "a statement with the NOT AT END phrase is conditional: refused, without its explicit scope terminator, where an imperative statement is required", "observable": "yes", "restricts": "no"},
   {"id": "invalid-key", "text": "a statement with the INVALID KEY phrase is conditional: refused, without its explicit scope terminator, where an imperative statement is required", "observable": "yes", "restricts": "no"},
   {"id": "not-invalid-key", "text": "a statement with the NOT INVALID KEY phrase is conditional: refused, without its explicit scope terminator, where an imperative statement is required", "observable": "yes", "restricts": "no"},
-  {"id": "form", "text": "the statement ended by its explicit scope terminator is imperative and accepted there", "observable": "yes", "restricts": "no"}],
+  {"id": "form", "text": "the statement ended by its explicit scope terminator is imperative and accepted there", "observable": "yes", "restricts": "no"},
+  {"id": "read-without-at-end-invalid", "text": "READ without the AT END and INVALID KEY phrases, and without a scope terminator, is no conditional statement: accepted where an imperative statement is required", "observable": "yes", "restricts": "no"},
+  {"id": "q1-read-statement-without-phrase", "text": "q1: the READ statement without the phrase is not conditional and is accepted where an imperative statement is required", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-IV_6_4_2_1_1-2", "test-digest": "23ec1ce8d86793dd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IV_6_4_2_3_1-p2", "test-digest": "2081bccf352a4de4", "shows": ["read-without-at-end-invalid", "q1-read-statement-without-phrase"], "how": "read", "reader": "opus"},
   {"test": "g85_x08", "test-digest": "1fd27819bb2d3dbf", "shows": ["at-end"], "how": "read", "reader": "opus"},
   {"test": "g85_x09", "test-digest": "bf594858f6f67424", "shows": ["not-at-end"], "how": "read", "reader": "opus"},
   {"test": "g85_x10", "test-digest": "60434a71d2e629e4", "shows": ["invalid-key"], "how": "read", "reader": "opus"},

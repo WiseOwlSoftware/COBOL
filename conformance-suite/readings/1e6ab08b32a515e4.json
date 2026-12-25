@@ -1,7 +1,10 @@
 {"rule-digest": "1e6ab08b32a515e4",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "subordinate-group", "text": "identifier-3 is no group item subordinate to a strongly-typed group item, itself strongly typed (the second case of the definition)", "observable": "yes", "restricts": "yes"}],
+  {"id": "subordinate-group", "text": "identifier-3 is no group item subordinate to a strongly-typed group item, itself strongly typed (the second case of the definition)", "observable": "yes", "restricts": "yes"},
+  {"id": "weakly-typed-group-accepted-as", "text": "a weakly-typed group is accepted as the receiver", "observable": "yes", "restricts": "no"},
+  {"id": "group-not-strongly-typed-typedef", "text": "a group that is not strongly typed (a TYPEDEF without STRONG) is accepted as identifier-3", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb88-string-into-strong-group", "test-digest": "e8cec8fb00caaf70", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb88-string-into-strong-group-control", "test-digest": "8b21e8574582cf38", "shows": ["weakly-typed-group-accepted-as", "group-not-strongly-typed-typedef"], "how": "read", "reader": "opus"},
   {"test": "string-into-group-inside-strong-group", "test-digest": "17797c50ce8aa749", "shows": ["rule", "subordinate-group"], "how": "read", "reader": "opus"}]}

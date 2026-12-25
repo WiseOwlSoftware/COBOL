@@ -1,6 +1,12 @@
 {"rule-digest": "769771258177ec63",
  "parts": [
   {"id": "ends", "text": "the first and last character of every range of the row, in words", "observable": "yes", "restricts": "no"},
-  {"id": "inside", "text": "the characters inside the ranges", "observable": "yes", "restricts": "no"}],
+  {"id": "inside", "text": "the characters inside the ranges", "observable": "yes", "restricts": "no"},
+  {"id": "combining-character-as-first-character", "text": "a combining character as the first character of a word is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "combining-character-as-last-character", "text": "a combining character as the last character of a word is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "combining-character-row-as-first", "text": "a combining character of the row as first character of a word is refused (the test is there; no part)", "observable": "yes", "restricts": "yes"},
+  {"id": "combining-character-row-as-last", "text": "a combining character of the row as last character of a word is refused (the test is there; no part)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2014-GR-B_3_1-T1_10", "test-digest": "41a99e63e289e9da", "shows": ["ends", "inside"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2014-GR-B_3_1-T1_10", "test-digest": "41a99e63e289e9da", "shows": ["ends", "inside"], "how": "read", "reader": "sonnet"},
+  {"test": "2014-GR-B_3_1-T1_10-2", "test-digest": "590aeb463e2df89c", "shows": ["combining-character-as-first-character", "combining-character-row-as-first"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-B_3_1-T1_10-3", "test-digest": "2f8c797db3674909", "shows": ["combining-character-as-last-character", "combining-character-row-as-last"], "how": "read", "reader": "opus"}]}

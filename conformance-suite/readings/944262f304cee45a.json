@@ -1,5 +1,7 @@
 {"rule-digest": "944262f304cee45a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "reversed-on-sequential-file-accepted", "text": "REVERSED on a sequential file is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "open-reversed-relative-file", "test-digest": "7b34c03fc8ed9f8c", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "open-reversed-relative-file", "test-digest": "7b34c03fc8ed9f8c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "open-reversed-relative-file-control", "test-digest": "ce44ea16b055498e", "shows": ["reversed-on-sequential-file-accepted"], "how": "read", "reader": "opus"}]}

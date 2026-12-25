@@ -1,7 +1,9 @@
 {"rule-digest": "f6ff3afa9909741c",
  "parts": [
   {"id": "numeric", "text": "a numeric receiver without a point has it after the rightmost digit", "observable": "yes", "restricts": "no"},
-  {"id": "edited", "text": "so has a numeric-edited receiver", "observable": "yes", "restricts": "no"}],
+  {"id": "edited", "text": "so has a numeric-edited receiver", "observable": "yes", "restricts": "no"},
+  {"id": "outside-qualifier-receiver-decimal-point", "text": "outside the qualifier: a receiver with a decimal point specification does not have its point at the right", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_6_8_2-3", "test-digest": "60f0f7300c49fd88", "shows": ["numeric"], "how": "read", "reader": "opus"},
-  {"test": "l1c01_move_implied_point", "test-digest": "fbea1775c20974ca", "shows": ["numeric", "edited"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c01_move_implied_point", "test-digest": "fbea1775c20974ca", "shows": ["numeric", "edited"], "how": "read", "reader": "opus"},
+  {"test": "pb7751_36_digit_literal_moved_and_added", "test-digest": "df2a044588206eb9", "shows": ["outside-qualifier-receiver-decimal-point"], "how": "read", "reader": "opus"}]}

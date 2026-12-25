@@ -21,10 +21,12 @@
   {"id": "none", "text": "when no record is found, status 10 and the at end condition", "observable": "yes", "restricts": "no"},
   {"id": "previous-open-sequential", "text": "after OPEN, PREVIOUS gives the first record of a sequential file", "observable": "yes", "restricts": "no"},
   {"id": "previous-open-relative", "text": "after OPEN, PREVIOUS gives the first record of a relative file", "observable": "yes", "restricts": "no"},
-  {"id": "previous-start-sequential", "text": "after START LAST or START FIRST of a sequential file, PREVIOUS gives the record that START selected", "observable": "yes", "restricts": "no"}],
+  {"id": "previous-start-sequential", "text": "after START LAST or START FIRST of a sequential file, PREVIOUS gives the record that START selected", "observable": "yes", "restricts": "no"},
+  {"id": "records-were-deleted-never-written", "text": "records that were deleted or never written are skipped", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-12_4_5_7_4-1", "test-digest": "39ab079aaef912fe", "shows": ["collating", "none"], "how": "read", "reader": "opus"},
   {"test": "g2_read_selection_fpi", "test-digest": "59edc3d92a462764", "shows": ["invalid", "optional", "next-open", "next-start", "next-sequential", "duplicate-next", "duplicate-previous", "duplicate-previous-out", "key-size", "none"], "how": "read", "reader": "opus"},
+  {"test": "pb370_read_relative_invalid_key", "test-digest": "157c288167abbebe", "shows": ["records-were-deleted-never-written"], "how": "read", "reader": "opus"},
   {"test": "read-previous-after-open-indexed", "test-digest": "ff03c6910644836b", "shows": ["next-open", "previous-open"], "how": "read", "reader": "opus"},
   {"test": "read_next_after_failure_46", "test-digest": "c0500b078eb545f8", "shows": ["invalid", "next-relative", "none"], "how": "read", "reader": "opus"},
   {"test": "read_previous_after_start", "test-digest": "78c2af4240a11712", "shows": ["next-open", "previous-open", "previous-start", "previous-relative", "none", "previous-open-sequential", "previous-open-relative"], "how": "read", "reader": "opus"},

@@ -4,7 +4,9 @@
   {"id": "statement", "text": "it evaluates an arithmetic statement", "observable": "yes", "restricts": "no"},
   {"id": "sum-clause", "text": "it evaluates the SUM clause", "observable": "yes", "restricts": "no"},
   {"id": "function", "text": "it evaluates certain integer and numeric functions", "observable": "yes", "restricts": "no"},
-  {"id": "in-effect", "text": "it is in effect when STANDARD-DECIMAL is specified", "observable": "yes", "restricts": "no"}],
+  {"id": "in-effect", "text": "it is in effect when STANDARD-DECIMAL is specified", "observable": "yes", "restricts": "no"},
+  {"id": "integer-function-under-standard-decimal", "text": "an integer function under standard-decimal arithmetic", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "RV-15_84_4-1", "test-digest": "9279054b45d93078", "shows": ["function", "in-effect"], "how": "read", "reader": "opus"},
+  {"test": "pb125_factorial_standard_decimal", "test-digest": "ed386bb2bdad5a66", "shows": ["integer-function-under-standard-decimal"], "how": "read", "reader": "opus"},
   {"test": "standard_decimal_in_expression_statement_and_sum", "test-digest": "910b4fba96be07f9", "shows": ["expression", "statement", "sum-clause"], "how": "read", "reader": "opus"}]}

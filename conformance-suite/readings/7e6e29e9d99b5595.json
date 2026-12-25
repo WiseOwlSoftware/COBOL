@@ -1,5 +1,7 @@
 {"rule-digest": "7e6e29e9d99b5595",
  "parts": [
-  {"id": "rule", "text": "a parameter passed by reference is a common data item, under a different identifier", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "a parameter passed by reference is a common data item, under a different identifier", "observable": "yes", "restricts": "no"},
+  {"id": "outside-passed-reference-parameter-passed", "text": "outside \"passed by reference\": a parameter passed BY CONTENT is no common data item", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-X_5_2_4-14", "test-digest": "61b22cb045ccf510", "shows": ["outside-passed-reference-parameter-passed"], "how": "read", "reader": "opus"},
   {"test": "g85_bf32_01", "test-digest": "d881d43f7cc5ec3d", "shows": ["rule"], "how": "read", "reader": "opus"}]}

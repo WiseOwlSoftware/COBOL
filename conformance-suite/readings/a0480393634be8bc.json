@@ -2,7 +2,10 @@
  "parts": [
   {"id": "next", "text": "with NEXT, 02 when the record that follows has the same alternate key", "observable": "yes", "restricts": "no"},
   {"id": "previous", "text": "with PREVIOUS, 02 when the record before has the same alternate key", "observable": "yes", "restricts": "no"},
-  {"id": "else", "text": "otherwise not 02", "observable": "yes", "restricts": "no"}],
+  {"id": "else", "text": "otherwise not 02", "observable": "yes", "restricts": "no"},
+  {"id": "next-implied-sequential-access-status", "text": "NEXT implied (sequential access): status 02", "observable": "yes", "restricts": "no"},
+  {"id": "next-implied-sequential-access-read", "text": "with NEXT implied (sequential access, READ without NEXT) the status is 02 when the following record duplicates the alternate key", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_29_3-24", "test-digest": "c78a1bd87d16ac38", "shows": ["next-implied-sequential-access-status", "next-implied-sequential-access-read"], "how": "read", "reader": "opus"},
   {"test": "l1_start_dup_set_entry", "test-digest": "e8e441c28ee55353", "shows": ["previous"], "how": "read", "reader": "opus"},
   {"test": "pb5117_random_read_dup_status", "test-digest": "e896f35ff32a5d93", "shows": ["next", "else"], "how": "read", "reader": "opus"}]}

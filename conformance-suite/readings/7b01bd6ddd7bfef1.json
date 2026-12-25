@@ -1,5 +1,7 @@
 {"rule-digest": "7b01bd6ddd7bfef1",
  "parts": [
-  {"id": "rule", "text": "the same string with each uppercase letter in lowercase", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the same string with each uppercase letter in lowercase", "observable": "yes", "restricts": "no"},
+  {"id": "each-uppercase-letter-last-letter", "text": "each uppercase letter: the last letter, Z", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1989-GR-A_2_22_1-p1", "test-digest": "a6233c83570487b1", "shows": ["each-uppercase-letter-last-letter"], "how": "read", "reader": "opus"},
   {"test": "g85_bf38_06", "test-digest": "bb9260818c50c182", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -3,8 +3,12 @@
   {"id": "first-detail", "text": "an integer equal to FIRST DETAIL is accepted", "observable": "yes", "restricts": "no"},
   {"id": "before", "text": "an integer less than FIRST DETAIL is not allowed", "observable": "yes", "restricts": "yes"},
   {"id": "footing", "text": "an integer equal to FOOTING is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "after", "text": "an integer greater than FOOTING is not allowed", "observable": "yes", "restricts": "yes"}],
+  {"id": "after", "text": "an integer greater than FOOTING is not allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "relative-next-group-whose-integer", "text": "a relative NEXT GROUP whose integer is less than FIRST DETAIL is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "next-group-report-heading-before", "text": "the NEXT GROUP of a report heading before FIRST DETAIL and that of a page footing after FOOTING are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_bf36_02", "test-digest": "b6fd2f58b9ad9689", "shows": ["relative-next-group-whose-integer"], "how": "read", "reader": "opus"},
+  {"test": "g85_f01_04", "test-digest": "92f0ffc49fd16e66", "shows": ["next-group-report-heading-before"], "how": "read", "reader": "opus"},
   {"test": "rw85-body-and-footing-next-group-ok", "test-digest": "dfeba1e51baa1844", "shows": ["first-detail", "footing"], "how": "read", "reader": "opus"},
   {"test": "rw85-body-next-group-after-footing", "test-digest": "efc908ee385497b2", "shows": ["after"], "how": "read", "reader": "opus"},
   {"test": "rw85-body-next-group-before-first-detail", "test-digest": "a5bf496153a87227", "shows": ["before"], "how": "read", "reader": "opus"}]}

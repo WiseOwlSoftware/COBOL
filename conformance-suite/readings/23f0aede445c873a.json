@@ -3,7 +3,8 @@
   {"id": "prime-key", "text": "the prime record key", "observable": "yes", "restricts": "yes"},
   {"id": "alternate-key", "text": "another alternate record key", "observable": "yes", "restricts": "yes"},
   {"id": "source-exception", "text": "accepted where this alternate key is specified using the SOURCE phrase", "observable": "yes", "restricts": "no"},
-  {"id": "source-exception-other", "text": "accepted where the other key is specified using the SOURCE phrase", "observable": "yes", "restricts": "no"}],
+  {"id": "source-exception-other", "text": "accepted where the other key is specified using the SOURCE phrase", "observable": "yes", "restricts": "no"},
+  {"id": "key-overlaps-another-at-different", "text": "a key that overlaps another at a different leftmost position is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-12_3_4_5_2-4", "test-digest": "793c086c469c3e2d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_4_4_5_2-4", "test-digest": "904ebb1165abc4c7", "shows": ["source-exception", "source-exception-other"], "how": "read", "reader": "opus"},
@@ -11,4 +12,4 @@
   {"test": "pb1073-alternate-key-at-another-alternate-position", "test-digest": "2e96d902b7318031", "shows": ["alternate-key"], "how": "read", "reader": "opus"},
   {"test": "pb1073-alternate-key-at-another-alternate-position-control", "test-digest": "72b37cb029de3a4e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1073-alternate-key-at-prime-key-position", "test-digest": "9af1cba02ff8b44a", "shows": ["prime-key"], "how": "read", "reader": "opus"},
-  {"test": "pb1073-alternate-key-at-prime-key-position-control", "test-digest": "73546ec18d91e73c", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb1073-alternate-key-at-prime-key-position-control", "test-digest": "73546ec18d91e73c", "shows": ["key-overlaps-another-at-different"], "how": "read", "reader": "opus"}]}

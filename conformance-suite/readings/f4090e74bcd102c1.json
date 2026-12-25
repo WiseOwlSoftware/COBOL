@@ -1,7 +1,21 @@
 {"rule-digest": "f4090e74bcd102c1",
  "parts": [
   {"id": "others", "text": "the verbs of notes 1, 2, 3, 5, 6 and 7 without the phrases are imperative", "observable": "yes", "restricts": "no"},
-  {"id": "receive", "text": "so is RECEIVE without NO DATA and WITH DATA", "observable": "yes", "restricts": "no"}],
+  {"id": "receive", "text": "so is RECEIVE without NO DATA and WITH DATA", "observable": "yes", "restricts": "no"},
+  {"id": "note-1-other-side-arithmetic", "text": "note 1, the other side: an arithmetic statement with ON SIZE ERROR, undelimited, is no imperative statement and is refused where one is required", "observable": "yes", "restricts": "yes"},
+  {"id": "note-2-other-side-delete", "text": "note 2, the other side: DELETE with INVALID KEY, undelimited, is no imperative statement and is refused where one is required", "observable": "yes", "restricts": "yes"},
+  {"id": "note-3-other-side-string", "text": "note 3, the other side: STRING with ON OVERFLOW, undelimited, is no imperative statement and is refused where one is required", "observable": "yes", "restricts": "yes"},
+  {"id": "note-4-other-side-receive", "text": "note 4, the other side: RECEIVE with NO DATA, undelimited, is no imperative statement and is refused where one is required", "observable": "yes", "restricts": "yes"},
+  {"id": "note-5-other-side-read", "text": "note 5, the other side: READ with AT END, undelimited, is no imperative statement and is refused where one is required", "observable": "yes", "restricts": "yes"},
+  {"id": "note-6-other-side-write", "text": "note 6, the other side: WRITE with END-OF-PAGE, undelimited, is no imperative statement and is refused where one is required", "observable": "yes", "restricts": "yes"},
+  {"id": "note-7-other-side-call", "text": "note 7, the other side: CALL with ON OVERFLOW, undelimited, is no imperative statement and is refused where one is required", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "1985-GR-IV_6_4_2_1_1-6", "test-digest": "1c2c6e919d2e2613", "shows": ["note-4-other-side-receive"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IV_6_4_2_3_1-p2", "test-digest": "2081bccf352a4de4", "shows": ["others"], "how": "read", "reader": "opus"},
+  {"test": "call-with-on-overflow-in-an-in-line-perform-85", "test-digest": "916ff2f7193a5496", "shows": ["note-7-other-side-call"], "how": "read", "reader": "opus"},
+  {"test": "g85_x08", "test-digest": "1fd27819bb2d3dbf", "shows": ["note-5-other-side-read"], "how": "read", "reader": "opus"},
+  {"test": "g85_x14", "test-digest": "5b230441caa61463", "shows": ["note-6-other-side-write"], "how": "read", "reader": "opus"},
+  {"test": "g85_x16", "test-digest": "bfd1cfae4829e50d", "shows": ["note-2-other-side-delete"], "how": "read", "reader": "opus"},
+  {"test": "g85_x22", "test-digest": "70dbf12739bfb16d", "shows": ["note-1-other-side-arithmetic"], "how": "read", "reader": "opus"},
+  {"test": "g85_x32", "test-digest": "d7f4d823b3319b08", "shows": ["note-3-other-side-string"], "how": "read", "reader": "opus"},
   {"test": "receive-as-an-imperative-statement-85", "test-digest": "8d0b98b01a16b423", "shows": ["receive"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,7 @@
 {"rule-digest": "c015d5876f47d57f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "options-paragraph-after-interface-id", "text": "the OPTIONS paragraph after an INTERFACE-ID paragraph", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "prototypes_and_interface_with_an_options_paragraph", "test-digest": "3ff47a8ea3931443", "shows": ["options-paragraph-after-interface-id"], "how": "read", "reader": "opus"},
   {"test": "suite23_every_id_paragraph", "test-digest": "599894e216db9f3a", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}

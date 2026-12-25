@@ -3,12 +3,15 @@
   {"id": "point", "text": "shall include a decimal point", "observable": "yes", "restricts": "yes"},
   {"id": "digits-max", "text": "the significand has no more than 31 digits", "observable": "yes", "restricts": "yes"},
   {"id": "digits-min", "text": "the significand has at least one digit", "observable": "yes", "restricts": "yes"},
-  {"id": "sign", "text": "If the significand is signed, the floating-point numeric literal is considered to be signed. If the significand is unsigned, the floating-point numeric literal is considered to be positive.", "observable": "yes", "restricts": "no"}],
+  {"id": "sign", "text": "If the significand is signed, the floating-point numeric literal is considered to be signed. If the significand is unsigned, the floating-point numeric literal is considered to be positive.", "observable": "yes", "restricts": "no"},
+  {"id": "significand-exactly-31-digits-accepted", "text": "a significand of exactly 31 digits is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "significand-exactly-one-digit-accepted", "text": "a significand of exactly one digit is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "significand-one-digit-accepted", "text": "a significand of one digit is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-8_3_1_2_2_2-2", "test-digest": "d52028548593a4a2", "shows": ["digits-max"], "how": "read", "reader": "opus"},
-  {"test": "2002-SR-8_3_1_2_2_2-2-control", "test-digest": "1349056d476c249f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_3_1_2_2_2-2-control", "test-digest": "1349056d476c249f", "shows": ["significand-exactly-31-digits-accepted"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_3_1_2_2_2-2-legal", "test-digest": "febacd6cf8ece18a", "shows": ["sign"], "how": "read", "reader": "opus"},
   {"test": "floating-literal-significand-without-a-digit", "test-digest": "d5e60283b98b48d3", "shows": ["digits-min"], "how": "read", "reader": "opus"},
   {"test": "floating-literal-significand-without-decimal-point", "test-digest": "e133d8ecffed635a", "shows": ["point"], "how": "read", "reader": "opus"},
   {"test": "floating-literal-significand-without-decimal-point-control", "test-digest": "e35e2c3f6ca22f67", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "floating_literal_significand_of_one_digit", "test-digest": "7c24dcfac12f2929", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "floating_literal_significand_of_one_digit", "test-digest": "7c24dcfac12f2929", "shows": ["significand-exactly-one-digit-accepted", "significand-one-digit-accepted"], "how": "read", "reader": "opus"}]}

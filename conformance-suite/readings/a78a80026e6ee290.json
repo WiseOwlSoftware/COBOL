@@ -1,5 +1,7 @@
 {"rule-digest": "a78a80026e6ee290",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "numeric-function-sqrt-refused-where", "text": "a numeric function (SQRT) is refused where an integer is required, although its value is an integer there", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-GR-III_2-p143", "test-digest": "dfb34ac9d070c0c8", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-III_2-p143", "test-digest": "dfb34ac9d070c0c8", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "fn85-numeric-function-as-an-integer", "test-digest": "8771d2e372d95de3", "shows": ["numeric-function-sqrt-refused-where"], "how": "read", "reader": "opus"}]}

@@ -16,8 +16,10 @@
   {"id": "default", "text": "c3: every other item when DEFAULT is specified", "observable": "yes", "restricts": "no"},
   {"id": "neither", "text": "c4: every item when neither REPLACING nor VALUE is specified", "observable": "yes", "restricts": "no"},
   {"id": "value-message-tag", "text": "c1a: a message-tag under the VALUE phrase", "observable": "yes", "restricts": "no"},
-  {"id": "filler-implicit", "text": "a2: an elementary item without a name (implicit FILLER clause) is excluded unless FILLER is specified", "observable": "yes", "restricts": "no"}],
+  {"id": "filler-implicit", "text": "a2: an elementary item without a name (implicit FILLER clause) is excluded unless FILLER is specified", "observable": "yes", "restricts": "no"},
+  {"id": "named-elementary-item-inside-filler", "text": "a named elementary item inside a FILLER group is initialized: only elementary FILLER items are excluded", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-VI_6_17_4-3", "test-digest": "08b93f49019b688c", "shows": ["named-elementary-item-inside-filler"], "how": "read", "reader": "opus"},
   {"test": "g2ini01_cd_initialize_phrases-ws", "test-digest": "602e8028ac7928b1", "shows": ["filler", "redefines", "occurrences", "value-category", "value-item", "value-table", "replacing", "default", "neither"], "how": "read", "reader": "opus"},
   {"test": "g85_bf13_04", "test-digest": "2b4c9bd1c5c148c7", "shows": ["redefines", "redefines-subordinate", "redefining-identifier", "neither"], "how": "read", "reader": "opus"},
   {"test": "g85_bf13_05", "test-digest": "5a3531f47b4e532c", "shows": ["occurrences", "replacing"], "how": "read", "reader": "opus"},

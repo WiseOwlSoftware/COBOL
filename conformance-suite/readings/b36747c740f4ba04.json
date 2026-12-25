@@ -1,5 +1,7 @@
 {"rule-digest": "b36747c740f4ba04",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "asterisk-without-clause-clause-z", "text": "the asterisk without the clause, and the clause with Z, accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-SR-VI_5_9_3-7", "test-digest": "a91ebb6eb546347a", "shows": ["asterisk-without-clause-clause-z"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-star-blank-when-zero-flagged", "test-digest": "cb60cf19282806e3", "shows": ["rule"], "how": "read", "reader": "opus"}]}

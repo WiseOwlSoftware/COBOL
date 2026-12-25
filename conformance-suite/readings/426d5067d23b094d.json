@@ -1,7 +1,11 @@
 {"rule-digest": "426d5067d23b094d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "record-same-file-connector-has", "text": "a record that the same file connector has locked: no 51", "observable": "yes", "restricts": "no"},
+  {"id": "another-record-file-than-locked", "text": "another record of the file than the locked one: no 51", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_1_12_7-1", "test-digest": "6815441f5d7a2127", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1_read_self_lock_ignored", "test-digest": "3c3f6d6b7bd37930", "shows": ["record-same-file-connector-has"], "how": "read", "reader": "opus"},
+  {"test": "pb338_random_read_conflict_position", "test-digest": "82b6d8abbf5be260", "shows": ["another-record-file-than-locked"], "how": "read", "reader": "opus"},
   {"test": "pb346_read_retry_record_conflict_2023", "test-digest": "1beb82461abe1b38", "shows": ["rule"], "how": "read", "reader": "opus"}]}

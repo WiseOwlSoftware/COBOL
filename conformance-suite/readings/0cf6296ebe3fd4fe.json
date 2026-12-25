@@ -2,6 +2,8 @@
  "parts": [
   {"id": "order", "text": "its arguments are evaluated individually in the order specified in the list of arguments, from left to right", "observable": "yes", "restricts": "no"},
   {"id": "nested", "text": "An argument being evaluated may itself be a function-identifier or may be an expression containing function-identifiers", "observable": "yes", "restricts": "no"},
-  {"id": "same", "text": "no restriction preventing the function referenced in evaluating an argument from being the same function as that for which the argument is specified", "observable": "yes", "restricts": "no"}],
+  {"id": "same", "text": "no restriction preventing the function referenced in evaluating an argument from being the same function as that for which the argument is specified", "observable": "yes", "restricts": "no"},
+  {"id": "arguments-user-defined-function-evaluated", "text": "the arguments of a user-defined function are evaluated from left to right", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "udf_arg_order", "test-digest": "20382d90dfe80d90", "shows": ["arguments-user-defined-function-evaluated"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_function_reference", "test-digest": "a91e5abeb07f887b", "shows": ["order", "nested", "same"], "how": "read", "reader": "opus"}]}

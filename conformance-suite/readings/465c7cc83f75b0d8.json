@@ -7,7 +7,8 @@
   {"id": "relative", "text": "b) relative: the sum below FOOTING, else FOOTING", "observable": "yes", "restricts": "no"},
   {"id": "next-page", "text": "c) NEXT PAGE: FOOTING", "observable": "yes", "restricts": "no"},
   {"id": "terminate", "text": "a) no effect when a TERMINATE is next executed", "observable": "yes", "restricts": "no"},
-  {"id": "dummy", "text": "a) a dummy body group causes no page advance and does not take the saved integer", "observable": "yes", "restricts": "no"}],
+  {"id": "dummy", "text": "a) a dummy body group causes no page advance and does not take the saved integer", "observable": "yes", "restricts": "no"},
+  {"id": "1-saved-value-moved-line", "text": "a) 1. the saved value is moved to LINE-COUNTER and the page fit test succeeds: the group stands on the page of the first advance", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XIII_3_10_8-4", "test-digest": "16eb45abcd0d16af", "shows": [], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XIII_3_10_8-6", "test-digest": "a9e102c0e44de0d1", "shows": [], "how": "read", "reader": "opus"},
@@ -20,5 +21,5 @@
   {"test": "pb5853_unpaged_first_line_zero_85", "test-digest": "e74002221a12aae3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb9110_or_page_heading_next_group", "test-digest": "2f7608eb8e4e3fa2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb9110_saved_next_group_after_repeated_heading", "test-digest": "f7708e9fdd9865f1", "shows": ["absolute", "then-absolute", "then-relative"], "how": "read", "reader": "opus"},
-  {"test": "pb9112_saved_next_group_line_counter", "test-digest": "3fd4e1f0653fc615", "shows": ["absolute", "then-absolute", "then-relative"], "how": "read", "reader": "opus"},
+  {"test": "pb9112_saved_next_group_line_counter", "test-digest": "3fd4e1f0653fc615", "shows": ["absolute", "then-absolute", "then-relative", "1-saved-value-moved-line"], "how": "read", "reader": "opus"},
   {"test": "suite02_next_group_saved_then_line_next_page", "test-digest": "55b183d86a5f1471", "shows": ["absolute", "then-next-page", "dummy"], "how": "read", "reader": "opus"}]}

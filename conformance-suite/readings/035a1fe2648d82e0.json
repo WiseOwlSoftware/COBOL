@@ -4,8 +4,10 @@
   {"id": "not-equal-words", "text": "with the exception of the relational operators 'IS NOT EQUAL TO'", "observable": "yes", "restricts": "yes"},
   {"id": "not-equal-symbol", "text": "or 'IS NOT='", "observable": "yes", "restricts": "yes"},
   {"id": "forward", "text": "EQUAL, NOT LESS and GREATER OR EQUAL are taken", "observable": "yes", "restricts": "no"},
-  {"id": "reverse-and-greater", "text": "LESS, NOT GREATER, LESS OR EQUAL and GREATER are taken", "observable": "yes", "restricts": "no"}],
+  {"id": "reverse-and-greater", "text": "LESS, NOT GREATER, LESS OR EQUAL and GREATER are taken", "observable": "yes", "restricts": "no"},
+  {"id": "operator-symbols-not-accepted", "text": "the operator symbols <= and NOT > are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-FMT-14_8_37_1-2", "test-digest": "ac4db321a5d70c7b", "shows": ["operator-symbols-not-accepted"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_37_2-3-control", "test-digest": "a497c23e5eaf8fc3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_37_2-3", "test-digest": "49466461fa9d6432", "shows": ["not-equal-symbol"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_37_2-3-2", "test-digest": "51d0f81e8ec3001f", "shows": ["not-equal-words"], "how": "read", "reader": "opus"},

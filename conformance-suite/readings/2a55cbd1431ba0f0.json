@@ -4,9 +4,11 @@
   {"id": "begins-data-name", "text": "it begins at the line of the value of data-name-2", "observable": "yes", "restricts": "no"},
   {"id": "ends", "text": "it ends at the last line of the page body", "observable": "yes", "restricts": "no"},
   {"id": "zero", "text": "integer-2 of zero is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "greater", "text": "integer-2 greater than integer-1 is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "greater", "text": "integer-2 greater than integer-1 is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "integer-2-before-last-line", "text": "integer-2 before the last line of the page body: the end-of-page condition begins at that line", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "e85-linage-footing-beyond-body", "test-digest": "47fc59f4224552fe", "shows": ["greater"], "how": "read", "reader": "opus"},
   {"test": "e85-linage-footing-beyond-body-control", "test-digest": "099a142cd6b8060b", "shows": ["begins-integer"], "how": "read", "reader": "opus"},
   {"test": "e85-linage-footing-zero", "test-digest": "4e08a1274c34215f", "shows": ["zero"], "how": "read", "reader": "opus"},
+  {"test": "pb524_linage_operand_shapes", "test-digest": "6380d48add3ee836", "shows": ["integer-2-before-last-line"], "how": "read", "reader": "opus"},
   {"test": "pb7031_linage_data_names_next_page_85", "test-digest": "758866b137d7db52", "shows": ["begins-data-name", "ends"], "how": "read", "reader": "opus"}]}

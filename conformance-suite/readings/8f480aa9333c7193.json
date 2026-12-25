@@ -2,11 +2,12 @@
  "parts": [
   {"id": "none", "text": "a SET method with no USING parameter", "observable": "yes", "restricts": "yes"},
   {"id": "two", "text": "a SET method with two USING parameters", "observable": "yes", "restricts": "yes"},
-  {"id": "no-returning", "text": "a SET method with a RETURNING phrase", "observable": "yes", "restricts": "yes"}],
+  {"id": "no-returning", "text": "a SET method with a RETURNING phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "set-property-method-exactly-one", "text": "a SET PROPERTY method with exactly one USING parameter is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-11_7_2-7", "test-digest": "44d7b52a0667f65e", "shows": ["none"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-11_7_2-7-control", "test-digest": "8f168d766684bf24", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g2mid07-set-property-single-using", "test-digest": "2e7f245e277fa963", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2mid07-set-property-single-using", "test-digest": "2e7f245e277fa963", "shows": ["set-property-method-exactly-one"], "how": "read", "reader": "opus"},
   {"test": "g2mid08-set-property-returning", "test-digest": "f34ebaed8d515d10", "shows": ["no-returning"], "how": "read", "reader": "opus"},
   {"test": "g2mid08-set-property-returning-control", "test-digest": "aae9d47e10918a6e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2mid31-set-property-two-using", "test-digest": "b5a7b2675621b994", "shows": ["two"], "how": "read", "reader": "opus"},

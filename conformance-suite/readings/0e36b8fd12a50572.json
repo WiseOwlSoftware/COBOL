@@ -1,5 +1,7 @@
 {"rule-digest": "0e36b8fd12a50572",
  "parts": [
-  {"id": "rule", "text": "the file connector of the entry is external", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the file connector of the entry is external", "observable": "yes", "restricts": "no"},
+  {"id": "connector-file-description-entry-without", "text": "the connector of a file description entry without EXTERNAL is not external: two programs naming the same file each have their own", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "file-connectors-of-one-name-are-internal-85", "test-digest": "abc4bbaadc04d366", "shows": ["connector-file-description-entry-without"], "how": "read", "reader": "opus"},
   {"test": "g85_bf24_05", "test-digest": "812eec23661028ab", "shows": ["rule"], "how": "read", "reader": "opus"}]}

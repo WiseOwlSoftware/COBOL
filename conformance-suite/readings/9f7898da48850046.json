@@ -18,7 +18,8 @@
   {"id": "number", "text": "b 4, c 4) more characters than the native set has: a clause that specifies them repeats one, which a) already bars", "observable": "no", "restricts": "no", "clause": "§2002:12.2.6.2", "quote": "A given character shall not be specified more than once in that ALPHABET clause."},
   {"id": "ordinal-national", "text": "a numeric literal within range in a national alphabet", "observable": "yes", "restricts": "no"},
   {"id": "repeat-national", "text": "a) a character specified twice in a national alphabet", "observable": "yes", "restricts": "yes"},
-  {"id": "repeat-ordinal", "text": "a) a character specified once by a literal and once by its ordinal position", "observable": "yes", "restricts": "yes"}],
+  {"id": "repeat-ordinal", "text": "a) a character specified once by a literal and once by its ordinal position", "observable": "yes", "restricts": "yes"},
+  {"id": "same-character-two-alphabet-clauses", "text": "the same character in two ALPHABET clauses is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "alphabet-character-and-its-ordinal", "test-digest": "bdff26f98d1523ef", "shows": ["repeat-ordinal"], "how": "read", "reader": "opus"},
   {"test": "alphabet-national-literal", "test-digest": "4cfa3663884745a0", "shows": ["alnum-literal"], "how": "read", "reader": "opus"},
@@ -41,4 +42,5 @@
   {"test": "suite14-alphabet-national-two-characters-through", "test-digest": "05a2d744bca00456", "shows": ["national-through"], "how": "read", "reader": "opus"},
   {"test": "suite14-alphabet-national-zero-ordinal", "test-digest": "2ec7217872b2cee5", "shows": ["national-below"], "how": "read", "reader": "opus"},
   {"test": "suite14_alphabet_national_literal_phrases", "test-digest": "548ac7ec0aacc804", "shows": ["ordinal-national"], "how": "read", "reader": "opus"},
+  {"test": "suite14_symbolic_characters_in_alphabets", "test-digest": "41c094d7189e5eec", "shows": ["same-character-two-alphabet-clauses"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_native_sequence_figuratives", "test-digest": "70b9b0141ac0fd88", "shows": [], "how": "read", "reader": "opus"}]}

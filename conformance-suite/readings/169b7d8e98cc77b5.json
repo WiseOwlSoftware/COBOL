@@ -6,7 +6,8 @@
   {"id": "literal-4", "text": "literal-4", "observable": "yes", "restricts": "yes"},
   {"id": "literal-5", "text": "literal-5", "observable": "yes", "restricts": "yes"},
   {"id": "literal-6", "text": "literal-6", "observable": "yes", "restricts": "yes"},
-  {"id": "literal-9", "text": "literal-9", "observable": "yes", "restricts": "yes"}],
+  {"id": "literal-9", "text": "literal-9", "observable": "yes", "restricts": "yes"},
+  {"id": "another-figurative-constant-accepted-where", "text": "another figurative constant is accepted where a literal of the paragraph is written", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-12_2_6_2-11", "test-digest": "b263b3825ab4a781", "shows": [], "how": "read", "reader": "opus"},
   {"test": "class-symbolic-character-2002", "test-digest": "d63e6edc0c07842a", "shows": ["literal-5"], "how": "read", "reader": "opus"},
@@ -15,4 +16,5 @@
   {"test": "order-table-symbolic-character", "test-digest": "787ae588bdec8995", "shows": ["literal-9"], "how": "read", "reader": "opus"},
   {"test": "suite14-alphabet-also-symbolic-character", "test-digest": "d3cd27fe91ae7f5f", "shows": ["literal-3"], "how": "read", "reader": "opus"},
   {"test": "suite14-alphabet-symbolic-character", "test-digest": "a4a89b96af603b1e", "shows": ["literal-1"], "how": "read", "reader": "opus"},
-  {"test": "suite14-alphabet-through-symbolic-character", "test-digest": "61d415ec9d78427c", "shows": ["literal-2"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14-alphabet-through-symbolic-character", "test-digest": "61d415ec9d78427c", "shows": ["literal-2"], "how": "read", "reader": "opus"},
+  {"test": "suite14_class_clause_for_phrase", "test-digest": "8f1ae7e36c7f50b6", "shows": ["another-figurative-constant-accepted-where"], "how": "read", "reader": "opus"}]}

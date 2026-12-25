@@ -2,13 +2,16 @@
  "parts": [
   {"id": "operands", "text": "an identifier referencing a boolean data item, a boolean literal, the figurative constant ZERO, the figurative constant ALL literal", "observable": "yes", "restricts": "no"},
   {"id": "unary-binary-parentheses", "text": "a boolean expression preceded by a unary operator, two separated by a binary operator, one enclosed in parentheses", "observable": "yes", "restricts": "no"},
-  {"id": "shift", "text": "a boolean expression and an integer operand separated by a boolean shift operator", "observable": "yes", "restricts": "no"}],
+  {"id": "shift", "text": "a boolean expression and an integer operand separated by a boolean shift operator", "observable": "yes", "restricts": "no"},
+  {"id": "identifier-references-item-not-boolean", "text": "an identifier that references an item that is not boolean is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "spelling-zeroes-as-boolean-operand", "text": "the spelling ZEROES as a boolean operand", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-8_8_2-7", "test-digest": "819ce069b5ded901", "shows": ["unary-binary-parentheses"], "how": "read", "reader": "opus"},
   {"test": "SR-8_8_2-1", "test-digest": "8cf17fdc69a2027f", "shows": ["unary-binary-parentheses"], "how": "read", "reader": "opus"},
   {"test": "SR-8_8_2-4", "test-digest": "575e2c971e952ad3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "boolean-expression-ends-with-numeric-item", "test-digest": "7853597bf5387e39", "shows": ["identifier-references-item-not-boolean"], "how": "read", "reader": "opus"},
   {"test": "boolean_shift", "test-digest": "000ecb522ee6cedd", "shows": ["shift"], "how": "read", "reader": "opus"},
   {"test": "pb157_compute_bit_group", "test-digest": "1880ec8650fcd6af", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7922-inline-invocation-boolean-operand", "test-digest": "805956d447f500e8", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb8050_operand_a_word_or_an_invocation_begins", "test-digest": "30ff62f4b4689d6e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb8050_operand_a_word_or_an_invocation_begins", "test-digest": "30ff62f4b4689d6e", "shows": ["spelling-zeroes-as-boolean-operand"], "how": "read", "reader": "opus"},
   {"test": "pb8051_zero_enclosed_in_parentheses", "test-digest": "420d026aa669330e", "shows": ["operands"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,9 @@
 {"rule-digest": "299f27f5612919a6",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "entry-clauses-report-group-accepted", "text": "the entry with the clauses of a report group is accepted in the Report Section", "observable": "yes", "restricts": "no"},
+  {"id": "accepted-neighbour-entry-report-section", "text": "the accepted neighbour: the entry in the Report Section", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "c13d-rgd-in-working-storage", "test-digest": "5b2fa6fda1c7b35f", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-rgd-in-working-storage", "test-digest": "5b2fa6fda1c7b35f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-in-working-storage-control", "test-digest": "5296f9d0cda7d86e", "shows": ["accepted-neighbour-entry-report-section"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": ["entry-clauses-report-group-accepted"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,7 @@
 {"rule-digest": "a38f2cc18cecbbcb",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "next-group-next-page-as", "text": "NEXT GROUP NEXT PAGE as the positioning information that gives the new LINE-COUNTER", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf36_03", "test-digest": "16d40cfbfa9157e0", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "g85_bf36_03", "test-digest": "16d40cfbfa9157e0", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7034_line_and_next_group_forms_85", "test-digest": "41958fbcff1a001b", "shows": ["next-group-next-page-as"], "how": "read", "reader": "opus"}]}

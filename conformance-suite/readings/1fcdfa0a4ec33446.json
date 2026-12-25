@@ -4,9 +4,11 @@
   {"id": "one-list", "text": "a file-name is not repeated after one exception-name", "observable": "yes", "restricts": "yes"},
   {"id": "two-groups", "text": "the same exception-name and file-name are not repeated in another group", "observable": "yes", "restricts": "yes"},
   {"id": "two-files", "text": "one exception-name with two different file-names in two groups is no repetition", "observable": "yes", "restricts": "no"},
-  {"id": "two-names", "text": "one file-name under two exception-names is no repetition", "observable": "yes", "restricts": "no"}],
+  {"id": "two-names", "text": "one file-name under two exception-names is no repetition", "observable": "yes", "restricts": "no"},
+  {"id": "same-exception-name-file-name", "text": "The same exception-name (and file-name) combination written in two different TURN directives is accepted.", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb5725_turn_name_with_two_files", "test-digest": "d2e9229a3487893b", "shows": ["two-files", "two-names"], "how": "read", "reader": "opus"},
+  {"test": "pb963_turn_file_name_arms", "test-digest": "9bccd9303093d1cc", "shows": ["same-exception-name-file-name"], "how": "read", "reader": "opus"},
   {"test": "turn-duplicate-name-with-file", "test-digest": "674d81bd5e534a05", "shows": ["two-groups"], "how": "read", "reader": "opus"},
   {"test": "turn-one-exception-name-twice", "test-digest": "e6028e41e8942f13", "shows": ["name-twice"], "how": "read", "reader": "opus"},
   {"test": "turn-one-file-name-twice", "test-digest": "2674caa5b883ee20", "shows": ["one-list"], "how": "read", "reader": "opus"},

@@ -3,13 +3,15 @@
   {"id": "concatenation-of-names", "text": "A concatenation expression ... shall not be specified for literal-1, literal-2", "observable": "yes", "restricts": "yes"},
   {"id": "figurative-of-names", "text": "A ... figurative constant shall not be specified for literal-1, literal-2", "observable": "yes", "restricts": "yes"},
   {"id": "concatenation-of-operands", "text": "a concatenation expression for literal-3, or literal-4", "observable": "yes", "restricts": "yes"},
-  {"id": "figurative-of-operands", "text": "a figurative constant for literal-3, or literal-4", "observable": "yes", "restricts": "yes"}],
+  {"id": "figurative-of-operands", "text": "a figurative constant for literal-3, or literal-4", "observable": "yes", "restricts": "yes"},
+  {"id": "plain-alphanumeric-literals-as-literal", "text": "plain alphanumeric literals as literal-3 and literal-4 are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "plain-literal-as-literal-1", "text": "a plain literal as literal-1 is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-7_1_2_2-4-legal", "test-digest": "3307e88deea02f26", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-SR-7_1_2_2-4-legal", "test-digest": "3307e88deea02f26", "shows": ["plain-literal-as-literal-1"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "copy-concatenation-for-the-text-name", "test-digest": "0b4e3f6f5c895e39", "shows": ["concatenation-of-names"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "copy-figurative-constant-for-the-library", "test-digest": "e9a412ea10972201", "shows": ["figurative-of-names"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "copy_library_named_by_a_literal", "test-digest": "ec906cc8028e171f", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "copy_replacing_literal_by_literal", "test-digest": "ac34dc2eb7b10c35", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "copy_replacing_literal_by_literal", "test-digest": "ac34dc2eb7b10c35", "shows": ["plain-alphanumeric-literals-as-literal"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "copy_replacing_without_a_directive", "test-digest": "b789d8d0d07ddfe3", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "g2-copy-literal-3-concatenation-refused", "test-digest": "ea7c25bc40a0576d", "shows": ["concatenation-of-operands"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "g2-copy-literal-4-figurative-refused", "test-digest": "90fba2ff9b3c0375", "shows": ["figurative-of-operands"], "how": "read", "reader": "claude-opus-5-6"}]}

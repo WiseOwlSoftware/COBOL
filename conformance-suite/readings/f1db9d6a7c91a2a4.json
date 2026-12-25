@@ -2,7 +2,8 @@
  "parts": [
   {"id": "category", "text": "the argument or the formal parameter shall be an alphanumeric group item or an elementary item of category alphanumeric", "observable": "no", "restricts": "no", "clause": "§2023:14.8.2.2", "quote": "If either the formal parameter or the argument is an alphanumeric group item and neither of them is strongly typed"},
   {"id": "length", "text": "the formal parameter shall be described with the same number or a smaller number of bytes as the argument", "observable": "yes", "restricts": "yes"},
-  {"id": "argument-group", "text": "a group argument passed by reference conforms to an elementary formal parameter of category alphanumeric", "observable": "yes", "restricts": "no"}],
+  {"id": "argument-group", "text": "a group argument passed by reference conforms to an elementary formal parameter of category alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "formal-parameter-shorter-than-argument", "text": "a formal parameter shorter than the argument, and a group formal with an elementary alphanumeric argument, are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_7_1_1-1", "test-digest": "01c33f58ce560eae", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5335_alias_group_argument_length", "test-digest": "eb21c361002e8bbf", "shows": [], "how": "read", "reader": "opus"},
@@ -10,4 +11,5 @@
   {"test": "pb965_odo_group_argument_length", "test-digest": "b60e95abe0ebe422", "shows": ["argument-group"], "how": "read", "reader": "opus"},
   {"test": "suite14-group-formal-longer-than-argument", "test-digest": "27a1089a2742c38c", "shows": ["length"], "how": "read", "reader": "opus"},
   {"test": "suite14-odo-formal-longer-than-argument", "test-digest": "efa3788157684fa6", "shows": ["length"], "how": "read", "reader": "opus"},
+  {"test": "suite14_group_formal_shorter_than_argument", "test-digest": "54a5cee4f14cfb11", "shows": ["formal-parameter-shorter-than-argument"], "how": "read", "reader": "opus"},
   {"test": "w61b_pb1166_picture_identity", "test-digest": "0fae72ec2dc1b053", "shows": [], "how": "read", "reader": "opus"}]}

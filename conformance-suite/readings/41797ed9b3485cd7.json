@@ -3,9 +3,11 @@
   {"id": "lowest", "text": "LOW-VALUE is the character with the lowest ordinal position", "observable": "yes", "restricts": "no"},
   {"id": "first", "text": "of several at the lowest position, the first specified", "observable": "yes", "restricts": "no"},
   {"id": "exception", "text": "not where the constant is a literal of the SPECIAL-NAMES paragraph", "observable": "yes", "restricts": "no"},
-  {"id": "first-not-lowest", "text": "of several at the lowest position, the first specified where it is not the lowest native one", "observable": "yes", "restricts": "no"}],
+  {"id": "first-not-lowest", "text": "of several at the lowest position, the first specified where it is not the lowest native one", "observable": "yes", "restricts": "no"},
+  {"id": "low-value-national-context-under", "text": "LOW-VALUE in a national context under a national program collating sequence", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-IV_4_2_2_2_3-4", "test-digest": "cfb0f3badef323e5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "GR-12_3_7_4-9", "test-digest": "189699364ac81fe4", "shows": ["lowest", "first", "first-not-lowest"], "how": "read", "reader": "opus"},
   {"test": "low_value_in_the_class_clause", "test-digest": "db8dc289377e5625", "shows": ["lowest", "exception"], "how": "read", "reader": "opus"},
-  {"test": "low_value_in_the_class_clause_1985", "test-digest": "69e9693a4acc126e", "shows": ["lowest", "exception"], "how": "read", "reader": "opus"}]}
+  {"test": "low_value_in_the_class_clause_1985", "test-digest": "69e9693a4acc126e", "shows": ["lowest", "exception"], "how": "read", "reader": "opus"},
+  {"test": "national_sequence_without_a_clause_is_native", "test-digest": "f6107b8b1389c41b", "shows": ["low-value-national-context-under"], "how": "read", "reader": "opus"}]}

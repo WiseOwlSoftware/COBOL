@@ -2,7 +2,9 @@
  "parts": [
   {"id": "string", "text": "a currency string is there", "observable": "yes", "restricts": "no"},
   {"id": "source", "text": "its characters are those of LC_MONETARY of the locale", "observable": "yes", "restricts": "no"},
-  {"id": "place", "text": "its position and length are those of the locale", "observable": "yes", "restricts": "no"}],
+  {"id": "place", "text": "its position and length are those of the locale", "observable": "yes", "restricts": "no"},
+  {"id": "lc-monetary-not-another-category", "text": "LC_MONETARY and not another category (LC_NUMERIC) is used for the editing: the two categories of the current locale differ", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_38_4-9", "test-digest": "2165b463fbbd2d17", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "locale_picture_currency_of_two_locales", "test-digest": "17fe49aba5ad91ec", "shows": ["source", "place"], "how": "read", "reader": "claude-sonnet-5-6"}]}
+  {"test": "locale_picture_currency_of_two_locales", "test-digest": "17fe49aba5ad91ec", "shows": ["source", "place"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "picture_follows_the_current_locale", "test-digest": "3ea76fa8fb5a5180", "shows": ["lc-monetary-not-another-category"], "how": "read", "reader": "opus"}]}

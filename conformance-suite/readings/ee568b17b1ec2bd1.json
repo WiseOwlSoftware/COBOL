@@ -1,6 +1,8 @@
 {"rule-digest": "ee568b17b1ec2bd1",
  "parts": [
   {"id": "ordinal", "text": "the ordinal number of a record in a relative file", "observable": "yes", "restricts": "no"},
-  {"id": "literal", "text": "treated as an integer literal", "observable": "no", "restricts": "no", "clause": "§1985:III.2", "quote": "This number is treated as a numeric literal which is an integer."}],
+  {"id": "literal", "text": "treated as an integer literal", "observable": "no", "restricts": "no", "clause": "§1985:III.2", "quote": "This number is treated as a numeric literal which is an integer."},
+  {"id": "relative-record-number-record-follows", "text": "the relative record number of a record that follows empty slots (records 3 and 12 only)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-III_2-p253", "test-digest": "5ce23ccac53d10fc", "shows": ["ordinal"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-III_2-p253", "test-digest": "5ce23ccac53d10fc", "shows": ["ordinal"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf29_01", "test-digest": "a1753a0773ce74b6", "shows": ["relative-record-number-record-follows"], "how": "read", "reader": "opus"}]}

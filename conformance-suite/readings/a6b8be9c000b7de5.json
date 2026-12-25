@@ -1,7 +1,9 @@
 {"rule-digest": "a6b8be9c000b7de5",
  "parts": [
   {"id": "name", "text": "computer-name-1 written", "observable": "yes", "restricts": "no"},
-  {"id": "omitted", "text": "computer-name-1 omitted", "observable": "yes", "restricts": "no"}],
+  {"id": "omitted", "text": "computer-name-1 omitted", "observable": "yes", "restricts": "no"},
+  {"id": "paragraph-nothing-second-period-written", "text": "the paragraph with nothing in it and the second period written (\"SOURCE-COMPUTER. .\"), the full spelling of the format", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-12_3_3-2", "test-digest": "9d9eb736bd6ec2bd", "shows": ["name"], "how": "read", "reader": "opus"},
+  {"test": "pb5170_lone_second_period_2002", "test-digest": "85cf97f452351d55", "shows": ["paragraph-nothing-second-period-written"], "how": "read", "reader": "opus"},
   {"test": "pb78_object_computer_optional_name", "test-digest": "1c6684b07812b028", "shows": ["omitted"], "how": "read", "reader": "opus"}]}

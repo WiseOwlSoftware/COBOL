@@ -4,10 +4,14 @@
   {"id": "under-table", "text": "data-name-2 may be subordinate to an item whose data description entry contains an OCCURS clause", "observable": "yes", "restricts": "no"},
   {"id": "not-subscripted", "text": "the reference to data-name-2 in the REDEFINES clause shall not be subscripted", "observable": "yes", "restricts": "yes"},
   {"id": "original", "text": "the original definition shall not include an occurs-depending table", "observable": "yes", "restricts": "yes"},
-  {"id": "redefinition", "text": "the redefinition shall not include an occurs-depending table", "observable": "yes", "restricts": "yes"}],
+  {"id": "redefinition", "text": "the redefinition shall not include an occurs-depending table", "observable": "yes", "restricts": "yes"},
+  {"id": "original-definition-includes-table-fixed", "text": "an original definition that includes a table of fixed length is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "redefinition-includes-table-fixed-length", "text": "a redefinition that includes a table of fixed length is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb1281-redefines-odo-in-redefinition", "test-digest": "e83230bf369edb00", "shows": ["redefinition"], "how": "read", "reader": "opus"},
   {"test": "pb1281-redefines-subscripted", "test-digest": "f8716ff99daf87ea", "shows": ["not-subscripted"], "how": "read", "reader": "opus"},
   {"test": "pb177-redefines-target-occurs", "test-digest": "f5c2b3d433f1d86b", "shows": ["no-occurs"], "how": "read", "reader": "opus"},
   {"test": "redefines-of-record-with-odo", "test-digest": "30c4b2862ec00016", "shows": ["original"], "how": "read", "reader": "opus"},
-  {"test": "redefines_item_inside_a_table_unsubscripted", "test-digest": "630587755c210b55", "shows": ["under-table"], "how": "read", "reader": "opus"}]}
+  {"test": "redefines_item_inside_a_table_unsubscripted", "test-digest": "630587755c210b55", "shows": ["under-table"], "how": "read", "reader": "opus"},
+  {"test": "redefines_of_record_with_fixed_table", "test-digest": "b56132e0b394c95b", "shows": ["original-definition-includes-table-fixed"], "how": "read", "reader": "opus"},
+  {"test": "redefines_with_fixed_table_in_redefinition", "test-digest": "b6385ae034b11b2a", "shows": ["redefinition-includes-table-fixed-length"], "how": "read", "reader": "opus"}]}

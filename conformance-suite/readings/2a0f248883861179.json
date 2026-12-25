@@ -2,9 +2,10 @@
  "parts": [
   {"id": "initiate", "text": "INITIATE sets PAGE-COUNTER to 1", "observable": "yes", "restricts": "no"},
   {"id": "advance", "text": "each page advance adds one", "observable": "yes", "restricts": "no"},
-  {"id": "reset", "text": "NEXT GROUP NEXT PAGE WITH RESET sets it to 1", "observable": "yes", "restricts": "no"}],
+  {"id": "reset", "text": "NEXT GROUP NEXT PAGE WITH RESET sets it to 1", "observable": "yes", "restricts": "no"},
+  {"id": "at-2002-second-initiate-sets", "text": "at 2002, a second INITIATE sets PAGE-COUNTER to 1 after the program changed it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_35_3-6", "test-digest": "ec43b81a4345a4c6", "shows": ["initiate", "advance", "reset"], "how": "read", "reader": "opus"},
   {"test": "g85_bf35_07", "test-digest": "76e712e61b69a423", "shows": ["initiate", "advance"], "how": "read", "reader": "opus"},
-  {"test": "g85_f29_08", "test-digest": "77cd30d91c577d28", "shows": ["initiate"], "how": "read", "reader": "opus"},
+  {"test": "g85_f29_08", "test-digest": "77cd30d91c577d28", "shows": ["initiate", "at-2002-second-initiate-sets"], "how": "read", "reader": "opus"},
   {"test": "report_counters_over_pages", "test-digest": "70feee3f20f88f4d", "shows": ["initiate", "advance", "reset"], "how": "read", "reader": "opus"}]}

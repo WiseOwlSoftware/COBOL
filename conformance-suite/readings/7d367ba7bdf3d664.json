@@ -1,11 +1,13 @@
 {"rule-digest": "7d367ba7bdf3d664",
  "parts": [
   {"id": "format-1", "text": "in a READ of format 1 the LOCK phrase shall not stand with IGNORING LOCK", "observable": "yes", "restricts": "yes"},
-  {"id": "format-2", "text": "in a READ of format 2 the LOCK phrase shall not stand with IGNORING LOCK", "observable": "yes", "restricts": "yes"}],
+  {"id": "format-2", "text": "in a READ of format 2 the LOCK phrase shall not stand with IGNORING LOCK", "observable": "yes", "restricts": "yes"},
+  {"id": "ignoring-lock-alone-lock-lock", "text": "IGNORING LOCK alone, with WITH NO LOCK, and WITH NO LOCK alone are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "ignoring-lock-alone-ignoring-lock", "text": "IGNORING LOCK alone, IGNORING LOCK with WITH NO LOCK, and a LOCK phrase alone are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_30_3-3", "test-digest": "5840fc7c2f77990d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb331-read-ignoring-with-lock", "test-digest": "db2cc02ca5735026", "shows": ["format-1"], "how": "read", "reader": "opus"},
   {"test": "pb331-read-ignoring-with-lock-control", "test-digest": "69b285cc6fdc3c3e", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb331_read_lock_brackets", "test-digest": "498a65b2a8866808", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb331_read_lock_brackets", "test-digest": "498a65b2a8866808", "shows": ["ignoring-lock-alone-lock-lock", "ignoring-lock-alone-ignoring-lock"], "how": "read", "reader": "opus"},
   {"test": "read-random-ignoring-with-lock", "test-digest": "b4dfa5947d5f84c5", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "read-random-ignoring-with-lock-control", "test-digest": "b9256c021625324a", "shows": [], "how": "read", "reader": "opus"}]}

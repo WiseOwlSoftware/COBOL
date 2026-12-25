@@ -1,13 +1,15 @@
 {"rule-digest": "c3e13e650a7593af",
  "parts": [
   {"id": "blank-when-zero", "text": "If BLANK WHEN ZERO is specified, a COLUMN clause shall also be specified.", "observable": "yes", "restricts": "yes"},
-  {"id": "justified", "text": "If JUSTIFIED is specified, a COLUMN clause shall also be specified.", "observable": "yes", "restricts": "yes"}],
+  {"id": "justified", "text": "If JUSTIFIED is specified, a COLUMN clause shall also be specified.", "observable": "yes", "restricts": "yes"},
+  {"id": "entry-neither-blank-when-zero", "text": "an entry with neither BLANK WHEN ZERO nor JUSTIFIED needs no COLUMN clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-13_15_3-15", "test-digest": "259cc6791e1c31ee", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-blank-zero-without-column", "test-digest": "b06b2372db9c1d7c", "shows": ["blank-when-zero"], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-blank-zero-without-column-control", "test-digest": "044a7ebc455a1ef3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-justified-without-column", "test-digest": "ada0e818d68c5260", "shows": ["justified"], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-justified-without-column-control", "test-digest": "0291f6b89930676f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5079-usage-on-unprinted-format-3-legal", "test-digest": "099236dd6b8204bd", "shows": ["entry-neither-blank-when-zero"], "how": "read", "reader": "opus"},
   {"test": "suite02-blank-when-zero-without-column", "test-digest": "ae7e7d3ed634944a", "shows": ["blank-when-zero"], "how": "read", "reader": "opus"},
   {"test": "suite02-justified-without-column-control", "test-digest": "4bc5ba5fbfbd3b9a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite02-justified-without-column-flagged", "test-digest": "d85e78a0e32f8a0a", "shows": ["justified"], "how": "read", "reader": "opus"},

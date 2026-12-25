@@ -1,5 +1,7 @@
 {"rule-digest": "95f5b29f1eeb5593",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "rewind-for-sequential-file-accepted", "text": "NO REWIND for a sequential file is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g2002_open_norewind_input_output", "test-digest": "689cebd5279b243c", "shows": ["rewind-for-sequential-file-accepted"], "how": "read", "reader": "opus"},
   {"test": "open-no-rewind-relative-file", "test-digest": "e1ca029637318ac6", "shows": ["rule"], "how": "read", "reader": "opus"}]}

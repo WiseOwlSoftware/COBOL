@@ -1,7 +1,10 @@
 {"rule-digest": "407622c41e354c51",
  "parts": [
   {"id": "not-not", "text": "The word NOT shall not be followed immediately by the word NOT", "observable": "yes", "restricts": "yes"},
-  {"id": "not-is-not", "text": "or the words IS NOT", "observable": "yes", "restricts": "yes"}],
+  {"id": "not-is-not", "text": "or the words IS NOT", "observable": "yes", "restricts": "yes"},
+  {"id": "one-not-before-operator-before", "text": "one NOT, before the operator or before the object, is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "accepted-neighbour-not-followed-relational", "text": "the accepted neighbour: NOT followed by a relational operator or an operand", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-8_8_4_2_4_2-3-legal", "test-digest": "e48bda3fba227050", "shows": ["one-not-before-operator-before", "accepted-neighbour-not-followed-relational"], "how": "read", "reader": "opus"},
   {"test": "abbreviated-relation-not-followed-by-is-not", "test-digest": "aa4c1a7b6a195d23", "shows": ["not-is-not"], "how": "read", "reader": "opus"},
   {"test": "abbreviated-relation-not-followed-by-not", "test-digest": "d414e204266c3c97", "shows": ["not-not"], "how": "read", "reader": "opus"}]}

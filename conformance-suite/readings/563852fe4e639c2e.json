@@ -2,6 +2,8 @@
  "parts": [
   {"id": "phrase", "text": "the conditional phrase takes the condition by the rules for nonfatal conditions", "observable": "yes", "restricts": "no"},
   {"id": "not-only", "text": "a NOT phrase alone does not", "observable": "yes", "restricts": "no"},
-  {"id": "other", "text": "a condition that the rules of the statement do not give to the phrase is not taken by it", "observable": "yes", "restricts": "no"}],
+  {"id": "other", "text": "a condition that the rules of the statement do not give to the phrase is not taken by it", "observable": "yes", "restricts": "no"},
+  {"id": "second-conditional-phrase-on-size", "text": "a second conditional phrase: ON SIZE ERROR with checking enabled", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_6_4-p2-2", "test-digest": "ceaf0fc5ce8a311b", "shows": ["second-conditional-phrase-on-size"], "how": "read", "reader": "opus"},
   {"test": "pb233_call_exception_partition", "test-digest": "f51d3ee802e92de7", "shows": ["phrase", "not-only"], "how": "read", "reader": "opus"}]}

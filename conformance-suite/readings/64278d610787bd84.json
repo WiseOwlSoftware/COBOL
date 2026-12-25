@@ -7,7 +7,8 @@
   {"id": "pointers", "text": "DATA-POINTER, PROGRAM-POINTER and OBJECT-REFERENCE each select the items of their category", "observable": "yes", "restricts": "no"},
   {"id": "function-pointer", "text": "FUNCTION-POINTER selects the function pointers", "observable": "yes", "restricts": "no", "open-at": ["2002"], "clause": "§2002:14.8.19.2 SR2", "quote": "For each DATA-POINTER, OBJECT-REFERENCE, or PROGRAM-POINTER phrase specified as the category-name", "reason": "The category-name of COBOL 2002 has no FUNCTION-POINTER; the usage came with COBOL 2014."},
   {"id": "message-tag", "text": "MESSAGE-TAG selects the message tags", "observable": "yes", "restricts": "no", "open-at": ["2002", "2014"], "clause": "§2014:14.9.19.2 SR2", "quote": "For each DATA-POINTER, FUNCTION-POINTER, OBJECT-REFERENCE, or PROGRAM-POINTER phrase specified as the category-name", "reason": "The category-name of COBOL 2002 and 2014 has no MESSAGE-TAG; the usage came with COBOL 2023."},
-  {"id": "all", "text": "ALL in the VALUE phrase reaches the items of several categories in one statement", "observable": "yes", "restricts": "no"}],
+  {"id": "all", "text": "ALL in the VALUE phrase reaches the items of several categories in one statement", "observable": "yes", "restricts": "no"},
+  {"id": "all-value-phrase-includes-pointer", "text": "ALL in the VALUE phrase includes the pointer and object-reference categories", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_19_3-1", "test-digest": "dea4e3446e380cc4", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_20_4-2", "test-digest": "861cb631e8a194dc", "shows": ["all"], "how": "read", "reader": "opus"},
@@ -16,6 +17,7 @@
   {"test": "initialize-message-tag", "test-digest": "bf9fece6aba10c61", "shows": ["message-tag"], "how": "read", "reader": "opus"},
   {"test": "initialize_bit_group", "test-digest": "52f9a2c61c186799", "shows": ["boolean"], "how": "read", "reader": "opus"},
   {"test": "initialize_replacing_national_edited_only", "test-digest": "5382466b1ea4f791", "shows": ["national", "national-edited"], "how": "read", "reader": "opus"},
+  {"test": "initialize_value_sent_to_each_category", "test-digest": "a527f7fd59bad1b3", "shows": ["all-value-phrase-includes-pointer"], "how": "read", "reader": "opus"},
   {"test": "pb415_initialize_function_pointer", "test-digest": "d265144ea5173edc", "shows": ["function-pointer"], "how": "read", "reader": "opus"},
   {"test": "pb415_initialize_replacing_set_form", "test-digest": "d28b53aa9d62c328", "shows": ["pointers"], "how": "read", "reader": "opus"},
   {"test": "pb5813_initialize_refmod_alphabetic", "test-digest": "907f7be9d4b60c9c", "shows": [], "how": "read", "reader": "opus"}]}

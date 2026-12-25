@@ -1,9 +1,15 @@
 {"rule-digest": "16ef232293c4ad09",
  "parts": [
   {"id": "nested", "text": "Report groups of type DETAIL may be structured into a nested set of control groups", "observable": "yes", "restricts": "no"},
-  {"id": "heading-footing", "text": "Each control group may begin with a control heading and end with a control footing", "observable": "yes", "restricts": "no"}],
+  {"id": "heading-footing", "text": "Each control group may begin with a control heading and end with a control footing", "observable": "yes", "restricts": "no"},
+  {"id": "control-group-control-heading-control", "text": "a control group with a control heading and no control footing", "observable": "yes", "restricts": "no"},
+  {"id": "control-group-control-footing-control", "text": "a control group with a control footing and no control heading", "observable": "yes", "restricts": "no"},
+  {"id": "control-group-control-footing-control-2", "text": "a control group with a control footing and no control heading", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-13_7_5_1_3-p1-printed", "test-digest": "ecbee18b33ab8a9f", "shows": ["control-group-control-footing-control"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_7_5_2-p1", "test-digest": "0d0993cffbb857cb", "shows": ["heading-footing"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_15_3-4", "test-digest": "3c71f88aaf05f173", "shows": ["control-group-control-heading-control"], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_16_4-2", "test-digest": "e6fbfa1f8880534e", "shows": ["nested", "heading-footing"], "how": "read", "reader": "opus"},
   {"test": "pb483_control_final_first", "test-digest": "179f6e764a3992ae", "shows": ["nested"], "how": "read", "reader": "opus"},
-  {"test": "pb5128_footing_page_groups_control_values", "test-digest": "bf47222014870d2e", "shows": ["nested", "heading-footing"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb5128_footing_page_groups_control_values", "test-digest": "bf47222014870d2e", "shows": ["nested", "heading-footing"], "how": "read", "reader": "sonnet"},
+  {"test": "report_group_definition_order", "test-digest": "8b8c2c89232f1718", "shows": ["control-group-control-footing-control-2"], "how": "read", "reader": "opus"}]}

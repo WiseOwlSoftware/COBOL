@@ -1,9 +1,11 @@
 {"rule-digest": "4d7a573dbc10017f",
  "parts": [
   {"id": "explicit", "text": "a group with a GROUP-USAGE clause", "observable": "yes", "restricts": "no"},
-  {"id": "implicit", "text": "a group that has the clause implied by its group", "observable": "yes", "restricts": "no"}],
+  {"id": "implicit", "text": "a group that has the clause implied by its group", "observable": "yes", "restricts": "no"},
+  {"id": "group-national-items-without-group", "text": "a group of national items without a GROUP-USAGE clause is no national item", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_14_3-2", "test-digest": "41fddf93d57535d2", "shows": ["implicit"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_16_27_3-3", "test-digest": "ff5dbfe34d191e59", "shows": ["group-national-items-without-group"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_5_2_7-4", "test-digest": "6893f4643d33557e", "shows": ["explicit"], "how": "read", "reader": "opus"},
   {"test": "GR-8_5_2_10-3", "test-digest": "0726add8e77d20d8", "shows": ["explicit"], "how": "read", "reader": "opus"},
   {"test": "group_usage_implied_for_subordinate_groups", "test-digest": "60e831496c1dc7fb", "shows": ["implicit"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,7 @@
 {"rule-digest": "32b02cf7bf64d074",
  "parts": [
-  {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is optional; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is optional; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"},
+  {"id": "select-when-other", "text": "SELECT WHEN OTHER", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "format_bit_and_select_when_take_effect", "test-digest": "700c743508bf6b53", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "format_bit_and_select_when_take_effect", "test-digest": "700c743508bf6b53", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_select_when_all_records", "test-digest": "476f691986d30ff8", "shows": ["select-when-other"], "how": "read", "reader": "opus"}]}

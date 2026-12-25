@@ -7,11 +7,13 @@
   {"id": "national", "text": "an argument of class national is taken", "observable": "yes", "restricts": "no"},
   {"id": "other-1", "text": "argument-1 of another class is refused", "observable": "yes", "restricts": "yes"},
   {"id": "other-2", "text": "argument-2 of another class is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "later-2", "text": "a later occurrence of argument-2 of another class is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "later-2", "text": "a later occurrence of argument-2 of another class is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "boolean-literal-as-argument-counted", "text": "a boolean literal as an argument (the counted tests pass boolean data items only)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "argument_types_of_2023_functions_control", "test-digest": "0c5d8e267b6aed58", "shows": ["alphanumeric", "numeric"], "how": "read", "reader": "opus"},
   {"test": "concat-of-an-index-data-item", "test-digest": "df87175b6044adff", "shows": ["other-2"], "how": "read", "reader": "opus"},
   {"test": "concat-of-an-index-data-item-first", "test-digest": "241bc4bd78a2ff52", "shows": ["other-1"], "how": "read", "reader": "opus"},
   {"test": "concat-of-an-index-data-item-third", "test-digest": "b05efe14cb7af166", "shows": ["other-2", "later-2"], "how": "read", "reader": "opus"},
   {"test": "concat_result_by_argument_class_and_usage", "test-digest": "21f71e6944e516d0", "shows": ["alphabetic", "alphanumeric", "boolean", "numeric", "national"], "how": "read", "reader": "opus"},
+  {"test": "pb124_boolean_argument_boundary", "test-digest": "75021a481676513e", "shows": ["boolean-literal-as-argument-counted"], "how": "read", "reader": "opus"},
   {"test": "pb4766_counter_register_concat_baseconvert_argument", "test-digest": "a83140d31188bb5b", "shows": ["alphanumeric", "numeric"], "how": "read", "reader": "opus"}]}

@@ -2,8 +2,10 @@
  "parts": [
   {"id": "fixed-debugging-indicator", "text": "a fixed debugging indicator", "observable": "yes", "restricts": "yes"},
   {"id": "fixed-continuation-indicator", "text": "a fixed continuation indicator", "observable": "yes", "restricts": "yes"},
-  {"id": "obsolete", "text": "the debugging indicator is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"}],
+  {"id": "obsolete", "text": "the debugging indicator is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"},
+  {"id": "floating-debugging-indicator-on-line", "text": "a floating debugging indicator on a line without a fixed indicator is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-6_1_2_1-8-legal", "test-digest": "cc2f0543c87c9efe", "shows": ["floating-debugging-indicator-on-line"], "how": "read", "reader": "opus"},
   {"test": "g2-floating-debugging-indicator-on-continuation-line-refused", "test-digest": "01701007bf9003e4", "shows": ["fixed-continuation-indicator"], "how": "read", "reader": "opus"},
   {"test": "g2-floating-debugging-indicator-on-fixed-debugging-line-refused", "test-digest": "9d330a7a5a18b9bf", "shows": ["fixed-debugging-indicator"], "how": "read", "reader": "opus"},
   {"test": "obsolete-2002-debugging-line-fixed", "test-digest": "adf4fbbf77b1523d", "shows": ["obsolete"], "how": "read", "reader": "opus"},

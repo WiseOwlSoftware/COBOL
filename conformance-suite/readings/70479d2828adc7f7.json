@@ -1,6 +1,8 @@
 {"rule-digest": "70479d2828adc7f7",
  "parts": [
   {"id": "spaces", "text": "for a program not scheduled by the MCS data-name-1 through data-name-4 are set to spaces before the first statement", "observable": "yes", "restricts": "no"},
-  {"id": "scheduled", "text": "for a program scheduled by the MCS they hold the queue names and the first RECEIVE returns the message", "observable": "implementor", "restricts": "no", "clause": "§1985:XIV.2.2.4", "quote": "must have been previously defined to the message control system (MCS)."}],
+  {"id": "scheduled", "text": "for a program scheduled by the MCS they hold the queue names and the first RECEIVE returns the message", "observable": "implementor", "restricts": "no", "clause": "§1985:XIV.2.2.4", "quote": "must have been previously defined to the message control system (MCS)."},
+  {"id": "cd-has-initial-clause-queue", "text": "the CD that has no INITIAL clause: its queue names keep the values their record gives them", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XIV_2_2_4-6", "test-digest": "3d226ae1648fdf87", "shows": ["spaces"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XIV_2_2_4-6", "test-digest": "3d226ae1648fdf87", "shows": ["spaces"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-A_1_2_3-6-2", "test-digest": "f96b8d9ed6998175", "shows": ["cd-has-initial-clause-queue"], "how": "read", "reader": "opus"}]}

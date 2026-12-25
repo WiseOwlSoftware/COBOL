@@ -12,11 +12,13 @@
   {"id": "other-table-outside", "text": "an index of another table outside the range of index-name-1: EC-RANGE-INDEX (every index has the same range here)", "observable": "implementor", "restricts": "no", "clause": "§2014:13.18.38.3 GR2", "quote": "The implementor shall specify the rules for the range of values allowed in the index"},
   {"id": "index-data-item", "text": "an index data item takes the content", "observable": "yes", "restricts": "no"},
   {"id": "numeric", "text": "a numeric data item takes the occurrence number", "observable": "yes", "restricts": "no"},
-  {"id": "index-item-to-index-item", "text": "an index data item takes the content of the index data item identifier-2", "observable": "yes", "restricts": "no"}],
+  {"id": "index-item-to-index-item", "text": "an index data item takes the content of the index data item identifier-2", "observable": "yes", "restricts": "no"},
+  {"id": "occurrence-number-not-valid-occurrence", "text": "the occurrence number is not a valid occurrence of the table (9 of 5, -3): the index takes it, from an expression, from identifier-2 and from an index of another table", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_23_4-3", "test-digest": "50334034133ad76e", "shows": ["identified", "item", "other-table", "index-data-item", "numeric"], "how": "read", "reader": "opus"},
   {"test": "GR-8_8_4_2_13-3", "test-digest": "28aea0557979e32a", "shows": ["index-data-item", "index-item-to-index-item"], "how": "read", "reader": "opus"},
   {"test": "l1_set_format1_once_and_itemid", "test-digest": "049891c937668253", "shows": ["once", "identified", "expression", "numeric"], "how": "read", "reader": "opus"},
   {"test": "pb5386_set_receiver_identified_at_store", "test-digest": "44c3e9195a6700de", "shows": ["identified"], "how": "read", "reader": "opus"},
   {"test": "set_index_beyond_the_index_range", "test-digest": "07da9ccfe5bb7f5b", "shows": ["expression-outside", "item-outside"], "how": "read", "reader": "opus"},
+  {"test": "set_index_outside_the_table", "test-digest": "e3d753863592c5b4", "shows": ["occurrence-number-not-valid-occurrence"], "how": "read", "reader": "opus"},
   {"test": "suite14_set_index_expression_unsuccessful", "test-digest": "a062cbf77ece600d", "shows": ["expression-not-integer", "expression", "same-table"], "how": "read", "reader": "opus"}]}

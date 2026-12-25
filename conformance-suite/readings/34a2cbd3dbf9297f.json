@@ -4,8 +4,11 @@
   {"id": "object-method", "text": "COMMIT and ROLLBACK in a method of the object definition", "observable": "yes", "restricts": "yes"},
   {"id": "factory-method", "text": "COMMIT and ROLLBACK in a method of the factory definition", "observable": "yes", "restricts": "yes"},
   {"id": "invoked", "text": "nor in any runtime elements that they invoke", "observable": "no", "restricts": "yes", "clause": "§2023:12.4.6.3.4", "quote": "If a runtime element that contains an APPLY COMMIT clause is attempted to be activated under the control of a recursive runtime element"},
-  {"id": "object-reference", "text": "Data items containing object references are not permitted in APPLY COMMIT clauses", "observable": "yes", "restricts": "yes"}],
+  {"id": "object-reference", "text": "Data items containing object references are not permitted in APPLY COMMIT clauses", "observable": "yes", "restricts": "yes"},
+  {"id": "group-item-contains-object-reference", "text": "a group item that contains an object reference", "observable": "yes", "restricts": "yes"},
+  {"id": "commit-rollback-runtime-element-invoked", "text": "COMMIT and ROLLBACK in a runtime element invoked by a method (held part 'invoked' is marked unobservable but raises EC-FLOW-COMMIT / EC-FLOW-ROLLBACK)", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "apply-commit-group-with-object-reference", "test-digest": "53a7816ca686b4ec", "shows": ["group-item-contains-object-reference"], "how": "read", "reader": "opus"},
   {"test": "g2023-apply-commit-in-instance-definition", "test-digest": "c09b8ddadaa74f7c", "shows": ["apply-commit"], "how": "read", "reader": "opus"},
   {"test": "g2023-apply-commit-in-instance-definition-control", "test-digest": "da5ca04a55d79648", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2023-commit-in-factory-method", "test-digest": "83b584d77e86673b", "shows": ["factory-method"], "how": "read", "reader": "opus"},
@@ -19,6 +22,6 @@
   {"test": "pb3338_apply_commit_sr7_object_reference", "test-digest": "fecccfbaf4fc521b", "shows": ["object-reference"], "how": "read", "reader": "opus"},
   {"test": "pb3338_apply_commit_sr7_object_reference-control", "test-digest": "b362af1d4c7876f8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb3540_commit_in_object_method", "test-digest": "5e581fde823656c1", "shows": ["object-method"], "how": "read", "reader": "opus"},
-  {"test": "pb3540_commit_rollback_under_method", "test-digest": "ea695510c818e2d0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb3540_commit_rollback_under_method", "test-digest": "ea695510c818e2d0", "shows": ["commit-rollback-runtime-element-invoked"], "how": "read", "reader": "opus"},
   {"test": "rollback-in-an-object-method", "test-digest": "1e0cb20bdce0e3bc", "shows": ["object-method"], "how": "read", "reader": "opus"},
   {"test": "rollback-in-an-object-method-control", "test-digest": "190c97d4f9f4f141", "shows": [], "how": "read", "reader": "opus"}]}

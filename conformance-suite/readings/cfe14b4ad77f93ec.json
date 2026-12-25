@@ -1,7 +1,9 @@
 {"rule-digest": "cfe14b4ad77f93ec",
  "parts": [
   {"id": "accept", "text": "a file-name accepted", "observable": "yes", "restricts": "no"},
-  {"id": "restrict", "text": "shall be the name of a file connector", "observable": "yes", "restricts": "yes"}],
+  {"id": "restrict", "text": "shall be the name of a file connector", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-side-rule", "text": "the accepted side of the rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb123_exception_file_global_fd", "test-digest": "488ec6528a2b7199", "shows": ["accept"], "how": "read", "reader": "sonnet"},
-  {"test": "type-file-name-a-data-item", "test-digest": "1ac4312656c67ef6", "shows": ["restrict"], "how": "read", "reader": "sonnet"}]}
+  {"test": "type-file-name-a-data-item", "test-digest": "1ac4312656c67ef6", "shows": ["restrict"], "how": "read", "reader": "sonnet"},
+  {"test": "type_file_name_a_data_item_control", "test-digest": "c39120518e5aa93c", "shows": ["accepted-side-rule"], "how": "read", "reader": "opus"}]}

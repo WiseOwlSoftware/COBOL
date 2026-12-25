@@ -2,8 +2,11 @@
  "parts": [
   {"id": "description", "text": "no VALUE clause in an entry of the description of an external data record", "observable": "yes", "restricts": "yes"},
   {"id": "redefinition", "text": "none in an entry of its redefinition", "observable": "yes", "restricts": "yes"},
-  {"id": "condition-names", "text": "the clause may be specified for condition-name entries associated with such entries", "observable": "yes", "restricts": "no"}],
+  {"id": "condition-names", "text": "the clause may be specified for condition-name entries associated with such entries", "observable": "yes", "restricts": "no"},
+  {"id": "value-clause-entry-external-clause", "text": "the VALUE clause in the entry with the EXTERNAL clause itself is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "value-entry-itself-carries-external", "text": "VALUE in the entry that itself carries EXTERNAL", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-VI_5_15_3-4", "test-digest": "f3ab146a73699447", "shows": ["description"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "1985-SR-VI_5_15_3-4-control", "test-digest": "d514c7ac7517c2dc", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb7029-value-signed-external-range-85", "test-digest": "79b4a13744031afb", "shows": ["condition-names"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb7029-value-signed-external-range-85", "test-digest": "79b4a13744031afb", "shows": ["condition-names"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-value-in-external-entry", "test-digest": "8569506ebbfbbfcd", "shows": ["value-clause-entry-external-clause", "value-entry-itself-carries-external"], "how": "read", "reader": "opus"}]}

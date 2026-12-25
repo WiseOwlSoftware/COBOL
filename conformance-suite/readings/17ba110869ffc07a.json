@@ -2,9 +2,11 @@
  "parts": [
   {"id": "containing", "text": "both programs may refer to global data of the containing program", "observable": "yes", "restricts": "no"},
   {"id": "direct", "text": "and to that of a program that directly contains the containing program", "observable": "yes", "restricts": "no"},
-  {"id": "indirect", "text": "and to that of a program that indirectly contains the containing program", "observable": "yes", "restricts": "no"}],
+  {"id": "indirect", "text": "and to that of a program that indirectly contains the containing program", "observable": "yes", "restricts": "no"},
+  {"id": "item-containing-program-without-global", "text": "an item of the containing program without the global attribute is not visible to the contained program", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-8_6_6-2", "test-digest": "6a401269ea1c9c93", "shows": ["containing", "direct"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-8_4_5_1-1", "test-digest": "d643d4d4b3140eda", "shows": ["indirect"], "how": "read", "reader": "opus"},
   {"test": "GR-8_6_7-2", "test-digest": "d86a775d1fb79295", "shows": ["containing", "direct"], "how": "read", "reader": "opus"},
+  {"test": "external-record-of-the-container-not-described", "test-digest": "525da364763e23db", "shows": ["item-containing-program-without-global"], "how": "read", "reader": "opus"},
   {"test": "l1c31_global_indirect_container", "test-digest": "02e7d354be22414a", "shows": ["containing", "direct"], "how": "read", "reader": "opus"}]}

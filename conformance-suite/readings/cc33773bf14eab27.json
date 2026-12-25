@@ -4,7 +4,8 @@
   {"id": "repetition", "text": "an integer in parentheses after A , X 9 P Z * B / 0 + - or the currency symbol gives the consecutive occurrences", "observable": "yes", "restricts": "no"},
   {"id": "once", "text": "S, V, period, CR and DB may appear only once", "observable": "yes", "restricts": "yes"},
   {"id": "nonzero", "text": "the integer in parentheses is nonzero: (0) is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "unsigned", "text": "the integer in parentheses is unsigned: (+3) is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "unsigned", "text": "the integer in parentheses is unsigned: (+3) is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "s-written-once-accepted", "text": "S written once accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_5_9_4-7", "test-digest": "66f148790f9ee84b", "shows": ["size"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-cr-twice", "test-digest": "a93dc2fb30197e23", "shows": ["once"], "how": "read", "reader": "opus"},
@@ -18,6 +19,6 @@
   {"test": "r85-picture-repetition-factor-zero", "test-digest": "d5a40f5375a7f9e0", "shows": ["nonzero"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-repetition-of-each-symbol", "test-digest": "eb7f0653e4fc5928", "shows": ["size", "repetition"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-s-twice", "test-digest": "0c2b534213684353", "shows": ["once"], "how": "read", "reader": "opus"},
-  {"test": "r85-picture-s-twice-control", "test-digest": "5e58512f815d3fa6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-s-twice-control", "test-digest": "5e58512f815d3fa6", "shows": ["s-written-once-accepted"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-v-twice", "test-digest": "b30142384cbee88e", "shows": ["once"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-v-twice-control", "test-digest": "d385bbf90ead6fca", "shows": [], "how": "read", "reader": "opus"}]}

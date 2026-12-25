@@ -1,6 +1,10 @@
 {"rule-digest": "79868bebb87fd2b2",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "phrase-nearest-away-from-zero", "text": "the phrase NEAREST-AWAY-FROM-ZERO", "observable": "yes", "restricts": "no"},
+  {"id": "phrase-nearest-even", "text": "the phrase NEAREST-EVEN", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb145_round_away", "test-digest": "649d3d0b42315737", "shows": ["phrase-nearest-away-from-zero"], "how": "read", "reader": "opus"},
+  {"test": "pb1510_intermediate_rounding_nearest_even_tie", "test-digest": "e9ca156b34bdded8", "shows": ["phrase-nearest-even"], "how": "read", "reader": "opus"},
   {"test": "pb1510_intermediate_rounding_truncation_signed_tail", "test-digest": "a4caa88373debaa4", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "suite14_intermediate_rounding_prohibited", "test-digest": "423f5a5520a666c4", "shows": ["rule"], "how": "read", "reader": "opus"}]}

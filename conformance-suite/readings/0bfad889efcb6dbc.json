@@ -1,9 +1,11 @@
 {"rule-digest": "0bfad889efcb6dbc",
  "parts": [
   {"id": "format", "text": "no record description is selected for the FORMAT clause", "observable": "yes", "restricts": "no"},
-  {"id": "code-set", "text": "no record description is selected for the CODE-SET clause", "observable": "yes", "restricts": "no"}],
+  {"id": "code-set", "text": "no record description is selected for the CODE-SET clause", "observable": "yes", "restricts": "no"},
+  {"id": "rewrite-for-which-record-description", "text": "a REWRITE for which no record description is selected gives 45", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_1_12_6-5", "test-digest": "a1f82d096dda12a9", "shows": ["format"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-9_1_12_6-5-2", "test-digest": "e57627cb3dbfea37", "shows": ["code-set"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-9_1_12_6-5", "test-digest": "82c83fc9728fa10d", "shows": ["format", "code-set"], "how": "read", "reader": "opus"},
+  {"test": "select_when_evaluated_by_each_statement", "test-digest": "4d780a126a938750", "shows": ["rewrite-for-which-record-description"], "how": "read", "reader": "opus"},
   {"test": "suite23_status_45_no_record_description_selected", "test-digest": "fbab263513ce0ac3", "shows": ["format"], "how": "read", "reader": "opus"}]}

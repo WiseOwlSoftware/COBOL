@@ -1,8 +1,9 @@
 {"rule-digest": "dabc55b841555921",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "without-linage-accepted", "text": "without LINAGE accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_47_2-13", "test-digest": "55d3b18ad54f5a6b", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_47_2-13-legal", "test-digest": "5ab9e0f44ec22bec", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_51_3-13", "test-digest": "9d25d6e0927b9d0e", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "write-advancing-refusal-control", "test-digest": "59757ea9e463b6c7", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "write-advancing-refusal-control", "test-digest": "59757ea9e463b6c7", "shows": ["without-linage-accepted"], "how": "read", "reader": "opus"}]}

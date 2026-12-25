@@ -1,5 +1,7 @@
 {"rule-digest": "f8cde2ec0ebd203d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "symbol-1-another-symbol-does", "text": "the symbol '1' with another symbol does not make a boolean item", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "picture-order-slash-after-one-flagged", "test-digest": "3ab90b346d34af45", "shows": ["symbol-1-another-symbol-does"], "how": "read", "reader": "opus"},
   {"test": "picture_category_of_each_character_string", "test-digest": "8b20fb3283b53cac", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

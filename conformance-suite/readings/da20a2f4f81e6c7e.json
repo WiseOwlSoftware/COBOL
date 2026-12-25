@@ -1,8 +1,10 @@
 {"rule-digest": "da20a2f4f81e6c7e",
  "parts": [
   {"id": "converted", "text": "an operand that is not exact in SDIDI form is converted to it, rounded to 34 digits", "observable": "yes", "restricts": "no"},
-  {"id": "by-clause", "text": "the rounding is that of the INTERMEDIATE ROUNDING clause", "observable": "yes", "restricts": "no"}],
+  {"id": "by-clause", "text": "the rounding is that of the INTERMEDIATE ROUNDING clause", "observable": "yes", "restricts": "no"},
+  {"id": "operand-floating-point-usage-converted", "text": "an operand of a floating-point usage is converted into SDIDI form", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "float_items_become_decimal_operands", "test-digest": "718385d5fc27ec93", "shows": ["operand-floating-point-usage-converted"], "how": "read", "reader": "opus"},
   {"test": "pb145_round_away", "test-digest": "649d3d0b42315737", "shows": ["converted"], "how": "read", "reader": "opus"},
   {"test": "pb145_round_even", "test-digest": "7d261ddfad8eafd6", "shows": ["converted"], "how": "read", "reader": "opus"},
   {"test": "pb145_round_trunc", "test-digest": "2451e9748ce856d8", "shows": ["by-clause"], "how": "read", "reader": "opus"},

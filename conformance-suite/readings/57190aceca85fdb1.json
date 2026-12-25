@@ -5,7 +5,11 @@
   {"id": "combine", "text": "the MERGE combines two identically ordered files", "observable": "yes", "restricts": "no"},
   {"id": "key-set", "text": "several keys order the records", "observable": "yes", "restricts": "no"},
   {"id": "procedures", "text": "input and output procedures process the records before and after the SORT and after the MERGE", "observable": "yes", "restricts": "no"},
-  {"id": "no-procedure", "text": "the procedures are optional: USING and GIVING alone", "observable": "yes", "restricts": "no"}],
+  {"id": "no-procedure", "text": "the procedures are optional: USING and GIVING alone", "observable": "yes", "restricts": "no"},
+  {"id": "sort-input-procedure-alone-records", "text": "a SORT with an input procedure alone (the records end in GIVING)", "observable": "yes", "restricts": "no"},
+  {"id": "sort-output-procedure-alone-records", "text": "a SORT with an output procedure alone (the records come from USING)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XI_1_1-p1", "test-digest": "3e2f7beadd734459", "shows": ["order", "combine", "procedures"], "how": "read", "reader": "opus"},
-  {"test": "pb7033_sort_sd_forms_85", "test-digest": "79d31706a9881ec9", "shows": ["order", "sort-files", "key-set", "no-procedure"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XI_4_4_4-9", "test-digest": "972742369cd57a7d", "shows": ["sort-output-procedure-alone-records"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_sort_sd_forms_85", "test-digest": "79d31706a9881ec9", "shows": ["order", "sort-files", "key-set", "no-procedure"], "how": "read", "reader": "opus"},
+  {"test": "suite14_sort_giving_opened_after_input", "test-digest": "43303517931263ff", "shows": ["sort-input-procedure-alone-records"], "how": "read", "reader": "opus"}]}

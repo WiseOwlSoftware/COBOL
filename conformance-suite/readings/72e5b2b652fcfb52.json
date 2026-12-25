@@ -1,7 +1,9 @@
 {"rule-digest": "72e5b2b652fcfb52",
  "parts": [
   {"id": "from", "text": "arithmetic-expression-1 with a noninteger value sets EC-VALIDATE-VARYING to exist", "observable": "yes", "restricts": "no"},
-  {"id": "by", "text": "arithmetic-expression-2 with a noninteger value sets it to exist", "observable": "yes", "restricts": "no"}],
+  {"id": "by", "text": "arithmetic-expression-2 with a noninteger value sets it to exist", "observable": "yes", "restricts": "no"},
+  {"id": "varying-clause-stands-report-description", "text": "the VARYING clause stands in a report description entry: a noninteger value does not set EC-VALIDATE-VARYING, but EC-REPORT-VARYING", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_62_3-6", "test-digest": "d7bc8138161399e9", "shows": ["from"], "how": "read", "reader": "opus"},
+  {"test": "report_varying_by_noninteger", "test-digest": "b284bc7054c4b872", "shows": ["varying-clause-stands-report-description"], "how": "read", "reader": "opus"},
   {"test": "validate-varying-noninteger-no-element-check", "test-digest": "32f10ec74935223b", "shows": ["from", "by"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,8 @@
 {"rule-digest": "335986614a24fd36",
  "parts": [
-  {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is optional; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is optional; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"},
+  {"id": "format-character-format-numeric", "text": "FORMAT CHARACTER and FORMAT NUMERIC", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "format_bit_and_select_when_take_effect", "test-digest": "700c743508bf6b53", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "format_roundtrip_bit", "test-digest": "02bdc8681bc615d8", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "format_roundtrip_bit", "test-digest": "02bdc8681bc615d8", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "suite23_format_every_class_and_the_record_area", "test-digest": "93ad03807e8ced35", "shows": ["format-character-format-numeric"], "how": "read", "reader": "opus"}]}

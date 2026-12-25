@@ -3,10 +3,11 @@
   {"id": "picture", "text": "PICTURE only for an elementary item", "observable": "yes", "restricts": "yes"},
   {"id": "synchronized", "text": "SYNCHRONIZED only for an elementary item", "observable": "yes", "restricts": "yes"},
   {"id": "justified", "text": "JUSTIFIED only for an elementary item", "observable": "yes", "restricts": "yes"},
-  {"id": "blank", "text": "BLANK WHEN ZERO only for an elementary item", "observable": "yes", "restricts": "yes"}],
+  {"id": "blank", "text": "BLANK WHEN ZERO only for an elementary item", "observable": "yes", "restricts": "yes"},
+  {"id": "four-clauses-accepted-at-elementary", "text": "the four clauses accepted at an elementary item", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_5_3_4-1-blank-85", "test-digest": "581356ea9e114e26", "shows": ["blank"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-VI_5_3_4-1-control-85", "test-digest": "3a6c7cab93e4d166", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_5_3_4-1-control-85", "test-digest": "3a6c7cab93e4d166", "shows": ["four-clauses-accepted-at-elementary"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_5_3_4-1-justified-85", "test-digest": "a24db28c38f9ae1a", "shows": ["justified"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_5_3_4-1-picture-85", "test-digest": "6c6008b5af38d2a0", "shows": ["picture"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_5_3_4-1-synchronized-85", "test-digest": "7bd691bf83e9e0dc", "shows": ["synchronized"], "how": "read", "reader": "opus"},

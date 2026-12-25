@@ -1,7 +1,10 @@
 {"rule-digest": "4aef975e2426f427",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "integer-1-item-usage-national", "text": "integer-1 of an item of usage national counts national character positions, not bytes", "observable": "yes", "restricts": "no"},
+  {"id": "usage-national-format-2-item", "text": "A usage national format 2 item has integer-1 character positions, not integer-1 bytes", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_38_3-16", "test-digest": "8bcffc650a53a98e", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "GR-13_18_40_4-17", "test-digest": "3309cc635c0173d8", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite14_picture_locale_declared", "test-digest": "2754859a3882bc44", "shows": ["rule"], "how": "read", "reader": "claude-sonnet-5-6"}]}
+  {"test": "suite14_picture_locale_declared", "test-digest": "2754859a3882bc44", "shows": ["rule"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "suite23_locale_picture_every_pair", "test-digest": "957f701a546c9f91", "shows": ["integer-1-item-usage-national", "usage-national-format-2-item"], "how": "read", "reader": "opus"}]}

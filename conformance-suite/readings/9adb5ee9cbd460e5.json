@@ -1,5 +1,9 @@
 {"rule-digest": "9adb5ee9cbd460e5",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "value-exactly-160-positions-accepted", "text": "a value of exactly 160 positions is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "accepted-bound-alphanumeric-concatenation-ex", "text": "the accepted bound: an alphanumeric concatenation of exactly 160 positions", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-8_8_3_2-2", "test-digest": "1d977fc335dfe01f", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_8_3_2-2", "test-digest": "1d977fc335dfe01f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_8_3_2-2-control", "test-digest": "2488e11d75762b6e", "shows": ["accepted-bound-alphanumeric-concatenation-ex"], "how": "read", "reader": "opus"},
+  {"test": "concatenation_classes_and_longest_value", "test-digest": "a8c3fcf25c7b3a0d", "shows": ["value-exactly-160-positions-accepted"], "how": "read", "reader": "opus"}]}

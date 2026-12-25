@@ -1,8 +1,11 @@
 {"rule-digest": "0924df88a895c03c",
  "parts": [
   {"id": "numeric-item", "text": "the test cannot be used with an item described as numeric", "observable": "yes", "restricts": "yes"},
-  {"id": "result", "text": "true when the content is the lowercase letters and space alone", "observable": "yes", "restricts": "no"}],
+  {"id": "result", "text": "true when the content is the lowercase letters and space alone", "observable": "yes", "restricts": "no"},
+  {"id": "content-digit-uppercase-letter-not", "text": "a content with a digit and no uppercase letter is not ALPHABETIC-LOWER", "observable": "yes", "restricts": "no"},
+  {"id": "digit-tested-content-alphabetic-lower", "text": "a digit in the tested content: ALPHABETIC-LOWER is false", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-VI_6_3_1_2-3", "test-digest": "703226f5eb0bc21f", "shows": ["content-digit-uppercase-letter-not", "digit-tested-content-alphabetic-lower"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_3_1_2-p7", "test-digest": "554b17bd0626096e", "shows": ["numeric-item"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_3_1_2-p7-control", "test-digest": "8bb5265a190eeade", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7030_class_tests_alnum_85", "test-digest": "8fc3da566f7f282f", "shows": ["result"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,7 @@
 {"rule-digest": "82a3f8fa6a30c9b4",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-cd-none-clauses-followed", "text": "accepted: a CD with none of the clauses followed by a record; one with clauses and no record", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "cd-output-without-record", "test-digest": "bfbe80dc2137cba3", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "cd-output-without-record", "test-digest": "bfbe80dc2137cba3", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7035_cd_entry_legal_forms", "test-digest": "ad7c70cc3f5ca1c8", "shows": ["accepted-cd-none-clauses-followed"], "how": "read", "reader": "opus"}]}

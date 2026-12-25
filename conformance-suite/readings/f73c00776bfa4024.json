@@ -1,10 +1,13 @@
 {"rule-digest": "f73c00776bfa4024",
  "parts": [
   {"id": "floating-or-suppression", "text": "floating insertion editing and zero suppression and replacement are mutually exclusive in a PICTURE clause", "observable": "yes", "restricts": "yes"},
-  {"id": "one-replacement", "text": "only one type of replacement may be used with zero suppression", "observable": "yes", "restricts": "yes"}],
+  {"id": "one-replacement", "text": "only one type of replacement may be used with zero suppression", "observable": "yes", "restricts": "yes"},
+  {"id": "outside-qualifier-fixed-insertion-one", "text": "outside the qualifier: fixed insertion (one currency symbol, one sign) with zero suppression is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "floating-insertion-alone-zero-suppression", "text": "floating insertion alone and zero suppression alone accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_5_9_5-3", "test-digest": "0edbf1db89114b14", "shows": ["floating-or-suppression"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-VI_5_9_5-3-control", "test-digest": "8a2dd40d72a940d4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_5_9_5-3-control", "test-digest": "8a2dd40d72a940d4", "shows": ["floating-insertion-alone-zero-suppression"], "how": "read", "reader": "opus"},
+  {"test": "edited_zero_with_each_suppression_and_floating_symbol", "test-digest": "39516d0ce74d302e", "shows": ["outside-qualifier-fixed-insertion-one"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-z-with-asterisk", "test-digest": "7daca532c45ac111", "shows": ["one-replacement"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-z-with-asterisk-control", "test-digest": "c224e6533cd9c5b6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "w85_1985-PICTURE-legal-forms", "test-digest": "acd0cc703be8685d", "shows": [], "how": "read", "reader": "opus"}]}

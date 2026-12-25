@@ -4,10 +4,14 @@
   {"id": "identifier", "text": "identifier-1", "observable": "yes", "restricts": "no"},
   {"id": "expression", "text": "arithmetic-expression-1", "observable": "yes", "restricts": "no"},
   {"id": "repeated", "text": "more than one operand", "observable": "yes", "restricts": "no"},
-  {"id": "rounded", "text": "ROUNDED", "observable": "yes", "restricts": "no"}],
+  {"id": "rounded", "text": "ROUNDED", "observable": "yes", "restricts": "no"},
+  {"id": "optional-word-left-out-source", "text": "the optional word IS left out: SOURCE identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "optional-word-left-out-sources", "text": "the optional word ARE left out: SOURCES identifier-1 identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "source-without-sources-without", "text": "SOURCE without IS and SOURCES without ARE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-13_15_3-4", "test-digest": "8022867461dd53b6", "shows": ["identifier"], "how": "read", "reader": "opus"},
   {"test": "g2col01_multiple_column", "test-digest": "52f7f0e6d6860085", "shows": ["repeated"], "how": "read", "reader": "sonnet"},
+  {"test": "g2src01_source_cd_compute_and_operands-ws", "test-digest": "f648427a46e9baa9", "shows": ["optional-word-left-out-source", "optional-word-left-out-sources", "source-without-sources-without"], "how": "read", "reader": "opus"},
   {"test": "pb7608-report-synonym-spellings", "test-digest": "253c706a8a1b31bb", "shows": ["words", "identifier"], "how": "read", "reader": "opus"},
   {"test": "pb7608-report-synonym-spellings-2002", "test-digest": "5788fd89fd357695", "shows": ["words", "identifier"], "how": "read", "reader": "opus"},
   {"test": "pb7713_standard_report_transfers_2014", "test-digest": "aad7d8eec4666f2d", "shows": ["expression", "rounded"], "how": "read", "reader": "opus"}]}

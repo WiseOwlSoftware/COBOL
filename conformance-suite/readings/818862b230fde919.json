@@ -1,6 +1,8 @@
 {"rule-digest": "818862b230fde919",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "receivers-set-order-written", "text": "the receivers are set in the order written", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-GR-14_9_35_3-9", "test-digest": "99b31e17a731c1ee", "shows": ["receivers-set-order-written"], "how": "read", "reader": "opus"},
   {"test": "pb389_object_reference_descriptor", "test-digest": "0209e60ec7e2e160", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb451_set_format5_class_name_sender", "test-digest": "97cf4ad3616a60ec", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

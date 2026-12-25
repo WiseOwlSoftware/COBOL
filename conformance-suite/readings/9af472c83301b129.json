@@ -1,7 +1,11 @@
 {"rule-digest": "9af472c83301b129",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "deeper", "text": "the subordinate entry with the LINE NUMBER clause is more than one level below", "observable": "yes", "restricts": "yes"}],
+  {"id": "deeper", "text": "the subordinate entry with the LINE NUMBER clause is more than one level below", "observable": "yes", "restricts": "yes"},
+  {"id": "line-number-clauses-two-entries", "text": "LINE NUMBER clauses in two entries of the same level are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "line-number-sibling-entries-accepted", "text": "LINE NUMBER in sibling entries is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "c13d-rgd-line-in-line", "test-digest": "6bd58c5420fce960", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "line-clause-two-levels-below-a-line-clause-85", "test-digest": "c728ffbedac47a3b", "shows": ["rule", "deeper"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-rgd-line-in-line-control", "test-digest": "e33a80af9c65db5d", "shows": ["line-number-sibling-entries-accepted"], "how": "read", "reader": "opus"},
+  {"test": "line-clause-two-levels-below-a-line-clause-85", "test-digest": "c728ffbedac47a3b", "shows": ["rule", "deeper"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_line_and_next_group_forms_85", "test-digest": "41958fbcff1a001b", "shows": ["line-number-clauses-two-entries"], "how": "read", "reader": "opus"}]}

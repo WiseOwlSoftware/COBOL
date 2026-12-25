@@ -1,5 +1,7 @@
 {"rule-digest": "d010d85e99ad7b49",
  "parts": [
-  {"id": "rule", "text": "the symbolic-character of a Configuration Section may be referenced in a contained program", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the symbolic-character of a Configuration Section may be referenced in a contained program", "observable": "yes", "restricts": "no"},
+  {"id": "symbolic-character-configuration-section-ref", "text": "the symbolic-character of a Configuration Section is refused in a program that is not contained in the declaring one", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "separate-program-names-symbolic-character-85", "test-digest": "79e68b553a389b5c", "shows": ["symbolic-character-configuration-section-ref"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_global_local_names", "test-digest": "fb069f544aa926b1", "shows": ["rule"], "how": "read", "reader": "opus"}]}

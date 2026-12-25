@@ -4,8 +4,12 @@
   {"id": "connectors", "text": "file connectors do the same", "observable": "yes", "restricts": "no"},
   {"id": "initial", "text": "they are set to the initial state when the element is", "observable": "yes", "restricts": "no"},
   {"id": "object-life", "text": "object data lives as long as its object", "observable": "yes", "restricts": "no"},
-  {"id": "screen", "text": "screen item attributes are static items", "observable": "yes", "restricts": "no"}],
+  {"id": "screen", "text": "screen item attributes are static items", "observable": "yes", "restricts": "no"},
+  {"id": "data-items-initial-program-not", "text": "data items of an initial program are not static", "observable": "yes", "restricts": "no"},
+  {"id": "initial-program-items-not-static", "text": "in an initial program the items are not static (they are in the initial state at each call)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_6_3-p6", "test-digest": "ca21026495083e0d", "shows": ["static-data", "initial"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_6_3-p9", "test-digest": "5de757689dca07f0", "shows": ["object-life"], "how": "read", "reader": "opus"},
-  {"test": "pb5847_cancel_implicit_close_status", "test-digest": "14a1eb9da693d683", "shows": ["static-data", "connectors"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb154_cancel_cascade", "test-digest": "4e65d268557fca71", "shows": ["data-items-initial-program-not"], "how": "read", "reader": "opus"},
+  {"test": "pb5847_cancel_implicit_close_status", "test-digest": "14a1eb9da693d683", "shows": ["static-data", "connectors"], "how": "read", "reader": "sonnet"},
+  {"test": "scope_file_connector_persists", "test-digest": "dd4ab56394f75692", "shows": ["initial-program-items-not-static"], "how": "read", "reader": "opus"}]}

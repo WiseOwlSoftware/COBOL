@@ -2,11 +2,12 @@
  "parts": [
   {"id": "literal-1", "text": "Literal-1 ... shall be alphanumeric literals", "observable": "yes", "restricts": "yes"},
   {"id": "literal-2", "text": "literal-2 shall be alphanumeric literals", "observable": "yes", "restricts": "yes"},
-  {"id": "values", "text": "The allowable value of literal-1 and literal-2 is defined by the implementor", "observable": "implementor", "restricts": "no", "clause": "§2023:7.2.3.3", "quote": "The allowable value of literal-1 and literal-2 is defined by the implementor"}],
+  {"id": "values", "text": "The allowable value of literal-1 and literal-2 is defined by the implementor", "observable": "implementor", "restricts": "no", "clause": "§2023:7.2.3.3", "quote": "The allowable value of literal-1 and literal-2 is defined by the implementor"},
+  {"id": "alphanumeric-literal-for-literal-2", "text": "an alphanumeric literal for literal-2 (the library) is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "copy-national-literal-for-the-library", "test-digest": "6174391236a538e6", "shows": ["literal-2"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "copy-numeric-literal-for-the-text-name", "test-digest": "388ee4d4fc58e8a0", "shows": ["literal-1"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "copy_library_named_by_a_literal", "test-digest": "ec906cc8028e171f", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "copy_library_named_by_a_literal", "test-digest": "ec906cc8028e171f", "shows": ["alphanumeric-literal-for-literal-2"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "copy_replacing_without_a_directive", "test-digest": "b789d8d0d07ddfe3", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "g2-copy-placement-debugging-mode", "test-digest": "192e779bc1fc7464", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb1354_copy_header_2002", "test-digest": "17bc5e26895c7750", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

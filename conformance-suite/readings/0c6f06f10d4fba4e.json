@@ -1,5 +1,9 @@
 {"rule-digest": "0c6f06f10d4fba4e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-usage-pointer-without-type", "text": "accepted: USAGE POINTER without a type-name and without TYPEDEF", "observable": "yes", "restricts": "no"},
+  {"id": "accepted-type-name-together-typedef", "text": "accepted: a type-name together with TYPEDEF", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb153-pointer-to-type-without-typedef", "test-digest": "86d01a95b63bb6b8", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb153-pointer-to-type-without-typedef", "test-digest": "86d01a95b63bb6b8", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "usage_pointer_level_01", "test-digest": "ab39d070241bb57e", "shows": ["accepted-usage-pointer-without-type"], "how": "read", "reader": "opus"},
+  {"test": "usage_restricted_pointer_in_typedef", "test-digest": "0c50e0ae4aa78948", "shows": ["accepted-type-name-together-typedef"], "how": "read", "reader": "opus"}]}

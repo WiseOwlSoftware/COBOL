@@ -1,6 +1,8 @@
 {"rule-digest": "1b8ab15cd24c8f56",
  "parts": [
   {"id": "items", "text": "the data items of the section are filled", "observable": "yes", "restricts": "no"},
-  {"id": "named", "text": "the clause names WORKING-STORAGE itself", "observable": "yes", "restricts": "no"}],
+  {"id": "named", "text": "the clause names WORKING-STORAGE itself", "observable": "yes", "restricts": "no"},
+  {"id": "second-data-item-working-storage", "text": "a second data item of the working-storage section without VALUE takes the fill", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-11_9_10_3-1", "test-digest": "d35ab2362e0378bb", "shows": ["items", "named"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-11_9_10_3-1", "test-digest": "d35ab2362e0378bb", "shows": ["items", "named"], "how": "read", "reader": "opus"},
+  {"test": "pb3563_options_initialize_redefined_numeric_leaf", "test-digest": "f794b30fbd759697", "shows": ["second-data-item-working-storage"], "how": "read", "reader": "opus"}]}

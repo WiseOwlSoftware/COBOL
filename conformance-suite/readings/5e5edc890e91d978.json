@@ -1,4 +1,6 @@
 {"rule-digest": "5e5edc890e91d978",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "sort-merge-file-variable-length", "text": "the sort-merge file is variable length: a short USING record keeps its size", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "e85-sort-merge-keep-record-sizes", "test-digest": "b99d20ccdc643b56", "shows": ["sort-merge-file-variable-length"], "how": "read", "reader": "opus"}]}

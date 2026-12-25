@@ -2,7 +2,8 @@
  "parts": [
   {"id": "formal", "text": "either the formal parameter is a variable length group", "observable": "yes", "restricts": "yes"},
   {"id": "argument", "text": "the argument is a variable length group", "observable": "yes", "restricts": "yes"},
-  {"id": "compatible", "text": "shall be compatible, as described in 8.5.1.12, Variable-length groups", "observable": "yes", "restricts": "yes"}],
+  {"id": "compatible", "text": "shall be compatible, as described in 8.5.1.12, Variable-length groups", "observable": "yes", "restricts": "yes"},
+  {"id": "compatible-variable-length-groups-accepted", "text": "compatible variable-length groups accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_8_2_2-p3", "test-digest": "f74f42e54c69dfad", "shows": ["formal"], "how": "read", "reader": "opus"},
   {"test": "pb204-nested-vlg-element-width", "test-digest": "fabb4ef718042c71", "shows": ["compatible"], "how": "read", "reader": "opus"},
@@ -10,4 +11,5 @@
   {"test": "pb204-nested-vlg-table-correspondence", "test-digest": "718caa21168846fb", "shows": ["compatible"], "how": "read", "reader": "opus"},
   {"test": "strong14-vlg-argument-to-fixed", "test-digest": "293cd58aee2c5e9c", "shows": ["argument"], "how": "read", "reader": "opus"},
   {"test": "strong14-vlg-parameter-element", "test-digest": "c45b7fc09ba180a8", "shows": ["compatible"], "how": "read", "reader": "opus"},
+  {"test": "strong14-vlg-parameter-legal", "test-digest": "01dcb35f4ff9ab66", "shows": ["compatible-variable-length-groups-accepted"], "how": "read", "reader": "opus"},
   {"test": "strong14-vlg-parameter-no-dynamic-item", "test-digest": "00959e00e6ad56e3", "shows": ["compatible"], "how": "read", "reader": "opus"}]}

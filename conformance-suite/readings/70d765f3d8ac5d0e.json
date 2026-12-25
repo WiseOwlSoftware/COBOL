@@ -1,7 +1,10 @@
 {"rule-digest": "70d765f3d8ac5d0e",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "sentence", "text": "a statement after the STOP statement in a sentence that no other statement encloses is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "sentence", "text": "a statement after the STOP statement in a sentence that no other statement encloses is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "stop-as-last-statement-branch", "text": "STOP as the last statement of a branch, with statements after END-IF, is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "stop-statement-last-statement-block", "text": "a STOP statement that is the last statement of its block is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-14_9_42_3-1", "test-digest": "f555116e05a932ee", "shows": ["stop-as-last-statement-branch", "stop-statement-last-statement-block"], "how": "read", "reader": "opus"},
   {"test": "pb397-stop-not-last", "test-digest": "075b0558d96206cb", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "stop-run-not-last-in-a-sentence", "test-digest": "882a5ddefbf80d38", "shows": ["rule", "sentence"], "how": "read", "reader": "opus"}]}

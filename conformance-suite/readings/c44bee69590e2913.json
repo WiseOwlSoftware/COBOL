@@ -3,8 +3,11 @@
   {"id": "alphanumeric", "text": "without PICTURE an alphanumeric literal implies PICTURE X(length)", "observable": "yes", "restricts": "no"},
   {"id": "boolean", "text": "a boolean literal implies PICTURE 1(length)", "observable": "yes", "restricts": "no"},
   {"id": "national", "text": "a national literal implies PICTURE N(length)", "observable": "yes", "restricts": "no"},
-  {"id": "zero-length", "text": "not for a zero-length literal", "observable": "yes", "restricts": "yes"}],
+  {"id": "zero-length", "text": "not for a zero-length literal", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric-literal-without-picture-refused", "text": "a numeric literal without PICTURE is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "value-literal-class-other-than", "text": "a VALUE literal of a class other than the three named (numeric) without PICTURE is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-13_13_2-14", "test-digest": "f359ab2f03cc08e5", "shows": ["numeric-literal-without-picture-refused", "value-literal-class-other-than"], "how": "read", "reader": "opus"},
   {"test": "g2-rg-implied-picture", "test-digest": "30916b6d34d09e34", "shows": ["alphanumeric", "boolean"], "how": "read", "reader": "opus"},
   {"test": "suite02_report_national_literal_implies_picture_n", "test-digest": "c688f6ad77e0f190", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "suite14-report-zero-length-literal-without-picture", "test-digest": "122279f0a5de850f", "shows": ["zero-length"], "how": "read", "reader": "opus"},

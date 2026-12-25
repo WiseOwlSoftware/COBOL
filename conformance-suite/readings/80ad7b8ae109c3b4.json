@@ -1,5 +1,7 @@
 {"rule-digest": "80ad7b8ae109c3b4",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "counter-rule-does-not-name", "text": "the counter the rule does not name, PAGE-COUNTER, is accepted as a receiving operand", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb429-line-counter-receiving", "test-digest": "8b7f9d6f22b87959", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb429-line-counter-receiving", "test-digest": "8b7f9d6f22b87959", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb429_page_counter_receiving", "test-digest": "0f738bea4b0ae07e", "shows": ["counter-rule-does-not-name"], "how": "read", "reader": "opus"}]}

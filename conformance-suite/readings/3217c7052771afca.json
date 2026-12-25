@@ -4,8 +4,10 @@
   {"id": "when-other", "text": "RAISE shall not be specified in the WHEN OTHER phrase", "observable": "yes", "restricts": "yes"},
   {"id": "when-common", "text": "RAISE shall not be specified in the WHEN COMMON phrase", "observable": "yes", "restricts": "yes"},
   {"id": "finally", "text": "RAISE shall not be specified in the FINALLY phrase", "observable": "yes", "restricts": "yes"},
-  {"id": "statement-1", "text": "RAISE is allowed in imperative-statement-1", "observable": "yes", "restricts": "no"}],
+  {"id": "statement-1", "text": "RAISE is allowed in imperative-statement-1", "observable": "yes", "restricts": "no"},
+  {"id": "raise-outside-exception-checking-perform", "text": "RAISE outside an exception-checking PERFORM statement is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-14_9_29_3-1", "test-digest": "39571ddde062a167", "shows": ["raise-outside-exception-checking-perform"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_29_3-4", "test-digest": "6232d339a055ce88", "shows": ["statement-1"], "how": "read", "reader": "opus"},
   {"test": "l1c23-raise-in-perform-finally", "test-digest": "a6cc2c0daa073b61", "shows": ["finally"], "how": "read", "reader": "opus"},
   {"test": "l1c23-raise-in-perform-finally-control", "test-digest": "7b597a78a74fd4d2", "shows": [], "how": "read", "reader": "opus"},

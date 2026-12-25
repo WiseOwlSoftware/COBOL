@@ -1,6 +1,8 @@
 {"rule-digest": "78c3374f575e8424",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "class-name-used-outside-scope", "text": "a class-name used outside the scope of the paragraph that specifies it: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-12_2_7_3-1", "test-digest": "39ccdb6eb0663a6a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_5_3-p1", "test-digest": "84b425b5193149d5", "shows": ["class-name-used-outside-scope"], "how": "read", "reader": "opus"},
   {"test": "repository_names_in_a_contained_program", "test-digest": "5f8a58747a516d2b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

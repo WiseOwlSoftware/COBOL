@@ -4,9 +4,13 @@
   {"id": "literal", "text": "national literal accepted", "observable": "yes", "restricts": "no"},
   {"id": "elem", "text": "elementary national item accepted", "observable": "yes", "restricts": "no"},
   {"id": "size", "text": "size used", "observable": "yes", "restricts": "no"},
-  {"id": "restrict", "text": "shall be national", "observable": "yes", "restricts": "yes"}],
+  {"id": "restrict", "text": "shall be national", "observable": "yes", "restricts": "yes"},
+  {"id": "national-edited", "text": "national-edited", "observable": "yes", "restricts": "no"},
+  {"id": "accepted-side-rule", "text": "the accepted side of the rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "GR-8_5_2_1-T2_6", "test-digest": "37d12b89af0ec7a9", "shows": ["national-edited"], "how": "read", "reader": "opus"},
   {"test": "bit_and_national_groups_as_arguments", "test-digest": "26a066a19c407f4a", "shows": ["group", "literal", "elem", "size"], "how": "read", "reader": "sonnet"},
   {"test": "boolean_and_national_functions", "test-digest": "59c9c5c9646aad63", "shows": ["group", "literal", "elem", "size"], "how": "read", "reader": "sonnet"},
   {"test": "suite14_display_of_national_of", "test-digest": "bff69b71da909d8b", "shows": ["elem", "size"], "how": "read", "reader": "sonnet"},
-  {"test": "type-national-an-alphanumeric-literal", "test-digest": "f5e902bafbd553ad", "shows": ["restrict"], "how": "read", "reader": "sonnet"}]}
+  {"test": "type-national-an-alphanumeric-literal", "test-digest": "f5e902bafbd553ad", "shows": ["restrict"], "how": "read", "reader": "sonnet"},
+  {"test": "type_national_an_alphanumeric_literal_control", "test-digest": "5055a3219b0d4eae", "shows": ["accepted-side-rule"], "how": "read", "reader": "opus"}]}

@@ -4,8 +4,10 @@
   {"id": "variable-sort", "text": "a sort-merge description entry with the VARYING phrase: the records are variable length", "observable": "yes", "restricts": "no"},
   {"id": "set-write", "text": "without DEPENDING ON the count must be set before a WRITE", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:VI.5.8.4", "quote": "must be set to the number of occurrences to be written before the execution of any RELEASE, REWRITE, or WRITE statement"},
   {"id": "set-rewrite", "text": "without DEPENDING ON the count must be set before a REWRITE", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:VI.5.8.4", "quote": "must be set to the number of occurrences to be written before the execution of any RELEASE, REWRITE, or WRITE statement"},
-  {"id": "set-release", "text": "without DEPENDING ON the count must be set before a RELEASE", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:VI.5.8.4", "quote": "must be set to the number of occurrences to be written before the execution of any RELEASE, REWRITE, or WRITE statement"}],
+  {"id": "set-release", "text": "without DEPENDING ON the count must be set before a RELEASE", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:VI.5.8.4", "quote": "must be set to the number of occurrences to be written before the execution of any RELEASE, REWRITE, or WRITE statement"},
+  {"id": "outside-qualifier-depending-on-phrase", "text": "outside the qualifier: with the DEPENDING ON phrase of the RECORD clause the count does not give the length", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_5_8_4-5-lengths-85", "test-digest": "536afdec0ff9f1bb", "shows": ["variable", "set-write"], "how": "read", "reader": "opus"},
+  {"test": "g85_f18_02-fa05-use-85", "test-digest": "2344a58948066955", "shows": ["outside-qualifier-depending-on-phrase"], "how": "read", "reader": "opus"},
   {"test": "pb7029-occurs-depending-variable-records-85", "test-digest": "3a0d783031bc0286", "shows": ["set-write"], "how": "read", "reader": "opus"},
   {"test": "r85-occurs-depending-rewrite-and-release", "test-digest": "9829daaa0e4bc190", "shows": ["variable", "variable-sort", "set-write", "set-rewrite", "set-release"], "how": "read", "reader": "opus"}]}

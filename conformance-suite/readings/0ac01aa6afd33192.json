@@ -3,8 +3,10 @@
   {"id": "item", "text": "numeric data item accepted", "observable": "yes", "restricts": "no"},
   {"id": "expr", "text": "arithmetic expression accepted", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "the value is used", "observable": "yes", "restricts": "no"},
-  {"id": "restrict", "text": "shall be numeric item or arithmetic expression", "observable": "yes", "restricts": "yes"}],
+  {"id": "restrict", "text": "shall be numeric item or arithmetic expression", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-side-rule", "text": "the accepted side of the rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-AR-15_2-5", "test-digest": "f76f959a1c2b2af7", "shows": ["item", "expr", "value"], "how": "read", "reader": "sonnet"},
   {"test": "AR-15_3-10", "test-digest": "348cfee754ca1242", "shows": ["item", "expr", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "type-numeric-an-alphanumeric-item", "test-digest": "a382339ca0adce8c", "shows": ["restrict"], "how": "read", "reader": "sonnet"}]}
+  {"test": "type-numeric-an-alphanumeric-item", "test-digest": "a382339ca0adce8c", "shows": ["restrict"], "how": "read", "reader": "sonnet"},
+  {"test": "type_numeric_an_alphanumeric_item_control", "test-digest": "a2c933e07225e777", "shows": ["accepted-side-rule"], "how": "read", "reader": "opus"}]}

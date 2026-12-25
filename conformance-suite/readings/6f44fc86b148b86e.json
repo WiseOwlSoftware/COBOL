@@ -1,11 +1,13 @@
 {"rule-digest": "6f44fc86b148b86e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "same-interface-on-both-sides", "text": "the same interface on both sides is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "argument-formal-parameter-same-interface", "text": "an argument and a formal parameter of the same interface-name are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_7_1_2_1-2-2", "test-digest": "22c026246e5e1ec3", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "GR-14_8_2_3_2-2", "test-digest": "b8d8891ad86b2b8a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "argument-of-an-inheriting-interface-by-reference", "test-digest": "c262a48dc93ab398", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "argument_of_the_same_class_and_interface", "test-digest": "5c9111ad4ce4b44d", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "argument_of_the_same_class_and_interface", "test-digest": "5c9111ad4ce4b44d", "shows": ["same-interface-on-both-sides", "argument-formal-parameter-same-interface"], "how": "read", "reader": "sonnet"},
   {"test": "strong14-byref-class-argument-interface-formal", "test-digest": "05d9583636417135", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "strong14-byref-interface-argument-class-formal", "test-digest": "f7f83da4d4588a20", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "strong14-byref-legal", "test-digest": "7f850305047ff48f", "shows": [], "how": "read", "reader": "opus"}]}

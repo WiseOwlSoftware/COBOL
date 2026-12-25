@@ -7,9 +7,12 @@
   {"id": "occurs-depending", "text": "or an occurs-depending group item", "observable": "no", "restricts": "yes", "clause": "§2014:13.18.38.2", "quote": "Has an occurs-depending table subordinate to it"},
   {"id": "occurs", "text": "it shall not be described with an OCCURS clause", "observable": "yes", "restricts": "yes"},
   {"id": "under-occurs", "text": "it shall not be subordinate to an entry that is also subordinate to data-name-2 and contains an OCCURS clause", "observable": "yes", "restricts": "yes"},
-  {"id": "later-key", "text": "only a later key data-name of the KEY phrase is outside the table: refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "later-key", "text": "only a later key data-name of the KEY phrase is outside the table: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "key-data-name-2-itself", "text": "the key is data-name-2 itself, described with OCCURS, and is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "occurs-clause-stands-above-table", "text": "an OCCURS clause that stands above the table does not count: the key is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_36_2-14", "test-digest": "8b3a86cce8d8dda4", "shows": ["under-occurs"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_36_2-14-legal", "test-digest": "2ffdcf9de81bbe2e", "shows": ["key-data-name-2-itself"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_36_2-14-object", "test-digest": "94e107cc82122ae2", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_36_2-14-pointer", "test-digest": "7a59f64a563e1135", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "pb1173-sort-table-key-boolean", "test-digest": "2ecb28f28b1834f6", "shows": ["class"], "how": "read", "reader": "opus"},
@@ -17,4 +20,5 @@
   {"test": "pb1173-sort-table-key-outside-table", "test-digest": "fb9686309a74b63d", "shows": ["in-table"], "how": "read", "reader": "opus"},
   {"test": "pb1173-sort-table-key-subscripted", "test-digest": "a9d6072e2de82645", "shows": ["subscripted"], "how": "read", "reader": "opus"},
   {"test": "pb1173-sort-table-key-variable-group", "test-digest": "2cc10bcce1dd2dd1", "shows": ["variable-length"], "how": "read", "reader": "opus"},
-  {"test": "sort-table-second-key-outside-the-table", "test-digest": "7c87376db1bf1653", "shows": ["later-key"], "how": "read", "reader": "opus"}]}
+  {"test": "sort-table-second-key-outside-the-table", "test-digest": "7c87376db1bf1653", "shows": ["later-key"], "how": "read", "reader": "opus"},
+  {"test": "sort_table_key_in_an_inner_table", "test-digest": "174a17f425bfbf99", "shows": ["occurs-clause-stands-above-table"], "how": "read", "reader": "opus"}]}

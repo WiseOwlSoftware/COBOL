@@ -1,5 +1,7 @@
 {"rule-digest": "0f918e6250859545",
  "parts": [
-  {"id": "initialized", "text": "Data items in the local-storage section are initialized as indicated in the VALUE clause", "observable": "yes", "restricts": "no"}],
+  {"id": "initialized", "text": "Data items in the local-storage section are initialized as indicated in the VALUE clause", "observable": "yes", "restricts": "no"},
+  {"id": "initial-value-given-again-at", "text": "the initial value is given again at each activation", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_5_3-2", "test-digest": "b30cfa85a43065dc", "shows": ["initialized"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-13_5_3-2", "test-digest": "b30cfa85a43065dc", "shows": ["initialized"], "how": "read", "reader": "opus"},
+  {"test": "automatic_data_and_based_items", "test-digest": "b0c8e78f649c3e42", "shows": ["initial-value-given-again-at"], "how": "read", "reader": "opus"}]}

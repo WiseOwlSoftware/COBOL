@@ -19,7 +19,8 @@
   {"id": "p-arithmetic", "text": "an arithmetic operation takes the algebraic value of an item with P", "observable": "yes", "restricts": "no"},
   {"id": "p-edited-receiver", "text": "a numeric edited sending item with P moved to a numeric edited item", "observable": "yes", "restricts": "no"},
   {"id": "v-digit", "text": "'V' is redundant to the right of the rightmost digit position", "observable": "yes", "restricts": "no"},
-  {"id": "sign-exclusive-minus-db", "text": "- and DB in one character-string are refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "sign-exclusive-minus-db", "text": "- and DB in one character-string are refused", "observable": "yes", "restricts": "yes"},
+  {"id": "exactly-18-digit-positions-p", "text": "exactly 18 digit positions with P accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_5_9_4-8", "test-digest": "efe700a622901eb1", "shows": ["p"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-p-in-middle-flagged", "test-digest": "378d314241cc3cf2", "shows": ["p-string"], "how": "read", "reader": "opus"},
@@ -33,7 +34,7 @@
   {"test": "pb528_picture_composition_legal_85", "test-digest": "121f37dadde6f63a", "shows": ["p-v"], "how": "read", "reader": "opus"},
   {"test": "pb5375-inspect-scaled-numeric-characters", "test-digest": "cdab2887921175f1", "shows": ["p"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-19-positions-with-p", "test-digest": "be9b0109cc8ab597", "shows": ["p-18"], "how": "read", "reader": "opus"},
-  {"test": "r85-picture-counts-and-places-control", "test-digest": "17f957907ec70115", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-counts-and-places-control", "test-digest": "17f957907ec70115", "shows": ["exactly-18-digit-positions-p"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-edited-19-positions-with-p", "test-digest": "e438bb0fe495f8c2", "shows": ["p-18-edited"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-lowercase-currency-symbol-control", "test-digest": "377319a0391309d3", "shows": ["cs-clause"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-minus-and-db", "test-digest": "48124bb9612f51e0", "shows": ["sign-exclusive", "sign-exclusive-minus-db"], "how": "read", "reader": "opus"},

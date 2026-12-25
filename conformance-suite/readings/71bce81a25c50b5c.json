@@ -19,7 +19,8 @@
   {"id": "optional-words-of-four-clauses", "text": "IS left out in the DECIMAL-POINT, feature-name and ORDER TABLE entries, and FOR in the ALPHABET clause", "observable": "yes", "restricts": "no"},
   {"id": "code-name", "text": "ALPHABET alphabet-name-1 IS code-name-1", "observable": "yes", "restricts": "no"},
   {"id": "code-name-national", "text": "ALPHABET alphabet-name-2 FOR NATIONAL IS code-name-2", "observable": "implementor", "restricts": "no", "clause": "§2023:12.3.7.3 SR15", "quote": "The implementor shall specify the names supported for code-name-1 and code-name-2 in the ALPHABET clause, if any"},
-  {"id": "screen-is-omitted", "text": "IS left out in the CRT STATUS clause and in the CURSOR clause", "observable": "yes", "restricts": "no"}],
+  {"id": "screen-is-omitted", "text": "IS left out in the CRT STATUS clause and in the CURSOR clause", "observable": "yes", "restricts": "no"},
+  {"id": "paragraph-nothing-second-period-written", "text": "the paragraph with nothing in it and the second period written (\"SPECIAL-NAMES. .\"), the full spelling of the format", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_1_4-20", "test-digest": "b83a169589c7b000", "shows": ["screen"], "how": "read", "reader": "opus read this program as 2002-GR-14_8_1_3-20; claude-fable-5-2 read it again under this id"},
   {"test": "alphabet_of_the_current_locale", "test-digest": "c03086ca5ce18f35", "shows": [], "how": "read", "reader": "opus"},
@@ -31,6 +32,7 @@
   {"test": "locale_comparison_zero_length_equal", "test-digest": "870fe3cc340d3408", "shows": ["national-current"], "how": "read", "reader": "opus"},
   {"test": "pb2727-special-names-period-missing", "test-digest": "6d366afcafe1cd83", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb2727-special-names-period-missing-control", "test-digest": "38f8d9dbed0cf92d", "shows": ["decimal"], "how": "read", "reader": "opus"},
+  {"test": "pb5170_lone_second_period_2002", "test-digest": "85cf97f452351d55", "shows": ["paragraph-nothing-second-period-written"], "how": "read", "reader": "opus"},
   {"test": "pb5171-currency-sign-twice", "test-digest": "f2a9fbf172963e2d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb60_currency_sign_set", "test-digest": "f3a09e3f99576ed9", "shows": ["currency"], "how": "read", "reader": "opus"},
   {"test": "pb7482-special-names-sequence-2014", "test-digest": "15e981046937ed35", "shows": ["decimal"], "how": "read", "reader": "opus"},

@@ -1,5 +1,7 @@
 {"rule-digest": "3bf1ab88f4a135e5",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "rounded-fraction-whose-excess-begins", "text": "ROUNDED of a fraction whose excess begins with 5 after an even digit (away from zero, not to even)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_4_1-p1", "test-digest": "02899ffeff1ed01f", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_6_4_1-p1", "test-digest": "02899ffeff1ed01f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_add_operand_kinds_85", "test-digest": "3ea984f58f588b9f", "shows": ["rounded-fraction-whose-excess-begins"], "how": "read", "reader": "opus"}]}

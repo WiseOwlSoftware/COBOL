@@ -2,7 +2,8 @@
  "parts": [
   {"id": "both", "text": "both are strongly typed: they shall be of the same type", "observable": "yes", "restricts": "yes"},
   {"id": "argument", "text": "only the argument is strongly typed", "observable": "yes", "restricts": "yes"},
-  {"id": "formal", "text": "only the formal parameter is strongly typed", "observable": "yes", "restricts": "yes"}],
+  {"id": "formal", "text": "only the formal parameter is strongly typed", "observable": "yes", "restricts": "yes"},
+  {"id": "arguments-formals-same-strong-type", "text": "arguments and formals of the same strong type accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_7_1_1-p2", "test-digest": "5127d8598cd8ddb0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-GR-8_5_3-p6", "test-digest": "0c5341ce443b4b73", "shows": ["both"], "how": "read", "reader": "opus"},
@@ -23,7 +24,7 @@
   {"test": "repository-type-of-another-name", "test-digest": "3618777b70c517d0", "shows": ["both"], "how": "read", "reader": "opus"},
   {"test": "repository_type_of_a_parameter", "test-digest": "dba31b4a05ec95ee", "shows": [], "how": "read", "reader": "opus"},
   {"test": "strong-group-argument-for-a-group-formal", "test-digest": "042f72d34777d98e", "shows": ["argument"], "how": "read", "reader": "opus"},
-  {"test": "strong-group-argument-one-side-control", "test-digest": "475b6874cce94335", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "strong-group-argument-one-side-control", "test-digest": "475b6874cce94335", "shows": ["arguments-formals-same-strong-type"], "how": "read", "reader": "opus"},
   {"test": "type-aligned-clause-differs", "test-digest": "5e116b9f516cf7b7", "shows": ["both"], "how": "read", "reader": "opus"},
   {"test": "type-external-clause-differs", "test-digest": "ce525df48dfa09ab", "shows": ["both"], "how": "read", "reader": "opus"},
   {"test": "type-one-item-against-two", "test-digest": "63cce2fa26e71156", "shows": ["both"], "how": "read", "reader": "opus"},

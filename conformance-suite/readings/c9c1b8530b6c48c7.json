@@ -3,7 +3,9 @@
   {"id": "num", "text": "a numeric argument is accepted", "observable": "yes", "restricts": "no"},
   {"id": "int", "text": "an integer argument is accepted", "observable": "yes", "restricts": "no"},
   {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
-  {"id": "value", "text": "the ratio of the annuity", "observable": "yes", "restricts": "no"}],
+  {"id": "value", "text": "the ratio of the annuity", "observable": "yes", "restricts": "no"},
+  {"id": "argument-1-rate-interest-not", "text": "an argument-1 (the rate of interest) that is not an integer", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "AR-15_9_3-1", "test-digest": "dab14110c9879d8e", "shows": ["num", "int", "type", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "FMT-15_9_2", "test-digest": "38a8d4d0420fd1e9", "shows": ["num", "int", "type", "value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "FMT-15_9_2", "test-digest": "38a8d4d0420fd1e9", "shows": ["num", "int", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "trig_log_arc_and_annuity_to_five_decimals", "test-digest": "5d025b5f97bc8462", "shows": ["argument-1-rate-interest-not"], "how": "read", "reader": "opus"}]}

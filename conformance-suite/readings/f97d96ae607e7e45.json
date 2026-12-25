@@ -1,5 +1,7 @@
 {"rule-digest": "f97d96ae607e7e45",
  "parts": [
-  {"id": "permission", "text": "If the INHERITS clause of the containing class definition specifies only one [object-]class-name, [object-]class-name-1 may be specified.", "observable": "yes", "restricts": "no"}],
+  {"id": "permission", "text": "If the INHERITS clause of the containing class definition specifies only one [object-]class-name, [object-]class-name-1 may be specified.", "observable": "yes", "restricts": "no"},
+  {"id": "one-class-inherits-clause-super", "text": "with one class in the INHERITS clause, SUPER written WITHOUT the name is accepted too (the omitted side of 'may be specified')", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-8_4_3_8_3-6", "test-digest": "9a173a2236c5ddce", "shows": ["permission"], "how": "read", "reader": "sonnet"}]}
+  {"test": "SR-8_4_3_8_3-6", "test-digest": "9a173a2236c5ddce", "shows": ["permission"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1425_qualified_super", "test-digest": "6858652c1f23da6c", "shows": ["one-class-inherits-clause-super"], "how": "read", "reader": "opus"}]}

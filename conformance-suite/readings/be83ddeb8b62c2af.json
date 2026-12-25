@@ -3,11 +3,15 @@
   {"id": "neither", "text": "the entry of a printable item with no LINE NUMBER clause in it or above it is refused", "observable": "yes", "restricts": "yes"},
   {"id": "contains", "text": "the entry may contain the LINE NUMBER clause itself", "observable": "yes", "restricts": "no"},
   {"id": "subordinate", "text": "it may be subordinate to an entry that contains one", "observable": "yes", "restricts": "no"},
-  {"id": "every", "text": "the rule holds for each printable item of a group, not for the first alone", "observable": "yes", "restricts": "yes"}],
+  {"id": "every", "text": "the rule holds for each printable item of a group, not for the first alone", "observable": "yes", "restricts": "yes"},
+  {"id": "printable-item-two-levels-below", "text": "the printable item is two levels below the entry with LINE NUMBER", "observable": "yes", "restricts": "no"},
+  {"id": "entry-defines-printable-item-needs", "text": "an entry that defines no printable item needs no LINE NUMBER clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-XIII_3_8_3-9-control", "test-digest": "15f59c7538a3e1c9", "shows": ["contains", "subordinate"], "how": "read", "reader": "opus"},
   {"test": "pb7034_line_and_next_group_forms_85", "test-digest": "41958fbcff1a001b", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "r85-printable-item-without-line", "test-digest": "8b7e2dd8caf41feb", "shows": ["neither"], "how": "read", "reader": "opus"},
   {"test": "r85-printable-item-without-line-control", "test-digest": "eda589ad0eb6c5b8", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "r85-second-printable-item-without-line", "test-digest": "29f0e1d2f3626582", "shows": ["neither", "every"], "how": "read", "reader": "opus"},
-  {"test": "r85-second-printable-item-without-line-control", "test-digest": "736f6ff45fc05476", "shows": ["subordinate"], "how": "read", "reader": "opus"}]}
+  {"test": "r85-second-printable-item-without-line-control", "test-digest": "736f6ff45fc05476", "shows": ["subordinate"], "how": "read", "reader": "opus"},
+  {"test": "r85-usage-in-group-with-no-printable-item-control", "test-digest": "d3eeb618c4c891a0", "shows": ["entry-defines-printable-item-needs"], "how": "read", "reader": "opus"},
+  {"test": "r85-usage-over-no-printable-item-control", "test-digest": "43cee44015e76384", "shows": ["printable-item-two-levels-below"], "how": "read", "reader": "opus"}]}

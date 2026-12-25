@@ -1,7 +1,11 @@
 {"rule-digest": "01656fcaabd97276",
  "parts": [
   {"id": "ignored", "text": "ignored by a statement other than VALIDATE", "observable": "yes", "restricts": "no"},
-  {"id": "validate", "text": "not ignored by a VALIDATE statement", "observable": "yes", "restricts": "no"}],
+  {"id": "validate", "text": "not ignored by a VALIDATE statement", "observable": "yes", "restricts": "no"},
+  {"id": "outside-qualifier-varying-clause-report", "text": "outside the qualifier: a VARYING clause of a report description is not ignored by GENERATE", "observable": "yes", "restricts": "no"},
+  {"id": "outside-qualifier-varying-specified-report", "text": "outside the qualifier: VARYING specified in a report description entry is not ignored by GENERATE", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-13_16_62_3-1", "test-digest": "8dbccff04e5096cd", "shows": ["outside-qualifier-varying-specified-report"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_62_3-2", "test-digest": "efa14a00aa741e7f", "shows": ["ignored"], "how": "read", "reader": "opus"},
-  {"test": "pb5577-validate-varying", "test-digest": "9d1b4ebcb0ebbcda", "shows": ["validate"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5577-validate-varying", "test-digest": "9d1b4ebcb0ebbcda", "shows": ["validate"], "how": "read", "reader": "opus"},
+  {"test": "report_varying_counter_beyond_99999", "test-digest": "2461f18267e69d3c", "shows": ["outside-qualifier-varying-clause-report"], "how": "read", "reader": "opus"}]}

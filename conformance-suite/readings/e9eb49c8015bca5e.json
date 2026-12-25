@@ -1,10 +1,11 @@
 {"rule-digest": "e9eb49c8015bca5e",
  "parts": [
   {"id": "data-name-1", "text": "data-name-1", "observable": "yes", "restricts": "yes"},
-  {"id": "data-name-2", "text": "data-name-2", "observable": "yes", "restricts": "yes"}],
+  {"id": "data-name-2", "text": "data-name-2", "observable": "yes", "restricts": "yes"},
+  {"id": "key-ends-exactly-at-minimum", "text": "a key that ends exactly at the minimum record size is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb1025-indexed-key-beyond-minimum", "test-digest": "2bfb7f1f85ebfabf", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
-  {"test": "pb1025-indexed-key-beyond-minimum-control", "test-digest": "c5c899274dcc4711", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1025-indexed-key-beyond-minimum-control", "test-digest": "c5c899274dcc4711", "shows": ["key-ends-exactly-at-minimum"], "how": "read", "reader": "opus"},
   {"test": "pb1025-indexed-key-source-beyond-minimum", "test-digest": "75abf7de2dd41204", "shows": ["data-name-2"], "how": "read", "reader": "opus"},
   {"test": "pb1025-indexed-key-source-beyond-minimum-control", "test-digest": "c9212985bf76db4a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5731_indexed_key_format3_odo_minimum_at_maximum", "test-digest": "d36b8ef416420af9", "shows": [], "how": "read", "reader": "opus"},

@@ -1,5 +1,7 @@
 {"rule-digest": "63cc68f3a318be4f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "group-occurs-depending-table-zero", "text": "a group with an occurs-depending table of zero occurrences and another item is no zero-length item", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-8_5_4-1", "test-digest": "93d58e0aec4cfa42", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-8_5_4-1", "test-digest": "93d58e0aec4cfa42", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "suite02_occurs_depending_length_every_group_kind", "test-digest": "21bb51c456cd25a5", "shows": ["group-occurs-depending-table-zero"], "how": "read", "reader": "opus"}]}

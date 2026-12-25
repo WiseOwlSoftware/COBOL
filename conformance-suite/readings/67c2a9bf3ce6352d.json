@@ -1,5 +1,7 @@
 {"rule-digest": "67c2a9bf3ce6352d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "picture-accepted-at-elementary-item", "text": "PICTURE accepted at an elementary item", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "c13r-picture-on-group-flagged", "test-digest": "502a017661cb2227", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-picture-on-group-flagged", "test-digest": "502a017661cb2227", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g85_f07_04", "test-digest": "0d34122710738e44", "shows": ["picture-accepted-at-elementary-item"], "how": "read", "reader": "opus"}]}

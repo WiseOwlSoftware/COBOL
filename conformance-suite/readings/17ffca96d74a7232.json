@@ -1,7 +1,10 @@
 {"rule-digest": "17ffca96d74a7232",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "elementary-item-type-without-strong", "text": "an elementary item of a type without STRONG is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "elementary-item-subordinate-strongly-typed", "text": "an elementary item subordinate to a strongly-typed group is not strongly typed: it takes a MOVE of a literal", "observable": "yes", "restricts": "no"},
+  {"id": "elementary-item-subordinate-strongly-typed-2", "text": "an elementary item subordinate to a strongly typed group is not itself strongly typed (a literal is moved to it)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_5_3-p4", "test-digest": "9681e7515be31a53", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-8_5_3-p4-legal", "test-digest": "b8f3616e60964380", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "typedef_of_an_elementary_item_control", "test-digest": "433aade176f610f0", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-8_5_3-p4-legal", "test-digest": "b8f3616e60964380", "shows": ["elementary-item-subordinate-strongly-typed", "elementary-item-subordinate-strongly-typed-2"], "how": "read", "reader": "opus"},
+  {"test": "typedef_of_an_elementary_item_control", "test-digest": "433aade176f610f0", "shows": ["elementary-item-type-without-strong"], "how": "read", "reader": "opus"}]}

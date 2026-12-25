@@ -3,11 +3,13 @@
   {"id": "rule", "text": "a CLOSE of more than one file-name is refused in imperative-statement-1 of an exception-checking PERFORM", "observable": "yes", "restricts": "yes"},
   {"id": "outside", "text": "it is accepted as a plain statement", "observable": "yes", "restricts": "no"},
   {"id": "perform-and-when", "text": "it is accepted in an in-line PERFORM without WHEN and in the WHEN phrase", "observable": "yes", "restricts": "no"},
-  {"id": "nested", "text": "also where it is part of another statement of imperative-statement-1", "observable": "yes", "restricts": "yes"}],
+  {"id": "nested", "text": "also where it is part of another statement of imperative-statement-1", "observable": "yes", "restricts": "yes"},
+  {"id": "close-one-file-name-imperative", "text": "a CLOSE of one file-name in imperative-statement-1 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "one-file-name-close-inside", "text": "one file-name a CLOSE inside an exception-checking PERFORM is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_6_3-3", "test-digest": "a209974baca3d308", "shows": ["perform-and-when"], "how": "read", "reader": "opus"},
   {"test": "l1_close_multi_file", "test-digest": "a5fe5daae0bd118f", "shows": ["outside"], "how": "read", "reader": "opus"},
   {"test": "pb1154-close-multi-in-f3", "test-digest": "af909280415ffd3e", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb1154-close-multi-in-f3-ok", "test-digest": "58c570bb49d06e10", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1154-close-multi-in-f3-ok", "test-digest": "58c570bb49d06e10", "shows": ["close-one-file-name-imperative", "one-file-name-close-inside"], "how": "read", "reader": "opus"},
   {"test": "rc17-close-multi-nested-in-f3", "test-digest": "7009a58dd9e16135", "shows": ["rule", "nested"], "how": "read", "reader": "opus"},
   {"test": "rc17-close-multi-nested-in-f3-ok", "test-digest": "a68bcdde531639a3", "shows": [], "how": "read", "reader": "opus"}]}

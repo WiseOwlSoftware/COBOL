@@ -1,6 +1,8 @@
 {"rule-digest": "ee099dc2cced9544",
  "parts": [
   {"id": "one-name", "text": "a) without procedure-name-2 the return is after the last statement of procedure-name-1", "observable": "yes", "restricts": "no"},
-  {"id": "two-names", "text": "b) with procedure-name-2 the return is after the last statement of procedure-name-2", "observable": "yes", "restricts": "no"}],
+  {"id": "two-names", "text": "b) with procedure-name-2 the return is after the last statement of procedure-name-2", "observable": "yes", "restricts": "no"},
+  {"id": "procedure-name-1-section-return", "text": "procedure-name-1 that is a SECTION: the return is after the last statement of the section", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_27_3-3", "test-digest": "196746fae031d37b", "shows": ["one-name", "two-names"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_27_3-3", "test-digest": "196746fae031d37b", "shows": ["one-name", "two-names"], "how": "read", "reader": "opus"},
+  {"test": "pb440_perform_range_composition", "test-digest": "caaa5f1efe1f6aa1", "shows": ["procedure-name-1-section-return"], "how": "read", "reader": "opus"}]}

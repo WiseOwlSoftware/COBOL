@@ -1,8 +1,10 @@
 {"rule-digest": "29115dc25b18568b",
  "parts": [
   {"id": "implied", "text": "a group subordinate to a bit group has an implied GROUP-USAGE BIT", "observable": "yes", "restricts": "no"},
-  {"id": "implied-deeper", "text": "a group item that is subordinate to such a group two levels below it", "observable": "yes", "restricts": "no"}],
+  {"id": "implied-deeper", "text": "a group item that is subordinate to such a group two levels below it", "observable": "yes", "restricts": "no"},
+  {"id": "group-bit-items-not-subordinate", "text": "a group of bit items that is not subordinate to a bit group gets no GROUP-USAGE BIT", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_14_3-1", "test-digest": "30c80791b7b49721", "shows": ["implied"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_5_1_5_4-1", "test-digest": "880739426e8554f5", "shows": ["group-bit-items-not-subordinate"], "how": "read", "reader": "opus"},
   {"test": "group_usage_implied_for_subordinate_groups", "test-digest": "60e831496c1dc7fb", "shows": ["implied"], "how": "read", "reader": "opus"},
   {"test": "group_usage_implied_two_levels_below", "test-digest": "ddeff6b7b5042cbf", "shows": ["implied", "implied-deeper"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,9 @@
 {"rule-digest": "ee4e1cc1f13fa905",
  "parts": [
   {"id": "not-a-group", "text": "the other operand shall be a group", "observable": "yes", "restricts": "yes"},
-  {"id": "incompatible-group", "text": "and a compatible one", "observable": "yes", "restricts": "yes"}],
+  {"id": "incompatible-group", "text": "and a compatible one", "observable": "yes", "restricts": "yes"},
+  {"id": "one-fixed-group", "text": "one is fixed group", "observable": "yes", "restricts": "no"},
+  {"id": "tells-this-mutant-rule-applied", "text": "the case that tells this mutant: the rule is applied to a move without a variable-length group", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb2689-dynamic-table-inside-shorter-group", "test-digest": "badca95361455289", "shows": ["incompatible-group"], "how": "read", "reader": "opus"},
   {"test": "pb7913-variable-elements-do-not-match-move", "test-digest": "581be3ddb6a72816", "shows": ["incompatible-group"], "how": "read", "reader": "opus"},
@@ -10,5 +12,5 @@
   {"test": "suite14-variable-length-group-literal", "test-digest": "05521f9723893de2", "shows": ["not-a-group"], "how": "read", "reader": "opus"},
   {"test": "suite14-variable-length-group-read-into", "test-digest": "913235ed5d915051", "shows": ["not-a-group"], "how": "read", "reader": "opus"},
   {"test": "suite14-variable-length-group-write-from", "test-digest": "999c0ebbf12df8c4", "shows": ["not-a-group"], "how": "read", "reader": "opus"},
-  {"test": "suite14_variable_length_group_moves_control", "test-digest": "198e16786588f03b", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "variable_length_group_to_a_shorter_group", "test-digest": "4687303a507b9a0b", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_variable_length_group_moves_control", "test-digest": "198e16786588f03b", "shows": ["tells-this-mutant-rule-applied"], "how": "read", "reader": "opus"},
+  {"test": "variable_length_group_to_a_shorter_group", "test-digest": "4687303a507b9a0b", "shows": ["one-fixed-group"], "how": "read", "reader": "opus"}]}

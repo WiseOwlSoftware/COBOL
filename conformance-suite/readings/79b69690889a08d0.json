@@ -1,5 +1,7 @@
 {"rule-digest": "79b69690889a08d0",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "record-exactly-minimum-size-one", "text": "a record of exactly the minimum size and one of exactly the maximum size: no conflict, I-O status 00", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb5197_record_contains_range_documents_1985", "test-digest": "c15cfdb7d978b241", "shows": ["record-exactly-minimum-size-one"], "how": "read", "reader": "opus"},
   {"test": "suite85_length_conflict_sequential", "test-digest": "5f42a0aab43a1d5b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -66,9 +66,11 @@
   {"id": "program-without-procedure", "text": "a program definition without a procedure division", "observable": "yes", "restricts": "no"},
   {"id": "property-override-final", "text": "GET PROPERTY and SET PROPERTY with the OVERRIDE phrase and the FINAL phrase", "observable": "yes", "restricts": "no"},
   {"id": "function-end-required", "text": "a function definition without its END FUNCTION marker is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "zero-units", "text": "a compilation group of no source unit", "observable": "yes", "restricts": "no"}],
+  {"id": "zero-units", "text": "a compilation group of no source unit", "observable": "yes", "restricts": "no"},
+  {"id": "factory-definition-without-identification-di", "text": "a factory definition without the IDENTIFICATION DIVISION header", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-10_5_1", "test-digest": "47a8f69648cbc77b", "shows": ["header", "no-header", "program", "contained", "end-program"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_3_14_1-p1", "test-digest": "75896ef7c22daca1", "shows": ["factory-definition-without-identification-di"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-9_3_7_1_2-1", "test-digest": "e874ff1ac3dbfa82", "shows": ["id-omitted-class-interface"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-10_2-2-2-control", "test-digest": "3ea2e1efc3564e7e", "shows": ["environment-element"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-10_5_2-5", "test-digest": "98f1da37040a58ef", "shows": ["environment-prototype"], "how": "read", "reader": "opus"},

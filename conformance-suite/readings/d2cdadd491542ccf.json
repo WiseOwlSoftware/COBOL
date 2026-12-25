@@ -1,7 +1,9 @@
 {"rule-digest": "d2cdadd491542ccf",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "item-cannot-be-receiver-refused", "text": "an item that cannot be a receiver is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-14_9_25_3-4", "test-digest": "28a01aa915cb55e1", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "g2mov01_cd_move_operands", "test-digest": "88c03964bb600684", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb429-line-counter-receiving", "test-digest": "8b7f9d6f22b87959", "shows": ["item-cannot-be-receiver-refused"], "how": "read", "reader": "opus"},
   {"test": "pb429_page_counter_receiving", "test-digest": "0f738bea4b0ae07e", "shows": ["rule"], "how": "read", "reader": "opus"}]}

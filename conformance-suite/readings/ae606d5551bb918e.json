@@ -1,8 +1,10 @@
 {"rule-digest": "ae606d5551bb918e",
  "parts": [
   {"id": "type", "text": "type is the class and category of the resulting data item", "observable": "yes", "restricts": "no"},
-  {"id": "anywhere", "text": "usable anywhere a sending item of that class and category may be specified", "observable": "yes", "restricts": "no"}],
+  {"id": "anywhere", "text": "usable anywhere a sending item of that class and category may be specified", "observable": "yes", "restricts": "no"},
+  {"id": "function-another-class-than-place", "text": "a function of another class than the place takes is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "pb3565-compute-numeric-receiver-boolean-function", "test-digest": "da9b4ada804f28c0", "shows": ["function-another-class-than-place"], "how": "read", "reader": "opus"},
   {"test": "pb7920-goback-status-function", "test-digest": "02150c158b77e61e", "shows": ["type", "anywhere"], "how": "read", "reader": "sonnet"},
   {"test": "pb7920-invoke-method-name-function", "test-digest": "ac5e26c347119742", "shows": ["type", "anywhere"], "how": "read", "reader": "sonnet"},
   {"test": "pb7920-stop-status-function", "test-digest": "ce6a15221acc331f", "shows": ["type", "anywhere"], "how": "read", "reader": "sonnet"}]}

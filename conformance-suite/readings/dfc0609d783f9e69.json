@@ -3,9 +3,12 @@
   {"id": "sum", "text": "the sum of all operands before GIVING is stored", "observable": "yes", "restricts": "no"},
   {"id": "each", "text": "in each identifier-3", "observable": "yes", "restricts": "no"},
   {"id": "standard", "text": "standard arithmetic: the operands are added in the order specified", "observable": "yes", "restricts": "no"},
-  {"id": "standard-decimal", "text": "standard-decimal arithmetic: the operands are added in the order specified", "observable": "yes", "restricts": "no"}],
+  {"id": "standard-decimal", "text": "standard-decimal arithmetic: the operands are added in the order specified", "observable": "yes", "restricts": "no"},
+  {"id": "standard-binary-arithmetic-operands-added", "text": "standard-binary arithmetic: the operands are added in the order specified, in that form", "observable": "yes", "restricts": "no"},
+  {"id": "format-2-under-standard-binary", "text": "format 2 under standard-binary arithmetic", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_2_3-1", "test-digest": "c46aa89b3f0a18f5", "shows": ["sum", "standard"], "how": "read", "reader": "opus"},
+  {"test": "add_standard_binary", "test-digest": "f03feb4921a5bb5c", "shows": ["standard-binary-arithmetic-operands-added", "format-2-under-standard-binary"], "how": "read", "reader": "opus"},
   {"test": "ca4_giving_composite", "test-digest": "1540bd805dde1b78", "shows": ["sum"], "how": "read", "reader": "opus"},
   {"test": "g2-add-three-formats", "test-digest": "ef741ce65883eb8d", "shows": ["sum", "each"], "how": "read", "reader": "opus"},
   {"test": "pb228_add_standard_decimal", "test-digest": "9ccec662f999baf5", "shows": ["sum", "standard-decimal"], "how": "read", "reader": "opus"}]}

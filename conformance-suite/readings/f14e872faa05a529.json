@@ -1,5 +1,7 @@
 {"rule-digest": "f14e872faa05a529",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "table-without-phrase-grows-far", "text": "a table without the TO phrase grows far beyond a small built-in limit", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-8_5_1_9_1-2", "test-digest": "2d333bdc8b867a66", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-8_5_1_9_1-2", "test-digest": "2d333bdc8b867a66", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "suite14_end_with_dynamic_items", "test-digest": "1e88c08a7f7a22cf", "shows": ["table-without-phrase-grows-far"], "how": "read", "reader": "opus"}]}

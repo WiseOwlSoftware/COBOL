@@ -1,5 +1,7 @@
 {"rule-digest": "2fe8fe2c4e46428e",
  "parts": [
-  {"id": "rule", "text": "execution starts after the declaratives and follows the order written", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "execution starts after the declaratives and follows the order written", "observable": "yes", "restricts": "no"},
+  {"id": "program-without-declaratives-begins-first", "text": "a program without declaratives begins with the first statement of the Procedure Division", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "l1c22_pd_exec_order_nosections", "test-digest": "cab631c2fa7d7b62", "shows": ["program-without-declaratives-begins-first"], "how": "read", "reader": "opus"},
   {"test": "pb7028_execution_order_declaratives_85", "test-digest": "250d2cc31b58c875", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -15,9 +15,11 @@
   {"id": "no-by-value", "text": "the optional word BY left out before VALUE", "observable": "yes", "restricts": "no"},
   {"id": "no-by-reference", "text": "the optional word BY left out before REFERENCE", "observable": "yes", "restricts": "no"},
   {"id": "section-sentences", "text": "sentences of a section before its first paragraph-name", "observable": "yes", "restricts": "no"},
-  {"id": "raising-several", "text": "RAISING with more than one name (the ellipsis)", "observable": "yes", "restricts": "no"}],
+  {"id": "raising-several", "text": "RAISING with more than one name (the ellipsis)", "observable": "yes", "restricts": "no"},
+  {"id": "paragraph-name-without-sentence", "text": "a paragraph-name without a sentence", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-14_1_1", "test-digest": "a3cff08b9a535b55", "shows": ["format2"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_5_3-p5", "test-digest": "941877a1c3f19afa", "shows": ["paragraph-name-without-sentence"], "how": "read", "reader": "opus"},
   {"test": "GR-11_6_4-4", "test-digest": "a2df1e79181161e1", "shows": ["format3", "using", "by-value"], "how": "read", "reader": "opus"},
   {"test": "SR-11_7_3-9", "test-digest": "3b3372306d132309", "shows": ["format3", "using", "by-reference"], "how": "read", "reader": "opus"},
   {"test": "g2-goback-raise-resume-formats", "test-digest": "53f5f985cb90803f", "shows": ["declaratives", "sections", "using"], "how": "read", "reader": "opus"},

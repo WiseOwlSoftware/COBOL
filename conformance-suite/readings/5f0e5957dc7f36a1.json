@@ -1,7 +1,10 @@
 {"rule-digest": "5f0e5957dc7f36a1",
  "parts": [
   {"id": "description", "text": "The description of an object property used as a receiving item is the same as the description of the using parameter of the set property method", "observable": "yes", "restricts": "no"},
-  {"id": "wherever", "text": "may be specified wherever a data item with that description would be valid as a receiving item", "observable": "yes", "restricts": "no"}],
+  {"id": "wherever", "text": "may be specified wherever a data item with that description would be valid as a receiving item", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric-property-receiving-item-compute", "text": "an alphanumeric property is no receiving item of COMPUTE", "observable": "yes", "restricts": "yes"},
+  {"id": "property-refused-where-data-item", "text": "a property is refused where a data item of the set method's description is no valid receiver (only also-counted shows it)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-8_4_2_9_2-6", "test-digest": "1fbff3e2d57e7f9e", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "2002-SR-8_4_2_9_2-6-2", "test-digest": "0b6f16f7858c9c38", "shows": ["description", "wherever"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_4_2_9_2-6-2", "test-digest": "0b6f16f7858c9c38", "shows": ["description", "wherever"], "how": "read", "reader": "opus"},
+  {"test": "alphanumeric-property-computed", "test-digest": "fcbac885e105673b", "shows": ["alphanumeric-property-receiving-item-compute", "property-refused-where-data-item"], "how": "read", "reader": "opus"}]}

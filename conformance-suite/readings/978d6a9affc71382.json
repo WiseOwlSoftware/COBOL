@@ -8,7 +8,9 @@
   {"id": "other-usage", "text": "the check of an item whose usage is not display or national is defined by the implementor", "observable": "implementor", "restricts": "no", "clause": "§2014:13.18.40.3", "quote": "The rules for compatibility are implementor-defined"},
   {"id": "db", "text": "the positions of DB are checked for a valid sign, DB or two spaces", "observable": "yes", "restricts": "no"},
   {"id": "asterisk-fraction", "text": "an asterisk at the rightmost digit position after the point is valid only when the content is zero", "observable": "yes", "restricts": "no"},
-  {"id": "s-trailing", "text": "S with SIGN TRAILING SEPARATE: the last position is the corresponding one, checked for + or -", "observable": "yes", "restricts": "no"}],
+  {"id": "s-trailing", "text": "S with SIGN TRAILING SEPARATE: the last position is the corresponding one, checked for + or -", "observable": "yes", "restricts": "no"},
+  {"id": "digit-position-item-usage-national", "text": "a digit position of an item of usage national holds a character that is no digit", "observable": "yes", "restricts": "no"},
+  {"id": "validate-numeric-item-usage-national", "text": "VALIDATE of a numeric item of usage national (not an N position): its 9 positions are checked", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_38_3-14", "test-digest": "3ac44ce201b21bbe", "shows": ["suppression"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_38_3-14-2", "test-digest": "f5a0fb9c125454e6", "shows": ["letters-digits", "sign-currency", "insertion", "suppression"], "how": "read", "reader": "opus"},
@@ -18,5 +20,7 @@
   {"test": "suite14_validate_floating_insertion_formats", "test-digest": "a6cde39291c79ee0", "shows": ["letters-digits", "sign-currency", "insertion", "suppression"], "how": "read", "reader": "opus"},
   {"test": "validate-checks-zero-and-minus-of-a-named-item", "test-digest": "09940e8f61e8da79", "shows": ["sign-currency", "insertion"], "how": "read", "reader": "opus"},
   {"test": "validate_checks_n_and_e_positions", "test-digest": "dfbe367ebdb4f932", "shows": ["n-e"], "how": "read", "reader": "opus"},
+  {"test": "validate_checks_sign_and_usage", "test-digest": "75f261dc54baa6e9", "shows": ["validate-numeric-item-usage-national"], "how": "read", "reader": "opus"},
   {"test": "validate_comma_and_period_each_alone", "test-digest": "ab9a31c0a6cbd2f1", "shows": ["insertion"], "how": "read", "reader": "opus"},
+  {"test": "validate_default_and_destination_in_a_national_group", "test-digest": "6c1cfa8dc98654e5", "shows": ["digit-position-item-usage-national"], "how": "read", "reader": "opus"},
   {"test": "validate_the_period_of_a_suppressed_fraction", "test-digest": "8bd19bdab5244ecd", "shows": ["insertion", "suppression"], "how": "read", "reader": "opus"}]}

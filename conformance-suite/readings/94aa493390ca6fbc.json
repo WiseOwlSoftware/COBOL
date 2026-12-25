@@ -4,12 +4,13 @@
   {"id": "compute", "text": "a numeric argument is moved in by COMPUTE (not a byte move)", "observable": "yes", "restricts": "no"},
   {"id": "norounding", "text": "that COMPUTE has no ROUNDED: excess decimals are truncated", "observable": "yes", "restricts": "no"},
   {"id": "set", "text": "object and pointer arguments are moved by SET", "observable": "yes", "restricts": "no"},
-  {"id": "format-1", "text": "the rule in format 1", "observable": "yes", "restricts": "no"}],
+  {"id": "format-1", "text": "the rule in format 1", "observable": "yes", "restricts": "no"},
+  {"id": "pointer-passed-value-arrives-formal", "text": "a pointer passed BY VALUE arrives in the formal (SET), shown at 2002", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_1_3-10", "test-digest": "768ee52917564571", "shows": ["compute", "norounding"], "how": "read", "reader": "opus"},
   {"test": "formal_parameters_of_a_division_with_sections", "test-digest": "32fd16a9b955f57c", "shows": ["copy", "compute", "norounding", "format-1"], "how": "read", "reader": "opus"},
   {"test": "pb5575-rt-std-arith-32-digit-truncation", "test-digest": "84fee97a64c39c51", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb640_call_argument_landing_checked_2002", "test-digest": "1ac43cfa904c426e", "shows": ["compute"], "how": "read", "reader": "opus"},
   {"test": "pb640_call_argument_landing_checked_2014", "test-digest": "66d8af4973c7999b", "shows": ["compute"], "how": "read", "reader": "opus"},
-  {"test": "pb663_linkage_managed_formal_carrier", "test-digest": "41e2d37dfadd8b79", "shows": ["copy", "set"], "how": "read", "reader": "opus"},
+  {"test": "pb663_linkage_managed_formal_carrier", "test-digest": "41e2d37dfadd8b79", "shows": ["copy", "set", "pointer-passed-value-arrives-formal"], "how": "read", "reader": "opus"},
   {"test": "pb7940_object_reference_content_and_value", "test-digest": "3fd5f4e8f81ce439", "shows": ["copy", "set"], "how": "read", "reader": "opus"}]}

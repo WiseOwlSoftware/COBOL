@@ -3,5 +3,9 @@
   {"id": "off", "text": "checking is not enabled by default and a condition not enabled is not raised", "observable": "yes", "restricts": "no"},
   {"id": "turn", "text": "TURN enables and disables checking of the condition and of subordinate conditions", "observable": "yes", "restricts": "no"},
   {"id": "when", "text": "a WHEN phrase of PERFORM enables checking", "observable": "yes", "restricts": "no"},
-  {"id": "specific", "text": "TURN ON and OFF for one level-3 name leave the other names of its level-2 name as they were", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+  {"id": "specific", "text": "TURN ON and OFF for one level-3 name leave the other names of its level-2 name as they were", "observable": "yes", "restricts": "no"},
+  {"id": "when-phrase-level-3-name", "text": "a WHEN phrase with a level-3 name enables checking without a TURN directive", "observable": "yes", "restricts": "no"},
+  {"id": "when-phrase-ec-all-enables", "text": "a WHEN phrase with EC-ALL enables checking without a TURN directive", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb9228_when_enables_operand_conditions", "test-digest": "edf7b64e627a436b", "shows": ["when-phrase-ec-all-enables"], "how": "read", "reader": "opus"},
+  {"test": "suite23_user_exception_checked_by_turn_or_when", "test-digest": "85de25eec73dbed6", "shows": ["when-phrase-level-3-name"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,10 @@
 {"rule-digest": "eec81e3474ac6746",
  "parts": [
-  {"id": "needed", "text": "a program that contains or is contained in another one without its end program header is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "needed", "text": "a program that contains or is contained in another one without its end program header is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "program-neither-contains-program-nor", "text": "a program that neither contains a program nor is contained in one is accepted without the header", "observable": "yes", "restricts": "no"},
+  {"id": "program-neither-contains-nor-contained", "text": "a program that neither contains nor is contained in another is accepted without an end program header", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-FMT-VI_2_3_1", "test-digest": "b7a0572a5fced360", "shows": ["program-neither-contains-program-nor", "program-neither-contains-nor-contained"], "how": "read", "reader": "opus"},
   {"test": "g85_f05_02", "test-digest": "780eec7a0392f3d9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7029-end-program-header-85", "test-digest": "4ad7697236c1960f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7806_contained_program_with_end_marker", "test-digest": "e878c833c1a9ada9", "shows": [], "how": "read", "reader": "opus"},

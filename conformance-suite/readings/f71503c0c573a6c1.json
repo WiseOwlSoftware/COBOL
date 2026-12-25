@@ -7,8 +7,11 @@
   {"id": "sign", "text": "SIGN may not be so used", "observable": "yes", "restricts": "yes"},
   {"id": "sum", "text": "SUM may not be so used", "observable": "yes", "restricts": "yes"},
   {"id": "specifier", "text": "a name in a function-specifier of the REPOSITORY paragraph may not be so used", "observable": "yes", "restricts": "yes"},
-  {"id": "specifier-second", "text": "names in a function-specifier: the second function-name that one function-specifier lists may not be so used either", "observable": "yes", "restricts": "yes"}],
+  {"id": "specifier-second", "text": "names in a function-specifier: the second function-name that one function-specifier lists may not be so used either", "observable": "yes", "restricts": "yes"},
+  {"id": "function-all-intrinsic-identifies-every", "text": "FUNCTION ALL INTRINSIC identifies every intrinsic function: MAX is no data-name", "observable": "yes", "restricts": "yes"},
+  {"id": "function-name-identified-function-all", "text": "a function name identified by FUNCTION ALL INTRINSIC used as a user-defined word is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-12_2_7_2-13", "test-digest": "ffbcbf1fa8994544", "shows": ["function-all-intrinsic-identifies-every", "function-name-identified-function-all"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_3_1_1-5", "test-digest": "0cac81c831a6cbf9", "shows": ["user-word"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_3_1_1-5", "test-digest": "d8dae4273abed03b", "shows": ["length"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_3_1_1-5-2", "test-digest": "30f31652d3460381", "shows": ["random"], "how": "read", "reader": "opus"},

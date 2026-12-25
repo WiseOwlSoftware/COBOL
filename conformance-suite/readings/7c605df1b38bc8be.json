@@ -4,7 +4,9 @@
   {"id": "format-2", "text": "GO TO { procedure-name-1 } … DEPENDING ON identifier-1", "observable": "yes", "restricts": "no"},
   {"id": "one-name", "text": "format 2 with one procedure-name", "observable": "yes", "restricts": "no"},
   {"id": "no-to", "text": "the optional word TO is left out", "observable": "yes", "restricts": "no"},
-  {"id": "no-on", "text": "the optional word ON is left out", "observable": "yes", "restricts": "no"}],
+  {"id": "no-on", "text": "the optional word ON is left out", "observable": "yes", "restricts": "no"},
+  {"id": "format-2-optional-word-left", "text": "format 2: the optional word TO left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-14_8_16_1", "test-digest": "2bcdca44c8d0e5e4", "shows": ["format-1", "format-2"], "how": "read", "reader": "opus"},
+  {"test": "2014-RV-15_29_2-3", "test-digest": "1153f0ef392a94db", "shows": ["format-2-optional-word-left"], "how": "read", "reader": "opus"},
   {"test": "pb412_go_to_general_formats", "test-digest": "35e9efb4316d7373", "shows": ["format-1", "format-2", "one-name", "no-to", "no-on"], "how": "read", "reader": "opus"}]}

@@ -3,8 +3,10 @@
   {"id": "name", "text": "EC-MCS-MESSAGE-LENGTH is an exception-name of the table", "observable": "yes", "restricts": "no"},
   {"id": "fatality", "text": "the condition is nonfatal", "observable": "yes", "restricts": "no"},
   {"id": "send", "text": "a SEND statement raises it", "observable": "yes", "restricts": "no"},
-  {"id": "receive", "text": "a RECEIVE statement of a message longer than its item raises it: the message comes from another run unit", "observable": "no", "restricts": "no", "clause": "§2023:14.9.31.4 GR1b", "quote": "identifies the run unit that sent a message to the current run unit via a SEND statement"}],
+  {"id": "receive", "text": "a RECEIVE statement of a message longer than its item raises it: the message comes from another run unit", "observable": "no", "restricts": "no", "clause": "§2023:14.9.31.4 GR1b", "quote": "identifies the run unit that sent a message to the current run unit via a SEND statement"},
+  {"id": "send-legal-length-ec-mcs", "text": "a SEND of a legal length with EC-MCS checking on raises no EC-MCS-MESSAGE-LENGTH", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "GR-14_6_13_1_6-T13_70", "test-digest": "682d3537254274aa", "shows": ["send-legal-length-ec-mcs"], "how": "read", "reader": "opus"},
   {"test": "pb374_ec_mcs_names_raise", "test-digest": "9bd694e3055a413c", "shows": ["name", "fatality"], "how": "read", "reader": "opus"},
   {"test": "send_zero_length_message", "test-digest": "adbc626994b87cf6", "shows": ["name", "send"], "how": "read", "reader": "opus"},
   {"test": "table13-nonfatal", "test-digest": "5dde1127075aebc0", "shows": ["name", "fatality"], "how": "read", "reader": "opus"}]}

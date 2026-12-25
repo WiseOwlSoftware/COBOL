@@ -1,5 +1,7 @@
 {"rule-digest": "eb4e695b5178b519",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "program-without-extension-draws-warning", "text": "a program without an extension draws no warning", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite14-usage-outside-the-format", "test-digest": "e30fa7cd29daad92", "shows": ["rule"], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}
+  {"test": "suite14-usage-outside-the-format", "test-digest": "e30fa7cd29daad92", "shows": ["rule"], "how": "read", "reader": "calibration: fable, opus and sonnet agree"},
+  {"test": "suite14_usage_of_the_format", "test-digest": "8e3b1b3697a53f7f", "shows": ["program-without-extension-draws-warning"], "how": "read", "reader": "opus"}]}

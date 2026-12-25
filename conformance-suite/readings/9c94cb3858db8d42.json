@@ -1,8 +1,9 @@
 {"rule-digest": "9c94cb3858db8d42",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "on-indexed-file-read-next", "text": "on an indexed file a READ NEXT after a REWRITE goes on from the position before the REWRITE, at 2023", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_35_4-13", "test-digest": "d23fa94f5e2d2efc", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "l1c25_rewrite_position_unaffected", "test-digest": "eeb7d5dc0a07cba9", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb7032_indexed_duplicate_keys_85", "test-digest": "d2a563a4c90a0638", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7032_indexed_duplicate_keys_85", "test-digest": "d2a563a4c90a0638", "shows": ["rule", "on-indexed-file-read-next"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "w85_l1c25_rewrite_position_unaffected", "test-digest": "96bccb908f2b9aa4", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

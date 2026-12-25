@@ -1,6 +1,8 @@
 {"rule-digest": "436d34910ce51678",
  "parts": [
   {"id": "aligned", "text": "aligned by decimal point with zero fill and truncation at either end", "observable": "yes", "restricts": "no"},
-  {"id": "none", "text": "without an assumed point the item is an integer", "observable": "yes", "restricts": "no"}],
+  {"id": "none", "text": "without an assumed point the item is an integer", "observable": "yes", "restricts": "no"},
+  {"id": "high-order-truncation-when-numeric", "text": "high-order truncation when the numeric receiving item is binary (every counted test moves into a DISPLAY item)", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_bf04_01", "test-digest": "1304404cba2fff4b", "shows": ["high-order-truncation-when-numeric"], "how": "read", "reader": "opus"},
   {"test": "g85_f04_01", "test-digest": "883403ff7ec0449d", "shows": ["aligned", "none"], "how": "read", "reader": "opus"}]}

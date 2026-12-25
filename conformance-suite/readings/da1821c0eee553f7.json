@@ -1,5 +1,7 @@
 {"rule-digest": "da1821c0eee553f7",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "end-search-delimiting-format-2", "text": "END-SEARCH delimiting a format 2 (SEARCH ALL) statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_22_4-9", "test-digest": "bd9363b537a16c9e", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_6_22_4-9", "test-digest": "bd9363b537a16c9e", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf15_05", "test-digest": "12b1df4daf9f2c2b", "shows": ["end-search-delimiting-format-2"], "how": "read", "reader": "opus"}]}

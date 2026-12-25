@@ -1,9 +1,10 @@
 {"rule-digest": "aca0f0146feea63f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "elementary-data-pointer-accepted-as", "text": "an elementary data-pointer accepted as identifier-10 (named tests are refusals)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-14_9_35_2-27-2", "test-digest": "4046e358e6ef1d73", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "2014-SR-14_9_35_2-27-2-control", "test-digest": "e729ba8a50b706ac", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_35_2-27-2-control", "test-digest": "e729ba8a50b706ac", "shows": ["elementary-data-pointer-accepted-as"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_39_3-27", "test-digest": "06bd9aa1789a48de", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5604-output-cd-pointer-records", "test-digest": "5fafef2c6cd07a91", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb64t1-set-locale-pointer-sr27", "test-digest": "1835f2040c3652f9", "shows": ["rule"], "how": "read", "reader": "opus"},

@@ -1,5 +1,7 @@
 {"rule-digest": "5602852f11f102c3",
  "parts": [
-  {"id": "rule", "text": "a program calls a program directly contained in it", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "a program calls a program directly contained in it", "observable": "yes", "restricts": "no"},
+  {"id": "second-two-programs-directly-contained", "text": "the second of two programs directly contained, and a call by a program that is itself contained", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-SR-II_6_4_1_2-4", "test-digest": "22395bdf87630afb", "shows": ["second-two-programs-directly-contained"], "how": "read", "reader": "opus"},
   {"test": "g85_f02_01", "test-digest": "776f89ad1e0d118a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

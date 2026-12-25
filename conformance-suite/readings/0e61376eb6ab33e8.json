@@ -4,7 +4,9 @@
   {"id": "location", "text": "shall begin at the same byte location within its record", "observable": "yes", "restricts": "yes"},
   {"id": "size", "text": "occupy the same number of bytes as the prime record key for that file", "observable": "yes", "restricts": "yes"},
   {"id": "first-key", "text": "the first specification of data-name-1: a later key that complies does not serve", "observable": "yes", "restricts": "yes"},
-  {"id": "later-key-free", "text": "a later key may be DESCENDING and lie elsewhere", "observable": "yes", "restricts": "no"}],
+  {"id": "later-key-free", "text": "a later key may be DESCENDING and lie elsewhere", "observable": "yes", "restricts": "no"},
+  {"id": "giving-file-not-indexed-first", "text": "a GIVING file that is not indexed: the first key may be DESCENDING", "observable": "yes", "restricts": "no"},
+  {"id": "giving-file-not-indexed-sorted", "text": "a GIVING file that is not indexed, sorted with a DESCENDING first key, is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_36_2-9", "test-digest": "e9bc00fa8457f92d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_36_2-9-2", "test-digest": "27d43ade38489947", "shows": ["location", "first-key"], "how": "read", "reader": "opus"},
@@ -14,6 +16,6 @@
   {"test": "pb994-sort-giving-indexed-descending-first-key-control", "test-digest": "f18fa2148e228c2d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb994-sort-giving-indexed-key-not-prime-bytes", "test-digest": "f1667479d65371e5", "shows": ["location"], "how": "read", "reader": "opus"},
   {"test": "pb994-sort-giving-indexed-key-not-prime-bytes-control", "test-digest": "d7bd7b0a4b17c648", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb994_sort_merge_keyed_using_giving", "test-digest": "5d347731379b441e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb994_sort_merge_keyed_using_giving", "test-digest": "5d347731379b441e", "shows": ["giving-file-not-indexed-first", "giving-file-not-indexed-sorted"], "how": "read", "reader": "opus"},
   {"test": "sort-giving-indexed-key-other-size", "test-digest": "b1be3e8d7c22092c", "shows": ["size"], "how": "read", "reader": "opus"},
   {"test": "sort-giving-indexed-key-other-size-control", "test-digest": "5913e636b0e51b5b", "shows": [], "how": "read", "reader": "opus"}]}

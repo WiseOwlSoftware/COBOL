@@ -1,11 +1,12 @@
 {"rule-digest": "027c712124ffe1d4",
  "parts": [
   {"id": "sentence", "text": "The EXIT statement shall appear in a sentence by itself", "observable": "yes", "restricts": "yes"},
-  {"id": "paragraph", "text": "that shall be the only sentence in the paragraph", "observable": "yes", "restricts": "yes"}],
+  {"id": "paragraph", "text": "that shall be the only sentence in the paragraph", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-alone", "text": "accepted alone", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_13_2-1", "test-digest": "bc9c2368399e05de", "shows": ["sentence"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_13_2-1-ok", "test-digest": "83f0f3bc06f15791", "shows": [], "how": "read", "reader": "opus"},
   {"test": "exit-first-of-two-sentences", "test-digest": "e3d41f3a8c2a6d67", "shows": ["paragraph"], "how": "read", "reader": "opus"},
-  {"test": "g2_exit_alone_in_paragraph", "test-digest": "ae51716cc8c4d60e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2_exit_alone_in_paragraph", "test-digest": "ae51716cc8c4d60e", "shows": ["accepted-alone"], "how": "read", "reader": "opus"},
   {"test": "pb397-exit-not-alone", "test-digest": "9ab0c047269fa336", "shows": ["paragraph"], "how": "read", "reader": "opus"},
   {"test": "pb397-exit-not-alone-ok", "test-digest": "4610cf5e912fd85a", "shows": [], "how": "read", "reader": "opus"}]}

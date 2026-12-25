@@ -1,6 +1,9 @@
 {"rule-digest": "5d3d7992941f677c",
  "parts": [
   {"id": "own-name", "text": "the conditional variable qualifies its condition-name", "observable": "yes", "restricts": "no"},
-  {"id": "its-qualifiers", "text": "the qualifiers of the conditional variable do too", "observable": "yes", "restricts": "no"}],
+  {"id": "its-qualifiers", "text": "the qualifiers of the conditional variable do too", "observable": "yes", "restricts": "no"},
+  {"id": "group-does-not-contain-conditional", "text": "a group that does not contain the conditional variable does not qualify the condition-name", "observable": "yes", "restricts": "yes"},
+  {"id": "name-does-not-qualify-conditional", "text": "a name that does not qualify the conditional variable is refused as its condition-name's qualifier (only also-counted shows it)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "pb567-condition-name-misqualified", "test-digest": "c4537bb76deabd99", "shows": ["group-does-not-contain-conditional", "name-does-not-qualify-conditional"], "how": "read", "reader": "opus"},
   {"test": "pb567_condition_name_qualification", "test-digest": "1a4985950573391f", "shows": ["own-name", "its-qualifiers"], "how": "read", "reader": "opus"}]}

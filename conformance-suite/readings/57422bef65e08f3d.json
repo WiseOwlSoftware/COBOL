@@ -1,6 +1,9 @@
 {"rule-digest": "57422bef65e08f3d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "self-factory-object", "text": "SELF is a factory object", "observable": "yes", "restricts": "no"},
+  {"id": "self-factory-method-resolves-on", "text": "SELF in a factory method resolves on the runtime class of the factory object (only also-counted shows it)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_4_2_8_3-2", "test-digest": "dd23701bac2130b1", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "FMT-8_4_3_8_2", "test-digest": "42fb7b5561c0ec71", "shows": ["self-factory-object", "self-factory-method-resolves-on"], "how": "read", "reader": "opus"},
   {"test": "oo_self_polymorphic", "test-digest": "7c5e0846de3724b1", "shows": ["rule"], "how": "read", "reader": "opus"}]}

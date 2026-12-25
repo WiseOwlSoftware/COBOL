@@ -5,7 +5,11 @@
   {"id": "condition", "text": "EC-OVERFLOW-STRING exists", "observable": "yes", "restricts": "no"},
   {"id": "on-overflow", "text": "ON OVERFLOW: imperative-statement-1, then the end, or where a branch leads", "observable": "yes", "restricts": "no"},
   {"id": "no-phrase", "text": "without ON OVERFLOW execution goes on", "observable": "yes", "restricts": "no"},
-  {"id": "not-ignored", "text": "NOT ON OVERFLOW is ignored", "observable": "yes", "restricts": "no"}],
+  {"id": "not-ignored", "text": "NOT ON OVERFLOW is ignored", "observable": "yes", "restricts": "no"},
+  {"id": "pointer-above-length-identifier-3", "text": "a pointer above the length of identifier-3 before the first move", "observable": "yes", "restricts": "no"},
+  {"id": "data-exactly-fill-receiver-raise", "text": "data that exactly fill the receiver raise no overflow (the last position is not exceeded)", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "fmt_14_9_43_2_sender_groups_and_optional_words", "test-digest": "3150a099f15486fd", "shows": ["pointer-above-length-identifier-3"], "how": "read", "reader": "opus"},
   {"test": "pb5119_odo_object_changed_by_statement", "test-digest": "17eb52f7257fb27b", "shows": ["no-transfer"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "phrase_order_overflow", "test-digest": "d95af924efbd495e", "shows": ["data-exactly-fill-receiver-raise"], "how": "read", "reader": "opus"},
   {"test": "string_overflow_transfers", "test-digest": "b0af117c5c8d55eb", "shows": ["no-transfer", "condition", "on-overflow", "no-phrase", "not-ignored"], "how": "read", "reader": "claude-opus-5-6"}]}

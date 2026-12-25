@@ -2,11 +2,12 @@
  "parts": [
   {"id": "clause", "text": "a property-name defined in the superclass by a PROPERTY clause", "observable": "yes", "restricts": "yes"},
   {"id": "method", "text": "a property-name defined in the superclass by a method with the PROPERTY phrase", "observable": "yes", "restricts": "yes"},
-  {"id": "indirect", "text": "a property-name defined in a superclass of the superclass is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "indirect", "text": "a property-name defined in a superclass of the superclass is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "other-name-accepted", "text": "other name accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_40_2-4", "test-digest": "0b8b6ef816380580", "shows": ["clause"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_42_2-4", "test-digest": "eb6cf683132ca48e", "shows": ["indirect"], "how": "read", "reader": "opus"},
-  {"test": "2014-SR-13_18_42_2-4-legal", "test-digest": "53570c53f9f72020", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_42_2-4-legal", "test-digest": "53570c53f9f72020", "shows": ["other-name-accepted"], "how": "read", "reader": "opus"},
   {"test": "g2-property-superclass-method-name-refused", "test-digest": "a4bf68b83e6f8d3e", "shows": ["method"], "how": "read", "reader": "opus"},
   {"test": "g2-property-superclass-names", "test-digest": "84c275575234f4f2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2_property_superclass_method_name_differs", "test-digest": "1bb9a71d6592b22b", "shows": [], "how": "read", "reader": "opus"},

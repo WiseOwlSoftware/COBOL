@@ -4,6 +4,7 @@
   {"id": "international-money", "text": "int_curr_symbol is the international currency symbol", "observable": "yes", "restricts": "no"},
   {"id": "international-digits", "text": "int_frac_digits: no rule says what it changes beside frac_digits", "observable": "no", "restricts": "no", "clause": "§2002:15.55.2 AR6b", "quote": "Argument-1 may contain a decimal separator in accordance with locale fields mon_decimal_point, int_frac_digits, and frac_digits."},
   {"id": "d-fmt", "text": "d_fmt is the date representation", "observable": "yes", "restricts": "no"},
-  {"id": "t-fmt", "text": "t_fmt is the time representation", "observable": "yes", "restricts": "no"}],
+  {"id": "t-fmt", "text": "t_fmt is the time representation", "observable": "yes", "restricts": "no"},
+  {"id": "lc-monetary-fields-other-than", "text": "the LC_MONETARY fields other than int_curr_symbol and the LC_TIME fields d_fmt and t_fmt are taken from the locale (2014 row)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_2_1-T1", "test-digest": "60dd8cdaa2505dac", "shows": ["local-money", "d-fmt", "t-fmt"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-8_2_1-T1", "test-digest": "60dd8cdaa2505dac", "shows": ["local-money", "d-fmt", "t-fmt", "lc-monetary-fields-other-than"], "how": "read", "reader": "opus"}]}

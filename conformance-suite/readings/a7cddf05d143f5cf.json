@@ -1,6 +1,8 @@
 {"rule-digest": "a7cddf05d143f5cf",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "without-clause-period-decimal-point", "text": "without the clause the period is the decimal point and the comma the insertion character", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-SR-IV_2_1_4-p1", "test-digest": "601601a8acb5a005", "shows": ["without-clause-period-decimal-point"], "how": "read", "reader": "opus"},
   {"test": "g85_bf08_01", "test-digest": "f324379d99148464", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "rc09_decimal_comma_literals_and_deediting", "test-digest": "743e6f57ad67a8ff", "shows": ["rule"], "how": "read", "reader": "opus"}]}

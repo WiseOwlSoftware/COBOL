@@ -1,10 +1,12 @@
 {"rule-digest": "2a2baff9727b77c8",
  "parts": [
   {"id": "direct", "text": "not in a program contained directly within another", "observable": "yes", "restricts": "yes"},
-  {"id": "indirect", "text": "not in a program contained indirectly within another", "observable": "yes", "restricts": "yes"}],
+  {"id": "indirect", "text": "not in a program contained indirectly within another", "observable": "yes", "restricts": "yes"},
+  {"id": "configuration-section-later-program-not", "text": "a Configuration Section in a later program that is NOT contained in another is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-12_2_2-1", "test-digest": "267f762482b8a315", "shows": ["direct"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-12_2_2-1-control", "test-digest": "b320255da2d13634", "shows": [], "how": "read", "reader": "opus"},
   {"test": "configuration-section-in-an-indirectly-contained-program", "test-digest": "8baecf009aae0afb", "shows": ["indirect"], "how": "read", "reader": "opus"},
   {"test": "configuration-section-in-an-indirectly-contained-program-control", "test-digest": "f63e61efa84397aa", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5924-cfg-container-only-85", "test-digest": "f61664298512f5fa", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb5924-cfg-container-only-85", "test-digest": "f61664298512f5fa", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "separate-program-names-class-85-control", "test-digest": "4a3ee0e2a7c3fd8e", "shows": ["configuration-section-later-program-not"], "how": "read", "reader": "opus"}]}

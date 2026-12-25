@@ -1,6 +1,8 @@
 {"rule-digest": "c3ee4a0479510522",
  "parts": [
-  {"id": "rule", "text": "RESUME AT procedure-name-1 transfers control to that procedure as GO TO does", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "RESUME AT procedure-name-1 transfers control to that procedure as GO TO does", "observable": "yes", "restricts": "no"},
+  {"id": "resume-at-section-name", "text": "RESUME AT a section-name", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-GR-14_9_31_3-3", "test-digest": "a975fae4555b8c86", "shows": ["resume-at-section-name"], "how": "read", "reader": "opus"},
   {"test": "pb1148_resume_at_paragraph_after_perform_exit", "test-digest": "59fe05cee6b6c759", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb4546_resume_next_statement", "test-digest": "19d368bc2124bba0", "shows": ["rule"], "how": "read", "reader": "opus"}]}

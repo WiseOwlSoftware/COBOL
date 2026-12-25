@@ -1,5 +1,7 @@
 {"rule-digest": "d2441c02c0e92419",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "file-control-entry-merge-file", "text": "the file control entry of a merge file", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-XI_1_1-p1", "test-digest": "3e2f7beadd734459", "shows": ["file-control-entry-merge-file"], "how": "read", "reader": "opus"},
   {"test": "pb7033_sort_sd_forms_85", "test-digest": "79d31706a9881ec9", "shows": ["rule"], "how": "read", "reader": "opus"}]}

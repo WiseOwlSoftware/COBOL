@@ -1,5 +1,7 @@
 {"rule-digest": "ef087cea5a877d6d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "other-phrase-earlier-file-does", "text": "the OTHER phrase of an earlier file does not hinder the SELECT WHEN clauses of a later file", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "select-when-other-not-last", "test-digest": "66ac6a8448693499", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "select-when-other-not-last", "test-digest": "66ac6a8448693499", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "suite23_status_45_no_record_description_selected", "test-digest": "fbab263513ce0ac3", "shows": ["other-phrase-earlier-file-does"], "how": "read", "reader": "opus"}]}

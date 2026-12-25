@@ -1,6 +1,11 @@
 {"rule-digest": "c0feb0238d8a8a31",
  "parts": [
   {"id": "key-changed", "text": "the prime key changed between READ and REWRITE", "observable": "yes", "restricts": "no"},
-  {"id": "ascending", "text": "the ascending sequence of the record keys is violated", "observable": "yes", "restricts": "no"}],
+  {"id": "ascending", "text": "the ascending sequence of the record keys is violated", "observable": "yes", "restricts": "no"},
+  {"id": "random-dynamic-access-write-any", "text": "random or dynamic access: WRITE in any order of the keys is successful", "observable": "yes", "restricts": "no"},
+  {"id": "dynamic-access-rewrite-another-prime", "text": "dynamic access: REWRITE with another prime key than the record last read is successful", "observable": "yes", "restricts": "no"},
+  {"id": "q1-same-out-order-writes", "text": "q1: the same out-of-order writes in random or dynamic access give no sequence error", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-9_1_12_4-1-2", "test-digest": "49bc0afe4704215a", "shows": ["key-changed"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-9_1_12_4-1-2", "test-digest": "49bc0afe4704215a", "shows": ["key-changed"], "how": "read", "reader": "opus"},
+  {"test": "l1c26_rewrite_indexed_prime_key", "test-digest": "90e5a489526f4789", "shows": ["dynamic-access-rewrite-another-prime"], "how": "read", "reader": "opus"},
+  {"test": "l1c38_write_key_any_order", "test-digest": "d214e70a13a29672", "shows": ["random-dynamic-access-write-any", "q1-same-out-order-writes"], "how": "read", "reader": "opus"}]}

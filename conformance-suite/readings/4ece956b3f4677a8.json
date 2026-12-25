@@ -6,8 +6,10 @@
   {"id": "procedure", "text": "procedure-name-1, in a series", "observable": "yes", "restricts": "no"},
   {"id": "all", "text": "ALL PROCEDURES", "observable": "yes", "restricts": "no"},
   {"id": "for-on-out", "text": "the optional words FOR and ON left out", "observable": "yes", "restricts": "no"},
-  {"id": "references-of-out", "text": "the optional words REFERENCES and OF left out", "observable": "yes", "restricts": "no"}],
+  {"id": "references-of-out", "text": "the optional words REFERENCES and OF left out", "observable": "yes", "restricts": "no"},
+  {"id": "later-operand-use-for-debugging", "text": "a later operand of USE FOR DEBUGGING ON is monitored as the first is", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-XV_3_2_4-14", "test-digest": "fd13917a496b53a8", "shows": ["later-operand-use-for-debugging"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_debug_level2_forms", "test-digest": "846b4c81e673b88e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_debugging_all_procedures_switch_free", "test-digest": "c0ace230a7f5ce2a", "shows": ["identifier", "all", "for-on-out", "references-of-out"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_debugging_forms_switch_free", "test-digest": "07d480a33e644c1d", "shows": ["identifier", "file", "procedure"], "how": "read", "reader": "opus"},

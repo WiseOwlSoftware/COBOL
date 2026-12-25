@@ -2,9 +2,11 @@
  "parts": [
   {"id": "first-ok", "text": "one NEXT PAGE phrase in the first LINE clause is accepted", "observable": "yes", "restricts": "no"},
   {"id": "first", "text": "NEXT PAGE only in another LINE clause is not allowed", "observable": "yes", "restricts": "yes"},
-  {"id": "once", "text": "NEXT PAGE in the first LINE clause and again in a later one is not allowed", "observable": "yes", "restricts": "yes"}],
+  {"id": "once", "text": "NEXT PAGE in the first LINE clause and again in a later one is not allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "next-page-first-line-clause", "text": "NEXT PAGE in the first LINE clause of each of several report groups is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "c13r-line-clause-paged-legal", "test-digest": "fcfd4169519daa4e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-next-page-not-first-flagged", "test-digest": "ed989b27f8da3d06", "shows": ["first"], "how": "read", "reader": "opus"},
   {"test": "g85_f30_04", "test-digest": "77b55a785da7f10f", "shows": ["first-ok"], "how": "read", "reader": "opus"},
+  {"test": "g85_f30_05", "test-digest": "31dde3024beb2eec", "shows": ["next-page-first-line-clause"], "how": "read", "reader": "opus"},
   {"test": "r85-next-page-twice-in-a-report-group", "test-digest": "a77662a6bc3afc3a", "shows": ["once"], "how": "read", "reader": "opus"}]}

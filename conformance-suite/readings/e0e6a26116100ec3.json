@@ -13,9 +13,11 @@
   {"id": "all-found", "text": "format 2: the index stays at the occurrence that satisfied the condition; control goes to imperative-statement-2 and then to the end", "observable": "yes", "restricts": "no"},
   {"id": "all-next", "text": "format 2, NEXT SENTENCE: control goes to the next separator period", "observable": "yes", "restricts": "no"},
   {"id": "all-at-end", "text": "format 2, unsuccessful with AT END: imperative-statement-1", "observable": "yes", "restricts": "no"},
-  {"id": "all-no-at-end", "text": "format 2, no AT END, no exception: the end of the SEARCH statement", "observable": "yes", "restricts": "no"}],
+  {"id": "all-no-at-end", "text": "format 2, no AT END, no exception: the end of the SEARCH statement", "observable": "yes", "restricts": "no"},
+  {"id": "format-1-additional-item-varied", "text": "Format 1, the additional item varied is an index (the counted tests of this row vary a data item only)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf15_05", "test-digest": "12b1df4daf9f2c2b", "shows": ["found-branch", "all-found", "all-next", "all-at-end", "all-no-at-end"], "how": "read", "reader": "opus"},
   {"test": "l1_search_no_at_end_no_checking", "test-digest": "5002e7f2dfbe49b3", "shows": ["no-checking"], "how": "read", "reader": "opus"},
+  {"test": "l1_search_varying_other_table_index", "test-digest": "a44e3b6dcf485173", "shows": ["format-1-additional-item-varied"], "how": "read", "reader": "opus"},
   {"test": "search_next_sentence_past_the_statement", "test-digest": "4b87dce4c78965bc", "shows": ["next"], "how": "read", "reader": "opus"},
   {"test": "search_outcomes", "test-digest": "64e06ce83a763aad", "shows": ["found", "at-end", "declarative", "outer", "subscript", "varying", "found-branch", "at-end-branch"], "how": "read", "reader": "opus"}]}

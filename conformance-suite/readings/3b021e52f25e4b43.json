@@ -5,8 +5,10 @@
   {"id": "comment-indicator", "text": "or the comment indicator", "observable": "no", "restricts": "yes", "clause": "§2014:6.4.3", "quote": "All characters following the comment indicator up to the end of the line are comment-text."},
   {"id": "any", "text": "Word-1 or word-2 may be any single COBOL word", "observable": "yes", "restricts": "no"},
   {"id": "word-1", "text": "the excepted word stands as word-1", "observable": "yes", "restricts": "yes"},
-  {"id": "word-2", "text": "the excepted word stands as word-2", "observable": "yes", "restricts": "yes"}],
+  {"id": "word-2", "text": "the excepted word stands as word-2", "observable": "yes", "restricts": "yes"},
+  {"id": "copy-as-word-1-refused", "text": "'COPY' as word-1 is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "1985-SR-XII_2_3-6", "test-digest": "b5aab8b069544545", "shows": ["copy-as-word-1-refused"], "how": "read", "reader": "opus"},
   {"test": "g2-copy-replacing-word-operands", "test-digest": "70f907bfabecae3c", "shows": ["any"], "how": "read", "reader": "opus"},
   {"test": "pb5085-replacing-directive-indicator", "test-digest": "9d48c5ca9f3d4927", "shows": ["directive-indicator", "word-1"], "how": "read", "reader": "opus"},
   {"test": "pb5085_replacing_word_absent_from_the_text", "test-digest": "e428e35fac586bba", "shows": [], "how": "read", "reader": "opus"},

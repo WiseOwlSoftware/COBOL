@@ -2,7 +2,9 @@
  "parts": [
   {"id": "substitution", "text": "compilation-variable values are substituted in the text manipulation stage", "observable": "yes", "restricts": "no"},
   {"id": "debugging", "text": "debugging lines are included or excluded in the compilation stage", "observable": "yes", "restricts": "no"},
-  {"id": "parameterized", "text": "the expansion of parameterized classes and interfaces", "observable": "implementor", "restricts": "no", "clause": "§2002:7", "quote": "is defined by the implementor"}],
+  {"id": "parameterized", "text": "the expansion of parameterized classes and interfaces", "observable": "implementor", "restricts": "no", "clause": "§2002:7", "quote": "is defined by the implementor"},
+  {"id": "debugging-lines-included-debugging-mode", "text": "debugging lines INCLUDED (WITH DEBUGGING MODE) in the compilation stage; only the exclusion is shown at this row", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-6_2_7-p1", "test-digest": "2cae59b9eabfef36", "shows": ["debugging-lines-included-debugging-mode"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-7-p7-subst", "test-digest": "4ad46b7b2f8b185e", "shows": ["substitution"], "how": "read", "reader": "opus"},
   {"test": "g2-replace-debugging-line-no-mode", "test-digest": "353481945a80c393", "shows": ["debugging"], "how": "read", "reader": "opus"}]}

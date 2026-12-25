@@ -1,5 +1,7 @@
 {"rule-digest": "444d5c4f511250ca",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "parentheses-change-order-evaluation-complex", "text": "parentheses change the order of evaluation of a complex condition", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-7_2_7_2-1", "test-digest": "6d1432d9fdecd655", "shows": ["parentheses-change-order-evaluation-complex"], "how": "read", "reader": "opus"},
   {"test": "cce_every_form", "test-digest": "622bb50be4c5bdb7", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}

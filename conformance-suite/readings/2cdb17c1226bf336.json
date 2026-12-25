@@ -2,7 +2,9 @@
  "parts": [
   {"id": "value", "text": "arithmetic-expression-1 is evaluated as a compile-time arithmetic expression", "observable": "yes", "restricts": "no"},
   {"id": "numeric", "text": "the class and category of constant-name-1 is numeric", "observable": "yes", "restricts": "no"},
-  {"id": "integer", "text": "Constant-name-1 is an integer", "observable": "yes", "restricts": "no"}],
+  {"id": "integer", "text": "Constant-name-1 is an integer", "observable": "yes", "restricts": "no"},
+  {"id": "value-negative-expression-truncated-toward", "text": "the value of a negative expression is truncated toward zero", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_9_3-4", "test-digest": "aa720bab5bddee2c", "shows": ["value", "numeric"], "how": "read", "reader": "opus"},
-  {"test": "g2002_constant_entries_under_cd", "test-digest": "1f6acdfd50fd73c7", "shows": ["value", "numeric", "integer"], "how": "read", "reader": "opus"}]}
+  {"test": "g2002_constant_entries_under_cd", "test-digest": "1f6acdfd50fd73c7", "shows": ["value", "numeric", "integer"], "how": "read", "reader": "opus"},
+  {"test": "l1c05_constant_expr_truncated_integer", "test-digest": "be9ebbe7e03c3989", "shows": ["value-negative-expression-truncated-toward"], "how": "read", "reader": "opus"}]}

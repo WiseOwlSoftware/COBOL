@@ -1,8 +1,11 @@
 {"rule-digest": "0e42f37b3502d383",
  "parts": [
   {"id": "global", "text": "PAGE-COUNTER and LINE-COUNTER are global if the GLOBAL clause is specified in the report description entry", "observable": "yes", "restricts": "no"},
-  {"id": "local", "text": "otherwise, they are local", "observable": "yes", "restricts": "no"}],
+  {"id": "local", "text": "otherwise, they are local", "observable": "yes", "restricts": "no"},
+  {"id": "line-counter-local-when-report", "text": "LINE-COUNTER is local when the report has no GLOBAL clause", "observable": "yes", "restricts": "yes"},
+  {"id": "line-counter-report-without-global", "text": "LINE-COUNTER of a report without GLOBAL is local (the test with the part shows PAGE-COUNTER only)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "GR-13_14_4-1", "test-digest": "6c68c7b10bbf9f23", "shows": ["global"], "how": "read", "reader": "opus"},
   {"test": "l1c27_global_report_counters", "test-digest": "56dfa573b1a7b979", "shows": ["global"], "how": "read", "reader": "opus"},
-  {"test": "local_report_name", "test-digest": "ba41013306442dc8", "shows": ["local"], "how": "read", "reader": "opus"}]}
+  {"test": "local_report_name", "test-digest": "ba41013306442dc8", "shows": ["local"], "how": "read", "reader": "opus"},
+  {"test": "pb8151-line-counter-of-a-containers-local-report", "test-digest": "548dbf5e5ded340f", "shows": ["line-counter-local-when-report", "line-counter-report-without-global"], "how": "read", "reader": "opus"}]}

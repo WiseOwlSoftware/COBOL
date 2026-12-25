@@ -1,5 +1,11 @@
 {"rule-digest": "1bb8067594b27705",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "key-phrase-omitted-table-has", "text": "the KEY phrase is omitted and the table has a KEY phrase: accepted", "observable": "yes", "restricts": "no"},
+  {"id": "key-omitted-where-table-has", "text": "KEY omitted where the table has a KEY phrase is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "key-written-where-table-has", "text": "KEY written where the table has no KEY phrase is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb846-sort-table-no-key-anywhere", "test-digest": "8eed09aa4501bdad", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb846-sort-table-no-key-anywhere", "test-digest": "8eed09aa4501bdad", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb846-sort-table-no-key-anywhere-control", "test-digest": "2a5cb0c0e438073a", "shows": ["key-omitted-where-table-has"], "how": "read", "reader": "opus"},
+  {"test": "pb846_sort_table_occurs_keys", "test-digest": "e4466161483c0a2b", "shows": ["key-phrase-omitted-table-has"], "how": "read", "reader": "opus"},
+  {"test": "sort-table-subject-without-occurs-control", "test-digest": "f7dff7a00b1f9a6c", "shows": ["key-written-where-table-has"], "how": "read", "reader": "opus"}]}

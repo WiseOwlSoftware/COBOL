@@ -7,7 +7,8 @@
   {"id": "identifier-5", "text": "identifier-5 alone is not of category national", "observable": "yes", "restricts": "yes"},
   {"id": "literal-1", "text": "literal-1 alone is of category national", "observable": "yes", "restricts": "yes"},
   {"id": "literal-2", "text": "literal-2 alone is of category national", "observable": "yes", "restricts": "yes"},
-  {"id": "identifier-4-not-national", "text": "identifier-4 alone is not of category national: a later receiving item, the first one complying", "observable": "yes", "restricts": "yes"}],
+  {"id": "identifier-4-not-national", "text": "identifier-4 alone is not of category national: a later receiving item, the first one complying", "observable": "yes", "restricts": "yes"},
+  {"id": "every-operand-category-national-accepted", "text": "every operand of category national is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-14_9_44_2-3", "test-digest": "ace56aa1f4168604", "shows": ["identifier-4-not-national"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_44_2-3-2", "test-digest": "03a671ac05b2dc4c", "shows": ["literal-1"], "how": "read", "reader": "opus"},
@@ -18,4 +19,4 @@
   {"test": "unstring-national-delimiter-item", "test-digest": "906c8aad19538ebc", "shows": ["identifier-2"], "how": "read", "reader": "opus"},
   {"test": "unstring-national-receiver-alone", "test-digest": "6b11d00f4ce82fb8", "shows": ["identifier-1", "identifier-4"], "how": "read", "reader": "opus"},
   {"test": "unstring-national-second-delimiter-item", "test-digest": "00d08e134cae185f", "shows": ["identifier-3"], "how": "read", "reader": "opus"},
-  {"test": "unstring-operand-refusal-control", "test-digest": "85f771a1a30e9fad", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "unstring-operand-refusal-control", "test-digest": "85f771a1a30e9fad", "shows": ["every-operand-category-national-accepted"], "how": "read", "reader": "opus"}]}

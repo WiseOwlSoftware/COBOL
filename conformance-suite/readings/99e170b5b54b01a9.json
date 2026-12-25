@@ -1,6 +1,8 @@
 {"rule-digest": "99e170b5b54b01a9",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "two-group-items-accepted", "text": "two group items are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "move-corr-elementary-operand", "test-digest": "360e860bc33e591c", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "move-corr-elementary-sender", "test-digest": "128f41dff03da97a", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "move-corr-elementary-sender", "test-digest": "128f41dff03da97a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_move_corresponding_85", "test-digest": "0700d3f579cfd6eb", "shows": ["two-group-items-accepted"], "how": "read", "reader": "opus"}]}

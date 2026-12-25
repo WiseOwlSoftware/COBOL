@@ -1,8 +1,10 @@
 {"rule-digest": "f83fd0dd314abc32",
  "parts": [
   {"id": "ends", "text": "the first and last character of every range of the row, in words", "observable": "yes", "restricts": "no"},
-  {"id": "inside", "text": "the characters inside the ranges", "observable": "yes", "restricts": "no"}],
+  {"id": "inside", "text": "the characters inside the ranges", "observable": "yes", "restricts": "no"},
+  {"id": "special-character-row-may-not", "text": "a special character of the row may not be the first character of a word (the test is there, the division has no such part)", "observable": "yes", "restricts": "yes"},
+  {"id": "special-character-row-may-not-2", "text": "a special character of the row may not be the last character of a word (the test is there, the division has no such part)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-GR-B_3_1-T1_58", "test-digest": "604d854fd2a12459", "shows": ["ends", "inside"], "how": "read", "reader": "sonnet"},
-  {"test": "pb6221-annex-b-special-character-first-in-a-word-2014", "test-digest": "0972ea2d7aeb08b3", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb6221-annex-b-special-character-last-in-a-word-2014", "test-digest": "5fb094531c4babd2", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb6221-annex-b-special-character-first-in-a-word-2014", "test-digest": "0972ea2d7aeb08b3", "shows": ["special-character-row-may-not"], "how": "read", "reader": "sonnet"},
+  {"test": "pb6221-annex-b-special-character-last-in-a-word-2014", "test-digest": "5fb094531c4babd2", "shows": ["special-character-row-may-not-2"], "how": "read", "reader": "sonnet"}]}

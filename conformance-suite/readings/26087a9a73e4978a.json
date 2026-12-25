@@ -1,5 +1,7 @@
 {"rule-digest": "26087a9a73e4978a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "sequential-access-delivers-records-order", "text": "sequential access delivers records in the order of the file where that differs from the order of writing (indexed file written 0003, 0001, 0002 and read sequentially in key order)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-III_2-p253", "test-digest": "5ce23ccac53d10fc", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-III_2-p253", "test-digest": "5ce23ccac53d10fc", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-IX_1_1-p1", "test-digest": "0c4e271036f9ebcb", "shows": ["sequential-access-delivers-records-order"], "how": "read", "reader": "opus"}]}

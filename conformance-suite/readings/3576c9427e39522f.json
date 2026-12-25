@@ -1,7 +1,10 @@
 {"rule-digest": "3576c9427e39522f",
  "parts": [
-  {"id": "handler", "text": "a statement that raises exception processing transfers implicitly to the procedures", "observable": "yes", "restricts": "no"}],
+  {"id": "handler", "text": "a statement that raises exception processing transfers implicitly to the procedures", "observable": "yes", "restricts": "no"},
+  {"id": "when-phrase-exception-checking-perform", "text": "the WHEN phrase of an exception-checking PERFORM, the second kind of exception processing procedure (3.70)", "observable": "yes", "restricts": "no"},
+  {"id": "procedures-when-phrases-exception-checking", "text": "the procedures are WHEN phrases of an exception-checking PERFORM", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "fatal_when_level_3_name", "test-digest": "9d000d0cc5cb6e2c", "shows": ["when-phrase-exception-checking-perform", "procedures-when-phrases-exception-checking"], "how": "read", "reader": "opus"},
   {"test": "l1_transfer_of_control_implicit", "test-digest": "ee633291738e7ad0", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "pb3511_implicit_goback_before_f3_handlers", "test-digest": "31c168230f0c511b", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "pb3511_implicit_goback_called_program", "test-digest": "174df70e3d03b3fd", "shows": [], "how": "read", "reader": "sonnet"},

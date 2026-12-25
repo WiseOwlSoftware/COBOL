@@ -2,9 +2,12 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
   {"id": "one-of-them", "text": "PAGE with BEFORE alone, and with AFTER alone, is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "both-without-page", "text": "BEFORE and AFTER together are accepted when PAGE is not specified", "observable": "yes", "restricts": "no"}],
+  {"id": "both-without-page", "text": "BEFORE and AFTER together are accepted when PAGE is not specified", "observable": "yes", "restricts": "no"},
+  {"id": "write-advancing-page-before-phrase", "text": "a WRITE with ADVANCING PAGE in the BEFORE phrase alone, and one in the AFTER phrase alone, are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "both-w-o-page-accepted", "text": "both w/o PAGE accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-GR-14_9_47_3-22", "test-digest": "cffc9315c82c83dd", "shows": ["write-advancing-page-before-phrase"], "how": "read", "reader": "opus"},
   {"test": "pb712-write-before-after-page", "test-digest": "b7228df0365ea92b", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "write-before-after-refusal-control", "test-digest": "e3242a4121ab9dfa", "shows": ["both-without-page"], "how": "read", "reader": "opus"},
+  {"test": "write-before-after-refusal-control", "test-digest": "e3242a4121ab9dfa", "shows": ["both-without-page", "both-w-o-page-accepted"], "how": "read", "reader": "opus"},
   {"test": "write_before_after_line_counter", "test-digest": "f8cc8585fe1d228c", "shows": ["one-of-them"], "how": "read", "reader": "opus"},
   {"test": "write_before_and_after", "test-digest": "e0d7aa3a96947a68", "shows": ["both-without-page"], "how": "read", "reader": "opus"}]}

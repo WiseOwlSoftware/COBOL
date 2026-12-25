@@ -1,6 +1,9 @@
 {"rule-digest": "ec0038e26ad96583",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "alphanumeric-function-accepted", "text": "an alphanumeric function is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric-function-identifier-from-accept", "text": "an alphanumeric function-identifier in FROM is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-A_2_6_2-7", "test-digest": "02724447aabbc0b4", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-A_2_6_2-7-legal", "test-digest": "81c48dcd3a19c98b", "shows": ["alphanumeric-function-accepted", "alphanumeric-function-identifier-from-accept"], "how": "read", "reader": "opus"},
   {"test": "comm-send-from-national-function", "test-digest": "8258fa8e7433507b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

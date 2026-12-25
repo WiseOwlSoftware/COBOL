@@ -8,8 +8,10 @@
   {"id": "universal-returning", "text": "c) with a universal object reference the returning item of the method shall not be ANY LENGTH: EC-OO-UNIVERSAL", "observable": "yes", "restricts": "no"},
   {"id": "universal-formal", "text": "c) with a universal object reference a formal parameter of the method shall not be ANY LENGTH: EC-OO-UNIVERSAL", "observable": "yes", "restricts": "no"},
   {"id": "universal-conformance", "text": "c) with a universal object reference a violation of the rules of conformance sets EC-OO-UNIVERSAL", "observable": "yes", "restricts": "no"},
-  {"id": "universal-checking", "text": "c) the condition exists only if checking for it is enabled in both the invoked method and the activating runtime element", "observable": "yes", "restricts": "no"}],
+  {"id": "universal-checking", "text": "c) the condition exists only if checking for it is enabled in both the invoked method and the activating runtime element", "observable": "yes", "restricts": "no"},
+  {"id": "tells-this-mutant-checking-invoking", "text": "the case that tells this mutant: the checking of the invoking element alone decides", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "invoke_universal_checking_off_in_the_method", "test-digest": "1a91c78a88428138", "shows": ["tells-this-mutant-checking-invoking"], "how": "read", "reader": "opus"},
   {"test": "pb1123_returning_item_identification_once", "test-digest": "19a639c8b6ac3ae8", "shows": ["identify", "transfer"], "how": "read", "reader": "opus"},
   {"test": "pb2985_active_class_formal_universal_invocation", "test-digest": "2a1564efe0b00fb9", "shows": ["not-found", "universal-conformance", "universal-checking"], "how": "read", "reader": "opus"},
   {"test": "universal_reference_and_the_rules_of_conformance", "test-digest": "f7a686ad1b44d76f", "shows": ["transfer", "universal-returning", "universal-formal", "universal-conformance"], "how": "read", "reader": "opus"},

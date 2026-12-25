@@ -3,7 +3,9 @@
   {"id": "phrases", "text": "both formats, with several receivers, ROUNDED, ON SIZE ERROR, NOT ON SIZE ERROR and END-MULTIPLY", "observable": "yes", "restricts": "no"},
   {"id": "literals", "text": "literals as operands", "observable": "yes", "restricts": "no"},
   {"id": "identifiers", "text": "identifiers as operands", "observable": "yes", "restricts": "no"},
-  {"id": "without-on", "text": "the optional word ON left out of both SIZE ERROR phrases", "observable": "yes", "restricts": "no"}],
+  {"id": "without-on", "text": "the optional word ON left out of both SIZE ERROR phrases", "observable": "yes", "restricts": "no"},
+  {"id": "size-error-not-size-error", "text": "SIZE ERROR and NOT SIZE ERROR without ON in format 2", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_25_3-3", "test-digest": "1b2d757aa5579b96", "shows": ["identifiers"], "how": "read", "reader": "opus"},
-  {"test": "optional_on_size_error", "test-digest": "f7b22ac903614c3b", "shows": ["without-on"], "how": "read", "reader": "opus"}]}
+  {"test": "optional_on_size_error", "test-digest": "f7b22ac903614c3b", "shows": ["without-on"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_multiply_operands_and_forms_85", "test-digest": "72286416751fa9c9", "shows": ["size-error-not-size-error"], "how": "read", "reader": "opus"}]}

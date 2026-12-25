@@ -3,8 +3,10 @@
   {"id": "insert", "text": "comma, B, 0 and / are inserted in their positions and counted", "observable": "yes", "restricts": "no"},
   {"id": "last", "text": "a last comma: the PICTURE clause is the last clause, followed at once by the separator period", "observable": "yes", "restricts": "yes"},
   {"id": "last-period", "text": "a last comma stands immediately before the separator period: the combination ',.'", "observable": "yes", "restricts": "no"},
-  {"id": "last-comma-mode", "text": "with DECIMAL-POINT IS COMMA the last symbol gives two consecutive periods", "observable": "yes", "restricts": "no"}],
+  {"id": "last-comma-mode", "text": "with DECIMAL-POINT IS COMMA the last symbol gives two consecutive periods", "observable": "yes", "restricts": "no"},
+  {"id": "outside-qualifier-comma-not-last", "text": "outside the qualifier: a comma that is not the last symbol, with a later clause, is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_5_9_5-4", "test-digest": "59611231e35009f4", "shows": ["insert", "last-period"], "how": "read", "reader": "opus"},
+  {"test": "pb5867_picture_separator_85", "test-digest": "9b841326aaebc117", "shows": ["outside-qualifier-comma-not-last"], "how": "read", "reader": "opus"},
   {"test": "pb8166_comma_mode_trailing_periods", "test-digest": "6011e9d66d92b731", "shows": ["last-comma-mode"], "how": "read", "reader": "opus"},
   {"test": "suite85-comma-last-in-picture-and-a-later-clause", "test-digest": "1d6f2ce085b74e9e", "shows": ["last"], "how": "read", "reader": "opus"}]}

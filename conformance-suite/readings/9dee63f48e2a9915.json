@@ -1,8 +1,9 @@
 {"rule-digest": "9dee63f48e2a9915",
  "parts": [
   {"id": "level-1", "text": "the clause in a level 1 entry of the communication section", "observable": "yes", "restricts": "yes"},
-  {"id": "below-level-1", "text": "the clause below level 1 in the communication section is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "below-level-1", "text": "the clause below level 1 in the communication section is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "redefines-level-1-entry-outside", "text": "REDEFINES in a level 1 entry outside the communication section is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-13_16_42_2-4-legal", "test-digest": "f2b26f0fd94e572f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_42_2-4-legal", "test-digest": "f2b26f0fd94e572f", "shows": ["redefines-level-1-entry-outside"], "how": "read", "reader": "opus"},
   {"test": "g2-fmt-cd-record-data-clauses", "test-digest": "774d2bfa2e82af1f", "shows": ["below-level-1"], "how": "read", "reader": "opus"},
   {"test": "g2-redefines-cd-level-01", "test-digest": "37a1582b7c43cde6", "shows": ["level-1"], "how": "read", "reader": "opus"}]}

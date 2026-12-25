@@ -1,8 +1,13 @@
 {"rule-digest": "702646014e4806a2",
  "parts": [
   {"id": "corresponds", "text": "groups whose dynamic-capacity tables have corresponding tables are compatible", "observable": "yes", "restricts": "no"},
-  {"id": "alone", "text": "a dynamic-capacity table without a corresponding table makes them incompatible", "observable": "yes", "restricts": "yes"}],
+  {"id": "alone", "text": "a dynamic-capacity table without a corresponding table makes them incompatible", "observable": "yes", "restricts": "yes"},
+  {"id": "table-sending-group-has-corresponding", "text": "the table of the sending group has no corresponding table in the receiving one", "observable": "yes", "restricts": "yes"},
+  {"id": "first-table-corresponds-second-does", "text": "the first table corresponds, the second does not", "observable": "yes", "restricts": "yes"},
+  {"id": "dynamic-capacity-table-sending-group", "text": "a dynamic-capacity table of the sending group alone, without one in the other, is refused (only also-counted shows it)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb204_vlg_boundary", "test-digest": "c2e2a56d0f5cc85b", "shows": ["corresponds"], "how": "read", "reader": "opus"},
+  {"test": "pb2689-dynamic-table-inside-shorter-group", "test-digest": "badca95361455289", "shows": ["table-sending-group-has-corresponding", "dynamic-capacity-table-sending-group"], "how": "read", "reader": "opus"},
   {"test": "pb965-fixed-table-off-position", "test-digest": "fa22a4e4d4a1490d", "shows": ["alone"], "how": "read", "reader": "opus"},
-  {"test": "pb965-fixed-table-off-position-control", "test-digest": "3db94c0bf3c40002", "shows": ["corresponds"], "how": "read", "reader": "opus"}]}
+  {"test": "pb965-fixed-table-off-position-control", "test-digest": "3db94c0bf3c40002", "shows": ["corresponds"], "how": "read", "reader": "opus"},
+  {"test": "second-dynamic-table-without-correspondence", "test-digest": "04bfcf631b45cb2c", "shows": ["first-table-corresponds-second-does"], "how": "read", "reader": "opus"}]}

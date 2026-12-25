@@ -1,13 +1,14 @@
 {"rule-digest": "840a2a1468de826d",
  "parts": [
   {"id": "exists", "text": "OVERRIDE of a method that no superclass has is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "final", "text": "OVERRIDE of a FINAL method is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "final", "text": "OVERRIDE of a FINAL method is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "override-method-only-indirect-superclass", "text": "OVERRIDE of a method that only an indirect superclass has is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2mid01-override-same-name-superclass", "test-digest": "73d4a5409feb5d7d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2mid03-override-final-method", "test-digest": "7503217b88ee7b09", "shows": ["final"], "how": "read", "reader": "opus"},
   {"test": "g2mid03-override-final-method-control", "test-digest": "816a28cd0ecf3ce0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7811_covariant_override_universal_2002", "test-digest": "f02531ad5ff047e3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7813-final-method-of-same-signature", "test-digest": "12d52e9d24fe9d59", "shows": ["final"], "how": "read", "reader": "opus"},
-  {"test": "pb7813-final-method-of-same-signature-control", "test-digest": "9e5a0f47e8510825", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7813-final-method-of-same-signature-control", "test-digest": "9e5a0f47e8510825", "shows": ["override-method-only-indirect-superclass"], "how": "read", "reader": "opus"},
   {"test": "suite14-override-of-interface-method", "test-digest": "8ef63f476182752d", "shows": ["exists"], "how": "read", "reader": "opus"},
   {"test": "suite14_implemented_method_without_override", "test-digest": "9cb57b9ba614a53b", "shows": [], "how": "read", "reader": "opus"}]}

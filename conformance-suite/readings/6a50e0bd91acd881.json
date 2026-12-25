@@ -10,10 +10,12 @@
   {"id": "page-no-linage", "text": "PAGE without LINAGE advances before or after the line, by the phrase", "observable": "yes", "restricts": "no"},
   {"id": "page-physical", "text": "PAGE without LINAGE goes to the next physical page", "observable": "implementor", "restricts": "no", "clause": "§2014:14.9.47.3 GR22h", "quote": "If physical page has no meaning in conjunction with a specific device, advancing will be provided as if the user had specified BEFORE or AFTER (depending on the phrase used) ADVANCING 1 LINE"},
   {"id": "mnemonic", "text": "the advance for a mnemonic-name is defined by the implementor", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.51.4", "quote": "advanced according to the rules specified by the implementor for that hardware device"},
-  {"id": "negative", "text": "the results of a negative count are not defined", "observable": "no", "restricts": "no", "clause": "§2023:14.9.51.4", "quote": "If the value of the data item referenced by identifier-2 is negative, the results are undefined"}],
+  {"id": "negative", "text": "the results of a negative count are not defined", "observable": "no", "restricts": "no", "clause": "§2023:14.9.51.4", "quote": "If the value of the data item referenced by identifier-2 is negative, the results are undefined"},
+  {"id": "page-linage-clause-has-lines", "text": "PAGE with a LINAGE clause that has LINES AT TOP: the line stands below the top margin of the next logical page", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_47_3-21", "test-digest": "0a5e1bf646ec5079", "shows": ["default", "count", "zero", "page-linage"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_47_3-22", "test-digest": "cffc9315c82c83dd", "shows": ["page-linage", "page-side", "page-no-linage"], "how": "read", "reader": "opus"},
+  {"test": "linage-margins-are-read-again-for-the-next-page", "test-digest": "6657ca3b1bd1b6b2", "shows": ["page-linage-clause-has-lines"], "how": "read", "reader": "opus"},
   {"test": "pb1023_write_advancing_count", "test-digest": "6887e970e06212d1", "shows": ["count", "zero"], "how": "read", "reader": "opus"},
   {"test": "pb1027_plain_write_is_after_advancing_85", "test-digest": "9f45c4825d779693", "shows": ["default", "default-after"], "how": "read", "reader": "opus"},
   {"test": "pb7031_write_advancing_forms_85", "test-digest": "3ed9897f7d5488c8", "shows": ["count", "zero", "page-linage"], "how": "read", "reader": "opus"},

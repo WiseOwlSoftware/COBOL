@@ -2,9 +2,11 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
   {"id": "numeric", "text": "identifier-3 of category numeric is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "numeric-edited", "text": "identifier-3 of category numeric-edited is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "numeric-edited", "text": "identifier-3 of category numeric-edited is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric-second-giving-item-refused", "text": "an alphanumeric second GIVING item is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-14_9_26_3-2", "test-digest": "36e00b8f92c36187", "shows": ["numeric", "numeric-edited"], "how": "read", "reader": "opus"},
   {"test": "g2mul01_cd_giving", "test-digest": "6ce53cf88a77fce7", "shows": ["numeric", "numeric-edited"], "how": "read", "reader": "opus"},
+  {"test": "multiply-giving-a-second-item-alphanumeric", "test-digest": "7bf4becdfc84e48d", "shows": ["alphanumeric-second-giving-item-refused"], "how": "read", "reader": "opus"},
   {"test": "multiply-giving-alphanumeric", "test-digest": "144bf371fa4116da", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "multiply-giving-alphanumeric-control", "test-digest": "ece866195cd8cfec", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,7 @@
 {"rule-digest": "009c1265b41e9177",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "unqualified-non-unique-name-accepted", "text": "unqualified non-unique name accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "redefines-qualified-data-name", "test-digest": "c5ebe69ab3c4e198", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "redefines-qualified-data-name", "test-digest": "c5ebe69ab3c4e198", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "redefines_unqualified_data_name", "test-digest": "aedae3b371482515", "shows": ["unqualified-non-unique-name-accepted"], "how": "read", "reader": "opus"}]}

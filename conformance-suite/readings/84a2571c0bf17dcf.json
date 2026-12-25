@@ -1,7 +1,9 @@
 {"rule-digest": "84a2571c0bf17dcf",
  "parts": [
   {"id": "in-place", "text": "a record is updated in place", "observable": "yes", "restricts": "no"},
-  {"id": "same-size", "text": "the replacing record has the size of the replaced one", "observable": "yes", "restricts": "no"}],
+  {"id": "same-size", "text": "the replacing record has the size of the replaced one", "observable": "yes", "restricts": "no"},
+  {"id": "replacing-record-shorter-refused-as", "text": "a replacing record that is shorter is refused as well as a longer one", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_33_3-16", "test-digest": "e783230996802470", "shows": ["same-size"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-9_1_7_1-p2", "test-digest": "5acda4238b06be92", "shows": ["in-place"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-9_1_7_1-p2", "test-digest": "5acda4238b06be92", "shows": ["in-place"], "how": "read", "reader": "opus"},
+  {"test": "sequential_rewrite_other_size_44", "test-digest": "5c834775c30ee6df", "shows": ["replacing-record-shorter-refused-as"], "how": "read", "reader": "opus"}]}

@@ -8,7 +8,8 @@
   {"id": "format-4", "text": "the rule in format 4", "observable": "yes", "restricts": "yes"},
   {"id": "format-5", "text": "the rule in format 5", "observable": "yes", "restricts": "yes"},
   {"id": "group-literals", "text": "an alphanumeric literal for a national group item is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "false-literal", "text": "an alphanumeric literal in the FALSE phrase of a national item is refused, the other literals being national", "observable": "yes", "restricts": "yes"}],
+  {"id": "false-literal", "text": "an alphanumeric literal in the FALSE phrase of a national item is refused, the other literals being national", "observable": "yes", "restricts": "yes"},
+  {"id": "exact", "text": "exact", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_61_2-5", "test-digest": "10fce4988fa75a0a", "shows": ["literals"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_61_2-5-legal", "test-digest": "08b28b32391bc4ad", "shows": [], "how": "read", "reader": "opus"},
@@ -17,7 +18,7 @@
   {"test": "pb575-cond-name-national-group-alnum-value", "test-digest": "3d9adc104370d535", "shows": ["format-3", "group-literals"], "how": "read", "reader": "opus"},
   {"test": "report_group_clauses_without_optional_parts", "test-digest": "a851e80d7063b546", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-value-national-oversize", "test-digest": "60cef115cd4d2e49", "shows": ["elementary"], "how": "read", "reader": "opus"},
-  {"test": "suite14_value_national_exact_size", "test-digest": "3302630a4b4bccba", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_value_national_exact_size", "test-digest": "3302630a4b4bccba", "shows": ["exact"], "how": "read", "reader": "opus"},
   {"test": "value-alphanumeric-for-national-edited-flagged", "test-digest": "25755aade0096a24", "shows": ["literals"], "how": "read", "reader": "opus"},
   {"test": "value-alphanumeric-literal-national-condition", "test-digest": "e77f155665854808", "shows": ["format-3"], "how": "read", "reader": "opus"},
   {"test": "value-alphanumeric-literal-national-content-entry", "test-digest": "2344edbc8ca13ad7", "shows": ["format-5"], "how": "read", "reader": "opus"},

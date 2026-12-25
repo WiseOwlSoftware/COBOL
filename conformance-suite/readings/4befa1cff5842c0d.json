@@ -1,5 +1,10 @@
 {"rule-digest": "4befa1cff5842c0d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "file-format-clause-may-be", "text": "a file with a FORMAT clause may be opened INPUT and OUTPUT", "observable": "yes", "restricts": "no"},
+  {"id": "input-output-extend-format-accepted", "text": "INPUT, OUTPUT and EXTEND with FORMAT are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "i-o-without-format-accepted", "text": "I-O without FORMAT is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "open-i-o-format-file", "test-digest": "e6ac816f0a73fe9e", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-14_8_26_2-7", "test-digest": "dbf064210d963e59", "shows": ["i-o-without-format-accepted"], "how": "read", "reader": "opus"},
+  {"test": "open-i-o-format-file", "test-digest": "e6ac816f0a73fe9e", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "open-i-o-format-file-control", "test-digest": "f44ef6cfad8ec164", "shows": ["file-format-clause-may-be", "input-output-extend-format-accepted"], "how": "read", "reader": "opus"}]}

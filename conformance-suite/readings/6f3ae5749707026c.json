@@ -2,11 +2,15 @@
  "parts": [
   {"id": "rule", "text": "neither FIRST nor LAST is refused", "observable": "yes", "restricts": "yes"},
   {"id": "first", "text": "FIRST is taken", "observable": "yes", "restricts": "no"},
-  {"id": "last", "text": "LAST is taken", "observable": "yes", "restricts": "no"}],
+  {"id": "last", "text": "LAST is taken", "observable": "yes", "restricts": "no"},
+  {"id": "start-indexed-file-without-first", "text": "START of an indexed file without FIRST or LAST is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "relative-indexed-file-takes-start", "text": "a relative or indexed file takes START without FIRST or LAST", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_37_2-2", "test-digest": "6bcd72d0fde9d288", "shows": ["first"], "how": "read", "reader": "opus"},
+  {"test": "pb325-start-random-access-control", "test-digest": "481e767f86b76171", "shows": ["relative-indexed-file-takes-start"], "how": "read", "reader": "opus"},
   {"test": "pb352-start-sequential-key-phrase", "test-digest": "330f3caea8c8e548", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb352-start-sequential-no-phrase", "test-digest": "04e900ffffd2f1f0", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb352-start-sequential-no-phrase-control", "test-digest": "0bf256e496744599", "shows": ["first"], "how": "read", "reader": "opus"},
   {"test": "pb352_start_sequential_first_last", "test-digest": "e9ca428ff9071b2e", "shows": ["first", "last"], "how": "read", "reader": "opus"},
-  {"test": "pb352_start_sequential_first_last_line", "test-digest": "72c6403dfd31ff61", "shows": ["first", "last"], "how": "read", "reader": "opus"}]}
+  {"test": "pb352_start_sequential_first_last_line", "test-digest": "72c6403dfd31ff61", "shows": ["first", "last"], "how": "read", "reader": "opus"},
+  {"test": "start_without_key_takes_the_prime_key", "test-digest": "1f7e253da2b93481", "shows": ["start-indexed-file-without-first"], "how": "read", "reader": "opus"}]}

@@ -6,7 +6,9 @@
   {"id": "end-marker", "text": "so may the end program marker", "observable": "yes", "restricts": "no"},
   {"id": "elsewhere", "text": "a reference in another place, a MOVE statement, is refused", "observable": "yes", "restricts": "yes"},
   {"id": "unique-direct", "text": "two programs directly contained within the same outermost program have the same name: refused", "observable": "yes", "restricts": "yes"},
-  {"id": "unique-indirect", "text": "a program indirectly contained within the outermost program has the name of another one: refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "unique-indirect", "text": "a program indirectly contained within the outermost program has the name of another one: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "two-programs-contained-two-different", "text": "two programs contained in two different outermost programs have the same name: accepted, and each outermost program reaches its own", "observable": "yes", "restricts": "no"},
+  {"id": "programs-contained-different-outermost-progr", "text": "programs contained in different outermost programs may have the same name", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-8_4_5_2-p1", "test-digest": "c40796e7b2d2d265", "shows": ["unique-direct"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_5_2-p1-control", "test-digest": "ee5a17200bd8e27a", "shows": ["end-marker"], "how": "read", "reader": "opus"},
@@ -16,6 +18,7 @@
   {"test": "SR-8_4_6_3-1", "test-digest": "0fc30fdd50fde6e9", "shows": ["call", "end-marker"], "how": "read", "reader": "opus"},
   {"test": "SR-8_4_6_3-p1", "test-digest": "562c3ac48dae0cdb", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
   {"test": "SR-8_4_6_3-p1-control", "test-digest": "c3bb4a78216991ae", "shows": ["end-marker"], "how": "read", "reader": "opus"},
+  {"test": "g2-cancel-program-name-scope", "test-digest": "b9c5082c957bfdb1", "shows": ["two-programs-contained-two-different", "programs-contained-different-outermost-progr"], "how": "read", "reader": "opus"},
   {"test": "l1c23_program_address_outermost", "test-digest": "3f93953851164322", "shows": ["call", "address", "end-marker"], "how": "read", "reader": "opus"},
   {"test": "pb154_cancel_cascade", "test-digest": "4e65d268557fca71", "shows": ["call", "cancel", "end-marker"], "how": "read", "reader": "opus"},
   {"test": "pb154_cancel_scope", "test-digest": "177168123e4d25f5", "shows": ["call", "cancel", "end-marker"], "how": "read", "reader": "opus"},

@@ -1,5 +1,7 @@
 {"rule-digest": "f908be1b729ef01d",
  "parts": [
-  {"id": "rule", "text": "letters, ideographs, syllabic characters, digits, modifiers and combining marks may form user-defined words", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "letters, ideographs, syllabic characters, digits, modifiers and combining marks may form user-defined words", "observable": "yes", "restricts": "no"},
+  {"id": "character-outside-repertoire-refused-word", "text": "a character outside the repertoire is refused in a word", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-C-p1", "test-digest": "0b1b183f01a15611", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-SR-C-p1", "test-digest": "0b1b183f01a15611", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1402-not-an-annex-b-character", "test-digest": "2349ac2417761995", "shows": ["character-outside-repertoire-refused-word"], "how": "read", "reader": "opus"}]}

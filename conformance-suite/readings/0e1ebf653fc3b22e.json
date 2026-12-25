@@ -9,7 +9,8 @@
   {"id": "digit-hyphen", "text": "a digit and an inner hyphen may stand in the suffix", "observable": "yes", "restricts": "no"},
   {"id": "by-raise", "text": "raised by a RAISE statement", "observable": "yes", "restricts": "no"},
   {"id": "by-goback", "text": "raised by a GOBACK statement with the RAISING phrase", "observable": "yes", "restricts": "no"},
-  {"id": "by-exit", "text": "raised by an EXIT statement with the RAISING phrase", "observable": "yes", "restricts": "no"}],
+  {"id": "by-exit", "text": "raised by an EXIT statement with the RAISING phrase", "observable": "yes", "restricts": "no"},
+  {"id": "user-defined-name-does-not", "text": "a user-defined name that does not start with EC-USER- is refused; no part shows the refusal", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_5_12_1-p7-legal", "test-digest": "1217530d761486d8", "shows": ["prefix", "define", "nonfatal", "by-raise"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_5_12_1-p7-legal-2", "test-digest": "1f6d096d9b85d9cf", "shows": ["prefix", "turn"], "how": "read", "reader": "opus"},
@@ -18,5 +19,5 @@
   {"test": "suite14-user-exception-name-extended-letter", "test-digest": "f2752a6d530bf0f5", "shows": ["chars"], "how": "read", "reader": "opus"},
   {"test": "suite14-user-exception-name-trailing-hyphen", "test-digest": "bdac742f92be6b15", "shows": ["last"], "how": "read", "reader": "opus"},
   {"test": "suite14-user-exception-name-trailing-underscore", "test-digest": "add24cb3ab38ea36", "shows": ["last"], "how": "read", "reader": "opus"},
-  {"test": "suite14-user-exception-name-without-user", "test-digest": "2d5f657a42362f63", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14-user-exception-name-without-user", "test-digest": "2d5f657a42362f63", "shows": ["user-defined-name-does-not"], "how": "read", "reader": "opus"},
   {"test": "suite14_user_exception_name_with_underscore", "test-digest": "2177b4fef715a720", "shows": ["prefix", "define", "nonfatal", "by-raise"], "how": "read", "reader": "opus"}]}

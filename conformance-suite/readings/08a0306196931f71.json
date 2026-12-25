@@ -3,7 +3,10 @@
   {"id": "one-entry", "text": "Within a single program, the INITIAL clause may be specified in only one CD entry", "observable": "yes", "restricts": "yes"},
   {"id": "using", "text": "The INITIAL clause shall not be used in a program that specifies the USING phrase of the procedure division header", "observable": "yes", "restricts": "yes"},
   {"id": "other-program", "text": "another program of the compilation group may have an INITIAL clause of its own", "observable": "yes", "restricts": "no"},
-  {"id": "io", "text": "the INITIAL clause in one input-output CD entry", "observable": "yes", "restricts": "no"}],
+  {"id": "io", "text": "the INITIAL clause in one input-output CD entry", "observable": "yes", "restricts": "no"},
+  {"id": "program-using-input-cd-entry", "text": "a program with USING and an input CD entry without INITIAL is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "program-using-input-output-cd", "text": "a program with USING and an input-output CD entry without INITIAL is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "program-using-cd-without-initial", "text": "a program with USING and a CD without INITIAL is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-A_1_2_2-2", "test-digest": "de490b38a369bc91", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-A_1_2_2-2-2", "test-digest": "4fe3921d0e810196", "shows": ["using"], "how": "read", "reader": "opus"},
@@ -13,6 +16,6 @@
   {"test": "cd-initial-io-with-using", "test-digest": "2016c1c46ebcde57", "shows": ["using"], "how": "read", "reader": "opus"},
   {"test": "cd-initial-twice-refusal-control", "test-digest": "047170cebf7d32c8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "cd-initial-two-inputs-refusal-control", "test-digest": "ab383ec1fe492959", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "cd-initial-using-io-refusal-control", "test-digest": "4a982bf443f8349e", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "cd-initial-using-refusal-control", "test-digest": "323cfb9cf1e9cc6d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "cd-initial-using-io-refusal-control", "test-digest": "4a982bf443f8349e", "shows": ["program-using-input-output-cd"], "how": "read", "reader": "opus"},
+  {"test": "cd-initial-using-refusal-control", "test-digest": "323cfb9cf1e9cc6d", "shows": ["program-using-input-cd-entry", "program-using-cd-without-initial"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7196_cd_io_optional_phrases", "test-digest": "e0d4591599aacc81", "shows": ["io"], "how": "read", "reader": "opus"}]}

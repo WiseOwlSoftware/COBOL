@@ -1,7 +1,9 @@
 {"rule-digest": "537c924302a986cb",
  "parts": [
   {"id": "same", "text": "the PADDING CHARACTER clauses of the run unit agree", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable"},
-  {"id": "external", "text": "data-name-1 must be an external item", "observable": "yes", "restricts": "yes"}],
+  {"id": "external", "text": "data-name-1 must be an external item", "observable": "yes", "restricts": "yes"},
+  {"id": "file-connector-not-external-data", "text": "a file connector that is not external: data-name-1 of the PADDING CHARACTER clause need not be external", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-VII_2_7_4-3", "test-digest": "0c3944d3ed63495f", "shows": ["file-connector-not-external-data"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VII_2_7_4-6", "test-digest": "ef0477dbde8c1d55", "shows": ["external"], "how": "read", "reader": "sonnet"},
   {"test": "pb7031_external_file_same_clauses_85", "test-digest": "6b1a1a610a15f9e2", "shows": ["same"], "how": "read", "reader": "opus"}]}

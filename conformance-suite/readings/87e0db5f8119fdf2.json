@@ -2,7 +2,9 @@
  "parts": [
   {"id": "one-area", "text": "a strongly-typed identifier-1 and two record areas under the SD are refused", "observable": "yes", "restricts": "yes"},
   {"id": "strongly-typed", "text": "a record area that is no strongly-typed group is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "same-type", "text": "a record area that is a strongly-typed group of another type is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "same-type", "text": "a record area that is a strongly-typed group of another type is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "into-identifier-1-not-strongly", "text": "INTO an identifier-1 that is not strongly typed with two record areas is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "matching-single-strongly-typed-record", "text": "the matching single strongly-typed record area is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_32_2-4", "test-digest": "cd34d43348d0e398", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb337-return-into-strong-record-areas", "test-digest": "67426742b1fdd2aa", "shows": ["one-area"], "how": "read", "reader": "opus"},
@@ -11,4 +13,5 @@
   {"test": "return-into-strong-group-from-other-record-control", "test-digest": "9852dd343162a8bb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "return-into-strong-group-of-another-type", "test-digest": "2248d01d31c5aff9", "shows": ["same-type"], "how": "read", "reader": "opus"},
   {"test": "return-into-strong-group-of-another-type-control", "test-digest": "7c7fa20e56126eec", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "return_into_strongly_typed_group", "test-digest": "763706ef674afcc6", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "return_into_admitted_receivers", "test-digest": "2a31436b3f5794b7", "shows": ["into-identifier-1-not-strongly"], "how": "read", "reader": "opus"},
+  {"test": "return_into_strongly_typed_group", "test-digest": "763706ef674afcc6", "shows": ["matching-single-strongly-typed-record"], "how": "read", "reader": "opus"}]}

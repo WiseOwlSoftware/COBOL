@@ -1,7 +1,8 @@
 {"rule-digest": "d76908b8e3b96c91",
  "parts": [
-  {"id": "rule", "text": "the JUSTIFIED clause must not be specified for an index data item", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the JUSTIFIED clause must not be specified for an index data item", "observable": "yes", "restricts": "yes"},
+  {"id": "justified-accepted-at-item-index", "text": "JUSTIFIED accepted at an item that is no index data item", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "justified-on-an-index-item-85", "test-digest": "15dad948598e7ee0", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "justified-on-an-index-item-85-ok", "test-digest": "77a249cea8323ea6", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb518_clause_placement_legal", "test-digest": "961142361097bfed", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb518_clause_placement_legal", "test-digest": "961142361097bfed", "shows": ["justified-accepted-at-item-index"], "how": "read", "reader": "claude-opus-5-6"}]}

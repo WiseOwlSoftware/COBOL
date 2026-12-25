@@ -3,10 +3,14 @@
   {"id": "binary", "text": "a USAGE clause specifying BINARY", "observable": "yes", "restricts": "yes"},
   {"id": "computational", "text": "a USAGE clause specifying COMPUTATIONAL", "observable": "yes", "restricts": "yes"},
   {"id": "packed-decimal", "text": "a USAGE clause specifying PACKED-DECIMAL", "observable": "yes", "restricts": "yes"},
-  {"id": "subordinate", "text": "the USAGE clause stands in the entry of a group: an elementary item subordinate to it with a picture that is not numeric is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "subordinate", "text": "the USAGE clause stands in the entry of a group: an elementary item subordinate to it with a picture that is not numeric is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric-edited-picture-refused", "text": "a numeric-edited picture refused", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-numeric-picture", "text": "accepted: a numeric picture", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_58_2-3", "test-digest": "1fa63b5e3adc7324", "shows": ["binary"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_60_2-3", "test-digest": "43897d60c45db066", "shows": ["binary"], "how": "read", "reader": "opus"},
   {"test": "pb3682-typedef-usage-binary-over-alphanumeric", "test-digest": "5751193ad5536b97", "shows": ["binary", "subordinate"], "how": "read", "reader": "opus"},
+  {"test": "usage-binary-numeric-edited-picture", "test-digest": "462f8f28946c5a5d", "shows": ["numeric-edited-picture-refused"], "how": "read", "reader": "opus"},
   {"test": "usage-computational-alphanumeric-picture", "test-digest": "e667f8ea1c3b37bc", "shows": ["computational"], "how": "read", "reader": "opus"},
-  {"test": "usage-packed-decimal-alphanumeric-picture", "test-digest": "e384561f72b12197", "shows": ["packed-decimal"], "how": "read", "reader": "opus"}]}
+  {"test": "usage-packed-decimal-alphanumeric-picture", "test-digest": "e384561f72b12197", "shows": ["packed-decimal"], "how": "read", "reader": "opus"},
+  {"test": "usage_binary_numeric_picture", "test-digest": "76b20eee5c63e6ae", "shows": ["accepted-numeric-picture"], "how": "read", "reader": "opus"}]}

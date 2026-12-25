@@ -1,8 +1,11 @@
 {"rule-digest": "8121722054706d05",
  "parts": [
   {"id": "nonfatal", "text": "a condition selected through EC-ALL or a level-2 name keeps its nonfatal category", "observable": "yes", "restricts": "no"},
-  {"id": "fatal", "text": "and a fatal one stays fatal", "observable": "yes", "restricts": "no"}],
+  {"id": "fatal", "text": "and a fatal one stays fatal", "observable": "yes", "restricts": "no"},
+  {"id": "condition-selected-through-level-1", "text": "a condition selected through the level-1 name EC-ALL keeps its category", "observable": "yes", "restricts": "no"},
+  {"id": "condition-selected-through-level-1-2", "text": "A condition selected through the level-1 name EC-ALL keeps its level-3 category (the division has no level-1 part)", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "category-of-level-1-name", "test-digest": "1397f3c84161d8af", "shows": ["condition-selected-through-level-1", "condition-selected-through-level-1-2"], "how": "read", "reader": "opus"},
   {"test": "category-of-level-2-name", "test-digest": "7c580b453b56e5a7", "shows": ["nonfatal", "fatal"], "how": "read", "reader": "sonnet"},
   {"test": "strong14_level_2_name_has_the_category_of_its_condition", "test-digest": "44a7758f9f75b24c", "shows": ["nonfatal", "fatal"], "how": "read", "reader": "opus"},
   {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["fatal"], "how": "read", "reader": "sonnet"}]}

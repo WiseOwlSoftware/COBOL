@@ -2,8 +2,10 @@
  "parts": [
   {"id": "name", "text": "the exception-name is an exception-name", "observable": "yes", "restricts": "no"},
   {"id": "category", "text": "its category, as the Cat column gives it", "observable": "yes", "restricts": "no"},
-  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"}],
+  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"},
+  {"id": "argument-given-condition-does-not", "text": "the argument is given: the condition does not exist", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-14_6_12_1_5-T14_55", "test-digest": "269746179e07b28c", "shows": ["condition"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-14_9_23_4-10", "test-digest": "3869eee19aff4347", "shows": ["argument-given-condition-does-not"], "how": "read", "reader": "opus"},
   {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "category"], "how": "read", "reader": "sonnet"},
   {"test": "table14-fatal-2014", "test-digest": "7df88988cfba35c8", "shows": ["name", "category"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -44,7 +44,8 @@
   {"id": "property-get", "text": "PROPERTY WITH NO GET", "observable": "yes", "restricts": "no"},
   {"id": "property-set", "text": "PROPERTY WITH NO SET", "observable": "yes", "restricts": "no"},
   {"id": "property-short", "text": "PROPERTY NO GET or SET without WITH, FINAL without IS", "observable": "yes", "restricts": "no"},
-  {"id": "obsolete", "text": "the validation format, format 4, is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"}],
+  {"id": "obsolete", "text": "the validation format, format 4, is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"},
+  {"id": "separate-written-without-character-data", "text": "SEPARATE written without CHARACTER in the data description format", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-13_16_1_1", "test-digest": "104e486a28984a5e", "shows": ["aligned"], "how": "read", "reader": "opus"},
   {"test": "2002-FMT-13_16_49_1", "test-digest": "4f62f3296bb3de21", "shows": ["select-when", "condition"], "how": "read", "reader": "opus"},
@@ -56,6 +57,7 @@
   {"test": "FMT-13_18_22_2", "test-digest": "36335ceee862e7e1", "shows": ["external-as"], "how": "read", "reader": "opus"},
   {"test": "FMT-13_18_2_2", "test-digest": "fa8d1a20f3f9211e", "shows": ["any-length"], "how": "read", "reader": "opus"},
   {"test": "FMT-13_18_42_2", "test-digest": "4b63bd615fcc5f7d", "shows": ["property-set"], "how": "read", "reader": "opus"},
+  {"test": "FMT-13_18_52_2", "test-digest": "97a9cdd5e8682dca", "shows": ["separate-written-without-character-data"], "how": "read", "reader": "opus"},
   {"test": "FMT-13_18_55_2", "test-digest": "5795aa53c8e46635", "shows": ["synchronized"], "how": "read", "reader": "opus"},
   {"test": "FMT-13_18_8_2", "test-digest": "3b07bf8be23b6ecc", "shows": ["blank", "blank-short"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_19_3-4", "test-digest": "14638e32081441d5", "shows": ["dynamic-length"], "how": "read", "reader": "opus"},

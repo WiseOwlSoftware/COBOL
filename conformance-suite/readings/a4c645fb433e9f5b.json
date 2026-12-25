@@ -1,7 +1,9 @@
 {"rule-digest": "a4c645fb433e9f5b",
  "parts": [
-  {"id": "equal", "text": "the returned value equals the equivalent arithmetic expression", "observable": "yes", "restricts": "no"}],
+  {"id": "equal", "text": "the returned value equals the equivalent arithmetic expression", "observable": "yes", "restricts": "no"},
+  {"id": "standard-binary-standard-decimal", "text": "standard-binary and standard-decimal", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "function_value_in_standard_binary", "test-digest": "fdedc3dc3c2410ac", "shows": ["standard-binary-standard-decimal"], "how": "read", "reader": "opus"},
   {"test": "pb125_factorial_standard_decimal", "test-digest": "ed386bb2bdad5a66", "shows": ["equal"], "how": "read", "reader": "sonnet"},
   {"test": "pb4622_float_item_function_value_standard_decimal", "test-digest": "da4570040595a680", "shows": ["equal"], "how": "read", "reader": "sonnet"},
   {"test": "pb62_standard_decimal_summing_family", "test-digest": "10a8b4ef4f1bbb79", "shows": ["equal"], "how": "read", "reader": "sonnet"},

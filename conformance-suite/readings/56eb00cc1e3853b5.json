@@ -7,8 +7,10 @@
   {"id": "s30", "text": "30 when no further information is available", "observable": "no", "restricts": "no", "clause": "§1985:VII.1.3.5", "quote": "A permanent error exists and no further information is available concerning the input-output operation"},
   {"id": "s34", "text": "34 for a write beyond the externally defined boundaries", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.1.3.5", "quote": "The implementor specifies the manner in which these boundaries are defined"},
   {"id": "s37", "text": "37 when the file cannot support the open mode", "observable": "no", "restricts": "no", "clause": "§1985:VII.1.3.5", "quote": "that file will not support the open mode specified in the OPEN statement"},
-  {"id": "s39", "text": "39 for a conflict of the fixed file attributes, of which the implementor chooses those validated", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.4.3.4 GR8", "quote": "The implementor defines which of the fixed file attributes are validated during the execution of the OPEN statement"}],
+  {"id": "s39", "text": "39 for a conflict of the fixed file attributes, of which the implementor chooses those validated", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.4.3.4 GR8", "quote": "The implementor defines which of the fixed file attributes are validated during the execution of the OPEN statement"},
+  {"id": "optional-file-not-present-gives", "text": "an optional file that is not present gives no 35 (05 in the input, I-O and extend modes)", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-VII_1_3_5-L2_1", "test-digest": "6b1df9ba68058fc1", "shows": ["optional-file-not-present-gives"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VII_1_3_5-L2_3", "test-digest": "97a284f47ae3a11a", "shows": ["s38"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VII_4_3_4-26-use-85", "test-digest": "59ba8df80d83a430", "shows": ["s35-extend"], "how": "read", "reader": "opus"},
   {"test": "e85-open-absent-file-i-o-extend", "test-digest": "e7356cfd16a87d19", "shows": ["s35-i-o"], "how": "read", "reader": "opus"},

@@ -1,5 +1,7 @@
 {"rule-digest": "7d627ca0c5fd0ffc",
  "parts": [
-  {"id": "rule", "text": "zero, one or more sentences, or entries after a paragraph header", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "zero, one or more sentences, or entries after a paragraph header", "observable": "yes", "restricts": "no"},
+  {"id": "paragraph-header-followed-more-than", "text": "a paragraph header followed by more than one entry", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-IV_7_4-p3", "test-digest": "f3ab76e9483a08c1", "shows": ["paragraph-header-followed-more-than"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IV_7_3_3-p1", "test-digest": "4e8d5eacf20657ac", "shows": ["rule"], "how": "read", "reader": "opus"}]}

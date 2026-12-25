@@ -2,7 +2,9 @@
  "parts": [
   {"id": "rule", "text": "the composite of operands is determined by using all of the operands: one that exceeds the limit is refused", "observable": "yes", "restricts": "yes"},
   {"id": "giving-operand", "text": "the GIVING operand is counted: a composite that exceeds the limit only through identifier-3 is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "not-native", "text": "when standard arithmetic is in effect the composite is not limited: such a statement is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "not-native", "text": "when standard arithmetic is in effect the composite is not limited: such a statement is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "composite-exactly-31-digits-accepted", "text": "a composite of exactly 31 digits is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "composite-exactly-at-limit-accepted", "text": "a composite exactly at the limit is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_26_3-4", "test-digest": "c70689143b04c09d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1c19-multiply-composite-giving-counted", "test-digest": "8b39f2ef78c6c9b0", "shows": ["rule", "giving-operand"], "how": "read", "reader": "opus"},
@@ -11,4 +13,4 @@
   {"test": "multiply-composite-of-32-digits", "test-digest": "9106204007c6d9c3", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "multiply-composite-with-the-giving-item", "test-digest": "6b9e674ab9c494e6", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "multiply-composite-with-the-giving-item-control", "test-digest": "5995c7bf382371de", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "multiply_composite_of_31_digits", "test-digest": "d26a179777b42198", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "multiply_composite_of_31_digits", "test-digest": "d26a179777b42198", "shows": ["composite-exactly-31-digits-accepted", "composite-exactly-at-limit-accepted"], "how": "read", "reader": "opus"}]}

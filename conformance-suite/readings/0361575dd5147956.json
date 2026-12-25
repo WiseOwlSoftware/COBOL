@@ -1,12 +1,16 @@
 {"rule-digest": "0361575dd5147956",
  "parts": [
   {"id": "id-1", "text": "identifier-1 is no variable-length group", "observable": "yes", "restricts": "yes"},
-  {"id": "id-2", "text": "identifier-2 is no variable-length group", "observable": "yes", "restricts": "yes"}],
+  {"id": "id-2", "text": "identifier-2 is no variable-length group", "observable": "yes", "restricts": "yes"},
+  {"id": "group-variable-length-group-accepted", "text": "a group that is no variable-length group is accepted as identifier-1 and identifier-2", "observable": "yes", "restricts": "no"},
+  {"id": "fixed-length-group-accepted-accept", "text": "a fixed-length group is accepted by ACCEPT, in both formats", "observable": "yes", "restricts": "no"},
+  {"id": "occurs-depending-on-group-not", "text": "an OCCURS DEPENDING ON group is not a variable-length group and is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-GR-14_9_1_3-4-zero", "test-digest": "1f3ace3943f35f5b", "shows": ["occurs-depending-on-group-not"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_1_3-6", "test-digest": "e5aa2645f58c7c25", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-accept-dynamic-table", "test-digest": "b4904b66ad822acd", "shows": ["id-1"], "how": "read", "reader": "opus"},
   {"test": "suite14-accept-table-element", "test-digest": "4b04cd1b91e2b654", "shows": ["id-1"], "how": "read", "reader": "opus"},
   {"test": "suite14-accept-table-element-from-date", "test-digest": "e389f2a018d23c10", "shows": ["id-2"], "how": "read", "reader": "opus"},
   {"test": "suite14-accept-type-copy", "test-digest": "6eceed89b674148d", "shows": ["id-1"], "how": "read", "reader": "opus"},
   {"test": "suite14-accept-type-copy-from-date", "test-digest": "c0b72e0ba0b76901", "shows": ["id-2"], "how": "read", "reader": "opus"},
-  {"test": "suite14_accept_variable_length_group_control", "test-digest": "fe596289a67d6fa2", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_accept_variable_length_group_control", "test-digest": "fe596289a67d6fa2", "shows": ["group-variable-length-group-accepted", "fixed-length-group-accepted-accept"], "how": "read", "reader": "opus"}]}

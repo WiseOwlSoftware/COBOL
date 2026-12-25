@@ -3,6 +3,8 @@
   {"id": "on-ignored", "text": "ON OVERFLOW is ignored without overflow", "observable": "yes", "restricts": "no"},
   {"id": "imperative-2", "text": "imperative-statement-2 runs, then the end of the STRING", "observable": "yes", "restricts": "no"},
   {"id": "exact-fit", "text": "data that exactly fill the receiver are no overflow", "observable": "yes", "restricts": "no"},
-  {"id": "on-alone", "text": "ON OVERFLOW as the only phrase is ignored without overflow, and control goes to the end of the STRING", "observable": "yes", "restricts": "no"}],
+  {"id": "on-alone", "text": "ON OVERFLOW as the only phrase is ignored without overflow, and control goes to the end of the STRING", "observable": "yes", "restricts": "no"},
+  {"id": "not-on-overflow-as-only", "text": "NOT ON OVERFLOW as the only phrase, without overflow: imperative-statement-2 runs, also with GO TO out of it", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_bf02_04", "test-digest": "ea2ef48aec4f7513", "shows": ["not-on-overflow-as-only"], "how": "read", "reader": "opus"},
   {"test": "phrase_order_overflow", "test-digest": "d95af924efbd495e", "shows": ["on-ignored", "imperative-2", "exact-fit", "on-alone"], "how": "read", "reader": "opus"}]}

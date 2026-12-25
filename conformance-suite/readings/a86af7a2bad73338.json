@@ -12,7 +12,8 @@
   {"id": "all-symbolic-digit-integer", "text": "ALL symbolic-character that represents a digit to an integer numeric item is permitted", "observable": "yes", "restricts": "no"},
   {"id": "all-digits-noninteger", "text": "ALL literal of digits to a numeric item that is not an integer is refused", "observable": "yes", "restricts": "yes"},
   {"id": "all-digits-edited", "text": "ALL literal of digits to a numeric-edited item is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "obsolete", "text": "the permitted move of an ALL literal of digits, or of an ALL symbolic-character of a digit, is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"}],
+  {"id": "obsolete", "text": "the permitted move of an ALL literal of digits, or of an ALL symbolic-character of a digit, is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"},
+  {"id": "space-receiver-not-numeric-accepted", "text": "SPACE to a receiver that is not numeric is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_25_3-5", "test-digest": "1b6710e08e196551", "shows": [], "how": "read", "reader": "opus"},
   {"test": "move-all-digits-to-a-noninteger-item", "test-digest": "2cf7b522cd0a959c", "shows": ["numeric", "all-literal", "all-digits-noninteger"], "how": "read", "reader": "opus"},
@@ -28,7 +29,7 @@
   {"test": "move-quote-to-numeric", "test-digest": "c3972b1c7554bbec", "shows": ["numeric", "quote"], "how": "read", "reader": "opus"},
   {"test": "move-quote-to-numeric-control", "test-digest": "0d8bfd4a8a0bfb5c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "move-space-to-numeric-2023", "test-digest": "a01a162b094972ad", "shows": ["numeric", "space"], "how": "read", "reader": "opus"},
-  {"test": "move-space-to-numeric-2023-control", "test-digest": "7ecf671af7f243f8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "move-space-to-numeric-2023-control", "test-digest": "7ecf671af7f243f8", "shows": ["space-receiver-not-numeric-accepted"], "how": "read", "reader": "opus"},
   {"test": "move-space-to-numeric-edited", "test-digest": "dfb06f1cfb5362dc", "shows": ["numeric-edited", "space"], "how": "read", "reader": "opus"},
   {"test": "move-space-to-numeric-edited-control", "test-digest": "22fd3c66c4482ce0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "move_all_digits_to_integer_item", "test-digest": "47587a0b0e9adf72", "shows": ["all-digits-integer", "all-symbolic-digit-integer"], "how": "read", "reader": "opus"},

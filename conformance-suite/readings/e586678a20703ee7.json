@@ -1,5 +1,7 @@
 {"rule-digest": "e586678a20703ee7",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-1-without-any-length", "text": "an identifier-1 without ANY LENGTH is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "validate-any-length-item", "test-digest": "17e2d9c66621cbc6", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "validate-any-length-item", "test-digest": "17e2d9c66621cbc6", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "validate-operand-refusal-control", "test-digest": "735741253b07814a", "shows": ["identifier-1-without-any-length"], "how": "read", "reader": "opus"}]}

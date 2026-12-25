@@ -1,12 +1,13 @@
 {"rule-digest": "07dd9c9483616ea2",
  "parts": [
   {"id": "initiate", "text": "INITIATE sets LINE-COUNTER to zero", "observable": "yes", "restricts": "no"},
-  {"id": "page", "text": "it is zero again at each page advance", "observable": "yes", "restricts": "no"}],
+  {"id": "page", "text": "it is zero again at each page advance", "observable": "yes", "restricts": "no"},
+  {"id": "at-2002-second-initiate-sets", "text": "at 2002, a second INITIATE sets LINE-COUNTER to zero, in a report without the PAGE clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-8_4_3_15_4-3", "test-digest": "b3f8d5c444d1ed2d", "shows": ["initiate"], "how": "read", "reader": "opus"},
   {"test": "g85_bf36_06", "test-digest": "79526d49e972d999", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_f29_06", "test-digest": "831fcfb2791b373d", "shows": ["initiate", "page"], "how": "read", "reader": "opus"},
   {"test": "g85_f29_07", "test-digest": "69278c8390dd2de4", "shows": ["initiate", "page"], "how": "read", "reader": "opus"},
-  {"test": "g85_f29_08", "test-digest": "77cd30d91c577d28", "shows": ["initiate"], "how": "read", "reader": "opus"},
+  {"test": "g85_f29_08", "test-digest": "77cd30d91c577d28", "shows": ["initiate", "at-2002-second-initiate-sets"], "how": "read", "reader": "opus"},
   {"test": "pb5789_page_heading_nonprintable_85", "test-digest": "5b2d67071d9f66dd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5853_unpaged_report_heading_line_zero_85", "test-digest": "034a967aca5d1b7b", "shows": [], "how": "read", "reader": "opus"}]}

@@ -2,9 +2,10 @@
  "parts": [
   {"id": "rule", "text": "the first body group is on FIRST DETAIL", "observable": "yes", "restricts": "no"},
   {"id": "absolute-above", "text": "a body group with an absolute line before FIRST DETAIL is not allowed", "observable": "yes", "restricts": "yes"},
-  {"id": "absolute-above-footing", "text": "a body group of another type, a control footing, with an absolute line before FIRST DETAIL is not allowed", "observable": "yes", "restricts": "yes"}],
+  {"id": "absolute-above-footing", "text": "a body group of another type, a control footing, with an absolute line before FIRST DETAIL is not allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "body-group-whose-absolute-line", "text": "a body group whose absolute line is FIRST DETAIL is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XIII_3_10_8-1", "test-digest": "0b3f7f0b7fcb911e", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "r85-control-footing-above-the-first-detail", "test-digest": "fb3ca5984af5935d", "shows": ["absolute-above", "absolute-above-footing"], "how": "read", "reader": "opus"},
   {"test": "r85-control-heading-above-the-first-detail", "test-digest": "a6b79e88adcbbe0e", "shows": ["absolute-above"], "how": "read", "reader": "opus"},
-  {"test": "r85-control-heading-above-the-first-detail-control", "test-digest": "dbd2c018d609e416", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "r85-control-heading-above-the-first-detail-control", "test-digest": "dbd2c018d609e416", "shows": ["body-group-whose-absolute-line"], "how": "read", "reader": "opus"}]}

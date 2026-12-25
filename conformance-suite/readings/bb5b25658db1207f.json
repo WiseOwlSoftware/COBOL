@@ -1,6 +1,7 @@
 {"rule-digest": "bb5b25658db1207f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "division-two-unequal-operands", "text": "a division of two unequal operands", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_7_1-T1_4", "test-digest": "83471acee6fff424", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_7_1-T1_4", "test-digest": "83471acee6fff424", "shows": ["rule", "division-two-unequal-operands"], "how": "read", "reader": "opus"},
   {"test": "pb2017_arithmetic_operator_spacing", "test-digest": "9d45c9ae5fdfc511", "shows": ["rule"], "how": "read", "reader": "opus"}]}

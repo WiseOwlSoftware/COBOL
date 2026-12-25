@@ -1,6 +1,10 @@
 {"rule-digest": "c696a975e84a8418",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-elementary-type-without-strong", "text": "accepted: an elementary type without STRONG", "observable": "yes", "restricts": "no"},
+  {"id": "accepted-group-type-strong", "text": "accepted: a group type with STRONG", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "c13d-typedef-strong-elementary", "test-digest": "ca13df3151c29a5c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "c13d-typedef-strong-elementary-control", "test-digest": "823bad517f9c74fc", "shows": ["accepted-elementary-type-without-strong"], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-clause-legal", "test-digest": "4ce1b9966f783870", "shows": ["accepted-group-type-strong"], "how": "read", "reader": "opus"},
   {"test": "pb1301-strong-elementary-through-type", "test-digest": "6e58fb4cd7509844", "shows": ["rule"], "how": "read", "reader": "opus"}]}

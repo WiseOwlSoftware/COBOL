@@ -1,6 +1,8 @@
 {"rule-digest": "1cda656e95186721",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "as-phrase-external-clause-file", "text": "the AS phrase in the EXTERNAL clause of a file description entry", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-8_3_1_1_1-L3_2", "test-digest": "549ef200ad50847e", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "SR-8_3_2_2-L3_2", "test-digest": "9f44bb0dbe4069fb", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-8_3_2_2-L3_2", "test-digest": "9f44bb0dbe4069fb", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7730_external_record_two_data_names", "test-digest": "ae21e47b7edaf1bc", "shows": ["as-phrase-external-clause-file"], "how": "read", "reader": "opus"}]}

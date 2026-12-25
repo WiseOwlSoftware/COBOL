@@ -8,7 +8,8 @@
   {"id": "object-reference", "text": "the data description of identifier-1 or of an item subordinate to it shall not contain the OBJECT-REFERENCE clause", "observable": "yes", "restricts": "yes"},
   {"id": "occurs-depending", "text": "the data description of identifier-1 or of an item subordinate to it shall not contain the OCCURS clause with the DEPENDING ON phrase where the depending on data item is not within identifier-1", "observable": "yes", "restricts": "yes"},
   {"id": "pointer", "text": "the data description of identifier-1 or of an item subordinate to it shall not contain the POINTER clause", "observable": "yes", "restricts": "yes"},
-  {"id": "program-pointer", "text": "the data description of identifier-1 or of an item subordinate to it shall not contain the PROGRAM-POINTER clause", "observable": "yes", "restricts": "yes"}],
+  {"id": "program-pointer", "text": "the data description of identifier-1 or of an item subordinate to it shall not contain the PROGRAM-POINTER clause", "observable": "yes", "restricts": "yes"},
+  {"id": "occurs-depending-on-whose-depending", "text": "an OCCURS DEPENDING ON whose depending item is within identifier-1 is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb4743-receive-giving-based", "test-digest": "c30045d68e4e6002", "shows": ["based"], "how": "read", "reader": "opus"},
   {"test": "receive-giving-any-length", "test-digest": "238df3b1bec6312e", "shows": ["any-length"], "how": "read", "reader": "opus"},
@@ -17,5 +18,6 @@
   {"test": "receive-giving-function-pointer", "test-digest": "054582e61b4f9e26", "shows": ["function-pointer"], "how": "read", "reader": "opus"},
   {"test": "receive-giving-object-reference", "test-digest": "2b19f450e4d4d9a3", "shows": ["object-reference"], "how": "read", "reader": "opus"},
   {"test": "receive-giving-occurs-depending-outside", "test-digest": "1f7849404d7fe720", "shows": ["occurs-depending"], "how": "read", "reader": "opus"},
+  {"test": "receive-giving-occurs-depending-outside-control", "test-digest": "221eb855344604b8", "shows": ["occurs-depending-on-whose-depending"], "how": "read", "reader": "opus"},
   {"test": "receive-giving-pointer", "test-digest": "1162088a99c7347d", "shows": ["pointer"], "how": "read", "reader": "opus"},
   {"test": "receive-giving-program-pointer", "test-digest": "9881dadba419ada8", "shows": ["program-pointer"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,7 @@
 {"rule-digest": "eab64631bd4a697d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "reference-modified-sending-operand-accepted", "text": "a reference-modified sending operand is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb88-string-into-refmod", "test-digest": "c6e68039b50b7120", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb88-string-into-refmod", "test-digest": "c6e68039b50b7120", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb8_refmod_function_result", "test-digest": "f30fc5e34b10da00", "shows": ["reference-modified-sending-operand-accepted"], "how": "read", "reader": "opus"}]}

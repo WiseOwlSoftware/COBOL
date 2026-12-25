@@ -33,7 +33,8 @@
   {"id": "overflow-edited", "text": "d) 4. a) a value beyond a floating-point numeric-edited receiver sets EC-DATA-OVERFLOW", "observable": "yes", "restricts": "no"},
   {"id": "overflow-usage", "text": "d) 4. a) a value beyond a receiver of a standard floating-point usage sets EC-DATA-OVERFLOW", "observable": "yes", "restricts": "no"},
   {"id": "underflow-edited", "text": "d) 4. b) a value nearer to zero than a floating-point numeric-edited receiver permits is zero", "observable": "yes", "restricts": "no"},
-  {"id": "underflow-usage", "text": "d) 4. b) a value nearer to zero than a standard floating-point usage permits is zero", "observable": "yes", "restricts": "no"}],
+  {"id": "underflow-usage", "text": "d) 4. b) a value nearer to zero than a standard floating-point usage permits is zero", "observable": "yes", "restricts": "no"},
+  {"id": "de-editing-numeric-edited-sender", "text": "de-editing of a numeric-edited sender to a NEGATIVE value", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_19_4-4", "test-digest": "2f5bd641d823f77f", "shows": ["space-fill", "sign-separate", "unsigned-receiver", "integer-item"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_24_3-4-legs", "test-digest": "87e9c5424b5790e6", "shows": ["editing", "de-editing", "space-fill", "p-positions", "boolean"], "how": "read", "reader": "opus"},
@@ -51,4 +52,5 @@
   {"test": "pb7881_group_move_byte_order", "test-digest": "2883b15656e7575d", "shows": ["endianness"], "how": "read", "reader": "opus"},
   {"test": "pb8560_literal_negative_zero", "test-digest": "f77da8f563258d44", "shows": ["signed-receiver"], "how": "read", "reader": "opus"},
   {"test": "pb8560_max_min_content_sign", "test-digest": "a3eb4db7d6c7b691", "shows": ["signed-receiver"], "how": "read", "reader": "opus"},
+  {"test": "rc09_decimal_comma_literals_and_deediting", "test-digest": "743e6f57ad67a8ff", "shows": ["de-editing-numeric-edited-sender"], "how": "read", "reader": "opus"},
   {"test": "suite14_move_national_group_no_editing", "test-digest": "2d7fbea61abf3f6a", "shows": ["national-group", "editing", "de-editing"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,7 @@
 {"rule-digest": "b27903babef5cb58",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "external-without-redefines-redefines-externa", "text": "EXTERNAL without REDEFINES, and REDEFINES of an external record in another entry, are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb518_clause_placement_legal", "test-digest": "961142361097bfed", "shows": ["external-without-redefines-redefines-externa"], "how": "read", "reader": "opus"},
   {"test": "pb519-external-redefines", "test-digest": "c5bc0eea19131e2f", "shows": ["rule"], "how": "read", "reader": "opus"}]}

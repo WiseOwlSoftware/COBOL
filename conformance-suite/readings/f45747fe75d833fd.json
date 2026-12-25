@@ -1,7 +1,8 @@
 {"rule-digest": "f45747fe75d833fd",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "inline-accepted", "text": "in inline accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb403-exit-perform-outside-perform", "test-digest": "712fca941d615d55", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb403-exit-perform-outside-perform-ok", "test-digest": "5fd331f673489635", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb403-exit-perform-outside-perform-ok", "test-digest": "5fd331f673489635", "shows": ["inline-accepted"], "how": "read", "reader": "opus"},
   {"test": "pb403_exit_placement_context_2002", "test-digest": "f13978f4c19b76f8", "shows": [], "how": "read", "reader": "opus"}]}

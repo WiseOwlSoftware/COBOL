@@ -6,7 +6,8 @@
   {"id": "unclosed", "text": "a left parenthesis without its right parenthesis", "observable": "yes", "restricts": "yes"},
   {"id": "unopened", "text": "a right parenthesis without its left parenthesis", "observable": "yes", "restricts": "yes"},
   {"id": "unary", "text": "a first unary operator after an identifier or expression is taken as unary only behind a left parenthesis", "observable": "yes", "restricts": "no"},
-  {"id": "order", "text": "as many left as right parentheses, but a right one to the left of its left one", "observable": "yes", "restricts": "yes"}],
+  {"id": "order", "text": "as many left as right parentheses, but a right one to the left of its left one", "observable": "yes", "restricts": "yes"},
+  {"id": "unary-first-operator-behind-left", "text": "a unary first operator behind a left parenthesis where the arithmetic expression follows another arithmetic expression (not an identifier): E (1 (+ 2))", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-8_8_1_1-5-3", "test-digest": "29485a774d5826bd", "shows": ["order"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_8_1_1-5-3-control", "test-digest": "a2a4cb67bc839d16", "shows": [], "how": "read", "reader": "opus"},
@@ -20,4 +21,5 @@
   {"test": "l1c17-paren-unclosed", "test-digest": "4fd37f9c732387a3", "shows": ["unclosed"], "how": "read", "reader": "opus"},
   {"test": "paren_closed_control", "test-digest": "1ad2cecf61c2e9aa", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb136_subscript_expressions", "test-digest": "79540d8828ded79f", "shows": ["forms", "unary"], "how": "read", "reader": "opus"},
-  {"test": "pb5781_argument_after_non_table_name", "test-digest": "facedf86ca5e6d50", "shows": ["unary"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5781_argument_after_non_table_name", "test-digest": "facedf86ca5e6d50", "shows": ["unary"], "how": "read", "reader": "opus"},
+  {"test": "unary-operator-after-a-subscript-without-parenthesis-control", "test-digest": "9b76dee4f93f06f5", "shows": ["unary-first-operator-behind-left"], "how": "read", "reader": "opus"}]}

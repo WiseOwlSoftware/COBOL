@@ -1,5 +1,7 @@
 {"rule-digest": "3b302bea524a77a3",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "advancing-page-alone-end-page", "text": "ADVANCING PAGE alone and END-OF-PAGE alone are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "w-advancing-page-with-end-of-page", "test-digest": "c0593b3a0dac0593", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "w-advancing-page-with-end-of-page", "test-digest": "c0593b3a0dac0593", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "write-advancing-refusal-control", "test-digest": "59757ea9e463b6c7", "shows": ["advancing-page-alone-end-page"], "how": "read", "reader": "opus"}]}

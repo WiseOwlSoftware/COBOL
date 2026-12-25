@@ -1,9 +1,10 @@
 {"rule-digest": "e7379b82cc1e2637",
  "parts": [
   {"id": "restrict", "text": "a type declaration argument shall not describe a variable-length group", "observable": "yes", "restricts": "yes"},
-  {"id": "dynamic-capacity", "text": "a type declaration that holds a dynamic-capacity table is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "dynamic-capacity", "text": "a type declaration that holds a dynamic-capacity table is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "type-declaration-not-variable-length", "text": "a type declaration that is not a variable-length group accepted as an argument", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "dynamic-capacity-type-declaration-as-argument", "test-digest": "cfcb41b15260fcbc", "shows": ["restrict", "dynamic-capacity"], "how": "read", "reader": "opus"},
   {"test": "dynamic_capacity_type_declaration_as_argument_control", "test-digest": "52064d994f3c37a3", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "type_declaration_argument_fixed_length", "test-digest": "befac44dc7dc4c5e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "type_declaration_argument_fixed_length", "test-digest": "befac44dc7dc4c5e", "shows": ["type-declaration-not-variable-length"], "how": "read", "reader": "opus"},
   {"test": "variable-length-type-declaration-as-argument", "test-digest": "4cb8f266d9016695", "shows": ["restrict"], "how": "read", "reader": "opus"}]}

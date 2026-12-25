@@ -2,9 +2,11 @@
  "parts": [
   {"id": "absolute", "text": "an absolute NEXT GROUP without a PAGE clause is not allowed", "observable": "yes", "restricts": "yes"},
   {"id": "next-page", "text": "NEXT GROUP NEXT PAGE without a PAGE clause is not allowed", "observable": "yes", "restricts": "yes"},
-  {"id": "relative", "text": "a relative NEXT GROUP without a PAGE clause is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "relative", "text": "a relative NEXT GROUP without a PAGE clause is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "page-clause-absolute-next-group", "text": "with a PAGE clause an absolute NEXT GROUP clause (and NEXT PAGE) is allowed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "c13d-next-group-absolute-unpaged", "test-digest": "516727efa3d05606", "shows": ["absolute"], "how": "read", "reader": "opus"},
   {"test": "c13d-next-group-absolute-unpaged-control", "test-digest": "c20bb3034f7302ce", "shows": ["relative"], "how": "read", "reader": "opus"},
   {"test": "g85_f01_06", "test-digest": "2d6cc9ea98c61338", "shows": ["relative"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_line_and_next_group_forms_85", "test-digest": "41958fbcff1a001b", "shows": ["page-clause-absolute-next-group"], "how": "read", "reader": "opus"},
   {"test": "r85-next-group-next-page-unpaged", "test-digest": "01db467c4c989600", "shows": ["next-page"], "how": "read", "reader": "opus"}]}

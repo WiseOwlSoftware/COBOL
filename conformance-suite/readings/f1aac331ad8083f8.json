@@ -3,10 +3,12 @@
   {"id": "strong", "text": "Both the class and the category of a strongly-typed group item are the type-name specified in the TYPE clause", "observable": "yes", "restricts": "no"},
   {"id": "alphanumeric", "text": "an alphanumeric group item has class and category alphanumeric", "observable": "yes", "restricts": "no"},
   {"id": "bit", "text": "a bit group item has class and category boolean", "observable": "yes", "restricts": "no"},
-  {"id": "national", "text": "a national group item has class and category national", "observable": "yes", "restricts": "no"}],
+  {"id": "national", "text": "a national group item has class and category national", "observable": "yes", "restricts": "no"},
+  {"id": "typed-group-not-strongly-typed", "text": "a typed group that is not strongly typed is an alphanumeric group", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_27_3-1", "test-digest": "c122b5fd99631335", "shows": ["bit"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_5_2-p2", "test-digest": "b2ec4329ad354a47", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_5_2-p2-2", "test-digest": "7b9c4057fb834293", "shows": ["strong"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_5_2-p3", "test-digest": "6d6398b6bf785867", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g2dof01-argument-class-national", "test-digest": "af99662d58509d97", "shows": ["national"], "how": "read", "reader": "opus"}]}
+  {"test": "g2dof01-argument-class-national", "test-digest": "af99662d58509d97", "shows": ["national"], "how": "read", "reader": "opus"},
+  {"test": "inspect_of_a_weakly_typed_group_control", "test-digest": "2b5c971144b6dd23", "shows": ["typed-group-not-strongly-typed"], "how": "read", "reader": "opus"}]}

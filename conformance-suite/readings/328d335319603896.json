@@ -5,10 +5,12 @@
   {"id": "renames", "text": "an item with RENAMES does not correspond", "observable": "yes", "restricts": "no"},
   {"id": "index", "text": "an index item does not correspond", "observable": "yes", "restricts": "no"},
   {"id": "object", "text": "an object reference does not correspond", "observable": "yes", "restricts": "no"},
-  {"id": "pointer", "text": "a pointer does not correspond", "observable": "yes", "restricts": "no"}],
+  {"id": "pointer", "text": "a pointer does not correspond", "observable": "yes", "restricts": "no"},
+  {"id": "clause-occurs-redefines-on-receiving", "text": "the clause OCCURS or REDEFINES on the receiving item alone", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_6_5-4", "test-digest": "a49ec0446270a822", "shows": ["occurs"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_6_5-4-2", "test-digest": "7d176ace72ad1b6c", "shows": ["redefines", "index", "object", "pointer"], "how": "read", "reader": "opus"},
+  {"test": "corresponding_occurs_and_redefines_in_the_receiver_alone", "test-digest": "c3b879035aa37002", "shows": ["clause-occurs-redefines-on-receiving"], "how": "read", "reader": "opus"},
   {"test": "g85_bf04_05", "test-digest": "7f31b96cb37b5815", "shows": ["occurs", "redefines", "renames", "index"], "how": "read", "reader": "opus"},
   {"test": "pb229_corresponding_filler_group_rule4", "test-digest": "5da5b2fc9abf1579", "shows": ["occurs", "redefines"], "how": "read", "reader": "opus"},
   {"test": "suite14_corresponding_ignores_renames", "test-digest": "ffb415f74af894a0", "shows": ["renames"], "how": "read", "reader": "opus"}]}

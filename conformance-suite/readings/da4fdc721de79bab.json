@@ -3,9 +3,11 @@
   {"id": "value", "text": "the function returns the value of its RETURNING item", "observable": "yes", "restricts": "no"},
   {"id": "identifier", "text": "it is invoked by a function-identifier", "observable": "yes", "restricts": "no"},
   {"id": "recursive", "text": "it may call itself", "observable": "yes", "restricts": "no"},
-  {"id": "no-all", "text": "its arguments cannot use the subscript ALL", "observable": "yes", "restricts": "yes"}],
+  {"id": "no-all", "text": "its arguments cannot use the subscript ALL", "observable": "yes", "restricts": "yes"},
+  {"id": "outside-qualifier-argument-intrinsic-functio", "text": "outside the qualifier: the argument of an intrinsic function may use the subscript ALL", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_4-p1", "test-digest": "5bea4cb59b35b7ba", "shows": ["value", "identifier"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-9_4-p1-2", "test-digest": "e8c535a4d7366070", "shows": ["recursive"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_4_1_2_2-6-2", "test-digest": "1e98d9eabfe4fed6", "shows": ["no-all"], "how": "read", "reader": "opus"},
-  {"test": "2014-SR-8_4_1_2_2-6-2-control", "test-digest": "2e11d31a51458649", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-8_4_1_2_2-6-2-control", "test-digest": "2e11d31a51458649", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-subscript-all-function-and-sort", "test-digest": "4c64cadf94612d1e", "shows": ["outside-qualifier-argument-intrinsic-functio"], "how": "read", "reader": "opus"}]}

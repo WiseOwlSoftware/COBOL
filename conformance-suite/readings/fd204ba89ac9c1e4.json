@@ -1,5 +1,8 @@
 {"rule-digest": "fd204ba89ac9c1e4",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "optional-word-left-out", "text": "the optional word IS left out", "observable": "yes", "restricts": "no"},
+  {"id": "class-name-test-written-without", "text": "the class-name test written without IS", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-IV_4_2_2_1_3_2-p1", "test-digest": "b462e95832db6cde", "shows": ["optional-word-left-out", "class-name-test-written-without"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_3_1_2-5", "test-digest": "8f8b801d5018f7c7", "shows": ["rule"], "how": "read", "reader": "opus"}]}

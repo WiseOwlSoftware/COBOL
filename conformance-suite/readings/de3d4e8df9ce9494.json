@@ -2,7 +2,9 @@
  "parts": [
   {"id": "executed", "text": "without overflow ON OVERFLOW is ignored and imperative-statement-2 is executed, then control goes to the end", "observable": "yes", "restricts": "no"},
   {"id": "no-phrase", "text": "without NOT ON OVERFLOW control goes to the end of the statement", "observable": "yes", "restricts": "no"},
-  {"id": "jump", "text": "a procedure branching statement in imperative-statement-2 takes control out of the UNSTRING statement", "observable": "yes", "restricts": "no"}],
+  {"id": "jump", "text": "a procedure branching statement in imperative-statement-2 takes control out of the UNSTRING statement", "observable": "yes", "restricts": "no"},
+  {"id": "on-overflow-specified-without-not", "text": "ON OVERFLOW specified without NOT ON OVERFLOW, and no overflow: the phrase is ignored and control goes to the end of the statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_27_4-18", "test-digest": "cdec3139d2ec1895", "shows": ["jump"], "how": "read", "reader": "opus"},
-  {"test": "pb7030_unstring_forms_85", "test-digest": "42cb3f9c52eaffdc", "shows": ["executed", "no-phrase"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7030_unstring_forms_85", "test-digest": "42cb3f9c52eaffdc", "shows": ["executed", "no-phrase"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_scope_terminators", "test-digest": "7ac95b1a0e4a7d18", "shows": ["on-overflow-specified-without-not"], "how": "read", "reader": "opus"}]}

@@ -2,8 +2,12 @@
  "parts": [
   {"id": "code-set", "text": "the CODE-SET translation takes place", "observable": "yes", "restricts": "no"},
   {"id": "format", "text": "the FORMAT translation takes place", "observable": "yes", "restricts": "no"},
-  {"id": "padding", "text": "padding characters are added or deleted as necessary", "observable": "yes", "restricts": "no"}],
+  {"id": "padding", "text": "padding characters are added or deleted as necessary", "observable": "yes", "restricts": "no"},
+  {"id": "padding-characters-deleted-when-record", "text": "padding characters are deleted when a record is written", "observable": "yes", "restricts": "no"},
+  {"id": "padding-characters-deleted-as-necessary", "text": "padding characters are deleted as necessary", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "format_presents_the_sign_ahead", "test-digest": "1de55d9f29e85d4f", "shows": ["format"], "how": "read", "reader": "opus"},
+  {"test": "pb1168_ls_rewrite_gr17", "test-digest": "853dc11a24e6fa3b", "shows": ["padding-characters-deleted-when-record"], "how": "read", "reader": "opus"},
   {"test": "suite23_code_set_translated_both_ways", "test-digest": "4ee3338c03cc656e", "shows": ["code-set"], "how": "read", "reader": "opus"},
-  {"test": "suite23_records_translated_and_padded", "test-digest": "dca78b707b9542e6", "shows": ["padding"], "how": "read", "reader": "opus"}]}
+  {"test": "suite23_records_translated_and_padded", "test-digest": "dca78b707b9542e6", "shows": ["padding"], "how": "read", "reader": "opus"},
+  {"test": "write_line_sequential_trailing_spaces_2023", "test-digest": "2023f81f5eee3f79", "shows": ["padding-characters-deleted-as-necessary"], "how": "read", "reader": "opus"}]}

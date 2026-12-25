@@ -6,7 +6,8 @@
   {"id": "alphanumeric-function", "text": "an alphanumeric function is accepted", "observable": "yes", "restricts": "no"},
   {"id": "national-function", "text": "a national function is accepted", "observable": "yes", "restricts": "no"},
   {"id": "function", "text": "a function of another type is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "numeric-exempt", "text": "If the NUMERIC phrase is not specified: a NUMERIC test of another usage is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "numeric-exempt", "text": "If the NUMERIC phrase is not specified: a NUMERIC test of another usage is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "numeric-function-numeric-phrase-accepted", "text": "a numeric function with the NUMERIC phrase is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-8_8_4_1_3_2-3", "test-digest": "91c38b18330fb049", "shows": ["usage"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_8_4_1_3_2-3-2", "test-digest": "879b6bcedb1aaeae", "shows": ["function"], "how": "read", "reader": "opus"},
@@ -22,6 +23,7 @@
   {"test": "class-name-test-of-a-binary-item-control", "test-digest": "a804f7a347a4d691", "shows": ["display"], "how": "read", "reader": "opus"},
   {"test": "g2_class_truth_values", "test-digest": "2ed68ab291d4b372", "shows": ["display", "numeric-exempt"], "how": "read", "reader": "opus"},
   {"test": "pb1401-numeric-function-alphabet-name", "test-digest": "6f2b5bf93ab04a70", "shows": ["function"], "how": "read", "reader": "opus"},
+  {"test": "pb5476_function_length_numeric_2002", "test-digest": "8c91381d80d99cb4", "shows": ["numeric-function-numeric-phrase-accepted"], "how": "read", "reader": "opus"},
   {"test": "pb590-boolean-class-usage-bit", "test-digest": "846014c19bc4bf2d", "shows": ["usage"], "how": "read", "reader": "opus"},
   {"test": "pb590-boolean-class-usage-bit-control", "test-digest": "8b6a1b59723df423", "shows": ["display"], "how": "read", "reader": "opus"},
   {"test": "pb590_boolean_class_condition", "test-digest": "f1f0bca0fbc481f3", "shows": ["display"], "how": "read", "reader": "opus"}]}

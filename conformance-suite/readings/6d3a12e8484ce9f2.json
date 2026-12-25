@@ -2,10 +2,11 @@
  "parts": [
   {"id": "data-name-1", "text": "data-name-1", "observable": "yes", "restricts": "yes"},
   {"id": "data-name-2", "text": "data-name-2", "observable": "yes", "restricts": "yes"},
-  {"id": "partly-beyond", "text": "a key that begins within the first x bytes and ends beyond them", "observable": "yes", "restricts": "yes"}],
+  {"id": "partly-beyond", "text": "a key that begins within the first x bytes and ends beyond them", "observable": "yes", "restricts": "yes"},
+  {"id": "key-ends-exactly-at-byte", "text": "a key that ends exactly at byte x, the minimum record size, is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-12_4_4_5_2-5", "test-digest": "a2d1faba893c2c4e", "shows": ["data-name-2", "partly-beyond"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_4_4_5_2-5-control", "test-digest": "650f7c8327aa11e2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-12_4_5_6_3-5", "test-digest": "e0fc7fdd4378970b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1025-alternate-key-beyond-minimum", "test-digest": "52625e1562bf02d9", "shows": ["data-name-1", "partly-beyond"], "how": "read", "reader": "opus"},
-  {"test": "pb1025-alternate-key-beyond-minimum-control", "test-digest": "d0781c7bd2990ac0", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb1025-alternate-key-beyond-minimum-control", "test-digest": "d0781c7bd2990ac0", "shows": ["key-ends-exactly-at-byte"], "how": "read", "reader": "opus"}]}

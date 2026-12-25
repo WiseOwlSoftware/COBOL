@@ -1,8 +1,12 @@
 {"rule-digest": "a12d2d7e3a52ad35",
  "parts": [
   {"id": "level-2", "text": "a level-2 name stands for its subordinate names", "observable": "yes", "restricts": "no"},
-  {"id": "file", "text": "with file-name-1 for each of them", "observable": "yes", "restricts": "no"}],
+  {"id": "file", "text": "with file-name-1 for each of them", "observable": "yes", "restricts": "no"},
+  {"id": "names-another-level-2-name", "text": "the names of another level-2 name stay as they were", "observable": "yes", "restricts": "no"},
+  {"id": "level-2-name-off-turns", "text": "a level-2 name with OFF turns its subordinate names off", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-7_2_19_3-3", "test-digest": "15ad3f443c1916ae", "shows": ["level-2"], "how": "read", "reader": "opus"},
+  {"test": "g2trn04_on_enables_following", "test-digest": "1981d3884940195d", "shows": ["names-another-level-2-name"], "how": "read", "reader": "opus"},
   {"test": "pb7675_turn_level2_ec_data_overflow", "test-digest": "cf5367f52b696968", "shows": ["level-2"], "how": "read", "reader": "opus"},
-  {"test": "pb7675_turn_level2_edition_names", "test-digest": "6024fb984bee47c3", "shows": ["level-2"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7675_turn_level2_edition_names", "test-digest": "6024fb984bee47c3", "shows": ["level-2"], "how": "read", "reader": "opus"},
+  {"test": "pb963_turn_file_name_arms", "test-digest": "9bccd9303093d1cc", "shows": ["level-2-name-off-turns"], "how": "read", "reader": "opus"}]}

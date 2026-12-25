@@ -1,5 +1,7 @@
 {"rule-digest": "f6e939f89ff0d677",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "property-on-object-reference-without", "text": "PROPERTY on an object reference without an ACTIVE-CLASS phrase is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g2-property-implicit-accessor-arms", "test-digest": "a1ddaaf61a6b6f69", "shows": ["property-on-object-reference-without"], "how": "read", "reader": "opus"},
   {"test": "pb1273-property-active-class", "test-digest": "ce91f56f9c0268c0", "shows": ["rule"], "how": "read", "reader": "opus"}]}

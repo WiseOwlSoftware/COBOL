@@ -1,5 +1,7 @@
 {"rule-digest": "c4522c2ba980ed82",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "set-condition-name-true-condition", "text": "SET condition-name TO TRUE of a condition-name that has a FALSE phrase places the VALUE literal, not literal-4", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_61_3-17", "test-digest": "12b4bb164168c6b1", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-13_16_61_3-17", "test-digest": "12b4bb164168c6b1", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb6356-set-condition-false-with-false-phrase", "test-digest": "c4ccf6a0085fd095", "shows": ["set-condition-name-true-condition"], "how": "read", "reader": "opus"}]}

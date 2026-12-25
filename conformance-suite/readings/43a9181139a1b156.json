@@ -1,5 +1,7 @@
 {"rule-digest": "43a9181139a1b156",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "outside-scope-specifier-function-name", "text": "outside the scope of the specifier the function-name is an ordinary user-defined word", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "intrinsic_name_without_the_word_function", "test-digest": "a2261ea046541da6", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "intrinsic_name_without_the_word_function", "test-digest": "a2261ea046541da6", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "suite23_named_intrinsic_scope", "test-digest": "a96022f0d72351c7", "shows": ["outside-scope-specifier-function-name"], "how": "read", "reader": "opus"}]}

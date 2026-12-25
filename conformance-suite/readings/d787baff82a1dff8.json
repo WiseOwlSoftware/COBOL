@@ -6,8 +6,10 @@
   {"id": "digits", "text": "digits are", "observable": "yes", "restricts": "no"},
   {"id": "modifiers", "text": "modifiers are", "observable": "yes", "restricts": "no"},
   {"id": "combining", "text": "combining marks are", "observable": "yes", "restricts": "no"},
-  {"id": "two-more", "text": "HYPHEN-MINUS and KATAKANA MIDDLE DOT are", "observable": "yes", "restricts": "no"}],
+  {"id": "two-more", "text": "HYPHEN-MINUS and KATAKANA MIDDLE DOT are", "observable": "yes", "restricts": "no"},
+  {"id": "character-identifier-character-refused-user", "text": "a character that is no Identifier Character is refused in a user-defined word", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "b3_item_1_characters", "test-digest": "d05c0948fd09be4d", "shows": ["letters", "ideographic", "syllabic", "modifiers"], "how": "read", "reader": "opus"},
   {"test": "b3_item_2_characters", "test-digest": "25858cf5923973d6", "shows": ["digits", "combining"], "how": "read", "reader": "opus"},
-  {"test": "b3_item_3_characters", "test-digest": "3a703d99b7dbaa42", "shows": ["two-more"], "how": "read", "reader": "opus"}]}
+  {"test": "b3_item_3_characters", "test-digest": "3a703d99b7dbaa42", "shows": ["two-more"], "how": "read", "reader": "opus"},
+  {"test": "pb1402-not-an-annex-b-character", "test-digest": "2349ac2417761995", "shows": ["character-identifier-character-refused-user"], "how": "read", "reader": "opus"}]}

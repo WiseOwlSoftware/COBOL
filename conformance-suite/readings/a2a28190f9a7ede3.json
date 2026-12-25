@@ -5,7 +5,8 @@
   {"id": "currency", "text": "a string of two or more currency symbols with another of the five", "observable": "yes", "restricts": "yes"},
   {"id": "star", "text": "a string of '*' with another of the five", "observable": "yes", "restricts": "yes"},
   {"id": "z", "text": "a string of 'Z' with another of the five", "observable": "yes", "restricts": "yes"},
-  {"id": "one", "text": "one such string beside a single + is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "one", "text": "one such string beside a single + is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "single-currency-symbol-floating-string", "text": "A single currency symbol (no floating string) beside a string of Z or * is accepted: the last inside of 'two or more currency symbols'", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-13_18_40_2-25-7", "test-digest": "4382899c6b7a2d1d", "shows": ["plus", "star"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_40_2-25-7-control", "test-digest": "746c2541992fd39e", "shows": ["one"], "how": "read", "reader": "opus"},
@@ -13,5 +14,6 @@
   {"test": "c13r-picture-strings-legal", "test-digest": "9cde1198f1e6a513", "shows": ["one"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-two-floating-strings-flagged", "test-digest": "ee781105e527288b", "shows": ["plus", "currency"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-two-suppression-strings-flagged", "test-digest": "ac5eb22c09d2e874", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "edited_zero_with_each_suppression_and_floating_symbol", "test-digest": "39516d0ce74d302e", "shows": ["single-currency-symbol-floating-string"], "how": "read", "reader": "opus"},
   {"test": "pb6116_picture_one_extended_floating_string_2023", "test-digest": "69e070f462d9a5e3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "picture-order-z-after-currency-string-flagged", "test-digest": "c0c322841ff904a3", "shows": ["currency", "z"], "how": "read", "reader": "opus"}]}

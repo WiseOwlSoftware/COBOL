@@ -2,9 +2,12 @@
  "parts": [
   {"id": "name", "text": "the exception-name is an exception-name", "observable": "yes", "restricts": "no"},
   {"id": "category", "text": "its category, as the Cat column gives it", "observable": "yes", "restricts": "no"},
-  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"}],
+  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"},
+  {"id": "set-set-up-set-down", "text": "SET, SET UP and SET DOWN out of range; a SET within the range raises nothing", "observable": "yes", "restricts": "no"},
+  {"id": "set-within-range-raises-ec", "text": "a SET within the range raises no EC-RANGE-INDEX", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "perform_varying_makes_an_index_negative", "test-digest": "222e24ab3ec46d00", "shows": ["name", "category", "condition"], "how": "read", "reader": "opus"},
+  {"test": "set_index_beyond_every_range", "test-digest": "9be8469cfff37037", "shows": ["set-set-up-set-down", "set-within-range-raises-ec"], "how": "read", "reader": "opus"},
   {"test": "suite14_ec_range_index_is_fatal", "test-digest": "3e168c6dea44e5d1", "shows": ["name", "category"], "how": "read", "reader": "opus"},
   {"test": "suite14_perform_varying_index_range", "test-digest": "a24c53a9f2d72895", "shows": ["name", "category", "condition"], "how": "read", "reader": "opus"},
   {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "category"], "how": "read", "reader": "opus"},

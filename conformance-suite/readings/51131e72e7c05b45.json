@@ -4,9 +4,11 @@
   {"id": "own-page", "text": "a report heading on its own page advances the page and adds 1 to PAGE-COUNTER", "observable": "yes", "restricts": "no"},
   {"id": "reset", "text": "WITH RESET sets PAGE-COUNTER to 1", "observable": "yes", "restricts": "no"},
   {"id": "major-minor", "text": "the control headings from major to minor", "observable": "yes", "restricts": "no"},
-  {"id": "summary", "text": "no detail for summary reporting", "observable": "yes", "restricts": "no"}],
+  {"id": "summary", "text": "no detail for summary reporting", "observable": "yes", "restricts": "no"},
+  {"id": "first-generate-after-second-initiate", "text": "the first GENERATE after a second INITIATE of the same report prints the headings again", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_15_3-4", "test-digest": "3c71f88aaf05f173", "shows": ["order"], "how": "read", "reader": "opus"},
   {"test": "g2-generate-contained-report-global-fd", "test-digest": "b2ac5c8edf981148", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-generate-first-and-later", "test-digest": "d372a635e3b4d3aa", "shows": ["order", "own-page", "reset", "major-minor"], "how": "read", "reader": "opus"},
+  {"test": "g2-type-groups-print-in-generate-terminate", "test-digest": "b80ab94b85b9ffd5", "shows": ["first-generate-after-second-initiate"], "how": "read", "reader": "opus"},
   {"test": "generate_first_prints_in_order", "test-digest": "cabc623b345df925", "shows": ["order", "own-page", "reset", "major-minor", "summary"], "how": "read", "reader": "opus"}]}

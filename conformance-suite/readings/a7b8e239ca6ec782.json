@@ -1,7 +1,9 @@
 {"rule-digest": "a7b8e239ca6ec782",
  "parts": [
-  {"id": "rule", "text": "it permits and forbids nothing: \"the report description need not contain a DETAIL\"", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "it permits and forbids nothing: \"the report description need not contain a DETAIL\"", "observable": "yes", "restricts": "no"},
+  {"id": "accepted-report-whose-only-body", "text": "accepted: a report whose only body group is a CONTROL HEADING", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_55_2-16", "test-digest": "17249100b03fdff2", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_57_3-16", "test-digest": "d6709a8f2eb529e9", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "l1c34_report_without_detail", "test-digest": "932f33fb4b9e7b71", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c34_report_without_detail", "test-digest": "932f33fb4b9e7b71", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "type_control_heading_the_only_body_group", "test-digest": "3b09fbe07637d6e0", "shows": ["accepted-report-whose-only-body"], "how": "read", "reader": "opus"}]}

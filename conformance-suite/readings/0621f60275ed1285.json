@@ -1,6 +1,9 @@
 {"rule-digest": "0621f60275ed1285",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "sequential-file-start-updates-i", "text": "a sequential file: START updates the I-O status", "observable": "yes", "restricts": "no"},
+  {"id": "relative-file-start-updates-i", "text": "a relative file: START updates the I-O status", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_41_4-4", "test-digest": "40407b3a0c8f112a", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb352_start_sequential_first_last", "test-digest": "e9ca428ff9071b2e", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb352_start_sequential_first_last", "test-digest": "e9ca428ff9071b2e", "shows": ["sequential-file-start-updates-i"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb870_start_first_last_relative_exceptions", "test-digest": "e8c1beacd8a3bdf7", "shows": ["relative-file-start-updates-i"], "how": "read", "reader": "opus"}]}

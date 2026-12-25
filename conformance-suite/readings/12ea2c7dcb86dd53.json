@@ -9,7 +9,8 @@
   {"id": "function-pointer", "text": "FUNCTION-POINTER", "observable": "yes", "restricts": "no"},
   {"id": "no-then-data", "text": "the optional words THEN and DATA are left out", "observable": "yes", "restricts": "no"},
   {"id": "no-with", "text": "the optional word WITH is left out before FILLER", "observable": "yes", "restricts": "no"},
-  {"id": "no-to", "text": "the optional word TO is left out before VALUE and DEFAULT", "observable": "yes", "restricts": "no"}],
+  {"id": "no-to", "text": "the optional word TO is left out before VALUE and DEFAULT", "observable": "yes", "restricts": "no"},
+  {"id": "replacing-two-category-names-before", "text": "REPLACING with two category-names before one BY", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_20_3-3", "test-digest": "72d41d1da4bd39d8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_20_3-6", "test-digest": "dc18c99183b92e8f", "shows": [], "how": "read", "reader": "opus"},
@@ -17,6 +18,7 @@
   {"test": "g85_bf13_05", "test-digest": "5a3531f47b4e532c", "shows": ["replacing", "no-then-data"], "how": "read", "reader": "opus"},
   {"test": "initialize_phrases", "test-digest": "909037372488c0f8", "shows": ["filler", "default"], "how": "read", "reader": "opus"},
   {"test": "initialize_program_pointer", "test-digest": "213392f2556fa392", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "initialize_without_the_optional_words", "test-digest": "974589f36157f502", "shows": ["replacing-two-category-names-before"], "how": "read", "reader": "opus"},
   {"test": "l1c04_numeric_category_bwz", "test-digest": "2936d359b3a724e5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1427_null_operand_model", "test-digest": "6ea938f5194da4db", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb3817_initialize_replacing_restricted_program_pointer", "test-digest": "d435978667c713ec", "shows": [], "how": "read", "reader": "opus"},

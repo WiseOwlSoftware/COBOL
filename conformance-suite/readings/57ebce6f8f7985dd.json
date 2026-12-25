@@ -3,7 +3,9 @@
   {"id": "none", "text": "a) without the RETRY phrase the statement is unsuccessful, with the appropriate I-O status", "observable": "yes", "restricts": "no"},
   {"id": "zero", "text": "a) with an arithmetic-expression that is negative or zero the statement is unsuccessful", "observable": "yes", "restricts": "no"},
   {"id": "granted", "text": "b) if the mass storage control system permits the access on one of these attempts, the statement is successful", "observable": "no", "restricts": "no", "clause": "§2023:14.7.9.3 GR4", "quote": "on one of these attempts"},
-  {"id": "refused", "text": "b) otherwise the statement is unsuccessful, with the appropriate I-O status", "observable": "yes", "restricts": "no"}],
+  {"id": "refused", "text": "b) otherwise the statement is unsuccessful, with the appropriate I-O status", "observable": "yes", "restricts": "no"},
+  {"id": "record-operation-conflict-retry-attempts", "text": "a record operation conflict, and RETRY attempts that all fail", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "file_lock_of_a_closed_file_ends_at_the_commit", "test-digest": "f5e385446ea9de11", "shows": ["none", "refused"], "how": "read", "reader": "opus"},
+  {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": ["record-operation-conflict-retry-attempts"], "how": "read", "reader": "opus"},
   {"test": "retry_zero_and_negative_make_no_attempt", "test-digest": "60e3087d22d921a3", "shows": ["zero"], "how": "read", "reader": "sonnet"}]}

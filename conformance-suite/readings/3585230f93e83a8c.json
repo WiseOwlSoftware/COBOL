@@ -1,5 +1,8 @@
 {"rule-digest": "3585230f93e83a8c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "elements-other-descriptions-each-moved", "text": "elements of other descriptions: each is moved with conversion", "observable": "yes", "restricts": "no"},
+  {"id": "element-moved-move-rules-where", "text": "an element moved by the MOVE rules where that differs from copying its characters (another decimal point between numeric elements)", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "strong14_tables_moved_between_the_kinds", "test-digest": "dac7be15265a41ae", "shows": ["elements-other-descriptions-each-moved", "element-moved-move-rules-where"], "how": "read", "reader": "opus"},
   {"test": "suite14_dynamic_tables_of_group_elements_moved", "test-digest": "95733e7d2ac27849", "shows": ["rule"], "how": "read", "reader": "opus"}]}

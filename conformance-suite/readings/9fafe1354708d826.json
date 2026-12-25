@@ -1,6 +1,9 @@
 {"rule-digest": "9fafe1354708d826",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "input-cd-accepted", "text": "an input CD is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "accept-message-count-input-cd", "text": "ACCEPT MESSAGE COUNT of an input CD is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-A_2_1_2-1-legal", "test-digest": "f6c729d7fa1bd8e3", "shows": ["input-cd-accepted", "accept-message-count-input-cd"], "how": "read", "reader": "opus"},
   {"test": "comm-accept-count-io-cd", "test-digest": "fa7096e46382e57f", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "comm-accept-count-output-cd", "test-digest": "54eed0daa64027c4", "shows": ["rule"], "how": "read", "reader": "opus"}]}

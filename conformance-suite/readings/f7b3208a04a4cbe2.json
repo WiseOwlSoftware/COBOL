@@ -5,8 +5,10 @@
   {"id": "file-section", "text": "File Section", "observable": "yes", "restricts": "yes"},
   {"id": "report-section", "text": "Report Section", "observable": "yes", "restricts": "yes"},
   {"id": "communication-section", "text": "Communication Section", "observable": "yes", "restricts": "yes"},
-  {"id": "category-edited", "text": "a two-character item of the category alphanumeric edited is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "category-edited", "text": "a two-character item of the category alphanumeric edited is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "one-character-file-status-item", "text": "a one-character FILE STATUS item refused (the size just below two)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "file-status-one-character", "test-digest": "2ab8d6a791ba6ab0", "shows": ["one-character-file-status-item"], "how": "read", "reader": "opus"},
   {"test": "g2fst02-status-item-in-cd-record", "test-digest": "1c1861007ff78c29", "shows": ["communication-section"], "how": "read", "reader": "opus"},
   {"test": "g85-file-status-in-file-section", "test-digest": "b0be920313fc41c7", "shows": ["file-section"], "how": "read", "reader": "opus"},
   {"test": "g85-file-status-in-report-section", "test-digest": "9d90eb4e161fb8d8", "shows": ["report-section"], "how": "read", "reader": "opus"},

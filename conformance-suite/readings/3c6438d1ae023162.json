@@ -2,11 +2,13 @@
  "parts": [
   {"id": "bytes", "text": "The size of each record is specified in terms of the number of bytes required to store the logical record, regardless of the types of characters used", "observable": "yes", "restricts": "no"},
   {"id": "maximum", "text": "plus the sum of the maximum number of bytes in any variable-length data item or occurs-depending table subordinate to the record", "observable": "yes", "restricts": "no"},
-  {"id": "filler", "text": "Implicit filler positions, if any, are included in the size", "observable": "yes", "restricts": "no"}],
+  {"id": "filler", "text": "Implicit filler positions, if any, are included in the size", "observable": "yes", "restricts": "no"},
+  {"id": "record-national-items-measured-bytes", "text": "a record of national items is measured in bytes, not in characters", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-GR-13_18_43_3-3", "test-digest": "8d55f49d102b8d4e", "shows": ["filler"], "how": "read", "reader": "opus"},
   {"test": "g2-record-contains-odo-maximum", "test-digest": "f1083779d351b615", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-record-contains-odo-maximum-over", "test-digest": "5d9f0f66a6bd09a8", "shows": ["maximum"], "how": "read", "reader": "opus"},
   {"test": "g2-record-contains-odo-maximum-over-control", "test-digest": "e5ade0e72cc4dc0b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5578_record_size_variable_occurrence_maximum", "test-digest": "3b47e008fb0d6752", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "record-contains-national-over", "test-digest": "0ce5655065840d97", "shows": ["record-national-items-measured-bytes"], "how": "read", "reader": "opus"},
   {"test": "record_size_in_bytes_of_bit_items", "test-digest": "0fd5ec2759a22e13", "shows": ["bytes", "filler"], "how": "read", "reader": "opus"}]}

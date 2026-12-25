@@ -1,5 +1,9 @@
 {"rule-digest": "e04a0e6a3be9cfd4",
  "parts": [
-  {"id": "status", "text": "the statement updates the I-O status of the file", "observable": "yes", "restricts": "no"}],
+  {"id": "status", "text": "the statement updates the I-O status of the file", "observable": "yes", "restricts": "no"},
+  {"id": "successful-write-after-unsuccessful-one", "text": "a successful WRITE after an unsuccessful one updates the I-O status to 00", "observable": "yes", "restricts": "no"},
+  {"id": "successful-write-after-write-left", "text": "a successful WRITE after a WRITE that left a non-zero status sets the I-O status back to 00", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-IX_4_9_4-9", "test-digest": "040d24bebea2c77f", "shows": ["successful-write-after-write-left"], "how": "read", "reader": "opus"},
+  {"test": "l1c37_indexed_dup_prime_key", "test-digest": "8aebd55d1a4069c8", "shows": ["successful-write-after-unsuccessful-one"], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "fbed7a77090026bc", "shows": ["status"], "how": "read", "reader": "opus"}]}

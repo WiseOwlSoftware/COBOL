@@ -20,7 +20,8 @@
   {"id": "zero-3", "text": "Literal-3 shall not be a zero-length literal", "observable": "yes", "restricts": "yes"},
   {"id": "zero-4", "text": "Literal-4 shall not be a zero-length literal", "observable": "yes", "restricts": "yes"},
   {"id": "zero-5", "text": "Literal-5 shall not be a zero-length literal", "observable": "yes", "restricts": "yes"},
-  {"id": "numeric-literal-in-formats-2-and-4", "text": "ALL FORMATS; Each literal shall be an alphanumeric, boolean, or national literal (numeric literal in formats 2 and 4)", "observable": "yes", "restricts": "yes"}],
+  {"id": "numeric-literal-in-formats-2-and-4", "text": "ALL FORMATS; Each literal shall be an alphanumeric, boolean, or national literal (numeric literal in formats 2 and 4)", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-5-may-be-figurative", "text": "literal-5 may be a figurative constant that begins with ALL", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "inspect-boolean-with-alnum-literal-control", "test-digest": "fb9a4814f1f37b34", "shows": ["boolean"], "how": "read", "reader": "opus"},
   {"test": "inspect-converting-zero-length-from", "test-digest": "204aa79071351a4b", "shows": ["zero-4"], "how": "read", "reader": "opus"},
@@ -49,6 +50,7 @@
   {"test": "pb1127-inspect-zero-length-literal-control", "test-digest": "960092480d7abef0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1127_inspect_constant_name_operands", "test-digest": "144cfaa2b1f2d5ee", "shows": ["figurative-boolean", "alphanumeric", "national"], "how": "read", "reader": "opus"},
   {"test": "pb1663_inspect_hexadecimal_alphanumeric_literal", "test-digest": "80b978a8f9313252", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb4305_inspect_converting_to_all_2002", "test-digest": "80b45c36548e7e55", "shows": ["literal-5-may-be-figurative"], "how": "read", "reader": "opus"},
   {"test": "suite14-inspect-all-figurative-after", "test-digest": "9281f573c36f7f4b", "shows": ["all-2"], "how": "read", "reader": "opus"},
   {"test": "suite14-inspect-all-figurative-converting", "test-digest": "c2b9c35ee6618484", "shows": ["all-4"], "how": "read", "reader": "opus"},
   {"test": "suite14-inspect-all-figurative-replacement", "test-digest": "e3f00010c30452f1", "shows": ["all-3"], "how": "read", "reader": "opus"},

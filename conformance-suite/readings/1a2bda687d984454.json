@@ -7,7 +7,8 @@
   {"id": "c", "text": "c) If the current report group is a page footing, integer-1 shall be greater than the minimum last line number of the report group.", "observable": "yes", "restricts": "yes"},
   {"id": "b-equal", "text": "an integer-1 equal to FIRST DETAIL or to FOOTING is accepted (inclusive)", "observable": "yes", "restricts": "no"},
   {"id": "last-of-several", "text": "a), c) the last line of a group of several lines is the bound", "observable": "yes", "restricts": "yes"},
-  {"id": "b-control-footing", "text": "b) the rule holds for a body group that is no detail: a control footing with integer-1 above FOOTING is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "b-control-footing", "text": "b) the rule holds for a body group that is no detail: a control footing with integer-1 above FOOTING is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "relative-next-group-whose-integer", "text": "a relative NEXT GROUP whose integer is outside the absolute bounds, accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-13_18_37_3-6", "test-digest": "0ca8cb50218aedfe", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-next-group-body-absolute-range", "test-digest": "380dba9d1bd802cd", "shows": ["b-to-footing"], "how": "read", "reader": "opus"},
@@ -25,4 +26,5 @@
   {"test": "next-group-absolute-at-the-last-of-two-lines-heading", "test-digest": "d97fe99d8d2edc08", "shows": ["a-above-last-line", "last-of-several"], "how": "read", "reader": "opus"},
   {"test": "next-group-past-footing-in-control-footing", "test-digest": "f8be64528c285a0b", "shows": ["b-to-footing", "b-control-footing"], "how": "read", "reader": "opus"},
   {"test": "next-group-past-footing-in-control-footing-control", "test-digest": "5ed3599b4dad4312", "shows": ["b-equal"], "how": "read", "reader": "opus"},
-  {"test": "next_group_absolute_after_a_group_of_two_lines", "test-digest": "0713b55459c9601e", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "next_group_absolute_after_a_group_of_two_lines", "test-digest": "0713b55459c9601e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "next_group_relative_after_a_group_of_two_lines", "test-digest": "6ed71c62a8b1cba0", "shows": ["relative-next-group-whose-integer"], "how": "read", "reader": "opus"}]}

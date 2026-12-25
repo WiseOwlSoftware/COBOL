@@ -1,8 +1,10 @@
 {"rule-digest": "085bc38d629f9621",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "arithmetic-native-specified-directive-on", "text": "ARITHMETIC IS NATIVE is specified and the directive is on: no flag", "observable": "yes", "restricts": "no"},
+  {"id": "native-arithmetic-default-without-arithmetic", "text": "native arithmetic by default, without an ARITHMETIC clause, and the directive on: no flag", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-7_2_12_3-2-implied-on", "test-digest": "e23988a30b79c52c", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-7_2_12_3-4", "test-digest": "c346bf114455447b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-7_2_12_3-4", "test-digest": "c346bf114455447b", "shows": ["arithmetic-native-specified-directive-on"], "how": "read", "reader": "opus"},
   {"test": "flag_native_arithmetic_with_standard_arithmetic", "test-digest": "16df85e5729b3bb7", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "flag_native_arithmetic_without_an_arithmetic_clause", "test-digest": "2ea357859cfd5447", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "flag_native_arithmetic_without_an_arithmetic_clause", "test-digest": "2ea357859cfd5447", "shows": ["native-arithmetic-default-without-arithmetic"], "how": "read", "reader": "opus"}]}

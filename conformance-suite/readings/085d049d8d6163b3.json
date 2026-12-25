@@ -1,12 +1,13 @@
 {"rule-digest": "085d049d8d6163b3",
  "parts": [
   {"id": "object-reference", "text": "Identifier-4 shall be an object reference", "observable": "yes", "restricts": "yes"},
-  {"id": "super", "text": "SUPER shall not be specified: refused in a method, where another rule would let SUPER stand", "observable": "yes", "restricts": "yes"}],
+  {"id": "super", "text": "SUPER shall not be specified: refused in a method, where another rule would let SUPER stand", "observable": "yes", "restricts": "yes"},
+  {"id": "object-reference-accepted-as-identifier", "text": "an object reference accepted as identifier-4 (named tests are refusals)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_35_2-9", "test-digest": "798893ad9980f274", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_39_3-9", "test-digest": "d8f3f3573f2b53de", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb456-set-object-ref-numeric-sender", "test-digest": "01848283ef112802", "shows": ["object-reference"], "how": "read", "reader": "opus"},
-  {"test": "pb456-set-object-ref-numeric-sender-control", "test-digest": "1715a9157e73b665", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb456-set-object-ref-numeric-sender-control", "test-digest": "1715a9157e73b665", "shows": ["object-reference-accepted-as-identifier"], "how": "read", "reader": "opus"},
   {"test": "pb4652-set-super-position", "test-digest": "51b48ec98724d0c9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb4652-set-super-position-control", "test-digest": "f153f913cdcac7c9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb9184-set-to-qualified-super", "test-digest": "34b6ac592ba52b32", "shows": ["super"], "how": "read", "reader": "opus"},

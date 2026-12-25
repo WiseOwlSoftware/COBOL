@@ -8,7 +8,8 @@
   {"id": "only-both", "text": "the ONLY phrase on the argument and on the formal parameter", "observable": "yes", "restricts": "no"},
   {"id": "only-formal", "text": "the ONLY phrase on the formal parameter alone", "observable": "yes", "restricts": "yes"},
   {"id": "factory-both", "text": "the FACTORY phrase on the argument and on the formal parameter", "observable": "yes", "restricts": "no"},
-  {"id": "factory-formal", "text": "the FACTORY phrase on the formal parameter alone", "observable": "yes", "restricts": "yes"}],
+  {"id": "factory-formal", "text": "the FACTORY phrase on the formal parameter alone", "observable": "yes", "restricts": "yes"},
+  {"id": "both-described-same-class-name", "text": "both are described with the same class-name and neither phrase: accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_7_1_2_1-3", "test-digest": "4340b93769a359ed", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_7_1_2_1-3-2", "test-digest": "3d8615bc0e98f658", "shows": ["same"], "how": "read", "reader": "opus"},
@@ -22,6 +23,6 @@
   {"test": "only-on-the-formal-alone", "test-digest": "9914047937ce286b", "shows": ["only-formal"], "how": "read", "reader": "opus"},
   {"test": "strong14-byref-class-argument-interface-formal", "test-digest": "05d9583636417135", "shows": ["argument"], "how": "read", "reader": "opus"},
   {"test": "strong14-byref-factory-differs", "test-digest": "d979efddc2270616", "shows": ["factory"], "how": "read", "reader": "opus"},
-  {"test": "strong14-byref-legal", "test-digest": "7f850305047ff48f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "strong14-byref-legal", "test-digest": "7f850305047ff48f", "shows": ["both-described-same-class-name"], "how": "read", "reader": "opus"},
   {"test": "strong14-byref-only-differs", "test-digest": "6fe75446bce4167a", "shows": ["only"], "how": "read", "reader": "opus"},
   {"test": "strong14-byref-universal-argument", "test-digest": "14115f28bdeac638", "shows": ["formal"], "how": "read", "reader": "opus"}]}

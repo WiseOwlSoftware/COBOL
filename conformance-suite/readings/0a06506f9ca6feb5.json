@@ -1,8 +1,10 @@
 {"rule-digest": "0a06506f9ca6feb5",
  "parts": [
   {"id": "sequence", "text": "the PROGRAM COLLATING SEQUENCE clause applies to the unit and to those contained in it", "observable": "yes", "restricts": "no"},
-  {"id": "classification", "text": "the CHARACTER CLASSIFICATION clause applies to the unit and to those contained in it", "observable": "yes", "restricts": "no"}],
+  {"id": "classification", "text": "the CHARACTER CLASSIFICATION clause applies to the unit and to those contained in it", "observable": "yes", "restricts": "no"},
+  {"id": "class-s-object-computer-clause", "text": "the class's OBJECT-COMPUTER clause applies to its methods", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "activation_sets_the_sequence_of_a_function_and_a_method", "test-digest": "6956741f449744e2", "shows": ["class-s-object-computer-clause"], "how": "read", "reader": "opus"},
   {"test": "classification_of_each_locale_phrase", "test-digest": "dbd566cfb2c28690", "shows": ["classification"], "how": "read", "reader": "opus"},
   {"test": "g2obj01_object_computer_contained", "test-digest": "9ec52c5697a1e30a", "shows": ["sequence"], "how": "read", "reader": "opus"},
   {"test": "suite23_entries_apply_to_contained_units", "test-digest": "e6c65bf0010f8b5c", "shows": ["sequence"], "how": "read", "reader": "opus"},

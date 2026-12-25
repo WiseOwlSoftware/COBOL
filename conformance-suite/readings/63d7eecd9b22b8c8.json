@@ -1,11 +1,12 @@
 {"rule-digest": "63d7eecd9b22b8c8",
  "parts": [
   {"id": "formal", "text": "either the formal parameter is an object reference, the corresponding argument shall be an object reference", "observable": "yes", "restricts": "yes"},
-  {"id": "argument", "text": "the corresponding argument is an object reference, the formal parameter shall be an object reference", "observable": "yes", "restricts": "yes"}],
+  {"id": "argument", "text": "the corresponding argument is an object reference, the formal parameter shall be an object reference", "observable": "yes", "restricts": "yes"},
+  {"id": "object-reference-argument-formal-parameter", "text": "an object-reference argument and formal parameter that conform, accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_7_1_2_1-p1", "test-digest": "04c84320d8a1dfce", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_7_1_2_1-p1-2", "test-digest": "3f20034f6851bf4a", "shows": ["argument"], "how": "read", "reader": "opus"},
   {"test": "SR-14_8_2_3_2-p3-2", "test-digest": "ac0917093e501090", "shows": ["formal"], "how": "read", "reader": "opus"},
   {"test": "reference_arguments_of_classes_2023", "test-digest": "6cb386deea97109b", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "strong14-byref-legal", "test-digest": "7f850305047ff48f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "strong14-byref-legal", "test-digest": "7f850305047ff48f", "shows": ["object-reference-argument-formal-parameter"], "how": "read", "reader": "opus"},
   {"test": "strong14-byref-method-argument-legal", "test-digest": "2d77e4a6cb90b5a6", "shows": [], "how": "read", "reader": "opus"}]}

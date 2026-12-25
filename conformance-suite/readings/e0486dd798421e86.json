@@ -3,10 +3,13 @@
   {"id": "overflow", "text": "a statement with the ON OVERFLOW phrase is conditional: refused, without its explicit scope terminator, where an imperative statement is required", "observable": "yes", "restricts": "no"},
   {"id": "exception", "text": "a statement with the ON EXCEPTION phrase is conditional: refused, without its explicit scope terminator, where an imperative statement is required", "observable": "yes", "restricts": "no"},
   {"id": "not-exception", "text": "a statement with the NOT ON EXCEPTION phrase is conditional: refused, without its explicit scope terminator, where an imperative statement is required", "observable": "yes", "restricts": "no"},
-  {"id": "form", "text": "the statement ended by its explicit scope terminator is imperative and accepted there", "observable": "yes", "restricts": "no"}],
+  {"id": "form", "text": "the statement ended by its explicit scope terminator is imperative and accepted there", "observable": "yes", "restricts": "no"},
+  {"id": "call-without-overflow-exception-phrases", "text": "CALL without the OVERFLOW and EXCEPTION phrases, and without a scope terminator, is no conditional statement: accepted where an imperative statement is required", "observable": "yes", "restricts": "no"},
+  {"id": "q1-call-statement-without-phrase", "text": "q1: the CALL statement without the phrase is not conditional and is accepted where an imperative statement is required", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-IV_6_4_2_1_1-8", "test-digest": "c089f1084f3cd632", "shows": ["exception"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-IV_6_4_2_1_1-8-control", "test-digest": "f5beedbd253aa0fd", "shows": ["form"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IV_6_4_2_3_1-p2", "test-digest": "2081bccf352a4de4", "shows": ["call-without-overflow-exception-phrases", "q1-call-statement-without-phrase"], "how": "read", "reader": "opus"},
   {"test": "call-with-not-on-exception-in-an-in-line-perform-85", "test-digest": "1699f89b9f4fdf26", "shows": ["not-exception"], "how": "read", "reader": "opus"},
   {"test": "call-with-on-overflow-in-an-in-line-perform-85", "test-digest": "916ff2f7193a5496", "shows": ["overflow"], "how": "read", "reader": "opus"},
   {"test": "pb7028_call_conditional_phrases_85", "test-digest": "3b86fe6d7469ed0e", "shows": [], "how": "read", "reader": "opus"}]}

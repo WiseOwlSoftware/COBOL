@@ -2,7 +2,9 @@
  "parts": [
   {"id": "function", "text": "the syntax of STANDARD-COMPARE is accepted", "observable": "yes", "restricts": "no"},
   {"id": "order-table", "text": "the ORDER TABLE clause is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "exception", "text": "EC-ORDER-NOT-SUPPORTED exists when support is not provided", "observable": "implementor", "restricts": "no", "clause": "§2002:B.3", "quote": "when support is not provided"}],
+  {"id": "exception", "text": "EC-ORDER-NOT-SUPPORTED exists when support is not provided", "observable": "implementor", "restricts": "no", "clause": "§2002:B.3", "quote": "when support is not provided"},
+  {"id": "exception-when-ordering-table-not", "text": "the exception when the ordering table is not supported", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-B_3-8", "test-digest": "837a407259b29e59", "shows": ["function"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb101_ec_order_not_supported", "test-digest": "fda8a397792acf6a", "shows": ["exception-when-ordering-table-not"], "how": "read", "reader": "opus"},
   {"test": "pb101_standard_compare", "test-digest": "c98cfb2c270004a2", "shows": ["function", "order-table"], "how": "read", "reader": "sonnet"}]}

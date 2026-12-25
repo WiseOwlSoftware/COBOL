@@ -1,5 +1,7 @@
 {"rule-digest": "97956d02833acf6a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-condition-name-ordinary-subscript", "text": "accepted: a condition-name with an ordinary subscript, and ALL where no condition-name is specified", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-8_4_1_2_2-7", "test-digest": "b58f7fbee34830bb", "shows": ["accepted-condition-name-ordinary-subscript"], "how": "read", "reader": "opus"},
   {"test": "g2-subscript-all-condition-name", "test-digest": "1b4e626a593a3ea2", "shows": ["rule"], "how": "read", "reader": "opus"}]}

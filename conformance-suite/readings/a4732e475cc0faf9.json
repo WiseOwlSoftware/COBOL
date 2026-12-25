@@ -1,5 +1,7 @@
 {"rule-digest": "a4732e475cc0faf9",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "sum-clause-neither-rounded-nor", "text": "a SUM clause with neither ROUNDED nor COLUMN is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb5079-usage-on-unprinted-format-3-legal", "test-digest": "099236dd6b8204bd", "shows": ["sum-clause-neither-rounded-nor"], "how": "read", "reader": "opus"},
   {"test": "pb883-sum-rounded-without-column", "test-digest": "9a7574c3a996792e", "shows": ["rule"], "how": "read", "reader": "opus"}]}

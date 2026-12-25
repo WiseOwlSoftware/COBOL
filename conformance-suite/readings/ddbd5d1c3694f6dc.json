@@ -3,8 +3,10 @@
   {"id": "stages", "text": "changes are committed at several stages of the execution", "observable": "yes", "restricts": "no"},
   {"id": "restore", "text": "a rollback restores the files to their state after the previous commit", "observable": "yes", "restricts": "no"},
   {"id": "start", "text": "or to the start of the run unit when there was none", "observable": "yes", "restricts": "no"},
-  {"id": "items", "text": "it restores the data items of the APPLY COMMIT clauses", "observable": "yes", "restricts": "no"}],
+  {"id": "items", "text": "it restores the data items of the APPLY COMMIT clauses", "observable": "yes", "restricts": "no"},
+  {"id": "rollback-previous-commit-restores-data", "text": "a rollback with no previous commit restores the data items to the start of the run unit (the test is there, unclaimed)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb3338_apply_commit_rollback", "test-digest": "f648e043da775aed", "shows": ["restore", "items"], "how": "read", "reader": "opus"},
   {"test": "pb3340_sequential_file_under_apply_commit", "test-digest": "3862f526ad8f6bda", "shows": ["stages", "restore"], "how": "read", "reader": "opus"},
-  {"test": "pb7903_rollback_open_state_indexed", "test-digest": "b7eb611bf6b2dcfd", "shows": ["restore", "start"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7903_rollback_open_state_indexed", "test-digest": "b7eb611bf6b2dcfd", "shows": ["restore", "start"], "how": "read", "reader": "opus"},
+  {"test": "rollback_deactivates_the_clause_of_a_canceled_program", "test-digest": "e5351e014dde0415", "shows": ["rollback-previous-commit-restores-data"], "how": "read", "reader": "opus"}]}

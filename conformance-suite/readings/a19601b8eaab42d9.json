@@ -1,5 +1,7 @@
 {"rule-digest": "a19601b8eaab42d9",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "rounding-31-digits-goes-down", "text": "the rounding to 31 digits goes DOWN below the half; the claimed test's two quotients both round up", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_8_1_3_1_3-p1", "test-digest": "b9ef58ab5b063f70", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-8_8_1_3_1_3-p1", "test-digest": "b9ef58ab5b063f70", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7713_standard_report_transfers_2002", "test-digest": "29b9344734854c60", "shows": ["rounding-31-digits-goes-down"], "how": "read", "reader": "opus"}]}

@@ -4,9 +4,10 @@
   {"id": "boolean", "text": "boolean", "observable": "yes", "restricts": "yes"},
   {"id": "index", "text": "index", "observable": "yes", "restricts": "yes"},
   {"id": "object", "text": "object", "observable": "yes", "restricts": "yes"},
-  {"id": "pointer", "text": "or pointer", "observable": "yes", "restricts": "yes"}],
+  {"id": "pointer", "text": "or pointer", "observable": "yes", "restricts": "yes"},
+  {"id": "items-other-classes-accepted", "text": "items of the other classes are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-14_8_1_2-3-legal", "test-digest": "200b0788d674c5f6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_1_2-3-legal", "test-digest": "200b0788d674c5f6", "shows": ["items-other-classes-accepted"], "how": "read", "reader": "opus"},
   {"test": "accept_date_to_an_alphanumeric_item", "test-digest": "d40725a02ed22fe4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-accept-sr3-alphabetic", "test-digest": "1a6c2093a5e2a4e4", "shows": ["alphabetic"], "how": "read", "reader": "opus"},
   {"test": "g2-accept-sr3-boolean", "test-digest": "af1531d1576af98d", "shows": ["boolean"], "how": "read", "reader": "opus"},

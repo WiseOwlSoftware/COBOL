@@ -1,5 +1,9 @@
 {"rule-digest": "bd4fa18e3600cfc8",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "line-fixed-continuation-indicator-space", "text": "a line WITH the fixed continuation indicator: no space is implied and the word goes on", "observable": "yes", "restricts": "no"},
+  {"id": "continuation-indicator-space-implied", "text": "with a continuation indicator no space is implied", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-6_2_4-p9", "test-digest": "b7272448d4fe5268", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-6_2_4-p5", "test-digest": "214ec681232db179", "shows": ["continuation-indicator-space-implied"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-6_2_4-p9", "test-digest": "b7272448d4fe5268", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "archaic-2002-word-continuation", "test-digest": "b2b0465233169c4b", "shows": ["line-fixed-continuation-indicator-space"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,7 @@
 {"rule-digest": "3a073c71fc5a17dd",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "condition-names-on-off-value", "text": "the condition-names of the on and of the off value, named in SPECIAL-NAMES, are accepted and follow the switch", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-12_3_7_3-5", "test-digest": "65e8baf9475eb785", "shows": ["condition-names-on-off-value"], "how": "read", "reader": "opus"},
   {"test": "switch-mnemonic-as-condition", "test-digest": "0f90a481303e7ea4", "shows": ["rule"], "how": "read", "reader": "opus"}]}

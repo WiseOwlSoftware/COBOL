@@ -1,6 +1,8 @@
 {"rule-digest": "18f6aee472f04240",
  "parts": [
   {"id": "arg", "text": "argument-1", "observable": "yes", "restricts": "no"},
-  {"id": "locale", "text": "optional locale-name-1", "observable": "yes", "restricts": "no"}],
+  {"id": "locale", "text": "optional locale-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "locale-time-locale-name-1", "text": "LOCALE-TIME with locale-name-1 left out: the counted test that claims the row was given no part", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "AR-15_53_3-4", "test-digest": "7b16af988c7c96d7", "shows": ["arg", "locale"], "how": "read", "reader": "sonnet"}]}
+  {"test": "AR-15_53_3-4", "test-digest": "7b16af988c7c96d7", "shows": ["arg", "locale"], "how": "read", "reader": "sonnet"},
+  {"test": "FMT-15_53_2", "test-digest": "8815506a8cdb1f54", "shows": ["locale-time-locale-name-1"], "how": "read", "reader": "opus"}]}

@@ -4,10 +4,12 @@
   {"id": "digits", "text": "from 1 to 18 digit positions can be described", "observable": "yes", "restricts": "no"},
   {"id": "limit", "text": "the number of digit positions must not exceed 18", "observable": "yes", "restricts": "yes"},
   {"id": "least", "text": "a string that describes no digit position is refused: the number must range from 1", "observable": "yes", "restricts": "yes"},
-  {"id": "content", "text": "an unsigned item holds numeric characters, a signed item may also hold an operational sign", "observable": "yes", "restricts": "no"}],
+  {"id": "content", "text": "an unsigned item holds numeric characters, a signed item may also hold an operational sign", "observable": "yes", "restricts": "no"},
+  {"id": "more-than-18-digit-positions", "text": "more than 18 digit positions counted over 9 and P together is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-VI_5_9_4-3", "test-digest": "44c133f7c54e9b0a", "shows": ["digits"], "how": "read", "reader": "opus"},
   {"test": "pb528_picture_composition_legal_85", "test-digest": "121f37dadde6f63a", "shows": ["symbols", "content"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-19-positions-with-p", "test-digest": "be9b0109cc8ab597", "shows": ["more-than-18-digit-positions"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-counts-and-places-control", "test-digest": "17f957907ec70115", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-picture-numeric-19-digits", "test-digest": "941a2e01d69db8cc", "shows": ["limit"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-numeric-19-digits-control", "test-digest": "843f82f69c831d7a", "shows": [], "how": "read", "reader": "opus"},

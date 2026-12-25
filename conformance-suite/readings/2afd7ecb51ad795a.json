@@ -1,5 +1,7 @@
 {"rule-digest": "2afd7ecb51ad795a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "reserve-accepted-when-organization-not", "text": "RESERVE accepted when the organization is not LINE SEQUENTIAL", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb781-reserve-on-line-sequential", "test-digest": "205a6cbd08407d21", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb781-reserve-on-line-sequential", "test-digest": "205a6cbd08407d21", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb781-reserve-on-line-sequential-control", "test-digest": "68fb92a700648e63", "shows": ["reserve-accepted-when-organization-not"], "how": "read", "reader": "opus"}]}

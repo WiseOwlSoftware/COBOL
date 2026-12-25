@@ -1,7 +1,9 @@
 {"rule-digest": "e7062fb6cdbae8fc",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-2-data-item-accepted", "text": "an identifier-2 that is a data item is accepted, by reference and by content", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-X_5_2_3-4", "test-digest": "8efc368a7c764aac", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "call-85-using-by-reference-function", "test-digest": "b43e57250ba324da", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_call_forms_85", "test-digest": "bef1a10d456f7723", "shows": ["identifier-2-data-item-accepted"], "how": "read", "reader": "opus"},
   {"test": "pb7985-call-content-function-identifier", "test-digest": "40aaad1a12194417", "shows": ["rule"], "how": "read", "reader": "opus"}]}

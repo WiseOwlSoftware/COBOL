@@ -1,5 +1,9 @@
 {"rule-digest": "49d36e7f1947a5b6",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "integer-2-one-line-beyond", "text": "integer-2 one line beyond integer-1 (6 of 5)", "observable": "yes", "restricts": "yes"},
+  {"id": "integer-2-equal-integer-1", "text": "integer-2 equal to integer-1 accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb524-linage-footing-beyond-page", "test-digest": "6c144f08d09b2dbc", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "e85-linage-footing-beyond-body", "test-digest": "47fc59f4224552fe", "shows": ["integer-2-one-line-beyond"], "how": "read", "reader": "opus"},
+  {"test": "pb524-linage-footing-beyond-page", "test-digest": "6c144f08d09b2dbc", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb524-linage-footing-beyond-page-ok", "test-digest": "af7884b1ec5237d9", "shows": ["integer-2-equal-integer-1"], "how": "read", "reader": "opus"}]}

@@ -5,8 +5,10 @@
   {"id": "system", "text": "c, h) SYSTEM-DEFAULT: that of the system default locale", "observable": "yes", "restricts": "no"},
   {"id": "user", "text": "d, i) USER-DEFAULT: that of the user default locale", "observable": "yes", "restricts": "no"},
   {"id": "omitted-1", "text": "e) without locale-phrase-1 that of the computer's alphanumeric character set", "observable": "yes", "restricts": "no"},
-  {"id": "omitted-2", "text": "j) without locale-phrase-2 that of the computer's national character set", "observable": "yes", "restricts": "no"}],
+  {"id": "omitted-2", "text": "j) without locale-phrase-2 that of the computer's national character set", "observable": "yes", "restricts": "no"},
+  {"id": "locale-name-1-locale-name", "text": "locale-name-1 and locale-name-2 that name different locales, positional and with FOR", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-12_2_5_2-3", "test-digest": "e8a45381a79699ac", "shows": ["locale-name-1-locale-name"], "how": "read", "reader": "opus"},
   {"test": "classification_for_alphanumeric_leaves_national", "test-digest": "881074143f6a5970", "shows": ["omitted-2"], "how": "read", "reader": "opus"},
   {"test": "classification_for_national_leaves_alphanumeric", "test-digest": "8170aceb95f55ca6", "shows": ["omitted-1"], "how": "read", "reader": "opus"},
   {"test": "classification_of_each_locale_phrase", "test-digest": "dbd566cfb2c28690", "shows": ["named", "current", "user"], "how": "read", "reader": "opus"},

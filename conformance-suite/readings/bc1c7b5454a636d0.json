@@ -3,8 +3,10 @@
   {"id": "object-computer", "text": "the OBJECT-COMPUTER entries apply to a directly and an indirectly contained unit", "observable": "yes", "restricts": "no"},
   {"id": "special-names-direct", "text": "the SPECIAL-NAMES entries apply to a directly contained unit", "observable": "yes", "restricts": "no"},
   {"id": "special-names-indirect", "text": "the SPECIAL-NAMES entries apply to an indirectly contained unit", "observable": "yes", "restricts": "no"},
-  {"id": "repository", "text": "the REPOSITORY entries apply to a directly and an indirectly contained unit", "observable": "yes", "restricts": "no"}],
+  {"id": "repository", "text": "the REPOSITORY entries apply to a directly and an indirectly contained unit", "observable": "yes", "restricts": "no"},
+  {"id": "class-s-configuration-entries-apply", "text": "the class's configuration entries apply to its methods", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-12_3_3-1", "test-digest": "8761cf328214af82", "shows": ["special-names-direct"], "how": "read", "reader": "opus"},
+  {"test": "activation_sets_the_sequence_of_a_function_and_a_method", "test-digest": "6956741f449744e2", "shows": ["class-s-configuration-entries-apply"], "how": "read", "reader": "opus"},
   {"test": "g2obj01_object_computer_contained", "test-digest": "9ec52c5697a1e30a", "shows": ["object-computer"], "how": "read", "reader": "opus"},
   {"test": "suite23_entries_apply_to_contained_units", "test-digest": "e6c65bf0010f8b5c", "shows": ["object-computer", "special-names-direct", "special-names-indirect", "repository"], "how": "read", "reader": "opus"}]}

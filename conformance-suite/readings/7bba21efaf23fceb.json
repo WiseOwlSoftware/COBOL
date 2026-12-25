@@ -4,10 +4,12 @@
   {"id": "category", "text": "its category, as the Cat column gives it", "observable": "yes", "restricts": "no"},
   {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"},
   {"id": "infinity", "text": "a representation of infinity raises it", "observable": "yes", "restricts": "no"},
-  {"id": "nan", "text": "a NaN raises it", "observable": "yes", "restricts": "no"}],
+  {"id": "nan", "text": "a NaN raises it", "observable": "yes", "restricts": "no"},
+  {"id": "float-binary-32-as-item", "text": "FLOAT-BINARY-32 as the item whose contents are not finite", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "standard_float_not_finite_sending", "test-digest": "ba0ed3ac89ca6a8e", "shows": ["name", "condition", "infinity", "nan"], "how": "read", "reader": "opus"},
   {"test": "strong14_ec_data_not_finite_from_a_move", "test-digest": "98cafa280a8812db", "shows": ["condition", "infinity"], "how": "read", "reader": "opus"},
+  {"test": "strong14_not_finite_moved_to_the_other_byte_order", "test-digest": "2c32386247d86139", "shows": ["float-binary-32-as-item"], "how": "read", "reader": "opus"},
   {"test": "suite14_ec_data_not_finite_is_fatal", "test-digest": "8898cf16456258ca", "shows": ["name", "category"], "how": "read", "reader": "opus"},
   {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "category"], "how": "read", "reader": "opus"},
   {"test": "table14-fatal-2014", "test-digest": "7df88988cfba35c8", "shows": ["name", "category"], "how": "read", "reader": "opus"}]}

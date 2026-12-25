@@ -5,12 +5,16 @@
   {"id": "object", "text": "class object is accepted", "observable": "yes", "restricts": "no"},
   {"id": "pointer", "text": "class pointer is accepted", "observable": "yes", "restricts": "no"},
   {"id": "message-tag", "text": "class message-tag is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "each", "text": "each data-name-1 of the phrase, not only the first", "observable": "yes", "restricts": "yes"}],
+  {"id": "each", "text": "each data-name-1 of the phrase, not only the first", "observable": "yes", "restricts": "yes"},
+  {"id": "outside-qualifier-formal-parameter-not", "text": "outside the qualifier: a formal parameter that is not BY VALUE may be of another class", "observable": "yes", "restricts": "no"},
+  {"id": "reference-formal-another-class-header", "text": "a BY REFERENCE formal of another class in a header that also has BY VALUE is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "by-value-formal-class", "test-digest": "e262f9bda135a7e3", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "by-value-second-formal-class", "test-digest": "a901990ae8f11778", "shows": ["each"], "how": "read", "reader": "opus"},
+  {"test": "formal_parameters_of_a_division_with_sections", "test-digest": "32fd16a9b955f57c", "shows": ["outside-qualifier-formal-parameter-not"], "how": "read", "reader": "opus"},
   {"test": "message-tag-call-by-reference", "test-digest": "218d3cc5e9a454d9", "shows": ["message-tag"], "how": "read", "reader": "opus"},
   {"test": "message-tag-invoke-by-value", "test-digest": "2c8a2aabc233fd7a", "shows": ["message-tag"], "how": "read", "reader": "opus"},
   {"test": "pb3222-by-value-formal-index", "test-digest": "494a9049625e9fb3", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "pb3222-by-value-formal-type-numeric", "test-digest": "3f7e5bd805b110b5", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "signature_from_a_prototype_and_from_a_definition", "test-digest": "ab2c1a8bc38137e1", "shows": ["reference-formal-another-class-header"], "how": "read", "reader": "opus"},
   {"test": "strong14-pd-by-value-legal", "test-digest": "f6e9eea7714b4eda", "shows": ["numeric"], "how": "read", "reader": "opus"}]}

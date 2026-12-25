@@ -27,7 +27,8 @@
   {"id": "f2-sharing", "text": "format 2: the SHARING clause", "observable": "yes", "restricts": "no"},
   {"id": "sharing-bare", "text": "SHARING without the optional words WITH and OTHER", "observable": "yes", "restricts": "no"},
   {"id": "suppress-when-omitted", "text": "format 1: SUPPRESS without the optional word WHEN", "observable": "yes", "restricts": "no"},
-  {"id": "delimiter-feature", "text": "format 3: RECORD DELIMITER IS feature-name-1, the word IS written", "observable": "yes", "restricts": "no"}],
+  {"id": "delimiter-feature", "text": "format 3: RECORD DELIMITER IS feature-name-1, the word IS written", "observable": "yes", "restricts": "no"},
+  {"id": "format-1-indexed-lock-mode", "text": "format 1 (indexed): the LOCK MODE clause without MODE, IS and WITH", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-12_4_5_3-7", "test-digest": "a342fd543c398c86", "shows": ["f2-random"], "how": "read", "reader": "opus"},
   {"test": "GR-12_4_5_3-9", "test-digest": "7899400b94098ce7", "shows": ["sort"], "how": "read", "reader": "opus"},
@@ -44,6 +45,7 @@
   {"test": "pb3794_multiple_data_item_lock_on_multiple", "test-digest": "956463338b401f72", "shows": ["assign-to", "f1-lock-multiple"], "how": "read", "reader": "opus"},
   {"test": "pb5071_sort_merge_entry_organization", "test-digest": "dd94233a9f6e7267", "shows": ["assign-to", "optional", "sort", "sort-organization"], "how": "read", "reader": "opus"},
   {"test": "pb695_alternate_suppress_no_when", "test-digest": "9ede4e617143dac3", "shows": ["assign-to", "suppress-when-omitted"], "how": "read", "reader": "opus"},
+  {"test": "pb695_lock_mode_optional_words", "test-digest": "bcf34fc06d9c10e6", "shows": ["format-1-indexed-lock-mode"], "how": "read", "reader": "opus"},
   {"test": "pb706_organization_record_sequential", "test-digest": "cc4803beae9a8ded", "shows": ["f3-record"], "how": "read", "reader": "opus"},
   {"test": "pb771_keyed_file_lock_2023", "test-digest": "a9fe4c26b2fee240", "shows": ["assign-to", "relative", "lock-sharing", "f2-sharing"], "how": "read", "reader": "opus"},
   {"test": "pb781_reserve_beside_line_sequential", "test-digest": "cab1e61339f3547c", "shows": ["f3-line"], "how": "read", "reader": "opus"},

@@ -1,8 +1,10 @@
 {"rule-digest": "337107cffdd27531",
  "parts": [
   {"id": "number", "text": "a hex-character-sequence-1 consists of the number of hexadecimal digits that the implementor has specified", "observable": "yes", "restricts": "yes"},
-  {"id": "each", "text": "Each: a later sequence is short and the first complies", "observable": "yes", "restricts": "yes"}],
+  {"id": "each", "text": "Each: a later sequence is short and the first complies", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-whole-groups-accepted", "text": "a literal of whole groups is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "sequence-specified-number-digits-accepted", "text": "a sequence of the specified number of digits is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2002-hex-national-literal-misgrouped", "test-digest": "c9221026d79555cc", "shows": ["number"], "how": "read", "reader": "opus"},
-  {"test": "g2002-hex-national-literal-misgrouped-control", "test-digest": "ae6aed4709ca0a53", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2002-hex-national-literal-misgrouped-control", "test-digest": "ae6aed4709ca0a53", "shows": ["literal-whole-groups-accepted", "sequence-specified-number-digits-accepted"], "how": "read", "reader": "opus"},
   {"test": "hexadecimal-national-literal-with-an-incomplete-last-group", "test-digest": "62bf342c47436516", "shows": ["number", "each"], "how": "read", "reader": "opus"}]}

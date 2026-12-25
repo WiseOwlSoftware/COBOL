@@ -1,7 +1,10 @@
 {"rule-digest": "1033eb1db9ac65b4",
  "parts": [
   {"id": "match", "text": "the groups are compatible when their corresponding tables match", "observable": "yes", "restricts": "no"},
-  {"id": "mismatch", "text": "groups whose corresponding tables do not match are not compatible", "observable": "yes", "restricts": "yes"}],
+  {"id": "mismatch", "text": "groups whose corresponding tables do not match are not compatible", "observable": "yes", "restricts": "yes"},
+  {"id": "first-pair-matches-second-does", "text": "the first pair matches, the second does not", "observable": "yes", "restricts": "yes"},
+  {"id": "second-pair-corresponding-tables-does", "text": "a second pair of corresponding tables that does not match makes the groups incompatible (only also-counted shows it)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb204-nested-vlg-element-width", "test-digest": "fabb4ef718042c71", "shows": ["mismatch"], "how": "read", "reader": "opus"},
-  {"test": "pb204_vlg_boundary", "test-digest": "c2e2a56d0f5cc85b", "shows": ["match"], "how": "read", "reader": "opus"}]}
+  {"test": "pb204_vlg_boundary", "test-digest": "c2e2a56d0f5cc85b", "shows": ["match"], "how": "read", "reader": "opus"},
+  {"test": "second-pair-of-tables-does-not-match", "test-digest": "a92e3a5ee0edfe5c", "shows": ["first-pair-matches-second-does", "second-pair-corresponding-tables-does"], "how": "read", "reader": "opus"}]}

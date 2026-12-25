@@ -1,6 +1,8 @@
 {"rule-digest": "e5ff2566e960ba9a",
  "parts": [
   {"id": "saved", "text": "a NEXT GROUP line that the page cannot accommodate is saved and applied after the page advance", "observable": "yes", "restricts": "no"},
-  {"id": "rwcs", "text": "only the RWCS can address the saved integer", "observable": "no", "restricts": "no", "clause": "§1985:XIII.3.10.5", "quote": "Saved next group integer is a data item that is addressable only by the report writer control system"}],
+  {"id": "rwcs", "text": "only the RWCS can address the saved integer", "observable": "no", "restricts": "no", "clause": "§1985:XIII.3.10.5", "quote": "Saved next group integer is a data item that is addressable only by the report writer control system"},
+  {"id": "next-group-value-page-accommodates", "text": "a NEXT GROUP value that the page accommodates is not saved for the next page", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XIII_3_10_5-p1", "test-digest": "555571d91bcb1d69", "shows": ["saved"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XIII_3_10_5-p1", "test-digest": "555571d91bcb1d69", "shows": ["saved"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf36_02", "test-digest": "b6fd2f58b9ad9689", "shows": ["next-group-value-page-accommodates"], "how": "read", "reader": "opus"}]}

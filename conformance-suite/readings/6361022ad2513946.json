@@ -1,9 +1,10 @@
 {"rule-digest": "6361022ad2513946",
  "parts": [
   {"id": "rule", "text": "a record description that specifies more character positions than integer-1 is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "later", "text": "so is a second record description that does, after one that fits", "observable": "yes", "restricts": "yes"}],
+  {"id": "later", "text": "so is a second record description that does, after one that fits", "observable": "yes", "restricts": "yes"},
+  {"id": "record-exactly-integer-1-characters", "text": "a record of exactly integer-1 characters and a shorter one are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "e85-record-contains-too-few", "test-digest": "8e6a084721348024", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "e85-record-contains-too-few-control", "test-digest": "8dbb2481331f1f8f", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g85_bf22_07", "test-digest": "3e51f94d875b39b2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_bf22_07", "test-digest": "3e51f94d875b39b2", "shows": ["record-exactly-integer-1-characters"], "how": "read", "reader": "opus"},
   {"test": "r85-second-record-larger-than-record-contains", "test-digest": "2d28019eb8f0e1dd", "shows": ["later"], "how": "read", "reader": "opus"}]}

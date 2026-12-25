@@ -1,7 +1,9 @@
 {"rule-digest": "9a6036f074550a0b",
  "parts": [
   {"id": "last-used", "text": "the program's data is in the last-used state on other than the first activation of the program", "observable": "yes", "restricts": "no"},
-  {"id": "not-active", "text": "The program cannot be activated while it is active unless RECURSIVE is specified", "observable": "yes", "restricts": "no"}],
+  {"id": "not-active", "text": "The program cannot be activated while it is active unless RECURSIVE is specified", "observable": "yes", "restricts": "no"},
+  {"id": "program-initial-clause-outside-neither", "text": "a program WITH the INITIAL clause (outside 'neither INITIAL nor RECURSIVE') is not in the last-used state on a later activation", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-8_6_3-p5", "test-digest": "a2eeff2016004e8d", "shows": ["program-initial-clause-outside-neither"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_6_5-p6", "test-digest": "5f45db316e50be4f", "shows": ["last-used"], "how": "read", "reader": "opus"},
   {"test": "g2rcr01_recursive_attribute", "test-digest": "cda01f846590f5bc", "shows": ["not-active"], "how": "read", "reader": "opus"}]}

@@ -5,7 +5,8 @@
   {"id": "sort-2", "text": "file-name-2 shall not be a sort file", "observable": "yes", "restricts": "yes"},
   {"id": "merge-2", "text": "file-name-2 shall not be a merge file", "observable": "yes", "restricts": "yes"},
   {"id": "later-1", "text": "USE format 1 { file-name-1 } ...: a later file-name-1 that is a sort file is refused, the first complying", "observable": "yes", "restricts": "yes"},
-  {"id": "later-2", "text": "USE format 3 { FILE file-name-2 } ...: a later file-name-2 that is a sort file is refused, the first complying", "observable": "yes", "restricts": "yes"}],
+  {"id": "later-2", "text": "USE format 3 { FILE file-name-2 } ...: a later file-name-2 that is a sort file is refused, the first complying", "observable": "yes", "restricts": "yes"},
+  {"id": "use-statement-names-ordinary-file", "text": "a USE statement that names an ordinary file is accepted beside a sort and a merge file", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_45_2-2", "test-digest": "cba1a761af55c2c4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_49_3-2", "test-digest": "a8f1cad4f75f1081", "shows": [], "how": "read", "reader": "opus"},
@@ -13,4 +14,4 @@
   {"test": "l1-use-format3-names-sort-file", "test-digest": "6bcbc3e51375bb98", "shows": ["sort-2", "later-2"], "how": "read", "reader": "opus"},
   {"test": "use-exception-condition-names-merge-file", "test-digest": "165c90dc84a0fbf5", "shows": ["merge-2"], "how": "read", "reader": "opus"},
   {"test": "use-names-merge-file", "test-digest": "b8c9313d8109de0b", "shows": ["merge-1"], "how": "read", "reader": "opus"},
-  {"test": "use-sort-merge-file-refusal-control", "test-digest": "48fa18ede47498f1", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "use-sort-merge-file-refusal-control", "test-digest": "48fa18ede47498f1", "shows": ["use-statement-names-ordinary-file"], "how": "read", "reader": "opus"}]}

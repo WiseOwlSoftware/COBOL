@@ -1,5 +1,7 @@
 {"rule-digest": "c19fa83fc62ff4f9",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "integer-3-greater-than-integer", "text": "integer-3 greater than integer-2 is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "c13r-record-clause-legal", "test-digest": "899076d10f05185b", "shows": ["integer-3-greater-than-integer"], "how": "read", "reader": "opus"},
   {"test": "c13r-record-varying-equal-bounds-flagged", "test-digest": "087e4522050fb2e6", "shows": ["rule"], "how": "read", "reader": "opus"}]}

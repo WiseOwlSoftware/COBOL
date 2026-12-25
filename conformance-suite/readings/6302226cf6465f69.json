@@ -2,7 +2,8 @@
  "parts": [
   {"id": "only", "text": "a statement other than RELEASE, RETURN and SORT may not reference a sort file", "observable": "yes", "restricts": "yes"},
   {"id": "described", "text": "a sort file is described by a sort-merge file description entry", "observable": "yes", "restricts": "yes"},
-  {"id": "permitted", "text": "RELEASE, RETURN and SORT reference it", "observable": "yes", "restricts": "no"}],
+  {"id": "permitted", "text": "RELEASE, RETURN and SORT reference it", "observable": "yes", "restricts": "no"},
+  {"id": "sort-file-without-file-control", "text": "a sort file without a file control entry is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_47_2-12-2", "test-digest": "22076a27b1f4fcca", "shows": ["only"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_47_2-12-2-ok", "test-digest": "dcf1920a3214598d", "shows": [], "how": "read", "reader": "opus"},
@@ -16,4 +17,5 @@
   {"test": "l1c29-sort-file-not-sd-control", "test-digest": "8d8185a7402a2ad5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5579-rewrite-file-sort-merge-file", "test-digest": "34adefc08ff553e5", "shows": ["only"], "how": "read", "reader": "opus"},
   {"test": "pb5579-rewrite-file-sort-merge-file-control", "test-digest": "6ac74b26256f4acb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "sd-without-a-file-control-entry", "test-digest": "b65c71a95af5991a", "shows": ["sort-file-without-file-control"], "how": "read", "reader": "opus"},
   {"test": "unlock-sort-file", "test-digest": "9537f7ec71d85983", "shows": ["only"], "how": "read", "reader": "opus"}]}

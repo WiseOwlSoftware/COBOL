@@ -2,9 +2,13 @@
  "parts": [
   {"id": "a", "text": "a) If the current report group is a report heading, the minimum last line number of the report group plus integer-2 shall be less than the FIRST DETAIL integer.", "observable": "yes", "restricts": "yes"},
   {"id": "b", "text": "b) If the current report group is a page footing, the minimum last line number of the report group plus integer-2 shall not exceed the page limit.", "observable": "yes", "restricts": "yes"},
-  {"id": "last-of-several", "text": "a), b) integer-2 is added to the last line of a group of several lines", "observable": "yes", "restricts": "yes"}],
+  {"id": "last-of-several", "text": "a), b) integer-2 is added to the last line of a group of several lines", "observable": "yes", "restricts": "yes"},
+  {"id": "relative-form-body-group-under", "text": "the relative form in a body group is under neither check: a detail with PLUS 20 on a page of 20 lines is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "absolute-next-group-page-footing", "text": "an absolute NEXT GROUP in a page footing that would fail the relative sum, accepted", "observable": "yes", "restricts": "no"},
+  {"id": "relative-next-group-body-group", "text": "a relative NEXT GROUP in a body group whose sum reaches FIRST DETAIL, accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-13_18_37_3-7", "test-digest": "1203a8b7ea5e5a89", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13d-next-group-footing-absolute-range-control", "test-digest": "5f2cc692a1c1afcc", "shows": ["absolute-next-group-page-footing"], "how": "read", "reader": "opus"},
   {"test": "c13d-next-group-footing-relative-range", "test-digest": "5dcc936afa0d8241", "shows": ["b"], "how": "read", "reader": "opus"},
   {"test": "c13d-next-group-footing-relative-range-control", "test-digest": "3b2bf74588551233", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-next-group-heading-relative-range", "test-digest": "24bafdf253526081", "shows": ["a"], "how": "read", "reader": "opus"},
@@ -12,4 +16,5 @@
   {"test": "g85_f01_04", "test-digest": "92f0ffc49fd16e66", "shows": [], "how": "read", "reader": "opus"},
   {"test": "next-group-relative-after-the-last-of-two-lines-footing", "test-digest": "251d70ba7c30e447", "shows": ["b", "last-of-several"], "how": "read", "reader": "opus"},
   {"test": "next-group-relative-after-the-last-of-two-lines-heading", "test-digest": "f1d034d5094a6449", "shows": ["a", "last-of-several"], "how": "read", "reader": "opus"},
+  {"test": "next_group_integers_at_their_limits", "test-digest": "46b71e4bcfca7601", "shows": ["relative-form-body-group-under", "relative-next-group-body-group"], "how": "read", "reader": "opus"},
   {"test": "next_group_relative_after_a_group_of_two_lines", "test-digest": "6ed71c62a8b1cba0", "shows": [], "how": "read", "reader": "opus"}]}

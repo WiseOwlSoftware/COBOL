@@ -1,8 +1,10 @@
 {"rule-digest": "f3c999799eaba435",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "incompatibility-option-not-selected-not", "text": "an incompatibility of an option that is not selected is not flagged", "observable": "yes", "restricts": "no"},
+  {"id": "flag-for-incompatibility-whose-option", "text": "no flag for an incompatibility whose option is not selected", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-7_2_11_3-1-numval", "test-digest": "a9ef64233d1913d8", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-7_2_11_3-5-default", "test-digest": "3cda6904d21feb53", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "flag_85_default_is_off_control", "test-digest": "8a7ee56b35f2a1b2", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "flag_85_numval_control", "test-digest": "e78ba6525cd23704", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "flag_85_numval_control", "test-digest": "e78ba6525cd23704", "shows": ["incompatibility-option-not-selected-not", "flag-for-incompatibility-whose-option"], "how": "read", "reader": "opus"}]}

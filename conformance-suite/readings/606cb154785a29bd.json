@@ -1,5 +1,9 @@
 {"rule-digest": "606cb154785a29bd",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-literals-whole-groups", "text": "accepted: literals of whole groups", "observable": "yes", "restricts": "no"},
+  {"id": "later-hex-character-sequence-incomplete", "text": "a later hex-character-sequence is the incomplete one", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "g2002-hex-national-literal-misgrouped", "test-digest": "c9221026d79555cc", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g2002-hex-national-literal-misgrouped", "test-digest": "c9221026d79555cc", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "hexadecimal-national-literal-with-an-incomplete-last-group", "test-digest": "62bf342c47436516", "shows": ["later-hex-character-sequence-incomplete"], "how": "read", "reader": "opus"},
+  {"test": "hexadecimal_national_literals_of_whole_groups", "test-digest": "4ed2aec48bdec9e6", "shows": ["accepted-literals-whole-groups"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,8 @@
 {"rule-digest": "706e709a3f1caa2a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "exactly-9999-lines-accepted", "text": "exactly 9999 lines are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "integer-1-9999-accepted", "text": "integer-1 of 9999 accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-13_16_37_2-5", "test-digest": "60e542ebb2099a6f", "shows": ["exactly-9999-lines-accepted", "integer-1-9999-accepted"], "how": "read", "reader": "opus"},
   {"test": "c13r-page-limit-over-9999-flagged", "test-digest": "45c639bc80d70f99", "shows": ["rule"], "how": "read", "reader": "opus"}]}

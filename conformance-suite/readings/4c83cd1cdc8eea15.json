@@ -6,11 +6,12 @@
   {"id": "function", "text": "nor FUNCTION-POINTER", "observable": "yes", "restricts": "yes"},
   {"id": "program", "text": "nor PROGRAM-POINTER", "observable": "yes", "restricts": "yes"},
   {"id": "itself", "text": "in a data item described with the CONSTANT RECORD clause", "observable": "yes", "restricts": "yes"},
-  {"id": "subordinate", "text": "in any item subordinate to a data item described with the CONSTANT RECORD clause", "observable": "yes", "restricts": "yes"}],
+  {"id": "subordinate", "text": "in any item subordinate to a data item described with the CONSTANT RECORD clause", "observable": "yes", "restricts": "yes"},
+  {"id": "other-usages-constant-record-accepted", "text": "other usages in constant record accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb3129-type-group-pointer-in-constant-record", "test-digest": "3861f5eb6ec36dc8", "shows": ["pointer", "subordinate"], "how": "read", "reader": "opus"},
   {"test": "suite14-constant-record-function-pointer", "test-digest": "aac1cab6560d2284", "shows": ["function", "itself"], "how": "read", "reader": "opus"},
   {"test": "suite14-constant-record-level-1-index", "test-digest": "7d059861b5ce05e0", "shows": ["index", "itself"], "how": "read", "reader": "opus"},
   {"test": "suite14-constant-record-object-reference", "test-digest": "6b60bff5e982707c", "shows": ["object", "itself"], "how": "read", "reader": "opus"},
   {"test": "suite14-constant-record-program-pointer", "test-digest": "514bcd3b87bda5a7", "shows": ["program", "itself"], "how": "read", "reader": "opus"},
-  {"test": "suite14_constant_record_usages", "test-digest": "f866e5b5d82dd73a", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_constant_record_usages", "test-digest": "f866e5b5d82dd73a", "shows": ["other-usages-constant-record-accepted"], "how": "read", "reader": "opus"}]}

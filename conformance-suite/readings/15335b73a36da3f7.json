@@ -1,7 +1,9 @@
 {"rule-digest": "15335b73a36da3f7",
  "parts": [
   {"id": "subject", "text": "references the subject of this entry", "observable": "yes", "restricts": "yes"},
-  {"id": "ancestor", "text": "or any group item to which this entry is subordinate", "observable": "yes", "restricts": "yes"}],
+  {"id": "ancestor", "text": "or any group item to which this entry is subordinate", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-same-as-clause-type", "text": "accepted: a SAME AS clause in the type that names another item", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "c13r-type-clause-legal", "test-digest": "4ce1b9966f783870", "shows": ["accepted-same-as-clause-type"], "how": "read", "reader": "opus"},
   {"test": "c13r-type-same-as-ancestor-flagged", "test-digest": "b2f3ee4fa28366f3", "shows": ["ancestor"], "how": "read", "reader": "opus"},
   {"test": "c13r-type-same-as-subject-flagged", "test-digest": "7a8e0bde14845949", "shows": ["subject"], "how": "read", "reader": "opus"}]}

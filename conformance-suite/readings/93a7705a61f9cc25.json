@@ -5,10 +5,12 @@
   {"id": "scope", "text": "usable throughout the scope, in contained programs too", "observable": "yes", "restricts": "no"},
   {"id": "external", "text": "c) the details come from the external repository", "observable": "yes", "restricts": "no"},
   {"id": "ignored", "text": "a, b) the details in the external repository are ignored", "observable": "yes", "restricts": "no"},
-  {"id": "previously", "text": "a) only a definition specified previously in the group: one that follows does not give the details", "observable": "yes", "restricts": "yes"}],
+  {"id": "previously", "text": "a) only a definition specified previously in the group: one that follows does not give the details", "observable": "yes", "restricts": "yes"},
+  {"id": "function-prototype-whose-externalized-name", "text": "a function prototype whose externalized name (literal-5) differs from the word: the function activated follows the externalized name", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-11_5_4-2", "test-digest": "46c8501465c11a09", "shows": ["prototype"], "how": "read", "reader": "opus"},
   {"test": "GR-12_3_8_4-11", "test-digest": "4c50824f36257aa0", "shows": ["definition"], "how": "read", "reader": "opus"},
+  {"test": "as_phrase_of_each_specifier", "test-digest": "643036b17044c01a", "shows": ["function-prototype-whose-externalized-name"], "how": "read", "reader": "opus"},
   {"test": "pb989-function-definition-follows-the-specifier", "test-digest": "8306279375ae8593", "shows": ["previously"], "how": "read", "reader": "opus"},
   {"test": "pb989-function-definition-follows-the-specifier-control", "test-digest": "99172881e73e92fb", "shows": ["definition"], "how": "read", "reader": "opus"},
   {"test": "repository_details_of_a_function_ignored", "test-digest": "4ecc59dbfe7bd48a", "shows": ["definition", "prototype", "ignored"], "how": "read", "reader": "opus"},

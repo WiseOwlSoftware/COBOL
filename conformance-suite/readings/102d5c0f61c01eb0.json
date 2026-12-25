@@ -1,5 +1,7 @@
 {"rule-digest": "102d5c0f61c01eb0",
  "parts": [
-  {"id": "rule", "text": "REPLACE OFF discontinues the replacement in effect", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "REPLACE OFF discontinues the replacement in effect", "observable": "yes", "restricts": "no"},
+  {"id": "replace-statement-two-pairs-replace", "text": "a REPLACE statement with two pairs: REPLACE OFF ends both", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XII_3_4-2", "test-digest": "b7ba7b9ffb32117c", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XII_3_4-2", "test-digest": "b7ba7b9ffb32117c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_replace_result_85", "test-digest": "f7135b5dfb288da0", "shows": ["replace-statement-two-pairs-replace"], "how": "read", "reader": "opus"}]}

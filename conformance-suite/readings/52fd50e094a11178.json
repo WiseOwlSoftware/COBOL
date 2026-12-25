@@ -1,5 +1,10 @@
 {"rule-digest": "52fd50e094a11178",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "entry-higher-level-after-group", "text": "an entry of a higher level after the group of the table refused", "observable": "yes", "restricts": "yes"},
+  {"id": "subordinate-entries-another-record-after", "text": "subordinate entries, and another record, after the entry accepted", "observable": "yes", "restricts": "no"},
+  {"id": "entry-follows-group-containing-variable", "text": "an entry that follows the group containing the variable table (not a sibling of the table) is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13d-occurs-odo-followed-by-sibling", "test-digest": "9ed9379ce87d20b6", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-occurs-odo-followed-by-sibling", "test-digest": "9ed9379ce87d20b6", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g85_f08_01", "test-digest": "f40b997ed65fe85c", "shows": ["subordinate-entries-another-record-after"], "how": "read", "reader": "opus"},
+  {"test": "occurs-depending-entry-after-its-group", "test-digest": "ca27df75e2236b6c", "shows": ["entry-higher-level-after-group", "entry-follows-group-containing-variable"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,8 @@
 {"rule-digest": "69899b86aecff0b0",
  "parts": [
-  {"id": "rule", "text": "no entry with a lower level-number may occur between the entries of data-name-2 and of the subject", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "no entry with a lower level-number may occur between the entries of data-name-2 and of the subject", "observable": "yes", "restricts": "yes"},
+  {"id": "entries-higher-level-number-between", "text": "entries with a higher level-number between accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_f09_01", "test-digest": "3fc680480dd9f9cc", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_f09_01", "test-digest": "3fc680480dd9f9cc", "shows": ["entries-higher-level-number-between"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb9231-redefines-across-lower-level-85", "test-digest": "74eaebe121cb4966", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb9231-redefines-across-lower-level-85-control", "test-digest": "0dd0c63704338377", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

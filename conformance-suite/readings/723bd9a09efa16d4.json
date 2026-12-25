@@ -2,8 +2,10 @@
  "parts": [
   {"id": "below-level-1", "text": "shall not be larger, unless data-name-2 has been specified with level number 1", "observable": "yes", "restricts": "yes"},
   {"id": "external", "text": "and without the EXTERNAL clause", "observable": "yes", "restricts": "yes"},
-  {"id": "level-77", "text": "level number 1 only: a level 77 item redefined by a larger one is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "level-77", "text": "level number 1 only: a level 77 item redefined by a larger one is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "level-1-external-item-redefined", "text": "a level 1 EXTERNAL item redefined by an entry that is not larger is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_42_2-9", "test-digest": "750599272a5c84fd", "shows": ["below-level-1"], "how": "read", "reader": "opus"},
+  {"test": "g2-external-complete-redefines", "test-digest": "fa2df5f5a94fe67a", "shows": ["level-1-external-item-redefined"], "how": "read", "reader": "opus"},
   {"test": "pb1280-redefines-external-larger", "test-digest": "1a4407c61fdf7316", "shows": ["external"], "how": "read", "reader": "opus"},
   {"test": "redefines_a_level_77_item_not_larger", "test-digest": "dbbd82a4e5871ec0", "shows": [], "how": "read", "reader": "opus"}]}

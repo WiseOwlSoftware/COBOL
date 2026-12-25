@@ -3,8 +3,13 @@
   {"id": "from", "text": "FROM", "observable": "yes", "restricts": "no"},
   {"id": "by", "text": "BY", "observable": "yes", "restricts": "no"},
   {"id": "omitted", "text": "neither FROM nor BY", "observable": "yes", "restricts": "no"},
-  {"id": "several", "text": "more than one data-name-1", "observable": "yes", "restricts": "no"}],
+  {"id": "several", "text": "more than one data-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "from-without", "text": "FROM without BY", "observable": "yes", "restricts": "no"},
+  {"id": "without-from", "text": "BY without FROM", "observable": "yes", "restricts": "no"},
+  {"id": "from-without-2", "text": "FROM without BY", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-13_16_62_1", "test-digest": "15d72ec8d398dc1f", "shows": ["from", "by"], "how": "read", "reader": "opus"},
+  {"test": "pb1305_report_varying_expression", "test-digest": "d6a1f7030637ff16", "shows": ["from-without-2"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-varying", "test-digest": "9d1b4ebcb0ebbcda", "shows": ["omitted", "several"], "how": "read", "reader": "opus"},
-  {"test": "pb7249-validate-default-is-counter", "test-digest": "e51da64d43801dda", "shows": ["from", "by", "omitted", "several"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7249-validate-default-is-counter", "test-digest": "e51da64d43801dda", "shows": ["from", "by", "omitted", "several"], "how": "read", "reader": "opus"},
+  {"test": "validate-varying-noninteger-no-element-check", "test-digest": "32f10ec74935223b", "shows": ["from-without", "without-from"], "how": "read", "reader": "opus"}]}

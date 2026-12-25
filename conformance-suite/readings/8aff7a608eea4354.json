@@ -1,10 +1,11 @@
 {"rule-digest": "8aff7a608eea4354",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "organization-omitted", "text": "a file that is sequential because the ORGANIZATION clause is omitted", "observable": "yes", "restricts": "yes"}],
+  {"id": "organization-omitted", "text": "a file that is sequential because the ORGANIZATION clause is omitted", "observable": "yes", "restricts": "yes"},
+  {"id": "relative-indexed-accepted", "text": "relative and indexed accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_9_2-1", "test-digest": "f493a43973d48db1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2del01_record_format_phrases", "test-digest": "39a6af34244b6799", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1-delete-record-implicit-sequential-organization", "test-digest": "b6ebfe707f0e25d7", "shows": ["rule", "organization-omitted"], "how": "read", "reader": "opus"},
   {"test": "l1-delete-record-sequential-organization", "test-digest": "56774df144ec8d34", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "l1-delete-record-sequential-organization-ok", "test-digest": "a138778ee02b82a5", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "l1-delete-record-sequential-organization-ok", "test-digest": "a138778ee02b82a5", "shows": ["relative-indexed-accepted"], "how": "read", "reader": "opus"}]}

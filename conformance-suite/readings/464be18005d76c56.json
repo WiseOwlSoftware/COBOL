@@ -1,9 +1,10 @@
 {"rule-digest": "464be18005d76c56",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-2-class-index-accepted", "text": "identifier-2 of class index accepted (the named test is a refusal)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_23_4-3", "test-digest": "50334034133ad76e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_39_3-2", "test-digest": "38e182f06fcdfd83", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb155-set-to-edited", "test-digest": "e19d7938f5da5713", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb155-set-to-edited-control", "test-digest": "4443126f7e7712bf", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb155-set-to-edited-control", "test-digest": "4443126f7e7712bf", "shows": ["identifier-2-class-index-accepted"], "how": "read", "reader": "opus"},
   {"test": "pb212_operand_class_screens", "test-digest": "3255da40e7143db8", "shows": [], "how": "read", "reader": "opus"}]}

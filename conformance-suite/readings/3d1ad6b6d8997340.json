@@ -2,10 +2,12 @@
  "parts": [
   {"id": "same", "text": "a) subordinate elements have the same names, descriptions and hierarchy", "observable": "yes", "restricts": "no"},
   {"id": "49", "text": "b) c) level-numbers are adjusted to preserve the hierarchy and may exceed 49", "observable": "yes", "restricts": "no"},
-  {"id": "aligned", "text": "d) the subject of the entry is aligned as though it were a level 1 item", "observable": "yes", "restricts": "no"}],
+  {"id": "aligned", "text": "d) the subject of the entry is aligned as though it were a level 1 item", "observable": "yes", "restricts": "no"},
+  {"id": "elementary-subject-not-aligned-as", "text": "an elementary subject is not aligned as a level 1 item", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_55_3-2", "test-digest": "fd738d0adfff00ec", "shows": ["same"], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_57_4-2", "test-digest": "674a9ea93473fdf7", "shows": ["same"], "how": "read", "reader": "opus"},
   {"test": "g2-type-cd-group-hierarchy", "test-digest": "ded34fbf649d9ef7", "shows": ["same"], "how": "read", "reader": "opus"},
+  {"test": "suite14_type_excludes_alignment", "test-digest": "a5eab27b0799059e", "shows": ["elementary-subject-not-aligned-as"], "how": "read", "reader": "opus"},
   {"test": "suite14_type_group_past_level_49", "test-digest": "d6dc3dae84917b9f", "shows": ["same", "49"], "how": "read", "reader": "opus"},
   {"test": "type_of_a_bit_group_begins_at_a_byte", "test-digest": "c9c28634428c4ef8", "shows": ["aligned"], "how": "read", "reader": "claude-sonnet-5-6"}]}

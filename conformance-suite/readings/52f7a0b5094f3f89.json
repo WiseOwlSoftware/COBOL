@@ -1,5 +1,9 @@
 {"rule-digest": "52f7a0b5094f3f89",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "not-directly-before-switch-status", "text": "NOT directly before a switch-status condition, without parentheses", "observable": "yes", "restricts": "no"},
+  {"id": "not-directly-before-relation-condition", "text": "NOT directly before a relation condition, without parentheses", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1_perform_until_condition_forms", "test-digest": "8a1f77eb7f252e54", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-8_8_4_11_3-p1", "test-digest": "031355487be0af4a", "shows": ["not-directly-before-relation-condition"], "how": "read", "reader": "opus"},
+  {"test": "l1_perform_until_condition_forms", "test-digest": "8a1f77eb7f252e54", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "switch_status_condition_in_each_place", "test-digest": "2a19853faf9fc38b", "shows": ["not-directly-before-switch-status"], "how": "read", "reader": "opus"}]}

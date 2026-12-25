@@ -3,7 +3,8 @@
   {"id": "formal-parameter", "text": "data-name-1 shall be a formal parameter: another item is refused", "observable": "yes", "restricts": "yes"},
   {"id": "same-source-element", "text": "defined in the source element in which the condition is specified: a formal parameter of a containing program is refused", "observable": "yes", "restricts": "yes"},
   {"id": "subordinate", "text": "an item subordinate to a formal parameter is no formal parameter itself: it is refused, though it stands in the linkage section", "observable": "yes", "restricts": "yes"},
-  {"id": "accepted", "text": "the formal parameter of a program, of a function and of a method is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "accepted", "text": "the formal parameter of a program, of a function and of a method is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "linkage-item-header-does-not", "text": "a linkage item that the header does not name is refused (the division lacks the case)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-8_8_4_1_7_2-1", "test-digest": "0e685c693a655fb8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-8_8_4_8_3-1", "test-digest": "3b237a4532351d65", "shows": [], "how": "read", "reader": "opus"},
@@ -14,6 +15,6 @@
   {"test": "omitted-condition-of-an-outer-parameter", "test-digest": "918ae263f370c071", "shows": ["same-source-element"], "how": "read", "reader": "opus"},
   {"test": "omitted-condition-of-an-outer-parameter-control", "test-digest": "29c3c0a8869a739e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "omitted_in_function_method_and_program", "test-digest": "6775cd1a719a3ba9", "shows": ["accepted"], "how": "read", "reader": "opus"},
-  {"test": "pb133-omitted-cond-not-formal", "test-digest": "3edf9bc4ce1b2ec0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb133-omitted-cond-not-formal", "test-digest": "3edf9bc4ce1b2ec0", "shows": ["linkage-item-header-does-not"], "how": "read", "reader": "opus"},
   {"test": "pb133-omitted-cond-not-formal-control", "test-digest": "b009fe9dbb048ee6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb757_invoke_omitted", "test-digest": "ab3c58f4750bede2", "shows": ["accepted"], "how": "read", "reader": "opus"}]}

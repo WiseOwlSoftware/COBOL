@@ -2,9 +2,10 @@
  "parts": [
   {"id": "numeric", "text": "a numeric", "observable": "yes", "restricts": "yes"},
   {"id": "numeric-edited", "text": "numeric-edited item", "observable": "yes", "restricts": "yes"},
-  {"id": "second-receiver", "text": "a receiving item after the first is numeric and the first may receive SPACE", "observable": "yes", "restricts": "yes"}],
+  {"id": "second-receiver", "text": "a receiving item after the first is numeric and the first may receive SPACE", "observable": "yes", "restricts": "yes"},
+  {"id": "space-alphanumeric-accepted", "text": "SPACE to alphanumeric accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-14_8_24_2-5-legal", "test-digest": "8c91f36f347b9f05", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_24_2-5-legal", "test-digest": "8c91f36f347b9f05", "shows": ["space-alphanumeric-accepted"], "how": "read", "reader": "opus"},
   {"test": "move-space-to-numeric", "test-digest": "8bc5882a4f03bca2", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "move-space-to-numeric-control", "test-digest": "ebe60d85220427c0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "move-space-to-numeric-edited", "test-digest": "dfb06f1cfb5362dc", "shows": ["numeric-edited"], "how": "read", "reader": "opus"},

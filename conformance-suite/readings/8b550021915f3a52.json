@@ -21,7 +21,8 @@
   {"id": "integer-alphanumeric", "text": "a numeric literal-5 that is not an integer, alphanumeric class", "observable": "yes", "restricts": "yes"},
   {"id": "integer-national", "text": "a numeric literal-5 that is not an integer, national class", "observable": "yes", "restricts": "yes"},
   {"id": "ordinal-accepted", "text": "an ordinal without IN, accepted, for both classes", "observable": "yes", "restricts": "no"},
-  {"id": "alphanumeric-length-after", "text": "b 4) two characters in the literal after THROUGH", "observable": "yes", "restricts": "yes"}],
+  {"id": "alphanumeric-length-after", "text": "b 4) two characters in the literal after THROUGH", "observable": "yes", "restricts": "yes"},
+  {"id": "last-ordinal-number-alphabet-phrase", "text": "the last ordinal number of the alphabet of the IN phrase is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "class-national-noninteger-ordinal", "test-digest": "e944781c336ac1f6", "shows": ["integer-national"], "how": "read", "reader": "opus"},
   {"test": "class-noninteger-ordinal", "test-digest": "ea5241fa1a2dbd7f", "shows": ["integer-alphanumeric"], "how": "read", "reader": "opus"},
@@ -33,7 +34,7 @@
   {"test": "suite02-class-beyond-alphabet", "test-digest": "89dbda3e501f27cb", "shows": ["alphanumeric-beyond-in"], "how": "read", "reader": "opus"},
   {"test": "suite02-class-beyond-native", "test-digest": "d1620f5e417047f4", "shows": ["alphanumeric-beyond"], "how": "read", "reader": "opus"},
   {"test": "suite02-class-more-characters-than-set", "test-digest": "b6d1d1431d2db61c", "shows": ["alphanumeric-count"], "how": "read", "reader": "opus"},
-  {"test": "suite02-class-more-characters-than-set-control", "test-digest": "cf1ee6dd1660117e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite02-class-more-characters-than-set-control", "test-digest": "cf1ee6dd1660117e", "shows": ["last-ordinal-number-alphabet-phrase"], "how": "read", "reader": "opus"},
   {"test": "suite02-class-national-beyond-alphabet", "test-digest": "8d592b419f942a2f", "shows": ["national-beyond-in"], "how": "read", "reader": "opus"},
   {"test": "suite02-class-national-beyond-native", "test-digest": "ba4106b191ee308c", "shows": ["national-beyond"], "how": "read", "reader": "opus"},
   {"test": "suite02-class-national-signed-ordinal", "test-digest": "870a5d5611e4ace6", "shows": ["national-unsigned"], "how": "read", "reader": "opus"},

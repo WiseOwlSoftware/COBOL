@@ -8,6 +8,11 @@
   {"id": "c-output", "text": "c. output mode: an alternate key for which duplicates are not allowed equals that of a record in the file", "observable": "yes", "restricts": "no"},
   {"id": "c-extend", "text": "c. the same in the extend mode", "observable": "yes", "restricts": "no"},
   {"id": "c-io", "text": "c. the same in the I-O mode", "observable": "yes", "restricts": "no"},
-  {"id": "d", "text": "a write beyond the externally defined boundaries", "observable": "implementor", "restricts": "no", "clause": "§1985:IX.1.3.4", "quote": "The implementor specifies the manner in which these boundaries are defined"}],
+  {"id": "d", "text": "a write beyond the externally defined boundaries", "observable": "implementor", "restricts": "no", "clause": "§1985:IX.1.3.4", "quote": "The implementor specifies the manner in which these boundaries are defined"},
+  {"id": "c-for-later-alternate-key", "text": "c. for a later alternate key: duplicates allowed for the first one, not for the second", "observable": "yes", "restricts": "no"},
+  {"id": "outside-sequential-access-mode-lower", "text": "outside \"in the sequential access mode\": a lower prime key in the random or dynamic access mode is no invalid key condition", "observable": "yes", "restricts": "no"},
+  {"id": "duplicated-value-second-alternate-key", "text": "the duplicated value is in the second alternate key without DUPLICATES (the first one allows them)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_f16_08", "test-digest": "2de26dc9c44c9960", "shows": ["a-output", "a-extend", "a-equal", "b-output", "b-io", "c-output", "c-extend", "c-io"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-IX_2_5_4-3", "test-digest": "5af93f157716a4e3", "shows": ["c-for-later-alternate-key", "duplicated-value-second-alternate-key"], "how": "read", "reader": "opus"},
+  {"test": "g85_f16_08", "test-digest": "2de26dc9c44c9960", "shows": ["a-output", "a-extend", "a-equal", "b-output", "b-io", "c-output", "c-extend", "c-io"], "how": "read", "reader": "opus"},
+  {"test": "l1c38_write_key_any_order", "test-digest": "d214e70a13a29672", "shows": ["outside-sequential-access-mode-lower"], "how": "read", "reader": "opus"}]}

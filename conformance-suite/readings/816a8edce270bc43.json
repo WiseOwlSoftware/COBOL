@@ -1,6 +1,8 @@
 {"rule-digest": "816a8edce270bc43",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "resume-declarative-without-global-accepted", "text": "RESUME in a declarative without GLOBAL is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb1160-resume-in-global-declarative", "test-digest": "5a62d5fb6672481a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1160-resume-in-global-declarative-control", "test-digest": "ed118496834f41e0", "shows": ["resume-declarative-without-global-accepted"], "how": "read", "reader": "opus"},
   {"test": "pb4546_resume_next_statement", "test-digest": "19d368bc2124bba0", "shows": [], "how": "read", "reader": "opus"}]}

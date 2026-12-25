@@ -2,9 +2,11 @@
  "parts": [
   {"id": "reel", "text": "the file of END OF REEL is sequential", "observable": "yes", "restricts": "yes"},
   {"id": "unit", "text": "the file of END OF UNIT is sequential", "observable": "yes", "restricts": "yes"},
-  {"id": "unit-meaning", "text": "what a UNIT is", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.2.12.3 SR2", "quote": "The definition of UNIT is determined by each implementor"}],
+  {"id": "unit-meaning", "text": "what a UNIT is", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.2.12.3 SR2", "quote": "The definition of UNIT is determined by each implementor"},
+  {"id": "rerun-clause-without-end-reel", "text": "a RERUN clause without END OF REEL/UNIT (integer-1 RECORDS) whose file-name-2 is not sequential is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-VII_2_12_3-2", "test-digest": "6fa78ccac6e4b8cf", "shows": ["reel"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-VII_2_12_3-2-control", "test-digest": "48d8d0095b145d73", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_io_control_rerun_only_85", "test-digest": "edcd9a1fe2c8a214", "shows": ["rerun-clause-without-end-reel"], "how": "read", "reader": "opus"},
   {"test": "r85-rerun-unit-not-sequential", "test-digest": "abf4b562eb8d7a8a", "shows": ["unit"], "how": "read", "reader": "opus"},
   {"test": "r85-rerun-unit-not-sequential-control", "test-digest": "8ac6660f01a32236", "shows": [], "how": "read", "reader": "opus"}]}

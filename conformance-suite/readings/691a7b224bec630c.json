@@ -1,10 +1,11 @@
 {"rule-digest": "691a7b224bec630c",
  "parts": [
   {"id": "word-1", "text": "word-1 is not COPY", "observable": "yes", "restricts": "yes"},
-  {"id": "word-2", "text": "word-2 is not COPY", "observable": "yes", "restricts": "yes"}],
+  {"id": "word-2", "text": "word-2 is not COPY", "observable": "yes", "restricts": "yes"},
+  {"id": "another-single-cobol-word-reserved", "text": "another single COBOL word, a reserved one too, is accepted as word-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-XII_2_3-6", "test-digest": "b5aab8b069544545", "shows": ["word-1"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XII_2_3-6-control", "test-digest": "c51280f316d90d4e", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5418-replacing-reserved-words", "test-digest": "fc9397a185a197a7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5418-replacing-reserved-words", "test-digest": "fc9397a185a197a7", "shows": ["another-single-cobol-word-reserved"], "how": "read", "reader": "opus"},
   {"test": "suite14-copy-replacing-copy-by-word", "test-digest": "1ff79df6b0023255", "shows": ["word-2"], "how": "read", "reader": "opus"},
   {"test": "suite14_copy_replacing_words", "test-digest": "dc7b6d28ef13c5ba", "shows": [], "how": "read", "reader": "opus"}]}

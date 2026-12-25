@@ -1,7 +1,9 @@
 {"rule-digest": "1460214339464c08",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "number-0-identifies-record", "text": "the number 0 identifies no record", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-12_3_4_9_2-3", "test-digest": "aeb7b2b35e7f7988", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "GR-12_4_5_10_3-4", "test-digest": "a7be2009b33b4d0b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb4597_relative_key_zero_23", "test-digest": "b32a718e6da9c9bd", "shows": ["number-0-identifies-record"], "how": "read", "reader": "opus"},
   {"test": "pb7032_relative_access_modes_85", "test-digest": "ae5024236fdc4682", "shows": ["rule"], "how": "read", "reader": "opus"}]}

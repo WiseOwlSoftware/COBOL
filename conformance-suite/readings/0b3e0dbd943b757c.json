@@ -1,11 +1,12 @@
 {"rule-digest": "0b3e0dbd943b757c",
  "parts": [
   {"id": "sending", "text": "the sending operand is an object reference: the receiving item shall be an object reference", "observable": "yes", "restricts": "yes"},
-  {"id": "receiving", "text": "the receiving operand is an object reference: the sending item shall be an object reference", "observable": "yes", "restricts": "yes"}],
+  {"id": "receiving", "text": "the receiving operand is an object reference: the sending item shall be an object reference", "observable": "yes", "restricts": "yes"},
+  {"id": "object-reference-returning-items-on", "text": "object-reference returning items on both sides accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_7_2_2-p1", "test-digest": "1a56199577f823dd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_8_3_3-p1", "test-digest": "97e67a353fdcc32f", "shows": ["sending"], "how": "read", "reader": "opus"},
-  {"test": "SR-14_8_3_3-p1-ok", "test-digest": "06a7c5912d939b1b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_8_3_3-p1-ok", "test-digest": "06a7c5912d939b1b", "shows": ["object-reference-returning-items-on"], "how": "read", "reader": "opus"},
   {"test": "SR-14_8_3_3-p1-reverse", "test-digest": "83c4a4299b5c6a5e", "shows": ["receiving"], "how": "read", "reader": "opus"},
   {"test": "SR-14_8_3_3-p1-reverse-ok", "test-digest": "321ded5443b33353", "shows": [], "how": "read", "reader": "opus"},
   {"test": "returning_items_by_kind_2023", "test-digest": "ce1a8dc226795ede", "shows": [], "how": "read", "reader": "opus"}]}

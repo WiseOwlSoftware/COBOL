@@ -1,5 +1,7 @@
 {"rule-digest": "9b62ea40314952a3",
  "parts": [
-  {"id": "use", "text": "the USE procedure runs, then control goes by the USE rules", "observable": "yes", "restricts": "no"}],
+  {"id": "use", "text": "the USE procedure runs, then control goes by the USE rules", "observable": "yes", "restricts": "no"},
+  {"id": "non-invalid-key-exception-on", "text": "a non-invalid-key exception on a statement that has INVALID KEY written: the USE procedure runs, not the phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-IX_4_9_4-1-use-85", "test-digest": "960aaf7573ea93e4", "shows": ["non-invalid-key-exception-on"], "how": "read", "reader": "opus"},
   {"test": "g85_f16_03-use-85", "test-digest": "ebde419d79ce863e", "shows": ["use"], "how": "read", "reader": "sonnet"}]}

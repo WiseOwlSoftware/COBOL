@@ -1,5 +1,8 @@
 {"rule-digest": "1d6f1dd0c1ccf99c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "indicator-first-program-text-area", "text": "the indicator first in the program-text area and after several spaces is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "floating-debugging-indicator-preceded-only", "text": "a floating debugging indicator preceded only by space characters (or none) is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g2-floating-debugging-indicator-after-spaces-mode", "test-digest": "4986794506c49351", "shows": ["indicator-first-program-text-area", "floating-debugging-indicator-preceded-only"], "how": "read", "reader": "opus"},
   {"test": "g2-floating-debugging-indicator-after-text-refused", "test-digest": "9c42ad27f49d0956", "shows": ["rule"], "how": "read", "reader": "opus"}]}

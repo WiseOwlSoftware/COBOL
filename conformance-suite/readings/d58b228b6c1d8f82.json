@@ -3,8 +3,9 @@
   {"id": "mechanism", "text": "different functionality is implemented ... standard-conforming behavior is also implemented and ... an implementor-defined mechanism exists for selection of the nonstandard behavior", "observable": "implementor", "restricts": "no", "clause": "§2014:3.2.9", "quote": "an implementor-defined mechanism exists for selection of the nonstandard behavior"},
   {"id": "documentation", "text": "An implementation that introduces additional reserved words conforms; documentation shall identify the extensions and reserved words", "observable": "no", "restricts": "no", "clause": "§2014:3.2.9", "quote": "Documentation associated with an implementation shall identify nonstandard extensions for which support is claimed"},
   {"id": "warning", "text": "a warning mechanism that may be invoked at compile time to indicate use of a nonstandard extension in a compilation group", "observable": "yes", "restricts": "no"},
-  {"id": "only-extensions", "text": "This warning mechanism shall flag only extensions", "observable": "yes", "restricts": "no"}],
+  {"id": "only-extensions", "text": "This warning mechanism shall flag only extensions", "observable": "yes", "restricts": "no"},
+  {"id": "program-without-extension-draws-flag", "text": "a program without an extension draws no flag", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-3_2_9-3", "test-digest": "8ceaf11923eedf77", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "suite14-usage-outside-the-format", "test-digest": "e30fa7cd29daad92", "shows": ["warning", "only-extensions"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite14_usage_of_the_format", "test-digest": "8e3b1b3697a53f7f", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "suite14_usage_of_the_format", "test-digest": "8e3b1b3697a53f7f", "shows": ["program-without-extension-draws-flag"], "how": "read", "reader": "claude-opus-5-6"}]}

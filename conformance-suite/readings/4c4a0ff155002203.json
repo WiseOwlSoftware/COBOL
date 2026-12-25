@@ -1,8 +1,10 @@
 {"rule-digest": "4c4a0ff155002203",
  "parts": [
   {"id": "page-heading", "text": "The NEXT GROUP clause shall not be specified in a page heading.", "observable": "yes", "restricts": "yes"},
-  {"id": "report-footing", "text": "The NEXT GROUP clause shall not be specified in a report footing.", "observable": "yes", "restricts": "yes"}],
+  {"id": "report-footing", "text": "The NEXT GROUP clause shall not be specified in a report footing.", "observable": "yes", "restricts": "yes"},
+  {"id": "clause-report-heading-page-footing", "text": "the clause in a report heading and in a page footing is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "c13d-next-group-in-page-heading", "test-digest": "ff77c9b93239bf1a", "shows": ["page-heading"], "how": "read", "reader": "sonnet"},
   {"test": "c13d-next-group-in-page-heading-control", "test-digest": "68fa919b68d8bf71", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "c13d-next-group-in-report-footing", "test-digest": "dadbadf62f9b4e5d", "shows": ["report-footing"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-next-group-in-report-footing", "test-digest": "dadbadf62f9b4e5d", "shows": ["report-footing"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf36_03", "test-digest": "16d40cfbfa9157e0", "shows": ["clause-report-heading-page-footing"], "how": "read", "reader": "opus"}]}

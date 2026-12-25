@@ -4,7 +4,8 @@
   {"id": "integer-5", "text": "integer-5, beside integer-4, less than integer-4 is refused", "observable": "yes", "restricts": "yes"},
   {"id": "equal", "text": "integer-5 equal to integer-4 is refused", "observable": "yes", "restricts": "yes"},
   {"id": "zero", "text": "integer-4 zero is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "integer-5-absent", "text": "\"if both are present\": integer-4 greater than zero without integer-5 is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "integer-5-absent", "text": "\"if both are present\": integer-4 greater than zero without integer-5 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "integer-5-alone-without-integer", "text": "integer-5 alone, without integer-4, is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-13_18_38_2-28", "test-digest": "4449e4e8753fe32c", "shows": ["equal"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_38_2-28-control", "test-digest": "76506b5f8e6cec96", "shows": [], "how": "read", "reader": "opus"},
@@ -14,4 +15,5 @@
   {"test": "c13d-occurs-dynamic-from-negative-control", "test-digest": "f8aba842fa02a586", "shows": ["zero"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-dynamic-to-not-greater", "test-digest": "1446161be7fb93b9", "shows": ["integer-5"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-dynamic-to-not-greater-control", "test-digest": "5c5f7727a60d8c3a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "occurs-dynamic-table-rules-kept", "test-digest": "1257d0637d58d60c", "shows": ["integer-5-alone-without-integer"], "how": "read", "reader": "opus"},
   {"test": "occurs_dynamic_initialized_nested", "test-digest": "407f201d3fd09231", "shows": ["integer-5-absent"], "how": "read", "reader": "opus"}]}

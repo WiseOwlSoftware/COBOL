@@ -5,8 +5,10 @@
   {"id": "national-literals", "text": "not within non-hexadecimal national literals", "observable": "yes", "restricts": "no"},
   {"id": "hexadecimal-alphanumeric", "text": "the letters of a hexadecimal-alphanumeric literal are equivalent in both cases", "observable": "yes", "restricts": "no"},
   {"id": "hexadecimal-national", "text": "the letters of a hexadecimal-national literal are equivalent in both cases", "observable": "yes", "restricts": "no"},
-  {"id": "two-sets", "text": "a character represented in the alphanumeric set is equivalent to the same one represented in the national set of the source", "observable": "implementor", "restricts": "no", "clause": "§2002:8.1.2.1 GR1", "quote": "The COBOL character repertoire may be represented in any encoding scheme chosen by the implementor"}],
+  {"id": "two-sets", "text": "a character represented in the alphanumeric set is equivalent to the same one represented in the national set of the source", "observable": "implementor", "restricts": "no", "clause": "§2002:8.1.2.1 GR1", "quote": "The COBOL character repertoire may be represented in any encoding scheme chosen by the implementor"},
+  {"id": "small-letters-reserved-words-function", "text": "small letters in reserved words, function-names, prefixes and PICTURE character-strings", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-GR-8_1_2_1-3", "test-digest": "4569ac0cb4cd7a26", "shows": ["small-letters-reserved-words-function"], "how": "read", "reader": "opus"},
   {"test": "g2ev21_cce_formation_truth", "test-digest": "d701627831b81ceb", "shows": ["alphanumeric-literals"], "how": "read", "reader": "opus"},
   {"test": "national_literal_hexadecimal_format", "test-digest": "3fbc59cc1e1e350d", "shows": ["hexadecimal-national"], "how": "read", "reader": "opus"},
   {"test": "suite14_alphanumeric_and_national_equivalent", "test-digest": "de987e305a97696c", "shows": ["alphanumeric-literals", "national-literals"], "how": "read", "reader": "opus"},

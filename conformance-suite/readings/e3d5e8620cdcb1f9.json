@@ -1,9 +1,11 @@
 {"rule-digest": "e3d5e8620cdcb1f9",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "well-formed-boolean-expression-constant", "text": "a well-formed boolean expression in a constant conditional expression is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "boolean-expression-constant-condition-formed", "text": "a boolean expression in a constant condition formed by 7.2.6 is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "boolean_expressions_in_a_constant_condition", "test-digest": "acaef91170a262f1", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "cce_boolean_operands", "test-digest": "567b2bb3659128b2", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "boolean_expressions_in_a_constant_condition", "test-digest": "acaef91170a262f1", "shows": ["boolean-expression-constant-condition-formed"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "cce_boolean_operands", "test-digest": "567b2bb3659128b2", "shows": ["well-formed-boolean-expression-constant"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "l1c05-cce-boolean-alnum-operand", "test-digest": "e8e74f1e08bd0a37", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "l1c05-cce-boolean-numeric-operand", "test-digest": "3adfc7c3872082f2", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "suite14_cce_boolean_condition", "test-digest": "ba3cd066ffd99439", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

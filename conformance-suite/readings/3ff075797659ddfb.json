@@ -5,7 +5,9 @@
   {"id": "value", "text": "If a BY VALUE phrase is specified for an argument", "observable": "yes", "restricts": "yes"},
   {"id": "conformance", "text": "The rules for conformance as specified in", "observable": "yes", "restricts": "yes"},
   {"id": "returning-item", "text": "The rules for conformance as specified in 14.8.2, Parameters and 14.8.3, Returning items apply (returning item)", "observable": "yes", "restricts": "yes"},
-  {"id": "later-argument", "text": "an argument after the first breaks the rule for its corresponding formal parameter and the first complies", "observable": "yes", "restricts": "yes"}],
+  {"id": "later-argument", "text": "an argument after the first breaks the rule for its corresponding formal parameter and the first complies", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-1-universal-object-reference", "text": "identifier-1 is a universal object reference: arguments and a returning item that do not conform are not refused at compile time", "observable": "yes", "restricts": "no"},
+  {"id": "object-class-name-1-as", "text": "with object-class-name-1 as the receiver (not an identifier), an argument that breaks the conformance rules is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_7_2_2-L2_1-2", "test-digest": "600881686c5b9291", "shows": ["returning-item"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_22_2-5", "test-digest": "0af92958bc5674d0", "shows": ["value"], "how": "read", "reader": "opus"},
@@ -22,4 +24,6 @@
   {"test": "pb1051-by-value-argument-by-reference-formal", "test-digest": "07e66c2053594e87", "shows": ["value"], "how": "read", "reader": "opus"},
   {"test": "pb1051-by-value-argument-by-reference-formal-control", "test-digest": "a3d9c6ca81227f91", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7491_typed_group_argument_no_match", "test-digest": "9446f0d80328c1a4", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb8110_returning_into_slice", "test-digest": "2d1a2683fbe784cc", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb8110_returning_into_slice", "test-digest": "2d1a2683fbe784cc", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "strong02-argument-period-symbol-differs", "test-digest": "a6d3a20fcec2e77e", "shows": ["object-class-name-1-as"], "how": "read", "reader": "opus"},
+  {"test": "universal_reference_and_the_rules_of_conformance", "test-digest": "f7a686ad1b44d76f", "shows": ["identifier-1-universal-object-reference"], "how": "read", "reader": "opus"}]}

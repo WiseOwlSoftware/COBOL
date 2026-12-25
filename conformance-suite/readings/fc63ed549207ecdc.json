@@ -9,9 +9,11 @@
   {"id": "default-null", "text": "c: a data-pointer, object reference or program-pointer has NULL", "observable": "yes", "restricts": "no"},
   {"id": "default-function-pointer", "text": "c: a function-pointer has NULL", "observable": "yes", "restricts": "no"},
   {"id": "default-message-tag", "text": "c: a message-tag has the content NULL", "observable": "yes", "restricts": "no"},
-  {"id": "value-result", "text": "the result is the same as the initial value of the data item as produced by the VALUE clause: an edited and a JUSTIFIED item get it neither edited nor right-justified", "observable": "yes", "restricts": "no"}],
+  {"id": "value-result", "text": "the result is the same as the initial value of the data item as produced by the VALUE clause: an edited and a JUSTIFIED item get it neither edited nor right-justified", "observable": "yes", "restricts": "no"},
+  {"id": "item-qualifies-value-phrase-replacing", "text": "an item that qualifies by the VALUE phrase and by the REPLACING phrase gets the literal of its VALUE clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "initialize-message-tag", "test-digest": "bf9fece6aba10c61", "shows": ["value-message-tag", "default-message-tag"], "how": "read", "reader": "opus"},
+  {"test": "initialize_items_that_receive", "test-digest": "02213daa8914aaca", "shows": ["item-qualifies-value-phrase-replacing"], "how": "read", "reader": "opus"},
   {"test": "initialize_program_pointer_and_national_edited", "test-digest": "a3388c4c7eafc3f3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "initialize_value_sent_to_each_category", "test-digest": "a527f7fd59bad1b3", "shows": ["value-null", "value-literal", "value-table", "default-fill", "default-null"], "how": "read", "reader": "opus"},
   {"test": "pb415_initialize_function_pointer", "test-digest": "d265144ea5173edc", "shows": ["replacing", "default-function-pointer"], "how": "read", "reader": "opus"},

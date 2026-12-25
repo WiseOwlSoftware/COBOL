@@ -3,6 +3,8 @@
   {"id": "ignored", "text": "with no size error the SIZE ERROR phrase is ignored", "observable": "yes", "restricts": "no"},
   {"id": "notse", "text": "the NOT SIZE ERROR phrase runs", "observable": "yes", "restricts": "no"},
   {"id": "end", "text": "control then goes to the end of the statement", "observable": "yes", "restricts": "no"},
-  {"id": "alone", "text": "a SIZE ERROR phrase without a NOT SIZE ERROR phrase: control goes to the end of the statement", "observable": "yes", "restricts": "no"}],
+  {"id": "alone", "text": "a SIZE ERROR phrase without a NOT SIZE ERROR phrase: control goes to the end of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "not-size-error-alone-size", "text": "NOT SIZE ERROR alone, no size error: its statement is executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-FMT-14_8_40_1", "test-digest": "ce4429e0961a1665", "shows": ["not-size-error-alone-size"], "how": "read", "reader": "opus"},
   {"test": "suite14_size_error_phrases", "test-digest": "8f2b1d7b5193d2ec", "shows": ["ignored", "notse", "end"], "how": "read", "reader": "opus"}]}

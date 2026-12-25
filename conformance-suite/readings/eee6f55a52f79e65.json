@@ -2,8 +2,11 @@
  "parts": [
   {"id": "specified", "text": "standard arithmetic has been specified for the source unit", "observable": "yes", "restricts": "no"},
   {"id": "implied", "text": "standard arithmetic has been implied for the source unit", "observable": "yes", "restricts": "no"},
-  {"id": "standard-not-flagged", "text": "the use of native arithmetic is flagged, not an operation of standard arithmetic", "observable": "yes", "restricts": "no"}],
+  {"id": "standard-not-flagged", "text": "the use of native arithmetic is flagged, not an operation of standard arithmetic", "observable": "yes", "restricts": "no"},
+  {"id": "native-arithmetic-specified-use-not", "text": "native arithmetic is specified: its use is not flagged", "observable": "yes", "restricts": "no"},
+  {"id": "native-arithmetic-not-flagged-flagging", "text": "native arithmetic not flagged, with flagging ON, where standard arithmetic is neither specified nor implied", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-7_2_12_3-4", "test-digest": "c346bf114455447b", "shows": ["native-arithmetic-specified-use-not", "native-arithmetic-not-flagged-flagging"], "how": "read", "reader": "opus"},
   {"test": "flag_native_arithmetic_comparison", "test-digest": "4ac28cbe1c2f6551", "shows": ["specified"], "how": "read", "reader": "opus"},
   {"test": "flag_native_arithmetic_comparison_control", "test-digest": "1dad9f3ae55dd9c5", "shows": ["standard-not-flagged"], "how": "read", "reader": "opus"},
   {"test": "flag_native_arithmetic_contained_program_control", "test-digest": "36b7b439e00e447f", "shows": [], "how": "read", "reader": "opus"},

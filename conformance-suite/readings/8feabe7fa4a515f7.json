@@ -1,6 +1,9 @@
 {"rule-digest": "8feabe7fa4a515f7",
  "parts": [
   {"id": "identified", "text": "the function to be activated is identified by function-prototype-name-1", "observable": "yes", "restricts": "no"},
-  {"id": "characteristics", "text": "function-prototype-name-1 is used to determine the characteristics of the activated function", "observable": "yes", "restricts": "no"}],
+  {"id": "characteristics", "text": "function-prototype-name-1 is used to determine the characteristics of the activated function", "observable": "yes", "restricts": "no"},
+  {"id": "repository-entry-gives-externalized-name", "text": "the REPOSITORY entry gives the externalized name with AS", "observable": "yes", "restricts": "no"},
+  {"id": "function-found-through-externalized-name", "text": "the function is found through the externalized name of the REPOSITORY AS phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1100_class_repository_function_program", "test-digest": "86c66fbd7028f674", "shows": ["identified", "characteristics"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1100_class_repository_function_program", "test-digest": "86c66fbd7028f674", "shows": ["identified", "characteristics"], "how": "read", "reader": "opus"},
+  {"test": "pb974_repository_as_phrase", "test-digest": "5ef6bb32f97a84a6", "shows": ["repository-entry-gives-externalized-name", "function-found-through-externalized-name"], "how": "read", "reader": "opus"}]}

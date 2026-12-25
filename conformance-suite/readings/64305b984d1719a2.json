@@ -3,12 +3,14 @@
   {"id": "ascending", "text": "the printable items must be defined in ascending column number order", "observable": "yes", "restricts": "yes"},
   {"id": "unique", "text": "each printable item defined occupies a unique sequence of contiguous character positions", "observable": "yes", "restricts": "yes"},
   {"id": "each-line", "text": "the order holds within one print line: the next line of the group may begin at a lower column", "observable": "yes", "restricts": "no"},
-  {"id": "one-position", "text": "an item that begins on the last column of the item before it is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "one-position", "text": "an item that begins on the last column of the item before it is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "item-begins-on-column-after", "text": "an item that begins on the column after the item before it is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "item-begins-column-right-after", "text": "an item that begins in the column right after the item before it is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "column-on-the-last-column-of-the-item-before-85", "test-digest": "99897e5c07ad7658", "shows": ["one-position"], "how": "read", "reader": "opus"},
   {"test": "g85_f29_02", "test-digest": "b7d0a40b2ed3e203", "shows": ["each-line"], "how": "read", "reader": "opus"},
   {"test": "pb1222-column-out-of-order", "test-digest": "49c64a46380871f2", "shows": ["ascending"], "how": "read", "reader": "opus"},
   {"test": "pb1222-column-out-of-order-ok", "test-digest": "9a84292194f908c9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1222-column-overlap", "test-digest": "bf5a35f3bd76d1ab", "shows": ["unique"], "how": "read", "reader": "opus"},
-  {"test": "pb1222-column-overlap-ok", "test-digest": "6c5620320998fe07", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1222-column-overlap-ok", "test-digest": "6c5620320998fe07", "shows": ["item-begins-on-column-after", "item-begins-column-right-after"], "how": "read", "reader": "opus"},
   {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": [], "how": "read", "reader": "opus"}]}

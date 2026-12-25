@@ -13,9 +13,11 @@
   {"id": "boolean", "text": "a boolean receiver is aligned and zero filled", "observable": "yes", "restricts": "no"},
   {"id": "incompatible", "text": "content that is not numeric, or not boolean, sets EC-DATA-INCOMPATIBLE", "observable": "yes", "restricts": "no"},
   {"id": "sign-not-moved", "text": "a) an operational sign without a position of its own is not moved to an alphanumeric receiver", "observable": "yes", "restricts": "no"},
-  {"id": "de-edit-negative", "text": "b) de-editing gives a negative value its sign", "observable": "yes", "restricts": "no"}],
+  {"id": "de-edit-negative", "text": "b) de-editing gives a negative value its sign", "observable": "yes", "restricts": "no"},
+  {"id": "alphabetic-receiver-justified-as-justified", "text": "an alphabetic receiver is justified as its JUSTIFIED clause says", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_38_3-4", "test-digest": "0581b2616165d063", "shows": ["alphanumeric-edited"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_5_8-5-2", "test-digest": "429c9dbcc6c3cd5f", "shows": ["alphabetic-receiver-justified-as-justified"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_24_3-4", "test-digest": "361c47df0b8ada5e", "shows": ["alphanumeric-receiver", "sign", "integer-sender"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_24_3-4-legs", "test-digest": "87e9c5424b5790e6", "shows": ["alphanumeric-receiver", "numeric-receiver", "alphabetic", "boolean"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_24_3-4-lengths", "test-digest": "19709e2988fa46ee", "shows": ["national-conversion", "integer-sender", "boolean"], "how": "read", "reader": "opus"},

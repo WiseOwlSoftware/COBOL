@@ -1,5 +1,7 @@
 {"rule-digest": "0ad804381c8f9fb8",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "unlock-file-apply-commit-clause", "text": "UNLOCK of a file that no APPLY COMMIT clause names is accepted beside one that is named", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "apply-commit-unlock", "test-digest": "8502808a9eab5023", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "apply-commit-unlock", "test-digest": "8502808a9eab5023", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "unlock-apply-commit-refusal-control", "test-digest": "f0e290aed83bbf78", "shows": ["unlock-file-apply-commit-clause"], "how": "read", "reader": "opus"}]}

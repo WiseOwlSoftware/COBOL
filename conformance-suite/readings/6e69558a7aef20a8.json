@@ -1,7 +1,9 @@
 {"rule-digest": "6e69558a7aef20a8",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "well-formed-constant-conditional-expression", "text": "a well-formed constant conditional expression after WHEN is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "well-formed-constant-conditional-expression-2", "text": "a well formed constant-conditional-expression in WHEN accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "evaluate_true_directive_conditions", "test-digest": "b48761b4cbba9040", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "g2ev21_cce_formation_truth", "test-digest": "d701627831b81ceb", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "evaluate_true_directive_conditions", "test-digest": "b48761b4cbba9040", "shows": ["well-formed-constant-conditional-expression"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2ev21_cce_formation_truth", "test-digest": "d701627831b81ceb", "shows": ["well-formed-constant-conditional-expression-2"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "when-directive-condition-of-two-categories", "test-digest": "1a2346744084ea4b", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

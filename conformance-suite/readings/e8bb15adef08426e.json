@@ -1,5 +1,9 @@
 {"rule-digest": "e8bb15adef08426e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "outside-qualifier-level-01-working", "text": "outside the qualifier: level 01 in the Working-Storage Section is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "redefines-below-level-01-file", "text": "REDEFINES below level 01 in the File Section accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1280-redefines-level-01-file-section", "test-digest": "5a06c7475016c761", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1280-redefines-level-01-file-section", "test-digest": "5a06c7475016c761", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7029-redefines-file-and-communication-sections-85", "test-digest": "48afb9bbc8e8b8a5", "shows": ["redefines-below-level-01-file"], "how": "read", "reader": "opus"},
+  {"test": "pb7029-redefines-working-storage-85", "test-digest": "a4ac6f105cf6b6ee", "shows": ["outside-qualifier-level-01-working"], "how": "read", "reader": "opus"}]}

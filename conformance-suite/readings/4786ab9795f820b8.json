@@ -2,7 +2,10 @@
  "parts": [
   {"id": "name", "text": "the declarative whose USE names the exception-name is executed", "observable": "yes", "restricts": "no"},
   {"id": "higher", "text": "a USE that names a higher level of the hierarchy applies", "observable": "yes", "restricts": "no"},
-  {"id": "abend", "text": "when the declarative completes normally the run unit ends abnormally", "observable": "yes", "restricts": "no"}],
+  {"id": "abend", "text": "when the declarative completes normally the run unit ends abnormally", "observable": "yes", "restricts": "no"},
+  {"id": "use-names-ec-all-first", "text": "a USE that names EC-ALL, the first level, applies to a fatal condition, and the run unit ends when it completes", "observable": "yes", "restricts": "no"},
+  {"id": "ec-all-as-higher-level", "text": "EC-ALL as the higher level that selects the declarative of a fatal condition, which then completes and ends the run unit", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_2-2", "test-digest": "60f589fb5f42395e", "shows": ["name", "abend"], "how": "read", "reader": "opus"},
+  {"test": "category-of-level-1-name", "test-digest": "1397f3c84161d8af", "shows": ["use-names-ec-all-first", "ec-all-as-higher-level"], "how": "read", "reader": "opus"},
   {"test": "g2trn02_ec_all", "test-digest": "e9793ed8b8b22b4b", "shows": ["higher"], "how": "read", "reader": "opus"}]}

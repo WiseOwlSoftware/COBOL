@@ -5,8 +5,10 @@
   {"id": "index", "text": "the clause is prohibited for an index data item", "observable": "yes", "restricts": "yes"},
   {"id": "renames", "text": "and for the subject of the RENAMES clause", "observable": "yes", "restricts": "yes"},
   {"id": "index-group-none", "text": "an index data item by the USAGE clause of its group needs no PICTURE clause", "observable": "yes", "restricts": "no"},
-  {"id": "index-group", "text": "PICTURE at an index data item by the USAGE clause of its group is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "index-group", "text": "PICTURE at an index data item by the USAGE clause of its group is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "elementary-item-after-complying-ones", "text": "an elementary item after complying ones lacks PICTURE and is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "1985-SR-VI_5_2_1-p2-no-picture-85", "test-digest": "0368829a9adf4fdf", "shows": ["elementary-item-after-complying-ones"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-VI_5_9_3-5", "test-digest": "cd883e16a63dafd3", "shows": ["required"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-VI_5_9_3-5-control", "test-digest": "c91464ae5436ff8c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "item-of-an-index-group-control", "test-digest": "20a5520a516f7e27", "shows": ["index-group-none"], "how": "read", "reader": "opus"},

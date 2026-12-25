@@ -2,8 +2,12 @@
  "parts": [
   {"id": "apply", "text": "the clauses apply to each directly or indirectly contained source unit", "observable": "yes", "restricts": "no"},
   {"id": "class", "text": "class-names and currency symbols may be referenced there", "observable": "yes", "restricts": "no"},
-  {"id": "names", "text": "condition-names, mnemonic-names, locale-names, alphabet-names and symbolic-characters may be referenced there", "observable": "yes", "restricts": "no"}],
+  {"id": "names", "text": "condition-names, mnemonic-names, locale-names, alphabet-names and symbolic-characters may be referenced there", "observable": "yes", "restricts": "no"},
+  {"id": "separate-source-unit-after-gets", "text": "a separate source unit after it gets none of the clauses", "observable": "yes", "restricts": "no"},
+  {"id": "class-s-special-names-clauses", "text": "the class's SPECIAL-NAMES clauses apply in its methods", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-12_3_7_4-1", "test-digest": "f0c718eab69222b6", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "GR-9_3_5_3-3", "test-digest": "1a1ed0df92481f65", "shows": ["class-s-special-names-clauses"], "how": "read", "reader": "opus"},
   {"test": "container_locale_name_in_a_contained_program", "test-digest": "3244222e97f50c88", "shows": ["names"], "how": "read", "reader": "opus"},
-  {"test": "suite14_special_names_two_levels_down", "test-digest": "7f3b3bd8e3de7f78", "shows": ["apply", "class"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_special_names_two_levels_down", "test-digest": "7f3b3bd8e3de7f78", "shows": ["apply", "class"], "how": "read", "reader": "opus"},
+  {"test": "suite23_entries_apply_to_contained_units", "test-digest": "e6c65bf0010f8b5c", "shows": ["separate-source-unit-after-gets"], "how": "read", "reader": "opus"}]}

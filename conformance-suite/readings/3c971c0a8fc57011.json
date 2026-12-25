@@ -10,7 +10,8 @@
   {"id": "ordinal-accepted", "text": "b 1) an unsigned ordinal within the set is accepted FOR ALPHANUMERIC", "observable": "yes", "restricts": "no"},
   {"id": "national-ordinal-accepted", "text": "c 1) an unsigned ordinal within the set is accepted FOR NATIONAL", "observable": "yes", "restricts": "no"},
   {"id": "repeat-national", "text": "a) a character specified twice in a national alphabet", "observable": "yes", "restricts": "yes"},
-  {"id": "repeat-by-ordinal", "text": "a) a character specified once by a literal and once by its ordinal position", "observable": "yes", "restricts": "yes"}],
+  {"id": "repeat-by-ordinal", "text": "a) a character specified once by a literal and once by its ordinal position", "observable": "yes", "restricts": "yes"},
+  {"id": "national-literal-several-characters-without", "text": "a national literal of several characters without THROUGH or ALSO is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "alphabet-character-and-its-ordinal", "test-digest": "bdff26f98d1523ef", "shows": ["repeat", "repeat-by-ordinal"], "how": "read", "reader": "opus"},
   {"test": "alphabet-national-literal", "test-digest": "4cfa3663884745a0", "shows": ["alphanumeric-literal"], "how": "read", "reader": "opus"},
@@ -20,6 +21,7 @@
   {"test": "alphabet-ordinal-with-a-sign", "test-digest": "0381de08b3a8a6d9", "shows": ["alphanumeric-numeric"], "how": "read", "reader": "opus"},
   {"test": "alphabet-two-characters-after-also", "test-digest": "ff020edb0cf00786", "shows": ["alphanumeric-length"], "how": "read", "reader": "opus"},
   {"test": "alphabet-two-characters-after-through", "test-digest": "f3eaa9ba37aa5ee5", "shows": ["alphanumeric-length"], "how": "read", "reader": "opus"},
+  {"test": "file_collating_national_phrase_first", "test-digest": "84cc9bdb9a7c53fe", "shows": ["national-literal-several-characters-without"], "how": "read", "reader": "opus"},
   {"test": "pb1091-alphabet-ordinal-beyond-int32", "test-digest": "6263ae5d7a29e070", "shows": ["alphanumeric-numeric"], "how": "read", "reader": "opus"},
   {"test": "pb770-alphabet-duplicate-character", "test-digest": "f387e3776ee30683", "shows": ["repeat"], "how": "read", "reader": "opus"},
   {"test": "pb770-alphabet-multichar-thru-operand", "test-digest": "8ba4387fb8c9c8e4", "shows": ["alphanumeric-length"], "how": "read", "reader": "opus"},

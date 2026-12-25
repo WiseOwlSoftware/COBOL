@@ -1,6 +1,8 @@
 {"rule-digest": "28703a5c13bb6c75",
  "parts": [
   {"id": "common", "text": "imperative-statement-4 is executed after the selected WHEN", "observable": "yes", "restricts": "no"},
-  {"id": "then", "text": "control then passes as rule 20 says", "observable": "yes", "restricts": "no"}],
+  {"id": "then", "text": "control then passes as rule 20 says", "observable": "yes", "restricts": "no"},
+  {"id": "phrase-was-selected-when-common", "text": "no phrase was selected: WHEN COMMON is not executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb9242_when_open_mode_enables_no_other_mode", "test-digest": "56c601578a61676e", "shows": ["phrase-was-selected-when-common"], "how": "read", "reader": "opus"},
   {"test": "when-other-and-when-common-of-a-nonfatal-condition", "test-digest": "27b964cfc888c718", "shows": ["common", "then"], "how": "read", "reader": "opus"}]}

@@ -1,11 +1,17 @@
 {"rule-digest": "ee4c5539481000e2",
  "parts": [
   {"id": "picture", "text": "sending and receiving items shall have the same PICTURE", "observable": "yes", "restricts": "yes"},
-  {"id": "clauses", "text": "they shall have the same BLANK WHEN ZERO, JUSTIFIED, USAGE and SIGN clauses", "observable": "yes", "restricts": "yes"}],
+  {"id": "clauses", "text": "they shall have the same BLANK WHEN ZERO, JUSTIFIED, USAGE and SIGN clauses", "observable": "yes", "restricts": "yes"},
+  {"id": "clause-on-sending-item-alone", "text": "the clause on the sending item alone", "observable": "yes", "restricts": "yes"},
+  {"id": "object-references-whose-descriptions-differ", "text": "object references whose descriptions differ are accepted (the receiver is of the superclass)", "observable": "yes", "restricts": "no"},
+  {"id": "refusal-at-invoke", "text": "the refusal at an INVOKE", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_7_2_2-p2", "test-digest": "0391787eaef49669", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "SR-14_8_3_3-p2-2", "test-digest": "7bcc8e08cd671dc8", "shows": ["clauses"], "how": "read", "reader": "sonnet"},
   {"test": "SR-14_8_3_3-p2-4", "test-digest": "5dfbb381f1200bf7", "shows": ["clauses"], "how": "read", "reader": "sonnet"},
   {"test": "SR-14_8_3_3-p2-5", "test-digest": "3a234cfe4ac8465c", "shows": ["clauses"], "how": "read", "reader": "sonnet"},
   {"test": "SR-14_8_3_3-p2-6", "test-digest": "d09384c83be77e3d", "shows": ["clauses"], "how": "read", "reader": "sonnet"},
-  {"test": "SR-14_8_3_3-p2-7", "test-digest": "40906edd455da692", "shows": ["picture"], "how": "read", "reader": "sonnet"}]}
+  {"test": "SR-14_8_3_3-p2-7", "test-digest": "40906edd455da692", "shows": ["picture"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1164_call_returning_set_rule", "test-digest": "7297e566ab42404a", "shows": ["object-references-whose-descriptions-differ"], "how": "read", "reader": "opus"},
+  {"test": "returning-justified-on-the-sender-alone", "test-digest": "26a852f92677b066", "shows": ["clause-on-sending-item-alone"], "how": "read", "reader": "opus"},
+  {"test": "returning-period-symbol-comma-clause-in-the-method-alone", "test-digest": "726183c172867ca8", "shows": ["refusal-at-invoke"], "how": "read", "reader": "opus"}]}

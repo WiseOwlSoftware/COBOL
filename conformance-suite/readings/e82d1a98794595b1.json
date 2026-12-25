@@ -1,4 +1,6 @@
 {"rule-digest": "e82d1a98794595b1",
  "parts": [
-  {"id": "rule", "text": "a SEND updates the status key item", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+  {"id": "rule", "text": "a SEND updates the status key item", "observable": "yes", "restricts": "no"},
+  {"id": "send-through-input-output-cd", "text": "SEND through an input-output CD updates the status key of that CD", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "r85-status-key-of-unknown-names", "test-digest": "3ae9e936fb91a6e7", "shows": ["send-through-input-output-cd"], "how": "read", "reader": "opus"}]}

@@ -3,7 +3,9 @@
   {"id": "alphanumeric", "text": "For a continued alphanumeric literal, the first character of each continuation line shall be the quotation symbol used in the opening delimiter", "observable": "yes", "restricts": "yes"},
   {"id": "boolean", "text": "For a continued boolean literal, the first character of each continuation line shall be the quotation symbol used in the opening delimiter", "observable": "yes", "restricts": "yes"},
   {"id": "national", "text": "For a continued national literal, the first character of each continuation line shall be the quotation symbol used in the opening delimiter", "observable": "yes", "restricts": "yes"},
-  {"id": "each-line", "text": "the first nonblank character of each continuation line: a second or later continuation line", "observable": "yes", "restricts": "yes"}],
+  {"id": "each-line", "text": "the first nonblank character of each continuation line: a second or later continuation line", "observable": "yes", "restricts": "yes"},
+  {"id": "continued-string-literal-continuation-line", "text": "a continued string that is no literal: its continuation line needs no quotation symbol", "observable": "yes", "restricts": "no"},
+  {"id": "apostrophe-opened-literal-whose-continuation", "text": "an apostrophe-opened literal whose continuation line begins with the apostrophe is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-6_2_3_2-6", "test-digest": "f766a3a6ce8a1370", "shows": [], "how": "read", "reader": "opus"},
   {"test": "boolean-continuation-without-quotation-symbol", "test-digest": "535c1ca98901e94a", "shows": ["boolean"], "how": "read", "reader": "opus"},
@@ -11,4 +13,6 @@
   {"test": "fixed_continuation_with_the_same_symbol", "test-digest": "0f7fb23aa601397c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "national-continuation-with-the-other-symbol", "test-digest": "6d0fe7e3f89db4f4", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "pb1359-floating-continuation-no-quotation-symbol", "test-digest": "54284b1444a81f00", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb1359_floating_continuation_fixed", "test-digest": "183e11f4db077418", "shows": ["apostrophe-opened-literal-whose-continuation"], "how": "read", "reader": "opus"},
+  {"test": "pb7946_hyphen_between_character_strings", "test-digest": "07412545b5d8b39e", "shows": ["continued-string-literal-continuation-line"], "how": "read", "reader": "opus"},
   {"test": "second-continuation-line-without-quotation-symbol", "test-digest": "6ba463632ca259a7", "shows": ["each-line"], "how": "read", "reader": "opus"}]}

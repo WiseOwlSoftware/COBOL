@@ -23,7 +23,9 @@
   {"id": "mismatch-one-side", "text": "d) checking of EC-PROGRAM-ARG-MISMATCH enabled in one of the two elements only: no exception condition, the program is called", "observable": "yes", "restricts": "no"},
   {"id": "external-one-side", "text": "e) checking of an EC-EXTERNAL condition enabled in one of the two elements only: no exception condition, the program is called", "observable": "yes", "restricts": "no"},
   {"id": "recursive-attribute", "text": "f) the active program has the recursive attribute: it is called", "observable": "yes", "restricts": "no"},
-  {"id": "not-returned", "text": "h) 1. and i) control is not returned from the imperative statement of a phrase (GO TO): the end of the CALL is not reached", "observable": "yes", "restricts": "no"}],
+  {"id": "not-returned", "text": "h) 1. and i) control is not returned from the imperative statement of a phrase (GO TO): the end of the CALL is not reached", "observable": "yes", "restricts": "no"},
+  {"id": "identifier-3-identified-at-beginning", "text": "identifier-3 is identified at the beginning: RETURNING T (I) when the called program changes I", "observable": "yes", "restricts": "no"},
+  {"id": "item-identification-identifier-3-returning", "text": "item identification of identifier-3 (RETURNING) is done at the beginning of the CALL: a callee that changes the subscript does not move where the result is stored", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_5-T14_66", "test-digest": "6bf68bf21e073709", "shows": ["recursive"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_4_3-3", "test-digest": "1b08c00547e43b02", "shows": ["zero-length", "on-exception"], "how": "read", "reader": "opus"},
@@ -37,6 +39,7 @@
   {"test": "call_with_an_external_file_mismatch", "test-digest": "5b20ebf22221a57c", "shows": ["external-file"], "how": "read", "reader": "opus"},
   {"test": "ec_external_format_conflict", "test-digest": "975fda74baa1ccab", "shows": ["external-format"], "how": "read", "reader": "opus"},
   {"test": "ec_program_ptr_null", "test-digest": "b4796883abdbcc49", "shows": ["null", "declarative"], "how": "read", "reader": "opus"},
+  {"test": "pb1123_returning_item_identification_once", "test-digest": "19a639c8b6ac3ae8", "shows": ["identifier-3-identified-at-beginning", "item-identification-identifier-3-returning"], "how": "read", "reader": "opus"},
   {"test": "pb133_arg_mismatch_checked", "test-digest": "9318fd934de807d2", "shows": ["mismatch", "on-exception"], "how": "read", "reader": "opus"},
   {"test": "pb165_content_conformance", "test-digest": "b2031a077b05f4d1", "shows": ["evaluated"], "how": "read", "reader": "opus"},
   {"test": "pb165_dynamic_length_boundary", "test-digest": "d7d1ca5c0dcea4fa", "shows": [], "how": "read", "reader": "opus"},

@@ -1,5 +1,7 @@
 {"rule-digest": "1637dc813f173ac7",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "sort-statement-procedures-after-declaratives", "text": "a SORT statement in the procedures after the declaratives of a program that has declaratives is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1139-sort-in-declarative", "test-digest": "db28c3966d6f7b01", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1139-sort-in-declarative", "test-digest": "db28c3966d6f7b01", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1139-sort-in-declarative-control", "test-digest": "1e61021e13d42986", "shows": ["sort-statement-procedures-after-declaratives"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,7 @@
 {"rule-digest": "c114391aa05b8fe4",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "integer-1-equal-zero-accepted", "text": "integer-1 equal to zero is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-14_8_47_2-15", "test-digest": "9c6ede2d24de8b28", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-14_8_47_2-15", "test-digest": "9c6ede2d24de8b28", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7031_write_advancing_forms_85", "test-digest": "3ed9897f7d5488c8", "shows": ["integer-1-equal-zero-accepted"], "how": "read", "reader": "opus"}]}

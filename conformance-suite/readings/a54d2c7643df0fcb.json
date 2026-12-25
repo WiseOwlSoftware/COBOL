@@ -1,8 +1,10 @@
 {"rule-digest": "a54d2c7643df0fcb",
  "parts": [
   {"id": "unique", "text": "two method prototypes of one name in one interface are not allowed", "observable": "yes", "restricts": "yes"},
-  {"id": "inheriting", "text": "an inheriting interface may repeat a name, subject to 11.6, which forbids it", "observable": "no", "restricts": "no", "clause": "§2002:11.6.2", "quote": "no inherited method prototype shall have the same name as the method prototype declared by this method definition"}],
+  {"id": "inheriting", "text": "an inheriting interface may repeat a name, subject to 11.6, which forbids it", "observable": "no", "restricts": "no", "clause": "§2002:11.6.2", "quote": "no inherited method prototype shall have the same name as the method prototype declared by this method definition"},
+  {"id": "two-different-interface-definitions-declarin", "text": "two different interface definitions declaring the same method-name, accepted (outside 'within that interface definition')", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-8_4_5_4-p3", "test-digest": "a3b84b43800aba1c", "shows": ["unique"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_5_4-p3-control", "test-digest": "c86a2117574f100d", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "2002-SR-8_4_5_4-p3-legal", "test-digest": "7e831b2adbc3debb", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_4_5_4-p3-legal", "test-digest": "7e831b2adbc3debb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1499_interface_return_covariance", "test-digest": "eae734f7166bf7ca", "shows": ["two-different-interface-definitions-declarin"], "how": "read", "reader": "opus"}]}

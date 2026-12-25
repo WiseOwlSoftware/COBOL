@@ -1,6 +1,8 @@
 {"rule-digest": "60b40a39541b61db",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "insertion-terminates-at-complete-simple", "text": "insertion terminates at a complete simple condition that is not a relation: an omitted subject after it is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-8_8_4_2_4_3-1", "test-digest": "3275990d41fec8d6", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g2_abbreviated_insertion_not", "test-digest": "0edc973e623d4fc6", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g2_abbreviated_insertion_not", "test-digest": "0edc973e623d4fc6", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1390-abbreviated-relation-without-subject", "test-digest": "4897a7993b7833f2", "shows": ["insertion-terminates-at-complete-simple"], "how": "read", "reader": "opus"}]}

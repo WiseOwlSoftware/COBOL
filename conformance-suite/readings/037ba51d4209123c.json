@@ -11,7 +11,10 @@
   {"id": "termination", "text": "c) each file is closed as by CLOSE", "observable": "yes", "restricts": "no"},
   {"id": "open-mode-second", "text": "the second USING file is in the open mode: the same condition", "observable": "yes", "restricts": "no"},
   {"id": "ignoring-lock", "text": "b) a record is read as by READ NEXT with the IGNORING LOCK phrase", "observable": "yes", "restricts": "no"},
-  {"id": "no-sharing-phrase", "text": "a) a file without SHARING WITH ALL is opened without a SHARING phrase", "observable": "yes", "restricts": "no"}],
+  {"id": "no-sharing-phrase", "text": "a) a file without SHARING WITH ALL is opened without a SHARING phrase", "observable": "yes", "restricts": "no"},
+  {"id": "b-size-read-kept-when", "text": "b) the size read is kept when the sort-merge record holds an OCCURS DEPENDING item whose data-name has another value", "observable": "yes", "restricts": "no"},
+  {"id": "c-output-procedure-using-files", "text": "c) with an output procedure the USING files are closed only after its last statement", "observable": "yes", "restricts": "no"},
+  {"id": "close-using-files-not-performed", "text": "the CLOSE of the USING files is not performed until after the output procedure", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_23_3-11", "test-digest": "af5fa9e2f995d650", "shows": ["transfer"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_23_3-7", "test-digest": "a7b3ba04ba2d6a26", "shows": ["initiation"], "how": "read", "reader": "opus"},
@@ -22,4 +25,6 @@
   {"test": "merge_of_an_open_using_file", "test-digest": "a1a8a66e1b063430", "shows": ["open-mode"], "how": "read", "reader": "opus"},
   {"test": "merge_opens_a_using_file_with_its_own_sharing", "test-digest": "3eed7bf12e1982b4", "shows": ["initiation", "no-sharing-phrase"], "how": "read", "reader": "opus"},
   {"test": "merge_opens_its_using_files_shared_read_only", "test-digest": "2943d9f61be45cf1", "shows": ["initiation", "read-only", "use-continues", "no-use"], "how": "read", "reader": "opus"},
-  {"test": "pb5612_merge_using_open_fatal_2002", "test-digest": "0eed8ece138b568c", "shows": ["open-mode"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1141_merge_using_close_after_output_procedure", "test-digest": "fbb5f7a6aa59f64f", "shows": ["c-output-procedure-using-files", "close-using-files-not-performed"], "how": "read", "reader": "opus"},
+  {"test": "pb5612_merge_using_open_fatal_2002", "test-digest": "0eed8ece138b568c", "shows": ["open-mode"], "how": "read", "reader": "opus"},
+  {"test": "r85-sort-merge-keep-sizes-occurs-depending", "test-digest": "a1db930ee996eebc", "shows": ["b-size-read-kept-when"], "how": "read", "reader": "opus"}]}

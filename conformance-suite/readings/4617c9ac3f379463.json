@@ -1,10 +1,12 @@
 {"rule-digest": "4617c9ac3f379463",
  "parts": [
   {"id": "argument-universal", "text": "the argument is a universal object reference: the formal parameter shall be one", "observable": "yes", "restricts": "yes"},
-  {"id": "formal-universal", "text": "the formal parameter is a universal object reference: the argument shall be one", "observable": "yes", "restricts": "yes"}],
+  {"id": "formal-universal", "text": "the formal parameter is a universal object reference: the argument shall be one", "observable": "yes", "restricts": "yes"},
+  {"id": "both-universal-accepted", "text": "both universal: accepted", "observable": "yes", "restricts": "no"},
+  {"id": "both-universal-object-references-accepted", "text": "both universal object references is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_7_1_2_1-1-2", "test-digest": "abe15a94f0bc5a64", "shows": ["formal-universal"], "how": "read", "reader": "opus"},
   {"test": "GR-14_8_2_3_2-1", "test-digest": "0c4a1c2c69ac6d21", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "strong14-byref-legal", "test-digest": "7f850305047ff48f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "strong14-byref-legal", "test-digest": "7f850305047ff48f", "shows": ["both-universal-accepted", "both-universal-object-references-accepted"], "how": "read", "reader": "opus"},
   {"test": "strong14-byref-method-argument-legal", "test-digest": "2d77e4a6cb90b5a6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "strong14-byref-universal-argument", "test-digest": "14115f28bdeac638", "shows": ["argument-universal"], "how": "read", "reader": "opus"}]}
