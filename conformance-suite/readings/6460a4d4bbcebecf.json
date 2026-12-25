@@ -1,12 +1,12 @@
 {"rule-digest": "6460a4d4bbcebecf",
  "parts": [
-  {"id": "first-literal", "text": "the first or only literal of the VALUE clause is placed in the conditional variable", "observable": "yes", "restricts": "no"},
-  {"id": "alphanumeric-group", "text": "an alphanumeric group with a subordinate table: its length is the one of the OCCURS clause", "observable": "yes", "restricts": "no"},
-  {"id": "bit-group", "text": "the same for a bit group", "observable": "yes", "restricts": "no"},
-  {"id": "national-group", "text": "the same for a national group", "observable": "yes", "restricts": "no"},
-  {"id": "zero-length", "text": "a conditional variable of length zero (a dynamic-length item) is left unchanged", "observable": "yes", "restricts": "no"}],
+  {"id": "first-literal", "text": "the first or only literal of the VALUE clause goes to the conditional variable", "observable": "yes", "restricts": "no"},
+  {"id": "group-length", "text": "an alphanumeric group with an occurs-depending table: the length of the OCCURS rules", "observable": "yes", "restricts": "no"},
+  {"id": "zero-length", "text": "a zero-length literal", "observable": "yes", "restricts": "no"},
+  {"id": "bit-group", "text": "a bit group with such a table: the same", "observable": "yes", "restricts": "no"},
+  {"id": "national-group", "text": "a national group with such a table: the same", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-14_9_35_3-6", "test-digest": "32cebab40151b2bd", "shows": ["first-literal", "alphanumeric-group", "bit-group", "national-group"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_35_3-6", "test-digest": "32cebab40151b2bd", "shows": ["first-literal", "bit-group", "national-group"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_39_4-6", "test-digest": "6ff2a056d7a436b7", "shows": ["first-literal"], "how": "read", "reader": "opus"},
-  {"test": "pb455_set_false_group_length", "test-digest": "5bbafa377bff7005", "shows": ["first-literal", "alphanumeric-group"], "how": "read", "reader": "opus"},
-  {"test": "set_condition_group_holds_its_count", "test-digest": "a3db1b62395db5bd", "shows": ["first-literal", "alphanumeric-group"], "how": "read", "reader": "opus"}]}
+  {"test": "pb455_set_false_group_length", "test-digest": "953493c1ed62f56c", "shows": ["zero-length"], "how": "read", "reader": "opus"},
+  {"test": "set_condition_group_holds_its_count", "test-digest": "0380664128b1377e", "shows": ["group-length", "bit-group", "national-group"], "how": "read", "reader": "opus"}]}

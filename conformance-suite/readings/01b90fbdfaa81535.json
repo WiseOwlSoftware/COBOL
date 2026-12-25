@@ -2,4 +2,8 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb449-set-up-by-non-index-receiver", "test-digest": "6dcb1e5eb8027b64", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-14_9_39_3-29", "test-digest": "4afda5d0977b7e65", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "dyn_capacity_set", "test-digest": "9a104d964edab7a8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb449-set-up-by-non-index-receiver", "test-digest": "6dcb1e5eb8027b64", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb449-set-up-by-non-index-receiver-control", "test-digest": "9e680f6091c2000c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb457_capacity_register_qualified", "test-digest": "8c9f3f8031fcffea", "shows": [], "how": "read", "reader": "opus"}]}

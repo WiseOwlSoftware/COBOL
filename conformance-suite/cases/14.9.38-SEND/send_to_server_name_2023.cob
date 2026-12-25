@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: send_to_server_name_2023
-*> rules: [SR-14.9.38.3-2, FMT-14.9.38.2]
+*> rules: [SR-14.9.38.3-2, FMT-14.9.38.2, GR-14.9.38.4-5]
 *> accept: {from: 2023}
 *> requires: [A.3-4, A.3-46]
 *> source-format: free

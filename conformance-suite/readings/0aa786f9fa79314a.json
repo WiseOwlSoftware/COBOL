@@ -4,4 +4,4 @@
  "pairs": [
   {"test": "2002-GR-14_5_12_1_5-T14_71", "test-digest": "8547b1113b14a8de", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "ca36_search_range_dispatch", "test-digest": "c6bed7e1dbd4ffe6", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "ec_range_search", "test-digest": "bb1edde51bd06788", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "ec_range_search", "test-digest": "8f6eab98362428fb", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

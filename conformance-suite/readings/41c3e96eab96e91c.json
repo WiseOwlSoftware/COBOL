@@ -5,4 +5,4 @@
   {"id": "order", "text": "the WHEN conditions are evaluated in the order written and the index is incremented", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_34_3-4", "test-digest": "1852cfdb4b4ce13e", "shows": ["serial", "order"], "how": "read", "reader": "sonnet"},
-  {"test": "ec_range_search", "test-digest": "bb1edde51bd06788", "shows": ["invalid"], "how": "read", "reader": "sonnet"}]}
+  {"test": "ec_range_search", "test-digest": "8f6eab98362428fb", "shows": ["invalid"], "how": "read", "reader": "sonnet"}]}

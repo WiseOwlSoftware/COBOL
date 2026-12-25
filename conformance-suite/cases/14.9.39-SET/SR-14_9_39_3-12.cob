@@ -10,6 +10,8 @@
       *> from written and run by the 2023 hand audit of the API drafts
       *> (corrected against the 2023 text, §2023:12.3.8.2) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> SR12 a) 2: ref-o is described with BASE and the sender ref-b
+      *> with its subclass Widget, which the rule allows.
        IDENTIFICATION DIVISION.
        CLASS-ID. Widget INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
@@ -34,11 +36,13 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
+           CLASS BASE
            CLASS Widget.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 ref-a USAGE OBJECT REFERENCE Widget.
        01 ref-b USAGE OBJECT REFERENCE Widget.
+       01 ref-o USAGE OBJECT REFERENCE BASE.
        01 ws-txt PIC X(4).
        PROCEDURE DIVISION.
            SET ref-a TO NULL.
@@ -58,6 +62,10 @@
            SET ref-a TO NULL.
            IF ref-a = NULL
                DISPLAY "A NULL AGAIN"
+           END-IF.
+           SET ref-o TO ref-b.
+           IF ref-o = ref-b
+               DISPLAY "SUBCLASS"
            END-IF.
            STOP RUN.
        END PROGRAM SETOBJ.

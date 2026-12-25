@@ -1,6 +1,17 @@
 {"rule-digest": "d54a932ef3367d81",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "sender-integer", "text": "a numeric identifier-1 is an integer", "observable": "yes", "restricts": "yes"},
+  {"id": "sender-symbol-p", "text": "and has no symbol P", "observable": "yes", "restricts": "yes"},
+  {"id": "delimiter", "text": "the same for a numeric identifier-2", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb1182-string-non-integer-sender", "test-digest": "4f1a0365847a6253", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "string-sender-with-p-symbol", "test-digest": "8b61b1b41bfc2953", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-14_8_39_2-7", "test-digest": "ef9db3f9c23eac6c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_43_3-8", "test-digest": "fba2e2b630c49c88", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1181_string_unstring_screen_controls", "test-digest": "2dbc2717f3efa46e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1182-string-non-integer-sender", "test-digest": "4f1a0365847a6253", "shows": ["sender-integer"], "how": "read", "reader": "opus"},
+  {"test": "pb1182-string-non-integer-sender-control", "test-digest": "a02cf5a3468fd3af", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7030_string_forms_85", "test-digest": "80ca649ff1fd863d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "string-delimiter-with-p-symbol", "test-digest": "0dd5d390a1ec9467", "shows": ["delimiter"], "how": "read", "reader": "opus"},
+  {"test": "string-non-integer-delimiter", "test-digest": "271d98dcdce61300", "shows": ["delimiter"], "how": "read", "reader": "opus"},
+  {"test": "string-non-integer-delimiter-control", "test-digest": "83231c736c99977b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "string-sender-with-p-symbol", "test-digest": "8b61b1b41bfc2953", "shows": ["sender-symbol-p"], "how": "read", "reader": "opus"},
+  {"test": "string-sender-with-p-symbol-control", "test-digest": "29940d6b493a7f1c", "shows": [], "how": "read", "reader": "opus"}]}

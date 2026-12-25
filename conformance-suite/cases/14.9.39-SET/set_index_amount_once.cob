@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: set_index_amount_once
-      *> rules: [GR-14.9.39.4-3, 2014-GR-14.9.35.3-3]
+      *> rules: [GR-14.9.39.4-3, 2014-GR-14.9.35.3-3, FMT-14.9.39.2]
       *> accept: {from: 2014}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed

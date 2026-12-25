@@ -2,4 +2,7 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb390-set-switch-status-condition-name", "test-digest": "3a2b4289d3c6c524", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-14_8_35_2-6", "test-digest": "d6c20bb5fef38318", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_39_3-6", "test-digest": "3d48ea302cd0bc5a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb390-set-switch-status-condition-name", "test-digest": "3a2b4289d3c6c524", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb390-set-switch-status-condition-name-control", "test-digest": "0f27e8865dd3087c", "shows": [], "how": "read", "reader": "opus"}]}

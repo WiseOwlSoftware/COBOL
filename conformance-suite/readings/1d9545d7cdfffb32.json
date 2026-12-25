@@ -1,9 +1,11 @@
 {"rule-digest": "1d9545d7cdfffb32",
  "parts": [
-  {"id": "sum", "text": "the operands before FROM are added to give the value to be subtracted", "observable": "yes", "restricts": "no"},
-  {"id": "difference", "text": "that value is subtracted from each identifier-2 and stored as its new value", "observable": "yes", "restricts": "no"},
-  {"id": "std", "text": "under standard arithmetic the result equals that of the arithmetic expression in standard intermediate form", "observable": "yes", "restricts": "no"}],
+  {"id": "sum", "text": "the operands before FROM are added and the sum is the initial evaluation", "observable": "yes", "restricts": "no"},
+  {"id": "difference", "text": "the sum is subtracted from the operand after FROM", "observable": "yes", "restricts": "no"},
+  {"id": "standard", "text": "standard arithmetic: the arithmetic expression whose result is the standard intermediate data item", "observable": "yes", "restricts": "no"},
+  {"id": "standard-decimal", "text": "the same with STANDARD-DECIMAL arithmetic", "observable": "yes", "restricts": "no"},
+  {"id": "standard-binary", "text": "the same with STANDARD-BINARY arithmetic", "observable": "implementor", "restricts": "no", "clause": "§2014:A.3", "quote": "The ARITHMETIC IS STANDARD-BINARY clause in the OPTIONS paragraph is dependent on the capabilities of the processor."}],
  "pairs": [
-  {"test": "2002-GR-14_8_40_3-1", "test-digest": "bf86e75bbaa8924e", "shows": ["std"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_40_3-1", "test-digest": "bf86e75bbaa8924e", "shows": ["standard"], "how": "read", "reader": "opus"},
   {"test": "l1_subtract_format1_initial_evaluation", "test-digest": "7a80b3b0f25181ca", "shows": ["sum", "difference"], "how": "read", "reader": "opus"},
-  {"test": "pb228_subtract_standard_decimal_order", "test-digest": "bdbef4d8a4b5fd64", "shows": ["std"], "how": "read", "reader": "opus"}]}
+  {"test": "pb228_subtract_standard_decimal_order", "test-digest": "bdbef4d8a4b5fd64", "shows": ["standard-decimal"], "how": "read", "reader": "opus"}]}

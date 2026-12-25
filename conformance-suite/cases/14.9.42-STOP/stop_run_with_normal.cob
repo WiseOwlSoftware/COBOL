@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: stop_run_with_normal
 *> rules: [2002-GR-14.8.38.3-3, 2014-GR-14.9.38.3-3, GR-14.9.42.4-3,
-*>    FMT-14.9.42.2]
+*>    FMT-14.9.42.2, 2002-FMT-14.8.38.1, 2014-FMT-14.9.38.1]
 *> accept: {from: 2002}
 *> requires: [A.3-44]
 *> termination: normal
