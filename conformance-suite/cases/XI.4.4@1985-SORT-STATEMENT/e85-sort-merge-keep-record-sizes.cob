@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: e85-sort-merge-keep-record-sizes
       *> rules: [1985-GR-XI.4.1.4-7, 1985-GR-XI.4.1.4-11,
-      *>     1985-GR-XI.4.4.4-9, 1985-GR-XI.4.4.4-12, 1985-GR-XI.4.4.4-1, 1985-GR-XI.4.4.4-13]
+      *>     1985-GR-XI.4.4.4-9, 1985-GR-XI.4.4.4-12, 1985-GR-XI.4.4.4-1, 1985-GR-XI.4.4.4-13,
+      *>     1985-GR-XI.4.1.4-12]
       *> accept: [85]
       *> source-format: fixed
       *>---

@@ -6,7 +6,8 @@
       *> source-format: fixed
       *>---
       *> The control of
-      *> merge-files-in-same-sort-area:
+      *> merge-files-in-same-sort-area and of
+      *> merge-using-files-in-same-sort-area:
       *> the same program with the violation removed.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MGSAS-C.

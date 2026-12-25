@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: rw85-report-footing-after-the-footing-line-ok
-      *> rules: [1985-GR-XIII.3.10.10-1, 1985-GR-XIII.3.8.4-1]
+      *> rules: [1985-GR-XIII.3.10.10-1, 1985-GR-XIII.3.8.4-1,
+      *>    1985-SR-XIII.3.8.3-8]
       *> accept: [85]
       *> requires: [A.4.11]
       *> source-format: fixed

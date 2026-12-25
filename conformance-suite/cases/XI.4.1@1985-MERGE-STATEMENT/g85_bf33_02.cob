@@ -20,7 +20,9 @@
       *> RETURN, so a RETURN that does not deliver a space filled
       *> 6-character record shows X (or low-values) after it. The G
       *> leg fails if a short GIVING record is not space filled: the
-      *> fixed length readback then shifts the next record.
+      *> fixed length readback then shifts the next record. The short
+      *> record E9 follows the full one D12345: a transfer that lays
+      *> it over the record before shows E92345.
       *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
       *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
@@ -80,6 +82,9 @@
            WRITE M2-REC.
            MOVE "D12345" TO M2-REC.
            MOVE 6 TO W-LEN.
+           WRITE M2-REC.
+           MOVE "E9QQQQ" TO M2-REC.
+           MOVE 2 TO W-LEN.
            WRITE M2-REC.
            CLOSE M2.
            MERGE SMF ON ASCENDING KEY SMF-K
