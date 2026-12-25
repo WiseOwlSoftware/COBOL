@@ -106,6 +106,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **DOC-A.3-40** (Annex A.3, processor-dependent): SOURCE phrase of RECORD KEY / ALTERNATE RECORD KEY
 - **D-READ-KEY-ACCESS** (determination): a READ with a KEY phrase on a file whose access mode is SEQUENTIAL is refused
 - **DOC-A.1-149** (Annex A.1, implementor-defined): RECORD DELIMITER clause — consistency rules when used with external file connectors
+- **DOC-A.1-69** (Annex A.1, implementor-defined): Fatal exception conditions — which are detected at compile time, and when
 - **DOC-A.1-72** (Annex A.1, implementor-defined): FILE-CONTROL entry, ASSIGN clause — consistency rules for external file connectors
 - **DOC-A.1-73** (Annex A.1, implementor-defined): FILE-CONTROL entry, ASSIGN clause — USING phrase meaning and rules
 <!-- /generated:specifics -->
