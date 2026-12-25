@@ -19,6 +19,12 @@
       *>   RE renames E, PIC ZZ9: MOVE 5 TO RE edits to [  5].
       *>   RG renames G, a group of 3 characters: MOVE "PQRST" TO RG is
       *>      an alphanumeric move truncated to [PQR] (G1 "P", G2 "QR").
+      *>   RC renames C, PIC S9(3) COMP: C holds -12, and ADD 1 TO RC
+      *>      gives -11 in C; an RC of usage DISPLAY reads digits in
+      *>      the binary contents.
+      *>   RS renames S, whose sign is trailing and separate: S holds
+      *>      -45, and ADD 10 TO RS leaves the four characters "035-"
+      *>      (VI.5.12.4 GR6); without the SIGN clause RS loses them.
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. G85BF1105.
 000300 DATA DIVISION.
@@ -37,6 +43,13 @@
 001600 01  RX REDEFINES REC.
 001700     05  NX    PIC X(4).
 001800     05  FILLER PIC X(10).
+       01  R2.
+           05  C     PIC S9(3) COMP.
+           05  S     PIC S9(3) SIGN IS TRAILING SEPARATE.
+           05  SX REDEFINES S PIC X(4).
+       66  RC RENAMES C.
+       66  RS RENAMES S.
+       01  C-E       PIC -ZZ9.
 001900 PROCEDURE DIVISION.
 002000 MAIN-PARA.
 002100     MOVE 7.25 TO RN.
@@ -47,4 +60,10 @@
 002600     DISPLAY "J=[" J "]".
 002700     DISPLAY "E=[" E "]".
 002800     DISPLAY "G1=" G1 " G2=" G2.
+           MOVE -12 TO C.
+           MOVE -45 TO S.
+           ADD 1 TO RC.
+           ADD 10 TO RS.
+           MOVE C TO C-E.
+           DISPLAY "C=[" C-E "] S=[" SX "]".
 002900     STOP RUN.

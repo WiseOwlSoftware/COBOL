@@ -2,7 +2,7 @@
       *> id: condition-name-on-an-item-of-an-index-group
       *> rules: [SR-13.16.3-24, 2014-SR-13.16.2-24, 2002-SR-13.14.2-22,
       *>    SR-13.18.60.3-11, 2014-SR-13.18.60.2-11,
-      *>    1985-GR-VI.5.3.4-2]
+      *>    1985-GR-VI.5.3.4-2, 1985-SR-VI.5.14.3-7]
       *> flag: {kind: syntax, at: {from: 85},
       *>    why: "the USAGE clause of the group is in the text"}
       *> control: item-of-an-index-group-control

@@ -2,3 +2,6 @@ SJ=[  AB] SX=[ABC] SB=345
 SS=[-345]
 OVF
 SB=999
+OVF C
+SC= 99
+SC= 23

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7029-redefines-working-storage-85
       *> rules: [1985-SR-VI.5.10.3-1, 1985-SR-VI.5.10.3-2, 1985-SR-VI.5.10.3-6,
-      *>    1985-SR-VI.5.10.3-9]
+      *>    1985-SR-VI.5.10.3-9, 1985-SR-VI.5.10.3-3]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---
