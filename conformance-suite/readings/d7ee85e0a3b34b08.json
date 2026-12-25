@@ -7,5 +7,5 @@
   {"id": "words", "text": "WITH and IS left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-13_16_40_1", "test-digest": "576ec426bb4de159", "shows": ["alone", "no-set", "final"], "how": "read", "reader": "opus"},
-  {"test": "l1c21_property_clause_format", "test-digest": "0bd1f79d22a4a9c0", "shows": ["alone", "no-get", "no-set", "final"], "how": "read", "reader": "opus"},
-  {"test": "pb1275_property_set_formats", "test-digest": "1201a5a989adb91d", "shows": ["alone", "no-get"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c21_property_clause_format", "test-digest": "0bd1f79d22a4a9c0", "shows": ["alone", "no-get", "no-set", "final", "words"], "how": "read", "reader": "opus"},
+  {"test": "pb1275_property_set_formats", "test-digest": "4117cef5524cff6a", "shows": ["alone", "no-get"], "how": "read", "reader": "opus"}]}

@@ -28,6 +28,9 @@
   {"test": "2002-GR-13_16_38_3-14", "test-digest": "3ac44ce201b21bbe", "shows": ["z"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_38_3-14-2", "test-digest": "ee67369209c39469", "shows": ["a", "nine", "b", "slant", "s-plus", "plus-fixed", "cr", "currency"], "how": "read", "reader": "opus"},
   {"test": "pb9111-validate-mixed-alphanumeric-positions", "test-digest": "9a1ac7a5ca248db8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "picture_validated_exponent_debit_and_editing_character", "test-digest": "dce40e15c6c2e4f7", "shows": ["z", "star-zero", "es"], "how": "read", "reader": "opus"},
+  {"test": "picture_validated_zero_minus_and_fraction", "test-digest": "b77cbd8b1894162d", "shows": ["s-minus", "minus-fixed", "sign-absent", "zero-fixed", "z-zero"], "how": "read", "reader": "opus"},
   {"test": "suite14_validate_floating_insertion_formats", "test-digest": "fe3aac3c8ab6239e", "shows": ["boolean", "floating"], "how": "read", "reader": "opus"},
-  {"test": "validate-checks-zero-and-minus-of-a-named-item", "test-digest": "a001c9130dca7100", "shows": ["minus-fixed", "sign-absent", "zero-fixed", "direct"], "how": "read", "reader": "opus"},
-  {"test": "validate_checks_n_and_e_positions", "test-digest": "dfbe367ebdb4f932", "shows": ["e-n"], "how": "read", "reader": "opus"}]}
+  {"test": "validate-checks-zero-and-minus-of-a-named-item", "test-digest": "a001c9130dca7100", "shows": ["minus-fixed", "zero-fixed", "direct"], "how": "read", "reader": "opus"},
+  {"test": "validate_checks_n_and_e_positions", "test-digest": "dfbe367ebdb4f932", "shows": ["e-n"], "how": "read", "reader": "opus"},
+  {"test": "validate_the_period_of_a_suppressed_fraction", "test-digest": "8bd19bdab5244ecd", "shows": [], "how": "read", "reader": "opus"}]}

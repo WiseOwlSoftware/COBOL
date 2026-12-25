@@ -25,7 +25,7 @@
   {"test": "pb451-active-class-receiver-in-factory-method", "test-digest": "9c68c742a9e98e5a", "shows": ["active-instance"], "how": "read", "reader": "opus"},
   {"test": "pb451-classname-sender-only-receiver-subclass", "test-digest": "08d596cef1bb4859", "shows": ["only-factory"], "how": "read", "reader": "opus"},
   {"test": "pb451-classname-sender-only-receiver-subclass-control", "test-digest": "9636e0cd86a7ffe5", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb6969_class_reference_holds_subclass_object", "test-digest": "8e42e1707e6fd732", "shows": ["universal", "subclass"], "how": "read", "reader": "opus"},
+  {"test": "pb6969_class_reference_holds_subclass_object", "test-digest": "94579ae03bd30e1c", "shows": ["universal", "subclass", "subclass-factory"], "how": "read", "reader": "opus"},
   {"test": "set-reference-to-object-of-an-unrelated-class", "test-digest": "0c302dab6d19fd24", "shows": ["instance"], "how": "read", "reader": "opus"},
   {"test": "set-reference-to-object-of-an-unrelated-class-control", "test-digest": "dda1c14fd8556dee", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_pointer_and_object_items_null", "test-digest": "abc54333692e4fe5", "shows": ["null"], "how": "read", "reader": "opus"}]}

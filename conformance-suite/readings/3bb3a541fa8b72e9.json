@@ -17,6 +17,7 @@
   {"test": "1985-GR-XIII_3_10_8-6", "test-digest": "a9e102c0e44de0d1", "shows": ["rel-less"], "how": "read", "reader": "opus"},
   {"test": "g85_bf36_02", "test-digest": "b6fd2f58b9ad9689", "shows": ["abs-less", "abs-otherwise", "rel-less", "rel-greater", "np", "none", "nonprintable", "unpaged"], "how": "read", "reader": "opus"},
   {"test": "g85_bf36_03", "test-digest": "16d40cfbfa9157e0", "shows": ["rel-less", "rel-lower-footing", "none"], "how": "read", "reader": "opus"},
+  {"test": "next-group-of-a-lower-control-footing-85", "test-digest": "351ed4538d8f1d96", "shows": ["unpaged", "unpaged-lower-footing"], "how": "read", "reader": "opus"},
   {"test": "pb5824_terminate_break_at_final_85", "test-digest": "e108888ac1973353", "shows": ["unpaged"], "how": "read", "reader": "opus"},
   {"test": "pb5853_unpaged_first_line_zero_85", "test-digest": "e74002221a12aae3", "shows": ["none"], "how": "read", "reader": "opus"},
   {"test": "pb6025_relative_next_group_past_page_limit_85", "test-digest": "1f16364707c60c47", "shows": ["rel-greater"], "how": "read", "reader": "opus"},

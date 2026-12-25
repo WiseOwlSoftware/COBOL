@@ -33,6 +33,8 @@
   {"test": "c13r-line-paged-report-footing-region-flagged", "test-digest": "8e9b15076ccc97e9", "shows": ["c-upper"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-report-heading-region-flagged", "test-digest": "176b22ce0238cb9a", "shows": ["c-lower"], "how": "read", "reader": "opus"},
   {"test": "different-present-when-largest-line-past-limit", "test-digest": "c662665ddb8c86a4", "shows": ["d-largest"], "how": "read", "reader": "opus"},
+  {"test": "group-of-relative-lines-past-the-lower-limit", "test-digest": "893fe029d45ea74f", "shows": ["d-groups"], "how": "read", "reader": "opus"},
+  {"test": "group-of-relative-lines-past-the-lower-limit-control", "test-digest": "04dc9cd95c6d4b2a", "shows": ["d-at-limit"], "how": "read", "reader": "opus"},
   {"test": "lines_under_different_present_when_clauses", "test-digest": "ac8052bb13cd30b4", "shows": ["a-excused", "b-excused", "d-excused", "e-excused"], "how": "read", "reader": "opus"},
   {"test": "page-heading-reaches-first-detail", "test-digest": "ab7ebe71690fa8d6", "shows": ["c-lower"], "how": "read", "reader": "opus"},
   {"test": "page-heading-reaches-first-detail-control", "test-digest": "a3d3c22488818a79", "shows": ["c-at-lower"], "how": "read", "reader": "opus"},
