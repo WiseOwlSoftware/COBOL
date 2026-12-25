@@ -115,6 +115,16 @@ internal static class UsageCollectionPass
                 foreach (var para in prog.Paragraphs)
                     foreach (var s in para.Statements)
                         v.Walk(s);
+
+        // A screen record holds its transfers (the MOVEs of ISO §2023:14.9.1.4 GR13 and GR22) and the identifier operands of its
+        // LINE, COLUMN and color clauses once, for every ACCEPT and DISPLAY screen statement that names it: they are read here,
+        // per record, since a statement holds the record by reference and the generated walks do not enter it.
+        foreach (var record in data.State.Screens.Declared)
+        {
+            foreach (var operand in record.Operands) v.Operand(operand);
+            foreach (var item in record.Items)
+                foreach (var step in (item.Load?.Steps ?? []).Concat(item.Store?.Steps ?? [])) v.Walk(step);
+        }
     }
 
     /// <summary>The bound-tree walk. <see cref="Walk"/> collects a statement's OWN whole-group operand positions
@@ -479,6 +489,9 @@ internal static class UsageCollectionPass
                 default: break;
             }
         }
+
+        /// <summary>An operand a declaration holds, outside every statement.</summary>
+        public void Operand(BoundOperand operand) => Op(operand);
 
         private void Op(BoundOperand? o)
         {

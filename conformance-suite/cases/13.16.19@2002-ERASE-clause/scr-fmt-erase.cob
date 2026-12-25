@@ -8,7 +8,7 @@
 *> portable: unverified
 *>---
 *> §2002:13.16.19.1, the general format of the ERASE clause: END OF LINE, END OF SCREEN, EOL or EOS, where END
-*> and OF are optional words (§2002:5.2.3: they are not underlined, so each may be left out). Six items write the
+*> and OF are optional words (§2002:5.1.2: they are not underlined, so each may be left out). Six items write the
 *> four alternatives in full, then OF LINE without END and END SCREEN without OF. The screen is displayed, which
 *> is when the clause acts, and then accepted: each item is one position that holds a space, its AUTO clause moves
 *> the cursor to the next item (§2002:13.16.3.2 GR4), and the keys ABCDE fill the first five before the enter key.
