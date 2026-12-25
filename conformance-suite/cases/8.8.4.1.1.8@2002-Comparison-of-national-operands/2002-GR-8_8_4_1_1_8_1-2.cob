@@ -27,4 +27,16 @@
            ELSE
                DISPLAY "NOT EQUAL 2"
            END-IF
+      *> The shorter operand on the right of the relation. A compiler
+      *> that extends the left one alone, or cuts it, fails.
+           IF N-LONG = N-SHORT
+               DISPLAY "EQUAL 3"
+           ELSE
+               DISPLAY "NOT EQUAL 3"
+           END-IF
+           IF N-OTHER = N-SHORT
+               DISPLAY "EQUAL 4"
+           ELSE
+               DISPLAY "NOT EQUAL 4"
+           END-IF
            STOP RUN.

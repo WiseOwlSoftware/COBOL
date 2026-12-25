@@ -102,10 +102,11 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-7 conformance-suite test(s) name a rule of this entry in their header:
+8 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/15.74.4-Returned-value-rule/pb1565_variadic_exact_argument_list`
 - `conformance-suite/cases/15.98-VARIANCE-function/variance-alphanumeric-argument`
+- `conformance-suite/cases/15.98-VARIANCE-function/variance-alphanumeric-later-argument`
 - `conformance-suite/cases/15.98.4-Returned-value-rules/pb257_variance_eae_native`
 - `conformance-suite/cases/A.2.41@1985-STANDARD-DEVIATION-FUNCTION/fn85-spread-of-one-occurrence`
 - `conformance-suite/cases/A.2.45@1985-VARIANCE-FUNCTION/1989-RV-A_2_45_1-p1`

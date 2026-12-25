@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: g85_bf15_03
       *> rules: [1985-GR-VI.6.4.3-5, 2014-GR-14.7.5-1,
-      *>    2002-GR-14.6.5-2, 1985-GR-VI.6.4.3-2]
-      *> accept: [85, 2002, 2014]
+      *>    2002-GR-14.6.5-2, 1985-GR-VI.6.4.3-2, GR-14.7.6-6]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §1985:VI.6.4.3 GR5 - "The name of each data item which

@@ -1,36 +1,36 @@
 *>--- conformance-case
 *> id: stat-min-zero-length-literal-argument
 *> rules: [AR-15.63.3-3, 2014-AR-15.59.2-3]
+*> flag: {kind: syntax, at: {from: 2014},
+*>    why: "The rule excludes a zero-length literal, an element that
+*>    is syntactically distinguishable, and the warning mechanism
+*>    indicates its violation"}
+*> control: literals_with_characters_as_arguments
 *> source-format: free
-*> portable: unverified
 *>---
-      *> ISO §2023:15.63.3 AR3 (MIN): "Argument-1 shall not be a zero-length literal."
-      *>
-      *> §2023:15.63.2's general format is `FUNCTION MIN ( { argument-1 } ... )`, so
-      *> "argument-1" NAMES THE WHOLE VARIADIC LIST and the prohibition covers every
-      *> written position, not merely the first. This fixture puts the zero-length
-      *> literal at POSITION 3 OF 3 — the axis pb35-zero-length-literal-max-argument
-      *> (position 1, and MAX's §2023:15.59.3 AR3) does not vary.
-      *>
-      *> WHY THE DIAGNOSTIC IS EVIDENCE FOR RULE 3 AND NOT MERELY FOR A REJECTION.
-      *> §2023:15.63.3 has exactly three argument rules and the other two cannot fire on
-      *> this list: r1 is a NEGATIVE class list ("shall not be of class boolean,
-      *> message-tag, object, or pointer, nor ... a strongly-typed group item") and
-      *> class alphanumeric is on none of it; r2 ("All arguments shall be of the same
-      *> class ...") is satisfied because all three arguments are alphanumeric
-      *> literals (§2023:8.5.2.1 Table 2). Rule 3 is the only rule this program violates.
-      *>
-      *> THE TEST IS ON THE LITERAL, NEVER ON A WIDTH. The clause says "zero-length
-      *> LITERAL" in those words; the legal complement — a zero-length ITEM, a
-      *> figurative constant, an item operand of any width — is pinned by
-      *> 2023/pb35_zero_length_literal_legal_forms, which must keep compiling.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. L1MIN03.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 R PIC X(6).
-       PROCEDURE DIVISION.
-       MAIN.
-           MOVE FUNCTION MIN("AB" "CD" "") TO R.
-           DISPLAY "R=[" R "]".
-           STOP RUN.
+*> §2023:15.63.3 AR3 (§2014:15.59.2 AR3):
+*> "Argument-1 shall not be a zero-length literal." The format of MIN
+*> repeats argument-1, so the rule holds for each argument that is
+*> written. The last one is of zero length. A compiler that looks at the
+*> first argument alone accepts it.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. LITERALS.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 X3 PIC X(3).
+01 C3 PIC N(3).
+01 E PIC X(3).
+01 R PIC 9.
+PROCEDURE DIVISION.
+MAIN-P.
+    MOVE FUNCTION MAX ("A" "A") TO E
+    DISPLAY "MAX                " E
+    MOVE FUNCTION MIN ("A" "") TO E *> <<
+    DISPLAY "MIN                " E
+    MOVE FUNCTION ORD-MAX ("A" "A") TO R MOVE R TO E
+    DISPLAY "ORD-MAX            " E
+    MOVE FUNCTION ORD-MIN ("A" "A") TO R MOVE R TO E
+    DISPLAY "ORD-MIN            " E
+    MOVE FUNCTION LENGTH (FUNCTION NATIONAL-OF ("A")) TO R MOVE R TO E
+    DISPLAY "NATIONAL-OF        " E
+    STOP RUN.
