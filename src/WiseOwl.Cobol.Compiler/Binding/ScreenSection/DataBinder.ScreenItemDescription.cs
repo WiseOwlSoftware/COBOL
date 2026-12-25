@@ -1,0 +1,58 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.ScreenSection;
+using WiseOwl.Cobol.Frontend.Parsing;
+
+namespace WiseOwl.Cobol.Compiler.Binding;
+
+using Core = CobolParserCore;
+
+/// <summary>
+/// The description of an elementary screen item, read through the readers every data description entry uses: the PICTURE clause and
+/// its EDITING and LOCALE phrases, USAGE, SIGN, BLANK WHEN ZERO and the VALUE literal (ISO §2023:13.17.2 format 2). A screen item has
+/// no rule of its own for any of them, so none is written here a second time.
+/// </summary>
+public sealed partial class DataBinder
+{
+    /// <summary>The screen records this element declares (<see cref="ScreenSectionBinder"/>).</summary>
+    internal ScreenSectionBinder ScreenSection => field ??= new(this, State.Screens);
+
+    /// <summary>The usage a USAGE clause of a screen description entry names, its optional phrases screened as a data description
+    /// entry's are.</summary>
+    internal (Usage Usage, string Keyword) ScreenUsageOf(Core.UsageClauseContext usage, string where)
+    {
+        string keyword = UsageKeyword(usage);
+        var resolved = PictureAnalyzer.ParseUsage(keyword, Edition, where);
+        ScreenUsagePhrases(usage, resolved, keyword, where);
+        return (resolved, keyword);
+    }
+
+    /// <summary>The SIGN clause as written.</summary>
+    internal static SignSpec ScreenSignOf(Core.SignClauseContext sign) => SignSpecOf(sign);
+
+    /// <summary>Whether the PICTURE clause writes the LOCALE phrase (§2023:13.17.3 SR9 asks).</summary>
+    internal bool ScreenPictureHasLocale(Core.PictureClauseContext picture, string where) => PictureLocaleOf(picture, where) is not null;
+
+    /// <summary>The literal operands of a VALUE clause as written, or null when the clause is not a list of literals.</summary>
+    internal List<string>? ScreenValueLiterals(Core.ValueClauseContext value, string where) => ExtractValueOperandList(value, where);
+
+    /// <summary>The PICTURE of an elementary screen item: the written one, analyzed under the item's usage, sign, editing and locale,
+    /// or the one its VALUE literal implies (§2023:13.17.3 SR10, by the classifier of §2023:13.16.3 SR9); null when it has neither.</summary>
+    internal PicInfo? ScreenItemPicture(Core.PictureClauseContext? picture, Usage usage, bool explicitUsage, SignSpec? ownSign,
+        SignSpec? inheritedSign, bool blankWhenZero, string? valueRaw, string where)
+    {
+        PicInfo? pic = null;
+        if (picture?.PIC_STRING() is { } text)
+        {
+            string picText = Symbols.Constants.UnitHasConstants ? IntegerOperands.ExpandPicConstants(text.Symbol, where) : text.GetText();
+            pic = PictureAnalyzer.Analyze(picText, usage, Edition, where, ownSign, currencies: State.Configuration.CurrencySigns,
+                blankWhenZero: blankWhenZero, explicitUsage: explicitUsage, editing: BuildEditingSpecs(picture, where),
+                localeFormat2: PictureLocaleOf(picture, where), decimalPointIsComma: State.Configuration.DecimalPointIsComma);
+        }
+        else if (valueRaw is not null && Sr9ImpliedFor(valueRaw, usage) is { } implied)
+            pic = PictureAnalyzer.Analyze(implied.Text, usage, Edition, where, ownSign, currencies: State.Configuration.CurrencySigns,
+                explicitUsage: explicitUsage, decimalPointIsComma: State.Configuration.DecimalPointIsComma);
+        return pic is not null && ownSign is null && inheritedSign is { } inherited ? DescriptionInheritance.WithInheritedSign(pic, inherited) : pic;
+    }
+}
