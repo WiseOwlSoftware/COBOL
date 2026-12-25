@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: length_of_a_group_with_a_dynamic_table
-*> rules: [RV-15.50.4-7, RV-15.50.4-8, 2014-RV-15.46.3-7, 2014-RV-15.46.3-8]
+*> rules: [RV-15.50.4-7, RV-15.50.4-8, 2014-RV-15.46.3-7, 2014-RV-15.46.3-8,
+*>    2014-SR-14.9.35.2-30, SR-14.9.39.3-30]
 *> accept: {from: 2014}
 *> requires: [A.4.4, A.4.5]
 *> source-format: free
