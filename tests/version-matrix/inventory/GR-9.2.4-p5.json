@@ -1,9 +1,9 @@
 {
  "rule-id": "GR-9.2.4-p5",
  "rule-digest": "9e36e7438a67",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportAcceptScreen",
- "test-ref": "conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/FieldEditor.cs#Apply; src/WiseOwl.Cobol.Runtime/Screens/FieldEditor.cs#Leave",
+ "test-ref": "conformance:wiseowl/cases/9.2.4-Cursor/scr-dump-arrow-keys-between-fields; conformance:wiseowl/cases/9.2.4-Cursor/scr-dump-cursor-keys; conformance:wiseowl/cases/9.2.4-Cursor/scr-dump-editing-keys",
  "editions": "2002,2014,2023",
- "notes": "§2023:A.4.2 lists Screens (9.2) as optional; not claimed (docs/conformance/5/A.4.2.md). The row is operator cursor movement; the case's construct is refused at 2023 (COBOL1560/1707)."
+ "notes": "The cursor keys move the cursor within a field and between the input fields of the record. The cases scr-dump-arrow-keys-between-fields, scr-dump-cursor-keys and scr-dump-editing-keys show it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportAcceptScreen (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

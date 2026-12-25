@@ -189,6 +189,32 @@ public sealed class ScreenProgramTests
         Assert.Equal("345.67", terminal.Last.Text(5, 1, 6));
     }
 
+    /// <summary>§2023:13.18.26.3 GR3 c: the FULL clause of a numeric-edited item is satisfied when "either the value shall be zero, or there shall be no
+    /// digit position in which zero suppression has taken effect". PIC ZZ9 has three digit positions and the item shows 12 in two of them, so the
+    /// enter key is refused (one audio tone, design row I3); the operator then keys 512, which fills them, and the enter key ends the statement.
+    /// A compiler that gives the layout no count of the PICTURE's digit positions takes the first enter key and leaves 12.</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task AFullNumber_RefusesTheEnterKeyWhileADigitPositionShowsNoDigit(string backend)
+    {
+        ScriptedTerminal terminal = await Run(backend, "SFUL", Head + """
+            01 QTY PIC 9(3) VALUE 12.
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 1 COLUMN 1 PIC ZZ9 FULL USING QTY.
+            01 R1.
+               05 LINE 5 COLUMN 1 PIC 9(3) FROM QTY.
+            PROCEDURE DIVISION.
+            P1.
+                ACCEPT S1.
+                DISPLAY R1.
+                GOBACK.
+            """, keys: "{Enter}512{Enter}");
+        Assert.Contains(" 12", Shown(terminal, 1, 1, 3));
+        Assert.Equal("512", terminal.Last.Text(5, 1, 3));
+        Assert.Equal(1, terminal.Bells);
+    }
+
     /// <summary>ACCEPT of a national USING item: one character position of the item is one column (design row I11), and the transfer is a MOVE
     /// (§2023:14.9.1.4 GR22).</summary>
     [Theory]
@@ -1043,8 +1069,8 @@ public sealed class ScreenProgramTests
     }
 
     /// <summary>A size error and inconsistent data in one ACCEPT whose input ends, both checked, with an ON EXCEPTION phrase. The phrase takes the unsuccessful
-    /// completion (§2023:14.9.1.4 GR25 a) and does not take the size error, which "proceeds as specified in 14.6.13.1.3, Fatal exception conditions"
-    /// (§2023:14.7.5): the statement raises the size error (design row U7), so the run unit ends abnormally by it and the phrase does not hide it.</summary>
+    /// completion (§2023:14.9.1.4 GR25 a) and does not take the size error, which "proceeds as specified in 14.6.13.1.3, Fatal exception conditions" (§2023:14.7.5):
+    /// the statement raises the size error (design row U7), so the run unit ends abnormally by it and the phrase does not hide it.</summary>
     [Theory]
     [MemberData(nameof(BackEnds))]
     public async Task ASizeErrorIsRaised_ThoughInconsistentDataRemainsInAnotherField(string backend)

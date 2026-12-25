@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-13.18.26.2-4",
  "rule-digest": "a59016221781",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.26-FULL/a42-screen-full",
- "notes": "§2014:13.18.26.2 GR4 This rule lets FROM or USING contents satisfy FULL. The FULL clause is part of optional screen handling (§2014:A.4.1 item 15), not claimed (docs/conformance/14/2014-DOC-A.4.1-15.md); a42-screen-full is refused at 2014 with COBOL1560 naming the FULL clause."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/FieldEditor.cs#FullSatisfied",
+ "test-ref": "conformance:cases/13.16.24@2002-FULL-clause/2002-GR-13_16_24_2-4",
+ "notes": "The test reads the content of the field, which starts as the value of the FROM or USING operand, so that value can satisfy the clause without a key. The program 2002-GR-13_16_24_2-4 shows it through what it prints. retired-witness: conformance:wiseowl/cases/13.18.26-FULL/a42-screen-full (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

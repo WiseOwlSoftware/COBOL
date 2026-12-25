@@ -71,6 +71,8 @@ public sealed class PseudoTerminalTests
     {
         using PseudoTerminal terminal = Start("draw");
         Assert.True(terminal.WaitForProgramEnd() == 0, terminal.Shown());
+        // A console host hides the cursor while it renders and shows it again after the last line.
+        Assert.True(terminal.WaitFor(s => s.CursorVisible), terminal.Shown());
         AssertShows(terminal, s =>
         {
             AssertRun(s, 1, 1, "PLAIN", ScreenAttributes.None);
@@ -103,7 +105,6 @@ public sealed class PseudoTerminalTests
             AssertRun(s, 12, 7, "X", ScreenAttributes.None);
             Assert.Equal("AFTER THE SCREEN", s.Line(13));
             Assert.Equal("PROGRAM ENDED 0", s.Line(14));
-            Assert.True(s.CursorVisible);
             Assert.False(s.AskedCursorPosition);
         });
     }
@@ -194,12 +195,13 @@ public sealed class PseudoTerminalTests
     }
 
     /// <summary>Keys typed before the program showed its first screen, Enter among them: they are the keys of its first ACCEPT.
-    /// A Unix terminal holds them as a line until then and makes a line feed of the Enter; what it showed of them is above
-    /// the screen, which begins on an empty display.</summary>
+    /// A Unix terminal holds them as a line until then and makes a line feed of the Enter; what it showed of them, and what the
+    /// program wrote before, is above the screen, which begins on an empty display.</summary>
     [PseudoTerminalFact]
     public void KeysTypedBeforeTheFirstScreen_AreTheKeysOfTheAccept()
     {
         using PseudoTerminal terminal = Start(string.Create(CultureInfo.InvariantCulture, $"early {ObservationBudget.UnitMs}"));
+        Assert.True(terminal.WaitFor(s => s.Text().Contains("WAITING FOR KEYS", StringComparison.Ordinal)), terminal.Shown());
         terminal.Send("AB\r");
         Assert.True(terminal.WaitForProgramEnd() == 0, terminal.Shown());
         Assert.True(terminal.Look(s => s.Text()) == "\nNAME: AB\nGOT AB IN 24x80\nPROGRAM ENDED 0", terminal.Shown());
@@ -216,14 +218,17 @@ public sealed class PseudoTerminalTests
         terminal.Resize(new TerminalSize(30, 100));
         terminal.Send("C");
         Assert.True(terminal.WaitFor(s => s.Line(2) == "NAME: ABC"), terminal.Shown());
+        terminal.Send("\r");
+        Assert.True(terminal.WaitForProgramEnd() == 0, terminal.Shown());
+        // The program saw the new size, and the screen it drew again on it is the screen with its renditions.
         AssertShows(terminal, s =>
         {
             AssertRun(s, 2, 1, "NAME:", ScreenAttributes.Highlight);
             AssertRun(s, 2, 7, "ABC", ScreenAttributes.Underline);
+            Assert.Equal("NAME: ABC", s.Line(2));
+            Assert.Equal("GOT ABC IN 30x100", s.Line(3));
+            Assert.Equal("PROGRAM ENDED 0", s.Line(4));
         });
-        terminal.Send("\r");
-        Assert.True(terminal.WaitForProgramEnd() == 0, terminal.Shown());
-        Assert.True(terminal.Look(s => s.Line(3)) == "GOT ABC IN 30x100", terminal.Shown());
     }
 
     /// <summary>Test 6: the program is interrupted during an ACCEPT, with the cursor hidden: the cursor is visible again, the

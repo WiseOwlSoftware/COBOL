@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-13.18.21.3-1",
  "rule-digest": "df09d7174f86",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.21-ERASE/a42-screen-erase",
- "notes": "§2014:13.18.21.3 GR1. The ERASE clause belongs to ACCEPT and DISPLAY screen handling (§2014:A.4.1 item 12), not claimed (docs/conformance/14/2014-DOC-A.4.1-12.md); the witness is its refusal at 2014 (COBOL1560)."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/CobolScreen.cs#Clear; src/WiseOwl.Cobol.Runtime/Screens/VirtualScreen.cs#ClearToEndOfLine; src/WiseOwl.Cobol.Runtime/Screens/VirtualScreen.cs#ClearToEndOfScreen",
+ "test-ref": "conformance:wiseowl/cases/13.18.21-ERASE/scr-dump-erase-eol-and-eos",
+ "notes": "A DISPLAY clears the part of the screen from the first position of the item before it shows any data. The case scr-dump-erase-eol-and-eos shows it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/13.18.21-ERASE/a42-screen-erase (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

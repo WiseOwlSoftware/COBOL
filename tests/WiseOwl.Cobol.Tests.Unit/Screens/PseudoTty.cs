@@ -71,9 +71,6 @@ internal sealed partial class PseudoTty : PseudoTerminal
     public override void Interrupt() => Send("\u0003");
 
     /// <inheritdoc/>
-    public override bool HasExited => _tree.Root.HasExited;
-
-    /// <inheritdoc/>
     public override bool WaitForExit() => _tree.Root.WaitForExit(ObservationBudget.UnitMs);
 
     /// <summary>Give the pty another size from outside, as a terminal window that is resized does: the foreground of the pty

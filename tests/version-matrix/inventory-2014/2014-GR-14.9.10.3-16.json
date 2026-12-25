@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-14.9.10.3-16",
  "rule-digest": "ecec99e8bc3b",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportDisplayScreen; docs/CONFORMANCE.md#A.4.2",
- "test-ref": "conformance:wiseowl/cases/14.9.11-DISPLAY/a42-display-screen-minimal; conformance:wiseowl/cases/14.9.11-DISPLAY/a42-display-screen-positioned",
- "notes": "§2014:14.9.10.3 GR16. Screen handling is optional in 2014 (§2014:A.4.1) and not claimed (conformance statement section 5 row A.4.2 and section 4 item 4). The DISPLAY screen format is refused at 2014 with COBOL1707, so the rule has no program to govern; an accepting compiler would lose that line. Run at 2014: both refused as recorded."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ScreenStatementEmitter.cs#At; src/WiseOwl.Cobol.Runtime/Screens/ScreenPlacement.cs#Place",
+ "test-ref": "conformance:cases/14.8.10@2002-DISPLAY-STATEMENT/2002-GR-14_8_10_3-14",
+ "notes": "Without a COLUMN phrase the record starts in column 1. The program 2002-GR-14_8_10_3-14 shows it through what it prints. retired-witness: conformance:wiseowl/cases/14.9.11-DISPLAY/a42-display-screen-minimal (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/14.9.11-DISPLAY/a42-display-screen-positioned (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportDisplayScreen (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

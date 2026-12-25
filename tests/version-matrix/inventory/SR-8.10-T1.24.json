@@ -3,9 +3,9 @@
  "rule-digest": "d76c5097acab",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord",
- "test-ref": "conformance:cases/_unassigned/pb301_screen_words_as_user_words_2023; conformance:wiseowl/cases/13.18.21-ERASE/a42-screen-erase; conformance:cases/8.10-Context-sensitive-words/SR-8_10-all-words; conformance:wiseowl/cases/8.10-Context-sensitive-words/SR-8_10-T1_24",
+ "test-ref": "conformance:cases/_unassigned/pb301_screen_words_as_user_words_2023; conformance:cases/8.10-Context-sensitive-words/SR-8_10-all-words; conformance:cases/8@2002-Language-fundamentals/scr-show-word-eos",
  "editions": "2002,2014,2023",
- "notes": "§2023:8.10. User-word arm: pb301 declares and DISPLAYs EOS. Keyword arm is in the declined screen facility (A.4.2): a42-screen-erase refuses the ERASE clause (COBOL1560) but spells END OF LINE; the ERASE EOS spelling: probe only, same refusal. The other arm, \"otherwise it is treated as a user-defined word\": the word declared as a data item and read back (SR-8_10-all-words).",
+ "notes": "§2023:8.10. User-word arm: pb301 declares and DISPLAYs EOS. Keyword arm: in the ERASE clause of a screen description entry the word is read as the keyword (scr-show-word-eos). The other arm, \"otherwise it is treated as a user-defined word\": the word declared as a data item and read back (SR-8_10-all-words). retired-witness: conformance:wiseowl/cases/13.18.21-ERASE/a42-screen-erase (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/8.10-Context-sensitive-words/SR-8_10-T1_24 (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)",
  "restricts": "no",
  "identified-as": "other"
 }

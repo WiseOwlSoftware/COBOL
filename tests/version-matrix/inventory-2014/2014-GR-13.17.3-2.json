@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-13.17.3-2",
  "rule-digest": "71469fdf7514",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportSection",
- "test-ref": "conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section; conformance:wiseowl/cases/13.18.30-HIGHLIGHT/a42-screen-highlight; conformance:wiseowl/cases/13.18.36-LOWLIGHT/a42-screen-lowlight",
- "notes": "Screen rule (§2014:13.17); screen handling is optional with all its rules (§2014:A.4 p2, §2014:A.4.1) and not claimed (docs/conformance/4/SCREEN.md, the 2014-DOC-A.4.1 entries). Refused at --std 2014 with COBOL1560 by the listed case(s), run here; a compiler that accepted the construct would fail their pinned diagnostic."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/ScreenAppearance.cs#Attributes",
+ "test-ref": "conformance:cases/13.15@2002-Screen-description-entry/2002-GR-13_15_3-2; conformance:wiseowl/cases/13.17-Screen-description-entry/scr-dump-highlight-against-lowlight",
+ "notes": "HIGHLIGHT and LOWLIGHT are one setting in the walk up the hierarchy: the lowest level that writes either of them decides. The program 2002-GR-13_15_3-2 shows it through what it prints. The case scr-dump-highlight-against-lowlight shows it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/13.18.30-HIGHLIGHT/a42-screen-highlight (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/13.18.36-LOWLIGHT/a42-screen-lowlight (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportSection (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

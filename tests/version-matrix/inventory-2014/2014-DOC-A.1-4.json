@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-DOC-A.1-4",
  "rule-digest": "f931c9f52907",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-4; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility",
- "test-ref": "conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal",
- "notes": "§2014:A.1 item 4. The case is refused at 2014 with COBOL1560 and COBOL1707."
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-4; src/WiseOwl.Cobol.Lowering/Verbs/ScreenSectionEmitter.cs#Consistent; src/WiseOwl.Cobol.Runtime/Screens/FieldEditor.cs#Leave; src/WiseOwl.Cobol.Runtime/Screens/FieldEditor.cs#Terminate",
+ "test-ref": "conformance:wiseowl/cases/9.2.3-CRT-status/scr-dump-inconsistent-data-8001",
+ "notes": "A changed field is verified when the cursor is about to leave it and at the terminator, a key that would leave inconsistent data is refused, and inconsistent data at the end of the input gives CRT status 8001. The case scr-dump-inconsistent-data-8001 shows it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-13.18.56.3-1",
  "rule-digest": "2c4e9d860b8b",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.56-TO/a42-screen-to",
- "notes": "The TO clause belongs to the screen facility (§2014:A.4.1), not claimed and documented so in docs/conformance/4/SCREEN.md; the rule (input screen item) is unreachable: the clause is refused COBOL1560 at 2014."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#BindElementary",
+ "test-ref": "conformance:cases/13.16.54@2002-TO-clause/2002-GR-13_16_54_3-1",
+ "notes": "An entry with a TO clause is an input item: the operator keys in it and DISPLAY does not show it. The program 2002-GR-13_16_54_3-1 shows it through what it prints. retired-witness: conformance:wiseowl/cases/13.18.56-TO/a42-screen-to (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

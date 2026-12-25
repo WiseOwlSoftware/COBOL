@@ -55,7 +55,7 @@ runs the NOT ON EXCEPTION phrase. A function key ends it too, and runs the ON EX
 | Home, End | The first position of the field; the position after its last character that is not a space. |
 | Tab, Down | The first position of the next input field, in the order the screen items are declared. After the last field comes the first. |
 | Shift+Tab, Up | The previous input field. Before the first field comes the last. |
-| Backspace, Delete | Removes the character before the cursor, or the one at the cursor. The rest of the field moves left. |
+| Backspace, Delete | Removes the character before the cursor, or the one at the cursor. The rest of the field moves left. A character outside the basic plane, which takes two positions, is removed whole. |
 | Insert | Switches between replacing and inserting. An ACCEPT starts replacing. |
 | Enter | Ends the ACCEPT with CRT status `0000`. |
 | F1 to F24 | End the ACCEPT with CRT status `1001` to `1024`. |
@@ -109,7 +109,7 @@ or NOT ON EXCEPTION phrase runs.
 | `8000` | No input item of the screen is at a position the terminal has. | ON EXCEPTION |
 | `8001` | The input ended while a field held data that is not consistent with its PICTURE. The other fields were moved to their data items. | ON EXCEPTION |
 | `9001` | The ACCEPT had no keyboard, or its input ended before a key that ends an ACCEPT. | ON EXCEPTION |
-| `9002` | The terminal could not be put in screen mode. | ON EXCEPTION |
+| `9002` | The terminal does not show the screen: it could not be put in screen mode, or its device failed while the ACCEPT showed the screen (a closed pipe, a console that is gone). Nothing is moved to the data items. | ON EXCEPTION |
 
 The data item of the `CURSOR` clause holds a line and a column, three digits each. An ACCEPT puts the cursor there when
 it starts, if that position is in an input field, and stores the cursor's position there when it ends. After `8000`,
@@ -151,6 +151,9 @@ the ACCEPT, the ACCEPT ends with CRT status `9001`. No ACCEPT of a screen waits 
 
 A run unit that a .NET program hosts has no terminal: a DISPLAY of a screen draws nothing and an ACCEPT of a screen ends
 with `9001`. The host may assign the run unit a terminal of its own, through the run unit's `Terminal` property.
+A run unit that is started while another one shows a screen (a program in screen mode calls .NET code that runs
+`RunUnit.Run`) has the same terminal and draws on the same screen; the terminal leaves screen mode when the last of them
+ends.
 
 Three environment variables change this; [Environment variables](../environment-variables/#screens) lists their values.
 

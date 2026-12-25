@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-14.9.1.3-19",
  "rule-digest": "a3d93a38739f",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportAcceptScreen",
- "test-ref": "conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal",
- "notes": "§2014:14.9.1.3 GR19 (display attributes while the operator keys) governs only the screen format of ACCEPT, an optional element (2014 A.4.1) declined by docs/conformance/4/SCREEN.md and 2014-DOC-A.4.1-1; the cases are refused at 2014 (COBOL1707 the statement, COBOL1560 the SCREEN SECTION or CURSOR clause). Probes: AT LINE / AT COL / LINE / COL on a data item are refused COBOL1707 too."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/CobolScreen.cs#Accept; src/WiseOwl.Cobol.Runtime/Screens/CobolScreen.cs#Draw",
+ "test-ref": "conformance:wiseowl/cases/14.9.1-ACCEPT/scr-dump-accept-initial-values",
+ "notes": "While the operator keys, each field is drawn with the attributes and colors of its entry. The case scr-dump-accept-initial-values shows it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportAcceptScreen (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

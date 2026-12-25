@@ -1,10 +1,10 @@
 {
  "rule-id": "DOC-A.4.2-12",
  "rule-digest": "16a19e009bf2",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "docs/CONFORMANCE.md#A.4.2; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.21-ERASE/a42-screen-erase",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.2; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenEraseClause; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#ReadClauses",
+ "test-ref": "conformance:cases/13.16.19@2002-ERASE-clause/scr-fmt-erase",
  "editions": "2014,2023",
- "notes": "Screen handling is not claimed (docs/conformance/5/A.4.2.md); §2023:A.4.1 admits an optional element's syntax only when claimed. COBOL1560 names \"the ERASE clause\"; accepting the clause removes that line.",
+ "notes": "WiseOwl COBOL claims and provides the ERASE clause (docs/CONFORMANCE.md, the item of the optional screen module). The program scr-fmt-erase shows it through what it prints. retired-witness: conformance:wiseowl/cases/13.18.21-ERASE/a42-screen-erase (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)",
  "enumerates": "none"
 }

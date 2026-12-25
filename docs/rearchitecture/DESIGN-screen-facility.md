@@ -61,7 +61,7 @@ claim ("that subset shall be identified as a standard extension", §2002:3.1.5),
 | "If the LOCALE phrase of the PICTURE clause is specified, the SIGN clause shall not be specified" | §2023:13.17.3 SR9 | binder |
 | PICTURE implied by a VALUE literal: X(n), 1(n) or N(n) of the literal's length | §2023:13.17.3 SR10 | binder (`DataBinder.ImpliedPicture`, the existing rule) |
 | USAGE: "In a screen description entry, only DISPLAY or NATIONAL may be specified" | §2023:13.18.60.3 SR17 | binder |
-| VALUE: an alphanumeric literal under usage display, a national one under usage national; "Literal-1 shall not be a figurative constant". SR7 of the entry names two more literals, "a PICTURE clause with a VALUE clause specifying a numeric literal" and a VALUE "specifying an alphanumeric, boolean, or national literal", so SR15 is read as the rule between an alphanumeric and a national literal: a numeric literal with a PICTURE and a boolean literal are accepted | §2023:13.18.63.3 SR15, §2023:13.17.3 SR7 | binder |
+| VALUE: an alphanumeric literal under usage display, a national one under usage national; "Literal-1 shall not be a figurative constant". SR7 of the entry names two more literals, "a PICTURE clause with a VALUE clause specifying a numeric literal" and a VALUE "specifying an alphanumeric, boolean, or national literal", so SR15 is read as the rule between an alphanumeric and a national literal: a numeric literal with a PICTURE and a boolean literal are accepted. The usage is the one a USAGE clause of the hierarchy specifies, else the one the PICTURE implies ("if the explicit or implicit picture character-string contains the symbol 'N', a USAGE NATIONAL clause is implied"), so a national literal without a PICTURE and a USAGE clause, which implies `PICTURE N(length)`, is legal | §2023:13.18.63.3 SR15, §2023:13.17.3 SR7, §2023:13.18.60.3 SR13 | binder |
 | A constant-name stands wherever a clause has an integer or a literal: LINE, COLUMN, the colors, OCCURS, the PICTURE's repetition, VALUE, FROM, and the AT phrase of the statements ("constant-name-1 may be used anywhere that a format specifies a literal of the class and category of constant-name-1"). It meets the literal's rules: an integer of LINE, COLUMN or AT is "unsigned and nonzero" (a zero line or column number of §2023:13.18.35.4 GR14 and §2023:13.18.14.4 GR18 is the value of identifier-1), a color integer is 0 to 7 | §2023:13.10.3 SR2, §2023:13.10.4 GR1, §2023:5.5 rule 1 | the one reader of an integer constant-name (`IntegerOperandConstants`) and `IntegerOperandPass` (COBOL2386, COBOL7737), as for LINAGE and PERFORM TIMES |
 | GLOBAL only on a level-1 entry with a screen-name ("the screen-name format of the entry-name clause shall be specified and level-number shall be 1"); "All data-names and screen-names subordinate to a global name are global names" | §2023:13.17.3 SR2, §2023:13.18.27.3 SR1, §2023:8.4.6.2.2 | binder; name table |
 | A screen-name is referenced qualified by `IN`/`OF` screen-names, never subscripted | §2023:8.4.2.2.2 format 5 (qualified-screen-name) | name resolution |
@@ -959,9 +959,8 @@ support is claimed"). At 2002: "all associated syntax and functionality required
 implementor shall document the processor-dependent language elements for which the implementation claims support" (§2002:3.1.5). There is
 no partial claim in either text, so phase 7 claims everything of section 2 or nothing.
 
-**Diagnostics that disappear.** COBOL1560 and COBOL1707 with their catalog descriptors and pages; `ScreenFacility.cs`; the EC-SCREEN row of
-`EcNameResolution`'s declined-family table (the names resolve like any standard name); `ScreenFacilityConstructDriftTests`. No shim keeps
-the codes.
+**No diagnostic of the refusal remains.** The compiler has no code that says the module is unsupported: the ids COBOL1560 and COBOL1707
+are retired and never reused, and the names of EC-SCREEN resolve like any standard exception-name.
 
 **Diagnostics at `--std 85`.** The section and the three statement formats are refused by the version gate of the construct catalogue,
 COBOL0900: the rows `screen-section-2002`, `accept-screen-2002`, `display-screen-2002` and `set-screen-attribute-2002`, each accepted at
@@ -986,11 +985,10 @@ the three warnings of section 2.13. The grammar's screen rules lose the over-adm
   not modelled"; they point here.
 - The traceability inventory: the module's rows at each edition move from documented non-support to their tests, by the kinds of 6.3.
 
-**Negative-corpus witnesses that change.** The `a42-*` programs under `conformance-suite/wiseowl/cases/` each witness a refusal by
-COBOL1560 or COBOL1707. In phase 7: the clause, statement and SPECIAL-NAMES witnesses become accepted programs at 2002, 2014 and 2023 with
-a behavior to show (or move to the kinds of 6.3); `a42-ec-screen-*` become accepted at the editions that have the site;
-`a42-options-initialize-screen` becomes accepted at 2023; `a42-screen-section-at-85` stays a refusal and changes its code. New negative
-witnesses arrive with phase 4, one per syntax rule and edition.
+**The witnesses of a refusal.** `a42-screen-section-at-85` and the two `pb4890-…-at-85` programs show the gate of the section at
+COBOL-85. Each syntax rule of the module has a refused program that expects the rule's own diagnostic (`scr-sr-*` and the older
+refusals under `conformance-suite/`). The programs that showed the refusal of the unclaimed module are retired, each with its reason
+in the inventory rows it stood for; `python scripts/spec/audit_witness_loss.py --check` accounts for every one.
 
 **Work notes.** PB9017 closes by section 6.3. The upstream notes PB9066, PB9067, PB9076, PB9084, PB9085 keep their GnuCOBOL findings; their
 "Our compiler" paragraphs change from "does not claim" to the test that passes.

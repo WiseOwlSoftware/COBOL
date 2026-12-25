@@ -1,10 +1,9 @@
 {
  "rule-id": "2002-DOC-B.1-25",
  "rule-digest": "869a228200fc",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-25; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility",
- "test-ref": "conformance:wiseowl/cases/13.18.23-FOREGROUND-COLOR/a42-screen-foreground-color; conformance:wiseowl/cases/13.18.4-BACKGROUND-COLOR/a42-screen-background-color",
- "notes": "§2002:B.1 item 25: \"Color number (for a monochrome terminal, the mapping of the color attributes onto other attributes)\". Observed at --std 2002: every screen construct is refused by name (COBOL1560), so the item does not arise: the screen facility is processor-dependent (§2002:B.3 item 1) and not claimed, §2002:3.1.5 (docs/conformance/10/2002-DOC-B.1-25.md). The test-ref cases were run at 2002 and pass. The code location after the register's entry is that of the linked rule (DOC-A.1-27).",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-25; src/WiseOwl.Cobol.Runtime/Screens/VtWriter.cs#Rendition",
+ "notes": "A monochrome terminal receives no color, and the other attributes as the program wrote them. A runtime test shows it on the engine; no program shows it at 2002 yet. retired-witness: conformance:wiseowl/cases/13.18.23-FOREGROUND-COLOR/a42-screen-foreground-color (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/13.18.4-BACKGROUND-COLOR/a42-screen-background-color (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: unit:VtWriterTests.WithoutColor_TheColorsAreLeftOut_AndTheOtherAttributesStay (a runtime test names no edition, so it does not show the rule at 2002)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
