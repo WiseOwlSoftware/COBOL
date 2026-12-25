@@ -291,10 +291,16 @@ public sealed class OoClassTable
             foreach (var containing in cls.Lineage().Skip(1))
                 foreach (var (key, factory) in containing.SuperEntries)
                 {
-                    var answers = cls.SuperSearchMethods(containing, key, factory);
-                    if (answers.Count == 0 || answers.SequenceEqual(cls.SuperEntryBelow(containing, key, factory), ReferenceEqualityComparer.Instance)) continue;
-                    cls.RecordSuperEntryOverride(new SuperEntryOverride(containing, key, factory, answers));
-                    foreach (var answer in answers) Reach(cls, 0, answer);
+                    // an entry per CLR member the containing class's superclass has of the name, each with the methods of its member
+                    var searched = cls.SuperSearchMethods(containing, key, factory);
+                    var below = cls.SuperEntryBelow(containing, key, factory);
+                    foreach (var declared in containing.SuperEntryDefaults(key, factory).DistinctBy(m => m.Slot))
+                    {
+                        var answers = searched.Where(m => m.Slot == declared.Slot).ToList();
+                        if (answers.Count == 0 || answers.SequenceEqual(below.Where(m => m.Slot == declared.Slot), ReferenceEqualityComparer.Instance)) continue;
+                        cls.RecordSuperEntryOverride(new SuperEntryOverride(containing, declared, answers));
+                        foreach (var answer in answers) Reach(cls, 0, answer);
+                    }
                 }
             foreach (bool factory in new[] { false, true })
                 foreach (var key in cls.NamesAnsweredHere(factory))
@@ -302,7 +308,7 @@ public sealed class OoClassTable
                     if (UniversalAnswer(cls, key, factory, edition) is not { } methods) continue;
                     cls.RecordUniversalSearch(factory, methods);
                     foreach (var m in methods)
-                        if (methods.Count > 1 || !ReferenceEquals(cls.SelfCallReach(0, key, factory), m)) Reach(cls, 0, m);
+                        if (methods.Count > 1 || !ReferenceEquals(cls.SelfCallReach(0, m.Slot), m)) Reach(cls, 0, m);
                 }
         }
 
@@ -325,8 +331,8 @@ public sealed class OoClassTable
         if (!cls.NamesAnsweredHere(factory).Contains(key)) return null;
         var candidates = MethodRoster.Of(cls, factory).Candidates(key);
         if (candidates.Count > 1) return candidates;
-        if (cls.SelfCallReach(0, key, factory) is not { Standard: StandardMethod.None } bound) return null;
-        if (ReferenceEquals(bound.Owner, cls) && cls.BaseCallReach(0, key, factory) is null) return [bound];
+        if (candidates is not [{ Standard: StandardMethod.None } only] || cls.SelfCallReach(0, only.Slot) is not { } bound) return null;
+        if (ReferenceEquals(bound.Owner, cls) && cls.BaseCallReach(0, bound.Slot) is null) return [bound];
         return Below(cls) is { } section && !AskedAlike(bound, section) ? [bound] : null;
 
         // The method whose section the dispatch below the class's own type asks: a copy has one for a method that overrides nothing there.
@@ -334,7 +340,7 @@ public sealed class OoClassTable
         {
             var copies = c.CopiedSuperclasses();
             for (int k = 1; k <= copies.Count; k++)
-                if (copies[k - 1].OwnMethod(key, factory) is { } m && c.CopyRenders(k, m) && c.BaseCallReach(k, key, factory) is null) return m;
+                if (copies[k - 1].OwnMethod(key, factory) is { } m && c.CopyRenders(k, m) && c.BaseCallReach(k, m.Slot) is null) return m;
             return c.EmittedBase is { } b ? UniversalAnswer(b, key, factory, edition)?[0] ?? Below(b) : null;
         }
 

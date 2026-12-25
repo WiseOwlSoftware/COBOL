@@ -502,16 +502,10 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // §2023:14.8.3.3 rule 2 b) 2.: a method invoked with SELF or SUPER is invoked through ACTIVE-CLASS — the
             // description every invocation-dependent conformance rule reads (OoConformance.InvokedThroughActiveClass).
             var selfView = cur.ActiveClass(factory: false);
-            // A method of the standard class BASE through SELF/SUPER: the object it runs on is the current object,
-            // whose class is the containing class or a subclass of it — exactly the §2023:13.18.60.2 ACTIVE-CLASS
-            // description, and exactly what §2023:16.2's `active-class` returning items mean. So New in a factory method
-            // creates the ACTIVE class (§2023:16.2.1.2 GR1 through the polymorphic factory, SR4 f); SUPER restricts the
-            // SEARCH (§2023:8.4.3.8.4 GR3), and the method found is still BASE's, running on the same object.
-            if (sm.Standard is not StandardMethod.None)
-            {
-                if (isSuper) cur.RecordSuperSelection(sm, unqualified: selfForm is InvokeForm.Super);   // what the SUPER call must reach (OoClassTable.ResolveSuperCalls)
-                return OoBindStandardInvoke(site, sm, selfForm, receiver: null, receiverClass: null, selfView);
-            }
+            // A method of the standard class BASE through SELF/SUPER runs on the current object, whose class is the containing class
+            // or a subclass of it: exactly the §2023:13.18.60.2 ACTIVE-CLASS description, and exactly what §2023:16.2's `active-class`
+            // returning items mean. So New in a factory method creates the ACTIVE class (§2023:16.2.1.2 GR1 through the polymorphic factory,
+            // SR4 f); SUPER restricts the SEARCH (§2023:8.4.3.8.4 GR3), and the method found is still BASE's, running on the same object.
             return OoBindSearchedInvoke(site, sm, new MethodSearch(searchRoot, null, host.OoInFactory, cur), selfForm, null, selfView);
         }
         // The predefined NULL, the one term left (a function-identifier was bound as a computed receiver): the INVOKE
@@ -876,10 +870,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // object-class-name and an ONLY phrase" — and §2023:16.2.1.2 GR1 agrees for New: invoked on the factory object
             // NAMED here it creates an instance object of EXACTLY cls, so the result is described ONLY.
             var classView = cls.Described(factory: false, only: true);
-            if (fm.Standard is not StandardMethod.None)
-                return OoBindStandardInvoke(site, fm, InvokeForm.New, receiver: null, cls, classView);
             var bound = OoBindSearchedInvoke(site, fm, new MethodSearch(cls, null, Factory: true, null), InvokeForm.Factory, null, classView);
-            return bound is BoundInvoke bi ? bi with { ClassClrName = cls.ClrName, ReceiverClass = cls } : bound;
+            return bound is BoundInvoke { Form: InvokeForm.Factory } bi ? bi with { ClassClrName = cls.ClrName, ReceiverClass = cls } : bound;
         }
         if (ctx.Edition.NoteCauseReportedAtEntry(cls)) return BoundRejected.Reported(ctx.Edition);
         if (IsStandardNew(method))
@@ -1073,12 +1065,10 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // A method of the standard class BASE through a typed reference: the object it runs on is described by the
         // receiver itself (its class, ONLY or not, or ACTIVE-CLASS), which is what §2023:16.2's `active-class` means for
         // it — New through a FACTORY OF reference creates an object of the class that factory belongs to.
-        if (m.Standard is not StandardMethod.None)
-            return OoBindStandardInvoke(site, m, InvokeForm.Instance, receiver, cls, rdesc with { Factory = false });
         // A factory-object receiver's argument PROFILES live in the FACTORY singleton type, not the instance class:
         // OoMethodSymbol.ProfileOwnerClrName (the method's IsFactory) names it for every call form.
         var resolved = OoBindSearchedInvoke(site, m, new MethodSearch(cls, null, rdesc.Factory, null), InvokeForm.Instance, receiver, rdesc);
-        return resolved is BoundInvoke typed ? typed with { ReceiverClass = cls } : resolved;
+        return resolved is BoundInvoke { Method.Standard: StandardMethod.None } typed ? typed with { ReceiverClass = cls } : resolved;
     }
 
     /// <summary>⛔ AN INVOCATION WHOSE METHOD IS SELECTED IN EACH EXPANSION (OO deep-dive D12 determination
@@ -1380,7 +1370,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         {
             bound = bound with { OfOtherKind = verdict.OfOtherKind, MatchingLength = verdict.MatchingLength };
             bound = bound with { ConvertedForOtherKind = OtherKindOf(bound, oof) };
-            if (verdict.NoMatch is not { } noMatch) return bound with { MatchesExactly = bound.WriteBack || verdict.Exact };
+            if (verdict.NoMatch is not { } noMatch) return bound with { MatchesExactly = bound.WriteBack || verdict.Exact, Truncated = verdict.Truncated };
             ctx.Edition.Warning(DiagnosticCatalog.InvokeArgumentNeverMatches,
                 $"{verb} \"{methodName}\": USING argument '{shown}' "
                 + (host.Params.ChecksConformance
@@ -1823,9 +1813,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // no hexadecimal arm, no national arm and no length screen would refuse X"4142434445" and N"ABCDE" (legal literal-2)
         // as "not yet carried" while accepting "" (SR17). The shared mapping hands back
         // the literal's VALUE and CATEGORY, so each lane below asks its conformance rule of the category the literal
-        // actually has. Per §2023:9.3.6 resolution rule 5 a literal that would TRUNCATE still conforms (the SET/MOVE
-        // no-truncation requirements are ignored for literal arguments), so an overflow converts per the MOVE
-        // rules rather than erroring. A constant-name arrived above already substituted (§2023:13.10.4 GR1).
+        // actually has. Per §2023:9.3.6 resolution rule 5 a literal that would TRUNCATE still matches where no method takes it whole
+        // (LiteralTruncation), so an overflow converts per the MOVE rules rather than erroring. A constant-name arrived above already substituted (§2023:13.10.4 GR1).
         literal2 ??= foldedAlnum is not null ? new BoundStringLiteral(foldedAlnum)
             : nonNumCtx is not null ? host.Expr.NullAdmittingOperand(nonNumCtx)   // §2023:8.4.3.10.3 SR1a: a method-invocation argument
             : writtenLit is not null ? writtenLit
@@ -1868,8 +1857,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 }
                 // The BOUND literal crosses, category and all: a national literal is usage NATIONAL, which the
                 // emitter's group arm reads through the one sending codec.
-                return Located(new BoundInvokeArg(formal, null, null, textLit, WriteBack: false, ByContent: true), textVerdict,
-                    literalText);
+                return Located(new BoundInvokeArg(formal, null, null, textLit, WriteBack: false, ByContent: true),
+                    textVerdict with { Truncated = textVerdict.Truncated && foldedAlnum is null }, literalText);   // a folded function is no literal
             case BoundNumericLiteral numLit:
                 var numVerdict = ContentArgumentVerdict(oof, LiteralArg(numLit));
                 if (numVerdict.Refusal is { } nErr)
@@ -2551,14 +2540,14 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         }
         var ofOtherKind = !_resolvedByObject || ActivationDescriptions.OfOtherKind(formal) is not { } other
                 || WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation(a, other, clauses) is not null ? MethodMatch.None
-            : argument.Value is not BoundNumericLiteral { FunctionValue: false } && WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(a, other, clauses) is null ? MethodMatch.Exact
+            : argument.Value is not BoundNumericLiteral { FunctionValue: false } && DescribedAlike(a, other, clauses) ? MethodMatch.Exact
             : MethodMatch.Match;
-        return new ArgumentVerdict(null, WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation(a, f, clauses), SameDescription(formal, argument), ofOtherKind);
+        return new ArgumentVerdict(null, WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation(a, f, clauses), SameDescription(formal, argument), ofOtherKind)
+            { Truncated = LiteralTruncation.Truncates(argument, formal.Item) };
     }
 
     /// <summary>Whether an argument passed by content or by value is an EXACT match of its formal (§2023:9.3.6, the three criteria after match
-    /// rule 7): the same class and category, the same object reference description, or the same clauses. They are the identities match
-    /// rule 3 c) to e) states for an argument passed by reference, so that relation is asked. A literal is described as the
+    /// rule 7): the same class and category, the same object reference description, or the same clauses (<see cref="DescribedAlike"/>). A literal is described as the
     /// paragraph after the criteria says: a numeric one as an unedited DISPLAY item of its digits, sign and decimal point; any other as an
     /// item with no PICTURE clause, which is a group's description and never an elementary item's.</summary>
     private bool SameDescription(OoFormal formal, BoundCallArg argument)
@@ -2574,8 +2563,17 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         }
         return ActivationDescriptions.OfCallArgument(argument, programRestriction: null, host.OoClasses) is { } a
             && ActivationDescriptions.OfFormal(formal, host.OoClasses) is { } f
-            && WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(a, f with { ByValue = false }, ConformanceChapter.Of(ctx.Edition.Edition)) is null;
+            && DescribedAlike(a, f, ConformanceChapter.Of(ctx.Edition.Edition));
     }
+
+    /// <summary>⛔ THE CRITERIA OF AN EXACT MATCH OVER TWO DESCRIPTIONS (§2023:9.3.6, 1) to 3)). They are the identities match rule 3 c) to e) states for an argument passed by reference, so that
+    /// relation is asked, with one difference: rule 3 e) reads the ANY LENGTH clause of a parameter as one that takes an argument of any length (docs/conformance D-RM1 a)), because an
+    /// argument passed by reference would else have no such parameter to match. Criterion 3 only prefers one of several methods that match, and asks "the same ANY LENGTH ... clauses"
+    /// as it says: an item without the clause is described otherwise than a parameter with it.</summary>
+    private static bool DescribedAlike(WiseOwl.Cobol.Runtime.ActivationDescription argument, WiseOwl.Cobol.Runtime.ActivationDescription formal,
+        WiseOwl.Cobol.Runtime.ConformanceClauses clauses) =>
+        argument.AnyLength == formal.AnyLength
+        && WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(argument, formal with { ByValue = false }, clauses) is null;
 
     /// <summary>The typed lane's two answers for one argument (<see cref="ByReferenceArgumentVerdict"/>,
     /// <see cref="ContentArgumentVerdict"/>), one per rule and each asked at its own time: <paramref name="Refusal"/>, the reason
@@ -2594,6 +2592,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
 
         /// <summary>The length that decides the match when the statement runs (<see cref="BoundInvokeArg.MatchingLength"/>), or null.</summary>
         public int? MatchingLength { get; init; }
+
+        /// <summary>Whether the argument is a literal the parameter truncates (<see cref="LiteralTruncation"/>), so that it matches in resolution step 5 only.</summary>
+        public bool Truncated { get; init; }
     }
 
     // ── Method-context control flow (deep-dive D8) ──────────────────────────────────────────────────────────

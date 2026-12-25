@@ -59,25 +59,33 @@ internal sealed partial class OoBinder
             var asked = new Dictionary<OoMethodSymbol, MethodMatch>(ReferenceEqualityComparer.Instance);
             var selected = candidates.Count > 1 ? MethodRoster.Resolve(candidates, m => asked.TryGetValue(m, out var known) ? known : asked[m] = Ask(m)) ?? named : named;
             if (form is InvokeForm.Super or InvokeForm.SuperOf) search.Containing!.RecordSuperSelection(selected, unqualified: form is InvokeForm.Super);
-            var bound = OoBindResolvedInvoke(site, selected, form, receiver, invokedWith);
-            if (madeHere || bound is not BoundInvoke invoke) return bound;
-            invoke = invoke with { Presented = named };
-            if (!_resolvedByObject && candidates.Count == 1) return invoke;
+            var bound = Bind(selected);
+            if (madeHere || selected.Standard is not StandardMethod.None || bound is not BoundInvoke invoke) return bound;
+            // the methods the CLR member of the selected one presents, the first of which gives the member its signature
+            var presented = candidates.Where(m => m.Slot == selected.Slot).ToList();
+            invoke = invoke with { Presented = presented[0] };
+            if (!_resolvedByObject && presented.Count == 1) return invoke;
             invoke = WithInvocation(invoke, selected, site.Args.Count);
             if (search.Interface is { } presenting) WarnOfImplementers($"{site.Verb} \"{selected.DisplayName}\"", invoke, presenting);
             return invoke;
         }
         finally { _resolvedByObject = false; }
 
+        // A method of the standard class BASE has a call of its own (§2023:16.2).
+        BoundStatement Bind(OoMethodSymbol m) => m.Standard is not StandardMethod.None && search.Class is not null
+            ? OoBindStandardInvoke(site, m, form, receiver, search.Containing is null ? search.Class : null, invokedWith)
+            : OoBindResolvedInvoke(site, m, form, receiver, invokedWith);
+
         MethodMatch Ask(OoMethodSymbol m)
         {
             var mark = host.Window.Mark;
             BoundStatement probe;
             _asking = true;
-            using (ctx.Edition.Probing()) probe = OoBindResolvedInvoke(site, m, form, receiver, invokedWith);
+            using (ctx.Edition.Probing()) probe = Bind(m);
             _asking = false;
             host.Window.Discard(mark);
             return probe is not BoundInvoke { NoMatch: null } met ? MethodMatch.None
+                : (met.Args ?? []).Any(a => a.Truncated) ? MethodMatch.Truncating
                 : (met.Args ?? []).All(a => a.MatchesExactly) ? MethodMatch.Exact : MethodMatch.Match;
         }
     }

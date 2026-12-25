@@ -283,7 +283,7 @@ internal sealed partial class OoEmitter
         if (inv.ReceiverClass is { } resolvedIn) return MethodRefOf(DeclaringTypeOf(resolvedIn, m), name, m);
         if (_frame is { } f && m.Owner is not null)
         {
-            if (inv.Form is InvokeForm.Self && f.Stack.SelfCallReach(f.Position, m.RosterKey, m.IsFactory) is { } found)
+            if (inv.Form is InvokeForm.Self && f.Stack.SelfCallReach(f.Position, m.Slot) is { } found)
                 return MethodRefOf(DeclaringTypeOf(f.Stack, found), name, found);
             if (inv.Form is InvokeForm.Self or InvokeForm.Super or InvokeForm.SuperOf) return MethodRefOf(DeclaringTypeOf(f.Stack, m), name, m);
         }

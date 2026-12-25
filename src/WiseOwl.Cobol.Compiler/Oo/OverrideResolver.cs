@@ -129,7 +129,8 @@ internal static class OverrideResolver
 
     /// <summary>Whether the edition resolves a method by its signature (§2014:9.3.6, §2023:9.3.6) and so relates an OVERRIDE to a method of
     /// the same signature (§2014:11.7.2 SR3, §2023:11.7.3 SR3), or by the method-name alone (§2002:9.3.5, §2002:11.6.2 SR3).</summary>
-    private static bool ResolvesBySignature(EditionContext edition) =>
+    [EditionDerived]
+    internal static bool ResolvesBySignature(EditionContext edition) =>
         DialectBehaviors.IsActive(DialectBehavior.MethodResolutionBySignatureMatch, edition.DialectLevel);
 
     /// <summary>Write the resolution signature of every method of the table's classes (<see cref="OoMethodSymbol.ResolutionSignature"/>): run by
@@ -262,7 +263,7 @@ internal static class OverrideResolver
         foreach (var cls in table.Classes)
             foreach (bool factory in new[] { false, true })
                 foreach (var proto in ObjectReferenceFacts.ImplementsClosure(cls, factory).SelectMany(table.Names.AllPrototypes))
-                    if (MethodRoster.Of(cls, factory).Find(proto.RosterKey) is { } impl)
+                    if (Implementing(MethodRoster.Of(cls, factory), proto) is { } impl)
                     {
                         // A standard or imported interface's prototype is in no roster above; it joins the slot of the method that
                         // implements it, under the name the runtime or the built assembly gave it. A prototype of the group that a
@@ -271,6 +272,14 @@ internal static class OverrideResolver
                         if (impl.HasFixedClrName) Add(impl, "");
                         if (parent.ContainsKey(impl) && parent.ContainsKey(proto)) Join(impl, proto);
                     }
+
+        // The class's method whose CLR member the prototype is implemented by: of several members of the name, the one described as the prototype is.
+        static OoMethodSymbol? Implementing(MethodRoster roster, OoMethodSymbol proto)
+        {
+            var first = roster.Find(proto.RosterKey);
+            return first is null || first.Slot.Digest == proto.Slot.Digest ? first
+                : roster.Class!.Lineage().Select(c => c.OwnMethod(proto.RosterKey, roster.Factory)).FirstOrDefault(m => m?.Slot.Digest == proto.Slot.Digest) ?? first;
+        }
 
         foreach (var slot in order.GroupBy(Root, ReferenceEqualityComparer.Instance))
         {
