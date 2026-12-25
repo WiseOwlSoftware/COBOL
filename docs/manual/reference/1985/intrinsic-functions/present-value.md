@@ -101,10 +101,11 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-7 conformance-suite test(s) name a rule of this entry in their header:
+8 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/15.74-PRESENT-VALUE-function/present-value-alphanumeric-argument-1`
 - `conformance-suite/cases/15.74-PRESENT-VALUE-function/present-value-alphanumeric-argument-2`
+- `conformance-suite/cases/15.74-PRESENT-VALUE-function/present-value-alphanumeric-later-argument`
 - `conformance-suite/cases/15.74.3-Argument-rules/pb1000_present_value_rate_near_minus_one`
 - `conformance-suite/cases/15.74.4-Returned-value-rule/pb1565_variadic_exact_argument_list`
 - `conformance-suite/cases/A.2.34@1985-PRESENT-VALUE-FUNCTION/1989-GR-A_2_34_1-p1`

@@ -3,7 +3,7 @@
  "rule-digest": "aeda33ef6117",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar.Describe",
- "test-ref": "conformance:cases/_unassigned/l1_fdt_rules_2014",
+ "test-ref": "conformance:cases/15.3.3.7-Combined-date-and-time-formats/l1_fdt_rules_2014",
  "editions": "2014,2023",
  "notes": "§2023:15.3.3.7. Arms: basic calendar, ordinal and week date, T, basic time - A3-LOCAL, ORD-B, WK-B; with offset time - A4-OFFSET. A decimal fraction in basic data carries no separator (§2023:15.3.3.2; probed)."
 }

@@ -193,7 +193,7 @@ ABCD
 ## Proven by
 
 <!-- generated:proven-by -->
-56 conformance-suite test(s) name a rule of this entry in their header:
+59 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.6.4-Item-identification/pb5119_odo_object_changed_by_statement`
 - `conformance-suite/cases/14.8.39@2002-STRING-STATEMENT/2002-GR-14_8_39_3-6`
@@ -207,6 +207,8 @@ ABCD
 - `conformance-suite/cases/14.9.43-STRING/da7-string-into-binary-control`
 - `conformance-suite/cases/14.9.43-STRING/pb1029-string-all-literal`
 - `conformance-suite/cases/14.9.43-STRING/pb1029-string-all-literal-control`
+- `conformance-suite/cases/14.9.43-STRING/pb1180-string-all-figurative-sender`
+- `conformance-suite/cases/14.9.43-STRING/pb1180-string-all-figurative-sender-control`
 - `conformance-suite/cases/14.9.43-STRING/pb1182-string-non-integer-sender`
 - `conformance-suite/cases/14.9.43-STRING/pb1182-string-non-integer-sender-control`
 - `conformance-suite/cases/14.9.43-STRING/pb5607-string-pointer-too-small`
@@ -247,6 +249,7 @@ ABCD
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/r85-string-of-a-not-integer-item`
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/string-delimited-by-a-computational-item`
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/string-delimited-by-a-computational-item-control`
+- `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/string-delimiter-in-each-sender-85`
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/string-into-an-alphanumeric-edited-item`
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/string-into-an-alphanumeric-edited-item-control`
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/string-of-an-item-of-a-computational-group`

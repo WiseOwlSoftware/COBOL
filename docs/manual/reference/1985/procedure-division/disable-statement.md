@@ -193,10 +193,11 @@ DISABLE 15 5
 ## Proven by
 
 <!-- generated:proven-by -->
-36 conformance-suite test(s) name a rule of this entry in their header:
+37 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/A.2.2@2002-DISABLE-STATEMENT/comm-disable-input-io-cd`
 - `conformance-suite/cases/A.2.2@2002-DISABLE-STATEMENT/comm-disable-input-output-cd`
+- `conformance-suite/cases/A.2.2@2002-DISABLE-STATEMENT/comm-disable-input-terminal-io-cd`
 - `conformance-suite/cases/A.2.2@2002-DISABLE-STATEMENT/comm-disable-output-input-cd`
 - `conformance-suite/cases/A.2.2@2002-DISABLE-STATEMENT/comm-disable-output-io-cd`
 - `conformance-suite/cases/A.2.2@2002-DISABLE-STATEMENT/comm-disable-refusal-control`

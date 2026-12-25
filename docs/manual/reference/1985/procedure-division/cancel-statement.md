@@ -157,10 +157,12 @@ COUNTER 1
 ## Proven by
 
 <!-- generated:proven-by -->
-22 conformance-suite test(s) name a rule of this entry in their header:
+25 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.5@2002-CANCEL-STATEMENT/2002-SR-14_8_5_2-1`
+- `conformance-suite/cases/14.9.5-CANCEL/cancel-second-identifier-numeric`
 - `conformance-suite/cases/14.9.5-CANCEL/strong14-cancel-identifier-legal`
+- `conformance-suite/cases/X.2.4@1985-INITIAL-STATE-OF-A-PROGRAM/e85-cancel-of-indirect-container`
 - `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/1985-FMT-X_5_3_2`
 - `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/1985-GR-X_5_3_4-1`
 - `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/1985-GR-X_5_3_4-5`
@@ -179,6 +181,7 @@ COUNTER 1
 - `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/pb5241_cancel_main_program_85`
 - `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/pb5847_cancel_implicit_close_status_85`
 - `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/pb7033_cancel_forms_85`
+- `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/r85-cancel-over-a-never-called-contained-program`
 - `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/g85_f02_09`
 - `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/pb5847_initial_exit_implicit_close_status_85`
 <!-- /generated:proven-by -->

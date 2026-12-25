@@ -119,7 +119,7 @@ COUNTER 030
 ## Proven by
 
 <!-- generated:proven-by -->
-20 conformance-suite test(s) name a rule of this entry in their header:
+21 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16-Data-description/pb485-level-77-filler`
 - `conformance-suite/cases/13.16-Data-description/pb485-level-77-filler-ok`
@@ -134,6 +134,7 @@ COUNTER 030
 - `conformance-suite/cases/VI.5.2@1985-WORKING-STORAGE-SECTION/pb5924-l77-no-dataname-85`
 - `conformance-suite/cases/VI.5.2@1985-WORKING-STORAGE-SECTION/pb5924-l77-required-clauses-85`
 - `conformance-suite/cases/VI.5.2@1985-WORKING-STORAGE-SECTION/pb5924-l77-subdivided-85`
+- `conformance-suite/cases/VI.5.2@1985-WORKING-STORAGE-SECTION/pb5924-l77-subdivided-85-control`
 - `conformance-suite/cases/VI.5.2@1985-WORKING-STORAGE-SECTION/pb5924-ws-record-85`
 - `conformance-suite/cases/VI.5.2@1985-WORKING-STORAGE-SECTION/pb7029-noncontiguous-77-items-85`
 - `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-FMT-VI_5_3_2`

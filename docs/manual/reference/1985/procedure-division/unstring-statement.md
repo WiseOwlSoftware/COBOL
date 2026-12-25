@@ -270,7 +270,7 @@ NO OVERFLOW
 ## Proven by
 
 <!-- generated:proven-by -->
-54 conformance-suite test(s) name a rule of this entry in their header:
+61 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.6.4-Item-identification/pb5119_odo_object_changed_by_statement`
 - `conformance-suite/cases/14.9.43-STRING/pb5607-string-unstring-pointer-fits`
@@ -301,12 +301,14 @@ NO OVERFLOW
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/r85-unstring-overflow-without-the-phrase`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/r85-unstring-tallying-not-integer`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/r85-unstring-tallying-scaled`
+- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-count-alphanumeric-85`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-count-in-without-delimited-85`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-count-noninteger-85`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-count-with-p-85`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-delimiter-in-numeric-85`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-delimiter-in-without-delimited-85`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-delimiter-numeric-85`
+- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-later-operands-85-control`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-literal1-figurative-all-85`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-literal1-numeric-85`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-literal2-figurative-all-85`
@@ -321,9 +323,14 @@ NO OVERFLOW
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-receiver-edited-85`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-receiver-with-p-85`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-second-delimiter-numeric-85`
+- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-second-receiver-edited-85`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-sender-alphabetic-85`
+- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-sender-alphanumeric-edited-85`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-sender-numeric-85`
+- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-tallying-alphanumeric-85`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-tallying-noninteger-85`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-tallying-with-p-85`
+- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-third-delimiter-numeric-literal-85`
+- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring_all_delimiter_of_two_characters_85`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring_receiver_of_explicit_usage_display_85`
 <!-- /generated:proven-by -->

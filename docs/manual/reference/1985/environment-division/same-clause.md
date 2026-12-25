@@ -187,9 +187,10 @@ COPIED: SHARED AREA
 ## Proven by
 
 <!-- generated:proven-by -->
-59 conformance-suite test(s) name a rule of this entry in their header:
+66 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.6.4-SAME/l1c28_same_area_mixed_org`
+- `conformance-suite/cases/12.4.6.4-SAME/pb1087_same_clauses_legal`
 - `conformance-suite/cases/12.4.6.4-SAME/same-area-global-file-of-the-container`
 - `conformance-suite/cases/12.4.6.4-SAME/same-area-global-file-of-the-container-control`
 - `conformance-suite/cases/12.4.6.4-SAME/same-file-name-1-not-in-file-control`
@@ -210,6 +211,8 @@ COPIED: SHARED AREA
 - `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/r85-same-record-area-external-file-name-1-control`
 - `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/r85-same-record-area-omits-a-file`
 - `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/r85-same-record-area-omits-a-file-control`
+- `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/same-area-external-file-85`
+- `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/same-area-external-file-85-control`
 - `conformance-suite/cases/XI.2.4@1985-I-O-CONTROL-PARAGRAPH/g85_bf07_10`
 - `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/1985-GR-XI_2_5_4-1`
 - `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/1985-GR-XI_2_5_4-2`
@@ -246,6 +249,10 @@ COPIED: SHARED AREA
 - `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/r85-sort-file-in-two-same-sort-merge-areas-control`
 - `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/same-sort-area-global-file-of-the-container-85`
 - `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/same-sort-area-global-file-of-the-container-85-ok`
+- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/same-sort-merge-area-external-file-85`
+- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/same-sort-merge-area-external-file-85-control`
+- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/sort-file-in-sort-and-sort-merge-areas-85`
+- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/sort-file-in-sort-and-sort-merge-areas-85-control`
 - `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/w85_l1c28_same_sort_merge_area`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb7033_sort_sd_forms_85`
 <!-- /generated:proven-by -->

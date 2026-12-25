@@ -3,6 +3,6 @@
  "rule-digest": "78a0a2d2ebf8",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar.Describe",
- "test-ref": "conformance:cases/_unassigned/l1_fdt_rules_2014; conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar",
+ "test-ref": "conformance:cases/15.3.3.7-Combined-date-and-time-formats/l1_fdt_rules_2014; conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar",
  "notes": "§2014:15.3.1.3. Arms: extended date, T, extended time - ORD-E=1995-046T12:34:56, WK-E, DT-E=1874-10-16T01:00:00."
 }

@@ -161,7 +161,7 @@ WRITTEN AND READ
 ## Proven by
 
 <!-- generated:proven-by -->
-15 conformance-suite test(s) name a rule of this entry in their header:
+16 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.2@2002-CONFIGURATION-SECTION/2002-SR-12_2_2-1`
 - `conformance-suite/cases/12.2@2002-CONFIGURATION-SECTION/2002-SR-12_2_2-1-control`
@@ -171,6 +171,7 @@ WRITTEN AND READ
 - `conformance-suite/cases/IV.6.2.3@1985-Structure/environment-paragraphs-without-entries-85`
 - `conformance-suite/cases/IV.6.2.3@1985-Structure/pb5167-empty-repository`
 - `conformance-suite/cases/IV.6.2.3@1985-Structure/pb5167-input-output-without-file-control`
+- `conformance-suite/cases/IV.6.2.3@1985-Structure/pb5167-input-output-without-file-control-control`
 - `conformance-suite/cases/IV.6.2@1985-ENVIRONMENT-DIVISION/1985-GR-IV_6_2_1-p1`
 - `conformance-suite/cases/IV.6.3.2@1985-Physical-and-Logical-Aspects-of-Data/1985-SR-IV_6_3_2_1-p2`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/1985-GR-VI_4_3_1-p1`

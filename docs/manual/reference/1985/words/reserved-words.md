@@ -150,13 +150,14 @@ OVER LIMIT (SPECIAL CHARACTER WORD)
 ## Proven by
 
 <!-- generated:proven-by -->
-47 conformance-suite test(s) name a rule of this entry in their header:
+48 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.9-Reserved-words/reserved-word-divide-as-data-name`
 - `conformance-suite/cases/8.9-Reserved-words/reserved-word-evaluate-as-data-name`
 - `conformance-suite/cases/8.9-Reserved-words/reserved-word-high-value-as-data-name`
 - `conformance-suite/cases/8.9-Reserved-words/reserved-word-linage-counter-as-data-name`
 - `conformance-suite/cases/8.9-Reserved-words/reserved-word-select-as-data-name`
+- `conformance-suite/cases/8.9-Reserved-words/reserved-word-than-as-data-name`
 - `conformance-suite/cases/8.9-Reserved-words/words_that_begin_like_reserved_words_control`
 - `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/pb7028_general_format_words_85`
 - `conformance-suite/cases/IV.4.2.2.1.3@1985-Reserved-Words/1985-GR-IV_4_2_2_1_3_2-p1`

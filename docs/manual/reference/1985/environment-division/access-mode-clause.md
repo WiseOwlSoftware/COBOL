@@ -221,7 +221,7 @@ AT END: 10
 ## Proven by
 
 <!-- generated:proven-by -->
-66 conformance-suite test(s) name a rule of this entry in their header:
+74 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.5-File-control/pb4236_assign_clause_forms`
 - `conformance-suite/cases/12.4.5-File-control/pb829_assign_device_class`
@@ -235,13 +235,21 @@ AT END: 10
 - `conformance-suite/cases/12.4.5.13-RELATIVE-KEY/pb699-relative-key-not-unsigned-integer-control`
 - `conformance-suite/cases/12.4.5.13-RELATIVE-KEY/pb699-relative-key-with-p`
 - `conformance-suite/cases/12.4.5.13-RELATIVE-KEY/pb699-relative-key-with-p-control`
+- `conformance-suite/cases/12.4.5.13-RELATIVE-KEY/relative-key-alphanumeric`
+- `conformance-suite/cases/12.4.5.13-RELATIVE-KEY/relative-key-alphanumeric-control`
+- `conformance-suite/cases/12.4.5.13-RELATIVE-KEY/relative-key-in-the-second-record`
+- `conformance-suite/cases/12.4.5.13-RELATIVE-KEY/relative-key-in-the-second-record-control`
 - `conformance-suite/cases/12.4.5.5-General/g85-merge-giving-random-access`
 - `conformance-suite/cases/12.4.5.5-General/g85-merge-giving-random-access-control`
 - `conformance-suite/cases/12.4.5.5-General/g85-merge-using-random-access`
 - `conformance-suite/cases/12.4.5.5-General/g85-merge-using-random-access-control`
 - `conformance-suite/cases/12.4.5.5-General/g85-sort-giving-random-access`
 - `conformance-suite/cases/12.4.5.5-General/g85-sort-giving-random-access-control`
+- `conformance-suite/cases/12.4.5.5-General/sort-giving-random-access-second-file`
+- `conformance-suite/cases/12.4.5.5-General/sort-giving-random-access-second-file-control`
 - `conformance-suite/cases/13.18.22-EXTERNAL/pb3212-external-fd-item-relative-key`
+- `conformance-suite/cases/14.9.24-MERGE/pb994_sort_merge_keyed_using_giving`
+- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/e85-idx-keys-in-native-order`
 - `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/g85_bf21_07`
 - `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/e85-idx-merge-giving-random`
 - `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/e85-idx-merge-giving-random-control`
