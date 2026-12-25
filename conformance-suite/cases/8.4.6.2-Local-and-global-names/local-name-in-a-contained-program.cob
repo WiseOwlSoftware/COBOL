@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: local-name-in-a-contained-program
-*> rules: [SR-8.4.6.2.1-p1]
-*> flag: {kind: syntax, at: {from: 2023}}
+*> rules: [SR-8.4.6.2.1-p1, GR-13.18.27.4-1]
+*> flag: {kind: syntax, at: {from: 2023}, why: "the entry has no GLOBAL clause, which the source text shows"}
 *> control: global-name-in-a-contained-program
 *> source-format: free
 *>---
