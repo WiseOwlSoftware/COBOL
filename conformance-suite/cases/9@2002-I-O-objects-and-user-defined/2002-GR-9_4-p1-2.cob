@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-9_4-p1-2
-      *> rules: [2002-GR-9.4-p1, 2014-GR-9.4-p1, 2014-GR-10.2-p2]
+      *> rules: [2002-GR-9.4-p1, 2014-GR-9.4-p1, 2014-GR-10.2-p2,
+      *>    2002-GR-10.1-p2]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

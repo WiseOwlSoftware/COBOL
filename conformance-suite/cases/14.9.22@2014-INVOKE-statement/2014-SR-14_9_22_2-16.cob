@@ -1,71 +1,52 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_22_2-16
-      *> rules: [2014-SR-14.9.22.2-16]
+      *> rules: [2014-SR-14.9.22.2-16, 2002-SR-14.8.22.2-16,
+      *>    SR-14.9.23.3-16]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-14_9_22_2-16-control
+      *> requires: [A.3-15]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.22.2 SR16 (INVOKE statement). A refusal: the rule
-      *> forbids line 58 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL4268 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r18 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:14.9.22.2 SR16: "If literal-2 or its corresponding
+      *> formal parameter is specified with the BY VALUE phrase,
+      *> literal-2 shall be a numeric literal."
+      *> The INVOKE statement has no BY VALUE phrase. The formal
+      *> parameter has it, and the literal is alphanumeric.
+      *> Fails if the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
-       CLASS-ID. DK INHERITS FROM BASE.
+       CLASS-ID. BVFORM INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
            CLASS BASE.
        IDENTIFICATION DIVISION.
-       FACTORY.
-       PROCEDURE DIVISION.
-       IDENTIFICATION DIVISION.
-       METHOD-ID. FMETH.
-       PROCEDURE DIVISION.
-           DISPLAY "FMETH"
-           GOBACK.
-       END METHOD FMETH.
-       END FACTORY.
-       IDENTIFICATION DIVISION.
        OBJECT.
        PROCEDURE DIVISION.
-       IDENTIFICATION DIVISION.
-       METHOD-ID. IMETH.
-       PROCEDURE DIVISION.
-           DISPLAY "IMETH"
-           GOBACK.
-       END METHOD IMETH.
-       IDENTIFICATION DIVISION.
-       METHOD-ID. BYREF.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 LN PIC 9(4).
-       PROCEDURE DIVISION USING LN.
-           DISPLAY "BYREF " LN
-           GOBACK.
-       END METHOD BYREF.
        IDENTIFICATION DIVISION.
        METHOD-ID. BYVAL.
        DATA DIVISION.
        LINKAGE SECTION.
        01 LN PIC S9(4) BINARY.
        PROCEDURE DIVISION USING BY VALUE LN.
-           DISPLAY "BYVAL"
+           IF LN = 12
+               DISPLAY "BYVAL 12"
+           END-IF
            GOBACK.
        END METHOD BYVAL.
        END OBJECT.
-       END CLASS DK.
+       END CLASS BVFORM.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. DPROG.
+       PROGRAM-ID. BVFORMP.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           CLASS DK.
+           CLASS BVFORM.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 O USAGE OBJECT REFERENCE DK.
+       01 O USAGE OBJECT REFERENCE BVFORM.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           INVOKE DK "NEW" RETURNING O
-           INVOKE O "BYVAL" USING "AB"
+           INVOKE BVFORM "NEW" RETURNING O
+<<         INVOKE O "BYVAL" USING "AB"
            STOP RUN.
-       END PROGRAM DPROG.
+       END PROGRAM BVFORMP.

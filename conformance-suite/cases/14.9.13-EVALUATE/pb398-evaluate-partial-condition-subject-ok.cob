@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb398-evaluate-partial-condition-subject-ok
       *> rules: [2002-SR-14.8.12.2-7, 2014-SR-14.9.12.2-7,
-      *>    SR-14.9.13.3-7, SR-14.9.13.3-10]
+      *>    SR-14.9.13.3-7, SR-14.9.13.3-10, 2002-SR-14.8.12.2-9,
+      *>    2014-SR-14.9.12.2-10]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
