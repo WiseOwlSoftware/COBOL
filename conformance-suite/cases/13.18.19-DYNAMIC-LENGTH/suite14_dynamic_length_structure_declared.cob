@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: suite14_dynamic_length_structure_declared
-      *> rules: [SR-13.18.19.3-2, 2014-SR-13.18.19.2-2, FMT-13.16.2]
+      *> rules: [SR-13.18.19.3-2, 2014-SR-13.18.19.2-2, FMT-13.16.2,
+      *>    2014-FMT-13.16.1]
       *> accept: {from: 2014}
       *> requires: [A.4.5]
       *> source-format: fixed

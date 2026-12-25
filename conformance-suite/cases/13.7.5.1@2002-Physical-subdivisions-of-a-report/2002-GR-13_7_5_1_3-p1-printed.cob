@@ -14,7 +14,9 @@
       *> COLUMN 1 11 defines two adjacent items of one SOURCE, so each
       *> detail line holds the value twice, at columns 1 and 11. U has no
       *> COLUMN, prints nothing, and is summed (5 + 9) into the final
-      *> footing. The report file is judged, not the standard output.
+      *> footing. The second line of DL has zero printable items, so an
+      *> empty line follows each detail line. The report file is judged,
+      *> not the standard output.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W6RPTI.
       *> 2002-GR-13.7.5.1.3-p1: one elementary entry with COLUMN 1 11
@@ -34,9 +36,11 @@
        01  N  PIC 99.
        REPORT SECTION.
        RD  RPT CONTROL IS FINAL.
-       01  DL TYPE DETAIL LINE PLUS 1.
-           05  COLUMN 1 11 PIC XX SOURCE W.
-           05  U PIC 99 SOURCE N.
+       01  DL TYPE DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1 11 PIC XX SOURCE W.
+               10  U PIC 99 SOURCE N.
+           05  LINE PLUS 1.
        01  TYPE CONTROL FOOTING FINAL LINE PLUS 1.
            05  COLUMN 1 PIC 9(4) SUM U.
        PROCEDURE DIVISION.

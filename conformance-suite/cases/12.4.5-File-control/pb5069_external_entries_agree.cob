@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5069_external_entries_agree
       *> rules: [GR-12.4.5.3-1, 2014-GR-12.4.4.3-1, 2014-DOC-A.1-65,
-      *>    2014-FMT-13.4.4.1]
+      *>    2014-FMT-13.4.4.1, 2002-FMT-13.3.4.1, FMT-13.4.5.2]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

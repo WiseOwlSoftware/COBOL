@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: justified-on-a-dynamic-length-item-ok
-      *> rules: [2014-SR-13.18.32.2-4, SR-13.18.32.3-4]
+      *> rules: [2014-SR-13.18.32.2-4, SR-13.18.32.3-4, FMT-13.16.2]
       *> accept: {from: 2014}
       *> requires: [A.4.5]
       *> source-format: fixed

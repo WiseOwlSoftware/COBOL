@@ -15,6 +15,7 @@
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT S ASSIGN TO "SDVARY1".
+           SELECT S2 ASSIGN TO "SDVARY2".
        DATA DIVISION.
        FILE SECTION.
        SD  S RECORD IS VARYING IN SIZE FROM 2 TO 6 CHARACTERS
@@ -22,6 +23,10 @@
        01  S-R.
            05  S-K PIC 9.
            05  S-T PIC X(5).
+       SD  S2 RECORD VARYING 2 TO 6 DEPENDING W-L.
+       01  S2-R.
+           05  S2-K PIC 9.
+           05  S2-T PIC X(5).
        WORKING-STORAGE SECTION.
        01  W-L PIC 99.
        01  W-E PIC Z9.
@@ -30,6 +35,9 @@
        MAIN-P.
            SORT S ON ASCENDING KEY S-K
                INPUT PROCEDURE IS IN-P OUTPUT PROCEDURE IS OUT-P.
+           MOVE "N" TO W-END.
+           SORT S2 ON ASCENDING KEY S2-K
+               INPUT PROCEDURE IS IN-2 OUTPUT PROCEDURE IS OUT-2.
            STOP RUN.
        IN-P.
            MOVE "2abcde" TO S-R. MOVE 6 TO W-L. RELEASE S-R.
@@ -41,5 +49,17 @@
                    NOT AT END MOVE W-L TO W-E
                        IF W-L > 6 MOVE 6 TO W-L END-IF
                        DISPLAY W-E " " S-R (1:W-L)
+               END-RETURN
+           END-PERFORM.
+       IN-2.
+           MOVE "4pq" TO S2-R. MOVE 3 TO W-L. RELEASE S2-R.
+           MOVE "3r" TO S2-R. MOVE 2 TO W-L. RELEASE S2-R.
+       OUT-2.
+           PERFORM UNTIL W-END = "Y"
+               MOVE 99 TO W-L
+               RETURN S2 AT END MOVE "Y" TO W-END
+                   NOT AT END MOVE W-L TO W-E
+                       IF W-L > 6 MOVE 6 TO W-L END-IF
+                       DISPLAY W-E " " S2-R (1:W-L)
                END-RETURN
            END-PERFORM.
