@@ -209,6 +209,9 @@ public sealed class ProgramTable
         // UTF-8 (DOC-A.1-59), set here and in the CLI's Main, never by a host entry, so a run unit
         // a host embeds writes through the console the host configured and leaves it as it found it.
         IO.StandardStreams.EnsureUtf8();
+        // The process's terminal is this entry's by the same rule (DESIGN-screen-facility.md section 5.2). It constructs nothing
+        // until the run unit's first screen statement.
+        Screens.ProcessTerminal.Install(_owner);
         try { ActivationStack.RunOnRunUnitThread(() => RunOnThisThread(ensureRegistered, mainPath)); }
         finally { Environment.ExitCode = CobolNum.Position32(_owner.ExitStatus); }   // StopRun unwinds through here too
     }
