@@ -1,10 +1,12 @@
       *>--- conformance-case
       *> id: 2014-GR-13_18_40_4-2
-      *> rules: [2014-GR-13.18.40.4-2, GR-13.18.40.5-2]
-      *> accept: {from: 2014}
+      *> rules: [2014-GR-13.18.40.4-2, GR-13.18.40.5-2,
+      *>    2002-GR-13.16.38.4-2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
-      *> §2014:13.18.40.4 GR2 and §2023:13.18.40.5 GR2, the table of the
+      *> §2002:13.16.38.4 GR2, §2014:13.18.40.4 GR2 and
+      *> §2023:13.18.40.5 GR2, the table of the
       *> types of editing: a floating-point edited result has simple
       *> insertion, special insertion and fixed insertion in the
       *> significand and none in the exponent.

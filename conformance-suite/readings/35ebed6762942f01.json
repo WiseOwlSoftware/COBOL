@@ -1,7 +1,0 @@
-{"rule-digest": "35ebed6762942f01",
- "parts": [
-  {"id": "null", "text": "items of class object and pointer are null", "observable": "yes", "restricts": "no"},
-  {"id": "fill", "text": "the other items hold the fill character of the INITIALIZE clause", "observable": "yes", "restricts": "no"},
-  {"id": "undefined", "text": "without the clause", "observable": "no", "restricts": "no", "clause": "§2023:14.9.3.4", "quote": "Otherwise, the content is undefined"}],
- "pairs": [
-  {"test": "allocate_fill_of_a_message_tag_2023", "test-digest": "d395ead033d8ace6", "shows": ["null", "fill"], "how": "read", "reader": "opus"}]}
