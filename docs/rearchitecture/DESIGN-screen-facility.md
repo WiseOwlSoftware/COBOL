@@ -256,7 +256,21 @@ The names are also written in TURN, USE, RAISE, the RAISING phrases and (2023) P
 ### 2.11 Initial state and the INITIALIZE clause of OPTIONS
 
 "The attributes of screen items are set as specified in the screen description entry" when a runtime element enters its initial state
-(§2023:14.6.2.3.2); that undoes every SET ATTRIBUTE. A screen item's content is given anew by every statement (section 2.8 step 2,
+(§2023:14.6.2.3.2); that undoes every SET ATTRIBUTE. Between two initial states the attributes are in the last-used state: "screen item
+attributes in a source element that is not an initial program are treated as static items", and "screen item attributes in an initial
+program are treated as initial items" (§2023:8.6.4). The settings of a record therefore live exactly as long as the static data items
+of the source element that declares it, by the mechanism that holds those items (section 3.4):
+
+| Source element | Its static data items | The record's attribute settings | Initial state |
+|---|---|---|---|
+| program, neither recursive nor initial | fields of the one instance the run unit keeps | the engine's own, in that instance | a new instance: the first CALL, the first CALL after CANCEL or after an activation of an initial container |
+| initial program | fields of the instance of one activation | the engine's own, in that instance | every activation |
+| recursive program, function | static fields, one copy for every activation | the static field `__SCR_n_Attributes`, which the engine of each activation reads | `__ResetStatics`: the start of the run unit, CANCEL |
+| factory, object | fields of the object | the engine's own, in the object | a new object (§2023:14.6.2.4) |
+
+A GLOBAL record is one engine of the program that declares it, so the program and the programs it contains set and show one set of
+attributes. A recursive program is not contained in an initial one (§2023:11.10.3 SR6), so the third row has no initial container.
+A screen item's content is given anew by every statement (section 2.8 step 2,
 section 2.9), so no rule can observe a content that outlives a statement, and `INITIALIZE SCREEN SECTION TO …` ("all data items in the
 screen section are initialized as indicated in the rules for initial state", §2023:11.9.10.4 GR3; implied by ALL, GR1) has no observable
 effect. The design accepts the clause and stores nothing for it (row U3). The clause is COBOL-2023's.
@@ -413,25 +427,33 @@ The report writer is the precedent, and its emit family `EmitFamily.ReportScreen
 calls back. The screen lowering has the same shape, in `Lowering/Verbs/ScreenSectionEmitter.cs` and `ScreenStatementEmitter.cs`:
 
 - per screen record an engine field `__SCR_n` of the runtime type `CobolScreen`, constructed once for an instance of the class: in
-  `__Activate` under the instance's guard `__screensConstructed`, or in an OO half's constructor. Its layout table is one
+  `__Activate` under the instance's guard `__screensConstructed`, or in an OO half's constructor. An engine belongs to an instance
+  because its callbacks read that instance's data. Its layout table is one
   `ScreenFieldSpec` per entry of the record, groups included (parent, size, category, attribute flags, behavior flags, the LINE, COLUMN
   and color operands, the OCCURS integer, and for a number `FullDigits`: how many digit characters its PICTURE shows when
-  no zero is suppressed, which the FULL clause is tested with, section 4.4). A new engine holds every attribute as its entry describes it (§2023:14.6.2.3.2);
-- per screen record two generated methods, the only screen code that touches COBOL data:
+  no zero is suppressed, which the FULL clause is tested with, section 4.4);
+- per screen record its attribute settings, a `ScreenAttributeSettings` the engine is constructed over (section 2.11). Where the
+  instance holds the unit's static data, the construction passes a new one, and a new instance is the initial state. In a unit whose
+  static data are static fields (`DataBindResult.UnitStaticWs`: a function, a recursive program) the settings are the static field
+  `__SCR_n_Attributes`, the engine of each activation reads it, and `__ResetStatics` assigns it a new one beside the unit's other
+  static data (`ScreenSectionEmitter.AttributeResets`, called by `RecordStructEmitter`; a unit that has such a field emits and
+  registers `__ResetStatics`, `DataBindResult.EmitsStaticReset`);
+- per screen record five generated methods, which the engine receives as delegates. Two of them are the only screen code that touches
+  the program's data:
   `string __SCR_n_Load(int item, int occurrence1, int occurrence2)` stores the occurrence numbers in the item's occurrence temporaries,
   runs the item's bound load and returns the characters of the item's device form (row I4) whole, before the engine fits them to the
   field; `bool __SCR_n_Store(int item, int occurrence1, int occurrence2, string text)` puts the field's characters in the store's
   temporary and runs the bound store, answering false, with nothing transferred, when the argument rule of NUMVAL or NUMVAL-C refuses
   them. Each is a `Switch` over the item number whose arms are the MOVE emitter's and the arithmetic emitter's own nodes;
-- per screen record `string __SCR_n_Unchanged(int item)`, which the engine asks right after `Load` of an input field: the characters
+- the third, `string __SCR_n_Unchanged(int item)`, which the engine asks right after `Load` of an input field: the characters
   `Store` receives when the operator does not change the field. They are the item's whole device form, which for a numeric-edited item
   is the numeric form of its value (`ScreenLoad.NumericForm`, row I4), so an unchanged `**9.99` field returns the value it shows;
-- per screen record `bool __SCR_n_Consistent(int item, string text)`, the consistency rule of §2023:14.9.1.4 GR20 for the editor. It
+- the fourth, `bool __SCR_n_Consistent(int item, string text)`, the consistency rule of §2023:14.9.1.4 GR20 for the editor. It
   holds no rule: the lowering takes the NUMVAL or NUMVAL-C reference of the item's own store and renders the TEST-NUMVAL or
   TEST-NUMVAL-C function over it (`IntrinsicRenderer.ArgumentTestOf`), so the editor, the store and the function a program writes ask
   one runtime rule with one set of arguments (edition, arithmetic, decimal point, currency string). `Store` asks the same test before it
   transfers;
-- per screen record one method `long __SCR_n_Operand(int index)` for the identifier operands of LINE, COLUMN and the color clauses, read
+- the fifth, `long __SCR_n_Operand(int index)`, for the identifier operands of LINE, COLUMN and the color clauses, read
   when the engine asks;
 - per statement: evaluate the AT operands; `__SCR_n.Display(item, line, column)` or `.Accept(item, line, column, cursor)`, where `item` is the entry the statement names;
   store the CRT status and, when the outcome has a cursor position, the cursor locator through `PlaceTree`; then raise the first

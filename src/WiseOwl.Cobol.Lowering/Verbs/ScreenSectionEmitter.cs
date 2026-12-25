@@ -19,7 +19,10 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// the program that declares it:
 /// <list type="bullet">
 /// <item>the engine field <c>__SCR_n</c>, a <c>CobolScreen</c> built from the record's layout table when the instance is first activated or, in a class definition, when
-/// the object is created (<see cref="EmitScreenConstruction"/>). A new engine holds every attribute as its entry describes it (§2023:14.6.2.3.2);</item>
+/// the object is created (<see cref="EmitScreenConstruction"/>). The attributes of screen items are static items (§2023:8.6.4): the settings SET ATTRIBUTE makes
+/// are the engine's own where the instance holds the unit's static data, and the static field <c>__SCR_n_Attributes</c> in a function and a recursive program, whose
+/// every activation has an instance and an engine of its own. <c>__ResetStatics</c> returns that field to the initial state with the unit's other static data
+/// (<see cref="AttributeResets"/>; §2023:14.6.2.3.2);</item>
 /// <item><c>__SCR_n_Load</c> and <c>__SCR_n_Store</c>, the only screen code that touches COBOL data: a switch over the item number whose arms run the statements the
 /// binder bound for the item (<see cref="ScreenLoad"/>, <see cref="ScreenStore"/>), which are MOVE and COMPUTE statements the statement emitter lowers as it lowers any
 /// other (§2023:14.9.1.4 GR13 and GR22, §2023:14.9.11.4 GR13). No conversion is written here;</item>
@@ -44,7 +47,8 @@ internal sealed class ScreenSectionEmitter(EmitContext ctx, NumericRenderer num,
 
     private EmitExpr I(int value) => B.Constant(Int, value);
 
-    /// <summary>The members of the unit's class for the screen records the unit declares: each record's engine field, then its five methods.</summary>
+    /// <summary>The members of the unit's class for the screen records the unit declares: each record's engine field, in a unit whose static data are static
+    /// fields each record's attribute settings (<see cref="StaticAttributes"/>), then each record's five methods.</summary>
     public ImmutableArray<EmitMember> EmitScreenMembers()
     {
         var records = ctx.Data.Screens.Declared;
@@ -59,6 +63,13 @@ internal sealed class ScreenSectionEmitter(EmitContext ctx, NumericRenderer num,
                 BlankLinesBefore = members.Count == 0 ? 1 : 0,
                 Comments = [b.Stamp(new Comment($"screen record {record.Name ?? "FILLER"} (ISO §2023:13.17)", CommentPlacement.EndOfLine))],
             });
+        if (ctx.Data.UnitStaticWs)
+            foreach (var record in records)
+                members.Add(b.Stamp(new FieldDecl(MemberNames.ScreenAttributesField(record.Ordinal), RuntimeRefs.Types.ScreenAttributeSettings, Nullability.Oblivious, true,
+                    false, Visibility.Private, [], NoSettings(b))) with
+                {
+                    Comments = [b.Stamp(new Comment($"the attribute settings of {record.Name ?? "FILLER"}: static items (ISO §2023:8.6.4)", CommentPlacement.EndOfLine))],
+                });
         foreach (var record in records)
         {
             members.Add(Load(record));
@@ -70,9 +81,12 @@ internal sealed class ScreenSectionEmitter(EmitContext ctx, NumericRenderer num,
         return members.ToImmutable();
     }
 
-    /// <summary>The construction of the engines of the unit's screen records, each from its layout table and the delegates over its five methods. It runs once for an
-    /// instance of the unit's class, and that is the record's initial state: "The attributes of screen items are set as specified in the screen description entry"
-    /// (§2023:14.6.2.3.2).</summary>
+    /// <summary>The construction of the engines of the unit's screen records, each from its layout table, its attribute settings and the delegates over its five
+    /// methods. It runs once for an instance of the unit's class, because the methods read that instance's data. The settings live as long as the unit's static
+    /// data do (§2023:8.6.4): where the instance holds the static data (a program that is not recursive, an initial program, a factory, an object) the engine
+    /// has settings of its own, and a new instance is the initial state, in which "The attributes of screen items are set as specified in the screen description
+    /// entry" (§2023:14.6.2.3.2); where the static data are static fields, the engine of each activation reads the record's one static settings object
+    /// (<see cref="StaticAttributes"/>).</summary>
     public ImmutableArray<EmitStmt> EmitScreenConstruction()
     {
         var records = ctx.Data.Screens.Declared;
@@ -86,15 +100,35 @@ internal sealed class ScreenSectionEmitter(EmitContext ctx, NumericRenderer num,
             var layout = b.ArrayInit(RuntimeRefs.Types.ScreenFieldSpec, [.. record.Items.Select(item => Spec(item.Spec))]);
             statements.Add(b.Do(b.Store(Tree.Places.ScreenEnginePlace(record.Ordinal, 0), b.New(ctor,
                 layout,
-                OwnMethod(record, LoadRole, [Int, Int, Int], Str, ctor.ParameterTypes[1]),
-                OwnMethod(record, StoreRole, [Int, Int, Int, Str], Bool, ctor.ParameterTypes[2]),
-                OwnMethod(record, ConsistentRole, [Int, Str], Bool, ctor.ParameterTypes[3]),
-                OwnMethod(record, OperandRole, [Int], Long, ctor.ParameterTypes[4]),
-                OwnMethod(record, UnchangedRole, [Int], Str, ctor.ParameterTypes[5]),
+                ctx.Data.UnitStaticWs ? b.Load(StaticAttributes(b, Tree.Self, record)) : NoSettings(b),
+                OwnMethod(record, LoadRole, [Int, Int, Int], Str, ctor.ParameterTypes[2]),
+                OwnMethod(record, StoreRole, [Int, Int, Int, Str], Bool, ctor.ParameterTypes[3]),
+                OwnMethod(record, ConsistentRole, [Int, Str], Bool, ctor.ParameterTypes[4]),
+                OwnMethod(record, OperandRole, [Int], Long, ctor.ParameterTypes[5]),
+                OwnMethod(record, UnchangedRole, [Int], Str, ctor.ParameterTypes[6]),
                 b.Constant(Bool, ctx.Data.Configuration.DecimalPointIsComma),
                 b.Constant(Str, ctx.Data.Configuration.CurrencyStrings)))));
         }
         return statements.ToImmutable();
+    }
+
+    /// <summary>Attribute settings in which no SET statement has changed anything: every attribute is as its entry describes it (§2023:14.6.2.3.2).</summary>
+    private static EmitExpr NoSettings(EmitBuilder b) => b.New(RuntimeRefs.ScreenAttributeSettings.New);
+
+    /// <summary>The static field of <paramref name="unit"/>'s class that holds the attribute settings of <paramref name="record"/>, in a unit whose static data are
+    /// static fields (<c>DataBindResult.UnitStaticWs</c>).</summary>
+    private static EmitPlace StaticAttributes(EmitBuilder b, ModuleType unit, ScreenModel record) =>
+        b.FieldAt(null, new FieldRef(unit, MemberNames.ScreenAttributesField(record.Ordinal), RuntimeRefs.Types.ScreenAttributeSettings, true));
+
+    /// <summary>The statements of <c>__ResetStatics</c> for the screen records <paramref name="data"/> declares: when static data is placed in the initial state,
+    /// "The attributes of screen items are set as specified in the screen description entry" (§2023:14.6.2.3.2), so each record's static settings field receives
+    /// the value its declaration carries. None for a unit whose instance holds its static data, where a new instance is the initial state.</summary>
+    public static ImmutableArray<EmitStmt> AttributeResets(EmitBuilder b, DataBindResult data, ModuleType unit)
+    {
+        if (!data.UnitStaticWs || data.Screens.Declared.Count == 0) return [];
+        using var scope = b.Family(EmitFamily.ReportScreenCommunicationSections);
+        return [.. data.Screens.Declared.Select(record => b.Commented(b.Do(b.Store(StaticAttributes(b, unit, record), NoSettings(b))),
+            $"the attributes of screen record {record.Name ?? "FILLER"} as its entries describe them (§2023:14.6.2.3.2)"))];
     }
 
     private const string LoadRole = "Load";
