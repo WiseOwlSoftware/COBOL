@@ -676,6 +676,10 @@ public sealed class FileModel
     /// of them or none).</summary>
     public bool HasSelectWhen => WrittenRecords.Any(r => r.SelectWhen is not null);
 
+    /// <summary>Whether the SELECT WHEN clauses select the record description entry of a record of this file (§2023:13.18.51.4 GR1). The number of
+    /// entries does not matter: when the condition of the only entry is false, no entry is selected and the statement is unsuccessful, I-O status 45 (GR4).</summary>
+    public bool SelectsRecordEntry => TranslatesByRecord && HasSelectWhen;
+
     /// <summary>The RELATIVE KEY data-name as written (ISO §2023:12.4.5.13), resolved post-build; the item lives OUTSIDE
     /// the file's record (SR3) and holds the 1-based relative record number (GR1).</summary>
     /// <para>Its qualifiers are kept for the reason <see cref="FileStatusOperand"/> gives.</para>

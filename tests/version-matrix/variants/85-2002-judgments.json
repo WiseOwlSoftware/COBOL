@@ -17685,6 +17685,28 @@
     "why": "The program has one SELECT entry, so no second file-name names an open file; the one status of the rule shown is the 46 of a READ NEXT with no valid next record."
    }
   },
+  "record_length_item_unaltered_85": {
+   "VCR-7.111": {
+    "reached": false,
+    "why": "The one RELEASE releases a record of 6 characters, inside the range 3 TO 40 of the sort-merge file."
+   },
+   "VCR-7.63": {
+    "reached": false,
+    "why": "The RECORD clauses are RECORD IS VARYING, not format 3, and each WRITE and REWRITE has a size (3, 2) inside the range 1 TO 40."
+   },
+   "R:GR-14.9.32.4-6": {
+    "reached": false,
+    "why": "The RELEASE has size 6 and the record SR has 40 characters: no byte extends beyond the record."
+   },
+   "R:GR-14.9.35.4-15": {
+    "reached": false,
+    "why": "The REWRITE has size 2 and the record FR has 40 characters: no byte extends beyond the record."
+   },
+   "R:GR-14.9.51.4-13": {
+    "reached": false,
+    "why": "Each WRITE has size 3 and the record FR has 40 characters: no byte extends beyond the record."
+   }
+  },
   "g85_bf12_05": {
    "VCR-7.154": {
     "reached": false,
