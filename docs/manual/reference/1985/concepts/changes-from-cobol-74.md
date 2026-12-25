@@ -112,12 +112,13 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-6 conformance-suite test(s) name a rule of this entry in their header:
+7 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/B.2@1985-SUBSTANTIVE-CHANGES/1985-GR-B_2_1-48`
 - `conformance-suite/cases/B.2@1985-SUBSTANTIVE-CHANGES/1985-SR-B_2_1-29`
 - `conformance-suite/cases/B.2@1985-SUBSTANTIVE-CHANGES/1985-SR-B_2_1-97`
 - `conformance-suite/cases/B.2@1985-SUBSTANTIVE-CHANGES/1985-SR-B_2_1-99`
+- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/pb7033_merge_forms_85`
 - `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/pb5104_release_return_through_goto_85`
 - `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/pb6007-merge-output-reach-out-and-back-85-control`
 <!-- /generated:proven-by -->
