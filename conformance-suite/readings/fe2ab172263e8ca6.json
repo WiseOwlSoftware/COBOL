@@ -1,0 +1,13 @@
+{"rule-digest": "fe2ab172263e8ca6",
+ "parts": [
+  {"id": "condition-name", "text": "A program cannot reference any condition-name declared in any program it contains.", "observable": "yes", "restricts": "yes"},
+  {"id": "data-name", "text": "A program cannot reference any data-name declared in any program it contains.", "observable": "yes", "restricts": "yes"},
+  {"id": "file-name", "text": "A program cannot reference any file-name declared in any program it contains.", "observable": "yes", "restricts": "yes"},
+  {"id": "record-name", "text": "A program cannot reference any record-name declared in any program it contains.", "observable": "yes", "restricts": "yes"},
+  {"id": "report-name", "text": "A program cannot reference any report-name declared in any program it contains.", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-X_1_3_8_2-p3", "test-digest": "9317c8980ca64a91", "shows": ["file-name"], "how": "read", "reader": "opus"},
+  {"test": "contained-program-record-name-referenced-85", "test-digest": "1fc2b759ad0602bd", "shows": ["record-name"], "how": "read", "reader": "opus"},
+  {"test": "contained-program-report-name-referenced-85", "test-digest": "2363eb237080dc55", "shows": ["report-name"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-outer-refs-contained-condition-name-85", "test-digest": "816b03c0b8ad08ea", "shows": ["condition-name"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-outer-refs-contained-data-name-85", "test-digest": "ef22610650f3cd82", "shows": ["data-name"], "how": "read", "reader": "opus"}]}

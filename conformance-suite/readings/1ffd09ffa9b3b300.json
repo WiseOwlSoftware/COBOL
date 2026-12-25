@@ -1,0 +1,8 @@
+{"rule-digest": "1ffd09ffa9b3b300",
+ "parts": [
+  {"id": "open", "text": "The opening delimiter shall be immediately preceded by a space, left parenthesis, or opening pseudo-text delimiter.", "observable": "yes", "restricts": "yes"},
+  {"id": "close", "text": "The closing delimiter shall be immediately followed by one of the separators space, comma, semicolon, period, right parenthesis, or closing pseudo-text delimiter.", "observable": "yes", "restricts": "yes"},
+  {"id": "symbols", "text": "Either an apostrophe or a quotation mark may be used as the quotation symbol character", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-SR-8_3_2-5", "test-digest": "2b29fb6cfeb94486", "shows": ["open"], "how": "read", "reader": "opus"},
+  {"test": "literal-closing-delimiter-not-separated", "test-digest": "16d5156d92e41807", "shows": ["close"], "how": "read", "reader": "opus"}]}

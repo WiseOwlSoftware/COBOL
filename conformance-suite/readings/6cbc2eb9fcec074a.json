@@ -1,0 +1,9 @@
+{"rule-digest": "6cbc2eb9fcec074a",
+ "parts": [
+  {"id": "object", "text": "Identifier-1 shall be of class object", "observable": "yes", "restricts": "yes"},
+  {"id": "null", "text": "neither the predefined object reference NULL", "observable": "yes", "restricts": "yes"},
+  {"id": "universal", "text": "nor a universal object reference shall be specified", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-8_4_2_4_2-2", "test-digest": "19289054b3828354", "shows": ["null"], "how": "read", "reader": "opus"},
+  {"test": "inline-invocation-on-non-object", "test-digest": "0d9a1fb5c120305d", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "inline-invocation-on-universal-reference", "test-digest": "08b71a0703307180", "shows": ["universal"], "how": "read", "reader": "opus"}]}

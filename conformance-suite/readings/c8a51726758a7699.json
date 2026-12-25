@@ -1,0 +1,8 @@
+{"rule-digest": "c8a51726758a7699",
+ "parts": [
+  {"id": "digits", "text": "shall have a maximum of three digits", "observable": "yes", "restricts": "yes"},
+  {"id": "no-point", "text": "and no decimal point", "observable": "yes", "restricts": "yes"},
+  {"id": "range", "text": "The maximum permitted value and minimum permitted value of the exponent is implementor-defined.", "observable": "implementor", "restricts": "no", "clause": "§2002:8.3.1.2.2.2 SR3", "quote": "The maximum permitted value and minimum permitted value of the exponent is implementor-defined."}],
+ "pairs": [
+  {"test": "2002-SR-8_3_1_2_2_2-3", "test-digest": "f604e15cfe83fbd4", "shows": ["digits"], "how": "read", "reader": "opus"},
+  {"test": "floating-literal-exponent-with-decimal-point", "test-digest": "ec3db1c384bc7b29", "shows": ["no-point"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "2ea6a81ccd24ed53",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "subscript-literal-that-is-negative", "test-digest": "080886d4da799b95", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "684135b467a018ae",
+ "parts": [
+  {"id": "rule", "text": "that program-name may be referenced only by statements included in that containing program or, if the program possesses the recursive attribute, in the program itself", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "contained-program-called-by-its-sibling", "test-digest": "a6aa750c68a486bb", "shows": ["rule"], "how": "read", "reader": "opus"}]}
