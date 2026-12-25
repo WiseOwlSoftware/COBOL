@@ -30,12 +30,14 @@
       *> E6  GR14 with the longer replacement: F is three characters, P2 two.
       *> E7  GR15 in format 3: R2 is two characters.
       *> E8  GR22 with the longer replacement: F (3) for T2 (2).
+      *> E9  GR14 for the second pair of the REPLACING phrase: P2 is two characters, "Q" one, and the sizes of the
+      *>     first pair are equal. A compiler that compares the first pair only sets nothing.
       *>
       *>   E1=EC-RANGE-INSPECT-SIZE
       *>   E2=EC-RANGE-INSPECT-SIZE
       *>   E3=EC-RANGE-INSPECT-SIZE
       *>   E4=X  X
-      *>   E5 to E8=EC-RANGE-INSPECT-SIZE
+      *>   E5 to E9=EC-RANGE-INSPECT-SIZE
       *> (each status line padded to 31 characters, trimmed by the comparison)
        >>TURN EC-RANGE-INSPECT-SIZE CHECKING ON
        IDENTIFICATION DIVISION.
@@ -83,4 +85,7 @@
            MOVE "XYZXYZ" TO S3
            MOVE "E8" TO TAG
            INSPECT S3 CONVERTING T2 TO F
+           MOVE "XABX" TO S1
+           MOVE "E9" TO TAG
+           INSPECT S1 REPLACING ALL "X" BY "Y" ALL P2 BY "Q"
            STOP RUN.

@@ -1,14 +1,20 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_23_2-9-3
-      *> rules: [2014-SR-14.9.23.2-9]
+      *> rules: [2014-SR-14.9.23.2-9, 2002-SR-14.8.23.2-9,
+      *>    SR-14.9.24.3-9]
+      *> requires: [A.4.11]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-14_9_23_2-9-3-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.23.2 SR9 (MERGE statement). A refusal: the rule
-      *> forbids line 27 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL2577 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r18 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:14.9.23.2 SR9: "File-name-2, file-name-3, and
+      *> file-name-4 shall be described in a file description entry
+      *> that is not for a report file and is not a sort-merge file
+      *> description entry." The rule is SR9 of §2002:14.8.23.2 and
+      *> §2023:14.9.24.3 too. RPF, a file of the USING phrase, is a
+      *> report file.
+      *> Fails if only the files of the GIVING phrase are asked for a
+      *> REPORT clause.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DRPTU.
        ENVIRONMENT DIVISION.
@@ -22,7 +28,7 @@
        FILE SECTION.
        SD SW.
        01 SW-REC.
-          05 SW-K PIC XX.
+          05 SW-K PIC 99.
           05 SW-X PIC X(2).
        FD RPF REPORT IS RPT.
        FD U2.
@@ -35,5 +41,5 @@
           05 COLUMN 1 PIC X VALUE "A".
        PROCEDURE DIVISION.
        MAIN.
-           MERGE SW ASCENDING KEY SW-K USING RPF U2 GIVING G1.
+<<         MERGE SW ASCENDING KEY SW-K USING RPF U2 GIVING G1.
            STOP RUN.
