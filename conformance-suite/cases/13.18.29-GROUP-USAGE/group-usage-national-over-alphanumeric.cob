@@ -22,7 +22,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  G GROUP-USAGE NATIONAL.
-<<         05  A PIC X(2).
+<<         05  A PIC 9(2) USAGE DISPLAY.
        PROCEDURE DIVISION.
        MAIN-P.
            STOP RUN.

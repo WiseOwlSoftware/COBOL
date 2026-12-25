@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: redefines-of-condition-name-at-level-88
       *> rules: [SR-13.18.44.3-2, 2014-SR-13.18.44.2-2,
-      *>    2002-SR-13.16.42.2-2]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2002-SR-13.16.42.2-2, 1985-SR-VI.5.10.3-2]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: condition_names_without_redefines
       *> source-format: fixed
       *>---

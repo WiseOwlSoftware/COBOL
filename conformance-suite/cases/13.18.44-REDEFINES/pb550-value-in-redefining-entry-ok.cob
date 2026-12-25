@@ -3,7 +3,7 @@
       *> rules: [SR-13.18.44.3-9, SR-13.18.63.3-12,
       *>    2014-SR-13.18.44.2-9, 2014-SR-13.18.63.2-11,
       *>    2002-SR-13.16.61.2-10]
-      *> accept: {from: 2002}
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The control of pb550-value-in-redefining-entry: the same program

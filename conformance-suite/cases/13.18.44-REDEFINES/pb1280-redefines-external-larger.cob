@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb1280-redefines-external-larger
       *> rules: [SR-13.18.44.3-8, 2014-SR-13.18.44.2-8,
-      *>    2002-SR-13.16.42.2-9]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2002-SR-13.16.42.2-9, 1985-SR-VI.5.10.3-6]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: redefines_larger_a_level_1_internal_item
       *> source-format: fixed
       *>---

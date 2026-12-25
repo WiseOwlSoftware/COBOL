@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: global-clause-below-level-1
       *> rules: [SR-13.18.27.3-1, 2014-SR-13.18.27.2-1,
-      *>    2002-SR-13.16.25.2-1]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2002-SR-13.16.25.2-1, 1985-SR-X.4.6.3-1]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: global_clause_at_level_1
       *> source-format: fixed
       *>---

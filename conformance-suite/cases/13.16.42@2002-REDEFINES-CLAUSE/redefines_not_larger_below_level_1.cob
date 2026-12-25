@@ -2,7 +2,7 @@
       *> id: redefines_not_larger_below_level_1
       *> rules: [SR-13.18.44.3-8, 2014-SR-13.18.44.2-8,
       *>    2002-SR-13.16.42.2-9]
-      *> accept: {from: 2002}
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §2023:13.18.44.3 SR8: "The storage area required for the

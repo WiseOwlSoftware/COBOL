@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: redefines_below_level_1_in_communication
-      *> rules: [2002-SR-13.16.42.2-4]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.16.42.2-4, 1985-SR-VI.5.10.3-4]
+      *> accept: [85, 2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---

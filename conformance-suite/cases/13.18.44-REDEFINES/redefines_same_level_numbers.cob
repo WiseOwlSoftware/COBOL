@@ -2,7 +2,7 @@
       *> id: redefines_same_level_numbers
       *> rules: [SR-13.18.44.3-2, 2014-SR-13.18.44.2-2,
       *>    2002-SR-13.16.42.2-2]
-      *> accept: {from: 2002}
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §2023:13.18.44.3 SR2: "The level-numbers of data-name-2 and

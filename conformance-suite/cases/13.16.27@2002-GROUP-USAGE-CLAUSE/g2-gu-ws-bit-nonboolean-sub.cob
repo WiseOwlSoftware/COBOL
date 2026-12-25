@@ -15,7 +15,7 @@
        WORKING-STORAGE SECTION.
        01  WREC.
            05 WG GROUP-USAGE BIT.
-<<            10 WA PIC X(4).
+<<            10 WA PIC 1(4) USAGE DISPLAY.
        PROCEDURE DIVISION.
            DISPLAY "ACCEPTED".
            STOP RUN.

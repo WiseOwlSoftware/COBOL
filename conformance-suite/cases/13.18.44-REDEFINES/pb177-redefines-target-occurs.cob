@@ -1,11 +1,11 @@
-*>--- conformance-case
-*> id: pb177-redefines-target-occurs
-*> rules: [SR-13.18.44.3-5, 2014-SR-13.18.44.2-5,
-*>    2002-SR-13.16.42.2-6]
-*> flag: {kind: syntax, at: {from: 2002}}
-*> control: redefines_group_that_holds_a_table
-*> source-format: free
-*>---
+      *>--- conformance-case
+      *> id: pb177-redefines-target-occurs
+      *> rules: [SR-13.18.44.3-5, 2014-SR-13.18.44.2-5,
+      *>    2002-SR-13.16.42.2-6, 1985-SR-VI.5.10.3-5]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: redefines_group_that_holds_a_table
+      *> source-format: fixed
+      *>---
       *> ISO 13.18.44.3 SR5, SENTENCE 1: "The data description entry for data-name-2 shall not contain an OCCURS
       *> clause." SR5 has FOUR sentences and this repo read only the fourth ("Neither the original definition nor
       *> the redefinition shall include an occurs-depending table", which is COBOL0855's rule), concluded the
@@ -20,8 +20,8 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 A.
-          05 T PIC X(3) OCCURS 4.
-          05 R REDEFINES T PIC X(3). *> <<
+           05 T PIC X(3) OCCURS 4.
+<<         05 R REDEFINES T PIC X(3).
        PROCEDURE DIVISION.
        MAIN.
            DISPLAY "X"

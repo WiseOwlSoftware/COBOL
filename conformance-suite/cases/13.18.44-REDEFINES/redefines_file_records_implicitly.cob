@@ -2,7 +2,7 @@
       *> id: redefines_file_records_implicitly
       *> rules: [SR-13.18.44.3-3, 2014-SR-13.18.44.2-3,
       *>    2002-SR-13.16.42.2-3]
-      *> accept: {from: 2002}
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §2023:13.18.44.3 SR3: "This clause shall not be specified in

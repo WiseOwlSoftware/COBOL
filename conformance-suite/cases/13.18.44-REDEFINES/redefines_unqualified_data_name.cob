@@ -2,7 +2,7 @@
       *> id: redefines_unqualified_data_name
       *> rules: [SR-13.18.44.3-6, 2014-SR-13.18.44.2-6,
       *>    2002-SR-13.16.42.2-7]
-      *> accept: {from: 2002}
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §2023:13.18.44.3 SR6: "Data-name-2 shall not be qualified."

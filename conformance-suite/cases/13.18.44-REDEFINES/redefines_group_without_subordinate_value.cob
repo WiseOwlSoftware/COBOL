@@ -2,7 +2,7 @@
       *> id: redefines_group_without_subordinate_value
       *> rules: [SR-13.18.44.3-9, 2014-SR-13.18.44.2-9,
       *>    2002-SR-13.16.42.2-10]
-      *> accept: {from: 2002}
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §2023:13.18.44.3 SR9: "Neither this entry nor any entry

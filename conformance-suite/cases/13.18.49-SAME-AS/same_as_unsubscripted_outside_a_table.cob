@@ -15,7 +15,8 @@
        WORKING-STORAGE SECTION.
        01  TB PIC X(3).
        01  TT.
-           05  TA PIC X(3) OCCURS 2 TIMES.
+           05  TG OCCURS 2 TIMES.
+               10  TA PIC X(3).
        01  C1 SAME AS TB.
        PROCEDURE DIVISION.
        MAIN-P.

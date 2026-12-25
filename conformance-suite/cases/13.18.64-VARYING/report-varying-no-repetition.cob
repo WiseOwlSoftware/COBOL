@@ -24,8 +24,7 @@
        RD R-1.
        01 D-1 TYPE DE.
           03 LINE PLUS 1.
-             05 COLUMN 1 PIC 9 SOURCE IS RV-A *> <<
-                VARYING RV-A FROM 1.
+             05 COLUMN 1 PIC 9 SOURCE IS RV-A VARYING RV-A FROM 1. *> <<
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT RPT.

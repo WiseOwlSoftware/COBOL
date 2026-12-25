@@ -2,7 +2,7 @@
       *> id: destination_names_a_global_item
       *> rules: [SR-13.18.18.3-3, 2014-SR-13.18.18.2-3,
       *>    2002-SR-13.16.17.2-3]
-      *> accept: [2002, 2014]
+      *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed
       *>---

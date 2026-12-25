@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: redefines-value-in-subordinate-entry
       *> rules: [SR-13.18.44.3-9, 2014-SR-13.18.44.2-9,
-      *>    2002-SR-13.16.42.2-10]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2002-SR-13.16.42.2-10, 1985-SR-VI.5.10.3-9]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: redefines_group_without_subordinate_value
       *> source-format: fixed
       *>---
