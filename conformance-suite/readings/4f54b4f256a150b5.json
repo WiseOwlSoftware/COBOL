@@ -1,0 +1,7 @@
+{"rule-digest": "4f54b4f256a150b5",
+ "parts": [
+  {"id": "literal", "text": "Literal-1", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier", "text": "the data item referenced by identifier-1", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-13_18_17_2-2", "test-digest": "26e58f83d90f3bfd", "shows": ["identifier"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-default-move-invalid", "test-digest": "ff7c0a294c112f18", "shows": ["literal"], "how": "read", "reader": "opus"}]}

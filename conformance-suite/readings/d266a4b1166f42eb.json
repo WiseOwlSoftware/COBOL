@@ -1,0 +1,9 @@
+{"rule-digest": "d266a4b1166f42eb",
+ "parts": [
+  {"id": "index", "text": "class index", "observable": "yes", "restricts": "yes"},
+  {"id": "object", "text": "object", "observable": "yes", "restricts": "yes"},
+  {"id": "pointer", "text": "pointer", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-13_18_17_2-1", "test-digest": "2fa774942b817152", "shows": ["index"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_17_2-1-2", "test-digest": "f617febe6da2c6c3", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_17_2-1-3", "test-digest": "420527c138abebcd", "shows": ["pointer"], "how": "read", "reader": "opus"}]}

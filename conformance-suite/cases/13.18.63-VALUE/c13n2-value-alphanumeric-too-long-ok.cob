@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: c13n2-value-alphanumeric-too-long-ok
-      *> rules: [1985-SR-VI.5.15.3-3, SR-13.18.63.3-4]
+      *> rules: [1985-SR-VI.5.15.3-3, SR-13.18.63.3-4,
+      *>    2014-SR-13.18.63.2-4, 2002-SR-13.16.61.2-4]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---
