@@ -24,9 +24,14 @@
       *> procedure is applicable as well, and is not executed.
       *> GR5 a): "If the ON EXCEPTION phrase is specified in the
       *> RECEIVE statement, control is transferred to
-      *> imperative-statement-1." The last RECEIVE of the programs
+      *> imperative-statement-1." The third RECEIVE of the programs
       *> with the USE procedure has the phrase: the phrase is
       *> executed and the procedure is not, so USES stays TAGS.
+      *> A fourth RECEIVE with the phrase stands in a PERFORM
+      *> statement whose WHEN phrase names the condition: the phrase
+      *> is executed again, and WHENS stays TAGS. A compiler that
+      *> gives the WHEN phrase precedence, or runs both, shows it in
+      *> WHENS.
        >>TURN EC-MCS CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RCVNOPH.
@@ -58,7 +63,7 @@
            ELSE
                DISPLAY "USE PROCEDURE IS WRONG"
            END-IF
-           IF PHRASES = TAGS AND USES = TAGS
+           IF PHRASES = TAGS + TAGS AND USES = TAGS
                DISPLAY "ON EXCEPTION PHRASE EXECUTED"
            ELSE
                DISPLAY "ON EXCEPTION PHRASE IS WRONG"
@@ -112,6 +117,13 @@
                RECEIVE FROM T GIVING BUF LEN
                    ON EXCEPTION ADD 1 TO PHRASES
                END-RECEIVE
+               PERFORM
+                   RECEIVE FROM T GIVING BUF LEN
+                       ON EXCEPTION ADD 1 TO PHRASES
+                   END-RECEIVE
+               WHEN EC-MCS
+                   ADD 1 TO WHENS
+               END-PERFORM
            END-IF
            GOBACK.
        END PROGRAM RCVNOPHA.
@@ -157,6 +169,13 @@
                RECEIVE FROM T GIVING BUF LEN
                    ON EXCEPTION ADD 1 TO PHRASES
                END-RECEIVE
+               PERFORM
+                   RECEIVE FROM T GIVING BUF LEN
+                       ON EXCEPTION ADD 1 TO PHRASES
+                   END-RECEIVE
+               WHEN EC-MCS
+                   ADD 1 TO WHENS
+               END-PERFORM
            END-IF
            GOBACK.
        END PROGRAM RCVNOPHB.

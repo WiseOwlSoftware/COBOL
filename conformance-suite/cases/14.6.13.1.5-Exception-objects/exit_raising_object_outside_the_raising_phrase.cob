@@ -20,6 +20,12 @@
       *> EXROB. A compiler in which EXIT always propagates the object,
       *> or in which an interface lets every object pass, displays
       *> OBJECT for EXRO2 or for EXRO3.
+      *> EXRO4: RAISING EXROA, without the FACTORY phrase, and the
+      *> factory object of EXROA, raised through an object reference
+      *> described with it. a) asks that "the presence or absence of
+      *> the FACTORY phrase is the same" in both, so it is as if
+      *> EC-OO-EXCEPTION were raised. A compiler that compares only
+      *> the class displays OBJECT OF EXROA after AFTER 3.
        >>TURN EC-OO-EXCEPTION CHECKING ON
        IDENTIFICATION DIVISION.
        INTERFACE-ID. EXROI.
@@ -75,6 +81,8 @@
            DISPLAY "AFTER 2"
            CALL "EXRO3"
            DISPLAY "AFTER 3"
+           CALL "EXRO4"
+           DISPLAY "AFTER 4"
            STOP RUN.
        END PROGRAM EXROM.
        IDENTIFICATION DIVISION.
@@ -152,3 +160,26 @@
            DISPLAY "NOT REACHED"
            EXIT PROGRAM.
        END PROGRAM EXRO3.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXRO4.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS EXROA.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  X USAGE OBJECT REFERENCE FACTORY OF EXROA.
+       PROCEDURE DIVISION RAISING EXROA.
+       DECLARATIVES.
+       D1 SECTION.
+           USE AFTER EXCEPTION OBJECT EXROA.
+       D1-P.
+           EXIT PROGRAM RAISING LAST EXCEPTION.
+       END DECLARATIVES.
+       S1 SECTION.
+       P1.
+           SET X TO EXROA
+           RAISE X
+           DISPLAY "NOT REACHED"
+           EXIT PROGRAM.
+       END PROGRAM EXRO4.

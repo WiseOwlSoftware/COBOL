@@ -1,15 +1,19 @@
 *>--- conformance-case
 *> id: rewrite_without_read_each_organization
-*> rules: [GR-14.9.35.4-5]
-*> accept: {from: 2023}
-*> requires: [A.3-31, A.3-32, A.3-35]
+*> rules: [GR-14.9.35.4-5, 2014-GR-14.9.33.3-4, 2002-GR-14.8.33.3-4, GR-14.9.35.4-3, 2014-GR-14.9.33.3-2,
+*>    2002-GR-14.8.33.3-2]
+*> accept: {from: 2002}
+*> requires: [A.3-31, A.3-32, A.3-35, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:14.9.35.4 GR5: "the immediately previous input-output statement executed that referenced this file connector shall
 *> have been a successfully executed READ statement. If this is not true, the I-O status in the rewrite file connector is set
 *> to '43'". One leg per organization for: no READ since OPEN, a second REWRITE, an unsuccessful REWRITE, an unsuccessful
 *> OPEN (41), a START, a DELETE, a READ at end. The record read back after the refused REWRITEs is the first REWRITE's.
+*> GR3: "If the open mode is some other value or the file is not open, the I-O status in the rewrite file connector is set to
+*> '49'". The files are at last open in the input mode; each REWRITE follows a successful READ, so 43 does not apply, and is
+*> 49; it changes no record and moves no position (GR13), so the next READ gives the next record.
+*> What follows a fatal I-O status that no procedure handles is the implementor's, so a USE procedure leaves by RESUME.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. RW43ORG.
 ENVIRONMENT DIVISION.
@@ -35,6 +39,13 @@ WORKING-STORAGE SECTION.
 01 S PIC XX.
 01 K PIC 99.
 PROCEDURE DIVISION.
+DECLARATIVES.
+D1 SECTION.
+    USE AFTER STANDARD EXCEPTION PROCEDURE ON F R X.
+D1-P.
+    RESUME AT NEXT STATEMENT.
+END DECLARATIVES.
+MAIN-S SECTION.
 M.
     OPEN OUTPUT F R X.
     WRITE FR FROM "AAAAA". WRITE FR FROM "BBBBB".
@@ -66,8 +77,10 @@ M.
     REWRITE FR FROM "33333". DISPLAY "F AFTER AT END " S.
     CLOSE F R X.
     OPEN INPUT F R X.
-    READ F. DISPLAY FR. READ F. DISPLAY FR.
-    READ R. DISPLAY RR.
-    READ X. DISPLAY XR. READ X. DISPLAY XR.
+    READ F. DISPLAY FR. REWRITE FR FROM "44444". DISPLAY "F INPUT " S.
+    READ F. DISPLAY FR.
+    READ R. DISPLAY RR. REWRITE RR FROM "44444". DISPLAY "R INPUT " S.
+    READ X. DISPLAY XR. REWRITE XR FROM "AA444". DISPLAY "X INPUT " S.
+    READ X. DISPLAY XR.
     CLOSE F R X.
     STOP RUN.

@@ -1,12 +1,15 @@
       *>--- conformance-case
       *> id: subtract-1985-second-sending-alphanumeric
-      *> rules: [1985-SR-VI.6.26.3-1]
-      *> flag: {kind: syntax, at: [85]}
+      *> rules: [1985-SR-VI.6.26.3-1, 2002-SR-14.8.40.2-2,
+      *>    2014-SR-14.9.40.2-2, SR-14.9.44.3-2]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: subtract-operand-lists-85-control
       *> source-format: fixed
       *>---
       *> §1985:VI.6.26.3 SR1: "Each identifier must refer to a numeric
-      *> elementary item". XA, the second operand before
+      *> elementary item". §2023:14.9.44.3 SR2 (§2014:14.9.40.2,
+      *> §2002:14.8.40.2): "Identifier-1 and identifier-2 shall
+      *> reference numeric data items." XA, the second operand before
       *> FROM, is alphanumeric. Fails if only the first operand of the list
       *> is checked.
        IDENTIFICATION DIVISION.

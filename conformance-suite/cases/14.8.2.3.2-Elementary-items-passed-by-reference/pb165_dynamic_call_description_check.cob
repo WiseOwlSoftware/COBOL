@@ -1,10 +1,11 @@
       *>--- conformance-case
       *> id: pb165_dynamic_call_description_check
       *> rules: [GR-14.8.2.3.2-L2.1, GR-14.8.2.3.3-L2.1, SR-14.9.4.3-25,
+      *>    GR-14.8.2.3.2-L2.2,
       *>    GR-14.9.4.4-3, 2014-SR-14.8.1.1-1, 2014-SR-14.8.1.2.1-L2.1,
       *>    2014-SR-14.8.1.2.2-L2.1, 2014-SR-14.8.1-p2, 2014-GR-14.8-p2,
       *>    2002-SR-14.7.1-p2, 2002-GR-14.7-p2]
-      *> accept: [2002, 2014]
+      *> accept: {from: 2002}
       *> requires: [A.3-46]
       *> source-format: fixed
       *>---
@@ -30,6 +31,9 @@
       *> a longer or shorter formal is LEGAL for a BY CONTENT argument
       *> and raises nothing (cases 10 and 11). Case 12: an elementary
       *> alphanumeric item is the other item of rule 1), and conforms.
+      *> Case 7: 14.8.2.3.2 rule 2, which asks for the same PICTURE,
+      *> is for the four activated elements it lists, and this CALL is
+      *> none of them: another PICTURE of the same length conforms.
        >>TURN EC-PROGRAM-ARG-MISMATCH CHECKING ON
        IDENTIFICATION DIVISION.
        FUNCTION-ID. PB165UF.

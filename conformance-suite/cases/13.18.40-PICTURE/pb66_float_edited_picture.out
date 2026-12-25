@@ -19,6 +19,8 @@ SIZE ERROR (overflow)
 after   [9.99E+4] unchanged
 SIZE ERROR (underflow)
 after   [9.99E+4] unchanged
+SIZE ERROR (not rounded)
+ROUNDED  [1.00E-9]
 MULTIPLY [-246.91E+002]
 DIVIDE   [ 3.33333E-01]
 ADD      [ 15.000E-01]
