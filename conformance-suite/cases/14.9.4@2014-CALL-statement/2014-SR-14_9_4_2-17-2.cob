@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_4_2-17-2
-      *> rules: [2014-SR-14.9.4.2-17]
-      *> accept: [2014]
+      *> rules: [2014-SR-14.9.4.2-17, SR-14.9.4.3-17]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2014:14.9.4.2 SR17 (CALL statement). An output test: the

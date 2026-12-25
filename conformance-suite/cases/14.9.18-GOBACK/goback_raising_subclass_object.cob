@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: goback_raising_subclass_object
-*> rules: [SR-14.9.18.3-4]
+*> rules: [SR-14.9.18.3-4, FMT-14.9.18.2]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

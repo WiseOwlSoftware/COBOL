@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.23.3-8]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.23.3 GR8: "The range of the output procedure
       *> shall not cause the execution of any MERGE, RELEASE, or the
@@ -12,14 +11,12 @@
       *> set to exist". Here a RELEASE. Its record is that of SW2,
       *> the file of the SORT the program executes first: a merge
       *> file has no RELEASE at all. Such a RELEASE is also outside
-      *> the input procedure of a SORT of its file, so
-      *> EC-FLOW-RELEASE exists too (§2002:14.8.30.3 GR1), and the
-      *> text does not say which of the two is raised. The USE
-      *> procedure names both, shows a fixed line and ends the run
-      *> unit; without an exception AFTER RELEASE is displayed. SORT
+      *> the input procedure of a SORT of its file (EC-FLOW-RELEASE,
+      *> §2002:14.8.30.3 GR1), for which checking is not enabled. The
+      *> USE procedure displays the condition and ends the run unit;
+      *> without an exception AFTER RELEASE is displayed. SORT
       *> is in 2002-GR-14_8_23_3-8.
-           >>TURN EC-SORT-MERGE-ACTIVE CHECKING ON
-           >>TURN EC-FLOW-RELEASE CHECKING ON
+       >>TURN EC-SORT-MERGE-ACTIVE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MRELX.
        ENVIRONMENT DIVISION.
@@ -53,10 +50,9 @@
        PROCEDURE DIVISION.
        DECLARATIVES.
        H SECTION.
-           USE AFTER EXCEPTION CONDITION EC-SORT-MERGE-ACTIVE
-               EC-FLOW-RELEASE.
+           USE AFTER EXCEPTION CONDITION EC-SORT-MERGE-ACTIVE.
        H-P.
-           DISPLAY "RELEASE REFUSED"
+           DISPLAY FUNCTION EXCEPTION-STATUS
            STOP RUN.
        END DECLARATIVES.
        MAIN SECTION.

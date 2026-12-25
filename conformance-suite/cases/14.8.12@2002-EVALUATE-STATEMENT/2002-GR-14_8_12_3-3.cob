@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_12_3-3
       *> rules: [2002-GR-14.8.12.3-3, 2014-GR-14.9.12.3-3,
-      *>    2014-GR-14.9.12.3-4]
-      *> accept: [2002, 2014]
+      *>    2014-GR-14.9.12.3-4, 2014-FMT-14.9.12.1, 2002-FMT-14.8.12.1,
+      *>    FMT-14.9.13.2, GR-14.9.13.4-3]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:14.8.12.3 GR3 (EVALUATE statement). An output test: the

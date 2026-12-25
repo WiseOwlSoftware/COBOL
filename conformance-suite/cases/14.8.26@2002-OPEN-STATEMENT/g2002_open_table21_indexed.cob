@@ -5,7 +5,6 @@
       *> accept: [2002, 2014]
       *> requires: [A.3-31, A.3-32, A.3-34, A.3-35, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.26.3 GR6 - "For a given file connector, an OPEN
       *> statement shall be successfully executed prior to the execution

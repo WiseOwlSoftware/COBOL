@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: rc17_locale_picture_identity_other_name
-*> rules: [GR-14.8.3.3-L3.1]
-*> accept: {from: 2023}
+*> rules: [GR-14.8.3.3-L3.1, 2014-SR-14.8.2.2-L3.1,
+*>    2002-SR-14.7.2.2-L3.1]
+*> accept: {from: 2002}
 *> requires: [A.4.9]
 *> source-format: free
 *>---

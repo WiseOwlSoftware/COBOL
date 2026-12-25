@@ -1,9 +1,8 @@
       *>--- conformance-case
       *> id: 2014-GR-14_9_1_3-4-zero
-      *> rules: [2014-GR-14.9.1.3-4]
-      *> accept: [2014]
+      *> rules: [2014-GR-14.9.1.3-4, GR-14.9.1.4-4, 2002-GR-14.8.1.3-4]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *> stdin: 2014-GR-14_9_1_3-4-zero.in
       *>---
       *> §2014:14.9.1.3 GR4 (ACCEPT, format 1).

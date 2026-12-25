@@ -2,7 +2,7 @@
       *> id: pb414_next_sentence_last_sentence_inline
       *> rules: [GR-14.9.19.4-4, GR-14.9.19.4-6, 2002-GR-14.8.18.3-6,
       *>    2014-GR-14.9.18.3-4, 2014-GR-14.9.18.3-6]
-      *> accept: [2002, 2014]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> kb/Work PB414 - NEXT SENTENCE inside an inline PERFORM in the LAST sentence of a paragraph, both arms,

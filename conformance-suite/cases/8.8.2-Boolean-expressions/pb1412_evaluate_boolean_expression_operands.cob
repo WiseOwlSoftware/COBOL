@@ -3,8 +3,8 @@
 *> rules: [GR-8.8.2-8, SR-14.9.13.3-6, SR-14.9.13.3-8, SR-14.9.13.3-10, GR-14.9.13.4-3,
 *>    FMT-14.9.13.2, 2002-SR-14.8.12.2-6, 2002-SR-14.8.12.2-9,
 *>    2014-SR-14.9.12.2-6, 2014-GR-14.9.12.3-3, 2014-GR-14.9.12.3-4,
-*>    2014-SR-14.9.12.2-10]
-*> accept: [2002, 2014]
+*>    2014-SR-14.9.12.2-10, 2014-FMT-14.9.12.1, 2002-FMT-14.8.12.1]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> kb/Work PB1412 - the boolean-expression forms of an EVALUATE selection subject and selection object.

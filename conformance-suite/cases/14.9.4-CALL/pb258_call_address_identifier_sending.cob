@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: pb258_call_address_identifier_sending
 *> rules: [SR-14.9.4.3-5, 2014-SR-14.9.4.2-4, 2014-SR-14.9.4.2-5,
-*>    2014-SR-14.9.4.2-3]
-*> accept: [2002, 2014]
+*>    2014-SR-14.9.4.2-3, SR-14.9.4.3-4]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> kb/Work PB258 - inventory row SR-14.9.4.3-5, the exception arm.

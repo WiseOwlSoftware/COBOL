@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb5847_initial_exit_implicit_close_status
 *> rules: [GR-14.9.14.4-3, GR-14.9.18.4-2, GR-14.9.5.4-9,
-*>    GR-14.9.6.4-4, GR-9.1.4-p2, GR-14.9.14.1-p2, 2014-GR-9.1.4-p2]
-*> accept: {from: 2014}
+*>    GR-14.9.6.4-4, GR-9.1.4-p2, GR-14.9.14.1-p2, 2014-GR-9.1.4-p2,
+*>    2002-GR-9.1.4-p2]
+*> accept: {from: 2002}
 *> requires: [A.4.12]
 *> source-format: free
 *>---
