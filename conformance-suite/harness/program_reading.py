@@ -166,7 +166,8 @@ def _marked_lines(program: Program, tokens: list[cobol_text.Token], r: Reading) 
 def _portability(program: Program, copies: list[cobol_text.CopyStatement], expanded: list[cobol_text.Token],
                  r: Reading) -> None:
     """The portability lint (§3.3), for a test the suites carry: on the program text the compiler reads, the test's own and
-    every library text it copies."""
+    every library text it copies. What a run shows and what its results depend on are judged of an accepted test alone: a test that
+    no edition accepts runs nowhere, and its control, which does, has the whole lint. The rules about the text itself are judged of both."""
     rel = program.path
     if program.source_format == "fixed":
         texts = [(rel, program.text)] + [t for t in (_library_text(program, n) for n in
@@ -176,20 +177,18 @@ def _portability(program: Program, copies: list[cobol_text.CopyStatement], expan
                 r.refuse(path, number, f"program text past column {cobol_text.FIXED_TEXT_END}: margin R is "
                                        f"implementor-defined (ISO 6.3.1)")
     expanded = cobol.without_directives(expanded)
-    # A program refused at every edition shows nothing: only an accepted one's output and words are judged.
-    runs = program.accept or program.flag_line is not None
-    for issue in cobol.display_issues(expanded, refused=not program.accept) if runs else ():
+    accept, runs = program.accept, bool(program.accept)
+    for issue in cobol.display_issues(expanded) if runs else ():
         r.refuse(issue.source or rel, issue.line, f"portability lint: DISPLAY {issue.operand}: "
                                                   f"{issue.why} (§3.3; ISO 14.9.11.4 GR 1 makes its device "
                                                   f"form the implementor's)")
-    accept = program.accept
     # The marked line of a flagged test owes a diagnostic from every implementation, and one without the letter gives it there.
     letters = [i for i in cobol.extended_letter_issues(expanded) if not (
         (i.source or rel) == rel and i.line in r.marked_lines)] if (
-        runs and "A.4.6" not in program.requires) else []
-    for issue in (cobol.usage_issues(expanded, accept) + cobol.storage_issues(expanded)
-                  + cobol.collating_issues(expanded) + cobol.ordering_issues(expanded, accept)
-                  + cobol.initialization_issues(expanded) + cobol.system_name_issues(expanded, accept, program.requires)
+        (runs or program.flag_line is not None) and "A.4.6" not in program.requires) else []
+    of_a_run = (cobol.storage_issues(expanded) + cobol.collating_issues(expanded) + cobol.initialization_issues(expanded)) if runs else []
+    for issue in (cobol.usage_issues(expanded, accept) + of_a_run + cobol.ordering_issues(expanded, accept, runs)
+                  + cobol.system_name_issues(expanded, accept, program.requires)
                   + cobol.relation_of_literals_issues(expanded, accept) + letters):
         r.refuse(issue.source or rel, issue.line, f"portability lint: {issue.operand}: {issue.why} (§3.3)")
     r.written_out = [(issue.source or rel, issue.line, f"portability lint: {issue.operand}: {issue.why} (§3.3)")
