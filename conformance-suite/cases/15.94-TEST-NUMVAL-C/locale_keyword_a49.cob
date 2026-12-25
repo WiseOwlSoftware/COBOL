@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: locale_keyword_a49
-*> rules: [RV-15.57.4-2, FMT-15.94.2, DOC-A.4.9-12]
+*> rules: [FMT-15.94.2, DOC-A.4.9-12]
 *> source-format: free
 *> portable: unverified
 *>---

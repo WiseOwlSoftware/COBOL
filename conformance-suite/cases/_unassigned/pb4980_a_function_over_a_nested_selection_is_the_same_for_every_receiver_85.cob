@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb4980_a_function_over_a_nested_selection_is_the_same_for_every_receiver_85
-      *> rules: [RV-15.88.4-1]
+      *> rules: []
       *> source-format: fixed
       *> portable: unverified
       *>---

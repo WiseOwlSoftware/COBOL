@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb65_dec_move_channel
-*> rules: [RV-15.17.4-1, RV-15.27.3-3, RV-15.35.4-1, RV-15.73.3-3]
+*> rules: [RV-15.17.4-1, RV-15.27.3-3, RV-15.35.4-1]
 *> accept: {from: 2023}
 *> requires: [A.3-3]
 *> source-format: free

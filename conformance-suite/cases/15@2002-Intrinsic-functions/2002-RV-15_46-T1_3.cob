@@ -1,14 +1,14 @@
       *>--- conformance-case
       *> id: 2002-RV-15_46-T1_3
-      *> rules: [2002-RV-15.46-T1.3, 2014-RV-15.6-T22.56]
+      *> rules: [2014-RV-15.6-T22.56, 2002-RV-15.54-p1,
+      *>    2002-RV-15.54-p2, 2014-RV-15.62-p1, 2014-RV-15.62-p2]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
-      *> §2002:15.46 Table 1 row 3 (Intrinsic functions). An output
-      *> test: the program must translate and run at 2002 and DISPLAY
-      *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> NUMVAL returns the numeric value a national argument
+      *> represents (§2002:15.54 p1 and p2), leading and trailing
+      *> spaces ignored. Of type integer the line is 13.0; of type
+      *> national the COMPUTE is refused.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NUMVNAT.
        DATA DIVISION.

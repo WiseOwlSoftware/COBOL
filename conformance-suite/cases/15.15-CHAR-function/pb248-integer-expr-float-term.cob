@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb248-integer-expr-float-term
-*> rules: [AR-15.90.3-1, AR-15.91.3-1]
+*> rules: [AR-15.15.3-1, 2014-AR-15.14.2-1, 2002-AR-15.13.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

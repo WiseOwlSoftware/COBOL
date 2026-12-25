@@ -1,0 +1,56 @@
+*>--- conformance-case
+*> id: integer_type_functions_as_arguments_of_mod
+*> rules: [2002-RV-15.6-T1.1, 2002-RV-15.19-p2, 2002-RV-15.33-T1.2,
+*>    2002-RV-15.35-p2, 2002-RV-15.46-T1.2, 2002-RV-15.63-T1.1,
+*>    2002-RV-15.73-p2, 2002-RV-15.74-p2, 2002-RV-15.75-p2,
+*>    2002-RV-15.76-p2, 2002-RV-15.77-p2, 2014-RV-15.7-T1.1,
+*>    2014-RV-15.21-p2, 2014-RV-15.39-T1.2, 2014-RV-15.41-p2,
+*>    2014-RV-15.54-T1.2, 2014-RV-15.71-T1.1, 2014-RV-15.83-p2,
+*>    2014-RV-15.84-p2, 2014-RV-15.86-p2, 2014-RV-15.87-p2,
+*>    2014-RV-15.88-p2, RV-15.7.1-T1.1, RV-15.24.1-p2, RV-15.43.1-T1.2,
+*>    RV-15.45.1-p2, RV-15.58.1-T1.2, RV-15.76.1-T1.1, RV-15.90.1-p2,
+*>    RV-15.91.1-p2, RV-15.93.1-p2, RV-15.94.1-p2, RV-15.95.1-p2]
+*> accept: {from: 2002}
+*> source-format: free
+*>---
+*> MOD takes integers alone (§2002:15.52.2 AR1), so each function
+*> stands where only a function of type integer may.
+*> ABS(-7) is 7; day 1 is 1601001 as YYYYDDD; the extremes of S999 and
+*> S9 are 999 and -9, and -9 mod 7 is 5; B"101" is 5; 14 - 1 is 13;
+*> the day of 20240231 is in error, 3, and the day of 2023366, 2; the
+*> characters in error are "A" in 12A and $1A, position 3, and "X",
+*> position 1.
+*> Fails if a function is of type numeric: the reference is refused.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. INTINMOD.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 S3 PIC S999.
+01 S1 PIC S9.
+01 N1 PIC 99 VALUE 14.
+01 R PIC ZZ9.
+PROCEDURE DIVISION.
+MAIN-P.
+    COMPUTE R = FUNCTION MOD(FUNCTION ABS(-7) 10)
+    DISPLAY "ABS                " R
+    COMPUTE R = FUNCTION MOD(FUNCTION DAY-OF-INTEGER(1) 100)
+    DISPLAY "DAY-OF-INTEGER     " R
+    COMPUTE R = FUNCTION MOD(FUNCTION HIGHEST-ALGEBRAIC(S3) 10)
+    DISPLAY "HIGHEST-ALGEBRAIC  " R
+    COMPUTE R = FUNCTION MOD(FUNCTION INTEGER-OF-BOOLEAN(B"101") 10)
+    DISPLAY "INTEGER-OF-BOOLEAN " R
+    COMPUTE R = FUNCTION MOD(FUNCTION LOWEST-ALGEBRAIC(S1) 7)
+    DISPLAY "LOWEST-ALGEBRAIC   " R
+    COMPUTE R = FUNCTION MOD(FUNCTION RANGE(1 N1 5) 100)
+    DISPLAY "RANGE              " R
+    COMPUTE R = FUNCTION MOD(FUNCTION TEST-DATE-YYYYMMDD(20240231) 10)
+    DISPLAY "TEST-DATE-YYYYMMDD " R
+    COMPUTE R = FUNCTION MOD(FUNCTION TEST-DAY-YYYYDDD(2023366) 10)
+    DISPLAY "TEST-DAY-YYYYDDD   " R
+    COMPUTE R = FUNCTION MOD(FUNCTION TEST-NUMVAL("12A") 10)
+    DISPLAY "TEST-NUMVAL        " R
+    COMPUTE R = FUNCTION MOD(FUNCTION TEST-NUMVAL-C("$1A") 10)
+    DISPLAY "TEST-NUMVAL-C      " R
+    COMPUTE R = FUNCTION MOD(FUNCTION TEST-NUMVAL-F("X") 10)
+    DISPLAY "TEST-NUMVAL-F      " R
+    STOP RUN.

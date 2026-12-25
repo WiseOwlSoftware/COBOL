@@ -3,7 +3,6 @@
 *> rules: [AR-15.67.3-1, RV-15.67.4-2, 2002-AR-15.54.2-1, 2014-AR-15.62.2-1]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> §2023:15.67.3 AR1: argument-1 is alphanumeric or national in one of two formats; CR and DB "shall be the letters 'CR' or
       *> 'DB' in uppercase or lowercase, or a combination of uppercase and lowercase". r2 of §2023:15.67.4: CR, DB and the minus

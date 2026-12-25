@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb65-leap-second-below-2002
-*> rules: [AR-15.79.3-4]
+*> rules: []
 *> source-format: free
 *> portable: unverified
 *>---
