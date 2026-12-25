@@ -458,10 +458,12 @@ WRITTEN BY ADDLINE
 ## Proven by
 
 <!-- generated:proven-by -->
-58 conformance-suite test(s) name a rule of this entry in their header:
+60 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.5-File-control/pb773_legal_file_control_entries_85`
 - `conformance-suite/cases/13.4.5-File-description/pb1238_fd_formats_admitted`
+- `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/merge-giving-report-file`
+- `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/merge-giving-report-file-control`
 - `conformance-suite/cases/IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O/1985-GR-IX_1_1-p1`
 - `conformance-suite/cases/IX.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-FMT-IX_3_2_2`
 - `conformance-suite/cases/IX.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-GR-IX_3_2_4-3`

@@ -333,13 +333,14 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-77 conformance-suite test(s) name a rule of this entry in their header:
+86 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.35-REWRITE/l1c25_rewrite_length_differs`
 - `conformance-suite/cases/14.9.35-REWRITE/l1c26_rewrite_indexed_prime_key`
 - `conformance-suite/cases/14.9.35-REWRITE/l1c26_rewrite_relative_invalid_key`
 - `conformance-suite/cases/14.9.35-REWRITE/l1m8_rewrite_format_85`
 - `conformance-suite/cases/14.9.35-REWRITE/pb6966_rewrite_fixed_file_shorter_description`
+- `conformance-suite/cases/14.9.35-REWRITE/rewrite-not-invalid-key-relative-seq-access`
 - `conformance-suite/cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb1190_varying_advancing_bounds`
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb7032_indexed_invalid_key_and_use_85`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/pb7032_indexed_sequential_statements_85`
@@ -359,6 +360,8 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/g85_f25_04-use-85`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/l1c26_rewrite_relative_invalid_key-bounds-use-85`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/l1c26_rewrite_relative_invalid_key-indexed-use-85`
+- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-from-integer-function-indexed`
+- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-from-integer-function-indexed-control`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-from-own-record-indexed`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-from-own-record-indexed-control`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-invalid-key-missing-indexed`
@@ -383,6 +386,8 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/pb5915_line_delimited_rewrite_medium_85`
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/pb5915_line_delimited_rewrite_size_85`
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/pb6752-seq-write-rewrite-status-use-85`
+- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/rewrite-from-integer-function-sequential`
+- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/rewrite-from-integer-function-sequential-control`
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/rewrite-from-own-record-area`
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/rewrite-from-own-record-area-control`
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/w85_l1c25_rewrite_position_unaffected`
@@ -403,10 +408,14 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/l1c26_rewrite_relative_invalid_key-use-85`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/l1c26_rewrite_relative_invalid_key-use2-85`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/pb5486-rewrite-from-function-cites-1985`
+- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-from-integer-function-relative`
+- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-from-integer-function-relative-control`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-from-own-record-relative`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-from-own-record-relative-control`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-invalid-key-missing-relative`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-invalid-key-missing-relative-control`
+- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-invalid-key-missing-relative-dynamic`
+- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-invalid-key-missing-relative-dynamic-control`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-invalid-key-relative-seq-access`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-invalid-key-relative-seq-access-control`
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/pb6752-rel-write-rewrite-status`
