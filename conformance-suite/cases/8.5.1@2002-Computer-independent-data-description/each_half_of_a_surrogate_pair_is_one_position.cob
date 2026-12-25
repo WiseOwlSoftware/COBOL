@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: each_half_of_a_surrogate_pair_is_one_position
-      *> rules: [2002-GR-8.5.1.3-2]
-      *> accept: [2002]
+      *> rules: [2002-GR-8.5.1.3-2, GR-8.5.1.4-2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:8.5.1.3 GR2: the high half and the low half of a

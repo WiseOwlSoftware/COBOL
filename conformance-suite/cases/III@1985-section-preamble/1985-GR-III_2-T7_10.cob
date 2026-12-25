@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-III_2-T7_10
-      *> rules: [1985-GR-III.2-T7.10, 1985-GR-III.2-T7.11, 1985-GR-III.2-T7.12, 1985-GR-III.2-T7.13, 1985-GR-III.2-T7.14, 1985-GR-III.2-T7.15, 1985-GR-III.2-T7.6, 1985-GR-III.2-T7.8, 1985-GR-III.2-T7.9]
+      *> rules: [1985-GR-III.2-T7.10, 1985-GR-III.2-T7.11, 1985-GR-III.2-T7.12, 1985-GR-III.2-T7.13, 1985-GR-III.2-T7.14, 1985-GR-III.2-T7.15, 1985-GR-III.2-T7.6, 1985-GR-III.2-T7.8, 1985-GR-III.2-T7.9,
+      *>    1985-GR-III.2-p296]
       *> accept: [85]
       *> source-format: fixed
       *>---

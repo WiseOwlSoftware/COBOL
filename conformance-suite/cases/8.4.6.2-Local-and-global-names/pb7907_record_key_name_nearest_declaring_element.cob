@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7907_record_key_name_nearest_declaring_element
-      *> rules: [GR-8.4.6.2.1-3]
+      *> rules: [GR-8.4.6.2.1-3, 2002-GR-8.4.5.1.1-p1, GR-8.4.6.2.2-p1]
       *> accept: {from: 2002}
       *> requires: [A.3-40]
       *> source-format: fixed

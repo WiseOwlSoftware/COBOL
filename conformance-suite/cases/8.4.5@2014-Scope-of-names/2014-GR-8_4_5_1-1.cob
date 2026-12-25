@@ -1,10 +1,13 @@
       *>--- conformance-case
       *> id: 2014-GR-8_4_5_1-1
-      *> rules: [2014-GR-8.4.5.1-1]
-      *> accept: [2014]
+      *> rules: [2014-GR-8.4.5.1-1, GR-8.4.6.2.1-1, 2002-GR-8.4.5.1-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
+      *> §2023:8.4.6.2.1 GR1: the names used are those of S11B and "all
+      *> global names" of the elements that contain it. The X of S11P
+      *> and the X of G2 are not global, so X is the one of G1 with and
+      *> without the qualifier, and it is unique.
       *> §2014:8.4.5.1 GR1 (Scope of names). An output test: the program
       *> must translate and run at 2014 and DISPLAY exactly the lines
       *> its .out holds, the outcome the rule requires. Placed from

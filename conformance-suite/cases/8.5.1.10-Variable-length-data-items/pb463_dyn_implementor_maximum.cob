@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb463_dyn_implementor_maximum
-*> rules: [GR-8.5.1.9.6-2, GR-14.9.39.4-38, DOC-A.1-60, DOC-A.1-62,
+*> rules: [GR-14.9.39.4-38, DOC-A.1-60, DOC-A.1-62,
 *>    GR-8.5.1.10.1-p2]
 *> accept: {from: 2023}
 *> requires: [A.3-46, A.4.5]

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: SR-8_4_6_1-p2
-      *> rules: [SR-8.4.6.1-p2, 2014-SR-8.4.5-p3]
+      *> rules: [SR-8.4.6.1-p2, 2014-SR-8.4.5-p3, 2002-SR-8.4.5-p3]
       *> accept: {from: 2002}
       *> libraries: {MYLIB: [MSG.cpy]}
       *> source-format: fixed

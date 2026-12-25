@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-SR-VI_2_3_2-1
-      *> rules: [1985-SR-VI.2.3.2-1]
+      *> rules: [1985-SR-VI.2.3.2-1, 1985-FMT-VI.2.3.1]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

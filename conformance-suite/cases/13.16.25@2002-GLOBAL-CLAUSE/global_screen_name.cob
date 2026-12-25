@@ -1,10 +1,15 @@
       *>--- conformance-case
       *> id: global_screen_name
-      *> rules: [2002-SR-13.16.25.2-1, 2002-GR-13.16.25.3-1]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.16.25.2-1, 2002-GR-13.16.25.3-1,
+      *>    GR-8.4.6.2.2-p1, 2002-GR-8.4.5.1.1-p1]
+      *> accept: {from: 2002}
       *> requires: [A.4.2]
       *> source-format: fixed
       *>---
+      *> §2023:8.4.6.2.2 p1, §2002:8.4.5.1.1 p1: a screen-name
+      *> "described with a GLOBAL clause is a global name".
+      *> §2023:13.18.27.3 SR1c and the 2014 text allow the clause in the
+      *> same entry.
       *> §2002:13.16.25.2 SR1c: the GLOBAL clause may be specified
       *> in "A screen-description entry whose level-number is 1";
       *> the other entries of the list are in g2-global-cd-

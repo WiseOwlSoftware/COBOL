@@ -1,10 +1,15 @@
       *>--- conformance-case
       *> id: 2014-GR-8_5_1_8_1-p2
-      *> rules: [2014-GR-8.5.1.8.1-p2]
-      *> accept: [2014]
+      *> rules: [2014-GR-8.5.1.8.1-p2, GR-8.5.1.11.2-p2]
+      *> accept: {from: 2014}
       *> requires: [A.4.4]
       *> source-format: fixed
       *>---
+      *> §2023:8.5.1.11.2 p2: variable-length items, "however they might
+      *> change during execution, do not in any way affect the addresses
+      *> of their neighbors". The table T grows to 50 occurrences
+      *> between A and B; the addresses of A and B stay, and L, based on
+      *> the old address of B, shows the new content of B.
       *> §2014:8.5.1.8.1 p2 (Variable-length data items). An output
       *> test: the program must translate and run at 2014 and DISPLAY
       *> exactly the lines its .out holds, the outcome the rule
