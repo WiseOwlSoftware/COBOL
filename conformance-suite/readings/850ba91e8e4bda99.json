@@ -1,0 +1,13 @@
+{"rule-digest": "850ba91e8e4bda99",
+ "parts": [
+  {"id": "a", "text": "A GROUP INDICATE clause may appear only in a type detail report group.", "observable": "yes", "restricts": "yes"},
+  {"id": "b", "text": "A SUM clause may appear only in a type control footing report group.", "observable": "yes", "restricts": "yes"},
+  {"id": "c", "text": "An entry that contains a COLUMN NUMBER clause but no LINE NUMBER clause must be subordinate to an entry that contains a LINE NUMBER clause.", "observable": "yes", "restricts": "yes"},
+  {"id": "d", "text": "Data-name-1 may be referenced only if the entry defines a sum counter.", "observable": "yes", "restricts": "yes"},
+  {"id": "e", "text": "An entry that contains a VALUE clause must also have a COLUMN NUMBER clause.", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13d-rgd-column-without-line", "test-digest": "eaf0d4b6465bed6c", "shows": ["c"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-group-indicate-not-detail", "test-digest": "a0e4b8b6b56ce7ad", "shows": ["a"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-report-item-referenced", "test-digest": "94b30d470de7620a", "shows": ["d"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-sum-in-detail", "test-digest": "12420f317d623f13", "shows": ["b"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-value-without-column", "test-digest": "f1e0615c6f9f6ba8", "shows": ["e"], "how": "read", "reader": "opus"}]}

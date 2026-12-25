@@ -1,0 +1,7 @@
+{"rule-digest": "62b42f32f21688da",
+ "parts": [
+  {"id": "same-record", "text": "Data-name-2 and data-name-3 shall be names of elementary items or groups of elementary items in the same record", "observable": "yes", "restricts": "yes"},
+  {"id": "different-name", "text": "shall not be the same data-name", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2-renames-ws-same-name", "test-digest": "d28e7a11af1efd58", "shows": ["different-name"], "how": "read", "reader": "opus"},
+  {"test": "g2-renames-ws-two-records", "test-digest": "e089e4da41b4e40a", "shows": ["same-record"], "how": "read", "reader": "opus"}]}

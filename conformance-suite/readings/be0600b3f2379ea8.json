@@ -1,0 +1,7 @@
+{"rule-digest": "be0600b3f2379ea8",
+ "parts": [
+  {"id": "heading", "text": "Following CONTROL HEADING, may be omitted only if the CONTROL clause contains exactly one operand", "observable": "yes", "restricts": "yes"},
+  {"id": "footing", "text": "Following CONTROL FOOTING, may be omitted only if the CONTROL clause contains exactly one operand", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-type-report-operand-footing-omitted-flagged", "test-digest": "c4a6e840ef56becf", "shows": ["footing"], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-report-operand-heading-omitted-flagged", "test-digest": "3f1db2db02dc7423", "shows": ["heading"], "how": "read", "reader": "opus"}]}

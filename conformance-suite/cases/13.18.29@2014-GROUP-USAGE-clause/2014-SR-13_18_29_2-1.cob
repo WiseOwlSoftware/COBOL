@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_29_2-1
-      *> rules: [2014-SR-13.18.29.2-1, 2014-GR-8.5.1.5.5-p2]
+      *> rules: [SR-13.18.29.3-1, 2014-SR-13.18.29.2-1,
+      *>    2002-SR-13.16.27.2-1]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: group_usage_on_a_weakly_typed_group
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:13.18.29.2 SR1 (GROUP-USAGE clause). A refusal: the rule
       *> forbids line 8 of the program below, and WiseOwl refuses it at
@@ -16,6 +18,6 @@
        WORKING-STORAGE SECTION.
        01 T IS TYPEDEF STRONG GROUP-USAGE NATIONAL.
           05 A PIC N(2).
-       01 G TYPE T.
+<<     01 G TYPE T.
        PROCEDURE DIVISION.
            STOP RUN.

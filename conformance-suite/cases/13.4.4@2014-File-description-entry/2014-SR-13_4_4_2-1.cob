@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2014-SR-13_4_4_2-1
-      *> rules: [2014-SR-13.4.4.2-1]
+      *> rules: [2002-SR-13.3.4.2-1, 2014-SR-13.4.4.2-1, SR-13.4.5.3-1]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-13_4_4_2-1-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:13.4.4.2 SR1 (File description entry). A refusal: the
       *> rule forbids line 12 of the program below, and WiseOwl refuses
@@ -20,7 +21,7 @@
        FILE SECTION.
        FD F1.
        01 F1-REC PIC X(4).
-       FD F9.
+<<     FD F9.
        01 F9-REC PIC X(4).
        PROCEDURE DIVISION.
        M.

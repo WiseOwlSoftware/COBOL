@@ -1,18 +1,19 @@
 *>--- conformance-case
 *> id: pb1245-group-indicate-sum-only
-*> rules: [SR-13.18.28.3-1, 2014-SR-13.18.28.2-1, 2002-SR-13.16.26.2-1]
+*> rules: [SR-13.18.28.3-1, 2014-SR-13.18.28.2-1,
+*>    2002-SR-13.16.26.2-1]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1245-group-indicate-sum-only-ok
+*> requires: [A.4.11]
 *> source-format: free
 *>---
-      *> GROUP INDICATE ON A SUM ENTRY WITH NO SOURCE OR VALUE (kb/Work PB1245 -- COBOL2519).
-      *> ISO/IEC 1989:2023 §2023:13.18.28.3 SR1: "The GROUP INDICATE clause may be specified only within a
-      *> detail report group description, in an elementary entry that also contains a COLUMN clause and a
-      *> SOURCE or VALUE clause."
-      *>   cite.py --check 13.18.28.3 "in an elementary entry that also contains a COLUMN clause and a
-      *>     SOURCE or VALUE clause"  -> OK  §2023:13.18.28.3 SR1  (Syntax rule)
-      *> The printable item below has a COLUMN clause and a SUM clause, which satisfies §2023:13.15.3 SR10, but
-      *> neither a SOURCE nor a VALUE clause, which §2023:13.18.28.3 SR1 requires of an indicated item. It is
-      *> the only diagnostic the program draws at every edition.
-      *> Fails if the program is translated.
+      *> §2023:13.18.28.3 SR1: "The GROUP INDICATE clause may be specified
+      *> only within a detail report group description, in an elementary
+      *> entry that also contains a COLUMN clause and a SOURCE or VALUE
+      *> clause." (§2002:13.16.26.2 SR1 and §2014:13.18.28.2 SR1 say the
+      *> same.)
+      *> This leg: the entry has a COLUMN clause and neither a SOURCE nor a
+      *> VALUE clause (its value comes from SUM).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1245NS.
        ENVIRONMENT DIVISION.
@@ -27,7 +28,7 @@
        REPORT SECTION.
        RD  R.
        01  DA TYPE DETAIL LINE PLUS 1.
-           03 COLUMN 1 PIC ZZ9 SUM WN GROUP INDICATE.
+           03 COLUMN 1 PIC ZZ9 SUM WN GROUP INDICATE. *> <<
        PROCEDURE DIVISION.
            OPEN OUTPUT RPT-FILE. INITIATE R.
            GENERATE DA.

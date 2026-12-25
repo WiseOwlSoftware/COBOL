@@ -1,9 +1,10 @@
       *>--- conformance-case
       *> id: pb488-cond-var-class-index
-      *> rules: [SR-13.16.3-24, SR-13.18.60.3-11, 2014-SR-13.16.2-24,
-      *>    2014-SR-13.18.60.2-11]
+      *> rules: [2002-SR-13.14.2-22, 2014-SR-13.16.2-24, SR-13.16.3-24,
+      *>    SR-13.18.60.3-11, 2014-SR-13.18.60.2-11]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb488-cond-var-class-index-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 1989:2023 13.16.3 syntax rule 24 - "... e) A data item of the class index, message-tag, object, or
       *> pointer", and the same prohibition at 13.18.60.3 syntax rule 11 - "An elementary data item of class index,
@@ -17,8 +18,8 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 IX USAGE INDEX.
-       88 IX-ONE VALUE 1.
+<<     88 IX-ONE VALUE 1.
        PROCEDURE DIVISION.
-           SET IX TO 1
-           IF IX-ONE DISPLAY "T" ELSE DISPLAY "F" END-IF
+       MAIN-PARA.
+           DISPLAY "OK"
            STOP RUN.

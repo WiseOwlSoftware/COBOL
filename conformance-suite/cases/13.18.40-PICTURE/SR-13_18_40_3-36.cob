@@ -1,10 +1,10 @@
       *>--- conformance-case
       *> id: SR-13_18_40_3-36
-      *> rules: [SR-13.18.40.3-36]
+      *> rules: [SR-13.18.40.3-25, SR-13.18.40.3-26, SR-13.18.40.3-29]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---
-      *> §2023:13.18.40.3 SR36 (PICTURE clause). An output test: the
+      *> §2023:13.18.40.3 SR25, SR26 and SR29. An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by

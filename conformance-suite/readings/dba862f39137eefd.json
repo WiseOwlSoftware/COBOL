@@ -1,0 +1,7 @@
+{"rule-digest": "dba862f39137eefd",
+ "parts": [
+  {"id": "category", "text": "literal-1 shall be of the same category as the group item or shall be a figurative constant that is permitted in a MOVE statement to a receiving item of that category", "observable": "yes", "restricts": "yes"},
+  {"id": "subordinate", "text": "The VALUE clause shall not be specified at subordinate levels within this group", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb184-group-value-subordinate-value", "test-digest": "6bc0437978504f35", "shows": ["subordinate"], "how": "read", "reader": "opus"},
+  {"test": "pb206-group-value-numeric-literal", "test-digest": "e521b9e788dbf382", "shows": ["category"], "how": "read", "reader": "opus"}]}

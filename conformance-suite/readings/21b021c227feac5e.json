@@ -1,0 +1,6 @@
+{"rule-digest": "21b021c227feac5e",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13d-rgd-group-referenced", "test-digest": "212b13bd425fd883", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-report-item-referenced", "test-digest": "94b30d470de7620a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

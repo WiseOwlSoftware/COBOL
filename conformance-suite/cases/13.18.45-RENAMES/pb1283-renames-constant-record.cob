@@ -1,12 +1,15 @@
 *>--- conformance-case
 *> id: pb1283-renames-constant-record
 *> rules: [SR-13.18.45.3-6, 2014-SR-13.18.45.2-6]
+*> flag: {kind: syntax, at: {from: 2014}}
+*> control: pb1283-renames-constant-record-ok
 *> source-format: free
-*> portable: unverified
 *>---
-      *> kb/Work PB1283 - SR6 - both operands within a CONSTANT RECORD.
-      *>   cite.py --check 13.18.45.3 "Neither data-name-2 nor data-name-3 shall refer to an entry within a record whose data description entry includes the CONSTANT RECORD clause" -> OK
-      *> COBOL2740 (renames-entry-rule). The positive twin is conformance/85/pb1283_renames_legal.cob.
+      *> §2023:13.18.45.3 SR6: "Neither data-name-2 nor data-name-3 shall
+      *> refer to an entry within a record whose data description entry
+      *> includes the CONSTANT RECORD clause." (§2014:13.18.45.2 SR6 says
+      *> the same.)
+      *> A and B are within a CONSTANT RECORD.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1283N5.
        DATA DIVISION.
@@ -14,7 +17,7 @@
        01 R CONSTANT RECORD.
           05 A PIC X(2) VALUE "AB".
           05 B PIC X(2) VALUE "CD".
-       66 X1 RENAMES A THRU B.
+       66 X1 RENAMES A THRU B. *> <<
        PROCEDURE DIVISION.
-           DISPLAY "SHOULD NOT COMPILE"
+           DISPLAY "DONE"
            STOP RUN.

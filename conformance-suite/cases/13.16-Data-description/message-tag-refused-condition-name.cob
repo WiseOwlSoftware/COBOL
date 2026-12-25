@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: message-tag-refused-condition-name
 *> rules: [SR-13.16.3-24, SR-13.18.60.3-11]
+*> flag: {kind: syntax, at: {from: 2023}}
+*> control: message-tag-refused-condition-name-ok
+*> requires: [A.3-4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4740 - a message tag (USAGE MESSAGE-TAG, ISO 13.18.60.4 GR9: class and category message-tag) in a position its rules refuse.
       *> ISO 13.16.3 SR24 e): "A data item of the class index, message-tag, object, or pointer." is not a
@@ -14,7 +16,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 T USAGE MESSAGE-TAG.
-          88 T-OK VALUE "A".
+          88 T-OK VALUE "A".  *> <<
        PROCEDURE DIVISION.
        MAIN-PARA.
            CONTINUE

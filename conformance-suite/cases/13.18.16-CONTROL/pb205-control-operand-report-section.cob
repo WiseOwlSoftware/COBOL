@@ -1,9 +1,11 @@
-*>--- conformance-case
-*> id: pb205-control-operand-report-section
-*> rules: [SR-13.18.16.3-2, 2014-SR-13.18.16.2-2]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb205-control-operand-report-section
+      *> rules: [2002-SR-13.16.15.2-2, 2014-SR-13.18.16.2-2, SR-13.18.16.3-2]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb205-control-operand-report-section-ok
+      *> requires: [A.4.11]
+      *> source-format: fixed
+      *>---
       *> ISO 13.18.16.3 SR2: "Data-name-1 shall not be defined in the report
       *> section."
       *> MEASURED BEFORE kb/Work PB205: rejected, but under the WRONG RULE - a
@@ -23,7 +25,7 @@
        WORKING-STORAGE SECTION.
        01 WS-SRC PIC 99 VALUE 7.
        REPORT SECTION.
-       RD R-1 CONTROL IS RS-ITEM.
+<<     RD R-1 CONTROL IS RS-ITEM.
        01 DET-A TYPE DE LINE PLUS 1.
           02 RS-ITEM COLUMN 1 PIC 99 SOURCE IS WS-SRC.
        PROCEDURE DIVISION.

@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: g2-redefines-cd-level-01
-      *> rules: [2002-SR-13.16.42.2-4]
+      *> rules: [2002-SR-13.16.42.2-4, 1985-SR-VI.5.10.3-4]
+      *> flag: {kind: syntax, at: [85, 2002]}
+      *> control: redefines_below_level_1_in_communication
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.42.2 SR4 - "This clause shall not be specified in
       *> level 1 entries in the communication section." CREC-B is a level 1
@@ -24,10 +26,11 @@
        01  CREC-A.
            05 CA1 PIC X(10).
            05 FILLER PIC X(77).
-       01  CREC-B REDEFINES CREC-A.
+<<     01  CREC-B REDEFINES CREC-A.
            05 CB1 PIC 9(10).
            05 FILLER PIC X(77).
        PROCEDURE DIVISION.
+       MAIN-P.
            MOVE "1234567890" TO CA1
-           DISPLAY CB1
+           DISPLAY "DONE"
            STOP RUN.

@@ -1,0 +1,6 @@
+{"rule-digest": "4eff3825e787b613",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1295-sum-entry-alphabetic", "test-digest": "566c0f0d5bfee54a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1295-sum-entry-boolean", "test-digest": "4a0a236323be8d5e", "shows": ["rule"], "how": "read", "reader": "opus"}]}
