@@ -52,7 +52,7 @@ from audit_batch import Pass, answers_by_id, custom_id, draft_problem, write_pla
 from message_batches import write_atomic  # noqa: E402
 sys.path.append(str(REPO / "scripts"))
 from standard_streams import ensure_utf8  # noqa: E402
-import toolchain  # noqa: E402  (THE target framework, read from Directory.Build.props: kb/Work PB5971)
+import toolchain  # noqa: E402  (where a build releases the compiler)
 
 TOOL = "run_drafts"
 MATCH, MISMATCH, NO_VERDICT = "MATCH", "MISMATCH", "NO VERDICT"
@@ -61,8 +61,6 @@ MATCH, MISMATCH, NO_VERDICT = "MATCH", "MISMATCH", "NO VERDICT"
 VERDICT_OF = {harness.PASS: MATCH, harness.FAIL: MISMATCH, harness.UNLOCATED: MISMATCH, harness.NOT_APPLICABLE: MISMATCH}
 #: The adapter and profile the drafts run through: WiseOwl COBOL's (conformance-suite/adapters/wiseowl.json).
 ADAPTER = REPO / "conformance-suite" / "adapters" / "wiseowl.json"
-DEFAULT_COBOL = REPO / "src" / "WiseOwl.Cobol.Cli" / "bin" / "Debug" / toolchain.target_framework() / (
-    "cobol.exe" if sys.platform == "win32" else "cobol")
 
 
 def tests_of(root: pathlib.Path, rule_id: str, draft: dict[str, Any]) -> list[dict[str, Any]]:
@@ -346,7 +344,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Compile and run the edition audit's drafts at their edition.")
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--state", type=pathlib.Path, help="the audit run's directory (its drafts pass)")
-    ap.add_argument("--cobol", type=pathlib.Path, default=DEFAULT_COBOL, help="the compiler (default: this tree's Debug build)")
+    ap.add_argument("--cobol", type=pathlib.Path, help="the compiler (default: the one this tree's last Debug build released)")
     ap.add_argument("--edition", default="85", help="the edition, as the adapter names it (default: 85)")
     ap.add_argument("--jobs", type=int, default=8)
     ap.add_argument("--confirm-records", type=pathlib.Path, metavar="DIR",
@@ -357,6 +355,7 @@ def main(argv: list[str] | None = None) -> int:
         return self_test()
     if a.state is None:
         ap.error("--state is required")
+    a.cobol = a.cobol or toolchain.compiler()
     if not a.cobol.is_file():
         raise SystemExit(f"{TOOL}: no compiler at {a.cobol} (dotnet build WiseOwl.Cobol.sln)")
     if a.confirm_records is not None:

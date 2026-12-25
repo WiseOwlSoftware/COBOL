@@ -8,6 +8,7 @@ temp_*.png
 # .NET build outputs
 bin/
 obj/
+/release/
 out/
 out-*/
 

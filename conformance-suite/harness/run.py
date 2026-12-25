@@ -100,6 +100,7 @@ from config import FAIL, NO_VERDICT, NOT_APPLICABLE, PASS, UNLOCATED, VERDICTS, 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "scripts"))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 import child_slots as slots  # noqa: E402  (scripts/: the host-wide child budget, kb/Work PB6807)
+import toolchain  # noqa: E402  (scripts/: where a build releases the compiler)
 
 VERDICT = "=== CONFORMANCE RUN: "
 #: The default hang guard per process, in seconds: generous, a guard against a hang and never a time expectation.
@@ -1188,6 +1189,8 @@ def _run(args: argparse.Namespace, root: Path) -> int:
         name, eq, value = item.partition("=")
         if not eq or name not in adapter.variables:
             raise UsageError(f"--set {item}: the adapter's variables are {', '.join(adapter.variables) or 'none'}")
+        if problem := toolchain.build_output_problem(value):
+            raise UsageError(f"--set {name}: {problem}")
         variables[name] = value
     if args.record_baseline and args.test:
         raise UsageError("--record-baseline records a whole run; it cannot be combined with --test")
