@@ -176,10 +176,11 @@ FLAG_KINDS = ("syntax", "obsolete", "archaic", "nonstandard", "processor-depende
 #: that runs and draws a diagnostic at its marked line, which its control, the program without what enables the mechanism or
 #: without what it flags, does not draw at its own.
 ACCEPTED_KINDS = ("directive", "repository")
-#: §3.2: the rows whose violation is a syntax violation, and those whose `flag: syntax` says in `why` what makes it one: a general rule,
-#: and an argument rule, whose "number, class, category, and type of argument-1" a syntax rule takes up (§2023:8.4.3.2.3 SR8).
+#: §3.2: the rows whose violation is a syntax violation, and those whose `flag: syntax` says in `why` what makes it one: a general rule;
+#: an argument rule, whose "number, class, category, and type of argument-1" a syntax rule takes up (§2023:8.4.3.2.3 SR8); and a
+#: returned-value rule that states the class or category of the value, which the syntax rules of the statement that takes it read.
 SYNTAX_RULE_KINDS = ("SR", "FMT")
-JUSTIFIED_KINDS = {"GR": "general rule", "AR": "argument rule"}
+JUSTIFIED_KINDS = {"GR": "general rule", "AR": "argument rule", "RV": "returned-value rule"}
 SOURCE_FORMATS = ("fixed", "free")
 #: The editions at which free form exists (ISO 6.4; free-form reference format is a 2002 introduction).
 FIRST_FREE_FORM = "2002"
@@ -1455,7 +1456,7 @@ def _check_flag(reader: Reader, case: Case, known: list[str], windows: dict[str,
     flag = case.flag
     assert flag is not None
     rel = case.path
-    # §3.2: syntax rules and general formats carry flag: syntax; a general rule and an argument rule need its justification.
+    # §3.2: syntax rules and general formats carry flag: syntax; a general, argument or returned-value rule needs its justification.
     if flag.kind == "syntax":
         for r in known:
             kind = inputs.rows[r].get("kind")
@@ -1463,8 +1464,8 @@ def _check_flag(reader: Reader, case: Case, known: list[str], windows: dict[str,
                 reader.refuse(rel, 1, f"flag syntax witnessing the {JUSTIFIED_KINDS[kind]} {r}: state why its violation is "
                                       f"syntactically detectable (`why`, §3.2)")
             elif kind not in SYNTAX_RULE_KINDS and kind not in JUSTIFIED_KINDS:
-                reader.refuse(rel, 1, f"flag syntax witnessing {r}: only syntax rules and general formats, and general and argument "
-                                      f"rules with their `why`, are syntax violations (§3.2)")
+                reader.refuse(rel, 1, f"flag syntax witnessing {r}: only syntax rules and general formats, and general, argument and "
+                                      f"returned-value rules with their `why`, are syntax violations (§3.2)")
     # Each edition it is flagged at: inside the band of its rules (`Inputs.absent_at`), or outside a construct's window (the
     # construct does not exist there, so using it is the violation: f(case, V) = REJECT).
     for e, r in inputs.absent_at(known, [e for e in flag.at if all(e in w for w in windows.values())]):
@@ -2942,6 +2943,10 @@ def self_test() -> int:
                                              "control: ok", "source-format: fixed"],
                                             _PROGRAM[:9] + ["<<         MOVE 1 TO W-A"] + _PROGRAM[9:]),
                                      "witnessing the argument rule AR-1.1.1-1: state why"),
+        "flag syntax on an RV row": ("cases/1.1.1-Rule/rv-flag.cob",
+                                     _fixed(["id: rv-flag", "rules: [RV-1.1.1-1]", "flag: {kind: syntax, at: [85]}",
+                                             "control: ok", "source-format: fixed"], _PROGRAM[:9] + ["<<         MOVE 3 TO W-A"] + _PROGRAM[9:]),
+                                     "witnessing the returned-value rule RV-1.1.1-1: state why"),
         "flag syntax on a documentation row": ("cases/1.1.1-Rule/doc-flag.cob",
                                      _fixed(["id: doc-flag", "rules: [DOC-A.1-9]", "flag: {kind: syntax, at: [85], why: \"x\"}",
                                              "control: ok", "source-format: fixed"],
@@ -3251,7 +3256,11 @@ def self_test() -> int:
     base["cases/1.1.1-Rule/ar-why.cob"] = _fixed(
         ["id: ar-why", "rules: [AR-1.1.1-1]", "flag: {kind: syntax, at: [85], why: \"the class of argument-1 is a syntax rule's\"}",
          "control: ok", "source-format: fixed"], _PROGRAM[:9] + ["<<         MOVE 1 TO W-A"] + _PROGRAM[9:])
-    diagnostics = {t: {"refuse-at": ["85"], "expect": "X"} for t in ("ar-why", "doc-flag",
+    # A returned-value rule that states the class of the value, which a syntax rule reads, with its `why` (§3.2).
+    base["cases/1.1.1-Rule/rv-why.cob"] = _fixed(
+        ["id: rv-why", "rules: [RV-1.1.1-1]", "flag: {kind: syntax, at: [85], why: \"the class of the value is what a syntax rule reads\"}",
+         "control: ok", "source-format: fixed"], _PROGRAM[:9] + ["<<         MOVE 2 TO W-A"] + _PROGRAM[9:])
+    diagnostics = {t: {"refuse-at": ["85"], "expect": "X"} for t in ("ar-why", "rv-why", "rv-flag", "doc-flag",
         "no-control", "late-control", "gr-flag", "unmarked", "loud", "ar-flag", "early-flag", "weak-ctl", "refused-there")}
     diagnostics["ghost"] = {"refuse-at": ["85"], "expect": "X"}
     diagnostics["ok"] = {"refuse-at": ["85"], "expect": "X"}
@@ -3265,7 +3274,8 @@ def self_test() -> int:
         # A rule the newest text lacks (§3.5): its id is qualified with the edition whose text prints it, and its band ends there.
         qualified = {"rule-id": "GR-1.1.1-7@2002", "section": "1.1.1", "kind": "GR", "editions": "85,2002",
                      "verdict": "CONFORMS", "test-ref": "", "derivation": "", "code-location": "src/x.cs", "notes": "n"}
-        planted = replace(planted, rows={**planted.rows, qualified["rule-id"]: qualified})
+        returned = qualified | {"rule-id": "RV-1.1.1-1", "kind": "RV", "editions": "85,2002,2014,2023"}
+        planted = replace(planted, rows={**planted.rows, **{r["rule-id"]: r for r in (qualified, returned)}})
         rc_bad, reader = generate(root, planted, [("implementor-defined.json", "planted")], None, echo=False)
         refused = [str(r) for r in reader.refusals]
         check("arm: a tree with refused tests is RED", rc_bad == 1)
@@ -3273,8 +3283,9 @@ def self_test() -> int:
             # A refusal is filed against the planted file, or against the folder holding it.
             hit = [r for r in reader.refusals if (path == r.path or path.startswith(r.path + "/")) and want in r.message]
             check(f"arm: {name} is refused ({want})", bool(hit), [r for r in refused if r.startswith(path)][:6])
-        check("arm: flag syntax on an argument rule with its `why` is accepted", not any("/ar-why.cob" in r for r in refused),
-              [r for r in refused if "/ar-why.cob" in r])
+        for kind, name in (("an argument", "ar-why"), ("a returned-value", "rv-why")):
+            check(f"arm: flag syntax on {kind} rule with its `why` is accepted", not any(f"/{name}.cob" in r for r in refused),
+                  [r for r in refused if f"/{name}.cob" in r])
         check("arm: the marked line of a `directive` test's control is not refused", not any("/dir-ctl.cob" in r for r in refused),
               [r for r in refused if "dir-ctl" in r][:3])
         for ok in ("two-editions", "later-rule", "refused-there"):

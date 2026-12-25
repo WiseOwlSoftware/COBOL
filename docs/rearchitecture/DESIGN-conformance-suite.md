@@ -383,6 +383,9 @@ place, or the flag leaves out the edition, a report of the element alone passes 
 of a syntax rule: "Specific rules governing the number, class, category, and type of argument-1 are given for intrinsic functions in the
 definition of that intrinsic function" (§2023:8.4.3.2.3 SR8, §2014:8.4.2.2.2 SR8, §2002:8.4.2.2.2 SR6; §1985:IV.4.3.8.3.3 SR1 names "number,
 class, and category"). An argument rule on the value, content, length or usage of an argument is no such condition and takes no flag.
+**So may a returned-value rule, with its `why`**, where it states the class or category of the value: the syntax rules of the statement that
+takes the value read it, and some rules show nowhere else (§2023:15.18.4 RV3, CONCAT of alphabetic arguments is alphabetic, shows only in a
+refused MOVE to a boolean item).
 
 **Which rows may be `syntax` flags.** FMT rows, and SR rows `identified-as` syntax rules by the heading they sit under:
 1,310 SR rows sit under "Syntax rules" and 65 under other headings (`review-fidelity/sr_headings.py`). For those 65, as
