@@ -1,43 +1,57 @@
       *>--- conformance-case
       *> id: 1985-SR-XVI_3_3_3-L2_2
-      *> rules: [1985-SR-XVI.3.3.3-L2.2]
+      *> rules: [1985-SR-XVI.3.3.3-p2, 1985-SR-XVI.3.3.3-L2.2]
+      *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-XVI_3_3_3-L2_2-control
       *>---
-      *> §1985:XVI.3.3.3 SRL2.2 (RESTRICTIONS ON PROGRAM FLOW). A
-      *> refusal: the rule forbids line 23 of the program below, and
-      *> WiseOwl refuses it at 85 with COBOL6877 there; a compiler that
-      *> accepts it fails. Placed from written and run by the 1985 draft
-      *> triage (witnesses-85k): a draft that still mismatched in
-      *> rerun-85g, corrected from the rule's text and run to MATCH by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §1985:XVI.3.3.3: "If a MERGE statement appears in an
+      *> independent segment, then any output procedure referenced by
+      *> that MERGE statement must be contained"
+      *> The MERGE statement is in the independent segment 60; its
+      *> output procedure lies in OA of segment 60 and OB of segment 70,
+      *> in the control of segment 60.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. SEGMRG.
+       PROGRAM-ID. SEGMG4.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT IN1 ASSIGN TO "IN1".
-           SELECT IN2 ASSIGN TO "IN2".
-           SELECT SW ASSIGN TO "SW".
+           SELECT F1 ASSIGN TO "SEGMG41.DAT".
+           SELECT F2 ASSIGN TO "SEGMG42.DAT".
+           SELECT M ASSIGN TO "SEGMG4W.DAT".
        DATA DIVISION.
        FILE SECTION.
-       FD  IN1.
-       01  IN1-REC PIC X(10).
-       FD  IN2.
-       01  IN2-REC PIC X(10).
-       SD  SW.
-       01  SW-REC.
-           05  SW-KEY PIC X(10).
+       FD  F1.
+       01  R1 PIC X(2).
+       FD  F2.
+       01  R2 PIC X(2).
+       SD  M.
+       01  MR.
+           05  K PIC 9.
+           05  T PIC X.
        PROCEDURE DIVISION.
-       MAIN-SEC SECTION 50.
+       MAIN-SEC SECTION.
        M-1.
-           MERGE SW ON ASCENDING KEY SW-KEY
-               USING IN1 IN2
-               OUTPUT PROCEDURE IS OUT-SEC.
+           OPEN OUTPUT F1 F2.
+           MOVE "1A" TO R1.
+           WRITE R1.
+           MOVE "3C" TO R1.
+           WRITE R1.
+           MOVE "2B" TO R2.
+           WRITE R2.
+           CLOSE F1 F2.
+           GO TO MERGE-1.
+       MERGE-SEC SECTION 60.
+       MERGE-1.
+           MERGE M ON ASCENDING KEY K USING F1 F2
+<<             OUTPUT PROCEDURE IS OA THRU OB.
            STOP RUN.
-       OUT-SEC SECTION 60.
-       O-1.
-           RETURN SW AT END GO TO O-9.
-           GO TO O-1.
-       O-9.
-           EXIT.
+       OA SECTION 60.
+       OA-1.
+           RETURN M AT END GO TO OB-1.
+           DISPLAY T.
+           GO TO OA-1.
+       OB SECTION 70.
+       OB-1.
+           DISPLAY "END".

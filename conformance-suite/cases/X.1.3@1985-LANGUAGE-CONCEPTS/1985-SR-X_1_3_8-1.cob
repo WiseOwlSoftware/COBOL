@@ -1,63 +1,54 @@
       *>--- conformance-case
       *> id: 1985-SR-X_1_3_8-1
-      *> rules: [1985-SR-X.1.3.8-1]
+      *> rules: [1985-SR-X.1.3.8-1, 1985-SR-X.1.3.8-p2]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-X_1_3_8-1-control
       *>---
-      *> §1985:X.1.3.8 SR1 (LANGUAGE CONCEPTS). A refusal: the rule
-      *> forbids line 44 of the program below, and WiseOwl refuses it at
-      *> 85 with COBOL6170 there; a compiler that accepts it fails.
-      *> Placed from written and run by the PB5453 reader of
-      *> lineage-reads-1985/s-15.json by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
-      * s-15 refusal family r: inner names the container cd-name CDIN
+      *> §1985:X.1.3.8 p2: "may be referenced only by statements and
+      *> entries in that program in which the user-defined word is
+      *> declared"
+      *> The contained program names the cd-name CDOUT of the program
+      *> that contains it; the paragraph is never executed.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. S15R.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SPECIAL-NAMES.
-           UPSI-7 ON STATUS IS U7-ON.
+       PROGRAM-ID. S15CNO.
        DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01  LD          PIC X(5) VALUE "LOCAL".
-       01  GD GLOBAL   PIC X(5) VALUE "GLOBL".
        COMMUNICATION SECTION.
-       CD  CDIN FOR INPUT
-           SYMBOLIC QUEUE IS IN-QUEUE
-           SYMBOLIC SOURCE IS IN-SOURCE
-           TEXT LENGTH IS IN-LEN
-           END KEY IS IN-END
-           STATUS KEY IS IN-STATUS
-           MESSAGE COUNT IS IN-COUNT.
-       01  CDIN-REC.
-           05  CDIN-K  PIC X.
-               88  CDIN-C VALUE "Y".
-           05  FILLER  PIC X(86).
+       CD  CDOUT FOR OUTPUT
+           DESTINATION COUNT IS DC
+           TEXT LENGTH IS TL
+           STATUS KEY IS SK
+           ERROR KEY IS EK
+           SYMBOLIC DESTINATION IS SD1.
+       01  CDREC.
+           05  CFLAG PIC X.
+               88  CFLAG-ON VALUE "Y".
+           05  FILLER PIC X(22).
        PROCEDURE DIVISION.
-       MAIN-SEC SECTION.
        MAIN-P.
-           MOVE "N" TO CDIN-K.
-           IF CDIN-C DISPLAY "OUT-CDIN-C" END-IF.
-           MOVE "Q" TO IN-QUEUE.
-           DISPLAY "OUT-CTL" GD.
-           CALL "S15RIN".
+           MOVE "Y" TO CFLAG.
+           CALL "S15CNI".
            STOP RUN.
-       OUT-SEC SECTION.
-       OUT-ONLY-P.
-           DISPLAY "OUT-ONLY-P".
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. S15RIN.
+       PROGRAM-ID. S15CNI.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  W           PIC X(87) VALUE SPACES.
+       01  W PIC X(5) VALUE "INNER".
+           88  W-ON VALUE "INNER".
+       COMMUNICATION SECTION.
+       CD  CDOWN FOR OUTPUT
+           DESTINATION COUNT IS DC2
+           TEXT LENGTH IS TL2
+           STATUS KEY IS SK2
+           ERROR KEY IS EK2
+           SYMBOLIC DESTINATION IS SD2.
        PROCEDURE DIVISION.
-       IN-SEC SECTION.
        IN-P.
-           ACCEPT CDIN MESSAGE COUNT.
-           DISPLAY "IN-W=" W (1:5).
+           MOVE "INNER" TO W.
+           DISPLAY W.
            EXIT PROGRAM.
-       IN2-SEC SECTION.
-       IN-ONLY-P.
-           DISPLAY "IN-ONLY-P".
-       END PROGRAM S15RIN.
-       END PROGRAM S15R.
+       NEVER-P.
+<<         SEND CDOUT FROM W WITH EMI.
+       END PROGRAM S15CNI.
+       END PROGRAM S15CNO.

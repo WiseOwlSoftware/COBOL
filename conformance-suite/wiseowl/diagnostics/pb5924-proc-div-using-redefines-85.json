@@ -1,1 +1,1 @@
-{"refuse-at": ["85"], "expect": "PROCEDURE DIVISION: formal parameter 'LK-B' shall not contain a REDEFINES clause"}
+{"refuse-at": ["85"], "expect": "COBOL2648"}

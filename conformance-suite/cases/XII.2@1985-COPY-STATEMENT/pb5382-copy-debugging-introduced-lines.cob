@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5382-copy-debugging-introduced-lines
-      *> rules: [1985-GR-XII.2.4-9]
+      *> rules: [1985-GR-XII.2.4-9, 1985-GR-XII.2.4-11]
       *> files: [PB5382LB.cpy]
       *> accept: [85]
       *> source-format: fixed

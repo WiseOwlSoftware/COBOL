@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-GR-X_5_2_4-13
-      *> rules: [1985-GR-X.5.2.4-13]
+      *> rules: [1985-GR-X.5.2.4-13, 1985-GR-X.5.2.4-12]
       *> accept: [85]
       *> source-format: fixed
       *>---
