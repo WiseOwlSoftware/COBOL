@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: c13d-code-not-on-every-report-control
       *> rules: [SR-13.18.12.3-3, 2014-SR-13.18.12.2-3,
-      *>     2002-SR-13.16.12.2-3]
-      *> accept: {from: 2002}
+      *>     2002-SR-13.16.12.2-3, 1985-SR-XIII.3.6.3-2]
+      *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---

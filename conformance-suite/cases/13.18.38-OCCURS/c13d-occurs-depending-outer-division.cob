@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: c13d-occurs-depending-outer-division
       *> rules: [SR-13.18.38.3-18, 2014-SR-13.18.38.2-18,
-      *>     2002-SR-13.16.36.2-17]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>     2002-SR-13.16.36.2-17, 1985-SR-VI.5.8.3-9]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: c13d-occurs-depending-outer-division-control
       *> source-format: fixed
       *>---

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: c13d-rgd-report-item-referenced
-      *> rules: [SR-13.15.3-7, 2014-SR-13.15.2-7, 2002-SR-13.13.2-7]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> rules: [SR-13.15.3-7, 2014-SR-13.15.2-7, 2002-SR-13.13.2-7,
+      *>     1985-SR-XIII.3.9.3-10]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: c13d-rgd-report-item-referenced-control
       *> requires: [A.4.11]
       *> source-format: fixed

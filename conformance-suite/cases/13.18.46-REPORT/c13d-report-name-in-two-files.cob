@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: c13d-report-name-in-two-files
       *> rules: [SR-13.18.46.3-2, 2014-SR-13.18.46.2-2,
-      *>     2002-SR-13.16.44.2-2]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>     2002-SR-13.16.44.2-2, 1985-SR-XIII.3.3.3-2]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: c13d-report-name-in-two-files-control
       *> requires: [A.4.11]
       *> source-format: fixed

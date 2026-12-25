@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: c13d-rgd-line-in-line-control
-      *> rules: [SR-13.15.3-8, 2014-SR-13.15.2-8, 2002-SR-13.13.2-8]
-      *> accept: {from: 2002}
+      *> rules: [SR-13.15.3-8, 2014-SR-13.15.2-8, 2002-SR-13.13.2-8,
+      *>     1985-SR-XIII.3.9.3-9]
+      *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: c13d-rgd-level-1-without-type
-      *> rules: [SR-13.15.3-5, 2014-SR-13.15.2-5, 2002-SR-13.13.2-5]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> rules: [SR-13.15.3-5, 2014-SR-13.15.2-5, 2002-SR-13.13.2-5,
+      *>     1985-FMT-XIII.3.9.2]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: c13d-rgd-level-1-without-type-control
       *> requires: [A.4.11]
       *> source-format: fixed

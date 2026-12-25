@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: c13d-rgd-next-group-below-level-1-control
-      *> rules: [SR-13.15.3-6, 2014-SR-13.15.2-6, 2002-SR-13.13.2-6]
-      *> accept: {from: 2002}
+      *> rules: [SR-13.15.3-6, 2014-SR-13.15.2-6, 2002-SR-13.13.2-6,
+      *>     1985-FMT-XIII.3.9.2]
+      *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---

@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: c13d-next-group-next-page-footing
       *> rules: [SR-13.18.37.3-5, 2014-SR-13.18.37.2-5,
-      *>     2002-SR-13.16.35.2-5]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>     2002-SR-13.16.35.2-5, 1985-SR-XIII.3.16.3-4]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: c13d-next-group-next-page-footing-control
       *> requires: [A.4.11]
       *> source-format: fixed

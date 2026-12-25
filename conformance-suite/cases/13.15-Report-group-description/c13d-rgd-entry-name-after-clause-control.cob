@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: c13d-rgd-entry-name-after-clause-control
-      *> rules: [SR-13.15.3-2, 2014-SR-13.15.2-2, 2002-SR-13.13.2-2]
-      *> accept: {from: 2002}
+      *> rules: [SR-13.15.3-2, 2014-SR-13.15.2-2, 2002-SR-13.13.2-2,
+      *>     1985-SR-XIII.3.9.3-2]
+      *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---
