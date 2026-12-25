@@ -19,8 +19,8 @@
        PROCEDURE DIVISION.
        P1.
            IF X = "A"
-           DISPLAY "A"
       D    DISPLAY "DEBUGGING LINE"
+           CONTINUE
            END-IF.
            DISPLAY "END".
            STOP RUN.
