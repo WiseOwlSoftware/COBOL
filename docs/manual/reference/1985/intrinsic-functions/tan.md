@@ -96,11 +96,12 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-5 conformance-suite test(s) name a rule of this entry in their header:
+6 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/15.89-TAN/tan-alphanumeric-argument`
 - `conformance-suite/cases/15.89.3-Argument-rule/l1_tan_format`
 - `conformance-suite/cases/A.2.10@1985-COS-FUNCTION/w85_pb1041_trig_log_arc_exact_argument`
 - `conformance-suite/cases/A.2.43@1985-TAN-FUNCTION/1989-RV-A_2_43_1-p1`
 - `conformance-suite/cases/A.2.43@1985-TAN-FUNCTION/w85_l1_tan_format`
+- `conformance-suite/cases/A.2.5@1985-ACOS-FUNCTION/trig_log_arc_and_annuity_to_five_decimals`
 <!-- /generated:proven-by -->
