@@ -25,7 +25,7 @@
        METHOD-ID. M1.
        DATA DIVISION.
        LINKAGE SECTION.
-       01  P-IN PIC X.
+       01  P-IN PIC X(5).
        01  P-OUT PIC X.
        PROCEDURE DIVISION USING P-IN RETURNING P-OUT.
            MOVE "Z" TO P-OUT.
@@ -46,7 +46,7 @@
        FILE SECTION.
        FD  F REPORT IS R1.
        WORKING-STORAGE SECTION.
-       01  WX PIC X VALUE "A".
+       01  WX PIC X(5) VALUE "ABCDE".
        01  W PIC X.
        01  OBJ USAGE OBJECT REFERENCE C13RRIMC.
        REPORT SECTION.

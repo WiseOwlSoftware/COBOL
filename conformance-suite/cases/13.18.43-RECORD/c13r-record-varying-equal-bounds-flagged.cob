@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: c13r-record-varying-equal-bounds-flagged
       *> rules: [2002-SR-13.16.41.2-4, 2014-SR-13.18.43.2-4,
-      *>     SR-13.18.43.3-5]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>     SR-13.18.43.3-5, 1985-SR-VII.3.8.3-3]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: c13r-record-clause-legal
       *> source-format: fixed
       *>---

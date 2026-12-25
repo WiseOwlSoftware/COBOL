@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: c13r-synchronized-elementary-legal
-      *> rules: [2002-SR-13.16.53.2-1, 2014-SR-13.18.55.2-1]
-      *> accept: [2002, 2014]
+      *> rules: [2002-SR-13.16.53.2-1, 2014-SR-13.18.55.2-1,
+      *>     1985-SR-VI.5.13.3-1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> The nearest legal form of the SYNCHRONIZED clause syntax rule

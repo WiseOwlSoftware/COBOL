@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: c13r-record-varying-negative-minimum-flagged
       *> rules: [2002-SR-13.16.41.2-6, 2014-SR-13.18.43.2-6,
-      *>     SR-13.18.43.3-7]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>     SR-13.18.43.3-7, 1985-FMT-VII.3.8.2]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: c13r-record-clause-legal
       *> source-format: fixed
       *>---

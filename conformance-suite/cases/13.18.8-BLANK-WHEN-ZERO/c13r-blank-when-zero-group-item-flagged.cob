@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: c13r-blank-when-zero-group-item-flagged
-      *> rules: [2014-SR-13.18.8.2-1, SR-13.18.8.3-1]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> rules: [2014-SR-13.18.8.2-1, SR-13.18.8.3-1,
+      *>     1985-SR-VI.5.4.3-1]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: c13r-blank-when-zero-clause-legal
       *> source-format: fixed
       *>---

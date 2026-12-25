@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: c13r-page-last-detail-before-first-detail-flagged
       *> rules: [2002-SR-13.16.37.2-6, 2014-SR-13.18.39.2-6,
-      *>     SR-13.18.39.3-6]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>     SR-13.18.39.3-6, 1985-SR-XIII.3.8.3-5]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: c13r-page-clause-legal
       *> requires: [A.4.11]
       *> source-format: fixed

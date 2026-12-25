@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: c13r-type-report-no-page-legal
       *> rules: [2002-SR-13.16.55.2-12, 2014-SR-13.18.57.2-12,
-      *>     SR-13.18.57.3-12]
-      *> accept: {from: 2002}
+      *>     SR-13.18.57.3-12, 1985-SR-XIII.3.20.3-3]
+      *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---
@@ -28,8 +28,7 @@
            03 COLUMN 1 PIC X VALUE "H".
        01  TYPE DE LINE PLUS 1.
            03 COLUMN 1 PIC X VALUE "D".
-       01  TYPE RF LINE PLUS 1.
-           03 COLUMN 1 PIC X VALUE "F".
+       01  TYPE RF.
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "OK"

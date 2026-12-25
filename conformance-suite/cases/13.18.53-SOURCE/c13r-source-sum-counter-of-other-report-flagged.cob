@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: c13r-source-sum-counter-of-other-report-flagged
       *> rules: [2002-SR-13.16.51.2-4, 2014-SR-13.18.53.2-4,
-      *>     SR-13.18.53.3-4]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>     SR-13.18.53.3-4, 1985-SR-XIII.3.18.3-1]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: c13r-source-clause-legal
       *> requires: [A.4.11]
       *> source-format: fixed

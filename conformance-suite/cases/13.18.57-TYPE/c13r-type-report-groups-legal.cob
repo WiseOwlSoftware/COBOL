@@ -2,8 +2,9 @@
       *> id: c13r-type-report-groups-legal
       *> rules: [2002-SR-13.16.55.2-13, 2014-SR-13.18.57.2-13,
       *>     SR-13.18.57.3-13, 2002-SR-13.16.55.2-14,
-      *>     2014-SR-13.18.57.2-14, SR-13.18.57.3-14]
-      *> accept: {from: 2002}
+      *>     2014-SR-13.18.57.2-14, SR-13.18.57.3-14,
+      *>     1985-SR-XIII.3.20.3-2, 1985-SR-XIII.3.20.3-4]
+      *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---
@@ -25,13 +26,15 @@
        01  CZ PIC X VALUE "C".
        01  K PIC 9 VALUE 1.
        REPORT SECTION.
-       RD  R1 CONTROLS ARE CX CY
+       RD  R1 CONTROLS ARE FINAL CX CY
            PAGE LIMIT 30 LINES HEADING 1 FIRST DETAIL 5
            LAST DETAIL 20 FOOTING 25.
        01  TYPE RH LINE PLUS 1.
            03 COLUMN 1 PIC X VALUE "R".
        01  TYPE PH LINE PLUS 1.
            03 COLUMN 1 PIC X VALUE "P".
+       01  TYPE CH FINAL LINE PLUS 1.
+           03 COLUMN 1 PIC X VALUE "K".
        01  TYPE CH CX LINE PLUS 1.
            03 COLUMN 1 PIC X VALUE "H".
        01  TYPE CH CY LINE PLUS 1.
@@ -44,6 +47,8 @@
            03 COLUMN 1 PIC X VALUE "F".
        01  TYPE CF CX LINE PLUS 1.
            03 COLUMN 1 PIC X VALUE "G".
+       01  TYPE CF FINAL LINE PLUS 1.
+           03 COLUMN 1 PIC X VALUE "L".
        01  TYPE PF LINE 27.
            03 COLUMN 1 PIC X VALUE "Q".
        01  TYPE RF LINE PLUS 1.

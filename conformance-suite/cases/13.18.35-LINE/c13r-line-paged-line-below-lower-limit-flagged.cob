@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: c13r-line-paged-line-below-lower-limit-flagged
       *> rules: [2002-SR-13.16.33.2-6, 2014-SR-13.18.35.2-6,
-      *>     SR-13.18.35.3-6]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>     SR-13.18.35.3-6, 1985-SR-XIII.3.8.3-8]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: c13r-line-clause-paged-legal
       *> requires: [A.4.11]
       *> source-format: fixed

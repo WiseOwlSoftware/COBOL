@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: c13r-record-above-maximum-flagged
       *> rules: [2002-SR-13.16.41.2-3, 2014-SR-13.18.43.2-3,
-      *>     SR-13.18.43.3-4]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>     SR-13.18.43.3-4, 1985-SR-VII.3.8.3-2]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: c13r-record-clause-legal
       *> source-format: fixed
       *>---

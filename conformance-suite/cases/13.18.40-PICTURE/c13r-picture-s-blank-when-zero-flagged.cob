@@ -30,6 +30,10 @@
        01  F6 PIC ZZ999.
        01  F7 PIC +$$$9.
        01  F8 PIC $$.99.
+       01  P2 PIC 99.9.
+       01  V2 PIC 9V99.
+       01  Z3 PIC ZZ9.
+       01  S2 PIC +999.
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "OK"

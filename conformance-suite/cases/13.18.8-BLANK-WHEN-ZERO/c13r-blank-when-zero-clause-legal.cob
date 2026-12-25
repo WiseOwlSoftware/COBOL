@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: c13r-blank-when-zero-clause-legal
       *> rules: [2014-SR-13.18.8.2-1, SR-13.18.8.3-1,
-      *>     2002-SR-13.16.8.2-2, 2014-SR-13.18.8.2-2, SR-13.18.8.3-2]
-      *> accept: {from: 2002}
+      *>     2002-SR-13.16.8.2-2, 2014-SR-13.18.8.2-2, SR-13.18.8.3-2,
+      *>     1985-SR-VI.5.4.3-1, 1985-SR-VI.5.4.3-2]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The nearest legal forms of the BLANK WHEN ZERO clause syntax

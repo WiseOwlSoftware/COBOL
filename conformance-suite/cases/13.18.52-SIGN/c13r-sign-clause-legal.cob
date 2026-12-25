@@ -4,8 +4,10 @@
       *>     SR-13.18.52.3-1, 2002-SR-13.16.50.2-2,
       *>     2014-SR-13.18.52.2-2, SR-13.18.52.3-2,
       *>     2002-SR-13.16.50.2-3, 2014-SR-13.18.52.2-3,
-      *>     SR-13.18.52.3-3]
-      *> accept: {from: 2002}
+      *>     SR-13.18.52.3-3, 1985-SR-VI.5.12.3-1,
+      *>     1985-SR-XIII.3.17.3-1, 1985-SR-VI.5.12.3-2,
+      *>     1985-SR-VI.5.12.3-3]
+      *> accept: {from: 85}
       *> requires: [A.3-27, A.4.11]
       *> source-format: fixed
       *>---
@@ -35,6 +37,8 @@
        01  B PIC S9(3) USAGE DISPLAY SIGN LEADING.
        01  G USAGE DISPLAY.
            05 G1 PIC S9(3) SIGN TRAILING.
+       01  K SIGN IS LEADING.
+           05 K1 PIC S9(3).
        REPORT SECTION.
        RD  R1.
        01  D1 TYPE DE LINE PLUS 1.

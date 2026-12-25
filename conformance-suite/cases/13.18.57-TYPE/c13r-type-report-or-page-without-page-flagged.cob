@@ -30,8 +30,7 @@
            03 COLUMN 1 PIC X VALUE "H".
        01  TYPE DE LINE PLUS 1.
            03 COLUMN 1 PIC X VALUE "D".
-       01  TYPE RF LINE PLUS 1.
-           03 COLUMN 1 PIC X VALUE "F".
+       01  TYPE RF.
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "OK"

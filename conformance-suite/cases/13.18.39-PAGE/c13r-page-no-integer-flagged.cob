@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: c13r-page-no-integer-flagged
       *> rules: [2002-SR-13.16.37.2-2, 2014-SR-13.18.39.2-2,
-      *>     SR-13.18.39.3-2]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>     SR-13.18.39.3-2, 1985-FMT-XIII.3.8.2]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: c13r-page-clause-legal
       *> requires: [A.4.11]
       *> source-format: fixed

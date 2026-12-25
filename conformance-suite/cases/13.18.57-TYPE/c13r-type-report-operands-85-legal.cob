@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: c13r-type-report-operands-85-legal
       *> rules: [2002-SR-13.16.55.2-10, 2014-SR-13.18.57.2-10,
-      *>     SR-13.18.57.3-10]
-      *> accept: {from: 2002}
+      *>     SR-13.18.57.3-10, 1985-SR-XIII.3.20.3-4]
+      *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---

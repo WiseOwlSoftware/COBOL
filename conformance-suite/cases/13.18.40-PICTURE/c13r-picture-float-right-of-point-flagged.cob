@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: c13r-picture-float-right-of-point-flagged
       *> rules: [2002-SR-13.16.38.2-26, 2014-SR-13.18.40.2-27,
-      *>     SR-13.18.40.3-29]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>     SR-13.18.40.3-29, 1985-GR-VI.5.9.5-7]
+      *> flag: {kind: syntax, at: {from: 85}, why: "The picture character-string shows the violation"}
       *> control: c13r-picture-strings-legal
       *> source-format: fixed
       *>---
@@ -29,6 +29,10 @@
        01  F6 PIC ZZ999.
        01  F7 PIC +$$$9.
 <<     01  F8 PIC .$$.
+       01  P2 PIC 99.9.
+       01  V2 PIC 9V99.
+       01  Z3 PIC ZZ9.
+       01  S2 PIC +999.
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "OK"

@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: c13r-type-report-operand-final-not-a-control-flagged
       *> rules: [2002-SR-13.16.55.2-10, 2014-SR-13.18.57.2-10,
-      *>     SR-13.18.57.3-10]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>     SR-13.18.57.3-10, 1985-SR-XIII.3.20.3-4]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: c13r-type-report-operands-85-legal
       *> requires: [A.4.11]
       *> source-format: fixed

@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: c13r-type-report-page-footing-without-page-flagged
       *> rules: [2002-SR-13.16.55.2-12, 2014-SR-13.18.57.2-12,
-      *>     SR-13.18.57.3-12]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>     SR-13.18.57.3-12, 1985-SR-XIII.3.20.3-3]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: c13r-type-report-no-page-legal
       *> requires: [A.4.11]
       *> source-format: fixed
@@ -30,8 +30,7 @@
            03 COLUMN 1 PIC X VALUE "H".
        01  TYPE DE LINE PLUS 1.
            03 COLUMN 1 PIC X VALUE "D".
-<<     01  TYPE PF LINE PLUS 1.
-           03 COLUMN 1 PIC X VALUE "F".
+<<     01  TYPE PF.
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "OK"

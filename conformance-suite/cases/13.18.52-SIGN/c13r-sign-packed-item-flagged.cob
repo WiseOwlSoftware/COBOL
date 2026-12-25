@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: c13r-sign-packed-item-flagged
       *> rules: [2002-SR-13.16.50.2-2, 2014-SR-13.18.52.2-2,
-      *>     SR-13.18.52.3-2]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>     SR-13.18.52.3-2, 1985-SR-VI.5.12.3-2]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: c13r-sign-clause-legal
       *> requires: [A.3-23, A.3-27, A.4.11]
       *> source-format: fixed
@@ -33,6 +33,8 @@
 <<     01  B PIC S9(3) USAGE PACKED-DECIMAL SIGN LEADING.
        01  G USAGE DISPLAY.
            05 G1 PIC S9(3) SIGN TRAILING.
+       01  K SIGN IS LEADING.
+           05 K1 PIC S9(3).
        REPORT SECTION.
        RD  R1.
        01  D1 TYPE DE LINE PLUS 1.

@@ -16,8 +16,10 @@
       *>     SR-13.18.40.3-26, 2002-SR-13.16.38.2-24,
       *>     2014-SR-13.18.40.2-25, SR-13.18.40.3-27,
       *>     2002-SR-13.16.38.2-26, 2014-SR-13.18.40.2-27,
-      *>     SR-13.18.40.3-29]
-      *> accept: {from: 2002}
+      *>     SR-13.18.40.3-29, 1985-GR-VI.5.9.4-8, 1985-GR-VI.5.9.5-7,
+      *>     1985-SR-VI.5.9.3-1, 1985-SR-VI.5.9.3-7, 1985-GR-VI.5.9.5-6,
+      *>     1985-GR-VI.5.9.5-9]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The nearest legal forms of the PICTURE syntax rules whose
@@ -42,6 +44,10 @@
        01  F6 PIC ZZ999.
        01  F7 PIC +$$$9.
        01  F8 PIC $$.99.
+       01  P2 PIC 99.9.
+       01  V2 PIC 9V99.
+       01  Z3 PIC ZZ9.
+       01  S2 PIC +999.
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "OK"

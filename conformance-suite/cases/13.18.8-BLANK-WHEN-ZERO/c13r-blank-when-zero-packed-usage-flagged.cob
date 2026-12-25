@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: c13r-blank-when-zero-packed-usage-flagged
       *> rules: [2002-SR-13.16.8.2-2, 2014-SR-13.18.8.2-2,
-      *>     SR-13.18.8.3-2]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>     SR-13.18.8.3-2, 1985-SR-VI.5.4.3-2]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: c13r-blank-when-zero-clause-legal
       *> requires: [A.3-23]
       *> source-format: fixed

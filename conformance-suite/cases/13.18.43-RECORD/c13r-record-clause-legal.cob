@@ -8,8 +8,10 @@
       *>     2014-SR-13.18.43.2-7, SR-13.18.43.3-8,
       *>     2002-SR-13.16.41.2-8, 2014-SR-13.18.43.2-8,
       *>     SR-13.18.43.3-9, 2002-SR-13.16.41.2-5,
-      *>     2014-SR-13.18.43.2-5, SR-13.18.43.3-6]
-      *> accept: {from: 2002}
+      *>     2014-SR-13.18.43.2-5, SR-13.18.43.3-6, 1985-SR-VII.3.8.3-2,
+      *>     1985-SR-VII.3.8.3-3, 1985-FMT-VII.3.8.2,
+      *>     1985-SR-VII.3.8.3-4]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The nearest legal forms of the RECORD clause syntax rules whose
