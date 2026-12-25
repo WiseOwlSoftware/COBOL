@@ -186,10 +186,14 @@ TOTAL= 47
 ## Proven by
 
 <!-- generated:proven-by -->
-11 conformance-suite test(s) name a rule of this entry in their header:
+15 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.2-ADD/pb6096-add-corr-two-receivers`
 - `conformance-suite/cases/14.9.2-ADD/pb6113-add-no-receiver`
+- `conformance-suite/cases/14.9.2-ADD/pb8105-add-operand-literal`
+- `conformance-suite/cases/14.9.2-ADD/pb8105-add-operand-literal-ok`
+- `conformance-suite/cases/14.9.2@2014-ADD-statement/2014-SR-14_9_2_2-3`
+- `conformance-suite/cases/14.9.2@2014-ADD-statement/2014-SR-14_9_2_2-3-ok`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/1985-FMT-VI_6_6_2`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/1985-GR-VI_6_6_4-5`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/1985-SR-VI_6_6_3-3`
