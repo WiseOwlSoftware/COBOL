@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: set-program-pointer-other-signature-control
       *> rules: [SR-14.9.39.3-22, 2014-SR-14.9.35.2-22,
-      *>    2002-SR-14.8.35.2-21]
+      *>    2002-SR-14.8.35.2-21, GR-13.18.60.4-25,
+      *>    2014-GR-13.18.60.3-24, 2002-GR-13.16.58.3-17]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

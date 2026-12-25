@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite14_select_when_all_records
       *> rules: [SR-13.18.51.3-2, 2014-SR-13.18.51.2-2,
-      *>    2002-SR-13.16.49.2-2]
+      *>    2002-SR-13.16.49.2-2, DOC-A.4.8-2, 2014-DOC-A.4.7-2]
       *> accept: {from: 2002}
       *> requires: [A.4.8]
       *> source-format: fixed

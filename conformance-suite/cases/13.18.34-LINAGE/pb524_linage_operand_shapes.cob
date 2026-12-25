@@ -2,7 +2,7 @@
       *> id: pb524_linage_operand_shapes
       *> rules: [SR-13.18.34.3-2, SR-13.18.34.3-3, 1985-SR-VII.3.7.3-3,
       *>    2014-SR-13.18.34.2-3, 2014-FMT-13.18.34.1,
-      *>    2002-FMT-13.16.32.1]
+      *>    2002-FMT-13.16.32.1, 1985-GR-VII.3.7.4-3]
       *> accept: [85, 2002, 2014]
       *> requires: [A.4.11]
       *> source-format: fixed

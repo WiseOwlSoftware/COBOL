@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite23_format_every_class_and_the_record_area
       *> rules: [GR-13.18.24.4-8, 2002-GR-13.16.22.3-8,
-      *>    2014-GR-13.18.24.3-8]
+      *>    2014-GR-13.18.24.3-8, DOC-A.4.8-1, 2014-DOC-A.4.7-1]
       *> accept: {from: 2002}
       *> requires: [A.3-15, A.3-16, A.3-22, A.3-23, A.4.8]
       *> source-format: fixed
