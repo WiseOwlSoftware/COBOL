@@ -24,6 +24,7 @@
   {"test": "SR-14_9_40_3-7", "test-digest": "35d63ab75404f84c", "shows": ["keys", "procedures", "through"], "how": "read", "reader": "opus"},
   {"test": "l1c29-sort-collating-for-alnum-national-control", "test-digest": "20a07fc3fa813eec", "shows": ["using-giving", "on-omitted", "key-omitted"], "how": "read", "reader": "opus"},
   {"test": "pb1139-sort-giving-same-area-control", "test-digest": "749e5f853efe8f37", "shows": ["using-giving", "on-omitted", "giving-several"], "how": "read", "reader": "opus"},
+  {"test": "pb1175_table_sort_shared_storage", "test-digest": "ffc93c7142380dff", "shows": ["duplicates", "table", "on-omitted", "table-collating", "table-no-name"], "how": "read", "reader": "opus"},
   {"test": "pb3511_sort_merge_procedure_ends_at_last_paragraph", "test-digest": "e27cd386a22940b6", "shows": ["keys", "procedures"], "how": "read", "reader": "opus"},
   {"test": "pb846_sort_table_occurs_keys", "test-digest": "e4466161483c0a2b", "shows": ["keys", "table"], "how": "read", "reader": "opus"},
   {"test": "pb994_sort_merge_keyed_using_giving", "test-digest": "5d347731379b441e", "shows": ["using-giving", "on-omitted"], "how": "read", "reader": "opus"},

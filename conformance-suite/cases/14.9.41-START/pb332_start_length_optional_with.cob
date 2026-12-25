@@ -1,9 +1,8 @@
 *>--- conformance-case
 *> id: pb332_start_length_optional_with
 *> rules: [FMT-14.9.41.2, 2014-FMT-14.9.37.1]
-*> accept: [2002, 2014]
+*> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> !! WITH IS AN OPTIONAL WORD OF THE START LENGTH PHRASE (kb/Work PB332).
       *> ISO 14.9.41.2 prints `[ WITH LENGTH arithmetic-expression-1 ]` with LENGTH underlined and
@@ -23,17 +22,23 @@
       *>    and "AA01" >= "AAZZ" and "AA02" >= "AAZZ" are false while "BB01" >= "AAZZ" is true, so
       *>    N1 reads BB01. That contrast is what proves LENGTH 2 was actually honoured and not
       *>    silently ignored.
+      *>  . COLLATING SEQUENCE IS STD gives the file the order of STANDARD-1, so none of this waits for the
+      *>    implementor's native sequence.
       *>  . 14.9.41.4 GR4 updates the I-O status; 9.1.13.2 rule 1 gives '00' for a successfully
       *>    executed input-output statement, which covers both the START and the READ.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB332SWL.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET STD IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT IXF ASSIGN TO "pb332swl.dat"
                ORGANIZATION IS INDEXED
                ACCESS MODE IS DYNAMIC
                RECORD KEY IS IX-KEY
+               COLLATING SEQUENCE IS STD
                FILE STATUS IS ST1.
        DATA DIVISION.
        FILE SECTION.

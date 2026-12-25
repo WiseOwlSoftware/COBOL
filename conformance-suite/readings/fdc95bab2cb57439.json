@@ -9,8 +9,10 @@
   {"test": "pb228_subtract_standard_decimal_order", "test-digest": "bdbef4d8a4b5fd64", "shows": ["not-native"], "how": "read", "reader": "opus"},
   {"test": "sr_14_9_44_3_1_corresponding_composite_per_pair", "test-digest": "f9aecbbc4165b66e", "shows": ["pairs"], "how": "read", "reader": "opus"},
   {"test": "subtract-composite-of-all-operands", "test-digest": "ca2671a02ed2a1bd", "shows": ["all"], "how": "read", "reader": "opus"},
+  {"test": "subtract-corresponding-composite-of-a-pair", "test-digest": "072fe6689eeace79", "shows": ["all"], "how": "read", "reader": "opus"},
   {"test": "subtract-giving-composite-before-giving", "test-digest": "480d444b7d081f55", "shows": ["all"], "how": "read", "reader": "opus"},
   {"test": "subtract_composite_of_31_digits", "test-digest": "a83fddf20908f13c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "subtract_composite_of_format_1", "test-digest": "10478ab352b1bdba", "shows": ["all"], "how": "read", "reader": "opus"},
   {"test": "subtract_composite_of_format_1_control", "test-digest": "737d182ac666ad31", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "subtract_corresponding_pair_of_31_digits", "test-digest": "02926bf48fdc1b64", "shows": [], "how": "read", "reader": "opus"},
   {"test": "subtract_giving_composite_without_receiver", "test-digest": "c11923428cc85ac8", "shows": ["giving"], "how": "read", "reader": "opus"}]}

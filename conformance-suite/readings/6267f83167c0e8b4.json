@@ -7,5 +7,5 @@
   {"id": "corresponding", "text": "format 3: CORRESPONDING and CORR, ROUNDED, ON SIZE ERROR, NOT ON SIZE ERROR, END-SUBTRACT", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VI_6_26_2", "test-digest": "078ac78ae50bf747", "shows": ["simple", "giving", "corresponding"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-FMT-14_8_40_1", "test-digest": "2637a74dd4218ac2", "shows": ["simple", "giving", "corresponding"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-FMT-14_8_40_1", "test-digest": "ce4429e0961a1665", "shows": ["simple", "giving", "corresponding"], "how": "read", "reader": "sonnet"},
   {"test": "subtract_formats_with_both_phrases", "test-digest": "9b959d21e0ef0ad4", "shows": ["simple", "simple-rounded", "giving", "giving-size", "corresponding"], "how": "read", "reader": "sonnet"}]}
