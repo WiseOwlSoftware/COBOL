@@ -74,7 +74,7 @@ public static class ScreenPlacement
     {
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(operand);
-        var walk = new Walk(layout, line, column, operand, size);
+        var walk = new Walk(layout, Bound(line), Bound(column), operand, size);
         for (int index = 0; index < layout.Length;)
             index = walk.PlaceEntry(index, 0, 0);
         foreach (PlacedField field in walk.Fields)
@@ -127,6 +127,12 @@ public static class ScreenPlacement
         }
         return true;
     }
+
+    // A number of a thousand million is beyond every terminal. A larger one is taken as that, so that the sums of a walk stay
+    // within a long whatever the operands hold.
+    private const long Limit = 1_000_000_000;
+
+    private static long Bound(long number) => Math.Clamp(number, -Limit, Limit);
 
     private static bool IsIdentifier(ScreenOperand operand) => operand.Kind != ScreenPositionKind.Absent && operand.Operand >= 0;
 
@@ -259,10 +265,10 @@ public static class ScreenPlacement
 
         private long Value(ScreenOperand clause)
         {
-            if (clause.Operand < 0) return clause.Constant;
+            if (clause.Operand < 0) return Bound(clause.Constant);
             if (!_operands.TryGetValue(clause.Operand, out long value))
             {
-                value = operand(clause.Operand);
+                value = Bound(operand(clause.Operand));
                 _operands.Add(clause.Operand, value);
             }
             return value;
