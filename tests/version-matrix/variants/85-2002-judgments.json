@@ -18492,6 +18492,44 @@
     "reached": false,
     "why": "The only SEARCH is a SEARCH ALL, which ignores the initial setting of the index at both editions (§1985:VI.6.22.4 GR4, §2002:14.8.34.3 GR9)."
    }
+  },
+  "inspect-counter-and-sizes-control": {
+   "F.1-1-all-literal-numeric": {
+    "reached": false,
+    "why": "No figurative constant is written: each ALL is the adjective of a TALLYING or REPLACING phrase of INSPECT, and the literal after it is a nonnumeric literal compared with V, PIC X(4)."
+   },
+   "R:SR-8.3.3.6.3-3": {
+    "reached": false,
+    "why": "No figurative constant ALL literal is written: each ALL is the adjective of a TALLYING or REPLACING phrase of INSPECT over V, PIC X(4)."
+   },
+   "VCR-7.113": {
+    "reached": false,
+    "why": "No replacing operand is a data item: each one is a literal of the size of the literal it replaces, or of one character with CHARACTERS."
+   }
+  },
+  "inspect-numeric-literal-places-control": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "No replaced, replacing or converting operand is a data item: each pair is two literals of one character."
+   }
+  },
+  "inspect-operand-usage-control": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "Every INSPECT whose operands have a size rule pairs operands of equal size: DI is PIC 9 and stands for one character beside \"4\", \"A\", \"B\" and \"5\"; the other pairs are literals of one character."
+   }
+  },
+  "inspect_signed_and_edited_operands": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "Every INSPECT whose operands have a size rule pairs operands of equal size: \"12\" by T, S by T, S to T, \"12\" to T and \"12\" by E, where S, T and E each hold two characters (PIC S9(2) without SEPARATE, PIC Z9); \"1\" by \"5\"."
+   }
+  },
+  "inspect_subscript_in_the_item": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "Every INSPECT whose operands have a size rule pairs operands of equal size: \"A\" by an element PIC X, \"1\" by \"2\", and \"1A\" to an element PIC X(2)."
+   }
   }
  }
 }
