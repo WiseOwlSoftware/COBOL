@@ -328,12 +328,14 @@ public sealed class CobolScreen
             if (ScreenPlacement.FindOverlap(layout, fields, item, kind).Later >= 0) Log.Add(ScreenConditions.FieldOverlap);
         }
 
-        /// <summary>Show the screen and answer the outcome. A CRT status 9xxx sets EC-SCREEN-IMP to exist (row I7). The cursor
-        /// locator is answered only when <paramref name="cursor"/> and neither number is above 999 (row U6).</summary>
+        /// <summary>Show the screen, hand it to the dump of the virtual screen (section 5.2), and answer the outcome. A CRT status
+        /// 9xxx sets EC-SCREEN-IMP to exist (row I7). The cursor locator is answered only when <paramref name="cursor"/> and
+        /// neither number is above 999 (row U6).</summary>
         public ScreenOutcome End(string crtStatus, bool cursor)
         {
             if (crtStatus[0] == '9') Log.Add(ScreenConditions.Implementor);
             if (inScreenMode) terminal.Present(screen);
+            ScreenDump.AfterStatement(screen);
             cursor = cursor && screen.CursorLine <= 999 && screen.CursorColumn <= 999;
             return new ScreenOutcome(crtStatus, Log.All, Log.First, cursor ? screen.CursorLine : 0, cursor ? screen.CursorColumn : 0);
         }
