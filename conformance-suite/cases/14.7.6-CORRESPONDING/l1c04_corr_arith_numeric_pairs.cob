@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c04_corr_arith_numeric_pairs
-      *> rules: [GR-14.7.6-3, 1985-GR-VI.6.4.3-2, 2014-GR-14.7.5-3]
+      *> rules: [GR-14.7.6-3, 1985-GR-VI.6.4.3-2, 2014-GR-14.7.5-3,
+      *>    2002-GR-14.6.5-3]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

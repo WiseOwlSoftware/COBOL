@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: exit_method_and_function_raising_a_name_not_in_the_header
       *> rules: [2014-GR-14.6.12.1.5-T14.81, 2002-GR-14.5.12.1.5-T14.70,
-      *>    2002-GR-14.8.13.3-3, 2014-GR-14.9.13.3-3]
+      *>    2002-GR-14.8.13.3-3, 2014-GR-14.9.13.3-3,
+      *>    2002-FMT-14.8.13.1, 2014-FMT-14.9.13.1]
       *> accept: [2002, 2014]
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
