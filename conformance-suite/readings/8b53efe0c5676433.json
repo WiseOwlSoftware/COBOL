@@ -5,8 +5,10 @@
   {"id": "national-value", "text": "a national argument-2 with an alphanumeric argument-1 is refused", "observable": "yes", "restricts": "yes"},
   {"id": "alphanumeric-value", "text": "an alphanumeric argument-2 with a national argument-1 is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2014-AR-15_74_2-3", "test-digest": "330050773040057b", "shows": ["alphanumeric-value"], "how": "read", "reader": "opus"},
+  {"test": "2014-AR-15_74_2-3-legal", "test-digest": "fc89acd6f921c37a", "shows": ["nat"], "how": "read", "reader": "opus"},
   {"test": "FMT-15_79_2", "test-digest": "b466f7f8761a5da1", "shows": ["anum"], "how": "read", "reader": "opus"},
   {"test": "formatted_date_and_time_argument_classes", "test-digest": "78a761e672b89844", "shows": ["anum", "nat"], "how": "read", "reader": "opus"},
-  {"test": "literal_formats_of_the_date_and_time_functions", "test-digest": "29e9f7eb1adcb47b", "shows": ["anum"], "how": "read", "reader": "opus"},
+  {"test": "literal_formats_of_the_date_and_time_functions", "test-digest": "e241a351bae3f0da", "shows": ["anum"], "how": "read", "reader": "opus"},
   {"test": "seconds-from-formatted-time-of-another-type", "test-digest": "0c331241b166b9ae", "shows": ["national-value"], "how": "read", "reader": "opus"},
   {"test": "seconds_from_formatted_time_literal_formats", "test-digest": "4022edf8395dd55c", "shows": ["anum", "nat"], "how": "read", "reader": "opus"}]}

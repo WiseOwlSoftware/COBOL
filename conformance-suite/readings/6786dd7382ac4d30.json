@@ -9,4 +9,5 @@
  "pairs": [
   {"test": "2002-GR-9_1_12_8-1", "test-digest": "9d576795d7cfbb49", "shows": ["a", "b", "c", "d", "e"], "how": "read", "reader": "opus"},
   {"test": "pb321_table19_open_arbitration", "test-digest": "3dd4686176ca71f9", "shows": ["a", "b", "e", "no-conflict"], "how": "read", "reader": "opus"},
-  {"test": "pb771_keyed_file_lock_2002", "test-digest": "0e727ac0383866b6", "shows": ["a", "no-conflict"], "how": "read", "reader": "opus"}]}
+  {"test": "pb771_keyed_file_lock_2002", "test-digest": "0e727ac0383866b6", "shows": ["a", "no-conflict"], "how": "read", "reader": "opus"},
+  {"test": "suite23_open_against_other_connectors", "test-digest": "ab18a09fce08f54d", "shows": ["a", "b", "e", "no-conflict"], "how": "read", "reader": "opus"}]}

@@ -14,14 +14,16 @@
       *> EC-ORDER-NOT-SUPPORTED (§2002:15.69.3 RV2); which of two
       *> exceptions is raised is undefined (§2002:14.5.12.1), so
       *> either is right, and a value without an exception is wrong.
-      *> §2014:15.79.2 AR6 is the same rule.
+      *> -1 is no positive integer either.
+      *> §2014:15.79.2 AR6 is the same rule. Fails if only zero is
+      *> refused and -1 compares at some level.
            >>TURN EC-ARGUMENT-FUNCTION CHECKING ON
            >>TURN EC-ORDER-NOT-SUPPORTED CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SCLEVEL.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 L PIC 9 VALUE 1.
+       01 L PIC S9 VALUE 1.
        01 R PIC X VALUE SPACE.
        PROCEDURE DIVISION.
        DECLARATIVES.
@@ -51,6 +53,9 @@
            END-IF
            MOVE 0 TO L
            DISPLAY "LEVEL 0"
+           MOVE FUNCTION STANDARD-COMPARE ("a" "A" L) TO R
+           MOVE -1 TO L
+           DISPLAY "LEVEL -1"
            MOVE FUNCTION STANDARD-COMPARE ("a" "A" L) TO R
            DISPLAY "END"
            STOP RUN.

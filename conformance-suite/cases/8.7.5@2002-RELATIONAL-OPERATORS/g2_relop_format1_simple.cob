@@ -41,6 +41,8 @@
       *>  18 A = X OR NOT LESS THAN 6 OR X
       *>     = (A = X) OR (A NOT < 6) OR (A NOT < X)      -> TTF
       *>     (logical NOT: (A=X) OR NOT (A<6) OR (A<X)    -> FTT)
+      *> Rows 19-20: NOT GREATER and NOT LESS without the optional
+      *> words IS and THAN                             -> FTT, TTF.
       *> NOT before an EXTENDED operator (>=, <=) is outside the
       *> abbreviated format (§2002:8.8.4.2.4.1, rendered PDF page 158:
       *> NOT | [NOT] simple-relational-operator | extended-...), so
@@ -53,7 +55,7 @@
        01  X                       PIC 9.
        01  I                       PIC 9.
        01  RT.
-           05  RROW OCCURS 18.
+           05  RROW OCCURS 20.
                10  RC              PIC X OCCURS 3.
        PROCEDURE DIVISION.
        M-1.
@@ -76,6 +78,8 @@
            DISPLAY "16 NOT EQUAL X OR 5        " RROW(16)
            DISPLAY "17 NOT > X AND 9           " RROW(17)
            DISPLAY "18 = X OR NOT LESS 6 OR X  " RROW(18)
+           DISPLAY "19 NOT GREATER             " RROW(19)
+           DISPLAY "20 NOT LESS                " RROW(20)
            STOP RUN.
        EVAL-ALL.
            COMPUTE X = 2 * I + 1
@@ -114,4 +118,8 @@
            IF A NOT > X AND 9 MOVE "T" TO RC(17, I)
                ELSE MOVE "F" TO RC(17, I) END-IF
            IF A = X OR NOT LESS THAN 6 OR X MOVE "T" TO RC(18, I)
-               ELSE MOVE "F" TO RC(18, I) END-IF.
+               ELSE MOVE "F" TO RC(18, I) END-IF
+           IF A NOT GREATER X MOVE "T" TO RC(19, I)
+               ELSE MOVE "F" TO RC(19, I) END-IF
+           IF A NOT LESS X MOVE "T" TO RC(20, I)
+               ELSE MOVE "F" TO RC(20, I) END-IF.

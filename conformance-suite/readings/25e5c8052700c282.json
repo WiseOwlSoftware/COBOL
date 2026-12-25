@@ -8,4 +8,4 @@
   {"id": "padding", "text": "the same specification for the PADDING CHARACTER clause", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XIII.2.3.4", "quote": "all file control entries in the run unit which reference this file connector must have"},
   {"id": "consistency", "text": "the consistency rules of the names", "observable": "implementor", "restricts": "no", "clause": "§1985:XIII.2.3.4", "quote": "The implementor will specify the consistency rules for implementor-name-1 or literal-1"}],
  "pairs": [
-  {"test": "1985-GR-XIII_2_3_4-1", "test-digest": "ffa1ceca98cb38d7", "shows": ["assign", "reserve", "organization", "access"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XIII_2_3_4-1", "test-digest": "cc2b079e02be74df", "shows": ["optional", "assign", "reserve", "organization", "access", "padding"], "how": "read", "reader": "opus"}]}

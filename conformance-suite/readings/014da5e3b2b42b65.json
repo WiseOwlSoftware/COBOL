@@ -5,7 +5,7 @@
   {"id": "elementary-accepted", "text": "it may be specified for an elementary bit data item", "observable": "yes", "restricts": "no"},
   {"id": "group-accepted", "text": "it may be specified for a bit group item", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-SR-13_18_1_2-1", "test-digest": "1c6e9edc0831844a", "shows": ["group-accepted"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_1_2-1", "test-digest": "52d9415ec63e1694", "shows": ["group-accepted"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_1_3-1", "test-digest": "5edc6ab8caea1108", "shows": ["elementary-accepted"], "how": "read", "reader": "opus"},
   {"test": "c13d-aligned-alphanumeric", "test-digest": "cee2331848deb946", "shows": ["elementary"], "how": "read", "reader": "opus"},
   {"test": "c13d-aligned-alphanumeric-control", "test-digest": "443f59d1c87d3526", "shows": ["elementary-accepted"], "how": "read", "reader": "opus"},

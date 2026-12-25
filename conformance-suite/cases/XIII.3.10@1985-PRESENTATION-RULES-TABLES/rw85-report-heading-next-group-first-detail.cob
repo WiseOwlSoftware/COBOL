@@ -31,9 +31,11 @@
        RD  R1 PAGE LIMIT 20 LINES HEADING 1 FIRST DETAIL 8
            LAST DETAIL 12 FOOTING 14.
        01  TYPE RH
-           LINE 2
 <<         NEXT GROUP 8.
-           02  COLUMN 1 PIC XX VALUE "RH".
+           02  LINE 2.
+               03  COLUMN 1 PIC XX VALUE "RH".
+           02  LINE PLUS 1.
+               03  COLUMN 1 PIC XX VALUE "R2".
        01  DE-1 TYPE DE LINE PLUS 1.
            02  COLUMN 1 PIC XX VALUE "DE".
        PROCEDURE DIVISION.

@@ -5,4 +5,5 @@
   {"id": "content", "text": "the content is characters of the character set of the computer", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_5_9_4-5", "test-digest": "b3033769a2905e16", "shows": ["content"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-alphanumeric-edited-each-symbol-alone", "test-digest": "fbe5105af3caceb6", "shows": ["at-least-one"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-edited-with-each-symbol", "test-digest": "af3a6f7b46936308", "shows": ["symbols", "content"], "how": "read", "reader": "opus"}]}

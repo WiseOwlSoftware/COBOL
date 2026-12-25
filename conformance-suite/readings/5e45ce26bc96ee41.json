@@ -9,4 +9,6 @@
   {"id": "returning", "text": "the returning item that is an object reference is asked in the same way", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "exact_match_kind_of_an_object_reference", "test-digest": "2a040419da883a71", "shows": ["universal", "interface", "class-name", "class-factory", "class-only", "active"], "how": "read", "reader": "opus"},
-  {"test": "pb7810_search_object_argument", "test-digest": "90648463052bbb3c", "shows": ["class-name"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7810_search_object_argument", "test-digest": "90648463052bbb3c", "shows": ["class-name"], "how": "read", "reader": "opus"},
+  {"test": "returning_item_decides_between_two_methods_of_a_class", "test-digest": "513f8449636ddb7f", "shows": ["returning"], "how": "read", "reader": "opus"},
+  {"test": "returning_item_universal_between_two_methods_of_a_class", "test-digest": "515f4aa1ea2c2e4c", "shows": ["returning"], "how": "read", "reader": "opus"}]}

@@ -3,7 +3,11 @@
       *> rules: [1985-SR-VII.2.3.3-3]
       *> accept: [85, 2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: whether such a word is implementor-name-1 or the
+      *> figurative constant is not decided by the standard; the
+      *> expected result is the choice of docs/conformance DOC-A.1-71.
       *> kb/Work PB5683, the rulings of read pass 17, mechanism 5
       *> (kb/Work/PB5683/2026-11-16-rulings-code-reads-batch-17.md).
       *> The 1985 ASSIGN clause offers implementor-name-1 and literal-1

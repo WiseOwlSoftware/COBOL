@@ -11,7 +11,7 @@
  "pairs": [
   {"test": "accept_identifies_its_receiver_first", "test-digest": "c121cf8fd9e3312d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "ec_bound_subscript", "test-digest": "0083cddfab23e16e", "shows": ["high"], "how": "read", "reader": "opus"},
-  {"test": "g2-subscript-bound-each-side", "test-digest": "2ad5ce461c33ee20", "shows": ["order", "highest", "not-integer", "low", "high"], "how": "read", "reader": "opus"},
+  {"test": "g2-subscript-bound-each-side", "test-digest": "e7034e32d832625c", "shows": ["order", "highest", "not-integer", "low", "high", "each-dimension"], "how": "read", "reader": "opus"},
   {"test": "pb201_position_operand_carriers", "test-digest": "1fe496648ad354c7", "shows": ["order"], "how": "read", "reader": "opus"},
   {"test": "pb7522-record-depending-subscript-bound", "test-digest": "8467ea9166f3c230", "shows": ["high"], "how": "read", "reader": "opus"},
   {"test": "pb8290_bounds_are_tested_at_identification", "test-digest": "bec537f6d7e6d3c4", "shows": ["highest", "high"], "how": "read", "reader": "opus"},

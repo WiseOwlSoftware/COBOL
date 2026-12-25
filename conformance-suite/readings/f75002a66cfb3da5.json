@@ -8,6 +8,7 @@
   {"id": "each", "text": "each data-name-1 of the phrase, not only the first", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "by-value-formal-class", "test-digest": "e262f9bda135a7e3", "shows": ["other"], "how": "read", "reader": "opus"},
+  {"test": "by-value-second-formal-class", "test-digest": "a901990ae8f11778", "shows": ["each"], "how": "read", "reader": "opus"},
   {"test": "message-tag-call-by-reference", "test-digest": "218d3cc5e9a454d9", "shows": ["message-tag"], "how": "read", "reader": "opus"},
   {"test": "message-tag-invoke-by-value", "test-digest": "2c8a2aabc233fd7a", "shows": ["message-tag"], "how": "read", "reader": "opus"},
   {"test": "pb1051_method_by_value", "test-digest": "ddde3007fcc1f158", "shows": ["numeric", "object", "pointer"], "how": "read", "reader": "opus"},

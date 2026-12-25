@@ -5,6 +5,8 @@
   {"id": "extended-allowed", "text": "one or two extended editing sign control symbols are accepted", "observable": "yes", "restricts": "no"},
   {"id": "extended", "text": "more than two extended editing sign control symbols are refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-13_16_38_2-20", "test-digest": "e9b5a09fb08990f9", "shows": ["sign"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_38_2-20-control", "test-digest": "f5ea32aa62826189", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-editing-legal", "test-digest": "5b437b2fe372833a", "shows": ["extended-allowed"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-editing-three-extended-flagged", "test-digest": "f46d7a6587facefd", "shows": ["extended"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-strings-legal", "test-digest": "9cde1198f1e6a513", "shows": [], "how": "read", "reader": "opus"},

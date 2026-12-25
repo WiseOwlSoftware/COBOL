@@ -6,7 +6,8 @@
       *>---
       *> The control of
       *> merge-using-files-in-same-area:
-      *> the same program with the violation removed.
+      *> the SAME AREA clause names one file of the MERGE statement,
+      *> A, and one that is not in it, E.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MGSAR-C.
        ENVIRONMENT DIVISION.
@@ -16,9 +17,10 @@
            SELECT B ASSIGN TO "MGSARb.dat".
            SELECT C ASSIGN TO "MGSARc.dat".
            SELECT D ASSIGN TO "MGSARd.dat".
+           SELECT E ASSIGN TO "MGSARe.dat".
            SELECT SW ASSIGN TO "MGSAR.srt".
        I-O-CONTROL.
-           SAME AREA FOR A D.
+           SAME AREA FOR A E.
        DATA DIVISION.
        FILE SECTION.
        FD  A.
@@ -29,6 +31,8 @@
        01  CR PIC 9(4).
        FD  D.
        01  DR PIC 9(4).
+       FD  E.
+       01  ER PIC 9(4).
        SD  SW.
        01  SR PIC 9(4).
        PROCEDURE DIVISION.
@@ -39,6 +43,6 @@
            CLOSE B.
            MERGE SW ASCENDING KEY SR
                USING A B
-               GIVING C.
+               GIVING C D.
            DISPLAY "DONE".
            STOP RUN.

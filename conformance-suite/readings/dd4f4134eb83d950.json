@@ -6,4 +6,5 @@
   {"id": "retry-succeeds", "text": "an additional attempt specified by the RETRY phrase rewrites the record once it is no longer locked", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_33_3-10-2", "test-digest": "844bef9f2d338a98", "shows": ["conflict", "retry", "position"], "how": "read", "reader": "opus"},
-  {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": ["conflict", "retry"], "how": "read", "reader": "opus"}]}
+  {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": ["conflict", "retry"], "how": "read", "reader": "opus"},
+  {"test": "rewrite_retry_makes_more_attempts", "test-digest": "c36efe5d42c2bd43", "shows": ["conflict", "retry-succeeds"], "how": "read", "reader": "opus"}]}

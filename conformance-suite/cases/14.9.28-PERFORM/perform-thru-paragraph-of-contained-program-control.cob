@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: perform-thru-paragraph-of-contained-program-control
       *> rules: [2002-SR-14.8.27.2-12, 2014-SR-14.9.27.2-12,
-      *>    SR-14.9.28.3-13]
-      *> accept: {from: 2002}
+      *>    SR-14.9.28.3-13, 1985-GR-VI.6.21.4-13]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The control of

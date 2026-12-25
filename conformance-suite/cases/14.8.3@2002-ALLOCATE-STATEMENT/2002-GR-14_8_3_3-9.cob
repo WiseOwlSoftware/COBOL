@@ -16,18 +16,36 @@
       *> storage are initialized to null", here without an INITIALIZE
       *> clause in an OPTIONS paragraph. Fails if they are null only
       *> where that clause fills the storage.
+      *> P is then set, the storage is freed, and G is allocated again:
+      *> storage that is handed out as it comes back holds the old P.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ALLOC1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 T IS TYPEDEF STRONG.
           05 P USAGE POINTER.
+          05 O USAGE OBJECT REFERENCE.
        01 G TYPE T BASED.
+       01 TQ IS TYPEDEF USAGE POINTER TO T.
+       01 Q TYPE TQ.
+       01 W PIC X(4) VALUE "ABCD".
        PROCEDURE DIVISION.
+           ALLOCATE G RETURNING Q
+           PERFORM SHOW-NULLS
+           SET P TO ADDRESS OF W
+           PERFORM SHOW-NULLS
+           FREE Q
            ALLOCATE G
-           IF P = NULL
-              DISPLAY "NULL"
-           ELSE
-              DISPLAY "NOT NULL"
-           END-IF
+           PERFORM SHOW-NULLS
            STOP RUN.
+       SHOW-NULLS.
+           IF P = NULL
+              DISPLAY "P NULL"
+           ELSE
+              DISPLAY "P NOT NULL"
+           END-IF
+           IF O = NULL
+              DISPLAY "O NULL"
+           ELSE
+              DISPLAY "O NOT NULL"
+           END-IF.

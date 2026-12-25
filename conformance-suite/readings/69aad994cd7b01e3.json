@@ -10,4 +10,5 @@
   {"test": "format_write_longer_than_record_clause_allows", "test-digest": "943e3d05995df48f", "shows": ["larger", "identifier"], "how": "read", "reader": "opus"},
   {"test": "pb8135_line_sequential_operand_size_depending", "test-digest": "095bcb80a2772f1f", "shows": ["larger", "smaller", "identifier", "literal"], "how": "read", "reader": "opus"},
   {"test": "pb8135_write_file_operand_size_depending", "test-digest": "bc1b033a6794bf26", "shows": ["larger", "smaller", "identifier", "literal"], "how": "read", "reader": "opus"},
-  {"test": "record_varying_bounds_44", "test-digest": "335cf40fecb8c31e", "shows": ["larger", "smaller", "record-name"], "how": "read", "reader": "opus"}]}
+  {"test": "record_varying_bounds_44", "test-digest": "335cf40fecb8c31e", "shows": ["larger", "smaller", "record-name"], "how": "read", "reader": "opus"},
+  {"test": "write_file_length_after_the_format_clause", "test-digest": "6c356cd1cdf93d6c", "shows": ["larger", "identifier", "length-after-the-format-clause"], "how": "read", "reader": "opus"}]}

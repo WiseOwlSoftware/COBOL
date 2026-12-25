@@ -5,4 +5,6 @@
  "pairs": [
   {"test": "SR-14_9_23_3-20", "test-digest": "75f7dfd3273a3863", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-invoke-cd-receiving-operands", "test-digest": "4c2d85b2ed1cef59", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1-invoke-byref-constant-record", "test-digest": "20790307e88a8e23", "shows": ["operand-that-cannot-receive"], "how": "read", "reader": "opus"},
+  {"test": "l1-invoke-byref-constant-record-control", "test-digest": "17fbbe9cc16b6cb4", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "suite14_invoke_reference_receives", "test-digest": "9e468c1ff28f0ed0", "shows": ["rule"], "how": "read", "reader": "opus"}]}

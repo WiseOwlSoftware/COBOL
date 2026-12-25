@@ -2,4 +2,4 @@
  "parts": [
   {"id": "rule", "text": "a numeric value that approximates the variance", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1989-RV-A_2_45_1-p1", "test-digest": "f67ddeb694d1e3c4", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1989-RV-A_2_45_1-p1", "test-digest": "624a5c44a0a65467", "shows": ["rule"], "how": "read", "reader": "opus"}]}

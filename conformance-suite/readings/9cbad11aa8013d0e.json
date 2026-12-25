@@ -8,7 +8,7 @@
   {"id": "mapping", "text": "the mapping of the value of an index to an occurrence number", "observable": "implementor", "restricts": "no", "clause": "§2023:8.4.2.3.4 GR1c", "quote": "The mapping of the value of the index referenced by index-name-1 to an occurrence number is defined by the implementor"}],
  "pairs": [
   {"test": "2002-GR-8_4_1_2_3-1", "test-digest": "433d3215a179f0e6", "shows": ["all", "expression", "index", "offset"], "how": "read", "reader": "opus"},
-  {"test": "g2-subscript-bound-each-side", "test-digest": "2ad5ce461c33ee20", "shows": ["not-integer"], "how": "read", "reader": "opus"},
+  {"test": "g2-subscript-bound-each-side", "test-digest": "e7034e32d832625c", "shows": ["expression", "not-integer"], "how": "read", "reader": "opus"},
   {"test": "pb136_subscript_expressions", "test-digest": "79540d8828ded79f", "shows": ["expression"], "how": "read", "reader": "opus"},
   {"test": "pb201_position_operand_carriers", "test-digest": "1fe496648ad354c7", "shows": ["expression"], "how": "read", "reader": "opus"},
   {"test": "pb41_position_not_integer", "test-digest": "58733dbef56904a2", "shows": ["not-integer"], "how": "read", "reader": "opus"},

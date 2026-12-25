@@ -12,4 +12,6 @@
   {"test": "pb337_into_receiver_admissible_2023", "test-digest": "a7d3933382dd1a39", "shows": [], "how": "read", "reader": "opus"},
   {"test": "read-into-strong-group-from-other-record", "test-digest": "c75484736790d638", "shows": ["not-strong"], "how": "read", "reader": "opus"},
   {"test": "read-into-strong-group-from-other-record-control", "test-digest": "ab2b05b2302b2017", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "read-into-strong-group-of-another-type", "test-digest": "346c928f1c8d6224", "shows": ["same-type"], "how": "read", "reader": "opus"}]}
+  {"test": "read-into-strong-group-of-another-type", "test-digest": "346c928f1c8d6224", "shows": ["same-type"], "how": "read", "reader": "opus"},
+  {"test": "read-into-strong-group-two-areas-of-its-type", "test-digest": "a8b425259bf45c0e", "shows": ["one-area", "two-areas-of-the-type"], "how": "read", "reader": "opus"},
+  {"test": "read-into-strong-group-two-areas-of-its-type-control", "test-digest": "5d76bbfac37c1d31", "shows": [], "how": "read", "reader": "opus"}]}

@@ -8,5 +8,6 @@
   {"test": "c13r-sign-clause-legal", "test-digest": "9b4e5dda55b0a8d6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-sign-code-set-no-sign-clause-flagged", "test-digest": "1c69f3059b8a15e4", "shows": ["one"], "how": "read", "reader": "opus"},
   {"test": "c13r-sign-code-set-not-separate-flagged", "test-digest": "49ee1f64c751c972", "shows": ["one", "any"], "how": "read", "reader": "opus"},
+  {"test": "l1c18_merge_key_order_ties", "test-digest": "40387ecf77baa63b", "shows": ["no-code-set"], "how": "read", "reader": "opus"},
   {"test": "pb536_code_set_group_sign", "test-digest": "3d935962a7ddce2b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7871_code_set_select_when_sign_separate", "test-digest": "6fb52bad2ba637e5", "shows": [], "how": "read", "reader": "opus"}]}

@@ -5,5 +5,6 @@
  "pairs": [
   {"test": "SR-7_3_25_3-4", "test-digest": "8bbe550f8f63010e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2tn03_file_name_after_ec_i_o", "test-digest": "373dab60cca8d7b9", "shows": ["begins"], "how": "read", "reader": "opus"},
+  {"test": "pb963_turn_file_name_arms", "test-digest": "9bccd9303093d1cc", "shows": ["begins"], "how": "read", "reader": "opus"},
   {"test": "turn-file-name-after-another-exception-name", "test-digest": "e28c57c809c958bf", "shows": ["other-name"], "how": "read", "reader": "opus"},
   {"test": "turn_directive_with_a_file_name", "test-digest": "2205ae00650e6c37", "shows": [], "how": "read", "reader": "opus"}]}

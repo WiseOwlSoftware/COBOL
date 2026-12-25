@@ -10,5 +10,7 @@
   {"test": "pb7681-release-of-merge-file-2002-control", "test-digest": "b643abd86ed990a4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-release-record-of-a-file-description-entry-control", "test-digest": "1f9cbb92bede61ba", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-release-record-of-another-sort-file", "test-digest": "1316c800f50bf7f1", "shows": ["same-file"], "how": "read", "reader": "opus"},
-  {"test": "release-outside-input-procedure", "test-digest": "4e47e428c6dda98d", "shows": ["range"], "how": "read", "reader": "opus"},
-  {"test": "release-outside-input-procedure-control", "test-digest": "060a6eca3ae9ec91", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "release-in-output-procedure-85", "test-digest": "cbd900b4da60df79", "shows": ["output-procedure"], "how": "read", "reader": "opus"},
+  {"test": "release-in-output-procedure-85-control", "test-digest": "404c42fc31cf15e9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "release-outside-input-procedure", "test-digest": "311cc68ab127e7a0", "shows": ["range"], "how": "read", "reader": "opus"},
+  {"test": "release-outside-input-procedure-control", "test-digest": "b55d0b8ad8719231", "shows": [], "how": "read", "reader": "opus"}]}

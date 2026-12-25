@@ -10,7 +10,8 @@
   {"id": "format-2", "text": "ALL FORMATS: the USING phrase for a file of organization relative: the content of data-name-1 at the OPEN", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "assign_using_in_sort_and_merge", "test-digest": "ce8e330698bc9687", "shows": ["using", "time", "sort"], "how": "read", "reader": "opus"},
+  {"test": "assign_using_in_the_other_formats", "test-digest": "a3eb2d06daa15e42", "shows": ["using", "time", "format-1", "format-2"], "how": "read", "reader": "opus"},
   {"test": "pb673_external_assign_executor", "test-digest": "b40fa4b4d4213d45", "shows": ["to", "using", "element"], "how": "read", "reader": "opus"},
   {"test": "pb673_recursive_assign_linage", "test-digest": "22f8e92b27c2cb36", "shows": ["using", "time", "element"], "how": "read", "reader": "opus"},
   {"test": "pb746_assign_using_2002", "test-digest": "3ccae8d174f2aadc", "shows": ["to", "using", "time"], "how": "read", "reader": "opus"},
-  {"test": "suite23_assign_using_data_item", "test-digest": "852563e4df0e225e", "shows": ["using", "time"], "how": "read", "reader": "opus"}]}
+  {"test": "suite23_assign_using_data_item", "test-digest": "4cb3409bcfc6a153", "shows": ["using", "time"], "how": "read", "reader": "opus"}]}

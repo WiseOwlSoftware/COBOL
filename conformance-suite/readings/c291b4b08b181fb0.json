@@ -5,4 +5,5 @@
   {"id": "unit-kept", "text": "CLOSE UNIT does not end the open mode", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_6_4-8", "test-digest": "f455bccf89e7416e", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g2clo05_sequential_phrases_non_unit", "test-digest": "23390dde54635be8", "shows": ["rule", "no-rewind", "unit-kept"], "how": "read", "reader": "opus"}]}
+  {"test": "g2clo05_sequential_phrases_non_unit", "test-digest": "6be2a94bf2185f59", "shows": ["rule", "no-rewind", "unit-kept"], "how": "read", "reader": "opus"},
+  {"test": "pb1515_io_status_07_open_close_only_2023", "test-digest": "da4745433eda66f4", "shows": ["rule", "no-rewind", "unit-kept"], "how": "read", "reader": "opus"}]}

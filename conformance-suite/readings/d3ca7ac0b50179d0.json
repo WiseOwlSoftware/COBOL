@@ -11,4 +11,6 @@
   {"test": "strong02_from_a_national_or_a_boolean_function", "test-digest": "29c26782d3a039f1", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "w-from-boolean-function", "test-digest": "aa250bb4b1f616ad", "shows": ["function"], "how": "read", "reader": "opus"},
   {"test": "w-from-numeric-function", "test-digest": "4ea4087a1cba3a13", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "write-from-another-record-of-the-file", "test-digest": "91b4ab6341094e19", "shows": ["another-record"], "how": "read", "reader": "opus"},
+  {"test": "write-from-another-record-of-the-file-control", "test-digest": "127a4f21c9843924", "shows": [], "how": "read", "reader": "opus"},
   {"test": "write-from-operand-refusal-control", "test-digest": "34cf75b21e5b6f5c", "shows": [], "how": "read", "reader": "opus"}]}

@@ -3,6 +3,7 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
   {"id": "renames-through", "text": "THRU and THROUGH in the RENAMES clause", "observable": "yes", "restricts": "no", "open-at": ["1985-SR-VI.4.5.3-6", "1985-SR-XI.4.1.3-9", "1985-SR-XI.4.4.3-5"], "clause": "§1985:XI.4.4.3", "quote": "The words THRU and THROUGH are equivalent.", "reason": "the general formats these rows stand under (SPECIAL-NAMES, MERGE, SORT) have no RENAMES clause; only format 2 of the data description entry has it"}],
  "pairs": [
+  {"test": "l1_renames_through_thru", "test-digest": "e24d88e3a33aff47", "shows": ["renames-through"], "how": "read", "reader": "opus"},
   {"test": "l1c29_sort_through_thru_equivalent", "test-digest": "c61f2535944c3e9e", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "l1c30_thru_through_equivalent", "test-digest": "a3200cb9f8b6cfbb", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb7029-data-description-entry-forms-85", "test-digest": "45cb54fae60a5d95", "shows": ["rule"], "how": "read", "reader": "opus"},

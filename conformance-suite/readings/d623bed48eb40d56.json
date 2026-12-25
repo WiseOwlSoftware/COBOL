@@ -8,6 +8,8 @@
   {"id": "unary", "text": "a first unary operator after an identifier or expression is taken as unary only behind a left parenthesis", "observable": "yes", "restricts": "no"},
   {"id": "order", "text": "as many left as right parentheses, but a right one to the left of its left one", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2014-SR-8_8_1_1-5-3", "test-digest": "29485a774d5826bd", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_8_1_1-5-3-control", "test-digest": "a2a4cb67bc839d16", "shows": [], "how": "read", "reader": "opus"},
   {"test": "GR-8_7_1-T2_1", "test-digest": "d9cbe72ddbbbec1e", "shows": ["begin-plus"], "how": "read", "reader": "opus"},
   {"test": "expression-begins-with-a-binary-operator", "test-digest": "6924e7e7f0d2b24d", "shows": ["begin-end"], "how": "read", "reader": "opus"},
   {"test": "expression-ends-with-a-binary-operator", "test-digest": "58a85e1f41060afa", "shows": ["begin-end"], "how": "read", "reader": "opus"},

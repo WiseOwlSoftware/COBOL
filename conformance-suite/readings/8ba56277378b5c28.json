@@ -5,5 +5,9 @@
   {"id": "another-number", "text": "another number of boolean positions does not match", "observable": "yes", "restricts": "yes"},
   {"id": "another-usage", "text": "an elementary boolean item that is not of usage bit does not match", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-14_7_2_2-L3_2", "test-digest": "c3573048971e9619", "shows": ["bit-group-receives"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_7_2_2-L3_2-2", "test-digest": "d06682b2d7436095", "shows": ["another-number"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_8_3_3-L3_2", "test-digest": "9eba58dce0a52c72", "shows": ["bit-group-receives"], "how": "read", "reader": "opus"},
   {"test": "pb8110_returning_into_slice", "test-digest": "2d1a2683fbe784cc", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "returning-display-boolean-to-a-bit-group", "test-digest": "5ef28a746b80ed18", "shows": ["another-usage"], "how": "read", "reader": "opus"},
   {"test": "w61b_pb1166_picture_identity", "test-digest": "0fae72ec2dc1b053", "shows": [], "how": "read", "reader": "opus"}]}

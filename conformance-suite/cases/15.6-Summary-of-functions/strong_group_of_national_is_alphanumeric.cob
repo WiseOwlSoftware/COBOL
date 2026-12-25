@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: strong_group_of_national_is_alphanumeric
-      *> rules: [RV-15.6-p5]
-      *> accept: {from: 2023}
+      *> rules: [RV-15.6-p5, 2002-RV-15.5-p5, 2014-RV-15.6-p5]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2023 §2023:15.6 p5 (RV-15.6-p5): "Anum in the

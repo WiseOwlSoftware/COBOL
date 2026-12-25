@@ -4,6 +4,8 @@
   {"id": "record", "text": "nor the RECORD CONTAINS clause", "observable": "yes", "restricts": "yes"},
   {"id": "format-3", "text": "the rule holds for a report file (FORMATS 1 AND 3)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "SR-13_4_5_3-4-report-file", "test-digest": "87f8463acbd4360d", "shows": ["record", "format-3"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_4_5_3-4-report-file-control", "test-digest": "723e33e2ef55f746", "shows": [], "how": "read", "reader": "opus"},
   {"test": "fd-line-sequential-with-block-contains", "test-digest": "9792913b6ab823d3", "shows": ["block"], "how": "read", "reader": "opus"},
   {"test": "fd-line-sequential-with-block-contains-ok", "test-digest": "1e3f95077762e3a9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1238-line-sequential-record-contains", "test-digest": "78f47f2afe4770b4", "shows": ["record"], "how": "read", "reader": "opus"},

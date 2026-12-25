@@ -5,5 +5,7 @@
   {"id": "not-first", "text": "the first relation condition is not abbreviated", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-VI_6_3_3-p5", "test-digest": "ee048dafbe3a636b", "shows": ["may"], "how": "read", "reader": "opus"},
+  {"test": "r85-abbreviated-first-relation", "test-digest": "85379d0f156f6a32", "shows": ["not-first"], "how": "read", "reader": "opus"},
+  {"test": "r85-abbreviated-first-relation-control", "test-digest": "58a0d28464f2665a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-abbreviated-relation-with-parentheses", "test-digest": "5f8677ca1a727804", "shows": ["no-parentheses"], "how": "read", "reader": "opus"},
   {"test": "r85-abbreviated-relation-with-parentheses-control", "test-digest": "0dd04dd06b7f3a54", "shows": [], "how": "read", "reader": "opus"}]}

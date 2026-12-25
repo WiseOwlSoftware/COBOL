@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: r85-picture-x-with-comma
-      *> rules: [1985-SR-VI.5.9.3-2, 1985-SR-VI.5.9.6-p1]
-      *> flag: {kind: syntax, at: [85]}
+      *> rules: [1985-SR-VI.5.9.3-2, 1985-SR-VI.5.9.6-p1,
+      *>    1985-GR-VI.5.9.5-2]
+      *> flag: {kind: syntax, at: [85],
+      *>    why: "the PICTURE character-string alone shows it"}
       *> control: r85-picture-x-with-comma-control
       *> source-format: fixed
       *>---
@@ -14,6 +16,10 @@
       *> symbol(s) at the left of the row."
       *> The chart has no X where X follows a comma, and none where a
       *> comma follows X.
+      *> §1985:VI.5.9.5 GR2: the table that "specifies which type of
+      *> editing may be performed upon a given category" gives an
+      *> alphanumeric edited item simple insertion with 0, B and /, and
+      *> not with the comma.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P85XCOM.
        DATA DIVISION.

@@ -8,4 +8,6 @@
   {"test": "2002-SR-8_4_1_1_2-1-control", "test-digest": "8722077ea2df7b5c", "shows": ["legal"], "how": "read", "reader": "opus"},
   {"test": "pb5972-condition-data-name-one-set-85", "test-digest": "71cab787d7e26ac7", "shows": ["legal"], "how": "read", "reader": "opus"},
   {"test": "pb6498-goto-alter-paragraph-of-duplicated-section-85", "test-digest": "22f2c4451748aa9d", "shows": ["legal"], "how": "read", "reader": "opus"},
-  {"test": "pb6498-perform-paragraph-of-duplicated-section-85", "test-digest": "e7e3d768868594ae", "shows": ["legal"], "how": "read", "reader": "opus"}]}
+  {"test": "pb6498-perform-paragraph-of-duplicated-section-85", "test-digest": "e7e3d768868594ae", "shows": ["legal"], "how": "read", "reader": "opus"},
+  {"test": "qualified-ambiguous-match", "test-digest": "fbf3d44c3e4b3dd9", "shows": ["insufficient"], "how": "read", "reader": "opus"},
+  {"test": "qualified-ambiguous-match-control", "test-digest": "29be39e24f026a4f", "shows": ["legal"], "how": "read", "reader": "opus"}]}

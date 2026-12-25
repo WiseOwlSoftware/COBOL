@@ -13,4 +13,7 @@
   {"test": "pb443-search-identifier-1-subscripted", "test-digest": "cde77179dbd9d347", "shows": ["subscripted"], "how": "read", "reader": "opus"},
   {"test": "pb443-search-identifier-1-subscripted-control", "test-digest": "8d19f5fc7dad4cb4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb443_search_identifier_1", "test-digest": "073e579cca63d6ca", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb4577_search_enclosing_subscript_2023", "test-digest": "bb923d3636508fff", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb4577_search_enclosing_subscript_2023", "test-digest": "c2666aed50f94e08", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "search-all-identifier-1-control", "test-digest": "d2b85cf903e53b40", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "search-all-identifier-1-no-indexed-phrase", "test-digest": "ea52931c9164045c", "shows": ["all-indexed"], "how": "read", "reader": "opus"},
+  {"test": "search-all-identifier-1-subscripted", "test-digest": "bf58f7cdde90157c", "shows": ["all-subscripted"], "how": "read", "reader": "opus"}]}

@@ -43,6 +43,9 @@
       *>  15  1 / 3E24 ROUNDED (the outermost quotient has no scale to
       *>      be computed AT; the significand rounds) -> +3.33E-25
       *>  14  EC-SIZE checking: the size error names EC-SIZE-TRUNCATION
+      *>  16  0 -> +0.00E+00: normalization is for a value that "is not
+      *>      zero" (§2014:14.6.8.3 rule 1), so no digit is sought in a
+      *>      zero, and its significand and exponent are zero
       *>   cite.py --check 14.7.4.3 "the arithmetic value is rounded to
       *>   the nearest value that can be represented in the resultant
       *>   identifier" -> OK 14.7.4.3 4)
@@ -127,4 +130,9 @@
                ON SIZE ERROR
                    DISPLAY "14 EC=" FUNCTION EXCEPTION-STATUS
            END-COMPUTE.
+           MOVE 0 TO A.
+           COMPUTE FE = A
+               ON SIZE ERROR DISPLAY "16 size error"
+           END-COMPUTE.
+           DISPLAY "16 [" FE "]".
            STOP RUN.

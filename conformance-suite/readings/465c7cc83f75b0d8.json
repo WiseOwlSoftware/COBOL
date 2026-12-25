@@ -21,4 +21,4 @@
   {"test": "pb9110_or_page_heading_next_group", "test-digest": "2f7608eb8e4e3fa2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb9110_saved_next_group_after_repeated_heading", "test-digest": "f7708e9fdd9865f1", "shows": ["absolute", "then-absolute", "then-relative"], "how": "read", "reader": "opus"},
   {"test": "pb9112_saved_next_group_line_counter", "test-digest": "3fd4e1f0653fc615", "shows": ["absolute", "then-absolute", "then-relative"], "how": "read", "reader": "opus"},
-  {"test": "suite02_next_group_saved_then_line_next_page", "test-digest": "7378cdc51b615ac7", "shows": ["then-next-page"], "how": "read", "reader": "opus"}]}
+  {"test": "suite02_next_group_saved_then_line_next_page", "test-digest": "55b183d86a5f1471", "shows": ["absolute", "then-next-page", "dummy"], "how": "read", "reader": "opus"}]}

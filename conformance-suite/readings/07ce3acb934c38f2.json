@@ -9,4 +9,6 @@
   {"test": "c13r-picture-v-apart-from-p-flagged", "test-digest": "24efdd046ed07fe2", "shows": ["apart-before"], "how": "read", "reader": "opus"},
   {"test": "g2002-pic-cd-p-scaling-legal-forms-ws", "test-digest": "6708332931e8d710", "shows": ["before", "after"], "how": "read", "reader": "opus"},
   {"test": "pb3221_picture_p_beside_extended_float_2023", "test-digest": "71515c6d838c3d97", "shows": ["after"], "how": "read", "reader": "opus"},
-  {"test": "pb528_picture_composition_legal_85", "test-digest": "121f37dadde6f63a", "shows": ["before", "after"], "how": "read", "reader": "opus"}]}
+  {"test": "pb528_picture_composition_legal_85", "test-digest": "121f37dadde6f63a", "shows": ["before", "after"], "how": "read", "reader": "opus"},
+  {"test": "picture-order-v-after-p-and-digits-flagged", "test-digest": "c47a1d5600cb04e3", "shows": ["apart-after"], "how": "read", "reader": "opus"},
+  {"test": "picture_order_of_precedence_sample", "test-digest": "a725d26b1b031cc7", "shows": ["before", "after"], "how": "read", "reader": "opus"}]}

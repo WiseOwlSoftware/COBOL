@@ -3,10 +3,13 @@
   {"id": "size", "text": "Editing characters are included in determining the size of the data item", "observable": "yes", "restricts": "no"},
   {"id": "not-edited-alphanumeric", "text": "they do not cause editing of the initial value of an alphanumeric-edited item", "observable": "yes", "restricts": "no"},
   {"id": "not-edited-numeric", "text": "nor of a numeric-edited item", "observable": "yes", "restricts": "no"},
-  {"id": "not-edited-national", "text": "nor of a national-edited item", "observable": "yes", "restricts": "no"}],
+  {"id": "not-edited-national", "text": "nor of a national-edited item", "observable": "yes", "restricts": "no"},
+  {"id": "format-2", "text": "FORMATS 1, 2, AND 3: a table format VALUE clause of an edited item is not edited", "observable": "yes", "restricts": "no"},
+  {"id": "format-3", "text": "FORMATS 1, 2, AND 3: the editing characters count in the size for a condition-name of an edited item", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-13_16_61_2-8", "test-digest": "76edb81b475c0521", "shows": ["size", "not-edited-alphanumeric", "not-edited-numeric"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_61_2-8", "test-digest": "ea61a66db0a774ba", "shows": ["size", "not-edited-alphanumeric", "not-edited-numeric"], "how": "read", "reader": "opus"},
   {"test": "g2-value-cd-initial-image", "test-digest": "5baadd58e099fbf8", "shows": ["size", "not-edited-alphanumeric", "not-edited-numeric"], "how": "read", "reader": "opus"},
+  {"test": "g2-value-ws-report-no-editing", "test-digest": "fa36d3cad29ae26a", "shows": ["size", "not-edited-alphanumeric", "not-edited-numeric", "format-2", "format-3"], "how": "read", "reader": "opus"},
   {"test": "pb4610_value_size_national_edited", "test-digest": "9eee0d247d4feda7", "shows": ["size"], "how": "read", "reader": "opus"},
   {"test": "pb4610_value_size_numeric_edited", "test-digest": "54e694b50a33e5f8", "shows": ["size"], "how": "read", "reader": "opus"},
-  {"test": "value_is_not_edited_nor_justified", "test-digest": "496097ae841832af", "shows": ["not-edited-alphanumeric", "not-edited-national"], "how": "read", "reader": "opus"}]}
+  {"test": "value_is_not_edited_nor_justified", "test-digest": "496097ae841832af", "shows": ["not-edited-alphanumeric", "not-edited-national", "format-2"], "how": "read", "reader": "opus"}]}

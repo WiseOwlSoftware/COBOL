@@ -11,4 +11,7 @@
   {"test": "rewrite-invalid-key-missing-relative", "test-digest": "900b375462db874f", "shows": ["random"], "how": "read", "reader": "opus"},
   {"test": "rewrite-invalid-key-missing-relative-control", "test-digest": "1bedaa69e28f1d2d", "shows": ["phrase"], "how": "read", "reader": "opus"},
   {"test": "rewrite-invalid-key-missing-relative-dynamic", "test-digest": "7e3bd73875d66b70", "shows": ["dynamic"], "how": "read", "reader": "opus"},
-  {"test": "rewrite-invalid-key-missing-relative-dynamic-control", "test-digest": "b41857f3031121fc", "shows": ["phrase"], "how": "read", "reader": "opus"}]}
+  {"test": "rewrite-invalid-key-missing-relative-dynamic-control", "test-digest": "b41857f3031121fc", "shows": ["phrase"], "how": "read", "reader": "opus"},
+  {"test": "rewrite-invalid-key-relative-seq-access-control", "test-digest": "0becca24a9863d62", "shows": ["sequential"], "how": "read", "reader": "opus"},
+  {"test": "rewrite-with-use-of-another-file-relative-85", "test-digest": "d98262ba0e83bc1b", "shows": ["random", "other-use"], "how": "read", "reader": "opus"},
+  {"test": "rewrite-with-use-of-another-file-relative-85-control", "test-digest": "d2d3ba1b409d924e", "shows": ["phrase"], "how": "read", "reader": "opus"}]}

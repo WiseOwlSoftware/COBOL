@@ -3,13 +3,16 @@
   {"id": "other-class", "text": "when the literals are of a class other than alphanumeric or national, a literal-5 greater than literal-6 is refused", "observable": "yes", "restricts": "yes"},
   {"id": "other-class-equal", "text": "a literal-5 equal to literal-6 is refused: it shall be less", "observable": "yes", "restricts": "yes"},
   {"id": "alphanumeric", "text": "when literal-5 is of class alphanumeric, and the runtime collating sequence is known, its value shall be less than the value of literal-6", "observable": "yes", "restricts": "yes"},
-  {"id": "national", "text": "so it is when literal-5 is of class national", "observable": "yes", "restricts": "yes"}],
+  {"id": "national", "text": "so it is when literal-5 is of class national", "observable": "yes", "restricts": "yes"},
+  {"id": "unknown-sequence", "text": "b) when the runtime collating sequence is unknown (an alphabet defined by a locale), the restriction does not hold: the program is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_61_2-20", "test-digest": "2f27c389422eae4e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_61_2-28", "test-digest": "0dc5c37a2e8277af", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13n2-content-thru-alnum-descending", "test-digest": "b92b17fc561b11cd", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "c13n2-content-thru-alnum-descending-ok", "test-digest": "ccd2412b14af395a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "content-entry-range-of-equal-literals", "test-digest": "efac43dccbaa94cf", "shows": ["other-class-equal"], "how": "read", "reader": "opus"},
   {"test": "content-thru-national-descending-flagged", "test-digest": "fead6a9d9b4e5e49", "shows": ["national"], "how": "read", "reader": "opus"},
+  {"test": "content_range_in_a_locale_sequence", "test-digest": "4a938c7fb7666e54", "shows": ["unknown-sequence"], "how": "read", "reader": "opus"},
   {"test": "content_thru_national_ascending", "test-digest": "9a6f2e39942ce12f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5577-content-entry-descending", "test-digest": "ee21707ec890d7e9", "shows": ["other-class"], "how": "read", "reader": "opus"},
   {"test": "pb5577-content-entry-descending-ok", "test-digest": "1d999580c3dd7b4d", "shows": [], "how": "read", "reader": "opus"}]}

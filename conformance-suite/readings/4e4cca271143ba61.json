@@ -9,6 +9,7 @@
   {"id": "from-national", "text": "c3c) an implicit entry PIC N(n) describes a national literal", "observable": "yes", "restricts": "no"},
   {"id": "rewrite", "text": "c2, c3) the same for a REWRITE statement", "observable": "no", "restricts": "no", "clause": "§2023:14.9.27.3", "quote": "The I-O phrase shall not be specified if the FORMAT clause is specified in the file description entry for file-name-1."}],
  "pairs": [
+  {"test": "format_by_the_selected_entry", "test-digest": "dc2af47a9142de71", "shows": ["select-when"], "how": "read", "reader": "opus"},
   {"test": "format_entry_selected_for_each_file", "test-digest": "85d450dbfa5ad816", "shows": [], "how": "read", "reader": "opus"},
   {"test": "format_of_a_boolean_literal", "test-digest": "1858ff2b19f0c7d8", "shows": ["from-boolean"], "how": "read", "reader": "opus"},
   {"test": "format_presents_the_sign_ahead", "test-digest": "1de55d9f29e85d4f", "shows": ["one"], "how": "read", "reader": "opus"},

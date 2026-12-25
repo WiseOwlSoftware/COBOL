@@ -6,8 +6,16 @@
   {"id": "program-pointer", "text": "PROGRAM-POINTER", "observable": "yes", "restricts": "yes"},
   {"id": "format-2", "text": "ALL FORMATS: a table format VALUE clause beside USAGE PROGRAM-POINTER, FUNCTION-POINTER, MESSAGE-TAG or OBJECT REFERENCE is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "SR-13_18_63_3-9", "test-digest": "ea9ebbdfc551cf24", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13n2-value-on-function-pointer", "test-digest": "91d402136cdfb2d9", "shows": ["function-pointer"], "how": "read", "reader": "opus"},
+  {"test": "c13n2-value-on-function-pointer-ok", "test-digest": "aa6f5f3435d38d1e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13n2-value-on-message-tag", "test-digest": "c8571a31b5e16a81", "shows": ["message-tag"], "how": "read", "reader": "opus"},
+  {"test": "c13n2-value-on-message-tag-ok", "test-digest": "dc9c5aa8e23dc720", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13n2-value-on-program-pointer", "test-digest": "58209e157ec29aa1", "shows": ["program-pointer"], "how": "read", "reader": "opus"},
+  {"test": "c13n2-value-on-program-pointer-ok", "test-digest": "dbb12ee06cb47a7c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "message-tag-refused-value-clause", "test-digest": "d0b000f69bc7d16b", "shows": ["message-tag"], "how": "read", "reader": "opus"},
-  {"test": "pb557-value-on-object-reference", "test-digest": "63fa268009c0b1ec", "shows": ["object-reference"], "how": "read", "reader": "opus"}]}
+  {"test": "message-tag-refused-value-clause-ok", "test-digest": "3f0338496ddd98c1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb557-value-on-object-reference", "test-digest": "63fa268009c0b1ec", "shows": ["object-reference"], "how": "read", "reader": "opus"},
+  {"test": "pb557-value-on-object-reference-ok", "test-digest": "59f100b415c2c947", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "table-value-on-program-pointer", "test-digest": "136d952b1e72be2c", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "table-value-on-program-pointer-ok", "test-digest": "39f5d21e15fb5dce", "shows": [], "how": "read", "reader": "opus"}]}

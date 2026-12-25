@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-SR-12_2_5_2-2
-      *> rules: [2002-SR-12.2.5.2-2]
-      *> accept: [2002]
+      *> rules: [2002-SR-12.2.5.2-2, 2014-SR-12.3.5.2-2,
+      *>    SR-12.3.6.3-2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:12.2.5.2 SR2 (OBJECT-COMPUTER paragraph). An output test:
@@ -13,6 +14,7 @@
       *> breaks the portability rule. 8.3.1.1.2: computer-name formation
       *> is the implementor's. Expected lines are otherwise right; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The control of 2014-SR-12_3_5_2-2.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NATSEQ.
        ENVIRONMENT DIVISION.

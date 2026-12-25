@@ -5,4 +5,4 @@
   {"id": "high-end", "text": "the greatest value is +pi/2, for the argument 1", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "arc_functions_and_annuity_values", "test-digest": "11c9c2faf38a7644", "shows": ["approx", "low-end"], "how": "read", "reader": "opus"},
-  {"test": "pb56_dec_carrier_intrinsics", "test-digest": "db790f70491a93f0", "shows": ["approx", "high-end"], "how": "read", "reader": "opus"}]}
+  {"test": "pb56_dec_carrier_intrinsics", "test-digest": "d71068f6da9172c3", "shows": ["approx", "high-end"], "how": "read", "reader": "opus"}]}

@@ -3,7 +3,7 @@
       *> rules: [2002-GR-14.8.33.3-5, 2014-GR-14.9.33.3-5,
       *>    GR-14.9.35.4-6]
       *> accept: {from: 2002}
-      *> requires: [A.3-32, A.3-35]
+      *> requires: [A.3-32, A.3-35, A.4.13]
       *> source-format: fixed
       *>---
       *> §2002:14.8.33.3 GR5 - "The logical record released by a
@@ -28,6 +28,9 @@
       *>   S2 sequential F1, REWRITE F1-REC FROM W-C ("CCCCC"; the
       *>      implicit MOVE fills the area, §2002:14.8.33.3 GR6):
       *>      both show CCCCC.
+      *>   S3 sequential F1, REWRITE FILE F1 FROM W-D ("DDDDD"), the
+      *>      file-name-1 of GR5: both show DDDDD. A compiler that writes
+      *>      the operand past the record area shows AAAAA or CCCCC.
       *>   K1 indexed K1, REWRITE K1-REC (key 01, data ZZZ): both
       *>      K1-REC and K2-REC show 01ZZZ.
       *> Fails if a REWRITE clears or replaces the record area of a
@@ -67,6 +70,7 @@
        01  K2-REC PIC X(5).
        WORKING-STORAGE SECTION.
        01  W-C PIC X(5) VALUE "CCCCC".
+       01  W-D PIC X(5) VALUE "DDDDD".
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT F1.
@@ -83,6 +87,11 @@
            READ F1.
            REWRITE F1-REC FROM W-C.
            DISPLAY "S2 [" F1-REC "] [" F2-REC "]".
+           CLOSE F1.
+           OPEN I-O F1.
+           READ F1.
+           REWRITE FILE F1 FROM W-D.
+           DISPLAY "S3 [" F1-REC "] [" F2-REC "]".
            CLOSE F1.
            OPEN OUTPUT K1.
            MOVE "01AAA" TO K1-REC.

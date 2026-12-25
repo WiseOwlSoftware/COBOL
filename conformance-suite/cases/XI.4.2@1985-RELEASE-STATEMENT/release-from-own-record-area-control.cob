@@ -19,6 +19,7 @@
        01  SR.
            05 SK PIC 9(4).
            05 SV PIC XX.
+       01  R2 PIC X(6).
        WORKING-STORAGE SECTION.
        01 WS PIC X(6) VALUE "ABCDEF".
        01 WN PIC 9V9 VALUE 1.

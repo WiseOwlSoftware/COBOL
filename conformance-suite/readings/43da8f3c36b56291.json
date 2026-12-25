@@ -18,4 +18,5 @@
   {"test": "pb5079-source-redefinition-disjoint-legal", "test-digest": "b2d598f83d470995", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5079-source-renames-thru-covers-control-legal", "test-digest": "2e77b30843f6316b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5079-source-table-disjoint-legal", "test-digest": "01da4ca63857bbe1", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5079-source-table-redefines-control-legal", "test-digest": "01a6fdd88c22066e", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb5079-source-table-redefines-control-legal", "test-digest": "01a6fdd88c22066e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "source_expression_of_the_report_counters", "test-digest": "dfb54003451d6fa3", "shows": ["counter-in-expression"], "how": "read", "reader": "opus"}]}

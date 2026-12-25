@@ -7,4 +7,4 @@
   {"id": "elementary-move", "text": "without RECORD IS VARYING an elementary record is moved by the rules of the elementary MOVE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XI_4_3_4-6", "test-digest": "e98d42f3eb2bbf55", "shows": ["move", "subscript"], "how": "read", "reader": "opus"},
-  {"test": "e85-return-into-varying-group-move", "test-digest": "2a0f362288d19d42", "shows": ["group", "unsuccessful"], "how": "read", "reader": "opus"}]}
+  {"test": "e85-return-into-varying-group-move", "test-digest": "e745610a7d179a5b", "shows": ["group", "unsuccessful", "elementary-move"], "how": "read", "reader": "opus"}]}

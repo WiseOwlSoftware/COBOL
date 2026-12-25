@@ -6,10 +6,13 @@
   {"id": "clause-after-comma", "text": "a clause after a last comma is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-13_18_40_3-7", "test-digest": "a9aae54775c6c9bf", "shows": ["last"], "how": "read", "reader": "opus"},
+  {"test": "pb569-picture-comma-not-last", "test-digest": "dbdd7c673303b5b7", "shows": ["clause-after-comma"], "how": "read", "reader": "opus"},
+  {"test": "pb569-picture-comma-not-last-control", "test-digest": "13458275f219ab65", "shows": ["last"], "how": "read", "reader": "opus"},
   {"test": "pb569_picture_trailing_symbol_last", "test-digest": "09e1bc30a46e67e2", "shows": ["last"], "how": "read", "reader": "opus"},
   {"test": "pb8166-comma-mode-periods-not-last", "test-digest": "f26cdeaed7db1d56", "shows": ["clause"], "how": "read", "reader": "opus"},
   {"test": "pb8166-comma-mode-spaced-period", "test-digest": "843e9c329722e13a", "shows": ["space"], "how": "read", "reader": "opus"},
   {"test": "pb8166_comma_mode_periods_last", "test-digest": "85f645ebc688ef68", "shows": ["last"], "how": "read", "reader": "opus"},
   {"test": "pb8166_comma_mode_trailing_periods", "test-digest": "6011e9d66d92b731", "shows": ["last"], "how": "read", "reader": "opus"},
   {"test": "pb8166_decimal_point_last", "test-digest": "e38137d1ca897663", "shows": ["last"], "how": "read", "reader": "opus"},
-  {"test": "suite02-picture-period-separator-control", "test-digest": "d8bcf7a94ab92acf", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "suite02-picture-period-separator-control", "test-digest": "d8bcf7a94ab92acf", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite02-picture-period-space-separator-refused", "test-digest": "6d7519462bd41fec", "shows": ["space"], "how": "read", "reader": "opus"}]}

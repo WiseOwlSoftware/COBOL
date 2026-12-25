@@ -4,4 +4,5 @@
   {"id": "without-printing", "text": "SUPPRESS with the word PRINTING left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-14_8_41_1-legal", "test-digest": "cfc670f1d7f06015", "shows": ["without-printing"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf35_08", "test-digest": "0bc52cd7108c70bc", "shows": ["with-printing"], "how": "read", "reader": "opus"}]}
+  {"test": "g2-suppress-in-use-before-reporting", "test-digest": "29db69260c4bf9d0", "shows": ["with-printing"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf35_08", "test-digest": "7fb19b03ee769cdf", "shows": ["with-printing", "without-printing"], "how": "read", "reader": "opus"}]}

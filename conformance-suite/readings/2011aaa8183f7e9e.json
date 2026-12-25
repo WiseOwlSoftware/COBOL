@@ -6,4 +6,5 @@
  "pairs": [
   {"test": "pb5924-cond-name-not-a-switch-85", "test-digest": "25434ef210784ce8", "shows": ["status"], "how": "read", "reader": "opus"},
   {"test": "pb5924-cond-name-not-a-switch-85-control", "test-digest": "e60612130d5d2ea5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-switch-status-is-a-simple-condition", "test-digest": "b2d3a3118e7e683e", "shows": ["special-names"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7151_ddiv_cond_name", "test-digest": "9743357984303f5d", "shows": ["data"], "how": "read", "reader": "opus"}]}

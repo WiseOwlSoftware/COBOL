@@ -6,4 +6,6 @@
  "pairs": [
   {"test": "1985-SR-IV_4_3_8_6-p3", "test-digest": "a53c58b9655c9a3a", "shows": ["required"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IV_4_3_8_6-p3-control", "test-digest": "c3412aedc34e6cd3", "shows": ["subscripted"], "how": "read", "reader": "opus"},
+  {"test": "condition-name-with-fewer-subscripts-than-its-variable-85", "test-digest": "6190eee77f26b19f", "shows": ["same-combination"], "how": "read", "reader": "opus"},
+  {"test": "condition-name-with-fewer-subscripts-than-its-variable-85-control", "test-digest": "0091acf7b7ea2f3d", "shows": ["subscripted"], "how": "read", "reader": "opus"},
   {"test": "pb7028_uniqueness_of_reference_85", "test-digest": "d79c3db8d29a00ac", "shows": ["subscripted"], "how": "read", "reader": "opus"}]}

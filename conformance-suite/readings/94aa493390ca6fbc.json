@@ -7,6 +7,7 @@
   {"id": "format-1", "text": "the rule in format 1", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_1_3-10", "test-digest": "768ee52917564571", "shows": ["compute", "norounding"], "how": "read", "reader": "opus"},
+  {"test": "formal_parameters_of_a_division_with_sections", "test-digest": "32fd16a9b955f57c", "shows": ["copy", "compute", "norounding", "format-1"], "how": "read", "reader": "opus"},
   {"test": "pb1051_method_by_value", "test-digest": "ddde3007fcc1f158", "shows": ["copy", "set"], "how": "read", "reader": "opus"},
   {"test": "pb5575-rt-std-arith-32-digit-truncation", "test-digest": "84fee97a64c39c51", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb640_call_argument_landing_checked_2002", "test-digest": "1ac43cfa904c426e", "shows": ["compute"], "how": "read", "reader": "opus"},

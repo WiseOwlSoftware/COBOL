@@ -4,4 +4,5 @@
   {"id": "statements", "text": "OPEN, GENERATE, INITIATE, SUPPRESS, TERMINATE, USE BEFORE REPORTING and CLOSE refer to it", "observable": "yes", "restricts": "no"},
   {"id": "use-after", "text": "USE AFTER STANDARD EXCEPTION PROCEDURE refers to it: the procedure is executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-FMT-XIII_4_8_2", "test-digest": "05dea402d0fc758a", "shows": ["use-after"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XIII_1_1-p1", "test-digest": "f7ad31e552c9b07c", "shows": ["named", "statements"], "how": "read", "reader": "opus"}]}

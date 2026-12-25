@@ -14,4 +14,4 @@
   {"test": "pb5776_string_odo_group_receiver_maximum_length_2023", "test-digest": "86849408a9bf559b", "shows": ["receive"], "how": "read", "reader": "opus"},
   {"test": "pb80_based_odo_group", "test-digest": "2e119c9f34bfdb1a", "shows": ["outside"], "how": "read", "reader": "opus"},
   {"test": "strong_group_element_order", "test-digest": "f7d2da9f8398faf9", "shows": ["send"], "how": "read", "reader": "opus"},
-  {"test": "suite02_occurs_depending_length_every_group_kind", "test-digest": "f6d9f4028d7ed7c1", "shows": ["outside", "zero", "send", "receive", "national", "bit", "strongly-typed"], "how": "read", "reader": "opus"}]}
+  {"test": "suite02_occurs_depending_length_every_group_kind", "test-digest": "21bb51c456cd25a5", "shows": ["outside", "zero", "send", "receive", "national", "bit", "strongly-typed"], "how": "read", "reader": "opus"}]}

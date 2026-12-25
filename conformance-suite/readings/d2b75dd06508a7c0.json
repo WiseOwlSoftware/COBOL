@@ -4,6 +4,10 @@
   {"id": "other-file", "text": "the same exception-name with another file-name each time is specified more than once too", "observable": "yes", "restricts": "yes"},
   {"id": "one-directive", "text": "in one TURN directive: the same exception-name may stand in two directives", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-FMT-7_2_19_1", "test-digest": "67f579d49d00fd19", "shows": ["one-directive"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-7_2_19_2-3", "test-digest": "6d0544e955167d72", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5725-turn-exception-name-repeated", "test-digest": "498162bc59cfdd95", "shows": ["rule", "other-file"], "how": "read", "reader": "opus"},
+  {"test": "turn-duplicate-name-with-file", "test-digest": "674d81bd5e534a05", "shows": [], "how": "read", "reader": "opus"},
   {"test": "turn-one-exception-name-twice", "test-digest": "e6028e41e8942f13", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "turn_directives_well_formed", "test-digest": "1b66190e76d5ab13", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "turn_directives_well_formed", "test-digest": "1b66190e76d5ab13", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "turn_names_with_files_each_once", "test-digest": "7810fac0e351e91b", "shows": [], "how": "read", "reader": "opus"}]}

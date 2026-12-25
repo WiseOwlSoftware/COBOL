@@ -4,6 +4,8 @@
   {"id": "format-2", "text": "SEARCH ALL (Format 2) with END-SEARCH and NEXT SENTENCE is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-14_9_37_3-4", "test-digest": "d80d1b7f34305070", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb444-search-all-end-search-next-sentence", "test-digest": "cd5fd303cabe6caa", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "pb444-search-all-end-search-next-sentence-control", "test-digest": "cafd6f83fee55739", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb444-search-end-search-next-sentence", "test-digest": "9e3d52bc588b738e", "shows": ["format-1"], "how": "read", "reader": "opus"},
   {"test": "pb444-search-end-search-next-sentence-control", "test-digest": "3880bf19a5efa27c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb444_search_next_sentence", "test-digest": "76d85ecf46dece33", "shows": [], "how": "read", "reader": "opus"}]}

@@ -16,4 +16,4 @@
   {"test": "pb5249_generate_report_name_sum_upon", "test-digest": "2f048f00a6b5312c", "shows": ["c1-report", "c1-detail", "c2", "twice"], "how": "read", "reader": "opus"},
   {"test": "pb8481_sum_varying_counter_conditions", "test-digest": "ec598d569a995c91", "shows": [], "how": "read", "reader": "opus"},
   {"test": "sum-size-indicator-of-one-group-and-a-name-twice", "test-digest": "335bf531544bd4a1", "shows": ["twice-name"], "how": "read", "reader": "opus"},
-  {"test": "sum_addition_times", "test-digest": "57fb26f384ae6d56", "shows": ["a", "b", "c1-detail", "c2", "twice-name", "upon-twice"], "how": "read", "reader": "opus"}]}
+  {"test": "sum_addition_times", "test-digest": "2dd9cf2119288f62", "shows": ["a", "b", "c1-detail", "c2", "twice-name", "upon-twice", "before-lines"], "how": "read", "reader": "opus"}]}

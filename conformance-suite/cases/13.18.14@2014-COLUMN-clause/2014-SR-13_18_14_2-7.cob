@@ -1,23 +1,30 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_14_2-7
-      *> rules: [2014-SR-13.18.14.2-7]
+      *> rules: [2014-SR-13.18.14.2-7, 2002-SR-13.16.14.2-7,
+      *>    SR-13.18.14.3-7]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: column_items_under_one_present_when
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:13.18.14.2 SR7 (COLUMN clause). A refusal: the rule
-      *> forbids line 17 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL2745 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r11 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:13.18.14.2 SR7 (§2002:13.16.14.2 SR7, §2023:13.18.14.3
+      *> SR7): "Within a given report line, any two or more absolute
+      *> items defined using column numbers that are not in increasing
+      *> numerical order shall be subject to a different PRESENT WHEN
+      *> clause."
+      *> Column 3 stands after column 10. Both are subject to one and
+      *> the same PRESENT WHEN clause, that of the LINE entry. A
+      *> compiler that is satisfied by any PRESENT WHEN clause above
+      *> the items accepts it.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. P1.
+       PROGRAM-ID. COLORD1.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT RPT ASSIGN TO "r.txt".
+           SELECT PRT ASSIGN TO "colord1.prt".
        DATA DIVISION.
        FILE SECTION.
-       FD  RPT REPORT IS R1.
+       FD  PRT REPORT IS R1.
        WORKING-STORAGE SECTION.
        01  WS-ON PIC 9 VALUE 1.
        REPORT SECTION.
@@ -25,13 +32,8 @@
        01  D1 TYPE DE.
            03  LINE PLUS 1 PRESENT WHEN WS-ON = 1.
                05  COLUMN 10 PIC X VALUE "A".
-               05  COLUMN 3 PIC X VALUE "B".
+<<             05  COLUMN 3 PIC X VALUE "B".
        PROCEDURE DIVISION.
-       MAIN-PARA.
-           OPEN OUTPUT RPT.
-           INITIATE R1.
-           GENERATE D1.
-           TERMINATE R1.
-           CLOSE RPT.
-           DISPLAY "DONE".
+       MAIN-P.
+           DISPLAY "OK"
            STOP RUN.

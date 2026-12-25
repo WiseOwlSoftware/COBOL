@@ -12,4 +12,7 @@
   {"test": "g2-value-sr16-max-ws-ok", "test-digest": "67a393c2d87e8cfa", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb505-table-value-subscript-count", "test-digest": "8dfd29c34e11ea3d", "shows": ["count"], "how": "read", "reader": "opus"},
   {"test": "pb505-table-value-subscript-count-ok", "test-digest": "9e88b60244e3a4b5", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7991_table_value_above_expected_capacity", "test-digest": "09995559f5b73580", "shows": ["order"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7991_table_value_above_expected_capacity", "test-digest": "09995559f5b73580", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "table-value-from-second-subscript-too-large", "test-digest": "d0fa7e462e45a3b6", "shows": ["a-second-subscript-above-its-own-maximum"], "how": "read", "reader": "opus"},
+  {"test": "table-value-from-too-many-subscripts", "test-digest": "816ab2c2152b2a74", "shows": ["more-subscripts-than-occurs-clauses"], "how": "read", "reader": "opus"},
+  {"test": "table-value-subscripts-of-each-level-ok", "test-digest": "ca7e71d69fba6da0", "shows": ["order"], "how": "read", "reader": "opus"}]}

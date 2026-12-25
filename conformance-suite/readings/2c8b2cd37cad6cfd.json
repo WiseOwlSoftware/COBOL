@@ -3,4 +3,5 @@
   {"id": "from-another", "text": "an explicit transfer from another segment finds the initial state", "observable": "yes", "restricts": "no"},
   {"id": "same-segment", "text": "an explicit transfer from inside the segment keeps its state", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XVI_1_4_3-3", "test-digest": "1bb0a127a23abb5b", "shows": ["from-another"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XVI_1_4_3-3", "test-digest": "1bb0a127a23abb5b", "shows": ["from-another"], "how": "read", "reader": "opus"},
+  {"test": "pb5084_independent_segment_initial_state_85", "test-digest": "64a8b6a33c386d2b", "shows": ["from-another", "same-segment"], "how": "read", "reader": "opus"}]}

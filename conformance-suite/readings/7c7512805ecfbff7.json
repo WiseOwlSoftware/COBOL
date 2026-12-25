@@ -7,5 +7,6 @@
   {"id": "or-repeated", "text": "the OR phrase written more than once: three delimiters or more", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VI_6_27_2", "test-digest": "3670cbfafd8ae725", "shows": ["into"], "how": "read", "reader": "opus"},
+  {"test": "l1c35_unstring_or_operands_equal", "test-digest": "5d3cb028e49dae58", "shows": ["into", "or-repeated"], "how": "read", "reader": "opus"},
   {"test": "pb5119_odo_object_changed_by_statement", "test-digest": "17eb52f7257fb27b", "shows": ["by-out"], "how": "read", "reader": "opus"},
-  {"test": "pb7030_unstring_forms_85", "test-digest": "8f7a6b86a4167739", "shows": ["delimited", "into", "phrases"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7030_unstring_forms_85", "test-digest": "42cb3f9c52eaffdc", "shows": ["delimited", "into", "phrases"], "how": "read", "reader": "opus"}]}

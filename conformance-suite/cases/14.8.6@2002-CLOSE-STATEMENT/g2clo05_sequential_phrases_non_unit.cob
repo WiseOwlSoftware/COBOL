@@ -7,7 +7,7 @@
       *>    2014-GR-9.1.12.1-5, 2014-GR-14.9.6.3-3, 2002-FMT-14.8.6.1,
       *>    2014-FMT-14.9.6.1, 2002-GR-14.8.6.3-3]
       *> accept: [2002, 2014]
-      *> requires: [A.3-28, A.3-29, A.3-30]
+      *> requires: [A.3-28, A.3-29, A.3-30, A.3-32]
       *> source-format: fixed
       *>---
       *> §2002:14.8.6.2 SR1 - "The NO REWIND, REEL, and UNIT phrases
@@ -27,6 +27,8 @@
       *>   INPUT:  I=00 AAAA 00 U=07 BBBB 00 CCCC 00 E=10 C=00
       *>     (I=00, not 41: NO REWIND closed it; BBBB after CLOSE UNIT:
       *>     the file position indicator is unchanged)
+      *>   I-O: IO=00 AAAA 00 U=07 BBBB 00 C=00 (symbol f names "Input
+      *>     files, input-output files, and output files")
       *> Fails if a granted phrase is refused, if REEL/UNIT closes the
       *> file (WRITE 48, READ 47), or if NO REWIND leaves it open
       *> (OPEN 41).
@@ -81,6 +83,16 @@
            DISPLAY " " SR " " FS WITH NO ADVANCING
            READ SF
            DISPLAY " E=" FS WITH NO ADVANCING
+           CLOSE SF
+           DISPLAY " C=" FS
+           OPEN I-O SF
+           DISPLAY "IO=" FS WITH NO ADVANCING
+           READ SF
+           DISPLAY " " SR " " FS WITH NO ADVANCING
+           CLOSE SF UNIT
+           DISPLAY " U=" FS WITH NO ADVANCING
+           READ SF
+           DISPLAY " " SR " " FS WITH NO ADVANCING
            CLOSE SF
            DISPLAY " C=" FS
            STOP RUN.

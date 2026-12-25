@@ -1,14 +1,15 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_12_2-3-legal
-      *> rules: [2014-SR-14.9.12.2-3]
-      *> accept: [2014]
+      *> rules: [2014-SR-14.9.12.2-3, 2002-SR-14.8.12.2-3,
+      *>    SR-14.9.13.3-3]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
-      *> §2014:14.9.12.2 SR3 (EVALUATE statement). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r17 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:14.9.12.2 SR3 (§2002:14.8.12.2 SR3, §2023:14.9.13.3 SR3):
+      *> an alphabet-name may be specified when the identifiers of the
+      *> THROUGH phrase are of class alphabetic. L and H are; AL runs
+      *> from Z to A, so B is in the range C to A by that alphabet alone.
+      *> Fails if the alphabet is refused with alphabetic identifiers.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S51F2.
        ENVIRONMENT DIVISION.

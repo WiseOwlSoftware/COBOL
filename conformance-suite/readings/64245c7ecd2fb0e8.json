@@ -19,5 +19,6 @@
   {"test": "2002-GR-14_8_19_3-5", "test-digest": "2420154ced7d80b1", "shows": ["renames"], "how": "read", "reader": "opus"},
   {"test": "g2ini01_cd_initialize_phrases", "test-digest": "4f2eef2f81a16ecc", "shows": ["filler", "filler-phrase", "redefines", "each", "value", "value-no-clause", "value-other", "replacing", "default", "neither"], "how": "read", "reader": "opus"},
   {"test": "g2ini01_cd_initialize_phrases-ws", "test-digest": "602e8028ac7928b1", "shows": ["filler", "filler-phrase", "redefines", "each", "value", "value-no-clause", "value-other", "replacing", "default", "neither"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf09_02", "test-digest": "c5a71804f600e7d7", "shows": ["each", "neither", "implicit-filler"], "how": "read", "reader": "opus"},
   {"test": "initialize_index_item_and_redefining_item", "test-digest": "81a141699a37ab0c", "shows": ["invalid", "redefines", "renames", "itself", "neither"], "how": "read", "reader": "opus"},
   {"test": "pb418_initialize_value_categorical", "test-digest": "b1e78d33dc7110d4", "shows": ["value", "value-no-clause", "value-pointer"], "how": "read", "reader": "opus"}]}

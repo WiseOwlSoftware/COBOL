@@ -10,8 +10,9 @@
       *> §2023:12.4.5.12.3 SR2 (§2014:12.4.4.11.2 SR2 and
       *> §2002:12.3.4.12.2 SR2 the same): data-name-2 shall be of
       *> category alphanumeric or national "within a record description
-      *> entry associated with the file-name". The second item of SOURCE
-      *> is numeric.
+      *> entry associated with the file-name". Both items of SOURCE are
+      *> numeric, so they have one category and only the category
+      *> itself is wrong.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RKSNUM.
        ENVIRONMENT DIVISION.
@@ -26,7 +27,7 @@
        FILE SECTION.
        FD  F.
        01  R.
-           05 K1 PIC X(3).
+           05 K1 PIC 9(3).
            05 K2 PIC 9(3).
        WORKING-STORAGE SECTION.
        01  FS PIC XX.

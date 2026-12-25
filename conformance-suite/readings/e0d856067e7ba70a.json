@@ -11,6 +11,8 @@
   {"test": "2014-SR-12_3_5_2-1-control", "test-digest": "0c236ea0ad6d7520", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_4_4_6_2-1", "test-digest": "38deb35a929bd302", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_4_4_6_2-1-control", "test-digest": "88fb7c965170e0af", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_36_2-2", "test-digest": "0c35a308c1df9c3f", "shows": ["table-sort"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_36_2-2-control", "test-digest": "0200f94423ad47a0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-12_3_6_3-1", "test-digest": "57707081a045103c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-12_4_5_7_3-1", "test-digest": "f5fb3360e1a7223e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_24_3-5", "test-digest": "88bcb0f5f687efa1", "shows": [], "how": "read", "reader": "opus"},

@@ -9,6 +9,8 @@
       *> §2023:13.4.5.3 SR5: format 1 is the entry of a sequential
       *> file, with the LINAGE clause and without it. SR7: format 2 is
       *> the entry of a relative file or an indexed file.
+      *> The BLOCK clause of format 2 is written with integer-1 TO and
+      *> CHARACTERS (RL) and without them and CONTAINS (IX).
       *> GR1: "A file description entry associates file-name-1 with a
       *> file connector." The four files are open together and each
       *> gets another record, so each READ gives the record that was
@@ -42,11 +44,11 @@
            LINAGE IS 20 LINES.
        01  LG-REC PIC X(6).
        FD  RL IS GLOBAL
-           BLOCK CONTAINS 2 RECORDS
+           BLOCK CONTAINS 6 TO 60 CHARACTERS
            RECORD CONTAINS 6 CHARACTERS.
        01  RL-REC PIC X(6).
        FD  IX IS GLOBAL
-           BLOCK CONTAINS 2 RECORDS
+           BLOCK 60
            RECORD CONTAINS 6 CHARACTERS.
        01  IX-REC.
            05  IX-KEY PIC X.

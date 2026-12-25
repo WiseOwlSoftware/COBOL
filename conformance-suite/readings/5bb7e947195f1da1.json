@@ -7,4 +7,5 @@
   {"test": "SR-14_9_35_3-5", "test-digest": "c282a570086fb385", "shows": [], "how": "read", "reader": "opus"},
   {"test": "apply-commit-rewrite-lock", "test-digest": "a686160d5da2a105", "shows": ["with-lock"], "how": "read", "reader": "opus"},
   {"test": "apply-commit-rewrite-lock-control", "test-digest": "fabf49fbbe54339d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1m8_rewrite_format_phrases", "test-digest": "ab737044e96325c5", "shows": ["file-without-apply-commit"], "how": "read", "reader": "opus"},
   {"test": "rewrite-apply-commit-with-no-lock", "test-digest": "363bebd11275a27a", "shows": ["no-lock"], "how": "read", "reader": "opus"}]}

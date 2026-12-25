@@ -5,6 +5,7 @@
   {"id": "standard", "text": "standard-decimal arithmetic: the operands are added in the order specified", "observable": "yes", "restricts": "no"},
   {"id": "standard-binary", "text": "standard-binary arithmetic: the operands are added in the order specified", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "add_standard_binary", "test-digest": "f03feb4921a5bb5c", "shows": ["standard-binary"], "how": "read", "reader": "opus"},
   {"test": "ca4_giving_composite", "test-digest": "1540bd805dde1b78", "shows": ["sum"], "how": "read", "reader": "opus"},
   {"test": "g2-add-three-formats", "test-digest": "ef741ce65883eb8d", "shows": ["sum", "each"], "how": "read", "reader": "opus"},
   {"test": "pb228_add_standard_decimal", "test-digest": "9ccec662f999baf5", "shows": ["sum", "standard"], "how": "read", "reader": "opus"},

@@ -5,5 +5,5 @@
  "pairs": [
   {"test": "2002-SR-13_16_38_5-T12_3-legal", "test-digest": "b44afebe517a67fb", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "c13r-picture-locale-two-points-flagged", "test-digest": "b94c51b4a08652e9", "shows": ["pairs", "twice"], "how": "read", "reader": "claude-sonnet-5-6"},
-  {"test": "suite23_locale_picture_every_pair", "test-digest": "687fc1a03df812ef", "shows": ["pairs"], "how": "read", "reader": "opus"},
+  {"test": "suite23_locale_picture_every_pair", "test-digest": "957f701a546c9f91", "shows": ["pairs"], "how": "read", "reader": "opus"},
   {"test": "table11_3_accepted_neighbour", "test-digest": "8be1ea23a40dcc23", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

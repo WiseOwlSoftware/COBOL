@@ -3,5 +3,9 @@
   {"id": "omit", "text": "SOURCE-COMPUTER without computer-name-1 is accepted with one period", "observable": "yes", "restricts": "no"},
   {"id": "name-written-period-required", "text": "computer-name-1 written without the period after it", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-12_2_4_2-1", "test-digest": "feb342155e2010bb", "shows": ["omit"], "how": "read", "reader": "opus"},
+  {"test": "pb3370-source-computer-period-missing", "test-digest": "5e7a141e042a040b", "shows": ["name-written-period-required"], "how": "read", "reader": "opus"},
+  {"test": "pb3370_computer_paragraph_second_period", "test-digest": "c9ec9819891f9b5c", "shows": ["omit"], "how": "read", "reader": "opus"},
   {"test": "pb5170_lone_second_period_2002", "test-digest": "85cf97f452351d55", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb78_object_computer_optional_name", "test-digest": "1c6684b07812b028", "shows": ["omit"], "how": "read", "reader": "opus"}]}
+  {"test": "pb78_object_computer_optional_name", "test-digest": "1c6684b07812b028", "shows": ["omit"], "how": "read", "reader": "opus"},
+  {"test": "source-computer-name-with-its-period", "test-digest": "217f7733d2b4d65c", "shows": [], "how": "read", "reader": "opus"}]}

@@ -675,6 +675,7 @@ internal sealed class BinderDriver
             // The ANY LENGTH placement facts (ISO §2023:13.18.2.3 SR2–SR4 — the rules differ for a contained
             // program, a function, and an outermost program): the unit kind is known only here.
             IsContained: unit.Parent is not null,
+            ContainsPrograms: unit.Children.Count > 0,   // §2023:12.3.7.3 SR4
             IsFunction: unit.IsFunction,
             IsRecursive: unit.Recursive,   // §2023:12.4.6.3.3 SR5
             StaticWs: unit.Recursive && !unit.Initial));

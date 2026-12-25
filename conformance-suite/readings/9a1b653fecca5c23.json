@@ -4,4 +4,5 @@
   {"id": "unnamed", "text": "an entry with neither data-name nor FILLER", "observable": "yes", "restricts": "no"},
   {"id": "hierarchy", "text": "a hierarchical structure, the clauses varying with the subordinate entries", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-FMT-VI_5_5_2", "test-digest": "76125eb6c52d9aa5", "shows": ["named", "unnamed"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_5_2-p1", "test-digest": "ea6ec15a3853a504", "shows": ["named", "hierarchy"], "how": "read", "reader": "opus"}]}

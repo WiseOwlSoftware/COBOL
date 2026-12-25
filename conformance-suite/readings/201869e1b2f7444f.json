@@ -24,4 +24,5 @@
   {"test": "inspect_replacing_keeps_the_sign", "test-digest": "97d68842e0cef830", "shows": ["sign-kept"], "how": "read", "reader": "opus"},
   {"test": "pb1127_inspect_constant_name_operands", "test-digest": "144cfaa2b1f2d5ee", "shows": ["alphanumeric", "boolean", "national"], "how": "read", "reader": "opus"},
   {"test": "pb8184_inspect_signed_national_characters", "test-digest": "c2129226a7d6dc5f", "shows": ["sign-kept", "unsigned-national", "signed-national"], "how": "read", "reader": "opus"},
+  {"test": "pb856_inspect_national_identifier_operands", "test-digest": "8460e632f51f1478", "shows": ["national", "operand", "identifier-3", "identifier-4", "identifier-5"], "how": "read", "reader": "opus"},
   {"test": "suite14_inspect_converting_signed_operand", "test-digest": "b7ec68038aa0e908", "shows": ["signed", "alphanumeric", "operand"], "how": "read", "reader": "opus"}]}

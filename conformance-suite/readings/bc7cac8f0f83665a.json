@@ -6,4 +6,4 @@
   {"id": "series-second", "text": "a pair after the first is carried out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VI_6_7_2", "test-digest": "9f970374ff1cd4ea", "shows": ["proceed"], "how": "read", "reader": "opus"},
-  {"test": "pb7030_alter_proceed_to_85", "test-digest": "4545dce2c444ced5", "shows": ["without", "series"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7030_alter_proceed_to_85", "test-digest": "78783139e485969c", "shows": ["proceed", "without", "series", "series-second"], "how": "read", "reader": "opus"}]}

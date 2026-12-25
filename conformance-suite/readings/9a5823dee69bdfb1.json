@@ -6,5 +6,6 @@
   {"id": "lower-levels", "text": "a) a break at a major control prints the footings and headings of the lower levels too", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_15_3-5", "test-digest": "b4bf94f07860895c", "shows": ["break", "detail"], "how": "read", "reader": "opus"},
+  {"test": "control_operands_set_the_hierarchy", "test-digest": "d0c519a14990b7d4", "shows": ["break", "detail", "lower-levels"], "how": "read", "reader": "opus"},
   {"test": "g2-generate-first-and-later", "test-digest": "d372a635e3b4d3aa", "shows": ["break"], "how": "read", "reader": "opus"},
   {"test": "generate_report_name_prints_no_detail", "test-digest": "72e9d5c2adab1bc5", "shows": ["break", "detail", "summary"], "how": "read", "reader": "opus"}]}

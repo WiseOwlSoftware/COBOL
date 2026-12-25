@@ -311,7 +311,7 @@ DONE
 ## Proven by
 
 <!-- generated:proven-by -->
-128 conformance-suite test(s) name a rule of this entry in their header:
+129 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.45@2002-USE-STATEMENT/2002-SR-14_8_45_2-1`
 - `conformance-suite/cases/14.9.30-READ/pb344_use_mode_invalid_key_85`
@@ -383,6 +383,7 @@ DONE
 - `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/1985-GR-VIII_4_8_4-7`
 - `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/e85-rel-go-to-declarative`
 - `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/e85-rel-go-to-declarative-control`
+- `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/e85-rel-use-while-opened-in-the-i-o-mode`
 - `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/e85-rel-use-within-use`
 - `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/g85_bf10_10`
 - `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/g85_bf27_05`

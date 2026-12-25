@@ -9,6 +9,7 @@
       *> 'S'); the value is always considered zero-or-positive. The byte width shows it: 6 digits of four bits are 3 bytes,
       *> and the signed item of 6 digits needs more than 3 for its sign. The size of an unsigned item without the phrase
       *> is the implementor's, whose representation of the sign it is, and is not displayed. A negative MOVE stores the magnitude (§2023:8.5.1.2).
+      *> The two conditions show the value itself: the editing of WS-NOSIGN-E would drop a sign that the item had kept.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NOSIGN23.
        DATA DIVISION.
@@ -21,6 +22,16 @@
        PROCEDURE DIVISION.
        MAIN.
            MOVE -150 TO WS-NOSIGN
+           IF WS-NOSIGN < 0
+               DISPLAY "NEGATIVE"
+           ELSE
+               DISPLAY "NOT NEGATIVE"
+           END-IF
+           IF WS-NOSIGN = 150
+               DISPLAY "IS 150"
+           ELSE
+               DISPLAY "IS NOT 150"
+           END-IF
            MOVE WS-NOSIGN TO WS-NOSIGN-E
            DISPLAY "VAL=" WS-NOSIGN-E
            IF FUNCTION BYTE-LENGTH (WS-SIGNED)

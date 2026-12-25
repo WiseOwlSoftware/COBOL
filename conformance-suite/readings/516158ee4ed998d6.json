@@ -8,5 +8,6 @@
   {"test": "2002-SR-8_4_1_2_2-3", "test-digest": "08ffb18c405857b6", "shows": ["order"], "how": "read", "reader": "opus"},
   {"test": "fewer-subscripts-than-occurs-clauses", "test-digest": "20bd7a445a4c8b0d", "shows": ["count"], "how": "read", "reader": "opus"},
   {"test": "fewer-subscripts-than-occurs-clauses-control", "test-digest": "7e7bff9792ac7d76", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "pb1260_seven_nested_tables_are_legal", "test-digest": "0e0b1ceb91d46389", "shows": ["seven"], "how": "read", "reader": "opus"},
   {"test": "pb877-subscript-count-mismatch", "test-digest": "d8cee4aa1ef0b06f", "shows": ["count"], "how": "read", "reader": "opus"},
   {"test": "pb877-subscript-count-mismatch-control", "test-digest": "2d3ed066ca8ef04a", "shows": [], "how": "read", "reader": "opus"}]}

@@ -11,7 +11,8 @@
   {"test": "pb5579-rewrite-file-numeric-function-control", "test-digest": "ce7d56bd177f16cd", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "pb5579-write-file-numeric-function", "test-digest": "8054afa2ae49b366", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "pb5579_write_file_sequential", "test-digest": "9a2dbcefee50efb2", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
-  {"test": "pb7263_rewrite_file_runtime_length", "test-digest": "958a0bf0121850ec", "shows": ["alphanumeric", "national"], "how": "read", "reader": "opus"},
+  {"test": "pb7263_rewrite_file_runtime_length", "test-digest": "8680876a4df2b972", "shows": ["alphanumeric", "national"], "how": "read", "reader": "opus"},
+  {"test": "rewrite-file-boolean-function", "test-digest": "1cd47d1851630d6b", "shows": ["other", "boolean-function-with-file-refused"], "how": "read", "reader": "opus"},
   {"test": "rewrite_file_from_function", "test-digest": "704a1fa0107218e7", "shows": ["alphanumeric", "national"], "how": "read", "reader": "opus"},
   {"test": "write-from-operand-refusal-control", "test-digest": "34cf75b21e5b6f5c", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "write_file_from_a_national_function", "test-digest": "634eb7ef817c4531", "shows": ["national"], "how": "read", "reader": "opus"}]}
+  {"test": "write_file_from_a_national_function", "test-digest": "2a844789dcc4aaf2", "shows": ["national"], "how": "read", "reader": "opus"}]}

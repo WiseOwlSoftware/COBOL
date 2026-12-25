@@ -4,4 +4,5 @@
   {"id": "hexadecimal", "text": "ALL FORMATS: a BX literal is of the class and category boolean", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-8_3_3_4_4-2", "test-digest": "adf226ec25ab6495", "shows": ["basic"], "how": "read", "reader": "opus"},
+  {"test": "boolean_literal_values", "test-digest": "7645e09a5f0f06ee", "shows": ["basic", "hexadecimal"], "how": "read", "reader": "opus"},
   {"test": "g2002_boolean_literal_class", "test-digest": "b05663f159703adb", "shows": ["basic", "hexadecimal"], "how": "read", "reader": "opus"}]}

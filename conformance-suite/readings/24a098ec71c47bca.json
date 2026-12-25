@@ -6,4 +6,5 @@
   {"id": "same-segment", "text": "a SORT in the same independent segment as its procedure does not put it back into the initial state", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XVI_1_4_3-2", "test-digest": "c749c6a05784078a", "shows": ["input"], "how": "read", "reader": "opus"},
-  {"test": "sort-merge-output-procedures-in-independent-segments-85", "test-digest": "495f3e73f3375e56", "shows": ["output", "merge"], "how": "read", "reader": "opus"}]}
+  {"test": "sort-merge-output-procedures-in-independent-segments-85", "test-digest": "495f3e73f3375e56", "shows": ["output", "merge"], "how": "read", "reader": "opus"},
+  {"test": "transfers-within-one-independent-segment-85", "test-digest": "bbfb6ccfcff0e565", "shows": ["same-segment"], "how": "read", "reader": "opus"}]}

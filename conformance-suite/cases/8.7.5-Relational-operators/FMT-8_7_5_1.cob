@@ -9,6 +9,9 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> T22 to T25 leave out the optional words IS and THAN of NOT
+      *> GREATER THAN and NOT LESS THAN, with A = 5 and B = 3 on each
+      *> side.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RELOPS.
        DATA DIVISION.
@@ -48,4 +51,12 @@
            IF A IS <= B DISPLAY "T19 Y" ELSE DISPLAY "T19 N" END-IF
            IF A IS < B DISPLAY "T20 Y" ELSE DISPLAY "T20 N" END-IF
            IF B IS >= A DISPLAY "T21 Y" ELSE DISPLAY "T21 N" END-IF
+           IF A NOT GREATER B DISPLAY "T22 Y"
+              ELSE DISPLAY "T22 N" END-IF
+           IF B NOT GREATER A DISPLAY "T23 Y"
+              ELSE DISPLAY "T23 N" END-IF
+           IF A NOT LESS B DISPLAY "T24 Y"
+              ELSE DISPLAY "T24 N" END-IF
+           IF B NOT LESS A DISPLAY "T25 Y"
+              ELSE DISPLAY "T25 N" END-IF
            STOP RUN.

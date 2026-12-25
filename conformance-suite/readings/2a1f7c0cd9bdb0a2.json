@@ -4,4 +4,6 @@
   {"id": "is-an-expression", "text": "the identifier with ROUNDED counts as an arithmetic-expression for the other rules", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_51_2-5", "test-digest": "19bc95e5e8e87d34", "shows": ["rounded"], "how": "read", "reader": "opus"},
-  {"test": "g2src02_source_cd_move_rounded", "test-digest": "42e115cbe7fa38f4", "shows": ["rounded"], "how": "read", "reader": "opus"}]}
+  {"test": "g2src02_source_cd_move_rounded", "test-digest": "42e115cbe7fa38f4", "shows": ["rounded"], "how": "read", "reader": "opus"},
+  {"test": "pb7872-source-rounded-operands-parens", "test-digest": "d61403b33dc562a8", "shows": ["is-an-expression"], "how": "read", "reader": "opus"},
+  {"test": "pb7872_source_rounded_operands_parens", "test-digest": "1c75ce5bc36a8ed2", "shows": ["rounded"], "how": "read", "reader": "opus"}]}

@@ -4,4 +4,4 @@
   {"id": "translation", "text": "the translation of the CODE-SET clause", "observable": "implementor", "restricts": "no", "clause": "§1985:VI.4.5.4", "quote": "the implementor defines the ordinal number within the character code set being specified for each character within the native character set"},
   {"id": "padding", "text": "padding characters are added or deleted", "observable": "implementor", "restricts": "no", "clause": "§1985:IV.4.3.1.2", "quote": "Padding characters are added or deleted as necessary"}],
  "pairs": [
-  {"test": "w85_pb7024_code_set_round_trip", "test-digest": "1fc0a2e2a07426a7", "shows": ["clauses"], "how": "read", "reader": "opus"}]}
+  {"test": "w85_pb7024_code_set_round_trip", "test-digest": "4b5bad7f2592e99b", "shows": ["clauses"], "how": "read", "reader": "opus"}]}

@@ -14,6 +14,7 @@
   {"test": "GR-14_9_1_4-9", "test-digest": "192546d14377672c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_1_3-6", "test-digest": "e5aa2645f58c7c25", "shows": [], "how": "read", "reader": "opus"},
   {"test": "accept_screen_at_integer_and_identifier", "test-digest": "998374bc9d660f11", "shows": ["screen"], "how": "read", "reader": "opus"},
+  {"test": "accept_screen_order_and_optional_words", "test-digest": "99dc9791d0084a66", "shows": ["word-at", "word-on"], "how": "read", "reader": "opus"},
   {"test": "g2002_accept_formats_1_2", "test-digest": "e7f0502e5339d6d5", "shows": ["device", "temporal"], "how": "read", "reader": "opus"},
   {"test": "pb134_scope_terminators", "test-digest": "acc8053bfe56b4d3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_device_mnemonic_in_accept", "test-digest": "bc55e6bbcc1effa1", "shows": ["mnemonic"], "how": "read", "reader": "opus"}]}

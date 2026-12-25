@@ -4,4 +4,4 @@
   {"id": "an-elementary-numeric-sender-to-a-group", "text": "an elementary numeric sender to a group", "observable": "yes", "restricts": "no"},
   {"id": "a-group-sender-to-an-elementary-edited-receiver", "text": "a group sender to an elementary edited receiver", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_19_4-5", "test-digest": "50ad6ade67db213d", "shows": ["rest"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_6_19_4-5", "test-digest": "d108344a1c096d39", "shows": ["rest", "an-elementary-numeric-sender-to-a-group", "a-group-sender-to-an-elementary-edited-receiver"], "how": "read", "reader": "opus"}]}

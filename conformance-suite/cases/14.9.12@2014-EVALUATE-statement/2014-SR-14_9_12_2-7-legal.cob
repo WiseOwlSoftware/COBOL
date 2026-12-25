@@ -1,15 +1,17 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_12_2-7-legal
-      *> rules: [2014-SR-14.9.12.2-7]
-      *> accept: [2014]
+      *> rules: [2014-SR-14.9.12.2-7, 2002-SR-14.8.12.2-7,
+      *>    SR-14.9.13.3-7]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.12.2 SR7 (EVALUATE statement). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r17 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:14.9.12.2 SR7 (§2002:14.8.12.2 SR7, §2023:14.9.13.3
+      *> SR7): each kind of selection object with each kind of subject
+      *> it may correspond to. Every object equals its subject, holds
+      *> it in its range, is true with it, or is ANY, so each line ends
+      *> in Y. The ANY lines take an identifier, a literal, an
+      *> arithmetic and a boolean expression, a condition and TRUE as
+      *> the subject. Fails if a pair is refused or is no match.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PRMITTED.
        DATA DIVISION.

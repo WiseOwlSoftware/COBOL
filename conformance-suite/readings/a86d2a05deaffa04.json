@@ -20,4 +20,10 @@
   {"test": "c13d-occurs-depending-subscripted", "test-digest": "f2e7c9a43cdcd51d", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-depending-subscripted-control", "test-digest": "6bfb1d1b4de2feb6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-key-subscripted", "test-digest": "7041b9512774fdef", "shows": ["data-name-2"], "how": "read", "reader": "opus"},
-  {"test": "c13d-occurs-key-subscripted-control", "test-digest": "18041320c731daf6", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-occurs-key-subscripted-control", "test-digest": "18041320c731daf6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "occurs-depending-table-key-with-a-subscript", "test-digest": "8f44222820365160", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "occurs-depending-table-rules-kept", "test-digest": "f9d0cf1ed4c617ed", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "occurs-dynamic-table-key-with-a-subscript", "test-digest": "1d87f269ee61811e", "shows": ["format-4"], "how": "read", "reader": "opus"},
+  {"test": "occurs-dynamic-table-rules-kept", "test-digest": "1257d0637d58d60c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5658_report_odo_subscripted_refused", "test-digest": "624f688428620672", "shows": ["format-3"], "how": "read", "reader": "opus"},
+  {"test": "pb5658_report_odo_subscripted_refused-ok", "test-digest": "6c2dcd04ed3ae594", "shows": [], "how": "read", "reader": "opus"}]}

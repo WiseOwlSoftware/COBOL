@@ -5,5 +5,9 @@
  "pairs": [
   {"test": "2002-SR-7_1_3_2-2", "test-digest": "bc1a44d1343280f0", "shows": ["first"], "how": "read", "reader": "opus"},
   {"test": "SR-7_2_4_3-2", "test-digest": "0a74a20860beb046", "shows": ["first"], "how": "read", "reader": "opus"},
+  {"test": "replace-directly-after-a-parenthesis", "test-digest": "d014257967fae9b1", "shows": ["space"], "how": "read", "reader": "opus"},
   {"test": "replace-directly-after-a-period", "test-digest": "e8fb9e5053dd041d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "replace-directly-after-a-right-parenthesis", "test-digest": "bc3872c85b100c13", "shows": ["space"], "how": "read", "reader": "opus"},
+  {"test": "replace-directly-after-a-right-parenthesis-control", "test-digest": "7b5f9dfe0f7f7481", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "replace_after_a_parenthesis_and_a_space", "test-digest": "d894a3d5180e3069", "shows": [], "how": "read", "reader": "opus"},
   {"test": "replace_after_a_space_without_a_directive", "test-digest": "76a57c6c2c693d67", "shows": [], "how": "read", "reader": "opus"}]}

@@ -11,8 +11,8 @@
   {"id": "relative-than-or-equal-to", "text": "GREATER THAN OR EQUAL TO with its optional words THAN and TO, relative file", "observable": "yes", "restricts": "no"},
   {"id": "indexed-greater-sign", "text": "IS > for an indexed file finds the next greater key", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-FMT-IX_4_7_2", "test-digest": "32ec0ac577e89002", "shows": ["equal", "greater", "greater-equal", "phrases", "words"], "how": "read", "reader": "opus"},
-  {"test": "1985-FMT-VIII_4_7_2", "test-digest": "6993cc65916c4561", "shows": ["greater", "greater-equal", "phrases"], "how": "read", "reader": "opus"},
+  {"test": "1985-FMT-IX_4_7_2", "test-digest": "d6ef1c8f484575a3", "shows": ["equal", "greater", "greater-equal", "phrases", "words", "indexed-greater-sign"], "how": "read", "reader": "opus", "places": 2},
+  {"test": "1985-FMT-VIII_4_7_2", "test-digest": "d8e14d6dd14800a3", "shows": ["greater", "greater-equal", "phrases", "relative-than-or-equal-to"], "how": "read", "reader": "opus", "places": 2},
   {"test": "1985-GR-IX_1_1-p1", "test-digest": "0c4e271036f9ebcb", "shows": ["equal", "greater", "phrases-out"], "how": "read", "reader": "opus"},
   {"test": "e85-rel-start-without-invalid-key", "test-digest": "5c5e64708065e4d2", "shows": ["equal", "greater", "phrases-out"], "how": "read", "reader": "opus"},
   {"test": "pb333_start_general_relation_operators", "test-digest": "a058c75bf73d6999", "shows": ["equal", "greater", "not-less", "greater-equal"], "how": "read", "reader": "opus"},

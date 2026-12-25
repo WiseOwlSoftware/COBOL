@@ -7,4 +7,5 @@
  "pairs": [
   {"test": "AR-15_69_3-3", "test-digest": "9ed827c56e564a81", "shows": ["decimal-accept"], "how": "read", "reader": "opus"},
   {"test": "numval_family_34_digits_standard_decimal", "test-digest": "0a54e175e0f04a18", "shows": ["decimal-accept"], "how": "read", "reader": "opus"},
-  {"test": "numval_family_35_digits_standard_decimal", "test-digest": "adaf889448a828bf", "shows": ["decimal-accept", "decimal-reject"], "how": "read", "reader": "opus"}]}
+  {"test": "numval_family_35_digits_standard_decimal", "test-digest": "adaf889448a828bf", "shows": ["decimal-accept", "decimal-reject"], "how": "read", "reader": "opus"},
+  {"test": "numval_family_36_digits_standard_binary", "test-digest": "18dc0c787adc74b3", "shows": ["binary-accept", "binary-reject"], "how": "read", "reader": "opus"}]}
