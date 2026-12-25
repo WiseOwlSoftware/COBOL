@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb206-group-value-national-literal
       *> rules: [SR-13.18.63.3-13, 2014-SR-13.18.63.2-12,
-      *>    2002-SR-13.16.61.2-11, SR-13.18.63.3-5]
+      *>    2002-SR-13.16.61.2-11]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: pb206-group-value-national-literal-control
       *> source-format: fixed
