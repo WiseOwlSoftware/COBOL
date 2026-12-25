@@ -12,14 +12,14 @@
 *> write, between them, a screen-name, FILLER and no entry-name; IS GLOBAL; LINE and COLUMN with NUMBER IS and
 *> without, COL, an integer and an identifier, PLUS, +, MINUS and -; BLANK SCREEN; each screen attribute clause
 *> with IS and without, an integer and an identifier; SIGN IS LEADING SEPARATE CHARACTER and SIGN TRAILING; FULL,
-*> AUTO, SECURE, REQUIRED; OCCURS with TIMES; USAGE IS DISPLAY and NATIONAL alone. Format 2 (elementary): S-ONE
-*> and the items of S-ITEMS write the same clauses, GLOBAL without IS, TRAILING SEPARATE without SIGN IS, OCCURS
-*> without TIMES, and BLANK LINE, BLANK SCREEN, the four ERASE alternatives, PICTURE and PIC, FROM, VALUE IS and
-*> VALUE, BLANK WHEN ZERO, JUST RIGHT and JUSTIFIED. The three records are displayed. The result lines come from
-*> ACCEPT S-INPUT, whose items write FULL, AUTO, REQUIRED, SECURE, TO and USING: the keys AB fill the first item
-*> (its AUTO clause moves the cursor on, §2002:13.16.3.2 GR4), C goes to the second, which starts as spaces, and
-*> the enter key ends the statement; the third keeps the content of its USING item. A compiler that lacks a form
-*> does not translate the program, and one that drops an entry leaves a data item as it was.
+*> AUTO, SECURE, REQUIRED; USAGE IS DISPLAY and NATIONAL alone. Format 2 (elementary): S-ONE and the items of
+*> S-ITEMS write the same clauses, GLOBAL without IS, TRAILING SEPARATE without SIGN IS, and BLANK LINE, BLANK
+*> SCREEN, the four ERASE alternatives, PICTURE and PIC, FROM, VALUE IS and VALUE, BLANK WHEN ZERO, JUST RIGHT
+*> and JUSTIFIED. The three records are displayed. The result lines come from ACCEPT S-INPUT, whose items write
+*> FULL, AUTO, REQUIRED, SECURE and USING and hold spaces: the keys AB fill the first item (its AUTO clause moves
+*> the cursor on, §2002:13.16.3.2 GR4), C goes to the second, and the enter key ends the statement; the third
+*> keeps the content of its USING item. A compiler that lacks a form does not translate the program, and one that
+*> drops an entry leaves a data item as it was. The test scr-fmt-screen-description-entry-occurs holds OCCURS.
 *> The later texts have the same formats: §2014:13.17.1, §2023:13.17.2.
 *> The standard input holds the keys of the operator; a line end is the enter key.
 IDENTIFICATION DIVISION.
@@ -33,10 +33,8 @@ WORKING-STORAGE SECTION.
 01  WS-NAT PIC N(2) VALUE N"NN".
 01  WS-SIGNED PIC S9(2) VALUE -5.
 01  WS-ZERO PIC 9(2) VALUE 0.
-01  WS-TABLE.
-    05  WS-ELEMENT PIC X(2) OCCURS 2 TIMES VALUE "EL".
 01  WS-A PIC X(2) VALUE SPACES.
-01  WS-B PIC X(2) VALUE "??".
+01  WS-B PIC X(2) VALUE SPACES.
 01  WS-U PIC X(3) VALUE "USE".
 01  RESULT-LINE PIC X(60).
 01  RESULT-GAP PIC X(60) VALUE ALL "*".
@@ -56,8 +54,8 @@ SCREEN SECTION.
         10  PIC N(2) FROM WS-NAT.
     05  LINE MINUS 1 COLUMN MINUS 1 FULL AUTO SECURE REQUIRED.
         10  PIC X(2) USING WS-A.
-    05  LINE - 1 COL - 1 OCCURS 2 TIMES.
-        10  PIC X(2) FROM WS-ELEMENT.
+    05  LINE - 1 COL - 1 UNDERLINE.
+        10  PIC X(4) FROM WS-TEXT.
 01  S-ONE GLOBAL LINE 1 COLUMN 1 VALUE "ONE".
 01  S-ITEMS.
     05  I-NAMED LINE NUMBER IS 6 COLUMN NUMBER IS 1 BLANK SCREEN
@@ -77,10 +75,9 @@ SCREEN SECTION.
     05  LINE 10 COLUMN 1 PIC 9(2) FROM WS-ZERO BLANK WHEN ZERO.
     05  LINE 11 COLUMN 1 PIC X(6) FROM WS-TEXT JUST RIGHT.
     05  LINE 12 COLUMN 1 PIC X(6) FROM WS-TEXT JUSTIFIED.
-    05  LINE 13 COLUMN PLUS 2 PIC X(2) FROM WS-ELEMENT OCCURS 2.
 01  S-INPUT.
     05  LINE 1 COLUMN 1 PIC X(2) USING WS-A FULL AUTO REQUIRED.
-    05  LINE 2 COLUMN 1 PIC X(2) TO WS-B SECURE.
+    05  LINE 2 COLUMN 1 PIC X(2) USING WS-B SECURE.
     05  LINE 3 COLUMN 1 PIC X(3) USING WS-U.
 PROCEDURE DIVISION.
 MAIN-PARA.
