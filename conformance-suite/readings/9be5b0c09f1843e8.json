@@ -10,4 +10,6 @@
   {"test": "blank-when-zero-of-a-national-item", "test-digest": "7e00fe231359fccd", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "c13r-blank-when-zero-binary-usage-flagged", "test-digest": "7ca6761d4de84971", "shows": ["explicit"], "how": "read", "reader": "opus"},
   {"test": "c13r-blank-when-zero-clause-legal", "test-digest": "5fc22addc962dda6", "shows": ["display"], "how": "read", "reader": "opus"},
-  {"test": "c13r-blank-when-zero-packed-usage-flagged", "test-digest": "0b9ede1801e96d40", "shows": ["explicit"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-blank-when-zero-packed-usage-flagged", "test-digest": "0b9ede1801e96d40", "shows": ["explicit"], "how": "read", "reader": "opus"},
+  {"test": "pb1312-blank-when-zero-under-comp-group", "test-digest": "a2c84a77c94f9893", "shows": ["implicit"], "how": "read", "reader": "opus"},
+  {"test": "pb1312-blank-when-zero-under-comp-group-control", "test-digest": "c5c284c6da7e9937", "shows": ["display"], "how": "read", "reader": "opus"}]}

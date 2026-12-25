@@ -7,6 +7,6 @@
   {"id": "short-greater-or-equal", "text": "GREATER THAN OR EQUAL TO without IS, THAN and TO", "observable": "yes", "restricts": "no"},
   {"id": "short-not-than", "text": "NOT GREATER THAN and NOT LESS THAN without THAN", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "FMT-8_7_5_1", "test-digest": "5b34c8015945efb5", "shows": ["format-1", "format-2", "not-equal-symbol"], "how": "read", "reader": "opus"},
+  {"test": "FMT-8_7_5_1", "test-digest": "6a6a4048ab9dbde7", "shows": ["format-1", "format-2", "not-equal-symbol", "short-not-than"], "how": "read", "reader": "opus"},
   {"test": "g2_relation_formats", "test-digest": "0440704efba5e975", "shows": ["short-greater-or-equal"], "how": "read", "reader": "opus"},
   {"test": "l1c26_relational_operator_spellings", "test-digest": "28c6b72aff4ff5f7", "shows": ["short"], "how": "read", "reader": "opus"}]}

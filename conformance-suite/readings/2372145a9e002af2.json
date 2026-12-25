@@ -4,4 +4,4 @@
   {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "the module name of the entity", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "module_name_activating_by_every_activation", "test-digest": "4e048abd4f59fd5a", "shows": ["key", "type", "value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "module_name_activating_by_every_activation", "test-digest": "d07894bd15c45b96", "shows": ["key", "type", "value"], "how": "read", "reader": "opus"}]}

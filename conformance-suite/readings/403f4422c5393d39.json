@@ -3,5 +3,5 @@
   {"id": "innermost", "text": "control passes after the END-PERFORM of the innermost inline PERFORM", "observable": "yes", "restricts": "no"},
   {"id": "unterminated", "text": "an inner PERFORM that precedes the statement and is already terminated is passed over", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_13_3-9", "test-digest": "084834eaf1f694f4", "shows": ["innermost"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_13_3-9", "test-digest": "9d7dfe4236c37068", "shows": ["innermost", "unterminated"], "how": "read", "reader": "opus"},
   {"test": "exit_perform_multilevel", "test-digest": "f6d9ba7fa38bdc63", "shows": ["innermost"], "how": "read", "reader": "opus"}]}

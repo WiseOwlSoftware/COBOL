@@ -8,6 +8,8 @@
   {"id": "the-false-value-equals-the-second-value-of-the-l", "text": "the FALSE value equals the second value of the list", "observable": "yes", "restricts": "yes"},
   {"id": "the-false-value-within-a-range-of-a-locale-s-seq", "text": "the FALSE value within a range of a locale's sequence is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-SR-13_18_63_2-22", "test-digest": "46fc1b22b78c8bb1", "shows": ["the-false-value-equals-the-second-value-of-the-l"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_63_2-22-ok", "test-digest": "7495f8d65757479e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13n2-value-false-in-numeric-range", "test-digest": "86aa2f1cc40e47c9", "shows": ["range-other-class"], "how": "read", "reader": "opus"},
   {"test": "c13n2-value-false-in-numeric-range-ok", "test-digest": "ae88abdda231a51b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-value-sr19-false-nat", "test-digest": "8422aab9c65f2f3a", "shows": ["range-national"], "how": "read", "reader": "opus"},
@@ -16,4 +18,7 @@
   {"test": "pb555-false-in-collated-range", "test-digest": "515b1be35df89891", "shows": ["range-alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "pb555-false-in-collated-range-ok", "test-digest": "58d817ffc5ac4f91", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb920_false_value_cross_class_distinct", "test-digest": "cf78e32cf6814a8b", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "value_national_range_in_a_known_sequence", "test-digest": "5d6f0309d23e8e84", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "value-false-equals-lower-end-of-range", "test-digest": "c28c3eae93aa535a", "shows": ["the-false-value-equals-an-end-of-the-range"], "how": "read", "reader": "opus"},
+  {"test": "value-false-equals-upper-end-of-range", "test-digest": "dcb7a0116c6f5942", "shows": ["the-false-value-equals-an-end-of-the-range"], "how": "read", "reader": "opus"},
+  {"test": "value_national_range_in_a_known_sequence", "test-digest": "5d6f0309d23e8e84", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "value_range_in_a_locale_sequence", "test-digest": "47c70e80fe163aa8", "shows": ["the-false-value-within-a-range-of-a-locale-s-seq"], "how": "read", "reader": "opus"}]}

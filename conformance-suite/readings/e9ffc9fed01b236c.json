@@ -6,4 +6,4 @@
   {"id": "transfer", "text": "b) a statement of imperative-statement-1 that transfers control: control goes by its rules", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_47_3-23", "test-digest": "c45ac5d6daf27d25", "shows": ["phrase", "transfer"], "how": "read", "reader": "opus"},
-  {"test": "pb854_write_eop_exception_conditions", "test-digest": "92a484aa2eec0a26", "shows": ["overflow", "eop"], "how": "read", "reader": "opus"}]}
+  {"test": "pb854_write_eop_exception_conditions", "test-digest": "20649e3150518d2a", "shows": ["overflow", "eop"], "how": "read", "reader": "opus"}]}

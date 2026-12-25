@@ -8,4 +8,4 @@
   {"test": "AR-15_8_3-1", "test-digest": "94b3a3279bf81ea9", "shows": ["approx", "pi-end"], "how": "read", "reader": "opus"},
   {"test": "arc_functions_and_annuity_values", "test-digest": "11c9c2faf38a7644", "shows": ["approx", "pi-end"], "how": "read", "reader": "opus"},
   {"test": "g2-acos-range-both-arithmetic-modes", "test-digest": "5770a20343a053ba", "shows": ["approx", "zero-end", "pi-end"], "how": "read", "reader": "opus"},
-  {"test": "pb56_dec_carrier_intrinsics", "test-digest": "db790f70491a93f0", "shows": ["zero-end"], "how": "read", "reader": "opus"}]}
+  {"test": "pb56_dec_carrier_intrinsics", "test-digest": "d71068f6da9172c3", "shows": ["zero-end"], "how": "read", "reader": "opus"}]}

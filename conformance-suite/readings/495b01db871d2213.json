@@ -6,7 +6,7 @@
  "pairs": [
   {"test": "1985-GR-VI_6_26_4-5", "test-digest": "0070b0e77dbe01d6", "shows": ["exec"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_4_2-3", "test-digest": "2f94b3f12e4734d5", "shows": ["exec", "after"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-VI_6_4_2-p2", "test-digest": "1ecf58ee477725d8", "shows": ["exec", "after"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_4_2-p2", "test-digest": "400dc1eac01513de", "shows": ["exec", "after"], "how": "read", "reader": "opus"},
   {"test": "g85_bf15_03", "test-digest": "c65e4dccbe320c8e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb229_corresponding_size_error_per_pair", "test-digest": "074e06e77a39c6b3", "shows": ["exec", "several"], "how": "read", "reader": "opus"},
   {"test": "pb7030_add_size_error_forms_85", "test-digest": "4d079829e95857bd", "shows": ["exec"], "how": "read", "reader": "opus"}]}

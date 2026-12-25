@@ -8,4 +8,6 @@
   {"test": "c13d-typedef-indirect-reference-control", "test-digest": "09a62d5142d01223", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-typedef-self-reference", "test-digest": "821b0ab3b2289e5d", "shows": ["directly"], "how": "read", "reader": "opus"},
   {"test": "c13d-typedef-self-reference-control", "test-digest": "44cea6c8e5daf439", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite14_typedef_of_typedefs", "test-digest": "d76a573a93c4d49f", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_typedef_of_typedefs", "test-digest": "d76a573a93c4d49f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "typedef-own-type-clause-refers-back", "test-digest": "a75e88a04c996f49", "shows": ["indirectly", "itself"], "how": "read", "reader": "opus"},
+  {"test": "typedef-own-type-clause-refers-back-control", "test-digest": "75ad520de9e72507", "shows": [], "how": "read", "reader": "opus"}]}

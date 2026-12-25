@@ -4,6 +4,7 @@
   {"id": "records", "text": "the data of the record description entries is external and shared by the runtime elements that describe it", "observable": "yes", "restricts": "no"},
   {"id": "each-record", "text": "the data contained in all record description entries subordinate to that file description entry", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "external_file_of_two_records", "test-digest": "7c2aebce943626ce", "shows": ["records", "each-record"], "how": "read", "reader": "opus"},
   {"test": "oo_external_file_shared", "test-digest": "bc0286b6f827b966", "shows": ["connector"], "how": "read", "reader": "opus"},
   {"test": "pb3212-external-fd-item-relative-key", "test-digest": "8a5a7413ed6c3e40", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb3212-external-fd-key-invalid-key", "test-digest": "85e7004f7a504f41", "shows": [], "how": "read", "reader": "opus"},

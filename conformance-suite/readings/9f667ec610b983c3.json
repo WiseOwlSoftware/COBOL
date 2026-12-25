@@ -23,4 +23,6 @@
   {"test": "exit-raising-not-an-object-reference-ok", "test-digest": "ba3c7f074dbfbbe9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "exit-raising-universal-reference", "test-digest": "7112f2351268ae25", "shows": ["universal"], "how": "read", "reader": "opus"},
   {"test": "exit-raising-universal-reference-ok", "test-digest": "912859a1b8e5db59", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "exit_program_raising_subclass_object", "test-digest": "d8a368729193e810", "shows": ["superclass"], "how": "read", "reader": "opus"}]}
+  {"test": "exit_program_raising_a_conforming_interface", "test-digest": "d96f863ebb0d2012", "shows": ["interface-conforms"], "how": "read", "reader": "opus"},
+  {"test": "exit_program_raising_subclass_object", "test-digest": "d8a368729193e810", "shows": ["superclass"], "how": "read", "reader": "opus"},
+  {"test": "exit_raising_interface_that_inherits", "test-digest": "c7a351767854e50b", "shows": ["interface-conforms"], "how": "read", "reader": "opus"}]}

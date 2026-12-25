@@ -5,5 +5,7 @@
   {"id": "none", "text": "accepted on an item subject to no OCCURS clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_40_2-2", "test-digest": "63bd299d14d61ed4", "shows": ["none"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_42_2-2", "test-digest": "95fee686edeb1893", "shows": ["own"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_42_2-2-legal", "test-digest": "2cb9d5696ef28fa9", "shows": ["none"], "how": "read", "reader": "opus"},
   {"test": "pb1273-property-under-occurs", "test-digest": "f3a0e50cd43f7923", "shows": ["above"], "how": "read", "reader": "opus"},
   {"test": "property_of_an_item_under_no_occurs", "test-digest": "3d664d5d86b3dc3e", "shows": ["none"], "how": "read", "reader": "opus"}]}

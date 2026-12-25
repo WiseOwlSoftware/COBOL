@@ -8,6 +8,8 @@
   {"test": "GR-14_9_29_4-2", "test-digest": "62e107a861cf670d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_29_3-2", "test-digest": "d7527e0ef2d73728", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2rai01_raise_object_and_name", "test-digest": "73c3549cda8f814d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2rai03_raise_super", "test-digest": "a1e623b4fb7f16e1", "shows": ["super", "super-in-a-method"], "how": "read", "reader": "opus"},
+  {"test": "g2rai03_raise_super_control", "test-digest": "1e585306932d3343", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb4652-raise-super-position", "test-digest": "1d5b2ea54deaaf8b", "shows": ["super"], "how": "read", "reader": "opus"},
   {"test": "pb4652-raise-super-position-control", "test-digest": "9b331e8d62247f33", "shows": [], "how": "read", "reader": "opus"},
   {"test": "raise-alphanumeric-item", "test-digest": "407d04023f97944d", "shows": ["object"], "how": "read", "reader": "opus"},

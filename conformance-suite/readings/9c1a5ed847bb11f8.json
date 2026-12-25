@@ -16,4 +16,6 @@
   {"test": "message-tag-refused-value-clause", "test-digest": "d0b000f69bc7d16b", "shows": ["message-tag"], "how": "read", "reader": "opus"},
   {"test": "message-tag-refused-value-clause-ok", "test-digest": "3f0338496ddd98c1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb557-value-on-object-reference", "test-digest": "63fa268009c0b1ec", "shows": ["object-reference"], "how": "read", "reader": "opus"},
-  {"test": "pb557-value-on-object-reference-ok", "test-digest": "59f100b415c2c947", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb557-value-on-object-reference-ok", "test-digest": "59f100b415c2c947", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "table-value-on-program-pointer", "test-digest": "136d952b1e72be2c", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "table-value-on-program-pointer-ok", "test-digest": "39f5d21e15fb5dce", "shows": [], "how": "read", "reader": "opus"}]}

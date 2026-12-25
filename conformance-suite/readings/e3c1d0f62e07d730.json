@@ -3,4 +3,4 @@
   {"id": "accept", "text": "PHYSICAL on a variable-length group is accepted and returns a length", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "the length returned depends on where the implementation locates the items", "observable": "implementor", "restricts": "no", "clause": "§2023:15.14.4", "quote": "If argument-1 is not physically located where it is defined, the returned value includes only the length of the implementor-defined pointer"}],
  "pairs": [
-  {"test": "suite14_byte_length_arguments_and_groups", "test-digest": "f2c27dd9cea8f17d", "shows": ["accept"], "how": "read", "reader": "sonnet"}]}
+  {"test": "suite14_byte_length_arguments_and_groups", "test-digest": "273031ec80d633c5", "shows": ["accept"], "how": "read", "reader": "opus"}]}

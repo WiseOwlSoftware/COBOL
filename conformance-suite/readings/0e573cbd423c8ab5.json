@@ -36,7 +36,7 @@
   {"test": "pb5577-validate-content-when-once", "test-digest": "d13bafc1c9baa827", "shows": ["valid-88"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-format-stage", "test-digest": "60929269deaa6c15", "shows": ["picture"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-redefines-boolean", "test-digest": "633a18d9f6a8e845", "shows": ["picture"], "how": "read", "reader": "opus"},
-  {"test": "pb5577-validate-relation-stage", "test-digest": "ee8dff9b96520507", "shows": ["relation", "relation-or", "relation-order"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-relation-stage", "test-digest": "58991ad2d9f218d8", "shows": ["picture", "relation", "relation-or", "relation-order", "or-of-the-first-invalid-clause"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["picture", "invalid-88", "group-format", "status"], "how": "read", "reader": "opus"},
   {"test": "pb7235-default-held-per-occurrence", "test-digest": "6e985db62ffdf27a", "shows": ["default", "distribution", "relation"], "how": "read", "reader": "opus"},
   {"test": "pb7235-default-read-in-function-argument", "test-digest": "a2a2a5d02c50b940", "shows": ["default", "relation"], "how": "read", "reader": "opus"},

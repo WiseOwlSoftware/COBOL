@@ -6,4 +6,5 @@
   {"test": "2002-SR-14_8_14_2-1", "test-digest": "702456eeb074531a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_15_3-1", "test-digest": "f67456fe032c95bf", "shows": [], "how": "read", "reader": "opus"},
   {"test": "free-non-pointer", "test-digest": "60be0c0d1267143c", "shows": ["not-a-pointer"], "how": "read", "reader": "opus"},
-  {"test": "free-non-pointer-ok", "test-digest": "73ba5d0c1775fd1c", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "free-non-pointer-ok", "test-digest": "73ba5d0c1775fd1c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "free-program-pointer", "test-digest": "2c1b2f566676a9ee", "shows": ["other-pointer"], "how": "read", "reader": "opus"}]}

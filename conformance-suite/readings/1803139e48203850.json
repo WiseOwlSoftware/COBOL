@@ -13,6 +13,6 @@
   {"test": "g2-accept-sr1-strong-group", "test-digest": "5bda0f78c26f2774", "shows": ["strong"], "how": "read", "reader": "opus"},
   {"test": "message-tag-refused-accept", "test-digest": "86b9437a919a3210", "shows": ["message-tag"], "how": "read", "reader": "opus"},
   {"test": "strong14-accept-message-tag-legal", "test-digest": "5cd81fa4efa8c52d", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "strong14-accept-operands-legal", "test-digest": "3984e1043aae0a7b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "strong14-accept-operands-legal", "test-digest": "c43fe2b4dabae091", "shows": ["group-not-strong"], "how": "read", "reader": "opus"},
   {"test": "strong14-accept-sr1-index", "test-digest": "2df77bcf72cbc6c0", "shows": ["index"], "how": "read", "reader": "opus"},
   {"test": "strong14-accept-sr1-program-pointer", "test-digest": "ed69770ac9d85aed", "shows": ["pointer"], "how": "read", "reader": "opus"}]}

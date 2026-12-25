@@ -6,8 +6,14 @@
   {"id": "format-3", "text": "ALL FORMATS: a condition-name of a strongly-typed group item is refused", "observable": "yes", "restricts": "yes"},
   {"id": "format-5", "text": "ALL FORMATS: a content-validation entry of a strongly-typed group is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "g2-value-sr1-f2-strong", "test-digest": "a6e0098c9d1cc65c", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "g2-value-sr1-f2-strong-ok", "test-digest": "a53c80ed2a165b19", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb184-group-value-strong-subject", "test-digest": "e9ea81a380e8981d", "shows": ["strong"], "how": "read", "reader": "opus"},
   {"test": "pb184-group-value-strong-subject-ok", "test-digest": "29d3ca472260283d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb184-group-value-variable-length-subject", "test-digest": "c3cb48b83eb3003e", "shows": ["variable-length"], "how": "read", "reader": "opus"},
   {"test": "pb184-group-value-variable-length-subject-ok", "test-digest": "54b0e8b66b39ebf8", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb574_typedef_dynamic_length_composes", "test-digest": "39edd4fa437bfae8", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb574_typedef_dynamic_length_composes", "test-digest": "39edd4fa437bfae8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7895-content-entry-of-a-strong-group", "test-digest": "055eea5770e4e0b0", "shows": ["format-5"], "how": "read", "reader": "opus"},
+  {"test": "pb7895-content-entry-of-a-strong-group-ok", "test-digest": "59e07c377f4a6d7f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "value-condition-name-of-a-strong-group", "test-digest": "baf14b886b6834c4", "shows": ["format-3"], "how": "read", "reader": "opus"},
+  {"test": "value-condition-name-of-a-strong-group-ok", "test-digest": "42dbf8e248938e41", "shows": [], "how": "read", "reader": "opus"}]}

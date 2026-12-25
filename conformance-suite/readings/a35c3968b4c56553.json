@@ -1,8 +1,11 @@
 {"rule-digest": "a35c3968b4c56553",
  "parts": [
   {"id": "same", "text": "a national group matches an elementary national item of the same number of positions", "observable": "yes", "restricts": "no"},
-  {"id": "other-number", "text": "a national group does not match an elementary national item of another number of positions", "observable": "yes", "restricts": "yes"}],
+  {"id": "other-number", "text": "a national group does not match an elementary national item of another number of positions", "observable": "yes", "restricts": "yes"},
+  {"id": "other-usage", "text": "a national group does not match an elementary item that is not of usage national", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-14_7_2_2-L3_3", "test-digest": "37fed2073f0db4c5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_7_2_2-L3_3", "test-digest": "abc6aed4d0b8cca7", "shows": ["same"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_7_2_2-L3_3-2", "test-digest": "b576eb834d7691ff", "shows": ["other-number"], "how": "read", "reader": "opus"},
   {"test": "pb8110_returning_into_slice", "test-digest": "2d1a2683fbe784cc", "shows": ["same"], "how": "read", "reader": "opus"},
+  {"test": "returning-alphanumeric-to-a-national-group", "test-digest": "03a20111f3eafdf2", "shows": ["other-usage"], "how": "read", "reader": "opus"},
   {"test": "w61b_pb1166_picture_identity", "test-digest": "0fae72ec2dc1b053", "shows": ["same"], "how": "read", "reader": "opus"}]}

@@ -12,8 +12,12 @@
   {"id": "e-item", "text": "e) a condition-name and an index-name of an item that satisfies none of the conditions may not be referenced", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-13_7_3-2", "test-digest": "d802791170695000", "shows": ["a-using", "a-returning"], "how": "read", "reader": "opus"},
+  {"test": "linkage-items-of-the-operands-control", "test-digest": "1bdfe662b1d6bd9c", "shows": ["b", "c", "d", "e"], "how": "read", "reader": "opus"},
+  {"test": "pb1249-linkage-condition-name-not-referenceable", "test-digest": "d542b3775d42df01", "shows": ["e-item"], "how": "read", "reader": "opus"},
+  {"test": "pb1249-linkage-index-name-not-referenceable", "test-digest": "3b0f5a7baf8b95f4", "shows": ["e-item"], "how": "read", "reader": "opus"},
   {"test": "pb1249-linkage-item-not-referenceable", "test-digest": "1199234ec310dd84", "shows": ["conditions"], "how": "read", "reader": "opus"},
   {"test": "pb1249-linkage-item-not-referenceable-ok", "test-digest": "b9cea45f02ba67d1", "shows": ["a-using"], "how": "read", "reader": "opus"},
+  {"test": "pb1249-linkage-redefines-of-non-formal", "test-digest": "d324e377c557bb6d", "shows": ["c-object"], "how": "read", "reader": "opus"},
   {"test": "pb1249_linkage_based_item_referenceable", "test-digest": "1461631be49305c3", "shows": ["based"], "how": "read", "reader": "opus"},
   {"test": "pb1249_linkage_referenceable_legs", "test-digest": "734dcc4715b770f2", "shows": ["a-using", "b", "c", "d", "e"], "how": "read", "reader": "opus"},
   {"test": "pb5846-sr4-linkage-using-operand-position", "test-digest": "0a1e329a0cbfdc68", "shows": ["a-using", "b"], "how": "read", "reader": "opus"}]}

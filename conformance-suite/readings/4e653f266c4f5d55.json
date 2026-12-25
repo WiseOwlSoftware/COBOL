@@ -17,5 +17,6 @@
   {"test": "pb1279_redefines_within_occurs", "test-digest": "fb7c5c153ffccca3", "shows": ["redefines"], "how": "read", "reader": "opus"},
   {"test": "pb681-table-element-not-subscripted", "test-digest": "86e573a34a334448", "shows": ["shall"], "how": "read", "reader": "opus"},
   {"test": "pb681-table-element-not-subscripted-control", "test-digest": "6278d60c1674f007", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb8210_select_when_subscripted", "test-digest": "e0bec209ada348f5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "redefines_names_a_table_element", "test-digest": "9187d789d015251e", "shows": ["redefines"], "how": "read", "reader": "opus"},
   {"test": "sum_addition_times", "test-digest": "2dd9cf2119288f62", "shows": ["sum-addend"], "how": "read", "reader": "opus"}]}

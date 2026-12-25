@@ -29,16 +29,16 @@
   {"id": "each-parameter", "text": "each parameter passed by reference is compared, the second one too", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-9_3_6-L3_3", "test-digest": "0e7148fda4b83041", "shows": ["currency", "comma", "period", "locale-size", "locale-name", "locale-none"], "how": "read", "reader": "opus"},
-  {"test": "2014-GR-9_3_6-L3_3-2", "test-digest": "010cbd88c2fe9e12", "shows": ["universal", "interface", "class-name", "class-factory", "class-only", "blank", "justified", "picture", "sign", "usage"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-9_3_6-L3_3-2", "test-digest": "0702d1635aca0db2", "shows": ["universal", "interface", "class-name", "class-factory", "class-only", "blank", "justified", "picture", "sign", "usage", "interface-other"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-9_3_6-L3_3-3", "test-digest": "ad53d59155c63019", "shows": ["dynamic"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-9_3_6-L3_3-4", "test-digest": "5b9b39c3cbd035d9", "shows": ["omitted"], "how": "read", "reader": "opus"},
   {"test": "GR-9_3_5_3-3", "test-digest": "1a1ed0df92481f65", "shows": ["comma", "comma-in-both"], "how": "read", "reader": "opus"},
   {"test": "GR-9_3_5_3-4", "test-digest": "f94cd2d6c74bde02", "shows": ["currency", "currency-other-symbol"], "how": "read", "reader": "opus"},
   {"test": "dynamic_length_argument_through_every_reference", "test-digest": "469d75ff1340f994", "shows": ["class", "each-parameter"], "how": "read", "reader": "opus"},
   {"test": "pb1051_universal_by_value_no_match", "test-digest": "9ae6347394575ea3", "shows": ["by-reference"], "how": "read", "reader": "opus"},
-  {"test": "pb1112_active_class_universal", "test-digest": "99fc05617ea444cd", "shows": ["active"], "how": "read", "reader": "opus"},
+  {"test": "pb1112_active_class_universal", "test-digest": "3593f8ea73629f29", "shows": ["active", "factory-of-other-class"], "how": "read", "reader": "opus"},
   {"test": "pb7818_property_through_interface", "test-digest": "095e4a5f1f114de3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_any_length_parameter_of_a_method", "test-digest": "84e1e6c4486c0a0d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "universal_argument_any_length_and_fixed_length", "test-digest": "79ba44971ce58b1e", "shows": ["any-length"], "how": "read", "reader": "opus"},
   {"test": "w61b_pb1166_picture_identity", "test-digest": "0fae72ec2dc1b053", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "w67q_pb1500_universal_no_match", "test-digest": "63c4e010750c9695", "shows": ["class"], "how": "read", "reader": "opus"}]}
+  {"test": "w67q_pb1500_universal_no_match", "test-digest": "53cc51637aaf4453", "shows": ["class", "each-parameter"], "how": "read", "reader": "opus"}]}

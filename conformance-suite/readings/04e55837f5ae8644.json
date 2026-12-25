@@ -42,7 +42,7 @@
   {"test": "numeric_functions_return_fractions", "test-digest": "2c715aaf6fdb4ad8", "shows": ["rule"], "how": "read", "reader": "sonnet", "places": 4},
   {"test": "numeric_type_functions_return_fractions", "test-digest": "56e280ffded88205", "shows": ["rule"], "how": "read", "reader": "sonnet", "places": 5},
   {"test": "numeric_type_functions_return_fractions_2", "test-digest": "b1cdeeeaf16e724c", "shows": ["rule"], "how": "read", "reader": "sonnet", "places": 13},
-  {"test": "pb620_combined_datetime_eae", "test-digest": "085db2ce0010c773", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb620_combined_datetime_eae", "test-digest": "cafe538fc42d1fc3", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb65_wide_values", "test-digest": "c067dcd4137866aa", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "present_value_of_one_two_and_three_amounts", "test-digest": "0d3be5b5912662ea", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "seconds-past-midnight-as-an-integer", "test-digest": "d7c2ccfd7c06d213", "shows": ["rule"], "how": "read", "reader": "sonnet"},

@@ -45,4 +45,9 @@
   {"test": "implements-parameter-sign-differs-control", "test-digest": "478a57060783d858", "shows": [], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-usage-differs", "test-digest": "df4977195dd3845a", "shows": ["usage"], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-usage-differs-control", "test-digest": "3d05abccecbb384f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "implements_currency_symbol_differs", "test-digest": "53647706c80d6611", "shows": ["currency-same-string-other-symbol"], "how": "read", "reader": "opus"},
+  {"test": "implements_locale_name_differs", "test-digest": "a53747b2c71cdf43", "shows": ["same-locale-other-locale-name"], "how": "read", "reader": "opus"},
+  {"test": "implements_with_another_currency_symbol_of_the_same_string", "test-digest": "8591fe042779c356", "shows": ["currency-same-string-other-symbol"], "how": "read", "reader": "opus"},
+  {"test": "implements_with_another_locale_name_of_the_same_locale", "test-digest": "cc1678f8ddf4d472", "shows": ["same-locale-other-locale-name"], "how": "read", "reader": "opus"},
+  {"test": "pb7269-group-formal-shorter", "test-digest": "b3cc9d4d67c46f1b", "shows": ["picture"], "how": "read", "reader": "opus"},
   {"test": "pb7269_group_formal_conforms", "test-digest": "776be4077c1cce0a", "shows": [], "how": "read", "reader": "opus"}]}

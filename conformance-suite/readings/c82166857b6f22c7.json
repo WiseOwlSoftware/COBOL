@@ -10,8 +10,14 @@
  "pairs": [
   {"test": "2002-SR-13_16_61_2-1-legal", "test-digest": "e08e91d5d1071015", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13n2-content-group-numeric-literal-ok", "test-digest": "a7866a3decfa2cb2", "shows": ["format-5-accepted"], "how": "read", "reader": "opus"},
+  {"test": "g2-value-sr1-f2-strong", "test-digest": "a6e0098c9d1cc65c", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "g2-value-sr1-f2-strong-ok", "test-digest": "a53c80ed2a165b19", "shows": ["format-2-accepted"], "how": "read", "reader": "opus"},
   {"test": "pb184-group-value-strong-subject", "test-digest": "e9ea81a380e8981d", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb184-group-value-strong-subject-ok", "test-digest": "29d3ca472260283d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb488-cond-var-strong-typedef", "test-digest": "a217229f2f4a5344", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb728_condition_name_group_subject_class", "test-digest": "173664d266770359", "shows": ["format-3-accepted"], "how": "read", "reader": "opus"},
-  {"test": "table-value-of-a-group-numeric-literal-ok", "test-digest": "cc889188e11c791d", "shows": ["format-2-accepted"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7895-content-entry-of-a-strong-group", "test-digest": "055eea5770e4e0b0", "shows": ["format-5"], "how": "read", "reader": "opus"},
+  {"test": "pb7895-content-entry-of-a-strong-group-ok", "test-digest": "59e07c377f4a6d7f", "shows": ["format-5-accepted"], "how": "read", "reader": "opus"},
+  {"test": "table-value-of-a-group-numeric-literal-ok", "test-digest": "cc889188e11c791d", "shows": ["format-2-accepted"], "how": "read", "reader": "opus"},
+  {"test": "value-condition-name-of-a-strong-group", "test-digest": "baf14b886b6834c4", "shows": ["format-3"], "how": "read", "reader": "opus"},
+  {"test": "value-condition-name-of-a-strong-group-ok", "test-digest": "42dbf8e248938e41", "shows": ["format-3-accepted"], "how": "read", "reader": "opus"}]}

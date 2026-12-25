@@ -10,4 +10,5 @@
  "pairs": [
   {"test": "2014-GR-14_9_35_3-6", "test-digest": "94618bdf53af8fe9", "shows": ["literal", "alphanumeric-group", "bit-group", "national-group"], "how": "read", "reader": "opus"},
   {"test": "pb455_set_false_group_length", "test-digest": "db03538d810e1697", "shows": ["literal", "alphanumeric-group", "bit-group", "national-group"], "how": "read", "reader": "opus"},
-  {"test": "set-condition-name-of-a-group-of-no-occurrence", "test-digest": "6088edd62c8678c6", "shows": ["literal", "zero"], "how": "read", "reader": "opus"}]}
+  {"test": "set-condition-name-of-a-group-of-no-occurrence", "test-digest": "89e3c4a61023d1a3", "shows": ["literal", "alphanumeric-group", "zero", "length-of-the-count"], "how": "read", "reader": "opus"},
+  {"test": "set_condition_group_holds_its_count", "test-digest": "4f1cd7de97263456", "shows": ["literal", "alphanumeric-group", "national-group", "count-within"], "how": "read", "reader": "opus"}]}

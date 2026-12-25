@@ -24,4 +24,6 @@
   {"test": "SR-14_8_3_3-p2-6-ok", "test-digest": "b428e3be66dd6c39", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_8_3_3-p2-7", "test-digest": "40906edd455da692", "shows": ["picture"], "how": "read", "reader": "opus"},
   {"test": "SR-14_8_3_3-p2-7-ok", "test-digest": "3bc8bd0ae8f3d748", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "SR-14_8_3_3-p2-ok", "test-digest": "3937d2f5053cbad2", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "SR-14_8_3_3-p2-ok", "test-digest": "3937d2f5053cbad2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "returning-justified-on-the-sender-alone", "test-digest": "26a852f92677b066", "shows": ["clause-on-the-sender-alone"], "how": "read", "reader": "opus"},
+  {"test": "returning_item_clauses_are_the_same", "test-digest": "b077410b0e72f270", "shows": ["clause-on-both"], "how": "read", "reader": "opus"}]}

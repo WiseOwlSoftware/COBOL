@@ -9,6 +9,8 @@
  "pairs": [
   {"test": "character_arguments_of_the_character_functions", "test-digest": "360b6d756b4f047d", "shows": ["alnum"], "how": "read", "reader": "opus"},
   {"test": "ord-numeric-argument", "test-digest": "400309f0c606e6a5", "shows": ["refused"], "how": "read", "reader": "opus"},
+  {"test": "ord_of_a_one_position_alphanumeric_item", "test-digest": "c0ce6dd5cdb40442", "shows": ["alnum"], "how": "read", "reader": "opus"},
   {"test": "ord_of_an_alphabetic_and_a_national_character", "test-digest": "678b51776758134a", "shows": ["alnum", "national", "alphabetic"], "how": "read", "reader": "opus"},
+  {"test": "pb658-ord-numeric-edited-argument", "test-digest": "bd287e86d49b50b5", "shows": ["category"], "how": "read", "reader": "opus"},
   {"test": "pb8170_one_character_argument_at_run_time", "test-digest": "24111376ccf29175", "shows": ["length", "alnum", "national"], "how": "read", "reader": "opus"},
   {"test": "pb8170_one_character_argument_dynamic_length", "test-digest": "99ac1b1a2b38c30e", "shows": ["length", "alnum"], "how": "read", "reader": "opus"}]}

@@ -10,5 +10,8 @@
   {"test": "const-compilation-variable-operand-ok", "test-digest": "5b35be838dd066cb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "const-exponent-in-the-expression", "test-digest": "c56c1c666038d69a", "shows": ["formed"], "how": "read", "reader": "opus"},
   {"test": "const-exponent-in-the-expression-ok", "test-digest": "25762832ebf5cf52", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "constant-expression-later-operand-compilation-variable", "test-digest": "7711acb1b267804c", "shows": ["no-compilation-variable", "later-operand"], "how": "read", "reader": "opus"},
+  {"test": "constant-expression-later-operand-data-name", "test-digest": "dc2b1fd75905d151", "shows": ["literals", "later-operand"], "how": "read", "reader": "opus"},
+  {"test": "constant-expression-later-operand-ok", "test-digest": "504a1e08b422e1ab", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb3429-constant-qualified-operand", "test-digest": "733a32f3427c4851", "shows": ["literals"], "how": "read", "reader": "opus"},
   {"test": "pb3429-constant-qualified-operand-ok", "test-digest": "76ecd67a79fea466", "shows": [], "how": "read", "reader": "opus"}]}
