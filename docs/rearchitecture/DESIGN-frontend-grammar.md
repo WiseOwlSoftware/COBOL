@@ -3067,7 +3067,7 @@ stands), and the binder asks `ExpressionBinder.LiteralAliasOf` for the word. A r
 is a position no constant-name stands in (a level-number, the 1985 STOP literal, the non-ISO ENTRY), and every slot
 that admits a word is witnessed by an enabled 2002+ golden writing a declared constant-name in that rule's word arm
 (it compiles strict, so the binder admitted the word as the literal) or argued (a compiler directive's operand,
-SR2's own exception; the declined SCREEN, VALIDATE and message-server facilities; the deleted VALUE OF and PADDING
+SR2's own exception; the declined VALIDATE and message-server facilities; the deleted VALUE OF and PADDING
 CHARACTER clauses). The two slots where a word is also a system-name, ASSIGN's device-name-1 and LOCALE's
 external-locale-name-1, are witnessed like the rest (`pb2500_assign_constant_name`, `pb2500_locale_constant_name`):
 the program's declaration of the word wins.  The `integer-n` positions use `integerOperand`.

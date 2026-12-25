@@ -954,9 +954,8 @@ support is claimed"). At 2002: "all associated syntax and functionality required
 implementor shall document the processor-dependent language elements for which the implementation claims support" (§2002:3.1.5). There is
 no partial claim in either text, so phase 7 claims everything of section 2 or nothing.
 
-**Diagnostics that disappear.** COBOL1560 and COBOL1707 with their catalog descriptors and pages; `ScreenFacility.cs`; the EC-SCREEN row of
-`EcNameResolution`'s declined-family table (the names resolve like any standard name); `ScreenFacilityConstructDriftTests`. No shim keeps
-the codes.
+**No diagnostic of the refusal remains.** The compiler has no code that says the module is unsupported: the ids COBOL1560 and COBOL1707
+are retired and never reused, and the names of EC-SCREEN resolve like any standard exception-name.
 
 **Diagnostics at `--std 85`.** The section and the three statement formats are refused by the version gate of the construct catalogue,
 COBOL0900: the rows `screen-section-2002`, `accept-screen-2002`, `display-screen-2002` and `set-screen-attribute-2002`, each accepted at
@@ -981,11 +980,10 @@ the three warnings of section 2.13. The grammar's screen rules lose the over-adm
   not modelled"; they point here.
 - The traceability inventory: the module's rows at each edition move from documented non-support to their tests, by the kinds of 6.3.
 
-**Negative-corpus witnesses that change.** The `a42-*` programs under `conformance-suite/wiseowl/cases/` each witness a refusal by
-COBOL1560 or COBOL1707. In phase 7: the clause, statement and SPECIAL-NAMES witnesses become accepted programs at 2002, 2014 and 2023 with
-a behavior to show (or move to the kinds of 6.3); `a42-ec-screen-*` become accepted at the editions that have the site;
-`a42-options-initialize-screen` becomes accepted at 2023; `a42-screen-section-at-85` stays a refusal and changes its code. New negative
-witnesses arrive with phase 4, one per syntax rule and edition.
+**The witnesses of a refusal.** `a42-screen-section-at-85` and the two `pb4890-…-at-85` programs show the gate of the section at
+COBOL-85. Each syntax rule of the module has a refused program that expects the rule's own diagnostic (`scr-sr-*` and the older
+refusals under `conformance-suite/`). The programs that showed the refusal of the unclaimed module are retired, each with its reason
+in the inventory rows it stood for; `python scripts/spec/audit_witness_loss.py --check` accounts for every one.
 
 **Work notes.** PB9017 closes by section 6.3. The upstream notes PB9066, PB9067, PB9076, PB9084, PB9085 keep their GnuCOBOL findings; their
 "Our compiler" paragraphs change from "does not claim" to the test that passes.
