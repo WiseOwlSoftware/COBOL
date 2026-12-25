@@ -33,7 +33,8 @@
       *> §2002:14.8.13.1 (page 468 rendered): Formats 2, 3 and 4 each take
       *> RAISING { EXCEPTION exception-name-1 | identifier-1 | LAST
       *> EXCEPTION } with only LAST underlined, so both "RAISING LAST
-      *> EXCEPTION" (L, FL) and "RAISING LAST" (U, ML) are written.
+      *> EXCEPTION" (L, FL) and "RAISING LAST" (U, ML, FM) are
+      *> written.
       *> Every quotation: cite.py --check OK (GR3, GR3a, GR3b, GR3c1,
       *> SR3). EC-USER-* is non-fatal (§2002:14.5.12.1), so a
       *> declarative that completes normally lets the activating
@@ -56,6 +57,8 @@
       *>  DECL-FA V=5         EXIT FUNCTION RAISING EXCEPTION (a); result 5
       *>  FL-RAISED DECL-FL V=3   EXIT FUNCTION RAISING LAST EXCEPTION
       *>                      (c1); result 3
+      *>  FM-RAISED DECL-FM V=4   EXIT FUNCTION RAISING LAST (c1);
+      *>                      result 4
       *> (b) for EXIT METHOD and EXIT FUNCTION is the 2002 case
       *> 8.4.2.6@2002-EXCEPTION-OBJECT/g2exo01.
       *> GR3 c) 2. "If no exception condition is raised, the RAISING
@@ -108,6 +111,27 @@
        END FUNCTION G2EXI04G.
 
        IDENTIFICATION DIVISION.
+       FUNCTION-ID. G2EXI04H.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 R PIC 9.
+       PROCEDURE DIVISION RETURNING R RAISING EC-USER-FM.
+       DECLARATIVES.
+       G-D SECTION.
+           USE AFTER EXCEPTION CONDITION EC-USER-FM.
+       G-D-P.
+           DISPLAY "FM-RAISED"
+           EXIT FUNCTION RAISING LAST.
+       END DECLARATIVES.
+       G-M SECTION.
+       G-P.
+           MOVE 4 TO R
+           RAISE EXCEPTION EC-USER-FM
+           DISPLAY "H-NEVER"
+           EXIT FUNCTION.
+       END FUNCTION G2EXI04H.
+
+       IDENTIFICATION DIVISION.
        PROGRAM-ID. G2EXI04.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
@@ -115,7 +139,8 @@
            CLASS G2EXI04X
            CLASS G2EXI04K
            FUNCTION G2EXI04F
-           FUNCTION G2EXI04G.
+           FUNCTION G2EXI04G
+           FUNCTION G2EXI04H.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 E USAGE OBJECT REFERENCE G2EXI04X.
@@ -175,6 +200,10 @@
            USE AFTER EXCEPTION CONDITION EC-USER-FL.
        D-FL-P.
            DISPLAY "DECL-FL".
+       D-FM SECTION.
+           USE AFTER EXCEPTION CONDITION EC-USER-FM.
+       D-FM-P.
+           DISPLAY "DECL-FM".
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-P.
@@ -202,6 +231,9 @@
            MOVE V TO V-E
            DISPLAY "V=" V-E
            MOVE FUNCTION G2EXI04G TO V
+           MOVE V TO V-E
+           DISPLAY "V=" V-E
+           MOVE FUNCTION G2EXI04H TO V
            MOVE V TO V-E
            DISPLAY "V=" V-E
            STOP RUN.

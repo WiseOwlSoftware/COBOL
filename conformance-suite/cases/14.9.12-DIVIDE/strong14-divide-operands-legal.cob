@@ -20,7 +20,8 @@
       *> too, and "Each literal must be a numeric literal".) The
       *> dividend and divisor are elementary numeric items or numeric
       *> literals, and the receivers after GIVING and REMAINDER are
-      *> numeric or numeric edited. The control of the flagged tests.
+      *> numeric or numeric edited, also the second of a list. The INTO
+      *> and the BY form are used. The control of the flagged tests.
       *> Fails if any DIVIDE statement is refused.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S14DIV.
@@ -39,5 +40,8 @@
            DIVIDE A INTO B.
            DIVIDE A INTO B GIVING Q REMAINDER R.
            DIVIDE 2 INTO 8 GIVING QE.
+           DIVIDE A INTO B Q.
+           DIVIDE A INTO B GIVING Q QE.
+           DIVIDE B BY A GIVING Q.
            DISPLAY "DIVIDE".
            EXIT PROGRAM.
