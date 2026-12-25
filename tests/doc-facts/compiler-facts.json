@@ -1499,6 +1499,8 @@
   ],
   "environmentVariables": [
     "COBOL_<SWITCH-NAME>",
+    "NO_COLOR",
+    "TERM",
     "WISEOWL_COBOL_BACKEND",
     "WISEOWL_COBOL_CLDR_DIR",
     "WISEOWL_COBOL_CLOCK",

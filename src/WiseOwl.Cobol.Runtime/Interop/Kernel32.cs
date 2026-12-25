@@ -56,6 +56,24 @@ internal static partial class Kernel32
     internal static partial bool UnlockFileEx(SafeFileHandle file, uint reserved, uint bytesLow, uint bytesHigh,
         ref Overlapped overlapped);
 
+    /// <summary><c>GetStdHandle</c>: the process's standard handle of a number (-11 is standard output). The handle is the
+    /// process's, not the caller's to close.</summary>
+    [LibraryImport(Library, SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial nint GetStdHandle(int standardHandle);
+
+    /// <summary><c>GetConsoleMode</c>: the mode of a console handle; false when the handle is no console.</summary>
+    [LibraryImport(Library, SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static partial bool GetConsoleMode(nint console, out uint mode);
+
+    /// <summary><c>SetConsoleMode</c>: give a console handle a mode; false when the console host refuses it.</summary>
+    [LibraryImport(Library, SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static partial bool SetConsoleMode(nint console, uint mode);
+
     /// <summary><c>GetFileType</c>: <c>FILE_TYPE_DISK</c> (1), a character device, a pipe or unknown.</summary>
     [LibraryImport(Library, SetLastError = true)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
