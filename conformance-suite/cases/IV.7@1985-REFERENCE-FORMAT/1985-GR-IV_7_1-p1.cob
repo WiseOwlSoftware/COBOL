@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-IV_7_1-p1
-      *> rules: [1985-GR-IV.7.1-p1, 1985-GR-IV.7.2.2-p3, 1985-GR-IV.7.2.4-p1, 1985-SR-IV.7.1-p2, 1985-SR-IV.7.2-p2, 1985-SR-IV.7.2-p3, 1985-SR-IV.7.2-p7, 1985-SR-IV.7.2-p8, 1985-SR-IV.7.2.1-p1, 1985-SR-IV.7.2.2-p1]
+      *> rules: [1985-GR-IV.7.1-p1, 1985-GR-IV.7.2.2-p3, 1985-GR-IV.7.2.4-p1, 1985-SR-IV.7.1-p2, 1985-SR-IV.7.2-p2, 1985-SR-IV.7.2-p3, 1985-SR-IV.7.2-p7, 1985-SR-IV.7.2-p8, 1985-SR-IV.7.2.1-p1, 1985-SR-IV.7.2.2-p1,
+      *>    1985-SR-IV.7.2.3-p1, 1985-SR-IV.7.2.2-p2]
       *> accept: [85]
       *> source-format: fixed
       *>---

@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb1029-inspect-numeric-literal
-*> rules: [SR-14.9.22.3-3, 2014-SR-14.9.21.2-3]
+*> rules: [SR-14.9.22.3-3, 2014-SR-14.9.21.2-3, 2002-SR-14.8.21.2-3]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: inspect_literal_of_the_class_of_the_item
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1029 - ISO 14.9.22.3 SR3: "Each literal shall be an alphanumeric, boolean, or
       *> national literal." A numeric literal as the TALLYING FOR ALL operand was bound as an operand
@@ -15,6 +16,6 @@
        01 WS-A PIC X(10) VALUE "A1A1".
        01 WS-N PIC 9(4) VALUE 0.
        PROCEDURE DIVISION.
-           INSPECT WS-A TALLYING WS-N FOR ALL 1
+           INSPECT WS-A TALLYING WS-N FOR ALL 1 *> <<
            DISPLAY WS-N
            STOP RUN.

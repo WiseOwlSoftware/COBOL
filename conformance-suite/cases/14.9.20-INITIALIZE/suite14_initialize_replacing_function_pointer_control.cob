@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: suite14_initialize_replacing_function_pointer_control
-      *> rules: [2014-SR-14.9.19.2-2, SR-14.9.20.3-3]
+      *> rules: [2014-SR-14.9.19.2-2, SR-14.9.20.3-3,
+      *>    2014-FMT-14.9.19.1, FMT-14.9.20.2]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

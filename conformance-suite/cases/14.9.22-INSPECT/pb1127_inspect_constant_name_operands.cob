@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1127_inspect_constant_name_operands
 *> rules: [SR-14.9.22.3-3, SR-14.9.22.3-6, SR-14.9.22.3-9,
-*>    2014-GR-14.9.21.3-4]
+*>    2014-GR-14.9.21.3-4, GR-14.9.22.4-4, 2014-SR-14.9.21.2-3]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

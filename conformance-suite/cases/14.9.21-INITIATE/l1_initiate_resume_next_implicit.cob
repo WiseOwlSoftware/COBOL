@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1_initiate_resume_next_implicit
-      *> rules: [GR-14.9.21.4-5, 2014-GR-14.9.20.3-5]
-      *> accept: [2002, 2014]
+      *> rules: [GR-14.9.21.4-5, 2014-GR-14.9.20.3-5,
+      *>    2002-GR-14.8.20.3-5]
+      *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.11, A.4.12]
       *> source-format: fixed
       *>---
