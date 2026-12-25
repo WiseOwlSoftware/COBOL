@@ -2,6 +2,7 @@
  "parts": [
   {"id": "normal", "text": "imperative-statement-1 without an exception runs on to the end of the PERFORM", "observable": "yes", "restricts": "no"},
   {"id": "nonfatal", "text": "after a WHEN phrase for a nonfatal condition execution continues behind the statement that raised it", "observable": "yes", "restricts": "no"},
+  {"id": "nonfatal-last", "text": "if that statement was the last one of imperative-statement-1, execution continues at the end of the PERFORM", "observable": "yes", "restricts": "no"},
   {"id": "fatal", "text": "after a WHEN phrase for a fatal condition execution continues as 14.6.13.1.3 says", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "f3_when_exit_paragraph_section", "test-digest": "0e4c7150ddc8f061", "shows": [], "how": "read", "reader": "opus"},

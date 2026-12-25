@@ -5,7 +5,8 @@
   {"id": "position", "text": "no next or previous record exists for the following READ", "observable": "yes", "restricts": "no"},
   {"id": "at-end", "text": "the AT END phrase is executed, then the end of the statement", "observable": "yes", "restricts": "no"},
   {"id": "only", "text": "no other exception processing is executed beside the AT END phrase", "observable": "yes", "restricts": "no"},
-  {"id": "use", "text": "without the phrase the applicable USE procedure is executed", "observable": "yes", "restricts": "no"}],
+  {"id": "use", "text": "without the phrase the applicable USE procedure is executed", "observable": "yes", "restricts": "no"},
+  {"id": "none", "text": "without the phrase and without an applicable USE procedure control goes to the end of the statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1_read_at_end_ec", "test-digest": "93db3408b8c639ae", "shows": ["status", "ec", "at-end"], "how": "read", "reader": "opus"},
   {"test": "l1_read_at_end_transfer", "test-digest": "6429be5524c0caee", "shows": ["position", "only"], "how": "read", "reader": "opus"},

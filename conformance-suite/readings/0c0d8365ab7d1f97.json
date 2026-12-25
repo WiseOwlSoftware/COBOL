@@ -1,13 +1,17 @@
 {"rule-digest": "0c0d8365ab7d1f97",
  "parts": [
-  {"id": "ignored", "text": "the AT END or INVALID KEY phrase is not executed", "observable": "yes", "restricts": "no"},
+  {"id": "ignored-at-end", "text": "the AT END phrase is not executed", "observable": "yes", "restricts": "no"},
+  {"id": "ignored-invalid", "text": "the INVALID KEY phrase is not executed", "observable": "yes", "restricts": "no"},
   {"id": "status", "text": "the I-O status is updated", "observable": "yes", "restricts": "no"},
   {"id": "use", "text": "another exception condition executes the USE procedure", "observable": "yes", "restricts": "no"},
   {"id": "no-use", "text": "without one, control goes on after the READ statement", "observable": "yes", "restricts": "no"},
-  {"id": "available", "text": "the record is in the record area and the implicit move is executed", "observable": "yes", "restricts": "no"},
-  {"id": "not-phrase", "text": "the NOT AT END or NOT INVALID KEY phrase is executed, then the end of the statement", "observable": "yes", "restricts": "no"}],
+  {"id": "position", "text": "the file position indicator is set, but not after a record operation conflict", "observable": "yes", "restricts": "no"},
+  {"id": "area", "text": "the record is available in the record area", "observable": "yes", "restricts": "no"},
+  {"id": "into", "text": "the implicit move of the INTO phrase is executed", "observable": "yes", "restricts": "no"},
+  {"id": "not-at-end", "text": "the NOT AT END phrase is executed, then the end of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "not-invalid", "text": "the NOT INVALID KEY phrase is executed, then the end of the statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_29_3-12", "test-digest": "e07318ff21ba4ea5", "shows": ["ignored", "status", "use", "no-use", "not-phrase"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-14_8_29_3-12-2", "test-digest": "34758569cfa3ff7b", "shows": ["status", "available", "not-phrase"], "how": "read", "reader": "opus"},
-  {"test": "g2_read_record_available", "test-digest": "1ac50deb3e1a29a1", "shows": ["available", "not-phrase"], "how": "read", "reader": "opus"},
-  {"test": "pb338_read_conflict_position", "test-digest": "da01cae45a9d8128", "shows": ["status", "no-use"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_29_3-12", "test-digest": "e07318ff21ba4ea5", "shows": ["ignored-invalid", "status", "use", "no-use", "area", "not-invalid"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_29_3-12-2", "test-digest": "34758569cfa3ff7b", "shows": ["ignored-at-end", "status", "into", "not-at-end"], "how": "read", "reader": "opus"},
+  {"test": "g2_read_record_available", "test-digest": "1ac50deb3e1a29a1", "shows": ["area", "into", "not-at-end", "not-invalid"], "how": "read", "reader": "opus"},
+  {"test": "pb338_read_conflict_position", "test-digest": "da01cae45a9d8128", "shows": ["status", "no-use", "position", "area"], "how": "read", "reader": "opus"}]}

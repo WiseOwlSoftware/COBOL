@@ -1,5 +1,11 @@
 {"rule-digest": "ee1e3f4d7e79782d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "alphanumeric", "text": "an alphanumeric data item is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "a national data item is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-14_8_22_2-8", "test-digest": "1f8ea1a3498f20e7", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-14_8_22_2-8", "test-digest": "1f8ea1a3498f20e7", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_22_2-8-control", "test-digest": "55487531d93006c6", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_23_3-8", "test-digest": "a292cb8ab1e9d568", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb7920-invoke-method-name-function", "test-digest": "ac5e26c347119742", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb8115_invoke_identifier_2_function_identifier", "test-digest": "2f93ad777cae3f40", "shows": ["alphanumeric"], "how": "read", "reader": "opus"}]}

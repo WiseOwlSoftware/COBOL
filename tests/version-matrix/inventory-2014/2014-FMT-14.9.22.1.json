@@ -3,6 +3,6 @@
  "rule-digest": "39528ae0ab30",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#invokeArgument; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.InlineInvocation.cs#OfInvokeArgument",
- "test-ref": "conformance:cases/14.8.22@2002-INVOKE-STATEMENT/g2inv41-fmt-every-argument-form; conformance:cases/14.8.22@2002-INVOKE-STATEMENT/2002-FMT-14_8_22_1; conformance:cases/_unassigned/pb758-invoke-end-invoke-after-returning; conformance:cases/_unassigned/pb695_invoke_by_omitted",
+ "test-ref": "conformance:cases/14.8.22@2002-INVOKE-STATEMENT/g2inv41-fmt-every-argument-form; conformance:cases/14.8.22@2002-INVOKE-STATEMENT/2002-FMT-14_8_22_1; conformance:cases/_unassigned/pb758-invoke-end-invoke-after-returning; conformance:cases/14.9.23-INVOKE/pb695_invoke_by_omitted",
  "notes": "§2014:14.9.22.1. Same format in 2002 and 2023. Arms: class-name-1/identifier-1, identifier-2/literal-1, every BY phrase and operand form with BY written or omitted, RETURNING: g2inv41; BY VALUE OMITTED refused: 2002-FMT-14_8_22_1; an END-INVOKE (no conditional phrase in this format) refused: pb758."
 }

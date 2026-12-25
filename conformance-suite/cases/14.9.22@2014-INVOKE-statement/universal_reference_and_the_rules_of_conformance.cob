@@ -15,7 +15,8 @@
 *>  LONGER  a RETURNING item PIC 9(6) for a returning item PIC 9(4). A MOVE between the two is allowed, so the method is found
 *>          (§2014:9.3.6 item 7), but §2014:14.8.2.2 requires the same PICTURE clause: the condition, and the method does not run.
 *>  ANYLEN  the returning item is ANY LENGTH: the condition, and the method does not run.
-*> No method is activated in the last two, so their RETURNING items keep their values.
+*>  ANYARG  the formal parameter is ANY LENGTH: the condition, and the method does not run.
+*> No method is activated in the last three, so their RETURNING items keep their values.
 *> Fails if the method runs with an item that does not conform, or if the condition does not reach the declarative.
 >>TURN EC-OO-UNIVERSAL CHECKING ON
 IDENTIFICATION DIVISION.
@@ -56,6 +57,9 @@ MAIN-P.
     DISPLAY "ANYLEN"
     INVOKE O "TAKE-ANY" RETURNING TEXT-6
     DISPLAY "TEXT-6 IS " TEXT-6
+    DISPLAY "ANYARG"
+    INVOKE O "TAKE-ANY-F" USING TEXT-6
+    DISPLAY "TEXT-6 IS " TEXT-6
     DISPLAY "END"
     STOP RUN.
 END PROGRAM S24UNM.
@@ -84,5 +88,13 @@ PROCEDURE DIVISION RETURNING L.
     DISPLAY "METHOD TAKE-ANY"
     MOVE "XYZ" TO L.
 END METHOD TAKE-ANY.
+METHOD-ID. TAKE-ANY-F.
+DATA DIVISION.
+LINKAGE SECTION.
+01 L PIC X ANY LENGTH.
+PROCEDURE DIVISION USING L.
+    DISPLAY "METHOD TAKE-ANY-F"
+    MOVE "XYZ" TO L.
+END METHOD TAKE-ANY-F.
 END OBJECT.
 END CLASS S24UNC.

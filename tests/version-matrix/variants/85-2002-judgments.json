@@ -16953,6 +16953,12 @@
     "why": "Every RELEASE releases the sort-merge record at its declared length; none writes outside the record range."
    }
   },
+  "release-record-of-an-fd-file-control": {
+   "VCR-7.111": {
+    "reached": false,
+    "why": "Every RELEASE (and every SORT/MERGE USING record) is within the sort file's record size range."
+   }
+  },
   "perform-after-index-noninteger-by-control": {
    "F.2-108": {
     "reached": false,

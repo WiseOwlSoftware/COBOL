@@ -1,7 +1,12 @@
 {"rule-digest": "075fd0ca55af2e9a",
  "parts": [
   {"id": "group", "text": "shall specify group data items", "observable": "yes", "restricts": "yes"},
-  {"id": "refmod", "text": "shall not be reference modified", "observable": "yes", "restricts": "yes"}],
+  {"id": "refmod", "text": "shall not be reference modified", "observable": "yes", "restricts": "yes"},
+  {"id": "sender", "text": "the rule holds of identifier-3 as of identifier-4", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "g2mov19_cd_move_corresponding-ws", "test-digest": "75fbeb175ce4726d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "move-corr-elementary-operand", "test-digest": "360e860bc33e591c", "shows": ["group"], "how": "read", "reader": "opus"},
-  {"test": "move-corr-reference-modified", "test-digest": "e18330e0195bbac8", "shows": ["refmod"], "how": "read", "reader": "opus"}]}
+  {"test": "move-corr-elementary-operand-control", "test-digest": "0d23e289bc2f9ad3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "move-corr-reference-modified", "test-digest": "e18330e0195bbac8", "shows": ["refmod"], "how": "read", "reader": "opus"},
+  {"test": "move-corr-reference-modified-control", "test-digest": "4f444364958df315", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb8115_corresponding_function_identifier", "test-digest": "e3c16251196ab78d", "shows": [], "how": "read", "reader": "opus"}]}

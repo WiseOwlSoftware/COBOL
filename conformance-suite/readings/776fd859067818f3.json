@@ -1,7 +1,15 @@
 {"rule-digest": "776fd859067818f3",
  "parts": [
   {"id": "boolean", "text": "class boolean", "observable": "yes", "restricts": "yes"},
-  {"id": "national", "text": "national", "observable": "yes", "restricts": "yes"}],
+  {"id": "national", "text": "national", "observable": "yes", "restricts": "yes"},
+  {"id": "operand", "text": "any of: the item or literal of class national or boolean is another operand than identifier-1, and identifier-1 is alphanumeric", "observable": "yes", "restricts": "yes"},
+  {"id": "all-national", "text": "all operands of class national are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "all-boolean", "text": "all operands of class boolean are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-14_8_21_2-4", "test-digest": "5e9a406fb5a49996", "shows": ["all-national", "all-boolean"], "how": "read", "reader": "opus"},
   {"test": "inspect-boolean-with-alnum-literal", "test-digest": "c1045fcfd661f23f", "shows": ["boolean"], "how": "read", "reader": "opus"},
-  {"test": "inspect-national-with-alnum-literal", "test-digest": "c00936b00b18b690", "shows": ["national"], "how": "read", "reader": "opus"}]}
+  {"test": "inspect-boolean-with-alnum-literal-control", "test-digest": "fb9a4814f1f37b34", "shows": ["all-boolean"], "how": "read", "reader": "opus"},
+  {"test": "inspect-national-with-alnum-literal", "test-digest": "c00936b00b18b690", "shows": ["national"], "how": "read", "reader": "opus"},
+  {"test": "inspect-national-with-alnum-literal-control", "test-digest": "6a924f336f8255e3", "shows": ["all-national"], "how": "read", "reader": "opus"},
+  {"test": "pb5646-inspect-national-group-national-literal", "test-digest": "ae8af0847f803cf3", "shows": ["all-national"], "how": "read", "reader": "opus"},
+  {"test": "suite14_inspect_operands_one_class", "test-digest": "03e1c174a20d5a36", "shows": ["all-national", "all-boolean"], "how": "read", "reader": "opus"}]}

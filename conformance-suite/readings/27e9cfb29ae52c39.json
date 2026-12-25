@@ -2,11 +2,12 @@
  "parts": [
   {"id": "next", "text": "the next record in the order of the keys is made available", "observable": "yes", "restricts": "no"},
   {"id": "at-end", "text": "without one the AT END phrase is executed, then the end of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "transfer", "text": "an explicit transfer of control in the AT END phrase follows the rules of its statement", "observable": "yes", "restricts": "no"},
   {"id": "ignored", "text": "the NOT AT END phrase is then ignored", "observable": "yes", "restricts": "no"},
   {"id": "area", "text": "the record area is then undefined", "observable": "no", "restricts": "no", "clause": "§2014:14.9.32.3", "quote": "the contents of the record area associated with file-name-1 are undefined"},
   {"id": "again", "text": "a further RETURN in the output procedure sets EC-SORT-MERGE-RETURN", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_32_3-1-2", "test-digest": "db74717d3cde90e7", "shows": ["next", "at-end", "ignored"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_32_3-1-2", "test-digest": "db74717d3cde90e7", "shows": ["next", "at-end", "transfer", "ignored"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_32_3-3", "test-digest": "479830b754b2fd90", "shows": ["next", "at-end", "ignored", "again"], "how": "read", "reader": "opus"},
   {"test": "pb5077_from_into_outside_the_record_area", "test-digest": "586da96d0ae56da2", "shows": ["next", "at-end"], "how": "read", "reader": "opus"},
   {"test": "pb722_return_into_unsuccessful", "test-digest": "b636eb4c61aa18cd", "shows": ["at-end"], "how": "read", "reader": "opus"}]}

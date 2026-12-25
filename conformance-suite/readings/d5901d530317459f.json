@@ -1,5 +1,21 @@
 {"rule-digest": "d5901d530317459f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "class-name", "text": "the receiver is a class-name", "observable": "yes", "restricts": "no"},
+  {"id": "identifier-1", "text": "the receiver is identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "identifier-2", "text": "the method is named by identifier-2", "observable": "yes", "restricts": "no"},
+  {"id": "literal-1", "text": "the method is named by literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "reference", "text": "BY REFERENCE identifier-3", "observable": "yes", "restricts": "no"},
+  {"id": "omitted", "text": "OMITTED, with and without BY REFERENCE", "observable": "yes", "restricts": "no"},
+  {"id": "content-arithmetic", "text": "BY CONTENT arithmetic-expression-1", "observable": "yes", "restricts": "no"},
+  {"id": "content-boolean", "text": "BY CONTENT boolean-expression-1", "observable": "yes", "restricts": "no"},
+  {"id": "content-identifier", "text": "BY CONTENT identifier-5", "observable": "yes", "restricts": "no"},
+  {"id": "content-literal", "text": "BY CONTENT literal-2", "observable": "yes", "restricts": "no"},
+  {"id": "value-arithmetic", "text": "BY VALUE arithmetic-expression-1", "observable": "yes", "restricts": "no"},
+  {"id": "value-identifier", "text": "BY VALUE identifier-5", "observable": "yes", "restricts": "no"},
+  {"id": "value-literal", "text": "BY VALUE literal-2", "observable": "yes", "restricts": "no"},
+  {"id": "no-phrase", "text": "an argument with none of the three phrases", "observable": "yes", "restricts": "no"},
+  {"id": "returning", "text": "RETURNING identifier-4, written and left out", "observable": "yes", "restricts": "no"},
+  {"id": "no-using", "text": "the USING phrase left out", "observable": "yes", "restricts": "no"},
+  {"id": "no-by", "text": "REFERENCE, CONTENT and VALUE without the optional word BY", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2inv41-fmt-every-argument-form", "test-digest": "6e409e0fa3451792", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "g2inv41-fmt-every-argument-form", "test-digest": "6e409e0fa3451792", "shows": ["class-name", "identifier-1", "identifier-2", "literal-1", "reference", "omitted", "content-arithmetic", "content-boolean", "content-identifier", "content-literal", "value-arithmetic", "value-identifier", "value-literal", "no-phrase", "returning", "no-using"], "how": "read", "reader": "opus"}]}

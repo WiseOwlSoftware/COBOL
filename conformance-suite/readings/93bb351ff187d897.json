@@ -1,7 +1,13 @@
 {"rule-digest": "93bb351ff187d897",
  "parts": [
   {"id": "one-area", "text": "there shall be at most one record area subordinate to the FD for file-name-1", "observable": "yes", "restricts": "yes"},
-  {"id": "same-type", "text": "shall be a strongly-typed group item of the same type as identifier-1", "observable": "yes", "restricts": "yes"}],
+  {"id": "not-strong", "text": "the record area shall be a strongly-typed group item", "observable": "yes", "restricts": "yes"},
+  {"id": "same-type", "text": "the record area shall be of the same type as identifier-1", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-14_8_29_2-1", "test-digest": "bc92c6b9d7e393a3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb337-read-into-strong-record-areas", "test-digest": "564d34e602123534", "shows": ["one-area"], "how": "read", "reader": "opus"},
-  {"test": "read-into-strong-group-from-other-record", "test-digest": "c75484736790d638", "shows": ["same-type"], "how": "read", "reader": "opus"}]}
+  {"test": "pb337-read-into-strong-record-areas-control", "test-digest": "931b7a464ac73f31", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb337_into_receiver_admissible_2014", "test-digest": "134bf97bfcc68f59", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb337_into_receiver_admissible_2023", "test-digest": "a7d3933382dd1a39", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "read-into-strong-group-from-other-record", "test-digest": "c75484736790d638", "shows": ["not-strong"], "how": "read", "reader": "opus"},
+  {"test": "read-into-strong-group-from-other-record-control", "test-digest": "ab2b05b2302b2017", "shows": [], "how": "read", "reader": "opus"}]}

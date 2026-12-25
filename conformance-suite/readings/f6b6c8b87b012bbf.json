@@ -1,7 +1,8 @@
 {"rule-digest": "f6b6c8b87b012bbf",
  "parts": [
+  {"id": "plain", "text": "RELEASE without FROM", "observable": "yes", "restricts": "no"},
   {"id": "identifier", "text": "RELEASE FROM identifier-1", "observable": "yes", "restricts": "no"},
   {"id": "literal", "text": "RELEASE FROM literal-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-FMT-14_8_30_1", "test-digest": "b9e9615d3f56ef46", "shows": ["literal"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite14_release_from_converts", "test-digest": "4fe154ba77d5da3f", "shows": ["identifier"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-FMT-14_8_30_1", "test-digest": "b9e9615d3f56ef46", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "suite14_release_from_converts", "test-digest": "4fe154ba77d5da3f", "shows": ["identifier"], "how": "read", "reader": "opus"}]}

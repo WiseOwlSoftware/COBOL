@@ -1,11 +1,18 @@
 {"rule-digest": "13a939bf101be33a",
  "parts": [
   {"id": "default", "text": "an omitted BY gives the augment value 1", "observable": "yes", "restricts": "no"},
-  {"id": "induction", "text": "the item of VARYING or AFTER is identified each time it is set or augmented", "observable": "yes", "restricts": "no"},
-  {"id": "operands", "text": "the operands of FROM and BY are identified each time they are used", "observable": "yes", "restricts": "no"},
-  {"id": "condition", "text": "the operands of the conditions are identified each time the condition is tested", "observable": "yes", "restricts": "no"}],
+  {"id": "initial-identifier", "text": "the initialization value is the content of the identifier of FROM", "observable": "yes", "restricts": "no"},
+  {"id": "initial-index", "text": "the initialization value is the occurrence number of the index of FROM", "observable": "yes", "restricts": "no"},
+  {"id": "initial-literal", "text": "the initialization value is the literal of FROM", "observable": "yes", "restricts": "no"},
+  {"id": "induction-varying", "text": "the item of VARYING is identified each time it is set or augmented", "observable": "yes", "restricts": "no"},
+  {"id": "induction-after", "text": "the item of AFTER is identified each time it is set or augmented", "observable": "yes", "restricts": "no"},
+  {"id": "from", "text": "the operand of FROM is identified each time it is used", "observable": "yes", "restricts": "no"},
+  {"id": "by-varying", "text": "the operand of BY in the VARYING phrase is identified each time it is used", "observable": "yes", "restricts": "no"},
+  {"id": "by-after", "text": "the operand of BY in the AFTER phrase is identified each time it is used", "observable": "yes", "restricts": "no"},
+  {"id": "condition-1", "text": "the operands of condition-1 are identified each time it is tested", "observable": "yes", "restricts": "no"},
+  {"id": "condition-2", "text": "the operands of condition-2 are identified each time it is tested", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2prf21_varying_sequence", "test-digest": "19b435d640b41ced", "shows": ["default"], "how": "read", "reader": "opus"},
-  {"test": "pb437_varying_operand_windows", "test-digest": "78ad3d3f02f29d98", "shows": ["operands"], "how": "read", "reader": "opus"},
-  {"test": "pb5386_perform_varying_identified_as_set", "test-digest": "f14cdbb8c72f9ffc", "shows": ["induction"], "how": "read", "reader": "opus"},
-  {"test": "perform_until_identifies_the_operand_each_time", "test-digest": "5cc24945def8ab57", "shows": ["condition"], "how": "read", "reader": "opus"}]}
+  {"test": "g2prf21_varying_sequence", "test-digest": "19b435d640b41ced", "shows": ["default", "initial-literal"], "how": "read", "reader": "opus"},
+  {"test": "pb437_varying_operand_windows", "test-digest": "78ad3d3f02f29d98", "shows": ["initial-identifier", "from", "by-varying"], "how": "read", "reader": "opus"},
+  {"test": "pb5386_perform_varying_identified_as_set", "test-digest": "f14cdbb8c72f9ffc", "shows": ["induction-varying"], "how": "read", "reader": "opus"},
+  {"test": "perform_until_identifies_the_operand_each_time", "test-digest": "5cc24945def8ab57", "shows": ["condition-1"], "how": "read", "reader": "opus"}]}

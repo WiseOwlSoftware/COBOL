@@ -17,15 +17,15 @@
       *> allows (§1985:XIII.3.19.4 GR6, §1985:XIII.3.5.5 SR6);
       *> LINE-COUNTER is moved by presenting lines.
       *> DERIVATION (unpaged report, §1985:XIII.3.8.4 GR3):
-      *>   INITIATE: LC 00 PC 01 SC 00.
+      *>   INITIATE: LC 00 PC 01, both sum counters 00.
       *>   GENERATE DE-G (V 5): line 1 (§1985:XIII.3.10.8 GR4d),
-      *>     subtotalling SC 5. MOVE 7 TO PAGE-COUNTER.
-      *>   TERMINATE: CF FINAL on line 2 (GR4d), LC 2; SC is reset
+      *>     subtotalling 5 and 5. MOVE 7 TO PAGE-COUNTER.
+      *>   TERMINATE: CF FINAL on line 2 (GR4d), LC 2; both are reset
       *>     after the footing (§1985:XIII.3.20.4 GR10f).
-      *>   MOVE 42 TO the sum counter, MOVE 9 TO PAGE-COUNTER:
-      *>     LC 02 PC 09 SC 42.
-      *>   INITIATE again: LC 00 PC 01 SC 00.
-      *> Fails if any of the three is left at its earlier value.
+      *>   MOVE 42 and 43 TO the sum counters, 9 TO PAGE-COUNTER:
+      *>     LC 02 PC 09 SC 42 43.
+      *>   INITIATE again: LC 00 PC 01 SC 00 00, "All sum counters".
+      *> Fails if any of the four is left at its earlier value.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85F2908.
        ENVIRONMENT DIVISION.
@@ -43,12 +43,15 @@
        01  WS-LC-E PIC Z9.
        01  WS-PC-E PIC Z9.
        01  WS-SC-E PIC Z9.
+       01  WS-S2           PIC 99    VALUE 0.
+       01  WS-S2-E PIC Z9.
        REPORT SECTION.
        RD  RPT CONTROL IS FINAL.
        01  DE-G TYPE DE LINE PLUS 1.
            02  COLUMN 1 PIC 9 SOURCE WS-V.
        01  CF-G TYPE CF FINAL LINE PLUS 1.
            02  TOT COLUMN 1 PIC 99 SUM WS-V.
+           02  TOT2 COLUMN 5 PIC 99 SUM WS-V.
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT PRT.
@@ -60,6 +63,7 @@
            MOVE 7 TO PAGE-COUNTER.
            TERMINATE RPT.
            MOVE 42 TO TOT.
+           MOVE 43 TO TOT2.
            MOVE 9 TO PAGE-COUNTER.
            PERFORM SHOW-COUNTERS.
            INITIATE RPT.
@@ -71,7 +75,10 @@
            MOVE LINE-COUNTER TO WS-LC.
            MOVE PAGE-COUNTER TO WS-PC.
            MOVE TOT TO WS-SC.
+           MOVE TOT2 TO WS-S2.
            MOVE WS-LC TO WS-LC-E
            MOVE WS-PC TO WS-PC-E
            MOVE WS-SC TO WS-SC-E
-           DISPLAY "LC " WS-LC-E " PC " WS-PC-E " SC " WS-SC-E.
+           MOVE WS-S2 TO WS-S2-E
+           DISPLAY "LC " WS-LC-E " PC " WS-PC-E " SC " WS-SC-E
+               " " WS-S2-E.

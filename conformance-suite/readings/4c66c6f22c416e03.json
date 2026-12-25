@@ -1,10 +1,11 @@
 {"rule-digest": "4c66c6f22c416e03",
  "parts": [
   {"id": "transfer", "text": "the range includes the statements executed as the result of a transfer of control in it, consecutive or not", "observable": "yes", "restricts": "no"},
-  {"id": "leave", "text": "a GOBACK or EXIT that leaves the source element ends the range: the PERFORM is not active when it is entered again", "observable": "yes", "restricts": "no"},
+  {"id": "leave-goback", "text": "a GOBACK of the same source element takes control out of the range", "observable": "yes", "restricts": "no"},
+  {"id": "leave-exit-program", "text": "an EXIT PROGRAM of the same source element takes control out of the range", "observable": "yes", "restricts": "no"},
   {"id": "declaratives", "text": "the declarative procedures executed as a result of the statements in the range are included", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_2_1_1-p5", "test-digest": "6a89cf287a8cc487", "shows": ["leave"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_5_2_1_1-p5", "test-digest": "6a89cf287a8cc487", "shows": ["leave-goback"], "how": "read", "reader": "opus"},
   {"test": "f3_when_exit_paragraph_section", "test-digest": "0e4c7150ddc8f061", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb3511_implicit_goback_go_to_out_of_perform", "test-digest": "ff8ece08b0084d41", "shows": ["transfer"], "how": "read", "reader": "opus"},
   {"test": "pb442_f3_when_activation_scope", "test-digest": "bae656b145f287e0", "shows": ["transfer"], "how": "read", "reader": "opus"},

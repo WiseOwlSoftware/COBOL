@@ -1,6 +1,15 @@
 {"rule-digest": "f4426422e8c89fc7",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "refused", "text": "identifier-4 described in none of the named sections (PAGE-COUNTER, of the report section) is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "file", "text": "an item of the file section is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "working-storage", "text": "an item of the working-storage section is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "local-storage", "text": "an item of the local-storage section is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "linkage", "text": "an item of the linkage section is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "invoke-universal-returning-page-counter", "test-digest": "4e664416b9abcdf2", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb1137-invoke-returning-page-counter", "test-digest": "59b6f914f9619b76", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "SR-14_9_23_3-11", "test-digest": "eeee573b304d834d", "shows": ["working-storage", "local-storage"], "how": "read", "reader": "opus"},
+  {"test": "invoke-universal-returning-page-counter", "test-digest": "4e664416b9abcdf2", "shows": ["refused"], "how": "read", "reader": "opus"},
+  {"test": "invoke-universal-returning-page-counter-control", "test-digest": "7c92ffe5cab270a2", "shows": ["working-storage"], "how": "read", "reader": "opus"},
+  {"test": "oo_factory", "test-digest": "7db009b1ccce2dfa", "shows": ["linkage"], "how": "read", "reader": "opus"},
+  {"test": "pb1137-invoke-returning-page-counter", "test-digest": "59b6f914f9619b76", "shows": ["refused"], "how": "read", "reader": "opus"},
+  {"test": "pb1137-invoke-returning-page-counter-control", "test-digest": "3da5de351c27f370", "shows": ["working-storage"], "how": "read", "reader": "opus"},
+  {"test": "pb1137_invoke_argument_forms", "test-digest": "071f356600bbeee9", "shows": [], "how": "read", "reader": "opus"}]}
