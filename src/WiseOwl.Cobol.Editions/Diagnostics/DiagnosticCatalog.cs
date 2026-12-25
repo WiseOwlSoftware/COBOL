@@ -11410,13 +11410,18 @@ public static partial class DiagnosticCatalog
         "ISO §2023:13.18.52.4 GR4; §2023:8.13",
         No1985Rule: No1985Repository);
 
-    /// <summary>Every descriptor declared above (reflected, so a new field is picked up automatically by the
-    /// <c>docs/DIAGNOSTICS.md</c> generator and the drift test — no hand-maintained list to forget).</summary>
-    public static IReadOnlyList<DiagnosticDescriptor> All { get; } = typeof(DiagnosticCatalog)
+    /// <summary>Every descriptor the class declares, in every file of it (reflected, so a new field is picked up automatically by the
+    /// <c>docs/DIAGNOSTICS.md</c> generator and the drift test — no hand-maintained list to forget). The list is made at its first
+    /// use, never by a static initializer: the class is partial, and the order in which the field initializers of its files run is
+    /// the order the compiler is given the files in (C# §15.5.6.2), so an initializer here would read the descriptor fields of another file
+    /// before they are assigned.</summary>
+    public static IReadOnlyList<DiagnosticDescriptor> All => AllDescriptors.Value;
+
+    private static readonly Lazy<IReadOnlyList<DiagnosticDescriptor>> AllDescriptors = new(static () => typeof(DiagnosticCatalog)
         .GetFields(BindingFlags.Public | BindingFlags.Static)
         .Where(f => f.FieldType == typeof(DiagnosticDescriptor))
         .Select(f => (DiagnosticDescriptor)f.GetValue(null)!)
         .OrderBy(d => d.Code, StringComparer.Ordinal)
         .ThenBy(d => d.Id, StringComparer.Ordinal)
-        .ToList();
+        .ToList());
 }
