@@ -17,11 +17,13 @@ namespace WiseOwl.Cobol.Tests.Unit.Screens;
 /// </summary>
 public sealed class ScreenSectionBinderTests
 {
-    private static CompilerDriver.Result Check(int edition, string data, string screen)
-    {
-        string source = string.Join("\n",
+    private static CompilerDriver.Result Check(int edition, string data, string screen) =>
+        CheckSource(edition, string.Join("\n",
             "IDENTIFICATION DIVISION.", "PROGRAM-ID. SCRBIND.", "DATA DIVISION.", "WORKING-STORAGE SECTION.", data,
-            "SCREEN SECTION.", screen, "PROCEDURE DIVISION.", "    STOP RUN.") + "\n";
+            "SCREEN SECTION.", screen, "PROCEDURE DIVISION.", "    STOP RUN.") + "\n");
+
+    private static CompilerDriver.Result CheckSource(int edition, string source)
+    {
         string dir = ScratchDirectory.Create("screenbind");
         try
         {
@@ -101,6 +103,8 @@ public sealed class ScreenSectionBinderTests
             Assert.False(result.Success, $"{edition}: accepted\n{screen}");
             Assert.True(result.Errors.Any(e => e.Contains(code, StringComparison.Ordinal) && e.Contains(rule, StringComparison.Ordinal)),
                 $"{edition}: no {code} citing {rule}\n{string.Join("\n", result.Errors)}");
+            // One violation, one diagnostic.
+            Assert.True(result.Errors.Count == 1, $"{edition}: {result.Errors.Count} diagnostics\n{string.Join("\n", result.Errors)}");
         }
     }
 
@@ -187,8 +191,52 @@ public sealed class ScreenSectionBinderTests
     {
         var result = Check(edition, Data + "\n01 WS-V.\n  02 WS-C PIC 9.\n  02 WS-D PIC X DYNAMIC LENGTH LIMIT 10.",
             $"01 S1.\n  02 F1 PIC X(6) {clause} WS-V.");
-        Assert.True(result.Errors.Any(e => e.Contains("COBOL9787", StringComparison.Ordinal) && e.Contains(rule, StringComparison.Ordinal)),
-            string.Join("\n", result.Errors));
+        Assert.True(result.Errors.Count == 1 && result.Errors[0].Contains("COBOL9787", StringComparison.Ordinal)
+            && result.Errors[0].Contains(rule, StringComparison.Ordinal), string.Join("\n", result.Errors));
+    }
+
+    /// <summary>"Identifier-1 shall be defined in the file, working-storage, local-storage, or linkage section" (§2023:13.18.25.3
+    /// SR1 of FROM, §2023:13.18.56.3 SR2 of TO, §2023:13.18.61.3 SR3 of USING), and for LINE, COLUMN and the colors "described in
+    /// the file, working-storage, local-storage, or linkage section as an (elementary) unsigned integer data item"
+    /// (§2023:13.18.35.3 SR12, §2023:13.18.14.3 SR12, §2023:13.18.23.3 SR1, §2023:13.18.4.3 SR1). A screen item is defined in the
+    /// screen section, so the clause's own rule refuses it, once.</summary>
+    [Theory]
+    [InlineData("PIC X(5) FROM F0", "COBOL9787", "§2002:13.16.23.2 SR1", "§2014:13.18.25.2 SR1", "§2023:13.18.25.3 SR1")]
+    [InlineData("PIC X(5) TO F0", "COBOL9787", "§2002:13.16.54.2 SR2", "§2014:13.18.56.2 SR2", "§2023:13.18.56.3 SR2")]
+    [InlineData("PIC X(5) USING F0", "COBOL9787", "§2002:13.16.59.2 SR3", "§2014:13.18.61.2 SR3", "§2023:13.18.61.3 SR3")]
+    [InlineData("PIC X(5) USING F0 OF S1", "COBOL9787", "§2002:13.16.59.2 SR3", "§2014:13.18.61.2 SR3", "§2023:13.18.61.3 SR3")]
+    [InlineData("LINE F0 PIC X(5) FROM WS-A", "COBOL9781", "§2002:13.16.33.2 SR12", "§2014:13.18.35.2 SR12", "§2023:13.18.35.3 SR12")]
+    [InlineData("LINE 2 COLUMN F0 PIC X(5) FROM WS-A", "COBOL9781", "§2002:13.16.14.2 SR12", "§2014:13.18.14.2 SR12", "§2023:13.18.14.3 SR12")]
+    [InlineData("LINE 2 FOREGROUND-COLOR F0 PIC X(5) FROM WS-A", "COBOL9783", "§2002:13.16.21.2 SR1", "§2014:13.18.23.2 SR1", "§2023:13.18.23.3 SR1")]
+    [InlineData("LINE 2 BACKGROUND-COLOR F0 PIC X(5) FROM WS-A", "COBOL9783", "§2002:13.16.4.2 SR1", "§2014:13.18.4.2 SR1", "§2023:13.18.4.3 SR1")]
+    public void AScreenItemAsTheIdentifierOfAClauseIsRefusedByTheClausesRule(string clauses, string code, string y2002, string y2014, string y2023)
+    {
+        foreach (var (edition, rule) in new[] { (2002, y2002), (2014, y2014), (2023, y2023) })
+        {
+            var result = Check(edition, Data, $"01 S1.\n  02 F0 LINE 1 PIC 9(2) FROM WS-N.\n  02 F1 {clauses}.");
+            Assert.True(result.Errors.Count == 1 && result.Errors[0].Contains(code, StringComparison.Ordinal)
+                && result.Errors[0].Contains(rule, StringComparison.Ordinal), $"{edition}:\n" + string.Join("\n", result.Errors));
+        }
+    }
+
+    /// <summary>The same rules admit an item of each of the four sections: the file, working-storage, local-storage and linkage
+    /// sections.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void AnItemOfEachOfTheFourSectionsIsAnOperand(int edition)
+    {
+        string source = string.Join("\n",
+            "IDENTIFICATION DIVISION.", "PROGRAM-ID. SCRBIND.", "ENVIRONMENT DIVISION.", "INPUT-OUTPUT SECTION.", "FILE-CONTROL.",
+            "    SELECT F ASSIGN TO \"F.DAT\".", "DATA DIVISION.", "FILE SECTION.", "FD F.", "01 F-REC.", "  02 F-A PIC X(5).",
+            "  02 F-N PIC 99.", "WORKING-STORAGE SECTION.", "01 WS-A PIC X(5).", "01 WS-N PIC 99.", "LOCAL-STORAGE SECTION.",
+            "01 LS-A PIC X(5).", "01 LS-N PIC 99.", "LINKAGE SECTION.", "01 LK-A PIC X(5).", "01 LK-N PIC 99.", "SCREEN SECTION.",
+            "01 S1.", "  02 LINE F-N COLUMN WS-N PIC X(5) FROM F-A.", "  02 LINE LS-N COLUMN LK-N PIC X(5) TO WS-A.",
+            "  02 LINE 3 FOREGROUND-COLOR LS-N BACKGROUND-COLOR LK-N PIC X(5) USING LS-A.", "  02 LINE 4 PIC X(5) USING LK-A.",
+            "PROCEDURE DIVISION USING LK-A LK-N.", "    STOP RUN.") + "\n";
+        var result = CheckSource(edition, source);
+        Assert.True(result.Success, string.Join("\n", result.Errors));
     }
 
     /// <summary>A record that follows every rule binds with no diagnostic at the three editions: groups, FILLER, the four sources,
