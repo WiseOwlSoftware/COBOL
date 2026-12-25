@@ -370,7 +370,7 @@ AC"XEYXFYZX#AB"D
 ## Proven by
 
 <!-- generated:proven-by -->
-51 conformance-suite test(s) name a rule of this entry in their header:
+52 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.21@2002-INSPECT-STATEMENT/2002-GR-14_8_21_3-3`
 - `conformance-suite/cases/14.9.22-INSPECT/inspect_replacing_keeps_the_sign`
@@ -418,6 +418,7 @@ AC"XEYXFYZX#AB"D
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/pb7198_inspect_replacing_before_and_after_85`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/r85-inspect-binary-item`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/r85-inspect-converting-after-twice`
+- `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/r85-inspect-converting-before-an-identifier`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/r85-inspect-converting-before-twice`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/r85-inspect-index-item`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/r85-inspect-packed-decimal-item`

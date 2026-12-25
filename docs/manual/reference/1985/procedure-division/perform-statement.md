@@ -344,7 +344,7 @@ BODIES 6 A 4 B 4
 ## Proven by
 
 <!-- generated:proven-by -->
-55 conformance-suite test(s) name a rule of this entry in their header:
+56 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.17-GO-TO/pb3491_go_to_depending_out_of_perform_range`
 - `conformance-suite/cases/14.9.28-PERFORM/pb432_varying_brace_group`
@@ -372,6 +372,7 @@ BODIES 6 A 4 B 4
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/g85_bf17_02`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/g85_bf17_03`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/pb7030_perform_through_test_forms_85`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-after-variable-changed-in-the-range-85`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-after-with-index-names`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-in-line-without-statement`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-into-another-independent-segment`

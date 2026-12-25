@@ -182,7 +182,7 @@ exponentiation, so - 2 ** 2 is (- 2) ** 2, 4. R is an unsigned numeric item, whi
 ## Proven by
 
 <!-- generated:proven-by -->
-40 conformance-suite test(s) name a rule of this entry in their header:
+45 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.8.1.2-Native-standard-binary-and-standard-decimal/pb158-stacked-unary-identifier`
 - `conformance-suite/cases/8.8.1@2014-Arithmetic-expressions/2014-SR-8_8_1_1-4`
@@ -205,12 +205,17 @@ exponentiation, so - 2 ** 2 is (- 2) ** 2, 4. R is an unsigned numeric item, whi
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/g85_bf15_01`
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb5186_negative_base_real_root_85`
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb5924-arith-alnum-operand-85`
+- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb5924-arith-alnum-operand-85-control`
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb5924-arith-edited-operand-85`
+- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb5924-arith-edited-operand-85-control`
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb5924-arith-group-operand-85`
+- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb5924-arith-group-operand-85-control`
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb5924-arith-numeric-operands-85`
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb5924-arith-op-spaced-85`
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb5924-arith-op-unspaced-85`
+- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb5924-arith-op-unspaced-85-control`
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb5924-arith-unary-paren-85`
+- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb5924-arith-unary-paren-85-control`
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb7030_arith_order_and_pairs_85`
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb7804-arithmetic-operator-after-operator`
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb7804-arithmetic-right-parenthesis-after-operator`
