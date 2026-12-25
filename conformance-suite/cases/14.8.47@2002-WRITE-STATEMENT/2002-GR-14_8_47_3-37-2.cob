@@ -13,6 +13,10 @@
       *> Whether '1' < '2' rests on the file's collating sequence, and
       *> the test names none, so native order decides; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The second WRITE of key 3: a key equal to the last one is "not
+      *> greater than" it (a), and equal to a key in the file (b), so
+      *> the I-O status is 21 or 22 and the invalid key condition
+      *> exists. Fails if only a lower key is refused.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. WRTINV.
        ENVIRONMENT DIVISION.
@@ -57,12 +61,23 @@
                INVALID KEY DISPLAY "INVALID 3 " WS-STAT
                NOT INVALID KEY DISPLAY "OK 3 " WS-STAT
            END-WRITE
+           MOVE "3" TO IDX-KEY
+           MOVE "AGAIN" TO IDX-DATA
+           WRITE IDX-REC
+               INVALID KEY
+                   IF WS-STAT = "21" OR "22"
+                       DISPLAY "INVALID 3 AGAIN"
+                   ELSE
+                       DISPLAY "WRONG STATUS " WS-STAT
+                   END-IF
+               NOT INVALID KEY DISPLAY "OK 3 AGAIN " WS-STAT
+           END-WRITE
            CLOSE IDX-FILE
            OPEN INPUT IDX-FILE
            PERFORM UNTIL WS-EOF = "Y"
                READ IDX-FILE
                    AT END MOVE "Y" TO WS-EOF
-                   NOT AT END DISPLAY "READ " IDX-KEY
+                   NOT AT END DISPLAY "READ " IDX-REC
                END-READ
            END-PERFORM
            CLOSE IDX-FILE

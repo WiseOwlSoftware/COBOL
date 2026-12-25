@@ -1,12 +1,18 @@
       *>--- conformance-case
       *> id: 1985-GR-VI_6_17_4-3
-      *> rules: [1985-GR-VI.6.17.4-3]
-      *> accept: [85]
+      *> rules: [1985-GR-VI.6.17.4-3, 2002-GR-14.8.19.3-5,
+      *>    2014-GR-14.9.19.3-5, GR-14.9.20.4-5]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §1985:VI.6.17.4 GR3: "Index data items and elementary FILLER
       *> data items are not affected by the execution of an INITIALIZE
       *> statement."
+      *> §2002:14.8.19.3 GR5 a) 2 (§2014:14.9.19.3 GR5, §2023:14.9.20.4
+      *> GR5): the receiving operands do not include "elementary data
+      *> items with an explicit or implicit FILLER clause" where the
+      *> FILLER phrase is not specified, nor, by a) 1, an index data
+      *> item, which MOVE does not receive.
       *> Line 1: the elementary FILLER keeps XYZ.
       *> Line 2: the FILLER is a group: its item WS-D becomes a space,
       *> and the elementary FILLER in it keeps E.
