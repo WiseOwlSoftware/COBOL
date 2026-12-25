@@ -315,8 +315,10 @@ internal sealed partial class OoEmitter
             var call = f.Position == 0 && ReferenceEquals(m.Owner, f.Stack)
                 ? b.Call(MethodRefOf(self, NamingConvention.SuperTargetName(m.Owner, m.ClrName), m), b.Load(b.ThisAt(self)), args)
                 : SuperCall(b, self, m, MethodRefOf(type, m.ClrName, m), entry: false, args);
+            // through the root type, because the member's type can be of a class the method's result is not of: no invocation binds that method here (MethodSearchByName.IsApart)
             bool cast = m.Standard is StandardMethod.None && !EmitTypeText.Same(ReturnTypeOf(m), returns);
-            return EmitTypeText.Is(returns, Primitive.Void) ? [b.Do(call), b.Return(null)] : [b.Return(Returned(b, call, returns, cast))];
+            return EmitTypeText.Is(returns, Primitive.Void) ? [b.Do(call), b.Return(null)]
+                : [b.Return(Returned(b, cast ? b.Convert(call, ObjectType, ConversionKind.Reference) : call, returns, cast))];
         }
         if (methods.Count == 1) return b.Block([.. Matched(b, methods[0], () => InvocationOf(b, parameters)), .. Bound(methods[0])]);
         var bound = b.NewLocal("__bound", Int);

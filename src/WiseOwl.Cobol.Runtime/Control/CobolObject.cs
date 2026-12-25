@@ -43,13 +43,30 @@ public abstract class CobolObject
     /// there reaching this root means no class of the hierarchy defines a method of that name at all (§2002:9.3.5 GRL2.2;
     /// §2002:14.8.22.3 GR7b). The edition of the element that contains the INVOKE says which (<see cref="UniversalInvocation"/>).</para>
     [GeneratedCodeCallable]
-    public virtual void __CobolInvoke(string name, string written, CobolInvokeArg[] args, CobolInvokeArg? returning) =>
-        throw ExceptionState.OoMethodViolation(
+    public virtual void __CobolInvoke(string name, string written, CobolInvokeArg[] args, CobolInvokeArg? returning) => throw NoMethod(written);
+
+    /// <summary>§2023:9.3.6's step 6: no method of the name <paramref name="written"/> matches.</summary>
+    internal Exception NoMethod(string written) =>
+        ExceptionState.OoMethodViolation(
             !UniversalInvocation.ByName
                 ? $"INVOKE: {ClassOf(this)} implements no method named '{written.Trim()}' that matches "
                   + "the invocation (ISO §2023:9.3.6 GRL2.6; §2023:14.9.23.4 GR7b)"
                 : $"INVOKE: {ClassOf(this)} implements no method named '{written.Trim()}' "
                   + "(ISO §2002:9.3.5 GRL2.2; §2002:14.8.22.3 GR7b)");
+
+    /// <summary>⛔ WHETHER THE CLASS OF THIS OBJECT RESOLVES THE METHODS OF <paramref name="name"/> BY A SEARCH OF ITS OWN. A typed invocation calls the CLR member of the method that the
+    /// described class has, and CLR dispatch runs the object's override of it. That is §2023:9.3.6's answer for every class whose methods of the name share the member. A class that
+    /// inherits methods of the name whose signatures do not conform to each other has a member for each, and "it is the class of the actual object referenced at runtime that is used
+    /// in resolving a method invocation to a particular method implementation": such a class answers true here, and the invocation goes by the name, to <see cref="__CobolInvoke"/>.
+    /// The class can be compiled after the invocation, which knows nothing of it. <paramref name="name"/> is the key <see cref="__CobolInvoke"/> goes by, or that of an unqualified
+    /// SUPER's search.</summary>
+    [GeneratedCodeCallable]
+    public virtual bool __ResolvesApart(string name) => false;
+
+    /// <summary><see cref="__ResolvesApart"/> of the object <paramref name="receiver"/> references; false for the null reference, whose invocation raises EC-OO-NULL
+    /// where it is made (§2023:14.9.23.4 GR5).</summary>
+    [GeneratedCodeCallable]
+    public static bool ResolvesApart(object? receiver, string name) => receiver is CobolObject o && o.__ResolvesApart(name);
 
     /// <summary>The class of <paramref name="value"/> as a message names it: the class-name its source declares (<see cref="CobolUnitAttribute.Name"/>), and for a factory
     /// object the class it is the factory object of. No message shows a generated type's name.</summary>

@@ -284,17 +284,19 @@ public sealed class OoClassTable
             {
                 foreach (var selected in stack[i].SuperSelections)
                     Reach(cls, i, selected);
-                foreach (var (runtimeClass, selected) in stack[i].SuperSelectionsOfSubclasses)
-                    RecordTarget(runtimeClass, selected);
                 foreach (var (key, factory) in stack[i].SuperEntries)   // an entry resolves among them where its class's definitions are emitted
                     foreach (var m in stack[i].SuperEntryDefaults(key, factory))
                         Reach(cls, i, m);
             }
+            // the entries of the class itself select among the methods its superclass has, each in its CLR member, unless a member does not return the results of them all
+            foreach (var (key, factory) in cls.SuperEntries)
+                if (cls.SuperSearchMethods(cls, key, factory) is var inherited && !OoConformance.MembersHoldResults(this, edition, inherited)) SearchApart(cls, cls, inherited, factory);
             foreach (var containing in cls.Lineage().Skip(1))
                 foreach (var (key, factory) in containing.SuperEntries)
                 {
                     // an entry per CLR member the containing class's superclass has of the name, each with the methods of its member
                     var searched = cls.SuperSearchMethods(containing, key, factory);
+                    if (cls.Superclasses.Count > 1) SearchApart(cls, containing, searched, factory);
                     var below = cls.SuperEntryBelow(containing, key, factory);
                     foreach (var declared in containing.SuperEntryDefaults(key, factory).DistinctBy(m => m.Slot))
                     {
@@ -308,10 +310,18 @@ public sealed class OoClassTable
                 foreach (var key in cls.NamesAnsweredHere(factory))
                 {
                     if (UniversalAnswer(cls, key, factory, edition) is not { } methods) continue;
-                    cls.RecordUniversalSearch(factory, methods);
+                    cls.RecordUniversalSearch(new MethodSearchByName(factory, methods, OoConformance.MembersHoldResults(this, edition, methods)));
                     foreach (var m in methods)
                         if (methods.Count > 1 || !ReferenceEquals(cls.SelfCallReach(0, m.Slot), m)) Reach(cls, 0, m);
                 }
+        }
+
+        // The search of an unqualified SUPER in a method of `containing`, on an object of cls, when no one CLR member leads to all its methods.
+        void SearchApart(OoClassSymbol cls, OoClassSymbol containing, IReadOnlyList<OoMethodSymbol> searched, bool factory)
+        {
+            if (new MethodSearchByName(factory, searched, OoConformance.MembersHoldResults(this, edition, searched), containing) is not { IsApart: true } apart) return;
+            cls.RecordUniversalSearch(apart);
+            foreach (var m in searched) Reach(cls, 0, m);
         }
 
         // A method reached from the definition at `position` of cls's derivation: by a base call, else by its SUPER target.

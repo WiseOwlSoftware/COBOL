@@ -719,7 +719,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             bool everyTarget = _frame is { Publishes: true };
             // The CLR members for which the class has several methods an invocation can bind (§2023:9.3.6), which its own type selects among.
             List<IReadOnlyList<OoMethodSymbol>> selectors = _frame is { Position: 0 } own
-                ? [.. own.Stack.UniversalSearches.Where(s => s.Factory == own.Factory).SelectMany(s => s.Methods.GroupBy(m => m.Slot)).Select(member => member.ToList()).Where(member => member.Count > 1)]
+                ? [.. own.Stack.UniversalSearches.Where(s => s.Factory == own.Factory && s.Containing is null).SelectMany(s => s.Methods.GroupBy(m => m.Slot)).Select(member => member.ToList()).Where(member => member.Count > 1)]
                 : [];
             var slots = new EmitBuilder();
             using var slotFamily = slots.Family(EmitFamily.ObjectOrientedUnits);
@@ -759,10 +759,10 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     /// <summary>Whether an ELEMENTARY formal opposite which §2002:14.7.1.1 admits an alphanumeric group argument: an item of
     /// category alphanumeric (§2002:14.7.1.1: "an elementary item of category alphanumeric"), the JUSTIFIED clause included —
     /// it governs only what a MOVE stores into the formal, never which of the argument's positions the formal shares — with
-    /// no editing (alphanumeric-edited is another category) and no ANY LENGTH (that formal's length is the argument's, so it
+    /// no editing (alphanumeric-edited is another category) and no ANY LENGTH and no DYNAMIC LENGTH (that formal's length is the argument's, so it
     /// shares the whole image and the plain unbox and re-box are already exact).</summary>
     private static bool AcceptsGroupArgumentByName(DataItem item) =>
-        !item.IsGroup && item.Pic is { Category: PicCategory.Alphanumeric, EditMask: null } && !item.IsAnyLength
+        !item.IsGroup && item.Pic is { Category: PicCategory.Alphanumeric, EditMask: null } && !item.IsAnyLength && !item.IsDynamicLength
         && ActivationCrossing.StringCarried(item);
 
     /// <summary>Whether a group formal or returning item crosses through <see cref="UniversalGroupCarrier"/> — true for
