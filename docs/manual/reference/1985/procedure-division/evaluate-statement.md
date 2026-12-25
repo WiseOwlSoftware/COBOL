@@ -232,10 +232,12 @@ WHEN phrase and takes WHEN OTHER.
 ## Proven by
 
 <!-- generated:proven-by -->
-34 conformance-suite test(s) name a rule of this entry in their header:
+36 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.13-EVALUATE/evaluate-condition-object-against-identifier`
 - `conformance-suite/cases/14.9.13-EVALUATE/evaluate-condition-object-against-identifier-ok`
+- `conformance-suite/cases/14.9.13-EVALUATE/evaluate-false-object-against-identifier`
+- `conformance-suite/cases/14.9.13-EVALUATE/evaluate-false-object-against-identifier-ok`
 - `conformance-suite/cases/14.9.13-EVALUATE/evaluate-noninteger-subject-alphanumeric-object`
 - `conformance-suite/cases/14.9.13-EVALUATE/evaluate-noninteger-subject-alphanumeric-object-ok`
 - `conformance-suite/cases/14.9.13-EVALUATE/evaluate-range-of-two-classes`
