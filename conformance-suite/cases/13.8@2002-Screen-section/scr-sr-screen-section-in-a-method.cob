@@ -5,7 +5,6 @@
 *> control: scr-sr-screen-section-in-a-method-control
 *> requires: [A.4.2, A.4.10]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.8.2 SR1: "Within a class definition, the screen section may be specified only in a factory definition or
 *> an instance definition, but not in a method definition." A refusal: the screen section stands in the data division

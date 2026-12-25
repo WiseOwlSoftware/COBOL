@@ -5,7 +5,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-legal-elementary-item-each-sufficient-clause.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.15.2 SR7: "For an elementary screen item, the associated screen description entry shall include at least
 *> one of the following:" a PICTURE clause and a FROM, TO, or USING clause; a PICTURE clause and a VALUE clause with

@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2, A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-using-a-report-counter: the same program with the USING clause naming WS-A, an item of the
 *> working-storage section, in place of PAGE-COUNTER.

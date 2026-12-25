@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-occurs-second-dimension-differs: the same program with the screen item occurring 4 times in
 *> its second dimension, as the table of its FROM clause does.

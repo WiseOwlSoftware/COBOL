@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-occurs-destination-has-more-occurrences: the same program with the screen entry occurring 4
 *> times, as the table of its TO clause does.

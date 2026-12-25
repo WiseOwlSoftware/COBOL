@@ -5,7 +5,6 @@
 *> control: scr-sr-occurs-source-is-no-table-control
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.36.2 SR12: "that screen description entry shall be part of a table with the same number of dimensions
 *> and number of occurrences in each dimension as the identifier representing the receiving or sending operand" A

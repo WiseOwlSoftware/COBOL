@@ -5,7 +5,6 @@
 *> control: scr-sr-full-with-justified-control
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.15.2 SR8: "If the FULL clause is specified, the JUSTIFIED clause shall not be specified." A refusal: one
 *> elementary item has both the FULL and the JUSTIFIED clause. Nothing else in the program is wrong. A compiler that

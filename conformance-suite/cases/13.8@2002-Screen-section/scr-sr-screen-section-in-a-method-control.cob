@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2, A.4.10]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-screen-section-in-a-method: the same program with the screen section in the data division of
 *> the instance definition, in place of the data division of its method. The program after the class (SRX001M there,

@@ -5,7 +5,6 @@
 *> control: scr-sr-sign-on-an-unsigned-screen-item-control
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.50.2 SR1: "a numeric data or screen description entry whose picture character-string contains the
 *> symbol 'S'" A refusal: the numeric screen item has the SIGN clause and its picture character-string has no S.

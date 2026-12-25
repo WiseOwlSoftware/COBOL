@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-occurs-operand-under-depending: the same program with the table of WS-E described with OCCURS
 *> 3 TIMES, without the DEPENDING phrase.

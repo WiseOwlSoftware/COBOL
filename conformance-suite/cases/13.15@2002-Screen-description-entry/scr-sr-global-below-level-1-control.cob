@@ -5,7 +5,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-global-below-level-1: the same program without the violation;
 *> the item of level 5 has no GLOBAL clause.

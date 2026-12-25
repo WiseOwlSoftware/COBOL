@@ -5,7 +5,6 @@
 *> control: scr-sr-from-a-report-counter-control
 *> requires: [A.4.2, A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.23.2 SR1: "Identifier-1 shall be defined in the file, working-storage, local-storage, or linkage
 *> section." A refusal: the FROM clause names PAGE-COUNTER, the page counter of the report RR: an unsigned integer

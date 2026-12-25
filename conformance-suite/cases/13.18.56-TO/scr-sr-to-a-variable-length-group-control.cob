@@ -4,7 +4,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-to-a-variable-length-group: the same program with WS-D described without the DYNAMIC LENGTH
 *> clause, so that the group WS-G of the TO clause has a fixed length.

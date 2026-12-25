@@ -5,7 +5,6 @@
 *> control: scr-sr-elementary-item-with-attributes-only-control
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.15.2 SR7: "For an elementary screen item, the associated screen description entry shall include at least
 *> one of the following:" A refusal: the second elementary item has the LINE, COLUMN and HIGHLIGHT clauses and none of

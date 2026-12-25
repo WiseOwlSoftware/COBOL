@@ -5,7 +5,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-to-a-screen-item: the same program with the TO clause naming WS-A, an item of the
 *> working-storage section, in place of the screen item SCR-A.

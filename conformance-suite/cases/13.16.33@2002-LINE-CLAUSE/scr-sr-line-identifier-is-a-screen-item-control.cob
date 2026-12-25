@@ -5,7 +5,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-line-identifier-is-a-screen-item: the same program without the violation;
 *> the LINE clause names WS-N, an item of the working-storage

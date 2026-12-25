@@ -5,7 +5,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-sr-accept-at-column-signed-control.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-accept-at-column-signed: the same program with the COLUMN phrase of the ACCEPT naming WS-U,
 *> an unsigned integer item with the value 1. The control executes the statement: the operator keys ABC into the

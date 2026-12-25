@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-occurs-with-an-absolute-column: the same program with the COLUMN clause of the entry with the
 *> OCCURS clause written with the PLUS phrase.

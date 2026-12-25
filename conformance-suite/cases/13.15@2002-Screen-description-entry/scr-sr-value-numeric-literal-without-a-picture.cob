@@ -6,7 +6,6 @@
 *> control: scr-sr-value-numeric-literal-without-a-picture-control
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.15.2 SR7 requires of an elementary screen item one of six combinations of clauses, among them "a PICTURE
 *> clause and a VALUE clause with a numeric literal" and "a VALUE clause specifying an alphanumeric, boolean, or

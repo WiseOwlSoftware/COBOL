@@ -4,7 +4,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-using-a-variable-length-group: the same program with WS-D described without the DYNAMIC
 *> LENGTH clause, so that the group WS-G of the USING clause has a fixed length.

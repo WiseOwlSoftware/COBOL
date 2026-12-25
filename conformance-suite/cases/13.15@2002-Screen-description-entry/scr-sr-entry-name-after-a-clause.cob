@@ -5,7 +5,6 @@
 *> control: scr-sr-entry-name-after-a-clause-control
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.15.2 SR1: "The entry-name clause, if specified, shall immediately follow level-number." A refusal: the
 *> screen-name SCR-A follows the LINE clause of its entry. Nothing else in the program is wrong. A compiler that

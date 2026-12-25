@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2, A.4.10]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-screen-section-in-an-interface: the same program with the method prototype of the interface
 *> without its data division, and so without the screen section. The program after the interface (SRX002M there,

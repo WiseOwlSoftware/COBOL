@@ -3,10 +3,9 @@
 *> rules: [2002-GR-14.8.1.3-22, 2014-GR-14.9.1.3-22, GR-14.9.1.4-22, 2002-GR-14.6.4-L3.3, 2014-GR-14.7.4-L3.4,
 *>    GR-14.7.5-L3.4]
 *> accept: {from: 2002}
-*> requires: [A.4.2, A.4.12]
+*> requires: [A.4.2, A.4.12, A.3-46]
 *> stdin: scr-show-accept-transfer-size-error.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:14.8.1.3 GR22 a: "If the screen item is numeric, the data is transferred as though the following statement
 *> were executed: COMPUTE receiving-field = FUNCTION NUMVAL (screen-item)". That COMPUTE has no SIZE ERROR phrase, so

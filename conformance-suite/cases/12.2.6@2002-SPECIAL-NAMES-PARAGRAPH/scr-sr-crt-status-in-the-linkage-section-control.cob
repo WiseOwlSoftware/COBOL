@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-crt-status-in-the-linkage-section: the same program without the violation;
 *> the item CRT-ST is described in the working-storage section in

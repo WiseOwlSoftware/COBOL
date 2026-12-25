@@ -5,7 +5,6 @@
 *> control: scr-sr-occurs-operand-under-depending-control
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.36.2 SR12: "The identifier representing the receiving or sending operand shall not be subordinate to an
 *> OCCURS clause with the DEPENDING phrase." A refusal: the entry occurs 3 times and its FROM clause names an item

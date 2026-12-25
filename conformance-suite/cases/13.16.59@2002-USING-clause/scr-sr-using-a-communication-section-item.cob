@@ -5,7 +5,6 @@
 *> control: scr-sr-using-a-communication-section-item-control
 *> requires: [A.4.2, communication-facility-removed-2014]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.59.2 SR3: "Identifier-1 shall be defined in the file, working-storage, local-storage, or linkage
 *> section." A refusal: the USING clause names CD-X, an alphanumeric data item that the communication section defines

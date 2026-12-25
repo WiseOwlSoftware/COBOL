@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-to-subscripted-under-occurs: the same program with the TO clause naming the table element
 *> WS-E without a subscript.

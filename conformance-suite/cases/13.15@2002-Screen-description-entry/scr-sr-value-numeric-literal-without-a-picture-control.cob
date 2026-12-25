@@ -5,7 +5,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-value-numeric-literal-without-a-picture: the same program without the violation;
 *> the literal of the VALUE clause is the alphanumeric literal

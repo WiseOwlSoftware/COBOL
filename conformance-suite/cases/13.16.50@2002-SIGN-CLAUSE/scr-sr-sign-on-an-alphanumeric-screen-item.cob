@@ -5,7 +5,6 @@
 *> control: scr-sr-sign-on-an-alphanumeric-screen-item-control
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.50.2 SR1: "a numeric data or screen description entry whose picture character-string contains the
 *> symbol 'S'" A refusal: the screen item with the SIGN clause is alphanumeric. Nothing else in the program is wrong.

@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-from-without-a-picture: the same program without the violation;
 *> the item with the FROM clause has a PICTURE clause.

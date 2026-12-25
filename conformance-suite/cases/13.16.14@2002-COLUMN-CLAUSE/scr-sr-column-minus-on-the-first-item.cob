@@ -5,7 +5,6 @@
 *> control: scr-sr-column-minus-on-the-first-item-control
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.14.2 SR13: "Neither the PLUS phrase nor the MINUS phrase shall be specified for the first elementary
 *> item in a screen record." A refusal: the COLUMN clause of the first elementary item of the screen record has the

@@ -6,7 +6,6 @@
 *> control: scr-sr-using-a-report-sum-counter-control
 *> requires: [A.4.2, A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.59.2 SR3: "Identifier-1 shall be defined in the file, working-storage, local-storage, or linkage
 *> section." A refusal: the USING clause names RS-T, the sum counter of a report: a numeric data item

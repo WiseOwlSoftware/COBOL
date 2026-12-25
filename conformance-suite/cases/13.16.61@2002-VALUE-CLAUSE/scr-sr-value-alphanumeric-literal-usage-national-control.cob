@@ -5,7 +5,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-value-alphanumeric-literal-usage-national: the same program with a national literal in the
 *> VALUE clause of the screen item of usage national.

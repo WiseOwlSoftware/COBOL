@@ -5,7 +5,6 @@
 *> control: scr-sr-usage-packed-decimal-on-a-group-control
 *> requires: [A.4.2, A.3-23]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.58.2 SR16: "In a screen description entry, only DISPLAY or NATIONAL may be specified." A refusal: the
 *> group screen item SCR-G has USAGE PACKED-DECIMAL. Nothing else in the program is wrong. A compiler that accepts it

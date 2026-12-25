@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-sign-on-an-alphanumeric-screen-item: the same program with the screen item and the item of
 *> its USING clause numeric with the symbol S in their picture character-strings (PIC S9(3)).

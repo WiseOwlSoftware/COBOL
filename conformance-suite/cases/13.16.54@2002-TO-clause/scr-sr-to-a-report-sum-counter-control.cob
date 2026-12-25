@@ -5,7 +5,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2, A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-to-a-report-sum-counter: the same program with the TO clause naming WS-A, an item of the
 *> working-storage section, in place of the sum counter RS-T.

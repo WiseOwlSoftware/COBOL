@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2, A.3-46]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:14.5.12.1.5 Table 14 row 94: "EC-SCREEN-IMP | Imp | Implementor-defined screen handling exception". When the
 *> condition exists and whether it is fatal are the implementor's; that the name is a level-3 name below EC-SCREEN is

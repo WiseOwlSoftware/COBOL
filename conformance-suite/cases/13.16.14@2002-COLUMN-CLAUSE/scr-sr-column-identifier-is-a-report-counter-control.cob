@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2, A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-column-identifier-is-a-report-counter: the same program without the violation;
 *> the COLUMN clause names WS-A, an item of the working-storage

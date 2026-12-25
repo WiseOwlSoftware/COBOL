@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2, A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-background-color-identifier-is-a-report-counter: the same program with the BACKGROUND-COLOR
 *> clause naming WS-A, an unsigned integer item of the working-storage section, in place of PAGE-COUNTER.

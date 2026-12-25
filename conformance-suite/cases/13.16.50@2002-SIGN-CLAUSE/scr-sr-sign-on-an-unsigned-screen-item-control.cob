@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-sign-on-an-unsigned-screen-item: the same program with the symbol S in the picture
 *> character-string of the screen item (PIC S9(3)).

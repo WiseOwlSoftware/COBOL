@@ -6,7 +6,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-show-accept-keyed-numeric-data.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:14.8.1.3 GR20: "If the screen item is numeric, the entered data shall be acceptable as an argument to the
 *> NUMVAL function. If the screen item is numeric-edited, the entered data shall be acceptable as an argument to the

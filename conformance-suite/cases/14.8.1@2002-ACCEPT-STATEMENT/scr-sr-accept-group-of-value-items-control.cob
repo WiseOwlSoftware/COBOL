@@ -5,7 +5,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-sr-accept-group-of-value-items-control.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-accept-group-of-value-items: the same program with a second screen item in the group, with
 *> the USING clause. The control executes the statement: the operator keys XYZ into that field, which holds spaces,

@@ -6,7 +6,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-show-word-required.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:8.10 Table 1 row 43: "REQUIRED | screen description entry". §2002:8.3.1.1.4 p1: "A context-sensitive word is a
 *> COBOL word that is reserved only in the general formats in which it is specified."

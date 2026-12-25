@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-to-a-category-move-does-not-allow: the same program with the TO clause naming WS-A, an
 *> alphanumeric item, which a MOVE statement allows to receive from an alphanumeric-edited item.

@@ -4,7 +4,6 @@
 *> accept: [2002]
 *> requires: [A.4.2, communication-facility-removed-2014]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-to-a-communication-section-item: the same program with the TO clause naming WS-A, an item of
 *> the working-storage section, in place of the item CD-X of the communication section.

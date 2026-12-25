@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-screen-entry-without-a-level-number: the same program without the violation;
 *> the entry of SCR-B begins with the level-number 05.

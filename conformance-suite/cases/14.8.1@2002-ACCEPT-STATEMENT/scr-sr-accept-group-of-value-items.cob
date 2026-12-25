@@ -5,7 +5,6 @@
 *> control: scr-sr-accept-group-of-value-items-control
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:14.8.1.2 SR4: "Screen-name-1 may reference a group item containing screen items with FROM or VALUE clauses
 *> only if the group also contains screen items with TO or USING clauses." A refusal: the ACCEPT statement names a

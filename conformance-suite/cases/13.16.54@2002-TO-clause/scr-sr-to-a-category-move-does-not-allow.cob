@@ -5,7 +5,6 @@
 *> control: scr-sr-to-a-category-move-does-not-allow-control
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.54.2 SR1: "The category of identifier-1 shall be a permissible category as a receiving operand in a
 *> MOVE statement where the sending operand has the same PICTURE clause as the subject of the entry." A refusal: the

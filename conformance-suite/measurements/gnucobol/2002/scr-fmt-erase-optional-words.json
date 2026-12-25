@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected OF, expecting LINE or SCREEN", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.19.1", "defects": ["PB9925"]}

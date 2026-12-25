@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 13.16.4@2002-BACKGROUND-COLOR-clause", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.1.4 GR13", "defects": ["PB9097"]}

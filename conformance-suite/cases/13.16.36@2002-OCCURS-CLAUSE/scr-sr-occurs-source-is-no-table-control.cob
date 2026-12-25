@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-occurs-source-is-no-table: the same program with WS-A described as an element of a table of 3
 *> occurrences, the dimension and the number of the screen entry.

@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2, A.3-46]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.14.3 GR13: "The COLUMN clause specifies the column in which the leftmost character of the screen item is
 *> to appear on the screen during the execution of an ACCEPT screen or a DISPLAY screen statement. Positioning of the

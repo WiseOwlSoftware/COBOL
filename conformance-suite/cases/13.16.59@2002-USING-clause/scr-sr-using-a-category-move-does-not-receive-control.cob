@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-using-a-category-move-does-not-receive: the same program with the USING clause naming WS-A,
 *> an alphanumeric item, which a MOVE statement allows to send to and to receive from an alphanumeric-edited item.

@@ -6,7 +6,6 @@
 *> control: scr-sr-cursor-group-of-2-and-4-digits-control
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:12.2.6.2 SR25: "Data-name-1 shall be described in the working-storage or local-storage section as either an
 *> elementary unsigned integer of 6 digits described implicitly or explicitly as usage display, or an alphanumeric

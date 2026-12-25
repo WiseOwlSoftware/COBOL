@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-occurs-three-dimensions: the same program with the last screen item without its OCCURS
 *> clause, so that the table has two dimensions, the maximum.

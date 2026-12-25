@@ -5,7 +5,6 @@
 *> control: scr-sr-display-at-column-signed-control
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:14.8.10.2 SR3: "Identifier-2 and identifier-3 shall be unsigned integer data items." A refusal: the item of
 *> the COLUMN phrase of the DISPLAY, identifier-3, is a signed integer. Nothing else in the program is wrong. A

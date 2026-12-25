@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-occurs-depending-on: the same program with the OCCURS clause of the screen item written
 *> OCCURS 3 TIMES, the format 1 clause without the DEPENDING phrase.

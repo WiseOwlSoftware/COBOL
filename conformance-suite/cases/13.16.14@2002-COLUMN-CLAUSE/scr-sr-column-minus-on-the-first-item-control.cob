@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-column-minus-on-the-first-item: the same program without the violation;
 *> the COLUMN clause of the first elementary item has no MINUS

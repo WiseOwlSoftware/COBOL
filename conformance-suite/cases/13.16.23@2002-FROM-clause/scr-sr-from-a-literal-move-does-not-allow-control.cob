@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-from-a-literal-move-does-not-allow: the same program without the violation;
 *> the literal of the FROM clause is the alphanumeric literal "1.5"

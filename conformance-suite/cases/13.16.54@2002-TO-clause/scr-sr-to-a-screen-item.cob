@@ -7,7 +7,6 @@
 *> control: scr-sr-to-a-screen-item-control
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.54.2 SR2: "Identifier-1 shall be defined in the file, working-storage, local-storage, or linkage
 *> section." A refusal: the TO clause names SCR-A, a screen item, which the screen section defines and none of the

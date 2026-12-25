@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-occurs-with-an-indexed-phrase: the same program with the OCCURS clause of the screen item
 *> without the INDEXED phrase.

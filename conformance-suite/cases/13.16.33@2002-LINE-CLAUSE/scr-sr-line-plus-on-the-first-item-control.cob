@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-line-plus-on-the-first-item: the same program without the violation;
 *> the LINE clause of the first elementary item has no PLUS

@@ -6,7 +6,6 @@
 *> requires: [A.4.2, A.3-46]
 *> stdin: scr-show-column-zero-takes-part.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.14.3 GR18: "If a column number of zero is specified, the EC-SCREEN-STARTING-COLUMN exception condition
 *> is set to exist and the results are as if 1 were specified for the column number." The column number of each input

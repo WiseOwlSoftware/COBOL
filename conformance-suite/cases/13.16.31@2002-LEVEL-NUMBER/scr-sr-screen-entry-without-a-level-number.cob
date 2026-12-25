@@ -5,7 +5,6 @@
 *> control: scr-sr-screen-entry-without-a-level-number-control
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.31.2 SR1: "A level-number is required as the first element in each data description or screen
 *> description entry." A refusal: the second entry of the screen record opens with its screen-name and has no

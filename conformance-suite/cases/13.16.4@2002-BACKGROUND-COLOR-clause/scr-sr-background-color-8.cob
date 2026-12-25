@@ -5,7 +5,6 @@
 *> control: scr-sr-background-color-8-control
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.4.2 SR2: "Integer-1 shall have a value in the range of 0 to 7." A refusal: the integer of the
 *> BACKGROUND-COLOR clause is 8, the first value beyond the range. Nothing else in the program is wrong. A compiler

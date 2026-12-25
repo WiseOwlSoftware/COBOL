@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-cursor-of-7-digits: the same program without the violation;
 *> the item CUR-POS has 6 digits in place of 7.

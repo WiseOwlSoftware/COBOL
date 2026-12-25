@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-cursor-group-with-a-signed-integer: the same program without the violation;
 *> the second integer of the group CUR-POS has no sign.

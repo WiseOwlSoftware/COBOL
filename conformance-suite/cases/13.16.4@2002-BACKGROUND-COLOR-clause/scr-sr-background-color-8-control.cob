@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-background-color-8: the same program with the integer 7, the last value of the range, in the
 *> BACKGROUND-COLOR clause.

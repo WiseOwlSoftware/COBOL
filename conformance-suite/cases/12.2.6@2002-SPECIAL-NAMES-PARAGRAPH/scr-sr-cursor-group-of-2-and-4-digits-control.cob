@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-cursor-group-of-2-and-4-digits: the same program without the violation;
 *> each of the two integers of the group CUR-POS has 3 digits, in

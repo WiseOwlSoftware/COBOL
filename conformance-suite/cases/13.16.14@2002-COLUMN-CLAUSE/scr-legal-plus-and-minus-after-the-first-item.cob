@@ -6,7 +6,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-legal-plus-and-minus-after-the-first-item.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.14.2 SR13 and §2002:13.16.33.2 SR13, of the COLUMN and the LINE clause: "Neither the PLUS phrase nor
 *> the MINUS phrase shall be specified for the first elementary item in a screen record." The legal side: the first

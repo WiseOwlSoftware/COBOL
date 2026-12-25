@@ -5,7 +5,6 @@
 *> control: scr-sr-screen-section-in-an-interface-control
 *> requires: [A.4.2, A.4.10]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.8.2 SR1: "The screen section shall not be specified within an interface definition." A refusal: the screen
 *> section stands in the data division of a method prototype of an interface definition. The format of an interface

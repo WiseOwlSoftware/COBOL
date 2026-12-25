@@ -1902,12 +1902,6 @@
       "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
     },
-    "2002-GR-13.16.48.2-3": {
-      "citation": "§2002:13.16.48.2 GR3",
-      "quote": "The effect of the SECURE clause is to prevent data corresponding to a screen item that has been specified with the SECURE clause from being displayed on the screen",
-      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
-    },
     "2002-GR-13.16.48.2-4": {
       "citation": "§2002:13.16.48.2 GR4",
       "quote": "It is implementor-defined whether the cursor moves as data is entered into a field for which the SECURE clause is specified",
@@ -2032,12 +2026,6 @@
       "citation": "§2002:9.2.4 p2",
       "quote": "During execution of a DISPLAY screen statement, the position and visibility of the cursor is undefined",
       "argument": "The rule leaves the position and the visibility undefined, so every behavior conforms. The cursor locator is set by an ACCEPT screen statement only (§2002:9.2.5).",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-3.jsonl"
-    },
-    "2002-GR-9.2.4-p5": {
-      "citation": "§2002:9.2.4 p6",
-      "quote": "The implementor shall specify any keys that change the position of the cursor",
-      "argument": "The rule gives the operator the movement of the cursor between and within the input items. The keys that move it are the implementor's, so no portable input holds one. The movements that need no such key are other rules: a keyed character moves the cursor within its item, the AUTO clause moves it to the next item (§2002:13.16.3.2 GR4), and the CURSOR clause sets where it starts (§2002:14.8.1.3 GR18b).",
       "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-3.jsonl"
     },
     "2002-GR-13.16.19-p1": {
@@ -2867,6 +2855,438 @@
       "quote": "The report writer logical record structure of the file associated with file-name-1 is defined by the implementor",
       "argument": "The rule is of the record sizes of a report file, set when the file is created. No statement of a program reads a report file through its own description (§1985:XIII.3.2.3 SR5), and another description of the medium reads records of the structure the implementor gave the file, so neither their length nor the status 04 of a length conflict is fixed. A second description with other sizes in OPEN EXTEND may be refused with 39 or not, for the implementor says which attributes are validated (§1985:XIII.4.5.4 GR6). That the same rule holds for a sequential file is shown under 1985-GR-VII.4.3.4-25.",
       "refuted": "conformance-suite/implementor-only-refutations/strong-r5-show.jsonl"
+    },
+    "2002-GR-13.16.4.3-2": {
+      "citation": "§2002:13.16.4.3 GR2",
+      "quote": "Integer-1 or the content of the data-item referenced by identifier-1 specifies the color number of the background color to be used for displaying the screen item",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2002:14.8.1.3 GR22), the CRT status (§2002:9.2.3), the cursor locator (§2002:9.2.5) and the choice between its exception phrases (§2002:14.8.1.3 GR25), and a DISPLAY screen statement returns whether it was successful (§2002:14.8.10.3 GR17). The color an item is drawn in, whether an integer or the content of a data item gives its number, is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2002-GR-13.16.9.2-2": {
+      "citation": "§2002:13.16.9.2 GR2",
+      "quote": "When the BLINK clause is specified, the characters that constitute the screen item will blink when the screen item is referenced in an ACCEPT screen or a DISPLAY screen statement",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2002:14.8.1.3 GR22), the CRT status (§2002:9.2.3), the cursor locator (§2002:9.2.5) and the choice between its exception phrases (§2002:14.8.1.3 GR25), and a DISPLAY screen statement returns whether it was successful (§2002:14.8.10.3 GR17). The attribute of the characters of an item is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2002-GR-13.16.21.3-2": {
+      "citation": "§2002:13.16.21.3 GR2",
+      "quote": "Integer-1 or the content of the data-item referenced by identifier-1 specifies the color number of the foreground color to be used for displaying the screen item",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2002:14.8.1.3 GR22), the CRT status (§2002:9.2.3), the cursor locator (§2002:9.2.5) and the choice between its exception phrases (§2002:14.8.1.3 GR25), and a DISPLAY screen statement returns whether it was successful (§2002:14.8.10.3 GR17). The color an item is drawn in, whether an integer or the content of a data item gives its number, is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-9.2.4-p2": {
+      "citation": "§2014:9.2.4 p2",
+      "quote": "During execution of a DISPLAY screen statement, the position and visibility of the cursor is undefined",
+      "argument": "The rule leaves the position and the visibility undefined, so every behavior conforms. The cursor locator is set by an ACCEPT screen statement only (§2014:9.2.5).",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-9.2.1-p3": {
+      "citation": "§2014:9.2.1 p3",
+      "quote": "A screen has visible attributes associated with each display location",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2014:14.9.1.3 GR22), the CRT status (§2014:9.2.3), the cursor locator (§2014:9.2.5) and the choice between its exception phrases (§2014:14.9.1.3 GR25), and a DISPLAY screen statement returns whether it was successful (§2014:14.9.10.3 GR18). The attribute of a display location is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-9.2.2-p1": {
+      "citation": "§2014:A.1 item 84",
+      "quote": "Function keys (context-dependent keys, function number, and method for enabling and disabling). This item is optional",
+      "argument": "The number of a function key reaches a program in the CRT status after the operator has pressed the key. The keys, their numbers and whether they are enabled are the implementor's. A function key has no character that a portable test could name in its standard input, which holds characters and the enter key.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-9.2.3-2": {
+      "citation": "§2014:A.1 item 84",
+      "quote": "Function keys (context-dependent keys, function number, and method for enabling and disabling). This item is optional",
+      "argument": "The condition is reached by a function key alone. The keys, their numbers and whether they are enabled are the implementor's. A function key has no character that a portable test could name in its standard input, which holds characters and the enter key.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-9.2.3-L2.2": {
+      "citation": "§2014:A.1 item 84",
+      "quote": "Function keys (context-dependent keys, function number, and method for enabling and disabling). This item is optional",
+      "argument": "The status values 1xxx and 2xxx follow a function key or a context-dependent one. The keys, their numbers and whether they are enabled are the implementor's. A function key has no character that a portable test could name in its standard input, which holds characters and the enter key.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-9.2.3-4": {
+      "citation": "§2014:9.2.3 GR4",
+      "quote": "Implementor-defined unsuccessful completion",
+      "argument": "The rule names the condition as the implementor's. When an ACCEPT ends with it, and whether it ever does, no conforming program can know.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-9.2.3-L2.4": {
+      "citation": "§2014:9.2.3 GRL2.4a",
+      "quote": "An implementor-defined condition exists. The numeric value xxx is defined by the implementor",
+      "argument": "Both the condition that gives a status 9xxx and its last three digits are the implementor's, so no program can expect one.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-13.18.4.3-2": {
+      "citation": "§2014:13.18.4.3 GR2",
+      "quote": "Integer-1 or the content of the data item referenced by identifier-1 specifies the color number of the background color to be used for displaying the screen item",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2014:14.9.1.3 GR22), the CRT status (§2014:9.2.3), the cursor locator (§2014:9.2.5) and the choice between its exception phrases (§2014:14.9.1.3 GR25), and a DISPLAY screen statement returns whether it was successful (§2014:14.9.10.3 GR18). The color an item is drawn in, whether an integer or the content of a data item gives its number, is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-13.18.4.3-3": {
+      "citation": "§2014:13.18.4.3 GR3",
+      "quote": "A BACKGROUND-COLOR clause specified at the group level applies to each elementary screen item in that group",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2014:14.9.1.3 GR22), the CRT status (§2014:9.2.3), the cursor locator (§2014:9.2.5) and the choice between its exception phrases (§2014:14.9.1.3 GR25), and a DISPLAY screen statement returns whether it was successful (§2014:14.9.10.3 GR18). Which items of a group are drawn in the group's color is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-13.18.6.2-1": {
+      "citation": "§2014:13.18.6.2 GR1",
+      "quote": "The use of this clause results in the audio tone sounding when the screen item in which it is specified is processed during the execution of a DISPLAY screen statement",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2014:14.9.1.3 GR22), the CRT status (§2014:9.2.3), the cursor locator (§2014:9.2.5) and the choice between its exception phrases (§2014:14.9.1.3 GR25), and a DISPLAY screen statement returns whether it was successful (§2014:14.9.10.3 GR18). Whether the tone sounds, and how many times, is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-13.18.6.2-2": {
+      "citation": "§2014:13.18.6.2 GR2",
+      "quote": "A BELL clause specified at the group level applies to each elementary screen item in that group",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2014:14.9.1.3 GR22), the CRT status (§2014:9.2.3), the cursor locator (§2014:9.2.5) and the choice between its exception phrases (§2014:14.9.1.3 GR25), and a DISPLAY screen statement returns whether it was successful (§2014:14.9.10.3 GR18). Whether the tone sounds for an item of the group is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-13.18.7.2-1": {
+      "citation": "§2014:13.18.7.2 GR1",
+      "quote": "When the BLANK LINE clause is specified, the entire line specified for the screen item that is the subject of the entry, columns 1 through the end of the line, is cleared during the execution of a DISPLAY screen statement before data is transferred to the screen item",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2014:14.9.1.3 GR22), the CRT status (§2014:9.2.3), the cursor locator (§2014:9.2.5) and the choice between its exception phrases (§2014:14.9.1.3 GR25), and a DISPLAY screen statement returns whether it was successful (§2014:14.9.10.3 GR18). What the clause clears is content of the terminal and is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-13.18.7.2-2": {
+      "citation": "§2014:13.18.7.2 GR2",
+      "quote": "When the BLANK SCREEN clause is specified, the screen is cleared and the cursor is placed at line 1, column 1 during the execution of a DISPLAY screen statement before data is transferred to the screen item",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2014:14.9.1.3 GR22), the CRT status (§2014:9.2.3), the cursor locator (§2014:9.2.5) and the choice between its exception phrases (§2014:14.9.1.3 GR25), and a DISPLAY screen statement returns whether it was successful (§2014:14.9.10.3 GR18). The cleared screen, its background color and the place the cursor has during the DISPLAY are in none of these values: the cursor locator is set by an ACCEPT screen statement alone. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-13.18.7.2-3": {
+      "citation": "§2014:13.18.7.2 GR3",
+      "quote": "The BLANK SCREEN clause in combination with the BACKGROUND-COLOR clause for the same screen item, or for a screen item to which it is subordinate, establishes the default background color to be used until the same combination is encountered specifying another background color",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2014:14.9.1.3 GR22), the CRT status (§2014:9.2.3), the cursor locator (§2014:9.2.5) and the choice between its exception phrases (§2014:14.9.1.3 GR25), and a DISPLAY screen statement returns whether it was successful (§2014:14.9.10.3 GR18). The default color of the screen is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-13.18.7.2-4": {
+      "citation": "§2014:13.18.7.2 GR4",
+      "quote": "The BLANK SCREEN clause in combination with the FOREGROUND-COLOR clause for the same screen item, or for a screen item to which it is subordinate, establishes the default foreground color to be used until the same combination is encountered specifying another foreground color",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2014:14.9.1.3 GR22), the CRT status (§2014:9.2.3), the cursor locator (§2014:9.2.5) and the choice between its exception phrases (§2014:14.9.1.3 GR25), and a DISPLAY screen statement returns whether it was successful (§2014:14.9.10.3 GR18). The default color of the screen is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-13.18.9.2-1": {
+      "citation": "§2014:13.18.9.2 GR1",
+      "quote": "A BLINK clause specified at the group level applies to each elementary screen item in that group",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2014:14.9.1.3 GR22), the CRT status (§2014:9.2.3), the cursor locator (§2014:9.2.5) and the choice between its exception phrases (§2014:14.9.1.3 GR25), and a DISPLAY screen statement returns whether it was successful (§2014:14.9.10.3 GR18). Which items of a group have the attribute is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-13.18.9.2-2": {
+      "citation": "§2014:13.18.9.2 GR2",
+      "quote": "When the BLINK clause is specified, the characters that constitute the screen item will blink when the screen item is referenced in an ACCEPT screen statement or a DISPLAY screen statement",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2014:14.9.1.3 GR22), the CRT status (§2014:9.2.3), the cursor locator (§2014:9.2.5) and the choice between its exception phrases (§2014:14.9.1.3 GR25), and a DISPLAY screen statement returns whether it was successful (§2014:14.9.10.3 GR18). The attribute of the characters of an item is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-13.18.21-p1": {
+      "citation": "§2014:13.18.21",
+      "quote": "The ERASE clause clears part of the line or the screen starting at the cursor position",
+      "argument": "What is erased shows on the terminal alone. No statement returns the content of the screen: an ACCEPT screen statement returns the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen statement whether it was successful (§2014:14.9.10.3 GR18), and an erased portion changes none of them.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-13.18.21.3-1": {
+      "citation": "§2014:13.18.21.3 GR1",
+      "quote": "When the ERASE clause is specified, a portion of the screen is cleared during the execution of a DISPLAY screen statement before data is transferred to the screen item",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2014:14.9.1.3 GR22), the CRT status (§2014:9.2.3), the cursor locator (§2014:9.2.5) and the choice between its exception phrases (§2014:14.9.1.3 GR25), and a DISPLAY screen statement returns whether it was successful (§2014:14.9.10.3 GR18). What the clause clears is content of the terminal and is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-13.18.23.3-2": {
+      "citation": "§2014:13.18.23.3 GR2",
+      "quote": "Integer-1 or the content of the data item referenced by identifier-1 specifies the color number of the foreground color to be used for displaying the screen item",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2014:14.9.1.3 GR22), the CRT status (§2014:9.2.3), the cursor locator (§2014:9.2.5) and the choice between its exception phrases (§2014:14.9.1.3 GR25), and a DISPLAY screen statement returns whether it was successful (§2014:14.9.10.3 GR18). The color an item is drawn in, whether an integer or the content of a data item gives its number, is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-13.18.23.3-3": {
+      "citation": "§2014:13.18.23.3 GR3",
+      "quote": "A FOREGROUND-COLOR clause specified at the group level applies to each elementary screen item in that group",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2014:14.9.1.3 GR22), the CRT status (§2014:9.2.3), the cursor locator (§2014:9.2.5) and the choice between its exception phrases (§2014:14.9.1.3 GR25), and a DISPLAY screen statement returns whether it was successful (§2014:14.9.10.3 GR18). Which items of a group are drawn in the group's color is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-13.18.30.2-1": {
+      "citation": "§2014:13.18.30.2 GR1",
+      "quote": "A HIGHLIGHT clause specified at the group level applies to each elementary screen item in that group",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2014:14.9.1.3 GR22), the CRT status (§2014:9.2.3), the cursor locator (§2014:9.2.5) and the choice between its exception phrases (§2014:14.9.1.3 GR25), and a DISPLAY screen statement returns whether it was successful (§2014:14.9.10.3 GR18). Which items of a group have the attribute is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-13.18.30.2-2": {
+      "citation": "§2014:13.18.30.2 GR2",
+      "quote": "When the HIGHLIGHT clause is specified, the characters that constitute the screen item will be displayed in the foreground color at the highest intensity when the screen item is referenced in an ACCEPT screen or a DISPLAY screen statement",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2014:14.9.1.3 GR22), the CRT status (§2014:9.2.3), the cursor locator (§2014:9.2.5) and the choice between its exception phrases (§2014:14.9.1.3 GR25), and a DISPLAY screen statement returns whether it was successful (§2014:14.9.10.3 GR18). The attribute of the characters of an item is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-13.18.36.2-1": {
+      "citation": "§2014:13.18.36.2 GR1",
+      "quote": "A LOWLIGHT clause specified at the group level applies to each elementary screen item in that group",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2014:14.9.1.3 GR22), the CRT status (§2014:9.2.3), the cursor locator (§2014:9.2.5) and the choice between its exception phrases (§2014:14.9.1.3 GR25), and a DISPLAY screen statement returns whether it was successful (§2014:14.9.10.3 GR18). Which items of a group have the attribute is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-13.18.36.2-2": {
+      "citation": "§2014:13.18.36.2 GR2",
+      "quote": "When the LOWLIGHT clause is specified, the characters that constitute the screen item will be displayed in the foreground color at the lowest intensity when the screen item is referenced in an ACCEPT screen or a DISPLAY screen statement",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2014:14.9.1.3 GR22), the CRT status (§2014:9.2.3), the cursor locator (§2014:9.2.5) and the choice between its exception phrases (§2014:14.9.1.3 GR25), and a DISPLAY screen statement returns whether it was successful (§2014:14.9.10.3 GR18). The attribute of the characters of an item is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-13.18.48.2-1": {
+      "citation": "§2014:13.18.48.2 GR1",
+      "quote": "If the REVERSE-VIDEO clause is specified at group level, it applies to each elementary screen item in that group",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2014:14.9.1.3 GR22), the CRT status (§2014:9.2.3), the cursor locator (§2014:9.2.5) and the choice between its exception phrases (§2014:14.9.1.3 GR25), and a DISPLAY screen statement returns whether it was successful (§2014:14.9.10.3 GR18). Which items of a group have the attribute is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-13.18.48.2-2": {
+      "citation": "§2014:13.18.48.2 GR2",
+      "quote": "When the REVERSE-VIDEO clause is specified, the screen item will be displayed so that the characters that constitute the screen item will be shown with the foreground and background colors being exchanged when the screen item is referenced in an ACCEPT screen or a DISPLAY screen statement",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2014:14.9.1.3 GR22), the CRT status (§2014:9.2.3), the cursor locator (§2014:9.2.5) and the choice between its exception phrases (§2014:14.9.1.3 GR25), and a DISPLAY screen statement returns whether it was successful (§2014:14.9.10.3 GR18). The attribute of the characters of an item is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-13.18.50.2-1": {
+      "citation": "§2014:13.18.50.2 GR1",
+      "quote": "If a SECURE clause is specified at the group level, it applies to each elementary input screen item in that group",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2014:14.9.1.3 GR22), the CRT status (§2014:9.2.3), the cursor locator (§2014:9.2.5) and the choice between its exception phrases (§2014:14.9.1.3 GR25), and a DISPLAY screen statement returns whether it was successful (§2014:14.9.10.3 GR18). Which input items of a group hide the keyed data shows on the terminal alone: the data reaches the data items by the transfer whether it was shown or not. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-13.18.50.2-4": {
+      "citation": "§2014:13.18.50.2 GR4",
+      "quote": "It is implementor-defined whether the cursor moves as data is entered into a field for which the SECURE clause is specified",
+      "argument": "The rule states no position of the cursor, so nothing can break it: an implementation where the cursor moves and one where it does not both conform, and the cursor locator after an ACCEPT, which would show the movement, has no expected value. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-13.18.59.2-1": {
+      "citation": "§2014:13.18.59.2 GR1",
+      "quote": "If the UNDERLINE clause is specified at group level, it applies to each elementary screen item in that group",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2014:14.9.1.3 GR22), the CRT status (§2014:9.2.3), the cursor locator (§2014:9.2.5) and the choice between its exception phrases (§2014:14.9.1.3 GR25), and a DISPLAY screen statement returns whether it was successful (§2014:14.9.10.3 GR18). Which items of a group have the attribute is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-13.18.59.2-2": {
+      "citation": "§2014:13.18.59.2 GR2",
+      "quote": "When the UNDERLINE clause is specified, the screen item will be displayed so that the characters that constitute the screen item are underlined when the screen item is referenced in an ACCEPT screen or a DISPLAY screen statement",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2014:14.9.1.3 GR22), the CRT status (§2014:9.2.3), the cursor locator (§2014:9.2.5) and the choice between its exception phrases (§2014:14.9.1.3 GR25), and a DISPLAY screen statement returns whether it was successful (§2014:14.9.10.3 GR18). The attribute of the characters of an item is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-14.6.2.1.2.1-L2.3": {
+      "citation": "§2014:14.6.2.1.2.1",
+      "quote": "The attributes of screen items are set as specified in the screen description entry",
+      "argument": "The attributes show on the terminal alone, also those that a SET statement changes and that the initial state restores. No statement returns an attribute: an ACCEPT screen statement returns the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen statement whether it was successful (§2014:14.9.10.3 GR18), and none of them depends on an attribute.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-14.9.1.3-14": {
+      "citation": "§2014:14.9.1.3 GR14",
+      "quote": "Any conversion of data required between the hardware device and the data items referenced in screen-name-1 is defined by the implementor",
+      "argument": "The rule leaves the conversion to the implementor and states no result, so a program that shows what an item receives after a conversion shows the implementor's definition. What the transfer to the items does with the keyed characters is another rule (§2014:14.9.1.3 GR22). The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-14.9.1.3-19": {
+      "citation": "§2014:14.9.1.3 GR19",
+      "quote": "During the period while the operator is able to modify each elementary screen item, each screen item is displayed on the terminal screen in accordance with any attributes specified in its screen description entry",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2014:14.9.1.3 GR22), the CRT status (§2014:9.2.3), the cursor locator (§2014:9.2.5) and the choice between its exception phrases (§2014:14.9.1.3 GR25), and a DISPLAY screen statement returns whether it was successful (§2014:14.9.10.3 GR18). How the items look while the operator keys is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "2014-GR-14.9.35.3-11": {
+      "citation": "§2014:14.9.35.3 GR11",
+      "quote": "When the SET statement is executed, the settings of the specified attributes of the screen item referenced by screen-name-1 are turned on or off as specified",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2014:14.9.1.3 GR22), the CRT status (§2014:9.2.3), the cursor locator (§2014:9.2.5) and the choice between its exception phrases (§2014:14.9.1.3 GR25), and a DISPLAY screen statement returns whether it was successful (§2014:14.9.10.3 GR18). A setting changes how the item looks at the next ACCEPT screen or DISPLAY screen statement, and no statement reads a setting back. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-9.2.4-p2": {
+      "citation": "§2023:9.2.4 p2",
+      "quote": "During execution of a DISPLAY screen statement, the position and visibility of the cursor is undefined",
+      "argument": "The rule leaves the position and the visibility undefined, so every behavior conforms. The cursor locator is set by an ACCEPT screen statement only (§2023:9.2.5).",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-13.9.4-1": {
+      "citation": "§2023:13.18.63.4 GR10",
+      "quote": "literal-1 specifies the value of the screen item that is displayed on the screen when directly or indirectly referenced by an ACCEPT screen statement or a DISPLAY screen statement",
+      "argument": "Each of the three places gives a screen item something that shows on the terminal alone or that no statement reads. The VALUE clause of a screen item gives the literal the terminal shows, and the general format gives an item a VALUE clause or a FROM, TO or USING clause, never both (§2023:13.17.2), so no data item receives that literal. The initial state sets the attributes of screen items (§2023:14.6.2.3.2), which the terminal shows. The INITIALIZE clause fills the storage of the section (§2023:11.9.10.4 GR3), and no statement reads that storage: every ACCEPT screen statement gives each item its initial value anew, from its FROM, USING or VALUE clause or by a MOVE of spaces or zeros (§2023:14.9.1.4 GR13), and every DISPLAY screen statement moves the FROM, USING or VALUE source to the item (§2023:14.9.11.4 GR13). An ACCEPT screen statement returns the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen statement whether it was successful, and none of them depends on how the section was initialized. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-9.2.1-p3": {
+      "citation": "§2023:9.2.1 p3",
+      "quote": "A screen has visible attributes associated with each display location",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2023:14.9.1.4 GR22), the CRT status (§2023:9.2.3), the cursor locator (§2023:9.2.5) and the choice between its exception phrases (§2023:14.9.1.4 GR25), and a DISPLAY screen statement returns whether it was successful (§2023:14.9.11.4 GR18). The attribute of a display location is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-9.2.2-p1": {
+      "citation": "§2023:A.1 item 91",
+      "quote": "Function keys (context-dependent keys, function number, and method for enabling and disabling). This item is optional",
+      "argument": "The number of a function key reaches a program in the CRT status after the operator has pressed the key. The keys, their numbers and whether they are enabled are the implementor's. A function key has no character that a portable test could name in its standard input, which holds characters and the enter key.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-9.2.3-2": {
+      "citation": "§2023:A.1 item 91",
+      "quote": "Function keys (context-dependent keys, function number, and method for enabling and disabling). This item is optional",
+      "argument": "The status values 1xxx and 2xxx follow a function key or a context-dependent one. The keys, their numbers and whether they are enabled are the implementor's. A function key has no character that a portable test could name in its standard input, which holds characters and the enter key.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-9.2.3-4": {
+      "citation": "§2023:9.2.3 GR4a",
+      "quote": "An implementor-defined condition exists. The numeric value xxx is defined by the implementor",
+      "argument": "Both the condition that gives a status 9xxx and its last three digits are the implementor's: when an ACCEPT ends with it, and whether it ever does, no conforming program can know, so no program can expect one.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-13.18.4.4-2": {
+      "citation": "§2023:13.18.4.4 GR2",
+      "quote": "Integer-1 or the content of the data item referenced by identifier-1 specifies the color number of the background color to be used for displaying the screen item",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2023:14.9.1.4 GR22), the CRT status (§2023:9.2.3), the cursor locator (§2023:9.2.5) and the choice between its exception phrases (§2023:14.9.1.4 GR25), and a DISPLAY screen statement returns whether it was successful (§2023:14.9.11.4 GR18). The color an item is drawn in, whether an integer or the content of a data item gives its number, is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-13.18.4.4-3": {
+      "citation": "§2023:13.18.4.4 GR3",
+      "quote": "A BACKGROUND-COLOR clause specified at the group level applies to each elementary screen item in that group",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2023:14.9.1.4 GR22), the CRT status (§2023:9.2.3), the cursor locator (§2023:9.2.5) and the choice between its exception phrases (§2023:14.9.1.4 GR25), and a DISPLAY screen statement returns whether it was successful (§2023:14.9.11.4 GR18). Which items of a group are drawn in the group's color is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-13.18.6.3-1": {
+      "citation": "§2023:13.18.6.3 GR1",
+      "quote": "The use of this clause results in the audio tone sounding when the screen item in which it is specified is processed during the execution of a DISPLAY screen statement",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2023:14.9.1.4 GR22), the CRT status (§2023:9.2.3), the cursor locator (§2023:9.2.5) and the choice between its exception phrases (§2023:14.9.1.4 GR25), and a DISPLAY screen statement returns whether it was successful (§2023:14.9.11.4 GR18). Whether the tone sounds, and how many times, is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-13.18.6.3-2": {
+      "citation": "§2023:13.18.6.3 GR2",
+      "quote": "A BELL clause specified at the group level applies to each elementary screen item in that group",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2023:14.9.1.4 GR22), the CRT status (§2023:9.2.3), the cursor locator (§2023:9.2.5) and the choice between its exception phrases (§2023:14.9.1.4 GR25), and a DISPLAY screen statement returns whether it was successful (§2023:14.9.11.4 GR18). Whether the tone sounds for an item of the group is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-13.18.7.3-1": {
+      "citation": "§2023:13.18.7.3 GR1",
+      "quote": "When the BLANK LINE clause is specified, the entire line specified for the screen item that is the subject of the entry, columns 1 through the end of the line, is cleared during the execution of a DISPLAY screen statement before data is transferred to the screen item",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2023:14.9.1.4 GR22), the CRT status (§2023:9.2.3), the cursor locator (§2023:9.2.5) and the choice between its exception phrases (§2023:14.9.1.4 GR25), and a DISPLAY screen statement returns whether it was successful (§2023:14.9.11.4 GR18). What the clause clears is content of the terminal and is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-13.18.7.3-2": {
+      "citation": "§2023:13.18.7.3 GR2",
+      "quote": "When the BLANK SCREEN clause is specified, the screen is cleared and the cursor is placed at line 1, column 1 during the execution of a DISPLAY screen statement before data is transferred to the screen item",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2023:14.9.1.4 GR22), the CRT status (§2023:9.2.3), the cursor locator (§2023:9.2.5) and the choice between its exception phrases (§2023:14.9.1.4 GR25), and a DISPLAY screen statement returns whether it was successful (§2023:14.9.11.4 GR18). The cleared screen, its background color and the place the cursor has during the DISPLAY are in none of these values: the cursor locator is set by an ACCEPT screen statement alone. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-13.18.7.3-3": {
+      "citation": "§2023:13.18.7.3 GR3",
+      "quote": "The BLANK SCREEN clause in combination with the BACKGROUND-COLOR clause for the same screen item, or for a screen item to which it is subordinate, establishes the default background color to be used until the same combination is encountered specifying another background color",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2023:14.9.1.4 GR22), the CRT status (§2023:9.2.3), the cursor locator (§2023:9.2.5) and the choice between its exception phrases (§2023:14.9.1.4 GR25), and a DISPLAY screen statement returns whether it was successful (§2023:14.9.11.4 GR18). The default color of the screen is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-13.18.7.3-4": {
+      "citation": "§2023:13.18.7.3 GR4",
+      "quote": "The BLANK SCREEN clause in combination with the FOREGROUND-COLOR clause for the same screen item, or for a screen item to which it is subordinate, establishes the default foreground color to be used until the same combination is encountered specifying another foreground color",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2023:14.9.1.4 GR22), the CRT status (§2023:9.2.3), the cursor locator (§2023:9.2.5) and the choice between its exception phrases (§2023:14.9.1.4 GR25), and a DISPLAY screen statement returns whether it was successful (§2023:14.9.11.4 GR18). The default color of the screen is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-13.18.9.3-1": {
+      "citation": "§2023:13.18.9.3 GR1",
+      "quote": "A BLINK clause specified at the group level applies to each elementary screen item in that group",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2023:14.9.1.4 GR22), the CRT status (§2023:9.2.3), the cursor locator (§2023:9.2.5) and the choice between its exception phrases (§2023:14.9.1.4 GR25), and a DISPLAY screen statement returns whether it was successful (§2023:14.9.11.4 GR18). Which items of a group have the attribute is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-13.18.9.3-2": {
+      "citation": "§2023:13.18.9.3 GR2",
+      "quote": "When the BLINK clause is specified, the characters that constitute the screen item will blink when the screen item is referenced in an ACCEPT screen statement or a DISPLAY screen statement",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2023:14.9.1.4 GR22), the CRT status (§2023:9.2.3), the cursor locator (§2023:9.2.5) and the choice between its exception phrases (§2023:14.9.1.4 GR25), and a DISPLAY screen statement returns whether it was successful (§2023:14.9.11.4 GR18). The attribute of the characters of an item is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-13.18.21.1-p1": {
+      "citation": "§2023:13.18.21.1",
+      "quote": "The ERASE clause clears part of the line or the screen starting at the cursor position",
+      "argument": "What is erased shows on the terminal alone. No statement returns the content of the screen: an ACCEPT screen statement returns the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen statement whether it was successful (§2023:14.9.11.4 GR18), and an erased portion changes none of them.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-13.18.21.4-1": {
+      "citation": "§2023:13.18.21.4 GR1",
+      "quote": "When the ERASE clause is specified, a portion of the screen is cleared during the execution of a DISPLAY screen statement before data is transferred to the screen item",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2023:14.9.1.4 GR22), the CRT status (§2023:9.2.3), the cursor locator (§2023:9.2.5) and the choice between its exception phrases (§2023:14.9.1.4 GR25), and a DISPLAY screen statement returns whether it was successful (§2023:14.9.11.4 GR18). What the clause clears is content of the terminal and is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-13.18.23.4-2": {
+      "citation": "§2023:13.18.23.4 GR2",
+      "quote": "Integer-1 or the content of the data item referenced by identifier-1 specifies the color number of the foreground color to be used for displaying the screen item",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2023:14.9.1.4 GR22), the CRT status (§2023:9.2.3), the cursor locator (§2023:9.2.5) and the choice between its exception phrases (§2023:14.9.1.4 GR25), and a DISPLAY screen statement returns whether it was successful (§2023:14.9.11.4 GR18). The color an item is drawn in, whether an integer or the content of a data item gives its number, is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-13.18.23.4-3": {
+      "citation": "§2023:13.18.23.4 GR3",
+      "quote": "A FOREGROUND-COLOR clause specified at the group level applies to each elementary screen item in that group",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2023:14.9.1.4 GR22), the CRT status (§2023:9.2.3), the cursor locator (§2023:9.2.5) and the choice between its exception phrases (§2023:14.9.1.4 GR25), and a DISPLAY screen statement returns whether it was successful (§2023:14.9.11.4 GR18). Which items of a group are drawn in the group's color is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-13.18.30.3-1": {
+      "citation": "§2023:13.18.30.3 GR1",
+      "quote": "A HIGHLIGHT clause specified at the group level applies to each elementary screen item in that group",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2023:14.9.1.4 GR22), the CRT status (§2023:9.2.3), the cursor locator (§2023:9.2.5) and the choice between its exception phrases (§2023:14.9.1.4 GR25), and a DISPLAY screen statement returns whether it was successful (§2023:14.9.11.4 GR18). Which items of a group have the attribute is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-13.18.30.3-2": {
+      "citation": "§2023:13.18.30.3 GR2",
+      "quote": "When the HIGHLIGHT clause is specified, the characters that constitute the screen item will be displayed in the foreground color at the highest intensity when the screen item is referenced in an ACCEPT screen or a DISPLAY screen statement",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2023:14.9.1.4 GR22), the CRT status (§2023:9.2.3), the cursor locator (§2023:9.2.5) and the choice between its exception phrases (§2023:14.9.1.4 GR25), and a DISPLAY screen statement returns whether it was successful (§2023:14.9.11.4 GR18). The attribute of the characters of an item is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-13.18.36.3-1": {
+      "citation": "§2023:13.18.36.3 GR1",
+      "quote": "A LOWLIGHT clause specified at the group level applies to each elementary screen item in that group",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2023:14.9.1.4 GR22), the CRT status (§2023:9.2.3), the cursor locator (§2023:9.2.5) and the choice between its exception phrases (§2023:14.9.1.4 GR25), and a DISPLAY screen statement returns whether it was successful (§2023:14.9.11.4 GR18). Which items of a group have the attribute is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-13.18.36.3-2": {
+      "citation": "§2023:13.18.36.3 GR2",
+      "quote": "When the LOWLIGHT clause is specified, the characters that constitute the screen item will be displayed in the foreground color at the lowest intensity when the screen item is referenced in an ACCEPT screen or a DISPLAY screen statement",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2023:14.9.1.4 GR22), the CRT status (§2023:9.2.3), the cursor locator (§2023:9.2.5) and the choice between its exception phrases (§2023:14.9.1.4 GR25), and a DISPLAY screen statement returns whether it was successful (§2023:14.9.11.4 GR18). The attribute of the characters of an item is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-13.18.48.3-1": {
+      "citation": "§2023:13.18.48.3 GR1",
+      "quote": "If the REVERSE-VIDEO clause is specified at group level, it applies to each elementary screen item in that group",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2023:14.9.1.4 GR22), the CRT status (§2023:9.2.3), the cursor locator (§2023:9.2.5) and the choice between its exception phrases (§2023:14.9.1.4 GR25), and a DISPLAY screen statement returns whether it was successful (§2023:14.9.11.4 GR18). Which items of a group have the attribute is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-13.18.48.3-2": {
+      "citation": "§2023:13.18.48.3 GR2",
+      "quote": "When the REVERSE-VIDEO clause is specified, the screen item will be displayed so that the characters that constitute the screen item will be shown with the foreground and background colors being exchanged when the screen item is referenced in an ACCEPT screen or a DISPLAY screen statement",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2023:14.9.1.4 GR22), the CRT status (§2023:9.2.3), the cursor locator (§2023:9.2.5) and the choice between its exception phrases (§2023:14.9.1.4 GR25), and a DISPLAY screen statement returns whether it was successful (§2023:14.9.11.4 GR18). The attribute of the characters of an item is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-13.18.50.3-1": {
+      "citation": "§2023:13.18.50.3 GR1",
+      "quote": "If a SECURE clause is specified at the group level, it applies to each elementary input screen item in that group",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2023:14.9.1.4 GR22), the CRT status (§2023:9.2.3), the cursor locator (§2023:9.2.5) and the choice between its exception phrases (§2023:14.9.1.4 GR25), and a DISPLAY screen statement returns whether it was successful (§2023:14.9.11.4 GR18). Which input items of a group hide the keyed data shows on the terminal alone: the data reaches the data items by the transfer whether it was shown or not. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-13.18.50.3-4": {
+      "citation": "§2023:13.18.50.3 GR4",
+      "quote": "It is implementor-defined whether the cursor moves as data is entered into a field for which the SECURE clause is specified",
+      "argument": "The rule states no position of the cursor, so nothing can break it: an implementation where the cursor moves and one where it does not both conform, and the cursor locator after an ACCEPT, which would show the movement, has no expected value. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-13.18.59.3-1": {
+      "citation": "§2023:13.18.59.3 GR1",
+      "quote": "If the UNDERLINE clause is specified at group level, it applies to each elementary screen item in that group",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2023:14.9.1.4 GR22), the CRT status (§2023:9.2.3), the cursor locator (§2023:9.2.5) and the choice between its exception phrases (§2023:14.9.1.4 GR25), and a DISPLAY screen statement returns whether it was successful (§2023:14.9.11.4 GR18). Which items of a group have the attribute is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-13.18.59.3-2": {
+      "citation": "§2023:13.18.59.3 GR2",
+      "quote": "When the UNDERLINE clause is specified, the screen item will be displayed so that the characters that constitute the screen item are underlined when the screen item is referenced in an ACCEPT screen or a DISPLAY screen statement",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2023:14.9.1.4 GR22), the CRT status (§2023:9.2.3), the cursor locator (§2023:9.2.5) and the choice between its exception phrases (§2023:14.9.1.4 GR25), and a DISPLAY screen statement returns whether it was successful (§2023:14.9.11.4 GR18). The attribute of the characters of an item is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-14.6.2.3.2-L2.4": {
+      "citation": "§2023:14.6.2.3.2",
+      "quote": "The attributes of screen items are set as specified in the screen description entry",
+      "argument": "The attributes show on the terminal alone, also those that a SET statement changes and that the initial state restores. No statement returns an attribute: an ACCEPT screen statement returns the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen statement whether it was successful (§2023:14.9.11.4 GR18), and none of them depends on an attribute.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-14.9.1.4-14": {
+      "citation": "§2023:14.9.1.4 GR14",
+      "quote": "Any conversion of data required between the hardware device and the data items referenced in screen-name-1 is defined by the implementor",
+      "argument": "The rule leaves the conversion to the implementor and states no result, so a program that shows what an item receives after a conversion shows the implementor's definition. What the transfer to the items does with the keyed characters is another rule (§2023:14.9.1.4 GR22). The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-14.9.1.4-19": {
+      "citation": "§2023:14.9.1.4 GR19",
+      "quote": "During the period while the operator is able to modify each elementary screen item, each screen item is displayed on the terminal screen in accordance with any attributes specified in its screen description entry",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2023:14.9.1.4 GR22), the CRT status (§2023:9.2.3), the cursor locator (§2023:9.2.5) and the choice between its exception phrases (§2023:14.9.1.4 GR25), and a DISPLAY screen statement returns whether it was successful (§2023:14.9.11.4 GR18). How the items look while the operator keys is in none of these values. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
+    },
+    "GR-14.9.39.4-11": {
+      "citation": "§2023:14.9.39.4 GR11",
+      "quote": "When the SET statement is executed, the settings of the specified attributes of the screen item referenced by screen-name-1 are turned on or off as specified",
+      "argument": "The rule says only how the terminal looks or sounds. Nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen statement returns the values of the TO and USING items (§2023:14.9.1.4 GR22), the CRT status (§2023:9.2.3), the cursor locator (§2023:9.2.5) and the choice between its exception phrases (§2023:14.9.1.4 GR25), and a DISPLAY screen statement returns whether it was successful (§2023:14.9.11.4 GR18). A setting changes how the item looks at the next ACCEPT screen or DISPLAY screen statement, and no statement reads a setting back. A program that runs on an implementation that breaks the rule therefore receives the same values. The rule forbids no source text, so there is no violation to refuse.",
+      "refuted": "conformance-suite/implementor-only-refutations/screen-rulings.jsonl"
     }
   }
 }

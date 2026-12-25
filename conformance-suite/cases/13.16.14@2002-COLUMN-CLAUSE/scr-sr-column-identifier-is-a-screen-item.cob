@@ -7,7 +7,6 @@
 *> control: scr-sr-column-identifier-is-a-screen-item-control
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.14.2 SR12: "Identifier-1 shall be described in the file, working-storage, local-storage, or linkage
 *> section as an elementary unsigned integer data item." A refusal: the identifier of the COLUMN clause is SCR-N, an

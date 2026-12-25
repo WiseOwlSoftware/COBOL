@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-occurs-with-a-descending-key: the same program with the OCCURS clause of SCR-T without the
 *> KEY phrase.

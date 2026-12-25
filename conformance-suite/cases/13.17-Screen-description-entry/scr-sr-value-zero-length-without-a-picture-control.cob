@@ -4,7 +4,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-value-zero-length-without-a-picture: the same program with a literal of one character in the
 *> VALUE clause of the screen item that has no PICTURE clause.

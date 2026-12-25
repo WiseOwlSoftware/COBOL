@@ -4,7 +4,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-from-a-variable-length-group: the same program with WS-D described without the DYNAMIC LENGTH
 *> clause, so that the group WS-G of the FROM clause has a fixed length.

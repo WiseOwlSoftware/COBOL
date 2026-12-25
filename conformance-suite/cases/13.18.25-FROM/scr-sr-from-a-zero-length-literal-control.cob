@@ -4,7 +4,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-from-a-zero-length-literal: the same program with a literal of three characters in the FROM
 *> clause.

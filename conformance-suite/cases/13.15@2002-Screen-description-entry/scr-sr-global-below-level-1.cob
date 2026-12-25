@@ -6,7 +6,6 @@
 *> control: scr-sr-global-below-level-1-control
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.15.2 SR2: "If the GLOBAL clause is specified, the screen-name format of the entry-name clause shall be
 *> specified and level-number shall be 1." A refusal: the entry with the GLOBAL clause has a screen-name and

@@ -5,7 +5,6 @@
 *> control: scr-sr-from-a-zero-length-literal-control
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:13.18.25.3 SR5: "Literal-1 shall not be a zero-length literal." A refusal: the literal of the FROM clause is
 *> the zero-length alphanumeric literal. Nothing else in the program is wrong. A compiler that accepts it fails.

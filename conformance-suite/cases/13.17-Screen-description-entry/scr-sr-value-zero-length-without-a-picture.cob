@@ -5,7 +5,6 @@
 *> control: scr-sr-value-zero-length-without-a-picture-control
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:13.17.3 SR10: "The PICTURE clause may be omitted when an alphanumeric, boolean, or national literal that is
 *> not a zero-length literal is specified in the VALUE clause." A refusal: the screen item has no PICTURE clause and

@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-elementary-item-with-attributes-only: the same program without the violation;
 *> the second item has a VALUE clause with an alphanumeric literal

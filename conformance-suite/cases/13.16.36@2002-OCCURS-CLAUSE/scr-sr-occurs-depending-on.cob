@@ -5,7 +5,6 @@
 *> control: scr-sr-occurs-depending-on-control
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.36.2 SR10: "An OCCURS clause specified in a screen description entry shall be a format 1 OCCURS clause
 *> without any optional phrases." A refusal: the OCCURS clause of the screen item has the DEPENDING phrase, which only

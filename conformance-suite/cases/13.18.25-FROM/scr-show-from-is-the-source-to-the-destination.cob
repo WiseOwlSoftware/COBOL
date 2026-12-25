@@ -5,7 +5,6 @@
 *> requires: [A.4.2, A.3-46]
 *> stdin: scr-show-from-is-the-source-to-the-destination.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:13.18.25.1 p1: "The FROM clause specifies the source of data for an ACCEPT screen statement and a DISPLAY
 *> screen statement." §2023:13.18.56.1 p1: "The TO clause identifies the destination of the data in an ACCEPT screen

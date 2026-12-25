@@ -5,7 +5,6 @@
 *> control: scr-sr-from-a-variable-length-group-control
 *> requires: [A.4.2, A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:13.18.25.3 SR4: "Identifier-1 shall not reference a variable-length group." A refusal: the FROM clause names
 *> a group that holds a dynamic-length elementary item, which makes it a variable-length group (§2023:8.5.1.12.1,

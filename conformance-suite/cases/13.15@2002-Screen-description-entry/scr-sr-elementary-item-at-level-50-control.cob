@@ -5,7 +5,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-elementary-item-at-level-50: the same program without the violation;
 *> the elementary item has the level-number 49 in place of 50.

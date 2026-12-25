@@ -6,7 +6,6 @@
 *> control: scr-sr-value-alphanumeric-literal-usage-national-control
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.61.2 SR13: "In the screen section, literal-1 shall be an alphanumeric literal if usage display is
 *> specified or a national literal if usage national is specified." A refusal: the screen item is of usage national

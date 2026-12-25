@@ -5,7 +5,6 @@
 *> control: scr-sr-group-with-erase-control
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.15.2 SR6: "The subject of the entry shall be an elementary screen item." A refusal: the entry SCR-G has
 *> the ERASE clause, which only format 2 has, and an entry subordinate to it, so its subject is a group. Nothing else

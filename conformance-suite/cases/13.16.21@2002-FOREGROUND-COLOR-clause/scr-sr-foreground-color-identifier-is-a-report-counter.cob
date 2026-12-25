@@ -5,7 +5,6 @@
 *> control: scr-sr-foreground-color-identifier-is-a-report-counter-control
 *> requires: [A.4.2, A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.21.2 SR1: "Identifier-1 shall be described in the file, working-storage, local-storage, or linkage
 *> section as an unsigned integer data item." A refusal: the identifier of the FOREGROUND-COLOR clause is

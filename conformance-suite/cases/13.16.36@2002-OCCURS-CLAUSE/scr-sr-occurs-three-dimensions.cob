@@ -5,7 +5,6 @@
 *> control: scr-sr-occurs-three-dimensions-control
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.36.2 SR11: "The maximum number of dimensions for a table described in a screen description entry is
 *> two." A refusal: the last screen item lies in a table of three dimensions, one more than the maximum. Nothing else

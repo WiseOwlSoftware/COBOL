@@ -5,7 +5,6 @@
 *> control: scr-sr-from-subscripted-under-occurs-control
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.23.2 SR3: "If the subject of this entry is subject to an OCCURS clause, identifier-1 shall be specified
 *> without the subscripting normally required." A refusal: the entry has the OCCURS clause and its FROM clause names

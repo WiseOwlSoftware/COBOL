@@ -5,7 +5,6 @@
 *> control: scr-sr-using-a-variable-length-group-control
 *> requires: [A.4.2, A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:13.18.61.3 SR3: "Identifier-1 shall not specify a variable-length group." A refusal: the USING clause names a
 *> group that holds a dynamic-length elementary item, which makes it a variable-length group (§2023:8.5.1.12.1,

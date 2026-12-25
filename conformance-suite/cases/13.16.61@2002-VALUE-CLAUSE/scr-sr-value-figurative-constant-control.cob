@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The control of scr-sr-value-figurative-constant: the same program with an alphanumeric literal in the VALUE clause
 *> in place of the figurative constant SPACES.
