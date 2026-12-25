@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 14.6.2.2-Active-state", "cause": "gnucobol-nonconformance", "citation": "§2002:14.5.2.1.1 p2", "defects": ["PB9056"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.6.2.2-Active-state"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}

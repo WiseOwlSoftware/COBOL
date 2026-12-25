@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 14.9.4-CALL", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.4.3 GR9", "defects": ["PB9518"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.4-CALL"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.4-CALL"}}}

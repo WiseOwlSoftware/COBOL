@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: XI.4.1@1985-MERGE-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§1985:XI.4.1.4 GR7", "defects": ["PB8913"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: XI.4.1@1985-MERGE-STATEMENT"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: XI.4.1@1985-MERGE-STATEMENT"}}}
