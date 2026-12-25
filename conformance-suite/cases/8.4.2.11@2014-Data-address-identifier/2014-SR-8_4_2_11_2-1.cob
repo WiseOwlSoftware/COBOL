@@ -1,15 +1,17 @@
       *>--- conformance-case
       *> id: 2014-SR-8_4_2_11_2-1
-      *> rules: [2014-SR-8.4.2.11.2-1]
-      *> accept: [2014]
+      *> rules: [2014-SR-8.4.2.11.2-1, 2002-SR-8.4.2.11.2-1,
+      *>    SR-8.4.3.11.3-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:8.4.2.11.2 SR1 (Data-address-identifier). An output test:
-      *> the program must translate and run at 2014 and DISPLAY exactly
-      *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r6 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:8.4.2.11.2 SR1, the same in §2002:8.4.2.11.2 SR1 and
+      *> §2023:8.4.3.11.3 SR1: "Identifier-1 shall reference a data item
+      *> defined in the file section, working-storage section,
+      *> local-storage section, or linkage section." PSR1S takes the
+      *> address of an item of each of the four sections and shows
+      *> through a based item what stands at that address: each item
+      *> holds another letter.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PSR1.
        DATA DIVISION.

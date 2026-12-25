@@ -2,4 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "g2opr05-factory-property-receiver-no-set", "test-digest": "731339a24cd480f4", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g2opr05-factory-property-receiver-no-set", "test-digest": "731339a24cd480f4", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2opr07-instance-property-receiver-no-set", "test-digest": "f7ff97e7f42339bf", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2opr07-instance-property-receiver-no-set-control", "test-digest": "a722a17f76d6b960", "shows": [], "how": "read", "reader": "opus"}]}

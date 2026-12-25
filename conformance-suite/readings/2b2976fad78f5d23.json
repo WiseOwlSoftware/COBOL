@@ -1,8 +1,11 @@
 {"rule-digest": "2b2976fad78f5d23",
  "parts": [
-  {"id": "rule", "text": "Except for program-names and method-names, a source element shall not reference any name declared in any source element it contains.", "observable": "yes", "restricts": "yes"}],
+  {"id": "names", "text": "a name declared in a contained source element is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "program-names", "text": "except a program-name, which is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "method-names", "text": "except a method-name, which is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-8_4_5-p2", "test-digest": "9f79d1d9b54c28e0", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "2002-SR-8_4_5-p2-2", "test-digest": "98fd332f26acc412", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "2002-SR-8_4_5_2-p1-legal", "test-digest": "46cc3face72b8181", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "2002-SR-8_4_5_4-p1-2", "test-digest": "241d67c821a52115", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_4_5-p2-2", "test-digest": "98fd332f26acc412", "shows": ["names"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_5-p2-2-control", "test-digest": "c0b7df3cb537bf33", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_5_2-p1-legal", "test-digest": "46cc3face72b8181", "shows": ["program-names"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_5_4-p1-2", "test-digest": "241d67c821a52115", "shows": ["method-names"], "how": "read", "reader": "opus"}]}

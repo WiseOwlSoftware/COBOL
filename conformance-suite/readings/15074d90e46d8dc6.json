@@ -3,5 +3,6 @@
   {"id": "argument", "text": "If identifier-4 is specified with a BY VALUE phrase, identifier-4 shall be of class numeric, object, or pointer", "observable": "yes", "restricts": "yes"},
   {"id": "formal", "text": "If its corresponding formal parameter is specified with a BY VALUE phrase, identifier-4 shall be of class numeric, object, or pointer", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "pb239_call_address_identifier", "test-digest": "12876991db9ff0ec", "shows": [], "how": "read", "reader": "opus"},
   {"test": "s14-call-by-value-alphanumeric", "test-digest": "485b8e0432daafe8", "shows": ["argument"], "how": "read", "reader": "opus"},
   {"test": "s14-call-value-formal-alphanumeric", "test-digest": "ff13f946e4e8867f", "shows": ["formal"], "how": "read", "reader": "opus"}]}

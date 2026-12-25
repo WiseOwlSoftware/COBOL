@@ -6,5 +6,6 @@
  "pairs": [
   {"test": "pb974_repository_as_phrase", "test-digest": "5ef6bb32f97a84a6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb989_function_prototype_externalized_name", "test-digest": "1656c66c4a87db1a", "shows": ["definition"], "how": "read", "reader": "opus"},
+  {"test": "repository_names_in_a_contained_program", "test-digest": "5f8a58747a516d2b", "shows": ["definition"], "how": "read", "reader": "opus"},
   {"test": "repository_of_a_function_prototype_and_definition", "test-digest": "24480d4e1c1221a1", "shows": ["repository"], "how": "read", "reader": "opus"},
   {"test": "udf_prototype", "test-digest": "2643c7b3624dedb9", "shows": ["prototype"], "how": "read", "reader": "opus"}]}
