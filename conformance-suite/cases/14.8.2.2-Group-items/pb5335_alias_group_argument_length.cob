@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5335_alias_group_argument_length
-      *> rules: [SR-14.8.2.2-1, GR-13.18.45.4-1]
+      *> rules: [SR-14.8.2.2-1, GR-13.18.45.4-1, 2002-GR-13.16.43.3-1]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed

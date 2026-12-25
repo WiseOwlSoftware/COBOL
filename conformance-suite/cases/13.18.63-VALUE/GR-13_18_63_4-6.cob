@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-13_18_63_4-6
-      *> rules: [GR-13.18.63.4-6]
-      *> accept: {from: 2023}
+      *> rules: [GR-13.18.63.4-6, 2014-GR-13.18.63.3-6]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:13.18.63.4 GR6 (VALUE clause). An output test: the

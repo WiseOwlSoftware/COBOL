@@ -349,7 +349,7 @@ CLOSE: 00
 ## Proven by
 
 <!-- generated:proven-by -->
-91 conformance-suite test(s) name a rule of this entry in their header:
+93 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4-3`
 - `conformance-suite/cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4-3-control`
@@ -400,6 +400,7 @@ CLOSE: 00
 - `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/pb5683_assign_symbolic_character_word_85`
 - `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/pb5802-assign-to-null-85`
 - `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/pb7031_select_optional_words_omitted_85`
+- `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/suite85_record_delimiter_in_the_entry`
 - `conformance-suite/cases/VII.2.4@1985-ACCESS-MODE-CLAUSE/g85_bf19_05`
 - `conformance-suite/cases/VII.2.4@1985-ACCESS-MODE-CLAUSE/pb7031_external_file_same_clauses_85`
 - `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/1985-FMT-VII_2_7_2`
@@ -428,6 +429,7 @@ CLOSE: 00
 - `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/1985-SR-XI_2_3_3-2`
 - `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/pb5587-sort-merge-assign-figurative-and-list`
 - `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/pb5587-sort-merge-assign-numeric-2002`
+- `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/suite85_sort_file_with_several_assign_operands`
 - `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/1985-FMT-XI_3_2_2`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb7033_sort_sd_forms_85`
 - `conformance-suite/cases/XIII.1@1985-INTRODUCTION-TO-THE-REPORT-WRITER-MODULE/1985-GR-XIII_1_1-p1`
