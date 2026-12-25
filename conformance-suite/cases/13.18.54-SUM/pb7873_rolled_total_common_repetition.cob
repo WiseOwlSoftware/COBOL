@@ -5,11 +5,7 @@
       *> accept: {from: 2002}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> NOT PORTABLE: it reads the report file back, and the structure
-      *> of that file's records is the implementor's (§2002:13.3.4.3
-      *> GR4).
       *> kb/Work PB7873. §2023:13.18.54.4 GR8 b (§2002:13.16.52.3 GR8,
       *> §2014:13.18.54.3 GR8): a rolled total is formed at "the
       *> highest level of repetition of the addend, excluding any

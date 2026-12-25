@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_y91
-      *> rules: [1985-SR-VI.6.9.3-1]
-      *> accept: [85, 2002]
+      *> rules: [1985-SR-VI.6.9.3-1, SR-14.9.9.3-1]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §1985:VI.6.9.3 SR1 (cite.py --check OK): "The CONTINUE statement

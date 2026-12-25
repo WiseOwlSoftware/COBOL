@@ -1,18 +1,20 @@
       *>--- conformance-case
       *> id: 2014-GR-13_18_54_3-6
-      *> rules: [2014-GR-13.18.54.3-6]
-      *> accept: [2014]
+      *> rules: [2014-GR-13.18.54.3-6, GR-13.18.54.4-6,
+      *>    2002-GR-13.16.52.3-6]
+      *> accept: {from: 2002}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:13.18.54.3 GR6 (SUM clause). An output test: the program
-      *> must translate and run at 2014 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from
-      *> written and run by inventory-2014 r14 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> draft for 2014-GR-13.18.54.3-6: additions of a later-declared counter complete before it is added
-      *> source-format: fixed
+      *> §2023:13.18.54.4 GR6 (§2014:13.18.54.3 GR6, §2002:13.16.52.3
+      *> GR6): the additions necessary to compute the value of a sum
+      *> counter that is an addend "are completed before the adding of
+      *> the operand into the current sum counter." X1 sums Y1, and Y1
+      *> sums Z1; each is declared before the counter it adds. K is 3
+      *> and there are two details, so each of the four Z1 is 6, each
+      *> of the two Y1 the total of two of them, 12, and X1 is 24.
+      *> Fails if the counters are added in the order of their entries:
+      *> X1 and Y1 would be 0.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. E2.
        ENVIRONMENT DIVISION.

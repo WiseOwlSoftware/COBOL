@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: validate_passes_over_pointers_and_references
-*> rules: [2014-GR-13.18.60.3-3, GR-13.18.60.4-3, 2014-GR-14.9.46.3-2, GR-14.9.50.4-2]
+*> rules: [2014-GR-13.18.60.3-3, GR-13.18.60.4-3, 2014-GR-14.9.46.3-2,
+*>    GR-14.9.50.4-2, SR-13.18.60.3-14, 2014-SR-13.18.60.2-14]
 *> accept: {from: 2014}
 *> requires: [A.4.14]
 *> source-format: free

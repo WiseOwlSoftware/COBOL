@@ -22,6 +22,9 @@
       *> without argument-2 sets EC-DATA-CONVERSION, the character has
       *> none, and the references with N"*" and N"#" return those. If
       *> it sets nothing, all three return the same.
+      *> MX holds the character twice, each time after a letter: "each
+      *> character" without a correspondence is replaced, and A and B
+      *> are kept.
        >>TURN EC-DATA-CONVERSION CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C14E19.
@@ -33,6 +36,12 @@
        01  R2 PIC N(4).
        01  E0 PIC X(31).
        01  E1 PIC X(31).
+       01  R3 PIC N(4).
+       01  MX.
+           05  MA PIC X VALUE "A".
+           05  M1 PIC X.
+           05  MB PIC X VALUE "B".
+           05  M2 PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE LOW-VALUE TO AC.
@@ -56,6 +65,14 @@
                PERFORM NO-CORRESPONDENCE
            ELSE
                PERFORM CORRESPONDENCE.
+           MOVE AC TO M1.
+           MOVE AC TO M2.
+           MOVE FUNCTION NATIONAL-OF (MX N"#") TO R3.
+           IF R3 (1:1) = N"A" AND R3 (3:1) = N"B"
+                   AND R3 (2:1) = R2 (1:1) AND R3 (4:1) = R2 (1:1)
+               DISPLAY "EACH CHARACTER OK"
+           ELSE
+               DISPLAY "EACH CHARACTER WRONG".
        NO-CORRESPONDENCE.
            IF R1 = N"*" AND R2 = N"#"
                DISPLAY "CONVERSION OK"

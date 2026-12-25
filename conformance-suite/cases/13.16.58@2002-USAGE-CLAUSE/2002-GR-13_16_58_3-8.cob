@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_58_3-8
-      *> rules: [2002-GR-13.16.58.3-8, 2014-GR-13.18.60.3-8]
-      *> accept: [2002, 2014]
+      *> rules: [2002-GR-13.16.58.3-8, 2014-GR-13.18.60.3-8,
+      *>    SR-13.18.60.3-13]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> I3: usage national "explicitly or implicitly"; it has no USAGE

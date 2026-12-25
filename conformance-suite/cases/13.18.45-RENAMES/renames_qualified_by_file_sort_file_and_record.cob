@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: renames_qualified_by_file_sort_file_and_record
       *> rules: [SR-13.18.45.3-3, 2014-SR-13.18.45.2-3,
-      *>    2002-SR-13.16.43.2-3]
+      *>    2002-SR-13.16.43.2-3, SR-13.18.45.3-2,
+      *>    2014-SR-13.18.45.2-2, 2002-SR-13.16.43.2-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
@@ -15,6 +16,8 @@
       *> WREC.
       *> Fails if one of the qualifiers is refused, or finds the RX of
       *> another record (another length).
+      *> SR2: each entry of level 66 follows the last entry of its own
+      *> record, not that of the last record of the program.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RENQUAL.
        ENVIRONMENT DIVISION.

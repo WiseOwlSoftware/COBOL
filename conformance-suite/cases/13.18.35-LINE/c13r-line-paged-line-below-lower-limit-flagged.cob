@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: c13r-line-paged-line-below-lower-limit-flagged
       *> rules: [2002-SR-13.16.33.2-6, 2014-SR-13.18.35.2-6,
-      *>     SR-13.18.35.3-6, 1985-SR-XIII.3.8.3-8, 1985-SR-XIII.3.15.3-1,
-      *>     1985-GR-XIII.3.10.8-2]
+      *>    SR-13.18.35.3-6, 1985-SR-XIII.3.8.3-8,
+      *>    1985-SR-XIII.3.15.3-1, 1985-GR-XIII.3.10.8-2,
+      *>    GR-13.18.57.4-8, 2014-GR-13.18.57.3-8,
+      *>    2002-GR-13.16.55.3-8]
       *> flag: {kind: syntax, at: {from: 85},
       *>     why: "the line numbers of the detail and the LAST DETAIL
       *>     phrase are in the source"}
