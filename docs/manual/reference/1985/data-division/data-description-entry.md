@@ -311,9 +311,11 @@ SAME 012 012
 ## Proven by
 
 <!-- generated:proven-by -->
-21 conformance-suite test(s) name a rule of this entry in their header:
+23 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/2002-SR-13_14_2-1`
 - `conformance-suite/cases/13.16-Data-description/pb518_clause_placement_legal`
+- `conformance-suite/cases/8.5.1.3-Levels/level_number_49_of_an_elementary_item`
 - `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-FMT-VI_5_3_2`
 - `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-1`
 - `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-2`
