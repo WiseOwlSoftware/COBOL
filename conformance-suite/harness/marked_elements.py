@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""The archaic and obsolete elements a marked line holds, at each edition (DESIGN-conformance-suite.md section 3.2).
+
+A compiler indicates the use of an archaic or obsolete element (§2023:4.2.12, §2023:4.2.13; §1985:I.1.5.2.3), so where a flagged
+test marks a line that holds one, a diagnostic there does not say that the violation was seen. The control of such a test marks the
+same place, and what the compiler reports there does not count.
+
+`holds` reads the entry or statement the marked line is part of, because a compiler reports an element at the word, at the entry or
+at the statement. An element is named as the catalogs name it, `obsolete: F.2(5)`: the lists of `spec-element-standing-<year>.json`.
+What cannot be read from the words, whether the receiver of a MOVE is numeric, is taken as given: the control then marks a line more
+than it had to, which costs a test nothing. `NOT_WRITTEN` says why an entry of a list has no pattern.
+"""
+from __future__ import annotations
+
+import re
+from collections.abc import Collection, Iterable
+
+import cobol_text
+import reach
+
+_CONTINUED = "a continued line"        # the fixed indicator of a line, no word of the program
+_CONTINUED_WORD = "a continued word"
+_DEBUGGING = "a debugging line"
+_VALIDATION = "a clause of a validation entry"
+_LINE_FACTS = (_CONTINUED, _CONTINUED_WORD, _DEBUGGING, _VALIDATION)
+
+_NEXT_SENTENCE = r"NEXT SENTENCE"
+_CALL_OVERFLOW = r"CALL (?:.* )?OVERFLOW"
+_COPY_TEXT = r"COPY (?:.* )?(?:REPLACING|BY) (?!= =|<|LEADING |TRAILING )\S+"
+_FIGURATIVE = r"(?:ALL )?(?:HIGH-VALUES?|LOW-VALUES?)"
+
+
+def _directive(name: str) -> str:
+    """A compiler directive as the reader spells it, one that follows PICTURE too (the reader takes it for a character-string)."""
+    return rf"<(?:D:|P:>>){name}>"
+
+
+#: Edition -> element -> what it is written with: a pattern of the entry or statement as `reach.stream` spells it, or a fact of its lines.
+ELEMENTS: dict[str, dict[str, str]] = {
+    "85": {
+        "obsolete: C.1(2)": r"ALL <A:(?!1:)[^>]*>",
+        "obsolete: C.1(3)": r"(?:AUTHOR|INSTALLATION|DATE-WRITTEN|DATE-COMPILED|SECURITY)",
+        "obsolete: C.1(4)": r"MEMORY (?:SIZE )?<#:",
+        "obsolete: C.1(5)": r"RERUN",
+        "obsolete: C.1(6)": r"MULTIPLE FILE",
+        "obsolete: C.1(7)": r"LABEL RECORDS?",
+        "obsolete: C.1(8)": r"FD (?:.* )?VALUE OF",
+        "obsolete: C.1(9)": r"DATA RECORDS?",
+        "obsolete: C.1(10)": r"ALTER",
+        "obsolete: C.1(11)": r"DISABLE (?:.* )?KEY",
+        "obsolete: C.1(12)": r"ENABLE (?:.* )?KEY",
+        "obsolete: C.1(13)": r"ENTER",
+        "obsolete: C.1(14)": r"GO(?: TO)?$",
+        "obsolete: C.1(15)": r"REVERSED",
+        "obsolete: C.1(16)": r"STOP <",
+        "obsolete: C.1(17)": r"SEGMENT-LIMIT|SECTION <#:",
+        "obsolete: C.1(18)": rf"(?:FOR|WITH) DEBUGGING|DEBUGGING MODE|DEBUG-[A-Z0-9-]+|{_DEBUGGING}",
+    },
+    "2002": {
+        "archaic: G.1(1)": _CONTINUED_WORD,
+        "archaic: G.1(2)": rf"MOVE (?:{_FIGURATIVE}|QUOTES?)",
+        "archaic: G.1(3)": _NEXT_SENTENCE,
+        "archaic: G.1(4)": _CALL_OVERFLOW,
+        "archaic: G.1(5)": _COPY_TEXT,
+        "obsolete: G.2(1)": r"COMMUNICATION SECTION|^(?:CD|ENABLE|DISABLE|PURGE|SEND|RECEIVE)",
+        "obsolete: G.2(2)": rf"DEBUGGING MODE|{_DEBUGGING}",
+        "obsolete: G.2(3)": r"PADDING",
+    },
+    "2014": {
+        "archaic: F.1(1)": _CONTINUED_WORD,
+        "archaic: F.1(2)": rf"MOVE {_FIGURATIVE}",
+        "archaic: F.1(3)": _NEXT_SENTENCE,
+        "archaic: F.1(4)": _CALL_OVERFLOW,
+        "archaic: F.1(5)": _COPY_TEXT,
+        "obsolete: F.2(1)": _directive("FLAG-85"),
+        "obsolete: F.2(2)": r"ARITHMETIC (?:IS )?STANDARD",
+        "obsolete: F.2(3)": r"MOVE (?:ALL )?QUOTES?",
+    },
+    "2023": {
+        "archaic: F.1(1)": r"EXIT PROGRAM",
+        "archaic: F.1(2)": _NEXT_SENTENCE,
+        "obsolete: F.2(1)": _directive("FLAG-02"),
+        "obsolete: F.2(2)": r"MOVE ALL <A:\d+:\d+>",
+        "obsolete: F.2(3)": r"STANDARD-BINARY|SBIDI",
+        "obsolete: F.2(4)": _CONTINUED,
+        "obsolete: F.2(5)": rf"VALIDATE|VALIDATE-STATUS|VAL-STATUS|EC-VALIDATE\S*|{_VALIDATION}",
+    },
+}
+#: An entry of a list that no pattern names, and why.
+NOT_WRITTEN: dict[tuple[str, str], str] = {
+    ("85", "obsolete: C.1(1)"): "a substitution of double characters is of the implementor's character set, which no test writes",
+}
+_PATTERNS = {e: {name: re.compile(rf"(?<!\S)(?:{p})(?!\S)" if not p.endswith(("<", "<#:")) else rf"(?<!\S)(?:{p})")
+                 for name, p in of.items()} for e, of in ELEMENTS.items()}
+#: The clauses that only a validation entry has (§2023:13.16, format 4), in a data description of any section, and those a report
+#: description has too.
+_VALIDATION_CLAUSES = frozenset({"CLASS", "DEFAULT", "DESTINATION", "INVALID", "VALID"})
+_REPORT_TOO = frozenset({"PRESENT", "VARYING"})
+_LEVEL = re.compile(r"\d{1,2}")
+
+
+def _segments(tokens: Iterable[cobol_text.Token]) -> list[tuple[str, str, list[cobol_text.Token]]]:
+    """The program's entries and statements, `(division, section of the data division, tokens)`: a period ends one, and in the procedure
+    division so does the verb of the next statement."""
+    out: list[tuple[str, str, list[cobol_text.Token]]] = []
+    division = section = ""
+    now: list[cobol_text.Token] = []
+
+    def end() -> None:
+        nonlocal now, division, section
+        words = [t.upper for t in now]
+        if "DIVISION" in words[1:2]:
+            division, section = words[0], ""
+        elif division == "DATA" and words[1:2] == ["SECTION"]:
+            section = words[0]
+        if now:
+            out.append((division, section, now))
+        now = []
+
+    for t in tokens:
+        if t.kind == cobol_text.PERIOD:
+            end()
+            continue
+        if division == "PROCEDURE" and t.kind == cobol_text.WORD and t.upper in cobol_text.VERBS:
+            end()
+        now.append(t)
+    end()
+    return out
+
+
+def _is_validation(division: str, section: str, segment: list[cobol_text.Token]) -> bool:
+    if division != "DATA" or not segment or not _LEVEL.fullmatch(segment[0].text):
+        return False
+    words = {t.upper for t in segment if t.kind == cobol_text.WORD}
+    return bool(words & (_VALIDATION_CLAUSES if section == "REPORT" else _VALIDATION_CLAUSES | _REPORT_TOO))
+
+
+def _line_facts(lines: list[cobol_text.SourceLine], marked: Iterable[int], fixed: Collection[int]) -> list[str]:
+    """What the indicator areas say of the marked lines, of which the `fixed` ones are in fixed form and have one: a continuation
+    begins below the line it continues."""
+    by_number = {ln.number: ln for ln in lines}
+    facts = []
+    for number in marked:
+        for here, before in ((number, number - 1), (number + 1, number)):
+            if (ln := by_number.get(here)) is not None and here in fixed and ln.raw[6:7] == "-":
+                facts.append(_CONTINUED)
+                text = by_number[before].text.rstrip() if before in by_number else ""
+                if text.count('"') % 2 == 0 and text.count("'") % 2 == 0 and text[-1:].isalnum() and ln.raw[7:].lstrip()[:1].isalnum():
+                    facts.append(_CONTINUED_WORD)
+        if (ln := by_number.get(number)) is not None and number in fixed and ln.raw[6:7] in ("D", "d"):
+            facts.append(_DEBUGGING)
+    return facts
+
+
+def entries(tokens: Iterable[cobol_text.Token], marked: Iterable[int]) -> int:
+    """How many entries and statements the `marked` lines are part of, each line counted by the first one on it."""
+    segments = _segments(tokens)
+    return len({next((i for i, s in enumerate(segments) if any(t.source is None and t.line == number for t in s[2])), -number)
+                for number in marked})
+
+
+def holds(lines: list[cobol_text.SourceLine], tokens: Iterable[cobol_text.Token], marked: Iterable[int], fixed: Collection[int]) -> dict[str, list[str]]:
+    """Edition -> the archaic and obsolete elements in the entries and statements of the `marked` lines, for the editions that have one."""
+    marked = tuple(marked)
+    touched = [s for s in _segments(tokens) if any(t.source is None and t.line in marked for t in s[2])]
+    texts = [reach.stream(segment) for _, _, segment in touched] + _line_facts(lines, marked, fixed)
+    texts += [_VALIDATION for s in touched if _is_validation(*s)]
+    found = {e: [name for name, p in of.items() if any(p.search(t) for t in texts)] for e, of in _PATTERNS.items()}
+    return {e: names for e, names in found.items() if names}

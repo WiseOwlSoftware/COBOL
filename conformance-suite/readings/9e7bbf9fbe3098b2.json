@@ -1,0 +1,6 @@
+{"rule-digest": "9e7bbf9fbe3098b2",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "all_subscript_of_a_sorted_table_left_out", "test-digest": "74d0e2446b634e14", "shows": [], "how": "read", "reader": "reread-A-verdicts"},
+  {"test": "g2-subscript-all-function-and-sort", "test-digest": "7598cfc7af8bc749", "shows": [], "how": "read", "reader": "refute-tests-a1-c8a"}]}

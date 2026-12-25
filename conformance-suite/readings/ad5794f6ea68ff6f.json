@@ -1,0 +1,5 @@
+{"rule-digest": "ad5794f6ea68ff6f",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite23_status_41_open_and_delete_file", "test-digest": "9a5cbbedb5a58002", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}

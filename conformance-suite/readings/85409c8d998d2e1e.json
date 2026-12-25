@@ -1,0 +1,5 @@
+{"rule-digest": "85409c8d998d2e1e",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "5ea3910b1c2b36b9", "shows": [], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}

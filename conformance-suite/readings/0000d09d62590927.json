@@ -1,0 +1,6 @@
+{"rule-digest": "0000d09d62590927",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb2017-binary-operator-no-spaces", "test-digest": "8ed2a6d3c66a9189", "shows": ["rule"], "how": "read", "reader": "calibration: fable, opus and sonnet agree"},
+  {"test": "pb8017_display_directive_signed_operands", "test-digest": "0c7b86f10d459c50", "shows": [], "how": "read", "reader": "refute-tests-a1-c8b"}]}

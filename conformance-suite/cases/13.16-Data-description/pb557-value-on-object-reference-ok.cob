@@ -8,7 +8,7 @@
 *> The control of pb557-value-on-object-reference:
 *> the same program with the violation removed.
 IDENTIFICATION DIVISION.
-PROGRAM-ID. PB557OBJVAL-C.
+PROGRAM-ID. C23FC133D9.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 O USAGE OBJECT REFERENCE.

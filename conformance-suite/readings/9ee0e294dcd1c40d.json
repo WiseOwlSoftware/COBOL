@@ -1,0 +1,6 @@
+{"rule-digest": "9ee0e294dcd1c40d",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-page-heading-zero-flagged", "test-digest": "25271d5830630bb9", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1270_report_page_region_boundaries", "test-digest": "edcc4194edf6578f", "shows": [], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}

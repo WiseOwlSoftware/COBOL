@@ -1,0 +1,5 @@
+{"rule-digest": "86eba0d0fe499744",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1372_cobol_words_lexer_keywords", "test-digest": "7d0764a621149e67", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}

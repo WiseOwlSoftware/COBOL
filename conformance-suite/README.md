@@ -35,6 +35,9 @@ PB3160, PB4614); this folder is built slice by slice from its §13.
 | `measurements/<compiler>/<edition>/<test id>.json` | A compiler's verdict of one test an edition's catalog rows name (cleared or not), a failure with its bucket, cause and upstream records (`defects`), and its verdict on each other version measured; `measurements/<compiler>/record.json` holds the compiler's version line, the editions whose record is complete, and per version the editions whose first measurement is complete and per edition the most failures with no cause or no link |
 | `measurements/wiseowl/<edition>/<test id>.json` | A test WiseOwl FAILs or has NO VERDICT on (a passing test has no file), with its bucket (`refused-legal:`, `output-differs:`, `accepted-must-reject:`, `abend:`, `hang:`) and cause (`unclassified`, `test-defect`, `wiseowl-defect` with its kb/Work `note`); written by `measurements.py record --compiler wiseowl --edition 85 results.json`, checked against a run by `measurements.py verify` (kb/Work PB7195) |
 | `wiseowl/status-reads/<edition>/<test id>.json` | Whether a portable test that declares a file goes on past a critical I-O status (design §3.3), as WiseOwl's run of it read it |
+| `readings/<rule-digest>.json` | What readers found the cleared tests to show of one rule text: the rule's parts, and per test the parts it shows, with a digest of the test as it was read (design §6.1.1) |
+| `harness/readings.py`, `harness/reading_digests.py` | The readings: `record FILE...` takes them as JSON lines, `prune` deletes those whose test or rule text has changed; and the two digests they stand on |
+| `harness/strength.py` | Of the rows a cleared test witnesses, how many a test is read to show: strong, not shown and unread per edition and kind (`[--edition E] [--list STATE [--kind K]]`) |
 | `suites/` | Build output, never committed: `suites/<edition>/manifest.json`, `suites/wiseowl/manifest.json`, `completeness.json` |
 | `results/` | Build output, never committed: `results/<compiler>/results.json` and `junit.xml` |
 
@@ -61,7 +64,10 @@ Its expected stdout is `<id>.out`, `<id>.<edition>.out` where the standard's beh
 `<id>.<item>=<value>.out` for each value of an Annex A.1 item it names in `implementor-defined`. A test the standard
 requires a compiler to diagnose carries `flag: {kind, at}`, names its `control` (the same program without the
 violation) and marks the diagnosed line: `<<` opening the sequence number area in fixed form, a closing `*> <<` in free
-form. A test of what a FLAG directive flags (kind `directive`) is accepted and flagged at the same editions, and its control, the
+form, by the form in effect at that line (`>>SOURCE FORMAT` switches it). Where the marked entry or statement holds an element that is archaic or obsolete at an edition of the flag, the control marks the
+same place, and only a diagnostic of a severity or code that it does not draw there is the flag; `generate.py --check` names in a NOTE the
+tests that lack this. A violation that is a disagreement of two entries marks a line of each and says in the flag's `conflict` which they
+are: a diagnostic at either is the flag. A test of what a FLAG directive flags (kind `directive`) is accepted and flagged at the same editions, and its control, the
 program without the directive, with OFF, or without the flagged text, marks the same place, where nothing is flagged. A test of the
 external repository lists its `compilations`, each with the update and the flagging of differences asked for or declined; kind
 `repository` is such a test that must be flagged. Every field, every expectation and the portability lint (what a portable test may DISPLAY) are in design §3.
@@ -174,6 +180,8 @@ python conformance-suite/harness/generate.py --self-test
 ```
 python conformance-suite/harness/suite_status.py --edition 85    # how far the 85 suite is from complete, term by term
 python conformance-suite/harness/obligations.py [--edition 2002] # one edition's catalog rows by witness kind (default 85)
+python conformance-suite/harness/strength.py [--edition 2002]    # of the witnessed rows, how many a test is read to show
+python conformance-suite/harness/readings.py record FILE...      # record readings (JSON lines), all or none
 python conformance-suite/harness/crosswalk.py --check            # the NIST-85 crosswalk files against the programs and the catalog
 python conformance-suite/harness/measurements.py record --compiler gnucobol --edition 85 --version "<cobc --version line>" results.json
 ```
@@ -222,7 +230,9 @@ the compiler updates the external repository and flags differences from it; leav
 mechanism, and the tests of several compilations are NOT APPLICABLE. Its `implementor-names` give
 the compiler's own computer-name, switch-name, device-name, locales and so on for the placeholders of
 `harness/implementor_names.py`; leave out one the compiler has no name for, and the tests that write it are NOT
-APPLICABLE. An adapter turns on what an edition requires and its compiler leaves off, never what relaxes a check. The
+APPLICABLE. An adapter turns on what an edition requires and its compiler leaves off, never what relaxes a check. Its `flag` command invokes
+every warning mechanism the edition requires; at 85 that is the one for nonstandard extensions, which is what flags a violation there
+(design §3.2). The
 shapes for two
 compilers this repository cannot run, unverified:
 

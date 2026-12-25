@@ -1,0 +1,5 @@
+{"rule-digest": "f3e04dd52a379bc3",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "user_words_of_the_hebrew_combining_row", "test-digest": "4c83bf6c85cf756a", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}

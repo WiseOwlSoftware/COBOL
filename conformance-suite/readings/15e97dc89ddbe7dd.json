@@ -1,0 +1,5 @@
+{"rule-digest": "15e97dc89ddbe7dd",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite23_class_specifier_finds_the_class", "test-digest": "17615ce765f018a9", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}

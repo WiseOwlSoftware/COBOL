@@ -295,7 +295,7 @@ diagnostic elsewhere is UNLOCATED, one that also fires on the control NOT DISCRI
 
 | `kind` | Mechanism | Rows it may witness | Legs where flagged |
 |---|---|---|---|
-| `syntax` | §2023:4.2.2 | `FMT-` rows; `SR-` rows `identified-as` syntax rules | flag-mode compile, a diagnostic at the site; not accepted there |
+| `syntax` | §2023:4.2.2; at 85 §1985:I.1.5.2.5.2, below | `FMT-` rows; `SR-` rows `identified-as` syntax rules | flag-mode compile, a diagnostic at the site; not accepted there |
 | `nonstandard` | §2023:4.2.10: "This warning mechanism shall flag only extensions that are syntactically distinguishable" | a construct outside the edition's window, named in `constructs`; or the mechanism's own row (GR-4.2.10-3 and its older rows), by a word in no edition's format: a compiler that accepts it owes this flag, one that does not owes the §2023:4.2.2 one | as `syntax` |
 | `obsolete` | §2023:4.2.13, F.2 | the element's rows and construct | accepted (compile, run, section) AND flag-mode with a diagnostic at the site |
 | `archaic` | §2023:4.2.12, F.1 | as `obsolete` | as `obsolete` |
@@ -308,8 +308,24 @@ diagnostic elsewhere is UNLOCATED, one that also fires on the control NOT DISCRI
 match 2023's (the 2002 `conformance` suboption names 14.7 and 9.3.7.1.2, §2002:3.1.1;
 archaic elements in §2014:F.1 and §2002:G.1). The directives are FLAG-02 and FLAG-14 at 2023, FLAG-02 and the obsolete FLAG-85 and
 FLAG-NATIVE-ARITHMETIC at 2014, FLAG-85 and FLAG-NATIVE-ARITHMETIC at 2002. At 85 the generator refuses
-`conformance`, `archaic` and `directive`; every other 85 mechanism is `inferred` (decision 10), the obsolete one from
-"the obsolete flagging feature of the previous COBOL standard" (§2002:F.1 item 1).
+`conformance`, `archaic` and `directive`. The 1985 text has two mechanisms, for obsolete elements (§1985:I.1.5.2.3) and for
+nonstandard extensions (§1985:I.1.5.2.5.2), and the flag command of an adapter invokes both.
+
+**At 85 a violation is flagged as an extension.** The 1985 suite is portable like the others (owner decision); how its text carries that is the suite's reading. The 1985 text names no mechanism for violations. It requires one "to
+indicate, if appropriate, that a program contains nonstandard extensions that are included in the implementation", and calls a nonstandard
+extension "language elements or functions not defined in Standard COBOL" (§1985:I.1.5.2.5.2). "The results of violating the formats
+or rules of Standard COBOL are undefined unless otherwise specified in this standard" (§1985:I.1.6), so a compiler that translates a text the
+rules forbid gives it a function Standard COBOL does not define. That such a function is an extension the compiler includes is this suite's
+reading, not the clause's words. So a compiler refuses the text or flags it, and a violation at 85 is a flagged test of kind `syntax`,
+portable and judged as at every other edition. Outside that duty, and so in no flagged test at 85, stand:
+
+- a violation the source text does not show, because the mechanism "is required to flag only extensions that are syntactically
+  distinguishable": one of a value at execution, of a file's content, or of a program compiled apart;
+- a text whose legality the implementor decides: a name he forms, a limit he sets (§1985:C.2), an element of hardware he does not support (§1985:C.3);
+- a text the standard gives a meaning although a rule forbids it ("unless otherwise specified");
+- a statement whose execution is undefined: a program that allows it "may nevertheless be a conforming program" (§1985:I.1.6);
+- an element of a level or module a compiler does not claim, a standard extension ("defined elsewhere in Standard COBOL"), and an obsolete
+  element, which has its own mechanism.
 
 **Accepted and flagged.** A `syntax` or `nonstandard` test is never accepted and flagged at one edition. An `obsolete`,
 `archaic`, `directive` or `repository` test is accepted wherever it is flagged: "An implementation shall support obsolete language
@@ -334,6 +350,34 @@ compilation group" (§2023:4.2.12: "to indicate use of an archaic language eleme
 reporting such use once per group would give control and test the same diagnostic. So the generator refuses such a
 line at an edition where its control holds another element of that kind; a diagnostic per use is a WiseOwl pin. A site
 in a declared library text is found at that file's line or at the COPY statement's.
+*As built:* a test marks its line with `<<` alone, spelled for the reference format in effect at the line, as SOURCE FORMAT, PUSH and POP directives
+leave it. No runner takes a mark out of the program, so in free form `<<` in columns 1-6 would be program text that every compiler refuses, and the
+test would pass without its rule: the generator refuses it. **A site of several lines** is for a rule about entries that disagree, such as a prototype
+and its definition: the text says that they shall agree and not which of them is wrong, so a compiler reports at the one it reads last, or at
+the other. The test marks one line of each entry in conflict, and no other line, and its `flag` says in `conflict` which entries they are and
+why each is one. A diagnostic at any one of the marked lines is the flag. The generator refuses several marks without `conflict`, a
+`conflict` on a test of another kind than `syntax`, and two marks in one entry or statement; that each marked entry is in the conflict is the
+reader's to judge (§6.1.1).
+
+**A site that holds an archaic or obsolete element.** Where a flagged test of kind `syntax` marks a clause of the VALIDATE facility, a compiler that
+indicates the use of an obsolete element (§2023:4.2.13) reports at the marked line whether or not it sees the violation. So the control marks
+the same place, which holds the same elements, and **what the compiler reports there of the control is no flag of the test**. Both are compiled
+with the warning mechanism invoked, because it can be what the report of the element needs. The judge reads no message (decision 2). It tells
+two diagnostics apart by their severity and code, where the adapter's `diagnostic` pattern reads them (its groups `severity` and `code`), and
+by nothing else:
+
+- It decides that a violation was reported when a marked line draws a diagnostic of a severity or code that the control's place does not: an
+  error where the control draws a warning, or a warning of another code.
+- It cannot decide when every diagnostic at the marked lines has a severity and code that the control draws too: a second report of the
+  element, or a report of the violation that a compiler without codes gives as one more warning. The number does not settle it, since a test
+  that writes two obsolete clauses where its control writes one draws two reports of the element. The verdict is then FAIL: such a test never
+  passes on the report of the element alone, and an adapter whose compiler prints a code reads it.
+
+`harness/marked_elements.py` holds what each entry of the four editions' lists is written with (§1985:C.1; §2002:G.1, G.2; §2014:F.1, F.2; §2023:F.1,
+F.2), its self-test holds the table to those lists, and it reads the whole entry or statement of a marked line. The generator refuses a control that
+marks another number of lines than its test, or a place that holds other elements at an edition of the flag. Where the place of a
+flagged test holds such an element and its control marks no line, `generate.py --check` names the test in a NOTE: until its control marks the
+place, or the flag leaves out the edition, a report of the element alone passes it.
 
 **Which rows may be `syntax` flags.** FMT rows, and SR rows `identified-as` syntax rules by the heading they sit under:
 1,310 SR rows sit under "Syntax rules" and 65 under other headings (`review-fidelity/sr_headings.py`). For those 65, as
@@ -354,19 +398,22 @@ its lines flag.
 **The verdict of a flagged test**, judged in order:
 1. the control's solo program did not compile: NOT APPLICABLE (a compiler lacking the feature gets no vacuous PASS);
 2. the control's solo program, under the same mechanism (flag-mode, the `conformance` command, or the directive's option
-   off or the POP successful), reports a diagnostic at its site: NOT DISCRIMINATING. Not a FAIL, because §2023:4.2.2, unlike §2023:4.2.10, has no "shall flag only",
+   off or the POP successful), reports a diagnostic at its site, and the test reports there none of another severity or code: NOT DISCRIMINATING. Not a FAIL, because §2023:4.2.2, unlike §2023:4.2.10, has no "shall flag only",
    and the harness cannot tell an informational message from a flag;
 3. the test's legs report a diagnostic at a line of its site: PASS;
 4. its flag compile reports a diagnostic the control's does not, elsewhere or unlocated: UNLOCATED;
 5. otherwise: FAIL.
 
+*As built*, step 2 is judged where the control marks its site, and the runners have no verdict NOT DISCRIMINATING or UNLOCATED: the outcome of steps
+2 and 4 is FAIL, whose reason names the lines of the diagnostics reported.
+
 *As built, kinds `directive` and `repository`:* the test names the editions in `accept` and in `flag: {kind: directive, at: ...}`, marks one line, and names its
 `control`, an accepted test that marks the same place and in which the flagged text or the enabled option is missing: the directive is
-not there, or it says OFF. The manifest entry is that of an accepted test with `flag`, `control` and `line` beside its output, and the entry of
-the control carries its own `line`. Both runners judge the control first (steps 1 and 2 above), then the test's ordinary compile, then the marked line,
-then the output. The compile must report more diagnostics at the marked line than the control draws at its own, and a test that does
+not there, or it says OFF. The manifest entry is that of an accepted test with `flag`, `control` and `lines` beside its output, and the entry of
+the control carries its own `lines`. Both runners judge the control first (steps 1 and 2 above), then the test's ordinary compile, then the marked line,
+then the output. The compile must report at the marked line a diagnostic of a severity or code that the control does not draw at its own, and a test that does
 not is a FAIL (`no diagnostic at the marked line`, bucket `accepted-must-reject`). So a compiler that ignores the directive fails whatever else it
-says of the line, one that has a remark of its own there passes when the flag comes beside it, and a pair whose control says OFF, or has
+says of the line, one that has a remark of its own there passes when a flag of another severity or code comes beside it, and a pair whose control says OFF, or has
 no directive, shows the rules of OFF and of the default too: "If OFF is specified, flagging for the selected option or options is disabled"
 (§2023:7.3.14.4 GR3, §2023:7.3.15.4 GR3). A test has one marked line, so a rule that flags two statements has two tests. A test of this kind also has its
 file in `wiseowl/diagnostics/`, with `warn-at`. The tests of FLAG-85 and FLAG-NATIVE-ARITHMETIC (2002 and 2014) are still plain accepted tests
@@ -1190,6 +1237,7 @@ conformance-suite/
   baselines/<compiler>/<edition>/<test id>.json     the compiler's recorded verdict of one test at one edition (§5)
   measurements/<compiler>/<edition>/<test id>.json  the compiler's verdict of one test an edition's catalog rows name, and a
                                 failure's bucket, cause and upstream records, for every version measured (§5)
+  readings/<rule-digest>.json   what readers found the cleared tests to show of one rule text (§6.1.1)
   measurements/<compiler>/record.json  the version line of the compiler measured, the editions whose record is complete, and
                                 per version and edition the most failures with no cause or no link (§5)
   harness/                      the generator, its sibling modules, the runner
@@ -1227,7 +1275,7 @@ tests/nist/crosswalk/<program>.json    each NIST-85 program's units and disposit
   falling counts (§5) are `measurements/<compiler>/record.json`, which is rewritten only when one of them changes. A summary every slice rewrites
   (a count, a digest of the whole) is no part of a record. Each record's
   directory is one object per file, and no JSON file under `conformance-suite/` but the generated suites holds the
-  entries of two tests. A branch that still writes a record's single file meets its directory at its merge of main; §8
+  entries of two tests, with one exception: a reading (§6.1.1) is filed by the text it is of, each test's pair on a line of its own. A branch that still writes a record's single file meets its directory at its merge of main; §8
   states what it does.
 - **The generator and its siblings.** `harness/generate.py` (with `harness/cobol_source.py` for facts read from program
   text, on the lines and tokens of `harness/cobol_text.py`) is the ONE reader of blocks and `.flagged.jsonl` lines, the one writer of manifests and the one place
@@ -1240,7 +1288,7 @@ tests/nist/crosswalk/<program>.json    each NIST-85 program's units and disposit
   A sibling's cases are a case file under `harness/selftests/` (scripts/selftest_layout.py); `generate.py --self-test`
   runs its own cases and then every case file, and the Unit assembly's `HarnessSelfTestDriftTests` runs it, so CI and
   build-local hold every sibling to its cases (kb/Work PB7497).
-- **A program is read once.** What the text of one test states (its words, its word stream, its marked line, the lint's
+- **A program is read once.** What the text of one test states (its words, its word stream, its marked lines with the archaic and obsolete elements they hold, the lint's
   refusals) is `harness/program_reading.py`'s `read`, a function of one value, `Program`, and of the readers' code: it opens no
   file and reads no inventory. `Store` keeps each reading in one file of the user's cache directory, under the digest of that value
   and of the readers' source, so an unchanged test costs a lookup in every worktree and test process of the host, and a changed test,
@@ -1667,6 +1715,68 @@ seven overturn kinds and adds `not-portable`, `point-not-exercised` and `obsolet
 `generate.py --check`, WiseOwl at every accepted and flagged edition with the control, and GnuCOBOL as a second
 signal, never the authority. The new shape adds editions, flagged tests and lint rewrites to the old lanes' cost (§2),
 so S3 measures it.
+
+### 6.1.1 Strength: a cleared test that is read to show its rule
+
+A cleared test names the rows it claims, and a row with a cleared test is witnessed (§4.1). That says nothing of whether the test would
+print something else under a compiler that breaks the rule. Whether it would is a **reading**: a reader says which parts of a rule's
+text one test shows. `harness/readings.py` stores and refuses the readings, `harness/strength.py` counts them, and
+`harness/reading_digests.py` computes the two digests they stand on.
+
+**The unit is the pair (rule text, test)**, never the row. `conformance-suite/readings/<rule-digest>.json` holds the readings of one text:
+
+```
+{"rule-digest": "<16 hex digits>",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "<test id>", "test-digest": "<16 hex digits>", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+```
+
+- **The rule digest** is of the catalog's text, normalised, with the row's kind. Markup, Markdown escapes, the box the 1985 text draws
+  beside an element of a higher level, quotation marks, dashes and line breaks are typography; words, letters' case, signs and
+  punctuation are the rule. A general format keeps its markup and its lines, which are its notation. Rows of several editions printed
+  in the same words share one file; a changed word is another digest and another reading.
+- **The test digest** is of the program, every expected output and every file the header declares. `rules`, `accept`, `portable` and the
+  editions of `flag` are left out: they say where the test is judged, not what it does, so clearing a test, naming another rule in it or
+  placing it at another edition leaves its readings standing. A control is a test of its own, judged at each run.
+- **A part** is what a reader finds the rule to say: a rule nobody divided has the one part `rule`. `observable` is `yes`, `implementor` or
+  `no`; the last two carry the `clause` that leaves the part open and its `quote`, held by the PAIRS arm of
+  `scripts/spec/audit_doc_citations.py`. `restricts` is `yes` when the part forbids or requires a form of the source text. A test that
+  shows some of an undivided rule does not show its one part: divide the rule, or record `shows: []`.
+- **A pair** says which parts the test shows (`[]`: read, and it shows nothing), how (`read`, `mutation`, or `screen:<name>@<version>`, a
+  script's verdict, which may only say that nothing is shown) and who read it. One test can claim several rows of one text at an edition
+  (two functions whose argument rules are printed alike); `places` is then the number of them read, and the pair counts only where the
+  test claims no more.
+- **Nothing derived is stored**: no row id, edition or date. An edited test, expected output or declared file makes its pair stale, an edited
+  rule text leaves its file without a row, and nobody touches the file. `readings.py prune` deletes both kinds.
+
+**A row is strong** at an edition when a current pair of a test in that edition's suite shows each observable part. What can show a
+part depends on it: a part that restricts needs a test the edition refuses, any other part of an SR or FMT row a test it accepts,
+and a part of another kind either. Otherwise the row is `not-shown` (`no-refusal`, `all-read` or `no-observable-part`, which takes a ruling
+as in §6.1) or `unread` (`no-reading`, `stale`).
+
+**A restriction owes a refused program** at every edition. §2002:3.1.1, §2014:3.2.1 and §2023:4.2.2 require a warning mechanism "to indicate
+violations of the general formats and the explicit syntax rules of standard COBOL", and at 85 a violation is flagged as an extension (§3.2), so
+the test of a violation is portable. A violation that §3.2 leaves outside the 1985 duty owes no refusal there: its part says
+`distinguishable: no`, with the `clause` and `quote` that show it, and at 85 alone the accepted test of the legal form shows it, as far as a
+program can. A rule restricts when it is of the kind SR, stands under a Syntax rules heading and carries restricting words: the
+decided fields of a 2023 row say so, and they decide the same text of an older edition; the words of `row_fields.py` decide the
+rest. A reader who finds that such a rule only permits or defines records its parts with `restricts: no`, and the row owes no refusal.
+
+`strength.py` prints strong, not-shown and unread per edition and kind, and `--list <state>` the rows as JSON lines, the work list of a
+reader. It counts the rows `obligations.py` calls `suite` and changes none of its counts: an obligation of strength is not an open row,
+`suite_status.py` prints the strength beside its terms and not among them, and no gate reads it.
+
+**`generate.py --check` refuses** a malformed file; a name that is not the file's digest; a part defined twice; a part no program shows
+or a violation the source text does not show without its clause and quote; a pair whose test does not exist, or the second pair of a test; a shown part that the file does not define or
+that is not observable; a screen that says a part is shown; and a restricting part shown by a test that no edition refuses, unless
+the part is `distinguishable: no` and the test is accepted at 85. A stale pair is counted and never refused, so an edit never waits for a reader.
+
+**Recording.** `readings.py record FILE...` takes JSON lines, one reading of one row at one edition (`edition`, `row`, `test`, `shows` as part
+ids or `"all"`, `how`, `reader`, and `parts` where the reader divides the rule), and writes all of them or none. It refuses a test that is not
+cleared for the row at the edition and, where the line states the `test-digest` the reader saw, a test changed since. Readings of one text and
+test at several rows make one pair, which shows what all of them say.
 
 ### 6.2 Supplementary programs: fuzz, vetting and report repros
 
@@ -2258,7 +2368,7 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
    another description wrote, §3.3) cannot become portable through an edited item and stays `portable: unverified`; each
    such test keeps its reason in its note.
 3. **Write what is missing**, only for a measured obligation. At 85 the method is the pilot's (kb/Work PB7023): a 1985 row owes
-   its accepted test alone and runs at 85 alone, so its test is written from the rule's text with the expected result derived
+   its accepted test and runs at 85 alone (the refused program of a restriction is §6.1.1's count), so its test is written from the rule's text with the expected result derived
    before anything runs, checked by a refuter, and run on both compilers; §6.1's authoring lane (S18), whose dossier is built
    from the cross-edition slices, is the later editions' and no prerequisite of the 85 content. Deriving the expected result
    is part of WRITING a test and is never batched; everything after it is. A slice writes about ten tests, validates them as one
@@ -2296,10 +2406,9 @@ wait on. No slice blocks another: the records every slice writes (the baselines,
 points) are one file per test (§4), so two slices that record different tests merge with plain git, and two that record one
 test differently conflict on that test's file alone, a real conflict, resolved by recording that test again on the merged tree.
 
-**At 85 the portable suite flags only obsolete elements and nonstandard extensions.** 1985 requires those two warning
-mechanisms (§1985:I.1.5.2.3, §1985:I.1.5.2.5.2) and no diagnosis of a syntax-rule violation, so a test of a violation at
-85 is judged at its site (§3.2) in a diagnosis layer reported apart and never a FAIL. Stage 0's tooling may change no
-test's expected behaviour. The 2002, 2014 and 2023 suites, and the slices only they need (S10-S13, S20; S5 is built), are
+**The 85 suite is portable as the others are**: it flags obsolete elements, nonstandard extensions and the violations a compiler could
+only accept as an extension (§3.2), each judged at its site. The refused program a 1985 restriction owes is counted by `strength.py`
+(§6.1.1) and is no term of the 85 status line. Stage 0's tooling may change no test's expected behaviour. The 2002, 2014 and 2023 suites, and the slices only they need (S10-S13, S20; S5 is built), are
 planned after the 85 suite, each from its own edition's catalog.
 
 ## 9. The catalog's completeness

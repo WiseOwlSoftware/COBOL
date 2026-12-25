@@ -1,0 +1,7 @@
+{"rule-digest": "6ed4c1eae1c800fa",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb8026-pop-in-library-text-exhausts-the-stack", "test-digest": "a0a535c180cb9edf", "shows": [], "how": "read", "reader": "reread-A-verdicts"},
+  {"test": "pb8340-pop-of-source-in-a-false-path-exhausts-the-stack", "test-digest": "c95752e3ad6a2056", "shows": [], "how": "read", "reader": "reread-A-verdicts"},
+  {"test": "pb941_push_pop_directive_state", "test-digest": "c8d427e33c54a94c", "shows": [], "how": "read", "reader": "refute-tests-a1-c4-7"}]}

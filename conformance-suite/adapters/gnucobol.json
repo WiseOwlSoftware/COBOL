@@ -75,5 +75,5 @@
   "run": ["{work}/{program}"],
   "flag": ["{cobc}", "-std={std}", "-fformat={source-format}", "{edition-options}", "-Wall", "-Wno-archaic", "-Wno-obsolete", "-fsyntax-only", "-I", ".", "{source}"],
   "termination": {"normal": [0], "error": [1]},
-  "diagnostic": "^(?P<file>[^:\\s][^:]*):(?P<line>[0-9]+): (?:error|warning):"
+  "diagnostic": "^(?P<file>[^:\\s][^:]*):(?P<line>[0-9]+): (?P<severity>error|warning):"
 }

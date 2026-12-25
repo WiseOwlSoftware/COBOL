@@ -1,0 +1,5 @@
+{"rule-digest": "4db6ff023271bd7f",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "locale_categories_at_run_time", "test-digest": "210e26263ecb0a4b", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8a"}]}

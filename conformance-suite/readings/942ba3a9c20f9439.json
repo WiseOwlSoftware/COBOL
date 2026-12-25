@@ -1,0 +1,5 @@
+{"rule-digest": "942ba3a9c20f9439",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "permissible_statements_by_access_and_open_mode", "test-digest": "aaadae633f454b72", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}

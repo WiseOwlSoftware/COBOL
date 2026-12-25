@@ -1,0 +1,5 @@
+{"rule-digest": "0f0bbedca042953b",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "gl2m2_copy_resultant_spacing", "test-digest": "227a352c777aa791", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}

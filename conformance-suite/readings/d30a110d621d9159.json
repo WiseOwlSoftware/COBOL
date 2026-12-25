@@ -1,0 +1,5 @@
+{"rule-digest": "d30a110d621d9159",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "group_starts_with_its_first_bit_item", "test-digest": "7ae8852903ceb8ae", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8b"}]}

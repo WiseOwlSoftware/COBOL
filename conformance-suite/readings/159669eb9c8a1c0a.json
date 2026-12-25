@@ -1,0 +1,5 @@
+{"rule-digest": "159669eb9c8a1c0a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite23_sequential_rewrite_in_place", "test-digest": "4ce7a1f072b0d50c", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}

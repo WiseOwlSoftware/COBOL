@@ -1,9 +1,10 @@
 *>--- conformance-case
 *> id: pb183-usage-pointer-in-group
 *> rules: [SR-13.18.60.3-14, 2014-SR-13.18.60.2-14,
-*>    2014-GR-8.5.1.5.1-p2]
+*>    2002-SR-13.16.58.2-13]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: usage_pointer_level_01
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 13.18.60.3 SR14 (kb/Work PB183) - THE HEADLINE CASE. "A USAGE clause with the MESSAGE-TAG,
 *> OBJECT REFERENCE, POINTER, FUNCTION-POINTER, or PROGRAM-POINTER phrase may be specified only for
@@ -15,7 +16,7 @@ PROGRAM-ID. NEGPB183A.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 G.
-   05 P USAGE POINTER.
+   05 P USAGE POINTER. *> <<
    05 F PIC X(4).
 PROCEDURE DIVISION.
 MAIN.

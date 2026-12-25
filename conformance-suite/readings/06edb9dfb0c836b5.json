@@ -1,0 +1,5 @@
+{"rule-digest": "06edb9dfb0c836b5",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb505-table-value-dynamic-span-levels", "test-digest": "9447919324fdfac7", "shows": ["rule"], "how": "read", "reader": "opus"}]}
