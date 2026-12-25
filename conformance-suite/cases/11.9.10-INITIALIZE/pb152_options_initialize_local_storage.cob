@@ -18,7 +18,7 @@
       *> being named. (pb152_options_initialize_sections carries the other direction: a clause naming ONE
       *> section leaves the other at its baseline.)
       *>
-      *> EXPECTED: both activations report ZZZZ (0x5A = 'Z', 11.9.10.4 GR5 c), and the mutation the first
+      *> EXPECTED: both activations find four X"5A" (11.9.10.4 GR5 c), and the mutation the first
       *> activation makes is invisible to the second.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB152LSMAIN.
@@ -38,7 +38,8 @@
        01 L PIC X(4).
        PROCEDURE DIVISION.
        SUB-MAIN.
-           DISPLAY "L=[" L "]".
+           IF L = ALL X"5A" DISPLAY "L FILLED"
+           ELSE DISPLAY "L NOT FILLED" END-IF.
            MOVE "muta" TO L.
            DISPLAY "AFTER=[" L "]".
        END PROGRAM PB152LSSUB.

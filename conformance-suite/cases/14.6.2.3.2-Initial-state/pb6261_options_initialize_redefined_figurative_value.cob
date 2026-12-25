@@ -10,11 +10,11 @@
 *> storage "to the specified-fill-character", then action 2 "The internal data described in the working-storage section
 *> and local-storage section is initialized as described in 13.18.63, VALUE clause" - so the VALUE overwrites the fill
 *> of every item that has one, and only an item with NO VALUE keeps the fill.
-*> OPTIONS INITIALIZE WORKING-STORAGE SECTION TO X"5A" - the fill byte 0x5A is the character 'Z'.
+*> OPTIONS INITIALIZE WORKING-STORAGE SECTION TO X"5A".
 *>   N1  PIC 9(4) VALUE ZERO -> [0000]   (zero, never the fill)
 *>   N2  PIC 9(4) PACKED-DECIMAL VALUE ZERO -> [0000]  (zero)
 *>   X1  PIC X(3) VALUE ZERO -> [000]
-*>   N4  PIC X(2), no VALUE  -> [ZZ]     (keeps the fill; the control that always conformed)
+*>   N4  PIC X(2), no VALUE  -> X"5A5A"  (keeps the fill; the control that always conformed)
 *>   R   PIC X(12) is the group's 4 + 3 + 3 + 2 storage bytes; it makes G a REDEFINES class (the character-image lane).
 *> BEFORE: the aliased group's numeric member VALUE ZERO read the fill ("ZZZZ" / the fill bytes) where the unaliased one read zero.
 IDENTIFICATION DIVISION.
@@ -37,5 +37,6 @@ MAIN-PARA.
     MOVE N2 TO X4
     DISPLAY "N2=[" X4 "]"
     DISPLAY "X1=[" X1 "]"
-    DISPLAY "N4=[" N4 "]"
+    IF N4 = ALL X"5A" DISPLAY "N4 FILLED"
+    ELSE DISPLAY "N4 NOT FILLED" END-IF
     STOP RUN.

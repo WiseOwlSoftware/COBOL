@@ -18,7 +18,7 @@
       *> "L is filled" half. W is the half that fails it.
       *>
       *> EXPECTED (11.9.10.4 GR2, and GR4 NOT applying):
-      *>   L PIC X(4) in LOCAL-STORAGE  -> ZZZZ   (0x5A = 'Z', GR5 c)
+      *>   L PIC X(4) in LOCAL-STORAGE  -> four X"5A" (GR5 c)
       *>   W PIC X(4) in WORKING-STORAGE -> four SPACES, the no-clause baseline this compiler documents for a
       *>     VALUE-less alphanumeric item under 11.9.10.4 GR6 ("the content ... is undefined or specified by
       *>     the implementor")
@@ -33,5 +33,6 @@
        01 L PIC X(4).
        PROCEDURE DIVISION.
        MAIN.
-           DISPLAY "L=[" L "]".
+           IF L = ALL X"5A" DISPLAY "L FILLED"
+           ELSE DISPLAY "L NOT FILLED" END-IF.
            STOP RUN.
