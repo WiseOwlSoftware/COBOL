@@ -166,7 +166,6 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                 st.Group = new ReportGroupModel { Name = entryName, Entry = ge };
                 model.Groups.Add(st.Group);
                 st.Line = null;
-                st.VerticalCursor = 0;   // the §2023:13.18.35.4 GR4c trial sum is measured per report group
             }
             var group = st.Group;
             if (group is null)
@@ -1011,27 +1010,15 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
         if (!relative)
             return new ReportLineModel(ReportLineKindModel.Absolute, value + shift) { NextPage = nextPage, Repetitions = st.RepetitionsHere() };
         if (!anchored)
-        {
-            st.VerticalCursor += value;      // GR4c: "incremented by integer-2 for each subsequent LINE clause"
             return new ReportLineModel(ReportLineKindModel.Relative, value) { NextPage = nextPage, Repetitions = st.RepetitionsHere() };
-        }
         var key = (anchorKey, operand, st.Undisplaced(ReportRepetitionAxis.Vertical));
         if (!st.LineAnchors.TryGetValue(key, out int anchor)) st.LineAnchors[key] = anchor = st.LineAnchors.Count + 1;
         if (shift == 0)
-        {
-            st.AnchorOffset[anchor] = st.VerticalCursor += value;
             return new ReportLineModel(ReportLineKindModel.Relative, value) { Anchor = anchor, NextPage = nextPage, Repetitions = st.RepetitionsHere() };
-        }
-        // The GR4c contribution is this line's expected offset minus the cursor, so Σ over the group is exactly
-        // "the expected position of the last line of the report group" however the repetitions interleave.
-        int expected = st.AnchorOffset.GetValueOrDefault(anchor) + shift;
-        int interval = Math.Max(0, expected - st.VerticalCursor);
-        st.VerticalCursor = Math.Max(st.VerticalCursor, expected);
         return new ReportLineModel(ReportLineKindModel.Step, shift)
         {
             Anchor = anchor,
             RelativeBase = value,
-            TrialInterval = interval,
             Repetitions = st.RepetitionsHere(),
         };
     }

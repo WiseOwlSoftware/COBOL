@@ -848,7 +848,7 @@ public sealed class ExternalRepositoryClassImportTests
 
     [Theory]   // §2014:9.3.6, §2023:9.3.6: "It is the class of the actual object referenced at runtime that is used in resolving a method invocation". TYPED, compiled in the
                // library, invokes M through a P7812G reference: by content a PIC X(4) item (an exact match of P7812E's M), a group (of P7812G's), a JUSTIFIED item (a match of
-               // both, exact of neither: the first class in the INHERITS order) and a literal (an item with no PICTURE clause: P7812G's), then a group by reference.
+               // both, exact of neither: the first class in the INHERITS order) and a literal (an item of the implied PICTURE X(4), §2023:13.16.3 SR9: an exact match of P7812E's), then a group by reference.
     [InlineData(2014)]
     [InlineData(2023)]
     public void ASubclassOfTwoImportedClasses_ResolvesWhatALibraryInvokes(int edition)
@@ -899,7 +899,7 @@ public sealed class ExternalRepositoryClassImportTests
             Assert.True(r.Success, Codes(r));
             var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "P7812MN.dll"), dir);
             Assert.True(exit == 0, stderr);
-            Assert.Equal("E-M G-M E-M G-M G-M E-M G-M G-M G-M G-M", string.Join(' ', stdout.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)));
+            Assert.Equal("E-M G-M E-M E-M G-M E-M G-M G-M E-M G-M", string.Join(' ', stdout.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)));
         });
     }
 

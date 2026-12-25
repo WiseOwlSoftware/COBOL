@@ -33,9 +33,11 @@ ROW_NUMBER = re.compile(r"^\|\s*([0-9]+(?:\.[0-9]+)?[a-z]?)\s*\|")
 
 @dataclass(frozen=True)
 class Check:
-    """One documentation check: `run(root)` returns its findings, an empty list when the documents agree."""
+    """One documentation check: `run(root)` returns its findings, an empty list when the documents agree. A check that only waits
+    for a process of its own is `apart`: `doc_audits.py` runs those beside the others."""
     name: str
     run: Callable[[Path], list[str]]
+    apart: bool = False
 
 
 def text(root: Path, rel: str) -> str:
