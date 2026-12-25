@@ -5,8 +5,8 @@
 *> source-format: free
 *> portable: unverified
 *>---
-*> §2023:7.3.11.2 writes boolean-expression-1 as an operand of DEFINE, "a boolean expression enclosed in parentheses"
-*> is one (§2023:8.8.2), and BV stands for its literal (§2023:7.3.11.4 GR1), so B2 is B"1". The format of 2002 and
+*> §2023:7.3.11.2 writes boolean-expression-1 as an operand of DEFINE, and by
+*> §2023:8.8.2 p1 "a boolean expression enclosed in parentheses" is one, and BV stands for its literal (§2023:7.3.11.4 GR1), so B2 is B"1". The format of 2002 and
 *> 2014 has no boolean expression: pb8018-define-boolean-name-in-parentheses-before-2023.
 identification division.
 program-id. PB8018B.

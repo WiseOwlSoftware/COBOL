@@ -4,8 +4,8 @@
 *> source-format: free
 *> portable: unverified
 *>---
-      *> PB7331 - ISO §2023:15.37.3 AR3: "argument-3 shall be an integer data item or integer literal." §2023:8.3.3.3.2: "An
-      *> integer literal is a fixed-point numeric literal that contains no decimal point", so 1.0 is not one although its value
+      *> PB7331 - ISO §2023:15.37.3 AR3: "argument-3 shall be an integer data item or integer literal."
+      *> §2023:8.3.3.3.2: "An integer literal is a fixed-point numeric literal that contains no decimal point", so 1.0 is not one although its value
       *> is integral. A compiler that tests only the value (§2023:15.3's integer argument type) accepts it and fails. Refused
       *> with COBOL1627.
        IDENTIFICATION DIVISION.

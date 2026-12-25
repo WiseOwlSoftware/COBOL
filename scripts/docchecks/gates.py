@@ -18,6 +18,8 @@ from .common import Check
 
 #: Each audit's name and command, the longest first: they share the processes `doc_audits.py` gives them.
 AUDITS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("DOC CITATIONS: every quotation stands in the clause it is cited from", ("scripts/spec/audit_doc_citations.py", "--check")),
+    ("LINEAGE READS: every kept row's own test runs at its edition", ("scripts/spec/lineage_reads.py", "--check")),
     ("VARIANTS of every edition edge: cited, judged once, refuted once", ("scripts/spec/audit_variants.py", "--check")),
     ("RETIRED NAMES are gone", ("scripts/rename_retired_names.py", "--check")),
     ("DIAGNOSTIC PREFIX: no code with the former one", ("scripts/rename_diagnostic_prefix.py", "--check")),
@@ -36,6 +38,8 @@ AUDITS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("POINT CATALOG 85", ("conformance-suite/harness/points.py", "--edition", "85", "--check")),
     ("POINT CATALOG 2002", ("conformance-suite/harness/points.py", "--edition", "2002", "--check")),
     ("SCHEMA READERS: one reader of the inventory schema", ("scripts/spec/schema_readers.py", "--check")),
+    ("ANNEX A.1 determinations: their items, their tests and their places", ("scripts/spec/audit_annex_a1.py", "--check")),
+    ("LINEAGE SCREEN 2002 is current", ("scripts/spec/lineage_screen.py", "--check")),
     ("LINEAGE CANDIDATES are current", ("scripts/spec/lineage.py", "--candidates", "--check")),
     ("ROW FIELDS are the seed with the decisions over it", ("scripts/spec/row_fields.py", "--check")),
     ("FIGURES 1985: every verdict names its block", ("scripts/spec/sweep_figures.py", "--edition", "1985", "--identity")),
@@ -45,6 +49,7 @@ AUDITS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("RECONCILIATION LEDGER 2002 is the merge", ("scripts/spec/merge_reconciliation.py", "--edition", "2002", "--check")),
     ("RECONCILIATION LEDGER 2014 is the merge", ("scripts/spec/merge_reconciliation.py", "--edition", "2014", "--check")),
     ("FACILITIES resolve", ("scripts/spec/facility.py", "--check")),
+    ("ANNEX A.2 of 2023: the undefined items are current", ("scripts/spec/extract_annex_a2.py", "--check")),
     ("ANNEX B AND C DATA are current", ("scripts/spec/gen_annex_bc.py", "--check")),
     ("INTRINSIC CITATIONS are current", ("scripts/spec/gen_intrinsic_citation_concordance.py", "--check")),
     ("PUBLIC API BASELINES list no symbol twice", ("scripts/public_api_baselines.py", "--check")),
