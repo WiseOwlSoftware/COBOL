@@ -29,11 +29,11 @@
        DECLARATIVES.
        D1 SECTION. USE BEFORE REPORTING D-A.
        DP1.
-           PERFORM DP2.
+<<         PERFORM DP2.
        D2 SECTION.
-           USE BEFORE REPORTING D-B.
+           USE AFTER STANDARD ERROR PROCEDURE ON F1.
        DP2.
-           CONTINUE.
+<<         CONTINUE.
        END DECLARATIVES.
        MAIN SECTION.
        M1.

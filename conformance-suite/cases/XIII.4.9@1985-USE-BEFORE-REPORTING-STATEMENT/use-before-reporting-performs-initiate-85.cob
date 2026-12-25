@@ -1,15 +1,19 @@
       *>--- conformance-case
       *> id: use-before-reporting-performs-initiate-85
       *> rules: [1985-SR-XIII.4.9.3-3]
-      *> flag: {kind: syntax, at: [85]}
+      *> flag: {kind: syntax, at: [85],
+      *>    conflict: "the PERFORM and the report statement in its
+      *>    range"}
       *> control: use-before-reporting-perform-range-refusal-control-85
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.4.9.3 SR3: "A PERFORM statement in a USE BEFORE
       *> REPORTING procedure must not have GENERATE, INITIATE, or
-      *> TERMINATE statements in its range." The marked statement is in
-      *> the range of the PERFORM DP2 of D1.
+      *> TERMINATE statements in its range." The second marked
+      *> statement is in the range of the PERFORM of D1. DP2 stands in
+      *> a USE AFTER section, so no other sentence of the rule is
+      *> broken.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C5PR1.
        ENVIRONMENT DIVISION.
@@ -31,9 +35,9 @@
        DECLARATIVES.
        D1 SECTION. USE BEFORE REPORTING D-A.
        DP1.
-           PERFORM DP2.
+<<         PERFORM DP2.
        D2 SECTION.
-           USE BEFORE REPORTING D-B.
+           USE AFTER STANDARD ERROR PROCEDURE ON F1.
        DP2.
 <<         INITIATE R1.
        END DECLARATIVES.

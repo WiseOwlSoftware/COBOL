@@ -35,8 +35,6 @@
            CONTINUE.
        D2 SECTION.
            USE BEFORE REPORTING D-B.
-       DP2.
-           CONTINUE.
        END DECLARATIVES.
        MAIN SECTION.
        M1.
