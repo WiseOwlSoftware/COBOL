@@ -70,6 +70,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static CobolDec ModDec(DecArithmetic ar, CobolDec a, CobolDec b)
     {
+        if (a.IsNonFinite || b.IsNonFinite) return CobolDec.From(0, 0);   // no integer: the intake refused it, and the value is 0 (DOC-A.1-90)
         if (b.IsZero) return CobolDec.From(ModZeroDivisor(), 0);
         // ⛔ THE EXPRESSION'S OWN QUOTIENT AND PRODUCT, NEVER THE EXACT REMAINDER: "the returned value shall equal the value of the
         // equivalent arithmetic expression" (§2023:15.4.1 RV1). For a dividend of 31 digits the two agree; the integer expression
@@ -87,8 +88,8 @@ public static partial class CobolIntrinsics
     public static CobolDec RemDec(DecArithmetic ar, CobolDec a, CobolDec b)
     {
         if (b.IsZero) return CobolDec.From(RemZeroDivisor(), 0);
-        if (b.IsInfinite && !a.IsNonFinite) return a;   // nothing of the divisor goes into it, as in binary64 (0 times an infinity is no 0)
-        return ar.Sub(a, ar.Mul(b, TruncDec(ar, ar.Div(a, b))));   // the expression's own steps, as MOD's
+        // The expression's own steps, as MOD's: an infinite divisor is multiplied by the zero its quotient is, the invalid operation.
+        return ar.Sub(a, ar.Mul(b, TruncDec(ar, ar.Div(a, b))));
     }
 
     /// <summary>§2023:15.59 MAX — the leftmost argument with the greatest value (§2023:15.59.4 RV1/r2).</summary>
