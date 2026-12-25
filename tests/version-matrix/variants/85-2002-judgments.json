@@ -8037,6 +8037,12 @@
     "why": "R-FILE and X-FILE assign to different files (L1C25E1/E2.DAT); no second file-name for one file."
    }
   },
+  "l1c25_rewrite_position_unaffected": {
+   "F.1-2": {
+    "reached": false,
+    "why": "The statuses shown are the 00 of three successful REWRITE statements; no 23, 42, 48, 5x or 6x."
+   }
+  },
   "l1c26_rewrite_indexed_prime_key": {
    "F.1-2": {
     "reached": false,
