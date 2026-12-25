@@ -3,7 +3,7 @@
  "rule-digest": "5062af1ae29e",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ScreenSectionEmitter.cs#Consistent; src/WiseOwl.Cobol.Runtime/Screens/FieldEditor.cs#Leave; src/WiseOwl.Cobol.Runtime/Screens/FieldEditor.cs#Terminate",
- "test-ref": "conformance:cases/14.8.1@2002-ACCEPT-STATEMENT/2002-GR-14_8_1_3-20; conformance:cases/14.8.1@2002-ACCEPT-STATEMENT/scr-show-accept-keyed-numeric-data; conformance:wiseowl/cases/14.9.1-ACCEPT/scr-dump-decimal-point-is-comma; conformance:wiseowl/cases/9.2.3-CRT-status/scr-dump-inconsistent-data-8001",
+ "test-ref": "conformance:cases/14.9.1-ACCEPT/GR-14_9_1_4-20; conformance:cases/14.8.1@2002-ACCEPT-STATEMENT/scr-show-accept-keyed-numeric-data; conformance:wiseowl/cases/14.9.1-ACCEPT/scr-dump-decimal-point-is-comma; conformance:wiseowl/cases/9.2.3-CRT-status/scr-dump-inconsistent-data-8001",
  "editions": "2002,2014,2023",
  "notes": "The data of a changed field is checked against its category before the cursor leaves the field and at the terminator: NUMVAL for a numeric item and NUMVAL-C for a numeric-edited one. The programs 2002-GR-14_8_1_3-20 and scr-show-accept-keyed-numeric-data show it through what they print. The cases scr-dump-decimal-point-is-comma and scr-dump-inconsistent-data-8001 show it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-positioned (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }
