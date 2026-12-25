@@ -1,37 +1,36 @@
       *>--- conformance-case
       *> id: 1985-SR-XIII_3_17_3-3
       *> rules: [1985-SR-XIII.3.17.3-3]
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-XIII_3_17_3-3-control
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §1985:XIII.3.17.3 SR3 (THE SIGN CLAUSE). A refusal: the rule
-      *> forbids line 17 of the program below, and WiseOwl refuses it at
-      *> 85 with COBOL0900 there; a compiler that accepts it fails.
-      *> Placed from written and run by the triage of the drafts that
-      *> did not match (a suspect draft corrected) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §1985:XIII.3.17.3 SR3: "When the SIGN clause is included in a
+      *> report group description entry, the SEPARATE CHARACTER phrase
+      *> must be specified." The SIGN clause has no SEPARATE phrase.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. SGNTST.
+       PROGRAM-ID. R85RVF.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT RPT-FILE ASSIGN TO PRINTER.
+           SELECT PRT ASSIGN TO "R85RVF.RPT".
        DATA DIVISION.
        FILE SECTION.
-       FD  RPT-FILE
-           REPORT IS RPT.
+       FD  PRT REPORT IS RPT.
        WORKING-STORAGE SECTION.
-       01  WS-NUM PIC S9(3) VALUE -5.
+       01  W-N PIC S9(3) VALUE 5.
+       01  W-K PIC X VALUE "K".
        REPORT SECTION.
-       RD  RPT
-           PAGE LIMIT IS 60 LINES.
-       01  DTL TYPE IS DETAIL LINE NUMBER IS 1.
-           05  COLUMN 1 PIC S9(3) SOURCE WS-NUM SIGN LEADING.
+       RD  RPT.
+       01  DET TYPE DETAIL LINE PLUS 1.
+<<         05  COLUMN 1 PIC S9(3) SIGN LEADING SOURCE W-N.
        PROCEDURE DIVISION.
-       MAIN-PARA.
-           OPEN OUTPUT RPT-FILE.
+       MAIN-P.
+           OPEN OUTPUT PRT.
            INITIATE RPT.
-           GENERATE DTL.
+           GENERATE DET.
            TERMINATE RPT.
-           CLOSE RPT-FILE.
+           CLOSE PRT.
+           DISPLAY "DONE".
            STOP RUN.

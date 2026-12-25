@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite14_copy_replacing_words
-      *> rules: [2014-SR-7.2.2.2-10, 2002-SR-7.1.2.2-10]
-      *> accept: [2002, 2014]
+      *> rules: [2014-SR-7.2.2.2-10, 2002-SR-7.1.2.2-10,
+      *>    1985-SR-XII.2.3-6]
+      *> accept: [85, 2002, 2014]
       *> files: [W14WRD.cpy]
       *> source-format: fixed
       *>---

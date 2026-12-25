@@ -1,0 +1,13 @@
+           DISPLAY X.
+           DISPLAY """""""""""""""""""""""""""""""""""""""""""""""""""""
+      -    """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+      -    """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+      -    """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+      -    """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+      -    """""""""""""""""""""""""""""".
+           DISPLAY ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCDEFGHIJKLMNOPQ
+      -    RSTUVWXYZ0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCDEF
+      -    GHIJKLMNOPQRSTUVWXYZ0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ01234
+      -    56789ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCDEFGHIJKLMNOPQRST
+      -    UVWXYZ0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCDEFGHI
+      -    JKLMNOPQRSTUVWXYZ01234567.

@@ -1,0 +1,5 @@
+{"rule-digest": "691a7b224bec630c",
+ "parts": [
+  {"id": "word-1", "text": "word-1 is not COPY", "observable": "yes", "restricts": "yes"},
+  {"id": "word-2", "text": "word-2 is not COPY", "observable": "yes", "restricts": "yes"}],
+ "pairs": []}

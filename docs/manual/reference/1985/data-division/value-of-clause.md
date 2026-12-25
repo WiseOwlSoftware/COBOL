@@ -141,7 +141,7 @@ NO LABEL
 ## Proven by
 
 <!-- generated:proven-by -->
-17 conformance-suite test(s) name a rule of this entry in their header:
+23 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/VII.2@1985-ENVIRONMENT-DIVISION-IN-THE-SEQUENTIAL-I/1985-GR-VII_2_12-p1`
 - `conformance-suite/cases/VII.2@1985-ENVIRONMENT-DIVISION-IN-THE-SEQUENTIAL-I/1985-GR-VII_2_12-p1-use-85`
@@ -149,7 +149,9 @@ NO LABEL
 - `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/1985-GR-VII_3_9_4-1`
 - `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/1985-GR-VII_3_9_4-2`
 - `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/1985-SR-VII_3_9_3-1`
+- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/1985-SR-VII_3_9_3-1-control`
 - `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/1985-SR-VII_3_9_3-2`
+- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/1985-SR-VII_3_9_3-2-control`
 - `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/e85-value-of-two-items`
 - `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/pb5299-value-of-table-element-sequential`
 - `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/pb5300-external-value-of-differs`
@@ -159,5 +161,9 @@ NO LABEL
 - `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/pb5417-value-of-index-group`
 - `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/pb5529-value-of-19-digit-literal`
 - `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/pb7031_value_of_literal_and_data_name_85`
+- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/r85-value-of-not-qualified`
+- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/r85-value-of-not-qualified-control`
+- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/r85-value-of-subscripted`
+- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/r85-value-of-subscripted-control`
 - `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/suite02-value-of-flagged`
 <!-- /generated:proven-by -->

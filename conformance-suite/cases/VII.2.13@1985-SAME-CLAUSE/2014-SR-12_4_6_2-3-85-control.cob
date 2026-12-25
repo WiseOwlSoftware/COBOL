@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 2014-SR-12_4_6_2-3-85-control
-      *> rules: [1985-SR-VII.2.13.3-2]
+      *> rules: [1985-SR-VII.2.13.3-2, 1985-SR-XI.2.5.3-2]
       *> accept: [85]
       *> source-format: fixed
       *>---

@@ -1,0 +1,6 @@
+{"rule-digest": "a056b328f5a91907",
+ "parts": [
+  {"id": "optional", "text": "the data-name of a format 2 entry may be omitted", "observable": "yes", "restricts": "no"},
+  {"id": "qualifier", "text": "it may qualify a sum counter", "observable": "yes", "restricts": "no"},
+  {"id": "only", "text": "it is used for nothing else", "observable": "yes", "restricts": "yes"}],
+ "pairs": []}

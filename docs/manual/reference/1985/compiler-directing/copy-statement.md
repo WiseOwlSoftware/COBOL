@@ -239,9 +239,11 @@ receiving item is aligned by its decimal point and truncated on the left
 ## Proven by
 
 <!-- generated:proven-by -->
-50 conformance-suite test(s) name a rule of this entry in their header:
+65 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/7.2.2.5-Text-words/pb1350_text_words_85`
+- `conformance-suite/cases/7.2.2@2014-COPY-statement/suite14-copy-replacing-copy-by-word`
+- `conformance-suite/cases/7.2.2@2014-COPY-statement/suite14_copy_replacing_words`
 - `conformance-suite/cases/7.2.3-COPY/pb1353_replacing_operands_legal`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5214-debugging-line-copy-mode`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5214-debugging-line-copy-no-mode`
@@ -261,9 +263,13 @@ receiving item is aligned by its decimal point and truncated on the left
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-SR-XII_2_3-1`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-SR-XII_2_3-10`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-SR-XII_2_3-2`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-SR-XII_2_3-2-control`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-SR-XII_2_3-3`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-SR-XII_2_3-3-control`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-SR-XII_2_3-6`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-SR-XII_2_3-6-control`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-SR-XII_2_3-7`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-SR-XII_2_3-7-control`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-SR-XII_2_3-8`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-SR-XII_2_3-9`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-replacing-areas-of-the-words-placed-85`
@@ -288,6 +294,15 @@ receiving item is aligned by its decimal point and truncated on the left
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5803-copy-pseudo-text-1-line-initial-gt-at-85`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb6963-pseudo-text-2-separator-space`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb7033_copy_position_85`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-pseudo-text-1-comma`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-pseudo-text-1-comma-control`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-pseudo-text-1-semicolon`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-pseudo-text-1-semicolon-control`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-text-words-of-322-characters`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-without-space-before`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-without-space-before-control`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-library-text-not-in-reference-format`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-library-text-not-in-reference-format-control`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/g85_f28_02`
 - `conformance-suite/wiseowl/cases/XII.2@1985-COPY-STATEMENT/pb5473-copy-every-text-qualified`
 - `conformance-suite/wiseowl/cases/XII.2@1985-COPY-STATEMENT/pb5473-copy-unqualified-text-name`

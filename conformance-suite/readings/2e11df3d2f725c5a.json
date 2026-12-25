@@ -1,0 +1,5 @@
+{"rule-digest": "2e11df3d2f725c5a",
+ "parts": [
+  {"id": "literal", "text": "literal-1 is alphanumeric", "observable": "yes", "restricts": "yes"},
+  {"id": "item", "text": "the item is alphanumeric", "observable": "yes", "restricts": "yes"}],
+ "pairs": []}

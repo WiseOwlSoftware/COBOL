@@ -1,41 +1,39 @@
       *>--- conformance-case
       *> id: 1985-SR-IX_4_3_3-2
       *> rules: [1985-SR-IX.4.3.3-2]
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-IX_4_3_3-2-control
+      *> requires: [A.3-31, A.3-32]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §1985:IX.4.3.3 SR2 (THE DELETE STATEMENT). A refusal: the rule
-      *> forbids line 26 of the program below, and WiseOwl refuses it at
-      *> 85 with COBOL6826 there; a compiler that accepts it fails.
-      *> Placed from written and run by the 1985 audit's drafts pass (a
-      *> draft that mismatched on an older build, re-run to MATCH with
-      *> its expectation unchanged, witnesses-85g) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §1985:IX.4.3.3 SR2: "The INVALID KEY phrase must be specified
+      *> for a DELETE statement which references a file which is not in
+      *> sequential access mode and for which an applicable USE AFTER
+      *> STANDARD EXCEPTION procedure is not specified." The file is in
+      *> random access mode, the program has no declaratives, and the
+      *> DELETE statement has no INVALID KEY phrase.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. DELTST.
+       PROGRAM-ID. R85CVF.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT IDX-FILE ASSIGN TO IDXFILE
+           SELECT F1 ASSIGN TO "R85CVF1.DAT"
                ORGANIZATION IS INDEXED
-               ACCESS MODE IS RANDOM
-               RECORD KEY IS IDX-KEY.
+               ACCESS MODE IS RANDOM RECORD KEY IS F1-K.
        DATA DIVISION.
        FILE SECTION.
-       FD  IDX-FILE
-           LABEL RECORDS ARE STANDARD.
-       01  IDX-REC.
-           05 IDX-KEY PIC X(4).
-           05 IDX-DATA PIC X(10).
+       FD  F1.
+       01  F1-REC.
+           05  F1-K PIC X(2).
+           05  F1-V PIC X(3).
        PROCEDURE DIVISION.
-       MAIN-PARA.
-           OPEN OUTPUT IDX-FILE.
-           MOVE "0001" TO IDX-KEY.
-           MOVE "DATA" TO IDX-DATA.
-           WRITE IDX-REC INVALID KEY DISPLAY "WRITE FAILED".
-           CLOSE IDX-FILE.
-           OPEN I-O IDX-FILE.
-           MOVE "0001" TO IDX-KEY.
-           DELETE IDX-FILE RECORD.
-           CLOSE IDX-FILE.
+       MAIN-P.
+           OPEN OUTPUT F1.
+           MOVE "K1ONE" TO F1-REC.
+           WRITE F1-REC INVALID KEY DISPLAY "NOT WRITTEN".
+           CLOSE F1.
+           OPEN I-O F1.
+<<         DELETE F1 RECORD.
+           READ F1 INVALID KEY DISPLAY "GONE".
+           CLOSE F1.
            STOP RUN.

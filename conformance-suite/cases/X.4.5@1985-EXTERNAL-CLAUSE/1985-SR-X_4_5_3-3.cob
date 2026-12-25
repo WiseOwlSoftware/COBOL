@@ -1,23 +1,21 @@
       *>--- conformance-case
       *> id: 1985-SR-X_4_5_3-3
       *> rules: [1985-SR-X.4.5.3-3]
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-X_4_5_3-3-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §1985:X.4.5.3 SR3 (THE EXTERNAL CLAUSE). A refusal: the rule
-      *> forbids line 6 of the program below, and WiseOwl refuses it at
-      *> 85 with COBOL0900 there; a compiler that accepts it fails.
-      *> Placed from written and run by the 1985 audit's drafts pass (a
-      *> draft that mismatched on an older build, re-run to MATCH with
-      *> its expectation unchanged, witnesses-85g) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §1985:X.4.5.3 SR3: "The VALUE clause must not be used in any
+      *> data description entry that includes, or is subordinate to an
+      *> entry that includes, the EXTERNAL clause." The VALUE clause
+      *> stands in an entry subordinate to an external record.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. EXTVAL.
+       PROGRAM-ID. R85XEF.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  EXT-REC EXTERNAL.
-           05  EXT-FLD PIC X(3) VALUE "ABC".
+       01  E-REC EXTERNAL.
+<<         05  E-FLD PIC X(3) VALUE "ABC".
        PROCEDURE DIVISION.
-       MAIN-PARA.
-           DISPLAY EXT-FLD.
+       MAIN-P.
+           DISPLAY "DONE".
            STOP RUN.

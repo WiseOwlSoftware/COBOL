@@ -1,0 +1,5 @@
+{"rule-digest": "0c6f94dbfde68ef7",
+ "parts": [
+  {"id": "level-1", "text": "the count is 1, a value at execution and a limit of level 1", "observable": "no", "restricts": "yes", "clause": "§1985:XIV.2.2.3 SR13", "quote": "In level 1, the value of the data item referenced by data-name-1 must be 1"},
+  {"id": "level-2", "text": "in level 2 the count has any value", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

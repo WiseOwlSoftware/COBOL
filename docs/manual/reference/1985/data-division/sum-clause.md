@@ -359,7 +359,7 @@ total adds the two SALE-LINE amounts and the returns column adds the one RETURN-
 ## Proven by
 
 <!-- generated:proven-by -->
-51 conformance-suite test(s) name a rule of this entry in their header:
+53 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.54-SUM/c13n2-sum-reset-final-not-a-control`
 - `conformance-suite/cases/13.18.54-SUM/c13n2-sum-reset-final-not-a-control-ok`
@@ -382,8 +382,10 @@ total adds the two SALE-LINE amounts and the returns column adds the one RETURN-
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/1985-SR-XIII_3_19_3-1`
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/1985-SR-XIII_3_19_3-2`
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/1985-SR-XIII_3_19_3-3`
+- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/1985-SR-XIII_3_19_3-3-control`
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/1985-SR-XIII_3_19_3-4`
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/1985-SR-XIII_3_19_3-5`
+- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/1985-SR-XIII_3_19_3-5-control`
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/c13n2-sum-addend-report-item-85`
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/c13n2-sum-addend-report-item-85-ok`
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/c13n2-sum-counter-of-higher-footing-85`

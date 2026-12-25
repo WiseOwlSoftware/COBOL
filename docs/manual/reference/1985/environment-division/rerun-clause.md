@@ -177,20 +177,28 @@ RECORDS WRITTEN: 004
 ## Proven by
 
 <!-- generated:proven-by -->
-17 conformance-suite test(s) name a rule of this entry in their header:
+25 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/1985-FMT-VII_2_12_2`
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/1985-GR-VII_2_12_4-1`
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/1985-GR-VII_2_12_4-2`
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/1985-SR-VII_2_12_3-1`
+- `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/1985-SR-VII_2_12_3-1-control`
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/1985-SR-VII_2_12_3-2`
+- `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/1985-SR-VII_2_12_3-2-control`
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/1985-SR-VII_2_12_3-3`
+- `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/1985-SR-VII_2_12_3-3-control`
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/1985-SR-VII_2_12_3-4`
+- `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/1985-SR-VII_2_12_3-4-control`
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/1985-SR-VII_2_12_3-5`
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/pb5312-rerun-end-of-reel-of-sort-file`
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/pb5312-rerun-on-sort-file`
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/pb7031_rerun_clock_units_85`
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/pb7031_rerun_every_forms_85`
+- `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/r85-rerun-clock-units-without-name`
+- `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/r85-rerun-clock-units-without-name-control`
+- `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/r85-rerun-reel-same-file-twice`
+- `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/r85-rerun-reel-same-file-twice-control`
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/suite02-rerun-flagged`
 - `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/pb7031_select_optional_words_omitted_85`
 - `conformance-suite/cases/VII.2@1985-ENVIRONMENT-DIVISION-IN-THE-SEQUENTIAL-I/1985-GR-VII_2_12-p1`

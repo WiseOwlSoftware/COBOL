@@ -1,0 +1,5 @@
+{"rule-digest": "6962e8e8be2f7805",
+ "parts": [
+  {"id": "space", "text": "a space precedes the statement", "observable": "yes", "restricts": "yes"},
+  {"id": "period", "text": "a separator period ends it", "observable": "yes", "restricts": "yes"}],
+ "pairs": []}

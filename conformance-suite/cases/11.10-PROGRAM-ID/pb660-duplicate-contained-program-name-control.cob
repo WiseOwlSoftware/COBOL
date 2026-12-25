@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb660-duplicate-contained-program-name-control
-      *> rules: [SR-8.4.6.3-p1, SR-11.10.3-3, 2014-SR-11.10.2-3]
-      *> accept: {from: 2002}
+      *> rules: [SR-8.4.6.3-p1, SR-11.10.3-3, 2014-SR-11.10.2-3,
+      *>    1985-SR-X.3.1.3-2]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §2023:8.4.6.3 p1: the names of the programs contained in one

@@ -1,0 +1,20 @@
+      *>--- conformance-case
+      *> id: 1985-SR-X_4_5_3-3-control
+      *> rules: [1985-SR-X.4.5.3-3]
+      *> accept: [85]
+      *> source-format: fixed
+      *>---
+      *> §1985:X.4.5.3 SR3: "The VALUE clause must not be used in any
+      *> data description entry that includes, or is subordinate to an
+      *> entry that includes, the EXTERNAL clause." The program without
+      *> the violation; the control of 1985-SR-X_4_5_3-3.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. R85XEC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  E-REC EXTERNAL.
+           05  E-FLD PIC X(3).
+       PROCEDURE DIVISION.
+       MAIN-P.
+           DISPLAY "DONE".
+           STOP RUN.
