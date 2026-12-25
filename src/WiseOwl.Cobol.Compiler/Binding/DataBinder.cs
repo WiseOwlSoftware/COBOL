@@ -69,6 +69,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// placement rules differ per unit kind). Set by <c>BinderDriver.BindUnitData</c> from the unit's Parent.</summary>
     public bool UnitIsContained { get; init; }
 
+    /// <summary>The unit is a program definition that contains program definitions (ISO §2023:12.3.7.3 SR4).</summary>
+    public bool UnitContainsPrograms { get; init; }
+
     /// <summary>True when this binder binds a FUNCTION-ID unit (ISO §2023:13.18.2.3 SR2/SR4). Set by
     /// <c>BinderDriver.BindUnitData</c> from <c>BoundUnit.IsFunction</c>.</summary>
     public bool UnitIsFunction { get; init; }

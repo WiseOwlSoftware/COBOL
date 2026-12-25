@@ -34,6 +34,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
         if (ScreenFormatOf(ac.screenPositionPhrase(), ac.conditionalPhrases(),
                 ac.receivingIdentifier().dataReference() is { } recv ? [recv] : []) is { } why)
         {
+            if (ScreenFacility.Constructing(ctx.Edition)) return host.Screen.BindAccept(ac);
             ScreenFacility.ReportAcceptScreen(ctx.Edition, why);
             return BoundRejected.Reported(ctx.Edition);
         }
@@ -282,6 +283,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
         // a screen record and `DISPLAY SG COLUMN 5` is not bound as a THREE-operand device DISPLAY.
         if (ScreenFormatOf(display.screenPositionPhrase(), display.conditionalPhrases(), display.dataReference()) is { } why)
         {
+            if (ScreenFacility.Constructing(ctx.Edition)) return host.Screen.BindDisplay(display);
             ScreenFacility.ReportDisplayScreen(ctx.Edition, why);
             return BoundRejected.Reported(ctx.Edition);
         }
