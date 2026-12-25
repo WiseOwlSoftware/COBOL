@@ -273,10 +273,9 @@ off-by-one through every later counter check.
     with the line it lands on and later occurrences are `ReportLineKind.Step`, placing at anchor +
     displacement. The anchor and not LINE-COUNTER is the datum because GR12d measures from "the line they
     occupy in the preceding occurrence" while §2023:13.18.35.4 GR1's LINE-COUNTER holds the last line PRINTED, and
-    the lines between them belong to the intervening occurrences. `ReportGroupLine.TrialInterval` carries the
-    line's §2023:13.18.35.4 GR4c page-fit contribution — its expected offset minus the running one — so Σ over the
-    group is exactly "the expected position of the last line of the report group" however the repetitions
-    interleave. The engine's four group presentations share ONE subsequent-line rule, `SubsequentTarget`
+    the lines between them belong to the intervening occurrences. The page fit test of §2023:13.18.35.4 GR4c places the
+    present lines by the same rule (`ReportGroupPresentation.LowestLine`) and takes the lowest of them, "the expected position
+    of the last line of the report group", so there is no second arithmetic to agree with. The engine's four group presentations share ONE subsequent-line rule, `SubsequentTarget`
     (GR7 + GR12c/GR12d); before the vertical axis they were four copies of `LINE-COUNTER + integer-2`.
   - **DEPENDING** (GR13) is a presence test composed into the SAME snapshot slot as the PRESENT WHEN chain —
     per PLACEMENT horizontally (`EmitFieldPlacements`) and per report LINE vertically (`LinePresent`), read
@@ -323,8 +322,10 @@ off-by-one through every later counter check.
     which is GR10c and conforming source.
   - **SR26 is a rule over PLACED ITEMS, not a measured span.** The replay gives every line and every printable item the
     repetitions it lies in (`ReportRepetition`: the repeating entry, its clause, the ordinal), and the ARRANGEMENT screens below
-    ask SR26 of the items of two consecutive repetitions where they lie. A repetition may therefore interleave with the next
-    on a line (STEP 1 over columns 1 and 10) and is refused only where the two share a column.
+    ask SR26 of the items of two consecutive repetitions where they lie. A repetition may therefore interleave with the next,
+    on a line (STEP 1 over columns 1 and 10) and down the page (STEP 1 over LINE PLUS 1 and LINE PLUS 3), and is refused only
+    where the two share a column or a line. The engine holds the lines of a group until the group has ended, so interleaved
+    lines are written in the order of the page.
   - **No residue on either axis.** `COBOL0899 report-occurs-in-group` and `report-multiple-line` are
     RETIRED, never to be reallocated.
 - **A CONTROL-clause OPERAND is a written reference, and there is ONE of it** (`ReportControlRef` — name +
@@ -913,11 +914,11 @@ standard states no outcome for — is COBOL2712 (CONFORMANCE §3). The phrase ga
   such an OCCURS clause (§2023:13.18.35.4 GR9) and each COLUMN operand is an item. So the line screen and the column screen walk
   the PLACED lines and items, every repetition and every operand of them, never the written entries: `LINE 3 OCCURS 3 STEP 2` then
   `LINE 6` is out of order (3 5 7 6). `ReportPageGeometry.RepetitionsApart` says whose a pair is: two consecutive
-  repetitions of a repeating entry that states a STEP are SR26's (COBOL2021), every other pair is §2023:13.18.35.3 SR6's or
-  §2023:13.18.14.3 SR7/SR8's. Vertically SR26 asks that the later repetition lie whole beneath the earlier one, horizontally that the
-  two share no column. Different PRESENT WHEN clauses excuse a pair from any of them (§2023:13.18.41.4 GR3). The line
-  screen compares the occurrences that decide it, the first two and the last (`InDecidingOccurrence`), so a long repetition costs
-  no more than a short one.
+  repetitions of a repeating entry that states a STEP are SR26's (COBOL2021) when they share a line or a column, and every other pair,
+  absolute lines and columns that interleave included, is §2023:13.18.35.3 SR6's or §2023:13.18.14.3 SR7/SR8's. Different PRESENT
+  WHEN clauses excuse a pair from any of them (§2023:13.18.41.4 GR3). The line screen compares the order over the occurrences that
+  decide it, the first two and the last (`InDecidingOccurrence`), and finds the lines that share a number by the number, over all
+  of them, so a long repetition costs little more than a short one.
 - *One report group* — `ScreenReportGroupLines` (COBOL2199), per group once it is complete: §2023:13.18.35.3 SR6a (absolute
   lines in increasing order), b) (equal absolute lines overlap; a relative line of integer-2 zero is excepted by
   §2023:13.18.35.4 GR3), c) (every absolute line within `GroupLimits`, the §2023:13.18.57.4 GR7/GR8 limits) and e) (an absolute
