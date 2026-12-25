@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 14.9.47@2014-WRITE-statement", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.47.3 GR22", "defects": ["PB9524"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.47@2014-WRITE-statement"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.47@2014-WRITE-statement"}}}

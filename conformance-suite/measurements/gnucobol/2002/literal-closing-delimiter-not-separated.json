@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 8.3@2014-Lexical-elements", "cause": "gnucobol-nonconformance", "citation": "§2002:8.3.2 SR5", "defects": ["PB9474"]}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 8.3@2014-Lexical-elements", "cause": "gnucobol-nonconformance", "citation": "§2002:8.3.2 SR5", "defects": ["PB9474"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 8.3@2014-Lexical-elements"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 8.3@2014-Lexical-elements"}}}

@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected Identifier", "cause": "gnucobol-nonconformance", "citation": "§2023:14.7.4.3 GR5", "defects": ["PB3931"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected Identifier"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected Identifier"}}}
