@@ -12,6 +12,7 @@
 *> cannot be referenced, so each is A's: the data item, the condition-name on it, the constant, the type, and the file and its
 *> record (each file has one record with the letter of its program). The type of A has 3 characters and that of B 4, so C-T.
 *> moved to an item of the type in C is C-T. (Report-names are in local_report_name.)
+*> COND is false for the A-X of A and true for the B-X. of B, so NOT COND in C is the condition of A.
 *> Fails if a name without the GLOBAL clause is seen in a contained program.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. S23C8LNA.
@@ -25,7 +26,7 @@ FD F IS GLOBAL.
 01 R PIC X(3).
 WORKING-STORAGE SECTION.
 01 X PIC X(3) IS GLOBAL VALUE "A-X".
-   88 COND VALUE "A-X" "C-X".
+   88 COND VALUE "C-X".
 01 K CONSTANT IS GLOBAL AS "A-K".
 01 T TYPEDEF IS GLOBAL.
    05 V PIC X(3).
