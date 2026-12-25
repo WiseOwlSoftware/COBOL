@@ -323,7 +323,7 @@ WEST100D1
 ## Proven by
 
 <!-- generated:proven-by -->
-100 conformance-suite test(s) name a rule of this entry in their header:
+102 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.24-MERGE/pb994_sort_merge_keyed_using_giving`
 - `conformance-suite/cases/14.9.24-MERGE/pb995_sort_merge_record_size_ranges`
@@ -353,6 +353,7 @@ WEST100D1
 - `conformance-suite/cases/14.9.40-SORT/sort-giving-record-below-smallest`
 - `conformance-suite/cases/14.9.40-SORT/sort-giving-record-below-smallest-control`
 - `conformance-suite/cases/14.9.40-SORT/sort-giving-sort-merge-file`
+- `conformance-suite/cases/14.9.40-SORT/sort-giving-sort-merge-file-second`
 - `conformance-suite/cases/14.9.40-SORT/sort-second-key-across-the-minimum`
 - `conformance-suite/cases/14.9.40-SORT/sort-second-key-across-the-minimum-control`
 - `conformance-suite/cases/14.9.40-SORT/sort-using-and-giving-same-sort-area`
@@ -364,6 +365,7 @@ WEST100D1
 - `conformance-suite/cases/14.9.40-SORT/sort-using-record-below-smallest-control`
 - `conformance-suite/cases/14.9.40-SORT/sort-using-sort-merge-file`
 - `conformance-suite/cases/14.9.40-SORT/sort-using-sort-merge-file-control`
+- `conformance-suite/cases/14.9.40-SORT/sort-using-sort-merge-file-second`
 - `conformance-suite/cases/14.9.40-SORT/suite14_sort_giving_opened_after_input`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/pb6755-merge-giving-failed-write-closes-85`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/w85_pb3511_sort_merge_procedure_ends_at_last_paragraph`
