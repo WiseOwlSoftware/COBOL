@@ -127,6 +127,9 @@ internal static class ConfigurationStep
         // section 6.7.1, step 6b slices 6 and 7).
         into.RepositoryIntrinsics.UnionWith(from.RepositoryIntrinsics);
         if (from.RepositoryAllIntrinsic) into.RepositoryAllIntrinsic = true;
+        // CURSOR and CRT STATUS (§2023:12.3.7.3 SR4 makes the two items GLOBAL so that a contained program's ACCEPT stores into them):
+        // the one instance, which the container's resolve pass completes.
+        into.ScreenClauses = from.ScreenClauses;
         // OPTIONS (§2023:11.9.4 GR1) — the unit's own OPTIONS paragraph overrides clause by clause when it binds.
         into.InheritedOptions = from.Options;
     }
