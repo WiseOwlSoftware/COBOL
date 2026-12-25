@@ -2909,7 +2909,7 @@ def self_test() -> int:
         "a control whose marked place lacks the element": (
             "cases/1.1.1-Rule/element.cob",
             _fixed(["id: element", "rules: [SR-1.1.1-1]", "flag: {kind: syntax, at: [85]}", "control: marked-ok", "source-format: fixed"],
-                   _PROGRAM[:9] + ["<<         MOVE ALL \"AB\" TO W-A"] + _PROGRAM[9:]),
+                   _PROGRAM[:9] + ["<<         MOVE ALL \"12\" TO W-N"] + _PROGRAM[9:]),
             "holds obsolete: C.1(2) and that of its control marked-ok none"),
         "stray mark": ("cases/1.1.1-Rule/stray.cob",
                        _fixed(["id: stray", "rules: [GR-1.1.1-1]", "accept: [85]", "source-format: fixed"],
