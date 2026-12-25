@@ -154,7 +154,7 @@ OBO
 ## Proven by
 
 <!-- generated:proven-by -->
-72 conformance-suite test(s) name a rule of this entry in their header:
+82 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.4.3.2-Function-identifier/acos-alphanumeric-argument`
 - `conformance-suite/cases/8.4.3.2-Function-identifier/annuity-alphanumeric-argument`
@@ -213,12 +213,22 @@ OBO
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/1985-SR-IV_4_3_8_3_3-1`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/1985-SR-IV_4_3_8_3_3-2`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/1985-SR-IV_4_3_8_3_3-3`
+- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/alphanumeric-function-as-an-arithmetic-operand`
+- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/alphanumeric-function-as-an-arithmetic-operand-control`
+- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/function-argument-that-is-a-condition-85`
+- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/function-argument-that-is-a-condition-85-control`
+- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/function-as-a-receiving-operand`
+- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/function-as-a-receiving-operand-control`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/g85_bf04_03`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/g85_f04_08`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/g85_x02`
+- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/numeric-function-outside-arithmetic-expression`
+- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/numeric-function-outside-arithmetic-expression-control`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/pb5163-empty-argument-list-85`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/pb7028_function_identifier_85`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/pb7999_parenthesized_factor_after_scalar_85`
+- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/reference-modifier-on-a-numeric-function`
+- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/reference-modifier-on-a-numeric-function-control`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/w85_pb7024_function_reference`
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/pb7028_reference_modifier_forms_85`
 - `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/1985-GR-IV_4_3_8-p3`

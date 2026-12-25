@@ -175,7 +175,7 @@ HELLO
 ## Proven by
 
 <!-- generated:proven-by -->
-13 conformance-suite test(s) name a rule of this entry in their header:
+14 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.13-CODE-SET/code-set-alphanumeric-over-a-binary-item`
 - `conformance-suite/cases/13.18.13-CODE-SET/code-set-alphanumeric-signed-not-separate`
@@ -190,4 +190,5 @@ HELLO
 - `conformance-suite/cases/VII.3.4@1985-CODE-SET-CLAUSE/pb5202-report-code-set-signed-item-refused`
 - `conformance-suite/cases/VII.3.4@1985-CODE-SET-CLAUSE/pb5300-external-code-set-differs`
 - `conformance-suite/cases/VII.3.4@1985-CODE-SET-CLAUSE/pb7031_code_set_data_records_fd_85`
+- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/w85_pb7024_native_media_round_trip`
 <!-- /generated:proven-by -->
