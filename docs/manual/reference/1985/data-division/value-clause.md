@@ -277,7 +277,7 @@ conditional variable holds one of the values, or a value within one of the range
 ## Proven by
 
 <!-- generated:proven-by -->
-64 conformance-suite test(s) name a rule of this entry in their header:
+81 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr10-sub-ws`
 - `conformance-suite/cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr10-sub-ws-ok`
@@ -315,9 +315,12 @@ conditional variable holds one of the values, or a value within one of the range
 - `conformance-suite/cases/13.18.63-VALUE/pb8221-report-value-through`
 - `conformance-suite/cases/13.18.63-VALUE/pb94-value-alphanumeric-on-numeric`
 - `conformance-suite/cases/13.18.63-VALUE/pb94-value-alphanumeric-on-numeric-ok`
+- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/r85-usage-on-a-level-88-entry`
+- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/r85-usage-on-a-level-88-entry-control`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/1985-FMT-VI_5_15_2`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/1985-GR-VI_5_15_4-1`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/1985-GR-VI_5_15_5-2`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/1985-GR-VI_5_15_5-2-control`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/1985-GR-VI_5_15_6-1`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/1985-GR-VI_5_15_6-3`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/1985-GR-VI_5_15_6-5`
@@ -333,6 +336,20 @@ conditional variable holds one of the values, or a value within one of the range
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/pb5190_condition_name_value_fits`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/pb7029-value-signed-external-range-85`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/pb942-thru-range-one-finding-at-85`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-condition-names-of-file-and-linkage-records`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-level-88-with-picture`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-level-88-with-picture-control`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-level-88-without-value`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-level-88-without-value-control`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-alignment-and-blank-when-zero`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-in-the-file-section`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-in-the-file-section-control`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-in-the-linkage-section`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-in-the-linkage-section-control`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-numeric-on-numeric-edited`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-numeric-on-numeric-edited-control`
+- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/pb7029-data-description-entry-forms-85`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/g85_f02_03`
 - `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/1985-FMT-XIII_3_22_2`
 - `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/1985-GR-XIII_3_22_4-1`
 - `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/1985-SR-XIII_3_22_3-1`

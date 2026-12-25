@@ -269,11 +269,12 @@ NO OVERFLOW
 ## Proven by
 
 <!-- generated:proven-by -->
-44 conformance-suite test(s) name a rule of this entry in their header:
+47 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.48-UNSTRING/l1c35_unstring_multichar_delimiter`
 - `conformance-suite/cases/14.9.48-UNSTRING/l1c35_unstring_receiving_operands`
 - `conformance-suite/cases/14.9.48-UNSTRING/l1c35_unstring_tallying_accessed`
+- `conformance-suite/cases/14.9.48-UNSTRING/pb979_unstring_receiver_size`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/1985-FMT-VI_6_27_2`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/1985-GR-VI_6_27_4-10`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/1985-GR-VI_6_27_4-18`
@@ -290,6 +291,8 @@ NO OVERFLOW
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/r85-unstring-count-scaled`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/r85-unstring-delimited-by-a-numeric-literal`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/r85-unstring-delimited-by-all-figurative`
+- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/r85-unstring-delimiters-in-sequence`
+- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/r85-unstring-overflow-without-the-phrase`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/r85-unstring-tallying-not-integer`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/r85-unstring-tallying-scaled`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-count-in-without-delimited-85`

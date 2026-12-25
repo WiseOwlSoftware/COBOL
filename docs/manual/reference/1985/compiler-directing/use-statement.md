@@ -311,7 +311,7 @@ DONE
 ## Proven by
 
 <!-- generated:proven-by -->
-118 conformance-suite test(s) name a rule of this entry in their header:
+119 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.45@2002-USE-STATEMENT/2002-SR-14_8_45_2-1`
 - `conformance-suite/cases/14.9.30-READ/pb344_use_mode_invalid_key_85`
@@ -396,6 +396,7 @@ DONE
 - `conformance-suite/cases/X.5.5@1985-USE-STATEMENT/1985-SR-X_5_5_3-1`
 - `conformance-suite/cases/X.5.5@1985-USE-STATEMENT/1985-SR-X_5_5_3-1-use-85`
 - `conformance-suite/cases/X.5.5@1985-USE-STATEMENT/g85_bf10_13`
+- `conformance-suite/cases/X.5.5@1985-USE-STATEMENT/use-statement-modes-with-and-without-global-85`
 - `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7034_report_files_open_close_use_85`
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/1985-FMT-XIII_4_8_2`
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/1985-GR-XIII_4_8_4-1`

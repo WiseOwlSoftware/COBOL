@@ -15,9 +15,10 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `formatted-date-format-not-literal`
-- **Rule:** ISO §15
+- **Rule:** ISO [§2023:15.38.3 AR1](../../../standard/2023/clause-15/#15-38-3-ar1) / [§2023:15.39.3 AR1](../../../standard/2023/clause-15/#15-39-3-ar1) / [§2023:15.40.3 AR1](../../../standard/2023/clause-15/#15-40-3-ar1) / [§2023:15.41.3 AR1](../../../standard/2023/clause-15/#15-41-3-ar1) / [§2023:15.48.3 AR1](../../../standard/2023/clause-15/#15-48-3-ar1) / [§2023:15.79.3 AR1](../../../standard/2023/clause-15/#15-79-3-ar1) / [§2023:15.92.3 AR1](../../../standard/2023/clause-15/#15-92-3-ar1)
+- **At `--std 85`:** The intrinsic function this rule governs is not in ANSI X3.23-1985 or its 1989 amendment, so their text has no rule of it; at --std 85 the intrinsic edition gate refuses it.
 
-The format argument of a formatted date or time function (FORMATTED-*, INTEGER-OF-FORMATTED-DATE, SECONDS-FROM-FORMATTED-TIME, TEST-FORMATTED-DATETIME) is not a literal (§15).
+The format argument of a formatted date or time function (FORMATTED-*, INTEGER-OF-FORMATTED-DATE, SECONDS-FROM-FORMATTED-TIME, TEST-FORMATTED-DATETIME) is not a literal. Each function states the rule as its first argument rule ([§2023:15.39.3 AR1](../../../standard/2023/clause-15/#15-39-3-ar1): "Argument-1 shall be a national or alphanumeric literal.").
 <!-- /generated:summary -->
 
 ## Cause and fix

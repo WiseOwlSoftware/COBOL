@@ -3,6 +3,6 @@
  "rule-digest": "cdf892acf77d",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ResolveRecordName; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRewrite",
- "test-ref": "conformance:cases/_unassigned/pb600-rewrite-record-of-no-file; conformance:cases/14.9.35-REWRITE/pb347-rewrite-subordinate-item; conformance:cases/14.9.35-REWRITE/pb347-rewrite-refmod-record; conformance:cases/14.9.32-RELEASE/pb347_record_name_identity",
- "notes": "Working-storage item, subordinate item and reference-modified record are each COBOL1757 at 2014; qualified record-name accepted: pb347_record_name_identity (REWRITE OUT-REC OF OUTF)."
+ "test-ref": "conformance:cases/14.9.35-REWRITE/pb600-rewrite-record-of-no-file; conformance:cases/14.9.35-REWRITE/pb347-rewrite-subordinate-item; conformance:cases/14.9.35-REWRITE/pb347-rewrite-refmod-record; conformance:cases/14.9.32-RELEASE/pb347_record_name_identity",
+ "notes": "Working-storage item, subordinate item and reference-modified record are each COBOL1757 at 2014; qualified record-name accepted: pb347_record_name_identity (REWRITE OUT-REC OF OUTF). retired-witness: conformance:cases/_unassigned/pb600-rewrite-record-of-no-file (the test stands in cases/14.9.35-REWRITE now and still claims the rule)"
 }

@@ -136,12 +136,12 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
     /// such rule" (a)).</summary>
     private string CiteCd(string y1985, string annex2002) => Edition.Edition.Cite(y1985, annex2002, y2002: annex2002, y2014: annex2002);
 
-    private string FormatCitation() => CiteCd("§1985:XIV.2.2.2", "ISO/IEC 1989:2002 A.1.2.1");
+    private string FormatCitation() => CiteCd("§1985:XIV.2.2.2", "ISO §2002:A.1.2.1");
 
     /// <summary>The syntax rules of the CD entry, as a prefix to a rule number ("SR2"): A.1.2.2 of ISO/IEC 1989:2002, §1985:XIV.2.2.3.</summary>
-    private string SeriesRuleCitation() => CiteCd("§1985:XIV.2.2.3", "ISO/IEC 1989:2002 A.1.2.2");
+    private string SeriesRuleCitation() => CiteCd("§1985:XIV.2.2.3", "ISO §2002:A.1.2.2");
 
-    private static string NoClauseRule2002(CommunicationFormat format) => "ISO/IEC 1989:2002 A.1.2.2 "
+    private static string NoClauseRule2002(CommunicationFormat format) => "ISO §2002:A.1.2.2 "
         + (format is CommunicationFormat.Output
             ? "SR8: \"If none of the optional clauses of the CD entry is specified, a level 01 data description entry shall follow the CD entry.\""
             : "SR4: \"If neither option for specifying the interface area is used, a level 01 data description entry shall follow the CD entry.\"");
@@ -153,7 +153,7 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
         if (host.UnitIsFunction)
             using (Edition.At(section))
                 Edition.Error(DiagnosticCatalog.CommunicationEntryRule, "a function definition contains a communication section; "
-                    + "ISO/IEC 1989:2002 Annex A: \"The communications facility may be used only in a program definition.\"");
+                    + "ISO §2002:A: \"The communications facility may be used only in a program definition.\"");
         foreach (var entry in section.communicationDescriptionEntry())
             using (Edition.At(entry))
                 BindEntry(entry, rootNames);
@@ -266,7 +266,7 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
                     + $"{CommunicationFormats.FormatWords(format)} prints {header.Count}; "
                     + CiteCd(
                         $"§1985:XIV.2.2.4 {(format is CommunicationFormat.Input ? "GR2k" : "GR24")}: the series, \"taken in order\", corresponds to the clauses.",
-                        "ISO/IEC 1989:2002 A.1.2.3: the series, \"taken in order\", corresponds to the clauses."));
+                        "ISO §2002:A.1.2.3: the series, \"taken in order\", corresponds to the clauses."));
             else
                 for (int i = 0; i < series.Length; i++)
                     if (series[i].dataName().FILLER() is null)
@@ -283,7 +283,7 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
         {
             if (CommunicationNames.CdEntryNamesElsewhere(names, field, name))
                 Edition.Error(DiagnosticCatalog.CommunicationEntryRule, $"CD '{cdName}' names the data-name '{name}' more than once; "
-                    + CiteCd("§1985:XIV.2.2.3 ", "ISO/IEC 1989:2002 A.1.2.2 ")
+                    + CiteCd("§1985:XIV.2.2.3 ", "ISO §2002:A.1.2.2 ")
                     + (format switch
                     {
                         CommunicationFormat.Input => "SR6",
@@ -401,13 +401,13 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
                             Edition.Error(DiagnosticCatalog.CommunicationEntryRule, $"record '{record.DisplayName}' of CD '{cd.DisplayName}' describes {size} character "
                                 + CiteCd(
                                     $"positions in standard data format; §1985:XIV.2.2.3 {rule}: it \"must describe a record of exactly {required} standard data format characters\" (§1985:IV.4.3.4).",
-                                    $"positions; ISO/IEC 1989:2002 A.1.2.2 {rule}: it \"shall describe a record of exactly {required} alphanumeric character positions\"."));
+                                    $"positions; ISO §2002:A.1.2.2 {rule}: it \"shall describe a record of exactly {required} alphanumeric character positions\"."));
             }
             foreach (var record in cd.Records.Skip(1))
                 if (FirstWithValue(record) is { } valued)
                     using (Edition.At(valued))
                         Edition.Error(DiagnosticCatalog.CommunicationEntryRule, $"'{valued.DisplayName}' has {(valued.Own88s.Count > 0 && valued.RawValue is null && valued.TableValues is null ? $"the condition-name '{valued.Own88s[0].DisplayName}', whose entry is a VALUE clause," : "a VALUE clause")} in a record of CD '{cd.DisplayName}' that is not its first; "
-                            + CiteCd("§1985:XIV.2.2.3 (SR5, SR9 and SR14): ", "ISO/IEC 1989:2002 A.1.2.2: ") + "\"only the first redefinition may contain VALUE clauses\".");
+                            + CiteCd("§1985:XIV.2.2.3 (SR5, SR9 and SR14): ", "ISO §2002:A.1.2.2: ") + "\"only the first redefinition may contain VALUE clauses\".");
         }
     }
 

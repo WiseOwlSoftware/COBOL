@@ -4515,6 +4515,12 @@
     "why": "Under STANDARD-1 the program uses only letters, digits and spaces in collated data; no character at an ISO 646 national-variation position takes part in a collating-sequence use (a DISPLAY-only literal is not collated)."
    }
   },
+  "2002-GR-14_8_21_3-3": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "Every INSPECT is TALLYING; the program replaces and converts nothing, so no size mismatch can occur."
+   }
+  },
   "ca3_figurative_display_pcs": {
    "VCR-7.138": {
     "reached": false,
@@ -4553,26 +4559,6 @@
    "R:1985-GR-VI.6.2.3-5": {
     "reached": false,
     "why": "The only exponentiation is 2 ** 3 ** 2: positive bases, integer exponents."
-   }
-  },
-  "g2-dde-fd-external-filler-record-ok": {
-   "R:1985-GR-VII.3.3.3-5": {
-    "reached": false,
-    "why": "The program has one FD for its one external file connector and writes no BLOCK CONTAINS clause, so no FD lacks the clause beside one that has it."
-   },
-   "R:1985-GR-VII.3.4.4-3": {
-    "reached": false,
-    "why": "The program has one FD for its one external file connector and writes no CODE-SET clause, so no FD lacks the clause beside one that has it."
-   }
-  },
-  "g2-dde-ws-filler-external-ok": {
-   "R:1985-GR-VII.3.3.3-5": {
-    "reached": false,
-    "why": "The program declares no file: its EXTERNAL clause is on a working-storage item, so there is no file connector and no BLOCK CONTAINS clause."
-   },
-   "R:1985-GR-VII.3.4.4-3": {
-    "reached": false,
-    "why": "The program declares no file: its EXTERNAL clause is on a working-storage item, so there is no file connector and no CODE-SET clause."
    }
   },
   "g85_bf01_01": {
@@ -7657,6 +7643,18 @@
     "why": "Each index-name is declared once in one INDEXED BY, and the word is not also used for another entity in the same program, so no index-name is written twice."
    }
   },
+  "inspect_formats_with_identifiers": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "I3, I5, I6 and I7 are PIC X(2) and ST is one character, so each pair of operands has the same size."
+   }
+  },
+  "inspect_replacing_keeps_the_sign": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "Each INSPECT replaces a one-character literal by a one-character literal."
+   }
+  },
   "l1_date_of_integer_standard_form": {
    "VCR-7.61": {
     "reached": false,
@@ -8143,6 +8141,12 @@
     "why": "R-FILE and X-FILE assign to different files (L1C25E1/E2.DAT); no second file-name for one file."
    }
   },
+  "l1c25_rewrite_position_unaffected": {
+   "F.1-2": {
+    "reached": false,
+    "why": "The statuses shown are the 00 of three successful REWRITE statements; no 23, 42, 48, 5x or 6x."
+   }
+  },
   "l1c26_rewrite_indexed_prime_key": {
    "F.1-2": {
     "reached": false,
@@ -8493,12 +8497,6 @@
     "why": "Every NEXT GROUP of a body group is relative or NEXT PAGE (PLUS 1 and PLUS 9), so no integer is saved and no group is placed after one."
    }
   },
-  "level-77-in-a-report-group-ok": {
-   "VCR-7.90": {
-    "reached": false,
-    "why": "The program displays OK and never opens the report file or issues INITIATE, GENERATE or TERMINATE, so no page width changes anything it prints."
-   }
-  },
   "nested_special_names_inheritance": {
    "R:1985-SR-VI.4.5.3-11": {
     "reached": false,
@@ -8755,54 +8753,6 @@
    "R:1985-GR-VII.1.3.5-L2.4": {
     "reached": false,
     "why": "F and G assign to different files (pb1168rs.dat, pb1168rg.dat)."
-   }
-  },
-  "pb1171-report-fd-record-entry-ok": {
-   "VCR-7.90": {
-    "reached": false,
-    "why": "The one printable item is five characters at COLUMN 1 and PAGE LIMIT 60 sets no page width (no COLUMNS), so the default width changes nothing printed."
-   }
-  },
-  "pb1285-report-in-no-clause-ok": {
-   "VCR-7.90": {
-    "reached": false,
-    "why": "No RD has a page width (a PAGE clause with COLUMNS); every printable item is one character at COLUMN 1, so the default width changes nothing printed."
-   }
-  },
-  "pb1285-report-in-two-clauses-ok": {
-   "VCR-7.90": {
-    "reached": false,
-    "why": "The one printable item is at COLUMN 1 and the RD has no page width (no PAGE clause with COLUMNS), so the default width changes nothing printed."
-   }
-  },
-  "pb177-control-occurs-depending-ok": {
-   "VCR-7.90": {
-    "reached": false,
-    "why": "The one printable item is at COLUMN 1 and the RD has no page width (no PAGE clause with COLUMNS), so the default width changes nothing printed."
-   },
-   "VCR-7.92": {
-    "reached": false,
-    "why": "CONTROL IS CG names CG once, so no data item and no written reference recurs."
-   }
-  },
-  "pb205-control-operand-not-unique-ok": {
-   "VCR-7.90": {
-    "reached": false,
-    "why": "The one printable item is at COLUMN 1 and the RD has no page width (no PAGE clause with COLUMNS), so the default width changes nothing printed."
-   },
-   "VCR-7.92": {
-    "reached": false,
-    "why": "CONTROLS ARE CX names CX once, so no data item and no written reference recurs."
-   }
-  },
-  "pb205-control-operand-report-section-ok": {
-   "VCR-7.90": {
-    "reached": false,
-    "why": "The one printable item is at COLUMN 1 and the RD has no page width (no PAGE clause with COLUMNS), so the default width changes nothing printed."
-   },
-   "VCR-7.92": {
-    "reached": false,
-    "why": "CONTROL IS WS-SRC names WS-SRC once, so no data item and no written reference recurs."
    }
   },
   "pb6966_rewrite_fixed_file_shorter_description": {
@@ -16883,6 +16833,218 @@
     "why": "Every figurative constant of a MOVE statement is SPACES, sent to a group item (T, U1, V). INITIALIZE O (2) also sends ZERO to N, PIC 9(4), which has as many digits as character positions and takes 0 at both editions; no digit fill of another size is sent to a numeric receiver."
    }
   },
+  "r02-inspect-characters-by-two-characters-control": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "Every INSPECT in the program has equal-sized operands or only TALLIES; no size mismatch at run time."
+   }
+  },
+  "r02-inspect-converting-literal-sizes-control": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "Every INSPECT in the program has equal-sized operands or only TALLIES; no size mismatch at run time."
+   }
+  },
+  "r02-inspect-replacing-literal-sizes-control": {
+   "F.1-1-all-literal-numeric": {
+    "reached": false,
+    "why": "No figurative ALL literal is used with a numeric item."
+   },
+   "R:SR-8.3.3.6.3-3": {
+    "reached": false,
+    "why": "No figurative constant ALL literal is written."
+   },
+   "VCR-7.113": {
+    "reached": false,
+    "why": "Every INSPECT in the program has equal-sized operands or only TALLIES; no size mismatch at run time."
+   }
+  },
+  "merge-giving-report-file-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The report is never printed, so the 2002 default page width changes nothing."
+   }
+  },
+  "2014-SR-14_9_21_2-2-control": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "Every INSPECT in the program has equal-sized operands or only TALLIES; no size mismatch at run time."
+   }
+  },
+  "inspect-tally-counter-alnum-control": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "Every INSPECT in the program has equal-sized operands or only TALLIES; no size mismatch at run time."
+   }
+  },
+  "merge-giving-record-below-smallest-control": {
+   "VCR-7.63": {
+    "reached": false,
+    "why": "The variable records are never written; only the merge of two empty files runs."
+   }
+  },
+  "merge-using-record-below-smallest-control": {
+   "VCR-7.63": {
+    "reached": false,
+    "why": "The variable records are never written; only the merge of two empty files runs."
+   }
+  },
+  "open-report-file-input-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The report is never printed, so the 2002 default page width changes nothing."
+   }
+  },
+  "perform-from-index-noninteger-by-item-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name is declared twice."
+   }
+  },
+  "perform-from-index-noninteger-by-literal-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name is declared twice."
+   }
+  },
+  "perform-from-index-noninteger-varying-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name is declared twice."
+   }
+  },
+  "perform-index-varying-noninteger-by-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name is declared twice."
+   }
+  },
+  "perform-index-varying-zero-by-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name is declared twice."
+   }
+  },
+  "perform-index-varying-zero-from-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name is declared twice."
+   }
+  },
+  "open-extend-with-linage-control": {
+   "VCR-7.145": {
+    "reached": false,
+    "why": "LINAGE IS 10 LINES is valid and no WRITE is executed."
+   },
+   "VCR-7.84": {
+    "reached": false,
+    "why": "LINAGE IS 10 LINES satisfies the value rules, so OPEN OUTPUT meets no violating LINAGE value."
+   }
+  },
+  "release-from-own-record-area-control": {
+   "VCR-7.111": {
+    "reached": false,
+    "why": "Every RELEASE releases the sort-merge record at its declared length; none writes outside the record range."
+   }
+  },
+  "release-subordinate-item-of-sort-record-control": {
+   "VCR-7.111": {
+    "reached": false,
+    "why": "Every RELEASE releases the sort-merge record at its declared length; none writes outside the record range."
+   }
+  },
+  "perform-after-index-noninteger-by-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name is declared twice."
+   },
+   "VCR-7.53": {
+    "reached": false,
+    "why": "The FROM operand of the AFTER phrase is no item the PERFORM varies, so the order of the two operations of an AFTER step changes nothing."
+   }
+  },
+  "perform-after-noninteger-from-index-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name is declared twice."
+   },
+   "VCR-7.53": {
+    "reached": false,
+    "why": "The FROM operand of the AFTER phrase is no item the PERFORM varies, so the order of the two operations of an AFTER step changes nothing."
+   }
+  },
+  "perform-index-varying-by-noninteger-literal-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name is declared twice."
+   }
+  },
+  "perform-index-varying-from-noninteger-literal-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name is declared twice."
+   }
+  },
+  "perform-index-varying-noninteger-from-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name is declared twice."
+   }
+  },
+  "inspect-tallying-for-computational-item-control": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "Every INSPECT in the program has equal-sized operands or only TALLIES; no size mismatch at run time."
+   }
+  },
+  "merge-files-in-same-sort-area-control": {
+   "R:1985-SR-XIII.2.4.3-2": {
+    "reached": false,
+    "why": "The program has no report file."
+   }
+  },
+  "merge-files-in-same-sort-merge-area-control": {
+   "R:1985-SR-XIII.2.4.3-2": {
+    "reached": false,
+    "why": "The program has no report file."
+   }
+  },
+  "merge-giving-record-larger-variable-control": {
+   "VCR-7.63": {
+    "reached": false,
+    "why": "No record is written by a WRITE or REWRITE statement, and the MERGE handles empty files."
+   }
+  },
+  "merge-using-record-larger-variable-control": {
+   "VCR-7.63": {
+    "reached": false,
+    "why": "No record is written by a WRITE or REWRITE statement, and the MERGE handles empty files."
+   }
+  },
+  "inspect-identifier-1-computational-control": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "Every INSPECT in the program has equal-sized operands or only TALLIES; no size mismatch at run time."
+   }
+  },
+  "inspect-numeric-literal-operand-control": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "Every INSPECT in the program has equal-sized operands or only TALLIES; no size mismatch at run time."
+   }
+  },
+  "merge-key-beyond-minimum-record-control": {
+   "VCR-7.63": {
+    "reached": false,
+    "why": "Its RECORD clause is Format 2 (RECORD IS VARYING IN SIZE ...), not RECORD CONTAINS integer-4 TO integer-5, so the Format 3 range cannot be exceeded."
+   }
+  },
+  "merge-key-holding-occurs-depending-control": {
+   "F.1-7": {
+    "reached": false,
+    "why": "STANDARD-1 is named, but the files the program merges are empty: no character is compared."
+   }
+  },
   "c13r-line-clause-heading-region-legal": {
    "R:1985-GR-XIII.4.3.4-6": {
     "reached": false,
@@ -17539,6 +17701,400 @@
    "F.1-7": {
     "reached": false,
     "why": "The program describes the file and its CODE-SET clause but opens, reads and writes nothing, so no character is ever represented under STANDARD-1."
+   }
+  },
+  "g2-dde-fd-external-filler-record-ok": {
+   "R:1985-GR-VII.3.3.3-5": {
+    "reached": false,
+    "why": "The program has one FD for its one external file connector and writes no BLOCK CONTAINS clause, so no FD lacks the clause beside one that has it."
+   },
+   "R:1985-GR-VII.3.4.4-3": {
+    "reached": false,
+    "why": "The program has one FD for its one external file connector and writes no CODE-SET clause, so no FD lacks the clause beside one that has it."
+   }
+  },
+  "g2-dde-ws-filler-external-ok": {
+   "R:1985-GR-VII.3.3.3-5": {
+    "reached": false,
+    "why": "The program declares no file: its EXTERNAL clause is on a working-storage item, so there is no file connector and no BLOCK CONTAINS clause."
+   },
+   "R:1985-GR-VII.3.4.4-3": {
+    "reached": false,
+    "why": "The program declares no file: its EXTERNAL clause is on a working-storage item, so there is no file connector and no CODE-SET clause."
+   }
+  },
+  "level-77-in-a-report-group-ok": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program displays OK and never opens the report file or issues INITIATE, GENERATE or TERMINATE, so no page width changes anything it prints."
+   }
+  },
+  "pb1171-report-fd-record-entry-ok": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The one printable item is five characters at COLUMN 1 and PAGE LIMIT 60 sets no page width (no COLUMNS), so the default width changes nothing printed."
+   }
+  },
+  "pb1285-report-in-no-clause-ok": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "No RD has a page width (a PAGE clause with COLUMNS); every printable item is one character at COLUMN 1, so the default width changes nothing printed."
+   }
+  },
+  "pb1285-report-in-two-clauses-ok": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The one printable item is at COLUMN 1 and the RD has no page width (no PAGE clause with COLUMNS), so the default width changes nothing printed."
+   }
+  },
+  "pb177-control-occurs-depending-ok": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The one printable item is at COLUMN 1 and the RD has no page width (no PAGE clause with COLUMNS), so the default width changes nothing printed."
+   },
+   "VCR-7.92": {
+    "reached": false,
+    "why": "CONTROL IS CG names CG once, so no data item and no written reference recurs."
+   }
+  },
+  "pb205-control-operand-not-unique-ok": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The one printable item is at COLUMN 1 and the RD has no page width (no PAGE clause with COLUMNS), so the default width changes nothing printed."
+   },
+   "VCR-7.92": {
+    "reached": false,
+    "why": "CONTROLS ARE CX names CX once, so no data item and no written reference recurs."
+   }
+  },
+  "pb205-control-operand-report-section-ok": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The one printable item is at COLUMN 1 and the RD has no page width (no PAGE clause with COLUMNS), so the default width changes nothing printed."
+   },
+   "VCR-7.92": {
+    "reached": false,
+    "why": "CONTROL IS WS-SRC names WS-SRC once, so no data item and no written reference recurs."
+   }
+  },
+  "pb1171-sort-merge-report-file-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The report file is declared and never opened, so no report line is written and the page width changes nothing printed."
+   }
+  },
+  "g2str02-usage-packed-control": {
+   "VCR-7.138": {
+    "reached": false,
+    "why": "No digit fill (ALL of a digit string, or ZERO as an ALL fill) is moved to a numeric receiver; the figurative constants moved go to alphanumeric items or group items."
+   }
+  },
+  "pb1139-sort-same-sort-area-control": {
+   "R:1985-SR-XIII.2.4.3-2": {
+    "reached": false,
+    "why": "The SAME clauses name sort files and sequential files; the program has no report file."
+   }
+  },
+  "pb211-search-varying-noninteger-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name reference is qualified with OF or IN, so the qualification of an index-name is not reached."
+   },
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "No serial SEARCH starts with an index below 1 or past the last occurrence: the searched table's index is set to 1 before the SEARCH (or the statement is SEARCH ALL, which ignores the incoming index)."
+   },
+   "VCR-7.56": {
+    "reached": false,
+    "why": "Each serial SEARCH is preceded by a SET of the searched table's index to 1, so none starts with an index below the first occurrence."
+   }
+  },
+  "pb211-search-varying-self-subscript-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name reference is qualified with OF or IN, so the qualification of an index-name is not reached."
+   },
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "No serial SEARCH starts with an index below 1 or past the last occurrence: the searched table's index is set to 1 before the SEARCH (or the statement is SEARCH ALL, which ignores the incoming index)."
+   },
+   "VCR-7.56": {
+    "reached": false,
+    "why": "Each serial SEARCH is preceded by a SET of the searched table's index to 1, so none starts with an index below the first occurrence."
+   }
+  },
+  "pb443-search-identifier-1-no-indexed-phrase-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name reference is qualified with OF or IN, so the qualification of an index-name is not reached."
+   },
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "No serial SEARCH starts with an index below 1 or past the last occurrence: the searched table's index is set to 1 before the SEARCH (or the statement is SEARCH ALL, which ignores the incoming index)."
+   },
+   "VCR-7.56": {
+    "reached": false,
+    "why": "Each serial SEARCH is preceded by a SET of the searched table's index to 1, so none starts with an index below the first occurrence."
+   }
+  },
+  "pb443-search-identifier-1-reference-modified-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name reference is qualified with OF or IN, so the qualification of an index-name is not reached."
+   },
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "No serial SEARCH starts with an index below 1 or past the last occurrence: the searched table's index is set to 1 before the SEARCH (or the statement is SEARCH ALL, which ignores the incoming index)."
+   },
+   "VCR-7.56": {
+    "reached": false,
+    "why": "Each serial SEARCH is preceded by a SET of the searched table's index to 1, so none starts with an index below the first occurrence."
+   }
+  },
+  "pb443-search-identifier-1-subscripted-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name reference is qualified with OF or IN, so the qualification of an index-name is not reached."
+   },
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "No serial SEARCH starts with an index below 1 or past the last occurrence: the searched table's index is set to 1 before the SEARCH (or the statement is SEARCH ALL, which ignores the incoming index)."
+   },
+   "VCR-7.56": {
+    "reached": false,
+    "why": "Each serial SEARCH is preceded by a SET of the searched table's index to 1, so none starts with an index below the first occurrence."
+   }
+  },
+  "pb444-search-end-search-next-sentence-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name reference is qualified with OF or IN, so the qualification of an index-name is not reached."
+   },
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "No serial SEARCH starts with an index below 1 or past the last occurrence: the searched table's index is set to 1 before the SEARCH (or the statement is SEARCH ALL, which ignores the incoming index)."
+   },
+   "VCR-7.56": {
+    "reached": false,
+    "why": "Each serial SEARCH is preceded by a SET of the searched table's index to 1, so none starts with an index below the first occurrence."
+   }
+  },
+  "pb445-search-all-condition-name-multivalue-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name reference is qualified with OF or IN, so the qualification of an index-name is not reached."
+   },
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "No serial SEARCH starts with an index below 1 or past the last occurrence: the searched table's index is set to 1 before the SEARCH (or the statement is SEARCH ALL, which ignores the incoming index)."
+   }
+  },
+  "pb445-search-all-condition-name-not-key-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name reference is qualified with OF or IN, so the qualification of an index-name is not reached."
+   },
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "No serial SEARCH starts with an index below 1 or past the last occurrence: the searched table's index is set to 1 before the SEARCH (or the statement is SEARCH ALL, which ignores the incoming index)."
+   }
+  },
+  "pb445-search-all-no-key-phrase-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name reference is qualified with OF or IN, so the qualification of an index-name is not reached."
+   },
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "No serial SEARCH starts with an index below 1 or past the last occurrence: the searched table's index is set to 1 before the SEARCH (or the statement is SEARCH ALL, which ignores the incoming index)."
+   }
+  },
+  "pb445-search-all-sending-is-key-control": {
+   "F.1-1-all-literal-numeric": {
+    "reached": false,
+    "why": "The one ALL literal of more than one character, \"0505aaa\", goes to the group item T, which is alphanumeric, never to a numeric or numeric-edited item."
+   },
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name reference is qualified with OF or IN, so the qualification of an index-name is not reached."
+   },
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "No serial SEARCH starts with an index below 1 or past the last occurrence: the searched table's index is set to 1 before the SEARCH (or the statement is SEARCH ALL, which ignores the incoming index)."
+   },
+   "R:SR-8.3.3.6.3-3": {
+    "reached": false,
+    "why": "The one ALL literal of more than one character, \"0505aaa\", goes to the group item T, which is alphanumeric, never to a numeric or numeric-edited item."
+   },
+   "VCR-7.138": {
+    "reached": false,
+    "why": "The one fill, MOVE ALL \"0505aaa\", goes to the group item T, which is alphanumeric; no numeric receiver is filled."
+   }
+  },
+  "pb445-search-all-sending-uses-index-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name reference is qualified with OF or IN, so the qualification of an index-name is not reached."
+   },
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "No serial SEARCH starts with an index below 1 or past the last occurrence: the searched table's index is set to 1 before the SEARCH (or the statement is SEARCH ALL, which ignores the incoming index)."
+   }
+  },
+  "pb445-search-all-when-literal-subscript-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name reference is qualified with OF or IN, so the qualification of an index-name is not reached."
+   },
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "No serial SEARCH starts with an index below 1 or past the last occurrence: the searched table's index is set to 1 before the SEARCH (or the statement is SEARCH ALL, which ignores the incoming index)."
+   }
+  },
+  "pb445-search-all-when-not-a-key-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name reference is qualified with OF or IN, so the qualification of an index-name is not reached."
+   },
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "No serial SEARCH starts with an index below 1 or past the last occurrence: the searched table's index is set to 1 before the SEARCH (or the statement is SEARCH ALL, which ignores the incoming index)."
+   }
+  },
+  "pb155-set-to-edited-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name reference is qualified with OF or IN, so the qualification of an index-name is not reached."
+   }
+  },
+  "pb212-set-receiver-noninteger-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name reference is qualified with OF or IN, so the qualification of an index-name is not reached."
+   }
+  },
+  "2014-SR-14_9_39_2-5-2-control": {
+   "VCR-7.138": {
+    "reached": false,
+    "why": "No digit fill (ALL of a digit string, or ZERO as an ALL fill) is moved to a numeric receiver; the figurative constants moved go to alphanumeric items or group items."
+   }
+  },
+  "pb1139-sort-giving-same-area-control": {
+   "R:1985-SR-XIII.2.4.3-2": {
+    "reached": false,
+    "why": "The one SAME clause names two sequential files; the program has no report file."
+   }
+  },
+  "sort-giving-record-above-largest-control": {
+   "VCR-7.63": {
+    "reached": false,
+    "why": "Every WRITE is inside its file's range: the one WRITE sends the whole fixed record of F1, the only description of that file."
+   }
+  },
+  "sort-giving-record-below-smallest-control": {
+   "VCR-7.63": {
+    "reached": false,
+    "why": "Every WRITE is inside its file's range: the one WRITE sends the whole fixed record of F1, the only description of that file."
+   }
+  },
+  "sort-using-record-above-largest-control": {
+   "VCR-7.63": {
+    "reached": false,
+    "why": "Every WRITE is inside its file's range: the one WRITE sends the whole fixed record of F1, the only description of that file."
+   }
+  },
+  "sort-using-record-below-smallest-control": {
+   "VCR-7.63": {
+    "reached": false,
+    "why": "Every WRITE is inside its file's range: the one WRITE sends the whole fixed record of F1, the only description of that file."
+   }
+  },
+  "pb5607-string-pointer-too-small-control": {
+   "VCR-7.138": {
+    "reached": false,
+    "why": "No digit fill (ALL of a digit string, or ZERO as an ALL fill) is moved to a numeric receiver; the figurative constants moved go to alphanumeric items or group items."
+   }
+  },
+  "pb664-string-numeric-literal-control": {
+   "VCR-7.138": {
+    "reached": false,
+    "why": "No digit fill (ALL of a digit string, or ZERO as an ALL fill) is moved to a numeric receiver; the figurative constants moved go to alphanumeric items or group items."
+   }
+  },
+  "pb88-string-into-refmod-control": {
+   "VCR-7.138": {
+    "reached": false,
+    "why": "No digit fill (ALL of a digit string, or ZERO as an ALL fill) is moved to a numeric receiver; the figurative constants moved go to alphanumeric items or group items."
+   }
+  },
+  "pb88-string-pointer-not-integer-control": {
+   "VCR-7.138": {
+    "reached": false,
+    "why": "No digit fill (ALL of a digit string, or ZERO as an ALL fill) is moved to a numeric receiver; the figurative constants moved go to alphanumeric items or group items."
+   }
+  },
+  "pb1029-string-all-literal-control": {
+   "VCR-7.138": {
+    "reached": false,
+    "why": "No digit fill (ALL of a digit string, or ZERO as an ALL fill) is moved to a numeric receiver; the figurative constants moved go to alphanumeric items or group items."
+   }
+  },
+  "pb443-search-all-condition-name-skips-preceding-key-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "IX is referred to unqualified; OF qualifies the condition-name CN by its conditional variable only."
+   },
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "The only SEARCH statement is SEARCH ALL, whose incoming index value is ignored; no serial SEARCH starts with an index outside the table."
+   },
+   "VCR-7.138": {
+    "reached": false,
+    "why": "The one fill, MOVE ALL \"0\" TO T, goes to the group item T, which is alphanumeric; no numeric receiver is filled."
+   }
+  },
+  "pb445-search-all-skips-preceding-key-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name reference is qualified with OF or IN, so the qualification of an index-name is not reached."
+   },
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "The only SEARCH statement is SEARCH ALL, whose incoming index value is ignored; no serial SEARCH starts with an index outside the table."
+   }
+  },
+  "search-all-key-second-index-control": {
+   "F.1-1-all-literal-numeric": {
+    "reached": false,
+    "why": "The one ALL literal, \"05aaa\", goes to the group item T, which is alphanumeric, never to a numeric or numeric-edited item."
+   },
+   "F.2-108": {
+    "reached": false,
+    "why": "IX is referred to unqualified; OF qualifies the data-name K only."
+   },
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "The only SEARCH statement is SEARCH ALL, whose incoming index value is ignored; no serial SEARCH starts with an index outside the table."
+   },
+   "R:SR-8.3.3.6.3-3": {
+    "reached": false,
+    "why": "The one ALL literal, \"05aaa\", goes to the group item T, which is alphanumeric, never to a numeric or numeric-edited item."
+   },
+   "VCR-7.138": {
+    "reached": false,
+    "why": "The one fill, MOVE ALL \"05aaa\" TO T, goes to the group item T, which is alphanumeric; no numeric receiver is filled."
+   }
+  },
+  "pb1139-sort-same-sort-merge-area-control": {
+   "R:1985-SR-XIII.2.4.3-2": {
+    "reached": false,
+    "why": "The one SAME clause names a sort file and a sequential file; the program has no report file."
+   }
+  },
+  "string-delimiter-all-literal-control": {
+   "VCR-7.138": {
+    "reached": false,
+    "why": "The one MOVE of a figurative constant, MOVE SPACES TO WS-A, goes to an alphanumeric item."
    }
   },
   "strong14-divide-operands-legal": {
