@@ -76,7 +76,8 @@ internal sealed class DataBindResult
 
     /// <summary>⛔ THE ONE condition for both EMITTING <c>__ResetStatics</c> and REGISTERING it as the element's initial-state
     /// hook: static storage exists, or the unit-scoped file-registration flag does, so a run-unit re-run and a
-    /// post-CANCEL activation re-register their connectors (§2023:14.6.2.3.2).</summary>
+    /// post-CANCEL activation re-register their connectors, or the static attribute settings of a screen record do
+    /// (§2023:14.6.2.3.2).</summary>
     public required bool EmitsStaticReset { get; init; }
 
     /// <summary>The dynamic tables whose named CAPACITY register THIS element declares (its own and its methods'): the

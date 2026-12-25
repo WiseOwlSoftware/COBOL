@@ -21,6 +21,11 @@ internal static class MemberNames
     /// methods take the same stem (<see cref="ScreenMethod"/>).</summary>
     public static string ScreenEngineField(int ordinal) => $"__SCR_{ordinal}";
 
-    /// <summary>The name of the method <paramref name="role"/> (Load, Store, Consistent, Operand) of the screen record numbered <paramref name="ordinal"/>.</summary>
+    /// <summary>The name of the method <paramref name="role"/> (Load, Store, Consistent, Operand, Unchanged) of the screen record numbered <paramref name="ordinal"/>.</summary>
     public static string ScreenMethod(int ordinal, string role) => $"__SCR_{ordinal}_{role}";
+
+    /// <summary>The name of the static field that holds the attribute settings of the screen record numbered <paramref name="ordinal"/> in a unit whose static data
+    /// are static fields of its class (<c>DataBindResult.UnitStaticWs</c>: a function, a recursive program). The attributes of screen items are static items
+    /// (§2023:8.6.4), one copy in the run unit, and each activation's engine reads this one.</summary>
+    public static string ScreenAttributesField(int ordinal) => $"__SCR_{ordinal}_Attributes";
 }

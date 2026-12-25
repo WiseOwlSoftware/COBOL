@@ -36,14 +36,25 @@ public sealed class CobolScreenTests
         private readonly ScreenFieldSpec[] _layout;
 
         public Program(params ScreenFieldSpec[] layout)
+            : this(new ScreenAttributeSettings(), layout)
+        {
+        }
+
+        /// <summary>A program whose engine is built over <paramref name="attributes"/>: another activation of the source element
+        /// that holds them.</summary>
+        public Program(ScreenAttributeSettings attributes, params ScreenFieldSpec[] layout)
         {
             _layout = layout;
-            Engine = new CobolScreen(layout, Load, Store, Consistent, index => { OperandReads++; return Operands[index]; },
+            Attributes = attributes;
+            Engine = new CobolScreen(layout, attributes, Load, Store, Consistent, index => { OperandReads++; return Operands[index]; },
                 item => NumericForms.TryGetValue(item, out string? form) ? form : _loaded, decimalPointIsComma: false,
                 currencySigns: "$");
         }
 
         public CobolScreen Engine { get; }
+
+        /// <summary>What SET ATTRIBUTE changed for the record.</summary>
+        public ScreenAttributeSettings Attributes { get; }
 
         /// <summary>The device form each item loads, by item and occurrence numbers.</summary>
         public Dictionary<(int Item, int Occurrence1, int Occurrence2), string> Data { get; } = [];
@@ -241,6 +252,29 @@ public sealed class CobolScreenTests
             return program.Engine.Display(2, 1, 1);
         });
         Assert.Equal(["ONE 2ND", "END"], Enumerable.Range(1, 2).Select(terminal.Last.Line));
+    }
+
+    // §2023:8.6.4: "screen item attributes in a source element that is not an initial program are treated as static items": one
+    // copy in the run unit, whichever activation shows the record. Two engines of one record over the same settings (two
+    // activations of a recursive program, each with callbacks over its own data) see each other's SET ATTRIBUTE; an engine
+    // over new settings has every attribute "as specified in the screen description entry" (§2023:14.6.2.3.2).
+    [Fact]
+    public void TheEnginesOfARecordShareItsAttributeSettings()
+    {
+        ScreenFieldSpec[] layout = [Group(), Item(1, 1, 2, Output)];
+        var first = new Program(layout);
+        var second = new Program(first.Attributes, layout);
+        var apart = new Program(layout);
+        first.Data[(1, 0, 0)] = second.Data[(1, 0, 0)] = apart.Data[(1, 0, 0)] = "AB";
+        var terminal = new ScriptedTerminal(4, 10);
+        Run(terminal, () =>
+        {
+            first.Engine.SetAttribute(1, ScreenAttributes.Highlight, on: true);
+            second.Engine.Display(0, 1, 1);
+            return apart.Engine.Display(0, 2, 1);
+        });
+        Assert.Equal(ScreenAttributes.Highlight, terminal.Last[1, 1].Attributes);
+        Assert.Equal(ScreenAttributes.None, terminal.Last[2, 1].Attributes);
     }
 
     // §2023:13.18.7.3 GR1: BLANK LINE clears "the entire line specified for the screen item"; §2023:13.18.21.4 GR1: ERASE clears
@@ -480,6 +514,24 @@ public sealed class CobolScreenTests
         Assert.Equal("0000", outcome.CrtStatus);
         Assert.Equal(1, terminal.Bells);
         Assert.Equal([(1, 0, 0, " 512")], program.Stores);
+    }
+
+    // Rows I11 and U8: a character of two positions that the end of the line cuts shows a space in its one visible position,
+    // on a DISPLAY and in an ACCEPT, and the operator reaches neither half: the field is transferred with the pair whole.
+    [Fact]
+    public void ACharacterOfTwoPositionsCutByTheEndOfTheLineShowsASpaceAndStaysWhole()
+    {
+        var program = new Program(Group(), Item(1, 8, 5, Input | Output));
+        program.Data[(1, 0, 0)] = "ab\uD83D\uDE00c";
+        var terminal = new ScriptedTerminal(2, 10, "XYZ{Enter}");
+        (ScreenOutcome display, ScreenOutcome accept) = Run(terminal,
+            () => (program.Engine.Display(0, 1, 1), program.Engine.Accept(0, 1, 1, 0)));
+        Assert.Equal(ScreenConditions.ItemTruncated, display.Conditions);
+        Assert.Equal("       ab", terminal.Presented[0].Line(1));
+        Assert.Equal(' ', terminal.Presented[0][1, 10].Character);
+        Assert.Equal("0000", accept.CrtStatus);
+        Assert.Equal("       XZ", terminal.Last.Line(1));
+        Assert.Equal([(1, 0, 0, "XZ\uD83D\uDE00c")], program.Stores);
     }
 
     // Row I11: a character outside the basic plane has two character positions, and the keys take it whole. The operator keys
