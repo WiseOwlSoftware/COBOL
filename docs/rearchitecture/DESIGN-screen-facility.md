@@ -644,7 +644,14 @@ brown/yellow map to 34, 36, 31 and 33.
   the device for the cursor position.
 - It keeps a copy of what the device shows and writes the cells that differ, on the lines the virtual screen records as changed. It erases
   the display when it begins (after a line feed for every line, so that what the device showed moves into the scrollback), when the size
-  changes, and when every line is changed (`VirtualScreen.Invalidate`).
+  changes, and when every line is changed (`VirtualScreen.Invalidate`). Up to five positions the device already shows, between two that
+  differ, are written again when they have the selected rendition: that is shorter than a cursor position over them.
+- A screen that scrolled (`VirtualScreen.ScrolledLines`: a device DISPLAY in the last line, row I13) is scrolled on the device. The writer
+  selects the plain rendition, puts the cursor in the last line and writes one line feed for each line, so the lines that come in are
+  empty in the device's own colors and the lines that leave go into its scrollback; it moves its copy of what the device shows the same
+  way and then writes the changed columns, which the screen counts from the scrolled lines. A line of a log therefore costs its own
+  characters, one line feed and three cursor positions (34 characters for a line of nine in the last line of 24), and nothing is
+  erased. When the screen scrolled by all its lines nothing the device shows is left, and it is drawn whole.
 - A control character of the data is drawn as a space: a data item never sends the device a control function.
 - The main screen buffer is used, never the alternate one: a program's device DISPLAYs before, between and after its screens stay in the
   scrollback, and a program that ends leaves its last screen visible.
@@ -674,6 +681,14 @@ moves to column 1 of the next line; at the last line the screen scrolls) and pre
 
 On a `StreamTerminal` nothing is replaced. Device DISPLAY writes its line to the stream as today, so a test's result lines are exactly its
 `.out` lines, and device ACCEPT and screen ACCEPT read the one `Console.In`, in order.
+
+**The console's keyboard.** When standard input is the terminal, the keys are those of `Console.ReadKey`. A Unix terminal shows what is
+typed at its cursor and holds it until a line is complete for as long as the process has not asked `System.Console` for a key (M10), so
+`EnterScreenMode` asks once whether a key is available. From then on what the operator types while the program computes is not shown
+over the screen, and it is the keys of the next ACCEPT. What was typed before the first screen statement stands above the screen, which
+begins on an empty display, and the terminal has made a line feed of its Enter; the console terminal reads a line feed from the
+keyboard as Enter, as the key stream does, so those keys too are the keys of the first ACCEPT. Control with J, which sends a line feed,
+is therefore Enter as well.
 
 **The key stream.** When standard input is not a terminal, `KeyStreamDecoder` reads characters from `Console.In`: a line feed, a carriage
 return, and a carriage return with its line feed are each one Enter, a horizontal tab is Tab, backspace and U+007F are Backspace, the xterm
