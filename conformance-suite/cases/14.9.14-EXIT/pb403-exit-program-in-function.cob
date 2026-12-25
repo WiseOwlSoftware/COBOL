@@ -1,23 +1,15 @@
-*>--- conformance-case
-*> id: pb403-exit-program-in-function
-*> rules: [SR-14.9.14.3-7, 2014-SR-14.9.13.2-7]
-*> source-format: free
-*> portable: unverified
-*>---
-*> ISO §2023:14.9.14.3 SR7: "An EXIT PROGRAM statement may be specified only in a program procedure division."
-*> §2023:14.2.2 SR10 names the five source elements that may carry a Format-1/2 procedure division -- "a function
-*> definition, a function prototype definition, a method definition, a program definition, or a program
-*> prototype definition" -- so a FUNCTION definition's procedure division is not a program's, and this program
-*> ends UXSR07's with EXIT PROGRAM.
-*>
-*> WHAT IT COST (kb/Work PB403). The binder's SR7 arm tested the single predicate `host.InMethod`, so exactly
-*> ONE of the four non-program source elements was refused. This one was accepted -- and not merely tolerated:
-*> the generated function class received the PROGRAM-activation machinery, a private `__asCalled` field and a
-*> `throw new ProgramReturn()`, so program-shaped emission leaked into a function definition. That is the
-*> two-arm shape with one arm fixed; the predicate the missing arm needed already existed in the same binder.
-*>
-*> 2002 is the floor because user-defined functions are a COBOL-2002 introduction: below it the FUNCTION-ID
-*> paragraph itself is refused, so the non-program arm of SR7 is not reachable.
+      *>--- conformance-case
+      *> id: pb403-exit-program-in-function
+      *> rules: [2002-SR-14.8.13.2-7, 2014-SR-14.9.13.2-7,
+      *>    SR-14.9.14.3-7]
+      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> control: pb403-exit-program-in-function-ok
+      *> source-format: fixed
+      *>---
+      *> §2014:14.9.13.2 SR7 (§2002:14.8.13.2 SR7): "An EXIT PROGRAM
+      *> statement may be specified only in a program procedure
+      *> division." This one stands in a function. The control writes
+      *> EXIT FUNCTION. Fails if the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
        FUNCTION-ID. UXSR07.
        DATA DIVISION.
@@ -26,7 +18,7 @@
        PROCEDURE DIVISION RETURNING R-VAL.
        F-MAIN.
            MOVE 14 TO R-VAL.
-           EXIT PROGRAM.
+<<         EXIT PROGRAM.
        END FUNCTION UXSR07.
 
        IDENTIFICATION DIVISION.
@@ -41,6 +33,6 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE FUNCTION UXSR07 TO WS-X.
-           DISPLAY "X=" WS-X.
+           IF WS-X = 14 DISPLAY "X IS 14".
            STOP RUN.
        END PROGRAM PB403NEG3.

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2-dde-fd-global-unnamed-record-ok
-      *> rules: [2002-SR-13.14.2-7, 2014-SR-13.16.2-7, SR-13.16.3-7]
-      *> accept: {from: 2002}
+      *> rules: [2002-SR-13.14.2-7, 2014-SR-13.16.2-7, SR-13.16.3-7,
+      *>    1985-SR-X.4.3.3-5]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The control of g2-dde-fd-global-unnamed-record:

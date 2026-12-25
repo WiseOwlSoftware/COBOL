@@ -1,33 +1,37 @@
       *>--- conformance-case
       *> id: l1-subtract-sr4-giving-alphanumeric
-      *> rules: [SR-14.9.44.3-4, 2014-SR-14.9.40.2-4]
+      *> rules: [SR-14.9.44.3-4, 2014-SR-14.9.40.2-4,
+      *>     2002-SR-14.8.40.2-4, 1985-SR-VI.6.26.3-1]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: subtract-operand-refusal-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> ISO §2023:14.9.44.3 SR4 (FORMAT 2) — "Identifier-3 shall reference
-      *> a numeric data item or a numeric-edited data item."
-      *> THE REJECTING HALF of a two-category admission.  XG is
-      *> described PIC X(4), which §2023:8.5.2.3 makes a data item of
-      *> category ALPHANUMERIC; it is on neither §2023:8.5.2.12's list of
-      *> numeric data items nor §2023:8.5.2.13's list of numeric-edited
-      *> ones, so it is outside both alternatives SR4 offers and
-      *> `SUBTRACT 1 FROM 20 GIVING XG` is illegal.
-      *> Literal-1 and literal-2 are numeric literals, so SR3 holds
-      *> and cannot be the reason for the rejection; the only rule
-      *> broken is SR4.
-      *> The ADMITTING half is 2023/l1_subtract_giving_resultant_-
-      *> categories, which stores the same value through BOTH
-      *> categories SR4 does name and must COMPILE AND RUN.  The pair
-      *> is what makes this a test of SR4's boundary rather than of a
-      *> blanket receiver screen.
-      *> Reject-at names every edition: SR4 carries no edition
-      *> condition.
+      *> ISO 14.9.44.3 SR4: "Identifier-3 shall reference a numeric
+      *> data item or a numeric-edited data item." The marked line
+      *> breaks it: identifier-3 is alphanumeric.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1SBSR4N.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
+       01 XN PIC 9(4) VALUE 12.
+       01 XA PIC X(4) VALUE "0012".
+       01 N PIC 9(4) VALUE 50.
+       01 M PIC 9(4) VALUE 20.
+       01 NE PIC ZZZ9.
+       01 G PIC 9(4).
+       01 GE PIC ZZZ9 VALUE ZERO.
        01 XG PIC X(4).
+       01 PN PIC Z9.
+       01 PG PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
-           SUBTRACT 1 FROM 20 GIVING XG.
+           SUBTRACT XN FROM N.
+           SUBTRACT 1 FROM M GIVING G.
+           SUBTRACT 1 FROM N.
+           SUBTRACT 12 FROM N.
+           SUBTRACT 1 FROM 20 GIVING G.
+<<         SUBTRACT 1 FROM 20 GIVING XG.
+           MOVE N TO PN.
+           MOVE G TO PG.
+           DISPLAY PN " " PG " " GE.
            STOP RUN.

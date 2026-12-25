@@ -2,7 +2,7 @@
       *> id: redefines_of_record_with_fixed_table
       *> rules: [SR-13.18.44.3-5, 2014-SR-13.18.44.2-5,
       *>    2002-SR-13.16.42.2-6]
-      *> accept: {from: 2002}
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §2023:13.18.44.3 SR5: "The data description entry for

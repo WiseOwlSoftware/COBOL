@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3954_exact_quotient_places
-*> rules: [RV-15.60.4-1, RV-15.84.4-2]
+*> rules: [RV-15.60.4-1]
 *> accept: {from: 2014}
 *> requires: [A.3-14]
 *> source-format: free

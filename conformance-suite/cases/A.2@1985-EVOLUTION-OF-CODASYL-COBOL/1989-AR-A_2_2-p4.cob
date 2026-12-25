@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1989-AR-A_2_2-p4
-      *> rules: [1989-AR-A.2.2-p4, 1989-AR-A.2.2-p5]
-      *> accept: [85, 2002]
+      *> rules: [1989-AR-A.2.2-p4, 1989-AR-A.2.2-p5, 2014-AR-15.3-p6]
+      *> accept: [85, 2002, 2014]
       *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---

@@ -249,8 +249,12 @@ arithmetic gives. The sizes of the three groups are WiseOwl COBOL's choices
 ## Proven by
 
 <!-- generated:proven-by -->
-45 conformance-suite test(s) name a rule of this entry in their header:
+59 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.16-Data-description/dde-picture-on-index`
+- `conformance-suite/cases/13.16-Data-description/dde-picture-on-index-ok`
+- `conformance-suite/cases/13.16-Data-description/pb515-value-on-index-item`
+- `conformance-suite/cases/13.16-Data-description/pb515-value-on-index-item-ok`
 - `conformance-suite/cases/13.16.58@2002-USAGE-CLAUSE/2002-SR-13_16_58_2-3`
 - `conformance-suite/cases/13.18.60-USAGE/pb488-usage-clause-on-level-66`
 - `conformance-suite/cases/13.18.60-USAGE/pb488-usage-clause-on-level-88`
@@ -270,12 +274,16 @@ arithmetic gives. The sizes of the three groups are WiseOwl COBOL's choices
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/1985-GR-VI_5_14_4-9`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/1985-SR-VI_5_14_3-5`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/1985-SR-VI_5_14_3-6`
+- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/blank-when-zero-on-an-index-item-85`
+- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/blank-when-zero-on-an-index-item-85-ok`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/g85_bf12_03`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/g85_bf12_05`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/g85_bf12_06`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/g85_bf13_01`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/g85_bf13_02`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/g85_f10_01`
+- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/justified-on-an-index-item-85`
+- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/justified-on-an-index-item-85-ok`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/pb5188_index_data_item_function_argument_refused_at_85`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/pb5189-sync-index-item-1985`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/pb5189-sync-inherited-index-item-1985`
@@ -284,6 +292,12 @@ arithmetic gives. The sizes of the three groups are WiseOwl COBOL's choices
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/pb7029-usage-numeric-pictures-index-items-85`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/r85-usage-on-a-level-66-entry`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/r85-usage-on-a-level-88-entry`
+- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/synchronized-on-an-index-item-85`
+- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/synchronized-on-an-index-item-85-ok`
+- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/usage-index-received-from-a-queue`
+- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/usage-index-sent-to-a-queue`
+- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/usage_alphanumeric_item_received_from_a_queue`
+- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/usage_alphanumeric_item_sent_to_a_queue`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/w85_pb7024_binary_capacity`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/w85_pb7024_computational_values`
 - `conformance-suite/cases/XIII.3.21@1985-USAGE-CLAUSE/1985-FMT-XIII_3_21_2`

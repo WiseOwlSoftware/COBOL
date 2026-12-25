@@ -13,7 +13,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 IN-REC.
-          05 IN-A     PIC A(2) DEFAULT "AB".
+<<        05 IN-A     PIC A(2) DEFAULT "AB".
        PROCEDURE DIVISION.
            DISPLAY "DONE"
            STOP RUN.

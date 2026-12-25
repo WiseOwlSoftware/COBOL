@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb157-compute-all-literal
-      *> rules: [SR-14.9.8.3-3, 2014-SR-14.9.7.2-3]
+      *> rules: [2002-SR-14.8.7.2-3, 2014-SR-14.9.7.2-3, SR-14.9.8.3-3]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb157-compute-all-literal-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 14.9.8.3 SR3: a boolean-compute expression shall not
       *> consist solely of the figurative constant ALL literal. The
@@ -16,5 +17,6 @@
        01 B PIC 1(4) USAGE BIT.
        PROCEDURE DIVISION.
        MAIN.
-           COMPUTE B = ALL B"1"
+<<         COMPUTE B = ALL B"1"
+           IF B = B"1111" DISPLAY "ONES" END-IF
            STOP RUN.

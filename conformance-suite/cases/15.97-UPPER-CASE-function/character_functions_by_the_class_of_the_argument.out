@@ -1,0 +1,10 @@
+REVERSE    CBA
+LOWER-CASE abc
+UPPER-CASE ABC
+MAX        abc
+MIN        ABC
+REVERSE    ACB
+LOWER-CASE bca
+UPPER-CASE ABC
+MAX        abc
+MIN        BCA

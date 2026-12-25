@@ -1,13 +1,16 @@
       *>--- conformance-case
       *> id: g2-generate-non-detail-group
-      *> rules: [2002-SR-14.8.15.2-1, 2014-SR-14.9.15.2-1]
+      *> rules: [1985-SR-XIII.4.3.3-1, 2002-SR-14.8.15.2-1,
+      *>    2014-SR-14.9.15.2-1, SR-14.9.16.3-1]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: g2-generate-non-detail-group-ok
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:14.8.15.2 SR1 - "Data-name-1 shall name a detail report
-      *>   group." PH-A is a page heading, so GENERATE PH-A is refused.
-      *>   The accepted forms (a detail, and a detail qualified by its
-      *>   report-name) are g2-generate-first-and-later.
+      *> §2023:14.9.16.3 (§2014:14.9.15.2, §2002:14.8.15.2) SR1
+      *> (§1985:XIII 4.3.3 SR1): data-name-1 shall name a detail report
+      *> group. PH-A is a page heading. The control generates the
+      *> detail. Fails if the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2GEN02.
        ENVIRONMENT DIVISION.
@@ -32,7 +35,7 @@
        MAIN-PARA.
            OPEN OUTPUT RPT.
            INITIATE R1.
-           GENERATE PH-A.
+<<         GENERATE PH-A.
            TERMINATE R1.
            CLOSE RPT.
            STOP RUN.

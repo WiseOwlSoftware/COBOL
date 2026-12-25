@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_4_2-2
-      *> rules: [2014-SR-14.9.4.2-2]
+      *> rules: [2014-SR-14.9.4.2-2, SR-14.9.4.3-2]
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: 2014-SR-14_9_4_2-2-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:14.9.4.2 SR2 (CALL statement). A refusal: the rule
       *> forbids line 5 of the program below, and WiseOwl refuses it at
@@ -13,7 +14,7 @@
        PROGRAM-ID. SR2Z.
        PROCEDURE DIVISION.
        MAIN.
-           CALL ""
+<<         CALL ""
            DISPLAY "CALLED"
            STOP RUN.
        IDENTIFICATION DIVISION.

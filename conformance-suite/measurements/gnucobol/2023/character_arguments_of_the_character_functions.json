@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 8.4.3.2-Function-identifier", "cause": "gnucobol-nonconformance", "citation": "§2023:15.70.4 RV1", "defects": ["PB8713"], "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}

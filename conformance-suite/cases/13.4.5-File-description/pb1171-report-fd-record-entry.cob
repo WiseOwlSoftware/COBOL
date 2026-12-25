@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb1171-report-fd-record-entry
       *> rules: [2002-SR-13.3.4.2-7, 2014-SR-13.4.4.2-7, SR-13.4.5.3-8,
-      *>    SR-14.9.51.3-12]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    1985-SR-XIII.3.2.3-4]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: pb1171-report-fd-record-entry-ok
       *> requires: [A.4.11]
       *> source-format: fixed
@@ -32,8 +32,8 @@
            SELECT RPF ASSIGN TO "PB1171N3.RPT".
        DATA DIVISION.
        FILE SECTION.
-<<     FD RPF REPORT IS RPT.
-       01 PR PIC X(10).
+       FD RPF REPORT IS RPT.
+<<     01 PR PIC X(10).
        REPORT SECTION.
        RD RPT PAGE LIMIT 60.
        01 DL TYPE DETAIL LINE PLUS 1.

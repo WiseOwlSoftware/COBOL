@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb177-control-occurs-depending
       *> rules: [2002-SR-13.16.15.2-5, 2014-SR-13.18.16.2-5,
-      *>    SR-13.18.16.3-5]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    SR-13.18.16.3-5, 1985-SR-XIII.3.7.3-3]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: pb177-control-occurs-depending-ok
       *> requires: [A.4.11]
       *> source-format: fixed
@@ -28,8 +28,7 @@
           05 CT OCCURS 1 TO 5 DEPENDING ON NN PIC X(3).
        01 WS-SRC PIC 99 VALUE 7.
        REPORT SECTION.
-<<     RD R-1
-           CONTROL IS CG
+<<     RD R-1 CONTROL IS CG
            PAGE LIMIT IS 10 LINES HEADING 1 FIRST DETAIL 2.
        01 DET-A TYPE DE LINE PLUS 1.
           02 COLUMN 1 PIC 99 SOURCE IS WS-SRC.

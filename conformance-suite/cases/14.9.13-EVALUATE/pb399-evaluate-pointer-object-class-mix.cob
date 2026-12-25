@@ -1,21 +1,17 @@
-*>--- conformance-case
-*> id: pb399-evaluate-pointer-object-class-mix
-*> rules: [SR-14.9.13.3-7, 2014-SR-14.9.12.2-7]
-*> source-format: free
-*> portable: unverified
-*>---
-      *> ISO §2023:14.9.13.3 SR7a: the selection objects "shall be valid operands for comparison to the
-      *> corresponding operand in the set of selection subjects in accordance with 8.8.4.2, Simple relation
-      *> conditions."  §2023:8.8.4.2.1 makes a relation over a class-pointer operand a
-      *> message-tag-object-or-pointer-reference relation condition, and §2023:8.8.4.2.3 SR5 requires BOTH its
-      *> operands to be "data items of class message-tag, object, or pointer".  A PIC X(3) object is not.
-      *>
-      *> ⛔ THE §2023:8.8.4.2 BAND USED TO LIVE IN ConditionBinder's RELATION ARM AND NOT AT THE ONE
-      *> BoundRelational CHECKPOINT, so `IF WS-P = WS-X` was rejected and the identical pair written as an
-      *> EVALUATE selection pair was not — it reached the BACKEND and failed as a raw C# compiler error,
-      *> `CS1503: cannot convert from 'string' to 'ManagedPointer?'` (kb/Work PB399).  §2023:14.9.13.4 GR2 makes
-      *> the pair a comparison "as if the corresponding relation condition were written", so it is owed
-      *> every §2023:8.8.4.2 rule the written relation is owed.
+      *>--- conformance-case
+      *> id: pb399-evaluate-pointer-object-class-mix
+      *> rules: [2002-SR-14.8.12.2-7, 2014-SR-14.9.12.2-7,
+      *>    SR-14.9.13.3-7]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb399-evaluate-pointer-object-class-mix-ok
+      *> source-format: fixed
+      *>---
+      *> §2023:14.9.13.3 (§2014:14.9.12.2, §2002:14.8.12.2) SR7: each
+      *> selection object shall correspond to the selection subject at
+      *> the same position. a): an object shall be a valid operand for
+      *> comparison with its subject. The subject is a pointer and the
+      *> object alphanumeric. The control makes both alphanumeric. Fails
+      *> if the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB399EQPX.
        DATA DIVISION.
@@ -24,8 +20,7 @@
        01 WS-X PIC X(3) VALUE "ABC".
        PROCEDURE DIVISION.
        MAIN.
-           EVALUATE WS-P
-               WHEN WS-X
+<<         EVALUATE WS-P WHEN WS-X
                    DISPLAY "EQ-MATCHED"
                WHEN OTHER
                    DISPLAY "EQ-OTHER"

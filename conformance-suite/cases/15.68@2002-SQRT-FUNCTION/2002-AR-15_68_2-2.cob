@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-AR-15_68_2-2
-      *> rules: [2002-AR-15.68.2-2, 2014-AR-15.78.2-2]
-      *> accept: [2002, 2014]
+      *> rules: [2002-AR-15.68.2-2, 2014-AR-15.78.2-2,
+      *>    AR-15.84.3-2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:15.68.2 AR2 (SQRT function). An output test: the program

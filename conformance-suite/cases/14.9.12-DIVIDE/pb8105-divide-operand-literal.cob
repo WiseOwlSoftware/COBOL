@@ -1,21 +1,34 @@
       *>--- conformance-case
       *> id: pb8105-divide-operand-literal
-      *> rules: [SR-14.9.12.3-3, 2002-SR-14.8.11.2-3,
-      *>     2014-SR-14.9.11.2-3]
+      *> rules: [SR-14.9.12.3-3, 2014-SR-14.9.11.2-3,
+      *>    2002-SR-14.8.11.2-3, 1985-SR-VI.6.11.3-2]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: strong14-divide-operands-legal
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> 2002:14.8.11.2 SR3, 2014:14.9.11.2 SR3 and 2023:14.9.12.3 SR3:
-      *> "Literal-1 and literal-2 shall be numeric literals."
-      *> The operand stands in the statement's own format, not in an
-      *> arithmetic expression, so the message cites this rule
-      *> (kb/Work PB8105).
+      *> §2023:14.9.12.3 SR3: "Literal-1 and literal-2 shall be numeric
+      *> literals." (The 2014 and 2002 DIVIDE statements state the
+      *> same, and 1985: "Each identifier must refer to an elementary
+      *> numeric item", except after GIVING or REMAINDER, where numeric
+      *> edited is allowed too, and "Each literal must be a numeric
+      *> literal".) Literal-1 is an alphanumeric literal. Fails if the
+      *> marked line is accepted in silence.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB8105B.
+       PROGRAM-ID. S14DIV.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 N PIC 9(4) VALUE 100.
+       01 A PIC 99 VALUE 2.
+       01 B PIC 99 VALUE 8.
+       01 Q PIC 99.
+       01 R PIC 99.
+       01 QE PIC Z9.
+       01 X PIC XX VALUE "12".
+       01 G.
+           05 G1 PIC 99 VALUE 2.
        PROCEDURE DIVISION.
-       MAIN-PARA.
-           DIVIDE "5" INTO N
-           STOP RUN.
+       MAIN-P.
+           DIVIDE A INTO B.
+           DIVIDE A INTO B GIVING Q REMAINDER R.
+<<         DIVIDE "2" INTO 8 GIVING QE.
+           DISPLAY "DIVIDE".
+           EXIT PROGRAM.

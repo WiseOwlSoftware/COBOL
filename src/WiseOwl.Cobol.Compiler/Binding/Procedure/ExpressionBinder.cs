@@ -764,9 +764,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         if (indexItem && !rules.NumericClassScreen)
         {
             ctx.Edition.Error(DiagnosticCatalog.IndexDataItemContext, $"the index data item '{p.Item.DisplayName}' "
-                + "is an intrinsic function argument: an index data item can be referenced explicitly only in a SEARCH or "
-                + "SET statement, a relation condition, the USING phrase of a Procedure Division header, or the USING "
-                + "phrase of a CALL statement (§1985:VI.5.14.3 SR5)");
+                + $"is an intrinsic function argument: {ctx.Edition.Edition.IndexDataItemRule()}");
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, "an index data item as an intrinsic function argument (§1985:VI.5.14.3 SR5)");
         }
         if (rules.NumericClassScreen && !ClassScreenAdmits(new BoundFieldOperand(p), context))
@@ -852,7 +850,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             + edition.Cite("", "class index, ISO §2023:8.5.2.1 Table 2; ",
                     y2002: "class index, ISO §2002:8.5.2 Table 3; ",
                     y2014: "class index, ISO §2014:8.5.2 Table 3; ")
-            + edition.IndexDataItemRule().Replace("ISO §2023:13.18.60.3", "§2023:13.18.60.3") + ")",
+            + edition.IndexDataItemRule() + ")",
         _ when p.Item.Pic is { Category: PicCategory.NumericEdited } =>
             $"item '{p.Item.DisplayName}' of category numeric-edited (a numeric-edited data item is not a NUMERIC "
             + edition.Cite("data item — §1985:IV.4.3.3, whose numeric edited category is of the alphanumeric class)",

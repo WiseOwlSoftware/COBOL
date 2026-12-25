@@ -1,0 +1,7 @@
+TRIM X  AB 
+TRIM N  AB 
+NUMERIC AB2
+X 2     ABC
+X 3     *B*
+N 2     ABC
+N 3     *B*

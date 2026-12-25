@@ -79,13 +79,18 @@ internal static class RunPyHarness
         return ReadResults(edition, results);
     }
 
+    /// <summary>run.py's UNLOCATED, a diagnostic away from the marked line (DESIGN-conformance-suite §3.2), is a FAIL of this
+    /// runner, which judges WiseOwl alone: WiseOwl's diagnostic belongs at the marked line, as its own record of failures has it
+    /// (measurements.py <c>own_result</c>).</summary>
+    private static string AsJudgedHere(string verdict) => verdict == "UNLOCATED" ? ConformanceSuiteRunner.Fail : verdict;
+
     /// <summary>What run.py reported in <paramref name="results"/> for ONE edition's suite, by test id.</summary>
     internal static Dictionary<string, SuiteResult> ReadResults(string edition, string results)
     {
         using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(results, "results.json")));
         var ran = doc.RootElement.GetProperty("tests").EnumerateArray()
             .Select(t => (Edition: t.GetProperty("edition").GetString()!, Id: t.GetProperty("id").GetString()!,
-                Result: new SuiteResult(t.GetProperty("verdict").GetString()!, t.GetProperty("reason").GetString()!)))
+                Result: new SuiteResult(AsJudgedHere(t.GetProperty("verdict").GetString()!), t.GetProperty("reason").GetString()!)))
             .ToList();
         Assert.True(ran.All(t => t.Edition == edition),
             $"run.py --editions {edition} reported tests of another edition: "

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb487-picture-required-elementary
-      *> rules: [2002-SR-13.14.2-8, 2014-SR-13.16.2-8, SR-13.16.3-8]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> rules: [2002-SR-13.14.2-8, 2014-SR-13.16.2-8, SR-13.16.3-8,
+      *>    1985-SR-VI.5.3.3-3]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: pb487-picture-required-elementary-ok
       *> source-format: fixed
       *>---

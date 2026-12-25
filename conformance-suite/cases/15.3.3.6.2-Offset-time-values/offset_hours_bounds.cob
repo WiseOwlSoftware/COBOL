@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: offset_hours_bounds
-      *> rules: [GR-15.3.3.6.2-p3]
-      *> accept: {from: 2023}
+      *> rules: [GR-15.3.3.6.2-p3, 2014-GR-15.3.1.2.5-p3]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2023 §2023:15.3.3.6.2 p3 (GR-15.3.3.6.2-p3): "The
