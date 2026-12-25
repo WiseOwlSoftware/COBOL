@@ -250,7 +250,7 @@ SCOPEDEMO SEES HELPER OUTER
 ## Proven by
 
 <!-- generated:proven-by -->
-112 conformance-suite test(s) name a rule of this entry in their header:
+114 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.6.3-Explicit-and-implicit-transfers-of-control/l1c09_sort_merge_procedure_transfer`
 - `conformance-suite/cases/14.9.28-PERFORM/pb440_perform_empty_range_85`
@@ -265,6 +265,8 @@ SCOPEDEMO SEES HELPER OUTER
 - `conformance-suite/cases/II.6.5@1985-INTRA-PROGRAM-COMMUNICATION/1985-GR-II_6_5_1-4`
 - `conformance-suite/cases/II.6.5@1985-INTRA-PROGRAM-COMMUNICATION/1985-GR-II_6_5_1-4-use-85`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/1985-GR-X_1_3_8_3-p1`
+- `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/1985-SR-X_1_3_8-L3_2-contained-85`
+- `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/1985-SR-X_1_3_8-L3_2-control-85`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/1985-SR-X_1_3_8_1-1`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/1985-SR-X_1_3_8_1-2`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/1985-SR-X_1_3_8_1-3`

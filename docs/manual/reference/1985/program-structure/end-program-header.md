@@ -137,15 +137,18 @@ BACK IN MAINPGM
 ## Proven by
 
 <!-- generated:proven-by -->
-21 conformance-suite test(s) name a rule of this entry in their header:
+24 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/10.7-End-markers/pb7806-contained-program-without-end-marker`
 - `conformance-suite/cases/10.7-End-markers/pb7806_contained_program_with_end_marker`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-end-program-area-b-85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-end-program-area-b-85-control`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-end-program-column-9-85`
+- `conformance-suite/cases/VI.2.3@1985-STRUCTURE/1985-GR-VI_2_3_3-2-control-85`
 - `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/1985-FMT-VI_2_4_2`
 - `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/1985-GR-VI_2_4_4-2`
+- `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/1985-GR-VI_2_4_4-2-division-85`
+- `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/1985-GR-VI_2_4_4-2-paragraph-85`
 - `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/pb7029-end-program-header-85`
 - `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/r85-end-program-name-digits`
 - `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/r85-end-program-name-reserved-word`
