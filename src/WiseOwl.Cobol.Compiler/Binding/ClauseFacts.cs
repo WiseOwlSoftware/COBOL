@@ -9,8 +9,16 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>One WRITTEN level-88 entry and the entry it immediately follows (ISO §2023:13.16.3 SR24's own subject), captured at
 /// bind time because SOURCE ORDER is a fact only <c>BindEntries</c> has. <paramref name="Variable"/> null = the 88 follows no
-/// entry describing a data item.</summary>
-internal readonly record struct ConditionAssociation(string Name, DataItem? Variable, DiagnosticCursor At);
+/// entry describing a data item. <paramref name="Name"/> null = the entry is one of the validation format (§2023:13.16.2 format 4) that
+/// writes no condition-name.</summary>
+internal readonly record struct ConditionAssociation(string? Name, DataItem? Variable, DiagnosticCursor At)
+{
+    /// <summary>What the entry is, for a message.</summary>
+    internal string Kind => Name is null ? "content-validation entry" : "condition-name";
+
+    /// <summary>The entry itself, as the subject of a message.</summary>
+    internal string Subject => Name is null ? $"the {Kind}" : $"{Kind} '{Name}'";
+}
 
 /// <summary>The validation clauses that describe one data item and the content-validation entries that follow its entry (the VALIDATE
 /// facility, docs/rearchitecture/DESIGN-validate-facility.md section 6): the validation-clauses group of §2023:13.16.2 (§2002:13.14.1), captured
