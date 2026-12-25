@@ -1,8 +1,9 @@
 {
  "rule-id": "GR-14.9.1.4-21",
  "rule-digest": "01fd827ab7fc",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "test-ref": "conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal; conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-positioned",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/CobolScreen.cs#Accept; src/WiseOwl.Cobol.Lowering/Verbs/ScreenStatementEmitter.cs#AcceptConditions",
+ "test-ref": "conformance:wiseowl/cases/9.2.3-CRT-status/scr-dump-inconsistent-data-8001",
  "editions": "2002,2014,2023",
- "notes": "docs/CONFORMANCE.md §5 Annex A.4 row 'A.4.2 | ACCEPT/DISPLAY screen handling | Not claimed' + §4 item 4 ('Screen handling (§13.9, optional §4.2.7): the SCREEN SECTION, ACCEPT/DISPLAY format-3 (screen), and the EC-SCREEN family. Not provided.'). Licence: §4.2.7 for an OPTIONAL element. kb/Work PB260 owns the witness debt for the whole selected set. Witnessed by conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal (the minimal Format-3 shape, token-identical to a Format-1 device ACCEPT, refused COBOL1707 at 2002/2014/2023) and conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-positioned (AT LINE/COLUMN + ON EXCEPTION, the same refusal): A.4.1 admits an optional element's syntax only when support is claimed, so the general rule this row names can never execute here — the rows entered the inventory through PB284's denominator repair after PB260's witness wave and were stamped in the 2026-09-09 batch."
+ "notes": "Data that is still inconsistent when the input ends sets EC-DATA-INCOMPATIBLE; the field is not transferred and the CRT status is 8001. The case scr-dump-inconsistent-data-8001 shows it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-positioned (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

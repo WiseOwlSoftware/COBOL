@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-14.9.1.3-21",
  "rule-digest": "6edc8d76c69f",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportAcceptScreen",
- "test-ref": "conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal",
- "notes": "§2014:14.9.1.3 GR21 (inconsistent keyed data) governs only the screen format of ACCEPT, an optional element (2014 A.4.1) declined by docs/conformance/4/SCREEN.md and 2014-DOC-A.4.1-1; the cases are refused at 2014 (COBOL1707 the statement, COBOL1560 the SCREEN SECTION or CURSOR clause). Probes: AT LINE / AT COL / LINE / COL on a data item are refused COBOL1707 too."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/CobolScreen.cs#Accept; src/WiseOwl.Cobol.Lowering/Verbs/ScreenStatementEmitter.cs#AcceptConditions",
+ "test-ref": "conformance:wiseowl/cases/9.2.3-CRT-status/scr-dump-inconsistent-data-8001",
+ "notes": "Data that is still inconsistent when the input ends sets EC-DATA-INCOMPATIBLE; the field is not transferred and the CRT status is 8001. The case scr-dump-inconsistent-data-8001 shows it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportAcceptScreen (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

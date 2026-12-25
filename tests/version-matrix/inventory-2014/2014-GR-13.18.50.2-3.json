@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-13.18.50.2-3",
  "rule-digest": "ab6854b3299f",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.50-SECURE/a42-screen-secure",
- "notes": "§2014:13.18.50.2 GR3 (suppression of keyed data). ACCEPT and DISPLAY screen handling is optional in §2014:A.4 (A.4.1, items 1 and 20 cover the screen ACCEPT and the screen description entry that carries SECURE; the list does not name the SECURE clause by itself) and docs/conformance/5/A.4.2.md records it as not claimed. a42-screen-secure refuses the clause at 2014 with 'COBOL1560: the SECURE clause'."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/CobolScreen.cs#Accept; src/WiseOwl.Cobol.Runtime/Screens/CobolScreen.cs#Draw",
+ "test-ref": "conformance:wiseowl/cases/13.18.50-SECURE/scr-dump-secure-output-item; conformance:wiseowl/cases/13.18.50-SECURE/scr-dump-secure",
+ "notes": "ACCEPT draws the field with nothing in it, neither its initial value nor a character keyed; the cursor stands in the field and the keyed data is transferred. The cases scr-dump-secure-output-item and scr-dump-secure show it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/13.18.50-SECURE/a42-screen-secure (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

@@ -1,0 +1,3 @@
+---
+cells: ["DOC-A.1-11", "**BACKGROUND-COLOR clause — the background color when the clause is not specified or the value is not in the range 0 to 7**, §2023:13.18.4.4 GR4, required + documented", "The screen's default background color: the one that the last `BLANK SCREEN` with a BACKGROUND-COLOR clause in its hierarchy established (§2023:13.18.7.3 GR3, GR4), and otherwise the terminal's own default background (the control sequence SGR 49). An identifier whose value at execution is outside 0 to 7 gives the same color. Design: `docs/rearchitecture/DESIGN-screen-facility.md` section 2.14 row I5.", "`conformance:wiseowl/cases/13.18.23-FOREGROUND-COLOR/scr-dump-colors`; `unit:ScreenAppearanceTests.Colors_UnspecifiedOrOutOfRange_AreTheScreensDefault`"]
+---

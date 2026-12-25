@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-13.18.35.3-13",
  "rule-digest": "d93a6b53b909",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.35-LINE/a42-screen-line",
- "notes": "Screen handling is an optional element of §2014:A.4.1 that is not claimed (docs/CONFORMANCE.md rows 2014-DOC-A.4.1-*), so it is refused at --std 2014. No screen description entry is accepted, so the omitted-LINE default is never applied (a42-screen-line)."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/ScreenPlacement.cs#PlaceEntry",
+ "test-ref": "conformance:cases/13.16.33@2002-LINE-CLAUSE/2002-GR-13_16_33_3-13; conformance:wiseowl/cases/13.18.14-COLUMN/scr-dump-line-and-column-placement",
+ "notes": "An entry without a LINE clause is on line 1 of the record when it is the first item and otherwise on the line of the preceding item. The program 2002-GR-13_16_33_3-13 shows it through what it prints. The case scr-dump-line-and-column-placement shows it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/13.18.35-LINE/a42-screen-line (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

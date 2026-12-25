@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-DOC-A.1-38",
  "rule-digest": "2aeafe303c2b",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-38; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility",
- "test-ref": "conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-crt-status",
- "notes": "§2014:A.1 item 38. The refusal record includes 2014."
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-38; src/WiseOwl.Cobol.Runtime/Screens/CobolScreen.cs#Accept; src/WiseOwl.Cobol.Runtime/Screens/FieldEditor.cs#EndOfInput",
+ "test-ref": "conformance:wiseowl/cases/9.2.3-CRT-status/scr-dump-input-ends-9001",
+ "notes": "The status is 9001 when the ACCEPT has no keyboard or its input ends before a terminator, and 9002 when the terminal does not enter screen mode. The case scr-dump-input-ends-9001 shows it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-crt-status (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

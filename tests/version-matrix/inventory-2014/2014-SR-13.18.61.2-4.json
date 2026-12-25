@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-SR-13.18.61.2-4",
  "rule-digest": "a4e394e0f63a",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility",
- "test-ref": "conformance:wiseowl/cases/13.18.61-USING/a42-screen-using",
- "notes": "§2014:13.18.61.2 SR4. Screen USING clause: Annex A.4.2 is not claimed (docs/conformance section 4); refused at 2014 with COBOL1560."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenTransferBinder.cs#Identifier",
+ "test-ref": "conformance:cases/13.16.59@2002-USING-clause/scr-sr-using-subscripted-under-occurs",
+ "notes": "The operand of an item in a table is written without subscripts, and the binder gives it the occurrence numbers of the item; an operand with a subscript is refused. The program scr-sr-using-subscripted-under-occurs, which breaks the rule, is refused. retired-witness: conformance:wiseowl/cases/13.18.61-USING/a42-screen-using (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

@@ -12,6 +12,7 @@ public static class Constructs
     public const string AbbreviatedNotIsSimpleOperatorRemoved2014 = "abbreviated-not-is-simple-operator-removed-2014";
     public const string AbbreviatedNotLogicalRemoved2002 = "abbreviated-not-logical-removed-2002";
     public const string AcceptFourDigitYear2002 = "accept-four-digit-year-2002";
+    public const string AcceptScreen2002 = "accept-screen-2002";
     public const string AddressIdentifier2002 = "address-identifier-2002";
     public const string AlignedClause2002 = "aligned-clause-2002";
     public const string AllLiteralMulticharNumericRemoved2002 = "all-literal-multichar-numeric-removed-2002";
@@ -79,6 +80,7 @@ public static class Constructs
     public const string DeleteFile2023 = "delete-file-2023";
     public const string DisplayDirective2023 = "display-directive-2023";
     public const string DisplayNumericLiteral2002 = "display-numeric-literal-2002";
+    public const string DisplayScreen2002 = "display-screen-2002";
     public const string DynamicLengthItem2014 = "dynamic-length-item-2014";
     public const string DynamicLengthStructure2014 = "dynamic-length-structure-2014";
     public const string EndAccept2002 = "end-accept-2002";
@@ -261,6 +263,7 @@ public static class Constructs
     public const string RewriteRecordWord2002 = "rewrite-record-word-2002";
     public const string RoundedModeIs2014 = "rounded-mode-is-2014";
     public const string SameAsClause2002 = "same-as-clause-2002";
+    public const string ScreenSection2002 = "screen-section-2002";
     public const string SearchIdentifier1EnclosingSubscript2023 = "search-identifier-1-enclosing-subscript-2023";
     public const string SecondsPastMidnight2014 = "seconds-past-midnight-2014";
     public const string SegmentLimitRemoved2002 = "segment-limit-removed-2002";
@@ -278,6 +281,7 @@ public static class Constructs
     public const string SetObjectReference2002 = "set-object-reference-2002";
     public const string SetProgramPointer2002 = "set-program-pointer-2002";
     public const string SetSaveLocale2002 = "set-save-locale-2002";
+    public const string SetScreenAttribute2002 = "set-screen-attribute-2002";
     public const string SignGroupNondisplaySubordinate2002 = "sign-group-nondisplay-subordinate-2002";
     public const string SignGroupUnsignedSubordinates2002 = "sign-group-unsigned-subordinates-2002";
     public const string SmallestAlgebraic2023 = "smallest-algebraic-2023";

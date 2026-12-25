@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-B.1-p1",
  "rule-digest": "4351d2da429a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#BindSection",
  "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-B.1-p1",
- "notes": "CONFORMS on the informative derivation DRV-2002-GR-B.1-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The paragraph introduces the list and defines required, optional, conditionally required and documentation required. The duties those terms express (to provide and to document an element) arise only through the list's items, each with its own 2002-DOC-B.1 row and register entry (§2002:B.1 p1)."
+ "notes": "CONFORMS on the informative derivation DRV-2002-GR-B.1-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The paragraph introduces the list and defines required, optional, conditionally required and documentation required. The duties those terms express (to provide and to document an element) arise only through the list's items, each with its own 2002-DOC-B.1 row and register entry (§2002:B.1 p1). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

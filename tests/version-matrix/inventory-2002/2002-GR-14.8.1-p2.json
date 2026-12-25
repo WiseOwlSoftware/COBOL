@@ -1,8 +1,8 @@
 {
  "rule-id": "2002-GR-14.8.1-p2",
  "rule-digest": "fbfab1e1e923",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#ScreenFormatOf; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportAcceptScreen",
- "test-ref": "conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal",
- "notes": "§2002:B.3 item 1 makes the screen format of ACCEPT processor-dependent and §2002:3.1.5 says unclaimed elements need not be implemented; WiseOwl does not claim it (docs/conformance/11/2002-DOC-B.3-1.md). a42-accept-screen-minimal (refuse-at 2002) run at --std 2002: refused with COBOL1707 (screen format) and COBOL1560."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/CobolScreen.cs#Accept; src/WiseOwl.Cobol.Lowering/Verbs/ScreenStatementEmitter.cs#Emit",
+ "test-ref": "conformance:cases/14.8@2002-Statements/2002-GR-14_8_1-p2",
+ "notes": "The runtime loads the initial values, shows the items, lets the operator key in the input fields, and at the terminator transfers each input field to its destination. The program 2002-GR-14_8_1-p2 shows it through what it prints. retired-witness: conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportAcceptScreen (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

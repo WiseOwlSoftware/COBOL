@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-13.18.50.2-1",
  "rule-digest": "1aee04315838",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.50-SECURE/a42-screen-secure",
- "notes": "§2014:13.18.50.2 GR1 (group-level application). ACCEPT and DISPLAY screen handling is optional in §2014:A.4 (A.4.1, items 1 and 20 cover the screen ACCEPT and the screen description entry that carries SECURE; the list does not name the SECURE clause by itself) and docs/conformance/5/A.4.2.md records it as not claimed. a42-screen-secure refuses the clause at 2014 with 'COBOL1560: the SECURE clause'."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#InheritedInput",
+ "test-ref": "unit:ScreenModelTests.TheBehaviorOfAnItem_IsResolvedThroughItsGroups",
+ "notes": "A SECURE clause of a group reaches each input item under it. The runtime test TheBehaviorOfAnItem_IsResolvedThroughItsGroups shows it on the engine. retired-witness: conformance:wiseowl/cases/13.18.50-SECURE/a42-screen-secure (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-A.4-p4",
  "rule-digest": "aa880efb7959",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#BindSection",
  "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-A.4-p4",
- "notes": "CONFORMS on the informative derivation DRV-2014-GR-A.4-p4 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence applies the requirements of Annex A.1 to supported optional elements (§2014:A.4 p4); the A.1 rows carry the obligations."
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-A.4-p4 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence applies the requirements of Annex A.1 to supported optional elements (§2014:A.4 p4); the A.1 rows carry the obligations. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

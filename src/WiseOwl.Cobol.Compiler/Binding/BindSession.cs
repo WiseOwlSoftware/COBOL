@@ -131,6 +131,7 @@ internal sealed class BindSession
         OoRole = element.OoRole,
         CopyWords = element.CopyWords,
         UnitIsContained = element.IsContained,
+        UnitContainsPrograms = element.ContainsPrograms,
         UnitIsFunction = element.IsFunction,
         UnitIsRecursive = element.IsRecursive,
         UnitStaticWs = element.StaticWs,

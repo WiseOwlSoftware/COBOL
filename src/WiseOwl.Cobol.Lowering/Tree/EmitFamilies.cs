@@ -101,6 +101,7 @@ public static class EmitFamilies
             [typeof(BoundCommunicationStatement), typeof(BoundSendToServer), typeof(BoundSendResponse), typeof(BoundReceiveMessage), typeof(BoundSetMessageTag),
              typeof(BoundCommitRollback)]),
         Row(EmitFamily.Locale, "the SET LOCALE statement", [typeof(BoundSetLocale), typeof(BoundSaveLocale)]),
+        Row(EmitFamily.ScreenStatements, "the screen statements", [typeof(BoundAcceptScreen), typeof(BoundDisplayScreen), typeof(BoundSetScreenAttribute)]),
         Row(EmitFamily.BinderResidue, "a statement the binder refused or deferred", [typeof(BoundUnsupported), typeof(BoundDeferredToExpansion), typeof(BoundRejected)]),
 
         Unit(EmitFamily.Conditions, "conditions"),

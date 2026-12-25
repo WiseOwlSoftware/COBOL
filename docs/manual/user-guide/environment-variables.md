@@ -76,6 +76,18 @@ it checks the tables that an ORDER TABLE clause names.
 | `WISEOWL_COBOL_DEBUG` | the object-time debug switch of COBOL-85, for a program compiled at `--std 85` with the WITH DEBUGGING MODE clause | `ON` (default) or `OFF`, which keeps every USE FOR DEBUGGING section from running |
 | `COBOL_<SWITCH-NAME>` | the state an external switch of the SPECIAL-NAMES paragraph has when the run unit starts: `SWITCH-1` is `COBOL_SWITCH_1`, and `UPSI-0` is `COBOL_UPSI_0` | `ON`, `1` or `TRUE`; the switch is off for any other value and when the variable is unset |
 
+## Screens
+
+A program that shows a screen reads these when it executes its first ACCEPT or DISPLAY of a screen; see [Screens](../screens/#running-without-a-terminal).
+
+| Variable | What it sets | Values |
+|---|---|---|
+| `WISEOWL_COBOL_TERMINAL` | which terminal the screens use | `auto` (default): the console when standard output is one. `vt`: the program writes its control sequences to standard output, whatever it is. `none`: no screen and no keyboard |
+| `WISEOWL_COBOL_TERMINAL_SIZE` | the size of the screen when standard output is not a console | `<lines>x<columns>`, each from 1 to 999; the default is `24x80` |
+| `WISEOWL_COBOL_SCREEN_DUMP` | a file to which the program appends its screen, as text, after every ACCEPT and DISPLAY of a screen | a file path; unset or empty, there is no dump |
+| `NO_COLOR` | whether the screens have colors; many terminal programs read this variable | any value: the program leaves the colors out and keeps the other attributes; unset or empty, the screens have their colors |
+| `TERM` | the type of the terminal; the operating system sets it | `dumb`: the program leaves the colors out |
+
 ## Communication and messaging
 
 [Communication](../communication/) describes the facilities that these variables belong to.
