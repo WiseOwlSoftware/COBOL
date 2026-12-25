@@ -10,6 +10,7 @@ FIND  2
 SUB  -1bC-1
 SUB  a1abCa1c
 SUB  a--c
+SUB  ABC
 TEST  0
 TEST  2
 TEST  3

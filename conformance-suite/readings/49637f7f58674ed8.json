@@ -8,5 +8,5 @@
  "pairs": [
   {"test": "2002-AR-15_55_2-2", "test-digest": "2ebccfce358bbae8", "shows": ["currency", "trim"], "how": "read", "reader": "sonnet"},
   {"test": "numval-c-argument-2-of-another-class", "test-digest": "2a702e25a8425889", "shows": ["class"], "how": "read", "reader": "sonnet"},
-  {"test": "numval_separators_and_currency_string", "test-digest": "071f3c01936aa52e", "shows": ["currency", "trim", "nonspace", "chars"], "how": "read", "reader": "sonnet"},
+  {"test": "numval_separators_and_currency_string", "test-digest": "7cc88843d1b53299", "shows": ["currency", "trim", "nonspace", "chars"], "how": "read", "reader": "sonnet"},
   {"test": "test_numval_c_has_the_argument_rules_of_numval_c", "test-digest": "d4b4d0d4a1ce72f9", "shows": ["currency", "trim", "nonspace", "chars"], "how": "read", "reader": "sonnet"}]}

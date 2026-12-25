@@ -9,4 +9,4 @@
   {"test": "integer_functions_as_arguments_of_mod", "test-digest": "81ef9d1586b7bceb", "shows": ["anum1", "nat1", "int", "value"], "how": "read", "reader": "sonnet"},
   {"test": "l1_test_numval_f_class_screen", "test-digest": "e33dc334262eb81a", "shows": ["anum1", "nat1"], "how": "read", "reader": "sonnet"},
   {"test": "pb7654_test_numval_f_lone_point", "test-digest": "dd1a994a83878113", "shows": ["anum1", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7654_testnumvalf_lone_point_2002", "test-digest": "d847c7066635040f", "shows": ["anum1", "value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb7654_testnumvalf_lone_point_2002", "test-digest": "18f545151deb397f", "shows": ["anum1", "value"], "how": "read", "reader": "sonnet"}]}

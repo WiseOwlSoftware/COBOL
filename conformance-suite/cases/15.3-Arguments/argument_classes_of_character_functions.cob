@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: argument_classes_of_character_functions
 *> rules: [AR-15.3-1, AR-15.3-2, AR-15.3-p2, AR-15.37.3-2,
-*>    AR-15.87.3-2, AR-15.93.3-1, AR-15.96.3-2, RV-15.97.4-1]
+*>    AR-15.87.3-2, AR-15.93.3-1, AR-15.96.3-2, RV-15.97.4-1, AR-15.87.3-1]
 *> accept: {from: 2023}
 *> requires: [A.3-46, A.4.12]
 *> source-format: free
@@ -79,6 +79,9 @@ MAIN-P.
     MOVE FUNCTION SUBSTITUTE(A4 "a" "-1") TO R DISPLAY "SUB  " R
     MOVE FUNCTION SUBSTITUTE(X5 A1 A4) TO R DISPLAY "SUB  " R
     MOVE FUNCTION DISPLAY-OF(FUNCTION SUBSTITUTE(N3 NB N"--")) TO R
+    DISPLAY "SUB  " R
+    MOVE FUNCTION DISPLAY-OF(FUNCTION SUBSTITUTE(N"AB*" N"*" N"C"))
+        TO R
     DISPLAY "SUB  " R
     MOVE FUNCTION TEST-NUMVAL("12.5") TO E DISPLAY "TEST " E
     MOVE FUNCTION TEST-NUMVAL(NUM-X) TO E DISPLAY "TEST " E

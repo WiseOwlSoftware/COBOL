@@ -8,7 +8,7 @@
  "pairs": [
   {"test": "numval-f-numeric-argument", "test-digest": "ecb9c9a4d0d8660f", "shows": ["class"], "how": "read", "reader": "sonnet"},
   {"test": "numval-f-of-a-numeric-item", "test-digest": "5b90cada51c10fb0", "shows": ["class"], "how": "read", "reader": "sonnet"},
-  {"test": "numval_f_letter_case_national_and_native_value", "test-digest": "682e177d2a6fd4cf", "shows": ["format", "case", "national"], "how": "read", "reader": "sonnet"},
+  {"test": "numval_f_letter_case_national_and_native_value", "test-digest": "ce3f642ab2dc8404", "shows": ["format", "case", "national"], "how": "read", "reader": "sonnet"},
   {"test": "pb5719_numval_f_three_exponent_digits", "test-digest": "8dd81fbd58be1b16", "shows": ["format", "exp"], "how": "read", "reader": "sonnet"},
   {"test": "pb7481_testnumvalf_exponent_space_2002", "test-digest": "3e28e7419baa6dac", "shows": ["format"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7654_testnumvalf_lone_point_2002", "test-digest": "d847c7066635040f", "shows": ["format"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb7654_testnumvalf_lone_point_2002", "test-digest": "18f545151deb397f", "shows": ["format"], "how": "read", "reader": "sonnet"}]}

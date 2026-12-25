@@ -1,6 +1,9 @@
 {"rule-digest": "50d787818e661a15",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "arg1", "text": "argument-1 of zero length sets the condition", "observable": "yes", "restricts": "no"},
+  {"id": "arg2", "text": "argument-2 of zero length sets the condition", "observable": "yes", "restricts": "no"},
+  {"id": "any", "text": "so does a later argument-2", "observable": "yes", "restricts": "no"},
+  {"id": "length", "text": "the returned value is of zero length", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb81_substitute_table_all", "test-digest": "23ebe21b61ae31b7", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "substitute_arguments_of_zero_length", "test-digest": "f0f872e3446b5b99", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb81_substitute_table_all", "test-digest": "23ebe21b61ae31b7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "substitute_arguments_of_zero_length", "test-digest": "f0f872e3446b5b99", "shows": ["arg1", "arg2", "any", "length"], "how": "read", "reader": "opus"}]}

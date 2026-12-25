@@ -1,11 +1,14 @@
 {"rule-digest": "bcd7e4308d9402e0",
  "parts": [
-  {"id": "argument-2", "text": "the argument-2 alternative is written", "observable": "yes", "restricts": "no"},
+  {"id": "argument-2", "text": "argument-2 is written", "observable": "yes", "restricts": "no"},
   {"id": "locale", "text": "the LOCALE phrase is written", "observable": "yes", "restricts": "no"},
-  {"id": "locale-name", "text": "LOCALE with locale-name-1 is written", "observable": "yes", "restricts": "no"},
-  {"id": "anycase", "text": "the ANYCASE phrase is written", "observable": "yes", "restricts": "no"}],
+  {"id": "neither", "text": "neither argument-2 nor LOCALE is written", "observable": "yes", "restricts": "no"},
+  {"id": "locale-name", "text": "LOCALE with locale-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "no-locale-name", "text": "LOCALE without locale-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "anycase", "text": "the ANYCASE phrase is written", "observable": "yes", "restricts": "no"},
+  {"id": "no-anycase", "text": "the ANYCASE phrase is left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "AR-15_68_3-5", "test-digest": "eef3e5a647e8a449", "shows": ["locale", "anycase"], "how": "read", "reader": "sonnet"},
-  {"test": "pb4359_numval_c_anycase_2002", "test-digest": "16ce26502f629c72", "shows": ["argument-2", "anycase"], "how": "read", "reader": "sonnet"},
-  {"test": "pb60_numval_one_scan", "test-digest": "5d893a875e95830c", "shows": ["argument-2"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7990-numval-c-locale-identified-before-argument", "test-digest": "a4ba0a9371f9f018", "shows": ["locale", "locale-name"], "how": "read", "reader": "sonnet"}]}
+  {"test": "AR-15_68_3-5", "test-digest": "eef3e5a647e8a449", "shows": ["locale", "no-locale-name", "anycase", "no-anycase"], "how": "read", "reader": "opus"},
+  {"test": "pb4359_numval_c_anycase_2002", "test-digest": "16ce26502f629c72", "shows": ["argument-2", "neither", "anycase"], "how": "read", "reader": "opus"},
+  {"test": "pb60_numval_one_scan", "test-digest": "5d893a875e95830c", "shows": ["argument-2", "no-anycase"], "how": "read", "reader": "opus"},
+  {"test": "pb7990-numval-c-locale-identified-before-argument", "test-digest": "a4ba0a9371f9f018", "shows": ["locale", "locale-name", "no-locale-name", "no-anycase"], "how": "read", "reader": "opus"}]}

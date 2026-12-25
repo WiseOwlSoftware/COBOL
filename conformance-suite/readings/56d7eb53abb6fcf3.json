@@ -1,8 +1,9 @@
 {"rule-digest": "56d7eb53abb6fcf3",
  "parts": [
   {"id": "size", "text": "21 characters", "observable": "yes", "restricts": "no"},
-  {"id": "value", "text": "the date, the time of day and the differential factor of the system", "observable": "yes", "restricts": "no"},
+  {"id": "date-time", "text": "the calendar date and the time of day of the system", "observable": "yes", "restricts": "no"},
+  {"id": "factor", "text": "the local time differential factor: a sign or 0 and four digits", "observable": "yes", "restricts": "no"},
   {"id": "type", "text": "the type is alphanumeric", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1989-GR-A_2_11_1-p1", "test-digest": "2e0cab42061fd3d0", "shows": ["size", "type"], "how": "read", "reader": "opus"},
-  {"test": "fn85-current-date-between-two-accepts", "test-digest": "6ec0505d10c16c96", "shows": ["value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "1989-GR-A_2_11_1-p1", "test-digest": "2e0cab42061fd3d0", "shows": ["size", "factor", "type"], "how": "read", "reader": "opus"},
+  {"test": "fn85-current-date-between-two-accepts", "test-digest": "6ec0505d10c16c96", "shows": ["date-time"], "how": "read", "reader": "opus"}]}

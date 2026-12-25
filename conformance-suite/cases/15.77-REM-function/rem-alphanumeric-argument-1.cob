@@ -1,0 +1,69 @@
+      *>--- conformance-case
+      *> id: rem-alphanumeric-argument-1
+      *> rules: [1985-SR-IV.4.3.8.3.3-1, AR-15.77.3-1,
+      *>    2014-AR-15.72.2-1, 2002-AR-15.64.2-1, 1989-AR-A.2.37.3-1]
+      *> flag: {kind: syntax, at: {from: 85},
+      *>    why: "The argument rule states the number, class,
+      *>    category or type of an argument, and SR8 of the
+      *>    function-identifier sends to it"}
+      *> control: numeric_arguments_of_the_numeric_functions
+      *> requires: [intrinsic-function-module]
+      *> source-format: fixed
+      *>---
+      *> An argument of REM is of class numeric; X1 is of class
+      *> alphanumeric, although it holds a digit (§2023:15.77.3
+      *> AR1, §2023:8.4.3.2.3 SR8). The control has the same
+      *> program with an argument that the function takes.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NUMERICA.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 N1 PIC 9 VALUE 1.
+       01 X1 PIC X VALUE "1".
+       01 E PIC 9.99.
+       PROCEDURE DIVISION.
+       MAIN-P.
+           COMPUTE E ROUNDED = FUNCTION ACOS (N1)
+           DISPLAY "ACOS               " E
+           COMPUTE E ROUNDED = FUNCTION ANNUITY (N1 2)
+           DISPLAY "ANNUITY            " E
+           COMPUTE E ROUNDED = FUNCTION ASIN (N1)
+           DISPLAY "ASIN               " E
+           COMPUTE E ROUNDED = FUNCTION ATAN (N1)
+           DISPLAY "ATAN               " E
+           COMPUTE E ROUNDED = FUNCTION COS (N1)
+           DISPLAY "COS                " E
+           COMPUTE E ROUNDED = FUNCTION INTEGER (N1)
+           DISPLAY "INTEGER            " E
+           COMPUTE E ROUNDED = FUNCTION INTEGER-PART (N1)
+           DISPLAY "INTEGER-PART       " E
+           COMPUTE E ROUNDED = FUNCTION LOG (N1)
+           DISPLAY "LOG                " E
+           COMPUTE E ROUNDED = FUNCTION LOG10 (N1)
+           DISPLAY "LOG10              " E
+           COMPUTE E ROUNDED = FUNCTION MEAN (N1 3)
+           DISPLAY "MEAN               " E
+           COMPUTE E ROUNDED = FUNCTION MEDIAN (N1 3)
+           DISPLAY "MEDIAN             " E
+           COMPUTE E ROUNDED = FUNCTION MIDRANGE (N1 3)
+           DISPLAY "MIDRANGE           " E
+           COMPUTE E ROUNDED = FUNCTION RANGE (N1 3)
+           DISPLAY "RANGE              " E
+<<         COMPUTE E ROUNDED = FUNCTION REM (X1 3)
+           DISPLAY "REM                " E
+           COMPUTE E ROUNDED = FUNCTION PRESENT-VALUE (N1 3)
+           DISPLAY "PRESENT-VALUE      " E
+           COMPUTE E ROUNDED = FUNCTION SIN (N1)
+           DISPLAY "SIN                " E
+           COMPUTE E ROUNDED = FUNCTION SQRT (N1)
+           DISPLAY "SQRT               " E
+           COMPUTE E ROUNDED =
+               FUNCTION STANDARD-DEVIATION (N1 3)
+           DISPLAY "STANDARD-DEVIATION " E
+           COMPUTE E ROUNDED = FUNCTION TAN (N1)
+           DISPLAY "TAN                " E
+           COMPUTE E ROUNDED = FUNCTION VARIANCE (N1 3)
+           DISPLAY "VARIANCE           " E
+           IF FUNCTION RANDOM (N1) < 1 MOVE 1 TO E END-IF
+           DISPLAY "RANDOM             " E
+           STOP RUN.

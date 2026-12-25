@@ -2,11 +2,15 @@
  "parts": [
   {"id": "default", "text": "with neither argument-2 nor LOCALE the default currency sign is used", "observable": "yes", "restricts": "no"},
   {"id": "special", "text": "or the currency string of SPECIAL-NAMES", "observable": "yes", "restricts": "no"},
-  {"id": "one-only", "text": "more than one currency string in the unit is refused for such a reference", "observable": "yes", "restricts": "yes"}],
+  {"id": "one-only", "text": "more than one currency string in the unit is refused for such a reference", "observable": "yes", "restricts": "yes"},
+  {"id": "with-argument-2", "text": "with argument-2 the unit may have more than one currency string", "observable": "yes", "restricts": "no"},
+  {"id": "with-locale", "text": "with LOCALE the unit may have more than one currency string", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-AR-15_55_2-4-legal", "test-digest": "3c46aea2af1a6496", "shows": ["default"], "how": "read", "reader": "sonnet"},
-  {"test": "g85_bf41_05", "test-digest": "73caf621b2c17f99", "shows": ["special"], "how": "read", "reader": "sonnet"},
-  {"test": "numval-c-without-argument-2-with-two-currency-strings", "test-digest": "7b8cf8b4e01d18c2", "shows": ["one-only"], "how": "read", "reader": "sonnet"},
-  {"test": "pb33_numval_c_format_validation", "test-digest": "42852b89b33ec517", "shows": ["default"], "how": "read", "reader": "sonnet"},
-  {"test": "pb60_currency_sign_bare_implied_dollar", "test-digest": "d56ffec842c28d4a", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb60_currency_sign_set", "test-digest": "f78c72afebb24e77", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-AR-15_55_2-4-legal", "test-digest": "3c46aea2af1a6496", "shows": ["default"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf41_05", "test-digest": "73caf621b2c17f99", "shows": ["special"], "how": "read", "reader": "opus"},
+  {"test": "numval-c-without-argument-2-with-two-currency-strings", "test-digest": "7b8cf8b4e01d18c2", "shows": ["one-only"], "how": "read", "reader": "opus"},
+  {"test": "numval_c_of_a_locale_with_two_currency_strings", "test-digest": "78228255fbc8a4c1", "shows": ["with-locale"], "how": "read", "reader": "opus"},
+  {"test": "one_currency_string_of_numval_c", "test-digest": "cd1b2170de3b629d", "shows": ["with-argument-2"], "how": "read", "reader": "opus"},
+  {"test": "pb33_numval_c_format_validation", "test-digest": "42852b89b33ec517", "shows": ["default"], "how": "read", "reader": "opus"},
+  {"test": "pb60_currency_sign_bare_implied_dollar", "test-digest": "d56ffec842c28d4a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb60_currency_sign_set", "test-digest": "f78c72afebb24e77", "shows": ["with-argument-2"], "how": "read", "reader": "opus"}]}

@@ -17,7 +17,7 @@
 *> are ignored, not one inside it. It "shall contain at least one non-
 *> space character" and shall not contain a digit, one of * + - , . or
 *> the letters CR or DB in either case: each is an incorrect argument
-*> (SPACES to DB lines).
+*> (SPACES to SMALL DB lines).
 *> Fails if a separator is taken for the other, if the spaces around
 *> the currency string count, or if an excluded currency string is
 *> taken.
@@ -59,6 +59,8 @@ MAIN-P.
     DISPLAY "PERIOD" MOVE "U." TO CUR PERFORM TRY-CUR
     DISPLAY "CR" MOVE "UCR" TO CUR PERFORM TRY-CUR
     DISPLAY "DB" MOVE "dBU" TO CUR PERFORM TRY-CUR
+    DISPLAY "SMALL CR" MOVE "Ucr" TO CUR PERFORM TRY-CUR
+    DISPLAY "SMALL DB" MOVE "dbU" TO CUR PERFORM TRY-CUR
     DISPLAY "NONE" MOVE "UC" TO CUR PERFORM TRY-CUR
     STOP RUN.
 TRY-CUR.

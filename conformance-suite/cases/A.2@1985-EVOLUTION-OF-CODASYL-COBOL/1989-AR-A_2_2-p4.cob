@@ -16,7 +16,10 @@
       * first (ORD-MAX finds 6 at expanded position 4, row 2 col 1;
       * ORD-MIN finds 0 at position 3); ALL beside a literal
       * subscript; an ALL whose table has OCCURS DEPENDING ON uses
-      * the object's current value. Each line prints OK or BAD.
+      * the object's current value. Three ALL subscripts of a table of
+      * 2 by 2 by 2: its greatest element 9 is at (2, 1, 1), the
+      * fifth in order; (ALL, 1, ALL) gives 1, 2, 9 and 5, whose sum
+      * is 17. Each line prints OK or BAD.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S19P20.
        DATA DIVISION.
@@ -31,6 +34,10 @@
        01  N   PIC 9 VALUE 3.
        01  V.
            05  E  PIC 9 OCCURS 1 TO 5 TIMES DEPENDING ON N.
+       01  W.
+           05  LAYER OCCURS 2 TIMES.
+               10  LINES-3 OCCURS 2 TIMES.
+                   15  D PIC 9 OCCURS 2 TIMES.
        01  R   PIC S9(4).
        01  R-E PIC +9999.
        PROCEDURE DIVISION.
@@ -76,6 +83,15 @@
            DISPLAY "BAD " R-E.
            COMPUTE R = FUNCTION MAX (T OF G1 (ALL), T OF G2 (2), 0).
            IF R = 9 DISPLAY "OK  ALL AMONG ARGS" ELSE
+           MOVE R TO R-E
+           DISPLAY "BAD " R-E.
+           MOVE "12349567" TO W.
+           COMPUTE R = FUNCTION ORD-MAX (D (ALL, ALL, ALL)).
+           IF R = 5 DISPLAY "OK  THREE ALL MAX" ELSE
+           MOVE R TO R-E
+           DISPLAY "BAD " R-E.
+           COMPUTE R = FUNCTION SUM (D (ALL, 1, ALL)).
+           IF R = 17 DISPLAY "OK  ALL 1 ALL" ELSE
            MOVE R TO R-E
            DISPLAY "BAD " R-E.
            STOP RUN.
