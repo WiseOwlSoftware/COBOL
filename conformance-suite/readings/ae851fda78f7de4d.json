@@ -1,9 +1,11 @@
 {"rule-digest": "ae851fda78f7de4d",
  "parts": [
-  {"id": "bounds", "text": "1 through 7: 0 and 8 rejected", "observable": "yes", "restricts": "no"},
-  {"id": "monday", "text": "1 is Monday, 7 Sunday", "observable": "yes", "restricts": "no"}],
+  {"id": "bounds", "text": "1 through 7: 0 and 8 are rejected", "observable": "yes", "restricts": "no"},
+  {"id": "between", "text": "a day between the ends: 3 is Wednesday, 5 is Friday", "observable": "yes", "restricts": "no"},
+  {"id": "ends", "text": "1 is Monday and 7 is Sunday", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": ["monday"], "how": "read", "reader": "sonnet"},
-  {"test": "pb23_week_date_beyond_integer_date_form", "test-digest": "62c9364852e013a9", "shows": ["monday"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["monday"], "how": "read", "reader": "sonnet"},
-  {"test": "week_date_letter_and_day_bounds", "test-digest": "a29829b50d4ec618", "shows": ["bounds"], "how": "read", "reader": "sonnet"}]}
+  {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": ["between"], "how": "read", "reader": "opus"},
+  {"test": "pb23_week_date_beyond_integer_date_form", "test-digest": "62c9364852e013a9", "shows": ["between"], "how": "read", "reader": "opus"},
+  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["between"], "how": "read", "reader": "opus"},
+  {"test": "week_date_letter_and_day_bounds", "test-digest": "a29829b50d4ec618", "shows": ["bounds"], "how": "read", "reader": "opus"},
+  {"test": "week_date_year_edges", "test-digest": "8481514815d5651b", "shows": ["ends"], "how": "read", "reader": "opus"}]}

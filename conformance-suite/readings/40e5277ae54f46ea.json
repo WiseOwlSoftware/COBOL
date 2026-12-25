@@ -1,5 +1,9 @@
 {"rule-digest": "40e5277ae54f46ea",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "omitted", "text": "RANDOM without an argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "int", "text": "an integer argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function is of type numeric", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "a pseudo-random number", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1_random_unseeded_first_reference", "test-digest": "7d975151fe7b644a", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}
+  {"test": "RV-15_75_4-3", "test-digest": "d47e9121d2cad2ad", "shows": ["omitted", "int", "type", "value"], "how": "read", "reader": "opus"},
+  {"test": "l1_random_unseeded_first_reference", "test-digest": "7d975151fe7b644a", "shows": ["omitted", "int", "type", "value"], "how": "read", "reader": "opus"}]}

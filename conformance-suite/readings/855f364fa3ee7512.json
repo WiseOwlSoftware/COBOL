@@ -1,8 +1,21 @@
 {"rule-digest": "855f364fa3ee7512",
  "parts": [
-  {"id": "section", "text": "Identifier-1 shall reference a data item described in the file, linkage, local-storage, or working-storage section", "observable": "yes", "restricts": "yes"},
-  {"id": "no-reference-modification", "text": "Identifier-1 shall not be reference modified", "observable": "yes", "restricts": "yes"}],
+  {"id": "other-section", "text": "identifier-1 shall not reference an item that is not described in one of the four sections (an item of the report section, LINAGE-COUNTER)", "observable": "yes", "restricts": "yes"},
+  {"id": "no-reference-modification", "text": "identifier-1 shall not be reference modified", "observable": "yes", "restricts": "yes"},
+  {"id": "file", "text": "identifier-1 is described in the file section", "observable": "yes", "restricts": "no"},
+  {"id": "working-storage", "text": "in the working-storage section", "observable": "yes", "restricts": "no"},
+  {"id": "local-storage", "text": "in the local-storage section", "observable": "yes", "restricts": "no"},
+  {"id": "linkage", "text": "in the linkage section", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "validate-linage-counter", "test-digest": "0b675e4130abb6e4", "shows": ["section"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_46_3-8", "test-digest": "fb265828e2ac42ab", "shows": ["file"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_46_2-1", "test-digest": "600c7bf50640acf2", "shows": ["working-storage"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-destination-method-scope", "test-digest": "c1faf60a652a5cf6", "shows": ["working-storage", "local-storage"], "how": "read", "reader": "opus"},
+  {"test": "pb7235-validate-run-time-occurrence-storage-forms", "test-digest": "3404ef84f881ad3c", "shows": ["working-storage", "linkage"], "how": "read", "reader": "opus"},
+  {"test": "validate-linage-counter", "test-digest": "0b675e4130abb6e4", "shows": ["other-section"], "how": "read", "reader": "opus"},
+  {"test": "validate-operand-refusal-control", "test-digest": "735741253b07814a", "shows": ["working-storage"], "how": "read", "reader": "opus"},
+  {"test": "validate-operand-refusal-control-any-length", "test-digest": "422903ee8c4f20d9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "validate-operand-refusal-control-status-entry", "test-digest": "d3e64d1785e9a8a5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "validate-operand-refusal-control-status-inside", "test-digest": "c6c28bf073194a57", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "validate-operand-refusal-control-status-operand", "test-digest": "39d6d123ba7f190e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "validate-ref-modified-item", "test-digest": "a171e98da94b4a6c", "shows": ["no-reference-modification"], "how": "read", "reader": "opus"},
-  {"test": "validate-report-section-item", "test-digest": "502e18c9aafdf6fd", "shows": ["section"], "how": "read", "reader": "opus"}]}
+  {"test": "validate-report-section-item", "test-digest": "502e18c9aafdf6fd", "shows": ["other-section"], "how": "read", "reader": "opus"}]}

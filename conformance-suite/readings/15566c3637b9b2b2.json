@@ -6,7 +6,7 @@
  "pairs": [
   {"test": "1989-AR-A_2_2-p4", "test-digest": "d6053c904a7043d5", "shows": ["all", "qual", "multi"], "how": "read", "reader": "opus"},
   {"test": "2002-AR-15_58_2-1-legal", "test-digest": "5f67b7c0a7aa35c9", "shows": ["all"], "how": "read", "reader": "sonnet"},
-  {"test": "g2-subscript-all-function-and-sort", "test-digest": "7598cfc7af8bc749", "shows": ["all", "multi"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-subscript-all-function-and-sort", "test-digest": "4c64cadf94612d1e", "shows": ["all", "multi"], "how": "read", "reader": "sonnet"},
   {"test": "pb7934_all_subscript_run_time_count", "test-digest": "1dce17e57f7277f5", "shows": ["all", "multi"], "how": "read", "reader": "sonnet"},
   {"test": "pb7934_present_value_run_time_count", "test-digest": "2396e86b1d5f7c5e", "shows": ["all"], "how": "read", "reader": "sonnet"},
   {"test": "pb7935_all_subscript_argument_1", "test-digest": "265cabf6ecb04879", "shows": ["all"], "how": "read", "reader": "sonnet"},

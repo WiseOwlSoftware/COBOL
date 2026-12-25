@@ -2,7 +2,8 @@
       *> id: g2-subscript-all-function-and-sort
       *> rules: [2002-SR-8.4.1.2.2-6, 2014-AR-15.3-p8,
       *>    2014-SR-8.4.1.2.2-6, 2014-FMT-8.4.1.2.1, SR-8.4.2.3.3-6,
-      *>    FMT-8.4.2.3.2, 2002-FMT-8.4.1.2.1, 2014-AR-15.3-p6]
+      *>    FMT-8.4.2.3.2, 2002-FMT-8.4.1.2.1, 2014-AR-15.3-p6,
+      *>    AR-15.3-p8]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
@@ -30,6 +31,11 @@
       *> SORT E (2, ALL) ASCENDING KEY E orders only row 2, lower value
       *> first (GR18a) -> "A3 cabdef"; SORT E (1, ALL) DESCENDING KEY E
       *> orders row 1, higher value first (GR18b) -> "A4 cbadef".
+      *> Three ALL subscripts: the process is repeated for each further
+      *> ALL (§2002:15.2). S holds c a b d h g e f, so its greatest
+      *> element is S (2, 1, 1), the fifth with the rightmost subscript
+      *> varying fastest -> "A5 5"; with the leftmost varying fastest it
+      *> would be the second.
       *> Each leg can fail: a refused ALL fails the compile; ALL
       *> expanded to one element or in the wrong order changes SUM,
       *> ORD-MAX or ORD-MIN; a SORT over the wrong row changes M.
@@ -50,6 +56,10 @@
        01  M.
            05 R OCCURS 2 TIMES.
               10 E PIC X OCCURS 3 TIMES.
+       01  D3.
+           05 P OCCURS 2 TIMES.
+              10 Q OCCURS 2 TIMES.
+                 15 S PIC X OCCURS 2 TIMES.
        01  N2 PIC 99.
        01  N1 PIC 9.
        01  N3 PIC 9.
@@ -83,4 +93,8 @@
            DISPLAY "A3 " M.
            SORT E (1, ALL) DESCENDING KEY E.
            DISPLAY "A4 " M.
+           MOVE "cabdhgef" TO D3.
+           COMPUTE N1 = FUNCTION ORD-MAX (S (ALL, ALL, ALL)).
+           MOVE N1 TO N1-E
+           DISPLAY "A5 " N1-E.
            STOP RUN.

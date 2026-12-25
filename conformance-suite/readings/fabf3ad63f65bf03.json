@@ -1,10 +1,9 @@
 {"rule-digest": "fabf3ad63f65bf03",
  "parts": [
-  {"id": "int", "text": "an integer argument is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "num", "text": "a numeric argument is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "follows", "text": "integer arguments give an integer result, a numeric argument a numeric one", "observable": "yes", "restricts": "no"},
-  {"id": "value", "text": "maximum minus minimum", "observable": "yes", "restricts": "no"}],
+  {"id": "int", "text": "an integer argument is accepted and gives a result of type integer", "observable": "yes", "restricts": "no"},
+  {"id": "num", "text": "a numeric argument is accepted and gives a result of type numeric", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the maximum minus the minimum argument", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "AR-15_76_3-1", "test-digest": "b7d7fe28713bd669", "shows": ["int", "num", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "pb2_float_argument_exact_family", "test-digest": "1cc7c34261c1a4d4", "shows": ["num", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["int", "follows", "value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "AR-15_76_3-1", "test-digest": "b7d7fe28713bd669", "shows": ["num", "value"], "how": "read", "reader": "opus"},
+  {"test": "pb2_float_argument_exact_family", "test-digest": "1cc7c34261c1a4d4", "shows": ["num", "value"], "how": "read", "reader": "opus"},
+  {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["int", "value"], "how": "read", "reader": "opus"}]}

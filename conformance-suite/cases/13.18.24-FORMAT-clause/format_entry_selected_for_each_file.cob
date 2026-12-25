@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: format_entry_selected_for_each_file
       *> rules: [GR-13.18.24.4-1, GR-13.18.24.4-2,
-      *>    2014-GR-13.18.24.3-1, 2014-GR-13.18.24.3-2]
+      *>    2014-GR-13.18.24.3-1, 2014-GR-13.18.24.3-2,
+      *>    2002-SR-14.8.47.2-7, 2014-SR-14.9.47.2-7, SR-14.9.51.3-7]
       *> accept: {from: 2002}
       *> requires: [A.4.8, A.4.12, A.4.13]
       *> source-format: fixed

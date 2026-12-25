@@ -1,11 +1,18 @@
 {"rule-digest": "16c3f78b69edff5a",
  "parts": [
-  {"id": "anum", "text": "alphabetic or alphanumeric argument-1 and argument-2 are accepted", "observable": "yes", "restricts": "no"},
-  {"id": "nat", "text": "a national argument is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "keys", "text": "the keywords and integer of argument-3 to argument-5 are accepted", "observable": "yes", "restricts": "no"},
-  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
+  {"id": "alph1", "text": "an alphabetic argument-1 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "anum1", "text": "an alphanumeric argument-1 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "nat1", "text": "a national argument-1 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "alph2", "text": "an alphabetic argument-2 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "anum2", "text": "an alphanumeric argument-2 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "nat2", "text": "a national argument-2 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "last", "text": "the keyword LAST (Key3) is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "after", "text": "START AFTER and an integer (Key4 and Int4) are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "any", "text": "the keyword ANYCASE (Key5) is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "t-int", "text": "the function is of type integer", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "the character position of argument-2 within argument-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "find_string_argument1_classes", "test-digest": "ca4c0e8cec0bb1e7", "shows": ["anum", "nat", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "find_string_format_lattice", "test-digest": "83b013d07dd77651", "shows": ["anum", "keys", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "table_integer_functions_of_2023", "test-digest": "999f8ebed664877b", "shows": ["anum", "type", "value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "argument_classes_of_character_functions", "test-digest": "5ec7b77457e58cc1", "shows": ["alph1", "anum1", "nat1", "alph2", "nat2", "value"], "how": "read", "reader": "opus"},
+  {"test": "find_string_argument1_classes", "test-digest": "ca4c0e8cec0bb1e7", "shows": ["alph1", "anum1", "nat1", "anum2", "nat2", "last", "value"], "how": "read", "reader": "opus"},
+  {"test": "find_string_format_lattice", "test-digest": "83b013d07dd77651", "shows": ["anum1", "anum2", "last", "after", "any", "value"], "how": "read", "reader": "opus"},
+  {"test": "table_integer_functions_of_2023", "test-digest": "999f8ebed664877b", "shows": ["anum1", "anum2", "t-int", "value"], "how": "read", "reader": "opus"}]}
