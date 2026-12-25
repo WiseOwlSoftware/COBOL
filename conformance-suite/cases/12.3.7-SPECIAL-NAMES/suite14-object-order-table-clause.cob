@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite14-object-order-table-clause
-      *> rules: [SR-12.3.7.3-2, 2014-SR-12.3.6.2-2]
-      *> flag: {kind: syntax, at: {from: 2014}}
+      *> rules: [SR-12.3.7.3-2, 2014-SR-12.3.6.2-2, 2002-SR-12.2.6.2-2]
+      *> flag: {kind: syntax, at: {from: 2002}}
       *> control: suite14_special_names_empty_in_object
       *> requires: [A.3-25]
       *> source-format: fixed

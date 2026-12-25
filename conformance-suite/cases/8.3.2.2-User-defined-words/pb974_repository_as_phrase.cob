@@ -6,10 +6,10 @@
 *>    2002-GR-12.2.7.3-6, 2002-GR-12.2.7.3-11, 2014-DOC-A.1-142,
 *>    2014-DOC-A.1-143, 2014-DOC-A.1-144, 2014-SR-8.3.1.1.1-L3.1,
 *>    2014-GR-8.4.2.2.3-3, 2014-GR-12.3.7.3-2, 2014-GR-12.3.7.3-6,
-*>    2014-GR-8.3.1.1.1-p8, 2014-FMT-12.3.7.1, 2014-GR-12.3.7.3-11]
-*> accept: [2002, 2014]
+*>    2014-GR-8.3.1.1.1-p8, 2014-FMT-12.3.7.1, 2014-GR-12.3.7.3-11,
+*>    2002-FMT-12.2.7.1]
+*> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 12.3.8.2 (rendered PDF p334-335 / folios 304-305) prints `[ AS literal-n ]`, AS underlined, on
       *> EVERY specifier that names an externalized entity:

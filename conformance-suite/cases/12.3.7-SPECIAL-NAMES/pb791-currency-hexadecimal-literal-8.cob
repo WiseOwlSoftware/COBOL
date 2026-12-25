@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb791-currency-hexadecimal-literal-8
 *> rules: [SR-12.3.7.3-26, 2014-SR-12.3.6.2-26]
+*> flag: {kind: syntax, at: {from: 2014}}
+*> control: suite14_currency_string_with_symbol
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB791 - ISO 12.3.7.3 SR26 (cite.py --check 12.3.7.3 "It shall be neither a figurative constant nor a
       *> hexadecimal literal"): literal-8 shall not be a hexadecimal literal, WHATEVER IT DECODES TO. X"24" decodes
@@ -14,7 +15,7 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           CURRENCY SIGN "USD" PICTURE SYMBOL X"24".
+           CURRENCY SIGN "USD" PICTURE SYMBOL X"24". *> <<
        DATA DIVISION.
        PROCEDURE DIVISION.
            STOP RUN.

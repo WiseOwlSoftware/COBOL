@@ -2,7 +2,7 @@
       *> id: suite14_symbolic_characters_in_alphabets
       *> rules: [SR-12.3.7.3-16, 2014-SR-12.3.6.2-16,
       *>    2002-SR-12.2.6.2-16, GR-12.3.7.4-7, 2014-GR-12.3.6.3-7,
-      *>    2002-GR-12.2.6.3-7]
+      *>    2002-GR-12.2.6.3-7, 2014-FMT-12.3.6.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb1920-currency-string-refused-symbol-stands
-      *> rules: [SR-12.3.7.3-23]
+      *> rules: [SR-12.3.7.3-23, 2014-SR-12.3.6.2-23,
+      *>    2002-SR-12.2.6.2-20]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb1920-currency-string-refused-symbol-stands-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:12.3.7.3 SR23b - literal-7 "may consist of any characters
       *> from the computer's coded character set except for the digits 0
@@ -17,7 +19,7 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           CURRENCY SIGN IS "E1" WITH PICTURE SYMBOL "#".
+<<         CURRENCY SIGN IS "E1" WITH PICTURE SYMBOL "#".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 A PIC #9.99.

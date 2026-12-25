@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: suite14_high_value_of_shared_position
-      *> rules: [GR-12.3.7.4-8, 2014-GR-12.3.6.3-8, 2002-GR-12.2.6.3-8]
+      *> rules: [GR-12.3.7.4-8, 2014-GR-12.3.6.3-8, 2002-GR-12.2.6.3-8,
+      *>    GR-12.3.7.4-7, 2002-GR-12.2.6.3-12]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
