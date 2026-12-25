@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-DOC-A.1-181",
  "rule-digest": "7250e262c7c6",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-181; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility",
- "test-ref": "conformance:wiseowl/cases/13.18.14-COLUMN/a42-screen-column; conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section",
- "notes": "§2014:A.1 item 181. Both cases are refused at 2014 with COBOL1560."
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-181; src/WiseOwl.Cobol.Runtime/Screens/ScreenPlacement.cs#Place; src/WiseOwl.Cobol.Runtime/Screens/CobolScreen.cs#Show",
+ "test-ref": "conformance:wiseowl/cases/9.2.1-Terminal-screen/scr-dump-national-item-columns",
+ "notes": "One character position of an item is one column, for usage display and usage national alike. The case scr-dump-national-item-columns shows it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/13.18.14-COLUMN/a42-screen-column (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

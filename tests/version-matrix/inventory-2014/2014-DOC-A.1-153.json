@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-DOC-A.1-153",
  "rule-digest": "f688cc3bc393",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-153; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility",
- "test-ref": "conformance:wiseowl/cases/13.18.50-SECURE/a42-screen-secure",
- "notes": "§2014:A.1 item 153. The case is refused at 2014 with COBOL1560."
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-153; src/WiseOwl.Cobol.Runtime/Screens/FieldEditor.cs#Type; src/WiseOwl.Cobol.Runtime/Screens/CobolScreen.cs#Draw",
+ "test-ref": "conformance:wiseowl/cases/13.18.50-SECURE/scr-dump-secure",
+ "notes": "The cursor moves one position for each character keyed, and nothing is drawn in the field. The case scr-dump-secure shows it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/13.18.50-SECURE/a42-screen-secure (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

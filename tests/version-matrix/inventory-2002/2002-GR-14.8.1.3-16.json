@@ -1,9 +1,10 @@
 {
  "rule-id": "2002-GR-14.8.1.3-16",
  "rule-digest": "eeed9335183e",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "test-ref": "conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal; conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-positioned",
- "notes": "§2002:14.8.1.3 GR16 \"If the LINE phrase is not specified, the screen record starts on line 1.\" Screen handling (§2002:B.3 item 1) is not claimed: docs/conformance/11/2002-DOC-B.3-1.md. The screen section is refused by name (COBOL1560), so the statement can never reach the rule. Link right: GR-14.9.1.4-16 has the same words and effect.",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ScreenStatementEmitter.cs#At; src/WiseOwl.Cobol.Runtime/Screens/ScreenPlacement.cs#Place",
+ "test-ref": "conformance:cases/14.8.1@2002-ACCEPT-STATEMENT/2002-GR-14_8_1_3-16",
+ "notes": "Without a LINE phrase the record starts on line 1. The program 2002-GR-14_8_1_3-16 shows it through what it prints. retired-witness: conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-positioned (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -80,16 +80,18 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
         : throw new InvalidOperationException($"SymbolTable identified a data-name or condition-name candidate ({candidate}) whose "
             + "declaration entered no entry (DESIGN-listing.md section 6.7.1, \"Step 6b, remainder slice 5\")");
 
-    /// <summary>The SCREEN SECTION the edition's gate refused, which declares this element's screen-names (null when the section
-    /// is bound or absent): the entry a reference
-    /// to one of them answers through on the refusal ledger (<see cref="EditionContext.NoteCauseReportedAtEntry(object)"/>).</summary>
-    internal object? RefusedScreenSectionOf(string name) => _refusedScreenSections.GetValueOrDefault(NameKeys.Key(name));
+    /// <summary>The refused declaration that gives the screen-name <paramref name="name"/>: a SCREEN SECTION refused where it
+    /// stands, or one screen description entry refused by its level-number; null for the name of a bound entry and for a name
+    /// the section does not declare. It is the entry a reference to the name answers through on the refusal ledger
+    /// (<see cref="EditionContext.NoteCauseReportedAtEntry(object)"/>).</summary>
+    internal object? RefusedScreenDeclarationOf(string name) => _refusedScreenDeclarations.GetValueOrDefault(NameKeys.Key(name));
 
-    private readonly Dictionary<CobolName, object> _refusedScreenSections = [];
+    private readonly Dictionary<CobolName, object> _refusedScreenDeclarations = [];
 
-    /// <summary>Record the screen-names of the SCREEN SECTION (<paramref name="section"/> when the edition's gate refused it, else null), as written in source order, and
-    /// answer each distinct name once, as first written, for the declaration funnel (§2023:8.3.2.2).</summary>
-    internal List<string> DeclareScreenNames(object? section, IEnumerable<string> names)
+    /// <summary>Record screen-names of the SCREEN SECTION as written in source order (<paramref name="refusedBy"/> is the refused
+    /// section or entry that declares them, null for the names of bound entries), and answer each distinct name once, as first
+    /// written, for the declaration funnel (§2023:8.3.2.2).</summary>
+    internal List<string> DeclareScreenNames(object? refusedBy, IEnumerable<string> names)
     {
         List<string> declared = [];
         foreach (var n in names)
@@ -97,7 +99,7 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
             var key = NameKeys.Key(n);
             if (!_screenNames.Add(key)) continue;
             declared.Add(n);
-            if (section is not null) _refusedScreenSections[key] = section;
+            if (refusedBy is not null) _refusedScreenDeclarations[key] = refusedBy;
         }
         return declared;
     }

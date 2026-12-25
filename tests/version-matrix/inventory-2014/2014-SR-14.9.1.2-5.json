@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-SR-14.9.1.2-5",
  "rule-digest": "9ec9812fd5ce",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportAcceptScreen",
- "test-ref": "conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-positioned",
- "notes": "The rule governs identifier-3 and identifier-4 of the screen format, part of the optional screen handling (§2014:A.4.1), which docs/conformance/4/SCREEN.md declines at 2014: the format 3 ACCEPT is refused COBOL1707 (§2014:A.4)."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ScreenStatementBinder.cs#Position",
+ "test-ref": "conformance:cases/14.8.1@2002-ACCEPT-STATEMENT/2002-SR-14_8_1_2-5-2; conformance:cases/14.8.1@2002-ACCEPT-STATEMENT/2002-SR-14_8_1_2-5-3; conformance:cases/14.8.1@2002-ACCEPT-STATEMENT/2002-SR-14_8_1_2-5-4; conformance:cases/14.8.1@2002-ACCEPT-STATEMENT/scr-sr-accept-at-column-signed",
+ "notes": "The operand of the LINE and COLUMN phrases is an unsigned integer item or an integer; any other is refused. The programs 2002-SR-14_8_1_2-5-2, 2002-SR-14_8_1_2-5-3, 2002-SR-14_8_1_2-5-4 and scr-sr-accept-at-column-signed, which break the rule, are refused. retired-witness: conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-positioned (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportAcceptScreen (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

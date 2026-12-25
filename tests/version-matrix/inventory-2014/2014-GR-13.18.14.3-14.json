@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-13.18.14.3-14",
  "rule-digest": "f0638061bfdd",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.14-COLUMN/a42-screen-column",
- "notes": "The screen facility is optional at 2014 (§2014:A.4.1 item 7, the COLUMN clause format 2) and not claimed (docs/conformance/14/2014-DOC-A.4.1-7); a42-screen-column is refused at --std 2014 with COBOL1560 naming the clause. Absolute screen column positioning has no accepted program to show it."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/ScreenPlacement.cs#PlaceEntry",
+ "test-ref": "conformance:cases/13.16.14@2002-COLUMN-CLAUSE/2002-GR-13_16_14_3-14; conformance:wiseowl/cases/13.18.14-COLUMN/scr-dump-line-and-column-placement",
+ "notes": "A COLUMN clause without PLUS or MINUS counts from the first column of the screen record. The program 2002-GR-13_16_14_3-14 shows it through what it prints. The case scr-dump-line-and-column-placement shows it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/13.18.14-COLUMN/a42-screen-column (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

@@ -169,7 +169,7 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
                     // SR15, reported once for each repetition, at the word that repeats.
                     using var _ = ctx.Edition.At(name);
                     ctx.Edition.Error(DiagnosticCatalog.SetScreenAttributeRepeated,
-                        $"SET '{WrittenSource.Of(set.dataReference())}' ATTRIBUTE: {WrittenSource.Of(name)} is written more than once. Any "
+                        $"'{WrittenSource.Of(name)}' is written more than once in SET '{WrittenSource.Of(set.dataReference())}' ATTRIBUTE. Any "
                         + $"particular screen-attribute shall not be specified more than once in a SET statement ({SetAttributeRule.Cite(ctx.Edition.Edition)})");
                     refused = true;
                     continue;
@@ -180,7 +180,7 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
                     // SR16, reported once, at the second of the two words: whether each is turned on or off is not asked.
                     using var _ = ctx.Edition.At(name);
                     ctx.Edition.Error(DiagnosticCatalog.SetScreenAttributeBothIntensities,
-                        $"SET '{WrittenSource.Of(set.dataReference())}' ATTRIBUTE names HIGHLIGHT and LOWLIGHT. HIGHLIGHT and LOWLIGHT shall "
+                        $"'{WrittenSource.Of(name)}' is the second intensity in SET '{WrittenSource.Of(set.dataReference())}' ATTRIBUTE. HIGHLIGHT and LOWLIGHT shall "
                         + $"not both be specified in the same SET statement ({SetIntensityRule.Cite(ctx.Edition.Edition)})");
                     refused = true;
                 }
@@ -219,9 +219,9 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
             return Refuse("a screen-name takes no subscript and no reference modifier");
         var name = DataBinder.KeyReference(reference);
         var found = ctx.Data.State.Screens.Resolve(name.Name, name.Qualifiers);
-        // An entry of a SCREEN SECTION that was refused where it stands (in a method, §2023:13.9.3 SR1) is bound to no record: the
-        // statement is the consequence of that report.
-        if (found.Count == 0 && ctx.Data.Symbols.DataNames.RefusedScreenSectionOf(name.Name) is { } refused
+        // An entry of a SCREEN SECTION that was refused where it stands (in a method, §2023:13.9.3 SR1), or one refused by its
+        // level-number (§2023:13.18.33.3 SR6), is bound to no record: the statement is the consequence of that report.
+        if (found.Count == 0 && ctx.Data.Symbols.DataNames.RefusedScreenDeclarationOf(name.Name) is { } refused
             && ctx.Edition.NoteCauseReportedAtEntry(refused)) return null;
         return found.Count switch
         {
@@ -279,6 +279,7 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
                 if (operand is BoundOperandError) { failed = true; continue; }
                 if (operand is not BoundFieldOperand { Place.DenotedItem.Pic: { IsIntegerDescription: true, Signed: false } })
                 {
+                    using var atOperand = ctx.Edition.At(reference);
                     ctx.Edition.Error(descriptor, $"{statement}, {word} '{WrittenSource.Of(reference)}': the operand of the {word} phrase is "
                         + $"not an unsigned integer data item. {identifiers} shall be unsigned integer data items ({rule.Cite(ctx.Edition.Edition)})");
                     failed = true;

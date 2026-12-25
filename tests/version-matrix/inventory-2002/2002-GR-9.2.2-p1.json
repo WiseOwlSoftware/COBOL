@@ -1,8 +1,8 @@
 {
  "rule-id": "2002-GR-9.2.2-p1",
  "rule-digest": "662bc59e1119",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportCrtStatusClause",
- "test-ref": "conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-crt-status",
- "notes": "Screen facility not claimed: §2002:B.3 item 1 makes the screen section, CURSOR/CRT STATUS and screen ACCEPT/DISPLAY processor-dependent and §2002:3.1.5 lets an implementation decline them; the pinned build refuses every screen construct at --std 2002 with COBOL1560. Row is the function key number returned on a key press via the CRT status."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/FieldEditor.cs#Apply; src/WiseOwl.Cobol.Runtime/Screens/KeyStreamDecoder.cs#Next",
+ "test-ref": "conformance:wiseowl/cases/9.2.2-Function-keys/scr-dump-function-keys",
+ "notes": "A function key ends the ACCEPT with its number in the CRT status: F1 to F24 are 1 to 24 (docs/CONFORMANCE.md, row DOC-A.1-91). The case scr-dump-function-keys shows it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-crt-status (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportCrtStatusClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }
