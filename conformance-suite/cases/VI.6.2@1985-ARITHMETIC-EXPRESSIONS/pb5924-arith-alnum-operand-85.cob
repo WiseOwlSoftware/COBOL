@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5924-arith-alnum-operand-85
-      *> rules: [1985-SR-VI.6.2.1-p2]
+      *> rules: [1985-SR-VI.6.2.1-p2, 1985-SR-VI.6.2.1-p1]
       *> flag: {kind: syntax, at: [85]}
       *> control: pb5924-arith-alnum-operand-85-control
       *> source-format: fixed

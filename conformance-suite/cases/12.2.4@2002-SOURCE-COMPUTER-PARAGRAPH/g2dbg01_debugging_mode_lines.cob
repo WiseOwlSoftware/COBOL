@@ -1,10 +1,9 @@
       *>--- conformance-case
       *> id: g2dbg01_debugging_mode_lines
-      *> rules: [2002-GR-12.2.4.3-4]
+      *> rules: [2002-GR-12.2.4.3-4, 2002-SR-6.2.7-p2]
       *> accept: [2002]
       *> files: [G2DBG01C.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.2.4.3 GR4 - "If the DEBUGGING MODE clause is
       *> specified in a source unit, all debugging lines are compiled
@@ -39,11 +38,12 @@
        PROGRAM-ID. G2DBG01.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. G2-COMPUTER WITH DEBUGGING MODE.
+       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
       D01  DBGV PIC X(8) VALUE "DATA DBG".
        01  CNT  PIC 9 VALUE 0.
+       01  CNT-X PIC X.
        PROCEDURE DIVISION.
            DISPLAY "NORMAL"
       D    DISPLAY "UPPER D"
@@ -54,6 +54,7 @@
       D        "DEBUG"
            ADD 1 TO CNT
       D    ADD 1 TO CNT
-           DISPLAY "CNT " CNT
+           MOVE CNT TO CNT-X
+           DISPLAY "CNT " CNT-X
            COPY G2DBG01C.
            STOP RUN.
