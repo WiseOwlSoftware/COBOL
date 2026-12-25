@@ -13,7 +13,8 @@
   {"id": "several-records", "text": "a key described in one record serves all records", "observable": "yes", "restricts": "no"},
   {"id": "occurs", "text": "a key has no OCCURS clause of its own", "observable": "yes", "restricts": "yes"},
   {"id": "under-occurs", "text": "a key is not subordinate to an entry with an OCCURS clause", "observable": "yes", "restricts": "yes"},
-  {"id": "minimum", "text": "a key lies within the smallest record", "observable": "yes", "restricts": "yes"}],
+  {"id": "minimum", "text": "a key lies within the smallest record", "observable": "yes", "restricts": "yes"},
+  {"id": "every-key-ends-within", "text": "all the data items identified by key data-names shall be contained: a later key that begins within the first x bytes and ends beyond them", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_36_2-6-legal", "test-digest": "bed62f635f5bc663", "shows": ["qualified", "several-records"], "how": "read", "reader": "opus"},
   {"test": "message-tag-refused-sort-file-key", "test-digest": "36d2476e76a23fe5", "shows": ["class-message-tag"], "how": "read", "reader": "opus"},

@@ -9,8 +9,9 @@
       *> §1985:IV.4.3.8.1 SRL2.9: "LINE-COUNTER must be qualified each
       *> time it is referenced in the Procedure Division if more than
       *> one report description entry is specified in the source
-      *> program." The MOVE statement does not say whose LINE-COUNTER it
-      *> reads.
+      *> program." The first MOVE statement has the qualifier; the
+      *> second does not say whose LINE-COUNTER it reads. A compiler
+      *> that takes the report of the first reference fails.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LINCNT85.
        ENVIRONMENT DIVISION.
@@ -39,6 +40,7 @@
        M.
            OPEN OUTPUT P1 P2.
            INITIATE R1 R2.
+           MOVE LINE-COUNTER OF R1 TO N.
 <<         MOVE LINE-COUNTER TO N.
            TERMINATE R1 R2.
            CLOSE P1 P2.

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5577-validate-redefines-boolean
-      *> rules: [GR-14.9.50.4-2, GR-14.9.50.4-6, FMT-14.9.50.2, GR-13.18.44.4-3]
+      *> rules: [GR-14.9.50.4-2, GR-14.9.50.4-6, FMT-14.9.50.2, GR-13.18.44.4-3, 2002-GR-13.16.42.3-3, 2014-GR-13.18.44.3-3]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.14]
       *> source-format: fixed

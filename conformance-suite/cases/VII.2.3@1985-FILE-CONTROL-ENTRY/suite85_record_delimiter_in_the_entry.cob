@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: suite85_record_delimiter_in_the_entry
-      *> rules: [1985-FMT-VII.2.3.2]
+      *> rules: [1985-FMT-VII.2.3.2, 1985-GR-VII.2.8.4-1]
       *> accept: [85]
       *> source-format: fixed
       *>---

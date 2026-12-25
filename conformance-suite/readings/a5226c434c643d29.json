@@ -15,7 +15,8 @@
   {"id": "replacing", "text": "c2: the items of the categories in the REPLACING phrase", "observable": "yes", "restricts": "no"},
   {"id": "default", "text": "c3: every other item when DEFAULT is specified", "observable": "yes", "restricts": "no"},
   {"id": "neither", "text": "c4: every item when neither REPLACING nor VALUE is specified", "observable": "yes", "restricts": "no"},
-  {"id": "value-message-tag", "text": "c1a: a message-tag under the VALUE phrase", "observable": "yes", "restricts": "no"}],
+  {"id": "value-message-tag", "text": "c1a: a message-tag under the VALUE phrase", "observable": "yes", "restricts": "no"},
+  {"id": "filler-implicit", "text": "a2: an elementary item without a name (implicit FILLER clause) is excluded unless FILLER is specified", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2ini01_cd_initialize_phrases-ws", "test-digest": "602e8028ac7928b1", "shows": ["filler", "redefines", "occurrences", "value-category", "value-item", "value-table", "replacing", "default", "neither"], "how": "read", "reader": "opus"},
   {"test": "g85_bf13_04", "test-digest": "dc1e2f2aa10d790e", "shows": ["redefines-subordinate", "redefining-identifier", "neither"], "how": "read", "reader": "opus"},

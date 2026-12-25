@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5924-udw-chars-legal-85
-      *> rules: [1985-SR-IV.4.2.2.1.1-p1]
+      *> rules: [1985-SR-IV.4.2.2.1.1-p1, 1985-GR-VI.1.2-p2]
       *> accept: [85]
       *> source-format: fixed
       *>---

@@ -1,12 +1,14 @@
 {"rule-digest": "bb6f63a9bbdb181a",
  "parts": [
   {"id": "parameters", "text": "the conformance rules for parameters are applied at compile time, also to a statement that is never executed", "observable": "yes", "restricts": "yes"},
-  {"id": "returning", "text": "the conformance rules for returning items are applied at compile time", "observable": "yes", "restricts": "yes"}],
+  {"id": "returning", "text": "the conformance rules for returning items are applied at compile time", "observable": "yes", "restricts": "yes"},
+  {"id": "invoke", "text": "NOTE 1: an INVOKE statement is checked at compile time", "observable": "yes", "restricts": "yes"},
+  {"id": "function", "text": "NOTE 1: a reference to a user-defined function is checked at compile time", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-14_7-p1-legal", "test-digest": "98147e5ea49dd848", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "2014-SR-14_8_1_2_1-4", "test-digest": "b3cc52c5ab5aa809", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_8_1_2_1-4", "test-digest": "b3cc52c5ab5aa809", "shows": ["invoke"], "how": "read", "reader": "opus"},
   {"test": "argument-mismatch-in-a-statement-not-executed", "test-digest": "3ffdc559b17ce903", "shows": ["parameters"], "how": "read", "reader": "opus"},
   {"test": "argument_match_in_a_statement_not_executed", "test-digest": "e91d7ed16aaad720", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1418-function-arg-picture-mismatch", "test-digest": "699c74425709aaee", "shows": ["parameters"], "how": "read", "reader": "opus"},
+  {"test": "pb1418-function-arg-picture-mismatch", "test-digest": "699c74425709aaee", "shows": ["parameters", "function"], "how": "read", "reader": "opus"},
   {"test": "pb1418_function_arg_picture_match", "test-digest": "3be27a061d5b1593", "shows": [], "how": "read", "reader": "opus"},
   {"test": "returning-superclass-to-a-subclass-item", "test-digest": "fb5d33f94d4a0188", "shows": ["returning"], "how": "read", "reader": "opus"}]}

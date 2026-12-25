@@ -1,7 +1,8 @@
 {"rule-digest": "163d347aed5233c3",
  "parts": [
-  {"id": "different-strings", "text": "equivalent symbols with different currency strings", "observable": "yes", "restricts": "yes"},
-  {"id": "identical-strings", "text": "equivalent symbols with identical currency strings are permitted", "observable": "yes", "restricts": "no"}],
+  {"id": "different-strings", "text": "the same currency symbol twice with different currency strings", "observable": "yes", "restricts": "yes"},
+  {"id": "identical-strings", "text": "equivalent symbols with identical currency strings are permitted", "observable": "yes", "restricts": "no"},
+  {"id": "equivalent-symbols-of-other-strings", "text": "two symbols that are equivalent but not the same character, with different currency strings", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "currency-sign-r21-symbol-rebound", "test-digest": "745ff5598d8a4a49", "shows": ["different-strings"], "how": "read", "reader": "opus"},
   {"test": "currency-sign-r21-symbol-rebound-control", "test-digest": "e3723e09ba8fbd64", "shows": [], "how": "read", "reader": "opus"},

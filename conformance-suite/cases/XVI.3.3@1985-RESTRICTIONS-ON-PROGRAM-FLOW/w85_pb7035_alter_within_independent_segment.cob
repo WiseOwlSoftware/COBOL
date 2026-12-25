@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: w85_pb7035_alter_within_independent_segment
-      *> rules: [1985-SR-XVI.3.3.1-p1]
+      *> rules: [1985-SR-XVI.3.3.1-p1, 1985-GR-VI.6.7.4-2]
       *> accept: [85]
       *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5200_use_mode_of_open_refused_closed_with_lock_38-use-85
-      *> rules: [1985-GR-VII.4.3.4-26, 1985-GR-VII.4.6.4-5]
+      *> rules: [1985-GR-VII.4.3.4-26, 1985-GR-VII.4.6.4-5, 1985-GR-VIII.4.8.4-5, 1985-GR-IX.4.8.4-5]
       *> accept: [85]
       *> source-format: fixed
       *>---

@@ -4,9 +4,11 @@
   {"id": "bit-format", "text": "in a bit group each elementary item is checked; whether the bits of an item can fail is defined by the implementor", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.40.4", "quote": "The rules for compatibility are implementor-defined"},
   {"id": "default", "text": "the DEFAULT clause acts on the elementary or group item on which it is written", "observable": "yes", "restricts": "no"},
   {"id": "destination", "text": "the DESTINATION clause acts on the elementary or group item on which it is written", "observable": "yes", "restricts": "no"},
-  {"id": "value", "text": "the VALUE clause acts on the elementary or group item on which it is written", "observable": "yes", "restricts": "no"}],
+  {"id": "value", "text": "the VALUE clause acts on the elementary or group item on which it is written", "observable": "yes", "restricts": "no"},
+  {"id": "group-subordinate-to-identifier-1", "text": "a group subordinate to identifier-1 is described with a GROUP-USAGE clause, format validation is performed on each elementary item within the bit group or national group (group subordinate to identifier 1)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_46_3-1", "test-digest": "ced74d48a8bf73ca", "shows": ["destination"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_46_3-1", "test-digest": "4103d2964a0cc4f8", "shows": ["national-format", "destination", "value"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-format-stage", "test-digest": "60929269deaa6c15", "shows": [], "how": "read", "reader": "opus"},
   {"test": "validate_default_and_destination_in_a_national_group", "test-digest": "6c1cfa8dc98654e5", "shows": ["national-format", "default", "destination"], "how": "read", "reader": "opus"}]}

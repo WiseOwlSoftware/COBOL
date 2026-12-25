@@ -35,4 +35,4 @@
   {"test": "suite14_alphabet_national_literal_phrases", "test-digest": "3ac4a8e52d1e9306", "shows": ["also-equal"], "how": "read", "reader": "opus"},
   {"test": "suite14_sort_by_named_alphabets", "test-digest": "84d8c605b89ba309", "shows": ["standard"], "how": "read", "reader": "opus"},
   {"test": "suite14_symbolic_characters_in_alphabets", "test-digest": "7e72cf553dde1e7c", "shows": ["class", "literals", "also"], "how": "read", "reader": "opus"},
-  {"test": "w85_pb7024_native_sequence_figuratives", "test-digest": "70b9b0141ac0fd88", "shows": ["native", "also", "ordinal"], "how": "read", "reader": "opus"}]}
+  {"test": "w85_pb7024_native_sequence_figuratives", "test-digest": "70b9b0141ac0fd88", "shows": ["native", "also"], "how": "read", "reader": "opus"}]}

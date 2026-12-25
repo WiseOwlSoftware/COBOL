@@ -1,5 +1,6 @@
 {"rule-digest": "4817f59e737a5784",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "omit", "text": "without computer-name-1 the second period is left out", "observable": "yes", "restricts": "no"},
+  {"id": "name-needs-period", "text": "after computer-name-1 the second period is not omitted", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb78_object_computer_optional_name", "test-digest": "1c6684b07812b028", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb78_object_computer_optional_name", "test-digest": "1c6684b07812b028", "shows": ["omit"], "how": "read", "reader": "opus"}]}

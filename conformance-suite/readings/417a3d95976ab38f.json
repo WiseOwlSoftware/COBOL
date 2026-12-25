@@ -1,5 +1,6 @@
 {"rule-digest": "417a3d95976ab38f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "equal", "text": "Two operands of class message-tag: two that are equal", "observable": "yes", "restricts": "no"},
+  {"id": "unequal", "text": "Two operands of class message-tag: two that are not", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "message-tag-relation", "test-digest": "392c60318ce161b6", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "message-tag-relation", "test-digest": "392c60318ce161b6", "shows": ["equal"], "how": "read", "reader": "opus"}]}

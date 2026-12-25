@@ -3,7 +3,10 @@
   {"id": "reserved", "text": "an exception-name is refused as a compilation-variable-name", "observable": "yes", "restricts": "yes"},
   {"id": "added", "text": "so is an exception-name that the edition adds", "observable": "yes", "restricts": "yes"},
   {"id": "near", "text": "a word that is no exception-name of the edition is not reserved", "observable": "yes", "restricts": "no"},
-  {"id": "directives-only", "text": "outside the directives an exception-name is a user-defined word", "observable": "yes", "restricts": "no"}],
+  {"id": "directives-only", "text": "outside the directives an exception-name is a user-defined word", "observable": "yes", "restricts": "no"},
+  {"id": "level-1", "text": "the exception-name of level 1, EC-ALL, is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "level-3", "text": "an exception-name of level 3 is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "user", "text": "a name of the family EC-USER-suffix is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "compilation_variable_like_an_exception_name_control", "test-digest": "6b9f1850582d0770", "shows": ["near"], "how": "read", "reader": "opus"},
   {"test": "define-of-an-exception-name-of-2023", "test-digest": "25722de27524ce7a", "shows": ["added"], "how": "read", "reader": "opus"},

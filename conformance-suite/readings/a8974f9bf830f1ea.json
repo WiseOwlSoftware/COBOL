@@ -11,8 +11,9 @@
   {"id": "index-same", "text": "a) 3 a: an index-name of the same table", "observable": "yes", "restricts": "no"},
   {"id": "index-other", "text": "a) 3 c: an index-name of another table: the same occurrence number", "observable": "yes", "restricts": "no"},
   {"id": "range-index", "text": "a) 3 b: an index-name of another table whose occurrence number is beyond the range of the receiver", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.38.4 GR2", "quote": "The implementor shall specify the rules for the range of values allowed in the index defined by index-name-1"},
-  {"id": "index-item", "text": "b) identifier-1 is an index data item: the content is placed unchanged", "observable": "yes", "restricts": "no"},
-  {"id": "numeric-item", "text": "c) identifier-1 is numeric: the occurrence number", "observable": "yes", "restricts": "no"}],
+  {"id": "index-item", "text": "b) identifier-1 is an index data item: the content of index-name-2 is placed unchanged", "observable": "yes", "restricts": "no"},
+  {"id": "numeric-item", "text": "c) identifier-1 is numeric: the occurrence number", "observable": "yes", "restricts": "no"},
+  {"id": "index-item-from-item", "text": "b) identifier-1 is an index data item: the content of the data item referenced by identifier-2 is placed unchanged", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_23_4-3", "test-digest": "50334034133ad76e", "shows": ["identified", "item", "index-other", "index-item", "numeric-item"], "how": "read", "reader": "opus"},
   {"test": "l1_set_format1_once_and_itemid", "test-digest": "049891c937668253", "shows": ["once", "identified", "expression", "numeric-item"], "how": "read", "reader": "opus"},

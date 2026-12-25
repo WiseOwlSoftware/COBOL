@@ -1,5 +1,7 @@
 {"rule-digest": "1c506a17328ebbf7",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "algebraic", "text": "the comparison is made with respect to the algebraic value", "observable": "yes", "restricts": "no"},
+  {"id": "length", "text": "the length of the literal or arithmetic expression operands is not significant", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "Zero is considered a unique value regardless of the sign", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_3_1_1_1-p1", "test-digest": "d371df2143697cf5", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_6_3_1_1_1-p1", "test-digest": "d371df2143697cf5", "shows": ["algebraic", "length"], "how": "read", "reader": "opus"}]}

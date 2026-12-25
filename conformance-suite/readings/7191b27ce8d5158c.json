@@ -1,6 +1,8 @@
 {"rule-digest": "7191b27ce8d5158c",
  "parts": [
   {"id": "on-ignored", "text": "ON OVERFLOW is ignored without overflow", "observable": "yes", "restricts": "no"},
-  {"id": "imperative-2", "text": "imperative-statement-2 runs, then the end of the STRING", "observable": "yes", "restricts": "no"}],
+  {"id": "imperative-2", "text": "imperative-statement-2 runs, then the end of the STRING", "observable": "yes", "restricts": "no"},
+  {"id": "exact-fit", "text": "data that exactly fill the receiver are no overflow", "observable": "yes", "restricts": "no"},
+  {"id": "on-alone", "text": "ON OVERFLOW as the only phrase is ignored without overflow, and control goes to the end of the STRING", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "phrase_order_overflow", "test-digest": "c220f9eb475ea637", "shows": ["on-ignored", "imperative-2"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "phrase_order_overflow", "test-digest": "c220f9eb475ea637", "shows": ["on-ignored", "imperative-2"], "how": "read", "reader": "opus"}]}

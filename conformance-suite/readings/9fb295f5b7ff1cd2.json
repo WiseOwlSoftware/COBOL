@@ -1,7 +1,12 @@
 {"rule-digest": "9fb295f5b7ff1cd2",
  "parts": [
   {"id": "omitted", "text": "BY CONTENT shall not be omitted when identifier-4 is an identifier that is permitted as a receiving operand", "observable": "yes", "restricts": "yes"},
-  {"id": "property", "text": "BY CONTENT may be omitted when identifier-4 is an object property", "observable": "yes", "restricts": "no"}],
+  {"id": "property", "text": "BY CONTENT may be omitted when identifier-4 is an object property", "observable": "yes", "restricts": "no"},
+  {"id": "written", "text": "BY CONTENT written for a receiving identifier is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "not-receiving", "text": "BY CONTENT may be omitted for an identifier-4 that is not permitted as a receiving operand", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-14_8_4_2-17", "test-digest": "76fa869ab4eb99b1", "shows": ["written"], "how": "read", "reader": "opus"},
+  {"test": "pb131_gr9_formal_mode", "test-digest": "f7d4a51c3f4a309b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb238_call_sr20_object_property", "test-digest": "0578df052be60f10", "shows": ["property"], "how": "read", "reader": "opus"},
-  {"test": "pb7984-call-page-counter-without-content", "test-digest": "86628d0314072c88", "shows": ["omitted"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7984-call-page-counter-without-content", "test-digest": "86628d0314072c88", "shows": ["omitted"], "how": "read", "reader": "opus"},
+  {"test": "pb7984-call-page-counter-without-content-ok", "test-digest": "20a68ad2e4371853", "shows": ["written"], "how": "read", "reader": "opus"}]}

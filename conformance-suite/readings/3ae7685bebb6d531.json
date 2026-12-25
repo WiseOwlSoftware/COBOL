@@ -1,7 +1,9 @@
 {"rule-digest": "3ae7685bebb6d531",
  "parts": [
-  {"id": "subscripted", "text": "identifier-1 must not be subscripted", "observable": "yes", "restricts": "yes"},
-  {"id": "reference-modified", "text": "or reference modified", "observable": "yes", "restricts": "yes"},
+  {"id": "subscripted", "text": "identifier-1 must not be subscripted: format 1", "observable": "yes", "restricts": "yes"},
+  {"id": "subscripted-format-2", "text": "identifier-1 must not be subscripted: format 2", "observable": "yes", "restricts": "yes"},
+  {"id": "reference-modified", "text": "or reference modified: format 1", "observable": "yes", "restricts": "yes"},
+  {"id": "reference-modified-format-2", "text": "or reference modified: format 2", "observable": "yes", "restricts": "yes"},
   {"id": "indexed", "text": "its description must contain an OCCURS clause including an INDEXED BY phrase", "observable": "yes", "restricts": "yes"},
   {"id": "key", "text": "The description of identifier-1 in format 2 must also contain the KEY IS phrase in its OCCURS clause", "observable": "yes", "restricts": "yes"}],
  "pairs": [

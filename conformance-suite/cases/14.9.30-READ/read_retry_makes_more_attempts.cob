@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: read_retry_makes_more_attempts
-*> rules: [2002-GR-14.8.29.3-8, 2014-GR-14.9.29.3-9, GR-14.9.30.4-9]
+*> rules: [2002-GR-14.8.29.3-8, 2014-GR-14.9.29.3-9, GR-14.9.30.4-9, 2002-GR-14.8.29.3-2, 2014-GR-14.9.29.3-2]
 *> accept: {from: 2002}
 *> requires: [A.4.7, A.4.12, A.3-32]
 *> source-format: free

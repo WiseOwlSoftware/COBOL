@@ -6,7 +6,8 @@
   {"id": "final", "text": "FINAL shall be an operand of the CONTROL clause of the current report description", "observable": "yes", "restricts": "yes"},
   {"id": "literal-position", "text": "leftmost-position shall be an integer literal", "observable": "yes", "restricts": "yes"},
   {"id": "literal-length", "text": "length shall be an integer literal", "observable": "yes", "restricts": "yes"},
-  {"id": "lower", "text": "If the current report group is a control footing, its level of control shall be a lower level than that of data-name-3", "observable": "yes", "restricts": "yes"}],
+  {"id": "lower", "text": "If the current report group is a control footing, its level of control shall be a lower level than that of data-name-3", "observable": "yes", "restricts": "yes"},
+  {"id": "not-a-control-footing", "text": "RESET in a group that is not a control footing", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "c13n2-sum-reset-final-not-a-control", "test-digest": "82b121820c8c0b57", "shows": ["final"], "how": "read", "reader": "opus"},
   {"test": "c13n2-sum-reset-final-not-a-control-ok", "test-digest": "03d1a8c3f531d2c8", "shows": [], "how": "read", "reader": "opus"},

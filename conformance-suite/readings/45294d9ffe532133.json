@@ -2,7 +2,9 @@
  "parts": [
   {"id": "prop-class", "text": "the object is propagated on when RAISING of the activating element names an applicable class", "observable": "yes", "restricts": "no"},
   {"id": "prop-interface", "text": "and when it names an applicable interface", "observable": "yes", "restricts": "no"},
-  {"id": "noclass", "text": "when it names neither, EC-OO-EXCEPTION is propagated", "observable": "yes", "restricts": "no"}],
+  {"id": "noclass", "text": "when it names neither, EC-OO-EXCEPTION is propagated", "observable": "yes", "restricts": "no"},
+  {"id": "other-class", "text": "RAISING names only a class that does not apply: EC-OO-EXCEPTION is propagated", "observable": "yes", "restricts": "no"},
+  {"id": "use-first", "text": "an applicable USE procedure of the activating element comes before PROPAGATE ON", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_4-L2_3", "test-digest": "d454a8a2b9870ac3", "shows": ["prop-class", "prop-interface"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_5_12_1_4-L2_3-2", "test-digest": "db8f1bf548dde3fa", "shows": ["noclass"], "how": "read", "reader": "opus"},

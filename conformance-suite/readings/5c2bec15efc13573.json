@@ -1,5 +1,6 @@
 {"rule-digest": "5c2bec15efc13573",
  "parts": [
-  {"id": "with-lock", "text": "WITH LOCK sets a lock on the record that was written", "observable": "yes", "restricts": "no"}],
+  {"id": "with-lock", "text": "WITH LOCK sets a lock on the record that was written to a relative or indexed file", "observable": "yes", "restricts": "no"},
+  {"id": "sequential", "text": "WITH LOCK sets a lock on the record that was written to a sequential file", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_47_3-8-2", "test-digest": "a83904a16e5954e5", "shows": ["with-lock"], "how": "read", "reader": "opus"}]}

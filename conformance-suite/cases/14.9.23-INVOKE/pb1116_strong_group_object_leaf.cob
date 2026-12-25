@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1116_strong_group_object_leaf
-*> rules: [SR-14.9.23.3-5]
+*> rules: [SR-14.9.23.3-5, 2002-SR-14.8.22.2-13]
 *> accept: [2002]
 *> source-format: free
 *>---

@@ -9,7 +9,8 @@
   {"id": "several-records", "text": "e) a key described in one record serves all records", "observable": "yes", "restricts": "no"},
   {"id": "occurs", "text": "f) the entry of a key has no OCCURS clause", "observable": "yes", "restricts": "yes"},
   {"id": "under-occurs", "text": "f) a key is not subordinate to an entry with an OCCURS clause", "observable": "yes", "restricts": "yes"},
-  {"id": "minimum", "text": "g) a key lies within the minimum record size", "observable": "yes", "restricts": "yes"}],
+  {"id": "minimum", "text": "g) a key lies within the minimum record size", "observable": "yes", "restricts": "yes"},
+  {"id": "minimum-limit", "text": "g) a key that begins inside the minimum record size and ends one byte past it", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_36_2-6-legal", "test-digest": "bed62f635f5bc663", "shows": ["qualified", "several-records"], "how": "read", "reader": "opus"},
   {"test": "pb1173-sort-file-key-pointer", "test-digest": "a0998790aee05dd5", "shows": ["pointer"], "how": "read", "reader": "opus"},

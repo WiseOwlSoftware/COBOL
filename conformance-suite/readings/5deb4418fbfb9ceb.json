@@ -2,7 +2,6 @@
  "parts": [
   {"id": "kept", "text": "a word not replaced starts in the area it has in the library", "observable": "yes", "restricts": "no"},
   {"id": "pushed", "text": "a word pushed out of area A begins in area B", "observable": "yes", "restricts": "no"},
-  {"id": "pseudo", "text": "words of pseudo-text-2 begin in the area they have there", "observable": "yes", "restricts": "no"},
   {"id": "operand", "text": "word-2 begins in the area of the word replaced", "observable": "yes", "restricts": "no"},
   {"id": "operand-identifier", "text": "identifier-2 begins in the area of the word replaced", "observable": "yes", "restricts": "no"},
   {"id": "operand-literal", "text": "literal-2 begins in the area of the word replaced", "observable": "yes", "restricts": "no"},
@@ -14,7 +13,9 @@
   {"id": "long-literal-2", "text": "a literal-2 too long for the line is continued on additional lines", "observable": "yes", "restricts": "no"},
   {"id": "long-pseudo-text", "text": "a literal within pseudo-text-2 too long for the line is continued", "observable": "yes", "restricts": "no"},
   {"id": "long-library", "text": "a literal of the library text too long for the line is continued", "observable": "yes", "restricts": "no"},
-  {"id": "debug-literal", "text": "a literal that would be continued on a debugging line is in error: its length against area B decides", "observable": "implementor", "restricts": "yes", "clause": "§1985:IV.7.2", "quote": "Area B occupies a finite number of character positions specified by the"}],
+  {"id": "debug-literal", "text": "a literal that would be continued on a debugging line is in error: its length against area B decides", "observable": "implementor", "restricts": "yes", "clause": "§1985:IV.7.2", "quote": "Area B occupies a finite number of character positions specified by the"},
+  {"id": "pseudo-area-a", "text": "a word of pseudo-text-2 written in area A begins in area A", "observable": "yes", "restricts": "no"},
+  {"id": "pseudo-area-b", "text": "a word of pseudo-text-2 written in area B begins in area B, also over a library word in area A", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XII_2_4-11", "test-digest": "58db46ce52e3541a", "shows": ["long-pseudo-text"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XII_2_4-3", "test-digest": "4ca50ba0c334d9d8", "shows": ["operand-literal"], "how": "read", "reader": "opus"},
@@ -22,7 +23,7 @@
   {"test": "copy-replacing-areas-of-the-words-placed-85", "test-digest": "a2cc5ca9fd5798dd", "shows": ["pushed", "operand"], "how": "read", "reader": "opus"},
   {"test": "pb5214-debugging-line-copy-mode", "test-digest": "e09a3337ab0f35cb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5214-debugging-line-copy-no-mode", "test-digest": "334a73681517acac", "shows": ["debug", "debug-library"], "how": "read", "reader": "opus"},
-  {"test": "pb5313-copy-pseudo-text-area-a", "test-digest": "c7239a03fe23346d", "shows": ["pseudo"], "how": "read", "reader": "opus"},
+  {"test": "pb5313-copy-pseudo-text-area-a", "test-digest": "c7239a03fe23346d", "shows": ["pseudo-area-a"], "how": "read", "reader": "opus"},
   {"test": "pb5382-copy-debugging-introduced-lines", "test-digest": "84174f57d0a5d2cc", "shows": ["debug-by", "debug-otherwise"], "how": "read", "reader": "opus"},
   {"test": "pb5471-identifier-2-over-debugging-line", "test-digest": "c2d0ed8af9620b2c", "shows": ["operand-identifier", "debug-otherwise"], "how": "read", "reader": "opus"},
   {"test": "r85-copy-long-literals-continued", "test-digest": "44c150ad06968afc", "shows": ["long-literal-2", "long-library"], "how": "read", "reader": "opus"},

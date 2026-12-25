@@ -2,7 +2,8 @@
  "parts": [
   {"id": "varying", "text": "The identifier in the associated VARYING or AFTER phrase", "observable": "yes", "restricts": "yes"},
   {"id": "by-item", "text": "The identifier in the associated BY phrase", "observable": "yes", "restricts": "yes"},
-  {"id": "by-literal", "text": "The literal in the associated BY phrase", "observable": "yes", "restricts": "yes"}],
+  {"id": "by-literal", "text": "The literal in the associated BY phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2", "text": "FORMATS 1 AND 2: inline: with an index-name in FROM, a VARYING, AFTER or BY identifier that is no integer and BY 1.5 are refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb432_varying_brace_group", "test-digest": "eb6335baa62a0bca", "shows": [], "how": "read", "reader": "opus"},
   {"test": "perform-after-noninteger-from-index", "test-digest": "4d21ea349add7602", "shows": ["varying"], "how": "read", "reader": "opus"},

@@ -5,7 +5,8 @@
   {"id": "noninteger", "text": "a noninteger length: 23", "observable": "yes", "restricts": "no"},
   {"id": "too-long", "text": "a length above that of the key: 23", "observable": "yes", "restricts": "no"},
   {"id": "one", "text": "a length of one is taken", "observable": "yes", "restricts": "no"},
-  {"id": "whole-key", "text": "a length equal to that of the key is taken", "observable": "yes", "restricts": "no"}],
+  {"id": "whole-key", "text": "a length equal to that of the key is taken", "observable": "yes", "restricts": "no"},
+  {"id": "associated-key", "text": "the limit is the length of the associated key: a length above that of data-name-1 is taken", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_41_4-14", "test-digest": "8be3c5875a60c845", "shows": ["zero", "too-long"], "how": "read", "reader": "opus"},
   {"test": "g2st01-indexed-key-operand-length", "test-digest": "927eae40e25e5da5", "shows": ["too-long", "whole-key"], "how": "read", "reader": "opus"},

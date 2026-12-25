@@ -1,9 +1,10 @@
 {"rule-digest": "8316eddca7ceba82",
  "parts": [
-  {"id": "format-3", "text": "a format 3 entry with USAGE defines a printable item", "observable": "yes", "restricts": "yes"},
+  {"id": "format-3", "text": "a format 3 entry with USAGE and SUM and without COLUMN is refused", "observable": "yes", "restricts": "yes"},
   {"id": "format-1", "text": "a format 1 entry with USAGE has a printable item below it", "observable": "yes", "restricts": "yes"},
   {"id": "format-2", "text": "a format 2 entry with USAGE has a printable item below it", "observable": "yes", "restricts": "yes"},
-  {"id": "at-least-one", "text": "one printable item below a format 1 or 2 entry is enough; its other entries need none", "observable": "yes", "restricts": "no"}],
+  {"id": "at-least-one", "text": "one printable item below a format 1 or 2 entry is enough; its other entries need none", "observable": "yes", "restricts": "no"},
+  {"id": "format-3-source", "text": "a format 3 entry with USAGE and SOURCE and without COLUMN is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-XIII_3_9_3-8", "test-digest": "565428a9fee8fedb", "shows": ["format-3"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XIII_3_9_3-8-control", "test-digest": "867f8badacd9d36a", "shows": [], "how": "read", "reader": "opus"},

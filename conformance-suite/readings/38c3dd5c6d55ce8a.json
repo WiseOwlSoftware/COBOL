@@ -1,5 +1,10 @@
 {"rule-digest": "38c3dd5c6d55ce8a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "later-absolute", "text": "a later LINE clause of the control heading that is absolute is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "without-or-page", "text": "a control heading without OR PAGE takes an absolute LINE clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-13_16_33_2-9", "test-digest": "17721e103ff3f6f8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_35_3-9", "test-digest": "11422b0dd5faeb63", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-clause-paged-2002-legal", "test-digest": "7acedb60daabb081", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-or-page-heading-absolute-flagged", "test-digest": "d43a2a8bfd817193", "shows": ["rule"], "how": "read", "reader": "opus"}]}

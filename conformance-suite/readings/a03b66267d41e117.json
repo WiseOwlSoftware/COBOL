@@ -7,7 +7,9 @@
   {"id": "occurs", "text": "can be described by an entry which either contains an OCCURS clause", "observable": "yes", "restricts": "yes"},
   {"id": "under-occurs", "text": "or is subordinate to an entry which contains an OCCURS clause", "observable": "yes", "restricts": "yes"},
   {"id": "minimum-size", "text": "all the data items identified by key data-names must be contained within the first x character positions of the record", "observable": "yes", "restricts": "yes"},
-  {"id": "same-positions", "text": "the same character positions are taken as the key in all records", "observable": "yes", "restricts": "no"}],
+  {"id": "same-positions", "text": "the same character positions are taken as the key in all records", "observable": "yes", "restricts": "no"},
+  {"id": "occurs-any-key", "text": "None of the data items identified by key data-names: a later key with an OCCURS clause", "observable": "yes", "restricts": "yes"},
+  {"id": "minimum-any-key", "text": "all the data items identified by key data-names must be contained: a later key past the first x character positions", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb5731_sort_sd_format3_odo_sized_at_maximum", "test-digest": "f936c3662720ded3", "shows": ["one-description", "same-positions"], "how": "read", "reader": "opus"},
   {"test": "pb6682_sort_key_past_record_contains_minimum", "test-digest": "579f237fc233d653", "shows": ["minimum-size"], "how": "read", "reader": "opus"},

@@ -5,7 +5,8 @@
   {"id": "factory", "text": "with BY REFERENCE specified, identifier-2 shall not be defined in the working-storage section of a factory object", "observable": "yes", "restricts": "yes"},
   {"id": "instance", "text": "with BY REFERENCE specified, identifier-2 shall not be defined in the file section of an instance object", "observable": "yes", "restricts": "yes"},
   {"id": "implied", "text": "the same where the BY REFERENCE phrase is implied", "observable": "yes", "restricts": "yes"},
-  {"id": "content", "text": "without BY REFERENCE such an item is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "content", "text": "without BY REFERENCE such an item is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "report-section", "text": "a data item of a section that is not listed (the report section) is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-14_9_4_2-3", "test-digest": "64d3b185656b4118", "shows": ["factory"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_4_2-3-2", "test-digest": "a3fb607e632625c6", "shows": ["instance"], "how": "read", "reader": "opus"},

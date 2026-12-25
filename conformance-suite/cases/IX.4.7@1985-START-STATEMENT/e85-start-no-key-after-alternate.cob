@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: e85-start-no-key-after-alternate
-      *> rules: [1985-GR-IX.4.7.4-10, 1985-GR-IX.4.7.4-11]
+      *> rules: [1985-GR-IX.4.7.4-10, 1985-GR-IX.4.7.4-11, 1985-GR-IX.4.7.4-12]
       *> accept: [85]
       *> source-format: fixed
       *>---

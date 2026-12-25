@@ -1,9 +1,10 @@
 {"rule-digest": "3a0518a4142d25df",
  "parts": [
-  {"id": "under", "text": "a nonzero result nearer to zero than the resultant permits, after alignment and rounding, is a size error", "observable": "yes", "restricts": "no"}],
+  {"id": "under", "text": "a nonzero result nearer to zero than the resultant permits, after alignment and rounding, is a size error", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "a result of zero is no size error", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb2638_float_edited_rounded_store", "test-digest": "9280cf14989808d2", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb66_float_edited_picture", "test-digest": "7481f4163b9b2cad", "shows": ["under"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7711_standard_decimal_underflow", "test-digest": "d5574494fb2e2758", "shows": ["under"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7711_standard_float_underflow", "test-digest": "8d07c38a4bebb84d", "shows": ["under"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_small_result_in_fixed_point_item", "test-digest": "8e9720c7177b06ba", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb2638_float_edited_rounded_store", "test-digest": "9280cf14989808d2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb66_float_edited_picture", "test-digest": "7481f4163b9b2cad", "shows": ["under"], "how": "read", "reader": "opus"},
+  {"test": "pb7711_standard_decimal_underflow", "test-digest": "d5574494fb2e2758", "shows": ["under"], "how": "read", "reader": "opus"},
+  {"test": "pb7711_standard_float_underflow", "test-digest": "8d07c38a4bebb84d", "shows": ["under"], "how": "read", "reader": "opus"},
+  {"test": "suite14_small_result_in_fixed_point_item", "test-digest": "8e9720c7177b06ba", "shows": [], "how": "read", "reader": "opus"}]}

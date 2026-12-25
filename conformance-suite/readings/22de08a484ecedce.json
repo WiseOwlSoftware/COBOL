@@ -1,8 +1,12 @@
 {"rule-digest": "22de08a484ecedce",
  "parts": [
   {"id": "function-prototype", "text": "function-prototypes", "observable": "yes", "restricts": "yes"},
-  {"id": "program-prototype", "text": "program-prototypes", "observable": "yes", "restricts": "yes"}],
+  {"id": "program-prototype", "text": "program-prototypes", "observable": "yes", "restricts": "yes"},
+  {"id": "after-program", "text": "shall precede all other types of source units: a program definition", "observable": "yes", "restricts": "yes"},
+  {"id": "after-function", "text": "shall precede all other types of source units: a function definition", "observable": "yes", "restricts": "yes"},
+  {"id": "after-class", "text": "shall precede all other types of source units: a class definition", "observable": "yes", "restricts": "yes"},
+  {"id": "after-interface", "text": "shall precede all other types of source units: an interface definition", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2014-SR-10_6_2-1", "test-digest": "0e45ca08615ebc1f", "shows": ["function-prototype"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-10_6_2-1", "test-digest": "0e45ca08615ebc1f", "shows": ["function-prototype", "after-class"], "how": "read", "reader": "opus"},
   {"test": "SR-10_6_2-1", "test-digest": "8f068380d22cefc1", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g2002-program-prototype-after-class", "test-digest": "0a79711f5d5cd60b", "shows": ["program-prototype"], "how": "read", "reader": "opus"}]}
+  {"test": "g2002-program-prototype-after-class", "test-digest": "0a79711f5d5cd60b", "shows": ["program-prototype", "after-class"], "how": "read", "reader": "opus"}]}

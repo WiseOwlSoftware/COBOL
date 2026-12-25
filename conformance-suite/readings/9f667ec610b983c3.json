@@ -8,7 +8,8 @@
   {"id": "interface", "text": "the interface referenced by that interface-name shall conform to an interface specified in the RAISING phrase", "observable": "yes", "restricts": "yes"},
   {"id": "interface-factory", "text": "(of an interface-name) the presence or absence of the FACTORY phrase is the same in the data description entry of identifier-1 as in the RAISING phrase", "observable": "no", "restricts": "yes", "clause": "§2023:13.18.60.4 GR22c", "quote": "If interface-name-1 is specified, the object referenced by this data item shall implement interface-1."},
   {"id": "active-class", "text": "If the data description entry of identifier-1 specifies an ACTIVE-CLASS phrase, the class of the object containing the EXIT statement, or one of the super classes of that object, and the presence or absence of the FACTORY phrase shall be the same as that specified in the RAISING phrase", "observable": "no", "restricts": "yes", "clause": "§2023:13.18.60.3 SR16", "quote": "The ACTIVE-CLASS phrase may be specified only in a factory definition, an instance definition, or the linkage or local-storage section of a method definition."},
-  {"id": "universal", "text": "Identifier-1 shall not be a universal object reference", "observable": "yes", "restricts": "yes"}],
+  {"id": "universal", "text": "Identifier-1 shall not be a universal object reference", "observable": "yes", "restricts": "yes"},
+  {"id": "interface-conforms", "text": "another interface that conforms to the one of the RAISING phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_14_3-5", "test-digest": "fada72b6581e7466", "shows": [], "how": "read", "reader": "opus"},
   {"test": "exit-raising-class-not-in-raising", "test-digest": "6d1ab850b30b75ae", "shows": ["class"], "how": "read", "reader": "opus"},

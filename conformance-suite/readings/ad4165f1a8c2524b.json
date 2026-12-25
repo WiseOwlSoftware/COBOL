@@ -1,7 +1,8 @@
 {"rule-digest": "ad4165f1a8c2524b",
  "parts": [
-  {"id": "rule", "text": "index-name-1 must be a unique word within the program", "observable": "yes", "restricts": "yes"}],
+  {"id": "data-name", "text": "index-name-1 must be a unique word within the program: not a data-name", "observable": "yes", "restricts": "yes"},
+  {"id": "index-name", "text": "index-name-1 must be a unique word within the program: not another index-name", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-SR-VI_5_8_3-14", "test-digest": "6899e542a6b12bd5", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "1985-SR-VI_5_8_3-14-control", "test-digest": "f119465928755861", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb5482-contained-program-text-name", "test-digest": "b71233b402c73adb", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "1985-SR-VI_5_8_3-14", "test-digest": "6899e542a6b12bd5", "shows": ["data-name"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VI_5_8_3-14-control", "test-digest": "f119465928755861", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5482-contained-program-text-name", "test-digest": "b71233b402c73adb", "shows": [], "how": "read", "reader": "opus"}]}

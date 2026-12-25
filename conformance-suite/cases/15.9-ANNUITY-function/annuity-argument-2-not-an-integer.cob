@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: annuity-argument-2-not-an-integer
-*> rules: [AR-15.9.3-3, 2014-AR-15.9.2-3, 2002-AR-15.8.2-3]
+*> rules: [AR-15.9.3-3, 2014-AR-15.9.2-3, 2002-AR-15.8.2-3, 2002-AR-15.2-5, 2014-AR-15.3-5, AR-15.3-6]
 *> flag: {kind: syntax, at: {from: 2002},
 *>    why: "The argument rule states the number, class, category or
 *>    type of an argument, and SR8 of the function-identifier sends

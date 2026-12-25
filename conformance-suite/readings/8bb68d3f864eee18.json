@@ -4,7 +4,8 @@
   {"id": "shall", "text": "a name that is not unique and not qualified is refused", "observable": "yes", "restricts": "yes"},
   {"id": "not-all", "text": "not every name of the hierarchy needs to be written", "observable": "yes", "restricts": "no"},
   {"id": "linage", "text": "an unqualified LINAGE-COUNTER with more than one entry that has it is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "report-counter", "text": "an unqualified PAGE-COUNTER or LINE-COUNTER with more than one report is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "report-counter", "text": "an unqualified PAGE-COUNTER with more than one report is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "line-counter", "text": "an unqualified LINE-COUNTER with more than one report is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-8_4_1_1-6", "test-digest": "52ae72a0616f7699", "shows": ["shall"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_1_1-6-control", "test-digest": "0c562beb9fcd888a", "shows": ["qualified"], "how": "read", "reader": "opus"},

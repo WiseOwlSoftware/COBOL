@@ -2,7 +2,8 @@
  "parts": [
   {"id": "nonnegative", "text": "Integer-1 shall be nonnegative", "observable": "yes", "restricts": "yes"},
   {"id": "minimum", "text": "integer-1 shall be not less than the minimum capacity defined in the corresponding OCCURS clause", "observable": "yes", "restricts": "yes"},
-  {"id": "expected", "text": "not greater than the expected capacity, if specified", "observable": "yes", "restricts": "yes"}],
+  {"id": "expected", "text": "not greater than the expected capacity, if specified", "observable": "yes", "restricts": "yes"},
+  {"id": "no-expected", "text": "the expected capacity, if specified: without one a literal at or above the minimum is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_39_3-30", "test-digest": "ffe9869c9ffe6812", "shows": [], "how": "read", "reader": "opus"},
   {"test": "dyn_capacity_set", "test-digest": "9a104d964edab7a8", "shows": [], "how": "read", "reader": "opus"},

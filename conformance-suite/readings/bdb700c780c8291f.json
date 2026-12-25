@@ -3,7 +3,8 @@
   {"id": "divisor-first", "text": "the divisor is determined before any quotient is stored", "observable": "yes", "restricts": "no"},
   {"id": "dividend-first", "text": "the dividend is determined before any quotient is stored", "observable": "yes", "restricts": "no"},
   {"id": "stored", "text": "the quotient is stored in identifier-3", "observable": "yes", "restricts": "no"},
-  {"id": "each", "text": "in each identifier-3", "observable": "yes", "restricts": "no"}],
+  {"id": "each", "text": "in each identifier-3", "observable": "yes", "restricts": "no"},
+  {"id": "by-format", "text": "the same order and every identifier-3 in format 3 (BY)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_11_3-5", "test-digest": "cab85ed8228de574", "shows": ["divisor-first", "dividend-first", "stored", "each"], "how": "read", "reader": "opus"},
   {"test": "pb2923_divide_remainder_float_edited", "test-digest": "a5a536ab024e4e28", "shows": ["stored"], "how": "read", "reader": "opus"},

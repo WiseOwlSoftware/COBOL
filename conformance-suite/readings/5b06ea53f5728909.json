@@ -2,7 +2,8 @@
  "parts": [
   {"id": "inline-imperative", "text": "If procedure-name-1 is omitted, imperative-statement-1", "observable": "yes", "restricts": "yes"},
   {"id": "inline-end", "text": "the END-PERFORM phrase must be specified", "observable": "yes", "restricts": "yes"},
-  {"id": "out-of-line", "text": "if procedure-name-1 is specified, imperative-statement-1 and the END-PERFORM phrase must not be specified", "observable": "yes", "restricts": "yes"}],
+  {"id": "out-of-line", "text": "if procedure-name-1 is specified, the END-PERFORM phrase alone must not be specified", "observable": "yes", "restricts": "yes"},
+  {"id": "procedure-name-1-with-imperative-statement-1-and", "text": "procedure-name-1 with imperative-statement-1 and END-PERFORM", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb432_varying_brace_group", "test-digest": "eb6335baa62a0bca", "shows": [], "how": "read", "reader": "opus"},
   {"test": "perform-inline-without-end-perform", "test-digest": "815cad0f6d1d3e06", "shows": ["inline-end"], "how": "read", "reader": "opus"},

@@ -1,7 +1,8 @@
 {"rule-digest": "4c8eed4cf88b3b4d",
  "parts": [
   {"id": "level-3", "text": "a level-3 exception-name", "observable": "yes", "restricts": "yes"},
-  {"id": "ec-user", "text": "for EC-USER", "observable": "yes", "restricts": "yes"}],
+  {"id": "ec-user", "text": "for EC-USER", "observable": "yes", "restricts": "yes"},
+  {"id": "format-1", "text": "FORMATS 1 AND 2: in a division with sections: RAISING EC-USER or a name of another class is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g2-pd-raising-ec-user-level2", "test-digest": "6daffb217ee26675", "shows": ["level-3"], "how": "read", "reader": "opus"},
   {"test": "g2-pd-raising-other-class", "test-digest": "ad34cc1bf81c032b", "shows": ["ec-user"], "how": "read", "reader": "opus"}]}

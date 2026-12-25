@@ -2,7 +2,7 @@
       *> id: suite14_time_format_fraction_shapes
       *> rules: [2014-GR-15.3.1.2.1.2-p1, GR-15.3.3.2-p1,
       *>    2014-GR-15.3.1.2.1.2-p2, GR-15.3.3.2-p2,
-      *>    2014-GR-15.3.1.2.1.2-p5, GR-15.3.3.2-p5]
+      *>    2014-GR-15.3.1.2.1.2-p5, GR-15.3.3.2-p5, RV-15.6-T21.35]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

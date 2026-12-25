@@ -1,7 +1,15 @@
 {"rule-digest": "e5b11624defbb1b2",
  "parts": [
   {"id": "true", "text": "a) true: the indicator is set to invalid on relation", "observable": "yes", "restricts": "no"},
-  {"id": "false", "text": "b) false: no effect", "observable": "yes", "restricts": "no"}],
+  {"id": "false", "text": "b) false: no effect", "observable": "yes", "restricts": "no"},
+  {"id": "when", "text": "evaluated at the beginning of the relation validation stage", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_29_3-3", "test-digest": "741fce0cac43287e", "shows": ["true", "false"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb5577-validate-relation-stage", "test-digest": "ee8dff9b96520507", "shows": ["true", "false"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-13_16_29_3-3", "test-digest": "741fce0cac43287e", "shows": ["true", "false"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-activates-checking-off", "test-digest": "6c88c49682a6d249", "shows": ["false", "when"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-condition-reads-default", "test-digest": "d4c852fd80c83628", "shows": ["true", "false", "when"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-condition-reads-many-defaults", "test-digest": "68f9fd5de1eb862e", "shows": ["false"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-relation-after-content-function", "test-digest": "f3541f4ffaf89c77", "shows": ["true", "false", "when"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-relation-stage", "test-digest": "ee8dff9b96520507", "shows": ["true", "false", "when"], "how": "read", "reader": "opus"},
+  {"test": "pb7235-default-read-in-table-all", "test-digest": "60b047487d4c733b", "shows": ["true", "false", "when"], "how": "read", "reader": "opus"},
+  {"test": "pb7235-invalid-contained-function", "test-digest": "d4ec8cdc7e1a77e6", "shows": ["true", "false"], "how": "read", "reader": "opus"},
+  {"test": "pb7235-validate-contained-conditions", "test-digest": "392df75e0c25846b", "shows": ["true", "false", "when"], "how": "read", "reader": "opus"}]}

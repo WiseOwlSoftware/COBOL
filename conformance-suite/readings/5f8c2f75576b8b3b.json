@@ -2,10 +2,12 @@
  "parts": [
   {"id": "name", "text": "the exception-name is an exception-name", "observable": "yes", "restricts": "no"},
   {"id": "category", "text": "its category, as the Cat column gives it", "observable": "yes", "restricts": "no"},
-  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"}],
+  {"id": "longer", "text": "a replacing item longer than the replaced one raises it", "observable": "yes", "restricts": "no"},
+  {"id": "shorter", "text": "a replacing item shorter than the replaced one raises it", "observable": "yes", "restricts": "no"},
+  {"id": "equal", "text": "items of one size do not raise it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_12_1_5-T14_74", "test-digest": "942d001fdab4ee78", "shows": ["name", "condition"], "how": "read", "reader": "sonnet"},
-  {"test": "pb1126_inspect_size_ec", "test-digest": "8332f85788e54869", "shows": ["name", "condition"], "how": "read", "reader": "sonnet"},
-  {"test": "strong14_ec_range_inspect_size_is_fatal", "test-digest": "8c7d580d4b0f933d", "shows": ["category", "condition"], "how": "read", "reader": "sonnet"},
-  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "category"], "how": "read", "reader": "sonnet"},
-  {"test": "table14-fatal", "test-digest": "ce3d89e60ae3667b", "shows": ["name", "category"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-14_5_12_1_5-T14_74", "test-digest": "942d001fdab4ee78", "shows": ["name", "longer"], "how": "read", "reader": "opus"},
+  {"test": "pb1126_inspect_size_ec", "test-digest": "8332f85788e54869", "shows": ["name", "shorter"], "how": "read", "reader": "opus"},
+  {"test": "strong14_ec_range_inspect_size_is_fatal", "test-digest": "8c7d580d4b0f933d", "shows": ["category", "longer", "equal"], "how": "read", "reader": "opus"},
+  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "category"], "how": "read", "reader": "opus"},
+  {"test": "table14-fatal", "test-digest": "ce3d89e60ae3667b", "shows": ["name", "category"], "how": "read", "reader": "opus"}]}

@@ -4,7 +4,8 @@
   {"id": "unsigned", "text": "the integer is unsigned", "observable": "yes", "restricts": "yes"},
   {"id": "non-zero", "text": "the integer is not zero", "observable": "yes", "restricts": "yes"},
   {"id": "constant", "text": "the integer may be a constant-name", "observable": "yes", "restricts": "no"},
-  {"id": "length", "text": "the integer, not the constant-name, counts toward the maximum length of the character-string", "observable": "yes", "restricts": "no"}],
+  {"id": "length", "text": "the integer, not the constant-name, counts toward the maximum length of the character-string", "observable": "yes", "restricts": "no"},
+  {"id": "format-2", "text": "the rule in format 2", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_38_2-7", "test-digest": "36e52ee4473125e5", "shows": ["repeat", "constant"], "how": "read", "reader": "opus"},
   {"test": "g2002u-pic-cd-symbols-categories", "test-digest": "ee1c6257545dcb27", "shows": ["repeat", "constant", "length"], "how": "read", "reader": "opus"},

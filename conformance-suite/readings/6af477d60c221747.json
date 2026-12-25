@@ -3,7 +3,8 @@
   {"id": "definition", "text": "a definition specified previously in the group", "observable": "yes", "restricts": "no"},
   {"id": "prototype", "text": "a prototype definition in the group", "observable": "yes", "restricts": "no"},
   {"id": "repository", "text": "the external repository", "observable": "yes", "restricts": "no"},
-  {"id": "scope", "text": "usable throughout the scope, in contained programs too", "observable": "yes", "restricts": "no"}],
+  {"id": "scope", "text": "usable throughout the scope, in contained programs too", "observable": "yes", "restricts": "no"},
+  {"id": "repository-ignored", "text": "differing details in the external repository are ignored", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb974_repository_as_phrase", "test-digest": "5ef6bb32f97a84a6", "shows": ["definition"], "how": "read", "reader": "opus"},
   {"test": "pb989_function_prototype_externalized_name", "test-digest": "1656c66c4a87db1a", "shows": ["definition"], "how": "read", "reader": "opus"},

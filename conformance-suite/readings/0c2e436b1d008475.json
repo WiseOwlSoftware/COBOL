@@ -5,7 +5,9 @@
   {"id": "object", "text": "a SELECT clause with no file description entry in the same object", "observable": "yes", "restricts": "yes"},
   {"id": "program", "text": "a SELECT clause with no file description entry in the same program", "observable": "yes", "restricts": "yes"},
   {"id": "fd", "text": "a file description entry is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "sd", "text": "a sort-merge file description entry is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "sd", "text": "a sort-merge file description entry is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "other-unit", "text": "the file description entry stands in another factory, function, object or program", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2", "text": "a SELECT clause of format 2 with no file description entry", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-12_4_4_2-3", "test-digest": "7904f129796cf56e", "shows": ["factory"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_4_4_2-3-2", "test-digest": "f5e869c9284ed284", "shows": ["object"], "how": "read", "reader": "opus"},

@@ -1,5 +1,6 @@
 {"rule-digest": "07b26834b9dec22f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "last-entry", "text": "All RENAMES entries shall immediately follow the last data description entry of the record description entry: no entry of the record follows them", "observable": "yes", "restricts": "yes"},
+  {"id": "associated-record", "text": "the associated record description entry: no other record stands between", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb1283-renames-entry-mid-record", "test-digest": "b8d906e6b26e0775", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1283-renames-entry-mid-record", "test-digest": "b8d906e6b26e0775", "shows": ["last-entry"], "how": "read", "reader": "opus"}]}

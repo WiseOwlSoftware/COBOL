@@ -6,8 +6,11 @@
   {"id": "relative-key", "text": "relative file: the numbers run from 1", "observable": "yes", "restricts": "no"},
   {"id": "close", "text": "the file is closed", "observable": "yes", "restricts": "no"},
   {"id": "use", "text": "an applicable USE procedure runs", "observable": "yes", "restricts": "no"},
-  {"id": "open-nonfatal", "text": "a nonfatal open condition leaves that file out and the SORT goes on", "observable": "yes", "restricts": "no"},
-  {"id": "open-fatal", "text": "a fatal open condition ends the SORT", "observable": "yes", "restricts": "no"}],
+  {"id": "open-nonfatal", "text": "a nonfatal open condition: nothing is written on that file", "observable": "yes", "restricts": "no"},
+  {"id": "open-fatal", "text": "a fatal open condition ends the SORT, the USE procedure leaving by RESUME", "observable": "yes", "restricts": "no"},
+  {"id": "size-occurs-depending", "text": "the size is kept regardless of the DEPENDING ON item of an OCCURS clause", "observable": "yes", "restricts": "no"},
+  {"id": "open-nonfatal-continues", "text": "a nonfatal open condition, the USE procedure completes normally or there is none: the SORT continues", "observable": "yes", "restricts": "no"},
+  {"id": "open-fatal-normal-use", "text": "a fatal open condition ends the SORT also when the USE procedure completes normally or there is none", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_36_3-14", "test-digest": "3ac5b5b9fa103ac9", "shows": ["write", "relative-key", "close"], "how": "read", "reader": "opus"},
   {"test": "pb994_sort_giving_indexed_io_warning", "test-digest": "f135303ca45df180", "shows": [], "how": "read", "reader": "opus"},
@@ -15,4 +18,5 @@
   {"test": "sort_giving_file_not_opened", "test-digest": "2c0e26ada91afd90", "shows": ["use", "open-nonfatal"], "how": "read", "reader": "opus"},
   {"test": "sort_giving_open_fatal", "test-digest": "ae963c949261d8d6", "shows": ["use", "open-fatal"], "how": "read", "reader": "opus"},
   {"test": "sort_giving_without_the_effect_of_select_when", "test-digest": "5343da5940fd735a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_sort_giving_keeps_record_size", "test-digest": "eea7ad9f538871db", "shows": ["write"], "how": "read", "reader": "opus"},
   {"test": "suite14_sort_giving_opened_after_input", "test-digest": "7e73597d750097c0", "shows": ["open"], "how": "read", "reader": "opus"}]}

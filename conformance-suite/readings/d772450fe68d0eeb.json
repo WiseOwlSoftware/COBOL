@@ -2,7 +2,9 @@
  "parts": [
   {"id": "numeric", "text": "ALL literal longer than one character with a numeric item is accepted", "observable": "yes", "restricts": "no"},
   {"id": "numeric-edited", "text": "ALL literal longer than one character with a numeric edited item is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "obsolete", "text": "the feature is an obsolete element", "observable": "yes", "restricts": "no"}],
+  {"id": "obsolete", "text": "with a numeric item the feature is an obsolete element", "observable": "yes", "restricts": "no"},
+  {"id": "obsolete-edited", "text": "with a numeric edited item the feature is an obsolete element", "observable": "yes", "restricts": "no"},
+  {"id": "one-character", "text": "ALL literal of one character with a numeric or numeric edited item is no obsolete element", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_3_1_1_2-1-sign-separate", "test-digest": "72374bd2af8e03ab", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IV_4_2_2_2_3-L3_2", "test-digest": "490fff371f64b9cc", "shows": ["numeric"], "how": "read", "reader": "opus"},

@@ -1,6 +1,7 @@
 {"rule-digest": "7745e617a1beb07d",
  "parts": [
   {"id": "order", "text": "the status is set, then the USE procedure runs", "observable": "yes", "restricts": "no"},
-  {"id": "unaffected", "text": "the file is not affected", "observable": "yes", "restricts": "no"}],
+  {"id": "unaffected", "text": "the file is not affected", "observable": "yes", "restricts": "no"},
+  {"id": "unaffected-existing", "text": "an existing file keeps its records", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-IX_4_4_4-19-use-85", "test-digest": "6f401f84d1b9ee78", "shows": ["order", "unaffected"], "how": "read", "reader": "sonnet"}]}
+  {"test": "1985-GR-IX_4_4_4-19-use-85", "test-digest": "6f401f84d1b9ee78", "shows": ["order", "unaffected"], "how": "read", "reader": "opus"}]}

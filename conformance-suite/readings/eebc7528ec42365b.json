@@ -7,7 +7,8 @@
   {"id": "unit-open", "text": "CLOSE UNIT of a non-unit file leaves the file open", "observable": "yes", "restricts": "no"},
   {"id": "unit-07", "text": "CLOSE UNIT of a non-unit file: status 07", "observable": "yes", "restricts": "no"},
   {"id": "unit-removal", "text": "CLOSE UNIT FOR REMOVAL of a non-unit file leaves the file open, status 07", "observable": "yes", "restricts": "no"},
-  {"id": "close-ops", "text": "the closing operations", "observable": "implementor", "restricts": "no", "clause": "§2014:14.9.6.3 GR3", "quote": "Closing operations specified by the implementor are executed."}],
+  {"id": "close-ops", "text": "the closing operations", "observable": "implementor", "restricts": "no", "clause": "§2014:14.9.6.3 GR3", "quote": "Closing operations specified by the implementor are executed."},
+  {"id": "unit-io", "text": "f) CLOSE UNIT of a non-unit file open I-O: the file remains open, the position is unchanged, status 07", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_26_3-24", "test-digest": "b1bfb05ebec49aef", "shows": ["lock"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_6_3-3", "test-digest": "9abc7db8e5d2ff12", "shows": ["no-rewind"], "how": "read", "reader": "opus"},

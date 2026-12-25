@@ -2,7 +2,7 @@
  "parts": [
   {"id": "technique", "text": "how native arithmetic is evaluated", "observable": "implementor", "restricts": "no", "clause": "§2014:8.8.1.2", "quote": "The implementor shall specify techniques used for native arithmetic"},
   {"id": "in-effect", "text": "it is in effect with ARITHMETIC IS NATIVE and without the clause", "observable": "yes", "restricts": "no"},
-  {"id": "fallback", "text": "with ARITHMETIC IS STANDARD it is in effect for operations on certain items", "observable": "implementor", "restricts": "no", "clause": "§2014:8.8.1.2", "quote": "The implementor shall specify techniques used for native arithmetic", "reason": "the text gives no result that differs between the two modes: the native one is the implementor's"}],
+  {"id": "under-standard", "text": "with ARITHMETIC IS STANDARD it is in effect for operations on the data items that 8.8.1.3 names: they give what a native source unit gives", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-11_8_4_2-1", "test-digest": "627d5f28aee8cfce", "shows": ["in-effect"], "how": "read", "reader": "opus"},
   {"test": "l1_native_arithmetic_intermediate", "test-digest": "c179ecda2a1277b6", "shows": [], "how": "read", "reader": "opus"}]}

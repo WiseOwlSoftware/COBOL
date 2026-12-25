@@ -2,7 +2,7 @@
 *> id: communication_status_and_error_keys_output
 *> rules: [2002-GR-A.1.2.5-p1, 2002-GR-A.1.2.5-TA.2, 2002-GR-A.1.2.4-TA.1,
 *>    2002-GR-A.1.2.4-p1, 2002-GR-A.1.2.3-17, 2002-GR-A.1.2.3-21,
-*>    2002-GR-A.1.2.3-22, 2002-GR-A.2.4.3-3, 2002-FMT-A.1.2.1]
+*>    2002-GR-A.1.2.3-22, 2002-GR-A.2.4.3-3, 2002-FMT-A.1.2.1, 2002-GR-A.1.2.3-20]
 *> accept: [2002]
 *> requires: [communication-facility-removed-2014]
 *> source-format: free

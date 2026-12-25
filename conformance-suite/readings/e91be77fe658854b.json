@@ -1,5 +1,11 @@
 {"rule-digest": "e91be77fe658854b",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "a nonunique data-name that is referenced without a qualifier is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "insufficient", "text": "qualifiers that leave two resources are refused", "observable": "yes", "restricts": "yes"},
+  {"id": "other-names", "text": "a nonunique user-defined name that is no data-name is refused without a qualifier", "observable": "yes", "restricts": "yes"},
+  {"id": "unique", "text": "qualifiers that leave one resource make the reference unique", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-8_4_1_1_2-1", "test-digest": "8fdfd1d928b5b24e", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_4_1_1_2-1", "test-digest": "8fdfd1d928b5b24e", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_1_1_2-1-control", "test-digest": "8722077ea2df7b5c", "shows": ["unique"], "how": "read", "reader": "opus"},
+  {"test": "g2-qual-cd-name-two-cds", "test-digest": "b6e2125f41cffe30", "shows": ["unique"], "how": "read", "reader": "opus"},
+  {"test": "pb567_condition_name_qualification", "test-digest": "1a4985950573391f", "shows": ["unique"], "how": "read", "reader": "opus"}]}

@@ -5,7 +5,8 @@
   {"id": "unique", "text": "a word appears only once as data-name-1", "observable": "yes", "restricts": "yes"},
   {"id": "based", "text": "no BASED clause", "observable": "yes", "restricts": "yes"},
   {"id": "redefines", "text": "no REDEFINES clause in its own entry", "observable": "yes", "restricts": "yes"},
-  {"id": "77", "text": "a level 77 entry is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "77", "text": "a level 77 entry is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "format-1", "text": "the rule in format 1", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-14_2_2-1", "test-digest": "4353185e7418fc28", "shows": ["77"], "how": "read", "reader": "opus"},
   {"test": "strong14-formal-not-in-linkage", "test-digest": "10c93fa7d76ea6b3", "shows": ["linkage"], "how": "read", "reader": "opus"},

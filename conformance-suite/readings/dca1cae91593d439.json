@@ -6,10 +6,11 @@
   {"id": "limit", "text": "past the maximum: the EC and no change", "observable": "yes", "restricts": "no"},
   {"id": "expected", "text": "past the expected capacity: the EC", "observable": "yes", "restricts": "no"},
   {"id": "minimum", "text": "not below the minimum capacity", "observable": "yes", "restricts": "no"},
-  {"id": "new-occurrences", "text": "added occurrences are initialized", "observable": "yes", "restricts": "no"}],
+  {"id": "new-occurrences", "text": "added occurrences are initialized", "observable": "yes", "restricts": "no"},
+  {"id": "expected-equal", "text": "a new capacity equal to the expected maximum does not exceed it: no exception", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-14_6_12_1_5-T14_13", "test-digest": "0edf095e07a9f26b", "shows": ["limit"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "GR-14_9_39_4-30", "test-digest": "389fb6ccde875011", "shows": ["to", "up", "down", "minimum"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "dyn_capacity_set", "test-digest": "9a104d964edab7a8", "shows": ["to", "up", "down", "minimum"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1267_dyn_initialized_seed", "test-digest": "c27852a79860e431", "shows": ["up", "new-occurrences"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite14_expected_capacity_exceeded", "test-digest": "94e995ed8889174d", "shows": ["to", "up", "down", "expected", "minimum"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2014-GR-14_6_12_1_5-T14_13", "test-digest": "0edf095e07a9f26b", "shows": ["limit"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_39_4-30", "test-digest": "389fb6ccde875011", "shows": ["to", "up", "down", "minimum"], "how": "read", "reader": "opus"},
+  {"test": "dyn_capacity_set", "test-digest": "9a104d964edab7a8", "shows": ["to", "up", "down", "minimum"], "how": "read", "reader": "opus"},
+  {"test": "pb1267_dyn_initialized_seed", "test-digest": "c27852a79860e431", "shows": ["up", "new-occurrences"], "how": "read", "reader": "opus"},
+  {"test": "suite14_expected_capacity_exceeded", "test-digest": "94e995ed8889174d", "shows": ["to", "up", "down", "expected", "minimum"], "how": "read", "reader": "opus"}]}

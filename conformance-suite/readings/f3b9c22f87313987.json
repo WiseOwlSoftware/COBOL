@@ -1,7 +1,8 @@
 {"rule-digest": "f3b9c22f87313987",
  "parts": [
   {"id": "required", "text": "with no applicable USE procedure the statement has INVALID KEY", "observable": "yes", "restricts": "yes"},
-  {"id": "use", "text": "with an applicable USE procedure the phrase may be left out", "observable": "yes", "restricts": "no"}],
+  {"id": "use", "text": "with an applicable USE procedure the phrase may be left out", "observable": "yes", "restricts": "no"},
+  {"id": "other-file", "text": "a USE procedure that names another file is not applicable: the statement has INVALID KEY", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-IX_4_9_3-3", "test-digest": "7cd842cc5ef58884", "shows": ["required"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IX_4_9_3-3-control", "test-digest": "f2b448f039f4d6e6", "shows": [], "how": "read", "reader": "opus"},

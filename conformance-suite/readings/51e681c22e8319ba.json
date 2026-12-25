@@ -14,7 +14,8 @@
   {"id": "set-index", "text": "class index: SET", "observable": "yes", "restricts": "no"},
   {"id": "set-object", "text": "class object: SET", "observable": "yes", "restricts": "no"},
   {"id": "set-pointer", "text": "class pointer: SET", "observable": "yes", "restricts": "no"},
-  {"id": "move", "text": "otherwise: MOVE", "observable": "yes", "restricts": "no"}],
+  {"id": "move", "text": "otherwise: MOVE", "observable": "yes", "restricts": "no"},
+  {"id": "format-1", "text": "FORMATS 1 AND 2: in a division with sections: an argument passed by content has a record of its own", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "content_record_of_a_variable_occurrence_formal", "test-digest": "e6b1468a7da8cde2", "shows": ["copy", "specifier", "nested", "formal-odo", "move"], "how": "read", "reader": "opus"},
   {"test": "pb3562_content_group_formal_usage_values", "test-digest": "7852cd194dfe0071", "shows": ["nested", "method", "move"], "how": "read", "reader": "opus"},

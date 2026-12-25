@@ -1,7 +1,8 @@
 {"rule-digest": "6d58671d03dc627b",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "subordinate", "text": "an entry subordinate to it may follow", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "an entry at the level of the DEPENDING entry that follows it is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "subordinate", "text": "an entry subordinate to it may follow", "observable": "yes", "restricts": "no"},
+  {"id": "entry-after-the-line", "text": "an entry that follows the line of the DEPENDING entry in the same report group is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-13_18_38_3-27", "test-digest": "ce623d9705b151eb", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-report-depending-followed", "test-digest": "654962d9f79a81c0", "shows": ["rule"], "how": "read", "reader": "opus"},

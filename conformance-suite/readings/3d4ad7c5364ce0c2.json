@@ -2,9 +2,15 @@
  "parts": [
   {"id": "range", "text": "All numeric literals in a VALUE clause of an item must have a value which is within the range of values indicated by the PICTURE clause", "observable": "yes", "restricts": "yes"},
   {"id": "truncation", "text": "must not have a value which would require truncation of nonzero digits", "observable": "yes", "restricts": "yes"},
-  {"id": "nonnumeric-size", "text": "Nonnumeric literals in a VALUE clause of an item must not exceed the size indicated by the PICTURE clause", "observable": "yes", "restricts": "yes"}],
+  {"id": "nonnumeric-size", "text": "Nonnumeric literals in a VALUE clause of an item must not exceed the size indicated by the PICTURE clause", "observable": "yes", "restricts": "yes"},
+  {"id": "all-literals", "text": "a literal after one that complies has a value outside the range: all numeric literals", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13n2-value-alphanumeric-too-long", "test-digest": "d891659aca86ba6c", "shows": ["nonnumeric-size"], "how": "read", "reader": "opus"},
+  {"test": "c13n2-value-alphanumeric-too-long-ok", "test-digest": "4eec6e25af664fa9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13n2-value-p-position", "test-digest": "e8e0c0cb87a1d832", "shows": ["truncation"], "how": "read", "reader": "opus"},
+  {"test": "c13n2-value-p-position-ok", "test-digest": "ad85f83174a979d0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13n2-value-truncation", "test-digest": "0205ca152775bdeb", "shows": ["truncation"], "how": "read", "reader": "opus"},
-  {"test": "pb586-level88-literal-out-of-range", "test-digest": "9719eff3503e4bf2", "shows": ["range"], "how": "read", "reader": "opus"}]}
+  {"test": "c13n2-value-truncation-ok", "test-digest": "d011227a62a8df39", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5190_condition_name_value_fits", "test-digest": "66794acd6e221b78", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb586-level88-literal-out-of-range", "test-digest": "9719eff3503e4bf2", "shows": ["range"], "how": "read", "reader": "opus"},
+  {"test": "pb586-level88-literal-out-of-range-ok", "test-digest": "1142374ba5a82beb", "shows": [], "how": "read", "reader": "opus"}]}

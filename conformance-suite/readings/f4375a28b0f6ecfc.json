@@ -1,6 +1,7 @@
 {"rule-digest": "f4375a28b0f6ecfc",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "report", "text": "ALL FORMATS: the file-name of the entry of a report file (format 3)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-13_4_4_2-1", "test-digest": "926d7c2761f0bbbe", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_4_4_2-1-ok", "test-digest": "e0f333c18629a3f5", "shows": [], "how": "read", "reader": "opus"},

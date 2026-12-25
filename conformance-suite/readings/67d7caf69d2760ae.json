@@ -1,6 +1,7 @@
 {"rule-digest": "67d7caf69d2760ae",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "after-other-item", "text": "a bit item that follows no bit item or bit group of its level is at the first bit of the first available byte", "observable": "yes", "restricts": "no"},
+  {"id": "aligned", "text": "so is a bit item with the ALIGNED clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_5_1_5_3-p2", "test-digest": "17cad232dc2464a9", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "GR-8_5_1_6_3-p2", "test-digest": "6e979fd61233e01c", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-8_5_1_5_3-p2", "test-digest": "17cad232dc2464a9", "shows": ["after-other-item"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_1_6_3-p2", "test-digest": "6e979fd61233e01c", "shows": ["after-other-item"], "how": "read", "reader": "opus"}]}

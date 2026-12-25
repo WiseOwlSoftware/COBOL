@@ -1,5 +1,13 @@
 {"rule-digest": "3ba3fe95aa146b8c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "beyond", "text": "a key that lies beyond the minimum record size is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "within", "text": "one that ends at or before the minimum record size is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "straddles", "text": "a key that begins within the first x positions and ends beyond them is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb1025-indexed-key-beyond-minimum-85", "test-digest": "2e34a3345dc99f2c", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1025-indexed-key-beyond-minimum-85", "test-digest": "2e34a3345dc99f2c", "shows": ["beyond"], "how": "read", "reader": "opus"},
+  {"test": "pb1025-indexed-key-beyond-minimum-85-control", "test-digest": "dd2570f83dbfbc19", "shows": ["within"], "how": "read", "reader": "opus"},
+  {"test": "pb5731_indexed_key_format3_odo_minimum_at_maximum", "test-digest": "d36b8ef416420af9", "shows": ["within"], "how": "read", "reader": "opus"},
+  {"test": "pb6682_prime_key_within_record_contains_minimum", "test-digest": "12a330dae4dfa655", "shows": ["within"], "how": "read", "reader": "opus"},
+  {"test": "pb6770_prime_key_at_smallest_record_under_record_contains", "test-digest": "25faa3ab7a3774b6", "shows": ["within"], "how": "read", "reader": "opus"},
+  {"test": "pb6827_prime_key_in_odo_record_minimum_under_record_contains", "test-digest": "86541e5a3e26a7d9", "shows": ["within"], "how": "read", "reader": "opus"},
+  {"test": "prime-key-ends-at-the-minimum-record-size", "test-digest": "75d6277df4756dbf", "shows": ["within"], "how": "read", "reader": "opus"}]}

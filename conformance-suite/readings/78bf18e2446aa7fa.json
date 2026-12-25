@@ -4,6 +4,7 @@
   {"id": "alone", "text": "with no NOT ON SIZE ERROR phrase control goes to the end of the statement", "observable": "yes", "restricts": "no"},
   {"id": "notse", "text": "the imperative statement of the NOT ON SIZE ERROR phrase is executed", "observable": "yes", "restricts": "no"},
   {"id": "transfer", "text": "an explicit transfer of control in it is obeyed", "observable": "yes", "restricts": "no"},
-  {"id": "end", "text": "otherwise control goes to the end of the statement after it", "observable": "yes", "restricts": "no"}],
+  {"id": "end", "text": "otherwise control goes to the end of the statement after it", "observable": "yes", "restricts": "no"},
+  {"id": "conditional-transfer", "text": "a conditional statement in it that causes an explicit transfer of control is obeyed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_4_2-p2", "test-digest": "1ecf58ee477725d8", "shows": ["ignored", "alone", "notse", "transfer", "end"], "how": "read", "reader": "opus"}]}

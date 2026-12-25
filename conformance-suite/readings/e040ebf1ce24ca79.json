@@ -1,6 +1,7 @@
 {"rule-digest": "e040ebf1ce24ca79",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "same", "text": "a bit group matches an elementary bit item of the same number of boolean positions", "observable": "yes", "restricts": "no"},
+  {"id": "other-number", "text": "a bit group does not match an elementary bit item of another number of boolean positions", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_7_2_2-L3_2", "test-digest": "b54721fe748420df", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb8110_returning_into_slice", "test-digest": "2d1a2683fbe784cc", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb8110_returning_into_slice", "test-digest": "2d1a2683fbe784cc", "shows": ["same"], "how": "read", "reader": "opus"}]}

@@ -6,7 +6,9 @@
   {"id": "a1", "text": "a1, the statement and the procedures in non-independent segments are allowed", "observable": "yes", "restricts": "no"},
   {"id": "a2", "text": "a2, the procedures in one independent segment are allowed", "observable": "yes", "restricts": "no"},
   {"id": "b1", "text": "b1, the statement in an independent segment, the procedures in non-independent ones, is allowed", "observable": "yes", "restricts": "no"},
-  {"id": "b2", "text": "b2, the procedures in the same independent segment are allowed", "observable": "yes", "restricts": "no"}],
+  {"id": "b2", "text": "b2, the procedures in the same independent segment are allowed", "observable": "yes", "restricts": "no"},
+  {"id": "a-mixed", "text": "a, nor partly in a non-independent and partly in an independent segment", "observable": "yes", "restricts": "yes"},
+  {"id": "b-mixed", "text": "b, nor partly in a non-independent segment and partly in that of the statement", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-XI_4_1_4-13", "test-digest": "5286182ec7cc8e34", "shows": ["applies", "a2"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XVI_3_3_3-1-control", "test-digest": "b1526c88681f3489", "shows": ["applies", "a1"], "how": "read", "reader": "opus"},

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: replace-order-and-case-of-the-comparison-85
-      *> rules: [1985-GR-XII.3.4-6, 1985-GR-III.2-p331]
+      *> rules: [1985-GR-XII.3.4-6, 1985-GR-III.2-p331, 1985-GR-III.2-L4.3]
       *> accept: [85]
       *> source-format: fixed
       *>---
@@ -22,6 +22,12 @@
       *> two match, then the comparison starts again with the third, and
       *> the fifth stays: 22, 22, ZZ (e). The names are data-names too,
       *> whose old values a compiler that misses a match would show.
+      *> Lines 4 and 5: the separator comma and the separator semicolon
+      *> of pseudo-text-1 each match a space of the program (b).
+      *> Line 6: the TAG-B that replaces TAG-A is not compared again,
+      *> and after the match of the operand TAG-B the comparison starts
+      *> again with TAG-A: ob, BB, ob (e). Pairs applied one after the
+      *> other give BBBBBB.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RPLORDER.
        DATA DIVISION.
@@ -31,14 +37,25 @@
        01  TAG-P PIC X(2) VALUE "op".
        01  TAG-Q PIC X(2) VALUE "QQ".
        01  TAG-Z PIC X(2) VALUE "ZZ".
+       01  TAG-S PIC X(2) VALUE "os".
+       01  TAG-T PIC X(2) VALUE "ot".
+       01  TAG-A PIC X(2) VALUE "oa".
+       01  TAG-B PIC X(2) VALUE "ob".
        PROCEDURE DIVISION.
            REPLACE ==TAG-X== BY =="XX"==
                    ==tag-y== BY =="YY"==
                    ==TAG-P== BY =="PP"==
                    ==TAG-P TAG-Q== BY =="LATER"==
-                   ==TAG-Z TAG-Z== BY =="22"==.
+                   ==TAG-Z TAG-Z== BY =="22"==
+                   ==TAG-S, TAG-T== BY =="ST"==
+                   ==TAG-T; TAG-S== BY =="TS"==
+                   ==TAG-A== BY ==TAG-B==
+                   ==TAG-B== BY =="BB"==.
        M-P.
            DISPLAY tag-x TAG-Y.
            DISPLAY TAG-P TAG-Q.
            DISPLAY TAG-Z TAG-Z TAG-Z TAG-Z TAG-Z.
+           DISPLAY TAG-S TAG-T.
+           DISPLAY TAG-T TAG-S.
+           DISPLAY TAG-A TAG-B TAG-A.
            STOP RUN.

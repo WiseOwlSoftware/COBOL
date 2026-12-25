@@ -1,6 +1,7 @@
 {"rule-digest": "0ec9193784c3fe03",
  "parts": [
   {"id": "other", "text": "a data item of another class is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "each", "text": "each data-name-1 of the phrase: a later one of another class is refused", "observable": "yes", "restricts": "yes"},
   {"id": "numeric", "text": "class numeric is accepted", "observable": "yes", "restricts": "no"},
   {"id": "object", "text": "class object is accepted", "observable": "yes", "restricts": "no"},
   {"id": "pointer", "text": "class pointer is accepted", "observable": "yes", "restricts": "no"}],

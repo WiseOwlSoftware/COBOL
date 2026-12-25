@@ -1,7 +1,16 @@
 {"rule-digest": "f0b4dfc30a602bf8",
  "parts": [
   {"id": "class", "text": "no inherited method shall have the same method resolution signature", "observable": "yes", "restricts": "yes"},
-  {"id": "interface", "text": "no inherited method prototype shall have the same method resolution signature", "observable": "yes", "restricts": "yes"}],
+  {"id": "class-other-signature", "text": "a method of the same name and another signature is allowed in a class", "observable": "yes", "restricts": "no"},
+  {"id": "interface", "text": "no inherited method prototype shall have the same method resolution signature", "observable": "yes", "restricts": "yes"},
+  {"id": "interface-other-signature", "text": "a prototype of the same name and another signature is allowed in an interface", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-11_7_3-4", "test-digest": "8aa420748ad18db5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1502-interface-prototype-redeclares-inherited", "test-digest": "40d46b5308c4756d", "shows": ["interface"], "how": "read", "reader": "opus"},
-  {"test": "pb1582-new-without-override", "test-digest": "37eb450a886d05a7", "shows": ["class"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1502-interface-prototype-redeclares-inherited-control", "test-digest": "3713b7c062378403", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1582-new-without-override", "test-digest": "37eb450a886d05a7", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "pb1582-new-without-override-control", "test-digest": "fedbad438a7ab2f9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7811_redefined_and_overridden_methods", "test-digest": "7e83655c3cecdfd3", "shows": ["class-other-signature"], "how": "read", "reader": "opus"},
+  {"test": "pb7811_redefinition_by_signature", "test-digest": "7e6fdf970bfe2bcb", "shows": ["class-other-signature"], "how": "read", "reader": "opus"},
+  {"test": "pb7813_final_method_of_other_signature", "test-digest": "1d98fdb0afa80320", "shows": ["class-other-signature"], "how": "read", "reader": "opus"},
+  {"test": "pb7817_redefinition_by_returning_kind", "test-digest": "1e8c5f4b0438c964", "shows": ["class-other-signature"], "how": "read", "reader": "opus"}]}

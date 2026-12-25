@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7948_program_specifier_named_as_the_function
-      *> rules: [SR-8.3.2.2-p3, 2002-SR-8.3.1.1.1-p3]
+      *> rules: [SR-8.3.2.2-p3, 2002-SR-8.3.1.1.1-p3,
+      *>    2014-SR-8.3.1.1.1-p3]
       *> flag: {kind: syntax, at: {from: 2002}, why: "which type a
       *>     word is used as is read in the text"}
       *> control: pb7948_specifier_of_the_same_kind_ignored

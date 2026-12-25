@@ -5,7 +5,10 @@
   {"id": "class-name", "text": "a parameter of a class corresponds only to the same class-name", "observable": "yes", "restricts": "yes"},
   {"id": "class-factory", "text": "with the same presence of FACTORY", "observable": "yes", "restricts": "yes"},
   {"id": "class-only", "text": "with the same presence of ONLY", "observable": "yes", "restricts": "yes"},
-  {"id": "active", "text": "an ACTIVE-CLASS parameter only to an ACTIVE-CLASS one with the same FACTORY phrase", "observable": "yes", "restricts": "yes"}],
+  {"id": "active", "text": "an ACTIVE-CLASS parameter only to an ACTIVE-CLASS one with the same FACTORY phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "universal-other-usage", "text": "interface-1 has no object reference at all against a universal parameter", "observable": "yes", "restricts": "yes"},
+  {"id": "active-factory-dropped", "text": "FACTORY dropped beside ACTIVE-CLASS", "observable": "yes", "restricts": "yes"},
+  {"id": "class-subclass", "text": "a subclass of the class of the parameter", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-9_3_7_1_2-2", "test-digest": "f107c3034e1c73e3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-active-class-factory-added", "test-digest": "e3b1291bf36acdb6", "shows": ["active"], "how": "read", "reader": "opus"},

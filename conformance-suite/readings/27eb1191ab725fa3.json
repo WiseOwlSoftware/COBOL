@@ -1,7 +1,8 @@
 {"rule-digest": "27eb1191ab725fa3",
  "parts": [
   {"id": "definition", "text": "in a function definition", "observable": "yes", "restricts": "yes"},
-  {"id": "prototype", "text": "in a function prototype definition", "observable": "yes", "restricts": "yes"}],
+  {"id": "prototype", "text": "in a function prototype definition", "observable": "yes", "restricts": "yes"},
+  {"id": "format-1", "text": "FORMATS 1 AND 2: in a division with sections: a function definition without the RETURNING phrase is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_1_2-3-2", "test-digest": "f485f1129e372e68", "shows": ["definition"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_2_2-3", "test-digest": "461df4c3b65afadd", "shows": ["prototype"], "how": "read", "reader": "opus"}]}

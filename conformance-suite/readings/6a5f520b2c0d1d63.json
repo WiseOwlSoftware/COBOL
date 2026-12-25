@@ -1,6 +1,7 @@
 {"rule-digest": "6a5f520b2c0d1d63",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "every-entry-beside-a-line", "text": "Every elementary entry with a COLUMN clause but no LINE clause shall be subordinate to an entry with a LINE clause [every entry beside a line]", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_13_2-9", "test-digest": "824e12962800cec5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_15_3-9", "test-digest": "8ff8e38277dffce6", "shows": [], "how": "read", "reader": "opus"},

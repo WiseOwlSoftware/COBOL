@@ -1,5 +1,6 @@
 {"rule-digest": "bb5b904d901abb51",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "below", "text": "a receiving item with a subscript less than the current capacity", "observable": "yes", "restricts": "no"},
+  {"id": "equal", "text": "a receiving item with a subscript equal to the current capacity", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "dyn_initialized", "test-digest": "67f77fc61379b101", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "dyn_initialized", "test-digest": "67f77fc61379b101", "shows": ["below"], "how": "read", "reader": "opus"}]}

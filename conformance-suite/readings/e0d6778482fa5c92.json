@@ -1,5 +1,14 @@
 {"rule-digest": "e0d6778482fa5c92",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "none", "text": "a report description without a body group is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "second", "text": "the second of two report descriptions without a body group is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "de-ok", "text": "a DETAIL is a body group", "observable": "yes", "restricts": "no"},
+  {"id": "ch-ok", "text": "a CONTROL HEADING is a body group", "observable": "yes", "restricts": "no"},
+  {"id": "cf-ok", "text": "a CONTROL FOOTING is a body group", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "c13r-type-report-no-body-group-flagged", "test-digest": "2db0b06f9ee47c67", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-13_16_55_2-15", "test-digest": "49a513ce9fea8173", "shows": ["de-ok"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_57_3-15", "test-digest": "d0dae2b9c25fdbcd", "shows": ["de-ok"], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-report-body-group-legal", "test-digest": "2c9f4d7c81395f1a", "shows": ["de-ok"], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-report-no-body-group-flagged", "test-digest": "2db0b06f9ee47c67", "shows": ["none"], "how": "read", "reader": "opus"},
+  {"test": "pb1299_report_group_census_legal", "test-digest": "4283442bd4cc5163", "shows": ["de-ok"], "how": "read", "reader": "opus"},
+  {"test": "pb1299_report_summary_control_footing_only", "test-digest": "804d84aae3f74aa2", "shows": ["cf-ok"], "how": "read", "reader": "opus"}]}

@@ -5,7 +5,8 @@
   {"id": "no-footing", "text": "a) without a page footing the first line is FOOTING plus one", "observable": "yes", "restricts": "no"},
   {"id": "above-no-footing", "text": "a) a line before that one is not allowed", "observable": "yes", "restricts": "yes"},
   {"id": "own-page", "text": "b) with NEXT PAGE the first line is the HEADING line", "observable": "yes", "restricts": "no"},
-  {"id": "above-own-page", "text": "b) with NEXT PAGE a line before HEADING is not allowed", "observable": "yes", "restricts": "yes"}],
+  {"id": "above-own-page", "text": "b) with NEXT PAGE a line before HEADING is not allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "above-final-setting", "text": "a) a line after the last line of the page footing and before its final LINE-COUNTER setting plus one is not allowed", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-XIII_3_10_10-1", "test-digest": "ff41957ea72b5a19", "shows": ["after-footing"], "how": "read", "reader": "opus"},
   {"test": "g85_bf35_06", "test-digest": "08281ddfc5c035d0", "shows": [], "how": "read", "reader": "opus"},

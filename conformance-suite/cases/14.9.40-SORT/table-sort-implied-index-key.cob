@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: table-sort-implied-index-key
-      *> rules: [GR-14.9.40.4-21, SR-13.18.60.3-10, SR-13.18.38.3-8]
+      *> rules: [GR-14.9.40.4-21, SR-13.18.60.3-10, SR-13.18.38.3-8, 2002-SR-13.16.58.2-9]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

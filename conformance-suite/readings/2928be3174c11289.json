@@ -5,9 +5,10 @@
   {"id": "equal-boolean", "text": "or to boolean-expression-2", "observable": "yes", "restricts": "no"},
   {"id": "range", "text": "THROUGH: TRUE if the selection subject lies in the range", "observable": "yes", "restricts": "no"},
   {"id": "inclusive", "text": "both ends of the range are inside it", "observable": "yes", "restricts": "no"},
-  {"id": "text", "text": "the lines of text-1 of the WHEN phrase are included, those of the other WHEN phrases and of WHEN OTHER omitted", "observable": "yes", "restricts": "no"}],
+  {"id": "text", "text": "the lines of text-1 of the WHEN phrase are included, those of the other WHEN phrases and of WHEN OTHER omitted", "observable": "yes", "restricts": "no"},
+  {"id": "in-turn", "text": "in turn: the first TRUE phrase only, where a later one is TRUE too", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-7_3_13_4-4", "test-digest": "34cb875b242bbe51", "shows": ["equal", "range", "text"], "how": "read", "reader": "opus"},
+  {"test": "GR-7_3_13_4-4", "test-digest": "34cb875b242bbe51", "shows": ["equal", "range", "text", "in-turn"], "how": "read", "reader": "opus"},
   {"test": "SR-7_3_13_3-14", "test-digest": "2fb7385b78fafaf9", "shows": ["equal-arithmetic", "range", "text"], "how": "read", "reader": "opus"},
   {"test": "evaluate_directive_boolean_operands", "test-digest": "6276cce4bbd62131", "shows": ["equal-boolean", "text"], "how": "read", "reader": "opus"},
   {"test": "g2ev20_arith_operand_formation", "test-digest": "43a28203d1377122", "shows": ["equal", "range", "inclusive", "text"], "how": "read", "reader": "opus"},

@@ -4,7 +4,9 @@
   {"id": "level-77", "text": "Has a level-number of 77", "observable": "yes", "restricts": "yes"},
   {"id": "level-66", "text": "Has a level-number of 66", "observable": "yes", "restricts": "yes"},
   {"id": "level-88", "text": "Has a level-number of 88", "observable": "yes", "restricts": "yes"},
-  {"id": "over-depending", "text": "Has a variable-occurrence data item subordinate to it.", "observable": "yes", "restricts": "yes"}],
+  {"id": "over-depending", "text": "Has a variable-occurrence data item subordinate to it.", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2", "text": "the rule in format 2", "observable": "yes", "restricts": "yes"},
+  {"id": "format-3", "text": "the rule in format 3", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_36_2-1-legal", "test-digest": "756f06ba0dd35f40", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-level-01", "test-digest": "2a43ba915871a09e", "shows": ["level-01"], "how": "read", "reader": "opus"},

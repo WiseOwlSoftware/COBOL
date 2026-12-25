@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: infinite_base_of_a_power
-*> rules: [GR-8.8.1.5.4-1, GR-8.8.1.5.4-2, GR-8.8.1.5.4-3, 2014-GR-8.8.1.5.3-2]
+*> rules: [GR-8.8.1.5.4-1, GR-8.8.1.5.4-2, GR-8.8.1.5.4-3, 2014-GR-8.8.1.5.3-2, 2014-GR-8.8.1.5.3-3]
 *> accept: {from: 2014}
 *> requires: [A.3-3, A.3-17, A.3-46, A.4.12]
 *> source-format: free

@@ -3,7 +3,8 @@
   {"id": "literal-delimiter", "text": "literal-2 delimits the move", "observable": "yes", "restricts": "no"},
   {"id": "identifier-delimiter", "text": "the content of identifier-2 delimits the move", "observable": "yes", "restricts": "no"},
   {"id": "size", "text": "SIZE: the complete item is moved", "observable": "yes", "restricts": "no"},
-  {"id": "dynamic", "text": "a dynamic-length identifier-1: its current length", "observable": "yes", "restricts": "no"}],
+  {"id": "dynamic", "text": "a dynamic-length identifier-1: its current length", "observable": "yes", "restricts": "no"},
+  {"id": "several-characters", "text": "the delimiter is matched as a whole when it has several characters: one of them alone does not end the move", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb1179_string_into_national_receiver", "test-digest": "ac0292c384f8f87c", "shows": ["literal-delimiter", "size"], "how": "read", "reader": "opus"},
   {"test": "pb664_string_operand_screen", "test-digest": "32c324513192bdd7", "shows": ["identifier-delimiter", "size"], "how": "read", "reader": "opus"},

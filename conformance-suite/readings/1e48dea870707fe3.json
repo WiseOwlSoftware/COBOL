@@ -1,6 +1,6 @@
 {"rule-digest": "1e48dea870707fe3",
  "parts": [
-  {"id": "contained", "text": "such a word may be referenced in the element that declares it and in the elements contained in it", "observable": "yes", "restricts": "no"},
+  {"id": "contained", "text": "a class-name, alphabet-name, dynamic-length-structure-name or symbolic-character may be referenced in the element that declares it and in the elements contained in it", "observable": "yes", "restricts": "no"},
   {"id": "alphabet", "text": "an alphabet-name is referenced nowhere else", "observable": "yes", "restricts": "yes"},
   {"id": "class", "text": "a class-name is referenced nowhere else", "observable": "yes", "restricts": "yes"},
   {"id": "condition", "text": "a condition-name of a configuration section is referenced nowhere else", "observable": "yes", "restricts": "yes"},
@@ -8,7 +8,11 @@
   {"id": "locale", "text": "a locale-name is referenced nowhere else", "observable": "yes", "restricts": "yes"},
   {"id": "mnemonic", "text": "a mnemonic-name is referenced nowhere else", "observable": "yes", "restricts": "yes"},
   {"id": "ordering", "text": "an ordering-name is referenced nowhere else", "observable": "yes", "restricts": "yes"},
-  {"id": "symbolic", "text": "a symbolic-character is referenced nowhere else", "observable": "yes", "restricts": "yes"}],
+  {"id": "symbolic", "text": "a symbolic-character is referenced nowhere else", "observable": "yes", "restricts": "yes"},
+  {"id": "contained-condition", "text": "a condition-name of a configuration section may be referenced in an element contained in the one that declares it", "observable": "yes", "restricts": "no"},
+  {"id": "contained-mnemonic", "text": "a mnemonic-name may be referenced in an element contained in the one that declares it", "observable": "yes", "restricts": "no"},
+  {"id": "contained-locale", "text": "a locale-name may be referenced in an element contained in the one that declares it", "observable": "yes", "restricts": "no"},
+  {"id": "contained-ordering", "text": "an ordering-name may be referenced in an element contained in the one that declares it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-8_4_5-p5", "test-digest": "94899fcd5360d390", "shows": ["contained"], "how": "read", "reader": "opus"},
   {"test": "SR-8_4_6_1-p4-alphabet", "test-digest": "530e68a49c70c4ee", "shows": ["alphabet"], "how": "read", "reader": "opus"},

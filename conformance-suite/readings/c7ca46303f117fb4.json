@@ -1,6 +1,6 @@
 {"rule-digest": "c7ca46303f117fb4",
  "parts": [
   {"id": "hyphen-underscore", "text": "hyphen and underscore in user-defined words", "observable": "yes", "restricts": "no"},
-  {"id": "middle-dot", "text": "Middle Dot in user-defined words", "observable": "implementor", "restricts": "no", "clause": "§2002:8.1.2.1 GR4a", "quote": "if it exists in the implementor-defined compile-time coded character set"}],
+  {"id": "middle-dot", "text": "the middle dot in a user-defined word", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "basic_digits_hyphen_and_underscore_in_words", "test-digest": "a0fb0baea6e1295a", "shows": ["hyphen-underscore"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "basic_digits_hyphen_and_underscore_in_words", "test-digest": "a0fb0baea6e1295a", "shows": ["hyphen-underscore"], "how": "read", "reader": "opus"}]}

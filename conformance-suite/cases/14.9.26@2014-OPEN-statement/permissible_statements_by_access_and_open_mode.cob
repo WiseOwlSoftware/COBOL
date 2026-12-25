@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: permissible_statements_by_access_and_open_mode
-      *> rules: [2014-GR-14.9.26.3-6]
+      *> rules: [2014-GR-14.9.26.3-6, 2014-GR-14.9.26.3-4]
       *> accept: [2014]
       *> requires: [A.3-31, A.3-32, A.3-34, A.3-35, A.4.12]
       *> source-format: fixed

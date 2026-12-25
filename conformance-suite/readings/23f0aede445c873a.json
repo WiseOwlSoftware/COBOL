@@ -2,7 +2,8 @@
  "parts": [
   {"id": "prime-key", "text": "the prime record key", "observable": "yes", "restricts": "yes"},
   {"id": "alternate-key", "text": "another alternate record key", "observable": "yes", "restricts": "yes"},
-  {"id": "source-exception", "text": "accepted where either key is specified using the SOURCE phrase", "observable": "yes", "restricts": "no"}],
+  {"id": "source-exception", "text": "accepted where this alternate key is specified using the SOURCE phrase", "observable": "yes", "restricts": "no"},
+  {"id": "source-exception-other", "text": "accepted where the other key is specified using the SOURCE phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-12_3_4_5_2-4", "test-digest": "793c086c469c3e2d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_4_4_5_2-4", "test-digest": "de7e7c60d357e479", "shows": ["source-exception"], "how": "read", "reader": "opus"},

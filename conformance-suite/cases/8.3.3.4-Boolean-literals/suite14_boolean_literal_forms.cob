@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: suite14_boolean_literal_forms
-      *> rules: [FMT-8.3.3.4.2, 2014-FMT-8.3.1.2.3.1]
+      *> rules: [FMT-8.3.3.4.2, 2014-FMT-8.3.1.2.3.1, SR-8.3.3.1-p2,
+      *>    2014-SR-8.3.1.2-p2]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

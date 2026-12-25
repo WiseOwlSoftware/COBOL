@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: sort_table_order_2023
-*> rules: [GR-14.9.40.4-18, GR-14.9.40.4-20]
+*> rules: [GR-14.9.40.4-18, GR-14.9.40.4-20, SR-14.9.40.3-14]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

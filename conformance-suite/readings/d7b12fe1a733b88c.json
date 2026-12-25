@@ -3,7 +3,8 @@
   {"id": "accepted", "text": "a function-pointer or NULL to a function-pointer", "observable": "yes", "restricts": "no"},
   {"id": "receiver", "text": "a receiver of another category is refused", "observable": "yes", "restricts": "yes"},
   {"id": "sender", "text": "a sender of another category is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "signature", "text": "another signature is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "signature", "text": "another signature is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "other-prototype", "text": "pointers of two function-prototypes with the same signature: allowed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_39_3-20", "test-digest": "dd14fca787a1730d", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "pb3817-initialize-replacing-restricted-function-pointer", "test-digest": "f7461b4217ecae1d", "shows": ["signature"], "how": "read", "reader": "opus"},

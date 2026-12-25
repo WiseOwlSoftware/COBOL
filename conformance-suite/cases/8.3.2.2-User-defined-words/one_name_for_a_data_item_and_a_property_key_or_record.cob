@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: one_name_for_a_data_item_and_a_property_key_or_record
-*> rules: [SR-8.3.2.2-3]
-*> accept: {from: 2023}
+*> rules: [SR-8.3.2.2-3, 2014-SR-8.3.1.1.1-3, 2002-SR-8.3.1.1.1-3]
+*> accept: {from: 2002}
 *> requires: [A.3-40]
 *> source-format: free
 *>---
@@ -13,6 +13,7 @@
 *>  LINE-R  also the record-name of F1.
 *> Each reference is made unique by its qualifier, the group, the object or the file. The values are different, so a word that
 *> referred to the other declaration would show the other value. The record read is the one with KB = Y and KA = 1.
+*> Item 3 of §2002:8.3.1.1.1 and of §2014:8.3.1.1.1 says the same.
 *> Fails if a second declaration of the word is refused or hides the first.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. S23SNM.

@@ -4,7 +4,8 @@
   {"id": "subsidiary", "text": "the remainder uses a signed subsidiary quotient truncated to identifier-3's digits", "observable": "yes", "restricts": "no"},
   {"id": "qerror", "text": "when the quotient raises a size error no remainder is stored", "observable": "yes", "restricts": "no"},
   {"id": "rerror", "text": "a remainder that would raise a size error leaves identifier-4 unchanged", "observable": "yes", "restricts": "no"},
-  {"id": "late", "text": "identifier-4 is identified after the quotient is stored", "observable": "yes", "restricts": "no"}],
+  {"id": "late", "text": "identifier-4 is identified after the quotient is stored", "observable": "yes", "restricts": "no"},
+  {"id": "determined-first", "text": "divisor and dividend are determined before the quotient is stored: identifier-3 is identifier-1 or identifier-2", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_11_3-6", "test-digest": "0b7faee4ef7e63b7", "shows": ["order", "late"], "how": "read", "reader": "opus"},
   {"test": "divide_remainder_size_error", "test-digest": "32524ace0354de72", "shows": ["order", "rerror"], "how": "read", "reader": "opus"},

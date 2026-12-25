@@ -1,5 +1,8 @@
 {"rule-digest": "10516341183be5b8",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "format-1", "text": "SEARCH (Format 1): identifier-1 shall not be reference-modified", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2", "text": "SEARCH ALL (Format 2): identifier-1 shall not be reference-modified", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb443-search-identifier-1-reference-modified", "test-digest": "a7c8f10eda85fe81", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb443-search-identifier-1-reference-modified", "test-digest": "a7c8f10eda85fe81", "shows": ["format-1"], "how": "read", "reader": "opus"},
+  {"test": "pb443-search-identifier-1-reference-modified-control", "test-digest": "c1f76591ba101441", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb443_search_identifier_1", "test-digest": "073e579cca63d6ca", "shows": [], "how": "read", "reader": "opus"}]}

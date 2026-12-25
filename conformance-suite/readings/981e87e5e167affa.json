@@ -7,7 +7,10 @@
   {"id": "giving", "text": "except that in format 2 each identifier following the word GIVING must refer to either an elementary numeric item or an elementary numeric edited item", "observable": "yes", "restricts": "yes"},
   {"id": "giving-edited", "text": "in format 2 each identifier following the word GIVING (may) refer to an elementary numeric edited item", "observable": "yes", "restricts": "no"},
   {"id": "format-3-sending", "text": "in format 3 identifier-1 is a group item", "observable": "yes", "restricts": "yes"},
-  {"id": "format-3-receiving", "text": "in format 3 identifier-2 is a group item", "observable": "yes", "restricts": "yes"}],
+  {"id": "format-3-receiving", "text": "in format 3 identifier-2 is a group item", "observable": "yes", "restricts": "yes"},
+  {"id": "each-sending", "text": "a later identifier before TO, and the one after TO in format 2, is a numeric item too", "observable": "yes", "restricts": "yes"},
+  {"id": "each-receiving", "text": "in format 1 a later receiving identifier is a numeric item too", "observable": "yes", "restricts": "yes"},
+  {"id": "each-giving", "text": "a later identifier following GIVING is a numeric or numeric edited item too", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "add-1985-format-1-receiving-edited", "test-digest": "8faf7b752c608845", "shows": ["format-1-receiving"], "how": "read", "reader": "opus"},
   {"test": "add-1985-format-1-receiving-edited-ok", "test-digest": "a5d6969cce3576db", "shows": [], "how": "read", "reader": "opus"},

@@ -1,6 +1,11 @@
 {"rule-digest": "da5794633f0ab9f2",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "later-report", "text": "CODE specified for the first report shall be specified for a later one", "observable": "yes", "restricts": "yes"},
+  {"id": "earlier-report", "text": "CODE specified for a later report shall be specified for the first", "observable": "yes", "restricts": "yes"},
+  {"id": "another-file", "text": "only the reports associated with the same report file: a report of another file may lack it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "c13d-code-not-on-every-report", "test-digest": "14e19f167bd1d6e2", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_12_2-3", "test-digest": "9c14dfef9e3d518b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_12_3-3", "test-digest": "d86f2f5e819d6a59", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13d-code-not-on-every-report", "test-digest": "14e19f167bd1d6e2", "shows": ["later-report"], "how": "read", "reader": "opus"},
+  {"test": "c13d-code-not-on-every-report-control", "test-digest": "8d6bcb743a7c65c2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1050_reports_share_file", "test-digest": "68a96e0f22e6f53b", "shows": [], "how": "read", "reader": "opus"}]}

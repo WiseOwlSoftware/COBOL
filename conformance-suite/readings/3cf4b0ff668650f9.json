@@ -4,13 +4,16 @@
   {"id": "highest", "text": "the highest occurrence number is the maximum of the OCCURS clause", "observable": "yes", "restricts": "no"},
   {"id": "not-integer", "text": "a subscript that is no positive integer raises EC-BOUND-SUBSCRIPT", "observable": "yes", "restricts": "no"},
   {"id": "low", "text": "a subscript below one raises EC-BOUND-SUBSCRIPT", "observable": "yes", "restricts": "no"},
-  {"id": "high", "text": "a subscript above the highest raises EC-BOUND-SUBSCRIPT", "observable": "yes", "restricts": "no"}],
+  {"id": "high", "text": "a subscript above the highest raises EC-BOUND-SUBSCRIPT", "observable": "yes", "restricts": "no"},
+  {"id": "any-dimension", "text": "for any given dimension: each subscript of a table of two dimensions against its own OCCURS clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_4_1_2_3-2", "test-digest": "6bfa16552f801e63", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "accept_identifies_its_receiver_first", "test-digest": "c121cf8fd9e3312d", "shows": ["high"], "how": "read", "reader": "opus"},
   {"test": "g2-subscript-bound-each-side", "test-digest": "2ad5ce461c33ee20", "shows": ["order", "highest", "not-integer", "low", "high"], "how": "read", "reader": "opus"},
   {"test": "pb7510-file-status-subscript-bound-2002", "test-digest": "1b93f1e28a3b11ef", "shows": ["high"], "how": "read", "reader": "opus"},
   {"test": "pb7510-relative-key-subscript-bound-2002", "test-digest": "5565079fc07c3902", "shows": ["high"], "how": "read", "reader": "opus"},
   {"test": "pb7522-control-held-bound-2002", "test-digest": "0e8733ed131bcc0e", "shows": ["high"], "how": "read", "reader": "opus"},
   {"test": "pb7522-odo-subscript-bound-2002", "test-digest": "f9a1f538fd783ef4", "shows": ["high"], "how": "read", "reader": "opus"},
   {"test": "pb8290_bounds_are_tested_at_identification", "test-digest": "bec537f6d7e6d3c4", "shows": ["highest", "high"], "how": "read", "reader": "opus"},
+  {"test": "search_cancel_operands_identified_first", "test-digest": "b7ace59373990b28", "shows": ["high"], "how": "read", "reader": "opus"},
   {"test": "subscript_past_the_current_count", "test-digest": "95c43b9d55ac5d33", "shows": ["highest", "high"], "how": "read", "reader": "opus"}]}

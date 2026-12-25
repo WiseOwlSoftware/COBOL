@@ -2,7 +2,8 @@
  "parts": [
   {"id": "on", "text": "ON is explicitly specified", "observable": "yes", "restricts": "no"},
   {"id": "implied", "text": "ON is implicitly specified", "observable": "yes", "restricts": "no"},
-  {"id": "standard-implied", "text": "standard arithmetic has been implied for the source unit", "observable": "yes", "restricts": "no"}],
+  {"id": "standard-implied", "text": "standard arithmetic has been implied for the source unit", "observable": "yes", "restricts": "no"},
+  {"id": "standard-not-flagged", "text": "an operation that uses or has the potential to use native arithmetic is flagged, not another one", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-7_2_12_3-2-implied-on", "test-digest": "e23988a30b79c52c", "shows": ["implied"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-7_2_12_3-4", "test-digest": "c346bf114455447b", "shows": [], "how": "read", "reader": "opus"},

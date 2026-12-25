@@ -4,7 +4,8 @@
   {"id": "declarative", "text": "the range includes the statements of declarative procedures executed as a result of the range", "observable": "yes", "restricts": "no"},
   {"id": "release", "text": "a RELEASE in the range: EC-SORT-MERGE-ACTIVE", "observable": "yes", "restricts": "no"},
   {"id": "merge", "text": "a MERGE in the range: EC-SORT-MERGE-ACTIVE", "observable": "yes", "restricts": "no"},
-  {"id": "sort", "text": "a format 1 SORT in the range: EC-SORT-MERGE-ACTIVE", "observable": "yes", "restricts": "no"}],
+  {"id": "sort", "text": "a format 1 SORT in the range: EC-SORT-MERGE-ACTIVE", "observable": "yes", "restricts": "no"},
+  {"id": "table-sort", "text": "a format 2 SORT (of a table) in the range is legal and sets nothing", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_36_3-12", "test-digest": "1facfaaca74d8737", "shows": ["release"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_36_3-12-2", "test-digest": "221f059a5a363d9f", "shows": ["procedure"], "how": "read", "reader": "opus"},

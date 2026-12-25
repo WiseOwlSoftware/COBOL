@@ -1,7 +1,8 @@
 {"rule-digest": "fffc7d9b2fc64ddd",
  "parts": [
   {"id": "type", "text": "Literal-1 shall be an alphanumeric literal, a national literal, or a figurative constant", "observable": "yes", "restricts": "yes"},
-  {"id": "same-category", "text": "shall be of the same category as data-name-1 or data-name-2", "observable": "yes", "restricts": "yes"},
+  {"id": "same-category", "text": "shall be of the same category as data-name-1", "observable": "yes", "restricts": "yes"},
+  {"id": "same-category-2", "text": "shall be of the same category as data-name-2", "observable": "yes", "restricts": "yes"},
   {"id": "all-literal", "text": "If ALL literal is specified, the literal shall be one character long", "observable": "yes", "restricts": "yes"},
   {"id": "alphanumeric", "text": "an alphanumeric literal is accepted", "observable": "yes", "restricts": "no"},
   {"id": "national", "text": "a national literal is accepted", "observable": "yes", "restricts": "no"},

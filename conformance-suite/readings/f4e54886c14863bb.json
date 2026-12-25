@@ -1,6 +1,8 @@
 {"rule-digest": "f4e54886c14863bb",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "both", "text": "both operands are described with the ANY LENGTH clause: accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_7_2_2-L3_4", "test-digest": "992e6889dd157414", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "returning-any-length-receiver-fixed-sender", "test-digest": "e831087492d58fe4", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "returning-any-length-receiver-fixed-sender", "test-digest": "e831087492d58fe4", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "returning-any-length-receiver-fixed-sender-ok", "test-digest": "ef96b7f2ca14d2c2", "shows": [], "how": "read", "reader": "opus"}]}

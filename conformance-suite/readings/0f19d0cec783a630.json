@@ -3,7 +3,8 @@
   {"id": "data", "text": "data-names and record-names", "observable": "yes", "restricts": "no"},
   {"id": "property", "text": "property-names", "observable": "yes", "restricts": "no"},
   {"id": "constant", "text": "constant-names", "observable": "yes", "restricts": "no"},
-  {"id": "key", "text": "record-key-names", "observable": "yes", "restricts": "no"}],
+  {"id": "key", "text": "record-key-names", "observable": "yes", "restricts": "no"},
+  {"id": "property-and-data", "text": "one word as a property-name and a data-name in one source element", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-12_2_7_3-15", "test-digest": "d8171dbedf3fe634", "shows": ["property"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_3_1_1_1-3", "test-digest": "25aac20314287681", "shows": ["data"], "how": "read", "reader": "opus"},

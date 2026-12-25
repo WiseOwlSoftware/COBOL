@@ -1,5 +1,10 @@
 {"rule-digest": "ccd71eafd7de99b1",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "active", "text": "active: in use for replace processing", "observable": "yes", "restricts": "no"},
+  {"id": "inactive", "text": "inactive: held in the queue, from which it may be popped and made active", "observable": "yes", "restricts": "no"},
+  {"id": "last-in-first-out", "text": "held in a last-in first-out queue", "observable": "yes", "restricts": "no"},
+  {"id": "canceled-active", "text": "canceled: removed from use for the remainder of the compilation group", "observable": "yes", "restricts": "no"},
+  {"id": "canceled-while-inactive", "text": "if inactive, it is removed from the queue of inactive statements", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-7_2_4_4-4", "test-digest": "447797c3949380f1", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}
+  {"test": "GR-7_2_4_4-4", "test-digest": "447797c3949380f1", "shows": ["active", "inactive", "canceled-active"], "how": "read", "reader": "opus"},
+  {"test": "pb1357_replace_also_last", "test-digest": "c033f69ef2a66874", "shows": ["active", "inactive", "last-in-first-out", "canceled-active", "canceled-while-inactive"], "how": "read", "reader": "opus"}]}

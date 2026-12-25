@@ -1,9 +1,10 @@
 {"rule-digest": "d7806f99c1d30a01",
  "parts": [
-  {"id": "also", "text": "format 1 with ALSO: the active one is queued and the operands of both are active", "observable": "yes", "restricts": "no"},
+  {"id": "also", "text": "format 1 with ALSO: the active one is queued and the operands of both are active, those of the current first", "observable": "yes", "restricts": "no"},
   {"id": "without-also", "text": "format 1 without ALSO cancels the active one and the queue", "observable": "yes", "restricts": "no"},
-  {"id": "last", "text": "format 2 with LAST activates the last one queued", "observable": "yes", "restricts": "no"},
+  {"id": "last", "text": "format 2 with LAST cancels the active one and activates the one queued", "observable": "yes", "restricts": "no"},
+  {"id": "last-of-several", "text": "the popped one is the last statement that was pushed", "observable": "yes", "restricts": "no"},
   {"id": "off", "text": "format 2 without LAST cancels all", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-7_2_4_4-7", "test-digest": "392490cd2a0c51b0", "shows": ["also", "without-also", "last", "off"], "how": "read", "reader": "refute-tests-a1-c4-7"},
-  {"test": "pb1357_replace_also_last", "test-digest": "c033f69ef2a66874", "shows": ["also", "without-also", "last", "off"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-7_2_4_4-7", "test-digest": "392490cd2a0c51b0", "shows": ["also", "without-also", "last", "off"], "how": "read", "reader": "opus"},
+  {"test": "pb1357_replace_also_last", "test-digest": "c033f69ef2a66874", "shows": ["also", "without-also", "last", "last-of-several", "off"], "how": "read", "reader": "opus"}]}

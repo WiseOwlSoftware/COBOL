@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-GR-III_2-p331
-      *> rules: [1985-GR-III.2-p331]
+      *> rules: [1985-GR-III.2-p331, 1985-SR-IV.4.2.2.1-p1]
       *> accept: [85]
       *> source-format: fixed
       *>---

@@ -15,7 +15,8 @@
       *> one of 1.5, a length of 1.5 and a leftmost position past the
       *> item. The declarative takes the condition each time and
       *> resumes at the next statement. With position 2 and length 3
-      *> the last MOVE is successful.
+      *> the fifth MOVE is successful, and so is the last, whose
+      *> leftmost position is equal to the number of positions.
        >>TURN EC-BOUND-REF-MOD CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. WC5DDE9F.
@@ -47,5 +48,9 @@
            MOVE X (S:1) TO R
            DISPLAY "LEFTMOST 2"
            MOVE X (T:3) TO R
+           DISPLAY R
+           DISPLAY "LEFTMOST 6"
+           MOVE 6 TO S
+           MOVE X (S:1) TO R
            DISPLAY R
            STOP RUN.

@@ -13,7 +13,8 @@
   {"id": "alnum-mixed", "text": "alphanumeric CR or DB in a combination of both", "observable": "yes", "restricts": "no"},
   {"id": "national-upper", "text": "national CR or DB in uppercase", "observable": "yes", "restricts": "no"},
   {"id": "national-lower", "text": "national CR or DB in lowercase", "observable": "yes", "restricts": "no"},
-  {"id": "national-mixed", "text": "national CR or DB in a combination of both", "observable": "yes", "restricts": "no"}],
+  {"id": "national-mixed", "text": "national CR or DB in a combination of both", "observable": "yes", "restricts": "no"},
+  {"id": "neither-format", "text": "an argument-1 whose content has neither format is an incorrect value", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "character_arguments_of_the_numval_functions", "test-digest": "afbd5efd4451c003", "shows": ["alnum-item", "no-sign"], "how": "read", "reader": "opus"},
   {"test": "numval-numeric-argument", "test-digest": "76d2e5db674d3219", "shows": ["class"], "how": "read", "reader": "opus"},

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: upper_limits_beside_or_page_headings
       *> rules: [GR-13.18.57.4-7, 2014-GR-13.18.57.3-7,
-      *>    2002-GR-13.16.55.3-7]
+      *>    2002-GR-13.16.55.3-7, 2002-SR-13.16.33.2-9, 2014-SR-13.18.35.2-9, SR-13.18.35.3-9, 2002-GR-13.16.55.3-6, 2014-GR-13.18.57.3-6, GR-13.18.57.4-6]
       *> accept: {from: 2002}
       *> requires: [A.4.11, A.1-159]
       *> source-format: fixed

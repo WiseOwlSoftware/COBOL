@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-14_4-p7
       *> rules: [2002-SR-14.4-p7, 2014-SR-14.5-p7, 2014-SR-14.5-p6,
-      *>    2002-SR-14.4-p6]
+      *>    2002-SR-14.4-p6, 2002-GR-14.4-p5, 2014-GR-14.5-p5]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

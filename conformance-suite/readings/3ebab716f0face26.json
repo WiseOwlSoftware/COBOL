@@ -1,5 +1,10 @@
 {"rule-digest": "3ebab716f0face26",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "grandchild", "text": "a LINE clause two levels under an entry with a LINE clause is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-13_16_33_2-4", "test-digest": "fa45b7350f28b29c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_35_3-3", "test-digest": "5bac39f58ebfde59", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_35_3-4", "test-digest": "0b458422f92ec45c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-clause-paged-legal", "test-digest": "fcfd4169519daa4e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-line-under-line-flagged", "test-digest": "b3a58bf841d49127", "shows": ["rule"], "how": "read", "reader": "opus"}]}

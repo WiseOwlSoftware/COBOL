@@ -9,7 +9,8 @@
   {"id": "digits", "text": "digits with a point and no fraction, and a fraction with no integer digits", "observable": "yes", "restricts": "no"},
   {"id": "class", "text": "another class is not allowed", "observable": "yes", "restricts": "yes"},
   {"id": "content", "text": "another content makes the result undefined", "observable": "no", "restricts": "no", "clause": "§1989:A.2.2", "quote": "then the result of such a reference is undefined"},
-  {"id": "no-cs", "text": "the string of argument-2 left out: digits with no currency string", "observable": "yes", "restricts": "no"}],
+  {"id": "no-cs", "text": "the string of argument-2 left out: digits with no currency string", "observable": "yes", "restricts": "no"},
+  {"id": "more-commas", "text": "the comma and the digit string repeated", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1989-AR-A_2_30_3-1", "test-digest": "d4d65d4ed5098c0d", "shows": ["literal", "cs", "commas", "spaces"], "how": "read", "reader": "opus"},
   {"test": "fn85-numval-c-of-a-numeric-item", "test-digest": "6db17846c1c5a6c3", "shows": ["class"], "how": "read", "reader": "opus"},

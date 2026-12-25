@@ -1,6 +1,7 @@
 {"rule-digest": "0ac7bec9840eba16",
  "parts": [
-  {"id": "rule", "text": "When the CHARACTERS phrase is used, the data item referenced by identifier-5 shall be one character in length. If it is not, the EC-RANGE-INSPECT-SIZE exception condition is set to exist", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "When the CHARACTERS phrase is used, the data item referenced by identifier-5 shall be one character in length. If it is not, the EC-RANGE-INSPECT-SIZE exception condition is set to exist", "observable": "yes", "restricts": "no"},
+  {"id": "format-3", "text": "FORMATS 2 AND 3; When the CHARACTERS phrase is used, the data item referenced by identifier-5 shall be one character in length (format 3)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_22_4-15", "test-digest": "7c937d4fb139d54f", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1126_inspect_size_ec", "test-digest": "8332f85788e54869", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "GR-14_9_22_4-15", "test-digest": "7c937d4fb139d54f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1126_inspect_size_ec", "test-digest": "8332f85788e54869", "shows": ["rule", "format-3"], "how": "read", "reader": "claude-opus-5-6"}]}

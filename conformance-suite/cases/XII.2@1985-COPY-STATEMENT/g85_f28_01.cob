@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g85_f28_01
-      *> rules: [1985-SR-XII.2.3-5]
+      *> rules: [1985-SR-XII.2.3-5, 1985-GR-XII.2.4-6]
       *> accept: [85, 2002]
       *> files: [G85F28LB.cpy]
       *> source-format: fixed

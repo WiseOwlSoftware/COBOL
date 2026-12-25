@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: destination_that_a_move_accepts
       *> rules: [SR-13.18.18.3-1, 2014-SR-13.18.18.2-1,
-      *>    2002-SR-13.16.17.2-1]
+      *>    2002-SR-13.16.17.2-1, 2002-SR-13.16.17.2-3, 2014-SR-13.18.18.2-3, SR-13.18.18.3-3]
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed

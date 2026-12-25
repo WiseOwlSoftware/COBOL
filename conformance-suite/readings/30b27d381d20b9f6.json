@@ -1,11 +1,12 @@
 {"rule-digest": "30b27d381d20b9f6",
  "parts": [
   {"id": "pairs", "text": "the first pair of unequal characters decides; equal if all pairs are equal", "observable": "yes", "restricts": "no"},
+  {"id": "later-pair", "text": "continuing until either a pair of unequal characters is encountered or the low-order end of the operand is reached: a pair after the first is unequal", "observable": "yes", "restricts": "no"},
   {"id": "zero-length", "text": "Two zero-length operands are equal", "observable": "yes", "restricts": "no"},
   {"id": "sequence", "text": "their relative position in the national collating sequence", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_8_4_1_1_8_1-1", "test-digest": "ea75d9e5cfdf2f61", "shows": ["pairs"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-8_8_4_1_1_8_1-1", "test-digest": "99ea4cad0005f0fb", "shows": ["zero-length"], "how": "read", "reader": "opus"},
-  {"test": "GR-8_8_4_2_10-1", "test-digest": "84ae6e2238d32d7f", "shows": ["pairs", "zero-length", "sequence"], "how": "read", "reader": "refute-tests-a1-c8b"},
+  {"test": "GR-8_8_4_2_10-1", "test-digest": "84ae6e2238d32d7f", "shows": ["pairs", "later-pair", "zero-length", "sequence"], "how": "read", "reader": "opus"},
   {"test": "national_comparison_by_locale_or_standard", "test-digest": "1d441e8b474cbb93", "shows": ["sequence"], "how": "read", "reader": "opus"},
   {"test": "standard_and_locale_based_comparison", "test-digest": "cac37a78ac847779", "shows": ["zero-length"], "how": "read", "reader": "opus"}]}

@@ -4,7 +4,9 @@
   {"id": "sort-area", "text": "SAME SORT AREA", "observable": "yes", "restricts": "yes"},
   {"id": "sort-merge-area", "text": "SAME SORT-MERGE AREA clause", "observable": "yes", "restricts": "yes"},
   {"id": "record-area", "text": "the same SAME RECORD AREA clause are those associated with the GIVING phrase", "observable": "yes", "restricts": "yes"},
-  {"id": "giving", "text": "files of the GIVING phrase may share a SAME RECORD AREA clause", "observable": "yes", "restricts": "no"}],
+  {"id": "giving", "text": "files of the GIVING phrase may share a SAME RECORD AREA clause", "observable": "yes", "restricts": "no"},
+  {"id": "record-area-using-giving", "text": "a USING file and a GIVING file in one SAME RECORD AREA clause", "observable": "yes", "restricts": "yes"},
+  {"id": "area-giving", "text": "two GIVING files in one SAME AREA clause", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "merge-files-in-same-sort-area", "test-digest": "3f612c0a5bda848d", "shows": ["sort-area"], "how": "read", "reader": "opus"},
   {"test": "merge-files-in-same-sort-area-control", "test-digest": "8e52b1ac266037c5", "shows": [], "how": "read", "reader": "opus"},

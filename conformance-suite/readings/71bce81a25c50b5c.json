@@ -13,7 +13,10 @@
   {"id": "order", "text": "ORDER TABLE", "observable": "yes", "restricts": "no"},
   {"id": "national-current", "text": "ALPHABET ... FOR NATIONAL IS LOCALE without a locale-name", "observable": "yes", "restricts": "no"},
   {"id": "switch-forms", "text": "a switch entry with ON only, with OFF before ON, without a mnemonic-name, and with a mnemonic-name alone", "observable": "yes", "restricts": "no"},
-  {"id": "optional-words", "text": "the optional words FOR, IS, ARE, SIGN, WITH, STATUS and CHARACTERS left out", "observable": "yes", "restricts": "no"}],
+  {"id": "optional-words", "text": "the optional words left out in the CLASS, CURRENCY, SYMBOLIC CHARACTERS and switch entries", "observable": "yes", "restricts": "no"},
+  {"id": "words-locale", "text": "IS left out in the LOCALE clause and the ALPHABET clause", "observable": "yes", "restricts": "no"},
+  {"id": "words-device", "text": "IS left out in the device-name entry", "observable": "yes", "restricts": "no"},
+  {"id": "optional-words-of-four-clauses", "text": "IS left out in the DECIMAL-POINT, feature-name and ORDER TABLE entries, and FOR in the ALPHABET clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_1_3-20", "test-digest": "3197e2c5ae63e127", "shows": ["screen"], "how": "read", "reader": "opus"},
   {"test": "alphabet_of_the_current_locale", "test-digest": "c03086ca5ce18f35", "shows": [], "how": "read", "reader": "opus"},
@@ -26,8 +29,10 @@
   {"test": "pb7482-special-names-sequence-2014", "test-digest": "15e981046937ed35", "shows": ["decimal"], "how": "read", "reader": "opus"},
   {"test": "pb829_dynamic_length_structure", "test-digest": "07fcd3b681aa8ab4", "shows": ["structure"], "how": "read", "reader": "opus"},
   {"test": "special_names_optional_words_and_switch_forms", "test-digest": "4317b2eb440d91c7", "shows": ["switch-forms", "optional-words"], "how": "read", "reader": "opus"},
+  {"test": "suite02_locale_clause_without_is", "test-digest": "4273ae675d2a3abb", "shows": ["words-locale"], "how": "read", "reader": "opus"},
   {"test": "suite14_class_clause_for_phrase", "test-digest": "8f1ae7e36c7f50b6", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "suite14_locale_clause_external_locale_name", "test-digest": "1ba48d540b92e53f", "shows": ["locale"], "how": "read", "reader": "opus"},
+  {"test": "suite14_mnemonic_name_without_is_after_an_alphabet", "test-digest": "98e97ba5e294447c", "shows": ["words-device"], "how": "read", "reader": "opus"},
   {"test": "suite14_standard_compare_order_table", "test-digest": "fe3c573f5e8df693", "shows": ["order"], "how": "read", "reader": "opus"},
   {"test": "suite23_available_implementor_names", "test-digest": "99234c8681940ac7", "shows": ["names"], "how": "read", "reader": "opus"},
   {"test": "suite23_symbolic_characters_clause", "test-digest": "d16396fa018d7f8d", "shows": ["symbolic"], "how": "read", "reader": "opus"}]}

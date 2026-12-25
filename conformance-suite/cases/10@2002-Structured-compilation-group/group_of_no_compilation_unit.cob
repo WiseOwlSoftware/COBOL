@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: group_of_no_compilation_unit
-      *> rules: [2002-GR-10-p1, 2014-GR-10.1-p1, GR-10.1-p1]
+      *> rules: [2002-GR-10-p1, 2014-GR-10.1-p1, GR-10.1-p1, FMT-10.6.1]
       *> accept: {from: 2002}
       *> files: [ZEROUNG.cbl]
       *> compilations: [ZEROUNG.cbl, "{self}"]

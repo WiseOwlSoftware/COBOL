@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: sum_counter_set_to_zero_and_reset
-*> rules: [2002-GR-13.16.52.3-2, 2014-GR-13.18.54.3-2, GR-13.18.54.4-2]
+*> rules: [2002-GR-13.16.52.3-2, 2014-GR-13.18.54.3-2, GR-13.18.54.4-2, SR-13.18.54.3-8]
 *> accept: {from: 2002}
 *> requires: [A.4.11, A.1-159]
 *> source-format: free

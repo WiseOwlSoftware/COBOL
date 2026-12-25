@@ -1,7 +1,9 @@
 {"rule-digest": "9e161b2555a571df",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "end", "text": "the format specified in library text is in effect to the end of the library text", "observable": "yes", "restricts": "no"},
+  {"id": "another", "text": "or until another SOURCE FORMAT directive in the library text", "observable": "yes", "restricts": "no"},
+  {"id": "revert", "text": "after the library text the format of the COPY statement is in effect again", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-7_3_24_3-5", "test-digest": "7bb01234de0e9184", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g2_source_format_library_text", "test-digest": "ed00bb48f96e4f92", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb1067_library_text_source_format", "test-digest": "c60b7b084ffdb254", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-7_3_24_3-5", "test-digest": "7bb01234de0e9184", "shows": ["end", "revert"], "how": "read", "reader": "opus"},
+  {"test": "g2_source_format_library_text", "test-digest": "ed00bb48f96e4f92", "shows": ["end", "revert"], "how": "read", "reader": "opus"},
+  {"test": "pb1067_library_text_source_format", "test-digest": "c60b7b084ffdb254", "shows": ["end", "revert"], "how": "read", "reader": "opus"}]}

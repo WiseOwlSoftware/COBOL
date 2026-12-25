@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: set_switches_and_conditions_in_repeated_groups
-      *> rules: [2014-FMT-14.9.35.1, FMT-14.9.39.2]
+      *> rules: [2014-FMT-14.9.35.1, FMT-14.9.39.2, 2002-FMT-14.8.35.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

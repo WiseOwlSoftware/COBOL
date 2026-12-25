@@ -14,7 +14,8 @@
   {"id": "float-short", "text": "a usage float-short item is left out of the composite", "observable": "yes", "restricts": "no"},
   {"id": "float-long", "text": "a usage float-long item is left out of the composite", "observable": "yes", "restricts": "no"},
   {"id": "float-extended", "text": "a usage float-extended item is left out of the composite", "observable": "yes", "restricts": "no"},
-  {"id": "standard-float", "text": "an item of a standard floating-point usage is left out of the composite", "observable": "yes", "restricts": "no"}],
+  {"id": "standard-float", "text": "an item of a standard floating-point usage is left out of the composite", "observable": "yes", "restricts": "no"},
+  {"id": "standard", "text": "under standard arithmetic a composite of more than 31 digits is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "ca6_binary_operand_composite", "test-digest": "f6952875d7103a3a", "shows": ["binary-double"], "how": "read", "reader": "opus"},
   {"test": "l1c19-multiply-composite-giving-counted", "test-digest": "8b39f2ef78c6c9b0", "shows": [], "how": "read", "reader": "opus"},

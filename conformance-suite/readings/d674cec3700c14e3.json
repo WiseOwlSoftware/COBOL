@@ -10,7 +10,8 @@
   {"id": "comma", "text": "c) exchanged under DECIMAL-POINT IS COMMA", "observable": "yes", "restricts": "no"},
   {"id": "currency-default", "text": "argument-2 not specified: the default currency sign", "observable": "yes", "restricts": "no"},
   {"id": "currency-argument-2", "text": "the currency string of argument-2", "observable": "yes", "restricts": "no"},
-  {"id": "currency-string", "text": "a currency string of more than one character", "observable": "yes", "restricts": "no"}],
+  {"id": "currency-string", "text": "a currency string of more than one character", "observable": "yes", "restricts": "no"},
+  {"id": "currency-differs", "text": "a string that does not match the currency string character for character is an incorrect argument", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-AR-15_55_2-2", "test-digest": "2ebccfce358bbae8", "shows": ["currency-argument-2", "currency-string"], "how": "read", "reader": "opus"},
   {"test": "2002-AR-15_55_2-5", "test-digest": "47f0236f4b03e10e", "shows": ["no-sign", "crdb-case", "crdb-national", "separators", "currency-default"], "how": "read", "reader": "opus"},

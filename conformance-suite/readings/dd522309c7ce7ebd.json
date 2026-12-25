@@ -9,7 +9,8 @@
   {"id": "advance-backward", "text": "b) with BACKWARD, without a match the next cycle begins one character position to the left", "observable": "yes", "restricts": "no"},
   {"id": "leading", "text": "a) 2. with LEADING, literal-1 matches only as a leading occurrence", "observable": "yes", "restricts": "no"},
   {"id": "first", "text": "a) 3. with FIRST, literal-1 matches only at its first occurrence", "observable": "yes", "restricts": "no"},
-  {"id": "end-backward", "text": "d) with BACKWARD, it continues until the leftmost character position has participated in a match or has been considered", "observable": "yes", "restricts": "no"}],
+  {"id": "end-backward", "text": "d) with BACKWARD, it continues until the leftmost character position has participated in a match or has been considered", "observable": "yes", "restricts": "no"},
+  {"id": "replacing-order", "text": "The operands of the TALLYING or REPLACING phrase are considered in the order they are specified (replacing order)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf16_01", "test-digest": "f74fa66786932b3b", "shows": ["resume", "leading"], "how": "read", "reader": "opus"},
   {"test": "l1c14_inspect_backward_after", "test-digest": "6ead82a4ea65d089", "shows": ["resume-backward", "characters", "advance-backward", "first", "end-backward"], "how": "read", "reader": "opus"},

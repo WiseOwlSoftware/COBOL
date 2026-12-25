@@ -2,7 +2,9 @@
  "parts": [
   {"id": "count", "text": "one subscript-1 for each OCCURS clause: fewer are refused", "observable": "yes", "restricts": "yes"},
   {"id": "order", "text": "specified in the order of a subscripted reference to the subject of the entry", "observable": "yes", "restricts": "no"},
-  {"id": "maximum", "text": "a subscript-1 greater than the maximum number of occurrences of its OCCURS clause is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "maximum", "text": "a subscript-1 greater than the maximum number of occurrences of its OCCURS clause is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "more-subscripts-than-occurs-clauses", "text": "more subscripts than OCCURS clauses", "observable": "yes", "restricts": "yes"},
+  {"id": "a-second-subscript-above-its-own-maximum", "text": "a second subscript above its own maximum", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g2-value-cd-record-table", "test-digest": "75ce440cc119bfde", "shows": ["order"], "how": "read", "reader": "opus"},
   {"test": "g2-value-cd-record-table-ws", "test-digest": "bf3009eadfd92621", "shows": ["order"], "how": "read", "reader": "opus"},

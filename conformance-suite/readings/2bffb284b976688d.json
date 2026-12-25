@@ -1,6 +1,7 @@
 {"rule-digest": "2bffb284b976688d",
  "parts": [
-  {"id": "minus", "text": "a minus sign marks a time to be adjusted upward to UTC", "observable": "yes", "restricts": "no"}],
+  {"id": "minus", "text": "a minus sign marks a time to be adjusted upward to UTC", "observable": "yes", "restricts": "no"},
+  {"id": "upward", "text": "with the minus sign the UTC time is later than the common time by the offset", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1_fdt_utc_adjust_vs_offset_direct", "test-digest": "1eb42a769e047776", "shows": ["minus"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["minus"], "how": "read", "reader": "sonnet"}]}
+  {"test": "l1_fdt_utc_adjust_vs_offset_direct", "test-digest": "1eb42a769e047776", "shows": ["minus", "upward"], "how": "read", "reader": "opus"},
+  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["minus"], "how": "read", "reader": "opus"}]}

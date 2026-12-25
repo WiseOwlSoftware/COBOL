@@ -154,7 +154,7 @@ OBO
 ## Proven by
 
 <!-- generated:proven-by -->
-84 conformance-suite test(s) name a rule of this entry in their header:
+86 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/15.10-ASIN-function/asin-alphanumeric-argument`
 - `conformance-suite/cases/15.11-ATAN-function/atan-alphanumeric-argument`
@@ -233,6 +233,8 @@ OBO
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/reference-modifier-on-a-numeric-function-control`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/w85_pb7024_function_reference`
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/pb7028_reference_modifier_forms_85`
+- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/reference-modifier-on-a-numeric-function-that-is-moved`
+- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/reference-modifier-on-a-numeric-function-that-is-moved-control`
 - `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/1985-GR-IV_4_3_8-p3`
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/1985-FMT-VI_6_11_2-function-operand-d3`
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/1985-FMT-VI_6_11_2-function-operand-d4`

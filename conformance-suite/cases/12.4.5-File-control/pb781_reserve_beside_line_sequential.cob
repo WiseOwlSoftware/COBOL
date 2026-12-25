@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb781_reserve_beside_line_sequential
-*> rules: [SR-12.4.5.2-12]
+*> rules: [SR-12.4.5.2-12, FMT-12.4.5.1]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

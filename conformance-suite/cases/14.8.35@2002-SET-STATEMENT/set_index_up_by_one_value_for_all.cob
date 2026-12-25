@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: set_index_up_by_one_value_for_all
-*> rules: [2002-GR-14.8.35.3-3]
+*> rules: [2002-GR-14.8.35.3-3, 2002-FMT-14.8.35.1]
 *> accept: [2002]
 *> source-format: free
 *>---

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1249_linkage_referenceable_legs
-      *> rules: [SR-13.7.3-4, 2014-SR-13.7.2-4]
+      *> rules: [SR-13.7.3-4, 2014-SR-13.7.2-4, 2002-SR-13.6.2-4]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

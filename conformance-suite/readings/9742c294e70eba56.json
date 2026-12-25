@@ -2,4 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb5700-replace-pseudo-text-word-323-refused", "test-digest": "85cad2dbb5e6fa57", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5700-replace-pseudo-text-word-322-accepted", "test-digest": "fcd8688628134722", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5700-replace-pseudo-text-word-323-refused", "test-digest": "85cad2dbb5e6fa57", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5700-replace-pseudo-text-word-323-refused-control", "test-digest": "345dfa3132d78457", "shows": [], "how": "read", "reader": "opus"}]}

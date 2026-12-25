@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: r85-no-qualifying-exception-declarative-none-executed
-      *> rules: [1985-GR-X.5.5.4-1]
+      *> rules: [1985-GR-X.5.5.4-1, 1985-GR-VII.4.6.4-1, 1985-GR-VIII.4.8.4-1, 1985-GR-IX.4.8.4-1, 1985-GR-XIII.4.8.4-1]
       *> accept: [85]
       *> source-format: fixed
       *>---

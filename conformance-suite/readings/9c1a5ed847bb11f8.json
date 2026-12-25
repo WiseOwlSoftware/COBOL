@@ -3,7 +3,8 @@
   {"id": "function-pointer", "text": "FUNCTION-POINTER", "observable": "yes", "restricts": "yes"},
   {"id": "message-tag", "text": "MESSAGE-TAG", "observable": "yes", "restricts": "yes"},
   {"id": "object-reference", "text": "OBJECT-REFERENCE", "observable": "yes", "restricts": "yes"},
-  {"id": "program-pointer", "text": "PROGRAM-POINTER", "observable": "yes", "restricts": "yes"}],
+  {"id": "program-pointer", "text": "PROGRAM-POINTER", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2", "text": "ALL FORMATS: a table format VALUE clause beside USAGE PROGRAM-POINTER, FUNCTION-POINTER, MESSAGE-TAG or OBJECT REFERENCE is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13n2-value-on-function-pointer", "test-digest": "91d402136cdfb2d9", "shows": ["function-pointer"], "how": "read", "reader": "opus"},
   {"test": "c13n2-value-on-message-tag", "test-digest": "c8571a31b5e16a81", "shows": ["message-tag"], "how": "read", "reader": "opus"},

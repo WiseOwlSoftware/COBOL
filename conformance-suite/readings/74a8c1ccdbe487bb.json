@@ -1,6 +1,8 @@
 {"rule-digest": "74a8c1ccdbe487bb",
  "parts": [
-  {"id": "subscript", "text": "Identifier-2 may not be subscripted by the first (or only) index-name", "observable": "yes", "restricts": "yes"},
+  {"id": "subscript", "text": "Identifier-2 may not be subscripted by the only index-name", "observable": "yes", "restricts": "yes"},
+  {"id": "subscript-first", "text": "Identifier-2 may not be subscripted by the first of several index-names", "observable": "yes", "restricts": "yes"},
+  {"id": "other-index", "text": "a subscript that is another index-name of the table is accepted", "observable": "yes", "restricts": "no"},
   {"id": "numeric", "text": "identifier-2 that is neither USAGE IS INDEX nor numeric is refused", "observable": "yes", "restricts": "yes"},
   {"id": "integer", "text": "a numeric identifier-2 with positions to the right of the assumed decimal point is refused", "observable": "yes", "restricts": "yes"},
   {"id": "accepted", "text": "an index data item and an integer item are accepted", "observable": "yes", "restricts": "no"}],

@@ -1,6 +1,7 @@
 {"rule-digest": "bfe9440599795dcb",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "S with the NO SIGN phrase is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "without", "text": "S without the NO SIGN phrase is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "c13r-picture-editing-legal", "test-digest": "5b437b2fe372833a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-editing-s-no-sign-flagged", "test-digest": "02623fd2efe69df6", "shows": ["rule"], "how": "read", "reader": "opus"},

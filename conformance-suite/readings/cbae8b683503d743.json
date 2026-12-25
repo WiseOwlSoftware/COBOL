@@ -1,13 +1,14 @@
 {"rule-digest": "cbae8b683503d743",
  "parts": [
-  {"id": "class", "text": "alphabetic and alphanumeric argument-2 is taken", "observable": "yes", "restricts": "no"},
+  {"id": "alphabetic", "text": "an alphabetic argument-2 is taken", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric", "text": "an alphanumeric argument-2 is taken", "observable": "yes", "restricts": "no"},
   {"id": "notclass", "text": "argument-2 of another class is refused", "observable": "yes", "restricts": "yes"},
   {"id": "lenrun", "text": "argument-2 is one character position at execution", "observable": "yes", "restricts": "no"},
   {"id": "lensrc", "text": "a longer argument-2 written in the source is refused", "observable": "implementor", "restricts": "yes", "clause": "§2023:4.2.2", "quote": "it is left to the implementor's discretion to determine what is syntactically distinguishable"},
   {"id": "sub", "text": "argument-2 stands for a national character with no alphanumeric counterpart", "observable": "implementor", "restricts": "no", "clause": "§2023:15.26.3", "quote": "for which there is no corresponding alphanumeric character"}],
  "pairs": [
-  {"test": "argument_classes_control", "test-digest": "4546dedb5f19a0cd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "argument_classes_control", "test-digest": "4546dedb5f19a0cd", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "display-of-with-a-national-substitute", "test-digest": "b65f91766ec0f0e2", "shows": ["notclass"], "how": "read", "reader": "opus"},
-  {"test": "g2-display-of-substitution-argument", "test-digest": "cf3b0bf1873394ed", "shows": ["class"], "how": "read", "reader": "opus"},
-  {"test": "pb8170_one_character_argument_at_run_time", "test-digest": "24111376ccf29175", "shows": ["class", "lenrun"], "how": "read", "reader": "opus"},
-  {"test": "pb8170_one_character_argument_dynamic_length", "test-digest": "99ac1b1a2b38c30e", "shows": ["class", "lenrun"], "how": "read", "reader": "opus"}]}
+  {"test": "g2-display-of-substitution-argument", "test-digest": "cf3b0bf1873394ed", "shows": ["alphabetic", "alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb8170_one_character_argument_at_run_time", "test-digest": "24111376ccf29175", "shows": ["alphanumeric", "lenrun"], "how": "read", "reader": "opus"},
+  {"test": "pb8170_one_character_argument_dynamic_length", "test-digest": "99ac1b1a2b38c30e", "shows": ["alphanumeric", "lenrun"], "how": "read", "reader": "opus"}]}

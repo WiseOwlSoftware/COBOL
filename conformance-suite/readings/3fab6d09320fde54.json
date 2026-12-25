@@ -6,7 +6,11 @@
   {"id": "c", "text": "the next REPLACING operands are tried in order", "observable": "yes", "restricts": "no"},
   {"id": "e", "text": "after a match the cycle starts again after the matched words", "observable": "yes", "restricts": "no"},
   {"id": "b-semicolon", "text": "so does a separator semicolon", "observable": "yes", "restricts": "no"},
-  {"id": "b-spaces", "text": "so does a sequence of several spaces", "observable": "yes", "restricts": "no"}],
+  {"id": "b-spaces", "text": "so does a sequence of several spaces", "observable": "yes", "restricts": "no"},
+  {"id": "b-pseudo-comma", "text": "a separator comma in pseudo-text-1 counts as one space", "observable": "yes", "restricts": "no"},
+  {"id": "b-pseudo-semicolon", "text": "a separator semicolon in pseudo-text-1 counts as one space", "observable": "yes", "restricts": "no"},
+  {"id": "first", "text": "the operand specified first is compared first, also when a later one is longer", "observable": "yes", "restricts": "no"},
+  {"id": "e-once", "text": "the replacement is not compared again: the next library text word is", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XII_2_4-5", "test-digest": "e305d42623d6223c", "shows": ["a-d", "b", "c", "e", "b-semicolon", "b-spaces"], "how": "read", "reader": "opus"},
   {"test": "copy-replacing-ignores-the-case-of-words-85", "test-digest": "b5cfe9d95638fea8", "shows": ["b-case"], "how": "read", "reader": "opus"},

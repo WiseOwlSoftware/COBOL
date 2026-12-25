@@ -1,5 +1,7 @@
 {"rule-digest": "9d6489765144f05d",
  "parts": [
-  {"id": "ends", "text": "the first and last character of every range of the row, in words", "observable": "yes", "restricts": "no"}],
+  {"id": "inside", "text": "30FB is permitted inside a user-defined word", "observable": "yes", "restricts": "no"},
+  {"id": "not-first", "text": "medial: 30FB is not permitted as the start character", "observable": "yes", "restricts": "yes"},
+  {"id": "not-last", "text": "medial: 30FB is not permitted as the last character", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "b3_item_3_characters", "test-digest": "3a703d99b7dbaa42", "shows": ["ends"], "how": "read", "reader": "sonnet"}]}
+  {"test": "b3_item_3_characters", "test-digest": "3a703d99b7dbaa42", "shows": ["inside"], "how": "read", "reader": "opus"}]}

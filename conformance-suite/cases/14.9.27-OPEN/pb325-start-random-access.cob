@@ -2,7 +2,7 @@
       *> id: pb325-start-random-access
       *> rules: [GR-14.9.27.4-8, SR-14.9.41.3-1, 2014-GR-14.9.26.3-6,
       *>    2014-SR-14.9.37.2-1, 2002-SR-14.8.37.2-1,
-      *>    1985-SR-IX.4.7.3-1]
+      *>    1985-SR-IX.4.7.3-1, 2002-GR-14.8.26.3-6, 1985-GR-IX.4.4.4-4]
       *> flag: {kind: syntax, at: {from: 85}, why: "the violation is in
       *>    the words the source writes"}
       *> control: pb325-start-random-access-control

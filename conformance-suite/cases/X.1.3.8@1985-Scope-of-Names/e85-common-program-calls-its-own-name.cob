@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: e85-common-program-calls-its-own-name
-      *> rules: [1985-SR-X.1.3.8.1-2]
+      *> rules: [1985-SR-X.1.3.8.1-2, 1985-SR-X.1.3.8.1-p1]
       *> accept: [85]
       *> source-format: fixed
       *>---

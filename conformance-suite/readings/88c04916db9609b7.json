@@ -2,7 +2,9 @@
  "parts": [
   {"id": "external-contained", "text": "the name of an external record shall not be that of another external data item described in a program contained within the program that describes the record", "observable": "yes", "restricts": "yes"},
   {"id": "external-containing", "text": "nor that of another external data item described in a program that contains the program that describes the record", "observable": "yes", "restricts": "yes"},
-  {"id": "global", "text": "shall not be used as the name of an item possessing the global attribute and as the name of any other data item described in the source element that describes that global data item", "observable": "yes", "restricts": "yes"}],
+  {"id": "global", "text": "shall not be used as the name of an item possessing the global attribute and as the name of any other data item described in the source element that describes that global data item", "observable": "yes", "restricts": "yes"},
+  {"id": "external-outside", "text": "an item without the external attribute in a containing program may have the name of the external record", "observable": "yes", "restricts": "no"},
+  {"id": "global-outside", "text": "a contained program may describe another item with the name of the global item", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-IV_4_3_8_1-p2", "test-digest": "a53337fdfbfbe991", "shows": [], "how": "read", "reader": "opus"},
   {"test": "external-record-name-in-an-outer-program-85", "test-digest": "7338e89873855381", "shows": ["external-containing"], "how": "read", "reader": "opus"},

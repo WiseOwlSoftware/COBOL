@@ -1,7 +1,8 @@
 {"rule-digest": "8b003d503722f143",
  "parts": [
   {"id": "integer", "text": "integer-1 may be zero", "observable": "yes", "restricts": "no"},
-  {"id": "identifier", "text": "the value of identifier-3 may be zero; seen only when a known device is positioned", "observable": "implementor", "restricts": "no", "clause": "§2002:A.2.6.3 GR12", "quote": "on a communication device where vertical positioning is applicable"}],
+  {"id": "identifier", "text": "a SEND with the value zero in identifier-3 is executed without an error", "observable": "yes", "restricts": "no"},
+  {"id": "position", "text": "the vertical position that zero lines give on a device", "observable": "implementor", "restricts": "no", "clause": "§2002:A.2.6.3 GR12", "quote": "on a communication device where vertical positioning is applicable"}],
  "pairs": [
-  {"test": "2002-SR-A_2_6_2-6", "test-digest": "972a4f257bf174a1", "shows": ["integer"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "w85_pb7024_send_forms_accepted", "test-digest": "6ca9c3283471e7b6", "shows": ["integer"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-SR-A_2_6_2-6", "test-digest": "972a4f257bf174a1", "shows": ["integer"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_send_forms_accepted", "test-digest": "6ca9c3283471e7b6", "shows": ["integer"], "how": "read", "reader": "opus"}]}

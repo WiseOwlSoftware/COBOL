@@ -3,9 +3,10 @@
   {"id": "position", "text": "the file position indicator is unchanged", "observable": "yes", "restricts": "no"},
   {"id": "status", "text": "the I-O status is that of the record operation conflict", "observable": "yes", "restricts": "no"},
   {"id": "area", "text": "the content of the record area is undefined", "observable": "no", "restricts": "no", "clause": "§2023:14.9.30.4", "quote": "The content of the associated record area is undefined"},
-  {"id": "key", "text": "the key of reference is unchanged", "observable": "yes", "restricts": "no"}],
+  {"id": "key", "text": "the key of reference is unchanged", "observable": "yes", "restricts": "no"},
+  {"id": "random-read-key-of-reference-unchanged", "text": "a random read that names another key leaves the key of reference as it was", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_29_3-12", "test-digest": "e07318ff21ba4ea5", "shows": ["status"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_29_3-9", "test-digest": "df2e6b152093f2b1", "shows": ["position", "status", "key"], "how": "read", "reader": "opus"},
-  {"test": "pb338_random_read_conflict_position", "test-digest": "82b6d8abbf5be260", "shows": ["position", "status", "key"], "how": "read", "reader": "opus"},
+  {"test": "pb338_random_read_conflict_position", "test-digest": "82b6d8abbf5be260", "shows": ["position", "status", "key", "random-read-key-of-reference-unchanged"], "how": "read", "reader": "opus"},
   {"test": "pb338_read_conflict_position", "test-digest": "da01cae45a9d8128", "shows": ["position", "status"], "how": "read", "reader": "opus"}]}

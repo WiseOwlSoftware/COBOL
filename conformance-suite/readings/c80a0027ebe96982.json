@@ -3,7 +3,9 @@
   {"id": "single", "text": "INTO is allowed when only one record description is subordinate to the SD entry", "observable": "yes", "restricts": "no"},
   {"id": "several", "text": "INTO is allowed when all record-names and identifier-1 describe a group item or an elementary alphanumeric item", "observable": "yes", "restricts": "no"},
   {"id": "neither", "text": "otherwise INTO may not be specified: a record that is an elementary numeric item", "observable": "yes", "restricts": "yes"},
-  {"id": "neither-identifier", "text": "nor with an identifier-1 that is an elementary numeric item", "observable": "yes", "restricts": "yes"}],
+  {"id": "neither-identifier", "text": "nor with an identifier-1 that is an elementary numeric item", "observable": "yes", "restricts": "yes"},
+  {"id": "single-any-identifier", "text": "with one record description the category of identifier-1 does not matter", "observable": "yes", "restricts": "no"},
+  {"id": "identifier-group", "text": "with several record descriptions identifier-1 may be a group item", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XI_4_3_4-5", "test-digest": "50453efb55a05b0b", "shows": ["several"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XI_4_3_4-6", "test-digest": "e98d42f3eb2bbf55", "shows": ["single"], "how": "read", "reader": "opus"},

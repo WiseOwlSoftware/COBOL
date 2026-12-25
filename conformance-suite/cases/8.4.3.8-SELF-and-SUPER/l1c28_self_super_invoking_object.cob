@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1c28_self_super_invoking_object
 *> rules: [GR-8.4.3.8.4-1, GR-8.4.3.8.4-3, 2002-GR-8.4.2.8.3-1,
-*>    2014-GR-8.4.2.8.3-1, 2014-GR-8.4.2.8.3-3]
+*>    2014-GR-8.4.2.8.3-1, 2014-GR-8.4.2.8.3-3, 2002-GR-8.4.2.8.3-3]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

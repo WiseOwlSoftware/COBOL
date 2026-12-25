@@ -50,8 +50,11 @@ public sealed class OoMethodBinding
     /// argument with (§2023:14.9.23.4 GR7 b), c)). Built by the binder's one description builder (<c>ActivationDescriptions</c>), the
     /// builder the invoking side's descriptions come from too, at the end of the bind (<c>BackendAnswers</c>)
     /// for a method of one of the group's class units, or one a class of the group asks in its own switch
-    /// (<see cref="OoClassSymbol.UniversalSearches"/>), that has no BY VALUE formal; null for any other method.</summary>
+    /// (<see cref="OoClassSymbol.UniversalSearches"/>); null for any other method.</summary>
     public IReadOnlyList<WiseOwl.Cobol.Runtime.ActivationDescription?>? FormalDescriptions { get; set; }
+
+    /// <summary>What each formal holds of a literal passed to it (§2023:9.3.6 match rules 4 d) and 5 d)), written with <see cref="FormalDescriptions"/>.</summary>
+    public IReadOnlyList<WiseOwl.Cobol.Runtime.LiteralCapacity>? FormalCapacities { get; set; }
 
     /// <summary>The §2023:9.3.6 description of the <see cref="Returning"/> item, written with <see cref="FormalDescriptions"/>; null
     /// when the method has none, the item has no crossing form, or the method is not described.</summary>

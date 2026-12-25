@@ -40,6 +40,16 @@
   "arrangement_under_different_present_when",
   "default_locales_are_found",
   "display_of_with_or_without_correspondence",
+  "flag_02_all_set_index_checked",
+  "flag_02_all_set_index_checked_control",
+  "flag_02_all_turn_and_function",
+  "flag_02_all_turn_and_function_control",
+  "flag_14_all_ref_mod_checked_by_ec_all",
+  "flag_14_all_ref_mod_checked_by_ec_all_control",
+  "flag_14_all_ref_mod_without_directive_off",
+  "flag_14_all_ref_mod_without_directive_off_control",
+  "flag_14_all_ref_mod_without_directive_on",
+  "flag_14_all_ref_mod_without_directive_on_control",
   "g2dir01_every_directive_spacing",
   "l1c20_move_dyn_table_superfluous",
   "l1c33_terminate_single_in_exc_perform",
@@ -80,7 +90,8 @@
   "suite14_inspect_zero_length_successful",
   "suite14_line_plus_zero_overwrites",
   "suite14_small_result_in_fixed_point_item",
-  "terminate-exc-perform-refusal-control"
+  "terminate-exc-perform-refusal-control",
+  "turn_names_with_files_each_once"
  ],
  "each condition it raises comes from a RAISE statement or a RAISING phrase": [
   "2002-GR-14_5_12_1_5-T14_46",

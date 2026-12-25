@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb8032_edited_items_without_value
 *> rules: [GR-13.18.15.4-1, GR-8.5.1.9.5-p1, GR-14.9.20.4-6,
-*>    2014-GR-13.18.15.3-1, 2014-GR-8.5.1.6.3.4-p1, 2014-GR-14.9.19.3-6]
+*>    2014-GR-13.18.15.3-1, 2014-GR-8.5.1.6.3.4-p1, 2014-GR-14.9.19.3-6, GR-13.18.40.4-7]
 *> accept: {from: 2014}
 *> requires: [A.4.4]
 *> source-format: free

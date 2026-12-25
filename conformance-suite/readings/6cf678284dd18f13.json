@@ -3,7 +3,8 @@
   {"id": "contains", "text": "a group with VALUE that contains a variable-occurrence item is initialized as with the maximum number", "observable": "yes", "restricts": "no"},
   {"id": "itself", "text": "so is the variable-occurrence item itself", "observable": "yes", "restricts": "no"},
   {"id": "subordinate", "text": "so is an item subordinate to it", "observable": "yes", "restricts": "no"},
-  {"id": "after", "text": "the VALUE of the DEPENDING ON item is placed after that", "observable": "yes", "restricts": "no"}],
+  {"id": "after", "text": "the VALUE of the DEPENDING ON item is placed after that", "observable": "yes", "restricts": "no"},
+  {"id": "format-2", "text": "the rule in format 2", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_61_3-6", "test-digest": "8aad09fabd7dd2e2", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "g2-value-cd-initial-image", "test-digest": "5baadd58e099fbf8", "shows": ["after"], "how": "read", "reader": "opus"},

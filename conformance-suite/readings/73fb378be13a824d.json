@@ -1,12 +1,13 @@
 {"rule-digest": "73fb378be13a824d",
  "parts": [
   {"id": "barred", "text": "a record description entry associated with file-name-1 shall not be specified in an input-output statement", "observable": "yes", "restricts": "yes"},
-  {"id": "from-into", "text": "other than following the word FROM or the word INTO", "observable": "yes", "restricts": "no"}],
+  {"id": "from-into", "text": "other than following the word FROM or the word INTO", "observable": "yes", "restricts": "no"},
+  {"id": "other-operand", "text": "the sort record as an operand of an input-output statement for another file, elsewhere than after FROM or INTO", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_47_2-12-2", "test-digest": "22076a27b1f4fcca", "shows": ["barred"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_47_2-12-2-ok", "test-digest": "dcf1920a3214598d", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "SR-13_4_6_3-4", "test-digest": "cc1082cc1fddbc47", "shows": ["from-into"], "how": "read", "reader": "sonnet"},
-  {"test": "pb1291_sd_record_from_into_85", "test-digest": "cd48cf67a7a95d16", "shows": ["from-into"], "how": "read", "reader": "sonnet"},
+  {"test": "SR-13_4_6_3-4", "test-digest": "cc1082cc1fddbc47", "shows": ["from-into"], "how": "read", "reader": "opus"},
+  {"test": "pb1291_sd_record_from_into_85", "test-digest": "cd48cf67a7a95d16", "shows": ["from-into"], "how": "read", "reader": "opus"},
   {"test": "suite02-advancing-operand-sd-item-control", "test-digest": "a85c7de9d216abac", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite02-advancing-operand-sd-item-flagged", "test-digest": "2e1a2c6f906a2781", "shows": ["barred"], "how": "read", "reader": "opus"},
+  {"test": "suite02-advancing-operand-sd-item-flagged", "test-digest": "2e1a2c6f906a2781", "shows": ["barred", "other-operand"], "how": "read", "reader": "opus"},
   {"test": "suite02_sort_record_after_from_and_into", "test-digest": "e640d884657b777a", "shows": ["from-into"], "how": "read", "reader": "opus"}]}

@@ -2,9 +2,12 @@
  "parts": [
   {"id": "heading", "text": "a report heading on its own page may use HEADING to the page limit", "observable": "yes", "restricts": "no"},
   {"id": "footing", "text": "a report footing on its own page may use HEADING to the page limit", "observable": "yes", "restricts": "no"},
-  {"id": "shared", "text": "not on its own page: the region of a page heading or page footing", "observable": "yes", "restricts": "no"}],
+  {"id": "shared", "text": "a report heading before FIRST DETAIL and a report footing after FOOTING share their page", "observable": "yes", "restricts": "no"},
+  {"id": "shared-report-heading", "text": "a report heading that shares its page and does not end before FIRST DETAIL is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "shared-report-footing", "text": "a report footing that shares its page and does not begin after FOOTING is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-GR-13_16_37_3-4", "test-digest": "8656681090b10f8d", "shows": ["heading"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1270_report_page_region_boundaries", "test-digest": "edcc4194edf6578f", "shows": ["shared"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb6778_report_footing_next_page_empty_page", "test-digest": "671528ec19effeff", "shows": ["footing"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite23_report_heading_and_footing_region", "test-digest": "dbc12aa870a01499", "shows": ["heading", "footing", "shared"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-13_16_37_3-4", "test-digest": "8656681090b10f8d", "shows": ["heading"], "how": "read", "reader": "opus"},
+  {"test": "pb1270-report-heading-after-page-heading-control", "test-digest": "61492fd9a3bb057d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1270_report_page_region_boundaries", "test-digest": "edcc4194edf6578f", "shows": ["shared"], "how": "read", "reader": "opus"},
+  {"test": "pb6778_report_footing_next_page_empty_page", "test-digest": "671528ec19effeff", "shows": ["footing"], "how": "read", "reader": "opus"},
+  {"test": "suite23_report_heading_and_footing_region", "test-digest": "dbc12aa870a01499", "shows": ["heading", "footing", "shared"], "how": "read", "reader": "opus"}]}

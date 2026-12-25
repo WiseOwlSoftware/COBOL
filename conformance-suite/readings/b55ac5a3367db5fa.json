@@ -9,9 +9,11 @@
   {"id": "area", "text": "the record is available in the record area", "observable": "yes", "restricts": "no"},
   {"id": "into", "text": "the implicit move of the INTO phrase is executed", "observable": "yes", "restricts": "no"},
   {"id": "not-at-end", "text": "the NOT AT END phrase is executed, then the end of the statement", "observable": "yes", "restricts": "no"},
-  {"id": "not-invalid", "text": "the NOT INVALID KEY phrase is executed, then the end of the statement", "observable": "yes", "restricts": "no"}],
+  {"id": "not-invalid", "text": "the NOT INVALID KEY phrase is executed, then the end of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "format-1-other-exception", "text": "in a sequential read another exception condition does not execute the AT END phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_29_3-12", "test-digest": "e07318ff21ba4ea5", "shows": ["ignored-invalid", "status", "use", "no-use", "area", "not-invalid"], "how": "read", "reader": "opus"},
+  {"test": "file-record-pointer-keyed-round-trip", "test-digest": "c0878af61d0cd1c1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "file_collating_seq", "test-digest": "7f605f2172460555", "shows": ["ignored-at-end", "area", "not-at-end"], "how": "read", "reader": "opus"},
   {"test": "g2_read_record_available", "test-digest": "1ac50deb3e1a29a1", "shows": ["area", "into", "not-at-end", "not-invalid"], "how": "read", "reader": "opus"},
   {"test": "pb338_read_conflict_position", "test-digest": "da01cae45a9d8128", "shows": ["status", "no-use", "position", "area"], "how": "read", "reader": "opus"}]}

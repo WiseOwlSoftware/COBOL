@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: g2dc01_defined_condition
       *> rules: [2002-GR-7.2.7.3.3-1, 2002-GR-7.2.7.3.3-2,
-      *>    2014-GR-7.3.7.3.3-1, 2014-GR-7.3.7.3.3-2, 2014-GR-7.3.9.3-1]
-      *> accept: [2002, 2014]
+      *>    2014-GR-7.3.7.3.3-1, 2014-GR-7.3.7.3.3-2, 2014-GR-7.3.9.3-1,
+      *>    GR-7.3.8.4.4-1, GR-7.3.8.4.4-2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:7.2.7.3.3 GR1 - "A defined condition using the IS DEFINED

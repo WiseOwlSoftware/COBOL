@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: g2-floating-debugging-indicator-after-spaces-no-mode
-*> rules: [2002-SR-6.1.2.1-7]
+*> rules: [2002-SR-6.1.2.1-7, 2002-SR-6.3.4-p1]
 *> accept: [2002]
 *> source-format: free
 *>---

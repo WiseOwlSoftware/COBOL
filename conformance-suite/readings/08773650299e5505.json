@@ -1,9 +1,10 @@
 {"rule-digest": "08773650299e5505",
  "parts": [
   {"id": "current", "text": "it references the current exception object", "observable": "yes", "restricts": "no"},
-  {"id": "null", "text": "it is null without one", "observable": "yes", "restricts": "no"}],
+  {"id": "null", "text": "it is null before any exception object", "observable": "yes", "restricts": "no"},
+  {"id": "reset", "text": "it is set to null when the current exception has no object, after one was current", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_4_2_6_3-1", "test-digest": "f9b408946ed285d8", "shows": ["null"], "how": "read", "reader": "opus"},
   {"test": "g2exo01_exception_object_after_exit_method_and_function_raising", "test-digest": "336e5e4e3cbb0a65", "shows": ["current", "null"], "how": "read", "reader": "opus"},
-  {"test": "gl2m2_exception_object_identity", "test-digest": "0c0e019a0e0744bc", "shows": ["current", "null"], "how": "read", "reader": "opus"},
+  {"test": "gl2m2_exception_object_identity", "test-digest": "0c0e019a0e0744bc", "shows": ["current", "null", "reset"], "how": "read", "reader": "opus"},
   {"test": "pb4572_cobol_words_synonym_of_exception_object_is_the_register", "test-digest": "a84ed9661549c594", "shows": ["null"], "how": "read", "reader": "opus"}]}

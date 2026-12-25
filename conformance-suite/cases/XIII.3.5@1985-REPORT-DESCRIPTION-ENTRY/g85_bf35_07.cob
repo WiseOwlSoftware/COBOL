@@ -4,7 +4,7 @@
       *>    2014-GR-13.18.57.3-7, 1985-GR-XIII.1.2.2-p1,
       *>    1985-GR-XIII.3.5.5-1, 1985-FMT-XIII.3.9.2,
       *>    1985-SR-XIII.3.8.3-8, 1985-GR-XIII.3.8.4-1,
-      *>    1985-SR-XIII.3.9.3-5]
+      *>    1985-SR-XIII.3.9.3-5, 1985-SR-XIII.3.5.5-3]
       *> accept: [85, 2014]
       *> requires: [A.1-159, A.1-159-page, A.4.11]
       *> source-format: fixed

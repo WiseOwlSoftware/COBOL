@@ -2,7 +2,8 @@
  "parts": [
   {"id": "varying", "text": "The identifier in the associated VARYING or AFTER phrase", "observable": "yes", "restricts": "yes"},
   {"id": "by-item", "text": "The identifier in the associated BY phrase", "observable": "yes", "restricts": "yes"},
-  {"id": "by-literal", "text": "The literal in the associated BY phrase", "observable": "yes", "restricts": "yes"}],
+  {"id": "by-literal", "text": "The literal in the associated BY phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "without-an-index-name-in-from-noninteger-varying", "text": "without an index-name in FROM noninteger VARYING and BY items are legal", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb432_varying_brace_group", "test-digest": "eb6335baa62a0bca", "shows": [], "how": "read", "reader": "opus"},
   {"test": "perform-after-noninteger-from-index", "test-digest": "4d21ea349add7602", "shows": ["varying"], "how": "read", "reader": "opus"},

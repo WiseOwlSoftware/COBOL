@@ -1,7 +1,9 @@
 {"rule-digest": "e855b68bfd50b93c",
  "parts": [
-  {"id": "equal", "text": "The value of literal-4 shall not be equal to the value of any occurrence of literal-2", "observable": "yes", "restricts": "yes"},
-  {"id": "range-other-class", "text": "when literal-2 is of a class other than alphanumeric or national, nor to any value in the range of literal-2 through literal-3", "observable": "yes", "restricts": "yes"},
+  {"id": "equal", "text": "The value of literal-4 shall not be equal to the value of literal-2: the only occurrence", "observable": "yes", "restricts": "yes"},
+  {"id": "equal-any", "text": "so it is for any occurrence of literal-2: a later value of the list", "observable": "yes", "restricts": "yes"},
+  {"id": "range-other-class", "text": "when literal-2 is of a class other than alphanumeric or national, nor to any value in the range of literal-2 through literal-3: a value between them", "observable": "yes", "restricts": "yes"},
+  {"id": "range-end", "text": "so it is for a value equal to an end of the range", "observable": "yes", "restricts": "yes"},
   {"id": "range-alphanumeric", "text": "when literal-2 is of class alphanumeric and the runtime collating sequence is known, nor to any value in the range", "observable": "yes", "restricts": "yes"},
   {"id": "range-national", "text": "so it is when literal-2 is of class national", "observable": "yes", "restricts": "yes"}],
  "pairs": [

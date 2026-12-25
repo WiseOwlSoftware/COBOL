@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1_read_at_end_transfer
-      *> rules: [GR-14.9.30.4-24]
+      *> rules: [GR-14.9.30.4-24, GR-14.6.13.1.4-p1]
       *> accept: {from: 2023}
       *> requires: [A.4.12]
       *> source-format: fixed

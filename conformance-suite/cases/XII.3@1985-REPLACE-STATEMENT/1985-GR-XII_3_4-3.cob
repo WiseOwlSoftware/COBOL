@@ -9,6 +9,8 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The second REPLACE statement ends the first: VAL is the data
+      *> name again while OTHER is replaced.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. REPTST.
        DATA DIVISION.
@@ -18,6 +20,8 @@
        P1.
            REPLACE ==VAL== BY =="REPLACED"==.
            DISPLAY VAL.
+           REPLACE ==OTHER== BY =="NEXT"==.
+           DISPLAY VAL " " OTHER.
            REPLACE OFF.
            DISPLAY VAL.
            STOP RUN.

@@ -1,11 +1,13 @@
 {"rule-digest": "9630d3c60dfde589",
  "parts": [
-  {"id": "arithmetic", "text": "+ - * / ** are the arithmetic operators", "observable": "yes", "restricts": "no"},
+  {"id": "arithmetic", "text": "+ - * / ** are the arithmetic operators, + and - unary and binary", "observable": "yes", "restricts": "no"},
   {"id": "relational", "text": "> < = >= <= <> are the relational operators, = also the assignment operator in COMPUTE", "observable": "yes", "restricts": "no"},
   {"id": "concatenation", "text": "& is the concatenation operator", "observable": "yes", "restricts": "no"},
-  {"id": "text", "text": "== is the pseudo-text delimiter, *> the comment indicator", "observable": "yes", "restricts": "no"},
+  {"id": "text-replace", "text": "== is the pseudo-text delimiter in a REPLACE statement", "observable": "yes", "restricts": "no"},
+  {"id": "text-copy", "text": "== is the pseudo-text delimiter in a COPY statement", "observable": "yes", "restricts": "no"},
+  {"id": "comment", "text": "*> is the comment indicator", "observable": "yes", "restricts": "no"},
   {"id": "directive", "text": ">> is the compiler directive indicator", "observable": "yes", "restricts": "no"},
   {"id": "invocation", "text": ":: is the method invocation operator", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1493_floating_comment_fixed", "test-digest": "e28d13f168e106d2", "shows": ["text"], "how": "read", "reader": "opus"},
-  {"test": "special_character_words", "test-digest": "cf502b3201347274", "shows": ["arithmetic", "relational", "concatenation", "text", "directive", "invocation"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1493_floating_comment_fixed", "test-digest": "e28d13f168e106d2", "shows": ["text-replace", "comment"], "how": "read", "reader": "opus"},
+  {"test": "special_character_words", "test-digest": "cf502b3201347274", "shows": ["arithmetic", "relational", "concatenation", "text-replace", "comment", "directive", "invocation"], "how": "read", "reader": "opus"}]}

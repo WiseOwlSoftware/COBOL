@@ -12,7 +12,9 @@
   {"id": "at-end", "text": "unsuccessful with AT END: imperative-statement-1, then the end of the statement", "observable": "yes", "restricts": "no"},
   {"id": "declarative-no-match", "text": "without AT END: the declarative of EC-RANGE-SEARCH-NO-MATCH, then the end of the statement", "observable": "yes", "restricts": "no"},
   {"id": "declarative-index", "text": "without AT END: the declarative of EC-RANGE-SEARCH-INDEX, then the end of the statement", "observable": "yes", "restricts": "no"},
-  {"id": "not-checked", "text": "without AT END and without checking: the end of the statement", "observable": "yes", "restricts": "no"}],
+  {"id": "not-checked", "text": "without AT END and without checking: the end of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "search-all", "text": "format 2: SEARCH ALL varies the index, and AT END, NEXT SENTENCE and the end of the statement follow as in format 1", "observable": "yes", "restricts": "no"},
+  {"id": "search-all-declarative", "text": "format 2: without AT END the declarative of EC-RANGE-SEARCH-NO-MATCH, then the end of the statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_5-T14_79", "test-digest": "d3017dece4483c4d", "shows": ["declarative-no-match"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_34_3-1", "test-digest": "74751dbd20eebb02", "shows": ["only-index", "superordinate", "index-remains", "when-statement", "at-end"], "how": "read", "reader": "opus"},

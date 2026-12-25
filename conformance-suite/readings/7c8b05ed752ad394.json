@@ -1,7 +1,10 @@
 {"rule-digest": "7c8b05ed752ad394",
  "parts": [
   {"id": "other-declarative", "text": "Procedure-names within a declarative section may be referenced in a different declarative section ... only with a PERFORM statement", "observable": "yes", "restricts": "yes"},
-  {"id": "nondeclarative", "text": "or in a nondeclarative procedure only with a PERFORM statement", "observable": "yes", "restricts": "yes"}],
+  {"id": "nondeclarative", "text": "or in a nondeclarative procedure only with a PERFORM statement", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2", "text": "ALL FORMATS: GO TO a procedure-name of a declarative section of USE BEFORE REPORTING is refused, from the nondeclarative part and from another section", "observable": "yes", "restricts": "yes"},
+  {"id": "format-3", "text": "ALL FORMATS: GO TO a procedure-name of a declarative section of USE AFTER EXCEPTION CONDITION is refused, from the nondeclarative part and from another section", "observable": "yes", "restricts": "yes"},
+  {"id": "format-4", "text": "ALL FORMATS: GO TO a procedure-name of a declarative section of USE AFTER EXCEPTION OBJECT is refused, from the nondeclarative part and from another section", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb362-goto-into-declarative", "test-digest": "5755ae7388e0253e", "shows": ["nondeclarative"], "how": "read", "reader": "opus"},
   {"test": "use-goto-across-declarative-sections", "test-digest": "d099e0642b2811e2", "shows": ["other-declarative"], "how": "read", "reader": "opus"}]}

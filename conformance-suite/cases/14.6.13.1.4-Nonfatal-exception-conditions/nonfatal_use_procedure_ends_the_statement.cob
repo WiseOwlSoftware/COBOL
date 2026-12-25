@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: nonfatal_use_procedure_ends_the_statement
-*> rules: [GR-14.9.49.4-13, GR-14.6.13.1.4-3, GR-8.5.1.9.6-1]
+*> rules: [GR-14.9.49.4-13, GR-14.6.13.1.4-3, GR-8.5.1.9.6-1, GR-14.9.49.4-2]
 *> accept: {from: 2023}
 *> requires: [A.3-46, A.4.4, A.4.12]
 *> source-format: free

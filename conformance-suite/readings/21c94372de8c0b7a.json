@@ -1,6 +1,7 @@
 {"rule-digest": "21c94372de8c0b7a",
  "parts": [
   {"id": "global", "text": "The GLOBAL clause applies to the scope of the type-name", "observable": "yes", "restricts": "no"},
+  {"id": "global-not-data", "text": "the GLOBAL clause is not assumed by data defined using the type-name", "observable": "yes", "restricts": "no"},
   {"id": "assumed", "text": "All other data description clauses and subordinate data descriptions are assumed by data defined using the type-name", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_56_3-3", "test-digest": "9a903fe30c638fac", "shows": ["assumed"], "how": "read", "reader": "opus"},

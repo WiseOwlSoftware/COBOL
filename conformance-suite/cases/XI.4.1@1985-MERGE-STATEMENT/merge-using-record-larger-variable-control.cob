@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: merge-using-record-larger-variable-control
       *> rules: [1985-SR-XI.4.1.3-3, 2002-SR-14.8.23.2-3,
-      *>    2014-SR-14.9.23.2-3, SR-14.9.24.3-3]
+      *>    2014-SR-14.9.23.2-3, SR-14.9.24.3-3, 1985-SR-XI.4.1.3-11]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

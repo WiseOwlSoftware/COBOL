@@ -3,7 +3,10 @@
   {"id": "subscript", "text": "subscripting in identifier-1 consists of only fixed-point numeric literals or arithmetic expressions in which all operands are fixed-point numeric literals", "observable": "yes", "restricts": "yes"},
   {"id": "reference-modification", "text": "reference modification in identifier-1 consists of only fixed-point numeric literals or arithmetic expressions in which all operands are fixed-point numeric literals", "observable": "yes", "restricts": "yes"},
   {"id": "exponentiation", "text": "the exponentiation operator is not specified", "observable": "yes", "restricts": "yes"},
-  {"id": "aligned", "text": "it is aligned on a byte boundary", "observable": "yes", "restricts": "yes"}],
+  {"id": "aligned", "text": "it is aligned on a byte boundary", "observable": "yes", "restricts": "yes"},
+  {"id": "all-operands-a-later-one-wrong", "text": "arithmetic expressions in which all operands are fixed-point numeric literals (all operands a later one wrong)", "observable": "yes", "restricts": "yes"},
+  {"id": "bit-item-without-the-file-phrase", "text": "and the FILE phrase is specified (bit item without the file phrase)", "observable": "yes", "restricts": "no"},
+  {"id": "not-a-bit-item-with-the-file-phrase", "text": "references a bit data item (not a bit item with the file phrase)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-14_9_47_2-9", "test-digest": "6edddd67ba4f0245", "shows": ["subscript"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_47_2-9-2", "test-digest": "b4ef3b8e3ecb3764", "shows": ["exponentiation"], "how": "read", "reader": "opus"},

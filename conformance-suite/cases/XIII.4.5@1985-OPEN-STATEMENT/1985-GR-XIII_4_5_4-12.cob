@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-GR-XIII_4_5_4-12
-      *> rules: [1985-GR-XIII.4.5.4-12]
+      *> rules: [1985-GR-XIII.4.5.4-12, 1985-GR-XIII.2.3.4-3]
       *> accept: [85]
       *> requires: [A.1-159, A.4.11, multiple-file-tape-removed-2002]
       *> source-format: fixed

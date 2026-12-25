@@ -7,7 +7,10 @@
   {"id": "numeric", "text": "a) If the formal parameter is numeric, the rules of COMPUTE", "observable": "yes", "restricts": "no"},
   {"id": "index", "text": "b) If the formal parameter is an index data item, the rules of SET", "observable": "yes", "restricts": "no"},
   {"id": "any-length", "text": "c) ANY LENGTH: its length is considered to match the length of the argument", "observable": "yes", "restricts": "no"},
-  {"id": "move", "text": "d) Otherwise, the rules of MOVE", "observable": "yes", "restricts": "no"}],
+  {"id": "move", "text": "d) Otherwise, the rules of MOVE", "observable": "yes", "restricts": "no"},
+  {"id": "numeric-not-valid", "text": "a) an argument that is no valid sending operand of COMPUTE for a numeric formal parameter", "observable": "yes", "restricts": "yes"},
+  {"id": "index-not-valid", "text": "b) an argument that is no valid sending operand of SET for an index formal parameter", "observable": "yes", "restricts": "yes"},
+  {"id": "move-not-valid", "text": "d) an argument that is no valid sending operand of MOVE for the formal parameter", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb1114_call_content_float_formal", "test-digest": "ddc2257bee7e204e", "shows": ["nested", "numeric"], "how": "read", "reader": "opus"},
   {"test": "pb165_content_conformance", "test-digest": "b2031a077b05f4d1", "shows": ["nested", "numeric", "any-length", "move"], "how": "read", "reader": "opus"},

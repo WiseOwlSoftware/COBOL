@@ -2,7 +2,7 @@
       *> id: l1_search_varying_index_data_item
       *> rules: [GR-14.9.37.4-3, 2014-SR-14.9.34.2-3,
       *>    2014-GR-14.9.34.3-3, 2014-SR-13.18.60.2-10,
-      *>    SR-13.18.60.3-10]
+      *>    SR-13.18.60.3-10, SR-14.9.37.3-5]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

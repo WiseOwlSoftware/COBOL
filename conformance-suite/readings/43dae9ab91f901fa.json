@@ -15,7 +15,10 @@
   {"id": "no-by-value", "text": "the optional word BY left out before VALUE", "observable": "yes", "restricts": "no"},
   {"id": "no-by-reference", "text": "the optional word BY left out before REFERENCE", "observable": "yes", "restricts": "no"},
   {"id": "section-sentences", "text": "sentences of a section before its first paragraph-name", "observable": "yes", "restricts": "no"},
-  {"id": "raising-several", "text": "RAISING with more than one name (the ellipsis)", "observable": "yes", "restricts": "no"}],
+  {"id": "raising-several", "text": "RAISING with more than one name (the ellipsis)", "observable": "yes", "restricts": "no"},
+  {"id": "format3-empty", "text": "Format 3 without a method-definition", "observable": "yes", "restricts": "no"},
+  {"id": "declarative-sentences", "text": "a declarative section with sentences and no paragraph-name", "observable": "yes", "restricts": "no"},
+  {"id": "declaratives-only", "text": "no section after END DECLARATIVES", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "declaratives-header-missing", "test-digest": "007666d0c49db420", "shows": [], "how": "read", "reader": "opus"},
   {"test": "declaratives-header-missing-ok", "test-digest": "3cde36d9e3c6c7af", "shows": [], "how": "read", "reader": "opus"},

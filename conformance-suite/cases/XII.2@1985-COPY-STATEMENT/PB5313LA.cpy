@@ -1,2 +1,2 @@
-       XX.
+<<     XX.
            DISPLAY "IN P".

@@ -1,6 +1,7 @@
 {"rule-digest": "65b511f3b3aade4a",
  "parts": [
-  {"id": "refused", "text": "an identifier of another category is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "refused", "text": "an identifier of another class is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "refused-category", "text": "an identifier of another category of the same class, such as alphanumeric-edited, is refused", "observable": "yes", "restricts": "yes"},
   {"id": "alphanumeric", "text": "an identifier of category alphanumeric is accepted", "observable": "yes", "restricts": "no"},
   {"id": "national", "text": "an identifier of category national is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [

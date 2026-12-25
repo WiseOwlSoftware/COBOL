@@ -7,4 +7,4 @@
  "pairs": [
   {"test": "2002-GR-14_8_11_3-1", "test-digest": "ba5576bd3c34fcb3", "shows": ["standard"], "how": "read", "reader": "opus"},
   {"test": "l1_divide_quotient_remainder_native", "test-digest": "d193b6e569ad775a", "shows": ["native"], "how": "read", "reader": "opus"},
-  {"test": "l1_divide_quotient_remainder_standard_decimal", "test-digest": "082c72cf922dc61e", "shows": ["standard-decimal"], "how": "read", "reader": "opus"}]}
+  {"test": "l1_divide_quotient_remainder_standard_decimal", "test-digest": "082c72cf922dc61e", "shows": [], "how": "read", "reader": "opus"}]}

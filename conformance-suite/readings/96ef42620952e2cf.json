@@ -1,7 +1,9 @@
 {"rule-digest": "96ef42620952e2cf",
  "parts": [
-  {"id": "rule", "text": "source ANY requires ANUM HEX or NAT HEX", "observable": "yes", "restricts": "yes"}],
+  {"id": "anum-hex", "text": "ANY is taken with ANUM HEX", "observable": "yes", "restricts": "no"},
+  {"id": "nat-hex", "text": "ANY is taken with NAT HEX", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "ANY with another destination-format is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "AR-15_19_3-8", "test-digest": "2125330723ced78d", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "argument_types_of_2023_functions_control", "test-digest": "0c5d8e267b6aed58", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "convert-from-any-to-a-format-without-hex", "test-digest": "99144ea5d15039ce", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "AR-15_19_3-8", "test-digest": "2125330723ced78d", "shows": ["anum-hex"], "how": "read", "reader": "opus"},
+  {"test": "argument_types_of_2023_functions_control", "test-digest": "0c5d8e267b6aed58", "shows": ["anum-hex"], "how": "read", "reader": "opus"},
+  {"test": "convert-from-any-to-a-format-without-hex", "test-digest": "99144ea5d15039ce", "shows": ["other"], "how": "read", "reader": "opus"}]}

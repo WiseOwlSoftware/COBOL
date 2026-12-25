@@ -1,9 +1,10 @@
 {"rule-digest": "73b0e77e9fbcddc0",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "signature", "text": "the signatures of these two compilation units shall be the same", "observable": "yes", "restricts": "yes"},
+  {"id": "externalized", "text": "with the same externalized name: the names of the two units differ and AS gives the same one", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-10_6_2-2", "test-digest": "201286f16792bed6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7690_prototype_signature_same", "test-digest": "c3eb8282c09bf102", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb894-program-prototype-signature", "test-digest": "f417d531ee7ec838", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb894-program-prototype-signature", "test-digest": "f417d531ee7ec838", "shows": ["signature"], "how": "read", "reader": "opus"},
   {"test": "pb894-program-prototype-signature-control", "test-digest": "7a0442155556d8a1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb894_program_prototype_2002", "test-digest": "898375b2a734f86d", "shows": [], "how": "read", "reader": "opus"}]}

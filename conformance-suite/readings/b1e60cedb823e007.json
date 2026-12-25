@@ -11,11 +11,14 @@
   {"id": "key-anum", "text": "a keyword with an alphanumeric argument-2 is accepted", "observable": "yes", "restricts": "no"},
   {"id": "key-nat", "text": "a keyword with a national argument-2 is accepted", "observable": "yes", "restricts": "no"},
   {"id": "repeat", "text": "argument-2 may repeat", "observable": "yes", "restricts": "no"},
-  {"id": "t-anum", "text": "the result is alphanumeric", "observable": "yes", "restricts": "no"},
   {"id": "t-nat", "text": "the result is national", "observable": "yes", "restricts": "no"},
-  {"id": "value", "text": "argument-1 with the leading, trailing or both characters deleted", "observable": "yes", "restricts": "no"}],
+  {"id": "t-anum", "text": "the function of an alphanumeric argument-1 is not national", "observable": "yes", "restricts": "no"},
+  {"id": "t-anum-of-alph", "text": "the function of an alphabetic argument-1 is alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "leading", "text": "leading spaces or characters are deleted", "observable": "yes", "restricts": "no"},
+  {"id": "trailing-characters", "text": "trailing characters are deleted", "observable": "yes", "restricts": "no"},
+  {"id": "trailing-spaces", "text": "trailing spaces are deleted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "argument_classes_of_character_functions", "test-digest": "c56719ff5580a9f5", "shows": ["alph1", "anum1", "nat1", "alph2", "anum2", "nat2", "key-alph", "key-anum", "key-nat", "value"], "how": "read", "reader": "opus"},
-  {"test": "intrinsics_trim", "test-digest": "570974370d8e279f", "shows": ["anum1", "key", "key-anum", "value"], "how": "read", "reader": "opus"},
-  {"test": "l1_trim_leading_trailing_multi_arg2", "test-digest": "767615d78c29bd44", "shows": ["anum1", "key-alph", "repeat", "value"], "how": "read", "reader": "opus"},
-  {"test": "table_national_functions_from_2014", "test-digest": "c78ff52c15131633", "shows": ["alph1", "anum1", "nat1", "t-anum", "t-nat", "value"], "how": "read", "reader": "opus"}]}
+  {"test": "argument_classes_of_character_functions", "test-digest": "c56719ff5580a9f5", "shows": ["alph1", "anum1", "nat1", "alph2", "anum2", "nat2", "key-alph", "key-anum", "key-nat", "leading", "trailing-characters"], "how": "read", "reader": "opus"},
+  {"test": "intrinsics_trim", "test-digest": "570974370d8e279f", "shows": ["anum1", "key", "key-anum", "leading"], "how": "read", "reader": "opus"},
+  {"test": "l1_trim_leading_trailing_multi_arg2", "test-digest": "767615d78c29bd44", "shows": ["anum1", "key-anum", "repeat", "leading", "trailing-characters"], "how": "read", "reader": "opus"},
+  {"test": "table_national_functions_from_2014", "test-digest": "c78ff52c15131633", "shows": ["alph1", "anum1", "nat1", "t-nat", "t-anum", "leading"], "how": "read", "reader": "opus"}]}

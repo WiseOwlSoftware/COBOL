@@ -3,8 +3,10 @@
   {"id": "perform", "text": "end of the last procedure of a PERFORM returns to its control mechanism", "observable": "yes", "restricts": "no"},
   {"id": "use", "text": "the same for a USE procedure", "observable": "yes", "restricts": "no"},
   {"id": "sortmerge", "text": "the same for SORT and MERGE procedures", "observable": "yes", "restricts": "no"},
-  {"id": "iterate", "text": "an iterative PERFORM transfers from its mechanism to the first statement each time", "observable": "yes", "restricts": "no"}],
+  {"id": "iterate", "text": "an iterative PERFORM transfers from its mechanism to the first statement each time", "observable": "yes", "restricts": "no"},
+  {"id": "iterate-first", "text": "the iteration goes to the first procedure of a range of several", "observable": "yes", "restricts": "no"},
+  {"id": "last-executed", "text": "of two active controlling statements with one exit, control returns to the last executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_3-p6", "test-digest": "491d293302b55e03", "shows": ["iterate"], "how": "read", "reader": "sonnet"},
-  {"test": "pb3511_sort_merge_procedure_ends_at_last_paragraph", "test-digest": "e27cd386a22940b6", "shows": ["perform", "sortmerge"], "how": "read", "reader": "sonnet"},
-  {"test": "pb367_use_procedure_is_the_section", "test-digest": "718025b8f9821f5e", "shows": ["use"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_5_3-p6", "test-digest": "491d293302b55e03", "shows": ["iterate"], "how": "read", "reader": "opus"},
+  {"test": "pb3511_sort_merge_procedure_ends_at_last_paragraph", "test-digest": "e27cd386a22940b6", "shows": ["perform", "sortmerge"], "how": "read", "reader": "opus"},
+  {"test": "pb367_use_procedure_is_the_section", "test-digest": "718025b8f9821f5e", "shows": ["use"], "how": "read", "reader": "opus"}]}

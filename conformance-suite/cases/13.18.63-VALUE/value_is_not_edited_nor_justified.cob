@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: value_is_not_edited_nor_justified
 *> rules: [2014-GR-13.18.63.3-7, 2014-SR-13.18.63.2-8,
-*>    2002-GR-13.16.61.3-7, GR-13.18.63.4-7, SR-13.18.63.3-11]
+*>    2002-GR-13.16.61.3-7, GR-13.18.63.4-7, SR-13.18.63.3-11, 2002-SR-13.16.61.2-8]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

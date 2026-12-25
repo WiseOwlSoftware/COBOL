@@ -5,10 +5,12 @@
   {"id": "time", "text": "the association occurs when the OPEN is executed", "observable": "yes", "restricts": "no"},
   {"id": "element", "text": "b) the item of the runtime element that executes the statement", "observable": "yes", "restricts": "no"},
   {"id": "sort", "text": "the same for SORT and MERGE", "observable": "yes", "restricts": "no"},
-  {"id": "inconsistent", "text": "content that is not consistent", "observable": "implementor", "restricts": "no", "clause": "§2023:12.4.5.3 GR4", "quote": "the meaning and rules for the allowable content of the data item referenced by data-name-1 are defined by the implementor"}],
+  {"id": "inconsistent", "text": "content that is not consistent", "observable": "implementor", "restricts": "no", "clause": "§2023:12.4.5.3 GR4", "quote": "the meaning and rules for the allowable content of the data item referenced by data-name-1 are defined by the implementor"},
+  {"id": "format-1", "text": "ALL FORMATS: the USING phrase for a file of organization indexed: the content of data-name-1 at the OPEN", "observable": "yes", "restricts": "no"},
+  {"id": "format-2", "text": "ALL FORMATS: the USING phrase for a file of organization relative: the content of data-name-1 at the OPEN", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "assign_using_in_sort_and_merge", "test-digest": "ce8e330698bc9687", "shows": ["using", "time", "sort"], "how": "read", "reader": "opus"},
   {"test": "pb673_external_assign_executor", "test-digest": "b40fa4b4d4213d45", "shows": ["to", "using", "element"], "how": "read", "reader": "opus"},
-  {"test": "pb673_recursive_assign_linage", "test-digest": "22f8e92b27c2cb36", "shows": ["using", "time", "element"], "how": "read", "reader": "sonnet"},
+  {"test": "pb673_recursive_assign_linage", "test-digest": "22f8e92b27c2cb36", "shows": ["using", "time", "element"], "how": "read", "reader": "opus"},
   {"test": "pb746_assign_using_2002", "test-digest": "3ccae8d174f2aadc", "shows": ["to", "using", "time"], "how": "read", "reader": "opus"},
   {"test": "suite23_assign_using_data_item", "test-digest": "852563e4df0e225e", "shows": ["using", "time"], "how": "read", "reader": "opus"}]}

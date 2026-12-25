@@ -4,7 +4,7 @@
       *>     1985-SR-XIII.4.9.3-3, 1985-GR-XIII.4.9.4-3,
       *>     1985-GR-XIII.4.9.4-4, 1985-GR-XIII.4.6.4-1,
       *>     1985-GR-XIII.4.6.4-2, 1985-GR-XIII.4.6.4-3,
-      *>     1985-GR-XIII.3.5.6-5]
+      *>     1985-GR-XIII.3.5.6-5, 1985-GR-XIII.4.9.4-1, 1985-GR-XIII.4.9.4-5]
       *> accept: [85]
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed

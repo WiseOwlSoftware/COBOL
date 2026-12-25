@@ -1,10 +1,12 @@
 {"rule-digest": "6ef8aa89f1e3b70d",
  "parts": [
-  {"id": "nonnumeric", "text": "Each literal must be a nonnumeric literal", "observable": "yes", "restricts": "yes"},
-  {"id": "all", "text": "must not be a figurative constant that begins with the word ALL", "observable": "yes", "restricts": "yes"},
   {"id": "one-character-1", "text": "If literal-1 is a figurative constant, it refers to an implicit one character data item", "observable": "yes", "restricts": "no"},
   {"id": "one-character-2", "text": "If literal-2 is a figurative constant, it refers to an implicit one character data item", "observable": "yes", "restricts": "no"},
-  {"id": "one-character-4", "text": "If literal-4 is a figurative constant, it refers to an implicit one character data item", "observable": "yes", "restricts": "no"}],
+  {"id": "one-character-4", "text": "If literal-4 is a figurative constant, it refers to an implicit one character data item", "observable": "yes", "restricts": "no"},
+  {"id": "nonnumeric", "text": "literal-1 must be a nonnumeric literal", "observable": "yes", "restricts": "yes"},
+  {"id": "nonnumeric-each", "text": "so must another literal, as literal-2", "observable": "yes", "restricts": "yes"},
+  {"id": "all", "text": "literal-1 must not be a figurative constant that begins with the word ALL", "observable": "yes", "restricts": "yes"},
+  {"id": "all-each", "text": "nor must another literal, literal-5 among them", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-VI_6_18_5-p7", "test-digest": "0e0149707b1c7fb0", "shows": ["one-character-2"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-VI_6_18_3-3", "test-digest": "3a579cabaa167c58", "shows": ["one-character-1"], "how": "read", "reader": "opus"},

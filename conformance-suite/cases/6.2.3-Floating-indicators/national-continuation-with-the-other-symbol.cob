@@ -1,7 +1,10 @@
       *>--- conformance-case
       *> id: national-continuation-with-the-other-symbol
-      *> rules: [SR-6.2.3.2-6, 2014-SR-6.2.2.1-6, 2002-SR-6.1.2.1-6]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> rules: [SR-6.2.3.2-6, 2014-SR-6.2.2.1-6, 2002-SR-6.1.2.1-6,
+      *>    2014-GR-6.3.4-p5, 2002-GR-6.2.4-p5]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "the general
+      *>    rules of continuation ask for the symbol in the source text,
+      *>    where the line has another one"}
       *> control: floating_continuation_in_fixed_form
       *> source-format: fixed
       *>---

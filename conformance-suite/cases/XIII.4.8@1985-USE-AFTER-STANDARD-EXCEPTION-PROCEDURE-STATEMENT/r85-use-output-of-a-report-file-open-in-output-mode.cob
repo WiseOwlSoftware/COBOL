@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: r85-use-output-of-a-report-file-open-in-output-mode
-      *> rules: [1985-GR-XIII.4.8.4-5]
+      *> rules: [1985-GR-XIII.4.8.4-5, 1985-GR-XIII.4.5.4-4]
       *> accept: [85]
       *> requires: [A.3-34, A.4.11]
       *> source-format: fixed

@@ -1,6 +1,7 @@
 {"rule-digest": "16452327d0e1c904",
  "parts": [
-  {"id": "other-class", "text": "when the literals are of a class other than alphanumeric or national, the value of literal-2 shall be less than the value of literal-3", "observable": "yes", "restricts": "yes"},
+  {"id": "other-class", "text": "when the literals are of a class other than alphanumeric or national, a literal-2 greater than literal-3 is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "other-class-equal", "text": "a literal-2 equal to literal-3 is refused: it shall be less", "observable": "yes", "restricts": "yes"},
   {"id": "alphanumeric", "text": "when literal-2 is of class alphanumeric, and the runtime collating sequence is known, its value shall be less than the value of literal-3", "observable": "yes", "restricts": "yes"},
   {"id": "national", "text": "so it is when literal-2 is of class national", "observable": "yes", "restricts": "yes"}],
  "pairs": [

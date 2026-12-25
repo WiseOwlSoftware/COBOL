@@ -2,6 +2,7 @@
       *> id: pb5503-replace-literal-tab-area-a
       *> rules: [1985-GR-XII.3.4-11]
       *> accept: [85]
+      *> portable: unverified
       *> source-format: fixed
       *>---
       *> §1985:XII.3.4 GR11 (cite.py --check: OK): "If replacement requires the
@@ -12,7 +13,9 @@
       *> fits the 65 positions area A holds before margin R when it replaces XLIT
       *> on a debugging line: no continuation on a debugging line is needed and
       *> the program runs (kb/Work PB5503: the file's column of the quote counts
-      *> the tab as one position, 3, and read it in area B).
+      *> the tab as one position, 3, and read it in area B). COBOL-85 has no
+      *> tab in its character set and gives it no width: how many positions
+      *> it fills is the implementor's, so the test is ours alone.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5503A.
        ENVIRONMENT DIVISION.

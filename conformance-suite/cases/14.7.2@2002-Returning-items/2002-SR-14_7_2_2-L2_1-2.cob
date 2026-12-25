@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-14_7_2_2-L2_1-2
       *> rules: [2002-SR-14.7.2.2-L2.1, 2014-SR-14.8.2.2-L2.1,
-      *>    GR-14.8.3.3-L2.1]
+      *>    GR-14.8.3.3-L2.1, SR-14.9.23.3-5]
       *> flag: {kind: syntax, at: {from: 2002},
       *>    why: "the 2023 text states the exception among its general
       *>    rules; the source of both elements is in the compilation

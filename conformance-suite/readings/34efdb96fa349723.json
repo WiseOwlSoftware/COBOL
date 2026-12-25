@@ -1,6 +1,7 @@
 {"rule-digest": "34efdb96fa349723",
  "parts": [
   {"id": "contained", "text": "a contained program has its own declaratives", "observable": "yes", "restricts": "no"},
-  {"id": "before", "text": "the procedure is invoked just before the group is produced", "observable": "yes", "restricts": "no"}],
+  {"id": "before", "text": "the procedure is invoked just before the group is produced", "observable": "yes", "restricts": "no"},
+  {"id": "named-only", "text": "the declarative is invoked for the group its USE statement names and for no other group", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_f06_08", "test-digest": "65184c05334c51ef", "shows": ["contained", "before"], "how": "read", "reader": "opus"}]}

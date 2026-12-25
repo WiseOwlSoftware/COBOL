@@ -1,6 +1,13 @@
 {"rule-digest": "ad4a56c54500c35a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "basic", "text": "a boolean literal of the format B of more than 8191 boolean positions is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "hexadecimal-over", "text": "a hexadecimal boolean literal of more than 8191 boolean positions is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "hexadecimal-at-limit", "text": "a hexadecimal boolean literal of the most digits that 8191 positions hold is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-SR-8_3_1_2_3_2-1", "test-digest": "54932446166bb398", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "boolean-literal-of-8192-positions", "test-digest": "40ba252e0e9fe073", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-8_3_1_2_3_2-1", "test-digest": "54932446166bb398", "shows": ["basic"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_3_1_2_3_2-1-control", "test-digest": "37da5c70bc6a10e9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_3_1_2_3_2-1-legal", "test-digest": "c1c39c527bab2859", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_3_1_2_3_2-1-legal-2", "test-digest": "3bead82faebc00fc", "shows": ["hexadecimal-at-limit"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_3_3_4_3-1", "test-digest": "a9b2d9a269d5f245", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "boolean-literal-of-8192-positions", "test-digest": "40ba252e0e9fe073", "shows": ["basic"], "how": "read", "reader": "opus"},
+  {"test": "boolean-literal-of-8192-positions-control", "test-digest": "1a54b089d7381924", "shows": [], "how": "read", "reader": "opus"}]}

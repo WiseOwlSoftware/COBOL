@@ -2,7 +2,8 @@
  "parts": [
   {"id": "prop", "text": "the condition is propagated as by GOBACK RAISING LAST EXCEPTION", "observable": "yes", "restricts": "no"},
   {"id": "not-exit", "text": "EC-FLOW-GLOBAL-EXIT is not propagated", "observable": "yes", "restricts": "no"},
-  {"id": "not-goback", "text": "EC-FLOW-GLOBAL-GOBACK is not propagated", "observable": "yes", "restricts": "no"}],
+  {"id": "not-goback", "text": "EC-FLOW-GLOBAL-GOBACK is not propagated", "observable": "yes", "restricts": "no"},
+  {"id": "no-directive", "text": "without an applicable PROPAGATE ON directive it is not propagated", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_2-3", "test-digest": "e2ff3936ce7c2fb5", "shows": ["prop"], "how": "read", "reader": "opus"},
   {"test": "GR-14_6_13_1_3-6", "test-digest": "2735956bd6305990", "shows": ["prop"], "how": "read", "reader": "opus"},

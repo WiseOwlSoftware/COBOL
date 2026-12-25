@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: scope_8_6_2-p1
-      *> rules: [GR-8.6.3-p2]
+      *> rules: [GR-8.6.3-p2, GR-8.6.3-p1]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

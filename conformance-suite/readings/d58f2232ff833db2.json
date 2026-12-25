@@ -15,7 +15,11 @@
   {"id": "permitted", "text": "f) a detail, a report footing and a page footing sum an item of a different detail", "observable": "yes", "restricts": "no"},
   {"id": "lower-cf", "text": "f) a control footing sums an item of a control footing of a lower level of control", "observable": "yes", "restricts": "no"},
   {"id": "other-report", "text": "g) an entry in a different report description: no restrictions on the combinations", "observable": "yes", "restricts": "no"},
-  {"id": "not-repeating", "text": "c) in a different report group: data-name-1 that does not repeat is accepted for a subject that repeats", "observable": "yes", "restricts": "no"}],
+  {"id": "not-repeating", "text": "c) in a different report group: data-name-1 that does not repeat is accepted for a subject that repeats", "observable": "yes", "restricts": "no"},
+  {"id": "one-more-level", "text": "data-name-1 of the same group that is repeating, at the same number of levels as the subject", "observable": "yes", "restricts": "yes"},
+  {"id": "equal-levels", "text": "data-name-1 of another group at exactly the same number of levels, accepted", "observable": "yes", "restricts": "no"},
+  {"id": "second-level", "text": "unequal maximum repetitions at the second corresponding level", "observable": "yes", "restricts": "yes"},
+  {"id": "other-current-type", "text": "a current report group of a type the list does not name", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb1294-sum-data-name-chain-cycle", "test-digest": "6704420c939fa34e", "shows": ["chain"], "how": "read", "reader": "opus"},
   {"test": "pb1294-sum-data-name-fewer-levels", "test-digest": "f9d7442311a88253", "shows": ["levels"], "how": "read", "reader": "opus"},

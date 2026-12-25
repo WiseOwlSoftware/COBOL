@@ -1,9 +1,10 @@
 {"rule-digest": "1a077d9699ad7c03",
  "parts": [
   {"id": "independent", "text": "each entry with SUM has an independent sum counter", "observable": "yes", "restricts": "no"},
-  {"id": "digits", "text": "its digits are those of the PICTURE clause without insertion characters", "observable": "yes", "restricts": "no"},
+  {"id": "digits", "text": "its integral digits are those of the PICTURE clause without insertion characters", "observable": "yes", "restricts": "no"},
   {"id": "signed", "text": "it is signed whether or not the PICTURE clause has a sign", "observable": "yes", "restricts": "no"},
-  {"id": "size-error", "text": "each entry has its own size error indicator", "observable": "yes", "restricts": "no"}],
+  {"id": "size-error", "text": "each entry has its own size error indicator", "observable": "yes", "restricts": "no"},
+  {"id": "fraction", "text": "its fractional digits are those of the PICTURE clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf09_09", "test-digest": "9aae915ea31ebd07", "shows": ["independent"], "how": "read", "reader": "opus"},
-  {"test": "suite02_sum_counter_digits_and_size_error", "test-digest": "775be183441a1a8c", "shows": ["independent", "digits", "signed", "size-error"], "how": "read", "reader": "sonnet"}]}
+  {"test": "suite02_sum_counter_digits_and_size_error", "test-digest": "775be183441a1a8c", "shows": ["independent", "digits", "signed", "size-error"], "how": "read", "reader": "opus"}]}

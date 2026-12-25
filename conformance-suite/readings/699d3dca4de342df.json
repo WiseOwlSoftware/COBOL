@@ -1,5 +1,9 @@
 {"rule-digest": "699d3dca4de342df",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the rule in its plain case", "observable": "yes", "restricts": "yes"},
+  {"id": "qualified-ambiguous", "text": "a qualified reference that still has two meanings is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-8_4_1_1_2-1", "test-digest": "8fdfd1d928b5b24e", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_4_1_1_2-1", "test-digest": "8fdfd1d928b5b24e", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_1_1_2-1-control", "test-digest": "8722077ea2df7b5c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb4196-contained-qualified-reference-reaches-global-data-item-beside-report-entry", "test-digest": "dad7db718b39b4a6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb919_index_name_qualified", "test-digest": "b01268fed76bc77f", "shows": [], "how": "read", "reader": "opus"}]}

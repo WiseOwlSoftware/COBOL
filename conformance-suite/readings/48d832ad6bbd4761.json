@@ -2,7 +2,8 @@
  "parts": [
   {"id": "from", "text": "in effect from the point where it is specified", "observable": "yes", "restricts": "no"},
   {"id": "next", "text": "until the next REPLACE statement", "observable": "yes", "restricts": "no"},
-  {"id": "end", "text": "or until the end of the separately compiled program", "observable": "yes", "restricts": "no"}],
+  {"id": "end", "text": "or until the end of the separately compiled program", "observable": "yes", "restricts": "no"},
+  {"id": "next-pairs", "text": "a next REPLACE statement of format 1 ends the one before it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XII_3_4-3", "test-digest": "892abde6382e36f2", "shows": ["from", "next"], "how": "read", "reader": "opus"},
   {"test": "pb5277-replace-scope-separately-compiled", "test-digest": "e904ec66f103fed9", "shows": ["from", "end"], "how": "read", "reader": "opus"}]}

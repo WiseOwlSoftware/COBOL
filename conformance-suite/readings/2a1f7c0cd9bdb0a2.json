@@ -1,5 +1,7 @@
 {"rule-digest": "2a1f7c0cd9bdb0a2",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rounded", "text": "identifier-1 may be specified with the ROUNDED phrase, and is then computed and rounded", "observable": "yes", "restricts": "no"},
+  {"id": "is-an-expression", "text": "the identifier with ROUNDED counts as an arithmetic-expression for the other rules", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-13_16_51_2-5", "test-digest": "19bc95e5e8e87d34", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-13_16_51_2-5", "test-digest": "19bc95e5e8e87d34", "shows": ["rounded"], "how": "read", "reader": "opus"},
+  {"test": "g2src02_source_cd_move_rounded", "test-digest": "42e115cbe7fa38f4", "shows": ["rounded"], "how": "read", "reader": "opus"}]}

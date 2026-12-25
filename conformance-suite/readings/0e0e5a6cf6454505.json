@@ -2,8 +2,9 @@
  "parts": [
   {"id": "exceeds", "text": "a result whose absolute value exceeds the largest value of the resultant is a size error", "observable": "yes", "restricts": "no"},
   {"id": "binary", "text": "for USAGE BINARY the largest value is that of the decimal PICTURE", "observable": "yes", "restricts": "no"},
-  {"id": "round", "text": "rounding takes place before the check", "observable": "yes", "restricts": "no"}],
+  {"id": "round", "text": "rounding takes place before the check", "observable": "yes", "restricts": "no"},
+  {"id": "radix-alignment", "text": "the result is compared after radix point alignment", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_4_2-3", "test-digest": "2f94b3f12e4734d5", "shows": ["exceeds", "binary", "round"], "how": "read", "reader": "sonnet"},
-  {"test": "pb5484_no_phrase_size_error_continues", "test-digest": "3800eda498645d68", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_size_error_negative_result", "test-digest": "c691691e58421643", "shows": ["exceeds"], "how": "read", "reader": "sonnet"}]}
+  {"test": "1985-GR-VI_6_4_2-3", "test-digest": "2f94b3f12e4734d5", "shows": ["exceeds", "binary", "round"], "how": "read", "reader": "opus"},
+  {"test": "pb5484_no_phrase_size_error_continues", "test-digest": "3800eda498645d68", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_size_error_negative_result", "test-digest": "c691691e58421643", "shows": ["exceeds"], "how": "read", "reader": "opus"}]}

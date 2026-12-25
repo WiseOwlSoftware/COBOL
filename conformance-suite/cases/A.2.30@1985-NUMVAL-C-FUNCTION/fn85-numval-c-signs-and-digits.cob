@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: fn85-numval-c-signs-and-digits
-      *> rules: [1989-AR-A.2.30.3-1]
+      *> rules: [1989-AR-A.2.30.3-1, 1989-GR-A.2.30.1-p1]
       *> accept: [85]
       *> requires: [intrinsic-function-module]
       *> source-format: fixed

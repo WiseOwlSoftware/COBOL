@@ -17,7 +17,8 @@
   {"id": "default-words", "text": "DEFAULT without THEN and TO", "observable": "yes", "restricts": "no"},
   {"id": "names", "text": "the category names other than FUNCTION-POINTER and MESSAGE-TAG", "observable": "yes", "restricts": "no"},
   {"id": "message-tag", "text": "MESSAGE-TAG", "observable": "yes", "restricts": "no"},
-  {"id": "function-pointer", "text": "FUNCTION-POINTER", "observable": "yes", "restricts": "no"}],
+  {"id": "function-pointer", "text": "FUNCTION-POINTER", "observable": "yes", "restricts": "no"},
+  {"id": "categories-in-one-item", "text": "several category names before one BY of the REPLACING phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2ini01_cd_initialize_phrases-ws", "test-digest": "602e8028ac7928b1", "shows": ["one-identifier", "more-identifiers", "no-phrase", "filler", "all-value", "category-value", "replacing", "more-categories", "by-identifier", "by-literal", "default", "names"], "how": "read", "reader": "opus"},
   {"test": "initialize-message-tag", "test-digest": "bf9fece6aba10c61", "shows": ["one-identifier", "no-phrase", "filler", "all-value", "default", "message-tag"], "how": "read", "reader": "opus"},

@@ -1,10 +1,14 @@
 {"rule-digest": "4d3da3d460d51166",
  "parts": [
-  {"id": "form", "text": "the clause and its phrases", "observable": "yes", "restricts": "no"},
+  {"id": "limit", "text": "LIMIT IS and LIMITS ARE", "observable": "yes", "restricts": "no"},
+  {"id": "no-is-are", "text": "LIMIT without IS and LIMITS without ARE", "observable": "yes", "restricts": "no"},
+  {"id": "bare", "text": "PAGE integer-1 alone", "observable": "yes", "restricts": "no"},
+  {"id": "line", "text": "LINE, LINES and neither", "observable": "yes", "restricts": "no"},
+  {"id": "phrases", "text": "the HEADING, FIRST DETAIL, LAST DETAIL and FOOTING phrases, written and left out", "observable": "yes", "restricts": "no"},
   {"id": "integer-1", "text": "integer-1 is required", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13r-page-clause-legal", "test-digest": "87bcc377e66aa699", "shows": ["form"], "how": "read", "reader": "sonnet"},
+  {"test": "c13r-page-clause-legal", "test-digest": "87bcc377e66aa699", "shows": ["phrases"], "how": "read", "reader": "opus"},
   {"test": "c13r-page-no-integer-flagged", "test-digest": "aeb50a2a5100f7eb", "shows": ["integer-1"], "how": "read", "reader": "opus"},
-  {"test": "pb7034_page_clause_forms_and_single_page_85", "test-digest": "5cca00cb56a6998a", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb7034_report_group_clause_forms_85", "test-digest": "54aeb3be5070c3ec", "shows": ["form"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7034_report_group_line_sum_forms_85", "test-digest": "d754b9c25ab9ef74", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb7034_page_clause_forms_and_single_page_85", "test-digest": "5cca00cb56a6998a", "shows": ["limit", "bare", "line", "phrases"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_report_group_clause_forms_85", "test-digest": "54aeb3be5070c3ec", "shows": ["phrases"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_report_group_line_sum_forms_85", "test-digest": "d754b9c25ab9ef74", "shows": [], "how": "read", "reader": "opus"}]}

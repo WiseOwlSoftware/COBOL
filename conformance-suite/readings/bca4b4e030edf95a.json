@@ -1,7 +1,12 @@
 {"rule-digest": "bca4b4e030edf95a",
  "parts": [
-  {"id": "data-name-1", "text": "data-name-1", "observable": "yes", "restricts": "yes"},
-  {"id": "data-name-2", "text": "data-name-2", "observable": "yes", "restricts": "yes"}],
+  {"id": "data-name-1", "text": "data-name-1 wholly behind the first n bytes", "observable": "yes", "restricts": "yes"},
+  {"id": "data-name-2", "text": "a data-name-2 wholly behind the first n bytes", "observable": "yes", "restricts": "yes"},
+  {"id": "across", "text": "a key that begins within the first n bytes and ends behind them", "observable": "yes", "restricts": "yes"},
+  {"id": "within", "text": "a key contained within the first n bytes is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-12_4_5_12_3-4", "test-digest": "4fc73b10e855fb74", "shows": ["within"], "how": "read", "reader": "opus"},
   {"test": "pb1025-indexed-key-beyond-minimum", "test-digest": "29488b35877d48f1", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
-  {"test": "pb1025-indexed-key-source-beyond-minimum", "test-digest": "969dd8b3d0287f3b", "shows": ["data-name-2"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1025-indexed-key-beyond-minimum-control", "test-digest": "c5c899274dcc4711", "shows": ["within"], "how": "read", "reader": "opus"},
+  {"test": "pb1025-indexed-key-source-beyond-minimum", "test-digest": "969dd8b3d0287f3b", "shows": ["data-name-2"], "how": "read", "reader": "opus"},
+  {"test": "pb1025-indexed-key-source-beyond-minimum-control", "test-digest": "c9212985bf76db4a", "shows": ["within"], "how": "read", "reader": "opus"}]}

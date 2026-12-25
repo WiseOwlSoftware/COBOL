@@ -1,5 +1,7 @@
 {"rule-digest": "ad2b13a701dccd16",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "format-2", "text": "data-name-1 of a data description entry describes an integer", "observable": "yes", "restricts": "yes"},
+  {"id": "format-3", "text": "FORMATS 2 AND 3: data-name-1 of a report group entry describes an integer", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13d-occurs-depending-on-non-integer", "test-digest": "308522af613a110a", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-occurs-depending-on-non-integer", "test-digest": "308522af613a110a", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-depending-on-non-integer-control", "test-digest": "62ac3ff0494b2003", "shows": [], "how": "read", "reader": "opus"}]}

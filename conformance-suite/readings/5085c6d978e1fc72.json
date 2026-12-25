@@ -15,7 +15,12 @@
   {"id": "a-above", "text": "a) a heading above the HEADING integer is above its limit", "observable": "yes", "restricts": "no"},
   {"id": "c-above", "text": "c) a body group above the FIRST DETAIL integer is above its limit", "observable": "yes", "restricts": "no"},
   {"id": "e-above", "text": "e) a page footing on the FOOTING integer is above its limit", "observable": "yes", "restricts": "no"},
-  {"id": "g-above", "text": "g) a report footing that does not follow the last line of the page footing is above its limit", "observable": "yes", "restricts": "no"}],
+  {"id": "g-above", "text": "g) a report footing that does not follow the last line of the page footing is above its limit", "observable": "yes", "restricts": "no"},
+  {"id": "a-ph-value", "text": "a) the page heading starts at the HEADING integer when that is not line 1", "observable": "yes", "restricts": "no"},
+  {"id": "b-relative", "text": "b) a page heading with a relative line follows the report heading of its page", "observable": "yes", "restricts": "no"},
+  {"id": "d3-two", "text": "d) 3. below two OR PAGE headings the lowest-level one counts", "observable": "yes", "restricts": "no"},
+  {"id": "d4-higher", "text": "d) 4. a control footing below an OR PAGE heading of a higher level only", "observable": "yes", "restricts": "no"},
+  {"id": "g-shared", "text": "g) a report footing with a relative line on a page with a body group and no page footing: the FOOTING integer plus 1", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_55_3-7", "test-digest": "6157e452d0207482", "shows": ["a-rh", "b", "c"], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_57_4-7", "test-digest": "908fd0bf12b272ce", "shows": ["a-ph", "c"], "how": "read", "reader": "opus"},

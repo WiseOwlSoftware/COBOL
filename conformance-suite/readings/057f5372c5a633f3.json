@@ -1,6 +1,8 @@
 {"rule-digest": "057f5372c5a633f3",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "valid", "text": "an elementary item valid on format: the entries take effect", "observable": "yes", "restricts": "no"},
+  {"id": "invalid", "text": "an elementary item invalid on format: they do not", "observable": "yes", "restricts": "no"},
+  {"id": "group", "text": "a conditional variable that is a group: the restriction does not apply", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_61_3-21", "test-digest": "6ecb172adc92353b", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-13_16_61_3-21", "test-digest": "6ecb172adc92353b", "shows": ["valid", "invalid"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": ["valid", "invalid"], "how": "read", "reader": "opus"}]}

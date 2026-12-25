@@ -1,5 +1,6 @@
 {"rule-digest": "a91507975e695245",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "named-file", "text": "the I-O status and the file-name of the file named", "observable": "yes", "restricts": "no"},
+  {"id": "named-file-not-the-last", "text": "the file named is not the file of the last exception: its own status and name", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "exception_file_arg", "test-digest": "11d73b2b04914268", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "exception_file_arg", "test-digest": "11d73b2b04914268", "shows": ["named-file"], "how": "read", "reader": "opus"}]}

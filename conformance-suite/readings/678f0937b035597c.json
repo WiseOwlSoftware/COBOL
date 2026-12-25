@@ -1,7 +1,13 @@
 {"rule-digest": "678f0937b035597c",
  "parts": [
   {"id": "numeric", "text": "Identifier-1 shall reference a numeric elementary data item", "observable": "yes", "restricts": "yes"},
-  {"id": "integer", "text": "that is an integer", "observable": "yes", "restricts": "yes"}],
+  {"id": "integer", "text": "that is an integer", "observable": "yes", "restricts": "yes"},
+  {"id": "group", "text": "a group item is refused, whatever it contains", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-14_9_16_2-1", "test-digest": "506f4ad4bead9fad", "shows": ["numeric"], "how": "read", "reader": "opus"},
-  {"test": "s14-go-to-depending-noninteger", "test-digest": "bc5ce3b8b8a0c910", "shows": ["integer"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-14_9_16_2-1-ok", "test-digest": "82c81703d7c50b26", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2goto01_cd_depending_integer", "test-digest": "3deeab75073977b0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1421_goto_depending_function_identifier", "test-digest": "6f8451b1fe47ad68", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb212_operand_class_screens", "test-digest": "3255da40e7143db8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "s14-go-to-depending-noninteger", "test-digest": "bc5ce3b8b8a0c910", "shows": ["integer"], "how": "read", "reader": "opus"},
+  {"test": "s14-go-to-depending-noninteger-ok", "test-digest": "63fe43deb10f3b1a", "shows": [], "how": "read", "reader": "opus"}]}

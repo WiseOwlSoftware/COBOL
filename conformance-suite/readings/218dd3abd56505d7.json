@@ -1,7 +1,7 @@
 {"rule-digest": "218dd3abd56505d7",
  "parts": [
   {"id": "table", "text": "a change of a dynamic-capacity table does not affect the addresses of its neighbors", "observable": "yes", "restricts": "no"},
-  {"id": "length", "text": "a change of a dynamic-length item does not affect them", "observable": "no", "restricts": "no", "clause": "§2023:8.4.3.11.3", "quote": "Identifier-1 shall not reference a dynamic-length elementary item, an element of a dynamic-capacity table, an item subordinate to a dynamic-capacity table, or an item subordinate to a group that contains a dynamic-length elementary item."},
+  {"id": "length", "text": "a change of a dynamic-length item does not affect the addresses of its neighbors", "observable": "yes", "restricts": "no"},
   {"id": "physical", "text": "the address of the item itself may change", "observable": "implementor", "restricts": "no", "clause": "§2023:8.5.1.11.2", "quote": "The physical address of a variable-length data item may change during execution of the program."}],
  "pairs": [
   {"test": "2014-GR-8_5_1_8_1-p2", "test-digest": "1484884533b93492", "shows": ["table"], "how": "read", "reader": "opus"},

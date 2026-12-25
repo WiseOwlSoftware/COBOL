@@ -1,9 +1,10 @@
 {"rule-digest": "ebd7e5dc7a4931ae",
  "parts": [
   {"id": "integer-4", "text": "Integer-4 shall be nonnegative", "observable": "yes", "restricts": "yes"},
-  {"id": "integer-5", "text": "integer-5, if both are present, shall be greater than integer-4", "observable": "yes", "restricts": "yes"},
+  {"id": "integer-5", "text": "integer-5, beside integer-4, less than integer-4 is refused", "observable": "yes", "restricts": "yes"},
   {"id": "equal", "text": "integer-5 equal to integer-4 is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "zero", "text": "integer-4 zero is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "zero", "text": "integer-4 zero is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "integer-5-absent", "text": "\"if both are present\": integer-4 greater than zero without integer-5 is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-13_18_38_2-28", "test-digest": "4449e4e8753fe32c", "shows": ["equal"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_38_2-28-control", "test-digest": "76506b5f8e6cec96", "shows": [], "how": "read", "reader": "opus"},

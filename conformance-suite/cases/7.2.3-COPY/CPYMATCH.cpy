@@ -10,3 +10,9 @@
            DISPLAY "8 " S1; T1.
            IF PQ = N"P""Q" DISPLAY "9 pq"
            ELSE DISPLAY "9 not matched".
+           DISPLAY "10 " "D" & "C".
+           DISPLAY "11 " aa-w.
+           DISPLAY "12 " "abc" "ABC".
+           IF NAB = N"ab" DISPLAY "13 kept"
+           ELSE DISPLAY "13 changed".
+           DISPLAY "14 " PA PB.

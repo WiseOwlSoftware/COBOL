@@ -2,11 +2,14 @@
  "parts": [
   {"id": "overflow", "text": "a WRITE that does not fit the page body, where LINAGE-COUNTER would exceed the size of the body, is an end-of-page condition", "observable": "yes", "restricts": "no"},
   {"id": "after-next-page", "text": "with AFTER the page is advanced to the first line of the next logical page and the line is then presented there", "observable": "yes", "restricts": "no"},
-  {"id": "before-present-first", "text": "with BEFORE the line is presented and then the page is advanced to the next logical page", "observable": "yes", "restricts": "no"},
-  {"id": "footing", "text": "a line in the footing area is an end-of-page condition", "observable": "yes", "restricts": "no"}],
+  {"id": "footing", "text": "a line in the footing area is an end-of-page condition", "observable": "yes", "restricts": "no"},
+  {"id": "spacing-within-the-footing-area", "text": "causes printing or spacing within the footing area of a page body (spacing within the footing area)", "observable": "yes", "restricts": "no"},
+  {"id": "overflow-with-before-on-the-medium", "text": "If the BEFORE phrase is specified, the logical record is presented and the device is repositioned to the first line that may be written on the next logical page (overflow with before on the medium)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_47_3-22", "test-digest": "51677eff4aa453d2", "shows": ["footing"], "how": "read", "reader": "opus"},
-  {"test": "2014-GR-14_9_47_3-23", "test-digest": "d741b0b919b1a5f8", "shows": ["after-next-page", "before-present-first"], "how": "read", "reader": "sonnet"},
-  {"test": "g2_write_linage_end_of_page", "test-digest": "a4eec51c49129095", "shows": ["overflow", "footing"], "how": "read", "reader": "opus"},
-  {"test": "pb523_linage_margins_on_the_medium_85", "test-digest": "8c651de2f6b5db26", "shows": ["after-next-page"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_linage_end_of_page", "test-digest": "e26e3eda03a45f53", "shows": ["overflow", "footing"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_8_47_3-22", "test-digest": "51677eff4aa453d2", "shows": ["footing", "spacing-within-the-footing-area"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_47_3-23", "test-digest": "d741b0b919b1a5f8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2_write_linage_end_of_page", "test-digest": "a4eec51c49129095", "shows": ["overflow", "footing", "spacing-within-the-footing-area"], "how": "read", "reader": "opus"},
+  {"test": "pb2306_linage_page_rollback", "test-digest": "cb13e62b4266c7eb", "shows": ["overflow"], "how": "read", "reader": "opus"},
+  {"test": "pb523_linage_margins_on_the_medium_85", "test-digest": "8c651de2f6b5db26", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7903_rollback_reopens_linage_file", "test-digest": "e32e0f219cff02a1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_linage_end_of_page", "test-digest": "e26e3eda03a45f53", "shows": ["overflow", "footing"], "how": "read", "reader": "opus"}]}

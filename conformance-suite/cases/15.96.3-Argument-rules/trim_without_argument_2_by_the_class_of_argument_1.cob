@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: trim_without_argument_2_by_the_class_of_argument_1
-*> rules: [AR-15.96.3-3, AR-15.96.3-1]
+*> rules: [AR-15.96.3-3, AR-15.96.3-1, RV-15.6-T21.90]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

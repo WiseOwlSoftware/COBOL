@@ -3,7 +3,8 @@
   {"id": "places", "text": "a dynamic-capacity table may be defined in any place where a table may", "observable": "yes", "restricts": "no"},
   {"id": "not-file", "text": "not in the file section", "observable": "yes", "restricts": "yes"},
   {"id": "nested", "text": "it may contain or be contained in another table", "observable": "yes", "restricts": "no"},
-  {"id": "seven-levels", "text": "up to seven dimensions", "observable": "yes", "restricts": "no"}],
+  {"id": "seven-levels", "text": "up to seven dimensions", "observable": "yes", "restricts": "no"},
+  {"id": "no-eighth", "text": "not more levels than a fixed-capacity table", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-8_5_1_9_1-3", "test-digest": "49ca5a5215d69a7b", "shows": ["places"], "how": "read", "reader": "opus"},
   {"test": "dynamic_tables_in_seven_dimensions", "test-digest": "9368ff288a1e1b1a", "shows": ["nested", "seven-levels"], "how": "read", "reader": "opus"},

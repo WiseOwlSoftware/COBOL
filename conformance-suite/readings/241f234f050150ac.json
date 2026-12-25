@@ -14,9 +14,11 @@
   {"id": "set-index", "text": "class index: SET", "observable": "yes", "restricts": "no"},
   {"id": "set-object", "text": "class object: SET", "observable": "yes", "restricts": "no"},
   {"id": "set-pointer", "text": "class pointer: SET", "observable": "yes", "restricts": "no"},
-  {"id": "move", "text": "otherwise: MOVE", "observable": "yes", "restricts": "no"}],
+  {"id": "move", "text": "otherwise: MOVE", "observable": "yes", "restricts": "no"},
+  {"id": "format-1", "text": "the rule in format 1", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_1_3-11-3", "test-digest": "66cb54d1f652dc0a", "shows": ["copy"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_2_3-9", "test-digest": "e072271ccab9e207", "shows": ["copy", "noproto"], "how": "read", "reader": "opus"},
   {"test": "content_record_of_a_variable_occurrence_formal", "test-digest": "e6b1468a7da8cde2", "shows": ["copy", "specifier", "nested", "formal-odo", "move"], "how": "read", "reader": "opus"},
   {"test": "pb640_call_argument_landing_checked_2014", "test-digest": "66d8af4973c7999b", "shows": ["nested", "compute"], "how": "read", "reader": "opus"},
   {"test": "pb640_call_argument_landing_legs_2023", "test-digest": "daa4c047271a6424", "shows": ["nested", "any-length", "dynamic-length", "set-index", "move"], "how": "read", "reader": "opus"},
@@ -24,5 +26,6 @@
   {"test": "pb7940_object_reference_content_and_value", "test-digest": "3fd5f4e8f81ce439", "shows": ["copy", "set-object", "set-pointer"], "how": "read", "reader": "opus"},
   {"test": "pb7962_function_argument_zero", "test-digest": "3d1418d63569b8d0", "shows": ["function", "move"], "how": "read", "reader": "opus"},
   {"test": "pb965_odo_group_argument_length", "test-digest": "b60e95abe0ebe422", "shows": ["method"], "how": "read", "reader": "opus"},
+  {"test": "standard_decimal_value_to_floating_point_formal", "test-digest": "094f9d66e88de785", "shows": ["nested", "compute"], "how": "read", "reader": "opus"},
   {"test": "strong14_content_argument_record", "test-digest": "645ff14d7890c38d", "shows": ["noproto", "noproto-odo", "nested", "any-length", "compute"], "how": "read", "reader": "opus"},
   {"test": "suite02_index_argument_by_content", "test-digest": "45c85a947a42ae92", "shows": ["specifier", "set-index"], "how": "read", "reader": "opus"}]}

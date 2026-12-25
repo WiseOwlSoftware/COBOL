@@ -1,5 +1,13 @@
 {"rule-digest": "e58b509be9944cf2",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "alphabetic", "text": "class alphabetic is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric", "text": "class alphanumeric is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "class national is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb5577-class-numeric-subject", "test-digest": "6eed35e3913ae8f4", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-13_16_11_2-1", "test-digest": "3de46b64759ce206", "shows": ["alphabetic", "alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-class-numeric-subject", "test-digest": "6eed35e3913ae8f4", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-class-numeric-subject-ok", "test-digest": "d193a3b4ac680ade", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb7605-class-numeric-edited-subject", "test-digest": "e939ce5ae4a93856", "shows": ["alphanumeric", "national"], "how": "read", "reader": "opus"},
+  {"test": "pb7605-class-numeric-edited-subject-2002", "test-digest": "649f6978af28838b", "shows": ["alphanumeric", "national"], "how": "read", "reader": "opus"}]}

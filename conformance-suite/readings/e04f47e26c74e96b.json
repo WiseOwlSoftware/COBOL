@@ -1,7 +1,9 @@
 {"rule-digest": "e04f47e26c74e96b",
  "parts": [
   {"id": "name", "text": "data-name-1, alone and with INITIALIZED and RETURNING", "observable": "yes", "restricts": "no"},
-  {"id": "characters", "text": "arithmetic-expression-1 CHARACTERS with RETURNING, with and without INITIALIZED", "observable": "yes", "restricts": "no"}],
+  {"id": "characters", "text": "arithmetic-expression-1 CHARACTERS with RETURNING, with and without INITIALIZED", "observable": "yes", "restricts": "no"},
+  {"id": "expression", "text": "arithmetic-expression-1 that is no literal", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_3_3-1", "test-digest": "1276dfb49ebd400b", "shows": ["characters", "expression"], "how": "read", "reader": "opus"},
   {"test": "allocate_initialized", "test-digest": "040251075ce6e81e", "shows": ["name", "characters"], "how": "read", "reader": "opus"},
   {"test": "pointer_alloc", "test-digest": "f900a9f376004411", "shows": ["characters"], "how": "read", "reader": "opus"}]}

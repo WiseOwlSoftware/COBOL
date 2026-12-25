@@ -21,7 +21,11 @@
   {"id": "period", "text": "period symbols likewise", "observable": "yes", "restricts": "no"},
   {"id": "locale-size", "text": "the LOCALE phrases have the same SIZE", "observable": "yes", "restricts": "no"},
   {"id": "locale-name", "text": "and the same external identification", "observable": "yes", "restricts": "no"},
-  {"id": "locale-none", "text": "or both have no locale-name", "observable": "yes", "restricts": "no"}],
+  {"id": "locale-none", "text": "or both have no locale-name", "observable": "yes", "restricts": "no"},
+  {"id": "interface-other", "text": "a reference described with another interface-name does not match, though that interface inherits from the parameter's", "observable": "yes", "restricts": "no"},
+  {"id": "factory-of-other-class", "text": "the factory of a class other than the invoked object's does not match FACTORY OF ACTIVE-CLASS", "observable": "yes", "restricts": "no"},
+  {"id": "currency-other-symbol", "text": "two different currency symbols of one currency string match", "observable": "yes", "restricts": "no"},
+  {"id": "comma-in-both", "text": "a comma or period symbol matches when DECIMAL-POINT IS COMMA is in effect for both", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-9_3_6-L3_3", "test-digest": "0e7148fda4b83041", "shows": ["currency", "comma", "period", "locale-size", "locale-name", "locale-none"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-9_3_6-L3_3-2", "test-digest": "010cbd88c2fe9e12", "shows": ["universal", "interface", "class-name", "class-factory", "class-only", "blank", "justified", "picture", "sign", "usage"], "how": "read", "reader": "opus"},
@@ -32,4 +36,5 @@
   {"test": "pb7818_property_through_interface", "test-digest": "095e4a5f1f114de3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_any_length_parameter_of_a_method", "test-digest": "84e1e6c4486c0a0d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "universal_argument_any_length_and_fixed_length", "test-digest": "79ba44971ce58b1e", "shows": ["any-length"], "how": "read", "reader": "opus"},
+  {"test": "w61b_pb1166_picture_identity", "test-digest": "0fae72ec2dc1b053", "shows": [], "how": "read", "reader": "opus"},
   {"test": "w67q_pb1500_universal_no_match", "test-digest": "63c4e010750c9695", "shows": ["class"], "how": "read", "reader": "opus"}]}

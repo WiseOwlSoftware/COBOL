@@ -3,10 +3,16 @@
   {"id": "input", "text": "The INPUT phrase may be specified only once in the declaratives portion of a given procedure division", "observable": "yes", "restricts": "yes"},
   {"id": "output", "text": "The OUTPUT phrase may be specified only once in the declaratives portion of a given procedure division", "observable": "yes", "restricts": "yes"},
   {"id": "i-o", "text": "The I-O phrase may be specified only once in the declaratives portion of a given procedure division", "observable": "yes", "restricts": "yes"},
-  {"id": "extend", "text": "The EXTEND phrase may be specified only once in the declaratives portion of a given procedure division", "observable": "yes", "restricts": "yes"}],
+  {"id": "extend", "text": "The EXTEND phrase may be specified only once in the declaratives portion of a given procedure division", "observable": "yes", "restricts": "yes"},
+  {"id": "division", "text": "the same phrase specified once in each of two procedure divisions is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-14_9_45_2-7", "test-digest": "ae19d161fd41bd95", "shows": ["output"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_45_2-7-2", "test-digest": "efdd6ab8bcdcdf53", "shows": ["i-o"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_45_2-7-3", "test-digest": "88bad7a12d60dd68", "shows": ["extend"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf28_01", "test-digest": "e84aa11ab0c7ee36", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_bf28_02", "test-digest": "d26627a90eae1b9f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_bf28_03", "test-digest": "d87d107635f46025", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_bf28_04", "test-digest": "bcb0a682f90f4f26", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1-use-input-phrase-twice", "test-digest": "14fc74f91357d0ef", "shows": ["input"], "how": "read", "reader": "opus"},
-  {"test": "l1_use_four_mode_phrases", "test-digest": "a8d1c89703ecbfad", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "l1_use_four_mode_phrases", "test-digest": "a8d1c89703ecbfad", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "use-open-mode-once-refusal-control", "test-digest": "a510eca69a94a77c", "shows": [], "how": "read", "reader": "opus"}]}

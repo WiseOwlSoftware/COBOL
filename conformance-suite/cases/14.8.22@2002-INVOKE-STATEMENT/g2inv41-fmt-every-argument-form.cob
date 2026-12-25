@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2inv41-fmt-every-argument-form
       *> rules: [2002-FMT-14.8.22.1, 2014-FMT-14.9.22.1, FMT-14.9.23.2,
-      *>    2014-SR-14.9.22.2-21, SR-14.9.23.3-21]
+      *>    2014-SR-14.9.22.2-21, SR-14.9.23.3-21, 2014-SR-14.9.22.2-4, 2014-SR-14.9.22.2-5, 2002-GR-14.8.22.3-7]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

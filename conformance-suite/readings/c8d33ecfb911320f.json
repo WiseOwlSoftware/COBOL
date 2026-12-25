@@ -6,7 +6,9 @@
   {"id": "larger", "text": "a record larger than the sort record: the EC", "observable": "yes", "restricts": "no"},
   {"id": "smaller", "text": "a record smaller than the sort record: the EC", "observable": "yes", "restricts": "no"},
   {"id": "sharing", "text": "the implicit OPEN is INPUT with SHARING READ ONLY", "observable": "yes", "restricts": "no"},
-  {"id": "open-fails", "text": "a nonfatal open condition leaves that file out", "observable": "yes", "restricts": "no"}],
+  {"id": "open-fails", "text": "a nonfatal open condition leaves that file out", "observable": "yes", "restricts": "no"},
+  {"id": "ignoring-lock", "text": "b) a record that another file connector has locked is read all the same", "observable": "yes", "restricts": "no"},
+  {"id": "occurs-depending", "text": "b) the size of the released record does not follow the DEPENDING ON item of an OCCURS clause in the sort file", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_36_3-11", "test-digest": "84a2bb8ebd6575c8", "shows": ["transferred"], "how": "read", "reader": "opus"},
   {"test": "pb714_sort_using_sharing_read_only", "test-digest": "30c980fef99cb81f", "shows": ["sharing"], "how": "read", "reader": "opus"},

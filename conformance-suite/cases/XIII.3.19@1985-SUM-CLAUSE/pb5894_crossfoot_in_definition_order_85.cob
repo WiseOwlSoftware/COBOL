@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5894_crossfoot_in_definition_order_85
-      *> rules: [1985-GR-XIII.3.19.4-9]
+      *> rules: [1985-GR-XIII.3.19.4-9, 1985-GR-XIII.3.20.4-10]
       *> accept: [85]
       *> requires: [A.4.11]
       *> source-format: fixed

@@ -5,12 +5,11 @@
       *> accept: [2002, 2014]
       *> files: [G2CRMI.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.1.2.3 GR10 - the matching items not exercised by
       *> g2-copy-replacing-text-word-literal (items a, b LEADING and
-      *> TRAILING, c1 separator comma, c2, c4a, c4b, c5). The COPY statement stands
-      *> inside a DISPLAY operand list, so the library text G2CRMI
+      *> TRAILING, c1 separator comma, c2, c4a, c4b, c5). The COPY
+      *> statement stands inside a DISPLAY operand list, so the library text G2CRMI
       *> continues that list:
       *>   , K1 "|" X1, Y1 "|" "A"   &   "B" "|" "D" & "C" "|" 'L2'
       *>   "|" 'Q''R' "|" LX-LX "|" TX-TX "|" K5

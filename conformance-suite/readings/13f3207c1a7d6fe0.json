@@ -1,6 +1,7 @@
 {"rule-digest": "13f3207c1a7d6fe0",
  "parts": [
-  {"id": "order", "text": "The clauses that follow file-name-1 may appear in any order", "observable": "yes", "restricts": "no"}],
+  {"id": "order", "text": "The clauses that follow file-name-1 may appear in any order", "observable": "yes", "restricts": "no"},
+  {"id": "format-2-3", "text": "the clauses of format 2 and of format 3 in any order", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_3_4_2-2", "test-digest": "9200f4f58065e94a", "shows": ["order"], "how": "read", "reader": "opus"},
-  {"test": "l1_fd_clauses_any_order", "test-digest": "9130b84dc42d7966", "shows": ["order"], "how": "read", "reader": "opus"}]}
+  {"test": "l1_fd_clauses_any_order", "test-digest": "9130b84dc42d7966", "shows": ["order", "format-2-3"], "how": "read", "reader": "opus"}]}

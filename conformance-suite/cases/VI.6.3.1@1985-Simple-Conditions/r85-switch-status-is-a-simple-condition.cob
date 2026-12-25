@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: r85-switch-status-is-a-simple-condition
-      *> rules: [1985-GR-VI.6.3.1-p1]
+      *> rules: [1985-GR-VI.6.3.1-p1, 1985-SR-IV.4.2.2.1.1.1-p2]
       *> accept: [85]
       *> source-format: fixed
       *>---

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: r85-evaluate-literal-subject-and-expression-range
-      *> rules: [1985-FMT-VI.6.13.2]
+      *> rules: [1985-FMT-VI.6.13.2, 1985-GR-VI.6.13.4-1]
       *> accept: [85]
       *> source-format: fixed
       *>---

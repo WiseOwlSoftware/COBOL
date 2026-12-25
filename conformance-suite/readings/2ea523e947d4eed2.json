@@ -2,11 +2,13 @@
  "parts": [
   {"id": "alnum", "text": "an alphanumeric argument-1 is accepted", "observable": "yes", "restricts": "no"},
   {"id": "national", "text": "a national argument-1 is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "refused", "text": "an argument-1 of another category is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "other-class", "text": "an argument-1 of another class is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "other-category", "text": "an argument-1 of class alphanumeric and of another category is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "AR-15_68_3-1", "test-digest": "5d80090078492a73", "shows": ["alnum"], "how": "read", "reader": "sonnet"},
-  {"test": "AR-15_68_3-5", "test-digest": "eef3e5a647e8a449", "shows": ["alnum", "national"], "how": "read", "reader": "sonnet"},
-  {"test": "g2-numval-c-alphanumeric-or-national", "test-digest": "ebd828d515c3f525", "shows": ["alnum", "national"], "how": "read", "reader": "sonnet"},
-  {"test": "numval-c-numeric-argument", "test-digest": "16795d01d868c6b6", "shows": ["refused"], "how": "read", "reader": "sonnet"},
-  {"test": "numval_c_letters_and_decimal_comma", "test-digest": "9b2d880b6390ba36", "shows": ["alnum", "national"], "how": "read", "reader": "sonnet"},
-  {"test": "pb33_numval_c_format_validation", "test-digest": "42852b89b33ec517", "shows": ["alnum"], "how": "read", "reader": "sonnet"}]}
+  {"test": "AR-15_68_3-1", "test-digest": "5d80090078492a73", "shows": ["alnum"], "how": "read", "reader": "opus"},
+  {"test": "AR-15_68_3-5", "test-digest": "eef3e5a647e8a449", "shows": ["alnum", "national"], "how": "read", "reader": "opus"},
+  {"test": "character_arguments_of_the_numval_functions", "test-digest": "afbd5efd4451c003", "shows": ["alnum"], "how": "read", "reader": "opus"},
+  {"test": "g2-numval-c-alphanumeric-or-national", "test-digest": "ebd828d515c3f525", "shows": ["alnum", "national"], "how": "read", "reader": "opus"},
+  {"test": "numval-c-numeric-argument", "test-digest": "16795d01d868c6b6", "shows": ["other-class"], "how": "read", "reader": "opus"},
+  {"test": "numval_c_letters_and_decimal_comma", "test-digest": "9b2d880b6390ba36", "shows": ["alnum", "national"], "how": "read", "reader": "opus"},
+  {"test": "pb33_numval_c_format_validation", "test-digest": "42852b89b33ec517", "shows": ["alnum"], "how": "read", "reader": "opus"}]}

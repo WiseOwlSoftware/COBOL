@@ -1,6 +1,8 @@
 {"rule-digest": "970dfc296da28b5e",
  "parts": [
   {"id": "type", "text": "the record descriptions shall have the same corresponding external strong type declarations", "observable": "yes", "restricts": "no"},
-  {"id": "constant", "text": "the same presence or absence of the CONSTANT RECORD clause", "observable": "yes", "restricts": "no"}],
+  {"id": "constant", "text": "the same presence or absence of the CONSTANT RECORD clause", "observable": "yes", "restricts": "no"},
+  {"id": "type-name", "text": "strong type declarations of another name with the same description are not the same", "observable": "yes", "restricts": "no"},
+  {"id": "constant-activating-only", "text": "CONSTANT RECORD in the activating element alone", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb7957_external_strong_type_equivalence", "test-digest": "30477cb8ff453627", "shows": ["type", "constant"], "how": "read", "reader": "opus"}]}

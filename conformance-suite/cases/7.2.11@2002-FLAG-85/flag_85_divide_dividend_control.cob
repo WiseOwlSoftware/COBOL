@@ -4,14 +4,14 @@
 *> accept: [2002, 2014]
 *> source-format: free
 *>---
-*> The control of flag_85_divide_dividend: the same program under ALL
-*> with DIVIDE OFF, so the other options are on and do not flag the
-*> statement either.
+*> The control of flag_85_divide_dividend: neither the divisor nor the
+*> dividend has a sign, and all the options are on. The marked line
+*> draws no flag.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. FL85DDC.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
-01 DA PIC S99.
+01 DA PIC 99.
 01 DB PIC 99.
 01 DQ PIC 99.
 01 DR PIC 99.
@@ -22,7 +22,6 @@ MAIN-P.
     MOVE 17 TO DA
     MOVE 5 TO DB
 >>FLAG-85 ALL ON
->>FLAG-85 DIVIDE OFF
     DIVIDE DA BY DB GIVING DQ REMAINDER DR *> <<
     MOVE DQ TO Q-E
     MOVE DR TO R-E

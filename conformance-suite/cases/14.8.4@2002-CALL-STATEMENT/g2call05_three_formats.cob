@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2call05_three_formats
-      *> rules: [2002-FMT-14.8.4.1, 2014-FMT-14.9.4.1]
+      *> rules: [2002-FMT-14.8.4.1, 2014-FMT-14.9.4.1, 2002-GR-14.8.4.3-3]
       *> accept: [2002, 2014]
       *> requires: [A.3-15]
       *> source-format: fixed

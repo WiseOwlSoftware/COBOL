@@ -9,7 +9,8 @@
       *>    2014-GR-8.4.2.15.3-1, 1985-SR-IV.4.3.8.1-4,
       *>    1985-SR-IV.4.3.8.1-L2.9, 2002-FMT-8.4.2.1.1,
       *>    2014-FMT-8.4.2.1.1, 1985-GR-XIII.1.2.3-p1,
-      *>    1985-SR-XIII.3.18.3-1]
+      *>    1985-SR-XIII.3.18.3-1, GR-8.4.3.15.4-1,
+      *>    2002-SR-8.4.1.1.2-8]
       *> accept: {from: 85}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
@@ -30,10 +31,10 @@
       *>
       *> DERIVATION (two reports on two files, PAGE LIMIT 30 LINES each, so each detail line is the first body line of
       *> its page at line 1, then line 2):
-      *>   D1 (R1: own PAGE-COUNTER, then LINE-COUNTER OF R2)   D2 (R2: PAGE-COUNTER OF R1, then its own LINE-COUNTER)
+      *>   D1 (R1: own PAGE-COUNTER, then LINE-COUNTER OF R2)   D2 (R2: PAGE-COUNTER OF R1, then its own LINE-COUNTER and PAGE-COUNTER)
       *>   GENERATE D1:  R1's PAGE-COUNTER is 1; R2 has printed nothing, its LINE-COUNTER is 0      => R1: `01 00`
-      *>   GENERATE D2:  R1's PAGE-COUNTER is 1; R2's own (implicitly qualified) LINE-COUNTER is 1  => R2: `01 01`
-      *>   MOVE 40 TO PAGE-COUNTER OF R1, then GENERATE D2: 40 and R2's LINE-COUNTER 2              => R2: `40 02`
+      *>   GENERATE D2:  R1's PAGE-COUNTER is 1; R2's own (implicitly qualified) LINE-COUNTER and PAGE-COUNTER are 1  => R2: `01 01 01`
+      *>   MOVE 40 TO PAGE-COUNTER OF R1, then GENERATE D2: 40, R2's LINE-COUNTER 2 and its PAGE-COUNTER, still 1  => R2: `40 02 01`
       *>   GENERATE D1:  R1's PAGE-COUNTER is now 40; R2's LINE-COUNTER is 2                        => R1: `40 02`
       *> Fails (COBOL0899 'a counter of another report ... not yet implemented') on a binder that stages the
       *> qualified counter of a different report.
@@ -75,6 +76,7 @@
        01  D2 TYPE DETAIL LINE PLUS 1.
            02  COLUMN 1 PIC 99 SOURCE PAGE-COUNTER OF R1.
            02  COLUMN 4 PIC 99 SOURCE LINE-COUNTER.
+           02  COLUMN 7 PIC 99 SOURCE PAGE-COUNTER.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT P1 P2.

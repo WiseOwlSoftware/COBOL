@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb370_exception_object_identity
-      *> rules: [GR-14.9.49.4-15, 2014-GR-14.9.45.3-14]
+      *> rules: [GR-14.9.49.4-15, 2014-GR-14.9.45.3-14, 2002-GR-14.8.45.3-2, 2014-GR-14.9.45.3-2]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

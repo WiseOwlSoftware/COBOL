@@ -1,6 +1,7 @@
 {"rule-digest": "b3e0367fd2b675bf",
  "parts": [
   {"id": "mixed", "text": "a combination of A, X and 9 is treated as if all were X, and holds any characters", "observable": "yes", "restricts": "no"},
+  {"id": "without-x", "text": "a combination of A and 9 without X is alphanumeric", "observable": "yes", "restricts": "no"},
   {"id": "not-all", "text": "a string of all As or all 9s does not define an alphanumeric item", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_5_9_4-4", "test-digest": "321a24a5d18a7415", "shows": ["mixed"], "how": "read", "reader": "opus"},

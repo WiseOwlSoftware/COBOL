@@ -1,5 +1,6 @@
 {"rule-digest": "9cb36bc5d027b8a1",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "upper-limit", "text": "more than 36 digit positions refused", "observable": "yes", "restricts": "yes"},
+  {"id": "no-digit-position", "text": "a significand without a digit position is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13r-picture-significand-37-flagged", "test-digest": "70df1e78865f367f", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-picture-significand-37-flagged", "test-digest": "70df1e78865f367f", "shows": ["upper-limit"], "how": "read", "reader": "opus"}]}

@@ -6,7 +6,8 @@
   {"id": "record", "text": "WITH LOCK ON RECORD, without MULTIPLE", "observable": "yes", "restricts": "no"},
   {"id": "mode-is-omitted", "text": "the optional words MODE and IS left out", "observable": "yes", "restricts": "no"},
   {"id": "with-omitted", "text": "LOCK ON without the optional word WITH", "observable": "yes", "restricts": "no"},
-  {"id": "refused", "text": "one of the two modes is required", "observable": "yes", "restricts": "yes"}],
+  {"id": "refused", "text": "one of the two modes is required", "observable": "yes", "restricts": "yes"},
+  {"id": "phrase-omitted", "text": "the LOCK ON phrase left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-12_4_5_9_3-2", "test-digest": "648b0f73ead843b6", "shows": ["automatic", "record"], "how": "read", "reader": "opus"},
   {"test": "pb3794_multiple_data_item_lock_on_multiple", "test-digest": "956463338b401f72", "shows": ["manual", "multiple"], "how": "read", "reader": "opus"},

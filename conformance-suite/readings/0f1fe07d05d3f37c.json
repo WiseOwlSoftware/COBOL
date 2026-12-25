@@ -6,7 +6,8 @@
   {"id": "by", "text": "identifier-4 that is not numeric is refused", "observable": "yes", "restricts": "yes"},
   {"id": "after", "text": "identifier-5, identifier-6 and identifier-7 of an AFTER phrase that are not numeric are refused", "observable": "yes", "restricts": "yes"},
   {"id": "elementary", "text": "a group item is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "integer", "text": "identifier-1 that is not an integer is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "integer", "text": "identifier-1 that is not an integer is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "times-numeric", "text": "identifier-1 that is not numeric is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g2prf01_cd_operands", "test-digest": "b2987da30530baee", "shows": [], "how": "read", "reader": "opus"},
   {"test": "integers_in_occurs_and_perform", "test-digest": "6198353b58f27e2a", "shows": [], "how": "read", "reader": "opus"},

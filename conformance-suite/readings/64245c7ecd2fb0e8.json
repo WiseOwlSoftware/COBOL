@@ -1,7 +1,7 @@
 {"rule-digest": "64245c7ecd2fb0e8",
  "parts": [
   {"id": "invalid", "text": "a) 1 an item that is no valid receiving operand of MOVE is excluded", "observable": "yes", "restricts": "no"},
-  {"id": "filler", "text": "a) 2 without the FILLER phrase an elementary FILLER item is excluded", "observable": "yes", "restricts": "no"},
+  {"id": "filler", "text": "a) 2 without the FILLER phrase an elementary item with the written word FILLER is excluded", "observable": "yes", "restricts": "no"},
   {"id": "filler-phrase", "text": "a) 2 with the FILLER phrase it is not excluded", "observable": "yes", "restricts": "no"},
   {"id": "redefines", "text": "a) 3 an item subordinate to identifier-1 with a REDEFINES clause, or subordinate to one, is excluded", "observable": "yes", "restricts": "no"},
   {"id": "renames", "text": "a) 3 an item with a RENAMES clause is excluded", "observable": "yes", "restricts": "no"},
@@ -13,7 +13,8 @@
   {"id": "value-pointer", "text": "c) 1 a VALUE phrase: a pointer or object reference qualifies without a VALUE clause", "observable": "yes", "restricts": "no"},
   {"id": "replacing", "text": "c) 2 REPLACING phrase: an item of a category named qualifies", "observable": "yes", "restricts": "no"},
   {"id": "default", "text": "c) 3 the DEFAULT phrase is specified", "observable": "yes", "restricts": "no"},
-  {"id": "neither", "text": "c) 4 neither the REPLACING nor the VALUE phrase is specified", "observable": "yes", "restricts": "no"}],
+  {"id": "neither", "text": "c) 4 neither the REPLACING nor the VALUE phrase is specified", "observable": "yes", "restricts": "no"},
+  {"id": "implicit-filler", "text": "a) 2 an elementary item without a name (implicit FILLER) is excluded", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_19_3-5", "test-digest": "2420154ced7d80b1", "shows": ["renames"], "how": "read", "reader": "opus"},
   {"test": "g2ini01_cd_initialize_phrases", "test-digest": "4f2eef2f81a16ecc", "shows": ["filler", "filler-phrase", "redefines", "each", "value", "value-no-clause", "value-other", "replacing", "default", "neither"], "how": "read", "reader": "opus"},

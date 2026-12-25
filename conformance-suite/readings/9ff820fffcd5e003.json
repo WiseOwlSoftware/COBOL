@@ -3,9 +3,11 @@
   {"id": "ignored", "text": "The initial setting of the search index is ignored", "observable": "yes", "restricts": "no"},
   {"id": "range", "text": "a value between two keys: the index stays inside the table", "observable": "yes", "restricts": "no"},
   {"id": "no-match", "text": "no setting satisfies the WHEN phrase: unsuccessful, EC-RANGE-SEARCH-NO-MATCH", "observable": "yes", "restricts": "no"},
-  {"id": "success", "text": "all conditions satisfied: successful", "observable": "yes", "restricts": "no"},
+  {"id": "success", "text": "the one condition of the WHEN phrase satisfied: successful", "observable": "yes", "restricts": "no"},
   {"id": "manner", "text": "Its setting is varied during the search operation in a manner specified by the implementor", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.37.4", "quote": "Its setting is varied during the search operation in a manner specified by the implementor"},
-  {"id": "beyond-ends", "text": "a value above every key and one below every key: the index never leaves the table", "observable": "yes", "restricts": "no"}],
+  {"id": "beyond-ends", "text": "a value above every key and one below every key: the index never leaves the table", "observable": "yes", "restricts": "no"},
+  {"id": "two-true", "text": "all of several conditions satisfied: successful", "observable": "yes", "restricts": "no"},
+  {"id": "second-false", "text": "the first of several conditions satisfied and another one not: unsuccessful", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "ec_range_search", "test-digest": "8f6eab98362428fb", "shows": ["no-match"], "how": "read", "reader": "opus"},
   {"test": "l1_search_all_index_and_others", "test-digest": "0f6643aa107da6f6", "shows": ["ignored", "success"], "how": "read", "reader": "opus"},

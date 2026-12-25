@@ -1,5 +1,6 @@
 {"rule-digest": "97b7e9a3a8bd6dce",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "first", "text": "the conditional variable associated with condition-name-1 shall be the first elementary data item in the record description entry", "observable": "yes", "restricts": "yes"},
+  {"id": "no-format", "text": "If a FORMAT clause is specified for the file description entry: without the clause another item is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "select-when-format-variable-not-first", "test-digest": "15922540a70b1235", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "select-when-format-variable-not-first", "test-digest": "15922540a70b1235", "shows": ["first"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,7 @@
 {"rule-digest": "b791a75efa850867",
  "parts": [
   {"id": "predictable", "text": "with ordered data and sufficient keys the result is the matching element", "observable": "yes", "restricts": "no"},
-  {"id": "otherwise", "text": "otherwise the result is not predictable", "observable": "no", "restricts": "no", "clause": "§1985:VI.6.22.4", "quote": "the results of the SEARCH ALL operation are predictable only when"}],
+  {"id": "otherwise", "text": "otherwise the result is not predictable", "observable": "no", "restricts": "no", "clause": "§1985:VI.6.22.4", "quote": "the results of the SEARCH ALL operation are predictable only when"},
+  {"id": "descending", "text": "ordered as the KEY IS phrase describes: a DESCENDING KEY, and several keys", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_22_4-3", "test-digest": "7053675c64f19abb", "shows": ["predictable"], "how": "read", "reader": "opus"}]}

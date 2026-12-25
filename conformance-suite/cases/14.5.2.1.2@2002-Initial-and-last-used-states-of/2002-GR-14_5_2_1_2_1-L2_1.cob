@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 2002-GR-14_5_2_1_2_1-L2_1
-      *> rules: [2002-GR-14.5.2.1.2.1-L2.1]
+      *> rules: [2002-GR-14.5.2.1.2.1-L2.1, 2002-GR-13.16.61.3-4]
       *> accept: [2002]
       *> source-format: fixed
       *>---

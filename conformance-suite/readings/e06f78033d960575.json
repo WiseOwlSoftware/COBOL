@@ -1,5 +1,6 @@
 {"rule-digest": "e06f78033d960575",
  "parts": [
-  {"id": "rule", "text": "the report file is on the medium the ASSIGN clause names", "observable": "yes", "restricts": "no"}],
+  {"id": "literal", "text": "the report file is on the medium that literal-1 names", "observable": "yes", "restricts": "no"},
+  {"id": "name", "text": "the report file is on the medium that implementor-name-1 names", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XIII_2_3_4-3", "test-digest": "af2d1c474d5f7021", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XIII_2_3_4-3", "test-digest": "af2d1c474d5f7021", "shows": ["literal"], "how": "read", "reader": "opus"}]}

@@ -3,10 +3,13 @@
   {"id": "identifier-1", "text": "identifier-1 must reference a data item of category alphanumeric", "observable": "yes", "restricts": "yes"},
   {"id": "identifier-2", "text": "identifier-2 must reference a data item of category alphanumeric", "observable": "yes", "restricts": "yes"},
   {"id": "identifier-3", "text": "identifier-3 must reference a data item of category alphanumeric", "observable": "yes", "restricts": "yes"},
-  {"id": "identifier-5", "text": "identifier-5 must reference a data item of category alphanumeric", "observable": "yes", "restricts": "yes"}],
+  {"id": "identifier-5", "text": "identifier-5 must reference a data item of category alphanumeric", "observable": "yes", "restricts": "yes"},
+  {"id": "implicit", "text": "an item implicitly alphanumeric, a group item, is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb7030_unstring_forms_85", "test-digest": "8f7a6b86a4167739", "shows": [], "how": "read", "reader": "opus"},
   {"test": "unstring-delimiter-in-numeric-85", "test-digest": "764b1a2793aa88c3", "shows": ["identifier-5"], "how": "read", "reader": "opus"},
   {"test": "unstring-delimiter-numeric-85", "test-digest": "07316debc9996609", "shows": ["identifier-2"], "how": "read", "reader": "opus"},
+  {"test": "unstring-operands-refusal-control-85", "test-digest": "bbfcfa26eee483f1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "unstring-second-delimiter-numeric-85", "test-digest": "c3e3e0864d5446bc", "shows": ["identifier-3"], "how": "read", "reader": "opus"},
   {"test": "unstring-sender-alphabetic-85", "test-digest": "669f9c94255c1317", "shows": ["identifier-1"], "how": "read", "reader": "opus"},
   {"test": "unstring-sender-numeric-85", "test-digest": "1ac3b991733c851c", "shows": ["identifier-1"], "how": "read", "reader": "opus"}]}

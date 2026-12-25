@@ -1,5 +1,6 @@
 {"rule-digest": "7a1db40b871486f2",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "data-name-2", "text": "Data-name-2 shall not be subscripted", "observable": "yes", "restricts": "yes"},
+  {"id": "data-name-3", "text": "data-name-3 shall not be subscripted", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "l1c24-renames-subscripted-operand", "test-digest": "45b861091eadba2f", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c24-renames-subscripted-operand", "test-digest": "45b861091eadba2f", "shows": ["data-name-2"], "how": "read", "reader": "opus"}]}

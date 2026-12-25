@@ -4,7 +4,8 @@
   {"id": "size", "text": "the size of the current record is what the RECORD clause gives", "observable": "yes", "restricts": "no"},
   {"id": "group", "text": "with RECORD IS VARYING it is an alphanumeric group move", "observable": "yes", "restricts": "no"},
   {"id": "identify", "text": "identifier-1 is identified after the record is read", "observable": "yes", "restricts": "no"},
-  {"id": "both", "text": "the record is then in the record area and in identifier-1", "observable": "yes", "restricts": "no"}],
+  {"id": "both", "text": "the record is then in the record area and in identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "random", "text": "the INTO phrase on a READ statement of format 2", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_30_4-4-varying-numeric-record", "test-digest": "49b6e300544c251c", "shows": ["size", "group"], "how": "read", "reader": "opus"},
   {"test": "g2_read_record_available", "test-digest": "1ac50deb3e1a29a1", "shows": ["both"], "how": "read", "reader": "opus"},

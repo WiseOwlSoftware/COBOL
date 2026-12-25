@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: inspect_replacing_first_repeated
-*> rules: [GR-14.9.22.4-17, GR-14.9.22.4-16]
+*> rules: [GR-14.9.22.4-17, GR-14.9.22.4-16, GR-14.9.22.4-8]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

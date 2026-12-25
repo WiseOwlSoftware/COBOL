@@ -3,10 +3,11 @@
   {"id": "copy", "text": "the formal is a new record; changing it does not change the argument", "observable": "yes", "restricts": "no"},
   {"id": "compute", "text": "a numeric argument is moved in by COMPUTE (not a byte move)", "observable": "yes", "restricts": "no"},
   {"id": "norounding", "text": "that COMPUTE has no ROUNDED: excess decimals are truncated", "observable": "yes", "restricts": "no"},
-  {"id": "set", "text": "object and pointer arguments are moved by SET", "observable": "yes", "restricts": "no"}],
+  {"id": "set", "text": "object and pointer arguments are moved by SET", "observable": "yes", "restricts": "no"},
+  {"id": "format-1", "text": "FORMATS 1 AND 2: in a division with sections: an argument passed by value is received by the allocated record of the formal description", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_1_3-10", "test-digest": "768ee52917564571", "shows": ["norounding"], "how": "read", "reader": "sonnet"},
-  {"test": "pb640_call_argument_landing_checked_2023", "test-digest": "32e778845d60efa4", "shows": ["compute"], "how": "read", "reader": "sonnet"},
-  {"test": "pb640_invoke_argument_landing_checked_2023", "test-digest": "8df8f3b3cb64e9f7", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb7940_object_reference_content_and_value", "test-digest": "3fd5f4e8f81ce439", "shows": ["copy", "set"], "how": "read", "reader": "sonnet"},
-  {"test": "pb8144_call_argument_function_held", "test-digest": "06d1ef84b5749782", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_1_3-10", "test-digest": "768ee52917564571", "shows": ["norounding"], "how": "read", "reader": "opus"},
+  {"test": "pb640_call_argument_landing_checked_2023", "test-digest": "32e778845d60efa4", "shows": ["compute"], "how": "read", "reader": "opus"},
+  {"test": "pb640_invoke_argument_landing_checked_2023", "test-digest": "8df8f3b3cb64e9f7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7940_object_reference_content_and_value", "test-digest": "3fd5f4e8f81ce439", "shows": ["copy", "set"], "how": "read", "reader": "opus"},
+  {"test": "pb8144_call_argument_function_held", "test-digest": "06d1ef84b5749782", "shows": [], "how": "read", "reader": "opus"}]}

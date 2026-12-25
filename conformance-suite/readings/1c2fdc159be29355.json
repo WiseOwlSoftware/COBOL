@@ -11,7 +11,10 @@
   {"id": "universal-formal", "text": "c) a formal parameter of the method described with ANY LENGTH: EC-OO-UNIVERSAL", "observable": "yes", "restricts": "no"},
   {"id": "universal-checking", "text": "c) the condition is set only if checking for it is enabled in both the activated method and the activating runtime element", "observable": "yes", "restricts": "no"},
   {"id": "external-checking", "text": "d) an external item is checked only if checking is enabled in both elements", "observable": "yes", "restricts": "no"},
-  {"id": "universal-returning", "text": "c) the returning item of the method described with ANY LENGTH: EC-OO-UNIVERSAL", "observable": "yes", "restricts": "no"}],
+  {"id": "universal-returning", "text": "c) the returning item of the method described with ANY LENGTH: EC-OO-UNIVERSAL", "observable": "yes", "restricts": "no"},
+  {"id": "condition-in-identifier-2-and-boolean-expression", "text": "Arithmetic-expression-1, boolean-expression-1, identifier-1, identifier-2, identifier-3, and identifier-5 are evaluated ... If an exception condition exists, no method is invoked (condition in identifier 2 and boolean expression)", "observable": "yes", "restricts": "no"},
+  {"id": "condition-in-identifier-4", "text": "item identification is done for identifier-4 at the beginning of the execution of the INVOKE statement. If an exception condition exists, no method is invoked (condition in identifier 4)", "observable": "yes", "restricts": "no"},
+  {"id": "external-checking-off-in-activating", "text": "checking for it is enabled for the associated exception in both the activated method and the activating runtime element (external checking off in activating)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "invoke_checks_external_files", "test-digest": "9fa9d5ecabb6c7d5", "shows": ["external-data"], "how": "read", "reader": "opus"},
   {"test": "invoke_checks_the_file_control_entries_of_external_files", "test-digest": "ba5ef72deb053f5f", "shows": ["external-files"], "how": "read", "reader": "opus"},

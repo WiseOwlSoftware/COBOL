@@ -1,9 +1,17 @@
 {"rule-digest": "2e1204e7adb72062",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "identifier-1 that is a record of the file is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "other-name", "text": "identifier-1 that has storage of the record area under another name (another record of the file, an item of it) is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "pb7031_read_into_use_at_end_and_rewrite_from_85", "test-digest": "c3e68cd51ef5950e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_sequential_statements_85", "test-digest": "e8be07b10ff103d9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_sequential_statements_85", "test-digest": "b1f507d8601e5d29", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7033_release_return_paths_85", "test-digest": "f5dd9b63b187913e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "read-into-own-record-area", "test-digest": "5eeed1dde0b2fc8b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "read-into-own-record-area-control", "test-digest": "dbd5a1b2ceb502a4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "read-into-own-record-indexed", "test-digest": "7e306eda4a080891", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "read-into-own-record-indexed-control", "test-digest": "d06baf2919d518e6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "read-into-own-record-relative", "test-digest": "51efd4058860bf04", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "return-into-own-record-area", "test-digest": "df71ef0649eca29b", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "read-into-own-record-relative-control", "test-digest": "87ce3c1b14dff99c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "return-into-own-record-area", "test-digest": "df71ef0649eca29b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "return-into-own-record-area-control", "test-digest": "3269c1a46089d462", "shows": [], "how": "read", "reader": "opus"}]}

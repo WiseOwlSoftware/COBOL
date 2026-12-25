@@ -9,7 +9,9 @@
   {"id": "active-class", "text": "c) the class of the object containing the statement, or one of its superclasses, in the RAISING phrase", "observable": "yes", "restricts": "yes"},
   {"id": "active-factory-in-header", "text": "c) the FACTORY phrase shall be the same: the RAISING phrase has it and the ACTIVE-CLASS item does not", "observable": "yes", "restricts": "yes"},
   {"id": "active-factory-in-item", "text": "c) the FACTORY phrase shall be the same: the item is FACTORY OF ACTIVE-CLASS and the RAISING phrase has no FACTORY", "observable": "yes", "restricts": "yes"},
-  {"id": "universal", "text": "Identifier-1 shall not be a universal object reference", "observable": "yes", "restricts": "yes"}],
+  {"id": "universal", "text": "Identifier-1 shall not be a universal object reference", "observable": "yes", "restricts": "yes"},
+  {"id": "interface-conforming", "text": "b) an interface that conforms to the one in the RAISING phrase without being the same is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "active-factory-both", "text": "c) FACTORY OF ACTIVE-CLASS with the FACTORY phrase in the RAISING phrase is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-14_9_17_2-4-2", "test-digest": "28ab7cce4e693001", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_17_2-4-3", "test-digest": "7d78996312d22292", "shows": ["factory-in-header"], "how": "read", "reader": "opus"},

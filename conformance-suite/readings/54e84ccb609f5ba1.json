@@ -3,7 +3,8 @@
   {"id": "literal-5", "text": "If literal-5 is specified, there shall be information in the external repository", "observable": "yes", "restricts": "yes"},
   {"id": "property-name-1", "text": "If literal-5 is not specified, there shall be information in the external repository", "observable": "yes", "restricts": "yes"},
   {"id": "class", "text": "the property of a class that the paragraph declares", "observable": "yes", "restricts": "no"},
-  {"id": "interface", "text": "the property of an interface that the paragraph declares", "observable": "yes", "restricts": "no"}],
+  {"id": "interface", "text": "the property of an interface that the paragraph declares", "observable": "yes", "restricts": "no"},
+  {"id": "literal-over-name", "text": "with literal-5 property-name-1 need not name a property", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-12_2_7_2-16", "test-digest": "bc9c11a8ce643b3e", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_3_7_2-16", "test-digest": "dd3f4416db9c78c1", "shows": ["literal-5"], "how": "read", "reader": "opus"},

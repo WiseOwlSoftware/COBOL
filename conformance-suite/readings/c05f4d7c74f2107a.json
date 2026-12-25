@@ -1,7 +1,10 @@
 {"rule-digest": "c05f4d7c74f2107a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "infinity", "text": "the content is a canonical representation of infinity, not a finite value", "observable": "yes", "restricts": "no"},
+  {"id": "sign-negative", "text": "SIGN NEGATIVE", "observable": "yes", "restricts": "no"},
+  {"id": "sign-positive", "text": "SIGN POSITIVE", "observable": "yes", "restricts": "no"},
+  {"id": "sign-omitted", "text": "no SIGN phrase: positive", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_39_4-33", "test-digest": "739cf9c26af747b9", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_39_4-33", "test-digest": "739cf9c26af747b9", "shows": ["sign-negative", "sign-omitted"], "how": "read", "reader": "opus"},
   {"test": "pb452-set-content-not-standard-float", "test-digest": "65019045b214f9e1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb452-set-content-not-standard-float-control", "test-digest": "c7bd084f9c9e4c84", "shows": [], "how": "read", "reader": "opus"}]}

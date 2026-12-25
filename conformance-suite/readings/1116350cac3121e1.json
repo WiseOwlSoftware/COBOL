@@ -1,8 +1,9 @@
 {"rule-digest": "1116350cac3121e1",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "last", "text": "the value of the last specified FROM phrase is assigned", "observable": "yes", "restricts": "no"},
+  {"id": "last-starts-lower", "text": "the last specified also where it starts at a lower subscript than an earlier one", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2-value-cd-record-table", "test-digest": "75ce440cc119bfde", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g2-value-cd-record-table-ws", "test-digest": "bf3009eadfd92621", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g2-value-file-table-initialize", "test-digest": "8a8c30b7a8c56795", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb208_table_value_image_seed", "test-digest": "a56f9e147b7bcf35", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g2-value-cd-record-table", "test-digest": "75ce440cc119bfde", "shows": ["last"], "how": "read", "reader": "opus"},
+  {"test": "g2-value-cd-record-table-ws", "test-digest": "bf3009eadfd92621", "shows": ["last"], "how": "read", "reader": "opus"},
+  {"test": "g2-value-file-table-initialize", "test-digest": "8a8c30b7a8c56795", "shows": ["last"], "how": "read", "reader": "opus"},
+  {"test": "pb208_table_value_image_seed", "test-digest": "a56f9e147b7bcf35", "shows": ["last"], "how": "read", "reader": "opus"}]}

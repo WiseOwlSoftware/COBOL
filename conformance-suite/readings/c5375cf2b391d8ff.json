@@ -2,6 +2,7 @@
  "parts": [
   {"id": "sums", "text": "the sum counters are zero", "observable": "yes", "restricts": "no"},
   {"id": "line-counter", "text": "LINE-COUNTER is zero", "observable": "yes", "restricts": "no"},
-  {"id": "page-counter", "text": "PAGE-COUNTER is one", "observable": "yes", "restricts": "no"}],
+  {"id": "page-counter", "text": "PAGE-COUNTER is one", "observable": "yes", "restricts": "no"},
+  {"id": "each-report", "text": "for each named report: a statement that names several", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_f29_08", "test-digest": "77cd30d91c577d28", "shows": ["sums", "line-counter", "page-counter"], "how": "read", "reader": "opus"}]}

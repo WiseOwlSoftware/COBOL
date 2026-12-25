@@ -9,9 +9,10 @@
   {"id": "mnemonic", "text": "mnemonic-name-1", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.4.7.4", "quote": "according to the rules specified by the implementor for that hardware device"},
   {"id": "end-of-page", "text": "END-OF-PAGE and NOT END-OF-PAGE", "observable": "yes", "restricts": "no"},
   {"id": "eop", "text": "EOP and NOT EOP", "observable": "yes", "restricts": "no"},
-  {"id": "end-write", "text": "END-WRITE", "observable": "yes", "restricts": "no"}],
+  {"id": "end-write", "text": "END-WRITE", "observable": "yes", "restricts": "no"},
+  {"id": "mnemonic-accepted", "text": "ADVANCING mnemonic-name-1 is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VII_4_7_2-end-of-page-pair", "test-digest": "fd8e1f35de1b2d5e", "shows": ["from", "after", "identifier", "end-of-page", "end-write"], "how": "read", "reader": "opus"},
-  {"test": "l1c37_write_eop_spelling", "test-digest": "a9c15a9a9fe3e4a9", "shows": ["end-of-page", "eop", "end-write"], "how": "read", "reader": "sonnet"},
+  {"test": "l1c37_write_eop_spelling", "test-digest": "a9c15a9a9fe3e4a9", "shows": ["end-of-page", "eop", "end-write"], "how": "read", "reader": "opus"},
   {"test": "pb7031_statement_optional_words_omitted_85", "test-digest": "57550973ac1626c4", "shows": ["after", "integer", "end-of-page"], "how": "read", "reader": "opus"},
-  {"test": "pb7031_write_advancing_forms_85", "test-digest": "3ed9897f7d5488c8", "shows": ["before", "after", "integer", "page"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb7031_write_advancing_forms_85", "test-digest": "3ed9897f7d5488c8", "shows": ["before", "after", "integer", "page"], "how": "read", "reader": "opus"}]}

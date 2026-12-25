@@ -15,11 +15,14 @@
   {"id": "separators", "text": "d) period decimal and comma grouping", "observable": "yes", "restricts": "no"},
   {"id": "dp-comma", "text": "d) DECIMAL-POINT IS COMMA exchanges them", "observable": "yes", "restricts": "no"},
   {"id": "spaces", "text": "e) leading and trailing spaces ignored", "observable": "yes", "restricts": "no"},
-  {"id": "anycase", "text": "f) ANYCASE folds the currency match", "observable": "yes", "restricts": "no"}],
+  {"id": "neither-format", "text": "a) an argument-1 of neither format is an incorrect value", "observable": "yes", "restricts": "no"},
+  {"id": "case-sensitive", "text": "a) without ANYCASE a currency string of another case does not match", "observable": "yes", "restricts": "no"},
+  {"id": "anycase-string", "text": "f) ANYCASE folds the capitals of the currency string", "observable": "yes", "restricts": "no"},
+  {"id": "anycase-argument-1", "text": "f) ANYCASE folds the capitals of argument-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-AR-15_55_2-5", "test-digest": "47f0236f4b03e10e", "shows": ["lead-plus", "trail-signs", "no-currency", "default-currency", "alnum-upper", "alnum-lower", "alnum-mixed", "national-upper", "national-lower", "national-mixed", "separators", "spaces"], "how": "read", "reader": "opus"},
   {"test": "numval_c_letters_and_decimal_comma", "test-digest": "9b2d880b6390ba36", "shows": ["default-currency", "alnum-mixed", "national-upper", "national-lower", "national-mixed", "separators", "dp-comma", "spaces"], "how": "read", "reader": "opus"},
-  {"test": "numval_c_separators_of_the_two_formats", "test-digest": "4a6ca9682dd43ce2", "shows": ["lead-minus", "trail-signs", "no-currency", "default-currency", "alnum-mixed", "national-mixed", "separators", "dp-comma", "spaces"], "how": "read", "reader": "opus"},
+  {"test": "numval_c_separators_of_the_two_formats", "test-digest": "4a6ca9682dd43ce2", "shows": ["lead-minus", "trail-signs", "no-currency", "default-currency", "alnum-mixed", "national-mixed", "separators", "dp-comma", "spaces", "neither-format"], "how": "read", "reader": "opus"},
   {"test": "pb33_numval_c_format_validation", "test-digest": "42852b89b33ec517", "shows": ["lead-minus", "default-currency", "alnum-upper", "separators"], "how": "read", "reader": "opus"},
-  {"test": "pb4359_numval_c_anycase_2002", "test-digest": "16ce26502f629c72", "shows": ["default-currency", "argument-2", "separators", "anycase"], "how": "read", "reader": "opus"},
+  {"test": "pb4359_numval_c_anycase_2002", "test-digest": "16ce26502f629c72", "shows": ["default-currency", "argument-2", "separators", "anycase-string"], "how": "read", "reader": "opus"},
   {"test": "pb60_numval_one_scan", "test-digest": "5d893a875e95830c", "shows": ["lead-minus", "argument-2", "alnum-upper", "separators"], "how": "read", "reader": "opus"}]}

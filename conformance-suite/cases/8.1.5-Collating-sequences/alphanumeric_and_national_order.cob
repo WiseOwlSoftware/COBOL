@@ -1,13 +1,13 @@
 *>--- conformance-case
 *> id: alphanumeric_and_national_order
-*> rules: [GR-8.1.5-p1, GR-8.1.5-p2]
-*> accept: {from: 2023}
+*> rules: [GR-8.1.5-p1, GR-8.1.5-p2, 2014-GR-8.1.4-p1, 2002-GR-8.1.4-p1]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
 *> §2023:8.1.5 p1: "An alphanumeric collating sequence defines the order associated with data items or record keys described as
 *> usage display; a national collating sequence defines the order associated with data items or record keys described as usage
 *> national." p2: an ordering is selected as the program collating sequence by the OBJECT-COMPUTER paragraph and for a SORT or
-*> MERGE by the statement itself.
+*> MERGE by the statement itself. §2002:8.1.4 and §2014:8.1.4 say the same.
 *> The program sequence is CBA for alphanumeric and N"BCA" for national data; the SORT statements with a COLLATING SEQUENCE phrase
 *> name BAC and N"ACB", the MERGE statements STANDARD-1 and N"ACB". So each line below has an order of its own:
 *>  COMPARE  A > B by CBA (A < B by the others); N"A" > N"C" by N"BCA" (A < C by N"ACB").

@@ -1,7 +1,6 @@
 {"rule-digest": "977b34699081badb",
  "parts": [
   {"id": "every", "text": "each selection object is evaluated, also one no comparison reaches", "observable": "yes", "restricts": "no"},
-  {"id": "identifier", "text": "a) an identifier gives the value and class of its data item", "observable": "yes", "restricts": "no"},
   {"id": "literal", "text": "b) a literal gives its value and class", "observable": "yes", "restricts": "no"},
   {"id": "zero", "text": "ZERO as an object takes the class of the subject", "observable": "yes", "restricts": "no"},
   {"id": "arithmetic", "text": "c) an arithmetic expression, as subject and as object, gives its numeric value", "observable": "yes", "restricts": "no"},
@@ -11,12 +10,15 @@
   {"id": "any", "text": "ANY is not further evaluated", "observable": "yes", "restricts": "no"},
   {"id": "range", "text": "g) THROUGH includes what lies between and both bounds", "observable": "yes", "restricts": "no"},
   {"id": "not-value", "text": "h) NOT with one value selects every other value", "observable": "yes", "restricts": "no"},
-  {"id": "not-range", "text": "h) NOT with a range selects every value outside it", "observable": "yes", "restricts": "no"}],
+  {"id": "identifier-subject", "text": "a) an identifier as a subject gives the value and class of its data item", "observable": "yes", "restricts": "no"},
+  {"id": "identifier-object", "text": "a) an identifier as an object gives the value and class of its data item", "observable": "yes", "restricts": "no"},
+  {"id": "not-range-outside", "text": "h) NOT with a range is satisfied by a value outside it", "observable": "yes", "restricts": "no"},
+  {"id": "not-range-inside", "text": "h) NOT with a range is not satisfied by a value within it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VI_6_13_2", "test-digest": "01679e0165dd3693", "shows": ["arithmetic", "conditional", "true", "false", "any"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-VI_6_13_4-1", "test-digest": "251458c83a424e19", "shows": ["conditional", "true", "not-range"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_13_4-1", "test-digest": "251458c83a424e19", "shows": ["conditional", "true", "not-range-outside"], "how": "read", "reader": "opus"},
   {"test": "pb5183_every_object_evaluated_85", "test-digest": "476c1bf0adf81130", "shows": ["every"], "how": "read", "reader": "opus"},
   {"test": "pb5481_literal_subject_literal_object_85", "test-digest": "b6ae4a130ce5a84a", "shows": ["literal", "not-value"], "how": "read", "reader": "opus"},
-  {"test": "pb9161_numeric_edited_content_copied_85", "test-digest": "35a6e67486e827f5", "shows": ["identifier", "literal"], "how": "read", "reader": "opus"},
-  {"test": "r85-evaluate-consecutive-when-phrases", "test-digest": "040c30a90be161fe", "shows": ["identifier", "literal", "range"], "how": "read", "reader": "opus"},
+  {"test": "pb9161_numeric_edited_content_copied_85", "test-digest": "35a6e67486e827f5", "shows": ["literal", "identifier-subject"], "how": "read", "reader": "opus"},
+  {"test": "r85-evaluate-consecutive-when-phrases", "test-digest": "040c30a90be161fe", "shows": ["literal", "range", "identifier-subject"], "how": "read", "reader": "opus"},
   {"test": "r85-evaluate-zero-and-any", "test-digest": "142a8b6891ff30fb", "shows": ["zero", "any"], "how": "read", "reader": "opus"}]}

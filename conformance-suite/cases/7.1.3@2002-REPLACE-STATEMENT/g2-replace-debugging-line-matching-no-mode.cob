@@ -4,7 +4,6 @@
       *>    2002-GR-7.1.3.3-11]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> No WITH DEBUGGING MODE. §2002:6.2.7 "After all COPY and
       *> REPLACE statements have been processed, a debugging line has
@@ -31,7 +30,7 @@
        PROGRAM-ID. G2RPL06.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. COMPUTER-1.
+       SOURCE-COMPUTER. SUITE-COMPUTER.
        PROCEDURE DIVISION.
        P1.
            REPLACE =="L1"

@@ -6,7 +6,8 @@
   {"id": "content", "text": "source, sum and value clauses", "observable": "yes", "restricts": "no"},
   {"id": "blank-indicate", "text": "BLANK WHEN ZERO and GROUP INDICATE", "observable": "yes", "restricts": "no"},
   {"id": "present", "text": "PRESENT WHEN condition-1", "observable": "yes", "restricts": "no"},
-  {"id": "repeat", "text": "OCCURS [integer-1 TO] integer-2 DEPENDING ON STEP, and the varying clause", "observable": "yes", "restricts": "no"}],
+  {"id": "repeat", "text": "OCCURS [integer-1 TO] integer-2 DEPENDING ON STEP, and the varying clause", "observable": "yes", "restricts": "no"},
+  {"id": "usage-without-is", "text": "[ USAGE IS ] DISPLAY | NATIONAL [usage without is]", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "report_group_clauses_in_any_order", "test-digest": "770694c3d7bb4f6e", "shows": ["placing", "item", "usage", "content", "blank-indicate", "present", "repeat"], "how": "read", "reader": "opus"},
   {"test": "report_group_clauses_without_optional_parts", "test-digest": "a851e80d7063b546", "shows": ["usage", "content", "blank-indicate"], "how": "read", "reader": "opus"}]}

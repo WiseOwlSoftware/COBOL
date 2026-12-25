@@ -1,7 +1,8 @@
 {"rule-digest": "bfda3b88e179e592",
  "parts": [
-  {"id": "odo", "text": "34 for a READ of a record that OCCURS DEPENDING ON makes longer than the file description allows", "observable": "yes", "restricts": "no"},
+  {"id": "odo-specified", "text": "34 for a READ of a record that OCCURS DEPENDING ON makes longer than the size the file description specifies", "observable": "yes", "restricts": "no"},
+  {"id": "odo-implied", "text": "the same against the size the file description implies", "observable": "yes", "restricts": "no"},
   {"id": "boundary", "text": "34 for a WRITE outside the boundaries of a sequential file", "observable": "implementor", "restricts": "no", "clause": "§2023:9.1.13.6", "quote": "The implementor specifies the manner in which these boundaries are defined."}],
  "pairs": [
-  {"test": "suite23_permanent_error_stays_in_effect", "test-digest": "8d5b71000db78fdd", "shows": ["odo"], "how": "read", "reader": "opus"},
-  {"test": "suite23_status_34_occurs_depending", "test-digest": "3bc730e075741e12", "shows": ["odo"], "how": "read", "reader": "opus"}]}
+  {"test": "suite23_permanent_error_stays_in_effect", "test-digest": "8d5b71000db78fdd", "shows": ["odo-specified"], "how": "read", "reader": "opus"},
+  {"test": "suite23_status_34_occurs_depending", "test-digest": "3bc730e075741e12", "shows": ["odo-specified"], "how": "read", "reader": "opus"}]}

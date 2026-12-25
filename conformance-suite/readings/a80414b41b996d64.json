@@ -1,5 +1,8 @@
 {"rule-digest": "a80414b41b996d64",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "integer", "text": "data-name-2 shall be an integer data item", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric-class", "text": "an item that is not of the class numeric is refused as data-name-2", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb4743-receive-length-not-integer", "test-digest": "2dbd4eef070e72d1", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb4743-receive-length-not-integer", "test-digest": "2dbd4eef070e72d1", "shows": ["integer"], "how": "read", "reader": "opus"},
+  {"test": "pb4743-receive-length-not-integer-control", "test-digest": "7ab882dd6f0be852", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "receive_length_item_2023", "test-digest": "4a1ea6506ee2ab60", "shows": [], "how": "read", "reader": "opus"}]}

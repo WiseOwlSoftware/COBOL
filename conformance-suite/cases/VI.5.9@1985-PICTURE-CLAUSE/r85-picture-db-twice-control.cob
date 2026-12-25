@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: r85-picture-db-twice-control
-      *> rules: [1985-GR-VI.5.9.4-7]
+      *> rules: [1985-GR-VI.5.9.4-7, 1985-GR-VI.5.9.4-6]
       *> accept: [85]
       *> source-format: fixed
       *>---

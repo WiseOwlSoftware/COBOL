@@ -2,9 +2,18 @@
  "parts": [
   {"id": "class", "text": "Alphabet-name-1 may be specified only when the literals specified in the THROUGH phrase are of class alphanumeric or national", "observable": "yes", "restricts": "yes"},
   {"id": "national", "text": "If literal-2 and literal-3 or literal-5 and literal-6 are of class national, alphabet-name-1 shall reference an alphabet that defines a national collating sequence", "observable": "yes", "restricts": "yes"},
-  {"id": "alphanumeric", "text": "otherwise, alphabet-name-1 shall reference an alphabet that defines an alphanumeric collating sequence", "observable": "yes", "restricts": "yes"}],
+  {"id": "alphanumeric", "text": "otherwise, alphabet-name-1 shall reference an alphabet that defines an alphanumeric collating sequence", "observable": "yes", "restricts": "yes"},
+  {"id": "alphabet-name-1-with-no-through-phrase", "text": "alphabet-name-1 with no THROUGH phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-5-and-literal-6-national-with-an-alphanu", "text": "literal-5 and literal-6 national with an alphanumeric alphabet", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-5-and-literal-6-alphanumeric-with-a-nati", "text": "literal-5 and literal-6 alphanumeric with a national alphabet", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-13_16_61_2-23", "test-digest": "3f2ae9bc00abed04", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_63_2-26", "test-digest": "e361761fe1a97d62", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13n2-content-alphabet-numeric", "test-digest": "a256f7c602139dc9", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "c13n2-content-alphabet-numeric-ok", "test-digest": "83f80e228a7ef0f3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13n2-value-alphabet-national-literals", "test-digest": "9cd80c643661f6ed", "shows": ["national"], "how": "read", "reader": "opus"},
+  {"test": "c13n2-value-alphabet-national-literals-ok", "test-digest": "3fd5da7ae38ed7e8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb502-value-range-alphabet-class-mismatch", "test-digest": "b7459b838d8996dc", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
-  {"test": "pb502-value-range-alphabet-numeric-operands", "test-digest": "0dfb99efaabfd3fb", "shows": ["class"], "how": "read", "reader": "opus"}]}
+  {"test": "pb502-value-range-alphabet-class-mismatch-ok", "test-digest": "b5aa55f697a8e8de", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb502-value-range-alphabet-numeric-operands", "test-digest": "0dfb99efaabfd3fb", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "pb502-value-range-alphabet-numeric-operands-ok", "test-digest": "bfdc4a590c3df2e8", "shows": [], "how": "read", "reader": "opus"}]}

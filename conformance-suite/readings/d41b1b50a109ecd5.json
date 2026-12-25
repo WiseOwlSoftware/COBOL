@@ -2,9 +2,10 @@
  "parts": [
   {"id": "found", "text": "the record whose key equals the content of the key item is made available", "observable": "yes", "restricts": "no"},
   {"id": "duplicate", "text": "of records with the same alternate key, the first that was released", "observable": "yes", "restricts": "no"},
-  {"id": "none", "text": "without such a record the invalid key condition exists", "observable": "yes", "restricts": "no"}],
+  {"id": "none", "text": "without such a record the invalid key condition exists", "observable": "yes", "restricts": "no"},
+  {"id": "position", "text": "the file position indicator is set: a following READ NEXT goes on from the record", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf18_08", "test-digest": "6077fdb5dd9fc826", "shows": ["found", "duplicate", "none"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf18_08", "test-digest": "6077fdb5dd9fc826", "shows": ["found", "duplicate", "none", "position"], "how": "read", "reader": "opus"},
   {"test": "l1_rewrite_alt_key_order", "test-digest": "16993ec30c6a0c9c", "shows": ["found"], "how": "read", "reader": "opus"},
   {"test": "pb1099_record_key_source", "test-digest": "12b2b2f127f2b2ec", "shows": ["found", "duplicate", "none"], "how": "read", "reader": "opus"},
   {"test": "read_alternate_key_first_released_duplicate", "test-digest": "f71408f1fcd83f2c", "shows": ["duplicate", "none"], "how": "read", "reader": "opus"}]}

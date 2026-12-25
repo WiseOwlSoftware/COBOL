@@ -2,7 +2,9 @@
  "parts": [
   {"id": "size", "text": "the size is the number of symbols that represent character positions", "observable": "yes", "restricts": "no"},
   {"id": "repetition", "text": "an integer in parentheses after A , X 9 P Z * B / 0 + - or the currency symbol gives the consecutive occurrences", "observable": "yes", "restricts": "no"},
-  {"id": "once", "text": "S, V, period, CR and DB may appear only once", "observable": "yes", "restricts": "yes"}],
+  {"id": "once", "text": "S, V, period, CR and DB may appear only once", "observable": "yes", "restricts": "yes"},
+  {"id": "nonzero", "text": "the integer in parentheses is nonzero: (0) is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "unsigned", "text": "the integer in parentheses is unsigned: (+3) is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-VI_5_9_4-7", "test-digest": "66f148790f9ee84b", "shows": ["size"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-cr-twice", "test-digest": "a93dc2fb30197e23", "shows": ["once"], "how": "read", "reader": "opus"},

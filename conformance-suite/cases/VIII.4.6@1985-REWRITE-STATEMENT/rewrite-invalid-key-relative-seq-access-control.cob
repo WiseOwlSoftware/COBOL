@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: rewrite-invalid-key-relative-seq-access-control
       *> rules: [2002-SR-14.8.33.2-3, 2014-SR-14.9.33.2-2,
-      *>    SR-14.9.35.3-2, 1985-SR-VIII.4.6.3-3]
+      *>    SR-14.9.35.3-2, 1985-SR-VIII.4.6.3-3, 1985-SR-VIII.4.6.3-4]
       *> accept: {from: 85}
       *> requires: [A.3-32, A.3-35]
       *> source-format: fixed

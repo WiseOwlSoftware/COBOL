@@ -1,6 +1,10 @@
 {"rule-digest": "cf15ff371b6ac271",
  "parts": [
-  {"id": "strong", "text": "If identifier-1 is a strongly-typed group item, the data-address-identifier is restricted to the type of identifier-1", "observable": "yes", "restricts": "no"},
-  {"id": "pointer", "text": "If identifier-1 is a restricted data-pointer, the data-address-identifier is restricted to the type of identifier-1", "observable": "yes", "restricts": "no"}],
+  {"id": "strong", "text": "a strongly-typed group item: the address goes into a pointer restricted to its type", "observable": "yes", "restricts": "no"},
+  {"id": "strong-refused", "text": "a strongly-typed group item: the address does not go into an unrestricted pointer", "observable": "yes", "restricts": "yes"},
+  {"id": "pointer", "text": "a restricted data-pointer: the address goes into a pointer restricted to its type", "observable": "yes", "restricts": "no"},
+  {"id": "pointer-refused", "text": "a restricted data-pointer: the address does not go into an unrestricted pointer", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "address-of-a-restricted-pointer", "test-digest": "10d173f423110c6b", "shows": ["pointer-refused"], "how": "read", "reader": "opus"},
+  {"test": "address-of-a-restricted-pointer-control", "test-digest": "3b7fd50d8240490c", "shows": ["pointer"], "how": "read", "reader": "opus"},
   {"test": "pb1408_address_of_restricted_pointer", "test-digest": "0dd2529128a9c632", "shows": ["strong", "pointer"], "how": "read", "reader": "opus"}]}

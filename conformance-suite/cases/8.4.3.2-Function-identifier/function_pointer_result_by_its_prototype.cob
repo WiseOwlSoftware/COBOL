@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: function_pointer_result_by_its_prototype
-*> rules: [GR-8.4.3.2.4-4, 2014-GR-8.4.2.2.3-4]
+*> rules: [GR-8.4.3.2.4-4, 2014-GR-8.4.2.2.3-4,
+*>    2014-GR-8.4.2.2.3-1]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

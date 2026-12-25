@@ -3,7 +3,8 @@
   {"id": "object", "text": "items of class object are null", "observable": "yes", "restricts": "no"},
   {"id": "pointer", "text": "items of class pointer are null", "observable": "yes", "restricts": "no"},
   {"id": "fill", "text": "the other items hold the fill character of the INITIALIZE clause", "observable": "yes", "restricts": "no"},
-  {"id": "undefined", "text": "without the clause", "observable": "no", "restricts": "no", "clause": "§2023:14.9.3.4 GR9", "quote": "Otherwise, the content is undefined"}],
+  {"id": "undefined", "text": "without the clause", "observable": "no", "restricts": "no", "clause": "§2023:14.9.3.4 GR9", "quote": "Otherwise, the content is undefined"},
+  {"id": "no-clause", "text": "items of class object or pointer are null in a program without the INITIALIZE clause of the OPTIONS paragraph", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "allocate_fill_beside_a_pointer_and_an_object_reference_2023", "test-digest": "0366186283852b4e", "shows": ["object", "pointer", "fill"], "how": "read", "reader": "opus"},
-  {"test": "pb151_options_fill", "test-digest": "fd76bca18bbd2981", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb151_options_fill", "test-digest": "ef492d78fab45a22", "shows": [], "how": "read", "reader": "opus"}]}

@@ -2,7 +2,8 @@
  "parts": [
   {"id": "order", "text": "successive operands go to successive repeating items, horizontally and then vertically", "observable": "yes", "restricts": "no"},
   {"id": "again", "text": "if no further operands remain, assignment begins again from the first operand", "observable": "yes", "restricts": "no"},
-  {"id": "suppressed", "text": "operands are assigned to suppressed items, even though they are not printed", "observable": "yes", "restricts": "no"}],
+  {"id": "suppressed", "text": "operands are assigned to items suppressed by a PRESENT WHEN clause", "observable": "yes", "restricts": "no"},
+  {"id": "suppressed-depending", "text": "operands are assigned to items suppressed by an OCCURS clause with a DEPENDING phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-13_18_63_3-20", "test-digest": "bdce4ba3251a57f6", "shows": ["again"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-13_18_63_3-20", "test-digest": "bdce4ba3251a57f6", "shows": ["order", "again", "suppressed"], "how": "read", "reader": "opus"},
   {"test": "varying_value_persists_in_its_occurrence", "test-digest": "91fd8577a855216c", "shows": ["order", "suppressed"], "how": "read", "reader": "opus"}]}

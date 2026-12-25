@@ -3,7 +3,10 @@
   {"id": "alphanumeric", "text": "identifier-1 may be an alphanumeric data item", "observable": "yes", "restricts": "no"},
   {"id": "national", "text": "identifier-1 may be a national data item", "observable": "yes", "restricts": "no"},
   {"id": "program-pointer", "text": "identifier-1 may be a program-pointer data item", "observable": "yes", "restricts": "no"},
-  {"id": "other", "text": "identifier-1 shall not be another data item (numeric)", "observable": "yes", "restricts": "yes"}],
+  {"id": "other", "text": "identifier-1 shall not be another data item (numeric)", "observable": "yes", "restricts": "yes"},
+  {"id": "other-overflow", "text": "a numeric identifier-1 is refused in the format with ON OVERFLOW", "observable": "yes", "restricts": "yes", "open-at": ["2023"], "clause": "§2023:14.5.1", "quote": "| CALL | [NOT] ON EXCEPTION | END-CALL |", "reason": "the CALL statement of 2023 has no ON OVERFLOW phrase"},
+  {"id": "other-prototype", "text": "a numeric identifier-1 is refused before AS program-prototype-name-1", "observable": "yes", "restricts": "yes"},
+  {"id": "prototype", "text": "an alphanumeric identifier-1 before AS program-prototype-name-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_4_2-1", "test-digest": "ab83c44ee8f32714", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_4_2-1-ok", "test-digest": "1a1c845f6731d127", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},

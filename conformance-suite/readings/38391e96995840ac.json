@@ -12,7 +12,8 @@
   {"id": "np-advance", "text": "3c: NEXT PAGE after a body group: a page advance", "observable": "yes", "restricts": "no"},
   {"id": "np-not-set", "text": "3c: NEXT PAGE on a page without a body group and no saved integer: that page", "observable": "yes", "restricts": "no"},
   {"id": "np-saved-less", "text": "3c: the saved integer is less than the line: that page", "observable": "yes", "restricts": "no"},
-  {"id": "np-saved-otherwise", "text": "3c: the saved integer is not less than the line: a second page advance", "observable": "yes", "restricts": "no"}],
+  {"id": "np-saved-otherwise", "text": "3c: the saved integer is not less than the line: a second page advance", "observable": "yes", "restricts": "no"},
+  {"id": "abs-equal", "text": "3a: LINE-COUNTER equal to the absolute line: a page advance", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XIII_3_10_8-3", "test-digest": "7e958cdeb68603ee", "shows": ["rel-fits", "rel-exceeds", "rel-not-set"], "how": "read", "reader": "opus"},
   {"test": "g85_bf36_02", "test-digest": "b6fd2f58b9ad9689", "shows": ["abs-current", "rel-fits", "rel-exceeds", "rel-not-set", "rel-saved-fits", "np-advance"], "how": "read", "reader": "opus"},

@@ -1,9 +1,12 @@
 *>--- conformance-case
 *> id: l1m7-program-address-prototype-signature
-*> rules: [GR-8.4.3.13.4-3, 2014-GR-8.4.2.13.3-3, 2014-GR-13.18.60.3-24,
-*>    2014-SR-14.9.35.2-22]
+*> rules: [GR-8.4.3.13.4-3, 2014-GR-8.4.2.13.3-3,
+*>    2014-SR-14.9.35.2-22, 2002-GR-8.4.2.12.3-3]
+*> flag: {kind: syntax, at: {from: 2002}, why: "The rule gives the
+*>    prototype of the address, which SET requires of the source
+*>    text"}
+*> control: l1m7-program-address-prototype-signature-control
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:8.4.3.13.4 GR3 + §2023:14.9.39.3 SR22 — ADDRESS OF PROGRAM program-prototype-name-1 is a
       *> program-pointer restricted to THAT prototype, so SETting it into a pointer restricted to a prototype
@@ -19,7 +22,7 @@
       *> unit, excluding the externalized name of the source unit, is called its signature." — cite.py: OK
       *> §2023:8.13; the information listed there includes the parameters).  Every other rule is met: both prototypes
       *> precede the program and are named in its REPOSITORY (§2023:8.4.3.13.3 SR3), RPT is a TYPEDEF
-      *> (§2023:13.18.60.3 SR19).  Expected: COBOL1959 (prototype-pointer-signature, docs/DIAGNOSTICS.md).
+      *> (§2023:13.18.60.3 SR19).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1M7PNA IS PROTOTYPE.
        DATA DIVISION.
@@ -48,6 +51,7 @@
        01 RP TYPE RPT.
        PROCEDURE DIVISION.
        MAIN-P.
-           SET RP TO ADDRESS OF PROGRAM L1M7PNB
+           SET RP TO ADDRESS OF PROGRAM L1M7PNB  *> <<
+           DISPLAY "OK"
            STOP RUN.
        END PROGRAM L1M7PNM.

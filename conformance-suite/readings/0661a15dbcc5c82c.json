@@ -12,7 +12,9 @@
   {"id": "report-short", "text": "REPORT and REPORTS without IS and ARE", "observable": "yes", "restricts": "no"},
   {"id": "code-set-short", "text": "CODE-SET without FOR and without IS", "observable": "yes", "restricts": "no"},
   {"id": "format-2-external", "text": "format 2 with EXTERNAL", "observable": "yes", "restricts": "no"},
-  {"id": "format-2-external-as", "text": "format 2 with EXTERNAL AS literal-1", "observable": "yes", "restricts": "no"}],
+  {"id": "format-2-external-as", "text": "format 2 with EXTERNAL AS literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "format-2-block", "text": "format 2: BLOCK CONTAINS integer-1 TO integer-2, and CHARACTERS written or implied", "observable": "yes", "restricts": "no"},
+  {"id": "format-3-code-set", "text": "format 3: CODE-SET with alphabet-name-1 alphabet-name-2 and with FOR NATIONAL", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-13_12_1-2", "test-digest": "e31dfa18f73bbe36", "shows": ["report-short"], "how": "read", "reader": "opus"},
   {"test": "FMT-13_4_5_2", "test-digest": "2007d8f76b9a57f2", "shows": ["format"], "how": "read", "reader": "opus"},

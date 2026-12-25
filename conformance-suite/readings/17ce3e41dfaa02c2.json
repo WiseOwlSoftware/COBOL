@@ -2,7 +2,8 @@
  "parts": [
   {"id": "directly", "text": "the file shall not be referenced directly by any input-output statements in any contained program", "observable": "yes", "restricts": "yes"},
   {"id": "indirectly", "text": "or indirectly", "observable": "yes", "restricts": "yes"},
-  {"id": "external", "text": "unless they are defined as external files in each of the source elements in which they are referenced", "observable": "yes", "restricts": "no"}],
+  {"id": "external", "text": "unless they are defined as external files in each of the source elements in which they are referenced", "observable": "yes", "restricts": "no"},
+  {"id": "external-each", "text": "described as external in the containing program only: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-13_18_27_3-3", "test-digest": "d4b8f9fe2ef0c87e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "external_file_of_two_programs_without_global", "test-digest": "6b62650b80a5e64e", "shows": ["external"], "how": "read", "reader": "opus"},

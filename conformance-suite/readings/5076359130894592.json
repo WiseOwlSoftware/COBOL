@@ -13,7 +13,9 @@
   {"id": "occurs-depending", "text": "d) a key shall not be an occurs-depending-on data item", "observable": "yes", "restricts": "yes"},
   {"id": "dynamic-length", "text": "d) a key shall not be a dynamic-length elementary item", "observable": "yes", "restricts": "yes"},
   {"id": "dynamic-capacity", "text": "d) a key shall not be subordinate to a dynamic-capacity table", "observable": "no", "restricts": "no", "clause": "§2023:8.5.1.9.1 SR3", "quote": "it may be defined in any place, other than the file section, in which a fixed-capacity table may be defined"},
-  {"id": "message-tag", "text": "c) a key shall not be of class message-tag", "observable": "yes", "restricts": "yes"}],
+  {"id": "message-tag", "text": "c) a key shall not be of class message-tag", "observable": "yes", "restricts": "yes"},
+  {"id": "second-key-place", "text": "all the data items identified by key data-names, the second as the first, lie within the minimum record size", "observable": "yes", "restricts": "yes"},
+  {"id": "second-key-occurs", "text": "none of the data items identified by key data-names, the second as the first, has an OCCURS clause", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g2mrg-format-arms", "test-digest": "e44b638b440d7554", "shows": ["one-description"], "how": "read", "reader": "opus"},
   {"test": "merge-key-beyond-minimum-of-varying-record", "test-digest": "29e1aa417f9d8020", "shows": ["minimum"], "how": "read", "reader": "opus"},

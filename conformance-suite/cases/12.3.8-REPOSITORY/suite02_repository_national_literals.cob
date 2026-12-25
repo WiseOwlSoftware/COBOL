@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: suite02_repository_national_literals
-      *> rules: [2002-SR-12.2.7.2-2, 2014-SR-12.3.7.2-2, SR-12.3.8.3-2]
+      *> rules: [2002-SR-12.2.7.2-2, 2014-SR-12.3.7.2-2, SR-12.3.8.3-2, 2002-SR-11.2.2-1, 2002-SR-11.4.2-1, 2002-SR-11.5.2-1, 2002-SR-11.9.2-1, 2014-SR-11.3.2-1, SR-11.3.3-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

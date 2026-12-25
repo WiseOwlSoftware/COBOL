@@ -6,7 +6,8 @@
   {"id": "nonprintable", "text": "a group that is not printable is not presented", "observable": "yes", "restricts": "no"},
   {"id": "report-name", "text": "GENERATE report-name does not present the detail group", "observable": "yes", "restricts": "no"},
   {"id": "present", "text": "otherwise the group is presented", "observable": "yes", "restricts": "no"},
-  {"id": "no-detail", "text": "without a detail group GENERATE report-name subtotals", "observable": "yes", "restricts": "no"}],
+  {"id": "no-detail", "text": "without a detail group GENERATE report-name subtotals", "observable": "yes", "restricts": "no"},
+  {"id": "use-before-format", "text": "the USE procedure runs before the detail is formatted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XIII_3_20_4-11", "test-digest": "74545a820ad599f9", "shows": ["subtotal"], "how": "read", "reader": "opus"},
   {"test": "g85_bf36_02", "test-digest": "b6fd2f58b9ad9689", "shows": ["nonprintable", "present"], "how": "read", "reader": "opus"},

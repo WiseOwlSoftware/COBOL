@@ -2,14 +2,16 @@
  "parts": [
   {"id": "once", "text": "a) a symbolic-character twice", "observable": "yes", "restricts": "yes"},
   {"id": "position", "text": "b) name and integer are paired by position", "observable": "yes", "restricts": "no"},
-  {"id": "count", "text": "c) as many integers as names", "observable": "yes", "restricts": "yes"},
+  {"id": "count", "text": "c) a symbolic-character without an integer", "observable": "yes", "restricts": "yes"},
   {"id": "implied", "text": "d) ALPHANUMERIC is implied", "observable": "yes", "restricts": "no"},
   {"id": "class", "text": "e 1, f 1) an alphabet of the other class", "observable": "yes", "restricts": "yes"},
   {"id": "exists-in-alphanumeric", "text": "e 1) an ordinal that does not exist in the alphanumeric set of the IN alphabet", "observable": "yes", "restricts": "yes"},
   {"id": "exists-native-alphanumeric", "text": "e 2) an ordinal that does not exist in the native alphanumeric set", "observable": "yes", "restricts": "yes"},
   {"id": "exists-in-national", "text": "f 1) an ordinal that does not exist in the national set of the IN alphabet", "observable": "yes", "restricts": "yes"},
   {"id": "exists-native-national", "text": "f 2) an ordinal that does not exist in the native national set", "observable": "yes", "restricts": "yes"},
-  {"id": "locale", "text": "g) an alphabet of a locale", "observable": "yes", "restricts": "yes"}],
+  {"id": "locale", "text": "g) an alphabet of a locale", "observable": "yes", "restricts": "yes"},
+  {"id": "integer-without-a-name", "text": "c) an integer without a symbolic-character", "observable": "yes", "restricts": "yes"},
+  {"id": "native-national-position-accepted", "text": "f 2) a position of the native national set is accepted without the IN phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-12_2_6_2-16", "test-digest": "e98d9a83a2687bf6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb110-symbolic-locale-alphabet", "test-digest": "0775e33ea7b0a244", "shows": ["locale"], "how": "read", "reader": "opus"},

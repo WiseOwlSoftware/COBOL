@@ -1,7 +1,8 @@
 {"rule-digest": "4162507affccf0f5",
  "parts": [
-  {"id": "end-if", "text": "the scope ends at an END-IF phrase at the same level of nesting", "observable": "yes", "restricts": "no"},
   {"id": "period", "text": "the scope ends at a separator period", "observable": "yes", "restricts": "no"},
-  {"id": "higher-else", "text": "if nested, the scope ends at an ELSE phrase associated with an IF statement at a higher level of nesting", "observable": "yes", "restricts": "no"}],
+  {"id": "higher-else", "text": "if nested, the scope ends at an ELSE phrase associated with an IF statement at a higher level of nesting", "observable": "yes", "restricts": "no"},
+  {"id": "end-if", "text": "the scope ends at an END-IF phrase", "observable": "yes", "restricts": "no"},
+  {"id": "end-if-level", "text": "the END-IF phrase of a nested IF statement ends that one and not the IF statement around it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1c31_scope_termination", "test-digest": "c8ec2193835195cf", "shows": ["end-if", "period", "higher-else"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c31_scope_termination", "test-digest": "c8ec2193835195cf", "shows": ["period", "higher-else", "end-if"], "how": "read", "reader": "opus"}]}

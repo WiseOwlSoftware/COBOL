@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: symbolic_character_of_a_native_position
-      *> rules: [2002-GR-12.2.6.3-11]
+      *> rules: [2002-GR-12.2.6.3-11, 2002-SR-12.2.6.2-16, 2002-SR-12.2.6.2-17]
       *> accept: [2002]
       *> source-format: fixed
       *>---

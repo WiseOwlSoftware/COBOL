@@ -5,7 +5,8 @@
   {"id": "super", "text": "invoked with SUPER: the same", "observable": "yes", "restricts": "no"},
   {"id": "interface", "text": "invoked with an object reference described with an interface-name: the sending object reference is universal", "observable": "yes", "restricts": "no"},
   {"id": "other", "text": "invoked with any other object reference: the same description", "observable": "yes", "restricts": "no"},
-  {"id": "factory", "text": "the presence or absence of the FACTORY phrase is that of the returning item", "observable": "yes", "restricts": "yes"}],
+  {"id": "factory", "text": "the presence or absence of the FACTORY phrase is that of the returning item", "observable": "yes", "restricts": "yes"},
+  {"id": "other-refused", "text": "4. invoked with an object reference of a class without the ONLY phrase: the sending operand has no ONLY phrase, so a receiving item with ONLY is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_7_2_2-2-legal", "test-digest": "7af7f88d8b5b8e06", "shows": ["class-name"], "how": "read", "reader": "opus"},
   {"test": "pb1112_active_class_invocation", "test-digest": "370c47af3b46b7c5", "shows": ["self", "other"], "how": "read", "reader": "opus"},

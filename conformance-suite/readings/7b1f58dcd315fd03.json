@@ -1,7 +1,11 @@
 {"rule-digest": "7b1f58dcd315fd03",
  "parts": [
   {"id": "numeric-item", "text": "a signed numeric data item", "observable": "yes", "restricts": "yes"},
-  {"id": "numeric-edited-item", "text": "a numeric-edited data item with a representation of a sign", "observable": "yes", "restricts": "yes"}],
+  {"id": "numeric-edited-item", "text": "a numeric-edited data item with a representation of a sign", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2", "text": "ALL FORMATS: a signed literal in the table format for an unsigned item is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "format-3", "text": "ALL FORMATS: a signed literal in a condition-name entry of an unsigned item is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "format-4", "text": "ALL FORMATS: a signed literal for an unsigned printable item is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "format-5", "text": "ALL FORMATS: a signed literal in a content-validation entry of an unsigned item is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13n2-value-signed-unsigned-edited", "test-digest": "e5ab35ad08705014", "shows": ["numeric-edited-item"], "how": "read", "reader": "opus"},
   {"test": "pb3567-value-plus-literal-unsigned-subject", "test-digest": "75b43f26dff0f53a", "shows": ["numeric-item"], "how": "read", "reader": "opus"}]}

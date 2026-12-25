@@ -4,7 +4,8 @@
   {"id": "refmod-literal", "text": "reference modification consists of only fixed-point numeric literals or arithmetic expressions of them, no data item", "observable": "yes", "restricts": "yes"},
   {"id": "fixed-point", "text": "the literals are fixed-point", "observable": "yes", "restricts": "yes"},
   {"id": "exponentiation", "text": "the exponentiation operator is not specified", "observable": "yes", "restricts": "yes"},
-  {"id": "aligned", "text": "it is aligned on a byte boundary", "observable": "yes", "restricts": "yes"}],
+  {"id": "aligned", "text": "it is aligned on a byte boundary", "observable": "yes", "restricts": "yes"},
+  {"id": "not-bit", "text": "an argument-1 that is no bit data item may have a data item in its subscripting and reference modification", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-8_4_2_2_2-12", "test-digest": "004df9ca3f785a94", "shows": [], "how": "read", "reader": "opus"},
   {"test": "function-bit-slice-leftmost-position-is-an-item", "test-digest": "a7f34ee2b5be43aa", "shows": ["refmod-literal"], "how": "read", "reader": "opus"},

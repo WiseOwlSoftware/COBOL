@@ -1,7 +1,8 @@
 {"rule-digest": "d6af6a041388cb5e",
  "parts": [
   {"id": "outside", "text": "A RETURN statement executed at any other time than within the range of an output procedure sets EC-FLOW-RETURN", "observable": "yes", "restricts": "no"},
-  {"id": "other-file", "text": "the output procedure is executed by a MERGE or SORT statement that references file-name-1", "observable": "yes", "restricts": "no"}],
+  {"id": "other-file", "text": "the output procedure is executed by a MERGE or SORT statement that references file-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "input-procedure", "text": "executed in the input procedure of the SORT of file-name-1: EC-FLOW-RETURN exists", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-14_9_32_3-1", "test-digest": "905d28a616c6a645", "shows": ["other-file"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb722_return_into_flow_ec", "test-digest": "a2aaa452cd9dc048", "shows": ["outside"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2014-GR-14_9_32_3-1", "test-digest": "905d28a616c6a645", "shows": ["other-file"], "how": "read", "reader": "opus"},
+  {"test": "pb722_return_into_flow_ec", "test-digest": "a2aaa452cd9dc048", "shows": ["outside"], "how": "read", "reader": "opus"}]}

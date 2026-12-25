@@ -1,7 +1,9 @@
 {"rule-digest": "b2a4ecdadf1c79ed",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "subject", "text": "the subject of the entry itself, with its OCCURS clause, is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "subject", "text": "the subject of the entry itself, with its OCCURS clause, is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "format-2", "text": "a key whose own entry has an OCCURS clause is refused, in an occurs-depending table (format 2)", "observable": "yes", "restricts": "yes"},
+  {"id": "format-4", "text": "a key whose own entry has an OCCURS clause is refused, in a dynamic-capacity table (format 4)", "observable": "yes", "restricts": "yes", "open-at": ["2002"], "clause": "§2002:13.16.36.3 GR7", "quote": "The value of the data item referenced by data-name-1 represents the current number of occurrences of the subject of the entry.", "reason": "The dynamic-capacity table (format 4) is of 2014. At 2002 a table whose number of occurrences varies is of format 2, and rules 3 to 8 stand under FORMATS 1 AND 2."}],
  "pairs": [
   {"test": "SR-13_18_38_3-6", "test-digest": "747e9c7b72f90492", "shows": ["subject"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-key-has-occurs", "test-digest": "119ce547ac595f18", "shows": ["rule"], "how": "read", "reader": "opus"},

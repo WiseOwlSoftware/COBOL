@@ -1,8 +1,10 @@
 {"rule-digest": "e53186b046a2ef73",
  "parts": [
   {"id": "no-occurs", "text": "identifier-1 without an OCCURS clause is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "indexed", "text": "identifier-1 whose OCCURS clause has no INDEXED phrase is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "subscripted", "text": "identifier-1 subscripted at the level of the SEARCH is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "indexed", "text": "Format 1: identifier-1 whose OCCURS clause has no INDEXED phrase is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "subscripted", "text": "Format 1: identifier-1 subscripted at the level of the SEARCH is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "all-indexed", "text": "Format 2: identifier-1 whose OCCURS clause has no INDEXED phrase is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "all-subscripted", "text": "Format 2: identifier-1 subscripted at the level of the SEARCH is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb443-search-identifier-1-no-indexed-phrase", "test-digest": "3ef7f46aaf915c25", "shows": ["indexed"], "how": "read", "reader": "opus"},
   {"test": "pb443-search-identifier-1-no-indexed-phrase-control", "test-digest": "a21707e5bdbf1758", "shows": [], "how": "read", "reader": "opus"},

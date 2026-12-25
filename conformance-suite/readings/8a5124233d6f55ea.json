@@ -4,6 +4,6 @@
   {"id": "exception", "text": "b, another exception: the USE procedure is executed", "observable": "yes", "restricts": "no"},
   {"id": "record", "text": "c, the record is made available and the INTO move is executed", "observable": "yes", "restricts": "no"},
   {"id": "control", "text": "c, control goes to imperative-statement-2 or to the end of the READ", "observable": "yes", "restricts": "no"},
-  {"id": "transfer", "text": "an explicit transfer of control in it follows its own rules", "observable": "no", "restricts": "no", "clause": "§1985:VIII.4.5.4", "quote": "control is transferred in accordance with the rules for that statement"}],
+  {"id": "transfer", "text": "an explicit transfer of control in imperative-statement-2 follows its own rules", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VIII_4_5_4-11", "test-digest": "70efac216ec990fc", "shows": ["ignored", "exception", "record", "control"], "how": "read", "reader": "opus"}]}

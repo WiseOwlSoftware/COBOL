@@ -1,7 +1,8 @@
 {"rule-digest": "076e49969a6239af",
  "parts": [
   {"id": "same-entry", "text": "the DYNAMIC phrase in the same entry: different subscripts of a higher level are refused", "observable": "yes", "restricts": "yes"},
-  {"id": "superordinate", "text": "the DYNAMIC phrase in a superordinate entry: the same", "observable": "yes", "restricts": "yes"}],
+  {"id": "superordinate", "text": "the DYNAMIC phrase in a superordinate entry: the same", "observable": "yes", "restricts": "yes"},
+  {"id": "a-second-higher-level-the-first-being-equal", "text": "a second higher level, the first being equal", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-13_18_63_3-23", "test-digest": "ec9e9e9463ef19d4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb505-table-value-dynamic-span-levels", "test-digest": "9447919324fdfac7", "shows": ["same-entry"], "how": "read", "reader": "opus"},

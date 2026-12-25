@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1050_close_with_active_report_of_two
-*> rules: [GR-13.18.46.4-2, 2014-GR-13.18.46.3-2]
+*> rules: [GR-13.18.46.4-2, 2014-GR-13.18.46.3-2, 2014-GR-14.9.6.3-5, GR-14.9.6.4-5]
 *> accept: {from: 2014}
 *> requires: [A.3-46, A.4.11]
 *> source-format: free

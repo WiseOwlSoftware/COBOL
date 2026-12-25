@@ -177,8 +177,9 @@ RECORDS WRITTEN: 004
 ## Proven by
 
 <!-- generated:proven-by -->
-31 conformance-suite test(s) name a rule of this entry in their header:
+32 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/12.4.6-I-O-CONTROL/pb4919_rerun_optional_words_85`
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/1985-FMT-VII_2_12_2`
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/1985-GR-VII_2_12_4-1`
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/1985-GR-VII_2_12_4-2`

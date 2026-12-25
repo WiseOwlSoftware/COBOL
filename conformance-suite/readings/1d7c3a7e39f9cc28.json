@@ -1,7 +1,8 @@
 {"rule-digest": "1d7c3a7e39f9cc28",
  "parts": [
-  {"id": "conforms", "text": "a factory interface that does not conform to its implemented interface is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "each", "text": "a factory interface that conforms to one implemented interface and not to another is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "conforms", "text": "the factory interface of this class conforms to all implemented interfaces", "observable": "yes", "restricts": "yes"},
+  {"id": "each", "text": "in each implemented interface: one is conformed to and another is not", "observable": "yes", "restricts": "yes"},
+  {"id": "each-method", "text": "Each method prototype: one of an interface is conformed to and a later one of the same interface is not", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-11_4_2-2", "test-digest": "ddad6b9991f97a73", "shows": ["each"], "how": "read", "reader": "opus"},
   {"test": "SR-11_4_3-2", "test-digest": "79163a597acc3be7", "shows": [], "how": "read", "reader": "opus"},

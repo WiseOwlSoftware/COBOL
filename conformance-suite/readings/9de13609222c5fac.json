@@ -1,11 +1,17 @@
 {"rule-digest": "9de13609222c5fac",
  "parts": [
-  {"id": "header", "text": "a division begins at its division header", "observable": "yes", "restricts": "no"},
-  {"id": "omitted", "text": "without its header the identification division begins at its first paragraph header", "observable": "yes", "restricts": "no"}],
+  {"id": "header", "text": "The beginning of a division is indicated by its division header", "observable": "yes", "restricts": "no"},
+  {"id": "program-id", "text": "when its header is omitted, by one of the paragraph headers: PROGRAM-ID", "observable": "yes", "restricts": "no"},
+  {"id": "function-id", "text": "when its header is omitted, by one of the paragraph headers: FUNCTION-ID", "observable": "yes", "restricts": "no"},
+  {"id": "class-id", "text": "when its header is omitted, by one of the paragraph headers: CLASS-ID", "observable": "yes", "restricts": "no"},
+  {"id": "factory", "text": "when its header is omitted, by one of the paragraph headers: FACTORY", "observable": "yes", "restricts": "no"},
+  {"id": "object", "text": "when its header is omitted, by one of the paragraph headers: OBJECT", "observable": "yes", "restricts": "no"},
+  {"id": "method-id", "text": "when its header is omitted, by one of the paragraph headers: METHOD-ID", "observable": "yes", "restricts": "no"},
+  {"id": "interface-id", "text": "when its header is omitted, by one of the paragraph headers: INTERFACE-ID", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-10_2-p3", "test-digest": "e158450f2b19b95c", "shows": ["header", "omitted"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-9_3_1-p2", "test-digest": "2b33856dfa7328c9", "shows": ["header"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-9_3_7_1_2-1", "test-digest": "e874ff1ac3dbfa82", "shows": ["header"], "how": "read", "reader": "opus"},
-  {"test": "FMT-10_6_1", "test-digest": "826d928a3c62925b", "shows": ["header", "omitted"], "how": "read", "reader": "opus"},
-  {"test": "pb1086_inherited_factory_data_is_distinct", "test-digest": "1a7d8be4a7cbcc1d", "shows": ["header"], "how": "read", "reader": "opus"},
-  {"test": "units_without_identification_division_header", "test-digest": "592d8ed97c5938ba", "shows": ["header", "omitted"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-10_2-p3", "test-digest": "e158450f2b19b95c", "shows": ["header", "program-id"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_3_1-p2", "test-digest": "2b33856dfa7328c9", "shows": ["header", "factory", "object", "method-id"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_3_7_1_2-1", "test-digest": "e874ff1ac3dbfa82", "shows": ["header", "class-id", "object", "method-id", "interface-id"], "how": "read", "reader": "opus"},
+  {"test": "FMT-10_6_1", "test-digest": "826d928a3c62925b", "shows": ["header", "program-id"], "how": "read", "reader": "opus"},
+  {"test": "pb1086_inherited_factory_data_is_distinct", "test-digest": "1a7d8be4a7cbcc1d", "shows": ["header", "factory", "method-id"], "how": "read", "reader": "opus"},
+  {"test": "units_without_identification_division_header", "test-digest": "592d8ed97c5938ba", "shows": ["header", "program-id", "function-id", "class-id", "object", "method-id", "interface-id"], "how": "read", "reader": "opus"}]}

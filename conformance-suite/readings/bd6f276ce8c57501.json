@@ -8,7 +8,8 @@
   {"id": "key-data", "text": "format 2: OF data-name-1 ...", "observable": "yes", "restricts": "no"},
   {"id": "key-name", "text": "format 2: OF record-key-name-1", "observable": "yes", "restricts": "no"},
   {"id": "collating-omitted", "text": "the optional word COLLATING left out", "observable": "yes", "restricts": "no"},
-  {"id": "is-omitted", "text": "the optional word IS left out", "observable": "yes", "restricts": "no"}],
+  {"id": "is-omitted", "text": "the optional word IS left out", "observable": "yes", "restricts": "no"},
+  {"id": "for-omitted", "text": "the optional word FOR left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-12_4_5_7_2", "test-digest": "f7c9f9e38ec74457", "shows": ["for-alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "GR-12_4_5_6_4-2", "test-digest": "adaa03ebd5a530a6", "shows": ["one"], "how": "read", "reader": "opus"},

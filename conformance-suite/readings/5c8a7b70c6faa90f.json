@@ -2,7 +2,8 @@
  "parts": [
   {"id": "smallest", "text": "must not be less than the smallest record", "observable": "yes", "restricts": "yes"},
   {"id": "largest", "text": "nor larger than the largest record described for file-name-3", "observable": "yes", "restricts": "yes"},
-  {"id": "fixed", "text": "must not be larger than the largest record described for the file referenced by file-name-3", "observable": "yes", "restricts": "yes"}],
+  {"id": "fixed", "text": "must not be larger than the largest record described for the file referenced by file-name-3", "observable": "yes", "restricts": "yes"},
+  {"id": "fixed-shorter", "text": "fixed length records: only the largest size is limited, a shorter record of file-name-1 is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "sort-giving-record-above-fixed", "test-digest": "67597e1ac871e243", "shows": ["fixed"], "how": "read", "reader": "opus"},
   {"test": "sort-giving-record-above-largest", "test-digest": "9be1a269786d9d86", "shows": ["largest"], "how": "read", "reader": "opus"},

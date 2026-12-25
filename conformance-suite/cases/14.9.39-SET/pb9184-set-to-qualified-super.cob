@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb9184-set-to-qualified-super
-*> rules: [SR-14.9.39.3-9, 2002-SR-14.8.35.2-9]
+*> rules: [SR-14.9.39.3-9, 2002-SR-14.8.35.2-9, 2014-SR-14.9.35.2-9]
 *> source-format: free
 *> flag: {kind: syntax, at: {from: 2002}}
 *> control: pb9184-set-to-qualified-super-control

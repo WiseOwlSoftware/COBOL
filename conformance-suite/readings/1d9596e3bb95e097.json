@@ -2,4 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb5337_generate_report_name_runs_detail_use", "test-digest": "18d3ef8967331df8", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb5337_generate_report_name_runs_detail_use", "test-digest": "18d3ef8967331df8", "shows": [], "how": "read", "reader": "opus"}]}

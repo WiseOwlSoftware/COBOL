@@ -6,7 +6,9 @@
   {"id": "point-last", "text": "a significand of digits followed by a point and no digit", "observable": "yes", "restricts": "no"},
   {"id": "exp", "text": "the exponent is one to three digits", "observable": "yes", "restricts": "no"},
   {"id": "case", "text": "E in upper or lower case", "observable": "yes", "restricts": "no"},
-  {"id": "national", "text": "a national argument-1 with a national E", "observable": "yes", "restricts": "no"}],
+  {"id": "national", "text": "a national argument-1 with a national E", "observable": "yes", "restricts": "no"},
+  {"id": "exp-sign", "text": "an exponent without a sign is an incorrect argument", "observable": "yes", "restricts": "no"},
+  {"id": "plus", "text": "a significand with a leading plus sign", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "argument_classes_control", "test-digest": "4546dedb5f19a0cd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "character_arguments_of_the_numval_functions", "test-digest": "afbd5efd4451c003", "shows": [], "how": "read", "reader": "opus"},

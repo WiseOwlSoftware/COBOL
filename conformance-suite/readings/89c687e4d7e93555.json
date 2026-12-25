@@ -2,9 +2,10 @@
  "parts": [
   {"id": "by-reference", "text": "a) 1. if the argument meets the requirements of Syntax rules 9 and 10, BY REFERENCE is assumed", "observable": "yes", "restricts": "no"},
   {"id": "by-content", "text": "a) 2. if the argument does not meet the requirements of Syntax rules 9 and 10, BY CONTENT is assumed", "observable": "yes", "restricts": "no"},
-  {"id": "by-value", "text": "b) When the BY VALUE phrase is specified or implied for the corresponding formal parameter, BY VALUE is assumed", "observable": "yes", "restricts": "no"}],
+  {"id": "by-value", "text": "b) When the BY VALUE phrase is specified or implied for the corresponding formal parameter, BY VALUE is assumed", "observable": "yes", "restricts": "no"},
+  {"id": "item-of-an-object", "text": "if the argument does not meet the requirements of Syntax rules 9 and 10, BY CONTENT is assumed (item of an object)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1051_method_by_value", "test-digest": "ddde3007fcc1f158", "shows": ["by-reference", "by-value"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1051_method_by_value", "test-digest": "ddde3007fcc1f158", "shows": ["by-reference", "by-value"], "how": "read", "reader": "opus"},
   {"test": "pb1137_invoke_argument_forms", "test-digest": "071f356600bbeee9", "shows": ["by-content"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb130_call_format2_bare", "test-digest": "25f26a18e99ff4d3", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb3760_grouped_argument_before_boolean_argument", "test-digest": "815aaf149ca6d0d6", "shows": ["by-reference", "by-content"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb130_call_format2_bare", "test-digest": "25f26a18e99ff4d3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb3760_grouped_argument_before_boolean_argument", "test-digest": "815aaf149ca6d0d6", "shows": ["by-reference", "by-content"], "how": "read", "reader": "opus"}]}

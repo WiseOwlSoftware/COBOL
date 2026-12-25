@@ -1,9 +1,11 @@
 {"rule-digest": "a436e3be20bd4b42",
  "parts": [
-  {"id": "function", "text": "a function of another class than alphanumeric and national is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "function", "text": "a numeric function is refused", "observable": "yes", "restricts": "yes"},
   {"id": "alphanumeric", "text": "an alphanumeric function is accepted and its value released", "observable": "yes", "restricts": "no"},
   {"id": "national", "text": "a national function is accepted and its value released", "observable": "yes", "restricts": "no"},
-  {"id": "storage", "text": "the record-name and identifier-1 shall not reference the same storage area", "observable": "yes", "restricts": "yes"}],
+  {"id": "storage", "text": "identifier-1 is the record-name itself: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "boolean-function", "text": "a boolean function is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "storage-other-name", "text": "identifier-1 names the same storage area under another name: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_30_2-2-legal", "test-digest": "778f32934efd1073", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "release-from-numeric-function", "test-digest": "c746bd2496acd410", "shows": ["function"], "how": "read", "reader": "opus"},

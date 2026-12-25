@@ -1,7 +1,13 @@
 {"rule-digest": "2a61e7ebbbfadb5e",
  "parts": [
-  {"id": "class", "text": "Identifier-3 and identifier-4 shall reference data items of class message-tag, object, or pointer", "observable": "yes", "restricts": "yes"},
+  {"id": "class", "text": "Identifier-3 and identifier-4 shall reference data items of class message-tag, object, or pointer: another class is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "message-tag", "text": "data items of class message-tag are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "object", "text": "data items of class object are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "pointer", "text": "data items of class pointer are accepted", "observable": "yes", "restricts": "no"},
   {"id": "category", "text": "and shall be of the same category", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-8_8_4_1_1_2-2", "test-digest": "dcb475570dc3324b", "shows": ["class"], "how": "read", "reader": "opus"},
-  {"test": "pb399-pointer-relation-category-mix", "test-digest": "4c7cc26764854c12", "shows": ["category"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-8_8_4_1_1_2-2-control", "test-digest": "32b479d3dbc5b259", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_4_2_3-5", "test-digest": "4db163bb7ec6229a", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb399-pointer-relation-category-mix", "test-digest": "4c7cc26764854c12", "shows": ["category"], "how": "read", "reader": "opus"},
+  {"test": "pb399-pointer-relation-category-mix-control", "test-digest": "5bd1861ee68b0c59", "shows": ["pointer"], "how": "read", "reader": "opus"}]}

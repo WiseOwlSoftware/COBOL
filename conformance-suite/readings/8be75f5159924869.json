@@ -1,5 +1,12 @@
 {"rule-digest": "8be75f5159924869",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "leftmost", "text": "a string of P in the leftmost digit positions is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "rightmost", "text": "a string of P in the rightmost digit positions is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "middle", "text": "a P between digit positions is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "two-strings", "text": "two strings of P, one at each end, are refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13r-picture-p-in-middle-flagged", "test-digest": "378d314241cc3cf2", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-picture-p-in-middle-flagged", "test-digest": "378d314241cc3cf2", "shows": ["middle"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-strings-legal", "test-digest": "9cde1198f1e6a513", "shows": ["rightmost"], "how": "read", "reader": "opus"},
+  {"test": "g2002-pic-cd-p-scaling-legal-forms-ws", "test-digest": "6708332931e8d710", "shows": ["leftmost", "rightmost"], "how": "read", "reader": "opus"},
+  {"test": "pb3221_picture_p_beside_extended_float_2023", "test-digest": "71515c6d838c3d97", "shows": ["rightmost"], "how": "read", "reader": "opus"},
+  {"test": "pb528_picture_composition_legal_85", "test-digest": "121f37dadde6f63a", "shows": ["leftmost", "rightmost"], "how": "read", "reader": "opus"}]}

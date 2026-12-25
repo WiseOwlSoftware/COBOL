@@ -2,7 +2,8 @@
  "parts": [
   {"id": "larger", "text": "a record above the maximum makes REWRITE unsuccessful, with status", "observable": "yes", "restricts": "no"},
   {"id": "smaller", "text": "a record below the minimum does so too", "observable": "yes", "restricts": "no"},
-  {"id": "kept", "text": "the update does not take place and the record area is unaffected", "observable": "yes", "restricts": "no"}],
+  {"id": "kept", "text": "the update does not take place and the record area is unaffected", "observable": "yes", "restricts": "no"},
+  {"id": "at-the-bounds", "text": "a record of exactly the smallest or the largest size is rewritten", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "e85-idx-rewrite-size-not-allowed", "test-digest": "f22d3ac6f2808619", "shows": ["larger", "smaller", "kept"], "how": "read", "reader": "sonnet"},
+  {"test": "e85-idx-rewrite-size-not-allowed", "test-digest": "f22d3ac6f2808619", "shows": ["larger", "smaller", "kept"], "how": "read", "reader": "opus"},
   {"test": "l1c26_rewrite_relative_invalid_key-bounds-use-85", "test-digest": "8013ee2cff9b8e7c", "shows": ["larger"], "how": "read", "reader": "opus"}]}

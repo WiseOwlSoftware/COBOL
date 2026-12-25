@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1989-AR-A_2_29_3-2
-      *> rules: [1989-AR-A.2.29.3-2]
+      *> rules: [1989-AR-A.2.29.3-2, 1989-AR-A.2.29.3-1]
       *> accept: [85]
       *> requires: [intrinsic-function-module]
       *> source-format: fixed

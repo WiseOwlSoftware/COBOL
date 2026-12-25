@@ -3,6 +3,7 @@
   {"id": "value", "text": "a condition-name is assigned a single value", "observable": "yes", "restricts": "no"},
   {"id": "set", "text": "a set of values", "observable": "yes", "restricts": "no"},
   {"id": "range", "text": "a range of values", "observable": "yes", "restricts": "no"},
-  {"id": "variable", "text": "the item is called a conditional variable", "observable": "no", "restricts": "no", "clause": "§1985:IV.4.2.2.1.1.1", "quote": "The data item itself is called a conditional variable"}],
+  {"id": "variable", "text": "the item is called a conditional variable", "observable": "no", "restricts": "no", "clause": "§1985:IV.4.2.2.1.1.1", "quote": "The data item itself is called a conditional variable"},
+  {"id": "other-value", "text": "the condition-name is false while the item holds a value outside of those, below or above", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb501_condition_name_entry_format", "test-digest": "b01d76e3acfb14ab", "shows": ["value", "set", "range"], "how": "read", "reader": "opus"}]}

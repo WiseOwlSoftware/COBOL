@@ -3,7 +3,9 @@
   {"id": "content", "text": "If a BY CONTENT", "observable": "yes", "restricts": "yes"},
   {"id": "reference", "text": "BY REFERENCE phrase is specified for an argument", "observable": "yes", "restricts": "yes"},
   {"id": "value", "text": "If a BY VALUE phrase is specified for an argument", "observable": "yes", "restricts": "yes"},
-  {"id": "conformance", "text": "The rules for conformance as specified in", "observable": "yes", "restricts": "yes"}],
+  {"id": "conformance", "text": "The rules for conformance as specified in", "observable": "yes", "restricts": "yes"},
+  {"id": "content-accepted", "text": "a BY CONTENT argument for a formal parameter with BY REFERENCE specified is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "content-implied", "text": "the same where BY REFERENCE is implied for the formal parameter", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_22_2-5", "test-digest": "0af92958bc5674d0", "shows": ["value"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_22_2-5-control", "test-digest": "434d9ab21d5064dd", "shows": [], "how": "read", "reader": "opus"},

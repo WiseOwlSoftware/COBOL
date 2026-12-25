@@ -2,7 +2,8 @@
  "parts": [
   {"id": "sending", "text": "the sending operand is an alphanumeric group item: the receiving returning item shall be an alphanumeric group item or an elementary item of category alphanumeric", "observable": "yes", "restricts": "yes"},
   {"id": "receiving", "text": "the receiving operand is an alphanumeric group item: the sending returning item shall be an alphanumeric group item or an elementary item of category alphanumeric", "observable": "yes", "restricts": "yes"},
-  {"id": "length", "text": "the receiving operand shall be of the same length as the sending operand", "observable": "yes", "restricts": "yes"}],
+  {"id": "length", "text": "the receiving operand shall be of the same length as the sending operand", "observable": "yes", "restricts": "yes"},
+  {"id": "receiver-shorter", "text": "the receiving operand is shorter than the sending operand", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_7_2_1-p1", "test-digest": "0d4db3cb4b69a685", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8110_returning_into_slice", "test-digest": "2d1a2683fbe784cc", "shows": [], "how": "read", "reader": "opus"},

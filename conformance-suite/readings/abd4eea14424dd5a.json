@@ -6,7 +6,9 @@
   {"id": "relative-key", "text": "relative file: the numbers run from 1", "observable": "yes", "restricts": "no"},
   {"id": "close", "text": "the file is closed", "observable": "yes", "restricts": "no"},
   {"id": "use", "text": "an applicable USE procedure runs", "observable": "yes", "restricts": "no"},
-  {"id": "open-fails", "text": "a fatal condition ends the SORT; a nonfatal one leaves that file out", "observable": "yes", "restricts": "no"}],
+  {"id": "open-fails", "text": "a fatal condition ends the SORT; a nonfatal one leaves that file out", "observable": "yes", "restricts": "no"},
+  {"id": "no-other", "text": "a) the implicit OPEN has SHARING WITH NO OTHER whatever the SHARING clause of the file says", "observable": "yes", "restricts": "no"},
+  {"id": "occurs-depending", "text": "b) the size written does not follow the DEPENDING ON item of an OCCURS clause of file-name-3", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_36_3-14", "test-digest": "3ac5b5b9fa103ac9", "shows": ["write", "relative-key", "close"], "how": "read", "reader": "opus"},
   {"test": "sort_giving_file_not_opened", "test-digest": "2c0e26ada91afd90", "shows": ["use", "open-fails"], "how": "read", "reader": "opus"},

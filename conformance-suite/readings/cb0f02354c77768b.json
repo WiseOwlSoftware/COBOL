@@ -1,10 +1,11 @@
 {"rule-digest": "cb0f02354c77768b",
  "parts": [
   {"id": "class", "text": "an SDIDI is numeric, abstract and temporary", "observable": "no", "restricts": "no", "clause": "§2023:8.8.1.5.2", "quote": "It is an abstract, signed, floating-point temporary data item"},
-  {"id": "decimal", "text": "it is signed and floating-point, with a significand in base 10 and a power of 10 as exponent", "observable": "yes", "restricts": "no"}],
+  {"id": "decimal", "text": "it is floating-point, with a significand in base 10 and a power of 10 as exponent", "observable": "yes", "restricts": "no"},
+  {"id": "signed", "text": "it is signed", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1c19_multiply_standard_decimal", "test-digest": "a4a18fbebe298387", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c19_multiply_standard_decimal", "test-digest": "a4a18fbebe298387", "shows": ["signed"], "how": "read", "reader": "opus"},
   {"test": "pb145_pow_range", "test-digest": "290728635910c491", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb145_round_away", "test-digest": "649d3d0b42315737", "shows": ["decimal"], "how": "read", "reader": "opus"},
   {"test": "pb145_round_even", "test-digest": "7d261ddfad8eafd6", "shows": ["decimal"], "how": "read", "reader": "opus"},
-  {"test": "pb228_add_standard_decimal", "test-digest": "9ccec662f999baf5", "shows": ["decimal"], "how": "read", "reader": "opus"}]}
+  {"test": "pb228_add_standard_decimal", "test-digest": "9ccec662f999baf5", "shows": ["decimal", "signed"], "how": "read", "reader": "opus"}]}

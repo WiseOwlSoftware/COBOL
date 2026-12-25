@@ -7,7 +7,10 @@
   {"id": "f", "text": "must be contained within the first x character positions of the record", "observable": "yes", "restricts": "yes"},
   {"id": "b", "text": "key data-names may be qualified", "observable": "yes", "restricts": "no"},
   {"id": "d-one", "text": "d, a key described in only one of several record descriptions", "observable": "yes", "restricts": "no"},
-  {"id": "d-positions", "text": "d, the same character positions are the key in all records", "observable": "yes", "restricts": "no"}],
+  {"id": "d-positions", "text": "d, the same character positions are the key in all records", "observable": "yes", "restricts": "no"},
+  {"id": "second-key", "text": "a later key that breaks the rule after a first key that complies", "observable": "yes", "restricts": "yes"},
+  {"id": "f-limit", "text": "a key that starts inside the minimum size and ends past it", "observable": "yes", "restricts": "yes"},
+  {"id": "fixed-table-ok", "text": "a group key that holds a table of fixed size is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "merge-key-beyond-minimum-record", "test-digest": "834f33dcabcc644a", "shows": ["f"], "how": "read", "reader": "opus"},
   {"test": "merge-key-beyond-minimum-record-control", "test-digest": "b9c673a679dbb82d", "shows": [], "how": "read", "reader": "opus"},

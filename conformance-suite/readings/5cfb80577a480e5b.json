@@ -1,5 +1,8 @@
 {"rule-digest": "5cfb80577a480e5b",
  "parts": [
-  {"id": "mode", "text": "READ needs the input or I-O mode", "observable": "yes", "restricts": "no"}],
+  {"id": "closed", "text": "READ of a closed file is unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "input", "text": "READ in the input mode succeeds", "observable": "yes", "restricts": "no"},
+  {"id": "i-o", "text": "READ in the I-O mode succeeds", "observable": "yes", "restricts": "no"},
+  {"id": "other-mode", "text": "READ in the output or extend mode is unsuccessful", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-IX_4_5_4-11-use-85", "test-digest": "8a6a108d12b7e5ec", "shows": ["mode"], "how": "read", "reader": "sonnet"}]}
+  {"test": "1985-GR-IX_4_5_4-11-use-85", "test-digest": "8a6a108d12b7e5ec", "shows": ["closed", "input"], "how": "read", "reader": "opus"}]}

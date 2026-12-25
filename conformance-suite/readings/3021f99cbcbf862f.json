@@ -2,7 +2,8 @@
  "parts": [
   {"id": "pointer", "text": "an item of class pointer is refused", "observable": "yes", "restricts": "yes"},
   {"id": "object", "text": "an item of class object is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "message-tag", "text": "an item of class message-tag is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "message-tag", "text": "an item of class message-tag is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "program-pointer", "text": "a program-pointer, a kind of class pointer, is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-14_9_11_3-1", "test-digest": "431430e416098012", "shows": [], "how": "read", "reader": "opus"},
   {"test": "display-message-tag-operand", "test-digest": "4dce841397301dc0", "shows": ["message-tag"], "how": "read", "reader": "opus"},

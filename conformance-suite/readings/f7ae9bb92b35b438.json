@@ -1,5 +1,6 @@
 {"rule-digest": "f7ae9bb92b35b438",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rest", "text": "the rule apart from the parts beside it", "observable": "yes", "restricts": "no"},
+  {"id": "identifier-2-as-the-multiplier-with-giving", "text": "identifier-2 as the multiplier with GIVING", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf14_05", "test-digest": "2d146b7537ca3770", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf14_05", "test-digest": "2d146b7537ca3770", "shows": ["rest"], "how": "read", "reader": "opus"}]}

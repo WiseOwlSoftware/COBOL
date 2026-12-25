@@ -1,5 +1,12 @@
 {"rule-digest": "07ce3acb934c38f2",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "before", "text": "V immediately before the first P is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "after", "text": "V immediately after the last P is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "apart-before", "text": "V before the P and apart from it is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "apart-after", "text": "V after the P and apart from it is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13r-picture-v-apart-from-p-flagged", "test-digest": "24efdd046ed07fe2", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-picture-strings-legal", "test-digest": "9cde1198f1e6a513", "shows": ["after"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-v-apart-from-p-flagged", "test-digest": "24efdd046ed07fe2", "shows": ["apart-before"], "how": "read", "reader": "opus"},
+  {"test": "g2002-pic-cd-p-scaling-legal-forms-ws", "test-digest": "6708332931e8d710", "shows": ["before", "after"], "how": "read", "reader": "opus"},
+  {"test": "pb3221_picture_p_beside_extended_float_2023", "test-digest": "71515c6d838c3d97", "shows": ["after"], "how": "read", "reader": "opus"},
+  {"test": "pb528_picture_composition_legal_85", "test-digest": "121f37dadde6f63a", "shows": ["before", "after"], "how": "read", "reader": "opus"}]}

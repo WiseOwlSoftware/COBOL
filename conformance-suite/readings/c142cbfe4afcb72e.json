@@ -1,5 +1,15 @@
 {"rule-digest": "c142cbfe4afcb72e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "identifier-1 shall reference a data item whose usage is display or national or whose category is numeric: another item is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "usage-display", "text": "an item whose usage is display is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "usage-national", "text": "an item whose usage is national is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "numeric-other-usage", "text": "an item whose category is numeric and whose usage is neither display nor national is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "class-numeric-on-bit", "test-digest": "a6f25114594f33fd", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_8_4_1_3_2-2", "test-digest": "4b419ab4e607bd38", "shows": ["usage-display"], "how": "read", "reader": "opus"},
+  {"test": "class-numeric-on-bit", "test-digest": "a6f25114594f33fd", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "class-numeric-on-bit-control", "test-digest": "d541ec014c420a79", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2_class_truth_values", "test-digest": "2ed68ab291d4b372", "shows": ["usage-display", "usage-national", "numeric-other-usage"], "how": "read", "reader": "opus"},
+  {"test": "pb5122_numeric_alias_operands_2002", "test-digest": "006ad33c21ca24e5", "shows": ["usage-display"], "how": "read", "reader": "opus"},
+  {"test": "pb5122_numeric_test_operands_2002", "test-digest": "a0ff704219226cc8", "shows": ["usage-display", "numeric-other-usage"], "how": "read", "reader": "opus"},
+  {"test": "pb5476_function_length_numeric_2002", "test-digest": "8c91381d80d99cb4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5476_odo_function_length_numeric_2002", "test-digest": "948ac555341dd6b0", "shows": [], "how": "read", "reader": "opus"}]}

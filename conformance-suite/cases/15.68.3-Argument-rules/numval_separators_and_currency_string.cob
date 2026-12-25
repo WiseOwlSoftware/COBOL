@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: numval_separators_and_currency_string
 *> rules: [AR-15.67.3-5, AR-15.68.3-2, 2002-AR-15.54.2-3,
-*>    2014-AR-15.62.2-5, 2002-AR-15.55.2-2, 2014-AR-15.63.2-2]
+*>    2014-AR-15.62.2-5, 2002-AR-15.55.2-2, 2014-AR-15.63.2-2, AR-15.67.3-1]
 *> accept: {from: 2002}
 *> requires: [A.3-46, A.4.12]
 *> source-format: free

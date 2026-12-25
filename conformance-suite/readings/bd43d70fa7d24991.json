@@ -3,7 +3,8 @@
   {"id": "begin", "text": "the header begins a section", "observable": "yes", "restricts": "no"},
   {"id": "config", "text": "CONFIGURATION SECTION.", "observable": "yes", "restricts": "no"},
   {"id": "io", "text": "INPUT-OUTPUT SECTION.", "observable": "yes", "restricts": "no"},
-  {"id": "only", "text": "no other section header is permissible in the Environment Division", "observable": "yes", "restricts": "yes"}],
+  {"id": "only", "text": "no other section header is permissible in the Environment Division", "observable": "yes", "restricts": "yes"},
+  {"id": "separator-period", "text": "followed by a separator period", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-III_2-p274", "test-digest": "7ee239998592041a", "shows": ["begin", "config", "io"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-III_2-p275-other-header-85", "test-digest": "02c0d2761fde9fce", "shows": ["only"], "how": "read", "reader": "opus"},

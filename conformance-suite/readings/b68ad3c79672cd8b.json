@@ -13,7 +13,8 @@
   {"id": "set-index", "text": "class index: SET", "observable": "yes", "restricts": "no"},
   {"id": "set-object", "text": "class object: SET", "observable": "yes", "restricts": "no"},
   {"id": "set-pointer", "text": "class pointer: SET", "observable": "yes", "restricts": "no"},
-  {"id": "move", "text": "otherwise: MOVE", "observable": "yes", "restricts": "no"}],
+  {"id": "move", "text": "otherwise: MOVE", "observable": "yes", "restricts": "no"},
+  {"id": "format-1", "text": "the rule in format 1", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_1_3-11-3", "test-digest": "66cb54d1f652dc0a", "shows": ["copy"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_1_3-9", "test-digest": "a5178e63ed848560", "shows": ["copy"], "how": "read", "reader": "opus"},

@@ -1,6 +1,8 @@
 {"rule-digest": "98539e1ada36379d",
  "parts": [
-  {"id": "arithmetic", "text": "the arithmetic operators", "observable": "yes", "restricts": "no"},
+  {"id": "arithmetic", "text": "addition, unary minus, subtraction, multiplication and division", "observable": "yes", "restricts": "no"},
+  {"id": "unary-plus", "text": "+ is the unary plus", "observable": "yes", "restricts": "no"},
+  {"id": "exponentiation", "text": "** is exponentiation", "observable": "yes", "restricts": "no"},
   {"id": "concatenation", "text": "the concatenation operator", "observable": "yes", "restricts": "no"},
   {"id": "relational", "text": "the relational operators", "observable": "yes", "restricts": "no"},
   {"id": "comment", "text": "the comment and debugging indicators", "observable": "yes", "restricts": "no"},

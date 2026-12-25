@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: environment-paragraphs-without-entries-85
-      *> rules: [1985-FMT-IV.6.2.3.1, 1985-FMT-VII.2.10.2]
+      *> rules: [1985-FMT-IV.6.2.3.1, 1985-FMT-VII.2.10.2, 1985-FMT-XIII.2.4.2, 1985-FMT-VI.4.5.2]
       *> accept: [85]
       *> source-format: fixed
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: use-before-reporting-first-qualifying-declarative-85
       *> rules: [1985-GR-X.5.6.4-1, 1985-GR-X.1.3.8.2-1,
-      *>    1985-GR-X.1.3.8.2-3]
+      *>    1985-GR-X.1.3.8.2-3, 1985-SR-XIII.4.9.3-2]
       *> accept: [85]
       *> requires: [A.4.11]
       *> source-format: fixed

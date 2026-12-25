@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: variable_used_in_the_text_that_follows
-      *> rules: [2002-GR-7.2.9.3-1]
-      *> accept: [2002]
+      *> rules: [2002-GR-7.2.9.3-1, 2014-GR-7.3.9.3-1, GR-7.3.11.4-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:7.2.9.3 GR1: after its DEFINE a compilation variable

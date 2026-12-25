@@ -1,7 +1,8 @@
 {"rule-digest": "2765bc4ace47f5d2",
  "parts": [
   {"id": "literal-1", "text": "Literal-1", "observable": "yes", "restricts": "yes"},
-  {"id": "literal-2", "text": "literal-2", "observable": "yes", "restricts": "yes"}],
+  {"id": "literal-2", "text": "literal-2", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-1-format-2", "text": "Literal-1 in format 2 of a statement whose heading names formats 1 and 2", "observable": "yes", "restricts": "yes", "open-at": ["2002-SR-14.8.2.2-3", "2002-SR-14.8.11.2-3", "2002-SR-14.8.25.2-3", "2014-SR-14.9.2.2-3", "2014-SR-14.9.11.2-3", "2014-SR-14.9.25.2-3", "SR-14.9.2.3-3", "SR-14.9.12.3-3", "SR-14.9.26.3-3"], "clause": "§2023:14.9.2.3 SR3", "quote": "Literal-1 and literal-2 shall be numeric literals.", "reason": "Only the SUBTRACT rule stands under the heading FORMATS 1 AND 2. The ADD, DIVIDE and MULTIPLY rules stand under no heading that names formats, so literal-1 is one case there."}],
  "pairs": [
   {"test": "2014-SR-14_9_11_2-3", "test-digest": "706240fc89793551", "shows": ["literal-2"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_2_2-3", "test-digest": "c4fc52d57648d5bb", "shows": ["literal-2"], "how": "read", "reader": "opus"},

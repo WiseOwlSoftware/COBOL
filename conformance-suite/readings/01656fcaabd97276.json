@@ -1,6 +1,7 @@
 {"rule-digest": "01656fcaabd97276",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "ignored", "text": "ignored by a statement other than VALIDATE", "observable": "yes", "restricts": "no"},
+  {"id": "validate", "text": "not ignored by a VALIDATE statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_62_3-2", "test-digest": "efa14a00aa741e7f", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb5577-validate-varying", "test-digest": "9d1b4ebcb0ebbcda", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-13_16_62_3-2", "test-digest": "efa14a00aa741e7f", "shows": ["ignored"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-varying", "test-digest": "9d1b4ebcb0ebbcda", "shows": ["validate"], "how": "read", "reader": "opus"}]}

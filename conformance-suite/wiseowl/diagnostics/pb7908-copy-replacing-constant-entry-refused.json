@@ -1,1 +1,1 @@
-{"refuse-at": ["2002", "2014", "2023"], "expect": "before the replacing action of a COPY statement"}
+{"refuse-at": {"from": "2002"}, "expect": "before the replacing action of a COPY statement"}

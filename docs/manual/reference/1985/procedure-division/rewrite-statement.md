@@ -333,7 +333,7 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-114 conformance-suite test(s) name a rule of this entry in their header:
+115 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.32-RELEASE/pb347_record_name_identity`
 - `conformance-suite/cases/14.9.35-REWRITE/l1c25_rewrite_length_differs`
@@ -348,6 +348,7 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 - `conformance-suite/cases/14.9.35-REWRITE/rewrite-not-invalid-key-relative-seq-access`
 - `conformance-suite/cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb1190_varying_advancing_bounds`
 - `conformance-suite/cases/IV.4.4@1985-EXPLICIT-AND-IMPLICIT-SPECIFICATIONS/w85_pb7024_scope_terminators`
+- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/e85-idx-rewrite-creates-duplicate`
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb7032_indexed_invalid_key_and_use_85`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/pb7032_indexed_sequential_statements_85`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/pb7032_indexed_duplicate_keys_85`

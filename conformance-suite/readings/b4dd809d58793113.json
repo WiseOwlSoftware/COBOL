@@ -1,13 +1,18 @@
 {"rule-digest": "b4dd809d58793113",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "data-division", "text": "a word is not two types that are both declared in the data division", "observable": "yes", "restricts": "yes"},
+  {"id": "other-divisions", "text": "a word is not two types of which one is declared outside the data division", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-8_3_1_1_1-1", "test-digest": "da9773b58adc9b43", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_3_1_1_1-2", "test-digest": "46f0d2faaa384e6f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-8_3_2_2-1", "test-digest": "a77a818ffbfa5c94", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c03_level_number_as_procedure_name", "test-digest": "9519bea64bd25536", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1c03_level_number_as_procedure_name_2023", "test-digest": "a1a686b6c95cf350", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5978-two-types-cites-2014", "test-digest": "c22b7ef4ad921e94", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb7948_function_specifier_named_as_the_program", "test-digest": "dada87636d0949a6", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb7948_program_specifier_named_as_the_function", "test-digest": "628c2cf083cde4f3", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5978-two-types-cites-2014", "test-digest": "c22b7ef4ad921e94", "shows": ["data-division"], "how": "read", "reader": "opus"},
+  {"test": "pb5978-two-types-cites-2014-control", "test-digest": "715698e226a2902f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7948_function_specifier_named_as_the_program", "test-digest": "dada87636d0949a6", "shows": ["other-divisions"], "how": "read", "reader": "opus"},
+  {"test": "pb7948_program_specifier_named_as_the_function", "test-digest": "628c2cf083cde4f3", "shows": ["other-divisions"], "how": "read", "reader": "opus"},
   {"test": "pb7948_specifier_of_the_same_kind_ignored", "test-digest": "152e5d82a0bbb98f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb990_user_word_types_one_per_word", "test-digest": "84b93396770bf770", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite02-condition-name-and-data-name-control", "test-digest": "57bb38dae8788c79", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite02-condition-name-and-data-name-flagged", "test-digest": "c406df6e32fbe105", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "suite02-condition-name-and-data-name-flagged", "test-digest": "c406df6e32fbe105", "shows": ["data-division"], "how": "read", "reader": "opus"}]}

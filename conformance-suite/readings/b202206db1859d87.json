@@ -4,7 +4,8 @@
   {"id": "multiple", "text": "multiple record locking: no lock is released", "observable": "yes", "restricts": "no"},
   {"id": "no-lock", "text": "except by NO LOCK for a record that the file connector had locked", "observable": "yes", "restricts": "no"},
   {"id": "automatic", "text": "automatic lock mode sets a lock on the record read", "observable": "yes", "restricts": "no"},
-  {"id": "manual", "text": "manual lock mode sets it only with the LOCK phrase", "observable": "yes", "restricts": "no"}],
+  {"id": "manual", "text": "manual lock mode sets it only with the LOCK phrase", "observable": "yes", "restricts": "no"},
+  {"id": "format-1", "text": "the LOCK phrases set and release locks in a sequential read too", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_29_3-10", "test-digest": "5aa268a25b4d00e0", "shows": ["single", "multiple", "no-lock", "automatic", "manual"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-9_1_15-p2-2", "test-digest": "da578f7407bcb8ec", "shows": ["single", "multiple", "automatic"], "how": "read", "reader": "opus"},

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb140_close_status-indexed-use-85
       *> rules: [1985-GR-IX.4.2.4-1, 1985-GR-IX.4.2.4-3, 1985-GR-IX.4.2.4-4, 1985-GR-IX.4.2.4-6,
-      *>    1985-GR-IX.1.3.4-p1]
+      *>    1985-GR-IX.1.3.4-p1, 1985-GR-IX.1.3.4-p3]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

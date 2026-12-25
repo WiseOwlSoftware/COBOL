@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-FMT-VI_6_16_2
-      *> rules: [1985-FMT-VI.6.16.2]
+      *> rules: [1985-FMT-VI.6.16.2, 1985-SR-VI.6.16.3-1, 1985-GR-VI.6.16.4-2]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---

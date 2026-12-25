@@ -4,7 +4,8 @@
   {"id": "report-item", "text": "a report counter identifier or a sum counter", "observable": "yes", "restricts": "yes"},
   {"id": "current-report", "text": "defined in the current report", "observable": "yes", "restricts": "yes"},
   {"id": "expression", "text": "applies to any identifier appearing in arithmetic-expression-1", "observable": "yes", "restricts": "yes"},
-  {"id": "counters", "text": "a report counter identifier and a sum counter of the current report may be named", "observable": "yes", "restricts": "no"}],
+  {"id": "counters", "text": "a report counter identifier and a sum counter of the current report may be named", "observable": "yes", "restricts": "no"},
+  {"id": "counter-in-expression", "text": "a report counter and a sum counter of the current report accepted in arithmetic-expression-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "c13r-source-clause-2002-legal", "test-digest": "ef082ec1b2be1618", "shows": ["counters"], "how": "read", "reader": "opus"},
   {"test": "c13r-source-clause-legal", "test-digest": "fc9d050eefe72da1", "shows": ["counters"], "how": "read", "reader": "opus"},

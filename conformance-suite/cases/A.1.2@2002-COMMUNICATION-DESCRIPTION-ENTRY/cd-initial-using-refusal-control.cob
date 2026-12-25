@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: cd-initial-using-refusal-control
-      *> rules: [2002-SR-A.1.2.2-2, 1985-SR-XIV.2.2.3-2]
+      *> rules: [2002-SR-A.1.2.2-2, 1985-SR-XIV.2.2.3-2, 1985-FMT-IV.6.3.2.2.1]
       *> accept: [85, 2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed

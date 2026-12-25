@@ -1,6 +1,8 @@
 {"rule-digest": "292d5779fe9b8d7f",
  "parts": [
   {"id": "decimal", "text": "standard-decimal: the intermediate value is transferred to the resultant by the alignment rules", "observable": "yes", "restricts": "no"},
-  {"id": "binary", "text": "standard-binary arithmetic in effect", "observable": "implementor", "restricts": "no", "clause": "§2023:A.3", "quote": "The ARITHMETIC IS STANDARD-BINARY clause in the OPTIONS paragraph is dependent on the capabilities of the processor."}],
+  {"id": "add", "text": "ADD is evaluated as an arithmetic expression in standard-decimal arithmetic", "observable": "yes", "restricts": "no"},
+  {"id": "subtract", "text": "SUBTRACT is evaluated as an arithmetic expression in standard-decimal arithmetic", "observable": "yes", "restricts": "no"},
+  {"id": "binary", "text": "standard-binary arithmetic in effect", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_7_7-3", "test-digest": "a3f92ef818ab7047", "shows": ["decimal"], "how": "read", "reader": "opus"}]}

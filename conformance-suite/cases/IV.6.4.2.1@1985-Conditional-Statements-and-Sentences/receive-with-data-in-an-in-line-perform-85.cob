@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: receive-with-data-in-an-in-line-perform-85
-      *> rules: [1985-GR-IV.6.4.2.1.1-6]
+      *> rules: [1985-GR-IV.6.4.2.1.1-6, 1985-GR-IV.6.4.2.1.1.1-5]
       *> flag: {kind: syntax, at: [85],
       *>    why: "the source text shows the statement and its place"}
       *> control: 1985-GR-IV_6_4_2_1_1-6-control

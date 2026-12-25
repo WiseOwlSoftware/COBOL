@@ -2,7 +2,8 @@
  "parts": [
   {"id": "once", "text": "a file-name has one file control entry only", "observable": "yes", "restricts": "yes"},
   {"id": "specified", "text": "a file-name of the Data Division has a file control entry", "observable": "yes", "restricts": "yes"},
-  {"id": "described", "text": "a file of a SELECT clause has an FD with a REPORT clause", "observable": "yes", "restricts": "yes"}],
+  {"id": "described", "text": "a file of a SELECT clause has an FD with a REPORT clause", "observable": "yes", "restricts": "yes"},
+  {"id": "same-program", "text": "of the same program: an entry of a containing program does not count", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb1238_fd_formats_admitted", "test-digest": "22c4f14b254cbd03", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb773_legal_file_control_entries_85", "test-digest": "8739cbb7688a5216", "shows": [], "how": "read", "reader": "opus"},

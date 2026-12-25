@@ -1,7 +1,11 @@
 {"rule-digest": "476e5dc2e3b72c51",
  "parts": [
   {"id": "report-group", "text": "Identifier-1 shall reference a report group", "observable": "yes", "restricts": "yes"},
-  {"id": "once", "text": "The same identifier-1 shall not appear in more than one USE BEFORE REPORTING statement within the same procedure division", "observable": "yes", "restricts": "yes"}],
+  {"id": "once", "text": "The same identifier-1 shall not appear in more than one USE BEFORE REPORTING statement within the same procedure division", "observable": "yes", "restricts": "yes"},
+  {"id": "division", "text": "the same report group in a USE BEFORE REPORTING statement of each of two procedure divisions is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-SR-X_5_6_3-1", "test-digest": "1dca42d1699f8ef8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb365_report_group_qualified", "test-digest": "529f0e7d26e1ccef", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r02-use-before-reporting-group-twice", "test-digest": "5bced9f3c8baac67", "shows": ["once"], "how": "read", "reader": "opus"},
-  {"test": "r02-use-before-reporting-not-a-group", "test-digest": "c1df22b4f5371447", "shows": ["report-group"], "how": "read", "reader": "opus"}]}
+  {"test": "r02-use-before-reporting-not-a-group", "test-digest": "c1df22b4f5371447", "shows": ["report-group"], "how": "read", "reader": "opus"},
+  {"test": "use-before-reporting-refusal-control", "test-digest": "7bb1aa8f196bf13a", "shows": [], "how": "read", "reader": "opus"}]}

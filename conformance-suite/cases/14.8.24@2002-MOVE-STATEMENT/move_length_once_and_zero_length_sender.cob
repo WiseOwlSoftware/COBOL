@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: move_length_once_and_zero_length_sender
       *> rules: [2002-GR-14.8.24.3-1, 2014-GR-14.9.24.3-1,
-      *>    GR-14.9.25.4-1]
+      *>    GR-14.9.25.4-1, 2002-GR-14.8.24.3-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb706_organization_record_sequential
-*> rules: [GR-12.4.5.10.3-3, GR-12.4.5.10.3-6, FMT-12.4.5.10.2]
+*> rules: [GR-12.4.5.10.3-3, GR-12.4.5.10.3-6, FMT-12.4.5.10.2, FMT-12.4.5.1]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

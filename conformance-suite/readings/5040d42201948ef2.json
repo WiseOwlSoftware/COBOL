@@ -2,7 +2,8 @@
  "parts": [
   {"id": "hyphen", "text": "the hyphen-minus is permitted", "observable": "yes", "restricts": "no"},
   {"id": "underscore", "text": "the underscore is permitted", "observable": "yes", "restricts": "no"},
-  {"id": "middle-dot", "text": "the middle dot, 00B7, is permitted", "observable": "yes", "restricts": "no"}],
+  {"id": "middle-dot", "text": "the middle dot, 00B7, is permitted", "observable": "yes", "restricts": "no"},
+  {"id": "middle-dot-special", "text": "Special characters: 00B7: the middle dot is identified as special, so a word may not begin or end with it", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb4234-leading-underscore-in-a-word", "test-digest": "cc52876ad8d34470", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb4234-trailing-underscore-in-a-word", "test-digest": "148041fffa935743", "shows": [], "how": "read", "reader": "opus"},

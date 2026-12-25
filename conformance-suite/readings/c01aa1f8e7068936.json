@@ -1,7 +1,8 @@
 {"rule-digest": "c01aa1f8e7068936",
  "parts": [
-  {"id": "at-print", "text": "LINE-COUNTER is the line number of the print line at the time it is presented", "observable": "yes", "restricts": "no"},
+  {"id": "at-print", "text": "LINE-COUNTER is the line number of the print line of a group of one line", "observable": "yes", "restricts": "no"},
+  {"id": "each-line", "text": "in a group of several lines it is, for each print line, the number of that line", "observable": "yes", "restricts": "no"},
   {"id": "after", "text": "other rules give the value after the group", "observable": "no", "restricts": "no", "clause": "§1985:XIII.3.5.6", "quote": "is governed by the presentation rules for the report group"}],
  "pairs": [
-  {"test": "pb957_next_group_control_85", "test-digest": "38509749d19f8533", "shows": ["at-print"], "how": "read", "reader": "sonnet"},
+  {"test": "pb957_next_group_control_85", "test-digest": "38509749d19f8533", "shows": ["at-print"], "how": "read", "reader": "opus"},
   {"test": "w85_pb1247_line_placement_unpaged_85", "test-digest": "5a1dc9da0fb5a21e", "shows": [], "how": "read", "reader": "opus"}]}

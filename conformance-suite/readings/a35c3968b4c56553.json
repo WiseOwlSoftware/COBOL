@@ -1,7 +1,8 @@
 {"rule-digest": "a35c3968b4c56553",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "same", "text": "a national group matches an elementary national item of the same number of positions", "observable": "yes", "restricts": "no"},
+  {"id": "other-number", "text": "a national group does not match an elementary national item of another number of positions", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_7_2_2-L3_3", "test-digest": "37fed2073f0db4c5", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb8110_returning_into_slice", "test-digest": "2d1a2683fbe784cc", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "w61b_pb1166_picture_identity", "test-digest": "0fae72ec2dc1b053", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb8110_returning_into_slice", "test-digest": "2d1a2683fbe784cc", "shows": ["same"], "how": "read", "reader": "opus"},
+  {"test": "w61b_pb1166_picture_identity", "test-digest": "0fae72ec2dc1b053", "shows": ["same"], "how": "read", "reader": "opus"}]}

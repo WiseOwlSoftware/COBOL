@@ -1,5 +1,11 @@
 {"rule-digest": "a5cf984580241f4f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "a record-key-name of another file is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "prime", "text": "a record-key-name of the RECORD KEY clause is taken", "observable": "yes", "restricts": "no"},
+  {"id": "alternate", "text": "a record-key-name of the ALTERNATE RECORD KEY clause is taken", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-14_8_37_2-7-other-file", "test-digest": "61fa433207b2c57c", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-14_8_37_2-7", "test-digest": "ef878bbb1369e40b", "shows": ["prime"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_37_2-7-other-file", "test-digest": "61fa433207b2c57c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_37_2-7-other-file-control", "test-digest": "01d387057489f7c4", "shows": ["prime"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_41_3-7", "test-digest": "892a513d3cb99f35", "shows": ["prime"], "how": "read", "reader": "opus"},
+  {"test": "pb1099_record_key_source", "test-digest": "12b2b2f127f2b2ec", "shows": ["prime", "alternate"], "how": "read", "reader": "opus"}]}

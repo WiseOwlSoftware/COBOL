@@ -1,7 +1,9 @@
 {"rule-digest": "85aab6f45da5af64",
  "parts": [
   {"id": "order", "text": "the optional clauses may be written in any order", "observable": "yes", "restricts": "no"},
-  {"id": "initial", "text": "the INITIAL clause has the one place the general format gives it", "observable": "yes", "restricts": "yes"}],
+  {"id": "initial", "text": "the INITIAL clause has the one place the general format gives it", "observable": "yes", "restricts": "yes"},
+  {"id": "order-io", "text": "the optional clauses of an input-output CD entry in any order", "observable": "yes", "restricts": "no"},
+  {"id": "initial-io", "text": "the INITIAL clause of an input-output CD entry has its one place", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-XIV_2_2_3-3", "test-digest": "b6f15747ebd1f84a", "shows": ["order"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-A_1_2_2-3", "test-digest": "5de3283b8a96acd8", "shows": ["order"], "how": "read", "reader": "opus"},

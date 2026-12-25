@@ -1,10 +1,16 @@
 {"rule-digest": "64278d610787bd84",
  "parts": [
-  {"id": "keywords", "text": "The keywords in category-name correspond to a category of data", "observable": "yes", "restricts": "no"},
-  {"id": "all", "text": "If ALL is specified in the VALUE phrase it is as if all of the categories listed in category-name were specified", "observable": "yes", "restricts": "no"}],
+  {"id": "classic", "text": "ALPHABETIC, ALPHANUMERIC, ALPHANUMERIC-EDITED, NUMERIC and NUMERIC-EDITED each select the items of their category only", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "NATIONAL selects the national items", "observable": "yes", "restricts": "no"},
+  {"id": "national-edited", "text": "NATIONAL-EDITED selects the national-edited items and no national item", "observable": "yes", "restricts": "no"},
+  {"id": "boolean", "text": "BOOLEAN selects the boolean items", "observable": "yes", "restricts": "no"},
+  {"id": "pointers", "text": "DATA-POINTER, PROGRAM-POINTER and OBJECT-REFERENCE each select the items of their category", "observable": "yes", "restricts": "no"},
+  {"id": "function-pointer", "text": "FUNCTION-POINTER selects the function pointers", "observable": "yes", "restricts": "no", "open-at": ["2002"], "clause": "§2002:14.8.19.2 SR3", "quote": "For each of the categories data-pointer, object-reference, and program-pointer specified in the REPLACING phrase", "reason": "2002 has no FUNCTION-POINTER in category-name: function pointers are of 2014."},
+  {"id": "message-tag", "text": "MESSAGE-TAG selects the message tags", "observable": "yes", "restricts": "no", "open-at": ["2002", "2014"], "clause": "§2014:14.9.19.2 SR3", "quote": "For each of the categories data-pointer, function-pointer, object-reference, and program-pointer specified in the REPLACING phrase", "reason": "2002 and 2014 have no MESSAGE-TAG in category-name: message tags are of 2023."},
+  {"id": "all", "text": "ALL in the VALUE phrase reaches the items of several categories in one statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_20_4-2", "test-digest": "861cb631e8a194dc", "shows": ["all"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "g85_bf13_05", "test-digest": "5a3531f47b4e532c", "shows": ["keywords"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb415_initialize_function_pointer", "test-digest": "d265144ea5173edc", "shows": ["keywords", "all"], "how": "read", "reader": "opus"},
-  {"test": "pb415_initialize_replacing_set_form", "test-digest": "d28b53aa9d62c328", "shows": ["keywords", "all"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb5813_initialize_refmod_alphabetic", "test-digest": "907f7be9d4b60c9c", "shows": ["keywords"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "GR-14_9_20_4-2", "test-digest": "861cb631e8a194dc", "shows": ["all"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf13_05", "test-digest": "5a3531f47b4e532c", "shows": ["classic"], "how": "read", "reader": "opus"},
+  {"test": "pb415_initialize_function_pointer", "test-digest": "d265144ea5173edc", "shows": ["function-pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb415_initialize_replacing_set_form", "test-digest": "d28b53aa9d62c328", "shows": ["pointers"], "how": "read", "reader": "opus"},
+  {"test": "pb5813_initialize_refmod_alphabetic", "test-digest": "907f7be9d4b60c9c", "shows": [], "how": "read", "reader": "opus"}]}

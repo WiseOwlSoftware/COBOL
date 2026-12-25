@@ -3,7 +3,8 @@
   {"id": "created", "text": "a class is created from the parameterized class", "observable": "yes", "restricts": "no"},
   {"id": "count", "text": "the number of the parameters is the same", "observable": "yes", "restricts": "yes"},
   {"id": "interface", "text": "its interface is that of class-name-2 with the parameters replaced", "observable": "yes", "restricts": "no"},
-  {"id": "replaced", "text": "each formal parameter is replaced", "observable": "yes", "restricts": "no"}],
+  {"id": "replaced", "text": "each formal parameter is replaced", "observable": "yes", "restricts": "no"},
+  {"id": "fewer", "text": "fewer actual than formal parameters", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "expands_two_parameters_in_order", "test-digest": "74e2f78142c67d44", "shows": ["created", "replaced"], "how": "read", "reader": "opus"},
   {"test": "pb759-expands-parameter-count", "test-digest": "3fca86ebdf967883", "shows": ["count"], "how": "read", "reader": "opus"},

@@ -17,7 +17,10 @@
   {"id": "national-literal", "text": "c 3) an alphanumeric literal", "observable": "yes", "restricts": "yes"},
   {"id": "national-length", "text": "c 4) two characters with THROUGH", "observable": "yes", "restricts": "yes"},
   {"id": "national-count", "text": "c 5) more characters than the set has: every national alphabet but one of a code-name holds every native character", "observable": "implementor", "restricts": "yes", "clause": "§2023:12.3.7.3", "quote": "The implementor shall specify the names supported for code-name-1 and code-name-2 in the ALPHABET clause, if any"},
-  {"id": "locale", "text": "d) IN an alphabet of a locale", "observable": "yes", "restricts": "yes"}],
+  {"id": "locale", "text": "d) IN an alphabet of a locale", "observable": "yes", "restricts": "yes"},
+  {"id": "native-ordinal-accepted", "text": "b 2, c 2) an ordinal of the native set is accepted without the IN phrase, in both classes", "observable": "yes", "restricts": "no"},
+  {"id": "noninteger-ordinal", "text": "b 2) a noninteger numeric literal", "observable": "yes", "restricts": "yes"},
+  {"id": "national-noninteger-ordinal", "text": "c 2) a noninteger numeric literal", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb1091_class_national_ordinal_in_ucs4", "test-digest": "2f3d7063cc694534", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7726-class-in-alphabet-of-other-class", "test-digest": "955b0efdd3cb4384", "shows": ["alphanumeric-in"], "how": "read", "reader": "opus"},

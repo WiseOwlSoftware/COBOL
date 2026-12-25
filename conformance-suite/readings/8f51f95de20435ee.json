@@ -3,7 +3,8 @@
   {"id": "varying-from", "text": "a nonnumeric literal after FROM in VARYING is refused", "observable": "yes", "restricts": "yes"},
   {"id": "varying-by", "text": "after BY in VARYING", "observable": "yes", "restricts": "yes"},
   {"id": "after-from", "text": "after FROM in AFTER", "observable": "yes", "restricts": "yes"},
-  {"id": "after-by", "text": "after BY in AFTER", "observable": "yes", "restricts": "yes"}],
+  {"id": "after-by", "text": "after BY in AFTER", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2", "text": "FORMATS 1 AND 2: inline: a nonnumeric literal in FROM or BY, of VARYING and of AFTER, is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_27_2-3-legal", "test-digest": "8a7659a0483faf78", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_28_3-3", "test-digest": "9419446819d29ba0", "shows": [], "how": "read", "reader": "opus"},

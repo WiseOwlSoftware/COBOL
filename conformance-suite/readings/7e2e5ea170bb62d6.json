@@ -12,7 +12,9 @@
   {"id": "bare", "text": "TIMES, BY, ON, WHEN and CHARACTER left out", "observable": "yes", "restricts": "no"},
   {"id": "value-is", "text": "VALUE IS in format 1", "observable": "yes", "restricts": "no"},
   {"id": "renames-one", "text": "RENAMES with data-name-2 alone", "observable": "yes", "restricts": "no"},
-  {"id": "renames-through", "text": "RENAMES with THROUGH", "observable": "yes", "restricts": "no"}],
+  {"id": "renames-through", "text": "RENAMES with THROUGH", "observable": "yes", "restricts": "no"},
+  {"id": "several-keys", "text": "several data-names in one KEY phrase", "observable": "yes", "restricts": "no"},
+  {"id": "depending-alone", "text": "OCCURS DEPENDING without the KEY and the INDEXED phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VI_5_3_2", "test-digest": "608aec3102b02b08", "shows": ["clauses", "format2", "format3"], "how": "read", "reader": "opus"},
   {"test": "1985-FMT-VI_5_5_2", "test-digest": "76125eb6c52d9aa5", "shows": ["unnamed"], "how": "read", "reader": "opus"},

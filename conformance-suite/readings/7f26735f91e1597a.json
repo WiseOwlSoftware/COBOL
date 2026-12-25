@@ -3,8 +3,9 @@
   {"id": "format-1", "text": "GO TO procedure-name-1", "observable": "yes", "restricts": "no"},
   {"id": "format-2", "text": "GO TO { procedure-name-1 } … DEPENDING ON identifier-1", "observable": "yes", "restricts": "no"},
   {"id": "one-name", "text": "format 2 with one procedure-name", "observable": "yes", "restricts": "no"},
-  {"id": "no-to", "text": "the optional word TO is left out", "observable": "yes", "restricts": "no"},
-  {"id": "no-on", "text": "the optional word ON is left out", "observable": "yes", "restricts": "no"}],
+  {"id": "no-to", "text": "the optional word TO is left out in format 1", "observable": "yes", "restricts": "no"},
+  {"id": "no-on", "text": "the optional word ON is left out", "observable": "yes", "restricts": "no"},
+  {"id": "no-to-depending", "text": "the optional word TO is left out in format 2", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb1421_goto_depending_function_identifier", "test-digest": "6f8451b1fe47ad68", "shows": ["format-1", "format-2"], "how": "read", "reader": "opus"},
   {"test": "pb412_go_to_general_formats", "test-digest": "35e9efb4316d7373", "shows": ["format-1", "format-2", "one-name", "no-to", "no-on"], "how": "read", "reader": "opus"},

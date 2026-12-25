@@ -6,7 +6,8 @@
   {"id": "ec", "text": "then a format 3 USE without a file-name, level 3, then level 2, then level 1 (e, f, g)", "observable": "yes", "restricts": "no"},
   {"id": "first", "text": "of several equal ones the first is executed, and no other", "observable": "yes", "restricts": "no"},
   {"id": "global", "text": "then the USE statements with GLOBAL of a containing source element", "observable": "yes", "restricts": "no"},
-  {"id": "none", "text": "if no declarative is identified, none is executed", "observable": "yes", "restricts": "no"}],
+  {"id": "none", "text": "if no declarative is identified, none is executed", "observable": "yes", "restricts": "no"},
+  {"id": "format-4", "text": "FORMATS 1, 3, AND 4: an exception object was raised: the declarative is selected by general rule 14", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_45_3-3", "test-digest": "c449d28d2147d8ee", "shows": ["mode", "ec", "first"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_45_3-3", "test-digest": "05876de0438d6a17", "shows": ["file", "file-ec"], "how": "read", "reader": "opus"},

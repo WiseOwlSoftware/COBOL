@@ -1,6 +1,6 @@
 {"rule-digest": "539fe617185479dc",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "same-word-still-reserved", "text": "The same COBOL word shall not be contained in a literal in more than one COBOL-WORDS directive, where no other rule refuses the second", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "SR-7_3_10_3-5", "test-digest": "a04e90762a37b668", "shows": [], "how": "read", "reader": "refute-tests-a1-c4-7"},
-  {"test": "suite23-one-word-in-two-cobol-words-directives", "test-digest": "f37501298ba3632c", "shows": ["rule"], "how": "read", "reader": "reread-A-verdicts"}]}
+  {"test": "SR-7_3_10_3-5", "test-digest": "a04e90762a37b668", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite23-one-word-in-two-cobol-words-directives", "test-digest": "f37501298ba3632c", "shows": [], "how": "read", "reader": "opus"}]}

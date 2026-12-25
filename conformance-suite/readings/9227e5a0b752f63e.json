@@ -1,6 +1,7 @@
 {"rule-digest": "9227e5a0b752f63e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "equal", "text": "true when one of the values corresponding to condition-name-1 equals the value of the conditional variable, false when none does", "observable": "yes", "restricts": "no"},
+  {"id": "not-the-last", "text": "true also when the value that is equal is not the last one of the list", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2_condition_name_values", "test-digest": "a1de20d9b41f0f3d", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "l1_value_values_equivalent", "test-digest": "dee010bf171bcfc4", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g2_condition_name_values", "test-digest": "a1de20d9b41f0f3d", "shows": ["equal", "not-the-last"], "how": "read", "reader": "opus"},
+  {"test": "l1_value_values_equivalent", "test-digest": "dee010bf171bcfc4", "shows": ["equal"], "how": "read", "reader": "opus"}]}

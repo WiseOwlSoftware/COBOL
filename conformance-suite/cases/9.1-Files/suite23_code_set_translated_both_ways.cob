@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: suite23_code_set_translated_both_ways
-*> rules: [GR-9.1.1-p6, GR-13.18.13.4-6, GR-8.3.2.3.3-p1, 2014-GR-8.3.1.1.2.2-p1, 2002-GR-8.3.1.1.2.2-p1]
+*> rules: [GR-9.1.1-p6, GR-13.18.13.4-6, GR-8.3.2.3.3-p1, 2014-GR-8.3.1.1.2.2-p1, 2002-GR-8.3.1.1.2.2-p1, DOC-A.3-27]
 *> accept: {from: 2002}
 *> requires: [A.3-15, A.3-27]
 *> source-format: free

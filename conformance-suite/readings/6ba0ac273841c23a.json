@@ -3,5 +3,5 @@
   {"id": "lock-mode", "text": "LOCK MODE clause", "observable": "yes", "restricts": "no"},
   {"id": "sharing", "text": "SHARING clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": ["lock-mode", "sharing"], "how": "read", "reader": "opus"},
+  {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb3794_multiple_data_item_lock_on_multiple", "test-digest": "956463338b401f72", "shows": [], "how": "read", "reader": "opus"}]}

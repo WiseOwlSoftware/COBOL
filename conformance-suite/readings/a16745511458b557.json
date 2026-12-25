@@ -1,6 +1,8 @@
 {"rule-digest": "a16745511458b557",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "omitted", "text": "without a clause one of the two periods is left out", "observable": "yes", "restricts": "no"},
+  {"id": "both-written", "text": "without a clause both periods are written", "observable": "yes", "restricts": "no"},
+  {"id": "required", "text": "with a clause the closing period is not omitted", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-11_8_2-1", "test-digest": "5929cfac16baa4bc", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb1508_options_period_bracket", "test-digest": "a080c737ce687b5f", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-11_8_2-1", "test-digest": "5929cfac16baa4bc", "shows": ["omitted"], "how": "read", "reader": "opus"},
+  {"test": "pb1508_options_period_bracket", "test-digest": "a080c737ce687b5f", "shows": ["both-written"], "how": "read", "reader": "opus"}]}

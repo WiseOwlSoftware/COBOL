@@ -54,6 +54,127 @@ public sealed class CobolInvokeArg(ActivationDescription description, object? va
         CellPointer? area) =>
         new(description with { Positions = ((string?)get())?.Length ?? 0, Slice = SliceMeasure.Evaluated }, get, set, area);
 
+    /// <summary>⛔ AN ARGUMENT THAT A TYPED INVOCATION PASSES BY CONTENT OR BY VALUE to a method the class of the object binds (<see cref="CobolObject.ResolvesApart"/>): the
+    /// record §2023:14.2.3 GR9 and GR10 allocate is the bound method's parameter's, which the activating element does not see, so <paramref name="sent"/> is the
+    /// sending operand as a CALL of an unknown program states it, and the method's dispatch lands it (<see cref="Landed"/>).</summary>
+    /// <param name="description">The operand, for the match (§2023:9.3.6 match rules 4 and 5).</param>
+    /// <param name="equivalent">The data item the operand is or, for a literal, is considered to be equivalent to, for the exact match; null for a value no item describes.</param>
+    /// <param name="literal">The positions a literal is written with, which its parameter may truncate (match rules 4 d) and 5 d)); null for any other operand.</param>
+    /// <param name="value">The operand's leaves when it is a strongly-typed group no characters represent, else null.</param>
+    /// <param name="sent">The passing mode and the sending operand; a null carrier is the omitted argument.</param>
+    /// <param name="sizeTruncationChecking">Whether the INVOKE checks EC-SIZE-TRUNCATION, which the landing raises.</param>
+    [GeneratedCodeCallable]
+    public static CobolInvokeArg Passed(ActivationDescription description, ActivationDescription? equivalent, LiteralShape? literal, object? value,
+        CobolArg sent, bool sizeTruncationChecking) =>
+        new(description, value, sent.Carrier.IsNull)
+        {
+            IsTyped = true, Sent = sent, Equivalent = equivalent, Literal = literal, SizeTruncationChecking = sizeTruncationChecking,
+        };
+
+    /// <summary>This argument, passed by reference, as one of a typed invocation: the rules that §2023:14.9.23.4 GR7c states for a universal one alone do not govern it.</summary>
+    [GeneratedCodeCallable]
+    public CobolInvokeArg Typed()
+    {
+        IsTyped = true;
+        return this;
+    }
+
+    /// <summary>⛔ THE RETURNING ITEM OF A TYPED INVOCATION, described by <paramref name="description"/>. The method the class of the object binds may describe its own
+    /// otherwise and match all the same, because it "may be a sending item in a MOVE statement" (§2023:9.3.6 match rule 7): <paramref name="moved"/> then converts it to the
+    /// item's own form.</summary>
+    /// <param name="description">The invocation's returning item.</param>
+    /// <param name="length">The length an ANY LENGTH returning item of the method takes (§2023:13.18.2.4 GR1b).</param>
+    /// <param name="asked">The question how much of the result is in use, or null.</param>
+    /// <param name="moved">The receiving half of the MOVE; null for a reference-modified item, which takes the characters.</param>
+    [GeneratedCodeCallable]
+    public static CobolInvokeArg Receiving(ActivationDescription description, int length, ResultLength? asked, Func<CobolArg, object?>? moved) =>
+        new(description) { IsTyped = true, Length = length, Asked = asked, Moved = moved };
+
+    /// <summary>Whether this is of a typed invocation, whose receiver has a description, and not of a universal one.</summary>
+    internal bool IsTyped { get; private set; }
+
+    /// <summary>The sending operand of an argument passed by content or by value; null for one passed by reference.</summary>
+    internal CobolArg? Sent { get; private init; }
+
+    internal ActivationDescription? Equivalent { get; private init; }
+
+    internal LiteralShape? Literal { get; private init; }
+
+    private bool SizeTruncationChecking { get; init; }
+
+    private Func<CobolArg, object?>? Moved { get; init; }
+
+    /// <summary>The length of the item the result is delivered to (<see cref="Receiving"/>).</summary>
+    [GeneratedCodeCallable]
+    public int Length { get; private init; }
+
+    /// <summary>The question how much of the result is in use (<see cref="Receiving"/>).</summary>
+    [GeneratedCodeCallable]
+    public ResultLength? Asked { get; private init; }
+
+    /// <summary>The step of the search in which this argument is asked whether it meets a parameter (<see cref="TakeNextStep"/>).</summary>
+    internal MethodMatchStep Step { get; private set; }
+
+    /// <summary>Take the search for the method that <paramref name="args"/> invoke to its next step (§2023:9.3.6: steps 1 and 2 ask for an exact match, 3 and 4 for a match,
+    /// and 5 for one that truncates a literal); false when the last has been taken. Only an argument passed by content or by value can match without matching exactly.</summary>
+    private static bool TakeNextStep(CobolInvokeArg[] args)
+    {
+        bool taken = false;
+        foreach (var a in args)
+        {
+            if (a.Sent is null || a.Step == MethodMatchStep.Truncating) continue;
+            a.Step++;
+            taken = true;
+        }
+        return taken;
+    }
+
+    /// <summary>⛔ THE END OF A SEARCH AMONG SEVERAL MEMBERS OF ONE NAME (<see cref="CobolObject.ResolvesApart"/>): the class of <paramref name="receiver"/> has asked every method an
+    /// invocation of it can bind, its inherited ones too, and none met it. A typed invocation takes the next step of §2023:9.3.6's search in the same class, or raises EC-OO-METHOD
+    /// after the last; false for a universal one, which goes on to the inherited class as every other does.</summary>
+    [GeneratedCodeCallable]
+    public static bool Searched(CobolObject receiver, string name, string written, CobolInvokeArg[] args, CobolInvokeArg? returning)
+    {
+        ArgumentNullException.ThrowIfNull(receiver);
+        ArgumentNullException.ThrowIfNull(args);
+        if (!AreTyped(args, returning)) return false;
+        if (!TakeNextStep(args)) throw receiver.NoMethod(written);
+        receiver.__CobolInvoke(name, written, args, returning);
+        return true;
+    }
+
+    /// <summary>Whether <paramref name="args"/> and <paramref name="returning"/> are of a typed invocation; one with neither has the same answer either way.</summary>
+    internal static bool AreTyped(CobolInvokeArg[] args, CobolInvokeArg? returning) => returning?.IsTyped ?? args is [{ IsTyped: true }, ..];
+
+    /// <summary>Whether the argument is passed by content or by value, so that its parameter is a record of its own (<see cref="Landed"/>).</summary>
+    [GeneratedCodeCallable]
+    public bool IsSent => Sent is not null;
+
+    /// <summary>The argument in a record of the bound method's parameter <paramref name="formal"/>, filled as §2023:14.2.3 GR9 and GR10 say
+    /// (<see cref="BoundaryItem.Land"/>), as the one argument the parameter's adapter reads.</summary>
+    [GeneratedCodeCallable]
+    public CobolArg[] Landed(BoundaryItem formal) =>
+        [formal.Land(Sent ?? throw new InvalidOperationException("an argument passed by reference is landed in no record"), SizeTruncationChecking)];
+
+    /// <summary>A result <paramref name="sent"/> moved into a record of the description of the invocation's returning item <paramref name="item"/> (§2023:9.3.6 match rule 7), as the one
+    /// argument the item's adapter reads. A MOVE has no size error to check.</summary>
+    [GeneratedCodeCallable]
+    public static CobolArg[] LandedResult(BoundaryItem item, CobolArg sent) => [item.Land(sent, checking: false)];
+
+    /// <summary>Deliver <paramref name="result"/>, the bound method's returning item in its canonical box form, to this one (§2023:14.9.23.4 GR8): in this item's form when the two
+    /// conform, else by the MOVE of §2023:9.3.6 match rule 7, whose sender <paramref name="sending"/>, <paramref name="profile"/> and <paramref name="deEdit"/> describe.</summary>
+    [GeneratedCodeCallable]
+    public void Deliver(object? result, ActivationDescription sending, NumProfile? profile, Func<string, CobolDec>? deEdit)
+    {
+        if (!IsTyped || ReturningConformance.ReturningViolation(Description, sending, ConformanceClauses.InForce) is null)
+        {
+            Value = UniversalGroupCarrier.Deliver(result, Description, sending);
+            return;
+        }
+        var sent = CobolArgAdapt.ResultSending(result, sending, profile, deEdit);
+        Value = Moved is { } move ? move(sent) : sent.Sending!.Value.Characters;
+    }
+
     /// <summary>The caller's description of the operand.</summary>
     [GeneratedCodeCallable]
     public ActivationDescription Description { get; } = description;

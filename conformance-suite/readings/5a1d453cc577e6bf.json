@@ -5,7 +5,9 @@
   {"id": "perform", "text": "accepted in PERFORM VARYING", "observable": "yes", "restricts": "no"},
   {"id": "search", "text": "accepted in SEARCH VARYING", "observable": "yes", "restricts": "no"},
   {"id": "set", "text": "accepted in SET", "observable": "yes", "restricts": "no"},
-  {"id": "relation", "text": "accepted in a relation condition", "observable": "yes", "restricts": "no"}],
+  {"id": "relation", "text": "accepted in a relation condition", "observable": "yes", "restricts": "no"},
+  {"id": "format-2", "text": "an index-name outside the contexts listed is refused, in an occurs-depending table (format 2)", "observable": "yes", "restricts": "yes"},
+  {"id": "format-4", "text": "an index-name outside the contexts listed is refused, in a dynamic-capacity table (format 4)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-13_18_38_3-7", "test-digest": "b553db3a1750cb83", "shows": ["subscript", "perform", "search", "set", "relation"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-index-name-in-move", "test-digest": "2d5a5ffd82b63c69", "shows": ["rule"], "how": "read", "reader": "opus"},

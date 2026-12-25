@@ -1,10 +1,11 @@
 {"rule-digest": "8f2d390b10ab3f1f",
  "parts": [
   {"id": "content", "text": "an argument that is not BY REFERENCE is only read", "observable": "yes", "restricts": "no"},
-  {"id": "address", "text": "an address-identifier is only read, also BY REFERENCE", "observable": "yes", "restricts": "no"}],
+  {"id": "address", "text": "an address-identifier is only read, also BY REFERENCE", "observable": "yes", "restricts": "no"},
+  {"id": "prototype", "text": "the prototype format: an address-identifier is only read, also BY REFERENCE", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-14_8_4_2-4", "test-digest": "0785cb81b40436d0", "shows": ["content", "address"], "how": "read", "reader": "sonnet"},
-  {"test": "SR-14_9_4_3-4", "test-digest": "f43dd67bd97c2b0c", "shows": ["content"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-SR-14_8_4_2-4", "test-digest": "0785cb81b40436d0", "shows": ["content", "address"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_4_3-4", "test-digest": "f43dd67bd97c2b0c", "shows": ["content"], "how": "read", "reader": "opus"},
   {"test": "g2002-call-on-overflow-operands", "test-digest": "5c57149cf780bd63", "shows": ["content"], "how": "read", "reader": "opus"},
   {"test": "pb239_call_address_identifier", "test-digest": "12876991db9ff0ec", "shows": ["content", "address"], "how": "read", "reader": "opus"},
-  {"test": "pb258_call_address_identifier_sending", "test-digest": "8e44e100b467875b", "shows": ["address"], "how": "read", "reader": "opus"}]}
+  {"test": "pb258_call_address_identifier_sending", "test-digest": "8e44e100b467875b", "shows": ["address", "prototype"], "how": "read", "reader": "opus"}]}

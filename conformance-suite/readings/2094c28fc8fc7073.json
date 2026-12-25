@@ -1,7 +1,16 @@
 {"rule-digest": "2094c28fc8fc7073",
  "parts": [
   {"id": "integer", "text": "Identifier-2 shall reference a data item whose usage is index or a data item that is an integer", "observable": "yes", "restricts": "yes"},
-  {"id": "subscript", "text": "Identifier-2 shall not be subscripted by the first or only index-name", "observable": "yes", "restricts": "yes"}],
+  {"id": "subscript", "text": "Identifier-2 shall not be subscripted by the only index-name", "observable": "yes", "restricts": "yes"},
+  {"id": "first-of-several", "text": "Identifier-2 shall not be subscripted by the first of several index-names", "observable": "yes", "restricts": "yes"},
+  {"id": "second-of-several", "text": "identifier-2 subscripted by the second of several index-names is allowed", "observable": "yes", "restricts": "no"},
+  {"id": "index-item", "text": "identifier-2 of usage index is allowed", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-14_9_37_3-5", "test-digest": "ad6efa949ee971ae", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-search-varying-cd", "test-digest": "a9e1fe5bbfa44092", "shows": ["index-item"], "how": "read", "reader": "opus"},
+  {"test": "l1_search_varying_index_data_item", "test-digest": "2f3c196c3aadd4eb", "shows": ["index-item"], "how": "read", "reader": "opus"},
+  {"test": "l1_search_varying_integer_item", "test-digest": "e47967da2811ac30", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb211-search-varying-noninteger", "test-digest": "879fe750dfaba9e2", "shows": ["integer"], "how": "read", "reader": "opus"},
-  {"test": "pb211-search-varying-self-subscript", "test-digest": "198519ff81da8bc7", "shows": ["subscript"], "how": "read", "reader": "opus"}]}
+  {"test": "pb211-search-varying-noninteger-control", "test-digest": "4d053a92a2ecf29b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb211-search-varying-self-subscript", "test-digest": "198519ff81da8bc7", "shows": ["subscript"], "how": "read", "reader": "opus"},
+  {"test": "pb211-search-varying-self-subscript-control", "test-digest": "971fe5b98cb6ac41", "shows": [], "how": "read", "reader": "opus"}]}

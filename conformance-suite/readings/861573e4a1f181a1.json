@@ -1,11 +1,13 @@
 {"rule-digest": "861573e4a1f181a1",
  "parts": [
   {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
-  {"id": "value", "text": "the date and time the unit was compiled", "observable": "yes", "restricts": "no"}],
+  {"id": "date", "text": "the value holds a date", "observable": "yes", "restricts": "no"},
+  {"id": "time", "text": "the value holds a time of the day", "observable": "yes", "restricts": "no"},
+  {"id": "constant", "text": "it is the same at every reference of the run unit", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_5-T22_75-legal", "test-digest": "4d98062b79fad770", "shows": ["type"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-RV-15_5-T22_75-legal-2", "test-digest": "61892b101ac65b1a", "shows": ["type"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-RV-15_80-p1", "test-digest": "7c639f1a4793fb8d", "shows": ["value"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-RV-15_80-p2", "test-digest": "44a0c4f8df5fe836", "shows": ["type"], "how": "read", "reader": "sonnet"},
-  {"test": "FMT-15_99_2", "test-digest": "dedbe2cbe6e6615e", "shows": ["type"], "how": "read", "reader": "sonnet"},
-  {"test": "RV-15_99_3-2", "test-digest": "600356c42ba78352", "shows": ["type"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_5-T22_75-legal", "test-digest": "4d98062b79fad770", "shows": ["type"], "how": "read", "reader": "opus"},
+  {"test": "2002-RV-15_5-T22_75-legal-2", "test-digest": "61892b101ac65b1a", "shows": ["type", "date", "time"], "how": "read", "reader": "opus"},
+  {"test": "2002-RV-15_80-p1", "test-digest": "7c639f1a4793fb8d", "shows": ["constant"], "how": "read", "reader": "opus"},
+  {"test": "2002-RV-15_80-p2", "test-digest": "44a0c4f8df5fe836", "shows": ["type", "date"], "how": "read", "reader": "opus"},
+  {"test": "FMT-15_99_2", "test-digest": "dedbe2cbe6e6615e", "shows": ["type", "date"], "how": "read", "reader": "opus"},
+  {"test": "RV-15_99_3-2", "test-digest": "600356c42ba78352", "shows": ["type"], "how": "read", "reader": "opus"}]}

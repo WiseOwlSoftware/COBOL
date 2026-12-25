@@ -14,7 +14,9 @@
   {"id": "self-factory", "text": "SELF in an instance method for a receiver with FACTORY is refused", "observable": "yes", "restricts": "yes"},
   {"id": "same-or-subclass", "text": "a sender of the same class and one of a subclass are admitted", "observable": "yes", "restricts": "no"},
   {"id": "self-same-or-subclass", "text": "SELF in the same class and in a subclass is admitted", "observable": "yes", "restricts": "no"},
-  {"id": "null", "text": "NULL is admitted", "observable": "yes", "restricts": "no"}],
+  {"id": "null", "text": "NULL is admitted", "observable": "yes", "restricts": "no"},
+  {"id": "factory-both", "text": "FACTORY in the sender and in the receiver is admitted", "observable": "yes", "restricts": "no"},
+  {"id": "active-class-subclass", "text": "an ACTIVE-CLASS sender in a subclass of the class of the receiver is admitted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1-set-sr12a2-superclass-sender", "test-digest": "20aa70c7eb8475df", "shows": ["subclass"], "how": "read", "reader": "opus"},
   {"test": "l1-set-sr12a2-superclass-sender-control", "test-digest": "109b7cae99463059", "shows": [], "how": "read", "reader": "opus"},

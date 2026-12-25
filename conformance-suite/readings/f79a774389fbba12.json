@@ -1,13 +1,14 @@
 {"rule-digest": "f79a774389fbba12",
  "parts": [
-  {"id": "by-reference", "text": "a) BY REFERENCE for an identifier permitted as a receiving operand", "observable": "yes", "restricts": "no"},
+  {"id": "by-reference", "text": "a) BY REFERENCE for an identifier permitted as a receiving operand, the phrase implied", "observable": "yes", "restricts": "no"},
   {"id": "literal", "text": "BY CONTENT for a literal", "observable": "yes", "restricts": "no"},
   {"id": "arithmetic", "text": "BY CONTENT for an arithmetic expression", "observable": "yes", "restricts": "no"},
   {"id": "boolean", "text": "BY CONTENT for a boolean expression", "observable": "yes", "restricts": "no"},
   {"id": "property", "text": "BY CONTENT for an object property", "observable": "yes", "restricts": "no"},
   {"id": "object-data-item", "text": "BY CONTENT for an object data item", "observable": "yes", "restricts": "no"},
   {"id": "not-receiving", "text": "BY CONTENT for another identifier that is not permitted as a receiving operand", "observable": "yes", "restricts": "no"},
-  {"id": "by-value", "text": "c) BY VALUE when the formal parameter is so specified", "observable": "yes", "restricts": "no"}],
+  {"id": "by-value", "text": "c) BY VALUE when the formal parameter is so specified", "observable": "yes", "restricts": "no"},
+  {"id": "by-reference-specified", "text": "a) BY REFERENCE for an identifier permitted as a receiving operand, the phrase specified", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-8_4_2_2_3-5", "test-digest": "aadc806e7dbbb885", "shows": ["object-data-item"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-8_4_2_2_3-5-3", "test-digest": "7afac2bf4eaa6957", "shows": ["property"], "how": "read", "reader": "opus"},

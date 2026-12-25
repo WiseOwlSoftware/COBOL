@@ -8642,15 +8642,6 @@ public static class DiagnosticCatalog
         "ISO §2023:11.3.3 SR3/SR4/SR5/SR6/SR7 / §2023:11.6.3 SR3/SR6 / §2002:11.2.2 SR7",
         No1985Rule: No1985Oo);
 
-    /// <summary>A class that inherits two methods of one name with the same parameters whose returning items are object references of two classes, neither conforming to the other. From
-    /// COBOL-2014 on the source is legal (§2023:9.3.6 tells the two apart by the returning item, match rule 6); one C# member presents both here, and its return type holds the objects of one class.</summary>
-    public static readonly DiagnosticDescriptor InheritedReturningClasses = new(
-        NotImplemented, "inherited-returning-classes", DiagnosticSeverity.Error,
-        "A class inherits two methods of one name that have the same parameters and return object references of two classes that do not conform to each other. ISO §2023:9.3.6 tells the "
-        + "two methods apart by the returning item. This is recognized but not yet implemented; declare a method of that name in the class whose returning item is of a class that "
-        + "inherits from both.", "ISO §2023:9.3.6 match rule 6", RecognizedNotImplemented,
-        No1985Rule: No1985Oo);
-
     /// <summary>COBOL0820 — two OO definitions of the compilation group declare one name: two
     /// class definitions (§2023:8.4.6.4 "Object class definitions within a compilation group shall have unique
     /// object-class-names"), two interface definitions (its interface-name twin), or a class and an interface — two
@@ -9918,8 +9909,8 @@ public static class DiagnosticCatalog
     /// MATCH its formal parameter under §2023:9.3.6 match rule 3 — an alphanumeric group passed to an elementary alphanumeric
     /// formal, or the reverse, which §2023:14.8.2.2 SR1 admits and match rule 3 e)'s clause identity does not. The method is
     /// located by §2023:9.3.6 at run time (§2023:14.9.23.4 GR7b), and no method of that name in the class the receiver is described with
-    /// or its superclasses matches, so the statement raises EC-OO-METHOD each time it runs (kb/Work PB7491), or, when a subclass
-    /// of the compilation has another method of the name that matches, unless the object is of it (kb/Work PB7810). Through a reference described
+    /// or its superclasses matches, so the statement raises EC-OO-METHOD each time it runs (kb/Work PB7491), or, when the class of the object is not
+    /// known, unless that class has another method of the name that matches (kb/Work PB7810). Through a reference described
     /// with an interface-name it is also given for an invocation that matches the prototype and no method of a class of the compilation that implements the
     /// interface, because the class of the object binds the method (kb/Work PB7818). An advisory, never a refusal:
     /// the source conforms and does what the standard says.</summary>
@@ -9932,8 +9923,9 @@ public static class DiagnosticCatalog
         + "USAGE clauses\" (§2023:9.3.6 match rule 3 e)). An alphanumeric group has none of those clauses, so it never "
         + "matches an elementary formal parameter, and an elementary argument, a reference-modified one included, never matches an "
         + "alphanumeric group formal parameter. The "
-        + "method is located by those rules when the statement runs (§2023:14.9.23.4 GR7b), no method of that name matches, "
-        + "and the EC-OO-METHOD exception condition is set to exist each time (§2023:9.3.6 resolution step 6). Through an "
+        + "method is located by those rules when the statement runs (§2023:14.9.23.4 GR7b), no method of that name matches in the class "
+        + "that the statement names, and the EC-OO-METHOD exception condition is set to exist unless the class of the object has another method of the name that "
+        + "does (§2023:9.3.6 resolution step 6). Through an "
         + "object reference described with an interface-name, the class of the object locates the method, so an argument that matches the prototype "
         + "may match no method of a class that implements the interface. Describe the "
         + "argument and the formal parameter alike (both groups, or both elementary with the same clauses), describe the formal "

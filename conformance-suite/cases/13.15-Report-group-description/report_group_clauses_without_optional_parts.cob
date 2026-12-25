@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: report_group_clauses_without_optional_parts
-      *> rules: [FMT-13.15.2, 2014-FMT-13.15.1, 2002-FMT-13.13.1]
+      *> rules: [FMT-13.15.2, 2014-FMT-13.15.1, 2002-FMT-13.13.1, 2002-SR-13.16.61.2-5, 2014-SR-13.18.63.2-5]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed

@@ -2,7 +2,8 @@
  "parts": [
   {"id": "class", "text": "a) class-name-1, or a superclass of the class of the object: the first such USE statement in the order specified, and no other", "observable": "yes", "restricts": "no"},
   {"id": "factory", "text": "a) the exception object is a factory object", "observable": "yes", "restricts": "no"},
-  {"id": "interface", "text": "b) only when no class matches: interface-name-1 that the object implements", "observable": "yes", "restricts": "no"}],
+  {"id": "interface", "text": "b) only when no class matches: interface-name-1 that the object implements", "observable": "yes", "restricts": "no"},
+  {"id": "no-interface", "text": "b) no declarative is selected where the object implements no named interface", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_45_3-13", "test-digest": "372c9fabb18be9c6", "shows": ["class"], "how": "read", "reader": "opus"},
-  {"test": "use_object_class_before_interface", "test-digest": "3f9407e5bb7045a4", "shows": ["class", "factory", "interface"], "how": "read", "reader": "sonnet"}]}
+  {"test": "use_object_class_before_interface", "test-digest": "3f9407e5bb7045a4", "shows": ["class", "factory", "interface"], "how": "read", "reader": "opus"}]}

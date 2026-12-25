@@ -3,7 +3,8 @@
   {"id": "range", "text": "only within the range of an output procedure", "observable": "yes", "restricts": "yes"},
   {"id": "same-file", "text": "of a SORT or MERGE for file-name-1", "observable": "yes", "restricts": "yes"},
   {"id": "sort", "text": "the output procedure of a SORT is allowed", "observable": "yes", "restricts": "no"},
-  {"id": "merge", "text": "that of a MERGE is allowed", "observable": "yes", "restricts": "no"}],
+  {"id": "merge", "text": "that of a MERGE is allowed", "observable": "yes", "restricts": "no"},
+  {"id": "input-procedure", "text": "a RETURN in the input procedure of the SORT statement for the file is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "e85-merge-collating-order", "test-digest": "761eaa63fda2d9cc", "shows": ["merge"], "how": "read", "reader": "opus"},
   {"test": "pb5104_release_return_in_performed_range_85", "test-digest": "0ae2962d74f8869b", "shows": ["sort"], "how": "read", "reader": "opus"},

@@ -551,19 +551,26 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
     internal EmitExpr? RegisterFormal(EmitBuilder b, Place p, bool describe, ActivationDescription? description)
     {
         using var family = b.Family(EmitFamily.ParametersAndLinkage);
-        int length = describe ? ArgumentLength(p) : CobolArg.Unstated;
-        var formal = p.DescribedItem;
-        var landingPic = formal is null ? null : NumericLandingPic(formal);
-        EmitExpr? landing =
+        return RegisteredBoundary(b, p.DescribedItem, describe ? ArgumentLength(p) : CobolArg.Unstated, description, p.DescribedItem is { } formal ? LandingOf(b, formal) : null);
+    }
+
+    /// <summary>The <c>BoundaryItem</c> that lands a sending operand in a record of <paramref name="item"/>'s description, and states nothing to compare: a method's parameter
+    /// or an invocation's returning item, for a value the other element sends (<see cref="CobolInvokeArg"/>).</summary>
+    internal EmitExpr LandingItem(EmitBuilder b, DataItem item)
+    {
+        using var family = b.Family(EmitFamily.ParametersAndLinkage);
+        return RegisteredBoundary(b, item, CobolArg.Unstated, null, LandingOf(b, item)) ?? UnstatedItem(b);
+    }
+
+    /// <summary>How a sending operand is landed in a record of <paramref name="formal"/>'s description (<see cref="RegisterFormal"/>), or null for a SET, which the adapter performs.</summary>
+    private EmitExpr? LandingOf(EmitBuilder b, DataItem formal) =>
             // the numeric COMPUTE's carrier: CarrierLanding<T>.Instance, or .UnderflowChecked where the edition makes an underflow into the formal a size error
             // (FloatUnderflow), as the CarrierLanding the parameter takes (an upcast, which C# and the IL leave implicit)
-            landingPic is { } pic
+            NumericLandingPic(formal) is { } pic
                 ? b.Convert(b.Load(b.FieldAt(null, (FloatUnderflow.IsSizeError(ctx, pic, phrase: false) ? RuntimeRefs.CarrierLanding_1.UnderflowChecked : RuntimeRefs.CarrierLanding_1.Instance)
                     .On(CarrierTypes.Of(pic.Carrier)))), RuntimeRefs.Types.CarrierLanding, ConversionKind.Reference)
-            : formal is not null && IsMovedFormal(formal) ? b.Convert(MoveLandingNode(b, formal), RuntimeRefs.Types.CarrierLanding, ConversionKind.Reference)
+            : IsMovedFormal(formal) ? b.Convert(MoveLandingNode(b, formal), RuntimeRefs.Types.CarrierLanding, ConversionKind.Reference)
             : null;
-        return RegisteredBoundary(b, formal, length, description, landing);
-    }
 
     /// <summary>A moved formal's record builder, <c>new MoveLanding(static __s => record)</c>: the receiving half of GR9's MOVE (<see cref="MovedRecordBuilder.MovedRecord"/>)
     /// over the run-time <c>MoveSending</c> parameter <c>__s</c>.</summary>

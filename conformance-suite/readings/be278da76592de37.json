@@ -4,9 +4,11 @@
   {"id": "alnum", "text": "an alphanumeric argument is accepted", "observable": "yes", "restricts": "no"},
   {"id": "national", "text": "a national argument is accepted", "observable": "yes", "restricts": "no"},
   {"id": "alphabetic", "text": "an alphabetic argument is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "refused", "text": "an argument of another category is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "refused", "text": "an argument of another class is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "category", "text": "an argument of class alphanumeric and of another category (numeric-edited, one position) is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "ord-numeric-argument", "test-digest": "400309f0c606e6a5", "shows": ["refused"], "how": "read", "reader": "sonnet"},
-  {"test": "ord_of_an_alphabetic_and_a_national_character", "test-digest": "678b51776758134a", "shows": ["alnum", "national", "alphabetic"], "how": "read", "reader": "sonnet"},
-  {"test": "pb8170_one_character_argument_at_run_time", "test-digest": "24111376ccf29175", "shows": ["length", "alnum", "national"], "how": "read", "reader": "sonnet"},
-  {"test": "pb8170_one_character_argument_dynamic_length", "test-digest": "99ac1b1a2b38c30e", "shows": ["length", "alnum"], "how": "read", "reader": "sonnet"}]}
+  {"test": "character_arguments_of_the_character_functions", "test-digest": "360b6d756b4f047d", "shows": ["alnum"], "how": "read", "reader": "opus"},
+  {"test": "ord-numeric-argument", "test-digest": "400309f0c606e6a5", "shows": ["refused"], "how": "read", "reader": "opus"},
+  {"test": "ord_of_an_alphabetic_and_a_national_character", "test-digest": "678b51776758134a", "shows": ["alnum", "national", "alphabetic"], "how": "read", "reader": "opus"},
+  {"test": "pb8170_one_character_argument_at_run_time", "test-digest": "24111376ccf29175", "shows": ["length", "alnum", "national"], "how": "read", "reader": "opus"},
+  {"test": "pb8170_one_character_argument_dynamic_length", "test-digest": "99ac1b1a2b38c30e", "shows": ["length", "alnum"], "how": "read", "reader": "opus"}]}

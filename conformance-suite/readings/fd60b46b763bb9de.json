@@ -1,7 +1,8 @@
 {"rule-digest": "fd60b46b763bb9de",
  "parts": [
   {"id": "legal", "text": "qualifiers remove the ambiguity", "observable": "yes", "restricts": "no"},
-  {"id": "must", "text": "a reference without them is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "must", "text": "a reference without them is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "insufficient", "text": "a sequence of qualifiers that leaves an ambiguity is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-8_4_1_1_2-1", "test-digest": "8fdfd1d928b5b24e", "shows": ["must"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_1_1_2-1-control", "test-digest": "8722077ea2df7b5c", "shows": ["legal"], "how": "read", "reader": "opus"},

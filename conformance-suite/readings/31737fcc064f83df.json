@@ -2,6 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_44_3-1", "test-digest": "ac478ddbcf63ed7b", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "GR-13_18_46_4-1", "test-digest": "02c37a4c25096f2e", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_16_44_3-1", "test-digest": "ac478ddbcf63ed7b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-13_18_46_4-1", "test-digest": "02c37a4c25096f2e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1050_reports_share_file", "test-digest": "68a96e0f22e6f53b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

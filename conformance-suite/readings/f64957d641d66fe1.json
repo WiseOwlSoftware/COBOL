@@ -1,8 +1,9 @@
 {"rule-digest": "f64957d641d66fe1",
  "parts": [
   {"id": "basic", "text": "0041-005A and 0061-007A", "observable": "yes", "restricts": "no"},
-  {"id": "extended", "text": "the other Latin ranges of the row", "observable": "yes", "restricts": "no"}],
+  {"id": "extended", "text": "the other Latin ranges of the row", "observable": "yes", "restricts": "no"},
+  {"id": "outside", "text": "a Latin letter outside the ranges is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-GR-C_2_1-T1_1", "test-digest": "516cb019087c362b", "shows": ["basic"], "how": "read", "reader": "sonnet"},
-  {"test": "annex_c_latin_letters_in_words", "test-digest": "15c1f78add16f309", "shows": ["extended"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_basic_characters_in_user_words", "test-digest": "357e8bbc1e04c79e", "shows": ["basic"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-C_2_1-T1_1", "test-digest": "516cb019087c362b", "shows": ["basic"], "how": "read", "reader": "opus"},
+  {"test": "annex_c_latin_letters_in_words", "test-digest": "15c1f78add16f309", "shows": ["extended"], "how": "read", "reader": "opus"},
+  {"test": "suite14_basic_characters_in_user_words", "test-digest": "357e8bbc1e04c79e", "shows": ["basic"], "how": "read", "reader": "opus"}]}

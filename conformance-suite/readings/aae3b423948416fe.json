@@ -2,7 +2,8 @@
  "parts": [
   {"id": "no-fill", "text": "as an alphanumeric move without space filling", "observable": "yes", "restricts": "no"},
   {"id": "delimited", "text": "up to the delimiter, which is not transferred, or the end of either item", "observable": "yes", "restricts": "no"},
-  {"id": "size", "text": "SIZE: the whole content, until the receiving item is full", "observable": "yes", "restricts": "no"}],
+  {"id": "size", "text": "SIZE: the whole content, until the receiving item is full", "observable": "yes", "restricts": "no"},
+  {"id": "several-characters", "text": "a delimiter of several characters is encountered only as a whole", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_25_4-4", "test-digest": "d56f5dcf98a418b0", "shows": ["no-fill", "delimited", "size"], "how": "read", "reader": "opus"},
   {"test": "g85_bf02_03", "test-digest": "148abe6b846f58f4", "shows": ["no-fill", "delimited", "size"], "how": "read", "reader": "opus"}]}

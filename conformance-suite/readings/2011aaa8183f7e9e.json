@@ -1,8 +1,9 @@
 {"rule-digest": "2011aaa8183f7e9e",
  "parts": [
   {"id": "data", "text": "a condition-name may be defined in the Data Division", "observable": "yes", "restricts": "no"},
-  {"id": "special-names", "text": "or in SPECIAL-NAMES", "observable": "implementor", "restricts": "no", "clause": "§1985:IV.4.2.2.1.1.1", "quote": "of implementor-defined switches"},
+  {"id": "special-names", "text": "or in SPECIAL-NAMES, for the on status and for the off status of a switch", "observable": "yes", "restricts": "no"},
   {"id": "status", "text": "in SPECIAL-NAMES it must be assigned to a status of a switch", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb5924-cond-name-not-a-switch-85", "test-digest": "25434ef210784ce8", "shows": ["status"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-cond-name-not-a-switch-85-control", "test-digest": "e60612130d5d2ea5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "w85_pb7151_ddiv_cond_name", "test-digest": "9743357984303f5d", "shows": ["data"], "how": "read", "reader": "opus"}]}

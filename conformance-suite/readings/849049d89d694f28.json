@@ -29,7 +29,8 @@
   {"id": "after-several", "text": "more than one AFTER phrase", "observable": "yes", "restricts": "no"},
   {"id": "inline-times", "text": "the inline format with TIMES", "observable": "yes", "restricts": "no"},
   {"id": "inline-until", "text": "the inline format with UNTIL", "observable": "yes", "restricts": "no"},
-  {"id": "inline-varying", "text": "the inline format with VARYING", "observable": "yes", "restricts": "no"}],
+  {"id": "inline-varying", "text": "the inline format with VARYING", "observable": "yes", "restricts": "no"},
+  {"id": "inline-no-phrase", "text": "the inline format without a times-, until- or varying-phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-14_8_27_1", "test-digest": "bf895ebf929ec920", "shows": ["thru", "times-integer", "varying-identifier", "from-literal", "by-literal", "after-identifier", "after-from-literal", "after-by-literal", "inline-varying"], "how": "read", "reader": "opus"},
   {"test": "g2prf20_inline_outofline_set", "test-digest": "8c31d22f5ff71eed", "shows": ["procedure", "thru", "times-integer", "varying-identifier", "inline-times", "inline-varying"], "how": "read", "reader": "opus"},

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: suite23_report_value_literals
-      *> rules: [SR-13.18.63.3-34, GR-13.18.63.4-21, GR-13.18.63.4-22]
+      *> rules: [SR-13.18.63.3-34, GR-13.18.63.4-21, GR-13.18.63.4-22, SR-13.18.63.3-8, GR-13.18.63.4-7]
       *> accept: {from: 2023}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed

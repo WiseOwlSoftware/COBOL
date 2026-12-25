@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7033_global_data_rules_85
       *> rules: [1985-SR-X.4.6.3-2, 1985-SR-X.4.6.3-3, 1985-GR-X.4.6.4-3,
-      *>     1985-GR-X.4.3.1-p1]
+      *>     1985-GR-X.4.3.1-p1, 1985-FMT-X.4.3.2]
       *> accept: [85]
       *> source-format: fixed
       *>---

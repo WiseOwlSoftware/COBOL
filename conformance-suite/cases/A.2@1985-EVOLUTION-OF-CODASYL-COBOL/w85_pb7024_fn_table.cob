@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: w85_pb7024_fn_table
       *> rules: [1989-GR-A.2.4-p1, 1989-GR-A.2.4-p2, 1989-GR-A.2.4-p3,
-      *>    1989-AR-A.2.19.3-1]
+      *>    1989-AR-A.2.19.3-1, 1989-GR-A.2.26.1-p1]
       *> accept: [85]
       *> requires: [intrinsic-function-module]
       *> source-format: fixed

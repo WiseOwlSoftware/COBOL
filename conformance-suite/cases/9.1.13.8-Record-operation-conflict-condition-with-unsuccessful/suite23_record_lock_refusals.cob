@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: suite23_record_lock_refusals
-*> rules: [GR-9.1.13.8-3, GR-9.1.13.8-4]
+*> rules: [GR-9.1.13.8-3, GR-9.1.13.8-4, GR-12.4.5.9.4-7]
 *> accept: {from: 2023}
 *> requires: [A.3-32, A.4.7]
 *> source-format: free

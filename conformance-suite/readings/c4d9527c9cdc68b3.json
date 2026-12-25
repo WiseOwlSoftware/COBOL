@@ -2,10 +2,12 @@
  "parts": [
   {"id": "sequential", "text": "EXTEND positions a sequential file after the last record written", "observable": "yes", "restricts": "no"},
   {"id": "relative", "text": "a relative file after the record with the highest number", "observable": "yes", "restricts": "no"},
-  {"id": "indexed", "text": "an indexed file after the record with the highest prime key", "observable": "yes", "restricts": "no"}],
+  {"id": "indexed", "text": "an indexed file after the record with the highest prime key", "observable": "yes", "restricts": "no"},
+  {"id": "relative-existing", "text": "a relative file: a record that was deleted does not count, however high its number", "observable": "yes", "restricts": "no"},
+  {"id": "indexed-existing", "text": "an indexed file: a record that was deleted does not count, however high its key", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf21_03", "test-digest": "b6f4e84b19fbc8b1", "shows": ["sequential"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf21_04", "test-digest": "8a7aee54dbd58ac9", "shows": ["relative"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf21_06", "test-digest": "6823cf294cdda8cd", "shows": ["indexed"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf21_04", "test-digest": "8a7aee54dbd58ac9", "shows": ["relative-existing"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf21_06", "test-digest": "6823cf294cdda8cd", "shows": ["indexed", "indexed-existing"], "how": "read", "reader": "opus"},
   {"test": "l1_open_extend_position", "test-digest": "f61f55b9461b2b01", "shows": ["sequential", "relative", "indexed"], "how": "read", "reader": "opus"},
   {"test": "suite23_volume_pointer_after_open_and_close", "test-digest": "fcb12011ee8ac487", "shows": ["sequential"], "how": "read", "reader": "opus"}]}

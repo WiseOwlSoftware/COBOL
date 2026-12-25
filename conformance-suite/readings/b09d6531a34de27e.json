@@ -2,7 +2,8 @@
  "parts": [
   {"id": "from", "text": "a value of arithmetic-expression-1 (FROM) that is not an integer sets EC-VALIDATE-VARYING to exist", "observable": "yes", "restricts": "no"},
   {"id": "by", "text": "so does one of arithmetic-expression-2 (BY)", "observable": "yes", "restricts": "no"},
-  {"id": "undefined", "text": "the receiving items", "observable": "no", "restricts": "no", "clause": "§2002:13.16.62.3", "quote": "the content of the receiving items is undefined"}],
+  {"id": "undefined", "text": "the receiving items", "observable": "no", "restricts": "no", "clause": "§2002:13.16.62.3", "quote": "the content of the receiving items is undefined"},
+  {"id": "integer", "text": "integer values of both expressions set no exception condition while checking is enabled", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_62_3-6", "test-digest": "d7bc8138161399e9", "shows": ["from"], "how": "read", "reader": "opus"},
-  {"test": "pb5577-validate-varying-default-noninteger", "test-digest": "f9ea14560f258ec5", "shows": ["by"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb5577-validate-varying-default-noninteger", "test-digest": "f9ea14560f258ec5", "shows": ["by"], "how": "read", "reader": "opus"}]}

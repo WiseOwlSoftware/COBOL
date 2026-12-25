@@ -2,9 +2,15 @@
  "parts": [
   {"id": "sort-area", "text": "No pair of file-names in the same SORT statement may be specified in the same SAME SORT AREA", "observable": "yes", "restricts": "yes"},
   {"id": "sort-merge-area", "text": "or SAME SORT-MERGE AREA clause", "observable": "yes", "restricts": "yes"},
-  {"id": "giving", "text": "File-names associated with the GIVING phrase shall not be specified in the same SAME AREA clause", "observable": "yes", "restricts": "yes"}],
+  {"id": "giving", "text": "File-names associated with the GIVING phrase shall not be specified in the same SAME AREA clause", "observable": "yes", "restricts": "yes"},
+  {"id": "other-pair", "text": "No pair of file-names: a pair without file-name-1", "observable": "yes", "restricts": "yes"},
+  {"id": "record-area", "text": "the GIVING files may be named in one SAME RECORD AREA clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-14_8_36_2-10", "test-digest": "5ea17193e4e0888e", "shows": [], "how": "read", "reader": "calibration: fable, opus and sonnet agree"},
+  {"test": "2002-SR-14_8_36_2-10", "test-digest": "5ea17193e4e0888e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1139-sort-giving-same-area", "test-digest": "b2df70e9d9316097", "shows": ["giving"], "how": "read", "reader": "opus"},
+  {"test": "pb1139-sort-giving-same-area-control", "test-digest": "749e5f853efe8f37", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1139-sort-same-sort-area", "test-digest": "52fb15fcba942d73", "shows": ["sort-area"], "how": "read", "reader": "opus"},
-  {"test": "pb1139-sort-same-sort-merge-area", "test-digest": "a3d1dd6cabab30ed", "shows": ["sort-merge-area"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1139-sort-same-sort-area-control", "test-digest": "5c5410afa112716d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1139-sort-same-sort-merge-area", "test-digest": "a3d1dd6cabab30ed", "shows": ["sort-merge-area"], "how": "read", "reader": "opus"},
+  {"test": "pb1139-sort-same-sort-merge-area-control", "test-digest": "da81fa7bc3fbd1ab", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5276_sort_giving_same_record_area_2023", "test-digest": "85c206b9ccd3dca4", "shows": ["record-area"], "how": "read", "reader": "opus"}]}

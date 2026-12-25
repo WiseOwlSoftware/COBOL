@@ -1,8 +1,11 @@
 {"rule-digest": "558ac9be1ebcc82b",
  "parts": [
-  {"id": "global", "text": "data-name-1, if specified, shall be a global name", "observable": "yes", "restricts": "yes"},
-  {"id": "same-division", "text": "and shall reference a data item that is described in the same data division", "observable": "yes", "restricts": "yes"}],
+  {"id": "global", "text": "data-name-1 of a data description entry under GLOBAL shall be a global name", "observable": "yes", "restricts": "yes"},
+  {"id": "same-division", "text": "data-name-1 of a data description entry under GLOBAL is described in the same data division", "observable": "yes", "restricts": "yes"},
+  {"id": "format-3", "text": "FORMATS 2 AND 3: under a report description entry with GLOBAL, data-name-1 is a global name described in the same data division", "observable": "yes", "restricts": "yes"},
+  {"id": "no-global-entry", "text": "without an entry with GLOBAL above it the table may depend on a global item of a containing program", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "c13d-occurs-depending-not-global", "test-digest": "66ee1efc3f026947", "shows": ["global"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-depending-not-global-control", "test-digest": "674781291f1c279c", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "c13d-occurs-depending-outer-division", "test-digest": "0eca3fcb7d458d1d", "shows": ["same-division"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-occurs-depending-outer-division", "test-digest": "0eca3fcb7d458d1d", "shows": ["same-division"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-depending-outer-division-control", "test-digest": "9d644211767e693c", "shows": [], "how": "read", "reader": "opus"}]}

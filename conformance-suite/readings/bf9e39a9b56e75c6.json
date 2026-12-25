@@ -2,7 +2,8 @@
  "parts": [
   {"id": "missing", "text": "REWRITE without INVALID KEY and without a USE procedure is refused", "observable": "yes", "restricts": "yes"},
   {"id": "phrase", "text": "with INVALID KEY and no USE procedure it is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "with-use", "text": "with an appropriate USE procedure it is accepted without INVALID KEY", "observable": "yes", "restricts": "no"}],
+  {"id": "with-use", "text": "with an appropriate USE procedure it is accepted without INVALID KEY", "observable": "yes", "restricts": "no"},
+  {"id": "other-use", "text": "a USE procedure that is not for the file does not excuse the missing phrase", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "3235a8be9e422f0e", "shows": ["with-use"], "how": "read", "reader": "opus"},
   {"test": "rewrite-invalid-key-missing-indexed", "test-digest": "48e8ba0c16315395", "shows": ["missing"], "how": "read", "reader": "opus"},

@@ -3,7 +3,8 @@
   {"id": "subscript", "text": "subscripting in identifier-1 consists of only fixed-point numeric literals or arithmetic expressions in which all operands are fixed-point numeric literals", "observable": "yes", "restricts": "yes"},
   {"id": "reference-modification", "text": "reference modification in identifier-1 consists of only fixed-point numeric literals or arithmetic expressions in which all operands are fixed-point numeric literals", "observable": "yes", "restricts": "yes"},
   {"id": "exponentiation", "text": "the exponentiation operator is not specified", "observable": "yes", "restricts": "yes"},
-  {"id": "aligned", "text": "it is aligned on a byte boundary", "observable": "yes", "restricts": "yes"}],
+  {"id": "aligned", "text": "it is aligned on a byte boundary", "observable": "yes", "restricts": "yes"},
+  {"id": "without-file", "text": "without the FILE phrase the rule does not apply: a data item as subscript of a bit item is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_33_2-7", "test-digest": "33b182f92ca1ce53", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_47_2-9", "test-digest": "f1a2f8c6a98ae12e", "shows": [], "how": "read", "reader": "opus"},

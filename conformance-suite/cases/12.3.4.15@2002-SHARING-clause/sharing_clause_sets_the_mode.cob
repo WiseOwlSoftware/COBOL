@@ -2,7 +2,7 @@
       *> id: sharing_clause_sets_the_mode
       *> rules: [2002-FMT-12.3.4.15.1, 2002-GR-12.3.4.15.2-1,
       *>    GR-12.4.5.15.3-1, GR-9.1.3-p2, 2002-GR-9.1.3-p2,
-      *>    2014-GR-9.1.3-p2]
+      *>    2014-GR-9.1.3-p2, 2014-DOC-A.4.6-1, 2014-DOC-A.4.6-3, 2014-DOC-A.4.6-5]
       *> accept: {from: 2002}
       *> requires: [A.3-32, A.4.7]
       *> source-format: fixed

@@ -1,5 +1,6 @@
 {"rule-digest": "2687230c9475b98f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "receiver-digits", "text": "the number of digits to which rounding occurs is that of the ROUNDED receiver", "observable": "yes", "restricts": "no"},
+  {"id": "one-rounding", "text": "the value is rounded to those digits only, not to 31 digits first", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_8_1_3_1_3-p2", "test-digest": "c8734ad265a97c4f", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-8_8_1_3_1_3-p2", "test-digest": "c8734ad265a97c4f", "shows": ["receiver-digits"], "how": "read", "reader": "opus"}]}

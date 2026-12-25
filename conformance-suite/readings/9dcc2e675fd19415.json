@@ -1,10 +1,12 @@
 {"rule-digest": "9dcc2e675fd19415",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "fewer", "text": "fewer selection objects than subjects", "observable": "yes", "restricts": "yes"},
+  {"id": "more", "text": "more selection objects than subjects", "observable": "yes", "restricts": "yes"},
+  {"id": "later-set", "text": "a later set of selection objects, where the first has the right number", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-14_9_13_3-2", "test-digest": "b083f65a3e3f10f1", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb399-evaluate-fewer-objects-than-subjects", "test-digest": "131f5f0ca7e41371", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb399-evaluate-fewer-objects-than-subjects", "test-digest": "131f5f0ca7e41371", "shows": ["fewer"], "how": "read", "reader": "opus"},
   {"test": "pb399-evaluate-fewer-objects-than-subjects-ok", "test-digest": "1ebdbd6291b04992", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb399-evaluate-more-objects-than-subjects", "test-digest": "f1eda012a4a557e6", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb399-evaluate-more-objects-than-subjects", "test-digest": "f1eda012a4a557e6", "shows": ["more"], "how": "read", "reader": "opus"},
   {"test": "pb399-evaluate-more-objects-than-subjects-ok", "test-digest": "6021498e811f1086", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb399_evaluate_selection_set_shapes", "test-digest": "56d6bae341f71e01", "shows": [], "how": "read", "reader": "opus"}]}

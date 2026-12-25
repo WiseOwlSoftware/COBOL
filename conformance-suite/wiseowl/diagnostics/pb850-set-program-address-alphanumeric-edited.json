@@ -1,1 +1,1 @@
-{"refuse-at": ["2002", "2014", "2023"], "expect": "identifier-1 shall be of category alphanumeric or national"}
+{"refuse-at": ["2002", "2014", "2023"], "expect": "COBOL2157"}

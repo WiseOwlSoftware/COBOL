@@ -1,9 +1,9 @@
 {"rule-digest": "236ed0ac3dae3e50",
  "parts": [
-  {"id": "rule", "text": "approximation of the logarithm to base 10", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the logarithm to base 10, as a value that any approximation gives", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_44_3-1", "test-digest": "a2e7aed02cfdec50", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "g2-log10-standard-arithmetic", "test-digest": "bc67972049dd7694", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "l1_log10_format", "test-digest": "986e527bac5b0cb7", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "pb56_dec_carrier_intrinsics", "test-digest": "db790f70491a93f0", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "w85_pb1041_trig_log_arc_exact_argument", "test-digest": "c7adb7c974deaf6d", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_44_3-1", "test-digest": "a2e7aed02cfdec50", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2-log10-standard-arithmetic", "test-digest": "bc67972049dd7694", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1_log10_format", "test-digest": "986e527bac5b0cb7", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb56_dec_carrier_intrinsics", "test-digest": "db790f70491a93f0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w85_pb1041_trig_log_arc_exact_argument", "test-digest": "c7adb7c974deaf6d", "shows": [], "how": "read", "reader": "opus"}]}

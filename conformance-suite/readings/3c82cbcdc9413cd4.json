@@ -1,5 +1,8 @@
 {"rule-digest": "3c82cbcdc9413cd4",
  "parts": [
-  {"id": "alnum", "text": "a function with only alphabetic arguments is type alphanumeric", "observable": "yes", "restricts": "no"}],
+  {"id": "alnum", "text": "UPPER-CASE and REVERSE with only alphabetic arguments are type alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "lower-case", "text": "LOWER-CASE of an alphabetic argument is type alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "max", "text": "MAX of alphabetic arguments is type alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "min", "text": "MIN of alphabetic arguments is type alphanumeric", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_5-T22_77", "test-digest": "a6be37ab5f95d5ed", "shows": ["alnum"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_5-T22_77", "test-digest": "a6be37ab5f95d5ed", "shows": ["alnum"], "how": "read", "reader": "opus"}]}

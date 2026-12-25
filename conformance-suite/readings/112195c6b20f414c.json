@@ -1,8 +1,9 @@
 {"rule-digest": "112195c6b20f414c",
  "parts": [
   {"id": "sum", "text": "the sum of the operands is determined first and added to identifier-2", "observable": "yes", "restricts": "no"},
-  {"id": "standard", "text": "standard arithmetic: the operands are added in the order specified, then identifier-2", "observable": "yes", "restricts": "no"}],
+  {"id": "standard", "text": "standard-decimal arithmetic: the operands are added in the order specified, then identifier-2", "observable": "yes", "restricts": "no"},
+  {"id": "standard-binary", "text": "standard-binary arithmetic: the operands are added in the order specified, then identifier-2", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2-add-three-formats", "test-digest": "ef741ce65883eb8d", "shows": ["sum"], "how": "read", "reader": "sonnet"},
-  {"test": "pb228_add_standard_decimal", "test-digest": "9ccec662f999baf5", "shows": ["sum", "standard"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-add-three-formats", "test-digest": "ef741ce65883eb8d", "shows": ["sum"], "how": "read", "reader": "opus"},
+  {"test": "pb228_add_standard_decimal", "test-digest": "9ccec662f999baf5", "shows": ["sum", "standard"], "how": "read", "reader": "opus"},
   {"test": "pb45_function_in_sending_operands", "test-digest": "84ee5a1bf7c666dc", "shows": [], "how": "read", "reader": "opus"}]}

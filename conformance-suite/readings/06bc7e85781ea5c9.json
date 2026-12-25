@@ -3,7 +3,7 @@
   {"id": "space", "text": "A REPLACE statement shall be preceded by a space", "observable": "yes", "restricts": "yes"},
   {"id": "first", "text": "except when it is the first statement in a compilation group", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-7_1_3_2-2", "test-digest": "bc1a44d1343280f0", "shows": ["first"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "SR-7_2_4_3-2", "test-digest": "0a74a20860beb046", "shows": ["first"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "replace-directly-after-a-period", "test-digest": "e8fb9e5053dd041d", "shows": ["space"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "replace_after_a_space_without_a_directive", "test-digest": "76a57c6c2c693d67", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-SR-7_1_3_2-2", "test-digest": "bc1a44d1343280f0", "shows": ["first"], "how": "read", "reader": "opus"},
+  {"test": "SR-7_2_4_3-2", "test-digest": "0a74a20860beb046", "shows": ["first"], "how": "read", "reader": "opus"},
+  {"test": "replace-directly-after-a-period", "test-digest": "e8fb9e5053dd041d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "replace_after_a_space_without_a_directive", "test-digest": "76a57c6c2c693d67", "shows": [], "how": "read", "reader": "opus"}]}

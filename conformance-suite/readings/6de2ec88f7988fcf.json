@@ -1,6 +1,7 @@
 {"rule-digest": "6de2ec88f7988fcf",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "format-3", "text": "FORMATS 2 AND 3; When the CHARACTERS phrase is specified, literal-3 shall be one character in length (format 3)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_21_2-7", "test-digest": "a8bb34f31400fdfd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5103_inspect_identifier_sizes_match", "test-digest": "667774e08acd3cd4", "shows": [], "how": "read", "reader": "opus"},

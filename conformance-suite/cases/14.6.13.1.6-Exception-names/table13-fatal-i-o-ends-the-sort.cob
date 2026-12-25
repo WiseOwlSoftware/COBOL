@@ -2,7 +2,7 @@
       *> id: table13-fatal-i-o-ends-the-sort
       *> rules: [GR-14.6.13.1.6-T13.55, GR-14.6.13.1.6-T13.56,
       *>     GR-14.6.13.1.6-T13.57, GR-14.6.13.1.6-T13.58,
-      *>    GR-14.6.13.1.3-2]
+      *>    GR-14.6.13.1.3-2, GR-14.6.13.1.2-1]
       *> accept: {from: 2023}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed

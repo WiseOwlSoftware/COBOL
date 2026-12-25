@@ -1,11 +1,12 @@
 {"rule-digest": "2384dc9cca13a5d0",
  "parts": [
-  {"id": "align", "text": "aligned by decimal point with zero fill", "observable": "yes", "restricts": "no"},
-  {"id": "high", "text": "truncated at the high-order end as required", "observable": "yes", "restricts": "no"},
-  {"id": "low", "text": "truncated at the low-order end as required", "observable": "yes", "restricts": "no"}],
+  {"id": "fill-left", "text": "aligned by the point, zero fill at the high-order end", "observable": "yes", "restricts": "no"},
+  {"id": "fill-right", "text": "zero fill at the low-order end", "observable": "yes", "restricts": "no"},
+  {"id": "high", "text": "truncation at the high-order end", "observable": "yes", "restricts": "no"},
+  {"id": "low", "text": "truncation at the low-order end", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1c01_move_implied_point", "test-digest": "fbea1775c20974ca", "shows": ["align", "high", "low"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7751_36_digit_literal_moved_and_added", "test-digest": "df2a044588206eb9", "shows": ["align", "low"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7751_36_digit_literal_standard_decimal", "test-digest": "6f244bde62c15e5e", "shows": ["align", "low"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7752_low_order_digits_past_38_positions", "test-digest": "624db7f5f3105893", "shows": ["align", "high", "low"], "how": "read", "reader": "sonnet"},
-  {"test": "pb77_move_past_the_carrier", "test-digest": "63fd965af7dfaec9", "shows": ["high"], "how": "read", "reader": "sonnet"}]}
+  {"test": "l1c01_move_implied_point", "test-digest": "fbea1775c20974ca", "shows": ["fill-left", "high", "low"], "how": "read", "reader": "opus"},
+  {"test": "pb7751_36_digit_literal_moved_and_added", "test-digest": "df2a044588206eb9", "shows": ["fill-right", "low"], "how": "read", "reader": "opus"},
+  {"test": "pb7751_36_digit_literal_standard_decimal", "test-digest": "6f244bde62c15e5e", "shows": ["low"], "how": "read", "reader": "opus"},
+  {"test": "pb7752_low_order_digits_past_38_positions", "test-digest": "624db7f5f3105893", "shows": ["high", "low"], "how": "read", "reader": "opus"},
+  {"test": "pb77_move_past_the_carrier", "test-digest": "63fd965af7dfaec9", "shows": ["fill-left", "high"], "how": "read", "reader": "opus"}]}

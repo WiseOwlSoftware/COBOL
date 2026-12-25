@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: suite23_ec_external_data_mismatch_is_fatal
-      *> rules: [GR-14.6.13.1.6-T13.26, GR-14.8.4.2-p1]
+      *> rules: [GR-14.6.13.1.6-T13.26, GR-14.8.4.2-p1, GR-14.9.4.4-3]
       *> accept: {from: 2023}
       *> requires: [A.3-44, A.3-46]
       *> termination: error

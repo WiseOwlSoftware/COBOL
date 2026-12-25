@@ -1,5 +1,6 @@
 {"rule-digest": "0b03a0c654af574b",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "bits", "text": "the item holds a number of 24 significant bits and no more", "observable": "yes", "restricts": "no"},
+  {"id": "layout", "text": "the storage is the 32 bits of the interchange format binary32", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-13_18_60_4-14", "test-digest": "557a947c53a4f672", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-13_18_60_4-14", "test-digest": "557a947c53a4f672", "shows": ["bits"], "how": "read", "reader": "opus"}]}

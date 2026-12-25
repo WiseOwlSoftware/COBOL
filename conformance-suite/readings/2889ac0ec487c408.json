@@ -1,9 +1,9 @@
 {"rule-digest": "2889ac0ec487c408",
  "parts": [
   {"id": "fixed", "text": "integer-1 is the same in every entry of the run unit", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable"},
-  {"id": "range", "text": "integer-2 and integer-3 are the same", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable"},
+  {"id": "range", "text": "integer-2 and integer-3 are the same in every entry of format 2", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable"},
   {"id": "none", "text": "without the clause all record descriptions have the same length", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable"}],
  "pairs": [
   {"test": "1985-GR-VII_3_8_4-2", "test-digest": "fd73661de2f103fe", "shows": ["fixed"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf24_01", "test-digest": "a560be66c5501737", "shows": ["none"], "how": "read", "reader": "sonnet"},
-  {"test": "pb5387-external-record-varying-agree", "test-digest": "e0cc141f9dae6e9d", "shows": ["range"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf24_01", "test-digest": "a560be66c5501737", "shows": ["none"], "how": "read", "reader": "opus"},
+  {"test": "pb5387-external-record-varying-agree", "test-digest": "e0cc141f9dae6e9d", "shows": [], "how": "read", "reader": "opus"}]}

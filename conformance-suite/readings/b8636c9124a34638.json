@@ -6,7 +6,8 @@
   {"id": "alphanumeric", "text": "b) several records and an elementary alphanumeric identifier-1 are allowed", "observable": "yes", "restricts": "no"},
   {"id": "national", "text": "b) several records and a national identifier-1 are allowed", "observable": "yes", "restricts": "no"},
   {"id": "identifier-1", "text": "the data item referenced by identifier-1", "observable": "yes", "restricts": "yes"},
-  {"id": "record-names", "text": "all record-names associated with file-name-1", "observable": "yes", "restricts": "yes"}],
+  {"id": "record-names", "text": "all record-names associated with file-name-1", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2", "text": "ALL FORMATS: random: INTO is refused where the file has two records and one of them, or the receiver, is numeric", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_29_2-1", "test-digest": "bc92c6b9d7e393a3", "shows": ["one-record", "group", "alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_29_2-1-3", "test-digest": "147ec369ec5767a4", "shows": ["national"], "how": "read", "reader": "opus"},

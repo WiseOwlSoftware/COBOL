@@ -1,6 +1,9 @@
 {"rule-digest": "93ea62da78680bc6",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "selected", "text": "the imperative statement of the selected WHEN phrase", "observable": "yes", "restricts": "no"},
+  {"id": "first-of-several", "text": "a selected WHEN phrase followed by another WHEN phrase: the first imperative statement after them", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "WHEN OTHER when no WHEN phrase is selected", "observable": "yes", "restricts": "no"},
+  {"id": "end", "text": "the end of the statement, also with nothing selected", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_13_4-5", "test-digest": "dacb16715228d02e", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb396_required_imperative_85", "test-digest": "f993d3ca7aa3946e", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-14_9_13_4-5", "test-digest": "dacb16715228d02e", "shows": ["selected", "other", "end"], "how": "read", "reader": "opus"},
+  {"test": "pb396_required_imperative_85", "test-digest": "f993d3ca7aa3946e", "shows": ["selected", "other", "end"], "how": "read", "reader": "opus"}]}

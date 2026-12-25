@@ -1,5 +1,7 @@
 {"rule-digest": "c2edd6cf0d15cf82",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "entry-at-the-level", "text": "an entry at the level of the table that follows it is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "entry-after-the-group", "text": "an entry that follows the group of the table in the same record is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13d-occurs-odo-followed-by-sibling", "test-digest": "9ed9379ce87d20b6", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-occurs-odo-followed-by-sibling", "test-digest": "9ed9379ce87d20b6", "shows": ["entry-at-the-level"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-odo-followed-by-sibling-control", "test-digest": "8c39ebaf12e0b0eb", "shows": [], "how": "read", "reader": "opus"}]}

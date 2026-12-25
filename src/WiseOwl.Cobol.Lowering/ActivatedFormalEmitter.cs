@@ -65,12 +65,12 @@ internal sealed class ActivatedFormalEmitter
             return b.Call(RuntimeRefs.CobolArgAdapt.DynText, null, Args(b), position, b.Constant(Int, f.Item.DynMaxSize));
         if (!f.ByValue)
             return b.Call(RuntimeRefs.CobolArgAdapt.Text, null, Args(b), position, b.Constant(Int, f.Item.IsAnyLength ? -1 : fixedWidth),
-                GroupFormalAtoms(b, f.Item), UnboundFactory(b, f, fixedWidth, seeds));
+                GroupFormalAtoms(b, _atoms, f.Item), UnboundFactory(b, f, fixedWidth, seeds));
         bool numeric = f.Item.IsElementary && f.Item.Pic is { Category: PicCategory.Numeric } fp && fp.Usage is not Usage.Index;
         return b.Call(RuntimeRefs.CobolArgAdapt.TextValue, null, Args(b), position, b.Constant(Int, fixedWidth),
             numeric ? b.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.NumProfile), tree.Places.ProfileValue(f.Item)) : b.Constant(NullableProfile, null),
             b.Constant(Int, numeric ? f.Item.Pic!.Scale : 0),
-            numeric ? b.Constant(AtomArray, null) : GroupFormalAtoms(b, f.Item), UnboundFactory(b, f, fixedWidth, seeds));
+            numeric ? b.Constant(AtomArray, null) : GroupFormalAtoms(b, _atoms, f.Item), UnboundFactory(b, f, fixedWidth, seeds));
     }
 
     /// <summary>The factory of a character-carried formal's UNBOUND value, which an unchecked
@@ -85,10 +85,10 @@ internal sealed class ActivatedFormalEmitter
     /// needs to meet it (ISO §2023:14.8.2.2 / §2023:8.5.1.12.2) — its atoms when it has a table or a variable-length member,
     /// the empty array when it has none (its length is then the whole description), and null for a formal that is not a
     /// group, which no variable-length group is compatible with (§2023:8.5.1.12.1).</summary>
-    private EmitExpr GroupFormalAtoms(EmitBuilder b, DataItem formal) =>
+    internal static EmitExpr GroupFormalAtoms(EmitBuilder b, GroupAtomTable table, DataItem formal) =>
         // A bit / national group crosses as its ELEMENTARY value (CallEmitter.BoundaryImage), which has no §2023:8.5.1.12 image layout to meet.
         !ItemCategory.IsGroupItem(formal) || formal.IsAsIfElementary || VariableLengthCompatibility.GroupAtoms(formal) is not { } atoms ? b.Constant(AtomArray, null)
-        : VariableLengthCompatibility.HasTableOrVariable(atoms) ? _atoms.RefNode(b, atoms)
+        : VariableLengthCompatibility.HasTableOrVariable(atoms) ? table.RefNode(b, atoms)
         : b.Call(new MethodInstance(RuntimeRefs.Array.Empty, [RuntimeRefs.Types.GroupAtom]), null);
 
     /// <summary>⛔ THE ONE ADOPTION EXPRESSION for a formal's carrier at the activation boundary — one arm per
@@ -108,7 +108,7 @@ internal sealed class ActivatedFormalEmitter
             CallCrossing.Managed => b.Call(new MethodInstance(f.ByValue ? RuntimeRefs.CobolArgAdapt.SlotValue : RuntimeRefs.CobolArgAdapt.Slot, [carrier]), null, Args(b), position),
             // §2023:8.5.1.12's component carrier, adopted whole — the receiving group's own FromVarImage re-fits both halves. The formal's own atoms ride along so a
             // FIXED-length group argument can be met at the spans the pair corresponds at (§2023:14.8.2.2) and a variable-length one of another shape is rebuilt in the formal's.
-            CallCrossing.VarGroup => b.Call(f.ByValue ? RuntimeRefs.CobolArgAdapt.VarGroupValue : RuntimeRefs.CobolArgAdapt.VarGroup, null, Args(b), position, FormalAtoms(b, f.Item)),
+            CallCrossing.VarGroup => b.Call(f.ByValue ? RuntimeRefs.CobolArgAdapt.VarGroupValue : RuntimeRefs.CobolArgAdapt.VarGroup, null, Args(b), position, FormalAtoms(b, _atoms, f.Item)),
             _ => FormalTextCarrier(b, tree, f, textWidth, seeds),
         };
     }
@@ -421,7 +421,7 @@ internal sealed class ActivatedFormalEmitter
     }
 
     /// <summary>A variable-length group formal's §2023:8.5.1.12 atoms, the module field its adapter reads.</summary>
-    private EmitExpr FormalAtoms(EmitBuilder b, DataItem formal) =>
-        _atoms.RefNode(b, VariableLengthCompatibility.GroupAtoms(formal)
+    internal static EmitExpr FormalAtoms(EmitBuilder b, GroupAtomTable table, DataItem formal) =>
+        table.RefNode(b, VariableLengthCompatibility.GroupAtoms(formal)
             ?? throw new InvalidOperationException($"variable-length formal '{formal.CobolName}' has no §2023:8.5.1.12 atoms"));
 }

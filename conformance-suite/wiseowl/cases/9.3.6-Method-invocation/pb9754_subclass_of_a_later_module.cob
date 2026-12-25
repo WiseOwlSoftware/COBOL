@@ -1,0 +1,197 @@
+*>--- conformance-case
+*> id: pb9754_subclass_of_a_later_module
+*> rules: [GR-9.3.6-p1, GR-9.3.6-L2.2, GR-9.3.6-L2.4, GR-9.3.6-L2.5, 2014-GR-9.3.6-p1, 2014-GR-9.3.6-L2.2, 2014-GR-9.3.6-L2.4, 2014-GR-9.3.6-L2.5]
+*> accept: {from: 2014}
+*> files: [pb9754_later_subclass_lib.cbl]
+*> build: ["pb9754_later_subclass_lib.cbl > P9754LIB", "{self}"]
+*> portable: unverified
+*> source-format: free
+*>---
+*> kb/Work PB9754 - "it is the class of the actual object referenced at runtime that is used in resolving a method invocation" (§2023:9.3.6, §2014:9.3.6), whether or not the compilation
+*> of the INVOKE knew that class. The library defines LSCA and invokes its methods through a reference to LSCA, to the interface LSCI and to the factory object, through SELF and, in
+*> LSCD, through SUPER. This program defines LSCB afterwards, whose methods have parameters of other descriptions, and the classes that inherit both: LSCAB, LSCBA in the other order, LSCSUB, a
+*> subclass of LSCAB, and LSCDB. M takes PIC X(4) in LSCA and PIC 9(4) in LSCB, whose result is a number, one more than the argument, and arrives in R, PIC X(6), by a MOVE (match rule 7).
+*> The lines of TYPED, by the steps of the search:
+*> - N, PIC 9(4), is an exact match of the M of LSCB (step 2), X of that of LSCA, and 1234, of the implied PICTURE 9(4), of that of LSCB. X by reference is exact or no match at all.
+*> - N5, PIC 9(5), "12" and 12345 match no M exactly, so the first of the INHERITS order binds (step 4), and its parameter receives the value by a MOVE: 00042 is "0004" in PIC X(4)
+*>   and 0042 in PIC 9(4). 12345 is truncated by both, so step 5 takes the first of them: "1234", or 2345 and one more.
+*> - K has a group in LSCA, an exact match of the group G, and an ANY LENGTH parameter in LSCB, which takes the three positions of X3 where LSCB stands first.
+*> - An OMITTED argument is an exact match of an OPTIONAL parameter, so the first class binds. V takes PIC 9(4) in LSCA and PIC 9(6) in LSCB, by value. OBJ takes
+*>   a reference to LSCX in LSCA and to LSCY in LSCB: OX by reference is exact in LSCA, and OZ by content, a reference to a subclass of both, matches both and neither exactly.
+*> SUPER in LSCD searches what the class of the object inherits, without LSCD
+*> (§2023:8.4.3.8.4 GR3): LSCDB has the M of LSCB there.
+*> A compiler that resolves the method in the class of the reference runs the methods of LSCA for all of them.
+IDENTIFICATION DIVISION.
+CLASS-ID. LSCB INHERITS FROM BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS BASE
+    CLASS LSCY.
+IDENTIFICATION DIVISION.
+FACTORY.
+PROCEDURE DIVISION.
+METHOD-ID. M.
+DATA DIVISION.
+LINKAGE SECTION.
+01 P PIC 9(4).
+01 R PIC 9(4).
+PROCEDURE DIVISION USING P RETURNING R.
+    ADD 100 TO P GIVING R.
+END METHOD M.
+END FACTORY.
+IDENTIFICATION DIVISION.
+OBJECT.
+PROCEDURE DIVISION.
+METHOD-ID. M.
+DATA DIVISION.
+LINKAGE SECTION.
+01 P PIC 9(4).
+01 R PIC 9(4).
+PROCEDURE DIVISION USING P RETURNING R.
+    ADD 1 TO P GIVING R.
+END METHOD M.
+METHOD-ID. K.
+DATA DIVISION.
+LINKAGE SECTION.
+01 P PIC X ANY LENGTH.
+01 R PIC X(6).
+PROCEDURE DIVISION USING P RETURNING R.
+    IF FUNCTION LENGTH (P) = 3 MOVE "KB:3" TO R ELSE MOVE "KB:?" TO R END-IF.
+END METHOD K.
+METHOD-ID. OPT.
+DATA DIVISION.
+LINKAGE SECTION.
+01 P PIC 9(4).
+01 R PIC X(6).
+PROCEDURE DIVISION USING OPTIONAL P RETURNING R.
+    IF P IS OMITTED MOVE "B:OMIT" TO R ELSE MOVE "B:HERE" TO R END-IF.
+END METHOD OPT.
+METHOD-ID. V.
+DATA DIVISION.
+LINKAGE SECTION.
+01 P PIC 9(6).
+01 R PIC X(6).
+PROCEDURE DIVISION USING BY VALUE P RETURNING R.
+    MOVE "B:" TO R
+    MOVE P TO R (3:4).
+END METHOD V.
+METHOD-ID. OBJ.
+DATA DIVISION.
+LINKAGE SECTION.
+01 P USAGE OBJECT REFERENCE LSCY.
+01 R PIC X(6).
+PROCEDURE DIVISION USING P RETURNING R.
+    MOVE "B:OBJ" TO R.
+END METHOD OBJ.
+END OBJECT.
+END CLASS LSCB.
+IDENTIFICATION DIVISION.
+CLASS-ID. LSCAB INHERITS FROM LSCA LSCB.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS LSCA
+    CLASS LSCB.
+END CLASS LSCAB.
+IDENTIFICATION DIVISION.
+CLASS-ID. LSCBA INHERITS FROM LSCB LSCA.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS LSCB
+    CLASS LSCA.
+END CLASS LSCBA.
+IDENTIFICATION DIVISION.
+CLASS-ID. LSCSUB INHERITS FROM LSCAB.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS LSCAB.
+END CLASS LSCSUB.
+IDENTIFICATION DIVISION.
+CLASS-ID. LSCDB INHERITS FROM LSCD LSCB.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS LSCD
+    CLASS LSCB.
+END CLASS LSCDB.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. LSCMAIN.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS LSCA
+    CLASS LSCAB
+    CLASS LSCBA
+    CLASS LSCSUB
+    CLASS LSCD
+    CLASS LSCDB
+    CLASS LSCT
+    INTERFACE LSCI.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 O USAGE OBJECT REFERENCE LSCA.
+01 D USAGE OBJECT REFERENCE LSCD.
+01 I USAGE OBJECT REFERENCE LSCI.
+01 F USAGE OBJECT REFERENCE FACTORY OF LSCA.
+01 T USAGE OBJECT REFERENCE LSCT.
+01 N PIC 9(4) VALUE 7.
+01 R PIC X(6).
+PROCEDURE DIVISION.
+MAIN-PARA.
+    INVOKE LSCT "NEW" RETURNING T
+    DISPLAY "LSCA"
+    INVOKE LSCA "NEW" RETURNING O
+    INVOKE T "TYPED" USING O
+    INVOKE O "VIASELF" USING N RETURNING R
+    DISPLAY "SELF [" R "]"
+    DISPLAY "THROUGH THE INTERFACE"
+    SET I TO O
+    INVOKE T "THRUI" USING I
+    DISPLAY "FACTORY"
+    SET F TO LSCA
+    INVOKE T "FACT" USING F
+    DISPLAY "LSCAB"
+    INVOKE LSCAB "NEW" RETURNING O
+    INVOKE T "TYPED" USING O
+    INVOKE O "VIASELF" USING N RETURNING R
+    DISPLAY "SELF [" R "]"
+    DISPLAY "THROUGH THE INTERFACE"
+    SET I TO O
+    INVOKE T "THRUI" USING I
+    DISPLAY "FACTORY"
+    SET F TO LSCAB
+    INVOKE T "FACT" USING F
+    DISPLAY "LSCBA"
+    INVOKE LSCBA "NEW" RETURNING O
+    INVOKE T "TYPED" USING O
+    INVOKE O "VIASELF" USING N RETURNING R
+    DISPLAY "SELF [" R "]"
+    DISPLAY "THROUGH THE INTERFACE"
+    SET I TO O
+    INVOKE T "THRUI" USING I
+    DISPLAY "FACTORY"
+    SET F TO LSCBA
+    INVOKE T "FACT" USING F
+    DISPLAY "LSCSUB"
+    INVOKE LSCSUB "NEW" RETURNING O
+    INVOKE T "TYPED" USING O
+    INVOKE O "VIASELF" USING N RETURNING R
+    DISPLAY "SELF [" R "]"
+    DISPLAY "THROUGH THE INTERFACE"
+    SET I TO O
+    INVOKE T "THRUI" USING I
+    DISPLAY "FACTORY"
+    SET F TO LSCSUB
+    INVOKE T "FACT" USING F
+    DISPLAY "SUPER"
+    INVOKE LSCD "NEW" RETURNING D
+    INVOKE D "VIASUPER" USING N RETURNING R
+    DISPLAY "[" R "]"
+    INVOKE LSCDB "NEW" RETURNING D
+    INVOKE D "VIASUPER" USING N RETURNING R
+    DISPLAY "[" R "]"
+    STOP RUN.
+END PROGRAM LSCMAIN.

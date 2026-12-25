@@ -1,6 +1,8 @@
 {"rule-digest": "3d677be3abd0446a",
  "parts": [
-  {"id": "released", "text": "a successful WRITE releases the logical record", "observable": "yes", "restricts": "no"}],
+  {"id": "released", "text": "a successful WRITE releases the logical record", "observable": "yes", "restricts": "no"},
+  {"id": "relative-file", "text": "releases a logical record to the operating environment (relative file)", "observable": "yes", "restricts": "no"},
+  {"id": "indexed-file", "text": "releases a logical record to the operating environment (indexed file)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2_write_shared_extend_order_free", "test-digest": "8f6aa53617282954", "shows": ["released"], "how": "read", "reader": "opus"},
   {"test": "pb1587_write_released_line_sequential", "test-digest": "fd2b11f72d238956", "shows": ["released"], "how": "read", "reader": "opus"}]}

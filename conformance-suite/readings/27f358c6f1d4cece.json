@@ -1,5 +1,6 @@
 {"rule-digest": "27f358c6f1d4cece",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "fixed", "text": "a sort file of only fixed length records: a shorter record is filled with spaces on the right", "observable": "yes", "restricts": "no"},
+  {"id": "variable", "text": "a sort file of variable length records: the record keeps its size", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf33_01", "test-digest": "89699dc9975a8b1c", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf33_01", "test-digest": "89699dc9975a8b1c", "shows": ["fixed"], "how": "read", "reader": "opus"}]}

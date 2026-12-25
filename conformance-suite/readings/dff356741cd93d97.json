@@ -1,5 +1,7 @@
 {"rule-digest": "dff356741cd93d97",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "index", "text": "index data items are not affected", "observable": "yes", "restricts": "no"},
+  {"id": "filler", "text": "elementary FILLER data items are not affected", "observable": "yes", "restricts": "no"},
+  {"id": "filler-group", "text": "a FILLER that is a group is no elementary item: the named items in it are initialized", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_17_4-3", "test-digest": "757fc6efa428e265", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_6_17_4-3", "test-digest": "757fc6efa428e265", "shows": ["index", "filler"], "how": "read", "reader": "opus"}]}

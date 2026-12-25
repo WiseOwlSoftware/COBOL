@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb8292_condition_in_an_argument
-*> rules: [GR-14.9.4.4-3, 2014-GR-14.9.4.3-3, 2002-GR-14.8.4.3-3, SR-14.6.13.1.1-p8]
+*> rules: [GR-14.9.4.4-3, 2014-GR-14.9.4.3-3, 2002-GR-14.8.4.3-3, SR-14.6.13.1.1-p8, 2002-SR-14.5.12.1-p7]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

@@ -1,10 +1,10 @@
 {"rule-digest": "ce1a621316f9c38c",
  "parts": [
   {"id": "native-31", "text": "native arithmetic: 31 digits in argument-1 are accepted", "observable": "yes", "restricts": "no"},
-  {"id": "native-over", "text": "native arithmetic: the 32nd digit of argument-1 is in error", "observable": "yes", "restricts": "no"},
+  {"id": "native-over", "text": "native arithmetic: more than 31 digits are an incorrect argument of the function itself", "observable": "yes", "restricts": "no"},
   {"id": "standard-31", "text": "standard arithmetic: 31 digits in argument-1 are accepted", "observable": "yes", "restricts": "no"},
   {"id": "standard-over", "text": "standard arithmetic: 32 digits in argument-1 are an incorrect argument", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1_numval_family_cap_discriminators", "test-digest": "2fe61680c5f4cf3b", "shows": ["native-31", "native-over"], "how": "read", "reader": "opus"},
-  {"test": "pb33_numval_family_digit_cap", "test-digest": "7258c67dce3647ec", "shows": ["native-31", "native-over"], "how": "read", "reader": "opus"},
+  {"test": "l1_numval_family_cap_discriminators", "test-digest": "2fe61680c5f4cf3b", "shows": ["native-31"], "how": "read", "reader": "opus"},
+  {"test": "pb33_numval_family_digit_cap", "test-digest": "7258c67dce3647ec", "shows": ["native-31"], "how": "read", "reader": "opus"},
   {"test": "pb5718_numval_family_31_digits_standard", "test-digest": "ed77514c7ddf8d21", "shows": ["standard-31", "standard-over"], "how": "read", "reader": "opus", "places": 2}]}

@@ -2,7 +2,8 @@
  "parts": [
   {"id": "alnum", "text": "an alphanumeric literal", "observable": "yes", "restricts": "no"},
   {"id": "nat", "text": "a national literal", "observable": "yes", "restricts": "no"},
-  {"id": "item", "text": "a data item is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "item", "text": "a data item is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "other-literal", "text": "a literal of another class is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "AR-15_48_3-1", "test-digest": "4a4f905ab6e81943", "shows": ["alnum"], "how": "read", "reader": "opus"},
   {"test": "formatted-current-date-format-in-a-data-item", "test-digest": "e49eacce7dbb4f6f", "shows": ["item"], "how": "read", "reader": "opus"},

@@ -18,7 +18,11 @@
   {"id": "sharing", "text": "l) the sharing mode differs", "observable": "yes", "restricts": "no"},
   {"id": "lock-mode", "text": "m) the lock mode differs", "observable": "yes", "restricts": "no"},
   {"id": "multiple", "text": "m) single record locking in one entry, multiple record locking in the other", "observable": "yes", "restricts": "no"},
-  {"id": "alike", "text": "entries that agree are accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "alike", "text": "entries that agree are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "record-key-description", "text": "j) the record key at the same location with another data description entry", "observable": "yes", "restricts": "no"},
+  {"id": "alternate-key-description", "text": "k) an alternate key at the same location with another data description entry", "observable": "yes", "restricts": "no"},
+  {"id": "each-data-name-6", "text": "j) a data-name-6 after the first differs", "observable": "yes", "restricts": "no"},
+  {"id": "each-data-name-3", "text": "k) a data-name-3 after the first differs", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "external_file_control_entries_that_differ", "test-digest": "9bd2b528a899fce1", "shows": ["optional", "reserve", "organization", "access", "collating", "relative-key", "file-status", "record-key", "alternate-key", "suppress", "duplicates", "sharing", "lock-mode", "multiple", "alike"], "how": "read", "reader": "opus"},
   {"test": "external_file_number_of_alternate_keys_differs", "test-digest": "0d2b133e31acef78", "shows": ["number", "alike"], "how": "read", "reader": "opus"},

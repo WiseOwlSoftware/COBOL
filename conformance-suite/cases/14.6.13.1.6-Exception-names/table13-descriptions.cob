@@ -2,7 +2,7 @@
       *> id: table13-descriptions
       *> rules: [GR-14.6.13.1.6-p4, GR-14.6.13.1.6-p2,
       *>     GR-14.6.13.1.6-T13.13, GR-14.6.13.1.6-T13.93,
-      *>     GR-14.6.13.1.6-T13.94]
+      *>     GR-14.6.13.1.6-T13.94, GR-14.6.13.1.6-T13.1]
       *> accept: {from: 2023}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed

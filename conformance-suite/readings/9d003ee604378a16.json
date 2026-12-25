@@ -5,7 +5,8 @@
   {"id": "record", "text": "accepted in a level 1 entry of the file, working-storage, local-storage or linkage section", "observable": "yes", "restricts": "no"},
   {"id": "fd", "text": "accepted in a file description entry", "observable": "yes", "restricts": "no"},
   {"id": "rd", "text": "accepted in a report description entry", "observable": "yes", "restricts": "no"},
-  {"id": "screen", "text": "accepted in a level 1 screen description entry", "observable": "yes", "restricts": "no"}],
+  {"id": "screen", "text": "accepted in a level 1 screen description entry", "observable": "yes", "restricts": "no"},
+  {"id": "screen-level", "text": "GLOBAL in a screen description entry below level 1: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-13_18_27_3-3", "test-digest": "d4b8f9fe2ef0c87e", "shows": ["record"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_27_3-4", "test-digest": "f28c5368dbcbd40f", "shows": ["record"], "how": "read", "reader": "opus"},

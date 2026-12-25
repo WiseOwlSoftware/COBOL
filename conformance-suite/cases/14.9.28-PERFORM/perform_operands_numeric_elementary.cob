@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: perform_operands_numeric_elementary
       *> rules: [SR-14.9.28.3-2, 1985-SR-VI.6.21.3-4,
-      *>    2002-SR-14.8.27.2-2, 2014-SR-14.9.27.2-2]
+      *>    2002-SR-14.8.27.2-2, 2014-SR-14.9.27.2-2, 1985-SR-VI.6.21.3-7, 1985-SR-VI.6.21.3-8]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: call_exception_phrases_without_on
-      *> rules: [2002-FMT-14.8.4.1, 2014-FMT-14.9.4.1, FMT-14.9.4.2]
+      *> rules: [2002-FMT-14.8.4.1, 2014-FMT-14.9.4.1, FMT-14.9.4.2, 2002-SR-14.8.4.2-1, 2014-SR-14.9.4.2-1, SR-14.9.4.3-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

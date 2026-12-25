@@ -1,5 +1,6 @@
 {"rule-digest": "cf2a3062da4efdc1",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2", "text": "ALL FORMATS: a PICTURE clause with the LOCALE phrase on a group item is refused, on an elementary item accepted", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13r-picture-on-group-flagged", "test-digest": "502a017661cb2227", "shows": ["rule"], "how": "read", "reader": "opus"}]}

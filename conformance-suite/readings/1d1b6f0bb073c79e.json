@@ -7,7 +7,8 @@
   {"id": "truncation", "text": "this value shall not require truncation of non-zero digits", "observable": "yes", "restricts": "yes"},
   {"id": "float-exempt", "text": "for a float usage a value that needs truncation is accepted", "observable": "yes", "restricts": "no"},
   {"id": "p-position", "text": "This value shall have the digit zero in each position that corresponds to a picture character symbol 'P'", "observable": "yes", "restricts": "yes"},
-  {"id": "accepted", "text": "values that keep the rules are accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "accepted", "text": "values that keep the rules are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "usage-range-accepted", "text": "a value within the range that the USAGE clause alone indicates is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_61_2-2-legal", "test-digest": "a9ad3482793d301f", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "c13n2-value-p-position", "test-digest": "e8e0c0cb87a1d832", "shows": ["p-position"], "how": "read", "reader": "opus"},
