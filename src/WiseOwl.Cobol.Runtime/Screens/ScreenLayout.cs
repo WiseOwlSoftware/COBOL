@@ -123,7 +123,9 @@ public sealed class ScreenFieldSpec
     /// number of character positions, 0 for a group or an item without data; <paramref name="attributes"/>,
     /// <paramref name="foreground"/> and <paramref name="background"/> hold only what this entry itself writes, because the engine
     /// resolves their hierarchy (§2023:13.17.4 GR1 and GR2) after SET ATTRIBUTE; <paramref name="behavior"/> is already resolved
-    /// through the hierarchy by the compiler; <paramref name="occurs"/> is this entry's own OCCURS integer, or 1.</summary>
+    /// through the hierarchy by the compiler; <paramref name="occurs"/> is the integer of the OCCURS clause this entry itself writes,
+    /// or 0 when it writes none. An entry that writes the clause is one dimension of a table, <c>OCCURS 1 TIMES</c> too, and each
+    /// of its occurrences has a number from 1.</summary>
     [GeneratedCodeCallable]
     public ScreenFieldSpec(int parent, bool isGroup, int size, ScreenFieldCategory category, ScreenAttributes attributes,
         ScreenBehavior behavior, ScreenOperand line, ScreenOperand column, ScreenOperand foreground, ScreenOperand background,
@@ -139,6 +141,7 @@ public sealed class ScreenFieldSpec
         Column = column;
         Foreground = foreground;
         Background = background;
+        ArgumentOutOfRangeException.ThrowIfNegative(occurs);
         Occurs = occurs;
     }
 
@@ -172,7 +175,7 @@ public sealed class ScreenFieldSpec
     /// <summary>BACKGROUND-COLOR as this entry writes it.</summary>
     public ScreenOperand Background { get; }
 
-    /// <summary>The OCCURS integer, or 1.</summary>
+    /// <summary>The integer of the entry's own OCCURS clause, or 0 when the entry writes none.</summary>
     public int Occurs { get; }
 }
 

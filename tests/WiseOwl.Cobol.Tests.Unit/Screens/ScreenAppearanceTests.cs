@@ -16,7 +16,7 @@ public sealed class ScreenAppearanceTests
     private static ScreenFieldSpec Entry(int parent, bool group, ScreenAttributes attributes = ScreenAttributes.None,
         ScreenOperand foreground = default, ScreenOperand background = default) =>
         new(parent, group, group ? 0 : 5, ScreenFieldCategory.Alphanumeric, attributes, ScreenBehavior.Output, default, default,
-            foreground, background, 1);
+            foreground, background, 0);
 
     private static long NoOperand(int index) => throw new InvalidOperationException($"operand {index} read");
 
