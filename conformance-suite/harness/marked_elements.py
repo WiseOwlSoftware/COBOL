@@ -7,7 +7,7 @@ same place, and what the compiler reports there does not count.
 
 `holds` reads the entry or statement the marked line is part of, because a compiler reports an element at the word, at the entry or
 at the statement. An element is named as the catalogs name it, `obsolete: F.2(5)`: the lists of `spec-element-standing-<year>.json`.
-What cannot be read from the words, whether the receiver of a MOVE is numeric, is taken as given: the control then marks a line more
+A declared receiver of a MOVE whose class the entry does not tell is taken for numeric: the control then marks a line more
 than it had to, which costs a test nothing. `NOT_WRITTEN` says why an entry of a list has no pattern.
 """
 from __future__ import annotations
@@ -15,6 +15,7 @@ from __future__ import annotations
 import re
 from collections.abc import Collection, Iterable
 
+import cobol_source
 import cobol_text
 import reach
 
@@ -22,17 +23,18 @@ _CONTINUED = "a continued line"        # the fixed indicator of a line, no word 
 _CONTINUED_WORD = "a continued word"
 _DEBUGGING = "a debugging line"
 _VALIDATION = "a clause of a validation entry"
-_LINE_FACTS = (_CONTINUED, _CONTINUED_WORD, _DEBUGGING, _VALIDATION)
+_SYMBOLIC = "a MOVE of a symbolic character"
 
 _NEXT_SENTENCE = r"NEXT SENTENCE"
 _CALL_OVERFLOW = r"CALL (?:.* )?OVERFLOW"
 _COPY_TEXT = r"COPY (?:.* )?(?:REPLACING|BY) (?!= =|<|LEADING |TRAILING )\S+"
-_FIGURATIVE = r"(?:ALL )?(?:HIGH-VALUES?|LOW-VALUES?)"
+#: The operand of a MOVE that is a figurative constant and not numeric: "ALL symbolic-character" is the ALL of another word.
+_FIGURATIVE = r"(?:ALL )?(?:HIGH-VALUES?|LOW-VALUES?|SPACES?)|ALL <A:[^>]*>|ALL (?!ZERO|QUOTE)[A-Z0-9-]+"
 
 
 def _directive(name: str) -> str:
     """A compiler directive as the reader spells it, one that follows PICTURE too (the reader takes it for a character-string)."""
-    return rf"<(?:D:|P:>>){name}>"
+    return rf"<(?:D:|P:>>){name}>|<D:(?:PUSH|POP)> {name}"
 
 
 #: Edition -> element -> what it is written with: a pattern of the entry or statement as `reach.stream` spells it, or a fact of its lines.
@@ -52,23 +54,23 @@ ELEMENTS: dict[str, dict[str, str]] = {
         "obsolete: C.1(13)": r"ENTER",
         "obsolete: C.1(14)": r"GO(?: TO)?$",
         "obsolete: C.1(15)": r"REVERSED",
-        "obsolete: C.1(16)": r"STOP <",
+        "obsolete: C.1(16)": r"STOP (?!RUN(?!\S)|\.)\S+",
         "obsolete: C.1(17)": r"SEGMENT-LIMIT|SECTION <#:",
         "obsolete: C.1(18)": rf"(?:FOR|WITH) DEBUGGING|DEBUGGING MODE|DEBUG-[A-Z0-9-]+|{_DEBUGGING}",
     },
     "2002": {
         "archaic: G.1(1)": _CONTINUED_WORD,
-        "archaic: G.1(2)": rf"MOVE (?:{_FIGURATIVE}|QUOTES?)",
+        "archaic: G.1(2)": rf"MOVE (?:{_FIGURATIVE}|(?:ALL )?QUOTES?)|{_SYMBOLIC}",
         "archaic: G.1(3)": _NEXT_SENTENCE,
         "archaic: G.1(4)": _CALL_OVERFLOW,
         "archaic: G.1(5)": _COPY_TEXT,
-        "obsolete: G.2(1)": r"COMMUNICATION SECTION|^(?:CD|ENABLE|DISABLE|PURGE|SEND|RECEIVE)",
+        "obsolete: G.2(1)": r"COMMUNICATION SECTION|^(?:CD|ENABLE|DISABLE|PURGE|SEND|RECEIVE)|ACCEPT \S+ (?:MESSAGE )?COUNT",
         "obsolete: G.2(2)": rf"DEBUGGING MODE|{_DEBUGGING}",
         "obsolete: G.2(3)": r"PADDING",
     },
     "2014": {
         "archaic: F.1(1)": _CONTINUED_WORD,
-        "archaic: F.1(2)": rf"MOVE {_FIGURATIVE}",
+        "archaic: F.1(2)": rf"MOVE (?:{_FIGURATIVE}|ALL <N>)|{_SYMBOLIC}",
         "archaic: F.1(3)": _NEXT_SENTENCE,
         "archaic: F.1(4)": _CALL_OVERFLOW,
         "archaic: F.1(5)": _COPY_TEXT,
@@ -80,7 +82,7 @@ ELEMENTS: dict[str, dict[str, str]] = {
         "archaic: F.1(1)": r"EXIT PROGRAM",
         "archaic: F.1(2)": _NEXT_SENTENCE,
         "obsolete: F.2(1)": _directive("FLAG-02"),
-        "obsolete: F.2(2)": r"MOVE ALL <A:\d+:\d+>",
+        "obsolete: F.2(2)": rf"MOVE ALL (?:<A:\d+:\d+>|(?!ZERO|SPACE|QUOTE|HIGH-|LOW-)[A-Z0-9-]+)",
         "obsolete: F.2(3)": r"STANDARD-BINARY|SBIDI",
         "obsolete: F.2(4)": _CONTINUED,
         "obsolete: F.2(5)": rf"VALIDATE|VALIDATE-STATUS|VAL-STATUS|EC-VALIDATE\S*|{_VALIDATION}",
@@ -92,6 +94,9 @@ NOT_WRITTEN: dict[tuple[str, str], str] = {
 }
 _PATTERNS = {e: {name: re.compile(rf"(?<!\S)(?:{p})(?!\S)" if not p.endswith(("<", "<#:")) else rf"(?<!\S)(?:{p})")
                  for name, p in of.items()} for e, of in ELEMENTS.items()}
+#: The elements that are a MOVE "to numeric items": an entry of an alphanumeric receiver alone holds none.
+_TO_NUMERIC = {("2002", "archaic: G.1(2)"), ("2014", "archaic: F.1(2)"), ("2014", "obsolete: F.2(3)"), ("2023", "obsolete: F.2(2)")}
+_FLOATING_DEBUGGING = re.compile(r"\s*>>D(?:\s|$)", re.I)
 #: The clauses that only a validation entry has (§2023:13.16, format 4), in a data description of any section, and those a report
 #: description has too.
 _VALIDATION_CLAUSES = frozenset({"CLASS", "DEFAULT", "DESTINATION", "INVALID", "VALID"})
@@ -147,9 +152,23 @@ def _line_facts(lines: list[cobol_text.SourceLine], marked: Iterable[int], fixed
                 text = by_number[before].text.rstrip() if before in by_number else ""
                 if text.count('"') % 2 == 0 and text.count("'") % 2 == 0 and text[-1:].isalnum() and ln.raw[7:].lstrip()[:1].isalnum():
                     facts.append(_CONTINUED_WORD)
-        if (ln := by_number.get(number)) is not None and number in fixed and ln.raw[6:7] in ("D", "d"):
+        if (ln := by_number.get(number)) is not None and (
+                number in fixed and ln.raw[6:7] in ("D", "d")
+                or _FLOATING_DEBUGGING.match(ln.raw[7:] if number in fixed else ln.raw)):
             facts.append(_DEBUGGING)
     return facts
+
+
+def _move(segment: list[cobol_text.Token], classes: dict[str, set[str]]) -> tuple[bool, bool]:
+    """Of a MOVE statement: is its operand a symbolic character, and can one of its receivers be numeric (a declared name of unknown class can)?"""
+    words = [t.upper if t.kind == cobol_text.WORD else "" for t in segment]
+    if words[:1] != ["MOVE"] or "TO" not in words:
+        return False, False
+    after = words[words.index("TO"):]
+    receivers = [w for before, w in zip(after, after[1:]) if w and not {before, w} & {"OF", "IN"}]
+    numeric = any(c == cobol_source.UNKNOWN_CLASS or c.startswith("numeric") and c != cobol_source.NUMERIC_EDITED_CLASS
+                  for w in receivers for c in classes.get(w, ()))
+    return cobol_source.SYMBOLIC_CLASS in classes.get(words[1], ()), numeric
 
 
 def entries(tokens: Iterable[cobol_text.Token], marked: Iterable[int]) -> int:
@@ -161,9 +180,15 @@ def entries(tokens: Iterable[cobol_text.Token], marked: Iterable[int]) -> int:
 
 def holds(lines: list[cobol_text.SourceLine], tokens: Iterable[cobol_text.Token], marked: Iterable[int], fixed: Collection[int]) -> dict[str, list[str]]:
     """Edition -> the archaic and obsolete elements in the entries and statements of the `marked` lines, for the editions that have one."""
-    marked = tuple(marked)
+    marked, tokens = tuple(marked), list(tokens)
     touched = [s for s in _segments(tokens) if any(t.source is None and t.line in marked for t in s[2])]
     texts = [reach.stream(segment) for _, _, segment in touched] + _line_facts(lines, marked, fixed)
     texts += [_VALIDATION for s in touched if _is_validation(*s)]
-    found = {e: [name for name, p in of.items() if any(p.search(t) for t in texts)] for e, of in _PATTERNS.items()}
+    moves = [s[2] for s in touched if s[2][0].upper == "MOVE"]
+    classes = cobol_source.declared_classes(tokens) if moves else {}
+    of_moves = [_move(m, classes) for m in moves]
+    texts += [_SYMBOLIC for symbolic, _ in of_moves if symbolic]
+    numeric = any(to_numeric for _, to_numeric in of_moves)
+    found = {e: [name for name, p in of.items() if (numeric or (e, name) not in _TO_NUMERIC) and any(p.search(t) for t in texts)]
+             for e, of in _PATTERNS.items()}
     return {e: names for e, names in found.items() if names}

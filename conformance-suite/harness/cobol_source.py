@@ -1843,6 +1843,19 @@ def _unit_lookups(units: list[SourceUnit], compared: bool = False) -> list[tuple
     return list(_last_lookups[1])
 
 
+def declared_classes(tokens: list[Token]) -> dict[str, set[str]]:
+    """What a comparison of each name the compilation group `tokens` declares compares, by every unit that declares it: a data-name as its
+    entry says (a group as alphanumeric), whatever the program moves to it, and a symbolic-character as SYMBOLIC_CLASS."""
+    units, out = source_units(tokens), {}
+    for k, u in enumerate(units):
+        environment = configuration_environment(units, k)
+        for name, held in data_class_entries(u.data, same_record_areas(u.environment), currency_symbols(environment), True, u.types).items():
+            out.setdefault(name, set()).update(*(found for _, found in held))
+        for name in _symbolic_names(environment):
+            out.setdefault(name, set()).add(SYMBOLIC_CLASS)
+    return out
+
+
 #: The units `_unit_lookups` was last asked for, and their lookups.
 _last_lookups: tuple[list[SourceUnit], list[tuple[Callable[..., set[str] | None], list[Token]]]] | None = None
 
