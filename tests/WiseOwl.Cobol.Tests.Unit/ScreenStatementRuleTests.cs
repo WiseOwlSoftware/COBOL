@@ -345,6 +345,43 @@ public sealed class ScreenStatementRuleTests
             Clause(edition, "§2002:12.2.6.2 SR26", "§2014:12.3.6.2 SR30", "§2023:12.3.7.3 SR30"));
     }
 
+    /// <summary>An instance definition writes the clauses as a factory definition does (§2023:12.3.7.3 SR2), and the two
+    /// definitions of one class name separate items.</summary>
+    [Theory, MemberData(nameof(Editions))]
+    public void SpecialNamesClause_InAnInstanceDefinition_NamesAnItemOfTheInstance(int edition)
+    {
+        string source = Class("", "CRT STATUS IS F-CRT").Replace("END FACTORY.", """
+            END FACTORY.
+            OBJECT.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            SPECIAL-NAMES.
+                CURSOR IS O-CURSOR.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 O-CURSOR PIC 9(6).
+            01 O-NAME PIC X(10).
+            SCREEN SECTION.
+            01 S-O.
+               05 S-OF LINE 1 COLUMN 1 PIC X(10) USING O-NAME.
+            PROCEDURE DIVISION.
+            METHOD-ID. M2.
+            PROCEDURE DIVISION.
+                ACCEPT S-O.
+            END METHOD M2.
+            END OBJECT.
+            """);
+        var (diagnostics, statements) = Bind(source, edition);
+        Assert.Empty(diagnostics.Select(d => d[..Math.Min(d.Length, 300)]));
+        var accepts = statements.OfType<BoundAcceptScreen>().ToList();
+        var ofInstance = Assert.Single(accepts, a => a.Item.Name == "S-O");
+        Assert.Equal("O-CURSOR", ofInstance.SpecialNames.Cursor!.Item.CobolName);
+        Assert.Null(ofInstance.SpecialNames.CrtStatus);
+        var ofFactory = Assert.Single(accepts, a => a.Item.Name == "S-M");
+        Assert.Equal("F-CRT", ofFactory.SpecialNames.CrtStatus!.Item.CobolName);
+        Assert.Null(ofFactory.SpecialNames.Cursor);
+    }
+
     /// <summary>The exception-names of EC-SCREEN in a USE statement, a RAISING phrase and, in 2023, the WHEN phrase of an
     /// exception-checking PERFORM.</summary>
     [Theory, MemberData(nameof(Editions))]
