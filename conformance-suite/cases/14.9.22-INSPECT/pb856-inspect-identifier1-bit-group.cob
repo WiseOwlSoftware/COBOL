@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb856-inspect-identifier1-bit-group
-*> rules: [SR-14.9.22.3-1, 2014-SR-14.9.21.2-1]
+*> rules: [SR-14.9.22.3-1, 2014-SR-14.9.21.2-1, 2002-SR-14.8.21.2-1]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb856-inspect-identifier1-bit-group-control
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB856 — ISO 14.9.22.3 SR1: "Identifier-1 shall reference either an alphanumeric or national group
 *> item or an elementary item described implicitly or explicitly as usage display or national." The group arm
@@ -18,5 +19,5 @@
        01 CT PIC 9(3) VALUE 0.
        PROCEDURE DIVISION.
        MAIN.
-           INSPECT G TALLYING CT FOR ALL B"1"
+           INSPECT G TALLYING CT FOR ALL B"1"  *> <<
            STOP RUN.

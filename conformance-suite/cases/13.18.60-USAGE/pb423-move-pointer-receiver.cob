@@ -1,9 +1,10 @@
 *>--- conformance-case
 *> id: pb423-move-pointer-receiver
 *> rules: [SR-13.18.60.3-9, SR-14.9.25.3-1, 2014-SR-13.18.60.2-9,
-*>    2014-SR-14.9.24.2-1]
+*>    2014-SR-14.9.24.2-1, 2002-SR-14.8.24.2-1]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb423-move-pointer-receiver-control
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB423, the RECEIVING arm of ISO 1989:2023 14.9.25.3 SR1: "The class of identifier-1 or
 *> identifier-2 shall not be index, message-tag, object, or pointer." The rule names BOTH operand positions,
@@ -29,5 +30,5 @@
        01 P USAGE POINTER.
        01 A PIC X(4) VALUE "ABCD".
        PROCEDURE DIVISION.
-           MOVE A TO P
+           MOVE A TO P  *> <<
            STOP RUN.
