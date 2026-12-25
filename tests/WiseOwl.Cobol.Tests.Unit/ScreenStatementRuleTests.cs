@@ -360,7 +360,6 @@ public sealed class ScreenStatementRuleTests
             .Replace("PROCEDURE DIVISION.\nP1.", "PROCEDURE DIVISION.\nDECLARATIVES.\nD1 SECTION.\n    USE AFTER EXCEPTION CONDITION EC-SCREEN.\nD1-P.\n    CONTINUE.\nEND DECLARATIVES.\nM1 SECTION.\nP1.")
             .Replace("    STOP RUN.\n", "");
         Assert.Empty(Bind(source, edition).Diagnostics.Select(d => d[..Math.Min(d.Length, 300)]));
-        Assert.Contains(Bind(source, edition, constructing: false).Diagnostics, d => d.Contains("COBOL1707", StringComparison.Ordinal) && d.Contains("EC-SCREEN", StringComparison.Ordinal));
     }
 
     // ── EC-SCREEN names and OPTIONS INITIALIZE SCREEN ────────────────────────────────────────────────────────
@@ -373,7 +372,6 @@ public sealed class ScreenStatementRuleTests
             RAISE EXCEPTION EC-SCREEN-LINE-NUMBER
             """);
         Assert.Empty(Bind(source, edition).Diagnostics);
-        Assert.Contains(Bind(source, edition, constructing: false).Diagnostics, d => d.Contains("COBOL1707", StringComparison.Ordinal) && d.Contains("EC-SCREEN", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -381,27 +379,22 @@ public sealed class ScreenStatementRuleTests
     {
         string source = Program("DISPLAY S-MAIN").Replace("ENVIRONMENT DIVISION.", "OPTIONS.\n    INITIALIZE SCREEN SECTION TO SPACES.\nENVIRONMENT DIVISION.");
         Assert.Empty(Bind(source, 2023).Diagnostics);
-        Assert.Contains(Bind(source, 2023, constructing: false).Diagnostics, d => d.Contains("COBOL1560", StringComparison.Ordinal) && d.Contains("INITIALIZE", StringComparison.Ordinal));
     }
 
-    // ── The switch off: the module is refused as before ──────────────────────────────────────────────────────
+    // ── COBOL-85 has no screen statement: the gate of each format is its one report ─────────────────────────
 
     [Theory]
-    [InlineData("ACCEPT S-MAIN AT LINE 1", "COBOL1707")]
-    [InlineData("DISPLAY S-MAIN", "COBOL1707")]
-    [InlineData("SET S-NAME ATTRIBUTE BELL ON", "COBOL1707")]
-    [InlineData("ACCEPT S-OUT", "COBOL1707")]
-    [InlineData("SET S-NAME ATTRIBUTE BELL ON BELL OFF", "COBOL1707")]
-    public void SwitchOff_TheStatementIsRefusedAsTheDeclinedModule(string statement, string code)
+    [InlineData("ACCEPT S-MAIN AT LINE 1", "the screen format of ACCEPT")]
+    [InlineData("DISPLAY S-MAIN", "the screen format of DISPLAY")]
+    [InlineData("SET S-NAME ATTRIBUTE BELL ON", "SET screen-name ATTRIBUTE")]
+    [InlineData("ACCEPT S-OUT", "the screen format of ACCEPT")]
+    [InlineData("SET S-NAME ATTRIBUTE BELL ON BELL OFF", "SET screen-name ATTRIBUTE")]
+    public void At85_TheStatementIsRefusedByTheGateOfItsFormat(string statement, string construct)
     {
-        foreach (int edition in Editions)
-        {
-            var (diagnostics, statements) = Bind(Program(statement, BothClauses(edition)), edition, constructing: false);
-            Assert.Contains(diagnostics, d => d.Contains(code, StringComparison.Ordinal));
-            Assert.DoesNotContain(diagnostics, d => d.Contains("COBOL98", StringComparison.Ordinal));
-            Assert.DoesNotContain(statements, s => s is BoundAcceptScreen or BoundDisplayScreen or BoundSetScreenAttribute);
-            Assert.True(2 == diagnostics.Count(d => d.Contains("COBOL1560: the SPECIAL-NAMES C", StringComparison.Ordinal)), string.Join("\n", diagnostics.Select(d => d[..Math.Min(d.Length, 120)])));
-        }
+        var (diagnostics, statements) = Bind(Program(statement), 85);
+        Assert.Contains(diagnostics, d => d.Contains("COBOL0900", StringComparison.Ordinal) && d.Contains(construct, StringComparison.Ordinal));
+        Assert.DoesNotContain(diagnostics, d => d.Contains("COBOL98", StringComparison.Ordinal));
+        Assert.DoesNotContain(statements, s => s is BoundAcceptScreen or BoundDisplayScreen or BoundSetScreenAttribute);
     }
 
     // ── helpers ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -414,7 +407,7 @@ public sealed class ScreenStatementRuleTests
         Assert.Contains(cited, diagnostics[0], StringComparison.Ordinal);
     }
 
-    private static (IReadOnlyList<string> Diagnostics, IReadOnlyList<BoundStatement> Statements) Bind(string source, int edition, bool constructing = true)
+    private static (IReadOnlyList<string> Diagnostics, IReadOnlyList<BoundStatement> Statements) Bind(string source, int edition)
     {
         string path = Path.Combine(Path.GetTempPath(), $"scrstmt_{Guid.NewGuid():N}.cob");
         File.WriteAllText(path, source);
@@ -423,7 +416,7 @@ public sealed class ScreenStatementRuleTests
             var diags = new DiagnosticBag();
             var parsed = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = edition }).Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            var context = new EditionContext(edition) { ScreenUnderConstruction = constructing };
+            var context = new EditionContext(edition);
             var bound = new BinderDriver().Bind(parsed.Tree!, context, parsed.Directives);
             List<BoundStatement> statements = [];
             var programs = bound.Units.Select(u => u.Bound).Concat(bound.ClassUnits.SelectMany(c => new[] { c.Bound, c.FactoryBound }));
