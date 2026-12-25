@@ -1,9 +1,12 @@
       *>--- conformance-case
       *> id: 2002-GR-8_5_1_5_3-p1
-      *> rules: [2002-GR-8.5.1.5.3-p1]
-      *> accept: [2002, 2014]
+      *> rules: [2002-GR-8.5.1.5.3-p1, GR-8.5.1.6.3-p1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
+      *> §2023:8.5.1.6.3 p1: an elementary bit data item that follows
+      *> one of the same level is "at the next bit position in storage".
+      *> Eight items of one bit are one byte, and C is the second.
       *> §2002:8.5.1.5.3 p1 (Alignment of data items in storage). An
       *> output test: the program must translate and run at 2002 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule

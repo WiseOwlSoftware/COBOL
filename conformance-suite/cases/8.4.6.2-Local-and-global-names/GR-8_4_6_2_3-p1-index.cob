@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: GR-8_4_6_2_3-p1-index
-      *> rules: [GR-8.4.6.2.3-p1, 2014-GR-8.4.5.1.2-p1]
+      *> rules: [GR-8.4.6.2.3-p1, 2014-GR-8.4.5.1.2-p1,
+      *>    2002-GR-8.4.5.1.2-p1]
       *> flag: {kind: syntax, at: {from: 2002}, why: "an undeclared name is found at compile time"}
       *> control: GR-8_4_6_2_3-p1-index-control
       *> source-format: fixed

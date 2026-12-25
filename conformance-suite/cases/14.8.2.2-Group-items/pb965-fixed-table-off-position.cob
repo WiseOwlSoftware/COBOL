@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb965-fixed-table-off-position
-*> rules: [SR-14.8.2.2-2, SR-14.8.2.2-p3, 2014-GR-8.5.1.9-1]
+*> rules: [SR-14.8.2.2-2, SR-14.8.2.2-p3, 2014-GR-8.5.1.9-1, GR-8.5.1.12.1-1]
+*> flag: {kind: syntax, at: {from: 2014}, why: "the descriptions of the argument and of the formal
+*>    parameter are in the text, and the CALL is AS NESTED"}
+*> control: pb965-fixed-table-off-position-control
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 1989:2023 14.8.2.2: "If either the formal parameter or the argument is a variable length group,
       *> the formal parameter and the argument shall be compatible, as described in 8.5.1.12". 8.5.1.12.1
@@ -20,8 +22,12 @@
           05 S1 PIC X(3) VALUE "CDE".
           05 ST PIC X OCCURS 3 VALUE "T".
           05 S3 PIC X(2) VALUE "EF".
+       01 SH.
+          05 R1 PIC X(2) VALUE "CD".
+          05 RT PIC X OCCURS 3 VALUE "T".
+          05 R3 PIC X(2) VALUE "EF".
        PROCEDURE DIVISION.
-           CALL "PB965NS" AS NESTED USING SG
+           CALL "PB965NS" AS NESTED USING SG *> <<
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB965NS.
@@ -32,6 +38,7 @@
           05 L1 PIC X OCCURS DYNAMIC CAPACITY IN LCAP.
           05 L3 PIC X(2).
        PROCEDURE DIVISION USING LG.
+           DISPLAY "CALLED".
            GOBACK.
        END PROGRAM PB965NS.
        END PROGRAM PB965NEG.
