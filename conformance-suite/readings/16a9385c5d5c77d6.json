@@ -22,4 +22,5 @@
   {"test": "pb7952_slice_of_a_native_item_every_activation", "test-digest": "d575dc26c7db0cf2", "shows": ["identified"], "how": "read", "reader": "sonnet"},
   {"test": "pb8292_condition_in_an_argument", "test-digest": "7af70b17136d8928", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8570_literal_reaches_contained_program", "test-digest": "18236066db469163", "shows": ["identified"], "how": "read", "reader": "sonnet"},
+  {"test": "strong02_call_of_a_zero_length_name", "test-digest": "3421102fd11fbf7b", "shows": ["not-found", "phrase", "success"], "how": "read", "reader": "opus"},
   {"test": "suite14_call_overflow_phrase_taken", "test-digest": "6c172795923ebb9e", "shows": [], "how": "read", "reader": "opus"}]}

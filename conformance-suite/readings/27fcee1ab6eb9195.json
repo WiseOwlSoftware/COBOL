@@ -1,9 +1,23 @@
 {"rule-digest": "27fcee1ab6eb9195",
  "parts": [
-  {"id": "phrases", "text": "the five formats, with several receivers, ROUNDED, ON SIZE ERROR, NOT ON SIZE ERROR and END-DIVIDE", "observable": "yes", "restricts": "no"},
+  {"id": "into", "text": "format 1, with one and several receivers", "observable": "yes", "restricts": "no"},
+  {"id": "into-giving", "text": "format 2, with one and several receivers", "observable": "yes", "restricts": "no"},
+  {"id": "by-giving", "text": "format 3, with one and several receivers", "observable": "yes", "restricts": "no"},
+  {"id": "into-remainder", "text": "format 4", "observable": "yes", "restricts": "no"},
+  {"id": "by-remainder", "text": "format 5", "observable": "yes", "restricts": "no"},
+  {"id": "rounded", "text": "ROUNDED written and left out in each format", "observable": "yes", "restricts": "no"},
+  {"id": "size-error", "text": "ON SIZE ERROR and NOT ON SIZE ERROR together, in either order, in each format", "observable": "yes", "restricts": "no"},
+  {"id": "one-phrase", "text": "NOT ON SIZE ERROR alone", "observable": "yes", "restricts": "no"},
+  {"id": "on-alone", "text": "ON SIZE ERROR alone", "observable": "yes", "restricts": "no"},
+  {"id": "no-on", "text": "the optional word ON left out before SIZE ERROR", "observable": "yes", "restricts": "no"},
+  {"id": "end", "text": "END-DIVIDE written", "observable": "yes", "restricts": "no"},
+  {"id": "no-end", "text": "END-DIVIDE left out", "observable": "yes", "restricts": "no"},
   {"id": "literals", "text": "a literal as first and as second operand", "observable": "yes", "restricts": "no"},
   {"id": "identifiers", "text": "an identifier as divisor and as dividend in each format", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-FMT-14_8_11_1", "test-digest": "3f2943d7d36ead98", "shows": ["literals"], "how": "read", "reader": "opus"},
-  {"test": "divide_formats_with_identifiers", "test-digest": "db1886af6960cc2d", "shows": ["phrases", "identifiers"], "how": "read", "reader": "sonnet"},
-  {"test": "g2div02_rounded_each_format", "test-digest": "636c59e6d4d5a239", "shows": ["phrases", "literals", "identifiers"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-FMT-14_8_11_1", "test-digest": "3f2943d7d36ead98", "shows": ["into", "by-giving", "end", "literals"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_11_2-4", "test-digest": "65a919c10b015b22", "shows": ["by-remainder", "no-end"], "how": "read", "reader": "opus"},
+  {"test": "divide_formats_with_identifiers", "test-digest": "db1886af6960cc2d", "shows": ["into", "into-giving", "by-giving", "into-remainder", "by-remainder", "size-error", "end", "identifiers"], "how": "read", "reader": "opus"},
+  {"test": "g2div02_rounded_each_format", "test-digest": "636c59e6d4d5a239", "shows": ["into", "into-giving", "by-giving", "into-remainder", "by-remainder", "rounded", "size-error", "one-phrase", "end", "literals", "identifiers"], "how": "read", "reader": "opus"},
+  {"test": "l1_divide_quotient_remainder_native", "test-digest": "d193b6e569ad775a", "shows": ["on-alone", "end", "no-end"], "how": "read", "reader": "opus"},
+  {"test": "optional_on_size_error", "test-digest": "f7b22ac903614c3b", "shows": ["no-on"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,8 @@
 {"rule-digest": "1abde11d61a7fc61",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "level-2", "text": "a level-2 name stands for a fatal or a nonfatal condition as the level-3 condition raised is", "observable": "yes", "restricts": "no"},
+  {"id": "level-1", "text": "so does the level-1 name EC-ALL", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_12_1_5-p3-2", "test-digest": "aeb1c80ed040fc9e", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "strong14_level_2_name_has_the_category_of_its_condition", "test-digest": "44a7758f9f75b24c", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_5_12_1_5-p3-2", "test-digest": "aeb1c80ed040fc9e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "category-of-level-1-name", "test-digest": "028ca4143a77beed", "shows": ["level-1"], "how": "read", "reader": "opus"},
+  {"test": "strong14_level_2_name_has_the_category_of_its_condition", "test-digest": "44a7758f9f75b24c", "shows": ["level-2"], "how": "read", "reader": "opus"}]}

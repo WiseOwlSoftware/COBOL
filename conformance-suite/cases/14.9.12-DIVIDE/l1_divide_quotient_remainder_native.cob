@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_divide_quotient_remainder_native
       *> rules: [GR-14.9.12.4-1, GR-14.9.12.4-7, 2014-GR-14.9.11.3-1,
-      *>    2014-GR-14.9.11.3-7]
+      *>    2014-GR-14.9.11.3-7, 2002-FMT-14.8.11.1]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

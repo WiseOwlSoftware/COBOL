@@ -4,4 +4,8 @@
   {"id": "move", "text": "a MOVE statement with identifier-2 or literal-1 as the sending item and an item of the specified category as the receiving operand shall be valid", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "initialize-replacing-noninteger-alnum", "test-digest": "a12a5cf2d763b88e", "shows": ["move"], "how": "read", "reader": "opus"},
-  {"test": "pb3817-initialize-replacing-restricted-data-pointer", "test-digest": "a74deed46d72e2ac", "shows": ["set"], "how": "read", "reader": "opus"}]}
+  {"test": "pb3817-initialize-replacing-restricted-data-pointer", "test-digest": "a74deed46d72e2ac", "shows": ["set"], "how": "read", "reader": "opus"},
+  {"test": "strong02-initialize-alphanumeric-by-noninteger-item", "test-digest": "ecc776a1b6ab33f1", "shows": ["move"], "how": "read", "reader": "opus"},
+  {"test": "strong02-initialize-object-reference-by-superclass", "test-digest": "edb13104f6c4c68b", "shows": ["set"], "how": "read", "reader": "opus"},
+  {"test": "strong02-initialize-program-pointer-by-pointer", "test-digest": "1d38850db53b5287", "shows": ["set"], "how": "read", "reader": "opus"},
+  {"test": "strong02_initialize_replacing_by_valid_senders", "test-digest": "bafbab64201b1872", "shows": [], "how": "read", "reader": "opus"}]}

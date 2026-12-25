@@ -15,6 +15,6 @@
   {"test": "repository-type-of-another-name", "test-digest": "3618777b70c517d0", "shows": ["types"], "how": "read", "reader": "opus"},
   {"test": "repository_exceptions_of_a_method", "test-digest": "de052fba1bc9c8b9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "repository_of_a_function_an_interface_and_a_class", "test-digest": "c2fe7d4bbb13c269", "shows": ["unit", "object"], "how": "read", "reader": "opus"},
-  {"test": "repository_parameter_of_no_named_locale", "test-digest": "745ec48ebbf5b178", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "repository_parameter_of_no_named_locale", "test-digest": "e3cbff5b813fcf91", "shows": [], "how": "read", "reader": "opus"},
   {"test": "repository_signature_of_prototype_and_definition", "test-digest": "69ef4e08aba1aff6", "shows": ["signature"], "how": "read", "reader": "opus"},
   {"test": "repository_type_of_a_parameter", "test-digest": "dba31b4a05ec95ee", "shows": [], "how": "read", "reader": "opus"}]}

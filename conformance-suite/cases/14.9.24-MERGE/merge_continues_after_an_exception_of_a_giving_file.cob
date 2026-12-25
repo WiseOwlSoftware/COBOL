@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: merge_continues_after_an_exception_of_a_giving_file
-      *> rules: [2014-GR-14.9.23.3-12, GR-14.9.24.4-12]
+      *> rules: [2014-GR-14.9.23.3-12, GR-14.9.24.4-12,
+      *>    2002-GR-14.8.23.3-12]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -2,4 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2014:A.1", "quote": "This item shall be documented in the implementor's user documentation"}],
  "pairs": [
-  {"test": "pb465_set_pointer_range_ec", "test-digest": "d9bc61fea72edd6e", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb465_set_pointer_range_ec", "test-digest": "761b8bcd4301ce44", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

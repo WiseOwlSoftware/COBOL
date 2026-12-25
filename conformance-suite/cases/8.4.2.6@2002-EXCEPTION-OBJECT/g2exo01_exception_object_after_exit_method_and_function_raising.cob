@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2exo01_exception_object_after_exit_method_and_function_raising
       *> rules: [2002-GR-8.4.2.6.3-1, 2002-FMT-14.8.13.1,
-      *>    2014-GR-8.4.2.6-p1, 2014-FMT-14.9.13.1]
+      *>    2014-GR-8.4.2.6-p1, 2014-FMT-14.9.13.1,
+      *>    2002-GR-14.5.12.1.4-1, 2014-GR-14.6.12.1.4-1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
