@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c12_access_mode_random_dynamic
       *> rules: [GR-12.4.5.5.3-3, GR-12.4.5.5.3-4, FMT-12.4.5.5.1,
-      *>    2014-GR-12.4.4.4.3-4, 2014-GR-12.4.4.4.3-3]
+      *>    2014-GR-12.4.4.4.3-4, 2014-GR-12.4.4.4.3-3,
+      *>    2002-GR-12.3.4.4.3-4]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

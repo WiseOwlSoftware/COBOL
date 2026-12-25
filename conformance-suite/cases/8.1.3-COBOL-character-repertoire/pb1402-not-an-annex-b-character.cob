@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb1402-not-an-annex-b-character
 *> rules: [GR-8.1.3.2-4, SR-B.3-1, SR-8.1.3.1-p1, GR-8.1.3.1-p2,
-*>    2014-GR-8.1.2.1-4, 2014-SR-8.1.2-p1, 2002-SR-8.1.2-p1]
+*>    2014-GR-8.1.2.1-4, 2014-SR-8.1.2-p1, 2002-SR-8.1.2-p1,
+*>    2002-SR-C-p1, 2014-SR-B.1-p1, SR-B.1-p1]
 *> flag: {kind: syntax, at: {from: 2002}, why: "the word and its characters are in the source text"}
 *> control: word_of_basic_letters
 *> requires: [A.4.6]

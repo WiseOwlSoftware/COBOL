@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: object_implements_two_interfaces
-*> rules: [GR-11.8.4-1, 2014-GR-11.8.3-1, 2002-GR-11.7.3-1]
+*> rules: [GR-11.8.4-1, 2014-GR-11.8.3-1, 2002-GR-11.7.3-1,
+*>    2002-FMT-11.7.1, 2014-FMT-11.8.1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

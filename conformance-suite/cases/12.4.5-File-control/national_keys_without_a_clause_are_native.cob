@@ -1,6 +1,8 @@
       *>--- conformance-case
       *> id: national_keys_without_a_clause_are_native
-      *> rules: [2002-GR-12.3.4.3-6, 2014-GR-12.4.4.3-6, GR-12.4.5.3-6]
+      *> rules: [2002-GR-12.3.4.3-6, 2014-GR-12.4.4.3-6, GR-12.4.5.3-6,
+      *>    2002-GR-12.3.4.6.3-5, 2014-GR-12.4.4.6.3-5,
+      *>    GR-12.4.5.7.4-5]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: suite14_corresponding_incompatible_after_all
 *> rules: [GR-14.9.2.4-6, 2014-GR-14.9.2.3-6, GR-14.7.6-p6,
-*>    2014-GR-14.7.5-p6]
-*> accept: {from: 2014}
+*>    2014-GR-14.7.5-p6, 2002-GR-14.6.5-p6]
+*> accept: {from: 2002}
 *> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---

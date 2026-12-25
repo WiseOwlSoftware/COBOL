@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: word_of_63_with_combining_characters
-*> rules: [GR-8.1.3.2-4]
+*> rules: [GR-8.1.3.2-4, SR-8.3.2.1-p1]
 *> accept: {from: 2023}
 *> requires: [A.4.6]
 *> source-format: free

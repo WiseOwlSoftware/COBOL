@@ -1,7 +1,14 @@
 {"rule-digest": "aa4efc00d98dbe68",
  "parts": [
   {"id": "dynamic", "text": "DYNAMIC", "observable": "yes", "restricts": "yes"},
-  {"id": "random", "text": "RANDOM", "observable": "yes", "restricts": "yes"}],
+  {"id": "random", "text": "RANDOM", "observable": "yes", "restricts": "yes"},
+  {"id": "other-dynamic", "text": "a file that is not sequential takes DYNAMIC", "observable": "yes", "restricts": "no"},
+  {"id": "other-random", "text": "a file that is not sequential takes RANDOM", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb4236_assign_clause_forms", "test-digest": "30755d3b0fc74ac7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb692-access-dynamic-organization-sequential", "test-digest": "45e3b29cbda0994d", "shows": ["dynamic"], "how": "read", "reader": "opus"},
-  {"test": "pb692-access-random-organization-sequential", "test-digest": "a2326b8cfb9ad89a", "shows": ["random"], "how": "read", "reader": "opus"}]}
+  {"test": "pb692-access-dynamic-organization-sequential-control", "test-digest": "954b6dba134fc25e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb692-access-random-organization-sequential", "test-digest": "a2326b8cfb9ad89a", "shows": ["random"], "how": "read", "reader": "opus"},
+  {"test": "pb692-access-random-organization-sequential-control", "test-digest": "583a73611a454ae4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb692_line_sequential_access_sequential", "test-digest": "c61dc07cee4fd417", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_indexed_delete_by_key", "test-digest": "5130f9b61106a7e3", "shows": ["other-dynamic", "other-random"], "how": "read", "reader": "opus"}]}

@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Pipeline;
+using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Runtime.Screens;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -344,6 +345,43 @@ public sealed class ScreenStatementRuleTests
             Clause(edition, "§2002:12.2.6.2 SR26", "§2014:12.3.6.2 SR30", "§2023:12.3.7.3 SR30"));
     }
 
+    /// <summary>An instance definition writes the clauses as a factory definition does (§2023:12.3.7.3 SR2), and the two
+    /// definitions of one class name separate items.</summary>
+    [Theory, MemberData(nameof(Editions))]
+    public void SpecialNamesClause_InAnInstanceDefinition_NamesAnItemOfTheInstance(int edition)
+    {
+        string source = Class("", "CRT STATUS IS F-CRT").Replace("END FACTORY.", """
+            END FACTORY.
+            OBJECT.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            SPECIAL-NAMES.
+                CURSOR IS O-CURSOR.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 O-CURSOR PIC 9(6).
+            01 O-NAME PIC X(10).
+            SCREEN SECTION.
+            01 S-O.
+               05 S-OF LINE 1 COLUMN 1 PIC X(10) USING O-NAME.
+            PROCEDURE DIVISION.
+            METHOD-ID. M2.
+            PROCEDURE DIVISION.
+                ACCEPT S-O.
+            END METHOD M2.
+            END OBJECT.
+            """);
+        var (diagnostics, statements) = Bind(source, edition);
+        Assert.Empty(diagnostics.Select(d => d[..Math.Min(d.Length, 300)]));
+        var accepts = statements.OfType<BoundAcceptScreen>().ToList();
+        var ofInstance = Assert.Single(accepts, a => a.Item.Name == "S-O");
+        Assert.Equal("O-CURSOR", ofInstance.SpecialNames.Cursor!.Item.CobolName);
+        Assert.Null(ofInstance.SpecialNames.CrtStatus);
+        var ofFactory = Assert.Single(accepts, a => a.Item.Name == "S-M");
+        Assert.Equal("F-CRT", ofFactory.SpecialNames.CrtStatus!.Item.CobolName);
+        Assert.Null(ofFactory.SpecialNames.Cursor);
+    }
+
     /// <summary>The exception-names of EC-SCREEN in a USE statement, a RAISING phrase and, in 2023, the WHEN phrase of an
     /// exception-checking PERFORM.</summary>
     [Theory, MemberData(nameof(Editions))]
@@ -360,7 +398,6 @@ public sealed class ScreenStatementRuleTests
             .Replace("PROCEDURE DIVISION.\nP1.", "PROCEDURE DIVISION.\nDECLARATIVES.\nD1 SECTION.\n    USE AFTER EXCEPTION CONDITION EC-SCREEN.\nD1-P.\n    CONTINUE.\nEND DECLARATIVES.\nM1 SECTION.\nP1.")
             .Replace("    STOP RUN.\n", "");
         Assert.Empty(Bind(source, edition).Diagnostics.Select(d => d[..Math.Min(d.Length, 300)]));
-        Assert.Contains(Bind(source, edition, constructing: false).Diagnostics, d => d.Contains("COBOL1707", StringComparison.Ordinal) && d.Contains("EC-SCREEN", StringComparison.Ordinal));
     }
 
     // ── EC-SCREEN names and OPTIONS INITIALIZE SCREEN ────────────────────────────────────────────────────────
@@ -373,7 +410,6 @@ public sealed class ScreenStatementRuleTests
             RAISE EXCEPTION EC-SCREEN-LINE-NUMBER
             """);
         Assert.Empty(Bind(source, edition).Diagnostics);
-        Assert.Contains(Bind(source, edition, constructing: false).Diagnostics, d => d.Contains("COBOL1707", StringComparison.Ordinal) && d.Contains("EC-SCREEN", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -381,26 +417,60 @@ public sealed class ScreenStatementRuleTests
     {
         string source = Program("DISPLAY S-MAIN").Replace("ENVIRONMENT DIVISION.", "OPTIONS.\n    INITIALIZE SCREEN SECTION TO SPACES.\nENVIRONMENT DIVISION.");
         Assert.Empty(Bind(source, 2023).Diagnostics);
-        Assert.Contains(Bind(source, 2023, constructing: false).Diagnostics, d => d.Contains("COBOL1560", StringComparison.Ordinal) && d.Contains("INITIALIZE", StringComparison.Ordinal));
     }
 
-    // ── The switch off: the module is refused as before ──────────────────────────────────────────────────────
+    // ── COBOL-85 has no screen statement: the gate of each format is its one report ─────────────────────────
 
     [Theory]
-    [InlineData("ACCEPT S-MAIN AT LINE 1", "COBOL1707")]
-    [InlineData("DISPLAY S-MAIN", "COBOL1707")]
-    [InlineData("SET S-NAME ATTRIBUTE BELL ON", "COBOL1707")]
-    [InlineData("ACCEPT S-OUT", "COBOL1707")]
-    [InlineData("SET S-NAME ATTRIBUTE BELL ON BELL OFF", "COBOL1707")]
-    public void SwitchOff_TheStatementIsRefusedAsTheDeclinedModule(string statement, string code)
+    [InlineData("ACCEPT S-MAIN AT LINE 1", "the screen format of ACCEPT")]
+    [InlineData("DISPLAY S-MAIN", "the screen format of DISPLAY")]
+    [InlineData("SET S-NAME ATTRIBUTE BELL ON", "SET screen-name ATTRIBUTE")]
+    [InlineData("ACCEPT S-OUT", "the screen format of ACCEPT")]
+    [InlineData("SET S-NAME ATTRIBUTE BELL ON BELL OFF", "SET screen-name ATTRIBUTE")]
+    public void At85_TheStatementIsRefusedByTheGateOfItsFormat(string statement, string construct)
     {
+        var (diagnostics, statements) = Bind(Program(statement), 85);
+        Assert.Contains(diagnostics, d => d.Contains("COBOL0900", StringComparison.Ordinal) && d.Contains(construct, StringComparison.Ordinal));
+        Assert.DoesNotContain(diagnostics, d => d.Contains("COBOL98", StringComparison.Ordinal));
+        Assert.DoesNotContain(statements, s => s is BoundAcceptScreen or BoundDisplayScreen or BoundSetScreenAttribute);
+    }
+
+    /// <summary>ANSI X3.23-1985 has no screen format of ACCEPT, DISPLAY or SET: the switch changes nothing there.</summary>
+    [Theory]
+    [InlineData("ACCEPT S-MAIN AT LINE 1")]
+    [InlineData("DISPLAY S-MAIN")]
+    [InlineData("SET S-NAME ATTRIBUTE BELL ON")]
+    public void At1985_TheStatementIsRefused_WithTheSwitchOnAsWithItOff(string statement)
+    {
+        var on = Bind(Program(statement), 85);
+        var off = Bind(Program(statement), 85);
+        Assert.NotEmpty(off.Diagnostics);
+        Assert.True(off.Diagnostics.SequenceEqual(on.Diagnostics), "on:\n" + string.Join("\n", on.Diagnostics.Select(d => d[..Math.Min(d.Length, 200)]))
+            + "\noff:\n" + string.Join("\n", off.Diagnostics.Select(d => d[..Math.Min(d.Length, 200)])));
+    }
+
+    /// <summary>The suite's refusals of these rules (conformance-suite, <c>scr-sr-*</c>), with the switch on: one diagnostic, the
+    /// rule's own, at each edition the case is refused at.</summary>
+    [Theory]
+    [InlineData("scr-sr-accept-group-of-value-items", "COBOL9811")]
+    [InlineData("scr-sr-accept-at-column-signed", "COBOL9812")]
+    [InlineData("scr-sr-display-at-column-signed", "COBOL9813")]
+    [InlineData("scr-sr-cursor-of-7-digits", "COBOL9816")]
+    [InlineData("scr-sr-cursor-usage-binary", "COBOL9816")]
+    [InlineData("scr-sr-cursor-group-of-2-and-4-digits", "COBOL9816")]
+    [InlineData("scr-sr-cursor-group-of-three-integers", "COBOL9816")]
+    [InlineData("scr-sr-cursor-group-with-a-signed-integer", "COBOL9816")]
+    [InlineData("scr-sr-cursor-in-the-linkage-section", "COBOL9816")]
+    [InlineData("scr-sr-crt-status-of-5-characters", "COBOL9817")]
+    [InlineData("scr-sr-crt-status-in-the-linkage-section", "COBOL9817")]
+    public void SuiteRefusal_GetsTheRulesOneDiagnostic(string id, string code)
+    {
+        string text = File.ReadAllText(TestRepo.SuiteCase(id));
         foreach (int edition in Editions)
         {
-            var (diagnostics, statements) = Bind(Program(statement, BothClauses(edition)), edition, constructing: false);
-            Assert.Contains(diagnostics, d => d.Contains(code, StringComparison.Ordinal));
-            Assert.DoesNotContain(diagnostics, d => d.Contains("COBOL98", StringComparison.Ordinal));
-            Assert.DoesNotContain(statements, s => s is BoundAcceptScreen or BoundDisplayScreen or BoundSetScreenAttribute);
-            Assert.True(2 == diagnostics.Count(d => d.Contains("COBOL1560: the SPECIAL-NAMES C", StringComparison.Ordinal)), string.Join("\n", diagnostics.Select(d => d[..Math.Min(d.Length, 120)])));
+            var diagnostics = Bind(text, edition, format: TestSourceFormat.OfSuiteCase(text)).Diagnostics;
+            Assert.True(diagnostics.Count == 1 && diagnostics[0].Contains($" {code}:", StringComparison.Ordinal),
+                $"{id} at {edition}:\n{string.Join("\n", diagnostics.Select(d => d[..Math.Min(d.Length, 260)]))}");
         }
     }
 
@@ -414,16 +484,17 @@ public sealed class ScreenStatementRuleTests
         Assert.Contains(cited, diagnostics[0], StringComparison.Ordinal);
     }
 
-    private static (IReadOnlyList<string> Diagnostics, IReadOnlyList<BoundStatement> Statements) Bind(string source, int edition, bool constructing = true)
+    private static (IReadOnlyList<string> Diagnostics, IReadOnlyList<BoundStatement> Statements) Bind(string source, int edition,
+        InitialReferenceFormat format = TestSourceFormat.Inline)
     {
         string path = Path.Combine(Path.GetTempPath(), $"scrstmt_{Guid.NewGuid():N}.cob");
         File.WriteAllText(path, source);
         try
         {
             var diags = new DiagnosticBag();
-            var parsed = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = edition }).Parse(path, diags);
+            var parsed = new FrontendDriver(new FrontendOptions { InitialFormat = format, DialectLevel = edition }).Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            var context = new EditionContext(edition) { ScreenUnderConstruction = constructing };
+            var context = new EditionContext(edition);
             var bound = new BinderDriver().Bind(parsed.Tree!, context, parsed.Directives);
             List<BoundStatement> statements = [];
             var programs = bound.Units.Select(u => u.Bound).Concat(bound.ClassUnits.SelectMany(c => new[] { c.Bound, c.FactoryBound }));

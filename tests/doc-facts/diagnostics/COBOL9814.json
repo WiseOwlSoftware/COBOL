@@ -1,0 +1,13 @@
+{
+  "code": "COBOL9814",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "set-screen-attribute-repeated",
+      "severity": "error",
+      "title": "A SET statement of the attribute format writes one attribute more than once. ISO §2023:14.9.39.3 SR15: \"Any particular screen-attribute shall not be specified more than once in a SET statement.\" Write each of BELL, BLINK, HIGHLIGHT, LOWLIGHT, REVERSE-VIDEO and UNDERLINE at most once.",
+      "rule": "ISO §2023:14.9.39.3 SR15",
+      "no1985Rule": "The screen facility (SCREEN SECTION, screen description entries, ACCEPT and DISPLAY of a screen, SET ... ATTRIBUTE, EC-SCREEN) is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    }
+  ]
+}

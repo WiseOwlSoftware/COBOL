@@ -20,11 +20,7 @@ order: 10
 > packed bytes laid out by the §2023:8.5.1.6.3 walk rather than a run of character positions.
 > **Scope:** the clause is COBOL-2023 (Annex E.3.3 item 33), so below 2023 it cannot be written and the
 > unchanged space/zero seed remains the conformant realization of §2023:11.9.10.4 GR6's "undefined or specified by
-> the implementor" there. **§2023:11.9.10.4 GR3 (the SCREEN arm)** has no data items to reach, and it is not reached at all: the SCREEN SECTION is a §2023:4.2.7 optional facility documented as
-> unsupported in §4 below, so the
-> explicit `INITIALIZE … SCREEN …` target is REFUSED by name (COBOL1560,
-> `conformance:wiseowl/cases/11.9.10-INITIALIZE/a42-options-initialize-screen`) — it was the module's seventh source shape, parsed into an
-> `OptionsSections.Screen` flag that nothing read. ⛔ Only the EXPLICIT leg: GR1 makes `ALL` imply
-> LOCAL-STORAGE, SCREEN and WORKING-STORAGE and two of those three are supported, so `INITIALIZE ALL` stays
-> legal source. Pinned by `conformance:cases/11.9.10-INITIALIZE/pb152_options_initialize_background`,
+> the implementor" there. **§2023:11.9.10.4 GR3 (the SCREEN arm)** is accepted and stores nothing: a screen item's content is given anew by every
+> ACCEPT screen and DISPLAY screen statement, so no rule can observe a content the clause would have initialized
+> (D-SCREEN-ITEM-CONTENT, section 3.1). GR1 makes `ALL` imply LOCAL-STORAGE, SCREEN and WORKING-STORAGE. Pinned by `conformance:cases/11.9.10-INITIALIZE/pb152_options_initialize_background`,
 > `_sections`, `_local_storage`, `_tier_b`, `_external`, `_figurative` and `_arm_agreement`.

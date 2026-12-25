@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: SR-8_4_6_5-p2-factory-instance
-*> rules: [SR-8.4.6.5-p2]
-*> accept: {from: 2023}
+*> rules: [SR-8.4.6.5-p2, 2014-SR-8.4.5.4-p2]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
 *> kb/Work PB946 -- an interface-name written twice in an IMPLEMENTS clause is legal and changes nothing.

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: boolean_expression_formation_2002
-      *> rules: [2002-SR-8.8.2-1, 2002-SR-8.8.2-3, 2002-SR-8.8.2-4]
+      *> rules: [2002-SR-8.8.2-1, 2002-SR-8.8.2-3, 2002-SR-8.8.2-4,
+      *>    2002-GR-8.8.2-6]
       *> accept: [2002]
       *> source-format: fixed
       *>---

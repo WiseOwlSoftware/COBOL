@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb569-picture-comma-not-last-control
       *> rules: [SR-13.18.40.3-7, 2014-SR-13.18.40.2-7,
-      *>    2002-SR-13.16.38.2-8]
+      *>    2002-SR-13.16.38.2-8, 2014-SR-8.3.2-8]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

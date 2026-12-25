@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_35_2-4-line-under-line-grandchild
       *> rules: [2014-SR-13.18.35.2-4, 2002-SR-13.16.33.2-4,
-      *>    SR-13.18.35.3-4]
+      *>    SR-13.18.35.3-4,
+      *>    2002-SR-13.13.2-8, 2014-SR-13.15.2-8, SR-13.15.3-8]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: 2014-SR-13_18_35_2-4-line-under-line-grandchild-control
       *> requires: [A.4.11]

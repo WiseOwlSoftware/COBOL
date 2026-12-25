@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: SR-8_8_2-4
       *> rules: [SR-8.8.2-4, SR-8.8.2-p1, 2014-FMT-14.9.7.1,
-      *>    2014-SR-8.8.2-4, SR-14.9.8.3-3]
-      *> accept: {from: 2014}
+      *>    2014-SR-8.8.2-4, SR-14.9.8.3-3, 2002-SR-8.8.2-4]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:8.8.2 SR4 (Expressions). An output test: the program must

@@ -3,6 +3,7 @@
 using System.Collections.Immutable;
 using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.ScreenSection;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
@@ -14,7 +15,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
 /// The SCREEN SECTION (ISO/IEC 1989:2023 §2023:13.9, §2023:13.17; docs/rearchitecture/DESIGN-screen-facility.md section 3.4) as emit-tree nodes of the family
-/// <see cref="EmitFamily.ReportScreenCommunicationSections"/>. A screen record is a description, not storage, so it becomes one engine and four methods of the class of
+/// <see cref="EmitFamily.ReportScreenCommunicationSections"/>. A screen record is a description, not storage, so it becomes one engine and five methods of the class of
 /// the program that declares it:
 /// <list type="bullet">
 /// <item>the engine field <c>__SCR_n</c>, a <c>CobolScreen</c> built from the record's layout table when the instance is first activated or, in a class definition, when
@@ -24,9 +25,11 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// other (§2023:14.9.1.4 GR13 and GR22, §2023:14.9.11.4 GR13). No conversion is written here;</item>
 /// <item><c>__SCR_n_Consistent</c>, the argument rule of NUMVAL or NUMVAL-C for a field's characters (§2023:14.9.1.4 GR20): TEST-NUMVAL or TEST-NUMVAL-C rendered over
 /// the store's own function reference (<see cref="IntrinsicRenderer.ArgumentTestOf"/>), so the editor and the transfer ask one rule with one set of arguments;</item>
-/// <item><c>__SCR_n_Operand</c>, the value of an identifier operand of LINE, COLUMN or a color clause, read when the engine asks.</item>
+/// <item><c>__SCR_n_Operand</c>, the value of an identifier operand of LINE, COLUMN or a color clause, read when the engine asks;</item>
+/// <item><c>__SCR_n_Unchanged</c>, the characters that stand for a field the operator does not change: the item's whole device form, which for a numeric-edited
+/// item is the numeric form of its value (row I4 of the design's section 2.14).</item>
 /// </list>
-/// The engine receives the four methods as delegates. The statements that drive it are <see cref="ScreenStatementEmitter"/>'s.
+/// The engine receives the five methods as delegates. The statements that drive it are <see cref="ScreenStatementEmitter"/>'s.
 /// </summary>
 internal sealed class ScreenSectionEmitter(EmitContext ctx, NumericRenderer num, ConditionRenderer cond, NumericStoreEmitter numericStore)
 {
@@ -41,7 +44,7 @@ internal sealed class ScreenSectionEmitter(EmitContext ctx, NumericRenderer num,
 
     private EmitExpr I(int value) => B.Constant(Int, value);
 
-    /// <summary>The members of the unit's class for the screen records the unit declares: each record's engine field, then its four methods.</summary>
+    /// <summary>The members of the unit's class for the screen records the unit declares: each record's engine field, then its five methods.</summary>
     public ImmutableArray<EmitMember> EmitScreenMembers()
     {
         var records = ctx.Data.Screens.Declared;
@@ -62,11 +65,12 @@ internal sealed class ScreenSectionEmitter(EmitContext ctx, NumericRenderer num,
             members.Add(Store(record));
             members.Add(Consistent(record));
             members.Add(Operand(record));
+            members.Add(Unchanged(record));
         }
         return members.ToImmutable();
     }
 
-    /// <summary>The construction of the engines of the unit's screen records, each from its layout table and the delegates over its four methods. It runs once for an
+    /// <summary>The construction of the engines of the unit's screen records, each from its layout table and the delegates over its five methods. It runs once for an
     /// instance of the unit's class, and that is the record's initial state: "The attributes of screen items are set as specified in the screen description entry"
     /// (§2023:14.6.2.3.2).</summary>
     public ImmutableArray<EmitStmt> EmitScreenConstruction()
@@ -86,6 +90,7 @@ internal sealed class ScreenSectionEmitter(EmitContext ctx, NumericRenderer num,
                 OwnMethod(record, StoreRole, [Int, Int, Int, Str], Bool, ctor.ParameterTypes[2]),
                 OwnMethod(record, ConsistentRole, [Int, Str], Bool, ctor.ParameterTypes[3]),
                 OwnMethod(record, OperandRole, [Int], Long, ctor.ParameterTypes[4]),
+                OwnMethod(record, UnchangedRole, [Int], Str, ctor.ParameterTypes[5]),
                 b.Constant(Bool, ctx.Data.Configuration.DecimalPointIsComma),
                 b.Constant(Str, ctx.Data.Configuration.CurrencyStrings)))));
         }
@@ -96,6 +101,7 @@ internal sealed class ScreenSectionEmitter(EmitContext ctx, NumericRenderer num,
     private const string StoreRole = "Store";
     private const string ConsistentRole = "Consistent";
     private const string OperandRole = "Operand";
+    private const string UnchangedRole = "Unchanged";
 
     /// <summary>The instance method <paramref name="role"/> of <paramref name="record"/> as a delegate over <c>this</c>.</summary>
     private EmitExpr OwnMethod(ScreenModel record, string role, ImmutableArray<EmitType> parameters, EmitType returns, EmitType delegateType)
@@ -158,7 +164,7 @@ internal sealed class ScreenSectionEmitter(EmitContext ctx, NumericRenderer num,
             var arm = new List<EmitStmt>();
             arm.AddRange(Occurrences(item));
             arm.AddRange(cond.Steps(load.Steps));
-            arm.Add(b.Return(new OperandCharacters(num).AsString(new BoundFieldOperand(load.DeviceForm))));
+            arm.Add(b.Return(CharactersOf(load.DeviceForm)));
             sections.Add(b.Section([item.Index], b.Block([.. arm])));
         }
         var body = b.Block(b.Switch(b.Load(b.ParamAt(0, "item", Int)), sections.ToImmutable()), b.Return(b.Constant(Str, "")));
@@ -218,6 +224,26 @@ internal sealed class ScreenSectionEmitter(EmitContext ctx, NumericRenderer num,
         var body = b.Block(b.Switch(b.Load(b.ParamAt(0, "index", Int)), sections.ToImmutable()), b.Return(b.Constant(Long, 0L)));
         return Method(record, OperandRole, [Param("index", Int)], Long, body, "the identifier operands of LINE, COLUMN and the color clauses");
     }
+
+    /// <summary><c>string __SCR_n_Unchanged(int item)</c>: the characters <c>Store</c> receives for a field the operator does not change, which the engine asks right
+    /// after <c>Load</c> of the same field, while the item's temporaries hold what that load made. They are the item's whole device form, so the transfer gives the
+    /// receiving item the value the item was given (§2023:14.9.1.4 GR13, GR22): for a numeric-edited item the numeric form of its value
+    /// (<see cref="ScreenLoad.NumericForm"/>), which NUMVAL-C reads whatever the PICTURE's editing, for every other item the form <c>Load</c> returned.</summary>
+    private MethodDecl Unchanged(ScreenModel record)
+    {
+        var b = B;
+        var sections = ImmutableArray.CreateBuilder<SwitchSection>();
+        foreach (var item in record.Items)
+        {
+            if (item.Load is not { } load) continue;
+            sections.Add(b.Section([item.Index], b.Block(b.Return(CharactersOf(load.NumericForm ?? load.DeviceForm)))));
+        }
+        var body = b.Block(b.Switch(b.Load(b.ParamAt(0, "item", Int)), sections.ToImmutable()), b.Return(b.Constant(Str, "")));
+        return Method(record, UnchangedRole, [Param("item", Int)], Str, body, "the characters that stand for a field the operator does not change (§2023:14.9.1.4 GR22)");
+    }
+
+    /// <summary>The characters the item at <paramref name="place"/> holds, as any operand's characters are read.</summary>
+    private EmitExpr CharactersOf(Place place) => new OperandCharacters(num).AsString(new BoundFieldOperand(place));
 
     /// <summary>The store of a field's characters into the temporary the bound transfer reads (<see cref="ScreenStore.Text"/>): aligned at the left in the temporary's
     /// positions and filled with spaces, as the content of an alphanumeric or national item.</summary>

@@ -98,7 +98,8 @@ public sealed class BitString : IEquatable<BitString>
     /// <summary>Boolean-RELATION equality (§2023:8.8.4.2.8 GR2): a positionwise value comparison, the shorter operand
     /// right-extended with boolean zeros; two zero-length values are equal. This is the equality a cce / EVALUATE
     /// boolean relation uses (§2023:7.3.8.3 GR2's unequal-length⇒unequal length-sensitivity is for operands that are
-    /// "not numeric or boolean") — distinct from <see cref="Equals(BitString)"/>. Mirrors <c>CobolBool.Equal</c>.</summary>
+    /// "not numeric or boolean") — distinct from <see cref="Equals(BitString)"/>. The run time's twin is
+    /// <c>CobolString.Compare</c> with a boolean zero as the extension character.</summary>
     public static bool EqualExtended(BitString a, BitString b)
     {
         int n = Math.Max(a.Length, b.Length);
