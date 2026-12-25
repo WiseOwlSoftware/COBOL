@@ -34,7 +34,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// </list>
 /// The engine receives the five methods as delegates. The statements that drive it are <see cref="ScreenStatementEmitter"/>'s.
 /// </summary>
-internal sealed class ScreenSectionEmitter(EmitContext ctx, NumericRenderer num, ConditionRenderer cond, NumericStoreEmitter numericStore)
+internal sealed class ScreenSectionEmitter(EmitContext ctx, NumericRenderer num, ConditionRenderer cond, NumericStoreEmitter numericStore, EcState ecState)
 {
     private static readonly PrimitiveType Int = new(Primitive.Int32);
     private static readonly PrimitiveType Long = new(Primitive.Int64);
@@ -102,7 +102,7 @@ internal sealed class ScreenSectionEmitter(EmitContext ctx, NumericRenderer num,
                 layout,
                 ctx.Data.UnitStaticWs ? b.Load(StaticAttributes(b, Tree.Self, record)) : NoSettings(b),
                 OwnMethod(record, LoadRole, [Int, Int, Int], Str, ctor.ParameterTypes[2]),
-                OwnMethod(record, StoreRole, [Int, Int, Int, Str], Bool, ctor.ParameterTypes[3]),
+                OwnMethod(record, StoreRole, [Int, Int, Int, Str], RuntimeRefs.Types.ScreenConditions, ctor.ParameterTypes[3]),
                 OwnMethod(record, ConsistentRole, [Int, Str], Bool, ctor.ParameterTypes[4]),
                 OwnMethod(record, OperandRole, [Int], Long, ctor.ParameterTypes[5]),
                 OwnMethod(record, UnchangedRole, [Int], Str, ctor.ParameterTypes[6]),
@@ -206,12 +206,19 @@ internal sealed class ScreenSectionEmitter(EmitContext ctx, NumericRenderer num,
             "each output item's MOVE from its source, and its device form (§2023:14.9.1.4 GR13, §2023:14.9.11.4 GR13)");
     }
 
-    /// <summary><c>bool __SCR_n_Store(int item, int occurrence1, int occurrence2, string text)</c>: the transfer of a field's characters to the item's TO or USING item
-    /// (§2023:14.9.1.4 GR22). The characters go into the store's temporary; a numeric or numeric-edited item whose characters are no argument of NUMVAL or NUMVAL-C is
-    /// not transferred and the answer is false (GR21: "the fields with inconsistent data are not transferred").</summary>
+    /// <summary><c>ScreenConditions __SCR_n_Store(int item, int occurrence1, int occurrence2, string text)</c>: the transfer of a field's characters to the item's TO
+    /// or USING item (§2023:14.9.1.4 GR22), and the one condition that kept the field from being transferred, or none. The characters go into the store's temporary. A
+    /// numeric or numeric-edited item whose characters are no argument of NUMVAL or NUMVAL-C is not transferred and the answer is EC-DATA-INCOMPATIBLE (GR21: "the
+    /// fields with inconsistent data are not transferred"). Its COMPUTE is the ACCEPT's, so the ACCEPT's checking decides its size error (§2023:14.7.5), and one
+    /// method serves every ACCEPT of the record: where the statement enables EC-SIZE-TRUNCATION (<c>ExceptionState.SizeTruncationChecking</c>, which
+    /// <c>ScreenStatementEmitter</c> sets around the engine's call), the method runs the store's size-checked steps (<see cref="ScreenStore.Checked"/>), which leave
+    /// the receiving item unchanged on a size error, and answers EC-SIZE-TRUNCATION for the statement to raise; elsewhere it runs the COMPUTE as a statement without
+    /// that checking does. A compilation group that checks no exception condition has the second form alone (<see cref="EcState.Active"/>).</summary>
     private MethodDecl Store(ScreenModel record)
     {
         var b = B;
+        var answers = RuntimeRefs.Types.ScreenConditions;
+        EmitStmt Answer(ScreenConditions condition) => b.Return(b.Constant(answers, (int)condition));
         var sections = ImmutableArray.CreateBuilder<SwitchSection>();
         foreach (var item in record.Items)
         {
@@ -220,13 +227,24 @@ internal sealed class ScreenSectionEmitter(EmitContext ctx, NumericRenderer num,
             arm.AddRange(Occurrences(item));
             arm.Add(Characters(store, b.Load(b.ParamAt(3, "text", Str))));
             if (NumvalOf(item, store) is { } numval)
-                arm.Add(b.If(b.Unary(UnaryOp.Not, Acceptable(numval)), b.Block(b.Return(b.Constant(Bool, false)))));
+                arm.Add(b.If(b.Unary(UnaryOp.Not, Acceptable(numval)), b.Block(Answer(ScreenConditions.DataIncompatible))));
+            if (store.Checked is { } sizeChecked && ecState.Active)
+            {
+                var sizeError = b.Binary(BinaryOp.NotEqual,
+                    NumericRenderer.HostInt64Node(num.AsNum(new BoundFieldOperand(sizeChecked.SizeError), ReceiverContext.None)), b.Constant(Long, 0L));
+                arm.Add(b.If(new NumNodes(b).RuntimeTruncationChecking(), b.Block(
+                [
+                    .. cond.Steps(sizeChecked.Steps),
+                    b.If(sizeError, b.Block(Answer(ScreenConditions.SizeTruncation))),
+                    Answer(ScreenConditions.None),
+                ])));
+            }
             arm.AddRange(cond.Steps(store.Steps));
-            arm.Add(b.Return(b.Constant(Bool, true)));
+            arm.Add(Answer(ScreenConditions.None));
             sections.Add(b.Section([item.Index], b.Block([.. arm])));
         }
-        var body = b.Block(b.Switch(b.Load(b.ParamAt(0, "item", Int)), sections.ToImmutable()), b.Return(b.Constant(Bool, true)));
-        return Method(record, StoreRole, [Param("item", Int), Param("occurrence1", Int), Param("occurrence2", Int), Param("text", Str)], Bool, body,
+        var body = b.Block(b.Switch(b.Load(b.ParamAt(0, "item", Int)), sections.ToImmutable()), Answer(ScreenConditions.None));
+        return Method(record, StoreRole, [Param("item", Int), Param("occurrence1", Int), Param("occurrence2", Int), Param("text", Str)], answers, body,
             "each input item's transfer to its TO or USING item (§2023:14.9.1.4 GR22)");
     }
 
