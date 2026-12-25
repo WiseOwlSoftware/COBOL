@@ -15,7 +15,9 @@
        WORKING-STORAGE SECTION.
        01 MONEY-T IS TYPEDEF PIC 9(3).
        01 AMT TYPE MONEY-T.
+       01 W PIC X(3).
        PROCEDURE DIVISION.
            MOVE 42 TO AMT.
-           DISPLAY AMT.
+           MOVE AMT TO W.
+           DISPLAY W.
            STOP RUN.
