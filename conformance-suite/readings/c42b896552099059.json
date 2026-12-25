@@ -18,5 +18,4 @@
   {"test": "pb9186_constant_as_set_capacity", "test-digest": "20188ff74b857180", "shows": [], "how": "read", "reader": "opus"},
   {"test": "set-capacity-literal-above-expected", "test-digest": "63526817a9256c84", "shows": ["expected"], "how": "read", "reader": "opus"},
   {"test": "set-capacity-literal-above-expected-control", "test-digest": "d7c068c4d72b2d11", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "set_capacity_by_and_to_zero", "test-digest": "359af0c9e85b9234", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_expected_capacity_exceeded", "test-digest": "c50781c5d1691215", "shows": ["by-below-minimum", "by-above-expected"], "how": "read", "reader": "opus"}]}

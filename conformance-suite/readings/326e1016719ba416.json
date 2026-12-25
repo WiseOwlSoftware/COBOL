@@ -8,5 +8,4 @@
   {"id": "all-several-characters", "text": "with ALL, contiguous occurrences of a whole delimiter of several characters count as one", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf02_05", "test-digest": "41af6ddccc37bc6a", "shows": ["figurative", "all-literal", "all-identifier", "one-moved"], "how": "read", "reader": "opus"},
-  {"test": "pb3226_unstring_symbolic_delimiter", "test-digest": "108d4899f8ef1416", "shows": ["figurative", "all-literal"], "how": "read", "reader": "opus"},
-  {"test": "unstring_figurative_delimiter_of_a_national_item", "test-digest": "61a8013c4c651515", "shows": ["figurative-national", "all-literal", "all-several-characters"], "how": "read", "reader": "opus"}]}
+  {"test": "pb3226_unstring_symbolic_delimiter", "test-digest": "108d4899f8ef1416", "shows": ["figurative", "all-literal"], "how": "read", "reader": "opus"}]}

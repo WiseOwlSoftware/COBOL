@@ -48,7 +48,6 @@
   {"test": "pb451-self-sender-instance-method-factory-receiver", "test-digest": "db7b4d0da28b74a8", "shows": ["self-factory"], "how": "read", "reader": "opus"},
   {"test": "pb451-self-sender-instance-method-factory-receiver-control", "test-digest": "c1643cfc0e070ec9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb451_set_format5_self_sender", "test-digest": "5d745ecc417c0878", "shows": ["null"], "how": "read", "reader": "opus"},
-  {"test": "pb6969_class_reference_holds_subclass_object", "test-digest": "94579ae03bd30e1c", "shows": ["same-or-subclass", "only-sender"], "how": "read", "reader": "opus"},
   {"test": "set-class-from-universal-object-reference", "test-digest": "45d4846a1e2e6181", "shows": ["one-of"], "how": "read", "reader": "opus"},
   {"test": "set-class-from-universal-object-reference-control", "test-digest": "5203d8d494b103f2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "set-class-later-receiver-of-a-subclass", "test-digest": "0b5b9ebcfb1bade5", "shows": ["later-receiver"], "how": "read", "reader": "opus"},
