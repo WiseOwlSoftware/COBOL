@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-value-ext-based-initialize
       *> rules: [2002-GR-13.16.61.3-4, 2014-GR-13.18.63.3-4,
-      *>    GR-13.18.63.4-4]
+      *>    GR-13.18.63.4-4, GR-13.18.63.4-11]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

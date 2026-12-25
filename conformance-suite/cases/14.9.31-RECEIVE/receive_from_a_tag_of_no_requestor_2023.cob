@@ -10,14 +10,14 @@
 *> message tag specifies a requestor that does not exist, the RECEIVE statement is unsuccessful and the EC-MCS-REQUESTOR-FAILED
 *> exception condition is set to exist."
 *> Each called program allocates a message tag without the INITIALIZED phrase, so its content is the
-*> fill character of the INITIALIZE clause (§2023:14.9.3.4 GR9). No requestor has sent a message, so
-*> the tag identifies none.
-*> Whether a tag of such a content is in the null state, which is that of a tag that "contains no valid
-*> message tag" (§2023:3.131), is the implementor's: only its MCS knows the format of a tag. For a NULL tag the
-*> RECEIVE statement waits for a requestor (GR1 a), so the program executes none, and nothing is
-*> refused wrongly. For a tag that is not NULL the statement is refused with one of the two conditions.
-*> Fails if the RECEIVE for a tag that is not NULL is successful, waits, or gives another condition. A
-*> compiler that receives from any requestor whatever the tag holds waits for ever.
+*> fill character of the INITIALIZE clause (§2023:14.9.3.4 GR9). The null content is one value
+*> (§2023:8.4.3.10.4 GR4), and GR1 a) speaks of "the value NULL", so with two fill characters at least
+*> one tag is not NULL, and a content that "is not a correct format for the MCS" is a case of GR1 b).
+*> No requestor has sent a message, so that tag identifies none: whether its content is of no correct
+*> format or names a requestor that does not exist is the implementor's, and either is one of the two
+*> conditions.
+*> Fails if both tags are NULL, or if the RECEIVE for a tag that is not NULL is successful, waits, or
+*> gives another condition.
 >>TURN EC-MCS CHECKING ON
 IDENTIFICATION DIVISION.
 PROGRAM-ID. TAGNOREQ23.
@@ -29,7 +29,7 @@ PROCEDURE DIVISION.
 MAIN-P.
     CALL "TAGFILLA23" USING REFUSED WRONG
     CALL "TAGFILLB23" USING REFUSED WRONG
-    IF WRONG = 0 DISPLAY "NO TAG WRONGLY RECEIVED FROM" ELSE DISPLAY "TAG NOT REFUSED" END-IF
+    IF REFUSED > 0 AND WRONG = 0 DISPLAY "TAG REFUSED" ELSE DISPLAY "TAG NOT REFUSED" END-IF
     STOP RUN.
 END PROGRAM TAGNOREQ23.
 IDENTIFICATION DIVISION.
