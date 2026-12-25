@@ -208,7 +208,7 @@ JIH
 ## Proven by
 
 <!-- generated:proven-by -->
-16 conformance-suite test(s) name a rule of this entry in their header:
+18 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.4.3.3-Reference-modification/pb297_figurative_refmod_relation`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/w85_pb7024_function_reference`
@@ -217,6 +217,7 @@ JIH
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/1985-SR-IV_4_3_8_4_3-1`
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/1985-SR-IV_4_3_8_4_3-3`
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/1985-SR-IV_4_3_8_4_3-5`
+- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/alphabetic_reference_modified_alphabetic_test_85`
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/g85_bf04_04`
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/g85_bf05_01`
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/g85_f04_09`
@@ -224,6 +225,7 @@ JIH
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/pb5780_refmod_numeric_compares_as_characters_85`
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/pb5881-refmod-alphabetic-numeric-test-85`
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/pb7028_reference_modifier_forms_85`
+- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/reference_modified_item_is_elementary_alphanumeric_85`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/pb6230_initialize_receiver_identified_at_store_85`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/pb7952_content_slice_of_numeric`
 <!-- /generated:proven-by -->
