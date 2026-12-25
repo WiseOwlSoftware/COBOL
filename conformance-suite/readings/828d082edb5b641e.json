@@ -1,0 +1,6 @@
+{"rule-digest": "828d082edb5b641e",
+ "parts": [
+  {"id": "several", "text": "a file may have more than one RERUN clause", "observable": "yes", "restricts": "no"},
+  {"id": "records", "text": "no two RECORDS phrases name one file", "observable": "yes", "restricts": "yes"},
+  {"id": "reel", "text": "no two END OF REEL or UNIT phrases name one file", "observable": "yes", "restricts": "yes"}],
+ "pairs": []}

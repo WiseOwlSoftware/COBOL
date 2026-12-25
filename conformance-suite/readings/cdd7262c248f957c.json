@@ -1,0 +1,4 @@
+{"rule-digest": "cdd7262c248f957c",
+ "parts": [
+  {"id": "rule", "text": "the implementor allows words of 1 to 322 characters in pseudo-text", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

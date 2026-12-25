@@ -1,0 +1,5 @@
+{"rule-digest": "2ece17e32eb35a49",
+ "parts": [
+  {"id": "sequential", "text": "the END OF REEL or UNIT phrase names a sequential file", "observable": "yes", "restricts": "yes"},
+  {"id": "unit", "text": "what a UNIT is", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.2.12.3 SR2", "quote": "The definition of UNIT is determined by each implementor"}],
+ "pairs": []}

@@ -1,0 +1,6 @@
+{"rule-digest": "ebc53fd101b03972",
+ "parts": [
+  {"id": "page-counter", "text": "of PAGE-COUNTER", "observable": "yes", "restricts": "yes"},
+  {"id": "line-counter", "text": "of LINE-COUNTER", "observable": "yes", "restricts": "yes"},
+  {"id": "data-name", "text": "of a data-name of the Report Section", "observable": "yes", "restricts": "yes"}],
+ "pairs": []}

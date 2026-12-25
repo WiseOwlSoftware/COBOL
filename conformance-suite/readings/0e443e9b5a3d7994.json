@@ -1,0 +1,5 @@
+{"rule-digest": "0e443e9b5a3d7994",
+ "parts": [
+  {"id": "category", "text": "the key is alphanumeric", "observable": "yes", "restricts": "yes"},
+  {"id": "record", "text": "the key is in a record of the file", "observable": "yes", "restricts": "yes"}],
+ "pairs": []}

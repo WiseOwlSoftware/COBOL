@@ -1,0 +1,5 @@
+{"rule-digest": "a81ffd0fe54809f0",
+ "parts": [
+  {"id": "comma", "text": "pseudo-text-1 is not a separator comma alone", "observable": "yes", "restricts": "yes"},
+  {"id": "semicolon", "text": "pseudo-text-1 is not a separator semicolon alone", "observable": "yes", "restricts": "yes"}],
+ "pairs": []}

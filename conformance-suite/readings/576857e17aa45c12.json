@@ -1,0 +1,6 @@
+{"rule-digest": "576857e17aa45c12",
+ "parts": [
+  {"id": "qualified", "text": "a data-name that is not unique is qualified", "observable": "yes", "restricts": "yes"},
+  {"id": "subscripted", "text": "the data-name has no subscript", "observable": "yes", "restricts": "yes"},
+  {"id": "index", "text": "the data-name is no index data item", "observable": "yes", "restricts": "yes"}],
+ "pairs": []}

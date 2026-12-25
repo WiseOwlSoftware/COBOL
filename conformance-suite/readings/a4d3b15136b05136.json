@@ -1,0 +1,6 @@
+{"rule-digest": "a4d3b15136b05136",
+ "parts": [
+  {"id": "anywhere", "text": "a REPLACE statement stands where a character-string may", "observable": "yes", "restricts": "no"},
+  {"id": "period", "text": "a separator period precedes it", "observable": "yes", "restricts": "yes"},
+  {"id": "first", "text": "unless it is the first statement of a separately compiled program", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

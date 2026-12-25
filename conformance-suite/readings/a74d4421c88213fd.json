@@ -1,0 +1,5 @@
+{"rule-digest": "a74d4421c88213fd",
+ "parts": [
+  {"id": "section", "text": "an entry of another section has no EXTERNAL clause", "observable": "yes", "restricts": "yes"},
+  {"id": "level", "text": "in the Working-Storage Section the entry is a record description entry, of level 01", "observable": "yes", "restricts": "yes"}],
+ "pairs": []}

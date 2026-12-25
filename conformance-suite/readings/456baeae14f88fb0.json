@@ -1,0 +1,6 @@
+{"rule-digest": "456baeae14f88fb0",
+ "parts": [
+  {"id": "range", "text": "a numeric literal is in the range of the PICTURE", "observable": "yes", "restricts": "yes"},
+  {"id": "truncation", "text": "it loses no nonzero digit", "observable": "yes", "restricts": "yes"},
+  {"id": "size", "text": "a nonnumeric literal is no longer than the item", "observable": "yes", "restricts": "yes"}],
+ "pairs": []}

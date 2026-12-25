@@ -1,0 +1,8 @@
+{"rule-digest": "b815f12a7f6c97e9",
+ "parts": [
+  {"id": "same-area", "text": "a file is in one SAME AREA clause only", "observable": "yes", "restricts": "yes"},
+  {"id": "record-area", "text": "a file is in one SAME RECORD AREA clause only", "observable": "yes", "restricts": "yes"},
+  {"id": "all", "text": "a SAME RECORD AREA clause that names a file of a SAME AREA clause names all of its files", "observable": "yes", "restricts": "yes"},
+  {"id": "additional", "text": "the SAME RECORD AREA clause may name files the SAME AREA clause does not", "observable": "yes", "restricts": "no"},
+  {"id": "open", "text": "which files may be open together", "observable": "no", "restricts": "yes", "clause": "§1985:VII.2.13.3 SR3c", "quote": "can be open at any given time"}],
+ "pairs": []}

@@ -1,0 +1,6 @@
+{"rule-digest": "2bdc17cf5ed0b147",
+ "parts": [
+  {"id": "record", "text": "of a SAME RECORD AREA clause", "observable": "yes", "restricts": "yes"},
+  {"id": "sort", "text": "of a SAME SORT AREA clause", "observable": "yes", "restricts": "yes"},
+  {"id": "sort-merge", "text": "of a SAME SORT-MERGE AREA clause", "observable": "yes", "restricts": "yes"}],
+ "pairs": []}
