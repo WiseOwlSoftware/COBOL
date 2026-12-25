@@ -2,7 +2,7 @@
       *> id: l1c21_page_directive_comment_text
       *> rules: [SR-7.3.19.3-1, 2002-SR-7.2.16.2-1, 2014-SR-7.3.17.2-1,
       *>    2014-GR-7.3.17.3-1, 2014-FMT-7.3.17.1]
-      *> accept: [2002, 2014]
+      *> accept: {from: 2002}
       *> requires: [A.4.6]
       *> source-format: fixed
       *>---

@@ -3,7 +3,6 @@
       *> rules: [2002-SR-7.2.13.2-6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.2.13.2 SR6 - "Text-1 and text-2 may be any kind of
       *>   source lines, including compiler directives. Text-1 and
@@ -34,7 +33,7 @@
        PROGRAM-ID. G2IF06.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. G2-COMPUTER WITH DEBUGGING MODE.
+       SOURCE-COMPUTER. WITH DEBUGGING MODE.
        PROCEDURE DIVISION.
        MAIN-PARA.
        >>IF 1 = 1
