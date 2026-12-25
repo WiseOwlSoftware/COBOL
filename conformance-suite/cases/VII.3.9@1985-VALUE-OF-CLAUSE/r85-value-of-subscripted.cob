@@ -17,7 +17,7 @@
            SELECT F1 ASSIGN TO "R85AJF1.DAT".
        DATA DIVISION.
        FILE SECTION.
-<<     FD  F1 VALUE OF ID IS W-E (1).
+<<     FD  F1 VALUE OF SUITE-LABEL-ITEM-2 IS W-E (1).
        01  F1-REC PIC X(5).
        WORKING-STORAGE SECTION.
        01  W-A.

@@ -698,9 +698,9 @@ class Run:
                 return FAIL, f"its unit {source} did not translate (exit {step.returncode}): {first_lines(step.text())}"
         return None
 
-    def accept(self, edition: str, entry: dict[str, Any], work: Path) -> tuple[str, str]:
+    def accept(self, edition: str, entry: dict[str, Any], work: Path) -> Outcome:
         source, program = self.stage(entry, work)
-        # A test that is flagged where it is accepted (kind `directive`, §3.2): its control is judged first, as every flagged test's.
+        # A test that is flagged where it is accepted (§3.2): its control is judged first, as every flagged test's.
         verdict, unflagged = self.control_of(edition, entry, work) if "control" in entry else (None, NOTHING)
         if verdict is not None or (verdict := self.units(edition, entry, work)) is not None:
             return verdict
@@ -710,8 +710,15 @@ class Run:
             return NO_VERDICT, why
         if step.returncode != 0:
             return FAIL, f"it did not translate (exit {step.returncode}): {first_lines(step.text())}"
-        if "control" in entry and (why := self.not_flagged(entry, self.diagnostics(step, source, entry), unflagged)):
-            return FAIL, why
+        flagged: Outcome = (PASS, "")   # the verdict of a program that runs as declared
+        if "control" in entry:
+            if (op := mechanism(entry)) != "compile":
+                step = self.operation(op, edition, entry, work, source, program)
+                if why := self.unjudgeable(step, "the compiler"):
+                    return NO_VERDICT, why
+            flagged = self.element_flagged(edition, entry, work, step, source, unflagged)
+            if flagged[0] not in (PASS, UNLOCATED):
+                return flagged
         ran = self.operation("run", edition, entry, work, source, program)
         if ended := self.guarded(ran):
             return NO_VERDICT, f"the program {ended}"
@@ -728,9 +735,20 @@ class Run:
             return FAIL, why + how_it_ended(ran)
         if "termination" in entry and (why := self.termination_differs(entry["termination"], ran)) is not None:
             return FAIL, why
-        if "output-file" in entry:
-            return self.output_file(entry["output-file"], work)
-        return PASS, ""
+        if "output-file" in entry and (verdict := self.output_file(entry["output-file"], work))[0] != PASS:
+            return verdict
+        return flagged
+
+    def element_flagged(self, edition: str, entry: dict[str, Any], work: Path, step: Step, source: str,
+                        unflagged: frozenset[tuple[str, ...]]) -> Outcome:
+        """The flag of a test that is flagged where it is accepted (§3.2), `step` the compile under its `mechanism`. A test of an
+        obsolete or archaic element is UNLOCATED as a flagged test is (`off_the_mark`); one of a mechanism the program or its compilation
+        enables FAILs, since a compiler that ignores what enables it must fail whatever else it reports."""
+        reported = self.diagnostics(step, source, entry)
+        why = self.not_flagged(entry, reported, unflagged)
+        if why is None:
+            return PASS, ""
+        return self.off_the_mark(edition, entry, work, step, reported, unflagged, why) if entry["flag"] in config.ELEMENT_KINDS else (FAIL, why)
 
     def termination_differs(self, declared: str, ran: Step) -> str | None:
         """Why the run unit did not indicate the termination the test declares (§3.2 `termination`), or None when it did: the
@@ -797,8 +815,8 @@ class Run:
         if returncode != 0:
             return (NOT_APPLICABLE, f"its control {control['id']} did not compile (exit {returncode}), so "
                                     f"the compiler lacks what the test needs (§3.2)"), NOTHING
-        if entry["expect"] == "flag" and "lines" in control:
-            why, _, reported = self.control_compile(edition, control, control_work, source, program, "flag")
+        if (op := mechanism(entry)) != "compile" and "lines" in control:
+            why, _, reported = self.control_compile(edition, control, control_work, source, program, op)
             if why:
                 return (NO_VERDICT, why), NOTHING
         return None, kinds_at(site_of(control), reported, "unclosed" in entry)
@@ -820,7 +838,7 @@ class Run:
 
     def off_the_mark(self, edition: str, entry: dict[str, Any], work: Path, step: Step, reported: list[Diagnostic],
                      unflagged: frozenset[tuple[str, ...]], why: str) -> Outcome:
-        """The verdict of a flagged test whose flag compile flagged no marked line (`why`): steps 2, 4 and 5 of §3.2's
+        """The verdict of a flagged test whose compile under its `mechanism` flagged no marked line (`why`): steps 2, 4 and 5 of §3.2's
         order. FAIL where the control is flagged at the place it marks (not discriminating, step 2). UNLOCATED, with what the
         compiler said, where it diagnosed the program elsewhere: more diagnostics of some kind away from the marked lines
         than the control draws away from its own under the same mechanism, or a refusal of the program in words the adapter reads no line
@@ -829,7 +847,7 @@ class Run:
             return FAIL, why
         control = self.tests[edition][entry["control"]]
         source, program = self.names(control)
-        unjudged, returncode, control_reported = self.control_compile(edition, control, work / "control", source, program, "flag")
+        unjudged, returncode, control_reported = self.control_compile(edition, control, work / "control", source, program, mechanism(entry))
         if unjudged:
             return NO_VERDICT, unjudged
         to_end = "unclosed" in entry
@@ -848,7 +866,7 @@ class Run:
         verdict, unflagged = self.control_of(edition, entry, work)
         if verdict is not None or (verdict := self.units(edition, entry, work)) is not None:
             return verdict
-        step = self.operation("flag", edition, entry, work, source, program)
+        step = self.operation(mechanism(entry), edition, entry, work, source, program)
         why = self.unjudgeable(step, "the compiler")
         if why:
             return NO_VERDICT, why
@@ -885,6 +903,13 @@ Outcome = tuple[str, str] | tuple[str, str, tuple[str, ...]]
 
 #: The kinds of diagnostics at a place that draws none.
 NOTHING: frozenset[tuple[str, ...]] = frozenset()
+
+
+def mechanism(entry: dict[str, Any]) -> str:
+    """The operation that shows a flagged test's flag (§3.2): the compile with the conformance mechanism invoked for a program that is
+    not accepted; the one that indicates obsolete and archaic elements for a test of an element; and the ordinary compile for a
+    mechanism the program or its compilation enables itself."""
+    return "flag" if entry["expect"] == "flag" else "elements" if entry["flag"] in config.ELEMENT_KINDS else "compile"
 
 
 def site_of(entry: dict[str, Any]) -> list[tuple[str, int]]:
@@ -1297,10 +1322,10 @@ for d in directives:
     if word == "diag":
         line, _, file = rest.partition(" ")
         print((file or source) + ":" + line + ": warning: flagged")
-    elif word == "coded" or (word == "flag-only" and op == "flag"):   # `coded <line> <severity> <code>`; flag-only: under `flag` alone
+    elif word == "coded" or word == op + "-only":   # `coded <line> <severity> <code>`; flag-only, elements-only: under that operation alone
         line, severity, code = rest.split()
         print(source + ":" + line + ": " + severity + ": [" + code + "] said")
-    elif word == "crash" and op in ("compile", "flag"):
+    elif word == "crash" and op != "run" or word == "crash-elements" and op == "elements":
         sys.exit(77)
     elif word == "own-report" and op in ("compile", "flag"):   # its own report of a fault, with the status of a refusal
         print("stubcc: please report this fault", file=sys.stderr)
@@ -1416,6 +1441,7 @@ def _stub_adapter(name: str, stub: Path, **extra: Any) -> dict[str, Any]:
         "variables": {"stub": str(stub)}, "compile": ["{python}", "{stub}", "compile", "{source}", "{program}", "{source-format}"],
         "run": ["{python}", "{stub}", "run", "{program}"],
         "flag": ["{python}", "{stub}", "flag", "{source}", "{program}", "{source-format}"],
+        "elements": ["{python}", "{stub}", "elements", "{source}", "{program}", "{source-format}"],
         "diagnostic": r"^(?P<file>[^:\s]+):(?P<line>[0-9]+): (?P<severity>error|warning)(?:: \[(?P<code>\w+)\])?",
         "crash-exit-codes": [77], "crash-report": "^stubcc: please report this", "compiler-remark": "is not implemented$",
         "termination": {"normal": [0], "error": [5, 6]}, "assign": {"environment": {"DD_{name}": "{path}"}},
@@ -1427,13 +1453,14 @@ def _stub_adapter(name: str, stub: Path, **extra: Any) -> dict[str, Any]:
 def _repository(stub: Path, **changed: Any) -> dict[str, Any]:
     """The fields of a stub adapter whose compiler has the two mechanisms of the external repository, `changed` in place of some."""
     compile_unit = ["{python}", "{stub}", "compile", "{source}", "{program}", "{source-format}", "{repository-options}"]
-    return {"compile": compile_unit, "flag": ["{python}", "{stub}", "flag", *compile_unit[3:]], "repository": {
+    return {"compile": compile_unit, "flag": ["{python}", "{stub}", "flag", *compile_unit[3:]],
+            "elements": ["{python}", "{stub}", "elements", *compile_unit[3:]], "repository": {
         "compile": compile_unit, "update": {"on": ["u+"], "off": ["u-"]}, "check": {"on": ["c+"], "off": ["c-"]}, **changed}}
 
 
 def _entry(test_id: str, clause: str, expect: str = "accept", files: tuple[str, ...] = (), requires: tuple[str, ...] = (),
            words: tuple[str, ...] = (), outputs: dict[str, str] | None = None, items: tuple[int, ...] = (),
-           line: int | tuple[int, ...] = (), control: str = "", stdin: str | None = None,
+           line: int | tuple[int, ...] = (), control: str = "", kind: str = "directive", stdin: str | None = None,
            output_file: tuple[str, str] | None = None, environment: dict[str, str] | None = None,
            comparison: str = requires.EXACT, termination: str | None = None,
            compilations: tuple[tuple[str | None, bool, bool], ...] | None = None) -> dict[str, Any]:
@@ -1455,7 +1482,7 @@ def _entry(test_id: str, clause: str, expect: str = "accept", files: tuple[str, 
         if environment is not None:
             entry["environment"] = environment
         if control:
-            entry.update({"flag": "directive", "control": control})
+            entry.update({"flag": kind, "control": control})
         if lines:
             entry["lines"] = lines
         if termination is not None:
@@ -1639,6 +1666,28 @@ def _self_test(rc: int) -> int:
                            _entry("obs-other-code", c, "flag", line=4, control="obs-control")),
         "obs-refused": (["flag-only 4 error W1"], None, _entry("obs-refused", c, "flag", line=4, control="obs-control")),
         "obs-unmarked": (["flag-only 4 warning W1"], None, _entry("obs-unmarked", c, "flag", line=4, control="control")),
+        # An obsolete or archaic element (§3.2): the program is accepted and runs, and the compile that indicates such elements reports
+        # it where it stands. What the ordinary compile reports there, or a report of its control too, is no flag.
+        "element-control": (["elements-only 3 warning W9", "run out ok"], "ok\n", _entry("element-control", c, line=3)),
+        "element-flagged": (["elements-only 4 warning W1", "run out ok"], "ok\n",
+                            _entry("element-flagged", c, line=4, control="element-control", kind="obsolete")),
+        "element-archaic": (["elements-only 4 warning W1", "run out ok"], "ok\n",
+                            _entry("element-archaic", c, line=4, control="element-control", kind="archaic")),
+        "element-silent": (["flag-only 4 warning W1", "compile-only 4 warning W1", "run out ok"], "ok\n",
+                           _entry("element-silent", c, line=4, control="element-control", kind="obsolete")),
+        "element-drawn-by-both": (["elements-only 4 warning W9", "run out ok"], "ok\n",
+                                  _entry("element-drawn-by-both", c, line=4, control="element-control", kind="obsolete")),
+        "element-refused": (["refuse", "elements-only 4 warning W1"], "ok\n",
+                            _entry("element-refused", c, line=4, control="element-control", kind="obsolete")),
+        "element-wrong-output": (["elements-only 4 warning W1", "run out no"], "ok\n",
+                                 _entry("element-wrong-output", c, line=4, control="element-control", kind="obsolete")),
+        "element-quiet-control": (["run out ok"], "ok\n", _entry("element-quiet-control", c, line=3)),
+        "element-elsewhere": (["elements-only 3 warning W1", "run out ok"], "ok\n",
+                              _entry("element-elsewhere", c, line=4, control="element-quiet-control", kind="obsolete")),
+        "element-elsewhere-wrong-output": (["elements-only 3 warning W1", "run out no"], "ok\n",
+                                           _entry("element-elsewhere-wrong-output", c, line=4, control="element-quiet-control", kind="obsolete")),
+        "element-crash": (["crash-elements", "run out ok"], "ok\n",
+                          _entry("element-crash", c, line=4, control="element-control", kind="obsolete")),
         # Two entries that disagree, each marked: a diagnostic at either is the flag, and one elsewhere is none.
         "conflict-first": (["diag 4"], None, _entry("conflict-first", c, "flag", line=(4, 7), control="control")),
         "conflict-second": (["diag 7"], None, _entry("conflict-second", c, "flag", line=(4, 7), control="control")),
@@ -1687,6 +1736,9 @@ def _self_test(rc: int) -> int:
         "of-stdout": FAIL, "staged": PASS, "staged-library": PASS, "leaves": PASS, "fresh": PASS,
         "ends-normal": PASS, "ends-error": PASS, "ends-not-normal": FAIL, "ends-not-error": FAIL, "ends-neither": FAIL, "ends-other-output": FAIL,
         "exit-status": PASS, "valued": PASS, "needs-module": NOT_APPLICABLE, "needs-claimed": PASS,
+        "element-control": PASS, "element-flagged": PASS, "element-archaic": PASS, "element-silent": FAIL, "element-drawn-by-both": FAIL,
+        "element-refused": FAIL, "element-wrong-output": FAIL, "element-quiet-control": PASS, "element-elsewhere": UNLOCATED,
+        "element-elsewhere-wrong-output": FAIL, "element-crash": NO_VERDICT,
         "reserved-word": NOT_APPLICABLE, "named": PASS, "unnamed": NOT_APPLICABLE, "a-very-long-test-identifier": PASS, "control": PASS, "flag-pass": PASS,
         "flag-elsewhere": UNLOCATED, "flag-copybook": UNLOCATED, "flag-silent": FAIL, "flag-crash": NO_VERDICT,
         "flag-unlocated": UNLOCATED,
@@ -1921,7 +1973,8 @@ def _self_test(rc: int) -> int:
         # The arguments of an edition (`edition-options`): its compiles and flag checks get them where the template says so, another
         # edition's get none, and an adapter whose template never asks for them is refused.
         plain = _stub_adapter("optioned", stub, editions={"85": "85", "2023": "23"}, **{"edition-options": {"85": ["-w=63", "-c"]}})
-        optioned = {**plain, "compile": [*plain["compile"], "{edition-options}"], "flag": [*plain["flag"], "{edition-options}"]}
+        optioned = {**plain, "compile": [*plain["compile"], "{edition-options}"], "flag": [*plain["flag"], "{edition-options}"],
+                    "elements": [*plain["elements"], "{edition-options}"]}
         (root / "adapters" / "optioned.json").write_text(json.dumps(optioned), encoding="utf-8", newline="\n")
         loaded, problems = config.load_adapter(root / "adapters" / "optioned.json")
         check("arm: an edition's own arguments reach its compile and its flag check, and no other edition's",
@@ -2075,7 +2128,7 @@ def _self_test(rc: int) -> int:
         requests = root / "requests.log"
         served = _stub_adapter("served", stub, **_repository(stub), **{"name-limit": 12, "environment": {"STUB_NAME_LIMIT": "12"},
                                                   "compile-server": {"command": ["{python}", "{server}", "{log}"],
-                                                                     "operations": ["compile", "flag"]}})
+                                                                     "operations": ["compile", "flag", "elements"]}})
         served["variables"].update({"server": str(server), "log": str(requests)})
         (root / "adapters" / "served.json").write_text(json.dumps(served), encoding="utf-8", newline="\n")
         (root / "profiles" / "served.json").write_text(json.dumps(profile), encoding="utf-8", newline="\n")
@@ -2088,7 +2141,7 @@ def _self_test(rc: int) -> int:
               sum(1 for r in sent if r.startswith("compile control.cob")) == 2
               and sum(1 for r in sent if r.startswith("compile weak-control.cob")) == 2,
               [r for r in sent if "control.cob" in r])
-        check("arm: only compile and flag go to a worker (run never does)", not any(" run " in f" {r} " for r in sent), sent[:3])
+        check("arm: only compiles go to a worker (run never does)", not any(" run " in f" {r} " for r in sent), sent[:3])
         for f in root.glob("requests.log.*"):
             f.unlink()
         code, doc = results_of(quiet(["--compiler", "served", "--out", str(out), "--jobs", "4", "--compile-workers", "0"]))

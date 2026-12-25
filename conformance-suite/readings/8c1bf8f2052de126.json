@@ -2,7 +2,7 @@
  "parts": [
   {"id": "name", "text": "the exception-name is an exception-name", "observable": "yes", "restricts": "no"},
   {"id": "category", "text": "its category, as the Cat column gives it", "observable": "yes", "restricts": "no"},
-  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"}],
+  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "implementor", "restricts": "no", "clause": "§2023:15.65.4 RV1", "quote": "the implementor shall document how long the fixed length alphanumeric returned item is"}],
  "pairs": [
-  {"test": "GR-14_6_13_1_6-T13_6", "test-digest": "1cde981a736c15fe", "shows": ["name", "category"], "how": "read", "reader": "sonnet"},
-  {"test": "table13-nonfatal", "test-digest": "5dde1127075aebc0", "shows": ["name", "category"], "how": "read", "reader": "sonnet"}]}
+  {"test": "GR-14_6_13_1_6-T13_6", "test-digest": "1cde981a736c15fe", "shows": ["name", "category"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "table13-nonfatal", "test-digest": "5dde1127075aebc0", "shows": ["name", "category"], "how": "read", "reader": "claude-opus-5-6"}]}

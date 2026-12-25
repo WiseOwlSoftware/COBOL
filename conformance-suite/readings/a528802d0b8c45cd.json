@@ -1,5 +1,7 @@
 {"rule-digest": "a528802d0b8c45cd",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "selection", "text": "PRESENT WHEN enables conditional selection of data description entries by the VALIDATE statement", "observable": "yes", "restricts": "no"},
+  {"id": "obsolete", "text": "the PRESENT WHEN clause of the VALIDATE facility is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb5577-validate-present-when", "test-digest": "f768b1bde814e1f6", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "obsolete-2023-present-when", "test-digest": "63b34362cee9a703", "shows": ["obsolete"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-present-when", "test-digest": "f768b1bde814e1f6", "shows": ["selection"], "how": "read", "reader": "opus"}]}

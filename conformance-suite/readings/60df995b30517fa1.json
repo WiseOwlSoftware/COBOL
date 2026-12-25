@@ -5,5 +5,7 @@
  "pairs": [
   {"test": "2014-SR-7_2_2_2-11", "test-digest": "de2785dbd67f4bae", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-7_2_3_3-9", "test-digest": "cf8cd9cf7e055578", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2014-copy-library-text-word-65536", "test-digest": "10876111027a0000", "shows": ["library-text"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2014-copy-library-text-word-65536-control", "test-digest": "3368cfb6174ba29b", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "g2014-copy-text-word-65536", "test-digest": "3d747ac1a40fd625", "shows": ["pseudo-text"], "how": "read", "reader": "opus"},
   {"test": "g2014-copy-text-word-65536-control", "test-digest": "4cc9c45c630acf95", "shows": [], "how": "read", "reader": "opus"}]}

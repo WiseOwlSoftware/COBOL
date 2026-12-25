@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: reference-modifier-without-its-colon-85
-      *> rules: [1985-SR-IV.4.2.1-7]
+      *> rules: [1985-SR-IV.4.2.1-7, SR-8.3.5-7, 2014-SR-8.3.2-7,
+      *>    2002-SR-8.3.2-7]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: [85]}
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: reference-modifier-without-its-colon-85-control
       *>---
       *> §1985:IV.4.2.1 SR7: "The punctuation character colon is a

@@ -16,7 +16,7 @@
        01  R.
            05 A PIC X(4).
        01  M PIC X VALIDATE-STATUS "E" WHEN ERROR FOR
-               A.
+<<             A.
        PROCEDURE DIVISION.
            VALIDATE R
            DISPLAY "OK"

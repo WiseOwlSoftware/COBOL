@@ -5,4 +5,4 @@
  "pairs": [
   {"test": "g2_write_same_record_area", "test-digest": "2058ba5855db917b", "shows": ["own"], "how": "read", "reader": "sonnet"},
   {"test": "g85_bf07_05", "test-digest": "6f38404d463bbf4b", "shows": ["other-files"], "how": "read", "reader": "opus"},
-  {"test": "suite14_same_record_area_after_output", "test-digest": "e8e46ca120bc399f", "shows": ["other-files"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_same_record_area_after_output", "test-digest": "e8e46ca120bc399f", "shows": ["own", "other-files"], "how": "read", "reader": "claude-opus-5-6"}]}

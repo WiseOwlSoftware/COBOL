@@ -5,7 +5,7 @@
   {"id": "not-listed", "text": "a word that is not in the list is accepted as a name in a directive", "observable": "yes", "restricts": "no"},
   {"id": "directives-only", "text": "outside the directives a word of the list is a user-defined word", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "define-of-a-directive-word-of-2014", "test-digest": "1e32bf5e7f6333d9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "define-of-a-directive-word-of-2014", "test-digest": "1e32bf5e7f6333d9", "shows": ["reserved", "added"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "define-of-a-directive-word-of-2023", "test-digest": "f490843252945e0e", "shows": ["added"], "how": "read", "reader": "opus"},
   {"test": "define_directive_with_a_user_word", "test-digest": "5a1b8a53c4d0d431", "shows": ["not-listed"], "how": "read", "reader": "opus"},
   {"test": "pb1366-define-name-is-directive-word-exception-name", "test-digest": "d6ef5d1176f8f02b", "shows": [], "how": "read", "reader": "opus"},

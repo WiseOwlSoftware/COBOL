@@ -1,0 +1,5 @@
+{"rule-digest": "a7c689b02bf19b9e",
+ "parts": [
+  {"id": "six", "text": "six AFTER phrases are permitted in format 4 of the PERFORM statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf17_02", "test-digest": "d3177e2e6656a794", "shows": ["six"], "how": "read", "reader": "claude-opus-5-6"}]}

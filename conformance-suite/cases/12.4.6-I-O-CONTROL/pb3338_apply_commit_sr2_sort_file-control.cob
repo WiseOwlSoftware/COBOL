@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3338_apply_commit_sr2_sort_file-control
-*> rules: [SR-12.4.6.3.3-2]
+*> rules: [SR-12.4.6.3.3-2, GR-9.1.18.2-p1]
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.4.3]
 *> source-format: free

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: suite02-picture-period-space-separator-refused
-      *> rules: [SR-13.18.40.3-7, 2014-SR-8.3.2-8, 2014-SR-13.18.40.2-7]
+      *> rules: [SR-13.18.40.3-7, 2014-SR-8.3.2-8, 2014-SR-13.18.40.2-7,
+      *>    SR-8.3.5-8]
       *> flag: {kind: syntax, at: {from: 2014}}
       *> control: suite02-picture-period-separator-control
       *> source-format: fixed

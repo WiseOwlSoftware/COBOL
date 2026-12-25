@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite14_same_record_area_after_output
       *> rules: [GR-14.9.51.4-4, GR-14.9.35.4-6, GR-14.9.32.4-3,
-      *>    2014-GR-14.9.30.3-3]
+      *>    2014-GR-14.9.30.3-3, 2014-GR-14.9.47.3-2]
       *> accept: {from: 2014}
       *> requires: [A.3-32, A.3-35]
       *> source-format: fixed

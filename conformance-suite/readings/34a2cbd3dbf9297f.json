@@ -9,4 +9,6 @@
   {"test": "g2023-commit-in-object-method", "test-digest": "ea6e1a088fb5171c", "shows": ["statements"], "how": "read", "reader": "opus"},
   {"test": "g2023-rollback-in-object-method", "test-digest": "f03469003267b828", "shows": ["statements"], "how": "read", "reader": "opus"},
   {"test": "pb3338_apply_commit_sr6_factory", "test-digest": "c5b51b2625b2557a", "shows": ["apply-commit"], "how": "read", "reader": "opus"},
-  {"test": "pb3338_apply_commit_sr7_object_reference", "test-digest": "fecccfbaf4fc521b", "shows": ["object-reference"], "how": "read", "reader": "opus"}]}
+  {"test": "pb3338_apply_commit_sr7_object_reference", "test-digest": "fecccfbaf4fc521b", "shows": ["object-reference"], "how": "read", "reader": "opus"},
+  {"test": "rollback-in-an-object-method", "test-digest": "1e0cb20bdce0e3bc", "shows": ["statements"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "rollback-in-an-object-method-control", "test-digest": "190c97d4f9f4f141", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

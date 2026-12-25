@@ -1,6 +1,8 @@
 {"rule-digest": "fbfb4f74a99d5ac0",
  "parts": [
-  {"id": "secs", "text": "the MSCS keeps trying to get the resource during the timeout of expression-2 seconds", "observable": "yes", "restricts": "no"},
-  {"id": "store", "text": "precision, maximum and retry frequency", "observable": "implementor", "restricts": "no", "clause": "§2002:14.6.8.2", "quote": "The implementor shall specify the value of m"}],
+  {"id": "period", "text": "arithmetic-expression-2 is the number of seconds in the timeout period, during which access is attempted (another run unit releases the lock)", "observable": "no", "restricts": "no", "clause": "§2002:14.6.8.2 GR2", "quote": "shall attempt to gain access to the locked resource and complete the requested input-output operation"},
+  {"id": "temporary", "text": "as though the length of the timeout period were stored in a temporary data item whose picture is 9(n)V9(m)", "observable": "implementor", "restricts": "no", "clause": "§2002:14.6.8.2 GR2", "quote": "The implementor shall specify the value of m, which may be zero, and the value of n"},
+  {"id": "maximum", "text": "the maximum meaningful value is placed into the temporary data item", "observable": "implementor", "restricts": "no", "clause": "§2002:14.6.8.2 GR2", "quote": "The implementor shall specify the maximum meaningful value of arithmetic-expression-2"},
+  {"id": "frequency", "text": "the frequency of retries during the timeout period", "observable": "implementor", "restricts": "no", "clause": "§2002:14.6.8.2 GR2", "quote": "The implementor shall specify the techniques used to determine the frequency of retries during the timeout period"}],
  "pairs": [
-  {"test": "2002-GR-14_6_8_2-2", "test-digest": "2c2489648673f99e", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_6_8_2-2", "test-digest": "2c2489648673f99e", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

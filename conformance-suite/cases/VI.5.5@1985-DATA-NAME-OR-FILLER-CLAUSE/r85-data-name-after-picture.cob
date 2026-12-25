@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: r85-data-name-after-picture
       *> rules: [1985-SR-VI.5.5.3-1]
+      *> flag: {kind: syntax, at: [85]}
+      *> control: r85-data-name-after-picture-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.5.3 SR1: "In the File, Working-Storage,
       *> Communication, and Linkage Sections, data-name-1 or the key
@@ -10,11 +11,11 @@
       *> following the level-number in each data description entry."
       *> The data-name A follows the PICTURE clause.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. OWN85DN.
+       PROGRAM-ID. R85WBDF.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  PIC X(4) A.
+<<     01  PIC X(4) A.
        PROCEDURE DIVISION.
-       M.
-           DISPLAY "RUN".
+       MAIN-P.
+           DISPLAY "DONE".
            STOP RUN.

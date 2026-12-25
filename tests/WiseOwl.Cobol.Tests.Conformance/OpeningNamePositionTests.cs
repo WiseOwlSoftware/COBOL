@@ -29,7 +29,7 @@ public sealed partial class OpeningNamePositionTests
         Parallel.ForEach(SuiteManifest.Manifest.Refusals.Values, new ParallelOptions { MaxDegreeOfParallelism = 2 }, refusal =>
         {
             string edition = refusal.RefuseAt.MaxBy(e => e == "85" ? 1985 : int.Parse(e, System.Globalization.CultureInfo.InvariantCulture))!;
-            var source = new SourceWords(File.ReadAllText(Path.Combine(SuiteManifest.Root, refusal.Source)), refusal.SourceFormat);
+            var source = new SourceWords(SuiteSource.Text(refusal, refusal.Source), refusal.SourceFormat);
             foreach (var d in ConformanceSuiteRunner.CompileRefusal(refusal, edition).Diagnostics)
             {
                 if (!d.IsError || d.Location is not { } at || Path.GetFileName(at.FileName) != refusal.Id + ".cob") continue;

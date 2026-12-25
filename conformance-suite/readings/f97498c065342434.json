@@ -1,0 +1,8 @@
+{"rule-digest": "f97498c065342434",
+ "parts": [
+  {"id": "represents", "text": "two contiguous quotation mark characters represent one quotation mark", "observable": "yes", "restricts": "no"},
+  {"id": "required", "text": "a quotation mark in the literal must be written so", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g85_f03_03", "test-digest": "e433ff4a4480bcc6", "shows": ["represents"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-quotation-mark-not-doubled", "test-digest": "58b2103481b0e534", "shows": ["required"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-quotation-mark-not-doubled-control", "test-digest": "67868d1bfadf4fed", "shows": ["represents"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -20,7 +20,7 @@
        01  MS.
            05 M PIC X OCCURS 2
                VALIDATE-STATUS "E" WHEN ERROR FOR
-                   U.
+<<                 U.
        PROCEDURE DIVISION.
            VALIDATE R
            DISPLAY "OK"

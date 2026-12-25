@@ -1,0 +1,9 @@
+{"rule-digest": "d710a18efe55fee6",
+ "parts": [
+  {"id": "correct", "text": "a REPLACE statement that is correct after the replacement of the COPY statement is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "incorrect", "text": "one that is not correct after it is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-7_1-p3", "test-digest": "2d08af7dad877f06", "shows": ["correct"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-7_2_1-p3", "test-digest": "23024e19a0bd215f", "shows": ["correct"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "replace-incorrect-after-copy-replacing", "test-digest": "3944518f155f5d50", "shows": ["incorrect"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "replace-incorrect-after-copy-replacing-control", "test-digest": "44eb0d8dca49edbf", "shows": ["correct"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -4,4 +4,5 @@
   {"id": "required", "text": "it is required when the format shows it", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "l1c17_colon_separator", "test-digest": "250786ce3be8bc55", "shows": ["separator"], "how": "read", "reader": "opus"},
-  {"test": "reference-modifier-without-its-colon-85", "test-digest": "565f102f37ab2726", "shows": ["required"], "how": "read", "reader": "opus"}]}
+  {"test": "reference-modifier-without-its-colon-85", "test-digest": "565f102f37ab2726", "shows": ["required"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "reference-modifier-without-its-colon-85-control", "test-digest": "660b9a5b44d52d66", "shows": ["separator"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,6 +1,7 @@
 {"rule-digest": "5becb7d3cb89b75d",
  "parts": [
-  {"id": "clause", "text": "the LABEL RECORDS clause is that of the Sequential I-O module", "observable": "yes", "restricts": "no"},
-  {"id": "obsolete", "text": "the LABEL RECORDS clause is an obsolete element", "observable": "yes", "restricts": "no"}],
+  {"id": "same", "text": "the specifications of the LABEL RECORDS clause of the Sequential I-O module hold for a relative file", "observable": "yes", "restricts": "no"},
+  {"id": "obsolete", "text": "the LABEL RECORDS clause is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VIII_3_2_4-4", "test-digest": "7b19d4e2ba472a07", "shows": ["clause"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VIII_3_2_4-4", "test-digest": "7b19d4e2ba472a07", "shows": ["same"], "how": "read", "reader": "opus"},
+  {"test": "obsolete-85-label-records", "test-digest": "a1ea6e998f90604d", "shows": ["obsolete"], "how": "read", "reader": "opus"}]}

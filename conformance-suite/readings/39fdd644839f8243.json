@@ -4,5 +4,6 @@
   {"id": "last", "text": "it is the level-3 condition of the last implied statement that raised one", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_6_5-p5", "test-digest": "a6a1612ccb03aa2a", "shows": ["after"], "how": "read", "reader": "sonnet"},
+  {"test": "corresponding_size_error_condition_is_level_3", "test-digest": "4e66b41db11a1a93", "shows": ["after", "last"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb229_corresponding_size_error_per_pair", "test-digest": "074e06e77a39c6b3", "shows": ["after"], "how": "read", "reader": "sonnet"},
   {"test": "strong14_corresponding_raises_the_last_size_error", "test-digest": "74054567aaa3aba4", "shows": ["last"], "how": "read", "reader": "sonnet"}]}

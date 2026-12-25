@@ -1,5 +1,14 @@
 {"rule-digest": "60b0f8763d6bd7f0",
  "parts": [
-  {"id": "obsolete", "text": "the paragraphs are obsolete elements", "observable": "yes", "restricts": "no"}],
+  {"id": "author", "text": "the AUTHOR paragraph is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"},
+  {"id": "installation", "text": "the INSTALLATION paragraph is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"},
+  {"id": "date-written", "text": "the DATE-WRITTEN paragraph is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"},
+  {"id": "date-compiled", "text": "the DATE-COMPILED paragraph is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"},
+  {"id": "security", "text": "the SECURITY paragraph is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_3_2-p2", "test-digest": "18b4826dd97fcccd", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_3_2-p2", "test-digest": "18b4826dd97fcccd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "obsolete-85-author", "test-digest": "6542bce61c8de8c6", "shows": ["author"], "how": "read", "reader": "opus"},
+  {"test": "obsolete-85-date-compiled", "test-digest": "34e66e6a1dc32703", "shows": ["date-compiled"], "how": "read", "reader": "opus"},
+  {"test": "obsolete-85-date-written", "test-digest": "d3f77dbc26beae2c", "shows": ["date-written"], "how": "read", "reader": "opus"},
+  {"test": "obsolete-85-installation", "test-digest": "94efdc0b84ae99bb", "shows": ["installation"], "how": "read", "reader": "opus"},
+  {"test": "obsolete-85-security", "test-digest": "a3ebfc6225385dd1", "shows": ["security"], "how": "read", "reader": "opus"}]}

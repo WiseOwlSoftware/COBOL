@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_47_2-6
-      *> rules: [2002-SR-14.8.47.2-6]
-      *> flag: {kind: syntax, at: [2002]}
+      *> rules: [2002-SR-14.8.47.2-6, 2014-SR-14.9.47.2-6,
+      *>    SR-14.9.51.3-6]
+      *> requires: [A.4.13]
+      *> flag: {kind: syntax, at: {from: 2002}}
       *> control: write-from-operand-refusal-control
       *> source-format: fixed
       *>---

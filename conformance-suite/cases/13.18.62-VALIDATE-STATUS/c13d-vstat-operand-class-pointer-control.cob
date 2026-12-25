@@ -18,7 +18,7 @@
            05 X USAGE POINTER.
        01  R TYPE ST.
        01  M PIC X VALIDATE-STATUS "E" WHEN ERROR FOR
-               A OF R.
+<<             A OF R.
        PROCEDURE DIVISION.
            VALIDATE R
            DISPLAY "OK"

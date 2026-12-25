@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-8_4_6_10-p1-interface
-      *> rules: [SR-8.4.6.10-p1]
-      *> flag: {kind: syntax, at: {from: 2023}}
+      *> rules: [SR-8.4.6.10-p1, 2014-SR-8.4.5.9-p1]
+      *> flag: {kind: syntax, at: {from: 2014}}
       *> control: SR-8_4_6_10-p1-interface-control
       *> requires: [A.4.10]
       *> source-format: fixed

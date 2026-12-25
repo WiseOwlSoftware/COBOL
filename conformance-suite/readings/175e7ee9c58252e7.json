@@ -6,6 +6,7 @@
   {"id": "kinds", "text": "a national group and a strongly typed group (and, from 2014, a variable-length group) are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-14_9_2_2-6", "test-digest": "20f415b87a0f77a0", "shows": ["kinds"], "how": "read", "reader": "sonnet"},
+  {"test": "2014-SR-14_9_40_2-6", "test-digest": "cd40443cad68b301", "shows": ["kinds"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "2014-SR-14_9_40_2-6-2", "test-digest": "e8b3dec448571614", "shows": ["level-66"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_40_2-6-3", "test-digest": "32fc1e8606ef4e4d", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_2_3-5", "test-digest": "aaac73dbc0bee6c3", "shows": [], "how": "read", "reader": "opus"},
@@ -16,6 +17,7 @@
   {"test": "add_corresponding_national_and_strong_groups", "test-digest": "a53859c73c397901", "shows": ["kinds"], "how": "read", "reader": "sonnet"},
   {"test": "add_corresponding_no_bit_groups", "test-digest": "e8d3080346c0f86d", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "add_corresponding_no_level_66", "test-digest": "cf3ed1a8fe4dbdf5", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb392_corresponding_group_kinds", "test-digest": "5aec4aa1087bff90", "shows": [], "how": "read", "reader": "claude-opus-5-6", "places": 2},
   {"test": "pb8115_corresponding_function_identifier", "test-digest": "e3c16251196ab78d", "shows": [], "how": "read", "reader": "opus", "places": 2},
   {"test": "subtract-corresponding-bit-group-operand", "test-digest": "2e55ecc0a12beffd", "shows": ["bit-group"], "how": "read", "reader": "opus"},
   {"test": "subtract-corresponding-elementary-target", "test-digest": "dd85421f7c468ed2", "shows": ["other"], "how": "read", "reader": "opus"},

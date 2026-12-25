@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: justified-on-an-index-item-85-ok
-      *> rules: [1985-SR-VI.5.14.3-6]
+      *> rules: [1985-SR-VI.5.14.3-6, 1985-SR-VI.5.6.3-4]
       *> accept: [85]
       *> source-format: fixed
       *>---

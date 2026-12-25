@@ -1,0 +1,11 @@
+{"rule-digest": "64154a718cbf9263",
+ "parts": [
+  {"id": "required", "text": "an INDEXED BY phrase is required if the subject, or an entry subordinate to it, is referenced by indexing", "observable": "yes", "restricts": "yes"},
+  {"id": "grants", "text": "an entry with the phrase, or subordinate to one, is referenced by indexing", "observable": "yes", "restricts": "no"},
+  {"id": "no-data", "text": "the index-name is no data and cannot be associated with a data hierarchy", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g85_bf11_01", "test-digest": "80d312067c4d9ae5", "shows": ["grants"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_bf11_02", "test-digest": "bae8dd0e2986c9c5", "shows": ["required"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_bf11_02-control", "test-digest": "0c2a9664d200e183", "shows": ["grants"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-index-name-of-a-record", "test-digest": "d9fd103acc12f389", "shows": ["no-data"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-index-name-of-a-record-control", "test-digest": "21d57f93499a4257", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

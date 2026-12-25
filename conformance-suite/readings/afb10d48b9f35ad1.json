@@ -1,0 +1,6 @@
+{"rule-digest": "afb10d48b9f35ad1",
+ "parts": [
+  {"id": "unique", "text": "each text-name is unique in its library: a library with two texts of one name cannot be given", "observable": "implementor", "restricts": "yes", "clause": "§2023:7.2.3.4 GR3", "quote": "The implementor shall define the rules for locating the library text referenced by text-name-1 or literal-1."}],
+ "pairs": [
+  {"test": "2002-SR-7_1_2_2-3", "test-digest": "bc921bab20fea5cb", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-7_2_3_3-3", "test-digest": "6f5ee22b506722b7", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

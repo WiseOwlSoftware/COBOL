@@ -97,5 +97,9 @@ def flag(ctx) -> Step | None:
     return _answer(ctx)
 
 
+def elements(ctx) -> Step | None:
+    return _answer(ctx)
+
+
 def run(ctx) -> Step | None:
     return _answer(ctx)   # never declined: the recording marks only a compile `command`

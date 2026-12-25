@@ -4,7 +4,6 @@
 *>    GR-14.7.6-p1, 2014-SR-14.9.40.2-6]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB392. The CORRESPONDING operand rule is a SET of group KINDS, and the three verbs name
       *> DIFFERENT sets - which is why this program is legal at every line and the bit-group SUBTRACT in
@@ -23,7 +22,7 @@
       *> EXPECTED VALUES, COMPUTED FROM THE RULES (never measured):
       *>   ALNUM - 14.9.44.4 GR5 makes the statement SUBTRACT P OF A1 FROM P OF A2, i.e. 3 - 10 = -7; the
       *>           receiver is unsigned PIC 9(3), so the unsigned-receiver rule of 14.9.25.4 GR6 stores the absolute value 007.
-      *>   NATL  - the same rule over the national group's namesake Q: 2 - 7 = -5, stored as 005.
+      *>   NATL  - the same rule over the national group's namesake Q: 2 - 7 = -5, stored as 005, edited as "  5".
       *>   BIT   - 14.9.25.4 GR11 moves B1 OF BS to B1 OF BT, so BT's B1 holds BS's 1010.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB392CORRKINDS.
@@ -47,7 +46,12 @@
            MOVE P OF A2 TO P-E1
            DISPLAY "ALNUM P=" P-E1
            SUBTRACT CORRESPONDING N1 FROM N2
-           DISPLAY "NATL  Q=" Q OF N2
+           MOVE Q OF N2 TO P-E1
+           DISPLAY "NATL  Q=" P-E1
            MOVE CORRESPONDING BS TO BT
-           DISPLAY "BIT   B=" B1 OF BT
+           IF B1 OF BT = B"1010"
+               DISPLAY "BIT   MOVED"
+           ELSE
+               DISPLAY "BIT   NOT MOVED"
+           END-IF
            STOP RUN.
