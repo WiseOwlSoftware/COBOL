@@ -24,6 +24,10 @@
       *> consists of zero text-words"; DEL-W6 names no data item.
       *> 7, c) 5: "Each occurrence of a compiler directive line is
       *> treated as a single space" (unmatched: 56).
+      *> 8, c) 1: a separator semicolon of the text is a single space
+      *> too (unmatched: st).
+      *> 9, c) 4: the same for a national literal, N"P""Q" and N'P"Q'
+      *> (unmatched: PQ is not equal to P"Q).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CPYMATCHP.
        DATA DIVISION.
@@ -41,6 +45,9 @@
        01 W6 PIC X VALUE "w".
        01 K5 PIC X VALUE "5".
        01 K6 PIC X VALUE "6".
+       01 S1 PIC X VALUE "s".
+       01 T1 PIC X VALUE "t".
+       01 PQ PIC X(2) VALUE "pq".
        PROCEDURE DIVISION.
        MAIN-P.
            COPY CPYMATCH REPLACING
@@ -50,5 +57,7 @@
                LEADING ==LX== BY ==LA==
                TRAILING ==TX== BY ==TB==
                LEADING ==DEL-== BY ====
-               ==K5 K6== BY =="five-six"==.
+               ==K5 K6== BY =="five-six"==
+               ==S1 T1== BY =="semicolon"==
+               ==N'P"Q'== BY =="pq"==.
            STOP RUN.

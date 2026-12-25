@@ -1,8 +1,10 @@
 {"rule-digest": "49ac3c2f0f7342cc",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "text-name-1", "text": "text-name-1: the library text is copied into the compilation group, logically replacing the entire COPY statement", "observable": "yes", "restricts": "no"},
+  {"id": "literal-1", "text": "literal-1: the library text is copied into the compilation group, logically replacing the entire COPY statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-7_1_2_3-6", "test-digest": "b0680b9d9dcbb329", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "GR-7_2_3_4-6", "test-digest": "d726ee83dad99089", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "g2-copy-replacing-word-and-nesting-mode", "test-digest": "af0f926076ffca54", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1350_text_words_85", "test-digest": "d7786ed2b48f5bec", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-7_1_2_3-6", "test-digest": "b0680b9d9dcbb329", "shows": ["text-name-1"], "how": "read", "reader": "opus"},
+  {"test": "GR-7_2_3_4-6", "test-digest": "d726ee83dad99089", "shows": ["text-name-1"], "how": "read", "reader": "opus"},
+  {"test": "g2-copy-replacing-word-and-nesting-mode", "test-digest": "af0f926076ffca54", "shows": ["text-name-1"], "how": "read", "reader": "opus"},
+  {"test": "pb1350_text_words_85", "test-digest": "d7786ed2b48f5bec", "shows": ["text-name-1"], "how": "read", "reader": "opus"},
+  {"test": "pb1354_copy_header_2002", "test-digest": "17bc5e26895c7750", "shows": ["text-name-1", "literal-1"], "how": "read", "reader": "opus"}]}

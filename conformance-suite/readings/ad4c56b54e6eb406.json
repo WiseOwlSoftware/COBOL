@@ -1,7 +1,8 @@
 {"rule-digest": "ad4c56b54e6eb406",
  "parts": [
-  {"id": "on", "text": "ON", "observable": "yes", "restricts": "no"},
-  {"id": "implied", "text": "ON implied", "observable": "yes", "restricts": "no"}],
+  {"id": "on", "text": "ON is explicitly specified", "observable": "yes", "restricts": "no"},
+  {"id": "implied", "text": "ON is implicitly specified", "observable": "yes", "restricts": "no"},
+  {"id": "standard-implied", "text": "standard arithmetic has been implied for the source unit", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-7_2_12_3-2-implied-on", "test-digest": "e23988a30b79c52c", "shows": ["implied"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-7_2_12_3-4", "test-digest": "c346bf114455447b", "shows": [], "how": "read", "reader": "opus"},
@@ -12,4 +13,5 @@
   {"test": "flag_native_arithmetic_on", "test-digest": "82b156a5e4546ba9", "shows": ["on"], "how": "read", "reader": "opus"},
   {"test": "pb5600-flag-native-arithmetic-onoff", "test-digest": "7b647d5c0cdd4705", "shows": ["on"], "how": "read", "reader": "opus"},
   {"test": "pb5744-flag-native-arithmetic-compared-and-function", "test-digest": "6191e63f92b7592a", "shows": ["on"], "how": "read", "reader": "opus"},
-  {"test": "pb8153-flag-native-arithmetic-standard-compare-level", "test-digest": "f37a755cd8a970b3", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb8153-flag-native-arithmetic-standard-compare-level", "test-digest": "f37a755cd8a970b3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_flag_native_arithmetic_contained_program", "test-digest": "76a0fcaaa131d36d", "shows": ["on", "standard-implied"], "how": "read", "reader": "opus"}]}

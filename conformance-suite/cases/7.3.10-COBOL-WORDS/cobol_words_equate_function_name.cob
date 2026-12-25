@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: cobol_words_equate_function_name
-      *> rules: [GR-7.3.10.4-2]
+      *> rules: [GR-7.3.10.4-2, SR-7.3.10.3-3]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

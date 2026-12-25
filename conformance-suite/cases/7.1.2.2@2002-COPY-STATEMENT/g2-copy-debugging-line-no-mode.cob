@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2-copy-debugging-line-no-mode
-      *> rules: [2002-SR-7.1.2.2-1, 2002-SR-7.1.2.2-6]
+      *> rules: [2002-SR-7.1.2.2-1, 2002-SR-7.1.2.2-6,
+      *>    2002-GR-6.2.7-p3]
       *> accept: [2002]
       *> files: [G2CPL.cpy, G2CPA.cpy]
       *> source-format: fixed
