@@ -134,7 +134,7 @@ FOUR DIVISIONS
 ## Proven by
 
 <!-- generated:proven-by -->
-9 conformance-suite test(s) name a rule of this entry in their header:
+11 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/IV.5.3@1985-STRUCTURE/1985-FMT-IV_5_3_1`
 - `conformance-suite/cases/IV.5@1985-A-COBOL-SOURCE-PROGRAM/1985-GR-IV_5_2-p2`
@@ -142,6 +142,8 @@ FOUR DIVISIONS
 - `conformance-suite/cases/VI.2.3@1985-STRUCTURE/1985-FMT-VI_2_3_1`
 - `conformance-suite/cases/VI.2.3@1985-STRUCTURE/1985-GR-VI_2_3_3-1`
 - `conformance-suite/cases/VI.2.3@1985-STRUCTURE/1985-GR-VI_2_3_3-2`
+- `conformance-suite/cases/VI.2.3@1985-STRUCTURE/1985-GR-VI_2_3_3-2-control-85`
+- `conformance-suite/cases/VI.2.3@1985-STRUCTURE/1985-GR-VI_2_3_3-2-no-end-header-85`
 - `conformance-suite/cases/VI.2.3@1985-STRUCTURE/1985-SR-VI_2_3_2-1`
 - `conformance-suite/cases/VI.2.3@1985-STRUCTURE/g85_f05_01`
 - `conformance-suite/cases/VI.2@1985-A-COBOL-SOURCE-PROGRAM/1985-GR-VI_2_2-p2`

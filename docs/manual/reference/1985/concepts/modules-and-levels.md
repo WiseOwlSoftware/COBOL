@@ -165,7 +165,7 @@ SEA PORT
 ## Proven by
 
 <!-- generated:proven-by -->
-36 conformance-suite test(s) name a rule of this entry in their header:
+39 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O/1985-GR-IX_1_1-p1`
 - `conformance-suite/cases/VI.1.3@1985-RESTRICTIONS-ON-OVERALL-LANGUAGE/1985-SR-VI_1_3_1-p1`
@@ -176,6 +176,9 @@ SEA PORT
 - `conformance-suite/cases/VI.1.3@1985-RESTRICTIONS-ON-OVERALL-LANGUAGE/pb5924-fifty-qualifiers-85`
 - `conformance-suite/cases/VI.1@1985-INTRODUCTION-TO-THE-NUCLEUS-MODULE/1985-GR-VI_1_1-p1`
 - `conformance-suite/cases/VI.1@1985-INTRODUCTION-TO-THE-NUCLEUS-MODULE/1985-GR-VI_1_2-p2`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/1985-FMT-VI_4_5_2`
+- `conformance-suite/cases/VI.5.5@1985-DATA-NAME-OR-FILLER-CLAUSE/g85_bf09_02`
+- `conformance-suite/cases/VI.6.5@1985-ACCEPT-STATEMENT/w85_pb7151_accept_formats`
 - `conformance-suite/cases/VII.1@1985-INTRODUCTION-TO-THE-SEQUENTIAL-I-O/1985-GR-VII_1_2-p1`
 - `conformance-suite/cases/VII.1@1985-INTRODUCTION-TO-THE-SEQUENTIAL-I-O/1985-GR-VII_1_2-p1-use-85`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_1-p1`
