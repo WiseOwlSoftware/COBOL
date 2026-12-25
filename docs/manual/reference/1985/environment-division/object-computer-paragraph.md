@@ -171,8 +171,9 @@ Z COLLATES BEFORE 1
 ## Proven by
 
 <!-- generated:proven-by -->
-34 conformance-suite test(s) name a rule of this entry in their header:
+36 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/12.3.6-OBJECT-COMPUTER/pb3428_memory_size_modules_85`
 - `conformance-suite/cases/12.3.6-OBJECT-COMPUTER/pb5920-object-computer-literal-name`
 - `conformance-suite/cases/12.3.6-OBJECT-COMPUTER/pb5985-object-computer-reserved-word-name`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/1985-GR-VI_4_3_1-p1`
@@ -181,6 +182,7 @@ Z COLLATES BEFORE 1
 - `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/1985-FMT-VI_4_4_2`
 - `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/1985-GR-VI_4_4_4-1`
 - `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/1985-GR-VI_4_4_4-8`
+- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/1985-GR-VI_4_4_4-8-merge-85`
 - `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/1985-SR-VI_4_4_3-1`
 - `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/g85_bf07_01`
 - `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/g85_bf07_02`

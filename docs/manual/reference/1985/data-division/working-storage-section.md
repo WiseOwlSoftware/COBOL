@@ -119,13 +119,20 @@ COUNTER 030
 ## Proven by
 
 <!-- generated:proven-by -->
-7 conformance-suite test(s) name a rule of this entry in their header:
+14 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/VI.5.2@1985-WORKING-STORAGE-SECTION/1985-SR-VI_5_2_1-2-filler-85`
+- `conformance-suite/cases/VI.5.2@1985-WORKING-STORAGE-SECTION/1985-SR-VI_5_2_1-2-nameless-85`
+- `conformance-suite/cases/VI.5.2@1985-WORKING-STORAGE-SECTION/1985-SR-VI_5_2_1-p2-control-85`
+- `conformance-suite/cases/VI.5.2@1985-WORKING-STORAGE-SECTION/1985-SR-VI_5_2_1-p2-no-picture-85`
+- `conformance-suite/cases/VI.5.2@1985-WORKING-STORAGE-SECTION/1985-SR-VI_5_2_2-p1-no-record-85`
 - `conformance-suite/cases/VI.5.2@1985-WORKING-STORAGE-SECTION/pb5924-l77-filler-85`
 - `conformance-suite/cases/VI.5.2@1985-WORKING-STORAGE-SECTION/pb5924-l77-no-dataname-85`
 - `conformance-suite/cases/VI.5.2@1985-WORKING-STORAGE-SECTION/pb5924-l77-required-clauses-85`
 - `conformance-suite/cases/VI.5.2@1985-WORKING-STORAGE-SECTION/pb5924-l77-subdivided-85`
 - `conformance-suite/cases/VI.5.2@1985-WORKING-STORAGE-SECTION/pb5924-ws-record-85`
 - `conformance-suite/cases/VI.5.2@1985-WORKING-STORAGE-SECTION/pb7029-noncontiguous-77-items-85`
+- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-SR-VI_5_3_3-1-control-85`
+- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/pb7029-data-description-entry-forms-85`
 - `conformance-suite/cases/VI.5@1985-DATA-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_5_2-p1`
 <!-- /generated:proven-by -->
