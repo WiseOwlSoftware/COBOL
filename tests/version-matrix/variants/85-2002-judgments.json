@@ -18690,6 +18690,66 @@
     "reached": false,
     "why": "The word ALL before each literal is the key word of INSPECT in the TALLYING and in the REPLACING phrase, not a figurative constant, and the inspected item V is alphanumeric."
    }
+  },
+  "column-overlap-of-the-third-item-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "No RD writes a page width, so 2002 assumes 999 (§2002:13.16.37.3 GR5); the rightmost printable column is 6, so nothing is truncated or refused."
+   }
+  },
+  "next-group-absolute-unpaged-in-the-second-group-control": {
+   "R:1985-GR-XIII.3.10.10-1": {
+    "reached": false,
+    "why": "The report has no report footing and no page footing, so no upper limit of a report footing is set; both NEXT GROUP clauses belong to details."
+   },
+   "VCR-7.54": {
+    "reached": false,
+    "why": "The report has no CONTROL clause, no control footing and no page heading or footing, so no page group sees a control value."
+   },
+   "VCR-7.59": {
+    "reached": false,
+    "why": "Both NEXT GROUP clauses are relative (PLUS 1, PLUS 7); only the absolute form saves an integer, and the report has no control footing for TERMINATE to produce."
+   },
+   "VCR-7.82": {
+    "reached": false,
+    "why": "Both NEXT GROUP clauses are relative (PLUS 1, PLUS 7), so no integer is saved, and the report has no PAGE clause, so no page advance is forced."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "No RD writes a page width, so 2002 assumes 999 (§2002:13.16.37.3 GR5); the rightmost printable column is 1, so nothing is truncated or refused."
+   }
+  },
+  "sum-reset-control-of-another-report-control": {
+   "VCR-7.58": {
+    "reached": false,
+    "why": "The program executes DISPLAY and STOP RUN only: no report is generated, so no sum counter takes a size error or is printed."
+   },
+   "VCR-7.87": {
+    "reached": false,
+    "why": "Both SUM clauses add WS-A, an item of working-storage; no sum counter is the addend of another, so no order of additions between counters exists."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "No RD writes a page width, so 2002 assumes 999 (§2002:13.16.37.3 GR5); the rightmost printable column is 3, so nothing is truncated or refused."
+   },
+   "VCR-7.92": {
+    "reached": false,
+    "why": "The CONTROL clauses are FINAL K1 and K2: no operand is written twice, and each names another item."
+   },
+   "VCR-7.96": {
+    "reached": false,
+    "why": "RESET ON FINAL stands in the control footing of K1; FINAL is the highest level, above K1, so the 1985 and the 2002 rule both permit it."
+   }
+  },
+  "type-control-footing-of-another-report-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "No RD writes a page width, so 2002 assumes 999 (§2002:13.16.37.3 GR5); the rightmost printable column is 1, so nothing is truncated or refused."
+   },
+   "VCR-7.92": {
+    "reached": false,
+    "why": "Each CONTROL clause has one operand, K1 and K2, so none is written twice."
+   }
   }
  }
 }

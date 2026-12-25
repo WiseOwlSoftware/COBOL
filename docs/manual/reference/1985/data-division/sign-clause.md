@@ -234,7 +234,7 @@ last digit, and `LEADING-S` carries it on the first.
 ## Proven by
 
 <!-- generated:proven-by -->
-47 conformance-suite test(s) name a rule of this entry in their header:
+48 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.52-SIGN/c13r-sign-alphanumeric-item-flagged`
 - `conformance-suite/cases/13.18.52-SIGN/c13r-sign-binary-item-flagged`
@@ -278,6 +278,7 @@ last digit, and `LEADING-S` carries it on the first.
 - `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/r85-report-sign-clause-on-an-alphanumeric-item`
 - `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/r85-report-sign-clause-on-an-alphanumeric-item-control`
 - `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/r85-report-signed-counter-in-computation`
+- `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/report_item_sign_without_clause_no_position_85`
 - `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/rw85-sign-without-s`
 - `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/rw85-signed-item-without-sign-clause`
 - `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/rw85-sign-and-value-ok`
