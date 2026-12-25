@@ -1575,7 +1575,7 @@ WiseOwl.Cobol.Runtime.RunUnitEndedException.ExitStatus.get -> long
 WiseOwl.Cobol.Runtime.RunUnitEndedException.RunUnitEndedException(long exitStatus, bool abnormal, string! message) -> void
 WiseOwl.Cobol.Runtime.Screens.CobolScreen
 WiseOwl.Cobol.Runtime.Screens.CobolScreen.Accept(int item, long line, long column, long cursorLocator) -> WiseOwl.Cobol.Runtime.Screens.ScreenOutcome!
-WiseOwl.Cobol.Runtime.Screens.CobolScreen.CobolScreen(WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec![]! layout, WiseOwl.Cobol.Runtime.Screens.ScreenAttributeSettings! attributes, System.Func<int, int, int, string!>! load, System.Func<int, int, int, string!, bool>! store, System.Func<int, string!, bool>! consistent, System.Func<int, long>! operand, System.Func<int, string!>! unchanged, bool decimalPointIsComma, string! currencySigns) -> void
+WiseOwl.Cobol.Runtime.Screens.CobolScreen.CobolScreen(WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec![]! layout, WiseOwl.Cobol.Runtime.Screens.ScreenAttributeSettings! attributes, System.Func<int, int, int, string!>! load, System.Func<int, int, int, string!, WiseOwl.Cobol.Runtime.Screens.ScreenConditions>! store, System.Func<int, string!, bool>! consistent, System.Func<int, long>! operand, System.Func<int, string!>! unchanged, bool decimalPointIsComma, string! currencySigns) -> void
 WiseOwl.Cobol.Runtime.Screens.CobolScreen.Display(int item, long line, long column) -> WiseOwl.Cobol.Runtime.Screens.ScreenOutcome!
 WiseOwl.Cobol.Runtime.Screens.CobolScreen.SetAttribute(int item, WiseOwl.Cobol.Runtime.Screens.ScreenAttributes attributes, bool on) -> void
 WiseOwl.Cobol.Runtime.Screens.ITerminal
@@ -1663,6 +1663,7 @@ WiseOwl.Cobol.Runtime.Screens.ScreenConditions.Implementor = 16 -> WiseOwl.Cobol
 WiseOwl.Cobol.Runtime.Screens.ScreenConditions.ItemTruncated = 2 -> WiseOwl.Cobol.Runtime.Screens.ScreenConditions
 WiseOwl.Cobol.Runtime.Screens.ScreenConditions.LineNumber = 4 -> WiseOwl.Cobol.Runtime.Screens.ScreenConditions
 WiseOwl.Cobol.Runtime.Screens.ScreenConditions.None = 0 -> WiseOwl.Cobol.Runtime.Screens.ScreenConditions
+WiseOwl.Cobol.Runtime.Screens.ScreenConditions.SizeTruncation = 64 -> WiseOwl.Cobol.Runtime.Screens.ScreenConditions
 WiseOwl.Cobol.Runtime.Screens.ScreenConditions.StartingColumn = 8 -> WiseOwl.Cobol.Runtime.Screens.ScreenConditions
 WiseOwl.Cobol.Runtime.Screens.ScreenFieldCategory
 WiseOwl.Cobol.Runtime.Screens.ScreenFieldCategory.Alphabetic = 1 -> WiseOwl.Cobol.Runtime.Screens.ScreenFieldCategory
