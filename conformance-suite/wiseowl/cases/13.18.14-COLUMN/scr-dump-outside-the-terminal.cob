@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: scr-dump-outside-the-terminal
 *> rules: [GR-13.18.14.4-18, GR-13.18.14.4-19, GR-13.18.35.4-14, 2014-GR-13.18.14.3-18, 2014-GR-13.18.14.3-19,
-*>     2014-GR-13.18.35.3-14, 2002-GR-13.16.14.3-18, 2002-GR-13.16.33.3-14]
+*>     2014-GR-13.18.35.3-14, 2002-GR-13.16.14.3-18, 2002-GR-13.16.33.3-14, 2002-GR-13.16.14.3-19]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> output-file: {name: SCREEN.DMP, expected: scr-dump-outside-the-terminal.screen}

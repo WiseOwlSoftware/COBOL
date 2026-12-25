@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: scr-show-word-bell
-*> rules: [2002-SR-8.10-T1.6, 2014-SR-8.10-T1.7, SR-8.10-T1.11, 2002-FMT-13.16.6.1, 2014-FMT-13.18.6.1,
-*>    FMT-13.18.6.2]
+*> rules: [2002-SR-8.10-T1.6, 2014-SR-8.10-T1.7, SR-8.10-T1.11, 2002-FMT-13.16.6.1, 2014-FMT-13.18.6.1, FMT-13.18.6.2,
+*>     DOC-A.4.2-4, 2014-DOC-A.4.1-4, 2002-DOC-B.3-2]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> stdin: scr-show-word-bell.in

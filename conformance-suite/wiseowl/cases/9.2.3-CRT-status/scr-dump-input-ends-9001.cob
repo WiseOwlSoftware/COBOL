@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: scr-dump-input-ends-9001
-*> rules: [GR-9.2.3-4, GR-14.9.1.4-25, DOC-A.1-41, 2014-DOC-A.1-38, 2002-DOC-B.1-36]
+*> rules: [GR-9.2.3-4, GR-14.9.1.4-25, DOC-A.1-41, 2014-DOC-A.1-38, 2002-DOC-B.1-36, 2014-GR-9.2.3-4, 2002-GR-9.2.3-4,
+*>     2014-GR-9.2.3-L2.4, 2002-GR-9.2.3-L2.4]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> stdin: scr-dump-input-ends-9001.in

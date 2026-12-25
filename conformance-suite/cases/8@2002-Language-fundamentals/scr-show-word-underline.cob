@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: scr-show-word-underline
 *> rules: [2002-SR-8.10-T1.53, 2014-SR-8.10-T1.75, SR-8.10-T3.29, 2002-FMT-13.16.57.1, 2014-FMT-13.18.59.1,
-*>    FMT-13.18.59.2]
+*>     FMT-13.18.59.2, DOC-A.4.2-24, 2014-DOC-A.4.1-23, DOC-A.4.2-27, 2014-DOC-A.4.1-26, 2002-DOC-B.3-2]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> stdin: scr-show-word-underline.in

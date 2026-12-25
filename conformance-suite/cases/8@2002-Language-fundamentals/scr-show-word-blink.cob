@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: scr-show-word-blink
-*> rules: [2002-SR-8.10-T1.7, 2014-SR-8.10-T1.9, SR-8.10-T1.13, 2002-FMT-13.16.9.1, 2014-FMT-13.18.9.1,
-*>    FMT-13.18.9.2]
+*> rules: [2002-SR-8.10-T1.7, 2014-SR-8.10-T1.9, SR-8.10-T1.13, 2002-FMT-13.16.9.1, 2014-FMT-13.18.9.1, FMT-13.18.9.2,
+*>     DOC-A.4.2-6, 2014-DOC-A.4.1-6, 2002-DOC-B.3-2]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> stdin: scr-show-word-blink.in

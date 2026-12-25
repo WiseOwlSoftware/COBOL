@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: scr-show-level-2-name-ec-screen
-*> rules: [2002-GR-14.5.12.1-p5, 2014-GR-14.6.12.1-p5, GR-14.6.13.1.1-p6]
+*> rules: [2002-GR-14.5.12.1-p5, 2014-GR-14.6.12.1-p5, GR-14.6.13.1.1-p6, GR-14.6.13.1.6-T13.128,
+*>     2014-GR-14.6.12.1.5-T14.103]
 *> accept: {from: 2002}
 *> requires: [A.4.2, A.3-46]
 *> source-format: free
