@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: pb1047-two-globals-one-element-ambiguous
-      *> rules: [GR-8.4.6.2.1-3, GR-8.4.6.2.1-p3]
+      *> rules: [GR-8.4.6.2.1-3, GR-8.4.6.2.1-p3, 2014-GR-8.4.5.1-3,
+      *>    2002-GR-8.4.5.1-3]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}, why: "a reference that
+      *>    names no single item is found at compile time"}
+      *> control: pb1047-two-globals-one-element-ambiguous-control
       *>---
       *> kb/Work PB1047 / PB5629: two global X items in ONE source element, each the subordinate of its own GLOBAL record.
       *> §2023:8.4.6.2.1 GR3b.1 narrows a name duplicated ACROSS nested source elements to the nearest element that declares
@@ -28,7 +31,7 @@
        PROGRAM-ID. PB1047B.
        PROCEDURE DIVISION.
        P-MAIN.
-           DISPLAY "X=" X
+<<         DISPLAY "X=" X
            EXIT PROGRAM.
        END PROGRAM PB1047B.
        END PROGRAM PB1047A.

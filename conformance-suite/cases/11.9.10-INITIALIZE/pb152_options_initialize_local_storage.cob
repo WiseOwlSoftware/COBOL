@@ -19,7 +19,8 @@
       *> section leaves the other at its baseline.)
       *>
       *> EXPECTED: both activations find four X"5A" (11.9.10.4 GR5 c), and the mutation the first
-      *> activation makes is invisible to the second.
+      *> activation makes is invisible to the second. V has a VALUE clause, so it has that value and not the fill
+*> in each activation (11.9.10.4 GR2 "initialized as indicated in the rules for initial state").
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB152LSMAIN.
        PROCEDURE DIVISION.
@@ -36,10 +37,12 @@
        DATA DIVISION.
        LOCAL-STORAGE SECTION.
        01 L PIC X(4).
+       01 V PIC X(4) VALUE "KEEP".
        PROCEDURE DIVISION.
        SUB-MAIN.
            IF L = ALL X"5A" DISPLAY "L FILLED"
            ELSE DISPLAY "L NOT FILLED" END-IF.
-           MOVE "muta" TO L.
+           DISPLAY "V=[" V "]".
+           MOVE "muta" TO L V.
            DISPLAY "AFTER=[" L "]".
        END PROGRAM PB152LSSUB.

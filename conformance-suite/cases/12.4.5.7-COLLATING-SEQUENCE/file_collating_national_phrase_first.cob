@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: file_collating_national_phrase_first
       *> rules: [FMT-12.4.5.7.2, 2014-FMT-12.4.4.6.1,
-      *>    2002-FMT-12.3.4.6.1]
+      *>    2002-FMT-12.3.4.6.1, SR-12.3.7.3-14, 2014-SR-12.3.6.2-14,
+      *>    2002-SR-12.2.6.2-14]
       *> accept: {from: 2002}
       *> requires: [A.3-41]
       *> source-format: fixed

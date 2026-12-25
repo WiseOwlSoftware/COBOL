@@ -1,14 +1,16 @@
       *>--- conformance-case
       *> id: 2014-SR-12_4_4_6_2-2
-      *> rules: [2014-SR-12.4.4.6.2-2]
+      *> rules: [2014-SR-12.4.4.6.2-2, SR-12.4.5.7.3-2,
+      *>    2002-SR-12.3.4.6.2-2]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-12_4_4_6_2-2-control
       *>---
-      *> §2014:12.4.4.6.2 SR2 (COLLATING SEQUENCE clause). A refusal:
-      *> the rule forbids line 14 of the program below, and WiseOwl
-      *> refuses it at 2014 with COBOL1583 there; a compiler that
-      *> accepts it fails. Placed from written and run by inventory-2014
-      *> r9 by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:12.4.4.6.2 SR2 (§2023:12.4.5.7.3 SR2, §2002:12.3.4.6.2
+      *> SR2): "Alphabet-name-2 shall reference an alphabet that defines
+      *> a national collating sequence." The second name is
+      *> alphabet-name-2, and ANAT is alphanumeric.
+      *> Fails if a compiler checks the phrase FOR NATIONAL only.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C2POS.
        ENVIRONMENT DIVISION.
@@ -22,7 +24,7 @@
                ORGANIZATION IS INDEXED
                ACCESS MODE IS DYNAMIC
                RECORD KEY IS K
-               COLLATING SEQUENCE IS ANAT ANAT
+<<             COLLATING SEQUENCE IS ANAT ANAT
                FILE STATUS IS FS.
        DATA DIVISION.
        FILE SECTION.

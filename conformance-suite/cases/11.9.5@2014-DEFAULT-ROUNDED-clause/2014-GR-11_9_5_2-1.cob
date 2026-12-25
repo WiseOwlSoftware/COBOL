@@ -1,16 +1,18 @@
       *>--- conformance-case
       *> id: 2014-GR-11_9_5_2-1
-      *> rules: [2014-GR-11.9.5.2-1]
-      *> accept: [2014]
+      *> rules: [2014-GR-11.9.5.2-1, GR-11.9.6.3-1]
+      *> accept: {from: 2014}
       *> requires: [A.1-159, A.3-9, A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:11.9.5.2 GR1 (DEFAULT ROUNDED clause). An output test:
-      *> the program must translate and run at 2014 and DISPLAY exactly
-      *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r8 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:11.9.5.2 GR1 (§2023:11.9.6.3 GR1): "The DEFAULT ROUNDED
+      *> clause specifies the type of rounding that applies to any
+      *> explicit ROUNDED phrase that does not include an explicit MODE
+      *> phrase." The ROUNDED phrases are those of a SOURCE clause and
+      *> of a SUM clause in the report section. The mode is TRUNCATION:
+      *> 2 / 3 is printed as 0.6 and the sum 0.65 as 0.6.
+      *> Fails if the report section rounds by the mode that applies
+      *> without the clause, NEAREST-AWAY-FROM-ZERO (0.7 and 0.7).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DR18RPT.
        OPTIONS.

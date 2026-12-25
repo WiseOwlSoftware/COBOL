@@ -14,6 +14,11 @@
       *> so the MOVE to E (4) exceeds the expected capacity again.
       *> RESUME AT NEXT STATEMENT lets each operation go on, so the
       *> capacity becomes 3, 5 and 4.
+      *> The table of F has no TO phrase, so it has no expected
+      *> capacity (§2023:8.5.1.9.6 GR1: "when a dynamic-capacity table
+      *> has an expected capacity"): the MOVE to F (9) makes its
+      *> capacity 9 and no declarative runs. Fails if the minimum or
+      *> the current capacity is taken for the expected one there.
        >>TURN EC-BOUND-OVERFLOW CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OVERTWO.
@@ -21,6 +26,8 @@
        WORKING-STORAGE SECTION.
        01  T.
            05  E PIC X OCCURS DYNAMIC CAPACITY IN C FROM 1 TO 2.
+       01  U.
+           05  F PIC X OCCURS DYNAMIC CAPACITY IN D.
        01  N PIC 9 VALUE 0.
        01  N-E PIC 9-.
        01  C-E PIC Z9.
@@ -46,4 +53,7 @@
            MOVE "R" TO E (4)
            MOVE C TO C-E
            DISPLAY "CAPACITY" C-E " " E (4)
+           MOVE "S" TO F (9)
+           MOVE D TO C-E
+           DISPLAY "CAPACITY" C-E " " F (9)
            STOP RUN.
