@@ -2,7 +2,7 @@
 *> id: pb1121_object_propagation_boundary
 *> rules: [GR-14.6.13.1.5-L2.1, GR-14.6.13.1.5-L2.4, 2014-GR-14.2.3-12,
 *>    2014-GR-14.6.12.1.4-L2.1, 2014-GR-14.9.13.3-3]
-*> accept: [2002, 2014]
+*> accept: {from: 2002}
 *> requires: [A.4.12]
 *> source-format: free
 *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3511_implicit_goback_called_program
 *> rules: [GR-14.6.3-3, GR-14.9.18.4-2, GR-14.6.3-p9,
-*>    2014-GR-14.6.2.1.1-p4]
+*>    2014-GR-14.6.2.1.1-p4, 2002-GR-14.5.2.1.1-p4]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

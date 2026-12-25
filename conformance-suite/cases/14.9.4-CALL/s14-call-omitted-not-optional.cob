@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: s14-call-omitted-not-optional
       *> rules: [2002-SR-14.8.4.2-21, 2014-SR-14.9.4.2-24,
-      *>    SR-14.9.4.3-24]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    SR-14.9.4.3-24, GR-14.2.3-3, 2014-GR-14.2.3-3,
+      *>    2002-GR-14.1.3-3]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "The omitted argument and the header without OPTIONAL show in the source text."}
       *> control: s14-call-omitted-not-optional-ok
       *> source-format: fixed
       *>---

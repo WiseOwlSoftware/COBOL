@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c22_call_positional_formals
       *> rules: [GR-14.2.3-2, GR-14.2.3-5, 2014-GR-14.2.3-2,
-      *>    2014-GR-14.2.3-5]
+      *>    2014-GR-14.2.3-5, 2002-GR-14.1.3-5]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

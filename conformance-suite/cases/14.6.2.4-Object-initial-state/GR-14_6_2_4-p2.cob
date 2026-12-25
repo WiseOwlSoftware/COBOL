@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-14_6_2_4-p2
-      *> rules: [GR-14.6.2.4-p2]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.6.2.4-p2, 2014-GR-14.6.2.2-p2]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:14.6.2.4: "Before object data is placed in the initial
