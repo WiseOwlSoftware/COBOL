@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: no DETAIL line defined in report RPT-A [-Wothers]", "cause": "unclassified"}

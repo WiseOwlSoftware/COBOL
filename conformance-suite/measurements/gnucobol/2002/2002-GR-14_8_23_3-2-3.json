@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.8.23@2002-MERGE-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.23.3 GR2", "defects": ["PB8770", "PB8776"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.8.23@2002-MERGE-STATEMENT"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.8.23@2002-MERGE-STATEMENT"}}}
+{"verdict": "FAIL", "bucket": "output: 14.8.23@2002-MERGE-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.23.3 GR2", "defects": ["PB8770", "PB8776"]}

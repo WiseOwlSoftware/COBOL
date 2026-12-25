@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: handling of FUNCTION PROTOTYPE is unfinished; implementation is likely to be changed [-Wunfinished]", "cause": "unclassified"}

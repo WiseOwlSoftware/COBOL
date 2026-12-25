@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 12.3-Configuration-section", "cause": "gnucobol-nonconformance", "citation": "§2002:12.2.3 GR1", "defects": ["PB4594"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 12.3-Configuration-section"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 12.3-Configuration-section"}}}
+{"verdict": "FAIL", "bucket": "output: 12.3-Configuration-section", "cause": "gnucobol-nonconformance", "citation": "§2002:12.2.3 GR1", "defects": ["PB4594"]}

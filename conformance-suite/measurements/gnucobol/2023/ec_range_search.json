@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.9-CONTINUE", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.37.4 GR4", "defects": ["PB8898"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.9-CONTINUE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.9-CONTINUE"}}}
+{"verdict": "FAIL", "bucket": "output: 14.9.9-CONTINUE", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.37.4 GR4", "defects": ["PB8898"]}
