@@ -1,10 +1,9 @@
       *>--- conformance-case
       *> id: 2014-GR-14_9_46_3-6
-      *> rules: [2014-GR-14.9.46.3-6]
-      *> accept: [2014]
-      *> requires: [A.4.12, A.4.14]
+      *> rules: [2014-GR-14.9.46.3-6, GR-14.9.50.4-6]
+      *> accept: {from: 2014}
+      *> requires: [A.3-46, A.4.12, A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:14.9.46.3 GR6. Run 1: a fatal exception condition
       *> other than EC-DATA-INCOMPATIBLE (EC-BOUND-SUBSCRIPT, the

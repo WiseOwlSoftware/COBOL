@@ -3,8 +3,9 @@
       *> rules: [GR-14.9.48.4-5, GR-14.9.48.4-8, GR-14.9.48.4-11,
       *>    GR-14.9.48.4-12, GR-14.9.48.4-13, 2014-GR-14.9.44.3-5,
       *>    2014-GR-14.9.44.3-12, 2014-GR-14.9.44.3-13,
-      *>    2014-GR-14.9.44.3-11, 2014-GR-14.9.44.3-8]
-      *> accept: [85, 2002, 2014]
+      *>    2014-GR-14.9.44.3-11, 2014-GR-14.9.44.3-8,
+      *>    2002-GR-14.8.44.3-8]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB979 - UNSTRING's receiving areas, stored "according to the rules for the MOVE
