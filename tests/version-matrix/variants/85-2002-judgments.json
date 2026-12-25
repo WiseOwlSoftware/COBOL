@@ -18424,6 +18424,22 @@
     "reached": false,
     "why": "The RD has no PAGE clause, the one printable column of each line is 1, and no INITIATE, GENERATE or TERMINATE is written, so no line is truncated or printed."
    }
+  },
+  "evaluate-second-object-of-a-set-invalid-ok": {
+   "F.1-25": {
+    "reached": false,
+    "why": "Every selection object is a literal or TRUE, whose evaluation has no effect, so whether it is evaluated before or only when its pair is reached changes nothing displayed."
+   },
+   "VCR-7.75": {
+    "reached": false,
+    "why": "The literal object \"A\" stands against the identifier X, and the other subject is the condition N = 5; no selection subject is a literal."
+   }
+  },
+  "r85-evaluate-fewer-objects-in-a-later-when-control": {
+   "F.1-25": {
+    "reached": false,
+    "why": "Every selection object is a numeric literal, whose evaluation has no effect, so whether it is evaluated before or only when its pair is reached changes nothing displayed."
+   }
   }
  }
 }
