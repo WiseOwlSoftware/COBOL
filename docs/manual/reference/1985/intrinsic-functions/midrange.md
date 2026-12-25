@@ -99,7 +99,7 @@ No diagnostic's descriptor cites a rule of this entry.
 5 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/15.62-MIDRANGE-function/AR-15_62_3-1`
-- `conformance-suite/cases/8.4.3.2-Function-identifier/midrange-alphanumeric-argument`
+- `conformance-suite/cases/15.62-MIDRANGE-function/midrange-alphanumeric-argument`
 - `conformance-suite/cases/A.2.26@1985-MIDRANGE-FUNCTION/1989-GR-A_2_26_1-p1`
 - `conformance-suite/cases/A.2.26@1985-MIDRANGE-FUNCTION/g85_bf05_07`
 - `conformance-suite/cases/A.2.26@1985-MIDRANGE-FUNCTION/g85_f37_04`

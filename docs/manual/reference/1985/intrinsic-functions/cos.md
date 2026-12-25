@@ -93,7 +93,7 @@ No diagnostic's descriptor cites a rule of this entry.
 <!-- generated:proven-by -->
 5 conformance-suite test(s) name a rule of this entry in their header:
 
-- `conformance-suite/cases/8.4.3.2-Function-identifier/cos-alphanumeric-argument`
+- `conformance-suite/cases/15.20-COS-function/cos-alphanumeric-argument`
 - `conformance-suite/cases/A.2.10@1985-COS-FUNCTION/1989-GR-A_2_10_1-p1`
 - `conformance-suite/cases/A.2.10@1985-COS-FUNCTION/g85_f34_03`
 - `conformance-suite/cases/A.2.10@1985-COS-FUNCTION/g85_f35_01`
