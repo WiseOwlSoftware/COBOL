@@ -409,7 +409,9 @@ internal static partial class ConformanceSuiteRunner
             return (null, e.ToString());
         }
         seen?.Compiled(id, operation, options, result);
-        return (result, null);
+        // The compiler's report of its own fault (the C# it generated does not build, exit 70) is a crash, as the adapter has it
+        // (wiseowl.json `crash-exit-codes`, DESIGN-conformance-suite §5): NO VERDICT, never FAIL.
+        return result.Status == CompilerDriver.Outcome.BackendError ? (null, FirstLines(result.Errors)) : (result, null);
     }
 
     /// <summary>A WiseOwl test's WiseOwl compile options (<c>wiseowl/options/</c>, which the generator validates),
