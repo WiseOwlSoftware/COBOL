@@ -30,7 +30,9 @@
        DATA DIVISION.
        FILE SECTION.
        SD SW.
-       01 SR PIC X(4).
+       01 SR.
+          05 SK PIC 9.
+          05 FILLER PIC X(3).
        FD H.
        01 HR PIC X(4).
        FD G.
@@ -55,7 +57,7 @@
            WRITE HR
            CLOSE H
            OPEN INPUT H
-           SORT SW ON ASCENDING KEY SR
+           SORT SW ON ASCENDING KEY SK
                INPUT PROCEDURE IS FEED
                GIVING G
            DISPLAY "AFTER THE SORT TO G"
@@ -67,7 +69,7 @@
            STOP RUN.
        FEED SECTION.
        FEED-P.
-           MOVE "NEW2" TO SR
+           MOVE "2NEW" TO SR
            RELEASE SR
-           MOVE "NEW1" TO SR
+           MOVE "1NEW" TO SR
            RELEASE SR.

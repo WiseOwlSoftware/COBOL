@@ -11,19 +11,15 @@
       *> for a quiet and a signaling NaN: "If the SIGN phrase is
       *> specified, the sign of the content is set according to the SIGN
       *> specification, otherwise the sign is positive."
-      *> In the binary64 format of ISO/IEC 60559 the sign is the first
-      *> bit and the eleven bits of the exponent follow it, all ones in
-      *> a NaN. With HIGH-ORDER-LEFT the first byte is so X"7F" when
-      *> positive and X"FF" when negative.
+      *> §2023:8.8.4.7.4 GR2 (§2014:8.8.4.1.6.3 GR2): for a standard
+      *> floating-point item IS POSITIVE and IS NEGATIVE give the sign
+      *> of the content, a NaN's too. Before each SET without SIGN the
+      *> content is negative, and SHOW asks for a NaN first.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SETNANSG.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 G.
-          05 F USAGE FLOAT-BINARY-64 HIGH-ORDER-LEFT.
-       01 B REDEFINES G.
-          05 B1 PIC X.
-          05 FILLER PIC X(7).
+       01 F USAGE FLOAT-BINARY-64.
        PROCEDURE DIVISION.
        M-P.
            SET CONTENT OF F TO FLOAT-NOT-A-NUMBER SIGN NEGATIVE
@@ -35,7 +31,7 @@
            PERFORM SHOW
            SET CONTENT OF F TO FLOAT-NOT-A-NUMBER SIGN POSITIVE
            PERFORM SHOW
-           MOVE LOW-VALUES TO B
+           MOVE -1 TO F
            SET CONTENT OF F TO FLOAT-NOT-A-NUMBER-SIGNALING
            PERFORM SHOW
            SET CONTENT OF F TO FLOAT-NOT-A-NUMBER-SIGNALING
@@ -45,8 +41,12 @@
            PERFORM SHOW
            STOP RUN.
        SHOW.
-           EVALUATE B1
-               WHEN X"7F" DISPLAY "POSITIVE"
-               WHEN X"FF" DISPLAY "NEGATIVE"
-               WHEN OTHER DISPLAY "NO NAN"
-           END-EVALUATE.
+           IF F IS NOT FLOAT-NOT-A-NUMBER
+               DISPLAY "NO NAN"
+           END-IF
+           IF F IS NEGATIVE
+               DISPLAY "NEGATIVE"
+           END-IF
+           IF F IS POSITIVE
+               DISPLAY "POSITIVE"
+           END-IF.

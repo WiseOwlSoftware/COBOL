@@ -15,7 +15,7 @@
       *> H holds the physical file of G open for itself: status 61, a
       *> nonfatal condition, and the procedure completes normally. Any
       *> later status of G is taken with RESUME. No record of G, whose
-      *> text is HELD, is sorted.
+      *> text is 9HLD, is sorted.
       *> A is an OPTIONAL file that is not present: its OPEN has the
       *> status 05 and its first READ the at end condition, so the SORT
       *> goes on with K.
@@ -34,7 +34,9 @@
        DATA DIVISION.
        FILE SECTION.
        SD SW.
-       01 SR PIC X(4).
+       01 SR.
+          05 SK PIC 9.
+          05 FILLER PIC X(3).
        FD H.
        01 HR PIC X(4).
        FD G.
@@ -61,22 +63,22 @@
        M SECTION.
        M-P.
            OPEN OUTPUT H
-           MOVE "HELD" TO HR
+           MOVE "9HLD" TO HR
            WRITE HR
            CLOSE H
            OPEN OUTPUT K
-           MOVE "K-02" TO KR
+           MOVE "2KEY" TO KR
            WRITE KR
-           MOVE "K-01" TO KR
+           MOVE "1KEY" TO KR
            WRITE KR
            CLOSE K
            OPEN INPUT H
-           SORT SW ON ASCENDING KEY SR
+           SORT SW ON ASCENDING KEY SK
                USING G
                OUTPUT PROCEDURE IS SHOW
            DISPLAY "AFTER THE SORT OF G"
            CLOSE H
-           SORT SW ON ASCENDING KEY SR
+           SORT SW ON ASCENDING KEY SK
                USING A K
                OUTPUT PROCEDURE IS SHOW
            DISPLAY "AFTER THE SORT OF A AND K"

@@ -25,7 +25,9 @@
        DATA DIVISION.
        FILE SECTION.
        SD SW.
-       01 SR PIC X(4).
+       01 SR.
+          05 SK PIC 9.
+          05 FILLER PIC X(3).
        FD L.
        01 LR PIC X(4).
        WORKING-STORAGE SECTION.
@@ -42,14 +44,14 @@
        M-P.
            OPEN OUTPUT L
            CLOSE L WITH LOCK
-           SORT SW ON ASCENDING KEY SR
+           SORT SW ON ASCENDING KEY SK
                INPUT PROCEDURE IS FEED
                GIVING L
            DISPLAY "AFTER THE SORT"
            STOP RUN.
        FEED SECTION.
        FEED-P.
-           MOVE "NEW2" TO SR
+           MOVE "2NEW" TO SR
            RELEASE SR
-           MOVE "NEW1" TO SR
+           MOVE "1NEW" TO SR
            RELEASE SR.

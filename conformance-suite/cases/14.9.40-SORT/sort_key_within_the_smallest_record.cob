@@ -22,8 +22,8 @@
            RECORD IS VARYING IN SIZE FROM 2 TO 4 CHARACTERS.
        01 SA PIC X(2).
        01 SB.
-          05 K1 PIC X(2).
-          05 K2 PIC X(2).
+          05 K1 PIC 9(2).
+          05 K2 PIC 9(2).
        WORKING-STORAGE SECTION.
        01 E PIC X VALUE "N".
        PROCEDURE DIVISION.
@@ -33,9 +33,9 @@
                OUTPUT PROCEDURE IS SHOW
            STOP RUN.
        FEED.
-           MOVE "B2C3" TO SB
+           MOVE "2234" TO SB
            RELEASE SB
-           MOVE "A1D4" TO SB
+           MOVE "1145" TO SB
            RELEASE SB.
        SHOW.
            PERFORM UNTIL E = "Y"

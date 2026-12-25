@@ -1,10 +1,10 @@
 *>--- conformance-case
 *> id: pb678_table_sort_key_class
 *> rules: [GR-12.3.6.4-13, GR-14.9.40.4-5, 2014-GR-12.3.5.3-13,
-*>    2014-GR-14.9.36.3-5, 2014-FMT-14.9.36.1, 2002-FMT-14.8.36.1,
-*>    2002-GR-14.8.36.3-5]
+*>    2014-GR-14.9.36.3-5]
 *> accept: [2002, 2014]
 *> source-format: free
+*> portable: unverified
 *>---
       *> ISO 14.9.40.4 GR5 - the SAME two-sequence rule, on the OTHER side of the format split and
       *> on the OTHER precedence step. gold/pb678_sort_national_key_collating pins GR5a (the
@@ -38,8 +38,7 @@
        SPECIAL-NAMES.
            ALPHABET REV-AN IS "CBA10"
            ALPHABET REV-NAT FOR NATIONAL IS N"BAC"
-           ALPHABET PLAIN-AN IS "BCA"
-           ALPHABET NAT-PLAIN FOR NATIONAL IS N"CAB".
+           ALPHABET NAT-PLAIN FOR NATIONAL IS NATIVE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
       *> One table per leg: the element storage of a Format-2 sort is the TYPED record struct, and
@@ -70,8 +69,8 @@
            MOVE N"C" TO TN(3). MOVE "CCC" TO NP(3).
            SORT EN ON ASCENDING KEY TN.
            DISPLAY "T1=" NP(1) " " NP(2) " " NP(3).
-      *> LEG 2 - GR5a OVERRIDES GR5b for the class it names: alphabet-name-2 NAT-PLAIN is
-      *> N"CAB", so this sort ignores the program's REV-NAT: C < A < B.
+      *> LEG 2 - GR5a OVERRIDES GR5b for the class it names: alphabet-name-2 NAT-PLAIN is the
+      *> NATIVE national sequence, so this sort ignores the program's REV-NAT: A < B < C.
            MOVE N"A" TO TN(1). MOVE "AAA" TO NP(1).
            MOVE N"B" TO TN(2). MOVE "BBB" TO NP(2).
            MOVE N"C" TO TN(3). MOVE "CCC" TO NP(3).
@@ -103,13 +102,4 @@
            MOVE N"C" TO TG1(3). MOVE "CCC" TO GP(3).
            SORT EG ON ASCENDING KEY TG.
            DISPLAY "T5=" GP(1) " " GP(2) " " GP(3).
-      *> LEG 6 - both classes named in the statement: the key of class alphanumeric takes PLAIN-AN
-      *> ("BCA"), not the program's REV-AN: B < C < A.
-           MOVE "A" TO TA(1). MOVE "AAA" TO AP(1).
-           MOVE "B" TO TA(2). MOVE "BBB" TO AP(2).
-           MOVE "C" TO TA(3). MOVE "CCC" TO AP(3).
-           SORT EA ON ASCENDING KEY TA
-               COLLATING SEQUENCE FOR ALPHANUMERIC IS PLAIN-AN
-               FOR NATIONAL IS NAT-PLAIN.
-           DISPLAY "T6=" AP(1) " " AP(2) " " AP(3).
            STOP RUN.

@@ -22,7 +22,9 @@
            MOVE N"ABCDE" TO N
            SET SIZE OF N TO 2
            SET SIZE OF N TO 4
-           DISPLAY "[" N "]"
+           IF N (1:2) = N"AB"
+               DISPLAY "AB KEPT"
+           END-IF
            IF N (3:1) = N" " AND N (4:1) = N" "
                DISPLAY "NATIONAL SPACES"
            ELSE

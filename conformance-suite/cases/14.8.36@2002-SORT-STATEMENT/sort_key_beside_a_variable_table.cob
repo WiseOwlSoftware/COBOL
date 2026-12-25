@@ -39,6 +39,6 @@
            PERFORM UNTIL E = "Y"
                RETURN SW
                    AT END MOVE "Y" TO E
-                   NOT AT END DISPLAY C KG
+                   NOT AT END DISPLAY C (1:1) KG
                END-RETURN
            END-PERFORM.

@@ -20,7 +20,7 @@
        FILE SECTION.
        SD SW.
        01 SR.
-          05 K1 PIC X.
+          05 K1 PIC 9.
           05 KB PIC 1.
        WORKING-STORAGE SECTION.
        01 E PIC X VALUE "N".
@@ -32,16 +32,16 @@
                OUTPUT PROCEDURE IS SHOW
            STOP RUN.
        FEED.
-           MOVE "B" TO K1
+           MOVE 2 TO K1
            MOVE B"0" TO KB
            RELEASE SR
-           MOVE "A" TO K1
+           MOVE 1 TO K1
            MOVE B"1" TO KB
            RELEASE SR.
        SHOW.
            PERFORM UNTIL E = "Y"
                RETURN SW
                    AT END MOVE "Y" TO E
-                   NOT AT END DISPLAY K1 WK
+                   NOT AT END DISPLAY K1 (1:1) WK
                END-RETURN
            END-PERFORM.
