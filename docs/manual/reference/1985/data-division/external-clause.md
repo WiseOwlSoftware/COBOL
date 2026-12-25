@@ -159,14 +159,16 @@ BACK 026
 ## Proven by
 
 <!-- generated:proven-by -->
-23 conformance-suite test(s) name a rule of this entry in their header:
+25 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.22-EXTERNAL/c13d-external-name-twice`
 - `conformance-suite/cases/13.18.22-EXTERNAL/c13d-external-name-twice-control`
 - `conformance-suite/cases/13.18.22-EXTERNAL/suite14-external-level-5`
 - `conformance-suite/cases/13.18.22-EXTERNAL/suite14-external-level-77`
 - `conformance-suite/cases/13.18.22-EXTERNAL/suite14_external_level_1`
+- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/file-connectors-of-one-name-are-internal-85`
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/g85_bf31_04`
+- `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/1985-GR-X_4_2_1-p1`
 - `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/1985-FMT-X_4_5_2`
 - `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/1985-GR-X_4_5_4-2`
 - `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/1985-SR-X_4_5_3-1`

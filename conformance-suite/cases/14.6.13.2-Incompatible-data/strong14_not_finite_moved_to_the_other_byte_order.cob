@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: strong14_not_finite_moved_to_the_other_byte_order
-      *> rules: [GR-14.6.13.2-3, 2014-GR-14.6.12.2-3]
+      *> rules: [GR-14.6.13.2-3, 2014-GR-14.6.12.2-3,
+      *>    GR-14.6.13.1.6-T13.22, 2014-GR-14.6.12.1.5-T14.18]
       *> accept: {from: 2014}
       *> requires: [A.3-17, A.3-18, A.3-46, A.4.12]
       *> source-format: fixed
