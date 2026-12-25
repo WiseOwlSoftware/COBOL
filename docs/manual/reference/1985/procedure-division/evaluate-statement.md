@@ -232,7 +232,7 @@ WHEN phrase and takes WHEN OTHER.
 ## Proven by
 
 <!-- generated:proven-by -->
-18 conformance-suite test(s) name a rule of this entry in their header:
+20 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.13-EVALUATE/pb396_required_imperative_85`
 - `conformance-suite/cases/14.9.13-EVALUATE/pb399_evaluate_selection_set_shapes`
@@ -249,7 +249,9 @@ WHEN phrase and takes WHEN OTHER.
 - `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/pb5796_range_figurative_high_value_refused`
 - `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/pb7030_evaluate_through_thru_85`
 - `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-fewer-objects-than-subjects`
+- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-literal-subject-and-expression-range`
 - `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-more-objects-than-subjects`
 - `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-through-of-two-classes`
+- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-zero-and-any`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/pb9161_numeric_edited_content_copied_85`
 <!-- /generated:proven-by -->

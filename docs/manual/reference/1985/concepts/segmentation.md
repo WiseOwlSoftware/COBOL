@@ -222,7 +222,7 @@ INDEPENDENT: ALTERED PATH
 ## Proven by
 
 <!-- generated:proven-by -->
-56 conformance-suite test(s) name a rule of this entry in their header:
+57 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/XVI.1.4@1985-ORGANIZATION/1985-GR-XVI_1_4_3-1`
 - `conformance-suite/cases/XVI.1.4@1985-ORGANIZATION/1985-GR-XVI_1_4_3-2`
@@ -250,6 +250,7 @@ INDEPENDENT: ALTERED PATH
 - `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/w85_pb7035_segment_number_range_and_declaratives`
 - `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-GR-XVI_3_3_1-p2`
 - `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_1-p1`
+- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_1-p1-control`
 - `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-1`
 - `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-2`
 - `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-L2_1`
