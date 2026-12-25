@@ -14,7 +14,7 @@
        PROGRAM-ID. PICEXCE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-<<     01  A PIC 99E99 EDITING E IS ":".
+<<     01  A PIC 99E EDITING E IS ":".
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "OK"

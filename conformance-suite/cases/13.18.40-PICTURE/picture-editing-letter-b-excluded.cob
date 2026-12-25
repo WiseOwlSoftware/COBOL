@@ -14,7 +14,7 @@
        PROGRAM-ID. PICEXCB.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-<<     01  A PIC 99B99 EDITING B IS ":".
+<<     01  A PIC 99B EDITING B IS ":".
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "OK"

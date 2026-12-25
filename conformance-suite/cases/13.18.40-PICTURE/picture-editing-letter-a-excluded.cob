@@ -14,7 +14,7 @@
        PROGRAM-ID. PICEXCA.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-<<     01  A PIC 99A99 EDITING A IS ":".
+<<     01  A PIC 99A EDITING A IS ":".
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "OK"
