@@ -327,7 +327,7 @@ def refusal_code(run: harness.Run, edition: str, test: dict[str, Any]) -> str | 
         step = run.operation("compile", edition, test, work, source, program)
         for line in step.text().splitlines():
             m = pattern.search(line)
-            if m and m.group("severity") == "error" and int(m.group("line")) == test["line"]:
+            if m and m.group("severity") == "error" and int(m.group("line")) in test["lines"]:
                 return m.group("code")
         return None
     finally:
