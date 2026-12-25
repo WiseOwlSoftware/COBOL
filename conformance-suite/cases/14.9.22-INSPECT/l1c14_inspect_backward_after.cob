@@ -46,6 +46,12 @@
       *> GR3: "regardless of its class", from the rightmost position:
       *> K8 a national item ABABA: FIRST N"A" is the last one -> ABABZ.
       *> K9 a numeric item 12121: FIRST "1" is the last one -> 12129.
+      *> K10 and K11, format 3 over ABCAB: CHARACTERS AFTER "B" and
+      *>    FIRST "A" BY "X". From the left the first "B" is at 2, so 3
+      *>    characters follow it, and the first "A" is at 1 -> 3 XBCAB.
+      *>    BACKWARD the first "B" is at 5, so 4 characters are left of
+      *>    it, and the first "A" is at 4 -> 4 ABCXB. A half that
+      *>    ignores BACKWARD gives 3, or XBCAB.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C14D.
        DATA DIVISION.
@@ -57,6 +63,7 @@
        01 G9.
           05 W9 PIC 9(5) VALUE 12121.
        01 W6 PIC X(6).
+       01 T5 PIC X(5).
        01 W8 PIC X(8).
        01 N PIC 99 VALUE 0.
        01  N-E PIC Z9.
@@ -95,4 +102,17 @@
            DISPLAY "K8=" W5.
            INSPECT BACKWARD W9 REPLACING FIRST "1" BY "9".
            DISPLAY "K9=" G9.
+           MOVE "ABCAB" TO T5.
+           MOVE 0 TO N.
+           INSPECT T5 TALLYING N FOR CHARACTERS AFTER INITIAL "B"
+               REPLACING FIRST "A" BY "X".
+           MOVE N TO N-E
+           DISPLAY "K10=" N-E " " T5.
+           MOVE "ABCAB" TO T5.
+           MOVE 0 TO N.
+           INSPECT BACKWARD T5
+               TALLYING N FOR CHARACTERS AFTER INITIAL "B"
+               REPLACING FIRST "A" BY "X".
+           MOVE N TO N-E
+           DISPLAY "K11=" N-E " " T5.
            STOP RUN.
