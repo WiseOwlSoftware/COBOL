@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: relation-of-a-pointer-with-a-numeric-item-control
-      *> rules: [2002-SR-8.8.4.1.1.2-2, 2014-SR-8.8.4.1.1.2-2]
-      *> accept: [2002, 2014]
+      *> rules: [2002-SR-8.8.4.1.1.2-2, 2014-SR-8.8.4.1.1.2-2,
+      *>    2002-SR-8.8.4.1.1.2-5, 2014-SR-8.8.4.1.1.2-5,
+      *>    SR-8.8.4.2.3-5]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> The control of

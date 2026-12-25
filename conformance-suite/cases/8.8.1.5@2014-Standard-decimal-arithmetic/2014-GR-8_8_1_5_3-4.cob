@@ -19,10 +19,20 @@
        WORKING-STORAGE SECTION.
        01 A PIC 9 VALUE 0.
        01 B PIC 9 VALUE 0.
+       01 C PIC 9 VALUE 3.
        01 X PIC 9(3) VALUE 5.
        01  X-E PIC ZZ9.
        PROCEDURE DIVISION.
            COMPUTE X = A ** B
+               ON SIZE ERROR
+                   DISPLAY "SIZE [" FUNCTION EXCEPTION-STATUS "]"
+               NOT ON SIZE ERROR DISPLAY "NO SIZE ERROR"
+           END-COMPUTE
+           MOVE X TO X-E
+           DISPLAY "X=" X-E
+      *> Both have to be zero: 0 ** 3 is 0 * 0 * 0, and no exception
+      *> condition exists.
+           COMPUTE X = A ** C
                ON SIZE ERROR
                    DISPLAY "SIZE [" FUNCTION EXCEPTION-STATUS "]"
                NOT ON SIZE ERROR DISPLAY "NO SIZE ERROR"
