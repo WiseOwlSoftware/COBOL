@@ -10,6 +10,8 @@ FIND  2
 SUB  -1bC-1
 SUB  a1abCa1c
 SUB  a--c
+SUB  a1-1c
+SUB  xx-xy
 TEST  0
 TEST  2
 TEST  3
@@ -18,6 +20,8 @@ TRIM -1xx
 TRIM -1
 TRIM bC
 TRIM -
+TRIM -1xx
+TRIM xx-
 TRIM -1
 INCORRECT
 END

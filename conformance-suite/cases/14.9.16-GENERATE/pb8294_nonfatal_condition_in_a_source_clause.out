@@ -9,6 +9,8 @@ GENERATE, resumed elsewhere
 value 1
 procedure for EC-USER-A
 TERMINATE
+value 4
+procedure for EC-USER-A
 value 1
 procedure for EC-USER-A
 value 3

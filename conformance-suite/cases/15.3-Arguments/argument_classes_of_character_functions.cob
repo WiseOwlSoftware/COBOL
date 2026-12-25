@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: argument_classes_of_character_functions
 *> rules: [AR-15.3-1, AR-15.3-2, AR-15.3-p2, AR-15.37.3-2,
-*>    AR-15.87.3-2, AR-15.93.3-1, AR-15.96.3-2, RV-15.97.4-1]
+*>    AR-15.87.3-2, AR-15.93.3-1, AR-15.96.3-2, RV-15.97.4-1, RV-15.6-T21.31,
+*>    RV-15.6-T21.81, RV-15.6-T21.90]
 *> accept: {from: 2023}
 *> requires: [A.3-46, A.4.12]
 *> source-format: free
@@ -19,7 +20,7 @@
 *> §2023:15.37.3 AR2 and §2023:15.87.3 AR2: with argument-1 of class
 *> alphabetic or alphanumeric the others are of either class, with
 *> argument-1 national they are national. FIND-STRING gives the
-*> position; SUBSTITUTE replaces.
+*> position; SUBSTITUTE replaces, with FIRST or LAST one occurrence.
 *> §2023:15.93.3 AR1: TEST-NUMVAL takes an alphanumeric or national
 *> literal or item; it gives 0 for a valid number, and the position of
 *> the first character in error: 2 in 1A2, 3 in 1 2 (§2023:15.93.4
@@ -80,6 +81,10 @@ MAIN-P.
     MOVE FUNCTION SUBSTITUTE(X5 A1 A4) TO R DISPLAY "SUB  " R
     MOVE FUNCTION DISPLAY-OF(FUNCTION SUBSTITUTE(N3 NB N"--")) TO R
     DISPLAY "SUB  " R
+    MOVE FUNCTION SUBSTITUTE(X5 FIRST A1 "-") TO R DISPLAY "SUB  " R
+    MOVE FUNCTION DISPLAY-OF(FUNCTION SUBSTITUTE(NX LAST N"x" N"y"))
+        TO R
+    DISPLAY "SUB  " R
     MOVE FUNCTION TEST-NUMVAL("12.5") TO E DISPLAY "TEST " E
     MOVE FUNCTION TEST-NUMVAL(NUM-X) TO E DISPLAY "TEST " E
     MOVE FUNCTION TEST-NUMVAL(N"1 2") TO E DISPLAY "TEST " E
@@ -88,6 +93,9 @@ MAIN-P.
     MOVE FUNCTION TRIM(XX AX) TO R DISPLAY "TRIM " R
     MOVE FUNCTION TRIM(A4 "a") TO R DISPLAY "TRIM " R
     MOVE FUNCTION DISPLAY-OF(FUNCTION TRIM(NX N"x")) TO R
+    DISPLAY "TRIM " R
+    MOVE FUNCTION TRIM(XX LEADING AX) TO R DISPLAY "TRIM " R
+    MOVE FUNCTION DISPLAY-OF(FUNCTION TRIM(NX TRAILING N"x")) TO R
     DISPLAY "TRIM " R
     MOVE 1 TO L
     MOVE FUNCTION TRIM(XX TWO (1:L)) TO R DISPLAY "TRIM " R

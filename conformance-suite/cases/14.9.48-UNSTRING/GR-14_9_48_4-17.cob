@@ -9,6 +9,8 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The second statement has no NOT ON OVERFLOW phrase, so control
+      *> goes to the end of the UNSTRING statement.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. UNSTOV.
        DATA DIVISION.
@@ -32,4 +34,12 @@
            MOVE PTR TO PTR-E
            DISPLAY PTR-E
            DISPLAY "END"
+           MOVE 1 TO PTR
+           UNSTRING SRC DELIMITED BY ","
+               INTO F1 F2
+               WITH POINTER PTR
+               ON OVERFLOW
+                   DISPLAY "OVERFLOW 2"
+           END-UNSTRING
+           DISPLAY "END 2"
            STOP RUN.
