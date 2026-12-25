@@ -2,4 +2,5 @@
  "parts": [
   {"id": "any", "text": "any record is accessed by the value of a key in it", "observable": "yes", "restricts": "no"},
   {"id": "index", "text": "every key of the file gives access to every record", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-GR-IX_1_1-p1", "test-digest": "0c4e271036f9ebcb", "shows": ["any", "index"], "how": "read", "reader": "sonnet"}]}

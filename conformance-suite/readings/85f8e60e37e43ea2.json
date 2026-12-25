@@ -1,4 +1,6 @@
 {"rule-digest": "85f8e60e37e43ea2",
  "parts": [
   {"id": "any", "text": "the clauses are accepted in an order other than that of the format", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "g85_bf22_02", "test-digest": "77475ea0980d2206", "shows": ["any"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf22_03", "test-digest": "b355b684fc62e177", "shows": ["any"], "how": "read", "reader": "sonnet"}]}

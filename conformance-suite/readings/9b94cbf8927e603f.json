@@ -1,4 +1,5 @@
 {"rule-digest": "9b94cbf8927e603f",
  "parts": [
   {"id": "unique", "text": "a second record with the same prime key is not accepted", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "l1c37_indexed_dup_prime_key", "test-digest": "8aebd55d1a4069c8", "shows": ["unique"], "how": "read", "reader": "sonnet"}]}

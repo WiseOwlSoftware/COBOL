@@ -7,4 +7,8 @@
   {"test": "c13r-type-report-operand-final-not-a-control-flagged", "test-digest": "3174f0e6ae62072c", "shows": ["control-operand"], "how": "read", "reader": "opus"},
   {"test": "c13r-type-report-operand-not-a-control-flagged", "test-digest": "ae9cfc7c787e5449", "shows": ["control-operand"], "how": "read", "reader": "opus"},
   {"test": "c13r-type-report-operand-other-slice-flagged", "test-digest": "4f68471990852f7c", "shows": ["control-operand"], "how": "read", "reader": "opus"},
-  {"test": "c13r-type-report-operand-refmod-identifier-flagged", "test-digest": "3a769de150b677b7", "shows": ["literals"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-type-report-operand-refmod-identifier-flagged", "test-digest": "3a769de150b677b7", "shows": ["literals"], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-report-operands-85-legal", "test-digest": "a967413bffcfc33d", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "c13r-type-report-operands-legal", "test-digest": "0c92d8b80b781919", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "g2sum04_reset_type_qualified_refmod", "test-digest": "8cee3d38958673b9", "shows": ["may-qualify"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5602-control-subscripted-2002", "test-digest": "ccaedc3eed824f43", "shows": [], "how": "read", "reader": "sonnet"}]}

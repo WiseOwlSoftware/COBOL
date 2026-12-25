@@ -1,4 +1,6 @@
 {"rule-digest": "c06ba148a5634b4b",
  "parts": [
   {"id": "open", "text": "CLOSE of a file that is not open is unsuccessful", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "pb140_close_status-indexed-use-85", "test-digest": "107acf4d10c30379", "shows": ["open"], "how": "read", "reader": "sonnet"},
+  {"test": "pb140_close_status-relative-use-85", "test-digest": "48603d2fefe0c717", "shows": ["open"], "how": "read", "reader": "sonnet"}]}

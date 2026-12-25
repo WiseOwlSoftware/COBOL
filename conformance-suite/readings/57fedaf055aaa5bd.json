@@ -1,0 +1,5 @@
+{"rule-digest": "57fedaf055aaa5bd",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2014:A.1", "quote": "This item shall be documented in the implementor's user documentation"}],
+ "pairs": [
+  {"test": "pb974_repository_as_phrase", "test-digest": "5ef6bb32f97a84a6", "shows": [], "how": "read", "reader": "sonnet"}]}

@@ -2,4 +2,5 @@
  "parts": [
   {"id": "prime", "text": "without KEY the prime key is the key of reference", "observable": "yes", "restricts": "no"},
   {"id": "later", "text": "in dynamic access format 1 READs go on with the prime key", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "g85_bf29_05", "test-digest": "359ce44f0cd5249d", "shows": ["prime", "later"], "how": "read", "reader": "sonnet"}]}

@@ -13,4 +13,5 @@
   {"test": "pb5127_detail_use_computes_source_before_rolled_addition", "test-digest": "087c5819a3072e9c", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "pb5249_generate_report_name_sum_upon", "test-digest": "2f048f00a6b5312c", "shows": ["c1", "twice"], "how": "read", "reader": "opus"},
   {"test": "pb5337_generate_report_name_sums_detail_entry", "test-digest": "fccc020ba46f4bfb", "shows": ["a"], "how": "read", "reader": "opus"},
+  {"test": "pb8481_sum_varying_counter_conditions", "test-digest": "ec598d569a995c91", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "sum_addition_times", "test-digest": "678d343d40006db7", "shows": ["b"], "how": "read", "reader": "claude-sonnet-5-6"}]}

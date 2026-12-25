@@ -1,4 +1,5 @@
 {"rule-digest": "8efc0ca0e44a4d38",
  "parts": [
   {"id": "indexed", "text": "INDEXED with and without ORGANIZATION IS", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "pb7032_indexed_access_and_keys_85", "test-digest": "9e188b1ce8175edb", "shows": ["indexed"], "how": "read", "reader": "sonnet"}]}

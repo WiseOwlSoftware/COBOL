@@ -2,4 +2,5 @@
  "parts": [
   {"id": "with", "text": "DUPLICATES allows equal values of the alternate key", "observable": "yes", "restricts": "no"},
   {"id": "without", "text": "without DUPLICATES equal values are not accepted", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-GR-IX_2_5_4-3", "test-digest": "5af93f157716a4e3", "shows": ["with", "without"], "how": "read", "reader": "sonnet"}]}

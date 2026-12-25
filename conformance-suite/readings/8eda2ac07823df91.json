@@ -1,4 +1,7 @@
 {"rule-digest": "8eda2ac07823df91",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb340_advancing_on_lock_indexed", "test-digest": "0ea33e14e45aa95b", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb340_advancing_on_lock_relative", "test-digest": "01480e30866ce860", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

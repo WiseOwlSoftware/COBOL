@@ -2,4 +2,5 @@
  "parts": [
   {"id": "same", "text": "FILE STATUS works for an indexed file as for a sequential one", "observable": "yes", "restricts": "no"},
   {"id": "content", "text": "its content is the I-O status of IX.1.3.4", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "g85_f17_06", "test-digest": "c6377b05489891e8", "shows": ["same", "content"], "how": "read", "reader": "sonnet"}]}

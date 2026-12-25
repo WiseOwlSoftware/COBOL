@@ -7,6 +7,12 @@
   {"id": "unsigned", "text": "Integer-1 and integer-2 shall be unsigned.", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13d-next-group-integer-over-page-limit", "test-digest": "c936149de607a1d4", "shows": ["page-limit-integer-1"], "how": "read", "reader": "opus"},
+  {"test": "c13d-next-group-integer-over-page-limit-control", "test-digest": "1b8baa1ea88fc5b8", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "c13d-next-group-over-9999-unpaged", "test-digest": "760b28052ca09e60", "shows": ["unpaged"], "how": "read", "reader": "opus"},
+  {"test": "c13d-next-group-over-9999-unpaged-control", "test-digest": "3b1a942db5086866", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "c13d-next-group-over-page-limit", "test-digest": "713886df42d2b0ce", "shows": ["page-limit-integer-2"], "how": "read", "reader": "opus"},
-  {"test": "c13d-next-group-signed", "test-digest": "df279c1d6fb6de2e", "shows": ["unsigned"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-next-group-over-page-limit-control", "test-digest": "a180b10393b15b94", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "c13d-next-group-signed", "test-digest": "df279c1d6fb6de2e", "shows": ["unsigned"], "how": "read", "reader": "opus"},
+  {"test": "c13d-next-group-signed-control", "test-digest": "469aed521d2632b5", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f01_04", "test-digest": "fffedd56d1aca56d", "shows": ["forms"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5079-next-group-without-line-legal", "test-digest": "923c45fb175663fa", "shows": [], "how": "read", "reader": "sonnet"}]}

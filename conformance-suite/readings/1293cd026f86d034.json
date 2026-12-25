@@ -3,4 +3,8 @@
   {"id": "no-occurs", "text": "The description of data-name-1 shall not contain an OCCURS clause.", "observable": "yes", "restricts": "yes"},
   {"id": "subordinate", "text": "items subordinate to data-name-1 may contain OCCURS clauses", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7724-same-as-target-with-occurs", "test-digest": "8b3c63fee9f15622", "shows": ["no-occurs"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-13_18_49_3-5", "test-digest": "c6647e1e4786092d", "shows": ["subordinate"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-same-as-cd-occurs-subordinate", "test-digest": "17024e9d7a4f8fb8", "shows": ["subordinate"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5658_same_as_subscripted", "test-digest": "332e0cf90cb7142a", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb7724-same-as-target-with-occurs", "test-digest": "8b3c63fee9f15622", "shows": ["no-occurs"], "how": "read", "reader": "opus"},
+  {"test": "same_as_a_group_holding_the_table", "test-digest": "727708cfd0990e7b", "shows": [], "how": "read", "reader": "sonnet"}]}

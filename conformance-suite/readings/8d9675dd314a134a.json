@@ -2,4 +2,5 @@
  "parts": [
   {"id": "share", "text": "the record descriptions share the record area", "observable": "yes", "restricts": "no"},
   {"id": "beyond", "text": "items beyond the record read are undefined", "observable": "no", "restricts": "no", "clause": "§1985:IX.4.5.4 GR6", "quote": "The contents of any data items which lie beyond the range of the current data record are undefined"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-GR-IX_4_5_4-6", "test-digest": "f81dd6b4582520a2", "shows": ["share"], "how": "read", "reader": "sonnet"}]}

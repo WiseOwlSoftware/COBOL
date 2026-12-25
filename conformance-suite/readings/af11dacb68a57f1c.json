@@ -1,4 +1,5 @@
 {"rule-digest": "af11dacb68a57f1c",
  "parts": [
   {"id": "xfer", "text": "control goes by the presence or absence of the INVALID KEY and NOT INVALID KEY phrases", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "g85_f15_04", "test-digest": "35f2264c0cd9049e", "shows": ["xfer"], "how": "read", "reader": "sonnet"}]}

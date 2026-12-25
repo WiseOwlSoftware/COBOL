@@ -3,4 +3,5 @@
   {"id": "equal", "text": "the first record with an equal key is made available", "observable": "yes", "restricts": "no"},
   {"id": "duplicates", "text": "of duplicates the one released first", "observable": "yes", "restricts": "no"},
   {"id": "invalid", "text": "no such record gives the invalid key condition", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "g85_bf18_08", "test-digest": "6077fdb5dd9fc826", "shows": ["equal", "duplicates", "invalid"], "how": "read", "reader": "sonnet"}]}

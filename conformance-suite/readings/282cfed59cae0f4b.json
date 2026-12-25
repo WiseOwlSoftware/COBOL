@@ -9,4 +9,5 @@
  "pairs": [
   {"test": "1985-FMT-IX_2_5_2", "test-digest": "abd643d5c4fd0233", "shows": ["assign-name"], "how": "read", "reader": "sonnet"},
   {"test": "pb7032_indexed_access_and_keys_85", "test-digest": "9e188b1ce8175edb", "shows": ["assign-literal", "reserve", "keys"], "how": "read", "reader": "opus"},
-  {"test": "pb7032_indexed_sequential_statements_85", "test-digest": "e8be07b10ff103d9", "shows": ["optional", "assign-literal"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb7032_indexed_sequential_statements_85", "test-digest": "e8be07b10ff103d9", "shows": ["optional", "assign-literal"], "how": "read", "reader": "sonnet"},
+  {"test": "pb917_clause_lists_repeat_where_printed", "test-digest": "1ce09c7e64000a58", "shows": ["assign-literal"], "how": "read", "reader": "sonnet"}]}

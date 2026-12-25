@@ -1,4 +1,5 @@
 {"rule-digest": "9fd59d2ed9943bac",
  "parts": [
   {"id": "any", "text": "in random and dynamic access records are released in any order", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "l1c38_write_key_any_order", "test-digest": "d214e70a13a29672", "shows": ["any"], "how": "read", "reader": "sonnet"}]}

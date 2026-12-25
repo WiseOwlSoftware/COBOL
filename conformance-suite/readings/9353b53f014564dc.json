@@ -4,5 +4,6 @@
   {"id": "storage", "text": "the storage area occupied by data-name-2 becomes the storage area occupied by data-name-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_43_3-1", "test-digest": "2b2cbb114d7dbbc9", "shows": ["attributes"], "how": "read", "reader": "opus"},
+  {"test": "pb1284_renames_range_fixed", "test-digest": "cf3cd6bd35a7f01c", "shows": ["storage"], "how": "read", "reader": "sonnet"},
   {"test": "pb5335_alias_group_argument_length", "test-digest": "eb21c361002e8bbf", "shows": ["storage"], "how": "read", "reader": "opus"},
   {"test": "pb96_renames_span_over_redefines", "test-digest": "1c85ad306a285785", "shows": [], "how": "read", "reader": "opus"}]}

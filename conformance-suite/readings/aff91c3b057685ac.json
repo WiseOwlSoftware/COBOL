@@ -1,0 +1,7 @@
+{"rule-digest": "aff91c3b057685ac",
+ "parts": [
+  {"id": "rule", "text": "the whole rule: the characters are permitted in a user-defined word", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "b3_item_1_characters", "test-digest": "d05c0948fd09be4d", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "b3_item_1_first_characters", "test-digest": "d339e0c25bc345d7", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1402-not-an-annex-b-character", "test-digest": "2349ac2417761995", "shows": [], "how": "read", "reader": "sonnet"}]}

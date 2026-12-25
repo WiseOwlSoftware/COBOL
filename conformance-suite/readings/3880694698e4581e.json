@@ -2,4 +2,5 @@
  "parts": [
   {"id": "fpi", "text": "no valid next record is established", "observable": "yes", "restricts": "no"},
   {"id": "area", "text": "the record area and the key of reference are undefined", "observable": "no", "restricts": "no", "clause": "§1985:IX.4.5.4 GR12", "quote": "the content of the associated record area is undefined, the key of reference is undefined for indexed files"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-GR-IX_4_5_4-12-use-85", "test-digest": "ceb91d8a952e4ca7", "shows": ["fpi"], "how": "read", "reader": "sonnet"}]}

@@ -1,4 +1,6 @@
 {"rule-digest": "5a0133c6915d6c8b",
  "parts": [
   {"id": "unsuccessful", "text": "with an invalid key the WRITE is unsuccessful, the record area is unchanged and the status tells the cause", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "g85_bf26_05", "test-digest": "8b49c71e83dc0660", "shows": ["unsuccessful"], "how": "read", "reader": "sonnet"},
+  {"test": "write_unsuccessful_keeps_record_area", "test-digest": "0564cbd8f27f8b7f", "shows": ["unsuccessful"], "how": "read", "reader": "sonnet"}]}

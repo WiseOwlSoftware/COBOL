@@ -1,4 +1,5 @@
 {"rule-digest": "90d41f90216d47db",
  "parts": [
   {"id": "same", "text": "the specifications of the RERUN clause of the Sequential I-O module hold for an indexed file", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-GR-IX_2_8_3-1", "test-digest": "02725e55f6eee81c", "shows": ["same"], "how": "read", "reader": "sonnet"}]}

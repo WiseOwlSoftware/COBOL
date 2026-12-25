@@ -1,4 +1,6 @@
 {"rule-digest": "91f333fee7a0b95a",
  "parts": [
   {"id": "mixed", "text": "one USE statement may cover files of different organization or access", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "g85_bf28_02", "test-digest": "d26627a90eae1b9f", "shows": ["mixed"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf28_03", "test-digest": "d87d107635f46025", "shows": ["mixed"], "how": "read", "reader": "sonnet"}]}

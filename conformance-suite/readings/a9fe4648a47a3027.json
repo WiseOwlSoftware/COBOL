@@ -1,4 +1,6 @@
 {"rule-digest": "a9fe4648a47a3027",
  "parts": [
   {"id": "set", "text": "the status is set to a value of the invalid key condition", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-GR-IX_1_3_5-1", "test-digest": "65b6a0ddb588947d", "shows": ["set"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf26_06", "test-digest": "fe270734b69d3ed8", "shows": ["set"], "how": "read", "reader": "sonnet"}]}

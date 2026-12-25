@@ -2,4 +2,5 @@
  "parts": [
   {"id": "access", "text": "records are accessed sequentially and at random", "observable": "yes", "restricts": "no"},
   {"id": "identify", "text": "a record is identified by the value of one or more keys within it", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-GR-IX_1_1-p1", "test-digest": "0c4e271036f9ebcb", "shows": ["access", "identify"], "how": "read", "reader": "sonnet"}]}

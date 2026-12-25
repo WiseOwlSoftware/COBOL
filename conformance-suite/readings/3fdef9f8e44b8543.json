@@ -5,6 +5,8 @@
   {"id": "size", "text": "The size used for references to the data item referenced by data-name-2 is not changed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_42_3-1", "test-digest": "9c0c0fee32b4099b", "shows": ["larger", "size"], "how": "read", "reader": "opus"},
+  {"test": "g2-redefines-cd-record-storage", "test-digest": "dc4cf7900fa473c9", "shows": ["start"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1279_redefines_within_occurs", "test-digest": "fb7c5c153ffccca3", "shows": ["start"], "how": "read", "reader": "sonnet"},
   {"test": "pb178_convert_any_redefines_group", "test-digest": "685eae9cc539a05d", "shows": ["start"], "how": "read", "reader": "opus"},
   {"test": "pb6074_same_record_area_redefines_in_second_record", "test-digest": "4447c561525849b8", "shows": ["start"], "how": "read", "reader": "opus"},
   {"test": "pb8319_table_of_one_redefines", "test-digest": "d82b0a1ee1c8411c", "shows": ["start"], "how": "read", "reader": "opus"}]}

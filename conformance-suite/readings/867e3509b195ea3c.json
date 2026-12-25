@@ -1,0 +1,10 @@
+{"rule-digest": "867e3509b195ea3c",
+ "parts": [
+  {"id": "permitted", "text": "permitted in a user-defined word", "observable": "yes", "restricts": "no"},
+  {"id": "not-first-last", "text": "except as the start or last character", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "b3_item_3_characters", "test-digest": "3a703d99b7dbaa42", "shows": ["permitted"], "how": "read", "reader": "sonnet"},
+  {"test": "pb4234-leading-underscore-in-a-word", "test-digest": "cc52876ad8d34470", "shows": ["not-first-last"], "how": "read", "reader": "sonnet"},
+  {"test": "pb4234-trailing-underscore-in-a-word", "test-digest": "148041fffa935743", "shows": ["not-first-last"], "how": "read", "reader": "sonnet"},
+  {"test": "pb4278-leading-hyphen-in-a-word", "test-digest": "fd5913b7b412769b", "shows": ["not-first-last"], "how": "read", "reader": "sonnet"},
+  {"test": "pb4278-trailing-hyphen-in-a-word", "test-digest": "602d2b6afb86bd3f", "shows": ["not-first-last"], "how": "read", "reader": "sonnet"}]}

@@ -2,4 +2,5 @@
  "parts": [
   {"id": "key", "text": "the KEY phrase gives the key of reference of the retrieval", "observable": "yes", "restricts": "no"},
   {"id": "later", "text": "in dynamic access format 1 READs go on with that key", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "g85_bf29_05", "test-digest": "359ce44f0cd5249d", "shows": ["key", "later"], "how": "read", "reader": "sonnet"}]}

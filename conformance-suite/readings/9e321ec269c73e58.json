@@ -9,5 +9,6 @@
   {"id": "null-pointer", "text": "data items of class pointer are initialized to null", "observable": "yes", "restricts": "no"},
   {"id": "undefined", "text": "the values of other data items and indexes are undefined", "observable": "no", "restricts": "no", "clause": "§2002:13.16.61.3 GR4", "quote": "the values of other data items and indexes are undefined"}],
  "pairs": [
+  {"test": "2002-GR-13_16_61_3-4", "test-digest": "8fabfeef10ef8999", "shows": ["initial-state", "initialize", "value"], "how": "read", "reader": "sonnet"},
   {"test": "g2-value-ext-based-initialize", "test-digest": "4245410227e67077", "shows": ["external", "based"], "how": "read", "reader": "opus"},
   {"test": "suite14_pointer_and_object_items_null", "test-digest": "abc54333692e4fe5", "shows": ["based", "initial-state", "null-object", "null-pointer"], "how": "read", "reader": "opus"}]}

@@ -1,4 +1,6 @@
 {"rule-digest": "0bb3fc576a04fccf",
  "parts": [
   {"id": "atend", "text": "a READ that meets the at end condition is unsuccessful with that status", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "g85_bf29_01", "test-digest": "a1753a0773ce74b6", "shows": ["atend"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf29_03", "test-digest": "02d7047d9ad3a7bd", "shows": ["atend"], "how": "read", "reader": "sonnet"}]}
