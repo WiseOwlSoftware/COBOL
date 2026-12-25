@@ -1,49 +1,36 @@
 *>--- conformance-case
 *> id: pb1160_resume_in_global_scope
 *> rules: [GR-14.9.33.4-1, 2002-GR-14.8.31.3-1, 2014-GR-14.9.31.3-1]
-*> accept: [2002, 2014]
+*> accept: {from: 2002}
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
-      *> kb/Work PB1160 - a RESUME executed within the scope of
-      *> execution of a GLOBAL declarative is a CONTINUE.
-      *>
-      *> THE RULES.
       *> §2023:14.9.33.4 GR1: "If the RESUME statement is executed within the
       *>   scope of execution of a global declarative, it is the
       *>   equivalent of the execution of a CONTINUE statement."
-      *>   OK  §2023:14.9.33.4 GR1  (General rules)
       *> §2023:14.9.49.3 SR4: "Procedure-names within a declarative section
       *>   may be referenced in a different declarative section or in a
-      *>   nondeclarative procedure only with a PERFORM statement." - so
+      *>   nondeclarative procedure only with a PERFORM statement." So
       *>   the GLOBAL declarative G may PERFORM the local declarative D,
       *>   and D's RESUME is then executed within G's scope.
-      *>   OK  §2023:14.9.49.3 SR4  (Syntax rules)
-      *> §2023:14.9.49.4 GR7b with c) and DOC-A.1-218 (docs/CONFORMANCE.md
-      *>   §7): after the USE procedure for the failed OPEN (status 35,
-      *>   a fatal I-O status) completes, this implementation continues
-      *>   at the end of the OPEN statement.
-      *>   OK  §2023:14.9.49.4 GR7b  (General rules)
       *>
-      *> DERIVATION. Each OPEN of the absent file F fails with status 35
-      *> and selects the GLOBAL declarative G (file-name tier, GR3 a)).
-      *> G performs D, and D executes a RESUME. Because D runs within G's
-      *> scope of execution the RESUME is a CONTINUE, so D falls through
-      *> to D-AFTER-RESUME, G falls through to G-END, and control then
-      *> reaches the statement after the OPEN. Three arms:
+      *> DERIVATION. F has no record. Each READ after an OPEN is at end
+      *> (status 10, not a fatal one) and runs the GLOBAL declarative G,
+      *> which performs D, and D executes a RESUME. Within G's scope the
+      *> RESUME is a CONTINUE, so D falls through to D-AFTER-RESUME, G to
+      *> G-END, and control goes to the statement after the READ.
       *>   ARM-N: RESUME AT NEXT STATEMENT  (GR2 would skip the rest of D)
       *>   ARM-P: RESUME AT M2              (GR3 would be a GO TO M2:
       *>                                      M2-JUMPED must never print)
-      *>   ARM-C: the OPEN is in a CONTAINED program, so G runs in the
-      *>          container's instance on its behalf (GR4 b)); the
-      *>          contained program continues after its OPEN.
+      *>   ARM-C: the READ is in a CONTAINED program, and D executes
+      *>          RESUME AT M2 again; the contained program goes on after
+      *>          its READ.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1160GR.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT F ASSIGN TO "no-such-file-pb1160.dat"
+           SELECT F ASSIGN TO "pb1160.dat"
                ORGANIZATION IS SEQUENTIAL FILE STATUS IS FS.
        DATA DIVISION.
        FILE SECTION.
@@ -73,16 +60,24 @@
        END DECLARATIVES.
        MAIN SECTION.
        M1.
+           OPEN OUTPUT F
+           CLOSE F
            DISPLAY "ARM-N"
            OPEN INPUT F
-           DISPLAY "MAIN-AFTER-OPEN " FS
+           READ F
+           DISPLAY "MAIN-AFTER-READ " FS
+           CLOSE F
            MOVE "P" TO WS-MODE
            DISPLAY "ARM-P"
            OPEN INPUT F
-           DISPLAY "MAIN-AFTER-OPEN " FS
+           READ F
+           DISPLAY "MAIN-AFTER-READ " FS
+           CLOSE F
            DISPLAY "ARM-C"
+           OPEN INPUT F
            CALL "PB1160IN"
            DISPLAY "MAIN-END"
+           CLOSE F
            STOP RUN.
        M2.
            DISPLAY "M2-JUMPED"
@@ -92,8 +87,8 @@
        PROGRAM-ID. PB1160IN.
        PROCEDURE DIVISION.
        I1.
-           OPEN INPUT F
-           DISPLAY "INNER-AFTER-OPEN " FS
+           READ F
+           DISPLAY "INNER-AFTER-READ " FS
            GOBACK.
        END PROGRAM PB1160IN.
        END PROGRAM PB1160GR.

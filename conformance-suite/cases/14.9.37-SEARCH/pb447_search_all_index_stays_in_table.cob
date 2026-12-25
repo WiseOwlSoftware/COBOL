@@ -35,6 +35,7 @@
       *> E, F — As A, with a value below every key and one above every
       *>     key: the search ends at the first or the last element and
       *>     does not go beyond it.
+      *> G — As D, for the first element of the table: 1 is its number.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB447IX.
        DATA DIVISION.
@@ -118,5 +119,12 @@
                    END-IF
                WHEN K (KX) = 10
                    DISPLAY "F=FOUND"
+           END-SEARCH.
+           SEARCH ALL EL
+               AT END DISPLAY "G=ATEND"
+               WHEN K (KX) = 1
+                   SET N TO KX
+                   MOVE N TO N-E
+                   DISPLAY "G=" N-E
            END-SEARCH.
            STOP RUN.

@@ -1,11 +1,11 @@
       *>--- conformance-case
       *> id: pb6527_read_previous_after_start_seq
-      *> rules: [GR-14.9.30.4-21, SR-14.9.41.3-2, 2014-GR-9.1.7.1-p1]
-      *> accept: [2002, 2014]
+      *> rules: [GR-14.9.30.4-21, SR-14.9.41.3-2, 2014-GR-9.1.7.1-p1,
+      *>    2014-GR-14.9.29.3-19, 2002-GR-14.8.29.3-18]
+      *> accept: {from: 2002}
       *> constructs: [start-first-last-2002]
-      *> requires: [A.3-39]
+      *> requires: [A.3-39, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.30.4 GR21, "When the file is a sequential file",
       *> rule b: a file position indicator established by a prior
@@ -28,6 +28,7 @@
       *>   condition, '23' (§2023:14.9.41.4 GR21), and the READ PREVIOUS
       *>   after that unsuccessful START is unsuccessful with '46'
       *>   (GR21's opening sentence); it is not the at end condition.
+      *>   The USE procedure of EMPF resumes after that statement.
       *> Every other statement succeeds: I-O status '00'.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB6527RP.
@@ -50,6 +51,14 @@
        01 FS PIC XX.
        01 N PIC 9.
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       EMP-USE SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON EMPF.
+       EMP-USE-P.
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       MAIN-S SECTION.
+       MAIN-P.
            OPEN OUTPUT SEQF
            PERFORM VARYING N FROM 1 BY 1 UNTIL N > 5
                MOVE SPACES TO SEQ-REC

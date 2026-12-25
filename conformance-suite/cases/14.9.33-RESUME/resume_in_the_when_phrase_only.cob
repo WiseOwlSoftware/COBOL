@@ -6,9 +6,10 @@
 *> source-format: free
 *>---
 *> The control of resume-in-the-body-of-an-exception-checking-perform and
-*> resume-in-the-finally-phrase: RESUME stands in the WHEN phrase only
-*> (§2023:14.9.33.3 SR1), and CONTINUE at the two other places. Both ADD
-*> statements are executed.
+*> resume-in-the-finally-phrase: RESUME stands in the WHEN phrases only
+*> (§2023:14.9.33.3 SR1), the one that names a condition, WHEN OTHER and
+*> WHEN COMMON, and CONTINUE at the two other places. Both ADD statements
+*> are executed.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. RESWHEN.
 DATA DIVISION.
@@ -21,6 +22,10 @@ MAIN-P.
         CONTINUE
     WHEN EC-SIZE
         RESUME NEXT STATEMENT
+    WHEN OTHER
+        RESUME AT NEXT STATEMENT
+    WHEN COMMON
+        RESUME AT NEXT STATEMENT
     FINALLY
         ADD 1 TO N
         CONTINUE

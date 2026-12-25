@@ -13,7 +13,9 @@
       *> "All other indexes associated with identifier-1 are unchanged".
       *> WS-E is INDEXED BY IX1 IX2 and holds 1..5; WS-F is a different
       *> table INDEXED BY JX. IX1 starts at 1, IX2 at 5, JX at 3, and
-      *> the statement is SEARCH WS-E VARYING JX.
+      *> the statement is SEARCH WS-E VARYING JX. An element of WS-F has
+      *> three characters and one of WS-E has one, so a compiler that
+      *> moves JX by the size of an element of WS-E gives another number.
       *>   IX1 = 4  — the search index is still GR3a's first index-name
       *>              and GR1a leaves it at the matching occurrence.
       *>   JX  = 6  — three unsuccessful passes, three occurrence
@@ -29,7 +31,7 @@
        01 WS-T.
           05 WS-E PIC 9 OCCURS 5 TIMES INDEXED BY IX1 IX2.
        01 WS-U.
-          05 WS-F PIC 9 OCCURS 5 TIMES INDEXED BY JX.
+          05 WS-F PIC 9(3) OCCURS 5 TIMES INDEXED BY JX.
        01 WS-A PIC 9 VALUE 0.
        01 WS-B PIC 9 VALUE 0.
        01 WS-C PIC 9 VALUE 0.
