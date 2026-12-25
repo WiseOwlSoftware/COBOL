@@ -1,7 +1,10 @@
       *>--- conformance-case
       *> id: GR-14_9_39_4-33
-      *> rules: [GR-14.9.39.4-33, 2014-GR-14.9.35.3-33,
-      *>    2014-FMT-14.9.35.1, FMT-14.9.39.2, GR-14.9.39.1-p1]
+      *> rules: [GR-14.9.39.4-33,
+      *>    2014-GR-14.9.35.3-33,
+      *>    2014-FMT-14.9.35.1,
+      *>    FMT-14.9.39.2,
+      *>    GR-14.9.39.1-p1]
       *> accept: {from: 2014}
       *> requires: [A.3-17]
       *> source-format: fixed
@@ -20,6 +23,10 @@
       *> statement that takes every SIGN phrase for SIGN NEGATIVE, or
       *> that leaves the sign, fails. So does the form without SIGN that
       *> keeps the sign of an item that is negative.
+      *> that leaves the sign, fails.
+      *> The last statements set an infinity without the phrase over a
+      *> negative one: "otherwise the sign is positive", so a statement
+      *> that keeps the former sign fails.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SETINF.
        DATA DIVISION.
@@ -63,5 +70,12 @@
               DISPLAY "SIGNED POSITIVE"
            ELSE
               DISPLAY "SIGNED NOT POSITIVE"
+           END-IF
+           SET CONTENT OF F TO FLOAT-INFINITY SIGN NEGATIVE
+           SET CONTENT OF F TO FLOAT-INFINITY
+           IF F IS POSITIVE
+              DISPLAY "PLAIN AFTER NEGATIVE POSITIVE"
+           ELSE
+              DISPLAY "PLAIN AFTER NEGATIVE NOT POSITIVE"
            END-IF
            STOP RUN.

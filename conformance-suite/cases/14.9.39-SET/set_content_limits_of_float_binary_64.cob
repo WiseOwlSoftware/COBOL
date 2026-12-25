@@ -18,6 +18,8 @@
       *> comparison is true of the limit alone. Infinity is greater than
       *> the first limit. Fails if infinity, the smallest normal value
       *> (about 2.2E-308) or the machine epsilon is stored.
+      *> With SIGN NEGATIVE each limit has the other sign (GR32 c) and
+      *> GR36 c).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SCLFB64.
        DATA DIVISION.
@@ -40,5 +42,17 @@
                DISPLAY "NEAREST"
            ELSE
                DISPLAY "NOT THE NEAREST"
+           END-IF.
+           SET CONTENT OF F TO FARTHEST-FROM-ZERO SIGN NEGATIVE.
+           IF F < -1.7976931348623156E+308
+               DISPLAY "NEGATIVE FARTHEST"
+           ELSE
+               DISPLAY "NOT THE NEGATIVE FARTHEST"
+           END-IF.
+           SET CONTENT OF F TO NEAREST-TO-ZERO SIGN NEGATIVE.
+           IF F < 0 AND F > -9.0E-324
+               DISPLAY "NEGATIVE NEAREST"
+           ELSE
+               DISPLAY "NOT THE NEGATIVE NEAREST"
            END-IF.
            STOP RUN.

@@ -5,6 +5,7 @@
       *> requires: [A.3-22]
       *> source-format: fixed
       *>---
+      *> §2014:14.9.24.3 GR6 has the same items a. to c.
       *> §2023:14.9.25.4 GR6 d) 3.: an alphanumeric sender of a numeric
       *> receiver is an unsigned integer. a. "the number of digits is
       *> the number of character positions in the sending data item
