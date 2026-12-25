@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: r85-arithmetic-right-parenthesis-unmatched
-      *> rules: [1985-SR-VI.6.2.3-4]
+      *> rules: [1985-SR-VI.6.2.3-4, 1985-SR-IV.4.2.1-4]
       *> source-format: fixed
       *> flag: {kind: syntax, at: [85]}
       *> control: r85-arithmetic-right-parenthesis-unmatched-control
