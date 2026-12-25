@@ -186,5 +186,9 @@ public sealed class ConfigurationSlice
     /// programs the program-specifiers name, in the order they were written (<paramref name="programSpecifierNames"/>, the symbol table's,
     /// <see cref="PrototypeNames.ProgramSpecifierExternalizedNames"/>). The declaration tables and the name-use recorder stay with the binder.</summary>
     internal ConfigurationFacts Facts(IReadOnlyList<string> programSpecifierNames) =>
-        new(Options, Classification, CollatingSequence, NationalCollating, DecimalPointIsComma, programSpecifierNames) { Screen = Screen };
+        new(Options, Classification, CollatingSequence, NationalCollating, DecimalPointIsComma, programSpecifierNames)
+        {
+            Screen = Screen,
+            CurrencyStrings = string.Concat(DeclaredCurrencySigns.OrderBy(static sign => sign.Key).Select(static sign => sign.Value.Text)),
+        };
 }
