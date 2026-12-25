@@ -154,7 +154,7 @@ OBO
 ## Proven by
 
 <!-- generated:proven-by -->
-82 conformance-suite test(s) name a rule of this entry in their header:
+84 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/15.10-ASIN-function/asin-alphanumeric-argument`
 - `conformance-suite/cases/15.11-ATAN-function/atan-alphanumeric-argument`
@@ -215,6 +215,8 @@ OBO
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/1985-SR-IV_4_3_8_3_3-3`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/alphanumeric-function-as-an-arithmetic-operand`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/alphanumeric-function-as-an-arithmetic-operand-control`
+- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/fn85-mod-with-one-argument`
+- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/fn85-upper-case-with-two-arguments`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/function-argument-that-is-a-condition-85`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/function-argument-that-is-a-condition-85-control`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/function-as-a-receiving-operand`

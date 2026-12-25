@@ -1,8 +1,12 @@
 {"rule-digest": "606529f7f29120d2",
  "parts": [
   {"id": "others", "text": "PROGRAM-ID AUTHOR INSTALLATION DATE-WRITTEN SECURITY with comment-entries", "observable": "yes", "restricts": "no"},
-  {"id": "compiled", "text": "DATE-COMPILED", "observable": "yes", "restricts": "no"}],
+  {"id": "compiled", "text": "DATE-COMPILED", "observable": "yes", "restricts": "no"},
+  {"id": "empty", "text": "a paragraph without a comment-entry", "observable": "yes", "restricts": "no"},
+  {"id": "omitted", "text": "each optional paragraph left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VI_3_2_1_1", "test-digest": "c8e77914ca75d9a8", "shows": ["others"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_3_2-p2", "test-digest": "18b4826dd97fcccd", "shows": ["others", "compiled"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-III_2-p212", "test-digest": "df43eb30ecef8e06", "shows": ["empty"], "how": "read", "reader": "opus"},
+  {"test": "pb7029-identification-paragraphs-85", "test-digest": "368686528e463fa3", "shows": ["others", "omitted"], "how": "read", "reader": "opus"},
   {"test": "pb7197-comment-entries-on-two-lines-85", "test-digest": "50a76bbf9fae4f34", "shows": ["others"], "how": "read", "reader": "opus"}]}

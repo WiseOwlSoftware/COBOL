@@ -2,7 +2,7 @@
       *> id: pb7028_subscript_forms_85
       *> rules: [1985-FMT-IV.4.3.8.2.2, 1985-GR-IV.4.3.8.2.4-1,
       *>    1985-GR-IV.4.3.8.2.4-4, 1985-SR-IV.4.3.8.2.3-7,
-      *>    1985-SR-IV.2.1.7-p1]
+      *>    1985-SR-IV.2.1.7-p1, 1985-FMT-IV.4.3.8.5.2]
       *> accept: [85]
       *> requires: [intrinsic-function-module]
       *> source-format: fixed

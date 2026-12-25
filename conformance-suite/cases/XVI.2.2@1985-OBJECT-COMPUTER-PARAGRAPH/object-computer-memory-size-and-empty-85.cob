@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: object-computer-memory-size-and-empty-85
-      *> rules: [1985-FMT-XVI.2.2.2, 1985-FMT-XVI.2.3.2]
+      *> rules: [1985-FMT-XVI.2.2.2, 1985-FMT-XVI.2.3.2,
+      *>    1985-FMT-VI.4.4.2]
       *> accept: [85]
       *> requires: [segment-limit-removed-2002,
       *>    segment-numbers-removed-2002]

@@ -107,8 +107,9 @@ DATECOMP RAN
 ## Proven by
 
 <!-- generated:proven-by -->
-7 conformance-suite test(s) name a rule of this entry in their header:
+8 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p212`
 - `conformance-suite/cases/VI.3.4@1985-DATE-COMPILED-PARAGRAPH/1985-FMT-VI_3_4_2`
 - `conformance-suite/cases/VI.3.4@1985-DATE-COMPILED-PARAGRAPH/1985-SR-VI_3_4_3-1`
 - `conformance-suite/cases/VI.3.4@1985-DATE-COMPILED-PARAGRAPH/pb5168-date-compiled-header-without-period`

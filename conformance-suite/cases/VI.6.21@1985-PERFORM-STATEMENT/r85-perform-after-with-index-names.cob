@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: r85-perform-after-with-index-names
-      *> rules: [1985-FMT-VI.6.21.2]
+      *> rules: [1985-FMT-VI.6.21.2, 1985-GR-IV.4.4.1-p1]
       *> accept: [85]
       *> source-format: fixed
       *>---

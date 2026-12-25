@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5214-debugging-line-copy-mode
-      *> rules: [1985-GR-VI.4.3.4-5, 1985-GR-XII.2.4-9]
+      *> rules: [1985-GR-VI.4.3.4-5, 1985-GR-XII.2.4-9,
+      *>    1985-GR-VI.4.3.4-4]
       *> accept: [85]
       *> files: [PB5214-DL1.cpy, PB5214-DL2.cpy, PB5214-DL3.cpy, PB5214-DL4.cpy]
       *> source-format: fixed

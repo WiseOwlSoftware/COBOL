@@ -1,6 +1,12 @@
 {"rule-digest": "976dad152a0bf7c5",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "expression", "text": "an integer or numeric function in an arithmetic expression", "observable": "yes", "restricts": "no"},
+  {"id": "integer", "text": "an integer function elsewhere", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric", "text": "a numeric function elsewhere", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "fn85-integer-arguments-ok", "test-digest": "7471b767c43452b6", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "numeric-function-outside-arithmetic-expression", "test-digest": "4839a84657969b0a", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "fn85-integer-arguments-ok", "test-digest": "7471b767c43452b6", "shows": ["expression"], "how": "read", "reader": "opus"},
+  {"test": "fn85-integer-function-as-a-sending-item", "test-digest": "0ce11a9588645642", "shows": ["integer"], "how": "read", "reader": "opus"},
+  {"test": "fn85-numeric-function-as-a-sending-item", "test-digest": "4770649c2ceba250", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "numeric-function-outside-arithmetic-expression", "test-digest": "4839a84657969b0a", "shows": ["integer"], "how": "read", "reader": "opus"},
+  {"test": "numeric-function-outside-arithmetic-expression-control", "test-digest": "cf9d668a98481890", "shows": ["expression"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_function_identifier_85", "test-digest": "15f334294207e962", "shows": ["expression"], "how": "read", "reader": "opus"}]}

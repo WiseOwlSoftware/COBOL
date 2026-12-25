@@ -3,7 +3,15 @@
   {"id": "words", "text": "WORDS", "observable": "yes", "restricts": "no"},
   {"id": "characters", "text": "CHARACTERS", "observable": "yes", "restricts": "no"},
   {"id": "modules", "text": "MODULES", "observable": "yes", "restricts": "no"},
-  {"id": "sequence", "text": "PROGRAM COLLATING SEQUENCE", "observable": "yes", "restricts": "no"}],
+  {"id": "sequence", "text": "PROGRAM COLLATING SEQUENCE IS, PROGRAM and COLLATING each written and left out", "observable": "yes", "restricts": "no"},
+  {"id": "no-sequence", "text": "the clause left out", "observable": "yes", "restricts": "no"},
+  {"id": "no-size", "text": "SIZE left out", "observable": "yes", "restricts": "no"},
+  {"id": "no-is", "text": "IS left out", "observable": "yes", "restricts": "no"},
+  {"id": "no-memory", "text": "the MEMORY SIZE clause left out", "observable": "yes", "restricts": "no"},
+  {"id": "no-entry", "text": "the whole entry left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb3428_memory_size_modules_85", "test-digest": "582af92f65fc7c6e", "shows": ["modules"], "how": "read", "reader": "opus"},
-  {"test": "pb7029-computer-paragraph-forms-85", "test-digest": "07d0b5b4b8b286a4", "shows": ["words", "characters", "sequence"], "how": "read", "reader": "opus"}]}
+  {"test": "object-computer-memory-size-and-empty-85", "test-digest": "4f8f222c767d8d97", "shows": ["words", "characters", "modules", "no-sequence", "no-entry"], "how": "read", "reader": "opus"},
+  {"test": "pb3428_memory_size_modules_85", "test-digest": "582af92f65fc7c6e", "shows": ["modules", "no-sequence"], "how": "read", "reader": "opus"},
+  {"test": "pb4919_memory_without_size_85", "test-digest": "8a2268003446b4f4", "shows": ["words", "no-sequence", "no-size"], "how": "read", "reader": "opus"},
+  {"test": "pb7029-computer-paragraph-forms-85", "test-digest": "07d0b5b4b8b286a4", "shows": ["words", "characters", "sequence"], "how": "read", "reader": "opus"},
+  {"test": "w85_ca3_figurative_display_pcs", "test-digest": "1a577a9961b4e298", "shows": ["sequence", "no-is", "no-memory"], "how": "read", "reader": "opus"}]}
