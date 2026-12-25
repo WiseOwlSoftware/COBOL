@@ -180,6 +180,9 @@ internal sealed class ResolvedOperands : IOperandFacts
     public DataItem? OperandItemOf(ParserRuleContext operand) =>
         (operand is Core.DataReferenceContext dref ? ItemOf(dref) : null) ?? _results.GetValueOrDefault(operand);
 
+    /// <summary>Whether <paramref name="reference"/> is an activation, its value held in a temporary (<see cref="RecordResult"/>).</summary>
+    public bool IsActivation(ParserRuleContext reference) => _results.ContainsKey(reference);
+
     /// <summary>The intrinsic function the reference <paramref name="reference"/> references and its value, or null.</summary>
     public IntrinsicReference? IntrinsicReferenceOf(ParserRuleContext reference) =>
         _intrinsics.TryGetValue(reference, out var function) ? function : null;
