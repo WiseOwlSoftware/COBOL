@@ -60,6 +60,10 @@
       *> in docs/CONFORMANCE.md section 3.  GR13 e) 2 is worded identically in COBOL-2002/2014/2023; COBOL-85
       *> states the OTHER order (kb/Work PB5101, witness pb5101_varying_after_from_outer_1985); the inline arms need COBOL-2002 (an inline PERFORM's AFTER phrase is
       *> 2002 Annex F.2 item 91, kb/Work PB4305), so the witness runs from 2002.
+      *>
+      *> CONDITION-1 TRUE AT THE START (TEST BEFORE): GR13 a) - "All induction variables are set to their associated
+      *>   initialization values" - comes before condition-1 is evaluated (GR13 e) 1), so A is 5 and B is 2, no body
+      *>   runs, and neither keeps its 7. A compiler that sets B inside the outer loop prints B=7.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB436VARYAFTER.
        DATA DIVISION.
@@ -175,6 +179,17 @@
            MOVE N TO N-E
            DISPLAY "BYITEM -N=" N-E
            DISPLAY "BYITEM -T=" T2
+      *> --- condition-1 is true at the start: no body, and both variables are initialized ---
+           MOVE 7 TO A B
+           MOVE 0 TO N
+           PERFORM VARYING A FROM 5 BY 1 UNTIL A > 3
+                     AFTER B FROM 2 BY 1 UNTIL B > 3
+               ADD 1 TO N
+           END-PERFORM
+           MOVE N TO N-E
+           MOVE A TO A-E
+           MOVE B TO B-E
+           DISPLAY "NONE   -N=" N-E " A=" A-E " B=" B-E
            STOP RUN.
        REC-AB.
            ADD 1 TO N

@@ -460,10 +460,11 @@ THREE
 ## Proven by
 
 <!-- generated:proven-by -->
-181 conformance-suite test(s) name a rule of this entry in their header:
+182 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.26@2002-OPEN-STATEMENT/open-report-file-input`
 - `conformance-suite/cases/14.8.26@2002-OPEN-STATEMENT/open-report-file-input-control`
+- `conformance-suite/cases/14.9.26@2014-OPEN-statement/2014-SR-14_9_26_2-2-2`
 - `conformance-suite/cases/14.9.27-OPEN/pb325-start-random-access`
 - `conformance-suite/cases/14.9.30-READ/pb344_use_mode_invalid_key_85`
 - `conformance-suite/cases/14.9.41-START/start-random-access-relative`
