@@ -1,35 +1,46 @@
-*>--- conformance-case
-*> id: pb1112-active-class-ref-invocation
-*> rules: [GR-14.8.2.3.2-4, 2014-SR-14.8.1.2.1-4]
-*> source-format: free
-*> portable: unverified
-*>---
-      *> kb/Work PB1112 -- ISO 14.8.2.3.2 rule 4: an ACTIVE-CLASS formal
-      *> passed BY REFERENCE takes a) an ACTIVE-CLASS argument only when
-      *> "the method to be activated shall be invoked with the predefined
-      *> object references SELF or SUPER, or with an object reference
-      *> described with the ACTIVE-CLASS phrase", or b) an argument
-      *> "described with an object-class-name and the ONLY phrase" when it
-      *> is invoked with that class-name or an ONLY reference to it. Here N
-      *> invokes M through O2, described C1 WITHOUT ONLY, with the
-      *> ACTIVE-CLASS argument Y: neither alternative holds -- COBOL0828.
-      *> (Before the fix the invocation was never consulted and this ran.)
+      *>--- conformance-case
+      *> id: pb1112-active-class-ref-invocation
+      *> rules: [2014-SR-14.8.1.2.1-4, 2002-SR-14.7.1.2.1-4,
+      *>    GR-14.8.2.3.2-4]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "The argument and the formal parameter are both described in the compilation group."}
+      *> control: strong14-byref-active-class-legal
+      *> source-format: fixed
+      *>---
+      *> §2023:14.8.2.3.2 rule 4: "If the formal parameter is described
+      *> with the ACTIVE-CLASS phrase, one of the following conditions
+      *> shall be true:" (The 2002 text, 14.7.1.2.1, and the 2014 text,
+      *> 14.8.1.2.1, state the same.) a) The argument is described with
+      *> ACTIVE-CLASS, with the same presence of FACTORY, and the
+      *> method is invoked with SELF, SUPER or an ACTIVE-CLASS
+      *> reference; b) the argument is described with a class-name and
+      *> ONLY, with the same presence of FACTORY, and the method is
+      *> invoked with that class-name or a reference described with it
+      *> and ONLY. Condition a) with the method invoked through Q,
+      *> which is neither SELF nor SUPER nor an ACTIVE-CLASS reference.
+      *> Fails if the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB12R.
+       PROGRAM-ID. S14ACM.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           CLASS C12R.
+           CLASS S14ACC.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 O USAGE OBJECT REFERENCE C12R.
+       01 R USAGE OBJECT REFERENCE S14ACC ONLY.
+       01 X USAGE OBJECT REFERENCE S14ACC.
+       01 AO USAGE OBJECT REFERENCE S14ACC ONLY.
+       01 AP USAGE OBJECT REFERENCE S14ACC.
+       01 AF USAGE OBJECT REFERENCE FACTORY OF S14ACC ONLY.
        PROCEDURE DIVISION.
-           INVOKE C12R "NEW" RETURNING O
-           INVOKE O "N"
-           STOP RUN.
-       END PROGRAM PB12R.
+           INVOKE S14ACC "NEW" RETURNING R
+           SET X TO R
+           INVOKE R "M" USING AO
+           DISPLAY "ACTIVE-CLASS"
+           INVOKE R "N"
+           GOBACK.
+       END PROGRAM S14ACM.
        IDENTIFICATION DIVISION.
-       CLASS-ID. C12R INHERITS FROM BASE.
+       CLASS-ID. S14ACC INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
@@ -40,19 +51,20 @@
        METHOD-ID. M.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 LK USAGE OBJECT REFERENCE ACTIVE-CLASS.
-       PROCEDURE DIVISION USING LK.
-           DISPLAY "IN-M".
+       01 P USAGE OBJECT REFERENCE ACTIVE-CLASS.
+       PROCEDURE DIVISION USING P.
+           GOBACK.
        END METHOD M.
        METHOD-ID. N.
        DATA DIVISION.
        LOCAL-STORAGE SECTION.
        01 Y USAGE OBJECT REFERENCE ACTIVE-CLASS.
-       01 O2 USAGE OBJECT REFERENCE C12R.
+       01 YF USAGE OBJECT REFERENCE FACTORY OF ACTIVE-CLASS.
+       01 Q USAGE OBJECT REFERENCE S14ACC.
        PROCEDURE DIVISION.
-           SET Y TO SELF
-           SET O2 TO SELF
-           INVOKE O2 "M" USING BY REFERENCE Y.
+           SET Q TO SELF
+<<         INVOKE Q "M" USING Y
+           DISPLAY "METHOD".
        END METHOD N.
        END OBJECT.
-       END CLASS C12R.
+       END CLASS S14ACC.
