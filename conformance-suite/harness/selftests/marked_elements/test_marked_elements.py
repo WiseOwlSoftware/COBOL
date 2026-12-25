@@ -58,10 +58,15 @@ def case_03_statements(expect):
     expect.equal("ON OVERFLOW of CALL", _run("<<CALL \"X\" ON OVERFLOW CONTINUE"), {"2002": ["archaic: G.1(4)"], "2014": ["archaic: F.1(4)"]})
     expect.equal("ON OVERFLOW of STRING", _run("<<STRING A DELIMITED BY SIZE INTO B ON OVERFLOW CONTINUE"), {})
     expect.equal("STOP with a literal", _run("<<STOP \"A\""), {"85": ["obsolete: C.1(16)"]})
+    for literal in ("1", "-1", "+1", "ALL \"X\"", "ALL ZERO", "SPACE", "QUOTE"):
+        expect.equal(f"STOP {literal}", _run(f"<<STOP {literal}")["85"], ["obsolete: C.1(16)"])
+    expect.equal("STOP RUN", _run("<<STOP RUN"), {})
+    expect.equal("STOP RUN in a sentence of its own", _run("<<STOP RUN."), {})
     expect.equal("GO TO without a procedure-name", _run("<<GO TO."), {"85": ["obsolete: C.1(14)"]})
     expect.equal("GO TO with one", _run("<<GO TO P-1."), {})
-    expect.equal("ALL digits", _run("<<MOVE ALL \"12\" TO A"), {"85": ["obsolete: C.1(2)"], "2023": ["obsolete: F.2(2)"]})
-    expect.equal("QUOTE", _run("<<MOVE QUOTE TO A"), {"2002": ["archaic: G.1(2)"], "2014": ["obsolete: F.2(3)"]})
+    expect.equal("ALL digits", _data("01 A PIC 99.", "PROCEDURE DIVISION.", "<<MOVE ALL \"12\" TO A."), 
+                 {"85": ["obsolete: C.1(2)"], "2002": ["archaic: G.1(2)"], "2014": ["archaic: F.1(2)"], "2023": ["obsolete: F.2(2)"]})
+    expect.equal("QUOTE", _data("01 A PIC 99.", "PROCEDURE DIVISION.", "<<MOVE QUOTE TO A."), {"2002": ["archaic: G.1(2)"], "2014": ["obsolete: F.2(3)"]})
     expect.equal("the FLAG-02 directive, after PICTURE too", (_run("<<>>FLAG-02 OFF"), _data("01 A PIC", "<<>>FLAG-02 OFF", "X.")),
                  ({"2023": ["obsolete: F.2(1)"]},) * 2)
 
@@ -83,6 +88,10 @@ def case_05_the_indicator_area(expect):
                  {"2002": ["archaic: G.1(1)"], "2014": ["archaic: F.1(1)"], **literal})
     expect.equal("a debugging line", _held(*top, "<<    D    DISPLAY A.", form="fixed"),
                  {"85": ["obsolete: C.1(18)"], "2002": ["obsolete: G.2(2)"]})
+    floating = {"2002": ["obsolete: G.2(2)"]}
+    for name, held in (("free form", _run("<<  >>D DISPLAY A")), ("fixed form", _held(*top, "<<         >>d DISPLAY A.", form="fixed"))):
+        expect.equal(f"a floating debugging indicator in {name}", {e: n for e, n in held.items() if e != "85"}, floating)
+    expect.equal("another directive", _run("<<>>DEFINE A AS 1"), {})
 
 
 def case_06_the_entries_of_marked_lines(expect):
@@ -90,6 +99,38 @@ def case_06_the_entries_of_marked_lines(expect):
         lines = T.cobol_text.read_lines("\n".join([*HEAD, "DATA DIVISION.", "WORKING-STORAGE SECTION.", "01 A", "PIC X.", "01 B PIC X."]), "free")
         return T.entries(T.cobol_text.tokenize(lines), marked)
     expect.equal("two lines of one entry; two entries", (count(5, 6), count(5, 7)), (1, 2))
+
+
+def case_07_a_move_of_a_figurative_constant_to_a_numeric_item(expect):
+    def move(operand, to="N"):
+        return _held(*HEAD, "ENVIRONMENT DIVISION.", "CONFIGURATION SECTION.", "SPECIAL-NAMES.", "    SYMBOLIC CHARACTERS SC IS 49.",
+                     "DATA DIVISION.", "WORKING-STORAGE SECTION.", "01 N PIC 9V9.", "01 X PIC X(4).", "01 G.", "   02 E PIC Z9.",
+                     "PROCEDURE DIVISION.", f"<<MOVE {operand} TO {to}", "STOP RUN.")
+    archaic = {"2002": ["archaic: G.1(2)"], "2014": ["archaic: F.1(2)"]}
+    for operand in ("SPACE", "SPACES", "ALL SPACES", "HIGH-VALUE", "ALL LOW-VALUES", "SC"):
+        expect.equal(operand, move(operand), archaic)
+    expect.equal("ALL of a literal", move("ALL \"AB\""), {"85": ["obsolete: C.1(2)"], **archaic})
+    expect.equal("ALL of a symbolic character", move("ALL SC"), {**archaic, "2023": ["obsolete: F.2(2)"]})
+    expect.equal("QUOTES", move("QUOTES"), {"2002": ["archaic: G.1(2)"], "2014": ["obsolete: F.2(3)"]})
+    for operand in ("ZERO", "ALL ZEROS", "X", "\"AB\""):
+        expect.equal(f"{operand} is none", move(operand), {})
+    for operand in ("SPACES", "QUOTE", "ALL SC"):
+        expect.equal(f"{operand} to items that are not numeric", move(operand, "X G E OF G"), {})
+    expect.equal("SPACES to a name nothing declares", move("SPACES", "Q"), {})
+    expect.equal("one numeric receiver of several", move("SPACES", "X N"), archaic)
+
+
+def case_08_the_communication_facility(expect):
+    obsolete = {"2002": ["obsolete: G.2(1)"]}
+    for statement in ("ACCEPT C-1 MESSAGE COUNT", "ACCEPT C-1 COUNT", "ENABLE INPUT C-1", "RECEIVE C-1 MESSAGE INTO A"):
+        expect.equal(statement, _run("<<" + statement), obsolete)
+    expect.equal("an ACCEPT that is none", _run("<<ACCEPT A FROM DATE"), {})
+
+
+def case_09_directives(expect):
+    for word in ("PUSH", "POP"):
+        expect.equal(f"{word} of FLAG-02", _run(f"<<>>{word} FLAG-02"), {"2023": ["obsolete: F.2(1)"]})
+        expect.equal(f"{word} of another", _run(f"<<>>{word} TURN"), {})
 
 
 if __name__ == "__main__":

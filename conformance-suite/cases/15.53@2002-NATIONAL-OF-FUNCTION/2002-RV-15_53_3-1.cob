@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2002-RV-15_53_3-1
       *> rules: [2002-RV-15.53.3-1, 2002-RV-15.53.3-2,
-      *>    2002-RV-15.53.3-4]
-      *> accept: [2002]
+      *>    2002-RV-15.53.3-4,
+      *>    RV-15.66.4-1, 2014-RV-15.61.3-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:15.53.3 1): "A character string is returned with each

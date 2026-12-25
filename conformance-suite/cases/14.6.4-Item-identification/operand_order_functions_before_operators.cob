@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: operand_order_functions_before_operators
-*> rules: [GR-14.6.4-p2, 2014-GR-14.6.4-p2, 2002-GR-14.5.4-p2]
+*> rules: [GR-14.6.4-p2, 2014-GR-14.6.4-p2, 2002-GR-14.5.4-p2,
+*>    GR-15.3-p5, 2014-GR-15.3-p5, 2002-GR-15.2-p3]
 *> accept: {from: 2002}
 *> requires: [A.3-46, A.4.12]
 *> source-format: free

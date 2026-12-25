@@ -1,14 +1,12 @@
       *>--- conformance-case
       *> id: 2002-RV-15_60-p2
-      *> rules: [2002-RV-15.60-p2]
-      *> accept: [2002]
+      *> rules: [2002-RV-15.64-p2, 2002-RV-15.64.3-1, 2014-RV-15.72.3-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
-      *> §2002:15.60 p2 (Intrinsic functions). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> REM is a numeric operand (§2002:15.64 p2) of the value 11 - 4
+      *> * INTEGER-PART (11 / 4), which is 3 (§2002:15.64.3 RV1). The
+      *> quotient, 2, gives 3 and no second line.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. REMTYPE.
        DATA DIVISION.

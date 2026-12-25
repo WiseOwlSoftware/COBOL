@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb5622-upper-lower-zero-length-2002
-*> rules: [2002-AR-15.78.2-1]
+*> rules: [2002-AR-15.78.2-1,
+*>    2002-AR-15.45.2-1]
 *> accept: [2002]
 *> source-format: free
 *>---

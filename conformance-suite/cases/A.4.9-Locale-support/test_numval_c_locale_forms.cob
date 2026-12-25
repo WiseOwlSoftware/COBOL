@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: test_numval_c_locale_forms
-      *> rules: [DOC-A.4.9-12, 2014-DOC-A.4.8-12]
+      *> rules: [DOC-A.4.9-12, 2014-DOC-A.4.8-12, RV-15.6-T21.88]
       *> accept: {from: 2014}
       *> requires: [A.4.9]
       *> source-format: fixed

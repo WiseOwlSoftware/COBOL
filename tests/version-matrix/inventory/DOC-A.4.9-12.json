@@ -3,8 +3,8 @@
  "rule-digest": "7a57ec8c9b0d",
  "verdict": "CONFORMS",
  "code-location": "docs/CONFORMANCE.md#A.4.9; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindNumvalCFamily; src/WiseOwl.Cobol.Runtime/Globalization/MonetaryFacts.cs#MonetaryFacts",
- "test-ref": "conformance:cases/14.6.13.2-Incompatible-data/pb835_numvalc_locale_grouping; conformance:cases/15.57.4-Returned-value-rules/locale_keyword_a49",
+ "test-ref": "conformance:cases/14.6.13.2-Incompatible-data/pb835_numvalc_locale_grouping; conformance:cases/15.94-TEST-NUMVAL-C/locale_keyword_a49; conformance:cases/A.4.9-Locale-support/test_numval_c_locale_forms",
  "editions": "2014,2023",
- "notes": "Claimed; the positions returned under the two locales differ with the grouping of the locale; an undeclared locale-name is refused (COBOL1664).",
+ "notes": "Claimed; the positions returned under the two locales differ with the grouping of the locale; an undeclared locale-name is refused (COBOL1664). retired-witness: conformance:cases/15.57.4-Returned-value-rules/locale_keyword_a49 (locale_keyword_a49 is now in the folder of the clause it shows)",
  "enumerates": "none"
 }

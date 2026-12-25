@@ -1,14 +1,12 @@
       *>--- conformance-case
       *> id: 2002-RV-15_76-p2
-      *> rules: [2002-RV-15.76-p2]
+      *> rules: [2002-RV-15.73-p2, 2014-RV-15.83-p2]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
-      *> §2002:15.76 p2 (Intrinsic functions). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Type integer of TEST-DATE-YYYYMMDD (§2002:15.73 p2): it stands
+      *> in a subscript, whose value shall be an integer. The month 13
+      *> is in error, so the value is 2 and the element the third.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TSTINT.
        DATA DIVISION.

@@ -2,7 +2,7 @@
 *> id: exception_file_of_last_exception_and_of_named_file
 *> rules: [RV-15.28.1-p1, AR-15.28.3-1, RV-15.28.4-1, RV-15.29.1-p1,
 *>    RV-15.29.1-p2, RV-15.29.1-p3, AR-15.29.3-1, RV-15.29.4-1,
-*>    RV-15.29.4-2, RV-15.6-T21.23]
+*>    RV-15.29.4-2, RV-15.6-T21.23, FMT-15.28.2, FMT-15.29.2]
 *> accept: {from: 2023}
 *> requires: [A.4.12, A.3-46]
 *> source-format: free

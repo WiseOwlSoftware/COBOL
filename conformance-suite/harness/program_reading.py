@@ -87,6 +87,8 @@ class Reading:
     stream: str = ""
     written: str = ""
     comparison: str = requires.EXACT
+    #: The optional and processor-dependent elements the program uses, at any edition (`requires.uses`).
+    uses: list[str] = field(default_factory=list)
     observes_at: tuple[str, int] | None = None
     device_accept_at: tuple[str, int] | None = None
     #: Where a suite test writes out an operand of a LOCALE or ORDER TABLE clause that is the implementor's (§3.3): the file,
@@ -119,6 +121,7 @@ def read(program: Program) -> Reading:
     r.defined = sorted(cobol.defined_names(expanded))
     r.stream = reach.stream(expanded)
     r.written = reach.stream(copied)
+    r.uses = sorted(requires.uses(r.stream, frozenset(r.defined)))
     observed = cobol.observes_exception(expanded)
     r.observes_at = (observed.source or rel, observed.line) if observed is not None else None
     accepts = cobol.device_accepts(expanded)

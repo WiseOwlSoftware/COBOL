@@ -1,0 +1,52 @@
+*>--- conformance-case
+*> id: lower_case_by_the_classification_locale
+*> rules: [2002-RV-15.45.3-2, 2014-RV-15.53.3-3, RV-15.57.4-3]
+*> accept: {from: 2002}
+*> requires: [A.4.9]
+*> source-format: free
+*>---
+*> §2002:15.45.3 RV2: "When a locale is in effect for character
+*> classification", the correspondence of the letters "is determined from
+*> locale category LC_CTYPE". The two programs have two locales in their
+*> CHARACTER CLASSIFICATION clauses, and the harness promises that they map
+*> the basic letters in two ways, in LOWER-CASE too. The letters are national,
+*> so the second name of each clause counts (§2002:12.2.5.3 GR5f).
+*> Fails if the function does not look at the locale.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. LOWCLA.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+OBJECT-COMPUTER. SUITE-COMPUTER
+    CHARACTER CLASSIFICATION IS L1 L1.
+SPECIAL-NAMES.
+    LOCALE L1 IS SUITE-LOCALE.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 U PIC N(26) VALUE N"ABCDEFGHIJKLMNOPQRSTUVWXYZ".
+01 A PIC N(30).
+01 B PIC N(30).
+PROCEDURE DIVISION.
+MAIN-P.
+    MOVE FUNCTION LOWER-CASE(U) TO A
+    CALL "LOWCLB" USING U B
+    IF A NOT = B DISPLAY "BY THE LOCALE" ELSE DISPLAY "ONE MAPPING" END-IF
+    IF A NOT = U AND B NOT = U DISPLAY "CHANGED" ELSE DISPLAY "NOT CHANGED" END-IF
+    STOP RUN.
+END PROGRAM LOWCLA.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. LOWCLB.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+OBJECT-COMPUTER. SUITE-COMPUTER
+    CHARACTER CLASSIFICATION IS L2 L2.
+SPECIAL-NAMES.
+    LOCALE L2 IS SUITE-OTHER-LC-CTYPE.
+DATA DIVISION.
+LINKAGE SECTION.
+01 U PIC N(26).
+01 B PIC N(30).
+PROCEDURE DIVISION USING U B.
+MAIN-P.
+    MOVE FUNCTION LOWER-CASE(U) TO B
+    EXIT PROGRAM.
+END PROGRAM LOWCLB.
