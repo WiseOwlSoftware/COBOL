@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: invoke-super-method-of-own-class
       *> rules: [2002-SR-14.8.22.2-4, 2014-SR-14.9.22.2-4,
-      *>    SR-14.9.23.3-4]
+      *>    SR-14.9.23.3-4, SR-8.4.3.8.3-7, 2014-SR-8.4.2.8.2-7,
+      *>    2002-SR-8.4.2.8.2-7]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: invoke-super-method-of-own-class-control
       *> source-format: fixed

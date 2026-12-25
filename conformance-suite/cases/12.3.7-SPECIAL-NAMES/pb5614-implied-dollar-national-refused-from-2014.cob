@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb5614-implied-dollar-national-refused-from-2014
-*> rules: [SR-12.3.7.3-25, SR-12.3.7.3-28]
+*> rules: [SR-12.3.7.3-25, SR-12.3.7.3-28, 2014-SR-12.3.6.2-28]
 *> source-format: free
 *>---
       *> kb/Work PB5614 - from COBOL-2014 §2014:12.3.6.2 SR25 says "If a source unit does not contain a CURRENCY SIGN

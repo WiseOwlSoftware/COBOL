@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: prototype_name_in_call_cancel_and_address
 *> rules: [GR-8.3.2.2-L5.1, 2014-GR-8.3.1.1.1-L5.1, 2002-GR-8.3.1.1.1-L5.1, GR-8.3.2.2-L2.1, SR-8.3.2.2-p13,
-*>    2002-SR-8.3.1.1.1-p13]
+*>    2002-SR-8.3.1.1.1-p13, 2002-GR-8.3.1.1.1.21-p1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

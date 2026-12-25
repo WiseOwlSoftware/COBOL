@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: suite14_end_with_dynamic_items
-      *> rules: [GR-14.6.11-6, 2014-GR-14.6.10-5]
+      *> rules: [GR-14.6.11-6, 2014-GR-14.6.10-5, GR-8.5.1.9.1-2,
+      *>    2014-GR-8.5.1.6.3-2]
       *> accept: {from: 2014}
       *> requires: [A.4.4, A.4.5]
       *> source-format: fixed

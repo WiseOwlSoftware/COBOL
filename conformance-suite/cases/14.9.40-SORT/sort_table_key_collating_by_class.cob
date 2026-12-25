@@ -2,7 +2,8 @@
       *> id: sort_table_key_collating_by_class
       *> rules: [GR-14.9.40.4-5, 2014-GR-14.9.36.3-5,
       *>    2014-FMT-14.9.36.1, 2002-FMT-14.8.36.1, 2002-GR-14.8.36.3-5,
-      *>    FMT-14.9.40.2]
+      *>    FMT-14.9.40.2, GR-8.1.5-p2, 2014-GR-8.1.4-p2,
+      *>    2002-GR-8.1.4-p2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

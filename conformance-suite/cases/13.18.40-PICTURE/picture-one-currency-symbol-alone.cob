@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: picture-one-currency-symbol-alone
       *> rules: [2002-SR-13.16.38.2-9, 2014-SR-13.18.40.2-8,
-      *>    SR-13.18.40.3-12]
+      *>    SR-13.18.40.3-12, 2014-SR-13.18.40.2-11]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: picture-one-currency-symbol-alone-control
       *> source-format: fixed
