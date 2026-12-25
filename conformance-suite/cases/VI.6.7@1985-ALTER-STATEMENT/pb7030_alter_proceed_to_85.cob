@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7030_alter_proceed_to_85
-      *> rules: [1985-SR-VI.6.7.3-1]
+      *> rules: [1985-SR-VI.6.7.3-1, 1985-FMT-VI.6.7.2]
       *> accept: [85]
       *> source-format: fixed
       *>---

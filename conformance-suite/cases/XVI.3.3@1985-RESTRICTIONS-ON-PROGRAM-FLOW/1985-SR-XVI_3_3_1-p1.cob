@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-SR-XVI_3_3_1-p1
-      *> rules: [1985-SR-XVI.3.3.1-p1]
+      *> rules: [1985-SR-XVI.3.3.1-p1, 1985-GR-VI.6.7.4-2]
       *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
       *> flag: {kind: syntax, at: [85]}

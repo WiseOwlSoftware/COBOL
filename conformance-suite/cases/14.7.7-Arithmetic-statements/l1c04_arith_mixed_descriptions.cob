@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c04_arith_mixed_descriptions
       *> rules: [GR-14.7.7-1, 1985-GR-VI.6.4.4-1, 1985-GR-VI.6.8.4-4,
-      *>    2014-GR-14.7.3-p1, 2014-GR-14.7.6-1, 2014-GR-14.7.6-p1]
+      *>    2014-GR-14.7.3-p1, 2014-GR-14.7.6-1, 2014-GR-14.7.6-p1,
+      *>    1985-FMT-VI.6.20.2]
       *> accept: [85, 2002, 2014]
       *> requires: [A.3-15, A.3-23]
       *> source-format: fixed

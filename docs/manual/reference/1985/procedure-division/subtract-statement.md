@@ -178,9 +178,8 @@ BALANCE=-50.00
 ## Proven by
 
 <!-- generated:proven-by -->
-16 conformance-suite test(s) name a rule of this entry in their header:
+15 conformance-suite test(s) name a rule of this entry in their header:
 
-- `conformance-suite/cases/14.7.7-Arithmetic-statements/l1c04_arith_multiple_receivers`
 - `conformance-suite/cases/14.9.44-SUBTRACT/pb6096-subtract-corr-two-receivers`
 - `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/1985-FMT-VI_6_26_2`
 - `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/1985-FMT-VI_6_26_2-function-operand-s3`
