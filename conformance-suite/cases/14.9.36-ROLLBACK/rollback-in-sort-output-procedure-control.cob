@@ -2,6 +2,7 @@
       *> id: rollback-in-sort-output-procedure-control
       *> rules: [SR-14.9.36.3-2]
       *> accept: {from: 2023}
+      *> requires: [A.3-6, A.4.3]
       *> source-format: fixed
       *>---
       *> The control of

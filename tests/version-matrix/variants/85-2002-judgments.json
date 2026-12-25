@@ -16838,6 +16838,30 @@
     "reached": false,
     "why": "No record is written by a WRITE or REWRITE statement, and the MERGE handles empty files."
    }
+  },
+  "inspect-identifier-1-computational-control": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "Every INSPECT in the program has equal-sized operands or only TALLIES; no size mismatch at run time."
+   }
+  },
+  "inspect-numeric-literal-operand-control": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "Every INSPECT in the program has equal-sized operands or only TALLIES; no size mismatch at run time."
+   }
+  },
+  "merge-key-beyond-minimum-record-control": {
+   "VCR-7.63": {
+    "reached": false,
+    "why": "Its RECORD clause is Format 2 (RECORD IS VARYING IN SIZE ...), not RECORD CONTAINS integer-4 TO integer-5, so the Format 3 range cannot be exceeded."
+   }
+  },
+  "merge-key-holding-occurs-depending-control": {
+   "F.1-7": {
+    "reached": false,
+    "why": "STANDARD-1 is named, but the files the program merges are empty: no character is compared."
+   }
   }
  }
 }

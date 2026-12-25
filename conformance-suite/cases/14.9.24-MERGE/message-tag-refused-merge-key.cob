@@ -2,7 +2,9 @@
 *> id: message-tag-refused-merge-key
 *> rules: [SR-14.9.24.3-4]
 *> source-format: free
-*> portable: unverified
+*> requires: [A.3-4]
+*> flag: {kind: syntax, at: {from: 2023}}
+*> control: message-tag-refused-merge-key-control
 *>---
       *> kb/Work PB4740 review R1-3 - A MERGE KEY OF CLASS MESSAGE-TAG IS REFUSED BY §2023:14.9.24.3 SR4c.
       *>   cite.py --check 14.9.24.3 "Key data items shall not be of the class boolean, message-tag, object, or
@@ -22,6 +24,7 @@
        FILE SECTION.
        SD SW.
        01 SMT USAGE MESSAGE-TAG.
+       01 SMK PIC 9(8).
        FD MI1.
        01 M1R PIC X(8).
        FD MI2.
@@ -30,5 +33,7 @@
        01 MOR PIC X(8).
        PROCEDURE DIVISION.
        MAIN.
-           MERGE SW ASCENDING KEY SMT USING MI1 MI2 GIVING MO1
+           OPEN OUTPUT MI1 MI2
+           CLOSE MI1 MI2
+           MERGE SW ASCENDING KEY SMT USING MI1 MI2 GIVING MO1  *> <<
            STOP RUN.

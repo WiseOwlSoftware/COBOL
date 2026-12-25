@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: perform-varying-alphanumeric-identifier
-      *> rules: [2002-SR-14.8.27.2-2, 1985-SR-VI.6.21.3-4]
+      *> rules: [2002-SR-14.8.27.2-2, 1985-SR-VI.6.21.3-4,
+      *>    2014-SR-14.9.27.2-2, SR-14.9.28.3-2]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: [85, 2002]}
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: perform-varying-alphanumeric-identifier-control
       *>---
        IDENTIFICATION DIVISION.

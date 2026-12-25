@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: inspect-identifier-1-computational-control
-      *> rules: [1985-SR-VI.6.18.3-1]
-      *> accept: [85]
+      *> rules: [1985-SR-VI.6.18.3-1, 2002-SR-14.8.21.2-1,
+      *>    2014-SR-14.9.21.2-1, SR-14.9.22.3-1]
       *> source-format: fixed
+      *> accept: {from: 85}
       *>---
       *> The control of
       *> inspect-identifier-1-computational:

@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: inspect-numeric-literal-operand
-      *> rules: [1985-SR-VI.6.18.3-3]
+      *> rules: [1985-SR-VI.6.18.3-3, 2002-SR-14.8.21.2-3,
+      *>    2014-SR-14.9.21.2-3, SR-14.9.22.3-3]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: [85]}
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: inspect-numeric-literal-operand-control
       *>---
        IDENTIFICATION DIVISION.

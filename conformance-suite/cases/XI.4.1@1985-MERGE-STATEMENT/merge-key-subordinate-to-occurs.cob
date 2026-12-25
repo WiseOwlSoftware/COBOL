@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: merge-key-subordinate-to-occurs
-      *> rules: [1985-SR-XI.4.1.3-4]
+      *> rules: [1985-SR-XI.4.1.3-4, 2002-SR-14.8.23.2-4,
+      *>    2014-SR-14.9.23.2-4, SR-14.9.24.3-4]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: [85]}
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: merge-key-subordinate-to-occurs-control
       *>---
        IDENTIFICATION DIVISION.

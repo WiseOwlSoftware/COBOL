@@ -1,7 +1,6 @@
 *>--- conformance-case
 *> id: pb348-rewrite-from-integer-function-control
-*> rules: [SR-14.9.32.3-2, SR-14.9.35.3-9, 2014-SR-14.9.33.2-8,
-*>    2002-SR-14.8.33.2-9]
+*> rules: [SR-14.9.35.3-9, 2014-SR-14.9.33.2-8, 2002-SR-14.8.33.2-9]
 *> accept: {from: 2002}
 *> requires: [A.3-32, A.3-35]
 *> source-format: free

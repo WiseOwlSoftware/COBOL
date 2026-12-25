@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: merge-key-outside-sort-record-control
-      *> rules: [1985-SR-XI.4.1.3-4]
-      *> accept: [85]
+      *> rules: [1985-SR-XI.4.1.3-4, 2002-SR-14.8.23.2-4,
+      *>    2014-SR-14.9.23.2-4, SR-14.9.24.3-4]
       *> source-format: fixed
+      *> accept: {from: 85}
       *>---
       *> The control of
       *> merge-key-outside-sort-record:

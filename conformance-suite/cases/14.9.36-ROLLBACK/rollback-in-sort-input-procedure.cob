@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: rollback-in-sort-input-procedure
       *> rules: [SR-14.9.36.3-2]
+      *> requires: [A.3-6, A.4.3]
       *> source-format: fixed
       *> flag: {kind: syntax, at: {from: 2023}}
       *> control: rollback-in-sort-input-procedure-control

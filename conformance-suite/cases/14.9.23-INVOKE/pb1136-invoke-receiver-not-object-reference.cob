@@ -13,8 +13,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 X5 PIC X(5).
+       01 U1 USAGE OBJECT REFERENCE.
        PROCEDURE DIVISION.
        MAIN.
-           INVOKE X5 "GREET".  *> <<
+           IF U1 NOT = NULL
+               INVOKE X5 "GREET"  *> <<
+           END-IF.
+           DISPLAY "OK".
            STOP RUN.
        END PROGRAM PB1136N1.

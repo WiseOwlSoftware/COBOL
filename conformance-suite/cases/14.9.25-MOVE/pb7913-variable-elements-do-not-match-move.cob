@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb7913-variable-elements-do-not-match-move
-      *> rules: [SR-14.9.25.3-9]
+      *> rules: [SR-14.9.25.3-9, 2014-SR-14.9.24.2-9]
+      *> requires: [A.4.4, A.4.5]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: pb7913-variable-elements-do-not-match-move-control
       *>---
       *> kb/Work PB7913. The refusal beside
       *> pb7913_fixed_table_of_variable_elements: T1 and T2 correspond,
@@ -24,6 +26,10 @@
           05 T2 OCCURS DYNAMIC CAPACITY IN C2.
              10 F2 PIC X.
              10 D2 PIC X DYNAMIC LENGTH.
+       01 G3.
+          05 T3 OCCURS DYNAMIC CAPACITY IN C3.
+             10 F3 PIC XX.
+             10 D3 PIC X DYNAMIC LENGTH.
        PROCEDURE DIVISION.
-           MOVE G1 TO G2
+<<         MOVE G1 TO G2
            STOP RUN.

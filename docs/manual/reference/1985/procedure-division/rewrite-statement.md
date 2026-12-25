@@ -333,12 +333,16 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-86 conformance-suite test(s) name a rule of this entry in their header:
+98 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.35-REWRITE/l1c25_rewrite_length_differs`
 - `conformance-suite/cases/14.9.35-REWRITE/l1c26_rewrite_indexed_prime_key`
 - `conformance-suite/cases/14.9.35-REWRITE/l1c26_rewrite_relative_invalid_key`
 - `conformance-suite/cases/14.9.35-REWRITE/l1m8_rewrite_format_85`
+- `conformance-suite/cases/14.9.35-REWRITE/pb347-rewrite-subordinate-item`
+- `conformance-suite/cases/14.9.35-REWRITE/pb347-rewrite-subordinate-item-control`
+- `conformance-suite/cases/14.9.35-REWRITE/pb600-rewrite-record-of-no-file`
+- `conformance-suite/cases/14.9.35-REWRITE/pb600-rewrite-record-of-no-file-control`
 - `conformance-suite/cases/14.9.35-REWRITE/pb6966_rewrite_fixed_file_shorter_description`
 - `conformance-suite/cases/14.9.35-REWRITE/rewrite-not-invalid-key-relative-seq-access`
 - `conformance-suite/cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb1190_varying_advancing_bounds`
@@ -366,6 +370,10 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-from-own-record-indexed-control`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-invalid-key-missing-indexed`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-invalid-key-missing-indexed-control`
+- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-record-of-no-file-indexed`
+- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-record-of-no-file-indexed-control`
+- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-subordinate-item-indexed`
+- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-subordinate-item-indexed-control`
 - `conformance-suite/cases/VII.2@1985-ENVIRONMENT-DIVISION-IN-THE-SEQUENTIAL-I/1985-GR-VII_2_12-p1`
 - `conformance-suite/cases/VII.2@1985-ENVIRONMENT-DIVISION-IN-THE-SEQUENTIAL-I/1985-GR-VII_2_12-p1-use-85`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/g85_f18_03-use-85`
@@ -418,6 +426,10 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-invalid-key-missing-relative-dynamic-control`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-invalid-key-relative-seq-access`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-invalid-key-relative-seq-access-control`
+- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-record-of-no-file-relative`
+- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-record-of-no-file-relative-control`
+- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-subordinate-item-relative`
+- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-subordinate-item-relative-control`
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/pb6752-rel-write-rewrite-status`
 - `conformance-suite/wiseowl/cases/IX.4.5@1985-READ-STATEMENT/pb5591_indexed_output_use_excuses_phrases_85`
 - `conformance-suite/wiseowl/cases/VIII.4.5@1985-READ-STATEMENT/pb5591_relative_output_use_excuses_phrases_85`

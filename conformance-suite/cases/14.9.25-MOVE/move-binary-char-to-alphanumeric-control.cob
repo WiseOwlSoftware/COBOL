@@ -1,9 +1,10 @@
       *>--- conformance-case
       *> id: move-binary-char-to-alphanumeric-control
-      *> rules: [2014-SR-14.9.24.2-8, SR-14.9.25.3-8]
-      *> accept: {from: 2014}
+      *> rules: [2014-SR-14.9.24.2-8, SR-14.9.25.3-8,
+      *>    2002-SR-14.8.24.2-8]
       *> source-format: fixed
       *> requires: [A.3-16]
+      *> accept: {from: 2002}
       *>---
       *> The control of
       *> move-binary-char-to-alphanumeric:

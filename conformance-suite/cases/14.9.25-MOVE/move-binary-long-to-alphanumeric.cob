@@ -1,9 +1,10 @@
       *>--- conformance-case
       *> id: move-binary-long-to-alphanumeric
-      *> rules: [2014-SR-14.9.24.2-8, SR-14.9.25.3-8]
+      *> rules: [2014-SR-14.9.24.2-8, SR-14.9.25.3-8,
+      *>    2002-SR-14.8.24.2-8]
       *> requires: [A.3-16]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: {from: 2014}}
+      *> flag: {kind: syntax, at: {from: 2002}}
       *> control: move-binary-long-to-alphanumeric-control
       *>---
        IDENTIFICATION DIVISION.

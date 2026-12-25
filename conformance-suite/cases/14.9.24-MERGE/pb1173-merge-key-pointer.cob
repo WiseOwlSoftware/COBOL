@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb1173-merge-key-pointer
-*> rules: [SR-14.9.24.3-4, 2014-SR-14.9.23.2-4]
+*> rules: [SR-14.9.24.3-4, 2014-SR-14.9.23.2-4, 2002-SR-14.8.23.2-4]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1173-merge-key-pointer-control
 *>---
       *> kb/Work PB1173 — A MERGE KEY OF CLASS POINTER IS REFUSED BY §2023:14.9.24.3 SR4c.
       *>   cite.py --check 14.9.24.3 "Key data items shall not be of the class boolean, message-tag, object, or
@@ -27,6 +28,7 @@
        FILE SECTION.
        SD SW.
        01 SPR USAGE POINTER.
+       01 SPK PIC 9(8).
        FD MI1.
        01 M1R PIC X(8).
        FD MI2.
@@ -35,5 +37,7 @@
        01 MOR PIC X(8).
        PROCEDURE DIVISION.
        MAIN.
-           MERGE SW ASCENDING KEY SPR USING MI1 MI2 GIVING MO1
+           OPEN OUTPUT MI1 MI2
+           CLOSE MI1 MI2
+           MERGE SW ASCENDING KEY SPR USING MI1 MI2 GIVING MO1  *> <<
            STOP RUN.

@@ -2,7 +2,8 @@
 *> id: pb1139-merge-in-sort-procedure
 *> rules: [SR-14.9.24.3-1]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2023}}
+*> control: pb1139-merge-in-sort-procedure-control
 *>---
       *> kb/Work PB1139 - A MERGE IN A FILE SORT INPUT PROCEDURE IS A COBOL-2023 REMOVAL.
       *>   cite.py --check 14.9.24.3 "A MERGE statement may appear anywhere in the procedure division except in
@@ -21,20 +22,23 @@
            SELECT F1 ASSIGN TO "PB1139K1.dat".
            SELECT F2 ASSIGN TO "PB1139K2.dat".
            SELECT F3 ASSIGN TO "PB1139K3.dat".
+           SELECT F4 ASSIGN TO "PB1139K4.dat".
        DATA DIVISION.
        FILE SECTION.
        SD SW.
        01 SR.
-          05 SK PIC X(4).
+          05 SK PIC 9(4).
        SD SW2.
        01 SR2.
-          05 SK2 PIC X(4).
+          05 SK2 PIC 9(4).
        FD F1.
        01 R1 PIC X(4).
        FD F2.
        01 R2 PIC X(4).
        FD F3.
        01 R3 PIC X(4).
+       FD F4.
+       01 R4 PIC X(4).
        PROCEDURE DIVISION.
        MAIN SECTION.
        M1.
@@ -44,4 +48,4 @@
            STOP RUN.
        LOADIT SECTION.
        L1.
-           MERGE SW2 ASCENDING KEY SK2 USING F1 F2 GIVING F3.
+           MERGE SW2 ASCENDING KEY SK2 USING F1 F2 GIVING F4.  *> <<
