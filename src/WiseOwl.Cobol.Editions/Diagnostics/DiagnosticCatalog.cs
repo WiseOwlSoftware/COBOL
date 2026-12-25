@@ -4452,22 +4452,20 @@ public static class DiagnosticCatalog
         "ISO §2023:14.9.1.3 SR4",
         No1985Rule: No1985Screen);
 
-    /// <summary>COBOL9812: the LINE or COLUMN operand of an ACCEPT screen statement (§2023:14.9.1.3 SR5; §2023:5.5 SR1).</summary>
+    /// <summary>COBOL9812: the LINE or COLUMN identifier of an ACCEPT screen statement (§2023:14.9.1.3 SR5).</summary>
     public static readonly DiagnosticDescriptor AcceptScreenPositionOperand = new(
         "COBOL9812", "accept-screen-position-operand", DiagnosticSeverity.Error,
-        "The LINE or COLUMN phrase of an ACCEPT screen statement names an operand that is not an unsigned integer. ISO §2023:14.9.1.3 SR5: "
-        + "\"Identifier-3 and identifier-4 shall be unsigned integer data items.\" An integer written in the phrase is unsigned and not "
-        + "zero (ISO §2023:5.5 SR1).",
-        "ISO §2023:14.9.1.3 SR5; §2023:5.5 SR1",
+        "The LINE or COLUMN phrase of an ACCEPT screen statement names an identifier that is not an unsigned integer data item. ISO "
+        + "§2023:14.9.1.3 SR5: \"Identifier-3 and identifier-4 shall be unsigned integer data items.\"",
+        "ISO §2023:14.9.1.3 SR5",
         No1985Rule: No1985Screen);
 
-    /// <summary>COBOL9813: the LINE or COLUMN operand of a DISPLAY screen statement (§2023:14.9.11.3 SR3; §2023:5.5 SR1).</summary>
+    /// <summary>COBOL9813: the LINE or COLUMN identifier of a DISPLAY screen statement (§2023:14.9.11.3 SR3).</summary>
     public static readonly DiagnosticDescriptor DisplayScreenPositionOperand = new(
         "COBOL9813", "display-screen-position-operand", DiagnosticSeverity.Error,
-        "The LINE or COLUMN phrase of a DISPLAY screen statement names an operand that is not an unsigned integer. ISO §2023:14.9.11.3 SR3: "
-        + "\"Identifier-2 and identifier-3 shall be unsigned integer data items.\" An integer written in the phrase is unsigned and not "
-        + "zero (ISO §2023:5.5 SR1).",
-        "ISO §2023:14.9.11.3 SR3; §2023:5.5 SR1",
+        "The LINE or COLUMN phrase of a DISPLAY screen statement names an identifier that is not an unsigned integer data item. ISO "
+        + "§2023:14.9.11.3 SR3: \"Identifier-2 and identifier-3 shall be unsigned integer data items.\"",
+        "ISO §2023:14.9.11.3 SR3",
         No1985Rule: No1985Screen);
 
     /// <summary>COBOL9814: an attribute written twice in one SET ATTRIBUTE statement (§2023:14.9.39.3 SR15).</summary>

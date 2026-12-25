@@ -331,7 +331,8 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
                 var classified = FigurativeConstants.Classify(valueRaw, includeNull: true);
                 bool figurative = classified.Kind is not null || classified.AllLiteral is not null;
                 var implied = DataBinder.Sr9ImpliedFor(valueRaw, usage);
-                valueIsNumeric = !figurative && valueOperand.nonNumericLiteral() is null;
+                // The literal is the one written or the one a constant-name stands for (§2023:13.10.4 GR1).
+                valueIsNumeric = !figurative && !CobolLiteral.IsStringLiteral(valueRaw);
                 // A literal the rule refuses is no source of a transfer: the rule of the MOVE is not asked of it as well.
                 if (figurative || implied is { Class: LiteralClass.National } && usage != Usage.National
                     || implied is { Class: LiteralClass.Alphanumeric } && usage == Usage.National)
@@ -521,7 +522,7 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
         var background = Operand(backgroundClause, backgroundClause?.dataReference(), backgroundClause?.integerLiteral(),
             backgroundClause is null ? ScreenPositionKind.Absent : ScreenPositionKind.Absolute, where, color: true);
 
-        int occurs = w.Clause<Core.OccursClauseContext>(Core.RULE_occursClause) is { } oc ? OccursInteger(oc) ?? 1 : 1;
+        int occurs = w.Clause<Core.OccursClauseContext>(Core.RULE_occursClause) is { } oc ? OccursInteger(oc) ?? 1 : 0;
         var spec = new ScreenFieldSpec(w.Parent, w.IsGroup, size, category, attributes, behavior, line, column, foreground, background, occurs);
         var model = new ScreenItemModel { Record = record, Index = index, Name = w.Name, Spec = spec };
         var finished = new ScreenEntry
@@ -541,18 +542,22 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
     {
         if (clause is null) return default;
         using var at = Edition.At(clause);
-        if (reference is not null)
+        // A constant-name stands where the format has integer-1 (§2023:13.10.3 SR2): the word parses as the identifier, and the
+        // one reader of an integer constant-name gives the integer it stands for, held to the rules of the literal.
+        bool constant = reference is not null && host.Constants.ConstantOf(reference) is not null;
+        if (reference is not null && !constant)
         {
             int index = _pending.Record.Items.Sum(i => scope.EntryOf(i).Operands.Count) + _pending.Operands.Count;
             _pending.Operands.Add((reference, clause));
             return new ScreenOperand(kind, 0, index);
         }
-        long value = integer is null ? 0 : WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.HostValue(integer);
+        long value = constant ? host.IntegerOperands.ConstantOperandValue(reference!, where) ?? (color ? 0 : IntegerOperandConstants.RecoveredIntegerOperand)
+            : integer is null ? 0 : WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.HostValue(integer);
         if (color && value is < 0 or > 7)
         {
             bool foreground = clause is Core.ScreenForegroundColorClauseContext;
             Edition.Error(DiagnosticCatalog.ScreenColorRange, $"{where}: the {(foreground ? "FOREGROUND-COLOR" : "BACKGROUND-COLOR")} "
-                + $"clause writes {integer?.GetText()}; integer-1 shall have a value in the range of 0 to 7 ("
+                + $"clause writes {(constant ? $"{WrittenSource.Of(reference!)}, the integer {value}" : integer?.GetText())}; integer-1 shall have a value in the range of 0 to 7 ("
                 + (foreground ? Rule("§2002:13.16.21.2 SR2", "§2014:13.18.23.2 SR2", "§2023:13.18.23.3 SR2")
                               : Rule("§2002:13.16.4.2 SR2", "§2014:13.18.4.2 SR2", "§2023:13.18.4.3 SR2")) + ")");
         }
