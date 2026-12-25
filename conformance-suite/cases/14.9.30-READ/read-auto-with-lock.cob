@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: read-auto-with-lock
-*> rules: [SR-14.9.30.3-4, 2014-SR-14.9.29.2-4]
+*> rules: [SR-14.9.30.3-4, 2014-SR-14.9.29.2-4, 2002-SR-14.8.29.2-5]
+*> requires: [A.4.7]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: read-auto-with-lock-control
 *>---
 IDENTIFICATION DIVISION.
 PROGRAM-ID. NEGSR4.
@@ -21,5 +23,5 @@ WORKING-STORAGE SECTION.
 PROCEDURE DIVISION.
 MAIN.
     MOVE 1 TO K.
-    READ F WITH LOCK.
+    READ F WITH LOCK.  *> <<
     STOP RUN.

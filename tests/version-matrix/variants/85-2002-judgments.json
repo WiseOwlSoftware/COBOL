@@ -16758,6 +16758,18 @@
     "reached": false,
     "why": "LINAGE IS 10 LINES satisfies the value rules, so OPEN OUTPUT meets no violating LINAGE value."
    }
+  },
+  "release-from-own-record-area-control": {
+   "VCR-7.111": {
+    "reached": false,
+    "why": "Every RELEASE releases the sort-merge record at its declared length; none writes outside the record range."
+   }
+  },
+  "release-subordinate-item-of-sort-record-control": {
+   "VCR-7.111": {
+    "reached": false,
+    "why": "Every RELEASE releases the sort-merge record at its declared length; none writes outside the record range."
+   }
   }
  }
 }
