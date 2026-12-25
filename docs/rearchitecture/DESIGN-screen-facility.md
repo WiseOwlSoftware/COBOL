@@ -760,19 +760,19 @@ code no compiled program can reach. From phase 4 the compiler holds one **constr
 runs. On, the funnel steps aside. Phase 7 deletes the switch with the funnel; it is never an option, an environment variable or a
 directive, because a user-reachable switch would be accepting the syntax of an unclaimed module.
 
-| Phase | Content | Lands with | Model, effort | Bounded runs (2 to 3 h each) |
-|---|---|---|---|---|
-| 0 Measure | Each row of section 2.14 and row U1 on GnuCOBOL 3.2, 3.3-dev and trunk under a pty; function keys through a pipe; Micro Focus and IBM documentation for the same rows. Findings go into section 2.14 and, where GnuCOBOL is wrong by the clause, the upstream register. | the updated table; no code | Sonnet, medium (`cobol-adjudicator`) | 1 |
-| 1 Screen core | `VirtualScreen`, `ScreenFieldSpec`, `ScreenPlacement`, the attribute model, the width table and its generator | unit tests of sections 2.4, 2.6 | Opus, high | 1 |
-| 2 Editor and engine | `TerminalKey`, `FieldEditor`, `CobolScreen` (`Display`, `Accept`, `SetAttribute`), `ScreenOutcome`, `ITerminal`, `NoTerminal`, the scripted terminal | unit tests of sections 2.8, 2.9, 4.4 | Opus, high | 2 |
-| 3 Terminal layer | `VtWriter`, `KeyStreamDecoder`, `ConsoleTerminal`, `StreamTerminal`, screen mode for `Console.Out` and `Console.In`, leaving screen mode, `RunUnit.Terminal`, the environment settings, the ECMA-48 interpreter and the pseudo-terminal harness, tests 1 and 4 to 7 of 6.4 through a hand-written C# driver of the engine, a Native AOT publish of that driver | those tests on Windows and Linux | Opus, high | 2 to 3 |
-| 4 Binder | The construction switch; `ScreenSectionBinder` and `ScreenModel`; every syntax rule with its diagnostic at each edition; the SPECIAL-NAMES clauses; the warnings of 2.13; the grammar re-read against the printed formats | negative tests per rule and edition (switch on); the declined witnesses unchanged (switch off) | Opus, high | 2 to 3 |
-| 5 Statements and lowering | The three bound nodes; `ScreenSectionEmitter`, `ScreenStatementEmitter`; CRT status and cursor stores; EC-SCREEN raise sites and phrase selection per edition; OPTIONS INITIALIZE SCREEN; GLOBAL across contained programs; OO definitions | in-process compiled-program tests on csharp, cecil and srm, Debug and Release | Opus, high | 3 |
-| 6 Suite and devices | The suite's witness kinds of 6.3; the implementor-only cases with the dump; the out-of-process runs; tests 2 and 3 of 6.4 on compiled programs | the suite's own self-tests; the cases, still not applicable to the shipped profile | Opus, medium; the mechanical case moves Sonnet (`cobol-clerk`) | 2 |
-| 7 The claim | Delete the switch, the funnel, the two codes, the declined EC row; the construct catalogue rows; the profile claims the module; section 7's documentation, witnesses and inventory rows; this document's status | the whole gate; the suite's screen tests at 2002, 2014, 2023 run on WiseOwl | Opus, high; documentation rows Sonnet | 2 |
+| Phase | Content | Lands with |
+|---|---|---|
+| 0 Measure | Each row of section 2.14 and row U1 on GnuCOBOL 3.2, 3.3-dev and trunk under a pty; function keys through a pipe; Micro Focus and IBM documentation for the same rows. Findings go into section 2.14 and, where GnuCOBOL is wrong by the clause, the upstream register. | the updated table; no code |
+| 1 Screen core | `VirtualScreen`, `ScreenFieldSpec`, `ScreenPlacement`, the attribute model, the width table and its generator | unit tests of sections 2.4, 2.6 |
+| 2 Editor and engine | `TerminalKey`, `FieldEditor`, `CobolScreen` (`Display`, `Accept`, `SetAttribute`), `ScreenOutcome`, `ITerminal`, `NoTerminal`, the scripted terminal | unit tests of sections 2.8, 2.9, 4.4 |
+| 3 Terminal layer | `VtWriter`, `KeyStreamDecoder`, `ConsoleTerminal`, `StreamTerminal`, screen mode for `Console.Out` and `Console.In`, leaving screen mode, `RunUnit.Terminal`, the environment settings, the ECMA-48 interpreter and the pseudo-terminal harness, tests 1 and 4 to 7 of 6.4 through a hand-written C# driver of the engine, a Native AOT publish of that driver | those tests on Windows and Linux |
+| 4 Binder | The construction switch; `ScreenSectionBinder` and `ScreenModel`; every syntax rule with its diagnostic at each edition; the SPECIAL-NAMES clauses; the warnings of 2.13; the grammar re-read against the printed formats | negative tests per rule and edition (switch on); the declined witnesses unchanged (switch off) |
+| 5 Statements and lowering | The three bound nodes; `ScreenSectionEmitter`, `ScreenStatementEmitter`; CRT status and cursor stores; EC-SCREEN raise sites and phrase selection per edition; OPTIONS INITIALIZE SCREEN; GLOBAL across contained programs; OO definitions | in-process compiled-program tests on csharp, cecil and srm, Debug and Release |
+| 6 Suite and devices | The suite's witness kinds of 6.3; the implementor-only cases with the dump; the out-of-process runs; tests 2 and 3 of 6.4 on compiled programs | the suite's own self-tests; the cases, still not applicable to the shipped profile |
+| 7 The claim | Delete the switch, the funnel, the two codes, the declined EC row; the construct catalogue rows; the profile claims the module; section 7's documentation, witnesses and inventory rows; this document's status | the whole gate; the suite's screen tests at 2002, 2014, 2023 run on WiseOwl |
 
-Order: 0 may run at any time. 1, 2, 3 in order. 4 needs none of them and may run beside them. 5 needs 2 and 4. 6 needs 3 and 5. 7 last.
-About 15 to 17 bounded runs, almost all Opus.
+The phases are built side by side against the types in `src/WiseOwl.Cobol.Runtime/Screens/` and `Binding/ScreenSection/ScreenModel.cs`;
+5 is complete when 2 and 4 are, 6 when 3 and 5 are, and 7 is last.
 
 **Risks.**
 
@@ -788,7 +788,7 @@ About 15 to 17 bounded runs, almost all Opus.
 
 ## 9. Decisions that are the owner's
 
-The first is decided. The others are open, one bare question each, with the design's recommendation.
+Items 1, 4 and 5 are decided. Items 2 and 3 are open, one bare question each, with the design's recommendation.
 
 1. **Dependency.** Decided: the terminal layer is entirely our own code, with no third-party package in `WiseOwl.Cobol.Runtime`
    (section 5.1).
@@ -797,10 +797,9 @@ The first is decided. The others are open, one bare question each, with the desi
    standard module first; decide each extension afterwards on evidence of a program that needs it, as a registered nonstandard extension.
 3. **macOS.** Shall screen handling be claimed on macOS only once the real-terminal set of section 6.4 runs on a macOS CI runner (a
    recurring CI cost)? Recommendation: yes; without a runner, document macOS as untested for screens.
-4. **The public claim.** When phase 7 is green, may the conformance statement and the published documentation claim screen handling at
-   2002, 2014 and 2023? Recommendation: yes; the claim is the purpose of the work, and it is a published statement.
-5. **Spend.** Do you approve about 15 to 17 bounded Opus runs for phases 1 to 7 when the open edition work is done? Recommendation: yes, in
-   the order of section 8, phase 0 first.
+4. **The public claim.** Decided: when phase 7 is green, the conformance statement and the published documentation claim screen handling at
+   2002, 2014 and 2023.
+5. **Spend.** Decided: the owner approved the implementation.
 
 ## 10. Rejected alternatives, in one place
 
