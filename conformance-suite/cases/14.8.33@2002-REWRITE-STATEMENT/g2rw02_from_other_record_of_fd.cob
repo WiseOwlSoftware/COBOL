@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: g2rw02_from_other_record_of_fd
       *> rules: [2002-SR-14.8.33.2-1]
+      *> requires: [A.3-32, A.3-35]
+      *> flag: {kind: syntax, at: [2002]}
+      *> control: 2002-SR-14_8_33_2-1-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.33.2 SR1 - "Record-name-1 and identifier-1 shall
       *>   not reference the same storage area." (cite.py: OK)
@@ -31,6 +33,6 @@
        MAIN-PARA.
            OPEN I-O F.
            READ F AT END CONTINUE END-READ.
-           REWRITE G2RW02-A FROM G2RW02-B.
+<<         REWRITE G2RW02-A FROM G2RW02-B.
            CLOSE F.
            STOP RUN.

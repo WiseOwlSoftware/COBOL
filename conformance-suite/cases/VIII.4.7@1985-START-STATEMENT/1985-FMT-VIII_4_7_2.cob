@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-FMT-VIII_4_7_2
-      *> rules: [1985-FMT-VIII.4.7.2]
+      *> rules: [1985-FMT-VIII.4.7.2, 1985-FMT-IX.4.7.2]
       *> accept: [85]
       *> source-format: fixed
       *>---
@@ -9,6 +9,9 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The last START writes GREATER THAN OR EQUAL TO with its optional
+      *> words: the record 2 itself satisfies it, REC2 (GREATER THAN
+      *> would give REC3).
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. STRT85.
 000300 ENVIRONMENT DIVISION.
@@ -53,5 +56,13 @@
 004200         INVALID KEY DISPLAY "NO KEY"
 004300         NOT INVALID KEY DISPLAY "BAD"
 004400     END-START
+004410     MOVE 2 TO REL-KEY
+004420     START REL-FILE KEY IS GREATER THAN OR EQUAL TO REL-KEY
+004430         INVALID KEY DISPLAY "NO KEY"
+004440     END-START
+004450     READ REL-FILE NEXT RECORD
+004460         AT END DISPLAY "EOF"
+004470     END-READ
+004480     DISPLAY REL-REC
 004500     CLOSE REL-FILE
 004600     STOP RUN.
