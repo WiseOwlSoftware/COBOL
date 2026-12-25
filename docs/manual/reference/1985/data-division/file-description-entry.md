@@ -458,7 +458,7 @@ WRITTEN BY ADDLINE
 ## Proven by
 
 <!-- generated:proven-by -->
-60 conformance-suite test(s) name a rule of this entry in their header:
+62 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.5-File-control/pb773_legal_file_control_entries_85`
 - `conformance-suite/cases/13.18.46-REPORT/c13d-report-file-read`

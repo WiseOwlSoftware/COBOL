@@ -34,7 +34,7 @@
            CLOSE IOF.
            OPEN I-O IOF.
            MOVE "AAAccccc" TO IO-REC.
-           REWRITE IO-REC INVALID KEY DISPLAY "KEY".
+           REWRITE IO-REC OF IOF INVALID KEY DISPLAY "KEY".
            CLOSE IOF.
            DISPLAY "DONE".
            STOP RUN.
