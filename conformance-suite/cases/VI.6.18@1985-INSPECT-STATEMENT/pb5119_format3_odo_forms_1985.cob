@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5119_format3_odo_forms_1985
-      *> rules: [GR-14.9.22.4-19]
-      *> accept: [85, 2002]
+      *> rules: [1985-GR-VI.6.18.4-17]
+      *> accept: [85]
       *> source-format: fixed
       *>---
       *> kb/Work PB5119 review R1-1 - every FORM of a format 3 INSPECT's identifier-1 whose length depends on an OCCURS
@@ -15,11 +15,15 @@
       *> start, after TALLYING raised it, and an omitted reference-modification length runs to the end of the group at
       *> that length.  (From COBOL-2002 the length is identified once: pb5119_format3_odo_forms.)
       *>
-      *> L1 G (2:):   N = 3, G (2:) = "BA", one A: N = 4.  REPLACING: G = "ABAB", G (2:) = "BAB": "ZZZ": HAZZZAB.
-      *> L2 R (2:):   N = 3, R (2:) = "ABA", two A: N = 5.  REPLACING: R = "HABABA", R (2:) = "ABABA": HZZZZZB.
-      *> L3 T2 (1:):  N = 1, T2 = "AB", one A: N = 2.  REPLACING: T2 = "ABAB": HZZZZAB.
-      *> L4 G (2:2):  N = 3, G (2:2) = "BA", one A: N = 4.  REPLACING: G (2:2) of "ABAB" is still "BA": HAZZBAB.
-      *> L5 EG (1):   N = 1, EG (1) = "AB", one A: N = 2.  REPLACING: EG (1) is "AB" at any N: HZZABAB.
+      *> Each record is read at a count that no element read exceeds (§1985:VI.5.8.4 GR2: the content above it is
+      *> undefined); the elements above the first count are read only where REPLACING CHARACTERS stored them.
+      *>
+      *> L1 G (2:):   N = 3, G (2:) = "BA", one A: N = 4.  REPLACING: G has 4, G (2:) has 3: HAZZZ.
+      *> L2 R (2:):   N = 3, R (2:) = "ABA", two A: N = 5.  REPLACING: R has 6, R (2:) has 5: HZZZZZ.
+      *> L3 T2 (1:):  N = 1, T2 = "AB", one A: N = 2.  REPLACING: T2 has 4: HZZZZ.
+      *> L4 G (2:2):  N = 3, G (2:2) = "BA", one A: N = 4.  REPLACING: G (2:2) alone, read at N = 3: HAZZ.
+      *> L5 EG (1):   N = 1, EG (1) = "AB", one A: N = 2.  REPLACING: EG (1) alone, read at N = 1: HZZ.
+      *> A compiler that keeps the first length prints other characters than Z at the end of L1, L2 and L3.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5119FORMS85.
        DATA DIVISION.
@@ -43,29 +47,30 @@
                REPLACING CHARACTERS BY "Z".
            MOVE N TO N-E
            DISPLAY "L1 " N-E.
-           MOVE 6 TO N. DISPLAY "L1 " R.
+           DISPLAY "L1 " R.
+           MOVE 6 TO N.
            MOVE "HABABAB" TO R. MOVE 3 TO N.
            INSPECT R (2:) TALLYING N FOR ALL "A"
                REPLACING CHARACTERS BY "Z".
            MOVE N TO N-E
            DISPLAY "L2 " N-E.
-           MOVE 6 TO N. DISPLAY "L2 " R.
+           DISPLAY "L2 " R.
            MOVE 3 TO N. MOVE "HABABAB" TO R2. MOVE 1 TO N.
            INSPECT T2 (1:) TALLYING N FOR ALL "A"
                REPLACING CHARACTERS BY "Z".
            MOVE N TO N-E
            DISPLAY "L3 " N-E.
-           MOVE 3 TO N. DISPLAY "L3 " R2.
+           DISPLAY "L3 " R2.
            MOVE 6 TO N. MOVE "HABABAB" TO R. MOVE 3 TO N.
            INSPECT G (2:2) TALLYING N FOR ALL "A"
                REPLACING CHARACTERS BY "Z".
            MOVE N TO N-E
            DISPLAY "L4 " N-E.
-           MOVE 6 TO N. DISPLAY "L4 " R.
+           MOVE 3 TO N. DISPLAY "L4 " R.
            MOVE 3 TO N. MOVE "HABABAB" TO R2. MOVE 1 TO N.
            INSPECT EG (1) TALLYING N FOR ALL "A"
                REPLACING CHARACTERS BY "Z".
            MOVE N TO N-E
            DISPLAY "L5 " N-E.
-           MOVE 3 TO N. DISPLAY "L5 " R2.
+           MOVE 1 TO N. DISPLAY "L5 " R2.
            STOP RUN.

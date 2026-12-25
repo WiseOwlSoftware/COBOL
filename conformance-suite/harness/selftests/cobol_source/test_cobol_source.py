@@ -2172,6 +2172,36 @@ def case_a_reserved_word_after_an_empty_computer_paragraph(expect):
     expect.equal("no computer-name at 2023, two at 85", [len(T.system_name_issues(toks, (e,))) for e in ("2023", "85")], [0, 2])
 
 
+def case_an_occurrence_above_a_lowered_count_is_not_displayed(expect):
+    """§2023:13.18.38.4 GR7 (§1985:VI.5.8.4 GR2): the content of an occurrence above the count is undefined, and stays so when
+    the count grows, until a statement stores it."""
+    def found(*statements):
+        toks = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       DATA DIVISION.", "       WORKING-STORAGE SECTION.",
+                     "       01 N PIC 9.", "       01 M PIC 9.", "       01 X PIC X(6).", "       01 G.",
+                     "          05 E PIC X OCCURS 0 TO 5 DEPENDING ON N.", "       01 H.", "          05 C PIC 9.",
+                     "          05 F PIC X OCCURS 1 TO 5 DEPENDING ON C.", "       01 K.", "          88 K-ON VALUE 'ABCDE'.",
+                     "          05 L PIC X OCCURS 1 TO 5 DEPENDING ON N.", "       PROCEDURE DIVISION.", "       A-P.",
+                     *("           " + x for x in statements), "           STOP RUN.")
+        return [i.operand for i in T.occurrence_issues(toks)]
+
+    full, low, high = ("MOVE 5 TO N", "MOVE 'ABCDE' TO G"), "MOVE 2 TO N", "MOVE 5 TO N"
+    expect.equal("the group, an element above the lower count, the count among other receivers", [
+        found(*full, low, high, "DISPLAY G"), found(*full, low, high, "DISPLAY E (4)"), found(*full, low, "MOVE 5 TO M N", "DISPLAY G"),
+        found(*full, low, "MOVE 'XY' TO G", high, "DISPLAY G"), found("MOVE 5 TO C.", "MOVE '5ABCDE' TO H.", "MOVE 1 TO C.",
+                                                                    "MOVE 5 TO C.", "DISPLAY H.")],
+        [["G"], ["E"], ["G"], ["G"], ["H"]])
+    expect.equal("a store after the count grew, an element below the lower count, a length, a count that only falls", [
+        found(*full, low, high, "MOVE 'VWXYZ' TO G", "DISPLAY G"), found(*full, low, high, "MOVE 'Z' TO E (3)", "DISPLAY G"),
+        found(*full, low, high, "DISPLAY E (2)"), found(*full, low, high, "DISPLAY FUNCTION LENGTH (G)"), found(*full, low, "DISPLAY G"),
+        found(*full, low, high, "DISPLAY E (M)"), found(low, high, "SET K-ON TO TRUE", "DISPLAY K")], [[]] * 7)
+    expect.equal("a statement that may store or change the order ends the reading", [
+        found(*full, low, high, "CALL 'Q' USING G", "DISPLAY G"), found(*full, low, "IF M = 1", "MOVE 5 TO N", "END-IF", "DISPLAY G"),
+        found(*full, low, ".", "       B-P.", high, "DISPLAY G"), found("MOVE 1 TO C", "MOVE '5ABCDE' TO H", "MOVE 5 TO C", "DISPLAY H"),
+        found(*full, low, "ADD 1 TO N", high, "DISPLAY G"),
+        found(*full, "IF M = 1", low, "END-IF", high, "DISPLAY G"), found(*full, "IF M = 1", low, "ELSE", high, "DISPLAY G", "END-IF")],
+        [[]] * 7)
+
+
 def case_the_executed_statements_of_a_program(expect):
     """A statement no run can execute shows nothing (`reachable_procedure`)."""
     toks = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       DATA DIVISION.", "       SCREEN SECTION.", "       01 S.",

@@ -45,12 +45,16 @@
       *>                 superfluous and not moved; R has no room
       *>                 beyond them, and R-H takes "HH".
       *> X1=[<31 spaces>] no exception.
-      *> SET SC TO 3 -> capacity 3. R2's ODO table is filled OL1..OL4
-      *>   with N2 = 4, then N2 = 2 (capacity 2) for the MOVE:
-      *>   elements 1-2 of S replace OL1, OL2; element 3 is
-      *>   superfluous and is not moved, so OL3 survives.
-      *> R2=[HHAAABBBOL3OL4] displayed after N2 is set back to 4.
+      *> SET SC TO 3 -> capacity 3. R2's ODO table is filled OL1, OL2
+      *>   with N2 = 2 (capacity 2) for the MOVE: elements 1-2 of S
+      *>   replace them; element 3 is superfluous and is not moved.
+      *>   (No element above N2 is read: its content is undefined.)
+      *> R2=[HHAAABBB]   displayed while N2 is 2.
       *> X2=[<31 spaces>] no exception.
+      *> SC= 2           the other way, R2 to S with N2 = 2: S takes a
+      *>                 copy of a table of 2 elements, so its capacity
+      *>                 is 2 and no longer 3. A compiler that gives the
+      *>                 occurs-depending table its maximum prints 5.
        >>TURN EC-ALL CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C20J.
@@ -66,6 +70,7 @@
        01 R2.
           05 R2-H PIC XX.
           05 R2E PIC XXX OCCURS 1 TO 5 TIMES DEPENDING ON N2.
+       01 SC-E   PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE "HH" TO S-H.
@@ -77,16 +82,15 @@
            MOVE S TO R.
            DISPLAY "R=[" R "]".
            DISPLAY "X1=[" FUNCTION EXCEPTION-STATUS "]".
-           MOVE 4 TO N2.
+           MOVE 2 TO N2.
            MOVE ".." TO R2-H.
            MOVE "OL1" TO R2E (1).
            MOVE "OL2" TO R2E (2).
-           MOVE "OL3" TO R2E (3).
-           MOVE "OL4" TO R2E (4).
            SET SC TO 3.
-           MOVE 2 TO N2.
            MOVE S TO R2.
-           MOVE 4 TO N2.
            DISPLAY "R2=[" R2 "]".
            DISPLAY "X2=[" FUNCTION EXCEPTION-STATUS "]".
+           MOVE R2 TO S.
+           MOVE SC TO SC-E.
+           DISPLAY "SC=" SC-E.
            STOP RUN.

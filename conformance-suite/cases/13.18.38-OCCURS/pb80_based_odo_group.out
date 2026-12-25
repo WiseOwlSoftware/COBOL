@@ -3,8 +3,9 @@ T1 W sends [ABcccddd            ]
 T2 B sends [ABcccddd            ]
 T3 LENGTH associated=   8
 T4 LENGTH W=   8
-T5 B receives [XYZ12345eee]
+T5 B receives [XYZ12345]
+T5 B HAS NO MORE THAN [STUVWXYZ]
 T6 B compares its current part
 T7 B(2:4)=[YZ12]
-T8 B sends 3 [XYZ12345eee         ]
+T8 B sends 3 [XYZ12345fff         ]
 T9 LENGTH after SET NULL=  11

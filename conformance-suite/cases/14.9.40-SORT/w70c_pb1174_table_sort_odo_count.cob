@@ -5,7 +5,6 @@
 *> accept: [2002, 2014]
 *> requires: [A.3-46, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1174 — THE FORMAT-2 TABLE SORT SORTS THE TABLE'S CURRENT OCCURRENCES, NOT ITS PHYSICAL ARRAY.
       *>
@@ -15,20 +14,18 @@
       *>   cite.py --check 13.18.38.4 "The value of the data item referenced by data-name-1 represents the current
       *>     number of occurrences of the subject of the entry" -> OK §2023:13.18.38.4 GR7
       *> So with N = 3 the table ITM has three occurrences, and only {30, 10, 50} are sorted; occurrences 4..5 are
-      *> not elements of the table at all, so they can never enter occurrences 1..3. (Their content after the
-      *> statement is not an occurrence of the sorted table; this implementation leaves it untouched, which the
-      *> DISPLAY of 4..5 pins so a change to that choice is seen, not silent.)
+      *> not elements of the table at all, so they can never enter occurrences 1..3. Their content is undefined while
+      *> N is 3 (GR7), so occurrence 4 is stored again when N is 4 and none above the count is displayed.
       *> The Format-2 SORT is a COBOL-2002 introduction; negative/w70c-pb1174-table-sort-below-2002 pins its
       *> refusal at 85.
       *>
       *> WHY EACH LEG CAN FAIL (the pre-PB1174 build sorted all five physical elements):
-      *>   1  N = 3, ASCENDING        -> 10 30 50 | 05 01   (pre-fix: 01 05 10 | 30 50 — two stale values pulled
-      *>                                                    into the table, the real 50 pushed out of it)
-      *>   2  N = 4, DESCENDING       -> 50 30 10 05 | 01   (the count is read at the statement, not fixed)
-      *>   3  N = 1                   -> 50 | 30 10 05 01   (one occurrence is already in order; nothing past it
-      *>                                                    moves — pre-fix: 01 05 10 30 50)
-      *>   4  N = 7 (above integer-2) under EC-BOUND-ODO checking -> RAISED EC-BOUND-ODO (§2023:13.18.38.4 GR7), and
-      *>      the declarative's RESUME NEXT STATEMENT abandons the SORT: 50 30 10 05 01 unchanged.
+      *>   1  N = 3, ASCENDING        -> 10 30 50   (pre-fix: 01 05 10 - two values above the count pulled into the
+      *>                                             table, the real 50 pushed out of it)
+      *>   2  N = 4, DESCENDING       -> 50 30 10 5 (the count is read at the statement, not fixed)
+      *>   3  N = 7 (above integer-2) under EC-BOUND-ODO checking -> RAISED EC-BOUND-ODO (§2023:13.18.38.4 GR7), and
+      *>      the declarative's RESUME NEXT STATEMENT abandons the SORT: 50 30 10 5 unchanged at N = 4.
+      *>   4  N = 1                   -> 50         (one occurrence is already in order; pre-fix: 01)
        >>TURN EC-BOUND-ODO CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W70CPB1174.
@@ -42,7 +39,6 @@
        01  ITM-E2 PIC Z9.
        01  ITM-E3 PIC Z9.
        01  ITM-E4 PIC Z9.
-       01  ITM-E5 PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D1 SECTION.
@@ -57,22 +53,28 @@
            MOVE 05 TO ITM(4) MOVE 01 TO ITM(5)
            MOVE 3 TO N
            SORT ITM ASCENDING
-           PERFORM SHOW
+           PERFORM SHOW-3
            MOVE 4 TO N
+           MOVE 05 TO ITM(4)
            SORT ITM DESCENDING
-           PERFORM SHOW
-           MOVE 1 TO N
-           SORT ITM ASCENDING
-           PERFORM SHOW
+           PERFORM SHOW-4
            MOVE 7 TO N
            SORT ITM ASCENDING
-           PERFORM SHOW
+           MOVE 4 TO N
+           PERFORM SHOW-4
+           MOVE 1 TO N
+           SORT ITM ASCENDING
+           MOVE ITM (1) TO ITM-E1
+           DISPLAY ITM-E1
            STOP RUN.
-       SHOW.
-           MOVE 5 TO N
+       SHOW-3.
+           MOVE ITM (1) TO ITM-E1
+           MOVE ITM (2) TO ITM-E2
+           MOVE ITM (3) TO ITM-E3
+           DISPLAY ITM-E1 " " ITM-E2 " " ITM-E3.
+       SHOW-4.
            MOVE ITM (1) TO ITM-E1
            MOVE ITM (2) TO ITM-E2
            MOVE ITM (3) TO ITM-E3
            MOVE ITM (4) TO ITM-E4
-           MOVE ITM (5) TO ITM-E5
-           DISPLAY ITM-E1 " " ITM-E2 " " ITM-E3 " " ITM-E4 " " ITM-E5.
+           DISPLAY ITM-E1 " " ITM-E2 " " ITM-E3 " " ITM-E4.

@@ -16,6 +16,8 @@
       *> Derived. T holds the two counts (2 characters) and as many
       *> elements as CNT (N * 2 / 2) says: with N = 1, CNT (1) = 2 and
       *> the record is 4 characters; with N = 2, CNT (2) = 4 and it is 6.
+      *> The elements 3 and 4 are stored again then, for their content
+      *> was undefined while the count was 2.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7670T.
        DATA DIVISION.
@@ -41,6 +43,8 @@
        PROCEDURE DIVISION.
            DISPLAY "[" T "]"
            MOVE 2 TO N
+           MOVE "Y" TO E (3)
+           MOVE "Z" TO E (4)
            DISPLAY "[" T "]"
            GOBACK.
        END PROGRAM PB7670R.

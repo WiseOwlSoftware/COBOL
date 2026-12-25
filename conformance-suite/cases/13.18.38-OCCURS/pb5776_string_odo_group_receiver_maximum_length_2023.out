@@ -1,4 +1,4 @@
 A NO OVERFLOW
-A H=[5ab***] PTR= 4
+A H=[3abc] PTR= 5
 B OVERFLOW
 B H=[5abcde] PTR= 7

@@ -9,6 +9,9 @@
       *> .out holds, the outcome the rule requires. Placed from the
       *> audit's draft, confirmed by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
+      *> Each reference to G takes the length N gives at that time.
+      *> The elements are stored again after N has grown, for the
+      *> content above the old count is undefined.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VARLEN.
        DATA DIVISION.
@@ -26,7 +29,9 @@
            COMPUTE L = FUNCTION LENGTH (G)
            MOVE L TO L-E
            DISPLAY L-E
+           DISPLAY G
            MOVE 5 TO N
+           MOVE "KLMNOPQRSTUV" TO G
            DISPLAY G
            COMPUTE L = FUNCTION LENGTH (G)
            MOVE L TO L-E

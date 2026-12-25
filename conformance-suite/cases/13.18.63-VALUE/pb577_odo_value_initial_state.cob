@@ -26,10 +26,12 @@
       *>          DEPENDING phrase, that value is considered to be placed in the data item AFTER the
       *>          occurs-depending table is initialized" - N4 is inside the group and holds its OWN VALUE 5 beside
       *>          the five elements.
-      *>   The items of the DEPENDING phrases hold the maximum, 5, because the content of an element beyond the current
+      *>   The items of these DEPENDING phrases hold the maximum, 5, because the content of an element beyond the current
       *>   number of occurrences is undefined (13.18.38.4 GR7). N1, N2 and N3 are described after their tables: a
       *>   compiler that initializes as many elements as they count before they have their own values leaves the later
       *>   elements without theirs.
+      *>     G6P  the last sentence again, with a count below the maximum: N5 has the VALUE 3, so S5 is 3 and three
+      *>          elements. A compiler that leaves in N5 the maximum it used for the table prints 5 and five elements.
       *>   GR9 "A VALUE clause specified in a data description entry that CONTAINS an OCCURS clause or in an entry
       *>   that is SUBORDINATE to an OCCURS clause causes EVERY occurrence of the associated data item to be
       *>   assigned the specified value" - both named arms:
@@ -54,6 +56,9 @@
        01 S4.
           05 N4 PIC 9 VALUE 5.
           05 T4 PIC X(2) OCCURS 1 TO 5 DEPENDING ON N4 VALUE "EF".
+       01 S5.
+          05 N5 PIC 9 VALUE 3.
+          05 T5 PIC X(2) OCCURS 1 TO 5 DEPENDING ON N5 VALUE "GH".
        01 R9.
           05 E9 PIC X(3) OCCURS 3 VALUE "ABC".
           05 G9 OCCURS 3.
@@ -74,6 +79,7 @@
            DISPLAY "G6C 1=[" A2(1) B2-E1 "] 5=[" A2(5) B2-E2 "]".
            DISPLAY "G6A 1=[" T3(1) "] 5=[" T3(5) "]".
            DISPLAY "G6O 1=[" T4(1) "] 5=[" T4(5) "]".
+           DISPLAY "G6P [" S5 "]".
            DISPLAY "G91 1=[" E9(1) "] 3=[" E9(3) "]".
            MOVE B9 (1) TO B9-E1
            MOVE B9 (3) TO B9-E2

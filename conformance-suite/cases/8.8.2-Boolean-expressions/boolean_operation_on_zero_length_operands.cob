@@ -13,7 +13,7 @@
       *> has none; stored in R, no position leaves four zeros. A result
       *> of one position or more, or of the four that the tables can
       *> have, gives a 1.
-      *> Line 2: H has two, 01; G is extended to 00; the result is 01,
+      *> Line 2: H has two, stored now, 01; G is extended to 00; the result is 01,
       *> its B-NOT 10, stored as 1000.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. A1ZLBOP.
@@ -36,6 +36,7 @@
            MOVE R TO X
            DISPLAY X
            MOVE 2 TO NH
+           MOVE B"01" TO H
            COMPUTE R = B-NOT (G B-OR H)
            MOVE R TO X
            DISPLAY X

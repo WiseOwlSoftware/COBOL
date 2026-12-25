@@ -1,10 +1,11 @@
-A [AB---]
+A [AB]
+A OVERFLOW [xy]
 B [AB      ] 2
 C [        ] 0
 D [3ABC]
 E NATIONAL RECEIVER
 F 3
-G BIT RECEIVER
+G [111     ]
 H 3
 I 3
 J 5
