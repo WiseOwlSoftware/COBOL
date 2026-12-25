@@ -443,6 +443,7 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/l1c26_rewrite_relative_invalid_key-use-85`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/l1c26_rewrite_relative_invalid_key-use2-85`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/pb5486-rewrite-from-function-cites-1985`
+- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/relative-rewrite-and-start-under-use-on-i-o-85`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-from-integer-function-relative`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-from-integer-function-relative-control`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-from-own-record-relative`
