@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: record_size_in_bytes_and_implicit_clause
       *> rules: [GR-13.18.43.4-5, 2002-GR-13.16.41.3-1,
-      *>    2002-GR-13.16.41.3-5]
+      *>    2002-GR-13.16.41.3-5, 2002-GR-13.16.41.3-11,
+      *>    2014-GR-13.18.43.3-11, GR-13.18.43.4-11]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

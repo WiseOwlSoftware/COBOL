@@ -2,7 +2,7 @@
       *> id: propagate_on_for_every_unit_that_follows
       *> rules: [2002-GR-7.2.17.3-1, 2002-GR-7.2.17.3-2,
       *>    2002-FMT-7.2.17.1, GR-7.3.21.4-1, 2014-GR-7.3.18.3-1,
-      *>    2002-GR-14.8.31.3-2]
+      *>    2002-GR-14.8.31.3-2, GR-7.3.25.4-6]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
