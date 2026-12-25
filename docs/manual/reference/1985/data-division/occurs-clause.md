@@ -263,7 +263,7 @@ a receiver it takes only `XXYY` of the six characters sent.
 ## Proven by
 
 <!-- generated:proven-by -->
-106 conformance-suite test(s) name a rule of this entry in their header:
+107 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-depending-external-outer`
 - `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-depending-external-outer-control`
