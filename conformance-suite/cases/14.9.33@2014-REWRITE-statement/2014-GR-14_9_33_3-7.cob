@@ -4,13 +4,12 @@
       *> accept: [2014]
       *> requires: [A.3-32, A.3-35, A.4.5]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.33.3 GR7 (REWRITE statement). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r20 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:14.9.33.3 GR7: "The figurative constant SPACE when
+      *> specified in the REWRITE statement references one alphanumeric
+      *> space character." The record KD is a dynamic-length item, so it
+      *> takes the length of its sender: one character. Fails if SPACE
+      *> fills the old length (5) or the limit (20), or is empty.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RWG7.
        ENVIRONMENT DIVISION.

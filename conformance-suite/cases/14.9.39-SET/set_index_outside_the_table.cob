@@ -13,6 +13,9 @@
       *> §2023:13.18.38.4 GR2: the range of an index of a table of 5
       *> includes at least -4 (1 minus 5) to 10 (2 times 5). Each value
       *> is read back by a SET of a signed item.
+      *> GR4 holds "For each occurrence of index-name-3": of the two
+      *> indexes that one statement moves by 1, IX goes from 1 to 2 and JX
+      *> from 3 to 4. Fails if both get the new value of the first.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SIXOUT.
        DATA DIVISION.
@@ -40,6 +43,12 @@
            SET IX DOWN BY 1
            PERFORM SHOW
            SET IX UP BY 6
+           PERFORM SHOW
+           SET IX TO 1
+           SET JX TO 3
+           SET IX JX UP BY 1
+           PERFORM SHOW
+           SET IX TO JX
            PERFORM SHOW
            STOP RUN.
        SHOW.
