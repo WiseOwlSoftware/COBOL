@@ -153,9 +153,10 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-3 conformance-suite test(s) name a rule of this entry in their header:
+4 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/A.2.11@1985-CURRENT-DATE-FUNCTION/1989-GR-A_2_11_1-p1`
 - `conformance-suite/cases/A.2.11@1985-CURRENT-DATE-FUNCTION/1989-RV-A_2_11_3-1`
+- `conformance-suite/cases/A.2.11@1985-CURRENT-DATE-FUNCTION/fn85-current-date-between-two-accepts`
 - `conformance-suite/cases/A.2.11@1985-CURRENT-DATE-FUNCTION/g85_bf05_03`
 <!-- /generated:proven-by -->

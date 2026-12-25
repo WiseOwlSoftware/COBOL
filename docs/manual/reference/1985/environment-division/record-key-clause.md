@@ -70,6 +70,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-KWV** (determination): the byte positions of a key that follows a variable-length member of its record
 - **DOC-A.1-129** (Annex A.1, implementor-defined): OPEN statement — validation of fixed file attributes
 - **DOC-A.1-149** (Annex A.1, implementor-defined): RECORD DELIMITER clause — consistency rules when used with external file connectors
+- **DOC-A.1-69** (Annex A.1, implementor-defined): Fatal exception conditions — which are detected at compile time, and when
 - **DOC-A.1-72** (Annex A.1, implementor-defined): FILE-CONTROL entry, ASSIGN clause — consistency rules for external file connectors
 <!-- /generated:specifics -->
 
@@ -172,8 +173,10 @@ P300 BOLT
 ## Proven by
 
 <!-- generated:proven-by -->
-19 conformance-suite test(s) name a rule of this entry in their header:
+23 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/12.3.4.12@2002-RECORD-KEY-CLAUSE/pb1073-record-key-variable-table-2002`
+- `conformance-suite/cases/12.3.4.12@2002-RECORD-KEY-CLAUSE/pb1073-record-key-variable-table-2002-control`
 - `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_indexed_access_and_keys_85`
 - `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_indexed_external_file_85`
 - `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/1985-FMT-IX_2_7_2`
@@ -184,6 +187,8 @@ P300 BOLT
 - `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/g85_bf25_05`
 - `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/g85_bf25_05-use-85`
 - `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/g85_f16_05`
+- `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/pb1025-indexed-key-beyond-minimum-85`
+- `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/pb1025-indexed-key-beyond-minimum-85-control`
 - `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/pb5361-record-key-sum-counter-85`
 - `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/pb5566-record-key-ambiguous`
 - `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/pb5731_indexed_key_format3_odo_minimum_at_maximum`

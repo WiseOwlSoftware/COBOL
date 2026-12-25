@@ -157,12 +157,13 @@ separate record, is untouched.
 - [COBOL2406](../../../../reference/diagnostics/cobol2406/) (error): A VALUE clause is written in an entry where the standard forbids it.
 - [COBOL2739](../../../../reference/diagnostics/cobol2739/) (error): A REDEFINES clause violates one of its entry-level syntax rules.
 - [COBOL2915](../../../../reference/diagnostics/cobol2915/) (error): The REDEFINES clause's data-name-2 is written with a qualifier (OF / IN).
+- [COBOL7342](../../../../reference/diagnostics/cobol7342/) (error): A FORMAT clause breaks one of its syntax rules: more than one record description entry, not all of which carry a SELECT…
 <!-- /generated:diagnostics -->
 
 ## Proven by
 
 <!-- generated:proven-by -->
-47 conformance-suite test(s) name a rule of this entry in their header:
+48 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16.42@2002-REDEFINES-CLAUSE/2002-SR-13_16_42_2-9`
 - `conformance-suite/cases/13.16.42@2002-REDEFINES-CLAUSE/g2-redefines-cd-level-01`
@@ -210,5 +211,6 @@ separate record, is untouched.
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-qualified`
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-subscripted`
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefinition-with-variable-occurrence-item`
+- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/redefines_item_larger_than_its_object_85`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/pb3256_fd_record_size_redefiners_add_nothing_85`
 <!-- /generated:proven-by -->

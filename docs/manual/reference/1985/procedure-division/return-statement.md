@@ -195,11 +195,12 @@ RETURNED 3 RECORDS
 ## Proven by
 
 <!-- generated:proven-by -->
-19 conformance-suite test(s) name a rule of this entry in their header:
+29 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.5.3.2-Explicit-scope-termination/l1c31_scope_termination`
 - `conformance-suite/cases/14.9.34-RETURN/pb350_return_at_end_required_85`
 - `conformance-suite/cases/14.9.34-RETURN/pb351_delimited_conditional_operand`
+- `conformance-suite/cases/IV.4.4@1985-EXPLICIT-AND-IMPLICIT-SPECIFICATIONS/w85_pb7024_scope_terminators`
 - `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/pb5104_release_return_in_performed_range_85`
 - `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/pb5104_release_return_through_goto_85`
 - `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/1985-FMT-XI_4_3_2`
@@ -207,6 +208,9 @@ RETURNED 3 RECORDS
 - `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/1985-GR-XI_4_3_4-5`
 - `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/1985-GR-XI_4_3_4-6`
 - `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/1985-SR-XI_4_3_3-1`
+- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/e85-return-into-numeric-record`
+- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/e85-return-into-numeric-record-control`
+- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/e85-return-into-varying-group-move`
 - `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/g85_bf33_03`
 - `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/g85_f27_03`
 - `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/pb5104-return-of-file-no-sort-names-85`
@@ -216,4 +220,10 @@ RETURNED 3 RECORDS
 - `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/pb6008-return-in-unreached-section-after-85`
 - `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/pb6008_return_through_fall_through_85`
 - `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/pb7033_release_return_paths_85`
+- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/return-file-not-sort-merge`
+- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/return-file-not-sort-merge-control`
+- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/return-into-own-record-area`
+- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/return-into-own-record-area-control`
+- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/return-outside-output-procedure`
+- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/return-outside-output-procedure-control`
 <!-- /generated:proven-by -->

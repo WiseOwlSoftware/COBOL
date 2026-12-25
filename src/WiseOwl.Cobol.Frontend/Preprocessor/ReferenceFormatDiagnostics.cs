@@ -130,7 +130,7 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
         if (ConstructRegistry.GateErrorCodeAt(Edition, Constructs.FloatingDebuggingIndicator2002) is not null) return;
         diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.FloatingDebuggingOnFixedIndicator.Code,
             "a floating debugging indicator (>>D) shall not be specified on a line that contains a fixed debugging "
-            + "indicator or a fixed continuation indicator (ISO/IEC 1989:2002 clause 6.1.2.1 SR8)", At(file, line, column), default);
+            + "indicator or a fixed continuation indicator (ISO §2002:6.1.2.1 SR8)", At(file, line, column), default);
     }
 
     /// <summary>ISO/IEC 1989:2002 clause 7.2.2 SR8 d) — COBOL8092: a compiler directive written on a debugging line, reported at
@@ -142,7 +142,7 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
         // whose text carries SR8 d): the registry answers it, so no edition year is compared here.
         if (ConstructRegistry.VerdictAt(Edition, Constructs.FloatingDebuggingIndicator2002) is not { Availability: ConstructAvailability.Obsolete }) return;
         diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.DirectiveOnDebuggingLine.Code,
-            "a compiler directive shall not be specified on a debugging line (ISO/IEC 1989:2002 clause 7.2.2 SR8 d)",
+            "a compiler directive shall not be specified on a debugging line (ISO §2002:7.2.2 SR8 d)",
             At(file, line, column), default);
     }
 
@@ -354,7 +354,7 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
         _col7Flagged = true;
         diagnostics.Report(verdict,
             "the fixed continuation indicator (hyphen in column 7) is obsolete as of COBOL-2023 "
-            + "(Annex F.2 item 4; use the floating continuation indicator) — first use at line " + line,
+            + "(ISO §2023:F.2 item 4; use the floating continuation indicator) — first use at line " + line,
             At(file, line, FixedFormLine.IndicatorColumn), default);
     }
 
@@ -377,7 +377,7 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
                     && ConstructRegistry.VerdictAt(Edition, Constructs.FixedFormWordContinuationRemoved2023) is { } verdict:
                 _wordFlagged = true;
                 string standing = verdict.Availability == ConstructAvailability.Removed
-                    ? "was removed in COBOL-2023 (Annex E.2 item 1 bullet 2)"
+                    ? "was removed in COBOL-2023 (ISO §2023:E.2 item 1 bullet 2)"
                     : $"is archaic ({Edition.CiteRuleFrom2002("§2002:G.1 item 1", "§2023:E.2 item 1", y2014: "§2014:F.1 item 1")}) and removed in COBOL-2023";
                 diagnostics.Report(verdict, $"continuation of a COBOL word in fixed-form reference format {standing} — first use at line "
                     + line, At(file, line, FixedFormLine.IndicatorColumn), default);

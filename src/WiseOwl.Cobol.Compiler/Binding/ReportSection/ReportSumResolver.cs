@@ -231,6 +231,11 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
         return common;
     }
 
+    /// <summary>The combinations of report types that §2023:13.18.54.3 SR4 f) permits, as COBOL-2002 and later state them, before the citation.</summary>
+    private const string PermittedGroups = "that combination of report types is not permitted "
+        + "(a control footing: a detail or a control footing of a lower level of control; a detail: a different detail; "
+        + "a report footing: any other group but the report heading; a page footing: any body group — ";
+
     /// <summary>The rules over a WRITTEN rolled addend (see <see cref="ResolveRolledAddend"/>) — null after reporting
     /// the first that fails, else the entry data-name-1 names. First-failure, like every other screen of this
     /// clause: one wrong word is one diagnostic.</summary>
@@ -296,9 +301,19 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
         // required": the reference names the WHOLE repeating item, and GR8 says how its occurrences are added.
         if (addend.Reference is { } reference && RefModBinder.SuffixParts(reference).Subscripts.Count > 0)
         {
-            Edition.Error(DiagnosticCatalog.ReportSumDataNameRule, $"{where} is subscripted: if data-name-1 is associated with an "
-                + $"OCCURS clause, it shall be specified without the subscripting normally required ({Edition.Edition.CiteRule("§2023:13.18.54.3 SR4", "§2023:13.18.54.3 SR4", y2002: "§2002:13.16.52.2 SR3", y2014: "§2014:13.18.54.2 SR4")}) — "
-                + $"{Edition.Edition.Cite("§2023:13.18.54.4 GR8", "§2023:13.18.54.4 GR8", y2002: "§2002:13.16.52.3 GR8", y2014: "§2014:13.18.54.3 GR8")} adds each occurrence of a repeating addend into the corresponding occurrence of the counter.");
+            Edition.Error(DiagnosticCatalog.ReportSumDataNameRule, $"{where} is subscripted: " + Edition.Edition.Cite(
+                // A sum counter is the one report section addend of COBOL-85, and no report group entry of that edition is a table element.
+                "\"A reference to an item must not be subscripted if the item is not a table element or an item or condition-name "
+                + "within a table element\" (§1985:II.4.4), and no entry of a COBOL-85 report group description is a table element.",
+                "if data-name-1 is associated with an OCCURS clause, it shall be specified without the subscripting normally required "
+                + "(ISO §2023:13.18.54.3 SR4) — §2023:13.18.54.4 GR8 adds each occurrence of a repeating addend into the corresponding "
+                + "occurrence of the counter.",
+                y2002: "if data-name-1 is associated with an OCCURS clause, it shall be specified without the subscripting normally required "
+                + "(ISO §2002:13.16.52.2 SR3) — §2002:13.16.52.3 GR8 adds each occurrence of a repeating addend into the corresponding "
+                + "occurrence of the counter.",
+                y2014: "if data-name-1 is associated with an OCCURS clause, it shall be specified without the subscripting normally required "
+                + "(ISO §2014:13.18.54.2 SR4) — §2014:13.18.54.3 GR8 adds each occurrence of a repeating addend into the corresponding "
+                + "occurrence of the counter."));
             return null;
         }
         // SR4 a)
@@ -340,10 +355,12 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
         {
             Edition.Error(DiagnosticCatalog.ReportSumDataNameGroups, $"{where} names the entry '{data.Name}' of a "
                 + $"{ReportGroupTypeWords(data.Group.Kind)} report group, and the SUM entry is in a "
-                + $"{ReportGroupTypeWords(target.Group.Kind)} report group: that combination of report types is not one SR4 f) permits "
-                + "(a control footing: a detail or a control footing of a lower level of control; a detail: a different detail; "
-                + "a report footing: any other group but the report heading; a page footing: any body group — "
-                + Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR1", "§2023:13.18.54.3 SR4f", y2002: "§2002:13.16.52.2 SR3f", y2014: "§2014:13.18.54.2 SR4f") + ").");
+                + $"{ReportGroupTypeWords(target.Group.Kind)} report group: "
+                + Edition.Edition.Choose(
+                    "a sum counter must be defined either in the same report group that contains this SUM clause or in a report group which is at a "
+                    + "lower level in the control hierarchy of this report (§1985:XIII.3.19.3 SR1).",
+                    PermittedGroups + "ISO §2023:13.18.54.3 SR4f).",
+                    y2002: PermittedGroups + "ISO §2002:13.16.52.2 SR3f).", y2014: PermittedGroups + "ISO §2014:13.18.54.2 SR4f)."));
             return null;
         }
         return data;
@@ -419,7 +436,7 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
                 using var cycleAt = Edition.At(firstAddend[f].Ctx);
                 Edition.Error(DiagnosticCatalog.ReportSumDataNameRule, "a chain of SUM data-name-1 references never terminates: "
                     + $"{string.Join(" → ", cycle)} — any chain of reference shall terminate at an entry that does not contain a SUM "
-                    + $"clause referring to a data-name-1 defined in the report section ({Edition.Edition.CiteRule("§2023:13.18.54.3 SR4e", "§2023:13.18.54.3 SR4e", y2002: "§2002:13.16.52.2 SR3e", y2014: "§2014:13.18.54.2 SR4e")})");
+                    + $"clause referring to a data-name-1 defined in the report section ({Edition.Edition.CiteRuleFrom2002("§2002:13.16.52.2 SR3e", "§2023:13.18.54.3 SR4e", y2014: "§2014:13.18.54.2 SR4e")})");
                 return;
             }
             if (!done.Add(f)) return;

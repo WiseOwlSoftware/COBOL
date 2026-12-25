@@ -3,6 +3,6 @@
  "rule-digest": "fbe12914bc51",
  "verdict": "CONFORMS",
  "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-100; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ExhaustionStatus",
- "test-ref": "conformance:cases/14.9.6-CLOSE/file_sharing_seq; conformance:cases/9.1.13.8-Record-operation-conflict-condition-with-unsuccessful/file_sharing_mutate; conformance:cases/14.9.10-DELETE/pb142_retry_open_sharing",
- "notes": "§2014:A.1 item 100. READD5=52 in file_sharing_seq and REWQFV=52 in file_sharing_mutate change if the wait were not detected."
+ "test-ref": "conformance:cases/14.9.6-CLOSE/file_sharing_seq; conformance:cases/14.9.10-DELETE/pb142_retry_open_sharing; conformance:cases/9.1.13.8-Record-operation-conflict-condition-with-unsuccessful/retry_forever_on_a_record_of_the_own_run_unit",
+ "notes": "§2014:A.1 item 100. READD5=52 in file_sharing_seq and the four 52 of retry_forever_on_a_record_of_the_own_run_unit change if the wait were not detected. retired-witness: conformance:cases/9.1.13.8-Record-operation-conflict-condition-with-unsuccessful/file_sharing_mutate (its RETRY FOREVER against the own run unit stands in an unverified test of its own, because the implementor specifies when a deadlock is detected)"
 }

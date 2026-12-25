@@ -755,7 +755,6 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         void ScreenReturningItem(Place item, Core.DataReferenceContext written)
         {
             ScreenCallOperand(item, written, CobolPassMode.Reference, formatTwo, isReturning: true);
-            ProcedureHeaderScreen.ReturningIndexItem(ctx.Edition, item.Item, $"CALL RETURNING item '{WrittenSource.Of(written)}'");
         }
         void BindExceptionPhrases()
         {

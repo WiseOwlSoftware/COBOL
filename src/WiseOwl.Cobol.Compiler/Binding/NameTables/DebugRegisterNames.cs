@@ -51,7 +51,7 @@ internal sealed class DebugRegisterNames(ElementEntries entries, ImplicitRegiste
     /// family in an element that activated none (no debugging section, or no WITH DEBUGGING MODE).</summary>
     internal const string OutsideDebuggingSectionMessage =
         "the statement references the DEBUG-ITEM special register or one of its members outside a debugging section; "
-        + "X3.23-1985 USE FOR DEBUGGING syntax rule 11 restricts references to DEBUG-ITEM to references from within a debugging section";
+        + "§1985:XV.3.2.3 SR11 restricts references to DEBUG-ITEM to references from within a debugging section";
 
     /// <summary>The DEBUG-ITEM register or member one word names, as the <see cref="DebugRegisterPlace"/> a reference reads, or
     /// null.</summary>

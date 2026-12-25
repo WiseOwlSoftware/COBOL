@@ -1436,6 +1436,27 @@
   "R:1985-GR-VI.6.4.5-p1": {
    "judged": "Does a statement's operand overlap another operand in the same entry where the statement's rules do not define the result?",
    "why": "the overlap is a fact of the data descriptions"
+  },
+  "R:1985-GR-VI.6.19.4-1": {
+   "tokens": [
+    "MOVE CORR(?:ESPONDING)? [^ ]+ (?:(?:IN|OF) [^ ]+ )*(?:\\(|TO [^ ]+ (?:(?:IN|OF) [^ ]+ )*\\()"
+   ],
+   "judged": "Does a pair of the MOVE CORRESPONDING store into a data item that a subscript of a group operand reads?",
+   "why": "only a subscripted group operand has something to identify again before a later pair"
+  },
+  "VCR-7.154": {
+   "tokens": [
+    "^(?=.*(?:^| )SIZE ERROR )(?=.*(?:^| )FUNCTION )"
+   ],
+   "judged": "Does the argument of a function that an arithmetic statement with a SIZE ERROR phrase refers to raise a size error?",
+   "why": "in a 1985 program an arithmetic statement evaluates an expression during item identification only in the argument of a function"
+  },
+  "VCR-7.160": {
+   "tokens": [
+    "^(?=.*(?:^| )NEXT GROUP )(?=.*(?:^| )LINE-COUNTER(?: |$))"
+   ],
+   "judged": "Does a body group of relative lines not fit after a saved NEXT GROUP integer, and does the program read LINE-COUNTER on that page?",
+   "why": "the printed lines are the same at both editions: only a reference to LINE-COUNTER shows the change"
   }
  }
 }

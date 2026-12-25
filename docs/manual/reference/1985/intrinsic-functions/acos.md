@@ -91,9 +91,10 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-5 conformance-suite test(s) name a rule of this entry in their header:
+6 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/15.8.3-Argument-rules/l1_acos_domain_accept`
+- `conformance-suite/cases/8.4.3.2-Function-identifier/acos-alphanumeric-argument`
 - `conformance-suite/cases/A.2.10@1985-COS-FUNCTION/w85_pb1041_trig_log_arc_exact_argument`
 - `conformance-suite/cases/A.2.5@1985-ACOS-FUNCTION/1989-GR-A_2_5_1-p1`
 - `conformance-suite/cases/A.2.5@1985-ACOS-FUNCTION/g85_f32_02`

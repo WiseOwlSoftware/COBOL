@@ -165,7 +165,7 @@ SEA PORT
 ## Proven by
 
 <!-- generated:proven-by -->
-42 conformance-suite test(s) name a rule of this entry in their header:
+48 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O/1985-GR-IX_1_1-p1`
 - `conformance-suite/cases/VI.1.3@1985-RESTRICTIONS-ON-OVERALL-LANGUAGE/1985-SR-VI_1_3_1-p1`
@@ -176,15 +176,21 @@ SEA PORT
 - `conformance-suite/cases/VI.1.3@1985-RESTRICTIONS-ON-OVERALL-LANGUAGE/pb5924-fifty-qualifiers-85`
 - `conformance-suite/cases/VI.1@1985-INTRODUCTION-TO-THE-NUCLEUS-MODULE/1985-GR-VI_1_1-p1`
 - `conformance-suite/cases/VI.1@1985-INTRODUCTION-TO-THE-NUCLEUS-MODULE/1985-GR-VI_1_2-p2`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/1985-FMT-VI_4_5_2`
+- `conformance-suite/cases/VI.5.5@1985-DATA-NAME-OR-FILLER-CLAUSE/g85_bf09_02`
+- `conformance-suite/cases/VI.6.5@1985-ACCEPT-STATEMENT/w85_pb7151_accept_formats`
 - `conformance-suite/cases/VII.1@1985-INTRODUCTION-TO-THE-SEQUENTIAL-I-O/1985-GR-VII_1_2-p1`
 - `conformance-suite/cases/VII.1@1985-INTRODUCTION-TO-THE-SEQUENTIAL-I-O/1985-GR-VII_1_2-p1-use-85`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_1-p1`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_1-p1-use-85`
 - `conformance-suite/cases/VIII.1@1985-INTRODUCTION-TO-THE-RELATIVE-I-O/1985-GR-VIII_1_1-p1`
+- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_relative_access_modes_85`
 - `conformance-suite/cases/X.1@1985-INTRODUCTION-TO-THE-INTER-PROGRAM-COMMUNICATION/1985-GR-X_1_1-p1`
 - `conformance-suite/cases/XI.1@1985-INTRODUCTION-OF-THE-SORT-MERGE-MODULE/1985-GR-XI_1_1-p1`
 - `conformance-suite/cases/XII.1@1985-INTRODUCTION-TO-THE-SOURCE-TEXT-MANIPULATION/1985-GR-XII_1_1-p1`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-FMT-XII_2_2-named-libraries`
 - `conformance-suite/cases/XIII.1@1985-INTRODUCTION-TO-THE-REPORT-WRITER-MODULE/1985-GR-XIII_1_1-p1`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/1985-GR-XIII_3_10_7-p4`
 - `conformance-suite/cases/XIV.1@1985-INTRODUCTION-TO-THE-COMMUNICATION-MODULE/1985-GR-XIV_1_1-p1`
 - `conformance-suite/cases/XIV.3.1@1985-ACCEPT-MESSAGE-COUNT-STATEMENT/1985-GR-XIV_3_1_4-1`
 - `conformance-suite/cases/XIV.3.1@1985-ACCEPT-MESSAGE-COUNT-STATEMENT/w85_pb7175_accept_message_count_forms`

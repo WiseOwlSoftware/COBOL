@@ -688,7 +688,20 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // What the reference names and the value it has, for the reader that asks a parse node after binding (the migration flags).
         if (IntrinsicNamedBy(word, written) is { } intrinsic)
             ctx.Data.State.ResolvedOperands.RecordIntrinsic(reference, new(intrinsic, OperandOf(result, functionValue: true)));
+        RecordKeywordArguments(argCtxs);
         return result;
+    }
+
+    /// <summary>The arguments bound as operands (<see cref="BindArgOperand"/>).</summary>
+    private readonly HashSet<Core.FunctionArgumentContext> _operandArguments = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>A bare word among the arguments that was not bound as an operand is one of the function's keywords (or the name of
+    /// another class its format takes there), and no reference to a data item of the same spelling: recorded as one.</summary>
+    private void RecordKeywordArguments(IReadOnlyList<Core.FunctionArgumentContext> argCtxs)
+    {
+        foreach (var a in argCtxs)
+            if (!_operandArguments.Contains(a) && KeywordWordContext(a)?.Parent is Core.DataReferenceContext dref)
+                ctx.Data.State.ResolvedOperands.RecordNoReference(dref);
     }
 
     /// <summary>The intrinsic function <paramref name="written"/> names, in <see cref="BindFunctionResult"/>'s dispatch order: a user-defined
@@ -1048,9 +1061,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     {
         using var _ = ctx.Edition.On(args[0]);
         if (args[0] is not BoundStringLiteral)
-            ctx.Edition.Error(DiagnosticCatalog.FormattedDateFormatNotLiteral, $"FUNCTION {sig.Name} argument-1 shall be a literal date/time format "
-                + "(ISO §15 — the FORMATTED-*/INTEGER-OF-FORMATTED-DATE/SECONDS-FROM-FORMATTED-TIME/"
-                + "TEST-FORMATTED-DATETIME format is a literal)");
+            ctx.Edition.Error(DiagnosticCatalog.FormattedDateFormatNotLiteral, $"FUNCTION {sig.Name} argument-1 shall be a national or alphanumeric "
+                + $"literal, the date and time format ({EditionInfo.Designated(format.LiteralRule)})");
 
         // §2023:15.38.3/§2023:15.39.3/§2023:15.40.3/§2023:15.41.3/§2023:15.48.3/§2023:15.79.3/§2023:15.92.3 AR2 — the format's CONTENT.
         // The literal screen above establishes only that argument-1 IS a literal; this asks
@@ -3346,6 +3358,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// </list></para></summary>
     internal BoundOperand BindArgOperand(Core.FunctionArgumentContext a, IntrinsicSig? function)
     {
+        _operandArguments.Add(a);
         var before = host.Window.Mark;
         using var _ = ctx.Edition.At(a);   // every refusal below is about this argument
         var operand = BindArgOperandCore(a, function).PlacedAt(a);

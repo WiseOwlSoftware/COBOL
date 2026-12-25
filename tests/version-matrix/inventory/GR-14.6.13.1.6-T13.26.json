@@ -3,7 +3,7 @@
  "rule-digest": "62b702e356e8",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
- "test-ref": "conformance:cases/_unassigned/ec_external_data_mismatch; conformance:cases/14.6.13.1.6-Exception-names/GR-14_6_13_1_6-T13_26",
+ "test-ref": "conformance:cases/14.8.4-External-items/ec_external_data_mismatch; conformance:cases/14.6.13.1.6-Exception-names/GR-14_6_13_1_6-T13_26",
  "editions": "2023",
  "notes": "§2023:14.6.13.1.6 Table 13: data mismatch raised at CALL. The category Fatal: the run unit ends after the declarative (no AFTER line)."
 }

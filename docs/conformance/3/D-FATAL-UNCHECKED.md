@@ -28,8 +28,8 @@
   | EC-DATA-NOT-FINITE | 2014, 2023 | goes on | The infinity or the NaN is the value sent. A floating-point receiver holds it, and a fixed-point receiver holds 0 (A.1 item 70, §7); a floating-point numeric-edited one: D-FLOAT-EDITED-RECEIVER. Under standard-decimal arithmetic: D-FLOAT-TO-SDIDI. |
   | EC-DATA-OVERFLOW | 2014, 2023 | goes on | The floating-point receiver holds an infinity with the sign of the value (D-FLOAT-EC-DATA; A.1 item 81, §7), and a floating-point numeric-edited receiver the image farthest from zero (D-FLOAT-EDITED-RECEIVER). |
   | EC-DATA-PTR-NULL | all | **ends**, except in SET | A based item whose address is NULL is not read, stored or passed to a CALL. `SET pointer UP BY` or `DOWN BY` of a pointer that holds NULL references no storage: it goes on, and the pointer keeps NULL. |
-  | EC-EXTERNAL-DATA-MISMATCH | 2023 | goes on | The activation proceeds. |
-  | EC-EXTERNAL-FILE-MISMATCH | 2023 | goes on | The activation proceeds, and both elements use the one file connector as the first described it. |
+  | EC-EXTERNAL-DATA-MISMATCH | 2023 | goes on | Between elements compiled apart, the activation proceeds. In one compilation group the difference is refused (A.1 item 69, §7). |
+  | EC-EXTERNAL-FILE-MISMATCH | 2023 | goes on | Between elements compiled apart, the activation proceeds, and both elements use the one file connector as the first described it. In one compilation group the difference is refused (A.1 item 69, §7). |
   | EC-EXTERNAL-FORMAT-CONFLICT | 2023 | goes on | The activation proceeds, and each element sees the one storage area through its own description. |
   | EC-FLOW-APPLY-COMMIT | 2023 | goes on | The activation proceeds with the APPLY COMMIT clause inactive, and a SET or ALLOCATE statement gives the based item its new address (section 5, A.4.3). |
   | EC-FLOW-COMMIT | 2023 | goes on | The COMMIT is not executed (section 5, A.4.3). |

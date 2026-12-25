@@ -286,8 +286,12 @@ leaves CODE-X and the FILLER alone
 ## Proven by
 
 <!-- generated:proven-by -->
-26 conformance-suite test(s) name a rule of this entry in their header:
+49 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.8.24@2002-MOVE-STATEMENT/move-corr-elementary-operand`
+- `conformance-suite/cases/14.8.24@2002-MOVE-STATEMENT/move-corr-elementary-operand-control`
+- `conformance-suite/cases/14.8.24@2002-MOVE-STATEMENT/move-index-item-sender`
+- `conformance-suite/cases/14.8.24@2002-MOVE-STATEMENT/move-index-item-sender-control`
 - `conformance-suite/cases/14.9.25-MOVE/pb421_move_general_formats`
 - `conformance-suite/cases/14.9.25-MOVE/pb6096-move-corr-two-receivers`
 - `conformance-suite/cases/14.9.25-MOVE/pb6113-move-size-error-no-receiver`
@@ -297,12 +301,14 @@ leaves CODE-X and the FILLER alone
 - `conformance-suite/cases/8.4.3.1-Identifier/pb429_page_counter_receiving`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/1985-GR-VI_6_19_4-1`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/1985-GR-VI_6_19_4-3`
+- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/1985-GR-VI_6_19_4-3-control`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/1985-GR-VI_6_19_4-4`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/1985-GR-VI_6_19_4-4-all-literal`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/1985-GR-VI_6_19_4-5`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/1985-SR-VI_6_19_3-3`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/g85_bf05_02`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/g85_f13_04`
+- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/move_scaled_edited_and_alphabetic_85`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/pb5185_move_corresponding_subscript_per_pair`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/pb5677_figurative_digit_to_noninteger_85`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/pb5767_move_corresponding_redefined_subscript_per_pair_85`
@@ -310,8 +316,25 @@ leaves CODE-X and the FILLER alone
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/pb6711-move-of-a-switch-mnemonic-name-85`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/pb7030_move_corresponding_85`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/pb9161_numeric_edited_content_copied_85`
+- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-alphabetic-to-numeric`
+- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-alphabetic-to-numeric-control`
+- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-alphanumeric-edited-to-numeric-edited`
+- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-alphanumeric-edited-to-numeric-edited-control`
+- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-function-to-several-receivers`
+- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-noninteger-literal-to-alphanumeric`
+- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-noninteger-literal-to-alphanumeric-control`
+- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-noninteger-to-alphanumeric-edited`
+- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-noninteger-to-alphanumeric-edited-control`
+- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-numeric-edited-to-alphabetic`
+- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-numeric-edited-to-alphabetic-control`
+- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-numeric-literal-to-alphabetic`
+- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-numeric-literal-to-alphabetic-control`
+- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-numeric-to-alphabetic`
+- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-numeric-to-alphabetic-control`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-of-an-index-data-item`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-to-figurative-literal`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-to-nonnumeric-literal`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-to-numeric-literal`
+- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-zero-to-alphabetic`
+- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-zero-to-alphabetic-control`
 <!-- /generated:proven-by -->

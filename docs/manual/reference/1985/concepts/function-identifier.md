@@ -154,7 +154,7 @@ OBO
 ## Proven by
 
 <!-- generated:proven-by -->
-59 conformance-suite test(s) name a rule of this entry in their header:
+82 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.4.3.2-Function-identifier/acos-alphanumeric-argument`
 - `conformance-suite/cases/8.4.3.2-Function-identifier/annuity-alphanumeric-argument`
@@ -186,6 +186,29 @@ OBO
 - `conformance-suite/cases/8.4.3.2-Function-identifier/tan-alphanumeric-argument`
 - `conformance-suite/cases/8.4.3.2-Function-identifier/upper-case-numeric-argument`
 - `conformance-suite/cases/8.4.3.2-Function-identifier/variance-alphanumeric-argument`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-annuity-argument-2-with-a-fraction`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-argument-classes-ok`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-char-argument-with-a-fraction`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-date-of-integer-argument-with-a-fraction`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-day-of-integer-argument-with-a-fraction`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-factorial-argument-with-a-fraction`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-function-as-a-receiving-item`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-arguments-ok`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-function-as-a-sending-item`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-of-date-argument-with-a-fraction`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-of-day-argument-with-a-fraction`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-max-arguments-of-two-classes`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-min-arguments-of-two-classes`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-mod-argument-1-with-a-fraction`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-mod-argument-2-with-a-fraction`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numeric-function-as-a-sending-item`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numval-c-numeric-argument-2`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numval-c-of-a-numeric-item`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numval-of-a-numeric-item`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-ord-max-arguments-of-two-classes`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-ord-min-arguments-of-two-classes`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-random-argument-with-a-fraction`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-sum-of-an-alphanumeric-item`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/1985-FMT-IV_4_3_8_3_2`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/1985-SR-IV_4_3_8_3_3-1`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/1985-SR-IV_4_3_8_3_3-2`

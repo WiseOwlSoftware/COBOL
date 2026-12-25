@@ -211,7 +211,9 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
             // Two causes, two messages: a qualifier this program cannot see is a question of the name's
             // scope, never of a LINAGE clause the file may well have.
             // The file-name is a QUALIFIER here: a nearer declaration of its spelling does not hide it (§1985:X.1.3.8.2 GR1, NameReach.Qualifier).
-            if (data.Symbols.IdentifyFile(q, report: true, NameReach.Qualifier) is not { } named)
+            var identified = data.Symbols.IdentifyFile(q, report: true, NameReach.Qualifier);
+            if (data.Symbols.Files.LinageCounterFileNamed(q.GetText()) is { } counted) return counted;
+            if (identified is not { } named)
             {
                 // A visible name of the WRONG KIND is a fault of the kind, never of the scope.
                 string? declaredAs = DeclaredAsOtherThan(q, DeclarationKind.FileName);
@@ -225,18 +227,18 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
                         + "only when it is global, its file description entry specifying the GLOBAL clause ("
                         + data.Edition.Edition.CiteRule("§1985:II.6.2.1", "§2023:8.4.6.2.1", y2002: "§2002:8.4.5.1", y2014: "§2014:8.4.5.1") + ")");
             }
-            else if (named.Linage is null)
+            // A LINAGE clause of the file that was refused where the file is described is the one report of it.
+            else if (!(named.LinageWritten && data.Edition.NoteCauseReportedAtEntry(named)))
                 data.Edition.Error(DiagnosticCatalog.FileKeyClauseRule, $"LINAGE-COUNTER OF '{q.GetText()}': the qualifier shall name a "
-                    + $"file whose file description entry contains a LINAGE clause, and the entry of '{q.GetText()}' has none "
+                    + $"file whose file description entry contains a LINAGE clause, and the entry of '{named.DisplayName}' has none "
                     + $"({EditionInfo.Designated(LinageCounterRule)})");
-            else return named;
             return null;
         }
-        // The VISIBLE set, not the program's own FD list: VisibleFiles carries the
+        // The counters of the set of names, not of the program's own FD list: it carries the
         // containers' GLOBAL FDs too (§2023:13.18.27.4 GR1), so a contained program whose only LINAGE file is the
         // container's GLOBAL one resolves the unqualified register instead of drawing COBOL0864; two
         // visible LINAGE files — own plus inherited — still require qualification (§2023:8.4.2.2.3 SR8).
-        var linageFiles = data.Symbols.Files.VisibleFiles.Where(f => f.Linage is not null).Distinct().ToList();
+        var linageFiles = data.Symbols.Files.LinageCounterFiles.ToList();
         // ⛔ Before 2014 the count is the source element's OWN entries: §1985:IV.4.3.8.1 SRL2.8 and §2002:8.4.1.1.2 SR6 qualify
         // LINAGE-COUNTER only "if more than one file description entry containing a LINAGE clause has been specified in the
         // source" program/element (§2002:4, definition 4.172: a source element excludes its contained source units), and a program's
@@ -252,6 +254,8 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
             linageFiles = own.Count > 0 ? own : NearestContainerLevel(linageFiles);
         }
         if (linageFiles.Count == 1) return linageFiles[0];
+        if (linageFiles.Count == 0
+            && data.Edition.NoteCauseReportedAtEntry(data.Symbols.Files.FilesOfContainingChain.Where(f => f.LinageWritten && f.Linage is null))) return null;
         data.Edition.Error(DiagnosticCatalog.LinageCounterWithoutLinage, linageFiles.Count == 0
             ? data.State.Inherited.ContainerLocalFiles.FirstOrDefault(f => f.Linage is not null) is { } local
                 ? $"LINAGE-COUNTER referenced, but no file described in this program has a LINAGE clause, and the file '{local.DisplayName}' of a "

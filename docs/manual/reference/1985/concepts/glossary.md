@@ -323,11 +323,15 @@ The glossary defines terms; it has no behavior of its own to show. The pages of 
 ## Proven by
 
 <!-- generated:proven-by -->
-91 conformance-suite test(s) name a rule of this entry in their header:
+117 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/l1c01_native_ordinal_positions`
+- `conformance-suite/cases/13.18.54-SUM/pb5022_report_sum_crossfoot_same_group`
 - `conformance-suite/cases/13.18.57-TYPE/pb1299_report_summary_control_footing_only`
+- `conformance-suite/cases/5.5-Integer-operands/occurs-signed-integer`
+- `conformance-suite/cases/5.5-Integer-operands/pb859-occurs-zero-times`
 - `conformance-suite/cases/7.2.2.5-Text-words/pb1350_text_words_85`
+- `conformance-suite/cases/A.2.40@1985-SQRT-FUNCTION/g85_bf42_05`
 - `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-L2_2`
 - `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-L4_1`
 - `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-L4_3`
@@ -340,6 +344,7 @@ The glossary defines terms; it has no behavior of its own to show. The pages of 
 - `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p11`
 - `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p119`
 - `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p122`
+- `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p122-reel-85`
 - `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p122-use-47-85`
 - `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p122-use-48-85`
 - `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p124`
@@ -357,6 +362,9 @@ The glossary defines terms; it has no behavior of its own to show. The pages of 
 - `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p167`
 - `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p17`
 - `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p171`
+- `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p171-control-85`
+- `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p171-open-85`
+- `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p171-write-85`
 - `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p180`
 - `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p19`
 - `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p205`
@@ -379,6 +387,9 @@ The glossary defines terms; it has no behavior of its own to show. The pages of 
 - `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p32`
 - `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p321`
 - `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p323`
+- `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p323-alphanumeric-85`
+- `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p323-group-85`
+- `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p323-operands-85`
 - `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p331`
 - `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p37`
 - `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p5`
@@ -392,15 +403,26 @@ The glossary defines terms; it has no behavior of its own to show. The pages of 
 - `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p82`
 - `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p83`
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p142`
+- `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p142-not-integer-85`
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p212`
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p213`
+- `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p213-other-header-85`
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p230`
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p275`
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p279`
+- `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p279-control-85`
+- `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p279-letter-85`
+- `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p279-letter-control-85`
+- `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p279-three-digits-85`
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p295`
+- `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p295-copy-85`
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p44`
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p45`
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p69`
+- `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p69-control-85`
+- `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p69-qualified-85`
+- `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p69-reference-modified-85`
+- `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p69-subscripted-85`
 - `conformance-suite/cases/III@1985-section-preamble/pb6021-occurs-signed-integer-85`
 - `conformance-suite/cases/III@1985-section-preamble/pb7028_glossary_words_85`
 - `conformance-suite/cases/III@1985-section-preamble/pb7028_integer_forms_85`
@@ -413,7 +435,11 @@ The glossary defines terms; it has no behavior of its own to show. The pages of 
 - `conformance-suite/cases/III@1985-section-preamble/pb7028_variable_in_arithmetic_85`
 - `conformance-suite/cases/III@1985-section-preamble/w85_pb7024_character_set`
 - `conformance-suite/cases/III@1985-section-preamble/w85_pb7024_text_word`
+- `conformance-suite/cases/IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O/1985-GR-IX_1_1-p1`
+- `conformance-suite/cases/VI.2.3@1985-STRUCTURE/g85_f05_01`
+- `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/pb7029-end-program-header-85`
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/pb6752-seq-write-rewrite-status-use-85`
+- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/g85_bf29_01`
 - `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-GR-XIV_3_6_4-10`
 - `conformance-suite/wiseowl/cases/III@1985-section-preamble/w85_pb7024_pin_native_character_set`
 <!-- /generated:proven-by -->

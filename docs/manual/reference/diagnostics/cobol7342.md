@@ -15,10 +15,10 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `format-clause-violation`
-- **Rule:** ISO [§2023:13.18.24.3 SR1](../../../standard/2023/clause-13-18-24/#13-18-24-3-sr1) - SR3; [§2023:13.4.5.3 SR6](../../../standard/2023/clause-13-4/#13-4-5-3-sr6); ISO/IEC 1989:2002 §13.16.22.2
+- **Rule:** ISO [§2023:13.18.24.3 SR1](../../../standard/2023/clause-13-18-24/#13-18-24-3-sr1) - SR3; [§2023:13.4.5.3 SR6](../../../standard/2023/clause-13-4/#13-4-5-3-sr6); [§2023:13.18.44.3 SR3](../../../standard/2023/clause-13-18-44/#13-18-44-3-sr3); [§2023:14.9.27.3 SR9](../../../standard/2023/clause-14-9-27/#14-9-27-3-sr9); [§2002:13.16.22.2](../../../standard/2002/clause-13-16-22/#13-16-22-2)
 - **At `--std 85`:** The FORMAT and SELECT WHEN clauses of a record description are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
-A FORMAT clause breaks one of its syntax rules: more than one record description entry, not all of which carry a SELECT WHEN clause (SR1); a REDEFINES or RENAMES clause in an associated record description entry, or in the data description entry of the identifier of a WRITE or REWRITE FROM phrase (SR2); a data item of class index, message-tag, object or pointer in one (SR3); records that are not variable-length (the file description entry's SR); or a record the FORMAT clause has no external form for. The message names the rule, as the edition being compiled numbers it.
+A FORMAT clause breaks one of its syntax rules: more than one record description entry, not all of which carry a SELECT WHEN clause (SR1); a REDEFINES or RENAMES clause in an associated record description entry, or in the data description entry of the identifier of a WRITE or REWRITE FROM phrase (SR2); a data item of class index, message-tag, object or pointer in one (SR3); records that are not variable-length (the file description entry's SR); an OPEN I-O of the file; or a record the FORMAT clause has no external form for. The message names the rule, as the edition being compiled numbers it.
 <!-- /generated:summary -->
 
 ## Cause and fix

@@ -99,7 +99,14 @@ public sealed partial class FileControlBinder
                 file = new FileModel { CobolName = name, SelectName = name, WrittenName = CobolWordRule.WrittenSpelling(fdName, name), KindUndecided = true };
                 _host.Symbols.Files.Declare(file, name, selected: false);
             }
-            if (DescriptionRepeated(fdName, fd.Start, name, "file description entry")) continue;
+            var clauses = fd.fileDescriptionClauses()?.fileDescriptionClause() ?? [];
+            file.LinageWritten |= clauses.Any(c => c.linageClause() is not null);
+            if (DescriptionRepeated(fdName, fd.Start, name, "file description entry", file, records))
+            {
+                foreach (var clause in clauses)
+                    if (clause.reportClause() is { } repeated) RecordReportNames(repeated, file.RefusedReportNames);
+                continue;
+            }
             file.HasFd = true;
             // The records' §2023:13.18.33.4 GR3 implicit redefinition is linked after TYPE and SAME AS composition, by
             // LinkImplicitRecordAreasPass: which records have a character window is not known before.
@@ -107,11 +114,12 @@ public sealed partial class FileControlBinder
             // §2023:13.4.5.3 SR5/SR7/SR8: the entry's format is decided ONCE, before any clause binds — from the SELECT's
             // organization and whether a REPORT clause is written ANYWHERE in the entry (SR2: any order). A clause
             // its format does not contain is refused and NOT bound.
-            var clauses = fd.fileDescriptionClauses()?.fileDescriptionClause() ?? [];
             var format = FileDescriptionFormats.Of(file.Organization, clauses.Any(c => c.reportClause() is not null));
             foreach (var clause in clauses)
                 if (!FileDescriptionClauseAdmitted(clause, format, file, name))
-                    continue;
+                {
+                    if (clause.reportClause() is { } refused) RecordReportNames(refused, file.RefusedReportNames);
+                }
                 else if (clause.recordClause() is { } rc)
                     BindRecordClause(rc, file);   // RECORD VARYING / m TO n → FileModel.Varying (ISO §2023:13.18.43)
                 else if (clause.blockContainsClause() is { } bcc)
@@ -131,13 +139,7 @@ public sealed partial class FileControlBinder
                 else if (clause.reportClause() is { } rep)
                     // REPORT(S) clause (ISO §2023:13.18.46): the FD hosts these reports — a report FILE (§2023:9.1.22,
                     // legally record-less). Names resolve to ReportModels post-build (ResolveReports).
-                    foreach (var rn in rep.reportName())
-                    {
-                        using var at = Edition.At(rn);   // the name's own position, where the correspondence rules report
-                        var clauseName = new ReportClauseName(rn.GetText(), Edition.Cursor);
-                        file.ReportNames.Add(clauseName);
-                        _reportNamesWritten[clauseName] = rn;
-                    }
+                    RecordReportNames(rep, file.ReportNames);
                 else if (clause.externalClause() is { } ext)
                 {
                     // FD IS EXTERNAL (ISO §2023:13.18.22): one run-unit file connector + external record data (GR4a/GR4b),
@@ -200,7 +202,7 @@ public sealed partial class FileControlBinder
                 sdFile = new FileModel { CobolName = sdName, SelectName = sdName, WrittenName = CobolWordRule.WrittenSpelling(sdNameCtx, sdName), KindUndecided = true };
                 _host.Symbols.Files.Declare(sdFile, sdName, selected: false);
             }
-            if (DescriptionRepeated(sdNameCtx, sd.Start, sdName, "sort-merge file description entry")) continue;
+            if (DescriptionRepeated(sdNameCtx, sd.Start, sdName, "sort-merge file description entry", sdFile, sdRecords)) continue;
             sdFile.HasFd = true;
             sdFile.IsSortMerge = true;   // referenced only by SORT/MERGE/RELEASE/RETURN (§2023:13.4.6.3 SR3/SR4)
             // ⛔ The SD arm does NOT inherit §2023:13.4.5.3 SR3's permission to omit the record descriptions — that is a
@@ -240,23 +242,42 @@ public sealed partial class FileControlBinder
     /// the file ambiguous. It is refused under <c>COBOL4250</c>, the refusal of a second declaration of a name
     /// that cannot be qualified; the entry FIRST IN SOURCE stands, whatever its kind (the FD loop runs before
     /// the SD loop, so the position, not the order of binding, decides), and the repeat is not attached (its records stay bound
-    /// as storage, its clauses are not read). The SELECT half is <c>COBOL2634</c>. Both arms of
+    /// as storage, its clauses are not read). Which of the two describes <paramref name="file"/> is then undecided
+    /// (<see cref="FileModel.KindUndecided"/>), and the repeat's <paramref name="records"/> answer to the file
+    /// (<see cref="FileModel.RecordOfRepeatedEntry"/>), so nothing that names the file or a record of either entry is judged by
+    /// the one that stands. The SELECT half is <c>COBOL2634</c>. Both arms of
     /// <see cref="BindFileSection"/> ask it before they attach.</summary>
     private bool DescriptionRepeated(
-        Core.FileNameContext written, Antlr4.Runtime.IToken entryStart, string name, string entry)
+        Core.FileNameContext written, Antlr4.Runtime.IToken entryStart, string name, string entry, FileModel file, IReadOnlyList<DataItem> records)
     {
         if (!_host.Symbols.Files.DescribedEarlier(written, entryStart)) return false;
         Edition.Error(DiagnosticCatalog.SpecialNameDeclaredTwice,
             $"the file-name '{name}' is described a second time by this {entry} — no qualifier can tell the two descriptions "
             + $"apart, so no reference to the file could uniquely identify one ({EditionInfo.Designated(Edition.Edition.Citation())}); the first stands");
+        file.KindUndecided = true;
+        foreach (var record in records) file.RecordOfRepeatedEntry(record);
         return true;
+    }
+
+    /// <summary>The report-names <paramref name="clause"/> writes join <paramref name="names"/>, each at its own position, where the rules of
+    /// the correspondence between REPORT clauses and report description entries report (<c>ReportResolver</c>).</summary>
+    private void RecordReportNames(Core.ReportClauseContext clause, List<ReportClauseName> names)
+    {
+        foreach (var rn in clause.reportName())
+        {
+            using var at = Edition.At(rn);
+            var clauseName = new ReportClauseName(rn.GetText(), Edition.Cursor);
+            names.Add(clauseName);
+            _reportNamesWritten[clauseName] = rn;
+        }
     }
 
     /// <summary>Whether one written FD clause belongs in this entry, reporting it when it does not.
     /// Two rules, both keyed on facts decided before the clause loop: the §2023:13.4.5.2 format's clause list
     /// (<see cref="FileDescriptionFormats"/>, COBOL2604 — including the file control entry's clauses, which no
     /// FD format contains) and §2023:13.4.5.3 SR4's LINE SEQUENTIAL ban on BLOCK CONTAINS and RECORD CONTAINS
-    /// (COBOL2605). The <c>unrecognizedDataClause</c> error production has no row and is admitted here: its own pass
+    /// (COBOL2605). A clause of another kind of file's entry leaves the file's kind undecided (<see cref="FileModel.KindUndecided"/>):
+    /// the program may mean the clause and not the ORGANIZATION it wrote. The <c>unrecognizedDataClause</c> error production has no row and is admitted here: its own pass
     /// refuses it by name (COBOL1970).</summary>
     private bool FileDescriptionClauseAdmitted(
         Core.FileDescriptionClauseContext clause, FileDescriptionFormat format, FileModel file, string fdName)
@@ -275,6 +296,7 @@ public sealed partial class FileControlBinder
         }
         if ((row.FormatsIn(Edition.Edition) & format) == 0)
         {
+            file.KindUndecided = true;
             Edition.Error(DiagnosticCatalog.FileDescriptionClauseFormat, $"the {row.Name} ({WrittenSource.Of(clause)}) is not "
                 + $"a clause of {FileDescriptionFormats.Caption(Edition.Edition, format, file.Organization)} of the file description entry: file "
                 + $"'{fdName}' is {file.OrganizationFace(Edition.Edition)}"
@@ -332,6 +354,12 @@ public sealed partial class FileControlBinder
         // description entry for a report file." — a report file's area is the report engine's line, and
         // §2023:13.18.43.3 SR1 excludes it from the RECORD-clause requirement by name. Nothing to synthesize.
         if (file.IsReportFile) return;
+        // An entry whose REPORT clause was refused (a relative or indexed file) is not asked for the record descriptions the clause bars.
+        if (file.RefusedReportNames.Count > 0)
+        {
+            file.RecordLessEntryRefused = true;
+            return;
+        }
         // ⛔ THE PERMISSION TO OMIT THE RECORD DESCRIPTIONS IS COBOL-2002's. 1985 states the
         // requirement with no exception in each of its three file modules — §1985:VII.3.2.3 SR3 (sequential),
         // §1985:VIII.3.2.3 SR3 (relative), §1985:IX.3.2.3 SR3 (indexed): "One or more record description entries

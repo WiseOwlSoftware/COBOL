@@ -192,8 +192,34 @@ ABCD
 ## Proven by
 
 <!-- generated:proven-by -->
-12 conformance-suite test(s) name a rule of this entry in their header:
+38 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.8.39@2002-STRING-STATEMENT/g2str02-usage-packed`
+- `conformance-suite/cases/14.8.39@2002-STRING-STATEMENT/g2str02-usage-packed-control`
+- `conformance-suite/cases/14.9.39@2014-STRING-statement/2014-SR-14_9_39_2-5-2`
+- `conformance-suite/cases/14.9.39@2014-STRING-statement/2014-SR-14_9_39_2-5-2-control`
+- `conformance-suite/cases/14.9.43-STRING/da7-string-into-binary`
+- `conformance-suite/cases/14.9.43-STRING/da7-string-into-binary-control`
+- `conformance-suite/cases/14.9.43-STRING/pb1029-string-all-literal`
+- `conformance-suite/cases/14.9.43-STRING/pb1029-string-all-literal-control`
+- `conformance-suite/cases/14.9.43-STRING/pb1182-string-non-integer-sender`
+- `conformance-suite/cases/14.9.43-STRING/pb1182-string-non-integer-sender-control`
+- `conformance-suite/cases/14.9.43-STRING/pb5607-string-pointer-too-small`
+- `conformance-suite/cases/14.9.43-STRING/pb5607-string-pointer-too-small-control`
+- `conformance-suite/cases/14.9.43-STRING/pb664-string-numeric-literal`
+- `conformance-suite/cases/14.9.43-STRING/pb664-string-numeric-literal-control`
+- `conformance-suite/cases/14.9.43-STRING/pb88-string-into-edited`
+- `conformance-suite/cases/14.9.43-STRING/pb88-string-into-edited-control`
+- `conformance-suite/cases/14.9.43-STRING/pb88-string-into-refmod`
+- `conformance-suite/cases/14.9.43-STRING/pb88-string-into-refmod-control`
+- `conformance-suite/cases/14.9.43-STRING/pb88-string-pointer-not-integer`
+- `conformance-suite/cases/14.9.43-STRING/pb88-string-pointer-not-integer-control`
+- `conformance-suite/cases/14.9.43-STRING/string-delimiter-all-literal`
+- `conformance-suite/cases/14.9.43-STRING/string-delimiter-all-literal-control`
+- `conformance-suite/cases/14.9.43-STRING/string-pointer-with-p-symbol`
+- `conformance-suite/cases/14.9.43-STRING/string-pointer-with-p-symbol-control`
+- `conformance-suite/cases/14.9.43-STRING/string-sender-with-p-symbol`
+- `conformance-suite/cases/14.9.43-STRING/string-sender-with-p-symbol-control`
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/1985-FMT-VI_6_25_2`
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/1985-GR-VI_6_25_4-11`
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/1985-GR-VI_6_25_4-3`

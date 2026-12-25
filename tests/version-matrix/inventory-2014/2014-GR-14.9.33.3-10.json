@@ -3,6 +3,6 @@
  "rule-digest": "1a351045bb41",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RewriteShared",
- "test-ref": "conformance:cases/14.8.33@2002-REWRITE-STATEMENT/2002-GR-14_8_33_3-10; conformance:cases/9.1.13.8-Record-operation-conflict-condition-with-unsuccessful/file_sharing_mutate",
- "notes": "No RETRY 51, RETRY 2 TIMES 51, RETRY FOREVER 52: file_sharing_mutate; file position unchanged, status and unsuccessful: 2002-GR-14_8_33_3-10 . A RETRY that later succeeds needs a second run unit and is not reached."
+ "test-ref": "conformance:cases/14.8.33@2002-REWRITE-STATEMENT/2002-GR-14_8_33_3-10; conformance:cases/9.1.13.8-Record-operation-conflict-condition-with-unsuccessful/file_sharing_mutate; conformance:cases/9.1.13.8-Record-operation-conflict-condition-with-unsuccessful/retry_forever_on_a_record_of_the_own_run_unit",
+ "notes": "No RETRY 51, RETRY 2 TIMES 51, file_sharing_mutate; RETRY FOREVER 52: retry_forever_on_a_record_of_the_own_run_unit; file position unchanged, status and unsuccessful: 2002-GR-14_8_33_3-10 . A RETRY that later succeeds needs a second run unit and is not reached."
 }

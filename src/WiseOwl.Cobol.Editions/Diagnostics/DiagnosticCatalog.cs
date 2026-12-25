@@ -1211,7 +1211,7 @@ public static class DiagnosticCatalog
         + "items one of which depends on the other (SR8), a FILE STATUS, LINAGE or RECORD DEPENDING item outside "
         + "those sections (SR9), any of them subject to a BASED clause (SR10), or a file or record area declared with the GLOBAL "
         + "clause named in the clause of a source element other than the one that declares it (SR11).",
-        "ISO §2023:12.4.6.3.3 SR1-SR11 / §2023:9.1.18.6",
+        "ISO §2023:12.4.6.3.3 SR1-SR11 / §2023:12.4.6.2 / §2023:9.1.18.6",
         No1985Rule: No1985Commit);
     public static readonly DiagnosticDescriptor AcceptVariableLengthGroup = new(
         "COBOL1691", "accept-variable-length-group", DiagnosticSeverity.Error,
@@ -1302,7 +1302,7 @@ public static class DiagnosticCatalog
         + "ACCESS MODE, not the organization: EXTEND stays legal on a relative or indexed file whose ACCESS MODE "
         + "IS SEQUENTIAL. The site names which of the two conjuncts the statement violated.",
         "ISO §2023:14.9.27.3",
-        Rule1985: "§1985:VII.4.3.3 SR3 / §1985:VIII.4.4.3 SR1");
+        Rule1985: "§1985:VII.4.3.3 SR3 / §1985:VIII.4.4.3 SR1 / §1985:IX.4.4.3 SR1");
     public static readonly DiagnosticDescriptor OpenReversedOrganization = new(
         "COBOL2210", "open-reversed-organization", DiagnosticSeverity.Error,
         "An OPEN statement's REVERSED phrase on a file whose organization is not RECORD sequential. REVERSED "
@@ -1526,7 +1526,7 @@ public static class DiagnosticCatalog
         + "COBOL-85 the code also carries the page's presentation limits: a group that cannot be presented on one page "
         + "(§1985:XIII.3.8.3 SR9), a report heading or page heading that reaches FIRST DETAIL (§1985:XIII.3.8.4 GR1c), and "
         + "a line presented outside the vertical subdivision of the page (§1985:XIII.3.15.3 SR1).",
-        "ISO §2023:13.18.35.3 SR3/SR4/SR5/SR6/SR7/SR8/SR10",
+        "ISO §2023:13.18.35.3 SR3/SR4/SR5/SR6/SR7/SR8/SR10; §2023:13.18.35.4 GR5; §2023:13.18.39.4 GR1/GR2; §2023:13.18.57.4 GR7/GR8",
         Rule1985: "§1985:XIII.3.10.10 GR2 / §1985:XIII.3.10.6 GR2b / §1985:XIII.3.10.9 GR2 / §1985:XIII.3.15.3 SR1 / §1985:XIII.3.15.3 SR2 / §1985:XIII.3.15.3 SR3 / §1985:XIII.3.15.3 SR4 / §1985:XIII.3.15.3 SR5 / §1985:XIII.3.15.3 SR6 / §1985:XIII.3.15.3 SR7 / §1985:XIII.3.15.3 SR9 / §1985:XIII.3.15.4 GR4 / §1985:XIII.3.8.3 SR8 / §1985:XIII.3.8.3 SR9 / §1985:XIII.3.8.4 GR1c");
 
     // ── COBOL2247 — the §2023:13.15.3 CLAUSE-PRESENCE family of a report group description entry, one code for
@@ -2507,7 +2507,7 @@ public static class DiagnosticCatalog
         "A LINE-COUNTER or PAGE-COUNTER reference breaks the qualification rules of ISO §2023:8.4.2.2.3 SR9/SR10 — the "
         + "qualifier shall name a report description entry, and a counter shall be qualified in the procedure "
         + "division when the source element has more than one report description entry — or the source element "
-        + "describes no report at all (§2023:8.4.3.15.1).", "ISO §2023:8.4.2.2.3 SR9/SR10; §2023:8.4.3.15.3 SR2",
+        + "describes no report at all (§2023:8.4.3.15.1).", "ISO §2023:8.4.2.2.3 SR9/SR10; §2023:8.4.3.15.3 SR2; §2023:8.4.6.2.5",
         Rule1985: "§1985:IV.4.3.8.1 SRL2.9 / §1985:IV.4.3.8.1 SRL2.10 / §1985:XIII.1.2.2 / §1985:XIII.1.2.3 / §1985:X.4.4.4 GR1");
     // COBOL9501-9507: the report writer's own syntax rules, each its own code (kb/Work PB7366) — a rule the program broke, never
     // the recognized-but-not-implemented COBOL0899.
@@ -3433,7 +3433,7 @@ public static class DiagnosticCatalog
         + "a medium (Annex A §2023:A.3 item 27 — the CODE-SET clause is dependent upon a device capable of supporting the specified "
         + "code; the conformance statement, DOC-A.3-27). The code sets provided are NATIVE, STANDARD-1, STANDARD-2, UTF-16 and the ASCII and "
         + "EBCDIC code-names.",
-        "ISO §2023:13.18.13.3; Annex A §2023:A.3 item 27",
+        "ISO §2023:13.18.13.3; §2023:13.18.52.3 SR2/SR3; Annex A §2023:A.3 item 27",
         Rule1985: "§1985:VII.3.4.3 SR1 / §1985:VII.3.4.3 SR2 / §1985:C.3");
     public static readonly DiagnosticDescriptor PictureLocaleFormat2Violation = new(
         "COBOL1673", "picture-locale-format2", DiagnosticSeverity.Error,
@@ -3725,10 +3725,10 @@ public static class DiagnosticCatalog
     public static readonly DiagnosticDescriptor FloatingDebuggingOnFixedIndicator = new(
         "COBOL5770", "floating-debugging-on-fixed-indicator", DiagnosticSeverity.Error,
         "A line with a fixed debugging indicator (D in column 7) or the fixed continuation indicator (a hyphen in "
-        + "column 7) also begins its program text with the floating debugging indicator >>D. ISO/IEC 1989:2002 "
-        + "clause 6.1.2.1 SR8: \"A floating debugging indicator shall not be specified on a line that contains a fixed "
+        + "column 7) also begins its program text with the floating debugging indicator >>D. "
+        + "ISO §2002:6.1.2.1 SR8: \"A floating debugging indicator shall not be specified on a line that contains a fixed "
         + "debugging indicator or a fixed continuation indicator.\" Use one indicator on the line.",
-        "ISO/IEC 1989:2002 clause 6.1.2.1 SR8",
+        "ISO §2002:6.1.2.1 SR8",
         No1985Rule: No1985Floating);
 
     /// <summary>COBOL8092 — at COBOL 2002 a compiler directive written on a debugging line. ISO/IEC 1989:2002
@@ -3736,10 +3736,10 @@ public static class DiagnosticCatalog
     /// 2014 and 2023 texts carry no such rule (they have no debugging line), so only the 2002 edition refuses it.</summary>
     public static readonly DiagnosticDescriptor DirectiveOnDebuggingLine = new(
         "COBOL8092", "directive-on-debugging-line", DiagnosticSeverity.Error,
-        "A compiler directive is written on a debugging line (indicator D, or the floating indicator >>D). ISO/IEC 1989:2002 "
-        + "clause 7.2.2 SR8: \"A compiler directive may be specified anywhere in a compilation group, in source text or in library "
+        "A compiler directive is written on a debugging line (indicator D, or the floating indicator >>D). ISO "
+        + "§2002:7.2.2 SR8: \"A compiler directive may be specified anywhere in a compilation group, in source text or in library "
         + "text, except ... d) on a debugging line.\" Write the directive on a line of its own.",
-        "ISO/IEC 1989:2002 clause 7.2.2 SR8 d)",
+        "ISO §2002:7.2.2 SR8 d)",
         No1985Rule: No1985Directive);
 
     /// <summary>COBOL2687 — a literal continued with both the fixed and the floating form.
@@ -4621,7 +4621,7 @@ public static class DiagnosticCatalog
         + "bind — the statement is not run.",
         "ISO §2023:14.9.2.3 / §2023:14.9.16.3 / §2023:14.9.21.3 / §2023:14.9.25.3 / §2023:14.9.32.3 / §2023:14.9.34.3 / §2023:14.9.35.3 / "
         + "§2023:14.9.40.3 / §2023:14.9.44.3 / §2023:14.9.46.3 / §2023:14.9.51.3",
-        Rule1985: "§1985:IV.4.2.2.1.2 / §1985:IV.4.2.2.2.1 / §1985:IV.4.3.8.4.2 / §1985:IV.4.3.8.4.4 GR2 / §1985:IX.2.4.3 SR1 / §1985:IX.4.6.3 SR2 / §1985:IX.4.9.3 SR2 / §1985:VI.4.5.4 GR2 / §1985:VI.5.14.3 SR5 / §1985:VI.6.18.3 SR3 / §1985:VI.6.19.3 SR3 / §1985:VI.6.22.2 / §1985:VI.6.22.3 SR3 / §1985:VI.6.23.3 SR5 / §1985:VI.6.23.3 SR6 / §1985:VI.6.25.3 SR1 / §1985:VI.6.26.3 SR1 / §1985:VI.6.4.3 GR3 / §1985:VI.6.6.3 SR1 / §1985:VII.4.5.3 SR2 / §1985:VII.4.7.3 SR2 / §1985:VIII.2.4.3 SR4 / §1985:VIII.4.6.3 SR2 / §1985:VIII.4.9.3 SR2 / §1985:X.1.3.8.2 GR3a / §1985:XI.4.1.2 / §1985:XI.4.1.3 SR10 / §1985:XI.4.1.3 SR11 / §1985:XI.4.1.3 SR2 / §1985:XI.4.1.3 SR3 / §1985:XI.4.1.3 SR4 / §1985:XI.4.1.3 SR5 / §1985:XI.4.1.3 SR7 / §1985:XI.4.1.3 SR8 / §1985:XI.4.2.3 SR1 / §1985:XI.4.3.3 SR2 / §1985:XI.4.4.2 / §1985:XI.4.4.3 SR10 / §1985:XI.4.4.3 SR2 / §1985:XI.4.4.3 SR3 / §1985:XI.4.4.3 SR4 / §1985:XI.4.4.3 SR6 / §1985:XI.4.4.3 SR8 / §1985:XI.4.4.3 SR9 / §1985:XIII.4.3.3 SR1 / §1985:XIII.4.4.3 SR1 / §1985:XIII.4.7.3 SR1");
+        Rule1985: "§1985:IV.4.2.2.1.2 / §1985:IV.4.2.2.2.1 / §1985:IV.4.3.8.4.2 / §1985:IV.4.3.8.4.4 GR2 / §1985:IX.2.4.3 SR1 / §1985:IX.4.6.3 SR2 / §1985:IX.4.9.3 SR2 / §1985:VI.4.5.4 GR2 / §1985:VI.5.14.3 SR5 / §1985:VI.6.18.3 SR3 / §1985:VI.6.19.3 SR3 / §1985:VI.6.22.2 / §1985:VI.6.22.3 SR3 / §1985:VI.6.23.3 SR5 / §1985:VI.6.23.3 SR6 / §1985:VI.6.25.3 SR1 / §1985:VI.6.26.3 SR1 / §1985:VI.6.4.3 GR3 / §1985:VI.6.6.3 SR1 / §1985:VI.6.7.3 SR1 / §1985:VII.4.5.3 SR2 / §1985:VII.4.7.3 SR2 / §1985:VIII.2.4.3 SR4 / §1985:VIII.4.6.3 SR2 / §1985:VIII.4.9.3 SR2 / §1985:X.1.3.8.2 GR3a / §1985:XI.4.1.2 / §1985:XI.4.1.3 SR10 / §1985:XI.4.1.3 SR11 / §1985:XI.4.1.3 SR2 / §1985:XI.4.1.3 SR3 / §1985:XI.4.1.3 SR4 / §1985:XI.4.1.3 SR5 / §1985:XI.4.1.3 SR7 / §1985:XI.4.1.3 SR8 / §1985:XI.4.2.3 SR1 / §1985:XI.4.3.3 SR2 / §1985:XI.4.4.2 / §1985:XI.4.4.3 SR10 / §1985:XI.4.4.3 SR2 / §1985:XI.4.4.3 SR3 / §1985:XI.4.4.3 SR4 / §1985:XI.4.4.3 SR6 / §1985:XI.4.4.3 SR8 / §1985:XI.4.4.3 SR9 / §1985:XIII.4.3.3 SR1 / §1985:XIII.4.4.3 SR1 / §1985:XIII.4.7.3 SR1");
     /// <summary>COBOL2700 — a SORT or MERGE statement written where its syntax rules bar it. The
     /// FILE-format SORT "shall not appear in imperative-statement-1 of an exception-checking PERFORM statement, in an
     /// input or output procedure, or in a declarative procedure" (§2023:14.9.40.3 SR3, FORMAT 1 — a table SORT is not
@@ -4800,7 +4800,7 @@ public static class DiagnosticCatalog
         + "file-name-1 is sequential, either the FIRST or the LAST phrase shall be specified.\"), and what "
         + "data-name-1 may name on each organization; or WRITE's ADVANCING operand and its malformed "
         + "BEFORE/AFTER pair (§2023:14.9.51.3 / §2023:14.9.51.4). The site names the rule it caught.",
-        "ISO §2023:14.9.41.3 / §2023:14.9.51.3 / §2023:14.9.51.4",
+        "ISO §2023:14.9.41.3 / §2023:14.9.41.4 GR8 / §2023:14.9.51.3 / §2023:14.9.51.4",
         Rule1985: "§1985:IX.4.7.2 / §1985:IX.4.7.3 SR1 / §1985:IX.4.7.3 SR4 / §1985:VII.4.7.3 SR3 / §1985:VIII.4.7.1 / §1985:VIII.4.7.3 SR1 / §1985:VIII.4.7.3 SR4 / §1985:VIII.4.7.4 GR2");
 
     /// <summary>COBOL5701 — a file control entry omits a clause that the general format of its kind prints with NO
@@ -4854,7 +4854,7 @@ public static class DiagnosticCatalog
         + "§2023:12.4.5.6.3 SR2, the other half of the same sentence). The LINAGE-COUNTER qualifier "
         + "(§2023:8.4.3.14 / §2023:13.18.34.4 GR7a) names a file description entry the same way and lands here too. "
         + "The site names the rule it caught.",
-        "ISO §2023:12.4.5.1 / §2023:12.4.5.2 / §2023:12.4.5.12.3 / §2023:12.4.5.6.3 / §2023:12.4.5.13.3 / §2023:8.4.3.14 / §2023:13.18.34",
+        "ISO §2023:12.4.5.1 / §2023:12.4.5.2 / §2023:12.4.5.12.3 / §2023:12.4.5.6.3 / §2023:12.4.5.13.3 / §2023:8.4.3.14 / §2023:8.4.6.2.1 / §2023:13.18.34",
         Rule1985: "§1985:II.6.2.1 / §1985:IV.4.3.8.2.3 SR4 / §1985:IX.2.3.2 / §1985:IX.2.5.3 SR2 / §1985:IX.2.5.3 SR3 / §1985:IX.2.5.3 SR4 / §1985:IX.2.5.3 SR5 / §1985:IX.2.7.3 SR2 / §1985:IX.2.7.3 SR3 / §1985:IX.2.7.3 SR4 / §1985:VII.2.6.3 GR3 / §1985:VII.3.7.4 GR9 / §1985:VIII.2.3.2 / §1985:VIII.2.4.2 / §1985:VIII.2.4.3 SR2 / §1985:VIII.2.4.3 SR3 / §1985:X.1.3.8.2 GR1");
 
     /// <summary>COBOL1900 — §2023:12.4.5.2 SR8, SR9 and SR11's SECOND sentence, which all print verbatim: "The
@@ -5798,7 +5798,7 @@ public static class DiagnosticCatalog
         + "to the procedure division by §2023:8.4.3.14.3 SR1 and §2023:8.4.3.15.3 SR1), or it carries a subscript "
         + "(§2023:8.4.2.3 — an identifier form; the message quotes the clause's own subscript rule), or it is "
         + "reference-modified (§2023:8.4.3.3.3 NOTE). Write a data-name, with IN/OF qualifiers if the clause admits them.",
-        "ISO §2023:8.4.2.2.2 / §2023:8.4.2.3 / §2023:8.4.3.1 / §2023:8.4.3.3.3 / §2023:8.4.3.14.3 / §2023:8.4.3.15.3",
+        "ISO §2023:5.2.4 / §2023:8.4.2.2.2 / §2023:8.4.2.3 / §2023:8.4.3.1 / §2023:8.4.3.3.3 / §2023:8.4.3.14.3 / §2023:8.4.3.15.3",
         Rule1985: "§1985:III.2 / §1985:IV.4.3.8.4.3 SR3 / §1985:VII.1.3.7 / §1985:XIII.1.2.2 / §1985:XIII.3.5.6 SR2");
 
     /// <summary>COBOL2025 — the LINAGE clause's own operand syntax rules (ISO §2023:13.18.34.3), screened at the
@@ -7691,7 +7691,7 @@ public static class DiagnosticCatalog
     //    reallocated.
 
     /// <summary>§2023:14.9.49.3 SR3 — a statement in a declarative procedure references a nondeclarative procedure, and
-    /// the statement is not RESUME. A WARNING by determination (docs/CONFORMANCE.md §3): §2023:4.2.2 asks
+    /// the statement is not RESUME (of a debugging section, §1985:XV.3.2.3 SR2). A WARNING by determination (docs/CONFORMANCE.md §3): §2023:4.2.2 asks
     /// only for a warning mechanism, the reference is executable as written, and the owner's precedence follows
     /// GnuCOBOL, which warns.</summary>
     public static readonly DiagnosticDescriptor DeclarativeReferencesNondeclarative = new(
@@ -7701,7 +7701,7 @@ public static class DiagnosticCatalog
         + "nondeclarative procedures except in a RESUME statement.\" The program compiles and the statement runs "
         + "as written; the warning is the §2023:4.2.2 indication that the source is outside the standard.",
         "ISO §2023:14.9.49.3 SR3",
-        Rule1985: "§1985:IX.4.8.4 GR2 / §1985:VII.4.6.4 GR2 / §1985:VIII.4.8.4 GR2");
+        Rule1985: "§1985:IX.4.8.4 GR2 / §1985:VII.4.6.4 GR2 / §1985:VIII.4.8.4 GR2 / §1985:XIII.4.8.4 GR2 / §1985:XIII.4.9.4 GR2 / §1985:XV.3.2.3 SR2");
 
     /// <summary>§2023:14.9.49.3 SR4 — a procedure of a declarative section is referenced from outside that section by a
     /// statement other than PERFORM. An ERROR by determination (docs/CONFORMANCE.md §3).</summary>
@@ -7713,7 +7713,7 @@ public static class DiagnosticCatalog
         + "statement.\" A USE procedure is entered by its USE dispatch or by a PERFORM, which returns; a transfer "
         + "into it has no activating USE to return to.",
         "ISO §2023:14.9.49.3 SR4",
-        Rule1985: "§1985:IX.4.8.4 GR3 / §1985:VII.4.6.4 GR3 / §1985:VIII.4.8.4 GR3");
+        Rule1985: "§1985:IX.4.8.4 GR3 / §1985:VII.4.6.4 GR3 / §1985:VIII.4.8.4 GR3 / §1985:XIII.4.9.4 GR3");
 
     /// <summary>§2023:14.9.49.3 SR1 — a USE statement written anywhere other than immediately after a declarative
     /// section header. The grammar admits USE as an ordinary statement so that the misplacement is
@@ -7741,18 +7741,18 @@ public static class DiagnosticCatalog
         "ISO §2023:14.9.49.3 SR10 / SR11",
         Rule1985: "§1985:XIII.4.9.3 SR3 / §1985:XIII.4.9.3 SR4");
 
-    /// <summary>COBOL9760 — a PERFORM in a USE BEFORE REPORTING procedure whose range stores into a control data item. §2023:14.9.49.3 SR11
-    /// ("A USE BEFORE REPORTING procedure shall not alter the value of any control data item") is a rule about the procedure's own
-    /// statements: §1985:XIII.4.9.3 SR3 says of GENERATE, INITIATE and TERMINATE, in a sentence of its own, that a PERFORM of the
-    /// procedure must not have them in its range, and SR4 says no such thing of a store. The program is legal at every edition, so this is
-    /// an advisory, never a refusal: the store changes the value the control break test compares.</summary>
+    /// <summary>COBOL9760 — a PERFORM in a USE BEFORE REPORTING procedure whose range stores into a control data item. §2023:14.9.49.3 SR11:
+    /// "A USE BEFORE REPORTING procedure shall not alter the value of any control data item." The rule speaks of the effect of the
+    /// procedure and does not say whether a performed statement counts (§1985:XIII.4.9.3 SR3 names the range of a PERFORM for
+    /// GENERATE, INITIATE and TERMINATE; SR4 does not), so this is a warning, never a refusal (docs/CONFORMANCE.md
+    /// D-RW-PERFORMED-CONTROL-STORE): the store changes the value the control break test compares.</summary>
     public static readonly DiagnosticDescriptor BeforeReportingPerformAltersControl = new(
         "COBOL9760", "before-reporting-perform-alters-control", DiagnosticSeverity.Warning,
-        "The range of a PERFORM statement in a USE BEFORE REPORTING procedure stores into a control data item. The rule \"A USE BEFORE "
-        + "REPORTING procedure shall not alter the value of any control data item\" (ISO §2023:14.9.49.3 SR11) is about the statements of the "
-        + "procedure itself, so the program is legal, but the store has the effect the rule guards against: \"A control break occurs when a change of value is "
-        + "detected in a control data item during the execution of a GENERATE statement\" (§2023:13.8.6.3), and the changed value is the one "
-        + "the next GENERATE statement tests.",
+        "The range of a PERFORM statement in a USE BEFORE REPORTING procedure stores into a control data item. The standard forbids the "
+        + "procedure to alter the item (ISO §2023:14.9.49.3 SR11: \"A USE BEFORE REPORTING procedure shall not alter the value of any control "
+        + "data item.\") and does not say whether a performed statement counts, so the program compiles. The store affects the control "
+        + "break: \"A control break occurs when a change of value is detected in a control data item during the execution of a GENERATE "
+        + "statement\" (§2023:13.8.6.3), and the changed value is the one the next GENERATE statement tests.",
         "ISO §2023:14.9.49.3 SR11", Rule1985: "§1985:XIII.4.9.3 SR4");
 
     /// <summary>§2023:11.9.7 — an ENTRY-CONVENTION clause written where §2023:11.9.7.3 SR1 does not permit it, or naming an
@@ -9304,7 +9304,7 @@ public static class DiagnosticCatalog
         + "that contains an OCCURS clause, identifier-1 must be specified without the subscripting normally "
         + "required\" (as corrected by Errata C160); syntax rule 12: \"Identifier-1 must not be reference modified\"). The section runs for every "
         + "occurrence, and DEBUG-SUB-1 to DEBUG-SUB-3 tell which one a statement referenced.",
-        "X3.23-1985 USE FOR DEBUGGING syntax rules 10 and 12 (§1985:XV.3.2.3)");
+        "§1985:XV.3.2.3 SR10 / SR12");
 
     // A data-name, cd-name, file-name or procedure-name debug operand is named once (X3.23-1985 USE FOR DEBUGGING syntax rule 6).
     public static readonly DiagnosticDescriptor DebugTargetRepeated = new(
@@ -9313,7 +9313,7 @@ public static class DiagnosticCatalog
         + "once in it (syntax rule 6: \"Any given identifier, cd-name, file-name, or procedure-name may appear in only "
         + "one USE FOR DEBUGGING statement and may appear only once in that statement\"), so each debugging section "
         + "has its own targets and a statement never runs two sections for one operand.",
-        "X3.23-1985 USE FOR DEBUGGING syntax rule 6 (§1985:XV.3.2.3)");
+        "§1985:XV.3.2.3 SR6");
 
     // A procedure-name of a debugging section is referenced from where §1985:XV.3.2.3 SR3 or SR5 forbids it.
     public static readonly DiagnosticDescriptor DebuggingProcedureReferenced = new(
@@ -9354,7 +9354,7 @@ public static class DiagnosticCatalog
         + "rule 11: \"References to the special register DEBUG-ITEM are restricted to references from within a debugging section\"; "
         + "the facility updates the register only immediately before it passes control to a debugging section (general rule 11), so a "
         + "reference elsewhere reads a register that holds nothing of the program's.",
-        "X3.23-1985 USE FOR DEBUGGING syntax rule 11 (§1985:XV.3.2.3)");
+        "§1985:XV.3.2.3 SR11");
 
     // `MULTIPLE FILE TAPE.` and `MULTIPLE FILE.` compiled clean at --std 85, where `TAPE CONTAINS.`
     // drew COBOL0001. Emitted by FileControlBinder.BindIoControl, the I-O-CONTROL clauses' own syntax rules, at every edition:
@@ -9693,7 +9693,7 @@ public static class DiagnosticCatalog
         + "statement, does not reference an alphabet of the required kind. §2023:12.3.6.3 SR1: \"Alphabet-name-1 shall reference "
         + "an alphabet that defines an alphanumeric collating sequence.\"; SR2: \"Alphabet-name-2 shall reference an alphabet "
         + "that defines a national collating sequence.\"",
-        "ISO §2023:12.3.6.3 SR1, SR2",
+        "ISO §2023:12.3.6.3 SR1, SR2; §2023:14.9.40.3 SR1, SR2; §2023:14.9.24.3 SR5, SR6",
         Rule1985: "§1985:VI.4.5.4 GR4");
 
     // ⛔ COBOL5990 (`order-table-repeated`) LIVED HERE AND IS GONE, and this comment stands where it did so it is not
@@ -10037,7 +10037,7 @@ public static class DiagnosticCatalog
         "A READ statement's KEY phrase is specified for a file that is not indexed, or names a key the file does not "
         + "define. §2023:14.9.30.3 SR10: \"The KEY phrase may be specified only if ORGANIZATION IS INDEXED is specified in the "
         + "file control entry for file-name-1.\"",
-        "ISO §2023:14.9.30.3 SR10",
+        "ISO §2023:14.9.30.3 SR10; §2023:14.9.30.2; §2023:14.9.30.4 GR19; §2023:12.4.5.5.3 GR1/GR3",
         Rule1985: "§1985:IX.2.4.4 GR1 / §1985:IX.2.4.4 GR3 / §1985:IX.4.5.2 / §1985:IX.4.5.3 SR2 / §1985:IX.4.5.3 SR4 / §1985:IX.4.5.3 SR6 / §1985:IX.4.5.4 GR2");
 
     /// <summary>COBOL5997 — linage counter without linage.</summary>
@@ -10047,7 +10047,7 @@ public static class DiagnosticCatalog
         + "(a file of a containing program counts only when it is GLOBAL), or unqualified "
         + "although more than one does. §2023:8.4.3.14.1: \"The LINAGE-COUNTER identifier is generated by the presence of a LINAGE clause in a file "
         + "description entry.\"",
-        "ISO §2023:8.4.3.14.1; §2023:8.4.3.14.4 GR1",
+        "ISO §2023:8.4.3.14.1; §2023:8.4.3.14.4 GR1; §2023:8.4.2.2.3 SR8; §2023:8.4.6.2.6",
         Rule1985: "§1985:VII.3.7.4 GR9 / §1985:IV.4.3.8.1 SRL2.8 / §1985:X.4.2.4 GR1");
 
     /// <summary>COBOL0867 — object reference assignment not conforming.</summary>
@@ -10308,8 +10308,10 @@ public static class DiagnosticCatalog
     public static readonly DiagnosticDescriptor FormattedDateFormatNotLiteral = new(
         "COBOL1517", "formatted-date-format-not-literal", DiagnosticSeverity.Error,
         "The format argument of a formatted date or time function (FORMATTED-*, INTEGER-OF-FORMATTED-DATE, "
-        + "SECONDS-FROM-FORMATTED-TIME, TEST-FORMATTED-DATETIME) is not a literal (§15).",
-        "ISO §15");
+        + "SECONDS-FROM-FORMATTED-TIME, TEST-FORMATTED-DATETIME) is not a literal. Each function states the rule "
+        + "as its first argument rule (§2023:15.39.3 AR1: \"Argument-1 shall be a national or alphanumeric literal.\").",
+        "ISO §2023:15.38.3 AR1 / §2023:15.39.3 AR1 / §2023:15.40.3 AR1 / §2023:15.41.3 AR1 / §2023:15.48.3 AR1 / §2023:15.79.3 AR1 / §2023:15.92.3 AR1",
+        No1985Rule: No1985LaterIntrinsic);
 
     /// <summary>COBOL5999 — type name undefined.</summary>
     public static readonly DiagnosticDescriptor TypeNameUndefined = new(
@@ -10718,9 +10720,9 @@ public static class DiagnosticCatalog
     public static readonly DiagnosticDescriptor CommunicationEntryRule = new(
         "COBOL6169", "communication-entry-rule", DiagnosticSeverity.Error,
         "A communication section or communication description entry breaks a syntax rule of the communication facility: "
-        + "ISO/IEC 1989:2002 Annex A (the facility \"may be used only in a program definition\"), A.1.2.1 (the clauses each "
-        + "format prints) and A.1.2.2 (the INITIAL clause, the record area's size, the VALUE clauses and the data-names).",
-        "ISO/IEC 1989:2002 Annex A; A.1.2.1; A.1.2.2",
+        + "ISO §2002:A (the facility \"may be used only in a program definition\"), §2002:A.1.2.1 (the clauses each "
+        + "format prints) and §2002:A.1.2.2 (the INITIAL clause, the record area's size, the VALUE clauses and the data-names).",
+        "ISO §2002:A; §2002:A.1.2.1; §2002:A.1.2.2; §2002:A.1.2.3",
         Rule1985: "§1985:XIV.2.2.2 / §1985:XIV.2.2.3 SR2 / §1985:XIV.2.2.3 SR4 / §1985:XIV.2.2.3 SR5 / §1985:XIV.2.2.3 SR6 / §1985:XIV.2.2.3 SR8 / §1985:XIV.2.2.3 SR9 / §1985:XIV.2.2.3 SR10 / §1985:XIV.2.2.3 SR14 / §1985:XIV.2.2.3 SR15 / §1985:XIV.2.2.4 GR2k / §1985:XIV.2.2.4 GR24");
 
     /// <summary>COBOL6170 — a statement of the communication facility names no communication description entry of the
@@ -10961,7 +10963,7 @@ public static class DiagnosticCatalog
         + "specification as written. The file description entries agree too: from COBOL-2002 every entry writes the BLOCK CONTAINS, CODE-SET, "
         + "LINAGE and REPORT clauses if any does, with the same specification, and \"All file description entries shall have the same smallest and "
         + "largest record size\" (§2023:13.4.5.4 GR2); at COBOL-85 each clause states its own rule. Write the clause the same way in every program that describes the file.",
-        "ISO §2023:12.4.5.3 GR1; §2023:13.4.5.4 GR2; §2002:12.3.4.3 GR1; §1985:VII.2.3.4 GR1; §1985:VII.2.4.3 GR3; §1985:VII.2.7.4 GR6; "
+        "ISO §2023:12.4.5.3 GR1; §2023:13.4.5.4 GR2; §2023:13.18.24.4 GR12; §2002:12.3.4.3 GR1; §1985:VII.2.3.4 GR1; §1985:VII.2.4.3 GR3; §1985:VII.2.7.4 GR6; "
         + "§1985:VIII.2.3.4 GR1; §1985:IX.2.3.4 GR1; §1985:IX.2.5.4 GR5");
 
     /// <summary>COBOL6848 — the operand of a PADDING CHARACTER clause breaks the clause's syntax rules:
@@ -11071,7 +11073,7 @@ public static class DiagnosticCatalog
         + "subscripts is an integer literal. FILE STATUS, RELATIVE KEY, ASSIGN USING, RECORD DEPENDING ON, PADDING CHARACTER, LINAGE, "
         + "CONTROL, OCCURS DEPENDING ON and SAME AS take any subscript. "
         + "Write each subscript as an integer literal.",
-        "ISO §2002:5.1.3; ISO §2002:12.3.4.12.3 GR3; ISO §2002:12.3.4.5.3 GR3",
+        "ISO §2023:5.2.4; ISO §2023:13.18.51.3 SR4; ISO §2002:5.1.3; ISO §2002:12.3.4.12.3 GR3; ISO §2002:12.3.4.5.3 GR3",
         No1985Rule: "COBOL-85 admits no subscript on a clause's data-name-n at all (§1985:III.2, Data-Name: \"represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted by the rules of the format\"), so the 2002-only integer-literal rule never arises; the refusal at 85 is ClauseOperandNotADataName (DataBinder.cs:1185) or the report control's own subscript refusal.");
 
     /// <summary>COBOL7355 — an integer-literal subscript on a data-name-n clause operand selects no occurrence:
@@ -11086,7 +11088,7 @@ public static class DiagnosticCatalog
         + "the lowest occurrence number is 1 and the highest is the maximum number of occurrences specified in the associated "
         + "OCCURS clause. A dynamic-capacity table has no fixed maximum, so the location of one of its occurrences is not known "
         + "when the program is compiled.",
-        "ISO §2002:8.4.1.2.3 GR2",
+        "ISO §2023:8.4.2.3.4 GR2; ISO §2002:8.4.1.2.3 GR2",
         No1985Rule: "COBOL-85 admits no subscript on a clause's data-name-n (§1985:III.2, Data-Name: \"represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted by the rules of the format\"), so no occurrence number written on one can be out of range; the screen runs only at COBOL-2002.");
 
     /// <summary>COBOL6863 — two INDEXED BY declarations of one program spell the same index-name, at a dialect that requires it
@@ -11187,9 +11189,9 @@ public static class DiagnosticCatalog
         "A FORMAT clause breaks one of its syntax rules: more than one record description entry, not all of which carry a SELECT WHEN "
         + "clause (SR1); a REDEFINES or RENAMES clause in an associated record description entry, or in the data description entry of the "
         + "identifier of a WRITE or REWRITE FROM phrase (SR2); a data item of class index, message-tag, object or pointer in one (SR3); "
-        + "records that are not variable-length (the file description entry's SR); or a record the FORMAT clause has no external "
+        + "records that are not variable-length (the file description entry's SR); an OPEN I-O of the file; or a record the FORMAT clause has no external "
         + "form for. The message names the rule, as the edition being compiled numbers it.",
-        "ISO §2023:13.18.24.3 SR1 - SR3; §2023:13.4.5.3 SR6; ISO/IEC 1989:2002 §13.16.22.2",
+        "ISO §2023:13.18.24.3 SR1 - SR3; §2023:13.4.5.3 SR6; §2023:13.18.44.3 SR3; §2023:14.9.27.3 SR9; §2002:13.16.22.2",
         No1985Rule: No1985RecordFormat);
 
     /// <summary>COBOL7343 — a SELECT WHEN clause breaks one of its syntax rules. §2023:13.18.51.3 SR1: "A SELECT WHEN
@@ -11208,7 +11210,7 @@ public static class DiagnosticCatalog
         + "condition-names' conditional variables are not at one position, usage and size (SR4), or with a FORMAT clause not the first "
         + "elementary data item (SR5); OTHER is not in the last entry (SR6); or its condition-name names no level-88 entry of a record of "
         + "the file. The message names the rule, as the edition being compiled numbers it.",
-        "ISO §2023:13.18.51.3 SR1 - SR6; ISO/IEC 1989:2002 §13.16.49.2",
+        "ISO §2023:13.18.51.3 SR1 - SR6; §2023:13.16.3 SR23; §2002:13.16.49.2",
         No1985Rule: No1985RecordFormat);
 
     /// <summary>COBOL7344 — a FORMAT clause or the SELECT WHEN clauses of a CODE-SET file over a record description this implementation

@@ -122,7 +122,7 @@ ALWAYS SHOWN
 ## Proven by
 
 <!-- generated:proven-by -->
-32 conformance-suite test(s) name a rule of this entry in their header:
+33 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.5-SOURCE-COMPUTER/pb1088_dbg_contained`
 - `conformance-suite/cases/12.3.5-SOURCE-COMPUTER/pb5920-source-computer-literal-name`
@@ -151,6 +151,7 @@ ALWAYS SHOWN
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5990-valid-debugging-line-not-blamed-for-a-plain-line-error`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb6714-enter-as-computer-name-85`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb6714-length-as-computer-name-85`
+- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb6714-length-as-computer-name-85-control`
 - `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/pb5804_interface_id_repository_as_computer_names_85`
 - `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/pb5804_later_reserved_words_as_computer_names_85`
 - `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/pb7029-computer-paragraph-forms-85`
