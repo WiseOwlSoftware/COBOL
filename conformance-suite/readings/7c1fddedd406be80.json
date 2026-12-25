@@ -1,5 +1,6 @@
 {"rule-digest": "7c1fddedd406be80",
  "parts": [
-  {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is processor-dependent; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
+  {"id": "usage", "text": "the endianness-phrase is accepted in the USAGE clause", "observable": "yes", "restricts": "no"},
+  {"id": "float-binary", "text": "the same phrases are accepted in the FLOAT-BINARY clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7881_group_move_byte_order", "test-digest": "2883b15656e7575d", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb7881_group_move_byte_order", "test-digest": "2883b15656e7575d", "shows": ["usage"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,9 @@
 {"rule-digest": "afb602e3e9436f90",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "logical-record", "text": "record-name-1 must be the name of a logical record", "observable": "yes", "restricts": "yes"},
+  {"id": "sort-merge", "text": "of a sort-merge file description entry", "observable": "yes", "restricts": "yes"},
+  {"id": "qualified", "text": "it may be qualified", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "release-subordinate-item-of-sort-record", "test-digest": "d695fad96495c9a5", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7033_release_return_paths_85", "test-digest": "f5dd9b63b187913e", "shows": ["qualified"], "how": "read", "reader": "opus"},
+  {"test": "release-subordinate-item-of-sort-record", "test-digest": "d695fad96495c9a5", "shows": ["logical-record"], "how": "read", "reader": "opus"},
+  {"test": "release-subordinate-item-of-sort-record-control", "test-digest": "b17a929c1ea23b4f", "shows": [], "how": "read", "reader": "opus"}]}

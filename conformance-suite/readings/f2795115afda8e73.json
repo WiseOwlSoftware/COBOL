@@ -1,7 +1,8 @@
 {"rule-digest": "f2795115afda8e73",
  "parts": [
   {"id": "clause", "text": "ALTERNATE RECORD KEY IS data-name-1 WITH DUPLICATES", "observable": "yes", "restricts": "no"},
-  {"id": "without", "text": "the clause without DUPLICATES", "observable": "yes", "restricts": "no"}],
+  {"id": "without", "text": "the clause without DUPLICATES", "observable": "yes", "restricts": "no"},
+  {"id": "words", "text": "the optional words KEY, IS and WITH each left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-IX_2_5_2", "test-digest": "abd643d5c4fd0233", "shows": ["clause"], "how": "read", "reader": "opus"},
-  {"test": "g85_f17_07", "test-digest": "420a8a600d794293", "shows": ["without"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g85_f17_07", "test-digest": "420a8a600d794293", "shows": ["without"], "how": "read", "reader": "opus"}]}

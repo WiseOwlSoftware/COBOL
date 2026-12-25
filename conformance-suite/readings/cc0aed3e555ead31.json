@@ -1,13 +1,17 @@
 {"rule-digest": "cc0aed3e555ead31",
  "parts": [
-  {"id": "numeric", "text": "a numeric item has a numeric literal", "observable": "yes", "restricts": "no"},
-  {"id": "nonnumeric", "text": "another item has a nonnumeric literal, aligned as alphanumeric", "observable": "yes", "restricts": "no"},
-  {"id": "edited", "text": "the literal of an edited item is printed as written", "observable": "yes", "restricts": "no"},
+  {"id": "numeric-ok", "text": "a numeric item with a numeric literal", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric-ok", "text": "an alphanumeric item with a nonnumeric literal, aligned", "observable": "yes", "restricts": "no"},
+  {"id": "alphabetic-ok", "text": "an alphabetic item with a nonnumeric literal", "observable": "yes", "restricts": "no"},
+  {"id": "edited-ok", "text": "the literal of an alphanumeric edited or numeric edited item is printed as written", "observable": "yes", "restricts": "no"},
   {"id": "justified", "text": "JUSTIFIED does not change the initial value", "observable": "yes", "restricts": "no"},
-  {"id": "category", "text": "a literal of the other category is not allowed", "observable": "yes", "restricts": "yes"}],
+  {"id": "numeric", "text": "a nonnumeric literal for a numeric item is not allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "alphanumeric", "text": "a numeric literal for an alphanumeric item is not allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "alphabetic", "text": "a numeric literal for an alphabetic item is not allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "edited", "text": "a numeric literal for an alphanumeric edited or numeric edited item is not allowed", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": ["numeric", "nonnumeric"], "how": "read", "reader": "opus"},
-  {"test": "rw85-alphanumeric-value-numeric", "test-digest": "ba77915f49ff585d", "shows": ["category"], "how": "read", "reader": "sonnet"},
-  {"test": "rw85-numeric-value-nonnumeric", "test-digest": "95eebe44639f882b", "shows": ["category"], "how": "read", "reader": "sonnet"},
-  {"test": "rw85-sign-and-value-ok", "test-digest": "d55c4ad69f566db0", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "rw85-value-of-edited-and-justified-items", "test-digest": "e5060f2e1d643a0f", "shows": ["edited", "justified"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": ["numeric-ok", "alphanumeric-ok"], "how": "read", "reader": "opus"},
+  {"test": "rw85-alphanumeric-value-numeric", "test-digest": "ba77915f49ff585d", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "rw85-numeric-value-nonnumeric", "test-digest": "95eebe44639f882b", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "rw85-sign-and-value-ok", "test-digest": "d55c4ad69f566db0", "shows": ["numeric-ok", "alphanumeric-ok"], "how": "read", "reader": "opus"},
+  {"test": "rw85-value-of-edited-and-justified-items", "test-digest": "e5060f2e1d643a0f", "shows": ["edited-ok", "justified"], "how": "read", "reader": "opus"}]}

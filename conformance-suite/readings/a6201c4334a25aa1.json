@@ -1,5 +1,11 @@
 {"rule-digest": "a6201c4334a25aa1",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "signed", "text": "the clause is accepted for a numeric entry with S", "observable": "yes", "restricts": "no"},
+  {"id": "no-s", "text": "the clause for a numeric entry without S is not allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "not-numeric", "text": "the clause for an entry that is not numeric is not allowed", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13r-sign-report-unsigned-flagged", "test-digest": "d97564c73c323bbc", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-sign-clause-legal", "test-digest": "2e881d75a2343363", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-sign-report-unsigned-flagged", "test-digest": "d97564c73c323bbc", "shows": ["no-s"], "how": "read", "reader": "opus"},
+  {"test": "pb5790-report-sign-separate-blank-when-zero-85", "test-digest": "b06915d226d20daa", "shows": ["signed"], "how": "read", "reader": "opus"},
+  {"test": "rw85-sign-and-value-ok", "test-digest": "d55c4ad69f566db0", "shows": ["signed"], "how": "read", "reader": "opus"},
+  {"test": "rw85-sign-without-s", "test-digest": "e85b2291801c23b4", "shows": ["no-s"], "how": "read", "reader": "opus"}]}

@@ -1,11 +1,12 @@
 {"rule-digest": "9db30ab360afedd6",
  "parts": [
-  {"id": "zero", "text": "the subject is a zero-length item when the argument is one", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "a zero-length item when the argument is one", "observable": "yes", "restricts": "no"},
+  {"id": "zero-returning", "text": "a zero-length item when the returning item of the activating element is one", "observable": "yes", "restricts": "no"},
   {"id": "argument", "text": "it has the length of the argument", "observable": "yes", "restricts": "no"},
   {"id": "returning", "text": "it has the length of the returning item of the activating element", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-14_7_2_2-L3_5", "test-digest": "8a38bc0e63e30712", "shows": ["returning"], "how": "read", "reader": "sonnet"},
-  {"test": "GR-14_8_3_3-L3_5", "test-digest": "f1d52db3f1928f2b", "shows": ["argument", "returning"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-SR-14_7_2_2-L3_5", "test-digest": "8a38bc0e63e30712", "shows": ["returning"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_8_3_3-L3_5", "test-digest": "f1d52db3f1928f2b", "shows": ["argument", "returning"], "how": "read", "reader": "opus"},
   {"test": "any-length-occurs-depending-argument", "test-digest": "34823400edd989c6", "shows": ["zero", "argument"], "how": "read", "reader": "opus"},
   {"test": "any_length_contained", "test-digest": "eab9a068c8327f07", "shows": ["argument"], "how": "read", "reader": "opus"},
   {"test": "g2-any-length-zero-length-by-content", "test-digest": "5c7d0d085181187f", "shows": ["zero", "argument"], "how": "read", "reader": "opus"},

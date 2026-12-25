@@ -1,5 +1,11 @@
 {"rule-digest": "29f9dd86931763d8",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "report", "text": "a report file needs neither a record description entry nor a RECORD clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "c13r-record-no-records-no-clause-flagged", "test-digest": "e5f65a4ae4536d0e", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-13_16_41_2-1", "test-digest": "c083a71e75531435", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-record-clause-2002-legal", "test-digest": "13a3c236a7e59f2a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-record-no-records-no-clause-flagged", "test-digest": "e5f65a4ae4536d0e", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb345-fd-no-record-clause", "test-digest": "be6e79d6e4541dde", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb345-fd-no-record-clause-ok", "test-digest": "91cd3bfd566c5dbe", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb345_record_less_fd_area_2023", "test-digest": "b6dd3679cf5ad709", "shows": [], "how": "read", "reader": "opus"}]}

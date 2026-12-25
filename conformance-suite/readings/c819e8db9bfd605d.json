@@ -1,10 +1,13 @@
 {"rule-digest": "c819e8db9bfd605d",
  "parts": [
-  {"id": "file", "text": "the procedure of the file-name", "observable": "yes", "restricts": "no"},
-  {"id": "output", "text": "the OUTPUT procedure for a file open in the output mode", "observable": "yes", "restricts": "no"},
-  {"id": "extend", "text": "the EXTEND procedure for a file open in the extend mode", "observable": "yes", "restricts": "no"},
-  {"id": "except", "text": "a file with its own USE does not get the procedure of the mode", "observable": "yes", "restricts": "no"}],
+  {"id": "file", "text": "a. file-name-1: for that file", "observable": "yes", "restricts": "no"},
+  {"id": "output-open", "text": "b. OUTPUT: a file open in the output mode", "observable": "yes", "restricts": "no"},
+  {"id": "output-opening", "text": "b. a file in the process of being opened in the output mode", "observable": "yes", "restricts": "no"},
+  {"id": "extend-open", "text": "c. EXTEND: a file open in the extend mode", "observable": "yes", "restricts": "no"},
+  {"id": "extend-opening", "text": "c. a file in the process of being opened in the extend mode", "observable": "yes", "restricts": "no"},
+  {"id": "except-output", "text": "b. except those files referenced by file-name-1 in another USE statement", "observable": "yes", "restricts": "no"},
+  {"id": "except-extend", "text": "c. except those files referenced by file-name-1 in another USE statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf26_09-use-85", "test-digest": "071810293e673a63", "shows": ["extend"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf26_09-use2-85", "test-digest": "d5c45bb16f9ad975", "shows": ["output"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf26_09-use3-85", "test-digest": "9181575f17eef1d6", "shows": ["file", "except"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf26_09-use-85", "test-digest": "071810293e673a63", "shows": ["extend-opening"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf26_09-use2-85", "test-digest": "d5c45bb16f9ad975", "shows": ["output-open"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf26_09-use3-85", "test-digest": "9181575f17eef1d6", "shows": ["file", "except-output"], "how": "read", "reader": "opus"}]}

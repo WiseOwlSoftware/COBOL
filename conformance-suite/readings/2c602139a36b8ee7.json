@@ -1,7 +1,11 @@
 {"rule-digest": "2c602139a36b8ee7",
  "parts": [
   {"id": "nonnumeric", "text": "Literal-1 must be a nonnumeric literal.", "observable": "yes", "restricts": "yes"},
-  {"id": "two-characters", "text": "Literal-1 must be a two-character literal.", "observable": "yes", "restricts": "yes"}],
+  {"id": "two-characters", "text": "a literal of one character is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "three-characters", "text": "a literal of three characters is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13d-code-literal-numeric", "test-digest": "7d8c3dbf2ad95847", "shows": ["nonnumeric"], "how": "read", "reader": "opus"},
-  {"test": "c13d-code-one-character", "test-digest": "3491938e27ea660f", "shows": ["two-characters"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-code-literal-numeric-control", "test-digest": "e32869101e5ebca9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13d-code-one-character", "test-digest": "3491938e27ea660f", "shows": ["two-characters"], "how": "read", "reader": "opus"},
+  {"test": "c13d-code-one-character-control", "test-digest": "9c0532e0010d6ddf", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5475_code_all_literal", "test-digest": "8aa3819ff65a06a1", "shows": [], "how": "read", "reader": "opus"}]}

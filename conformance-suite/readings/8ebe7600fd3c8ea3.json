@@ -1,5 +1,6 @@
 {"rule-digest": "8ebe7600fd3c8ea3",
  "parts": [
+  {"id": "basic-letters", "text": "the pairs of the basic letters, 0041-005A with 0061-007A", "observable": "yes", "restricts": "no"},
   {"id": "latin", "text": "the pairs of the Latin letters, 00C0-024F and 1E00-1EF9", "observable": "yes", "restricts": "no"},
   {"id": "greek", "text": "the pairs of the Greek and Coptic letters, 0386-03EF and 1F08-1FFC", "observable": "yes", "restricts": "no"},
   {"id": "cyrillic-armenian", "text": "the pairs of the Cyrillic and the Armenian letters", "observable": "yes", "restricts": "no"},

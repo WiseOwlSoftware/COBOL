@@ -3,11 +3,12 @@
   {"id": "rerun-records", "text": "RERUN ON implementor-name-1 EVERY integer-1 RECORDS OF file-name-2", "observable": "yes", "restricts": "no"},
   {"id": "rerun-other", "text": "ON file-name-1, CLOCK-UNITS and condition-name-1", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.2.12.4", "quote": "The implementor must provide at least one of the specified forms of the RERUN clause."},
   {"id": "same", "text": "SAME AREA FOR", "observable": "yes", "restricts": "no"},
-  {"id": "same-record", "text": "SAME RECORD AREA FOR", "observable": "yes", "restricts": "no"}],
+  {"id": "same-record", "text": "SAME RECORD AREA FOR", "observable": "yes", "restricts": "no"},
+  {"id": "words", "text": "the optional words of the paragraph each left out, AREA and FOR of the SAME clause among them", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VIII_2_6_2", "test-digest": "1acb45f85586642a", "shows": ["same"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-IX_1_1-p1", "test-digest": "0c4e271036f9ebcb", "shows": ["same"], "how": "read", "reader": "sonnet"},
-  {"test": "1985-GR-VIII_2_6_1-p1-use-85", "test-digest": "35f165e41f49fafd", "shows": ["same-record"], "how": "read", "reader": "sonnet"},
-  {"test": "g85_bf07_09", "test-digest": "3141c08cd468eb19", "shows": ["same-record"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-GR-IX_1_1-p1", "test-digest": "0c4e271036f9ebcb", "shows": ["same"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VIII_2_6_1-p1-use-85", "test-digest": "35f165e41f49fafd", "shows": ["same-record"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf07_09", "test-digest": "3141c08cd468eb19", "shows": ["same-record"], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_io_control_rerun_only_85", "test-digest": "b04a84b070aacc56", "shows": ["rerun-records"], "how": "read", "reader": "opus"},
   {"test": "pb7032_relative_io_control_rerun_only_85", "test-digest": "edcd9a1fe2c8a214", "shows": ["rerun-records"], "how": "read", "reader": "opus"}]}

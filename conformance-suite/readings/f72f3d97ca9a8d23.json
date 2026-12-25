@@ -1,5 +1,9 @@
 {"rule-digest": "f72f3d97ca9a8d23",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "random", "text": "the file of a START must not have random access", "observable": "yes", "restricts": "yes"},
+  {"id": "dynamic", "text": "START on a file with dynamic access", "observable": "yes", "restricts": "no"},
+  {"id": "sequential", "text": "START on a file with sequential access", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "start-random-access-relative", "test-digest": "bbe027877d518b65", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["dynamic"], "how": "read", "reader": "opus"},
+  {"test": "start-random-access-relative", "test-digest": "bbe027877d518b65", "shows": ["random"], "how": "read", "reader": "opus"},
+  {"test": "start-random-access-relative-control", "test-digest": "c8b64181c38ad8ec", "shows": ["dynamic"], "how": "read", "reader": "opus"}]}

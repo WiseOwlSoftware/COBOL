@@ -1,6 +1,11 @@
 {"rule-digest": "9be5b0c09f1843e8",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "display", "text": "usage display, implicit or explicit, is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "usage national is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-13_16_8_2-2", "test-digest": "45efeb3c13e29837", "shows": ["display"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_8_3-2", "test-digest": "11dad3bbc8408355", "shows": ["display"], "how": "read", "reader": "opus"},
   {"test": "c13r-blank-when-zero-binary-usage-flagged", "test-digest": "7ca6761d4de84971", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "c13r-blank-when-zero-clause-legal", "test-digest": "5fc22addc962dda6", "shows": ["display"], "how": "read", "reader": "opus"},
   {"test": "c13r-blank-when-zero-packed-usage-flagged", "test-digest": "0b9ede1801e96d40", "shows": ["rule"], "how": "read", "reader": "opus"}]}

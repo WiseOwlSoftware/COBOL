@@ -1,6 +1,8 @@
 {"rule-digest": "2dea13a7390c217c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "write", "text": "the records written by WRITE have the length of the occurrences in data-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "rewrite", "text": "the same for REWRITE", "observable": "yes", "restricts": "no"},
+  {"id": "release", "text": "the same for RELEASE and a sort-merge description entry with VARYING", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-13_18_38_4-9", "test-digest": "a2a2092712211506", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb7029-occurs-depending-variable-records-85", "test-digest": "3a0d783031bc0286", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "GR-13_18_38_4-9", "test-digest": "a2a2092712211506", "shows": ["write"], "how": "read", "reader": "opus"},
+  {"test": "pb7029-occurs-depending-variable-records-85", "test-digest": "3a0d783031bc0286", "shows": [], "how": "read", "reader": "opus"}]}

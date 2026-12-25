@@ -1,5 +1,12 @@
 {"rule-digest": "367860edcb1c9275",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "set", "text": "the operand of a variable-table SET statement is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "c13d-occurs-capacity-received", "test-digest": "b91bb3611ebed597", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-13_18_38_3-32", "test-digest": "d0a80419190d0654", "shows": ["set"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-capacity-received", "test-digest": "b91bb3611ebed597", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-capacity-received-control", "test-digest": "5a00ba287a5cdd39", "shows": ["set"], "how": "read", "reader": "opus"},
+  {"test": "l1c20-capacity-register-move-receiver", "test-digest": "14940bd8616e65fc", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c20_capacity_register_set_and_read", "test-digest": "63a71f4bce9a0b2d", "shows": ["set"], "how": "read", "reader": "opus"},
+  {"test": "pb7862_capacity_register_occurs_depending", "test-digest": "8f144eeee8f78931", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7865_set_amounts_through_integer_items", "test-digest": "c9b8fc25e99f5d18", "shows": ["set"], "how": "read", "reader": "opus"}]}

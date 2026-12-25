@@ -1,5 +1,18 @@
 {"rule-digest": "e401947cc93a0bc7",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "refused", "text": "a clause outside the list", "observable": "yes", "restricts": "yes"},
+  {"id": "occurs", "text": "OCCURS and VALUE are allowed", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "CLASS and INVALID are allowed", "observable": "yes", "restricts": "no"},
+  {"id": "based", "text": "BASED is allowed", "observable": "yes", "restricts": "no"},
+  {"id": "external", "text": "EXTERNAL is allowed", "observable": "yes", "restricts": "no"},
+  {"id": "global", "text": "GLOBAL and TYPEDEF are allowed", "observable": "yes", "restricts": "no"},
+  {"id": "property", "text": "PROPERTY is allowed", "observable": "yes", "restricts": "no"},
+  {"id": "present", "text": "PRESENT WHEN is allowed", "observable": "yes", "restricts": "no"},
+  {"id": "status", "text": "VALIDATE-STATUS is allowed", "observable": "yes", "restricts": "no"},
+  {"id": "other-validation", "text": "DEFAULT, DESTINATION and VARYING are allowed", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "dde-type-with-justified", "test-digest": "18a1df9fde894165", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "dde-type-with-justified", "test-digest": "18a1df9fde894165", "shows": ["refused"], "how": "read", "reader": "opus"},
+  {"test": "dde-type-with-justified-ok", "test-digest": "39eb5feb897265bb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-dde-cd-type-co-clauses", "test-digest": "ac5ecb20432051ee", "shows": ["occurs"], "how": "read", "reader": "opus"},
+  {"test": "g2-dde-cd-type-co-clauses-ws", "test-digest": "3284c8760dc464e3", "shows": ["occurs"], "how": "read", "reader": "opus"},
+  {"test": "pb7890_type_validation_beside_own_clauses", "test-digest": "9043b4e5f6637518", "shows": ["class"], "how": "read", "reader": "opus"}]}

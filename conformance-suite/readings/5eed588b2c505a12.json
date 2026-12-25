@@ -1,7 +1,13 @@
 {"rule-digest": "5eed588b2c505a12",
  "parts": [
   {"id": "beginning", "text": "The beginning of the storage area described by data-name-3 shall not precede the beginning of the storage area described by data-name-2", "observable": "yes", "restricts": "yes"},
-  {"id": "end", "text": "The end of the storage area described by data-name-3 shall follow the end of the storage area described by data-name-2", "observable": "yes", "restricts": "yes"}],
+  {"id": "end", "text": "The end of the storage area described by data-name-3 shall follow the end of the storage area described by data-name-2", "observable": "yes", "restricts": "yes"},
+  {"id": "beginning-equal", "text": "data-name-3 begins where data-name-2 begins and ends after it: accepted", "observable": "yes", "restricts": "no"},
+  {"id": "end-equal", "text": "data-name-3 ends where data-name-2 ends: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "g2-renames-thru-cd-and-ws", "test-digest": "52e4e14d16864312", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1283-renames-thru-precedes", "test-digest": "9e981cc739fed8bf", "shows": ["beginning"], "how": "read", "reader": "opus"},
-  {"test": "pb1283-renames-thru-subordinate", "test-digest": "67b88d0b5182bb7a", "shows": ["end"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1283-renames-thru-precedes-ok", "test-digest": "cc143c464add92f7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1283-renames-thru-subordinate", "test-digest": "67b88d0b5182bb7a", "shows": ["end"], "how": "read", "reader": "opus"},
+  {"test": "pb1283-renames-thru-subordinate-ok", "test-digest": "01cd9a5bb5bb1b3e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1283_renames_legal", "test-digest": "65509bdf896492ac", "shows": [], "how": "read", "reader": "opus"}]}

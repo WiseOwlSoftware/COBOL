@@ -1,7 +1,14 @@
 {"rule-digest": "d0445044dbfce86e",
  "parts": [
   {"id": "repeating", "text": "If the VALUE clause has more than one operand, the entry shall be a repeating entry or shall be subordinate to a repeating entry", "observable": "yes", "restricts": "yes"},
-  {"id": "number", "text": "The number of operands of the VALUE clause shall be equal to the number of repetitions of the repeating entry or the same number multiplied by the number of repetitions of any number of successive repeating entries at higher levels than the repeating entry", "observable": "yes", "restricts": "yes"}],
+  {"id": "number", "text": "The number of operands of the VALUE clause shall be equal to the number of repetitions of the repeating entry or the same number multiplied by the number of repetitions of any number of successive repeating entries at higher levels than the repeating entry", "observable": "yes", "restricts": "yes"},
+  {"id": "equal", "text": "as many operands as the repeating entry has repetitions", "observable": "yes", "restricts": "no"},
+  {"id": "multiplied", "text": "that number multiplied by the repetitions of the repeating entry above it", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-GR-13_18_63_3-20", "test-digest": "bdce4ba3251a57f6", "shows": ["equal", "multiplied"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_63_2-29", "test-digest": "3407ed2737749324", "shows": ["multiplied"], "how": "read", "reader": "opus"},
+  {"test": "column_placement_every_operand", "test-digest": "2fdabca0dadf67a5", "shows": ["equal"], "how": "read", "reader": "opus"},
   {"test": "pb506-report-value-not-repeating", "test-digest": "33c2dc0221ce49de", "shows": ["repeating"], "how": "read", "reader": "opus"},
-  {"test": "pb506-report-value-operand-count", "test-digest": "bd5ed251ffcbd2a7", "shows": ["number"], "how": "read", "reader": "opus"}]}
+  {"test": "pb506-report-value-not-repeating-ok", "test-digest": "fc846cfae6753250", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb506-report-value-operand-count", "test-digest": "bd5ed251ffcbd2a7", "shows": ["number"], "how": "read", "reader": "opus"},
+  {"test": "pb506-report-value-operand-count-ok", "test-digest": "c02b64be081ea291", "shows": ["equal"], "how": "read", "reader": "opus"}]}

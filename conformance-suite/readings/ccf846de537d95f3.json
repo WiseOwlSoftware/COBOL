@@ -3,6 +3,7 @@
   {"id": "first", "text": "initial state on the first call", "observable": "yes", "restricts": "no"},
   {"id": "cancel", "text": "initial state on the first call after CANCEL", "observable": "yes", "restricts": "no"},
   {"id": "other", "text": "else unchanged since the last exit", "observable": "yes", "restricts": "no"},
-  {"id": "contained", "text": "the same for the contained programs", "observable": "yes", "restricts": "no"}],
+  {"id": "contained", "text": "the same for the directly contained programs", "observable": "yes", "restricts": "no"},
+  {"id": "contained-indirect", "text": "the same for the indirectly contained programs", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_f02_03", "test-digest": "bafffec3b55c54e3", "shows": ["first", "cancel", "other", "contained"], "how": "read", "reader": "opus"}]}

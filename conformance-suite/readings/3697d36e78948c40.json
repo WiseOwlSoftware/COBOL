@@ -3,7 +3,8 @@
   {"id": "one", "text": "only the first qualifying declarative is executed", "observable": "yes", "restricts": "no"},
   {"id": "own", "text": "a. the declarative in the program with the statement", "observable": "yes", "restricts": "no"},
   {"id": "global", "text": "b. the GLOBAL declarative of the directly containing program", "observable": "yes", "restricts": "no"},
-  {"id": "outer", "text": "c. and so on to the outermost program", "observable": "yes", "restricts": "no"}],
+  {"id": "outer", "text": "c. and so on to the outermost program", "observable": "yes", "restricts": "no"},
+  {"id": "none", "text": "if none qualifies, none is executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf10_13", "test-digest": "3777b1d64a1fe455", "shows": ["one", "own", "global", "outer"], "how": "read", "reader": "opus"},
   {"test": "pb7033_global_use_declaratives_85", "test-digest": "60bb7eedcda5534f", "shows": ["global"], "how": "read", "reader": "opus"},

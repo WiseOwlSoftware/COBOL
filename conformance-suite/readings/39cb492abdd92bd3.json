@@ -2,9 +2,10 @@
  "parts": [
   {"id": "same-name", "text": "two programs may have the same name and the scope of names decides", "observable": "yes", "restricts": "no"},
   {"id": "contained", "text": "the directly contained program is called", "observable": "yes", "restricts": "no"},
-  {"id": "common", "text": "else the common program contained in a containing program", "observable": "yes", "restricts": "no"},
+  {"id": "common", "text": "else the common program directly contained in a program that directly contains the caller", "observable": "yes", "restricts": "no"},
   {"id": "unless", "text": "unless the calling program is contained in that common program", "observable": "yes", "restricts": "no"},
-  {"id": "separate", "text": "else the separately compiled program", "observable": "yes", "restricts": "no"}],
+  {"id": "separate", "text": "else the separately compiled program", "observable": "yes", "restricts": "no"},
+  {"id": "common-indirect", "text": "the same where that program contains the caller indirectly", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "call-of-a-common-program-from-within-it-85", "test-digest": "c6334b0be793cfbe", "shows": ["unless"], "how": "read", "reader": "opus"},
   {"test": "g85_f02_04", "test-digest": "b76557121aab1075", "shows": ["same-name", "contained", "common", "separate"], "how": "read", "reader": "opus"}]}

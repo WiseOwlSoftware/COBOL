@@ -1,5 +1,7 @@
 {"rule-digest": "30aad0731797fb5e",
  "parts": [
-  {"id": "rule", "text": "a body group that does not fit is presented after a page advance", "observable": "yes", "restricts": "no"}],
+  {"id": "fits", "text": "a body group that fits is presented on the current page", "observable": "yes", "restricts": "no"},
+  {"id": "not-fit", "text": "a body group that does not fit is presented after a page advance", "observable": "yes", "restricts": "no"},
+  {"id": "only-body", "text": "the page heading and page footing are presented without a fit test", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7034_page_advance_and_fit_test_85", "test-digest": "731721f9d6da2e65", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7034_page_advance_and_fit_test_85", "test-digest": "731721f9d6da2e65", "shows": ["fits", "not-fit", "only-body"], "how": "read", "reader": "opus"}]}

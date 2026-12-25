@@ -1,5 +1,13 @@
 {"rule-digest": "d787baff82a1dff8",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "letters", "text": "letters are in the repertoire", "observable": "yes", "restricts": "no"},
+  {"id": "ideographic", "text": "ideographic characters are", "observable": "yes", "restricts": "no"},
+  {"id": "syllabic", "text": "syllabic characters are", "observable": "yes", "restricts": "no"},
+  {"id": "digits", "text": "digits are", "observable": "yes", "restricts": "no"},
+  {"id": "modifiers", "text": "modifiers are", "observable": "yes", "restricts": "no"},
+  {"id": "combining", "text": "combining marks are", "observable": "yes", "restricts": "no"},
+  {"id": "two-more", "text": "HYPHEN-MINUS and KATAKANA MIDDLE DOT are", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "b3_item_3_characters", "test-digest": "3a703d99b7dbaa42", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "b3_item_1_characters", "test-digest": "d05c0948fd09be4d", "shows": ["letters", "ideographic", "syllabic", "modifiers"], "how": "read", "reader": "opus"},
+  {"test": "b3_item_2_characters", "test-digest": "25858cf5923973d6", "shows": ["digits", "combining"], "how": "read", "reader": "opus"},
+  {"test": "b3_item_3_characters", "test-digest": "3a703d99b7dbaa42", "shows": ["two-more"], "how": "read", "reader": "opus"}]}

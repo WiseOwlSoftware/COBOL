@@ -1,6 +1,8 @@
 {"rule-digest": "56eb00cc1e3853b5",
  "parts": [
-  {"id": "s35", "text": "35 for OPEN INPUT, I-O and EXTEND of an absent file that is not optional", "observable": "yes", "restricts": "no"},
+  {"id": "s35-input", "text": "35 for OPEN INPUT of an absent file that is not optional", "observable": "yes", "restricts": "no"},
+  {"id": "s35-i-o", "text": "35 for OPEN I-O", "observable": "yes", "restricts": "no"},
+  {"id": "s35-extend", "text": "35 for OPEN EXTEND", "observable": "yes", "restricts": "no"},
   {"id": "s38", "text": "38 for OPEN of a file closed with lock", "observable": "yes", "restricts": "no"},
   {"id": "s30", "text": "30 when no further information is available", "observable": "no", "restricts": "no", "clause": "§1985:VII.1.3.5", "quote": "A permanent error exists and no further information is available concerning the input-output operation"},
   {"id": "s34", "text": "34 for a write beyond the externally defined boundaries", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.1.3.5", "quote": "The implementor specifies the manner in which these boundaries are defined"},
@@ -8,6 +10,6 @@
   {"id": "s39", "text": "39 for a conflict of the fixed file attributes, of which the implementor chooses those validated", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.4.3.4 GR8", "quote": "The implementor defines which of the fixed file attributes are validated during the execution of the OPEN statement"}],
  "pairs": [
   {"test": "1985-GR-VII_1_3_5-L2_3", "test-digest": "97a284f47ae3a11a", "shows": ["s38"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-VII_4_3_4-26-use-85", "test-digest": "59ba8df80d83a430", "shows": ["s35"], "how": "read", "reader": "sonnet"},
-  {"test": "e85-open-absent-file-i-o-extend", "test-digest": "e7356cfd16a87d19", "shows": ["s35"], "how": "read", "reader": "sonnet"},
-  {"test": "g85_f19_01", "test-digest": "bf3d056a2d209ea5", "shows": ["s35"], "how": "read", "reader": "sonnet"}]}
+  {"test": "1985-GR-VII_4_3_4-26-use-85", "test-digest": "59ba8df80d83a430", "shows": ["s35-extend"], "how": "read", "reader": "opus"},
+  {"test": "e85-open-absent-file-i-o-extend", "test-digest": "e7356cfd16a87d19", "shows": ["s35-i-o"], "how": "read", "reader": "opus"},
+  {"test": "g85_f19_01", "test-digest": "bf3d056a2d209ea5", "shows": ["s35-input"], "how": "read", "reader": "opus"}]}

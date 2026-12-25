@@ -10,4 +10,8 @@
   {"test": "GR-13_15_4-3", "test-digest": "bff62ae66819623e", "shows": ["column", "once"], "how": "read", "reader": "opus"},
   {"test": "column_placement_every_operand", "test-digest": "2fdabca0dadf67a5", "shows": ["column", "once"], "how": "read", "reader": "opus"},
   {"test": "g2src04_source_suppressed_before_printed", "test-digest": "008be6f31923bc87", "shows": ["occurs", "line", "subordinate"], "how": "read", "reader": "opus"},
+  {"test": "pb506-report-value-not-repeating", "test-digest": "33c2dc0221ce49de", "shows": ["once"], "how": "read", "reader": "opus"},
+  {"test": "pb506-report-value-not-repeating-ok", "test-digest": "fc846cfae6753250", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb506-report-value-operand-count", "test-digest": "bd5ed251ffcbd2a7", "shows": ["column"], "how": "read", "reader": "opus"},
+  {"test": "pb506-report-value-operand-count-ok", "test-digest": "c02b64be081ea291", "shows": [], "how": "read", "reader": "opus"},
   {"test": "report_occurs_intervals", "test-digest": "a53dd7e1e6975494", "shows": ["occurs", "subordinate", "once"], "how": "read", "reader": "opus"}]}

@@ -3,5 +3,10 @@
   {"id": "based", "text": "a) a BASED clause", "observable": "yes", "restricts": "yes"},
   {"id": "typedef", "text": "b) a TYPEDEF clause", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "SR-13_16_3-21", "test-digest": "98c15324e759e146", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1650_property_typed", "test-digest": "1a8f06c30dc088d4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb521-property-with-based", "test-digest": "67f9b2997e3101aa", "shows": ["based"], "how": "read", "reader": "opus"},
-  {"test": "pb521-property-with-typedef", "test-digest": "568f69b3d442af7b", "shows": ["typedef"], "how": "read", "reader": "opus"}]}
+  {"test": "pb521-property-with-based-ok", "test-digest": "e455f12c262d6600", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb521-property-with-typedef", "test-digest": "568f69b3d442af7b", "shows": ["typedef"], "how": "read", "reader": "opus"},
+  {"test": "pb521-property-with-typedef-ok", "test-digest": "4ef479193c9d9c58", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "property_of_a_class_and_of_an_object", "test-digest": "423d86b86c05ea5b", "shows": [], "how": "read", "reader": "opus"}]}

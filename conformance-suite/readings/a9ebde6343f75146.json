@@ -1,6 +1,7 @@
 {"rule-digest": "a9ebde6343f75146",
  "parts": [
-  {"id": "omitted", "text": "without TO the subscript-2 is the maximum of each subscript, so that the literals fill the table", "observable": "yes", "restricts": "no"}],
+  {"id": "omitted", "text": "one dimension: without TO the literals are repeated to the maximum of the subscript", "observable": "yes", "restricts": "no"},
+  {"id": "omitted-two-dimensions", "text": "two dimensions: without TO the subscripts are the maximum of each", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_61_3-14", "test-digest": "331b3d79320afae5", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite02_value_from_without_to", "test-digest": "6e45a6353a774ef0", "shows": ["omitted"], "how": "read", "reader": "sonnet"}]}
+  {"test": "suite02_value_from_without_to", "test-digest": "6e45a6353a774ef0", "shows": ["omitted"], "how": "read", "reader": "opus"}]}

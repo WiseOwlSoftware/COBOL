@@ -1,5 +1,11 @@
 {"rule-digest": "d58ed6f54a3d0d0f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "next-page", "text": "NEXT GROUP NEXT PAGE is refused without a PAGE clause", "observable": "yes", "restricts": "yes"},
+  {"id": "relative", "text": "the relative form is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "c13d-next-group-absolute-unpaged", "test-digest": "516727efa3d05606", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-13_18_37_3-3", "test-digest": "8890a344a286c477", "shows": ["relative"], "how": "read", "reader": "opus"},
+  {"test": "c13d-next-group-absolute-unpaged", "test-digest": "516727efa3d05606", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "c13d-next-group-absolute-unpaged-control", "test-digest": "c20bb3034f7302ce", "shows": ["relative"], "how": "read", "reader": "opus"},
+  {"test": "g85_f01_04", "test-digest": "fffedd56d1aca56d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_f01_06", "test-digest": "2d6cc9ea98c61338", "shows": ["relative"], "how": "read", "reader": "opus"}]}

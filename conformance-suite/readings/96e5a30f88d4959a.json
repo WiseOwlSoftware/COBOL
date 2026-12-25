@@ -3,5 +3,9 @@
   {"id": "source", "text": "A PICTURE clause shall be specified in every elementary entry that has a SOURCE clause.", "observable": "yes", "restricts": "yes"},
   {"id": "sum", "text": "A PICTURE clause shall be specified in every elementary entry that has a SUM clause.", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-13_13_2-12", "test-digest": "34dce7b06062b771", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_15_3-12", "test-digest": "8cb73a37a149457b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-source-without-picture", "test-digest": "04c986668eb01f4b", "shows": ["source"], "how": "read", "reader": "opus"},
-  {"test": "c13d-rgd-sum-without-picture", "test-digest": "136afaf268e70924", "shows": ["sum"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-rgd-source-without-picture-control", "test-digest": "f4a399484f25aecd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-sum-without-picture", "test-digest": "136afaf268e70924", "shows": ["sum"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-sum-without-picture-control", "test-digest": "f1d8152725409abe", "shows": [], "how": "read", "reader": "opus"}]}

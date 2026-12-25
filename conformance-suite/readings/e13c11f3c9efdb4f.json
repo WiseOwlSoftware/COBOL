@@ -1,6 +1,7 @@
 {"rule-digest": "e13c11f3c9efdb4f",
  "parts": [
   {"id": "initial", "text": "an initial program is in its initial state on every call", "observable": "yes", "restricts": "no"},
-  {"id": "contained", "text": "so are the programs it contains", "observable": "yes", "restricts": "no"}],
+  {"id": "contained", "text": "so are the programs it contains directly", "observable": "yes", "restricts": "no"},
+  {"id": "contained-indirect", "text": "so are the programs it contains indirectly", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_f02_03", "test-digest": "bafffec3b55c54e3", "shows": ["initial", "contained"], "how": "read", "reader": "opus"}]}

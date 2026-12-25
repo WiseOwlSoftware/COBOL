@@ -9,9 +9,10 @@
   {"id": "delimiter", "text": "the RECORD DELIMITER clause, written with implementor-name-1", "observable": "yes", "restricts": "no"},
   {"id": "standard-1", "text": "the STANDARD-1 phrase of RECORD DELIMITER, a reel device element", "observable": "implementor", "restricts": "no", "clause": "§1985:I.1.5.2.5.1", "quote": "Language elements that pertain to specific hardware components for which support is not claimed need not be implemented."},
   {"id": "status", "text": "FILE STATUS", "observable": "yes", "restricts": "no"},
-  {"id": "implementor-names", "text": "implementor-name-1 and implementor-name-2", "observable": "implementor", "restricts": "no", "clause": "§1985:XIII.2.3.4", "quote": "The implementor will specify the consistency rules for implementor-name-1 or literal-1"}],
+  {"id": "implementor-names", "text": "implementor-name-1 and implementor-name-2", "observable": "implementor", "restricts": "no", "clause": "§1985:XIII.2.3.4", "quote": "The implementor will specify the consistency rules for implementor-name-1 or literal-1"},
+  {"id": "words", "text": "the optional words TO, FILE and IS are left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-FMT-XIII_2_3_2", "test-digest": "367aa68f430ac37f", "shows": ["assign", "reserve", "organization", "padding", "status"], "how": "read", "reader": "sonnet"},
-  {"test": "g85_bf19_04-use-85", "test-digest": "2674d61619215387", "shows": ["assign", "optional"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7034_file_and_io_clause_forms_85", "test-digest": "36299b33cfb5d7a0", "shows": ["assign", "reserve", "organization", "padding", "status"], "how": "read", "reader": "sonnet"},
-  {"test": "rw85-report-file-record-delimiter", "test-digest": "511c775f7db58ec3", "shows": ["assign", "organization", "delimiter", "status"], "how": "read", "reader": "sonnet"}]}
+  {"test": "1985-FMT-XIII_2_3_2", "test-digest": "367aa68f430ac37f", "shows": ["assign", "reserve", "organization", "padding", "status"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf19_04-use-85", "test-digest": "2674d61619215387", "shows": ["assign", "optional"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_file_and_io_clause_forms_85", "test-digest": "36299b33cfb5d7a0", "shows": ["assign", "reserve", "organization", "padding", "status"], "how": "read", "reader": "opus"},
+  {"test": "rw85-report-file-record-delimiter", "test-digest": "511c775f7db58ec3", "shows": ["assign", "organization", "delimiter", "status"], "how": "read", "reader": "opus"}]}

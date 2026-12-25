@@ -4,7 +4,17 @@
   {"id": "file-from", "text": "b) a FILE phrase specifying file-name-1 and the FROM phrase shall be specified on all WRITE and REWRITE statements associated with the file", "observable": "yes", "restricts": "yes"},
   {"id": "into", "text": "c) an INTO phrase shall be specified on all READ statements associated with the file", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-13_3_4_2-3", "test-digest": "29f2ee04f72d01aa", "shows": [], "how": "read", "reader": "opus"},
   {"test": "fd-rewrite-file-without-from", "test-digest": "e1557da4fff476d2", "shows": ["file-from"], "how": "read", "reader": "opus"},
+  {"test": "fd-rewrite-file-without-from-ok", "test-digest": "b943020ef7ebbf5e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "fd-write-file-without-from", "test-digest": "873c5e9675b353e5", "shows": ["file-from"], "how": "read", "reader": "opus"},
+  {"test": "fd-write-file-without-from-ok", "test-digest": "87928f982a0eaf22", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb345-fd-no-record-clause", "test-digest": "be6e79d6e4541dde", "shows": ["record-clause"], "how": "read", "reader": "opus"},
-  {"test": "pb694-read-no-into-sequential", "test-digest": "b68d7d3d8671e43f", "shows": ["into"], "how": "read", "reader": "opus"}]}
+  {"test": "pb345-fd-no-record-clause-ok", "test-digest": "91cd3bfd566c5dbe", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb345_record_less_fd_area_2023", "test-digest": "b6dd3679cf5ad709", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5579-rewrite-file-no-from", "test-digest": "fb76d3d6e55ff9bd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5579-rewrite-file-no-from-control", "test-digest": "9529fcaa7b0f8345", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5579_rewrite_file", "test-digest": "e2b180e14c2f3233", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5579_write_file_sequential", "test-digest": "9a2dbcefee50efb2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb694-read-no-into-sequential", "test-digest": "b68d7d3d8671e43f", "shows": ["into"], "how": "read", "reader": "opus"},
+  {"test": "pb694-read-no-into-sequential-ok", "test-digest": "2de892d136c5552b", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,8 @@
 {"rule-digest": "279a891385832bae",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "first", "text": "another clause before SELECT is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "any-order", "text": "the clauses after SELECT appear in any order", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1c11-select-not-first", "test-digest": "c51fb22559369492", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c11-select-not-first", "test-digest": "c51fb22559369492", "shows": ["first"], "how": "read", "reader": "opus"},
+  {"test": "l1c11-select-not-first-control", "test-digest": "71f7dbe5426821d9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c11_select_clause_any_order", "test-digest": "3cbc2dde1883f5ef", "shows": ["any-order"], "how": "read", "reader": "opus", "places": 4}]}

@@ -1,7 +1,9 @@
 {"rule-digest": "6ffb5f3f20aa50bd",
  "parts": [
-  {"id": "close", "text": "an implicit CLOSE is executed for each open internal file", "observable": "yes", "restricts": "no"},
-  {"id": "use", "text": "the USE procedures of these files are not executed", "observable": "yes", "restricts": "no"}],
+  {"id": "close", "text": "an implicit CLOSE is executed for an open internal file", "observable": "yes", "restricts": "no"},
+  {"id": "use", "text": "the USE procedures of these files are not executed", "observable": "yes", "restricts": "no"},
+  {"id": "each", "text": "for each of several open files", "observable": "yes", "restricts": "no"},
+  {"id": "implicit", "text": "the same on an implicit CANCEL", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "cancel-executes-no-use-procedure-of-a-file-85", "test-digest": "344d6c4ae2fe308d", "shows": ["use"], "how": "read", "reader": "opus"},
   {"test": "g85_f02_08", "test-digest": "097b6fa5c4de228b", "shows": ["close"], "how": "read", "reader": "opus"}]}

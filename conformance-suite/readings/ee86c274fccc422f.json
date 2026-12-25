@@ -1,6 +1,11 @@
 {"rule-digest": "ee86c274fccc422f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "direct", "text": "the USAGE NATIONAL clause in the entry itself", "observable": "yes", "restricts": "yes"},
+  {"id": "inherited", "text": "the USAGE NATIONAL clause of a group above the entry", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted", "text": "a picture of category boolean, national, national-edited, numeric or numeric-edited is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-13_16_58_2-11", "test-digest": "62e0c16eefad238d", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g2002-usage-national-inherited-pic-xbx", "test-digest": "5ed07a1ac01de9ae", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-13_16_58_2-11", "test-digest": "62e0c16eefad238d", "shows": ["direct"], "how": "read", "reader": "opus"},
+  {"test": "g2002-usage-national-inherited-pic-xbx", "test-digest": "5ed07a1ac01de9ae", "shows": ["inherited"], "how": "read", "reader": "opus"},
+  {"test": "g2002_usage_national_picture_categories", "test-digest": "35ff8c336983eb01", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "usage_national_inherited_national_picture", "test-digest": "c69d15bbeef9adda", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "usage_national_national_picture", "test-digest": "48f9c087ddf0bd45", "shows": [], "how": "read", "reader": "opus"}]}

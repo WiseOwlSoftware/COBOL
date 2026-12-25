@@ -5,10 +5,16 @@
   {"id": "redefines-position", "text": "The REDEFINES clause, if specified, shall immediately follow the entry-name clause", "observable": "yes", "restricts": "yes"},
   {"id": "typedef-data-name", "text": "If the TYPEDEF clause is specified, the data-name format of the entry-name clause shall also be specified", "observable": "yes", "restricts": "yes"},
   {"id": "typedef-position", "text": "the TYPEDEF clause shall immediately follow the entry-name clause", "observable": "yes", "restricts": "yes"},
-  {"id": "any-order", "text": "The remaining clauses may be written in any order", "observable": "yes", "restricts": "no"}],
+  {"id": "any-order", "text": "The remaining clauses may be written in any order", "observable": "yes", "restricts": "no"},
+  {"id": "redefines-unnamed", "text": "otherwise, the REDEFINES clause immediately follows the level-number", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "dde-entry-name-after-a-clause", "test-digest": "ca0e659eefb52db0", "shows": ["entry-name-position"], "how": "read", "reader": "opus"},
+  {"test": "dde-entry-name-after-a-clause-ok", "test-digest": "e7c8eb8acc18e7d6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1280-redefines-after-picture", "test-digest": "70d4c5aaf0109b84", "shows": ["redefines-position"], "how": "read", "reader": "opus"},
+  {"test": "pb1280-redefines-after-picture-ok", "test-digest": "1075be7d3e790c60", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb4604-clause-keyword-at-the-entry-name-slot", "test-digest": "736b2bfbf021b58b", "shows": ["implied-filler", "any-order"], "how": "read", "reader": "opus"},
   {"test": "pb486-typedef-not-first", "test-digest": "f45ed0aa3f722aae", "shows": ["typedef-position"], "how": "read", "reader": "opus"},
-  {"test": "pb488-typedef-filler", "test-digest": "5f840d8a40ea6dce", "shows": ["typedef-data-name"], "how": "read", "reader": "opus"}]}
+  {"test": "pb486-typedef-not-first-ok", "test-digest": "a0d434e99333763a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb488-typedef-filler", "test-digest": "5f840d8a40ea6dce", "shows": ["typedef-data-name"], "how": "read", "reader": "opus"},
+  {"test": "pb488-typedef-filler-ok", "test-digest": "7590cf46142d2279", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite02-replace-to-end-of-compilation-group-control", "test-digest": "fcd25b1b2a771a57", "shows": [], "how": "read", "reader": "opus"}]}

@@ -4,7 +4,8 @@
   {"id": "pseudo", "text": "pseudo-text-1 is replaced", "observable": "yes", "restricts": "no"},
   {"id": "identifier", "text": "identifier-1 is replaced", "observable": "yes", "restricts": "no"},
   {"id": "word", "text": "word-1 is replaced", "observable": "yes", "restricts": "no"},
-  {"id": "literal", "text": "literal-1 is replaced", "observable": "yes", "restricts": "no"}],
+  {"id": "literal", "text": "literal-1 is replaced", "observable": "yes", "restricts": "no"},
+  {"id": "each", "text": "each of several matched occurrences is replaced", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XII_1_1-p1", "test-digest": "993dab028b940e47", "shows": ["unchanged", "pseudo", "word"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XII_2_4-3", "test-digest": "4ca50ba0c334d9d8", "shows": ["literal"], "how": "read", "reader": "opus"},

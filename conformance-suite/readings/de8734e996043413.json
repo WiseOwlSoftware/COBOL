@@ -2,11 +2,18 @@
  "parts": [
   {"id": "level-01", "text": "Has a level-number of 01", "observable": "yes", "restricts": "yes"},
   {"id": "level-77", "text": "Has a level-number of 77", "observable": "yes", "restricts": "yes"},
-  {"id": "level-66-88", "text": "Has a level-number of 66 or 88", "observable": "yes", "restricts": "yes"},
+  {"id": "level-66", "text": "Has a level-number of 66", "observable": "yes", "restricts": "yes"},
+  {"id": "level-88", "text": "Has a level-number of 88", "observable": "yes", "restricts": "yes"},
   {"id": "over-depending", "text": "Has a variable-occurrence data item subordinate to it.", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-13_16_36_2-1-legal", "test-digest": "756f06ba0dd35f40", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-level-01", "test-digest": "2a43ba915871a09e", "shows": ["level-01"], "how": "read", "reader": "opus"},
-  {"test": "c13d-occurs-level-66", "test-digest": "9dc332a6b6615b44", "shows": ["level-66-88"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-level-01-control", "test-digest": "05ebd1c38891698a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-level-66", "test-digest": "9dc332a6b6615b44", "shows": ["level-66"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-level-66-control", "test-digest": "b90982f6db465cc7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-level-77", "test-digest": "05424aab00e85da1", "shows": ["level-77"], "how": "read", "reader": "opus"},
-  {"test": "c13d-occurs-level-88", "test-digest": "f41c87807da8229e", "shows": ["level-66-88"], "how": "read", "reader": "opus"},
-  {"test": "c13d-occurs-over-depending-table", "test-digest": "713396a66a9f16cf", "shows": ["over-depending"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-occurs-level-77-control", "test-digest": "40b7ba1e0195a803", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-level-88", "test-digest": "f41c87807da8229e", "shows": ["level-88"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-level-88-control", "test-digest": "f792cb21b1e5bd50", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-over-depending-table", "test-digest": "713396a66a9f16cf", "shows": ["over-depending"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-over-depending-table-control", "test-digest": "5e29c865bc62725e", "shows": [], "how": "read", "reader": "opus"}]}

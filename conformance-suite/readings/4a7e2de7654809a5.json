@@ -1,11 +1,14 @@
 {"rule-digest": "4a7e2de7654809a5",
  "parts": [
-  {"id": "spaces", "text": "otherwise spaces are supplied", "observable": "yes", "restricts": "no"},
-  {"id": "first", "text": "the first presentation in the report", "observable": "yes", "restricts": "no"},
-  {"id": "page", "text": "the first presentation after a page advance", "observable": "yes", "restricts": "no"},
-  {"id": "break", "text": "the first presentation after a control break", "observable": "yes", "restricts": "no"}],
+  {"id": "spaces-source", "text": "the SOURCE clause is ignored and spaces supplied", "observable": "yes", "restricts": "no"},
+  {"id": "spaces-value", "text": "the VALUE clause is ignored and spaces supplied", "observable": "yes", "restricts": "no"},
+  {"id": "first", "text": "a) the first presentation in the report", "observable": "yes", "restricts": "no"},
+  {"id": "page", "text": "b) the first presentation after a page advance", "observable": "yes", "restricts": "no"},
+  {"id": "every-page", "text": "b) after EVERY page advance: a second one", "observable": "yes", "restricts": "no"},
+  {"id": "break", "text": "c) the first presentation after a control break", "observable": "yes", "restricts": "no"},
+  {"id": "every-break", "text": "c) after EVERY control break: a second one", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XIII_3_13_4-1", "test-digest": "73a4d158ad1bd3d7", "shows": ["spaces", "first", "page", "break"], "how": "read", "reader": "opus"},
-  {"test": "g85_f30_02", "test-digest": "da5ac12ba7bba45d", "shows": ["spaces", "first", "break"], "how": "read", "reader": "opus"},
-  {"test": "pb5246_group_indicate_suppressed_generate_85", "test-digest": "76187d478e126974", "shows": ["spaces", "first", "break"], "how": "read", "reader": "opus"},
-  {"test": "pb5495_group_indicate_only_line_85", "test-digest": "2ede74f620bda164", "shows": ["spaces"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XIII_3_13_4-1", "test-digest": "73a4d158ad1bd3d7", "shows": ["spaces-value", "first", "page", "break"], "how": "read", "reader": "opus"},
+  {"test": "g85_f30_02", "test-digest": "da5ac12ba7bba45d", "shows": ["spaces-source", "spaces-value", "first", "break"], "how": "read", "reader": "opus"},
+  {"test": "pb5246_group_indicate_suppressed_generate_85", "test-digest": "76187d478e126974", "shows": ["spaces-value", "first", "break"], "how": "read", "reader": "opus"},
+  {"test": "pb5495_group_indicate_only_line_85", "test-digest": "2ede74f620bda164", "shows": ["spaces-value"], "how": "read", "reader": "opus"}]}

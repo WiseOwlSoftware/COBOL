@@ -1,6 +1,14 @@
 {"rule-digest": "c99542a91a540a66",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "other", "text": "a picture of another category is not permitted", "observable": "yes", "restricts": "yes"},
+  {"id": "boolean", "text": "a boolean picture", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "a national picture", "observable": "yes", "restricts": "no"},
+  {"id": "national-edited", "text": "a national-edited picture", "observable": "yes", "restricts": "no"},
+  {"id": "numeric", "text": "a numeric picture", "observable": "yes", "restricts": "no"},
+  {"id": "numeric-edited", "text": "a numeric-edited picture", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-13_16_58_2-11", "test-digest": "62e0c16eefad238d", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g2002-usage-national-inherited-pic-xbx", "test-digest": "5ed07a1ac01de9ae", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-13_16_58_2-11", "test-digest": "62e0c16eefad238d", "shows": ["other"], "how": "read", "reader": "opus"},
+  {"test": "g2002-usage-national-inherited-pic-xbx", "test-digest": "5ed07a1ac01de9ae", "shows": ["other"], "how": "read", "reader": "opus"},
+  {"test": "pb492_national_edited_2023", "test-digest": "3f2c2b6ffd7810ee", "shows": ["national-edited"], "how": "read", "reader": "opus"},
+  {"test": "usage_national_inherited_national_picture", "test-digest": "c69d15bbeef9adda", "shows": ["national", "national-edited"], "how": "read", "reader": "opus"},
+  {"test": "usage_national_national_picture", "test-digest": "48f9c087ddf0bd45", "shows": ["national"], "how": "read", "reader": "opus"}]}

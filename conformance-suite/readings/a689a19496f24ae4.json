@@ -1,5 +1,6 @@
 {"rule-digest": "a689a19496f24ae4",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "obsolete", "text": "the clause is an obsolete element", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XI_3_2_4-1", "test-digest": "3677f6a0d707ee77", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,21 @@
 {"rule-digest": "0fcdb1426ac8227f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "only", "text": "A program-pointer data item may be referenced explicitly only in the statements and places named", "observable": "yes", "restricts": "yes"},
+  {"id": "call", "text": "a CALL statement", "observable": "yes", "restricts": "no"},
+  {"id": "initialize", "text": "an INITIALIZE statement", "observable": "yes", "restricts": "no"},
+  {"id": "invoke", "text": "an INVOKE statement", "observable": "yes", "restricts": "no"},
+  {"id": "set", "text": "a SET statement", "observable": "yes", "restricts": "no"},
+  {"id": "relation", "text": "a relation condition", "observable": "yes", "restricts": "no"},
+  {"id": "header", "text": "a procedure division header", "observable": "yes", "restricts": "no"},
+  {"id": "inline", "text": "the argument list of an inline invocation of a method", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "an argument in a function-identifier", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "usage-program-pointer-allocated", "test-digest": "74fc80f6808e859f", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "usage-program-pointer-record-written", "test-digest": "3f058c935b0ef4cf", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "usage-program-pointer-table-searched", "test-digest": "d1ec58a742c3e16b", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-13_18_60_3-8", "test-digest": "8d401497f7921d72", "shows": ["call", "initialize", "set", "relation"], "how": "read", "reader": "opus"},
+  {"test": "pb5604-output-cd-pointer-records", "test-digest": "5fafef2c6cd07a91", "shows": ["call", "set"], "how": "read", "reader": "opus"},
+  {"test": "program_pointer", "test-digest": "279307545a1476e3", "shows": ["call", "set", "relation"], "how": "read", "reader": "opus"},
+  {"test": "usage-program-pointer-allocated", "test-digest": "74fc80f6808e859f", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "usage-program-pointer-record-written", "test-digest": "3f058c935b0ef4cf", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "usage-program-pointer-table-searched", "test-digest": "d1ec58a742c3e16b", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "usage_group_holding_program_pointer_searched", "test-digest": "12c3ce1683ef8a37", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "usage_program_pointer_based_by_set", "test-digest": "7ba34a77a0de3d8d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "usage_record_beside_program_pointer_written", "test-digest": "ac1e92a8a087b46c", "shows": [], "how": "read", "reader": "opus"}]}

@@ -5,9 +5,12 @@
   {"id": "identifier", "text": "identifier-1", "observable": "yes", "restricts": "no"},
   {"id": "expression", "text": "arithmetic-expression-1", "observable": "yes", "restricts": "no"},
   {"id": "repeat", "text": "more than one operand", "observable": "yes", "restricts": "no"},
-  {"id": "rounded", "text": "rounded-phrase", "observable": "yes", "restricts": "no"}],
+  {"id": "rounded", "text": "rounded-phrase", "observable": "yes", "restricts": "no"},
+  {"id": "is-omitted", "text": "the word IS omitted", "observable": "yes", "restricts": "no"},
+  {"id": "are-omitted", "text": "the word ARE omitted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb5240_source_function_identifier", "test-digest": "95e4950ff591fb7f", "shows": ["source", "identifier"], "how": "read", "reader": "opus"},
+  {"test": "pb1221_report_keyword_prefixes", "test-digest": "6da50448a3bdcfa8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5240_source_function_identifier", "test-digest": "95e4950ff591fb7f", "shows": ["identifier", "is-omitted"], "how": "read", "reader": "opus"},
   {"test": "pb7608-report-synonym-spellings", "test-digest": "253c706a8a1b31bb", "shows": ["source", "sources", "identifier"], "how": "read", "reader": "opus"},
-  {"test": "pb852_report_source_operand_parens", "test-digest": "34a4157e2a99ea09", "shows": ["expression", "repeat", "rounded"], "how": "read", "reader": "claude-sonnet-5-6"},
-  {"test": "source_statement_before_each_line", "test-digest": "7d8af9ee9a6f148d", "shows": ["expression", "repeat", "rounded"], "how": "read", "reader": "claude-sonnet-5-6"}]}
+  {"test": "pb852_report_source_operand_parens", "test-digest": "34a4157e2a99ea09", "shows": ["sources", "expression", "repeat"], "how": "read", "reader": "opus"},
+  {"test": "source_statement_before_each_line", "test-digest": "7d8af9ee9a6f148d", "shows": ["identifier", "expression", "rounded", "is-omitted"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,8 @@
 {"rule-digest": "f2eb1d1ff55f0978",
  "parts": [
-  {"id": "with", "text": "an entry with COLUMN is presented", "observable": "yes", "restricts": "no"},
+  {"id": "source", "text": "the object of a SOURCE clause with COLUMN is presented", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the object of a VALUE clause with COLUMN is presented", "observable": "yes", "restricts": "no"},
+  {"id": "sum", "text": "the sum counter of a SUM clause with COLUMN is presented", "observable": "yes", "restricts": "no"},
   {"id": "without", "text": "an entry without COLUMN is not presented", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf09_05", "test-digest": "48f180c70f42094d", "shows": ["with", "without"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf09_05", "test-digest": "48f180c70f42094d", "shows": ["source", "value", "sum", "without"], "how": "read", "reader": "opus"}]}

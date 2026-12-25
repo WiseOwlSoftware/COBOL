@@ -1,5 +1,9 @@
 {"rule-digest": "9b4e89f00ab2942c",
  "parts": [
-  {"id": "rule", "text": "the first GENERATE processes report heading, page heading, control headings and the detail group in order", "observable": "yes", "restricts": "no"}],
+  {"id": "report-heading", "text": "a. the report heading is processed", "observable": "yes", "restricts": "no"},
+  {"id": "page-heading", "text": "b. then the page heading", "observable": "yes", "restricts": "no"},
+  {"id": "control-headings", "text": "c. then all control headings from major to minor", "observable": "yes", "restricts": "no"},
+  {"id": "data-name", "text": "d. GENERATE data-name: then the detail group is processed", "observable": "yes", "restricts": "no"},
+  {"id": "report-name", "text": "d. GENERATE report-name: the same groups, and no detail group is presented", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_f29_05", "test-digest": "63db294bb8e0e681", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f29_05", "test-digest": "63db294bb8e0e681", "shows": ["report-heading", "page-heading", "control-headings", "data-name"], "how": "read", "reader": "opus"}]}

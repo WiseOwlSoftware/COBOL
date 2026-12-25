@@ -1,5 +1,6 @@
 {"rule-digest": "9ffd5ce0488e6627",
  "parts": [
-  {"id": "rule", "text": "COPY in the place of a comment-entry is part of the comment-entry", "observable": "yes", "restricts": "no"}],
+  {"id": "place", "text": "COPY in the place where a comment-entry may appear is part of the comment-entry", "observable": "yes", "restricts": "no"},
+  {"id": "inside", "text": "so is COPY within a comment-entry", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-SR-XII_2_3-10", "test-digest": "9384653d28425e87", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-XII_2_3-10", "test-digest": "9384653d28425e87", "shows": ["place"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,8 @@
 {"rule-digest": "f4ebfecd7daf7bdc",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "phrases-out", "text": "without INVALID KEY, without NOT INVALID KEY and without END-DELETE", "observable": "yes", "restricts": "no"},
+  {"id": "words", "text": "the optional words RECORD and KEY each left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-IX_4_3_2", "test-digest": "30634a39d3ba674b", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "1985-FMT-VIII_4_3_2", "test-digest": "42ea0d63230e381c", "shows": ["rule"], "how": "read", "reader": "opus"}]}

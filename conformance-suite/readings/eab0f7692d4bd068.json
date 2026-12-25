@@ -1,16 +1,20 @@
 {"rule-digest": "eab0f7692d4bd068",
  "parts": [
   {"id": "separate", "text": "a) one counter for each file with LINAGE", "observable": "yes", "restricts": "no"},
-  {"id": "restrict", "text": "b) referenced only in the procedure division, changed only by the control system", "observable": "yes", "restricts": "yes"},
   {"id": "page", "text": "c1) ADVANCING PAGE resets it to one", "observable": "yes", "restricts": "no"},
   {"id": "advancing", "text": "c2) ADVANCING n adds n", "observable": "yes", "restricts": "no"},
   {"id": "plain", "text": "c3) no ADVANCING adds one", "observable": "yes", "restricts": "no"},
-  {"id": "new-page", "text": "c4) and d) one at each new page and at OPEN OUTPUT", "observable": "yes", "restricts": "no"}],
+  {"id": "new-page", "text": "c4) and d) one at each new page and at OPEN OUTPUT", "observable": "yes", "restricts": "no"},
+  {"id": "restrict", "text": "b) no procedure division statement changes it: a receiving operand is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "procedure-only", "text": "b) a reference outside the procedure division is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "qualify", "text": "b) unqualified with more than one LINAGE file is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "g2-qual-linage-counter-two-fds", "test-digest": "08d4a11be1a277f7", "shows": ["separate", "advancing", "plain"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1023_write_advancing_count", "test-digest": "6887e970e06212d1", "shows": ["advancing"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2-qual-linage-counter-two-fds", "test-digest": "08d4a11be1a277f7", "shows": ["separate", "advancing", "plain"], "how": "read", "reader": "opus"},
+  {"test": "pb1023_write_advancing_count", "test-digest": "6887e970e06212d1", "shows": ["advancing"], "how": "read", "reader": "opus"},
   {"test": "pb2306_linage_page_rollback", "test-digest": "c4fb9b15be964226", "shows": ["new-page"], "how": "read", "reader": "sonnet"},
-  {"test": "pb489-linage-counter-receiving", "test-digest": "f50feb8ca4e26a94", "shows": ["restrict"], "how": "read", "reader": "sonnet"},
-  {"test": "pb578_advancing_page_eop_overflow", "test-digest": "5d883301bebd9946", "shows": ["page"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb489-linage-counter-receiving", "test-digest": "f50feb8ca4e26a94", "shows": ["restrict"], "how": "read", "reader": "opus"},
+  {"test": "pb578_advancing_page_eop_overflow", "test-digest": "5d883301bebd9946", "shows": ["page"], "how": "read", "reader": "opus"},
+  {"test": "pb7031_linage_data_names_next_page_85", "test-digest": "9a189e047fd40dcd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7031_write_advancing_forms_85", "test-digest": "3ed9897f7d5488c8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7903_rollback_reopens_linage_file", "test-digest": "1e58f0df4c96cc7a", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_linage_end_of_page", "test-digest": "e26e3eda03a45f53", "shows": ["separate", "advancing", "plain", "new-page"], "how": "read", "reader": "sonnet"}]}
+  {"test": "suite14_linage_end_of_page", "test-digest": "e26e3eda03a45f53", "shows": ["separate", "advancing", "plain", "new-page"], "how": "read", "reader": "opus"}]}

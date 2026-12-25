@@ -5,5 +5,9 @@
   {"id": "typedef", "text": "TYPEDEF", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "based-redefines-conflict", "test-digest": "17438f831258de65", "shows": ["based"], "how": "read", "reader": "opus"},
+  {"test": "based-redefines-conflict-ok", "test-digest": "b01e69c088a94643", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-dde-redefines-typedef", "test-digest": "43720acfca0f7aac", "shows": ["typedef"], "how": "read", "reader": "opus"},
-  {"test": "pb7726-constant-record-redefines", "test-digest": "e10a95e3604de663", "shows": ["constant-record"], "how": "read", "reader": "opus"}]}
+  {"test": "g2-dde-redefines-typedef-ok", "test-digest": "49618368d9043bc8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7726-constant-record-redefines", "test-digest": "e10a95e3604de663", "shows": ["constant-record"], "how": "read", "reader": "opus"},
+  {"test": "pb7726-constant-record-redefines-ok", "test-digest": "60312721198888b5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "redefines_beside_based_typedef_constant_record", "test-digest": "d7533d063d3cc25f", "shows": [], "how": "read", "reader": "opus"}]}

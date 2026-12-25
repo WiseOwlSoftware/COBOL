@@ -1,12 +1,14 @@
 {"rule-digest": "0defda55d654edc9",
  "parts": [
-  {"id": "accepted", "text": "an absolute or relative NEXT GROUP within the limits", "observable": "yes", "restricts": "no"},
-  {"id": "absolute", "text": "the integer is greater than the last line of the heading and less than FIRST DETAIL", "observable": "yes", "restricts": "yes"},
-  {"id": "relative", "text": "the sum is less than FIRST DETAIL", "observable": "yes", "restricts": "yes"},
-  {"id": "next-page", "text": "NEXT PAGE: the heading is alone on the first page", "observable": "yes", "restricts": "no"}],
+  {"id": "absolute-ok", "text": "a) an absolute NEXT GROUP integer within the limits is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "not-greater", "text": "a) the integer is greater than the last line of the heading", "observable": "yes", "restricts": "yes"},
+  {"id": "not-less", "text": "a) the integer is less than FIRST DETAIL", "observable": "yes", "restricts": "yes"},
+  {"id": "relative-ok", "text": "b) a relative NEXT GROUP whose sum is less than FIRST DETAIL is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "relative", "text": "b) the sum is less than FIRST DETAIL", "observable": "yes", "restricts": "yes"},
+  {"id": "next-page", "text": "c) NEXT PAGE: the heading is alone on the first page", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_f01_04", "test-digest": "fffedd56d1aca56d", "shows": ["accepted", "next-page"], "how": "read", "reader": "opus"},
-  {"test": "rw85-report-heading-next-group-first-detail", "test-digest": "373b9c25cbc00853", "shows": ["absolute"], "how": "read", "reader": "sonnet"},
-  {"test": "rw85-report-heading-next-group-not-greater", "test-digest": "fe6657dd114cb3bd", "shows": ["absolute"], "how": "read", "reader": "sonnet"},
-  {"test": "rw85-report-heading-next-group-ok", "test-digest": "8216f9e344017c60", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "rw85-report-heading-next-group-relative-sum", "test-digest": "0b3c35ec5bb402bb", "shows": ["relative"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g85_f01_04", "test-digest": "fffedd56d1aca56d", "shows": ["absolute-ok", "relative-ok", "next-page"], "how": "read", "reader": "opus"},
+  {"test": "rw85-report-heading-next-group-first-detail", "test-digest": "373b9c25cbc00853", "shows": ["not-less"], "how": "read", "reader": "opus"},
+  {"test": "rw85-report-heading-next-group-not-greater", "test-digest": "fe6657dd114cb3bd", "shows": ["not-greater"], "how": "read", "reader": "opus"},
+  {"test": "rw85-report-heading-next-group-ok", "test-digest": "8216f9e344017c60", "shows": ["absolute-ok"], "how": "read", "reader": "opus"},
+  {"test": "rw85-report-heading-next-group-relative-sum", "test-digest": "0b3c35ec5bb402bb", "shows": ["relative"], "how": "read", "reader": "opus"}]}

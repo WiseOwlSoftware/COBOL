@@ -2,12 +2,19 @@
  "parts": [
   {"id": "a", "text": "If data-name-1 is specified, by the content of the data item referenced by data-name-1", "observable": "yes", "restricts": "no"},
   {"id": "b", "text": "the record does not contain a variable-occurrence data item, by the number of bytes in the record", "observable": "yes", "restricts": "no"},
-  {"id": "c", "text": "the sum of the fixed portion and that portion of the table described by the number of occurrences at the time of execution", "observable": "yes", "restricts": "no"}],
+  {"id": "c", "text": "the sum of the fixed portion and that portion of the table described by the number of occurrences at the time of execution", "observable": "yes", "restricts": "no"},
+  {"id": "write", "text": "during a WRITE statement", "observable": "yes", "restricts": "no"},
+  {"id": "rewrite", "text": "during a REWRITE statement", "observable": "yes", "restricts": "no"},
+  {"id": "release", "text": "during a RELEASE statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-13_18_43_4-8", "test-digest": "9f752cb65ae01480", "shows": ["c"], "how": "read", "reader": "opus"},
-  {"test": "pb339_into_current_record_2002", "test-digest": "c91a4bc17ff47662", "shows": ["b"], "how": "read", "reader": "claude-sonnet-5-6"},
-  {"test": "pb339_into_current_record_2023", "test-digest": "0f42e698756e4b23", "shows": ["a", "b"], "how": "read", "reader": "opus"},
+  {"test": "GR-13_18_43_4-8", "test-digest": "9f752cb65ae01480", "shows": ["c", "write"], "how": "read", "reader": "opus"},
+  {"test": "pb339_into_current_record_2002", "test-digest": "c91a4bc17ff47662", "shows": ["a", "b", "write", "release"], "how": "read", "reader": "opus"},
+  {"test": "pb339_into_current_record_2023", "test-digest": "0f42e698756e4b23", "shows": ["a", "b", "write", "release"], "how": "read", "reader": "opus"},
   {"test": "pb5658_sd_depending_subscripted", "test-digest": "6d61ea2316c01592", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "pb6993_record_depending_subscripted", "test-digest": "1213dc5dbd4113e2", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "pb721_zero_length_record", "test-digest": "4797bad27bb5b6fc", "shows": ["a"], "how": "read", "reader": "opus"},
-  {"test": "pb7522-record-depending-varying-subscript", "test-digest": "a42c91c3fdb8f913", "shows": ["a"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7522-record-depending-division-subscript", "test-digest": "1e96c5f545125427", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7522-record-depending-function-subscript", "test-digest": "5561831283b3768a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7522-record-depending-subscript-bound", "test-digest": "8467ea9166f3c230", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7522-record-depending-varying-subscript", "test-digest": "a42c91c3fdb8f913", "shows": ["a"], "how": "read", "reader": "opus"},
+  {"test": "pb8135_write_file_operand_size_depending", "test-digest": "bc1b033a6794bf26", "shows": [], "how": "read", "reader": "opus"}]}

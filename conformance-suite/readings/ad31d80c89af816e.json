@@ -2,4 +2,9 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "g2-sd-open", "test-digest": "6e488dcc979602b2", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-13_3_5_2-3-legal", "test-digest": "dd22c8690eb5eb4e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_4_6_3-3", "test-digest": "64d9f85d7b965585", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-sd-open", "test-digest": "6e488dcc979602b2", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2-sd-open-ok", "test-digest": "5a185222dad2349a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5579-rewrite-file-sort-merge-file", "test-digest": "34adefc08ff553e5", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5579-rewrite-file-sort-merge-file-control", "test-digest": "6ac74b26256f4acb", "shows": [], "how": "read", "reader": "opus"}]}

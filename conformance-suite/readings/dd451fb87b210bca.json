@@ -1,6 +1,11 @@
 {"rule-digest": "dd451fb87b210bca",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "direct", "text": "the USAGE BIT clause in the entry itself", "observable": "yes", "restricts": "yes"},
+  {"id": "inherited", "text": "the USAGE BIT clause of a group above the entry", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted", "text": "a boolean picture is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "bit-usage-numeric-pic", "test-digest": "8149980af0a1350e", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g2002-usage-bit-inherited-pic-x", "test-digest": "a363cf2be99a7798", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-13_16_58_2-4-legal", "test-digest": "145ebc9b7179339c", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "bit-usage-numeric-pic", "test-digest": "8149980af0a1350e", "shows": ["direct"], "how": "read", "reader": "opus"},
+  {"test": "g2002-usage-bit-inherited-pic-x", "test-digest": "a363cf2be99a7798", "shows": ["inherited"], "how": "read", "reader": "opus"},
+  {"test": "usage_bit_boolean_picture", "test-digest": "71eed6fe110760ff", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "usage_bit_inherited_boolean_picture", "test-digest": "4289d9fc9acef8b2", "shows": ["accepted"], "how": "read", "reader": "opus"}]}

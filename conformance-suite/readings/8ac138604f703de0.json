@@ -1,5 +1,13 @@
 {"rule-digest": "8ac138604f703de0",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "refused", "text": "a clause outside the list", "observable": "yes", "restricts": "yes"},
+  {"id": "constant", "text": "CONSTANT RECORD is allowed", "observable": "yes", "restricts": "no"},
+  {"id": "external", "text": "EXTERNAL is allowed", "observable": "yes", "restricts": "no"},
+  {"id": "global", "text": "GLOBAL is allowed", "observable": "yes", "restricts": "no"},
+  {"id": "occurs", "text": "OCCURS is allowed", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-13_14_2-12", "test-digest": "350653b56cc15839", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-13_14_2-12", "test-digest": "350653b56cc15839", "shows": ["refused"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_14_2-12-ok", "test-digest": "ca2cbb6ba3942ac9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_16_2-12", "test-digest": "8f8cdab8d9229d60", "shows": ["constant"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_16_3-12", "test-digest": "e1a629af9c761003", "shows": ["occurs"], "how": "read", "reader": "opus"},
+  {"test": "g2-dde-same-as-co-clauses-ws", "test-digest": "ca4c5be947abdce1", "shows": ["external", "global", "occurs"], "how": "read", "reader": "opus"}]}

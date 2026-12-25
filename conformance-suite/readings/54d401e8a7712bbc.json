@@ -3,5 +3,13 @@
   {"id": "formal-parameters", "text": "The description of the formal parameters", "observable": "yes", "restricts": "yes"},
   {"id": "returning-item", "text": "the returning item", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "SR-13_7_3-2", "test-digest": "d802791170695000", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13n2-prototype-returning-differs", "test-digest": "110f3d48922d5d8b", "shows": ["returning-item"], "how": "read", "reader": "opus"},
-  {"test": "pb7803-prototype-synchronized-differs", "test-digest": "49827bcc2c1e899f", "shows": ["formal-parameters"], "how": "read", "reader": "opus"}]}
+  {"test": "c13n2-prototype-returning-differs-ok", "test-digest": "0310b55dbbd3733f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2002-sr-10-5-2-3-function-signatures-differ", "test-digest": "0dd0def722f3c921", "shows": ["returning-item"], "how": "read", "reader": "opus"},
+  {"test": "g2002-sr-10-5-2-3-function-signatures-differ-control", "test-digest": "b8c3ac54691b2298", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1115_prototype_group_description", "test-digest": "790639608537cb0f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7803-prototype-synchronized-differs", "test-digest": "49827bcc2c1e899f", "shows": ["formal-parameters"], "how": "read", "reader": "opus"},
+  {"test": "pb7803_prototype_synchronized_same", "test-digest": "9fd8dcda2b77de98", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb894-program-prototype-signature", "test-digest": "f417d531ee7ec838", "shows": ["formal-parameters"], "how": "read", "reader": "opus"},
+  {"test": "pb894-program-prototype-signature-control", "test-digest": "7a0442155556d8a1", "shows": [], "how": "read", "reader": "opus"}]}

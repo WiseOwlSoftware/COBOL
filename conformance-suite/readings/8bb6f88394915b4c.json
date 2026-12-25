@@ -3,5 +3,8 @@
   {"id": "typedef", "text": "TYPEDEF", "observable": "yes", "restricts": "yes"},
   {"id": "based", "text": "BASED", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-13_14_2-3-legal", "test-digest": "ed052324445feb86", "shows": [], "how": "read", "reader": "opus"},
   {"test": "based-redefines-conflict", "test-digest": "17438f831258de65", "shows": ["based"], "how": "read", "reader": "opus"},
-  {"test": "g2-dde-redefines-typedef", "test-digest": "43720acfca0f7aac", "shows": ["typedef"], "how": "read", "reader": "opus"}]}
+  {"test": "based-redefines-conflict-ok", "test-digest": "b01e69c088a94643", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-dde-redefines-typedef", "test-digest": "43720acfca0f7aac", "shows": ["typedef"], "how": "read", "reader": "opus"},
+  {"test": "g2-dde-redefines-typedef-ok", "test-digest": "49618368d9043bc8", "shows": [], "how": "read", "reader": "opus"}]}

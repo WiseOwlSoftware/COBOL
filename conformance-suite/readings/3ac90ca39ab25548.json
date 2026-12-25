@@ -1,9 +1,12 @@
 {"rule-digest": "3ac90ca39ab25548",
  "parts": [
-  {"id": "previous", "text": "syntax accepted: the PREVIOUS phrase of READ", "observable": "yes", "restricts": "no"},
-  {"id": "start", "text": "syntax accepted: START with LESS, NOT GREATER or LESS OR EQUAL", "observable": "yes", "restricts": "no"}],
+  {"id": "previous", "text": "the PREVIOUS phrase of READ is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "start-less", "text": "START with LESS is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "start-not-greater", "text": "START with NOT GREATER is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "start-less-or-equal", "text": "START with LESS OR EQUAL is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb334_read_previous_sequential_2023", "test-digest": "053ada0a03aeddb4", "shows": ["previous"], "how": "read", "reader": "sonnet"},
-  {"test": "pb343_read_previous_relative_2023", "test-digest": "53b7f6f192abfb42", "shows": ["previous"], "how": "read", "reader": "sonnet"},
-  {"test": "pb344_read_previous_indexed_2023", "test-digest": "71cd07eaa77c2c0f", "shows": ["previous"], "how": "read", "reader": "sonnet"},
-  {"test": "pb370_start_indexed_reverse", "test-digest": "e30d0286a2bb45b9", "shows": ["start"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb3334_start_indexed_tree_operators", "test-digest": "9173cdc2d8afa267", "shows": ["start-less", "start-less-or-equal"], "how": "read", "reader": "opus"},
+  {"test": "pb334_read_previous_sequential_2023", "test-digest": "053ada0a03aeddb4", "shows": ["previous"], "how": "read", "reader": "opus"},
+  {"test": "pb343_read_previous_relative_2023", "test-digest": "53b7f6f192abfb42", "shows": ["previous", "start-less"], "how": "read", "reader": "opus"},
+  {"test": "pb344_read_previous_indexed_2023", "test-digest": "71cd07eaa77c2c0f", "shows": ["previous"], "how": "read", "reader": "opus"},
+  {"test": "pb370_start_indexed_reverse", "test-digest": "e30d0286a2bb45b9", "shows": ["start-less", "start-not-greater"], "how": "read", "reader": "opus"}]}

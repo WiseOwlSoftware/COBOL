@@ -1,5 +1,10 @@
 {"rule-digest": "2c28d69eea3e4d2d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "numeric-display", "text": "class numeric with usage display is formatted (the sign ahead)", "observable": "yes", "restricts": "no"},
+  {"id": "numeric-national", "text": "class numeric with usage national is formatted (the sign ahead)", "observable": "yes", "restricts": "no"},
+  {"id": "alphabetic", "text": "class alphabetic is formatted", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.24.4", "quote": "The implementor shall specify the representation produced as a result of processing the FORMAT clause"},
+  {"id": "alphanumeric", "text": "class alphanumeric is formatted", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.24.4", "quote": "The implementor shall specify the representation produced as a result of processing the FORMAT clause"},
+  {"id": "boolean", "text": "class boolean with usage display is formatted", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.24.4", "quote": "The implementor shall specify the representation produced as a result of processing the FORMAT clause"},
+  {"id": "national", "text": "class national is formatted", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.24.4", "quote": "The implementor shall specify the representation produced as a result of processing the FORMAT clause"}],
  "pairs": [
-  {"test": "format_presents_the_sign_ahead", "test-digest": "aad7d5cdfca2191a", "shows": ["rule"], "how": "read", "reader": "refute-dd-clauses-3"}]}
+  {"test": "format_presents_the_sign_ahead", "test-digest": "aad7d5cdfca2191a", "shows": ["numeric-display", "numeric-national"], "how": "read", "reader": "opus"}]}

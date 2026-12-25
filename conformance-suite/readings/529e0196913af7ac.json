@@ -1,13 +1,21 @@
 {"rule-digest": "529e0196913af7ac",
  "parts": [
-  {"id": "not-alphabetic", "text": "must not be defined as alphabetic", "observable": "yes", "restricts": "yes"},
-  {"id": "numeric", "text": "Identifier-1 must reference a numeric data item", "observable": "yes", "restricts": "yes"},
-  {"id": "sum-counter", "text": "If identifier-1 is defined in the Report Section, identifier-1 must reference a sum counter", "observable": "yes", "restricts": "yes"},
-  {"id": "upon-omitted", "text": "If the UPON phrase is omitted, any identifiers in the associated SUM clause which are themselves sum counters must be defined either in the same report group that contains this SUM clause or in a report group which is at a lower level in the control hierarchy of this report", "observable": "yes", "restricts": "yes"},
-  {"id": "upon-specified", "text": "If the UPON phrase is specified, any identifiers in the associated SUM clause must not be sum counters", "observable": "yes", "restricts": "yes"}],
+  {"id": "not-alphabetic", "text": "the subject must not be alphabetic", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric", "text": "identifier-1 must be numeric", "observable": "yes", "restricts": "yes"},
+  {"id": "sum-counter", "text": "identifier-1 of the Report Section must be a sum counter", "observable": "yes", "restricts": "yes"},
+  {"id": "same-group", "text": "without UPON a sum counter of the same report group is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "lower", "text": "without UPON a sum counter of a lower level report group is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "upon-omitted", "text": "without UPON a sum counter of a higher level report group is not allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "upon-specified", "text": "with UPON a sum counter is not allowed", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13n2-sum-addend-report-item-85", "test-digest": "2cadcd3d1e11877c", "shows": ["sum-counter"], "how": "read", "reader": "opus"},
+  {"test": "c13n2-sum-addend-report-item-85-ok", "test-digest": "4d14bcc82d7543c6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13n2-sum-counter-of-higher-footing-85", "test-digest": "ce594408f235b8ab", "shows": ["upon-omitted"], "how": "read", "reader": "opus"},
+  {"test": "c13n2-sum-counter-of-higher-footing-85-ok", "test-digest": "615fc54c6bfa5adb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13n2-sum-counter-upon-85", "test-digest": "1830a0f6e372e7de", "shows": ["upon-specified"], "how": "read", "reader": "opus"},
+  {"test": "c13n2-sum-counter-upon-85-ok", "test-digest": "7acffe530d14b71a", "shows": ["lower"], "how": "read", "reader": "opus"},
   {"test": "pb1295-sum-entry-alphabetic", "test-digest": "566c0f0d5bfee54a", "shows": ["not-alphabetic"], "how": "read", "reader": "opus"},
-  {"test": "pb482-sum-addend-not-numeric", "test-digest": "b1cd263d419da668", "shows": ["numeric"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1295-sum-entry-alphabetic-ok", "test-digest": "e6cc27475b902f1f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb482-sum-addend-not-numeric", "test-digest": "b1cd263d419da668", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "pb482-sum-addend-not-numeric-ok", "test-digest": "2d0a7e563ab051f4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7034_sum_counters_roll_forward_85", "test-digest": "cf0639c2a2e04e17", "shows": ["lower"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,6 @@
 {"rule-digest": "b60652b8c8b9c4d6",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "phrases", "text": "REWRITE with FROM and END-REWRITE", "observable": "yes", "restricts": "no"},
+  {"id": "phrases-out", "text": "REWRITE without FROM and without END-REWRITE", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-FMT-VII_4_5_2", "test-digest": "0b2ac8c798dc7c6b", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-FMT-VII_4_5_2", "test-digest": "0b2ac8c798dc7c6b", "shows": ["phrases"], "how": "read", "reader": "opus"}]}

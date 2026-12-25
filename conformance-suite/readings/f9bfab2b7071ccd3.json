@@ -1,6 +1,10 @@
 {"rule-digest": "f9bfab2b7071ccd3",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "refused", "text": "another clause", "observable": "yes", "restricts": "yes"},
+  {"id": "allowed", "text": "PICTURE and USAGE are allowed beside it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "dde-any-length-with-global", "test-digest": "a69a93933a2599f0", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g2-any-length-value-refused", "test-digest": "178e06ec6494eaf4", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-13_14_2-16", "test-digest": "4aa0cfde3ef36fb8", "shows": ["allowed"], "how": "read", "reader": "opus"},
+  {"test": "dde-any-length-with-global", "test-digest": "a69a93933a2599f0", "shows": ["refused"], "how": "read", "reader": "opus"},
+  {"test": "dde-any-length-with-global-ok", "test-digest": "f3f0b12c39fe8dd2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-any-length-value-refused", "test-digest": "178e06ec6494eaf4", "shows": ["refused"], "how": "read", "reader": "opus"},
+  {"test": "g2-any-length-value-refused-ok", "test-digest": "bf7f77974c3f38f1", "shows": [], "how": "read", "reader": "opus"}]}

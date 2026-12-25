@@ -1,15 +1,18 @@
 {"rule-digest": "4ed7438a67e0f24c",
  "parts": [
   {"id": "invalid", "text": "an elementary item invalid on format has a default value", "observable": "yes", "restricts": "no"},
-  {"id": "spaces", "text": "so has an elementary item of usage display or national that contains all spaces", "observable": "yes", "restricts": "no"},
-  {"id": "group", "text": "so has an alphanumeric or strongly-typed group whose items are all display and all spaces, and no other", "observable": "yes", "restricts": "no"},
+  {"id": "spaces", "text": "so has an elementary item of usage display that contains all spaces", "observable": "yes", "restricts": "no"},
+  {"id": "spaces-national", "text": "so has an elementary item of usage national that contains all spaces", "observable": "yes", "restricts": "no"},
+  {"id": "group", "text": "so has an alphanumeric group whose items are all display and all spaces", "observable": "yes", "restricts": "no"},
+  {"id": "group-strong", "text": "so has a strongly-typed group whose items are all display and all spaces", "observable": "yes", "restricts": "no"},
+  {"id": "group-not", "text": "a group with an item that is invalid on format has no default value", "observable": "yes", "restricts": "no"},
   {"id": "national-group", "text": "so has a national group of all spaces", "observable": "yes", "restricts": "no"},
   {"id": "unchanged", "text": "the data item itself remains unchanged", "observable": "yes", "restricts": "no"},
   {"id": "others", "text": "the clause is ignored in another statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_16_3-1", "test-digest": "dc809558a8cb15c9", "shows": ["unchanged", "others"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_16_3-2", "test-digest": "18d403fe58559f42", "shows": ["invalid"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-13_16_16_3-3-2", "test-digest": "53919a95da00dd2c", "shows": ["unchanged"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-13_16_16_3-3-2", "test-digest": "53919a95da00dd2c", "shows": ["unchanged"], "how": "read", "reader": "opus"},
   {"test": "pb5577-default-contained-local", "test-digest": "cc5fad96d9d7d4f5", "shows": ["spaces"], "how": "read", "reader": "opus"},
   {"test": "pb5577-default-contained-subscripted", "test-digest": "ffb0b6ca9b9a3663", "shows": ["spaces"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-condition-reads-default", "test-digest": "d4c852fd80c83628", "shows": ["invalid", "spaces"], "how": "read", "reader": "opus"},
@@ -25,6 +28,6 @@
   {"test": "pb7235-validate-condition-reads-run-time-occurrence", "test-digest": "15a0944ac6deed6d", "shows": ["spaces"], "how": "read", "reader": "opus"},
   {"test": "pb7235-validate-contained-conditions", "test-digest": "392df75e0c25846b", "shows": ["spaces"], "how": "read", "reader": "opus"},
   {"test": "pb7235-validate-run-time-occurrence-storage-forms", "test-digest": "3404ef84f881ad3c", "shows": ["spaces"], "how": "read", "reader": "opus"},
-  {"test": "pb7606-default-all-spaces-edited-and-mixed-group", "test-digest": "775d55a27d1486bb", "shows": ["group"], "how": "read", "reader": "opus"},
+  {"test": "pb7606-default-all-spaces-edited-and-mixed-group", "test-digest": "775d55a27d1486bb", "shows": ["spaces", "group", "group-not"], "how": "read", "reader": "opus"},
   {"test": "pb9111-validate-mixed-alphanumeric-positions", "test-digest": "9a1ac7a5ca248db8", "shows": ["invalid", "spaces", "group", "unchanged"], "how": "read", "reader": "opus"},
-  {"test": "suite02_default_of_a_national_group", "test-digest": "a6d7e46860a17342", "shows": ["national-group", "unchanged"], "how": "read", "reader": "sonnet"}]}
+  {"test": "suite02_default_of_a_national_group", "test-digest": "a6d7e46860a17342", "shows": ["national-group", "unchanged"], "how": "read", "reader": "opus"}]}

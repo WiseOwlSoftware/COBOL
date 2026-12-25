@@ -1,5 +1,9 @@
 {"rule-digest": "3116bf0d6ba24a20",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "four-digits", "text": "an integer of four significant digits is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "three-digits", "text": "one of three digits is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "leading-zeros", "text": "leading zeros are not significant digits", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "c13r-page-limit-over-999-flagged", "test-digest": "45be245d46b4d0d4", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-page-clause-legal", "test-digest": "87bcc377e66aa699", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-page-limit-over-999-flagged", "test-digest": "45be245d46b4d0d4", "shows": ["four-digits"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_page_clause_forms_and_single_page_85", "test-digest": "5cca00cb56a6998a", "shows": ["three-digits"], "how": "read", "reader": "opus"}]}

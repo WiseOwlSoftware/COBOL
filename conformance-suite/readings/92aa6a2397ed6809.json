@@ -1,5 +1,8 @@
 {"rule-digest": "92aa6a2397ed6809",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "clause", "text": "a property-name defined in the superclass by a PROPERTY clause", "observable": "yes", "restricts": "yes"},
+  {"id": "method", "text": "a property-name defined in the superclass by a method with the PROPERTY phrase", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-13_16_40_2-4", "test-digest": "0b8b6ef816380580", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-13_16_40_2-4", "test-digest": "0b8b6ef816380580", "shows": ["clause"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_42_3-4", "test-digest": "3f18f3016881201a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "property_name_not_in_the_superclass", "test-digest": "d7d845c1b9e41c32", "shows": [], "how": "read", "reader": "opus"}]}

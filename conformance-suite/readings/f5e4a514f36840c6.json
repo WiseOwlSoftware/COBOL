@@ -1,7 +1,12 @@
 {"rule-digest": "f5e4a514f36840c6",
  "parts": [
-  {"id": "elementary", "text": "The COLUMN NUMBER clause can be specified only at the elementary level within a report group", "observable": "yes", "restricts": "yes"},
-  {"id": "line", "text": "The COLUMN NUMBER clause, if present, must appear in or be subordinate to an entry that contains a LINE NUMBER clause", "observable": "yes", "restricts": "yes"}],
+  {"id": "elementary", "text": "COLUMN NUMBER only at the elementary level", "observable": "yes", "restricts": "yes"},
+  {"id": "in", "text": "COLUMN in the entry that contains LINE is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "subordinate", "text": "COLUMN subordinate to an entry that contains LINE is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "line", "text": "COLUMN neither in nor subordinate to an entry with LINE is not allowed", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13n2-column-on-group-entry", "test-digest": "4bb803601d0c4218", "shows": ["elementary"], "how": "read", "reader": "opus"},
-  {"test": "pb1224-report-column-without-line", "test-digest": "ab6be8674accb22f", "shows": ["line"], "how": "read", "reader": "opus"}]}
+  {"test": "c13n2-column-on-group-entry-ok", "test-digest": "0697890dea6d0ea8", "shows": ["subordinate"], "how": "read", "reader": "opus"},
+  {"test": "pb1224-report-column-without-line", "test-digest": "ab6be8674accb22f", "shows": ["line"], "how": "read", "reader": "opus"},
+  {"test": "pb1224-report-column-without-line-ok", "test-digest": "25f03a1551a2d268", "shows": ["in"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": ["subordinate"], "how": "read", "reader": "opus"}]}

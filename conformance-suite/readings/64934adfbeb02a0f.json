@@ -1,5 +1,12 @@
 {"rule-digest": "64934adfbeb02a0f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "cr", "text": "CR that is not rightmost is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "db", "text": "DB that is not rightmost is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "rightmost", "text": "CR and DB are accepted rightmost", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "c13r-picture-cr-not-rightmost-flagged", "test-digest": "e01d9f37b5a766c6", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-13_16_38_4-5", "test-digest": "448b4fe8b74c041f", "shows": ["rightmost"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-cr-not-rightmost-flagged", "test-digest": "e01d9f37b5a766c6", "shows": ["cr"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-strings-legal", "test-digest": "9cde1198f1e6a513", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2002u-pic-cd-sign-currency-forms", "test-digest": "2f746dd9e5db15e3", "shows": ["rightmost"], "how": "read", "reader": "opus"},
+  {"test": "g2002u-pic-cd-sign-currency-forms-ws", "test-digest": "e5f20a99d22f8b7f", "shows": ["rightmost"], "how": "read", "reader": "opus"},
+  {"test": "pb528_picture_composition_legal_85", "test-digest": "121f37dadde6f63a", "shows": [], "how": "read", "reader": "opus"}]}

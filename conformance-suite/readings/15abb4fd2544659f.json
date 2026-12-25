@@ -3,5 +3,10 @@
   {"id": "parameters", "text": "The description of the parameters", "observable": "yes", "restricts": "yes"},
   {"id": "returning-item", "text": "the returning item", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-13_6_2-3", "test-digest": "a324b65b2c1f7e44", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13n2-linkage-returning-conformance", "test-digest": "f8a2b32691e37ef6", "shows": ["returning-item"], "how": "read", "reader": "opus"},
-  {"test": "pb133-arg-conformance", "test-digest": "c2de33719e44aa23", "shows": ["parameters"], "how": "read", "reader": "opus"}]}
+  {"test": "c13n2-linkage-returning-conformance-ok", "test-digest": "208958038d8057a7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb133-arg-conformance", "test-digest": "c2de33719e44aa23", "shows": ["parameters"], "how": "read", "reader": "opus"},
+  {"test": "pb133-arg-conformance-ok", "test-digest": "eec3d29edd01fb68", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1418-function-arg-picture-mismatch", "test-digest": "699c74425709aaee", "shows": ["parameters"], "how": "read", "reader": "opus"},
+  {"test": "pb1418_function_arg_picture_match", "test-digest": "3be27a061d5b1593", "shows": [], "how": "read", "reader": "opus"}]}

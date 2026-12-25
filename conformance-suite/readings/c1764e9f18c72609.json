@@ -2,8 +2,9 @@
  "parts": [
   {"id": "own", "text": "the set holds all names defined in program B", "observable": "yes", "restricts": "no"},
   {"id": "container", "text": "and all global names of program A", "observable": "yes", "restricts": "no"},
-  {"id": "indirect", "text": "and of programs which directly or indirectly contain program A", "observable": "yes", "restricts": "no"},
-  {"id": "qualification", "text": "the normal rules for qualification are applied to this set", "observable": "yes", "restricts": "no"}],
+  {"id": "indirect", "text": "and of programs which directly contain program A", "observable": "yes", "restricts": "no"},
+  {"id": "qualification", "text": "the normal rules for qualification are applied to this set", "observable": "yes", "restricts": "no"},
+  {"id": "outermost", "text": "and of programs which indirectly contain program A", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "global-record-qualified-by-a-redeclared-file-name", "test-digest": "c7ebbe5b803f824b", "shows": ["container", "qualification"], "how": "read", "reader": "opus"},
   {"test": "global-record-under-a-redeclared-file-name", "test-digest": "ca11d31fd494f83e", "shows": ["own", "container", "indirect"], "how": "read", "reader": "opus"},

@@ -1,10 +1,12 @@
 {"rule-digest": "d3c5e11ec2191a05",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "entries", "text": "the section with entries", "observable": "yes", "restricts": "no"},
+  {"id": "none", "text": "the section without an entry", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-13_18_33_2", "test-digest": "45fbbc43c613c7bb", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "FMT-13_5_2", "test-digest": "000f1f29c880d874", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "GR-14_9_20_4-3", "test-digest": "45665ddd7202700e", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "FMT-13_5_2", "test-digest": "000f1f29c880d874", "shows": ["entries"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_20_4-3", "test-digest": "45665ddd7202700e", "shows": ["entries"], "how": "read", "reader": "opus"},
   {"test": "SR-12_3_7_3-5", "test-digest": "65e8baf9475eb785", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_10_3-8", "test-digest": "48759a5d7e048c1c", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "sections_without_entries", "test-digest": "4968b829b5bd1058", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb1246-section-first-entry-not-level-1", "test-digest": "d3e4b9be577acd5d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "sections_without_entries", "test-digest": "4968b829b5bd1058", "shows": ["none"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,7 @@
 {"rule-digest": "f8660eb4c6d0a171",
  "parts": [
   {"id": "placing", "text": "type, next group, line and column clauses", "observable": "yes", "restricts": "no"},
-  {"id": "item", "text": "entry-name (a data-name, FILLER or none), picture, sign and justified clauses", "observable": "yes", "restricts": "no"},
+  {"id": "item", "text": "entry-name (a data-name or none), picture, sign and justified clauses", "observable": "yes", "restricts": "no"},
   {"id": "usage", "text": "[USAGE IS] DISPLAY or NATIONAL", "observable": "yes", "restricts": "no"},
   {"id": "content", "text": "source, sum and value clauses", "observable": "yes", "restricts": "no"},
   {"id": "blank-indicate", "text": "BLANK WHEN ZERO and GROUP INDICATE", "observable": "yes", "restricts": "no"},

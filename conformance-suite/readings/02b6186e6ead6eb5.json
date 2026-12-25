@@ -8,9 +8,10 @@
   {"id": "upon", "text": "UPON { data-name-2 } …", "observable": "yes", "restricts": "no"},
   {"id": "reset-name", "text": "RESET ON data-name-3", "observable": "yes", "restricts": "no"},
   {"id": "reset-final", "text": "RESET ON FINAL", "observable": "yes", "restricts": "no"},
-  {"id": "rounded", "text": "ROUNDED", "observable": "yes", "restricts": "no"}],
+  {"id": "rounded", "text": "ROUNDED", "observable": "yes", "restricts": "no"},
+  {"id": "on-left-out", "text": "RESET without the optional word ON", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-13_16_52_1", "test-digest": "7a02ce3c31b87d99", "shows": ["identifier-1", "expression", "upon"], "how": "read", "reader": "opus"},
-  {"test": "g2sum01_sum_cd_addends_timing-ws", "test-digest": "934158a5b4431824", "shows": ["addends"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "g2sum01_sum_cd_addends_timing-ws", "test-digest": "934158a5b4431824", "shows": ["addends"], "how": "read", "reader": "opus"},
   {"test": "pb4552_report_sum_upon_reset_rounded", "test-digest": "36ff605742532761", "shows": ["identifier-1", "sums", "upon", "reset-final", "rounded"], "how": "read", "reader": "opus"},
   {"test": "sum_of_a_report_item_reset_on_a_control", "test-digest": "64954bc0ee1c1d9f", "shows": ["data-name-1", "reset-name"], "how": "read", "reader": "opus"}]}

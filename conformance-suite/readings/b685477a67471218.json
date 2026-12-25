@@ -2,4 +2,7 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "dde-sign-with-a-locale-picture", "test-digest": "3172e7a0998ad14b", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-13_14_2-17", "test-digest": "0c9011066d3d40fd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_16_3-19", "test-digest": "a1d68559830d1d39", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "dde-sign-with-a-locale-picture", "test-digest": "3172e7a0998ad14b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "dde-sign-with-a-locale-picture-ok", "test-digest": "076c450a4fde8686", "shows": [], "how": "read", "reader": "opus"}]}

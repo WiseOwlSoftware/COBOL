@@ -1,5 +1,6 @@
 {"rule-digest": "02333eb0bbc90748",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "direct", "text": "the entries apply to a directly contained source unit", "observable": "yes", "restricts": "no"},
+  {"id": "indirect", "text": "the entries apply to an indirectly contained source unit", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-12_2_3-1", "test-digest": "5cb9315e8d24105e", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-12_2_3-1", "test-digest": "5cb9315e8d24105e", "shows": ["direct"], "how": "read", "reader": "opus"}]}

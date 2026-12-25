@@ -2,8 +2,9 @@
  "parts": [
   {"id": "send", "text": "the status after SEND", "observable": "yes", "restricts": "no"},
   {"id": "purge", "text": "the status after PURGE", "observable": "yes", "restricts": "no"},
-  {"id": "enable-disable", "text": "the status after ENABLE OUTPUT and DISABLE OUTPUT", "observable": "yes", "restricts": "no"}],
+  {"id": "enable-output", "text": "the status after ENABLE OUTPUT", "observable": "yes", "restricts": "no"},
+  {"id": "disable-output", "text": "the status after DISABLE OUTPUT", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-A_1_2_3-18", "test-digest": "38f1a939923bbd6c", "shows": ["send", "enable-disable"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-GR-A_1_2_3-21", "test-digest": "274be7ae67f94f86", "shows": ["send"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "communication_status_and_error_keys_output", "test-digest": "17e52703e6369709", "shows": ["send", "purge", "enable-disable"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-A_1_2_3-18", "test-digest": "38f1a939923bbd6c", "shows": ["send", "enable-output"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-A_1_2_3-21", "test-digest": "274be7ae67f94f86", "shows": ["send"], "how": "read", "reader": "opus"},
+  {"test": "communication_status_and_error_keys_output", "test-digest": "17e52703e6369709", "shows": ["send", "purge", "enable-output", "disable-output"], "how": "read", "reader": "opus"}]}

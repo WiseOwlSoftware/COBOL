@@ -1,7 +1,14 @@
 {"rule-digest": "70f1844c7428da40",
  "parts": [
   {"id": "not-elsewhere", "text": "Data-name-1 shall not be defined elsewhere in the source element", "observable": "yes", "restricts": "yes"},
-  {"id": "subordinate", "text": "except as data-name-1 in another VARYING clause of an entry not subordinate to the subject of the current entry", "observable": "yes", "restricts": "yes"}],
+  {"id": "subordinate", "text": "not as data-name-1 of another VARYING clause of a subordinate entry", "observable": "yes", "restricts": "yes"},
+  {"id": "reuse", "text": "it may be data-name-1 of another VARYING clause of an entry that is not subordinate", "observable": "yes", "restricts": "no"},
+  {"id": "reference-within", "text": "a reference to data-name-1 outside the current entry and its subordinate entries is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-13_16_62_2-2", "test-digest": "1dff2a25bfd9f2f1", "shows": ["reuse"], "how": "read", "reader": "opus"},
   {"test": "pb1306-varying-name-reused-in-subordinate", "test-digest": "4061036aebbcd39d", "shows": ["subordinate"], "how": "read", "reader": "opus"},
-  {"test": "report-varying-name-is-a-data-item", "test-digest": "ac873f05e501bb5f", "shows": ["not-elsewhere"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7890_type_copies_validation_clauses", "test-digest": "1dae583db77b8b97", "shows": ["reuse"], "how": "read", "reader": "opus"},
+  {"test": "pb7992_varying_name_elsewhere_and_exception_3", "test-digest": "f712cbe2f1a2e467", "shows": ["reuse"], "how": "read", "reader": "opus"},
+  {"test": "report-varying-name-is-a-data-item", "test-digest": "ac873f05e501bb5f", "shows": ["not-elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "report_varying_name_of_its_own", "test-digest": "78d78b98e6781feb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "report_varying_with_distinct_names", "test-digest": "e4e21e7eca28d8b8", "shows": [], "how": "read", "reader": "opus"}]}

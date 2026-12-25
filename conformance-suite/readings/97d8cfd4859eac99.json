@@ -7,4 +7,4 @@
  "pairs": [
   {"test": "1985-GR-X_2_3_3-1", "test-digest": "ae45c5bc4b4964f0", "shows": ["id-header", "end-header"], "how": "read", "reader": "opus"},
   {"test": "pb5239_contained_without_procedure_division", "test-digest": "5f344493dc92fa51", "shows": ["header", "id-header"], "how": "read", "reader": "opus"},
-  {"test": "pb5924-level-number-indentation-85", "test-digest": "39eda2e8d62c08ac", "shows": ["header", "id-header", "end-header", "physical-end"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5924-level-number-indentation-85", "test-digest": "39eda2e8d62c08ac", "shows": ["header", "physical-end"], "how": "read", "reader": "opus"}]}

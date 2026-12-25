@@ -1,7 +1,13 @@
 {"rule-digest": "7eea5357dda44fd0",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "body", "text": "NEXT PAGE in a body group is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "report-footing", "text": "NEXT PAGE in a report footing is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "report-heading", "text": "NEXT PAGE in a report heading is not allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "page-heading", "text": "NEXT PAGE in a page heading is not allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "page-footing", "text": "NEXT PAGE in a page footing is not allowed", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13r-line-paged-next-page-in-page-footing-flagged", "test-digest": "bcbe75c32318c1c0", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "c13r-line-paged-next-page-in-page-heading-flagged", "test-digest": "b56850c5297ae3e5", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "c13r-line-paged-next-page-in-report-heading-flagged", "test-digest": "4f4b8bc2472c68b4", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-line-clause-paged-legal", "test-digest": "fcfd4169519daa4e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-paged-next-page-in-page-footing-flagged", "test-digest": "bcbe75c32318c1c0", "shows": ["page-footing"], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-paged-next-page-in-page-heading-flagged", "test-digest": "b56850c5297ae3e5", "shows": ["page-heading"], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-paged-next-page-in-report-heading-flagged", "test-digest": "4f4b8bc2472c68b4", "shows": ["report-heading"], "how": "read", "reader": "opus"},
+  {"test": "g85_f30_05", "test-digest": "31dde3024beb2eec", "shows": ["body", "report-footing"], "how": "read", "reader": "opus"}]}

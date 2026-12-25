@@ -1,5 +1,6 @@
 {"rule-digest": "cd78bf84d17c3508",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "clause", "text": "the DATA RECORDS clause is that of the Sequential I-O module", "observable": "yes", "restricts": "no"},
+  {"id": "obsolete", "text": "the DATA RECORDS clause is an obsolete element", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VIII_3_2_4-3", "test-digest": "4c2094195b99f780", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VIII_3_2_4-3", "test-digest": "4c2094195b99f780", "shows": ["clause"], "how": "read", "reader": "opus"}]}

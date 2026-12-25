@@ -1,7 +1,10 @@
 {"rule-digest": "6e8b0b07a0c75f35",
  "parts": [
-  {"id": "name", "text": "computer-name-1", "observable": "yes", "restricts": "no"},
-  {"id": "debugging", "text": "WITH DEBUGGING MODE", "observable": "yes", "restricts": "no"}],
+  {"id": "name", "text": "computer-name-1 written", "observable": "yes", "restricts": "no"},
+  {"id": "no-name", "text": "computer-name-1 left out", "observable": "yes", "restricts": "no"},
+  {"id": "debugging", "text": "WITH DEBUGGING MODE written", "observable": "yes", "restricts": "no"},
+  {"id": "no-debugging", "text": "DEBUGGING MODE left out", "observable": "yes", "restricts": "no"},
+  {"id": "no-with", "text": "the optional word WITH left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-FMT-12_2_4_1", "test-digest": "d8f7beb244becd4c", "shows": ["debugging"], "how": "read", "reader": "opus"},
-  {"test": "g2src01_debugging_mode_contained", "test-digest": "f000ef848b8c010d", "shows": ["name"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-FMT-12_2_4_1", "test-digest": "d8f7beb244becd4c", "shows": ["no-name", "debugging"], "how": "read", "reader": "opus"},
+  {"test": "g2src01_debugging_mode_contained", "test-digest": "f000ef848b8c010d", "shows": ["name", "debugging"], "how": "read", "reader": "opus"}]}

@@ -4,10 +4,19 @@
   {"id": "c", "text": "must not be group items that contain variable occurrence data items", "observable": "yes", "restricts": "yes"},
   {"id": "e-contains", "text": "either contains an OCCURS clause", "observable": "yes", "restricts": "yes"},
   {"id": "e-subordinate", "text": "is subordinate to an entry that contains an OCCURS clause", "observable": "yes", "restricts": "yes"},
-  {"id": "f", "text": "must be contained within the first x character positions of the record", "observable": "yes", "restricts": "yes"}],
+  {"id": "f", "text": "must be contained within the first x character positions of the record", "observable": "yes", "restricts": "yes"},
+  {"id": "b", "text": "key data-names may be qualified", "observable": "yes", "restricts": "no"},
+  {"id": "d-one", "text": "d, a key described in only one of several record descriptions", "observable": "yes", "restricts": "no"},
+  {"id": "d-positions", "text": "d, the same character positions are the key in all records", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "merge-key-beyond-minimum-record", "test-digest": "834f33dcabcc644a", "shows": ["f"], "how": "read", "reader": "opus"},
+  {"test": "merge-key-beyond-minimum-record-control", "test-digest": "b9c673a679dbb82d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "merge-key-described-with-occurs", "test-digest": "a8ca512b08bf2106", "shows": ["e-contains"], "how": "read", "reader": "opus"},
+  {"test": "merge-key-described-with-occurs-control", "test-digest": "04af4b4447d213ce", "shows": [], "how": "read", "reader": "opus"},
   {"test": "merge-key-holding-occurs-depending", "test-digest": "e42c33ba99d093ee", "shows": ["c"], "how": "read", "reader": "opus"},
+  {"test": "merge-key-holding-occurs-depending-control", "test-digest": "4026527e2d43b3e1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "merge-key-outside-sort-record", "test-digest": "fa306a60eca592cc", "shows": ["a"], "how": "read", "reader": "opus"},
-  {"test": "merge-key-subordinate-to-occurs", "test-digest": "784272379ef6d676", "shows": ["e-subordinate"], "how": "read", "reader": "opus"}]}
+  {"test": "merge-key-outside-sort-record-control", "test-digest": "8e6c6ee7f68fbda3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "merge-key-subordinate-to-occurs", "test-digest": "784272379ef6d676", "shows": ["e-subordinate"], "how": "read", "reader": "opus"},
+  {"test": "merge-key-subordinate-to-occurs-control", "test-digest": "ce4bdd509c6b6503", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1173_sort_key_second_record", "test-digest": "d0c2230af2a23471", "shows": [], "how": "read", "reader": "opus"}]}

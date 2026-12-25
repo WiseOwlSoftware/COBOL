@@ -1,5 +1,21 @@
 {"rule-digest": "b87ead6c1e83aecb",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "refused", "text": "a clause outside the list", "observable": "yes", "restricts": "yes"},
+  {"id": "based", "text": "BASED is allowed", "observable": "yes", "restricts": "no"},
+  {"id": "constant", "text": "CONSTANT RECORD is allowed", "observable": "yes", "restricts": "no"},
+  {"id": "external", "text": "EXTERNAL is allowed", "observable": "yes", "restricts": "no"},
+  {"id": "global", "text": "GLOBAL and TYPEDEF are allowed", "observable": "yes", "restricts": "no"},
+  {"id": "occurs", "text": "OCCURS and VALUE are allowed", "observable": "yes", "restricts": "no"},
+  {"id": "present", "text": "PRESENT WHEN is allowed", "observable": "yes", "restricts": "no"},
+  {"id": "property", "text": "PROPERTY is allowed", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "CLASS and INVALID are allowed", "observable": "yes", "restricts": "no"},
+  {"id": "validation", "text": "DEFAULT, DESTINATION and VARYING are allowed", "observable": "yes", "restricts": "no"},
+  {"id": "status", "text": "VALIDATE-STATUS is allowed", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "dde-type-with-justified", "test-digest": "18a1df9fde894165", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-13_16_2-14", "test-digest": "44ce21e5a98caf46", "shows": ["occurs", "class", "validation", "status"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_16_2-14-2", "test-digest": "022afe8bd8018d14", "shows": ["present"], "how": "read", "reader": "opus"},
+  {"test": "dde-type-with-justified", "test-digest": "18a1df9fde894165", "shows": ["refused"], "how": "read", "reader": "opus"},
+  {"test": "dde-type-with-justified-ok", "test-digest": "39eb5feb897265bb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1650_property_typed", "test-digest": "1a8f06c30dc088d4", "shows": ["property"], "how": "read", "reader": "opus"},
+  {"test": "pb513_type_entry_composition", "test-digest": "b5151e4d09702079", "shows": ["based", "global", "occurs"], "how": "read", "reader": "opus"},
+  {"test": "pb7890_type_validation_beside_own_clauses", "test-digest": "9043b4e5f6637518", "shows": ["class"], "how": "read", "reader": "opus"}]}

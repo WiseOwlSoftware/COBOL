@@ -4,6 +4,10 @@
   {"id": "justified", "text": "JUSTIFIED", "observable": "yes", "restricts": "yes"},
   {"id": "blank", "text": "BLANK WHEN ZERO", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "SR-13_16_3-11", "test-digest": "49868ec48dab1ad1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "dde-blank-when-zero-on-a-group", "test-digest": "37acc2f0168097c0", "shows": ["blank"], "how": "read", "reader": "opus"},
+  {"test": "dde-blank-when-zero-on-a-group-ok", "test-digest": "ac8a347fc9f125f2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb512-justified-on-a-group", "test-digest": "699d0ecbd4d3c7f9", "shows": ["justified"], "how": "read", "reader": "opus"},
-  {"test": "pb527-picture-on-a-group", "test-digest": "1cfbc6d3db0c2851", "shows": ["picture"], "how": "read", "reader": "opus"}]}
+  {"test": "pb512-justified-on-a-group-ok", "test-digest": "22f310f4d24138ab", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb527-picture-on-a-group", "test-digest": "1cfbc6d3db0c2851", "shows": ["picture"], "how": "read", "reader": "opus"},
+  {"test": "pb527-picture-on-a-group-ok", "test-digest": "bfec4284f7b7f0e5", "shows": [], "how": "read", "reader": "opus"}]}

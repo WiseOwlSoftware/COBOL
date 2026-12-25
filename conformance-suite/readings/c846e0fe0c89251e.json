@@ -1,8 +1,10 @@
 {"rule-digest": "c846e0fe0c89251e",
  "parts": [
-  {"id": "prime-only", "text": "insertion, change and deletion depend on the prime key alone", "observable": "yes", "restricts": "no"},
+  {"id": "insert", "text": "a record is inserted by the value of its prime key", "observable": "yes", "restricts": "no"},
+  {"id": "change", "text": "a record is changed by the value of its prime key, not of an alternate key or of the record last read", "observable": "yes", "restricts": "no"},
+  {"id": "delete", "text": "a record is deleted by the value of its prime key", "observable": "yes", "restricts": "no"},
   {"id": "unique", "text": "the prime key is unique", "observable": "yes", "restricts": "no"},
   {"id": "unchanged", "text": "the prime key is not changed by an update", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf30_04-use-85", "test-digest": "bdd702bb80254616", "shows": ["prime-only"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf30_04-use-85", "test-digest": "bdd702bb80254616", "shows": ["delete"], "how": "read", "reader": "opus"},
   {"test": "pb5924-idx-prime-key-unique-unchanged-85", "test-digest": "977df889fde93036", "shows": ["unique", "unchanged"], "how": "read", "reader": "opus"}]}

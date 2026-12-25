@@ -1,7 +1,8 @@
 {"rule-digest": "13e227c53c3ab51e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "get", "text": "the GET method of the clause is final", "observable": "yes", "restricts": "no"},
+  {"id": "set", "text": "the SET method of the clause is final", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_40_3-3", "test-digest": "9af7ab8a09c30a47", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1274-property-final-accessor-override", "test-digest": "44b63fa48c189dee", "shows": ["rule"], "how": "read", "reader": "claude-sonnet-5-6"},
-  {"test": "property_accessor_overridden_without_final", "test-digest": "d67a2585dfc78e9d", "shows": ["rule"], "how": "read", "reader": "claude-sonnet-5-6"}]}
+  {"test": "2002-GR-13_16_40_3-3", "test-digest": "9af7ab8a09c30a47", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1274-property-final-accessor-override", "test-digest": "44b63fa48c189dee", "shows": ["get"], "how": "read", "reader": "opus"},
+  {"test": "property_accessor_overridden_without_final", "test-digest": "d67a2585dfc78e9d", "shows": ["get"], "how": "read", "reader": "opus"}]}

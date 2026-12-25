@@ -3,9 +3,17 @@
   {"id": "detail", "text": "only within a detail report group description", "observable": "yes", "restricts": "yes"},
   {"id": "elementary", "text": "in an elementary entry", "observable": "yes", "restricts": "yes"},
   {"id": "column", "text": "that also contains a COLUMN clause", "observable": "yes", "restricts": "yes"},
-  {"id": "source-or-value", "text": "a SOURCE or VALUE clause", "observable": "yes", "restricts": "yes"}],
+  {"id": "source-or-value", "text": "a SOURCE or VALUE clause", "observable": "yes", "restricts": "yes"},
+  {"id": "source", "text": "accepted with a SOURCE clause", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "accepted with a VALUE clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-13_18_28_2-1", "test-digest": "98ebfe35857cb798", "shows": ["elementary"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_28_2-1-ok", "test-digest": "51de585fc0085965", "shows": ["source"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_28_3-1", "test-digest": "53cf319204f23add", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1245-group-indicate-no-column", "test-digest": "91a3b723704f9b0f", "shows": ["column"], "how": "read", "reader": "opus"},
+  {"test": "pb1245-group-indicate-no-column-ok", "test-digest": "2e463af005ec021b", "shows": ["source"], "how": "read", "reader": "opus"},
   {"test": "pb1245-group-indicate-not-detail", "test-digest": "c3b1394164959b26", "shows": ["detail"], "how": "read", "reader": "opus"},
-  {"test": "pb1245-group-indicate-sum-only", "test-digest": "10e1625c32e6d155", "shows": ["source-or-value"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1245-group-indicate-not-detail-ok", "test-digest": "5bbb2fbf223479b7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1245-group-indicate-sum-only", "test-digest": "10e1625c32e6d155", "shows": ["source-or-value"], "how": "read", "reader": "opus"},
+  {"test": "pb1245-group-indicate-sum-only-ok", "test-digest": "ddc113bd29498678", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_group_indicate_format", "test-digest": "f31bf01742ec1e6d", "shows": ["source", "value"], "how": "read", "reader": "opus"}]}

@@ -2,8 +2,10 @@
  "parts": [
   {"id": "check", "text": "an item whose content is not compatible with its description is set to invalid on format", "observable": "yes", "restricts": "no"},
   {"id": "compatible", "text": "what is compatible", "observable": "implementor", "restricts": "no", "clause": "§2002:13.16.58.3", "quote": "Rules for compatibility are implementor defined"},
-  {"id": "ignored", "text": "an item of usage index, object reference, pointer or program-pointer is ignored by VALIDATE", "observable": "yes", "restricts": "no"}],
+  {"id": "ignored-index", "text": "an item of usage index is ignored by VALIDATE", "observable": "yes", "restricts": "no"},
+  {"id": "ignored-pointer", "text": "an item of usage pointer or program-pointer is ignored by VALIDATE", "observable": "yes", "restricts": "no"},
+  {"id": "ignored-object", "text": "an item of usage object reference is ignored by VALIDATE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_58_3-3", "test-digest": "82c8b29cc938fe29", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_58_3-3-2", "test-digest": "49ba95ae84112b0d", "shows": ["check"], "how": "read", "reader": "opus"},
-  {"test": "suite14_validate_ignores_index_and_pointer", "test-digest": "f02180f6f49f8650", "shows": ["ignored"], "how": "read", "reader": "sonnet"}]}
+  {"test": "suite14_validate_ignores_index_and_pointer", "test-digest": "f02180f6f49f8650", "shows": ["ignored-index", "ignored-pointer"], "how": "read", "reader": "opus"}]}

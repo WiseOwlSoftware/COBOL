@@ -1,5 +1,7 @@
 {"rule-digest": "973a3b837a2766b1",
  "parts": [
-  {"id": "rule", "text": "BLANK WHEN ZERO, JUSTIFIED and PICTURE work as in the Nucleus", "observable": "yes", "restricts": "no"}],
+  {"id": "blank", "text": "BLANK WHEN ZERO works as in the Nucleus", "observable": "yes", "restricts": "no"},
+  {"id": "justified", "text": "JUSTIFIED works as in the Nucleus", "observable": "yes", "restricts": "no"},
+  {"id": "picture", "text": "PICTURE works as in the Nucleus", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": ["blank", "justified", "picture"], "how": "read", "reader": "opus"}]}

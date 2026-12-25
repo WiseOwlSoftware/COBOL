@@ -1,6 +1,8 @@
 {"rule-digest": "e605752ad39b6c02",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "close", "text": "no CLOSE statement while the report is active", "observable": "yes", "restricts": "no"},
+  {"id": "open", "text": "no OPEN statement while the report is active", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2-report-clause-one-each", "test-digest": "1057dae74dedf995", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb1050_close_with_active_report_of_two", "test-digest": "e0383084752438f9", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g2-report-clause-one-each", "test-digest": "1057dae74dedf995", "shows": ["close"], "how": "read", "reader": "opus"},
+  {"test": "pb1050_close_with_active_report_of_two", "test-digest": "e0383084752438f9", "shows": ["close"], "how": "read", "reader": "opus"},
+  {"test": "pb893_close_report_completes", "test-digest": "6a52cc3c7ed516dc", "shows": [], "how": "read", "reader": "opus"}]}

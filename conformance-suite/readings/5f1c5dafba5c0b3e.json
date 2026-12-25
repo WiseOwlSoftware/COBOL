@@ -2,4 +2,10 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "sd-without-a-record-description", "test-digest": "d1244f109bcc0b68", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-14_8_47_2-12-2-ok", "test-digest": "dcf1920a3214598d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-9_1_16-p2-control", "test-digest": "ab8f7265e43b1d7f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_4_6_3-2", "test-digest": "172ac892e7d3c126", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-sd-open-ok", "test-digest": "5a185222dad2349a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_f26_04", "test-digest": "886a1bcbd556614b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "sd-without-a-record-description", "test-digest": "d1244f109bcc0b68", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "sd-without-a-record-description-ok", "test-digest": "3193ab83abe0f8a5", "shows": [], "how": "read", "reader": "opus"}]}

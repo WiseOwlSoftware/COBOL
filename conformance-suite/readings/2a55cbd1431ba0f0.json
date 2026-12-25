@@ -1,10 +1,12 @@
 {"rule-digest": "2a55cbd1431ba0f0",
  "parts": [
-  {"id": "begins", "text": "the footing area begins at the line of integer-2 or data-name-2", "observable": "yes", "restricts": "no"},
+  {"id": "begins-integer", "text": "the footing area begins at the line integer-2", "observable": "yes", "restricts": "no"},
+  {"id": "begins-data-name", "text": "it begins at the line of the value of data-name-2", "observable": "yes", "restricts": "no"},
   {"id": "ends", "text": "it ends at the last line of the page body", "observable": "yes", "restricts": "no"},
-  {"id": "limits", "text": "integer-2 must be greater than zero and not greater than integer-1", "observable": "yes", "restricts": "yes"}],
+  {"id": "zero", "text": "integer-2 of zero is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "greater", "text": "integer-2 greater than integer-1 is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "e85-linage-footing-beyond-body", "test-digest": "47fc59f4224552fe", "shows": ["limits"], "how": "read", "reader": "sonnet"},
-  {"test": "e85-linage-footing-beyond-body-control", "test-digest": "099a142cd6b8060b", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "e85-linage-footing-zero", "test-digest": "4e08a1274c34215f", "shows": ["limits"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7031_linage_data_names_next_page_85", "test-digest": "9a189e047fd40dcd", "shows": ["begins", "ends"], "how": "read", "reader": "opus"}]}
+  {"test": "e85-linage-footing-beyond-body", "test-digest": "47fc59f4224552fe", "shows": ["greater"], "how": "read", "reader": "opus"},
+  {"test": "e85-linage-footing-beyond-body-control", "test-digest": "099a142cd6b8060b", "shows": ["begins-integer"], "how": "read", "reader": "opus"},
+  {"test": "e85-linage-footing-zero", "test-digest": "4e08a1274c34215f", "shows": ["zero"], "how": "read", "reader": "opus"},
+  {"test": "pb7031_linage_data_names_next_page_85", "test-digest": "9a189e047fd40dcd", "shows": ["begins-data-name", "ends"], "how": "read", "reader": "opus"}]}

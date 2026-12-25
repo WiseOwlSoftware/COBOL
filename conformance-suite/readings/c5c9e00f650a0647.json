@@ -1,5 +1,12 @@
 {"rule-digest": "c5c9e00f650a0647",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "range", "text": "only within the range of an output procedure", "observable": "yes", "restricts": "yes"},
+  {"id": "same-file", "text": "of a SORT or MERGE for file-name-1", "observable": "yes", "restricts": "yes"},
+  {"id": "sort", "text": "the output procedure of a SORT is allowed", "observable": "yes", "restricts": "no"},
+  {"id": "merge", "text": "that of a MERGE is allowed", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "return-outside-output-procedure", "test-digest": "b9c7feb557df9fab", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5104_release_return_in_performed_range_85", "test-digest": "0ae2962d74f8869b", "shows": ["sort"], "how": "read", "reader": "opus"},
+  {"test": "pb5104_release_return_through_goto_85", "test-digest": "d2bdf3816cab2271", "shows": ["sort"], "how": "read", "reader": "opus"},
+  {"test": "pb6008_return_through_fall_through_85", "test-digest": "9e9fcb74f034f9a1", "shows": ["sort"], "how": "read", "reader": "opus"},
+  {"test": "return-outside-output-procedure", "test-digest": "b9c7feb557df9fab", "shows": ["range"], "how": "read", "reader": "opus"},
+  {"test": "return-outside-output-procedure-control", "test-digest": "d40632d1809cf85c", "shows": [], "how": "read", "reader": "opus"}]}

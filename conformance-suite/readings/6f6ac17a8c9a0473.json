@@ -1,11 +1,12 @@
 {"rule-digest": "6f6ac17a8c9a0473",
  "parts": [
-  {"id": "one-sort-file", "text": "at least one of the file-names represents a sort or merge file", "observable": "yes", "restricts": "yes"},
+  {"id": "one-sort-file", "text": "SAME SORT AREA: at least one of the file-names represents a sort or merge file", "observable": "yes", "restricts": "yes"},
   {"id": "reuse", "text": "a, the memory area may be used again for the other sort or merge files", "observable": "no", "restricts": "no", "clause": "§1985:XI.2.5.4", "quote": "specifies a memory area which will be made available for use in sorting or merging"},
   {"id": "allocation", "text": "b, areas of other files may be used", "observable": "implementor", "restricts": "no", "clause": "§1985:XI.2.5.4", "quote": "The extent of such allocation will be specified by the implementor."},
   {"id": "not-shared", "text": "c, files that are not sort or merge files do not share an area with each other", "observable": "yes", "restricts": "no"},
-  {"id": "not-open", "text": "d, they must not be open during the SORT or MERGE", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XI.2.5.4", "quote": "must not be in the open mode"}],
+  {"id": "not-open", "text": "d, they must not be open during the SORT or MERGE", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XI.2.5.4", "quote": "must not be in the open mode"},
+  {"id": "one-sort-merge-file", "text": "SAME SORT-MERGE AREA: at least one of them does", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "e85-same-sort-area-no-sort-file", "test-digest": "60bac533c64f0d41", "shows": ["one-sort-file"], "how": "read", "reader": "sonnet"},
-  {"test": "e85-same-sort-area-no-sort-file-control", "test-digest": "d7bc93c809b407da", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "e85-same-sort-area-no-sort-file", "test-digest": "60bac533c64f0d41", "shows": ["one-sort-file"], "how": "read", "reader": "opus"},
+  {"test": "e85-same-sort-area-no-sort-file-control", "test-digest": "d7bc93c809b407da", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_f26_03", "test-digest": "0e9d61bac78f1c09", "shows": ["not-shared", "not-open"], "how": "read", "reader": "opus"}]}

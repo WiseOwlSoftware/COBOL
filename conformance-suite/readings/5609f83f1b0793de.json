@@ -1,6 +1,7 @@
 {"rule-digest": "5609f83f1b0793de",
  "parts": [
   {"id": "cancelled", "text": "initial at the first call after a CANCEL referencing the program", "observable": "yes", "restricts": "no"},
-  {"id": "container", "text": "or a CANCEL referencing a program that contains it", "observable": "yes", "restricts": "no"}],
+  {"id": "container", "text": "or a CANCEL referencing a program that directly contains it", "observable": "yes", "restricts": "no"},
+  {"id": "container-indirect", "text": "or a CANCEL referencing a program that indirectly contains it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf06_02", "test-digest": "8d7ca5ac8d2d5242", "shows": ["cancelled", "container"], "how": "read", "reader": "opus"}]}

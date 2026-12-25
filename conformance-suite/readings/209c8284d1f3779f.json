@@ -1,8 +1,13 @@
 {"rule-digest": "209c8284d1f3779f",
  "parts": [
-  {"id": "send", "text": "the possible status values of a SEND", "observable": "yes", "restricts": "no"},
-  {"id": "others", "text": "those of PURGE, ENABLE and DISABLE", "observable": "yes", "restricts": "no"},
-  {"id": "queues", "text": "the values that depend on known queues and destinations", "observable": "implementor", "restricts": "no", "clause": "§1985:XIV.2.2.4", "quote": "must have been previously defined to the message control system (MCS)."}],
+  {"id": "count-send", "text": "status 30, destination count invalid, of a SEND through an output CD", "observable": "yes", "restricts": "no"},
+  {"id": "count-others", "text": "status 30 of a PURGE, an ENABLE OUTPUT and a DISABLE OUTPUT", "observable": "yes", "restricts": "no"},
+  {"id": "unknown-destination", "text": "status 20, one or more destinations unknown, in its five columns", "observable": "yes", "restricts": "no"},
+  {"id": "unknown-queue", "text": "status 20, one or more queues unknown, in its four columns", "observable": "yes", "restricts": "no"},
+  {"id": "unknown-source", "text": "status 21, symbolic source unknown, in its three columns", "observable": "yes", "restricts": "no"},
+  {"id": "length", "text": "status 50, text length exceeds the size of identifier-1, in its two columns", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "status 60, text length of zero or identifier-1 absent, in its two columns", "observable": "yes", "restricts": "no"},
+  {"id": "mcs", "text": "the values that need a queue, source, destination or password the MCS knows: 00, 10, 15, 40, 65, 70, 80", "observable": "implementor", "restricts": "no", "clause": "§1985:XIV.2.2.4", "quote": "must have been previously defined to the message control system (MCS)."}],
  "pairs": [
-  {"test": "status-key-of-purge-enable-and-disable-85", "test-digest": "5cf983c0089b9b4b", "shows": ["others"], "how": "read", "reader": "opus"},
-  {"test": "w85_pb7175_destination_count_invalid", "test-digest": "2d6eb61a1438e08b", "shows": ["send"], "how": "read", "reader": "opus"}]}
+  {"test": "status-key-of-purge-enable-and-disable-85", "test-digest": "5cf983c0089b9b4b", "shows": ["count-others"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7175_destination_count_invalid", "test-digest": "2d6eb61a1438e08b", "shows": ["count-send"], "how": "read", "reader": "opus"}]}

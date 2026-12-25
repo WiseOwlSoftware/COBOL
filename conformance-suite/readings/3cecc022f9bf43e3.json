@@ -1,7 +1,15 @@
 {"rule-digest": "3cecc022f9bf43e3",
  "parts": [
   {"id": "fixed", "text": "For fixed editing sign control, the currency symbol shall be either the leftmost or the rightmost symbol", "observable": "yes", "restricts": "yes"},
-  {"id": "extended", "text": "For extended editing sign control, the currency symbol shall be either the leftmost or the rightmost symbol", "observable": "yes", "restricts": "yes"}],
+  {"id": "extended", "text": "For extended editing sign control, the currency symbol shall be either the leftmost or the rightmost symbol", "observable": "yes", "restricts": "yes"},
+  {"id": "front", "text": "the currency symbol leftmost, or preceded by '+' or by '-', is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "back", "text": "the currency symbol rightmost, or followed by '+', '-', 'CR' or 'DB', is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "extended-legal", "text": "with extended editing sign control the currency symbol is accepted preceded, and followed, by character-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-13_18_40_3-36", "test-digest": "0b4124eb3a9fcf53", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-currency-in-middle-flagged", "test-digest": "6bceb3c5ce230d37", "shows": ["fixed"], "how": "read", "reader": "opus"},
-  {"test": "c13r-picture-editing-currency-in-middle-flagged", "test-digest": "1489a77237745eb0", "shows": ["extended"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-picture-editing-currency-in-middle-flagged", "test-digest": "1489a77237745eb0", "shows": ["extended"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-editing-legal", "test-digest": "c0de8d0aae429711", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-strings-legal", "test-digest": "9cde1198f1e6a513", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5175-trailing-currency", "test-digest": "08a2287a639f1004", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb530_picture_editing_order_2023", "test-digest": "5e3dd3ecda723121", "shows": ["extended-legal"], "how": "read", "reader": "opus"}]}

@@ -3,9 +3,13 @@
   {"id": "range", "text": "the values for occurrence 1 minus integer-2 to 2 times integer-2 are allowed", "observable": "yes", "restricts": "no"},
   {"id": "only", "text": "an index is modified only by PERFORM VARYING, SEARCH and SET", "observable": "yes", "restricts": "yes"},
   {"id": "outside", "text": "EC-RANGE-INDEX outside the range the implementor allows", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.38.4", "quote": "The implementor shall specify the rules for the range of values allowed in the index defined by index-name-1"},
-  {"id": "allocation", "text": "allocation and format of the index", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.38.4", "quote": "are dependent on the implementor and the hardware"}],
+  {"id": "allocation", "text": "allocation and format of the index", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.38.4", "quote": "are dependent on the implementor and the hardware"},
+  {"id": "perform", "text": "PERFORM VARYING modifies the index", "observable": "yes", "restricts": "no"},
+  {"id": "search", "text": "SEARCH modifies the index", "observable": "yes", "restricts": "no"},
+  {"id": "set", "text": "SET modifies the index", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-13_18_38_4-2", "test-digest": "c70b2157566a4e93", "shows": ["range"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite02-index-name-as-move-receiver", "test-digest": "151908369f7c516d", "shows": ["only"], "how": "read", "reader": "sonnet"},
-  {"test": "suite02_index_name_set", "test-digest": "d699567b064722cb", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "suite02_index_out_of_the_range", "test-digest": "fd94ee7f53d02866", "shows": ["range"], "how": "read", "reader": "sonnet"}]}
+  {"test": "GR-13_18_38_4-2", "test-digest": "c70b2157566a4e93", "shows": ["range", "perform", "set"], "how": "read", "reader": "opus"},
+  {"test": "set_index_outside_the_table", "test-digest": "a3da41076a31c774", "shows": ["set"], "how": "read", "reader": "opus"},
+  {"test": "suite02-index-name-as-move-receiver", "test-digest": "151908369f7c516d", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "suite02_index_name_set", "test-digest": "d699567b064722cb", "shows": ["perform", "search", "set"], "how": "read", "reader": "opus"},
+  {"test": "suite02_index_out_of_the_range", "test-digest": "fd94ee7f53d02866", "shows": ["range"], "how": "read", "reader": "opus"}]}

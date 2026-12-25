@@ -4,4 +4,7 @@
   {"id": "record", "text": "nor the RECORD CONTAINS clause", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "fd-line-sequential-with-block-contains", "test-digest": "9792913b6ab823d3", "shows": ["block"], "how": "read", "reader": "opus"},
-  {"test": "pb1238-line-sequential-record-contains", "test-digest": "78f47f2afe4770b4", "shows": ["record"], "how": "read", "reader": "opus"}]}
+  {"test": "fd-line-sequential-with-block-contains-ok", "test-digest": "1e3f95077762e3a9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1238-line-sequential-record-contains", "test-digest": "78f47f2afe4770b4", "shows": ["record"], "how": "read", "reader": "opus"},
+  {"test": "pb1238-line-sequential-record-contains-ok", "test-digest": "0cc8b1ff8c28fc91", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1238_line_sequential_varying", "test-digest": "0446d36ab5221991", "shows": [], "how": "read", "reader": "opus"}]}

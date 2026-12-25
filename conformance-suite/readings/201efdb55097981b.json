@@ -1,7 +1,15 @@
 {"rule-digest": "201efdb55097981b",
  "parts": [
-  {"id": "direct", "text": "directly", "observable": "yes", "restricts": "yes"},
-  {"id": "indirect", "text": "indirectly", "observable": "yes", "restricts": "yes"}],
+  {"id": "direct", "text": "arithmetic-expression-1 depends on the constant itself, directly", "observable": "yes", "restricts": "yes"},
+  {"id": "indirect", "text": "arithmetic-expression-1 depends on it through another constant", "observable": "yes", "restricts": "yes"},
+  {"id": "literal", "text": "literal-1 is the constant itself, directly or through another constant", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted", "text": "constants that depend on other constants, without a circle", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-13_10_3-5", "test-digest": "5f57b30104c3c19b", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "constant-indirect-cycle", "test-digest": "922a3752aec9bd37", "shows": ["indirect"], "how": "read", "reader": "opus"},
-  {"test": "pb1231-constant-direct-cycle", "test-digest": "13286b3cba5b32cd", "shows": ["direct"], "how": "read", "reader": "opus"}]}
+  {"test": "constant-indirect-cycle-ok", "test-digest": "a62d1e920ab7abec", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "constant_byte_length_and_literal_operands", "test-digest": "0247341441da4a25", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "g2con01_cd_constant_entries", "test-digest": "0a62688aea53a59c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1231-constant-direct-cycle", "test-digest": "13286b3cba5b32cd", "shows": ["direct"], "how": "read", "reader": "opus"},
+  {"test": "pb1231-constant-direct-cycle-ok", "test-digest": "d42bec92bdbe7c92", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1231_constant_forward_references", "test-digest": "2c418a9214c5b253", "shows": ["accepted"], "how": "read", "reader": "opus"}]}

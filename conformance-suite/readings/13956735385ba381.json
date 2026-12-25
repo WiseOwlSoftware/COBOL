@@ -1,6 +1,8 @@
 {"rule-digest": "13956735385ba381",
  "parts": [
   {"id": "with", "text": "each of GLOBAL, code-clause, control-clause and page-clause", "observable": "yes", "restricts": "no"},
-  {"id": "without", "text": "RD report-name-1 alone", "observable": "yes", "restricts": "no"}],
+  {"id": "without", "text": "RD report-name-1 alone", "observable": "yes", "restricts": "no"},
+  {"id": "global-short", "text": "GLOBAL without IS", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb1129_rd_code_literal", "test-digest": "80016dd0ebab28de", "shows": ["with"], "how": "read", "reader": "opus"},
   {"test": "rd_with_and_without_each_clause", "test-digest": "cb59ae9f71c8dad2", "shows": ["with", "without"], "how": "read", "reader": "opus"}]}

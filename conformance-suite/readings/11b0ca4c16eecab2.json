@@ -1,8 +1,9 @@
 {"rule-digest": "11b0ca4c16eecab2",
  "parts": [
-  {"id": "send", "text": "the possible status values of a SEND", "observable": "yes", "restricts": "no"},
-  {"id": "others", "text": "those of PURGE, ENABLE and DISABLE", "observable": "yes", "restricts": "no"},
+  {"id": "input", "text": "the status in data-name-10 of format 1", "observable": "yes", "restricts": "no"},
+  {"id": "output", "text": "the status in data-name-3 of format 2", "observable": "yes", "restricts": "no"},
+  {"id": "input-output", "text": "the status in data-name-6 of format 3", "observable": "yes", "restricts": "no"},
   {"id": "queues", "text": "the values that depend on known queues and destinations", "observable": "implementor", "restricts": "no", "clause": "§1985:XIV.2.2.4", "quote": "must have been previously defined to the message control system (MCS)."}],
  "pairs": [
-  {"test": "status-key-of-purge-enable-and-disable-85", "test-digest": "5cf983c0089b9b4b", "shows": ["others"], "how": "read", "reader": "opus"},
-  {"test": "w85_pb7175_destination_count_invalid", "test-digest": "2d6eb61a1438e08b", "shows": ["send"], "how": "read", "reader": "opus"}]}
+  {"test": "status-key-of-purge-enable-and-disable-85", "test-digest": "5cf983c0089b9b4b", "shows": ["output"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7175_destination_count_invalid", "test-digest": "2d6eb61a1438e08b", "shows": ["output"], "how": "read", "reader": "opus"}]}

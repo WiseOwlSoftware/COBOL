@@ -3,5 +3,9 @@
   {"id": "at-least-one", "text": "There shall be one REPORT clause specifying report-name-1", "observable": "yes", "restricts": "yes"},
   {"id": "only-one", "text": "only one REPORT clause specifying report-name-1", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-13_12_2-1", "test-digest": "3aeeb9d8618352cc", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_14_3-1", "test-digest": "c418cdc064ee214f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1285-report-in-no-clause", "test-digest": "293283e3dca2ab6e", "shows": ["at-least-one"], "how": "read", "reader": "opus"},
-  {"test": "pb1285-report-in-two-clauses", "test-digest": "0f7ddb0b27c24fab", "shows": ["only-one"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1285-report-in-no-clause-ok", "test-digest": "d522ed42ba8d9d14", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1285-report-in-two-clauses", "test-digest": "0f7ddb0b27c24fab", "shows": ["only-one"], "how": "read", "reader": "opus"},
+  {"test": "pb1285-report-in-two-clauses-ok", "test-digest": "c1f11af2afcc922c", "shows": [], "how": "read", "reader": "opus"}]}

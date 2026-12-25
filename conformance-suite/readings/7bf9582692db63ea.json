@@ -1,8 +1,9 @@
 {"rule-digest": "7bf9582692db63ea",
  "parts": [
-  {"id": "characters", "text": "a national coded character set is used, aligned on a character boundary", "observable": "yes", "restricts": "no"},
+  {"id": "explicit", "text": "an explicit USAGE NATIONAL: a national coded character set is used, aligned on a character boundary", "observable": "yes", "restricts": "no"},
+  {"id": "implicit", "text": "so it is with an implicit USAGE NATIONAL", "observable": "yes", "restricts": "no"},
   {"id": "size", "text": "characters of a uniform size equal to or a multiple of the size of alphanumeric characters", "observable": "yes", "restricts": "no"},
   {"id": "effect", "text": "Each implementor shall specify the size and representation of characters", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.60.4 GR8", "quote": "Each implementor shall specify the size and representation of characters stored for usage NATIONAL"}],
  "pairs": [
-  {"test": "2002-GR-13_16_58_3-8", "test-digest": "5c4943290bdf7182", "shows": ["characters", "size"], "how": "read", "reader": "opus"},
-  {"test": "GR-13_18_60_4-8", "test-digest": "640f05d31a45cd9c", "shows": ["characters", "size"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-13_16_58_3-8", "test-digest": "5c4943290bdf7182", "shows": ["explicit", "size"], "how": "read", "reader": "opus"},
+  {"test": "GR-13_18_60_4-8", "test-digest": "640f05d31a45cd9c", "shows": ["explicit", "implicit", "size"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,6 @@
 {"rule-digest": "2cfcf91d07205359",
  "parts": [
-  {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is processor-dependent; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
+  {"id": "before", "text": "the BEFORE ADVANCING phrase is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "after", "text": "the AFTER ADVANCING phrase is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "write_before_and_after", "test-digest": "e0d7aa3a96947a68", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "write_before_and_after", "test-digest": "e0d7aa3a96947a68", "shows": ["before"], "how": "read", "reader": "opus"}]}

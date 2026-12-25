@@ -1,5 +1,14 @@
 {"rule-digest": "de030daddc2ec2ca",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "refused-data", "text": "a data description entry with VARYING and no OCCURS clause is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "refused-report", "text": "a report group description entry with VARYING and none of OCCURS, multiple LINE and multiple COLUMN is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "occurs", "text": "VARYING with an OCCURS clause is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "multiple-line", "text": "in a report group, VARYING with a multiple LINE clause is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "multiple-column", "text": "in a report group, VARYING with a multiple COLUMN clause is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "report-varying-no-repetition", "test-digest": "79752c11d1d34620", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-13_16_62_2-1", "test-digest": "f34cf984f03209ca", "shows": ["occurs"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_62_2-3", "test-digest": "d03dfcca56c519d1", "shows": ["multiple-column"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_64_3-1", "test-digest": "bddeb28372ee2946", "shows": ["occurs"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-varying", "test-digest": "9d1b4ebcb0ebbcda", "shows": ["occurs"], "how": "read", "reader": "opus"},
+  {"test": "report-varying-no-repetition", "test-digest": "79752c11d1d34620", "shows": ["refused-report"], "how": "read", "reader": "opus"},
+  {"test": "report_varying_in_a_multiple_column_entry", "test-digest": "5233dae4b89b6da1", "shows": ["multiple-column"], "how": "read", "reader": "opus"}]}

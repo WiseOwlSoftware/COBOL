@@ -5,6 +5,7 @@
   {"id": "length", "text": "for data-name-2", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-13_10_4-3", "test-digest": "26fe6b9eac093da8", "shows": ["expression", "length"], "how": "read", "reader": "opus"},
+  {"test": "l1c05_constant_expr_truncated_integer", "test-digest": "be9ebbe7e03c3989", "shows": ["expression"], "how": "read", "reader": "opus"},
   {"test": "pb1227_constant_byte_length", "test-digest": "79c0a25b86af4be3", "shows": ["byte-length"], "how": "read", "reader": "opus"},
   {"test": "pb5575-ct-arith-32-digit-truncation", "test-digest": "2ce84619bb015f4a", "shows": ["expression"], "how": "read", "reader": "opus"},
   {"test": "pb5709-constant-length-data-name-subscript", "test-digest": "f3696b7ddd19d105", "shows": ["byte-length", "length"], "how": "read", "reader": "opus"},

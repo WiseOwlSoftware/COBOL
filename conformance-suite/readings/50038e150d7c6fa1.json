@@ -1,5 +1,9 @@
 {"rule-digest": "50038e150d7c6fa1",
  "parts": [
-  {"id": "rule", "text": "the forms of the SIGN clause", "observable": "yes", "restricts": "no"}],
+  {"id": "sign", "text": "the words SIGN IS and SIGN written", "observable": "yes", "restricts": "no"},
+  {"id": "no-sign", "text": "the word SIGN left out: LEADING SEPARATE alone", "observable": "yes", "restricts": "no"},
+  {"id": "leading", "text": "LEADING", "observable": "yes", "restricts": "no"},
+  {"id": "trailing", "text": "TRAILING", "observable": "yes", "restricts": "no"},
+  {"id": "character", "text": "SEPARATE with and without CHARACTER", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": ["sign", "leading", "trailing", "character"], "how": "read", "reader": "opus"}]}

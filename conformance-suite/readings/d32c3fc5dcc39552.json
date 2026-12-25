@@ -1,5 +1,16 @@
 {"rule-digest": "d32c3fc5dcc39552",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "before-plus", "text": "leftmost after '+' is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "before-minus", "text": "leftmost after '-' is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "after-plus", "text": "rightmost before '+' is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "after-minus", "text": "rightmost before '-' is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "after-cr", "text": "rightmost before CR is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "after-db", "text": "rightmost before DB is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "c13r-picture-currency-in-middle-flagged", "test-digest": "6bceb3c5ce230d37", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-picture-currency-in-middle-flagged", "test-digest": "6bceb3c5ce230d37", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-strings-legal", "test-digest": "9cde1198f1e6a513", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2002u-pic-cd-sign-currency-forms", "test-digest": "2f746dd9e5db15e3", "shows": ["before-plus", "before-minus", "after-plus", "after-cr"], "how": "read", "reader": "opus"},
+  {"test": "g2002u-pic-cd-sign-currency-forms-ws", "test-digest": "e5f20a99d22f8b7f", "shows": ["before-plus", "before-minus", "after-plus", "after-cr"], "how": "read", "reader": "opus"},
+  {"test": "pb5175-trailing-currency", "test-digest": "08a2287a639f1004", "shows": ["after-cr"], "how": "read", "reader": "opus"},
+  {"test": "pb528_picture_composition_legal_85", "test-digest": "121f37dadde6f63a", "shows": [], "how": "read", "reader": "opus"}]}

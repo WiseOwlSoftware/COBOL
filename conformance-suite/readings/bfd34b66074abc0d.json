@@ -1,5 +1,10 @@
 {"rule-digest": "bfd34b66074abc0d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "output-refused", "text": "a RECEIVE that names an output CD is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "input", "text": "an input CD is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "input-output", "text": "an input-output CD is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-A_2_5_2-1-2", "test-digest": "dd3361d4fad25883", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-A_2_5_2-1", "test-digest": "dc9f91dad8bec384", "shows": ["input"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-A_2_5_2-1-2", "test-digest": "dd3361d4fad25883", "shows": ["output-refused"], "how": "read", "reader": "opus"},
+  {"test": "comm-receive-refusal-control", "test-digest": "03b07a748d142a10", "shows": ["input"], "how": "read", "reader": "opus"},
+  {"test": "comm-receive-refusal-control-cd", "test-digest": "d532484fb745cac6", "shows": ["input"], "how": "read", "reader": "opus"}]}

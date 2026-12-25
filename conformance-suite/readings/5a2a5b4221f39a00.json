@@ -1,6 +1,14 @@
 {"rule-digest": "5a2a5b4221f39a00",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "alphabetic", "text": "accepted for category alphabetic", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric", "text": "accepted for category alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "boolean", "text": "accepted for category boolean", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "accepted for category national", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-13_16_30_2-3", "test-digest": "a4c97e5cf407ff64", "shows": ["alphabetic", "alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_32_2-3-2", "test-digest": "1384b9af7dbc57cc", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "justified-on-a-numeric-item", "test-digest": "ae17580ddd0f48e3", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-13_18_32_2-3-2-ok", "test-digest": "e5121d82a561c79a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_32_3-3", "test-digest": "5bda9e44d5223c23", "shows": ["alphabetic", "alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "justified-on-a-numeric-item", "test-digest": "ae17580ddd0f48e3", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "justified-on-a-numeric-item-ok", "test-digest": "a5f187823d18ae11", "shows": [], "how": "read", "reader": "opus"}]}

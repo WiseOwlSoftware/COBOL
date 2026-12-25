@@ -2,8 +2,9 @@
  "parts": [
   {"id": "a", "text": "subject to the same number of levels of repetition: each occurrence of the addend is added into the corresponding occurrence of the sum counter", "observable": "yes", "restricts": "no"},
   {"id": "b", "text": "a greater number of levels: the total of a complete table of occurrences of the addend is formed into each occurrence of the sum counter", "observable": "yes", "restricts": "no"},
-  {"id": "levels", "text": "The levels at which these totals are formed are those of the highest level of repetition of the addend", "observable": "yes", "restricts": "no"}],
+  {"id": "levels", "text": "The levels at which these totals are formed are those of the highest level of repetition of the addend", "observable": "yes", "restricts": "no"},
+  {"id": "common", "text": "excluding any OCCURS, multiple LINE, or multiple COLUMN clauses to which the addend and the entry are both subject", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-13_18_54_4-8", "test-digest": "b1a86f81853d7377", "shows": ["b"], "how": "read", "reader": "opus"},
+  {"test": "GR-13_18_54_4-8", "test-digest": "b1a86f81853d7377", "shows": ["a", "b"], "how": "read", "reader": "opus"},
   {"test": "g2sum04_sum_absent_addend_present_when_odo", "test-digest": "587bd8c973fa87d8", "shows": ["a"], "how": "read", "reader": "opus"},
-  {"test": "sum_of_an_addend_with_more_levels_of_repetition", "test-digest": "b14c14a88bba60bb", "shows": ["levels"], "how": "read", "reader": "claude-sonnet-5-6"}]}
+  {"test": "sum_of_an_addend_with_more_levels_of_repetition", "test-digest": "b14c14a88bba60bb", "shows": ["b", "levels"], "how": "read", "reader": "opus"}]}

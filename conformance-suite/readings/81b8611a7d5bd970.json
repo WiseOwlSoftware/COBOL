@@ -1,5 +1,8 @@
 {"rule-digest": "81b8611a7d5bd970",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "ascending", "text": "the integers of successive absolute LINE clauses are in ascending order", "observable": "yes", "restricts": "yes"},
+  {"id": "not-consecutive", "text": "the integers need not be consecutive", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "c13r-line-paged-lines-not-increasing-flagged", "test-digest": "974a6811fa64e7e5", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-line-clause-paged-legal", "test-digest": "fcfd4169519daa4e", "shows": ["not-consecutive"], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-paged-lines-not-increasing-flagged", "test-digest": "974a6811fa64e7e5", "shows": ["ascending"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_line_and_next_group_forms_85", "test-digest": "41958fbcff1a001b", "shows": ["not-consecutive"], "how": "read", "reader": "opus"}]}

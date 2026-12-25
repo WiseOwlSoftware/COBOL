@@ -1,5 +1,10 @@
 {"rule-digest": "b2a4ecdadf1c79ed",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "subject", "text": "the subject of the entry itself, with its OCCURS clause, is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "c13d-occurs-key-has-occurs", "test-digest": "119ce547ac595f18", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-13_18_38_3-6", "test-digest": "747e9c7b72f90492", "shows": ["subject"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-key-has-occurs", "test-digest": "119ce547ac595f18", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-key-has-occurs-control", "test-digest": "1d2a842da69f5cfc", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "occurs_keys_indexes_and_depending_on", "test-digest": "2d23981bb063e167", "shows": ["subject"], "how": "read", "reader": "opus"},
+  {"test": "pb1263_occurs_key_items_admitted", "test-digest": "0b7fc33a1822eef5", "shows": ["subject"], "how": "read", "reader": "opus"}]}

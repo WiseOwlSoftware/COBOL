@@ -3,5 +3,9 @@
   {"id": "data-name-1", "text": "data-name-1 (BYTE-LENGTH)", "observable": "yes", "restricts": "yes"},
   {"id": "data-name-2", "text": "data-name-2 (LENGTH)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-13_9_2-10-legal", "test-digest": "58648091daecda86", "shows": [], "how": "read", "reader": "opus"},
   {"test": "constant-byte-length-any-length", "test-digest": "63238048e5f2a233", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
-  {"test": "pb1227-constant-length-any-length", "test-digest": "9d27230a164e1f8e", "shows": ["data-name-2"], "how": "read", "reader": "opus"}]}
+  {"test": "constant-byte-length-any-length-ok", "test-digest": "53c56f25324740a8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "constant_length_of_fixed_items", "test-digest": "6d6eeddcf4e4901d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1227-constant-length-any-length", "test-digest": "9d27230a164e1f8e", "shows": ["data-name-2"], "how": "read", "reader": "opus"},
+  {"test": "pb1227-constant-length-any-length-ok", "test-digest": "308cb9fb86f84d36", "shows": [], "how": "read", "reader": "opus"}]}
