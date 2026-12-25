@@ -4,6 +4,6 @@
   {"id": "reel", "text": "The REEL phrase may be used only with files of sequential organization", "observable": "yes", "restricts": "yes"},
   {"id": "unit", "text": "The UNIT phrase may be used only with files of sequential organization", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2014-SR-14_9_6_2-1", "test-digest": "c6aabca873e6068a", "shows": ["unit"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_6_2-1", "test-digest": "ecbe5c92e14a7bdd", "shows": ["unit"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_6_2-1-3", "test-digest": "96e917203c884ec0", "shows": ["reel"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_6_2-1-4", "test-digest": "380aef83a859de65", "shows": ["no-rewind"], "how": "read", "reader": "opus"}]}

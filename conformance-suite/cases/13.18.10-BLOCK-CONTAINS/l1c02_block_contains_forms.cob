@@ -4,7 +4,8 @@
       *>    2002-GR-13.16.10.3-1, 2014-FMT-13.4.4.1,
       *>    2014-GR-13.18.10.3-1, 2014-GR-13.18.10.3-2,
       *>    2002-FMT-13.3.4.1, FMT-13.4.5.2, 2014-FMT-13.18.10.1,
-      *>    2002-FMT-13.16.10.1]
+      *>    2002-FMT-13.16.10.1, GR-9.1.1-p5, 2002-GR-9.1.1-p5,
+      *>    2014-GR-9.1.1-p5]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
@@ -40,6 +41,11 @@
       *>  FE  no BLOCK CONTAINS at all - GR1: the managed I-O model
       *>      writes one logical record per physical record, so
       *>      condition a) holds and the clause is not required.
+      *>  FG  BLOCK CONTAINS 10 CHARACTERS, a record of 26 characters:
+      *>      "a logical record may require more than one physical unit
+      *>      to contain it" (§2023:9.1.1), and references to records
+      *>      mean logical records, so each READ gives a whole one:
+      *>      ABCDEFGHIJKLMNOPQRSTUVWXYZ, then its reverse, then END.
       *>  GR2: none of the situations a)-c) exists (no records span
       *>      physical records, no padding, no grouping), so the RECORDS
       *>      phrase of FA and FD2 is permitted and must be accepted.
@@ -67,6 +73,8 @@
                ORGANIZATION IS SEQUENTIAL.
            SELECT FE ASSIGN TO "L1C02AE.DAT"
                ORGANIZATION IS SEQUENTIAL.
+           SELECT FG ASSIGN TO "L1C02AG.DAT"
+               ORGANIZATION IS SEQUENTIAL.
        DATA DIVISION.
        FILE SECTION.
        FD  FA
@@ -83,6 +91,9 @@
        01  FD2-REC PIC X(8).
        FD  FE.
        01  FE-REC PIC X(8).
+       FD  FG
+           BLOCK CONTAINS 10 CHARACTERS.
+       01  FG-REC PIC X(26).
        WORKING-STORAGE SECTION.
        01  W-REC   PIC X(8).
        01  W-LINE  PIC X(40).
@@ -217,4 +228,18 @@
            END-PERFORM
            CLOSE FE
            DISPLAY W-LINE
+           OPEN OUTPUT FG
+           MOVE "ABCDEFGHIJKLMNOPQRSTUVWXYZ" TO FG-REC
+           WRITE FG-REC
+           MOVE "ZYXWVUTSRQPONMLKJIHGFEDCBA" TO FG-REC
+           WRITE FG-REC
+           CLOSE FG
+           OPEN INPUT FG
+           PERFORM 3 TIMES
+               READ FG
+                   AT END DISPLAY "FG END"
+                   NOT AT END DISPLAY "FG=" FG-REC
+               END-READ
+           END-PERFORM
+           CLOSE FG
            STOP RUN.

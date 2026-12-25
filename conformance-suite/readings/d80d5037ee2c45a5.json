@@ -5,4 +5,4 @@
   {"id": "general", "text": "otherwise, a general-relation condition", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_8_4_1_1-p2-legal", "test-digest": "a489c5c249370f45", "shows": ["boolean"], "how": "read", "reader": "opus"},
-  {"test": "g2_relation_formats", "test-digest": "d25c9d15e37badb1", "shows": ["pointer-object", "general"], "how": "read", "reader": "opus"}]}
+  {"test": "g2_relation_formats", "test-digest": "0440704efba5e975", "shows": ["pointer-object", "general"], "how": "read", "reader": "opus"}]}

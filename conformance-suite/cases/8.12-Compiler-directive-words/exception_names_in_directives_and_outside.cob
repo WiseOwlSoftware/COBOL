@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: exception_names_in_directives_and_outside
-      *> rules: [SR-8.12-p2, 2014-SR-8.12-p2]
-      *> accept: {from: 2014}
+      *> rules: [SR-8.12-p2, 2014-SR-8.12-p2, 2002-SR-8.12-p2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:8.12: "all of the exception-names specified in
