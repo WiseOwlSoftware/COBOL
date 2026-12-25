@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: all_time_formats
-      *> rules: [GR-15.3.2-p1]
+      *> rules: [GR-15.3.2-p1, 2014-GR-15.3.1.2-p1]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

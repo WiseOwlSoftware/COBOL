@@ -1,0 +1,57 @@
+*>--- conformance-case
+*> id: table_national_numeric_strings
+*> rules: [2002-RV-15.5-T22.49, 2014-RV-15.6-T22.56, RV-15.6-T21.61,
+*>    2002-RV-15.5-T22.51, 2014-RV-15.6-T22.58, RV-15.6-T21.63,
+*>    2002-RV-15.5-T22.71, 2014-RV-15.6-T22.81, RV-15.6-T21.88,
+*>    2002-RV-15.5-T22.72, 2014-RV-15.6-T22.82, RV-15.6-T21.89,
+*>    2002-RV-15.5-T22.70, 2014-RV-15.6-T22.80, RV-15.6-T21.87,
+*>    2002-RV-15.5-T22.50, 2014-RV-15.6-T22.57, RV-15.6-T21.62]
+*> accept: {from: 2002}
+*> source-format: free
+*>---
+*> Table 21 of §2023:15.6 (table 22 of §2014:15.6 and §2002:15.5) lists
+*> Anum1 and Nat1 for NUMVAL, NUMVAL-F, NUMVAL-C, TEST-NUMVAL, TEST-
+*> NUMVAL-C and TEST-NUMVAL-F, a currency sign for the two -C functions,
+*> and their keyword ANYCASE: "argument-3 specifies case insensitivity".
+*> N" -12.5" is -12.5, N"1.5E+02" is 150 and N"$1,234.50" is 1234.5.
+*> N"1234.56" with the currency $ is an amount, 0; in N"12X4" the X
+*> stands at 3, in N"1X" at 2.
+*> "usd 12" holds the currency string USD where case does not count, 0;
+*> where it does, the u at 1 is the first character in error.
+*> A compiler that ignores ANYCASE prints 1 for both, or 0 for both.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. TABNNS02.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 NF PIC N(8) VALUE N"1.5E+02".
+01 E PIC ZZZ9.9.
+01 M PIC -Z9.9.
+01 P PIC 9.
+01 PX REDEFINES P PIC X.
+PROCEDURE DIVISION.
+MAIN-P.
+    COMPUTE M = FUNCTION NUMVAL(N" -12.5")
+    DISPLAY "NUMVAL NATIONAL " M
+    COMPUTE E = FUNCTION NUMVAL-F(NF)
+    DISPLAY "NUMVAL-F NATIONAL " E
+    COMPUTE E = FUNCTION NUMVAL-C(N"$1,234.50" N"$")
+    DISPLAY "NUMVAL-C NATIONAL " E
+    COMPUTE E = FUNCTION NUMVAL-C("usd 12" "USD" ANYCASE)
+    DISPLAY "NUMVAL-C ANYCASE " E
+    MOVE FUNCTION TEST-NUMVAL-C(N"1234.56" N"$") TO P
+    DISPLAY "TEST-NUMVAL-C NATIONAL AMOUNT " PX
+    MOVE FUNCTION TEST-NUMVAL-C(N"12X4" N"$") TO P
+    DISPLAY "TEST-NUMVAL-C NATIONAL LETTER " PX
+    MOVE FUNCTION TEST-NUMVAL-C("usd 12" "USD" ANYCASE) TO P
+    DISPLAY "TEST-NUMVAL-C ANYCASE " PX
+    MOVE FUNCTION TEST-NUMVAL-C("usd 12" "USD") TO P
+    DISPLAY "TEST-NUMVAL-C CASE COUNTS " PX
+    MOVE FUNCTION TEST-NUMVAL(N"12X4") TO P
+    DISPLAY "TEST-NUMVAL NATIONAL LETTER " PX
+    MOVE FUNCTION TEST-NUMVAL(N" -12.4") TO P
+    DISPLAY "TEST-NUMVAL NATIONAL NUMBER " PX
+    MOVE FUNCTION TEST-NUMVAL-F(N"1X") TO P
+    DISPLAY "TEST-NUMVAL-F NATIONAL LETTER " PX
+    MOVE FUNCTION TEST-NUMVAL-F(NF) TO P
+    DISPLAY "TEST-NUMVAL-F NATIONAL NUMBER " PX
+    STOP RUN.
