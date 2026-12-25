@@ -329,7 +329,7 @@ SWITCH IS OFF
 ## Proven by
 
 <!-- generated:proven-by -->
-124 conformance-suite test(s) name a rule of this entry in their header:
+125 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/l1c30_alphabet_count_at_native_bound`
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/l1c30_thru_through_equivalent`
@@ -340,6 +340,7 @@ SWITCH IS OFF
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/pb793_code_name_alphabets_85`
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/rc09_decimal_comma_literals_and_deediting`
 - `conformance-suite/cases/A.2.9@1985-CHAR-FUNCTION/1989-RV-A_2_9_4-1`
+- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/1985-SR-IV_2_1_4-p1`
 - `conformance-suite/cases/IV.6.2.3@1985-Structure/environment-paragraphs-without-entries-85`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/1985-GR-VI_4_3_1-p1`
 - `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/1985-GR-VI_4_4_4-8-merge-85`

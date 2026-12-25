@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: receive-as-an-imperative-statement-85
-      *> rules: [1985-SR-IV.6.4.2.3.1-p2]
+      *> rules: [1985-SR-IV.6.4.2.3.1-p2, 1985-GR-IV.6.4.2.1.1-6]
       *> accept: [85]
       *> source-format: fixed
       *> requires: [communication-facility-removed-2014]

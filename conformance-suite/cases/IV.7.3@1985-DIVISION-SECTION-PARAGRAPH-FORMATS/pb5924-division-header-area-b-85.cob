@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5924-division-header-area-b-85
-      *> rules: [1985-SR-IV.7.3.1-p1]
+      *> rules: [1985-SR-IV.7.3.1-p1, 1985-SR-IV.7.2-p5,
+      *>    1985-SR-IV.7.2-p9]
       *> source-format: fixed
       *> flag: {kind: syntax, at: [85]}
       *> control: pb5924-division-header-area-b-85-control

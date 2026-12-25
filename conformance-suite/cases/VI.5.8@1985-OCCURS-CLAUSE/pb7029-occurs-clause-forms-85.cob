@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7029-occurs-clause-forms-85
       *> rules: [1985-FMT-VI.5.8.2, 2014-FMT-13.18.38.1, FMT-13.18.38.2,
-      *>    2002-FMT-13.16.36.1]
+      *>    2002-FMT-13.16.36.1, 1985-FMT-VI.5.3.2]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

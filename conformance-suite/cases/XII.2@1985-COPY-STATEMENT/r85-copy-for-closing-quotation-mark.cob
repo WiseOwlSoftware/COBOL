@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: r85-copy-for-closing-quotation-mark
-      *> rules: [1985-SR-XII.2.3-7]
+      *> rules: [1985-SR-XII.2.3-7, 1985-SR-IV.4.2.2.2.1-p1]
       *> flag: {kind: syntax, at: [85], unclosed: "the literal has no
       *>    closing quotation mark"}
       *> control: r85-copy-for-closing-quotation-mark-control

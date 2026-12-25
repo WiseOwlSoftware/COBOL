@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 1985-SR-VI_5_2_1-p2-no-picture-85
-      *> rules: [1985-SR-VI.5.2.1-p2]
+      *> rules: [1985-SR-VI.5.2.1-p2, 1985-SR-VI.5.3.3-3,
+      *>    1985-SR-VI.5.9.3-5]
       *> flag: {kind: syntax, at: [85]}
       *> control: 1985-SR-VI_5_2_1-p2-control-85
       *> source-format: fixed

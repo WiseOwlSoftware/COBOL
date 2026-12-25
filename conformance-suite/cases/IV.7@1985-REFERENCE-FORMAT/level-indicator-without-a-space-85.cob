@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: level-indicator-without-a-space-85
-      *> rules: [1985-SR-IV.7.4-p4]
+      *> rules: [1985-SR-IV.7.4-p4, 1985-SR-IV.7.4-p1]
       *> flag: {kind: syntax, at: [85]}
       *> control: level-indicator-without-a-space-85-control
       *> source-format: fixed

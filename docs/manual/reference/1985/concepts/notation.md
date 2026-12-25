@@ -167,8 +167,10 @@ SHORT FORM
 ## Proven by
 
 <!-- generated:proven-by -->
-48 conformance-suite test(s) name a rule of this entry in their header:
+50 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/12.4.5-File-control/l1c11-select-not-first`
+- `conformance-suite/cases/13.18.63-VALUE/c13n2-value-thru-at-non-88`
 - `conformance-suite/cases/8.3.5-Separators/w73a_separator_context_conforming`
 - `conformance-suite/cases/8.7.5-Relational-operators/pb1034_printed_relational_operator_set`
 - `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/1985-SR-IV_2_1_2-p2`

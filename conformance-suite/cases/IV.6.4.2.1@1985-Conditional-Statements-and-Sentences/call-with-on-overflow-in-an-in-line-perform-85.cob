@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: call-with-on-overflow-in-an-in-line-perform-85
-      *> rules: [1985-GR-IV.6.4.2.1.1-8, 1985-GR-IV.6.4.2.1.1.1-7]
+      *> rules: [1985-GR-IV.6.4.2.1.1-8, 1985-GR-IV.6.4.2.1.1.1-7,
+      *>    1985-SR-IV.6.4.2.3.1-p2]
       *> flag: {kind: syntax, at: [85],
       *>    why: "the source text shows the statement and its place"}
       *> control: 1985-GR-IV_6_4_2_1_1-8-control

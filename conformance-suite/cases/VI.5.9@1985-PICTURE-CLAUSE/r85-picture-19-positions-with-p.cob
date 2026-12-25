@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: r85-picture-19-positions-with-p
-      *> rules: [1985-GR-VI.5.9.4-8]
+      *> rules: [1985-GR-VI.5.9.4-8, 1985-GR-VI.5.9.4-3]
       *> flag: {kind: syntax, at: [85],
       *>    why: "the PICTURE character-string alone shows it"}
       *> control: r85-picture-counts-and-places-control

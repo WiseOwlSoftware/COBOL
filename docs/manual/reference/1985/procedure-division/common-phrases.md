@@ -256,7 +256,7 @@ SIZE ERROR
 ## Proven by
 
 <!-- generated:proven-by -->
-44 conformance-suite test(s) name a rule of this entry in their header:
+46 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.7.5-SIZE-ERROR-phrase-and-size-error/suite14_size_error_negative_result`
 - `conformance-suite/cases/14.7.6-CORRESPONDING/corresponding_occurs_and_redefines_in_the_receiver_alone`
@@ -264,6 +264,7 @@ SIZE ERROR
 - `conformance-suite/cases/14.7.6-CORRESPONDING/l1c04_corr_occurs_redefines_subordinate`
 - `conformance-suite/cases/14.7.6-CORRESPONDING/pb229_corresponding_filler_group_rule4`
 - `conformance-suite/cases/14.7.6-CORRESPONDING/pb391_corresponding_rule2_table16_85`
+- `conformance-suite/cases/14.7.6-CORRESPONDING/pb6721_move_corresponding_subscripted_group_interior_redefines`
 - `conformance-suite/cases/14.7.6-CORRESPONDING/suite14_corresponding_elementary_to_group`
 - `conformance-suite/cases/14.7.6-CORRESPONDING/suite14_corresponding_ignores_renames`
 - `conformance-suite/cases/14.7.6-CORRESPONDING/suite14_corresponding_qualifiers_and_no_name`
@@ -301,5 +302,6 @@ SIZE ERROR
 - `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/r85-corresponding-operands-control`
 - `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/r85-corresponding-with-a-duplicate-name`
 - `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/suite85-corresponding-reference-modified`
+- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/pb7030_add_operand_kinds_85`
 - `conformance-suite/wiseowl/cases/VI.6.15@1985-GO-TO-STATEMENT/pb8100_go_to_depending_not_numeric_85`
 <!-- /generated:proven-by -->

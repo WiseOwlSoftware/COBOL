@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: copy-unqualified-with-two-libraries-85
-      *> rules: [1985-SR-XII.2.3-1]
+      *> rules: [1985-SR-XII.2.3-1, 1985-SR-IV.4.3.8.1-L2.7]
       *> flag: {kind: syntax, at: [85]}
       *> control: copy-unqualified-with-two-libraries-85-control
       *> files: [ALTMSG.cpy]

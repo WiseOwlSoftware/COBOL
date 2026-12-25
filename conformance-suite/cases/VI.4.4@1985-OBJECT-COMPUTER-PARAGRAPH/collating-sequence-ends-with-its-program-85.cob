@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: collating-sequence-ends-with-its-program-85
-      *> rules: [1985-GR-VI.4.4.4-2, 1985-GR-XVI.2.2.4-1]
+      *> rules: [1985-GR-VI.4.4.4-2, 1985-GR-XVI.2.2.4-1,
+      *>    1985-GR-VI.4.4.4-5]
       *> accept: [85]
       *> source-format: fixed
       *>---
