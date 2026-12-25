@@ -31,7 +31,9 @@
       *> SR4, VIII.4.9.3 SR3, VIII.4.3.3 SR2, VIII.4.7.3 SR3 allow the
       *> omission only because the procedure applies) and control
       *> returns to the next statement, the status not being critical
-      *> (§1985:VIII.4.8.4 GR6). A statement that does not meet the
+      *> (§1985:VIII.4.8.4 GR6). A DELETE with the NOT INVALID KEY
+      *> phrase alone runs the procedure and not the phrase
+      *> (§1985:VIII.4.3.4 GR8). A statement that does not meet the
       *> condition runs its NOT INVALID KEY imperative-statement.
       *> The I-O status is read after each statement
       *> (§1985:VIII.4.4.4 GR16, VIII.4.9.4 GR6): 00 for success, 22
@@ -112,6 +114,9 @@
                NOT INVALID KEY DISPLAY "D3 OK"
            END-DELETE.
            DELETE REL-FILE RECORD.
+           DELETE REL-FILE RECORD
+               NOT INVALID KEY DISPLAY "D3 NOT INVALID"
+           END-DELETE.
            MOVE 2 TO WS-K.
            DELETE REL-FILE RECORD
                INVALID DISPLAY "D2 INVALID"
