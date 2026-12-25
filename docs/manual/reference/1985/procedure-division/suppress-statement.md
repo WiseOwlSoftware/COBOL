@@ -170,10 +170,11 @@ GRAND  750
 ## Proven by
 
 <!-- generated:proven-by -->
-12 conformance-suite test(s) name a rule of this entry in their header:
+13 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.41@2014-SUPPRESS-statement/2014-SR-14_9_41_2-1`
 - `conformance-suite/cases/14.9.45-SUPPRESS/l1c31-suppress-outside-use-before-reporting`
+- `conformance-suite/cases/14.9.45-SUPPRESS/l1c31_suppress_inhibits_advance_nextgroup_lc`
 - `conformance-suite/cases/14.9.45-SUPPRESS/suppress-refusal-control`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/g85_f29_04`
 - `conformance-suite/cases/XIII.4.6@1985-SUPPRESS-STATEMENT/g85_bf35_08`
