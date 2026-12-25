@@ -7,7 +7,7 @@
   {"id": "turn", "text": "a TURN directive enables checking", "observable": "yes", "restricts": "no"},
   {"id": "when", "text": "a PERFORM WHEN phrase enables checking", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_4_2-p2", "test-digest": "06632650e7e375d8", "shows": ["five"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-GR-VI_6_4_2-p2", "test-digest": "1ecf58ee477725d8", "shows": ["five", "phrase"], "how": "read", "reader": "opus"},
   {"test": "strong14_size_error_in_a_generate", "test-digest": "1e3e0d45db9e61a1", "shows": ["generate", "turn"], "how": "read", "reader": "sonnet"},
   {"test": "strong14_size_error_of_an_expression", "test-digest": "724b9676ae1a8567", "shows": ["expr", "turn"], "how": "read", "reader": "sonnet"},
   {"test": "strong14_when_phrase_enables_size_checking", "test-digest": "26d4fbd706e75924", "shows": ["when"], "how": "read", "reader": "sonnet"},

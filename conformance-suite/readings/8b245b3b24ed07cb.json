@@ -1,8 +1,9 @@
 {"rule-digest": "8b245b3b24ed07cb",
  "parts": [
   {"id": "options", "text": "initialized as indicated in the INITIALIZE clause", "observable": "yes", "restricts": "no"},
-  {"id": "value", "text": "initialized as indicated in the VALUE clause", "observable": "yes", "restricts": "no"}],
+  {"id": "value", "text": "initialized as indicated in the VALUE clause", "observable": "yes", "restricts": "no"},
+  {"id": "initial-state", "text": "placed in the initial state at each activation", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-13_6_4-1", "test-digest": "e9772f00f059adb9", "shows": ["value"], "how": "read", "reader": "sonnet"},
-  {"test": "pb1215_method_local_storage_options_initialize", "test-digest": "748c2723eaa6db94", "shows": ["options"], "how": "read", "reader": "opus"},
-  {"test": "pb6336_method_ls_address_of_options_initialize", "test-digest": "4db6e617960c38b5", "shows": ["options"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-13_6_4-1", "test-digest": "e9772f00f059adb9", "shows": ["value", "initial-state"], "how": "read", "reader": "opus"},
+  {"test": "pb1215_method_local_storage_options_initialize", "test-digest": "c45a7049744044b3", "shows": ["options", "value"], "how": "read", "reader": "opus"},
+  {"test": "pb6336_method_ls_address_of_options_initialize", "test-digest": "f87e49904fee826c", "shows": ["options", "value", "initial-state"], "how": "read", "reader": "opus"}]}

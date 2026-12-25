@@ -10,7 +10,7 @@
   {"test": "2002-SR-13_16_38_5-T12_4-legal", "test-digest": "90a1bb84a45db950", "shows": ["first"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-locale-plus-right-flagged", "test-digest": "b400ba05471915f6", "shows": ["after-point"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-locale-two-plus-flagged", "test-digest": "91d2ad2d03f84765", "shows": ["after-plus"], "how": "read", "reader": "opus"},
-  {"test": "suite23_locale_picture_every_pair", "test-digest": "31694424299f2717", "shows": ["first"], "how": "read", "reader": "opus"},
+  {"test": "suite23_locale_picture_every_pair", "test-digest": "687fc1a03df812ef", "shows": ["first"], "how": "read", "reader": "opus"},
   {"test": "table11_4_accepted_neighbour", "test-digest": "93de3ef2d53a2d9f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "table11_plus_9_refused", "test-digest": "2f7bbbf41c17dcfd", "shows": ["after-9"], "how": "read", "reader": "opus"},
   {"test": "table11_plus_cs_refused", "test-digest": "4e03dde574864ffd", "shows": ["after-cs"], "how": "read", "reader": "opus"},

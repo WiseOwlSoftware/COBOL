@@ -2,4 +2,4 @@
  "parts": [
   {"id": "greatest", "text": "without integer-3 the maximum is the size of the largest record description", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf23_01-use-85", "test-digest": "a62c3e89793b6f4b", "shows": ["greatest"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g85_bf23_01-use-85", "test-digest": "265455f18cc64ceb", "shows": ["greatest"], "how": "read", "reader": "opus"}]}

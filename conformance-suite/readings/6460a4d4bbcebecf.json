@@ -11,7 +11,7 @@
   {"test": "2014-GR-14_9_35_3-6-2", "test-digest": "8465bd7edfbcb151", "shows": ["first-literal", "zero-length"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_39_4-6", "test-digest": "6ff2a056d7a436b7", "shows": ["first-literal"], "how": "read", "reader": "opus"},
   {"test": "pb455_set_false_group_length", "test-digest": "db03538d810e1697", "shows": ["first-literal"], "how": "read", "reader": "opus"},
-  {"test": "set-condition-name-of-a-group-of-no-occurrence", "test-digest": "b6ad0c18b935bd11", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "set-condition-name-of-a-group-of-no-occurrence", "test-digest": "6088edd62c8678c6", "shows": ["first-literal", "zero-group"], "how": "read", "reader": "opus"},
   {"test": "set-condition-name-of-a-new-dynamic-table-element", "test-digest": "d359e2eddc9c5b61", "shows": [], "how": "read", "reader": "opus"},
   {"test": "set-condition-name-of-an-emptied-dynamic-item", "test-digest": "bdd67f67ce0806c5", "shows": ["first-literal", "zero-length"], "how": "read", "reader": "opus"},
   {"test": "set_condition_group_holds_its_count", "test-digest": "0380664128b1377e", "shows": ["first-literal", "alphanumeric-group", "bit-group", "national-group"], "how": "read", "reader": "opus"}]}

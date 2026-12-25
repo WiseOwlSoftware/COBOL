@@ -2,14 +2,17 @@
  "parts": [
   {"id": "by-value", "text": "the parameter of the method is specified BY VALUE", "observable": "yes", "restricts": "no"},
   {"id": "omitted", "text": "OMITTED matches only an OPTIONAL parameter", "observable": "no", "restricts": "no", "clause": "§2014:14.9.22.2", "quote": "neither the BY CONTENT nor the BY VALUE phrase shall be specified"},
-  {"id": "set", "text": "an index, object or pointer parameter matches when a SET statement could store the argument in it", "observable": "yes", "restricts": "no"},
+  {"id": "set-index", "text": "a parameter of class index matches when a SET statement could store the argument in it", "observable": "no", "restricts": "no", "clause": "§2014:14.2.2", "quote": "Each data-name-1 specified in a BY VALUE phrase shall be defined as a data item of class numeric, object, or pointer.", "reason": "no parameter received by value is of class index"},
+  {"id": "set-object", "text": "a parameter of class object matches when a SET statement could store the argument in it", "observable": "yes", "restricts": "no"},
+  {"id": "set-pointer", "text": "the same for a parameter of class pointer", "observable": "yes", "restricts": "no"},
+  {"id": "set-literal", "text": "a literal that the SET statement would truncate does not match", "observable": "no", "restricts": "no", "clause": "§2014:14.9.35.2", "quote": "If identifier-1 references a data item of class index, arithmetic-expression-1 shall not be specified.", "reason": "no format of SET stores a literal in an index data item, an object reference or a pointer"},
   {"id": "move", "text": "any other parameter matches when a MOVE statement could store the argument in it, whatever its description", "observable": "yes", "restricts": "no"},
-  {"id": "literal", "text": "a literal that would be truncated does not match in this step", "observable": "yes", "restricts": "no"}],
+  {"id": "literal", "text": "a literal that the MOVE statement would truncate does not match in this step", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "literal_by_value_is_not_truncated", "test-digest": "1056805ac332a90b", "shows": ["move", "literal"], "how": "read", "reader": "opus"},
   {"test": "pb1051-by-value-argument-by-reference-formal", "test-digest": "07e66c2053594e87", "shows": ["by-value"], "how": "read", "reader": "opus"},
   {"test": "pb1051-by-value-argument-by-reference-formal-control", "test-digest": "a3d9c6ca81227f91", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1051_method_by_value", "test-digest": "ddde3007fcc1f158", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1051_method_by_value", "test-digest": "ddde3007fcc1f158", "shows": ["set-object", "set-pointer", "move"], "how": "read", "reader": "opus"},
   {"test": "pb1051_method_by_value_match", "test-digest": "50ed92b90ffc7be0", "shows": ["move"], "how": "read", "reader": "opus"},
-  {"test": "suite14_index_parameter_by_content", "test-digest": "f7729c64118bf0f1", "shows": ["set"], "how": "read", "reader": "opus"},
+  {"test": "suite14_index_parameter_by_content", "test-digest": "f7729c64118bf0f1", "shows": ["set-pointer"], "how": "read", "reader": "opus"},
   {"test": "suite14_truncated_literal_binds", "test-digest": "398504ab2db8a070", "shows": ["move"], "how": "read", "reader": "opus"}]}
