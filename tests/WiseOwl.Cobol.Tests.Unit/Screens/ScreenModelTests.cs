@@ -28,7 +28,7 @@ public sealed class ScreenModelTests
             var diagnostics = new DiagnosticBag();
             var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 }).Parse(path, diagnostics).Tree;
             Assert.False(diagnostics.HasErrors, string.Join("\n", diagnostics.Diagnostics));
-            var edition = new EditionContext(2023) { ScreenUnderConstruction = true };
+            var edition = new EditionContext(2023);
             var bound = new BinderDriver().Bind(tree!, edition);
             Assert.True(edition.Diagnostics.Count == 0, string.Join("\n", edition.Diagnostics));
             return ([.. bound.Units], edition);

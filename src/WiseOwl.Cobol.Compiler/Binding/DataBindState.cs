@@ -67,8 +67,7 @@ public sealed class DataBindState
     public ReportScope Reports { get; } = new();
 
     /// <summary>The screen records this unit declares (<see cref="ScreenSection.ScreenScope"/>): written by
-    /// <see cref="ScreenSection.ScreenSectionBinder"/> alone, and only while the screen module is under construction
-    /// (<see cref="ScreenFacility.Constructing"/>).</summary>
+    /// <see cref="ScreenSection.ScreenSectionBinder"/> alone.</summary>
     public ScreenSection.ScreenScope Screens { get; } = new();
 
     /// <summary>The highest <see cref="PassPhase"/> whose producing pass has COMPLETED on this unit's forest (the P6 Step-6

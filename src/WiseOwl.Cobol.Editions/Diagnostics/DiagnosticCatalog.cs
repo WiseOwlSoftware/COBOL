@@ -174,18 +174,6 @@ public static class DiagnosticCatalog
     private const string No1985SumRounded =
         "The ROUNDED phrase of the SUM clause is not in ANSI X3.23-1985, so the 1985 text has no rule of it.";
 
-    /// <summary>COBOL-2002's posture on screen handling (kb/Work PB7652). §2002:B.3 item 1 lists the CURSOR and CRT STATUS clauses,
-    /// the screen section and the screen formats of ACCEPT and DISPLAY as processor-dependent language elements, and §2002:3.1.5
-    /// lets an implementation decline one: "Language elements that pertain to specific processor-dependent elements for which
-    /// support is not claimed need not be implemented", the absence being documented (the conformance statement, section 5).
-    /// SET format 6 and the EC-SCREEN exception-names pertain to those elements and are declined with them. COBOL-2014 and
-    /// COBOL-2023 make screen handling an optional module instead (§2014:3.2.6, Annex A.4.1; §2023:4.2.7, Annex A.4.2).</summary>
-    private const string ScreenProcessorDependentIn2002 =
-        "processor-dependent language element of ISO/IEC 1989:2002 (§2002:B.3 item 1: the CURSOR and CRT STATUS clauses, the "
-        + "screen section and the screen formats of the ACCEPT and DISPLAY statements \"are dependent on the functionality of the "
-        + "processor\"), for which WiseOwl COBOL does not claim support; §2002:3.1.5 permits that: \"Language elements that "
-        + "pertain to specific processor-dependent elements for which support is not claimed need not be implemented\"";
-
     /// <summary>The reason a Screen rule has no 1985 counterpart (<see cref="DiagnosticDescriptor.No1985Rule"/>).</summary>
     private const string No1985Screen =
         "The screen facility (SCREEN SECTION, screen description entries, ACCEPT and DISPLAY of a screen, SET ... ATTRIBUTE, EC-SCREEN) is not in ANSI X3.23-1985, so the 1985 text has no rule of it.";
@@ -371,7 +359,7 @@ public static class DiagnosticCatalog
     //    §2023:13.18.15; P10 Step 15). 1547 = the §2023:13.10 constant-entry syntax rules; 1548 = the receiving-operand
     //    rejection (a constant substitutes a LITERAL — §2023:13.10.3 SR2/GR1 — and §2023:13.18.15.3 SR2 forbids storing
     //    into a structured constant); 1549 = the CONSTANT RECORD structural rules (§2023:13.18.15.3 SR1 +
-    //    §2023:13.16.3 SR3/SR6/SR13). 1540–1546 taken; 1550/1551/1552 are unallocated mid-band holes (the PHASE-12 earmark expired unused); 1560 = the Annex A.4.2 screen-handling refusal (below). ──
+    //    §2023:13.16.3 SR3/SR6/SR13). 1540–1546 taken; 1550/1551/1552 are unallocated mid-band holes (the PHASE-12 earmark expired unused); 1560 is retired (the screen module, claimed). ──
     public static readonly DiagnosticDescriptor ConstantEntryRule = new(
         "COBOL1547", "constant-entry-rule", DiagnosticSeverity.Error,
         "A constant entry violates a §2023:13.10.3 syntax rule (figurative operand SR6; duplicate constant-name SR9; "
@@ -615,7 +603,7 @@ public static class DiagnosticCatalog
         No1985Rule: No1985Dynamic);
 
     // ── The program-prototype registry's two conformance rejections (§2023:12.3.8.2 program-specifier) ──
-    // ONE code per rule FAMILY, message-differentiated, the COBOL1720/1707 shape: 1760 answers "is this word a
+    // ONE code per rule FAMILY, message-differentiated, the COBOL1720 shape: 1760 answers "is this word a
     // declared program-prototype-name?" for every reference site (CALL Format 2, CANCEL), 1761 screens the
     // DECLARATION itself (§2023:12.3.8.3's ALL-SPECIFIERS rules 1 and 2, restricted to the program-specifier).
     public static readonly DiagnosticDescriptor ProgramPrototypeUndeclared = new(
@@ -1018,8 +1006,7 @@ public static class DiagnosticCatalog
         + "function-identifier, an inline method invocation, SELF, EXCEPTION-OBJECT and a report or LINAGE counter reference no such "
         + "item, BY CONTENT or BY REFERENCE, in a CALL that names no program prototype (rule 3 has no BY phrase as its condition); "
         + "the program-prototype CALL passes their value BY CONTENT. A "
-        + "SCREEN SECTION entry is not such an item (and the SCREEN SECTION is an unsupported optional "
-        + "facility — COBOL1560). At COBOL-85 the rule is §1985:X.5.2.3 SR3 (File, Working-Storage, "
+        + "SCREEN SECTION entry is not such an item. At COBOL-85 the rule is §1985:X.5.2.3 SR3 (File, Working-Storage, "
         + "Communication or Linkage Section), which refuses the DEBUG-ITEM register's subordinates alike.",
         "ISO §2023:14.9.4.3 SR3/SR7",
         Rule1985: "§1985:X.5.2.3 SR3");
@@ -1471,8 +1458,7 @@ public static class DiagnosticCatalog
     // ── COBOL1558 — EXTERNAL type declarations (§2023:13.18.22 / §2023:13.18.58; P10 Step 16) ───────────────
     // ── COBOL1559 — the report-group PRESENT WHEN / VARYING / multiple-COLUMN syntax rules, one code for
     //    the rule family (§2023:13.15.3 / §2023:13.18.64.3; P10 Step 13 — the SameAsEntryRule bundling precedent).
-    //    COBOL1560 is not an earmark: it is the Annex A.4.2 screen-handling refusal, declared with its
-    //    procedure-division twin COBOL1707 at the end of this file. ──
+    //    COBOL1560 is a retired id (see the screen module's header at the end of this file). ──
     public static readonly DiagnosticDescriptor ReportGroupClauseRule = new(
         "COBOL1559", "report-group-clause-rule", DiagnosticSeverity.Error,
         "A report group description entry violates a PRESENT WHEN, VARYING or SUM syntax rule: a PRESENT WHEN "
@@ -2412,7 +2398,7 @@ public static class DiagnosticCatalog
     // ⛔ THE LEVEL-NUMBER SETS. §2023:13.18.33.3 states FOUR sets, one per DATA DIVISION section, and
     // they are NOT the same set: 77 is legal in working-storage/local-storage/linkage (SR5) and illegal in a
     // record area (SR2), and the report (SR4) and screen (SR6) arms admit no special level at all. ONE code for
-    // the family — the shape COBOL1720 and COBOL1707 already use — because it is one rule ("a level-number
+    // the family — the shape COBOL1720 already uses — because it is one rule ("a level-number
     // outside the set its section permits") over four sections; the MESSAGE names the section, its permitted set
     // and its syntax-rule number, so the four arms stay distinguishable without four codes. Not edition-gated
     // (the sets are identical in 1985/2002/2014/2023) and not dialect-gated (a level ISO never defined is not a
@@ -4230,10 +4216,9 @@ public static class DiagnosticCatalog
     //      the obligation; the descriptor's `Annex` datum names the licence, and `PostureClause` derives the § from it so
     //      that no site writes the clause by hand.
     //
-    //    • REFUSE (Error) — COBOL1560 / 1705 / 1706 / 1707. These facilities are NOT additive:
+    //    • REFUSE (Error) — COBOL1705 / 1706. These facilities are NOT additive:
     //      compiled inert they change the ANSWER (which bytes reach the medium; which record description entry
-    //      is selected; a whole-record-area write standing in for a §2023:14.9.51.4 GR8 implicit record; a screen
-    //      ACCEPT re-read as the device format, which transfers the wrong data). A.4.1's first sentence is the licence to refuse an OPTIONAL element: "An
+    //      is selected; a whole-record-area write standing in for a §2023:14.9.51.4 GR8 implicit record). A.4.1's first sentence is the licence to refuse an OPTIONAL element: "An
     //      implementation shall accept the syntax and provide the functionality for an optional element only
     //      when support for that language element is claimed by the implementor."
     //      Unclaimed ⇒ the syntax is not accepted. The strictness axis does NOT move these: --permissive is
@@ -4368,8 +4353,8 @@ public static class DiagnosticCatalog
     //    element is declined only where the processor truly lacks the capability) PROVIDES it: a record key is a
     //    list of byte windows end to end (FileModel's RecordKey, the runtime KeySegment), §2023:12.4.5.12.4 GR2 /
     //    §2023:12.4.5.6.4 GR2's concatenation. The COBOL1518 precedent applies: a retired code stays retired.
-    // ── 1560 / 1705 / 1706 / 1707 — the REFUSE half of the band (see the header above). One code per A.4
-    //    MODULE (A.4.2 takes two, split at the division boundary — see the header below it), not per
+    // ── 1705 / 1706 — the REFUSE half of the band (see the header above). One code per A.4
+    //    MODULE, not per
     //    clause: the module is the unit §2023:4.2.7 makes the implementor document and Annex A.4 makes optional, so
     //    a user who reads CONFORMANCE.md §5 finds exactly one row per code. The `seen` half of the message is
     //    composed at the site and names WHICH element of the module was written.
@@ -4434,7 +4419,7 @@ public static class DiagnosticCatalog
     // code is deleted. The id is retired, never reallocated.
 // ⛔ COBOL1710 ("declined-module-exception-name") is RETIRED — NEVER REALLOCATE IT. It refused the EC-VALIDATE names (and the
     //    EC-FLOW-COMMIT / -ROLLBACK names) because no statement could set them; the VALIDATE facility is built in stages, so the names resolve
-    //    and the statement raises them. EC-SCREEN's own descriptor (COBOL1707) still refuses the screen module's names through the same funnel.
+    //    and the statement raises them.
     // ⛔ `StrongGroupOrderingSignedLeaf` ("strong-group-ordering-signed-leaf") LIVED HERE AND IS GONE.
     // It staged an ordering over strongly-typed groups with a SIGNED numeric leaf because the relation was
     // a whole-group image comparison; ISO §2023:8.8.4.2.12 is now implemented element by element
@@ -4450,82 +4435,9 @@ public static class DiagnosticCatalog
         RecognizedNotImplemented,
         No1985Rule: No1985Type);
 
-    // ── Annex A.4.2 — ACCEPT and DISPLAY SCREEN HANDLING, the largest DECLINED optional module.
-    //
-    //    ⛔ WHY AN ERROR AND NOT THE §2023:4.2.6 RECOGNIZE-AND-WARN OF 1578/1580. 1578 names an Annex A.3
-    //    PROCESSOR-DEPENDENT element, whose licence is §2023:4.2.6 — "the decision to provide support … is within an
-    //    implementor's discretion" plus a mandatory compile-time WARNING mechanism, i.e. accept-and-flag. Screen
-    //    handling is an Annex A.4 OPTIONAL module, and A.4.1's licence reads the other way: "An implementation
-    //    shall accept the syntax and provide the functionality for an optional element ONLY WHEN support for that
-    //    language element is claimed by the implementor." docs/CONFORMANCE.md §5 already documents the consequence
-    //    — for a Not-claimed module "a parse error or a named error is the conforming posture". A.4.1 ¶2 extends
-    //    the licence from the 27 named elements to every syntax rule, general rule and exception condition hanging
-    //    off them, which is what carries the screen description entry's clauses and the EC-SCREEN family.
-    //
-    //    ⛔ WHY TWO CODES. A Format-3 ACCEPT, a Format-2 DISPLAY and a Format-6 SET can only name a screen-name,
-    //    and a screen-name can only be declared in a SCREEN SECTION — so EVERY statement witness necessarily
-    //    carries the data-division surface too and would draw 1560 whether or not the STATEMENT was diagnosed.
-    //    One code would make every procedure-division witness pass for the wrong reason
-    //    (feedback_green_gates_arent_evidence). Splitting the module at the division boundary makes each `.err`
-    //    an actual observation: 1560 can never be produced by a statement site, 1707 never by a data site.
-    /// <summary>COBOL1560 — the A.4.2 DATA/ENVIRONMENT surface: the SCREEN SECTION header (§2023:13.9), every
-    /// screen description entry clause (§2023:13.17 / §2023:13.18.x), and the SPECIAL-NAMES CURSOR and CRT STATUS clauses
-    /// (§2023:12.3.7). The emitted message NAMES the construct seen — <see cref="Binding.ScreenFacility"/> is the one
-    /// funnel and derives the clause name and its ISO § from the parse-tree rule.</summary>
-    public static readonly DiagnosticDescriptor ScreenFacilityUnsupported = new(
-        "COBOL1560", "screen-facility-unsupported", DiagnosticSeverity.Error,
-        "A SCREEN SECTION construct (the section header §2023:13.9, a screen description entry §2023:13.17, one of its "
-        + "clauses in §2023:13.18, or the SPECIAL-NAMES CURSOR / CRT STATUS clause §2023:12.3.7) is part of the OPTIONAL "
-        + "screen handling module (§2023:4.2.7; Annex A.4.2), for which WiseOwl COBOL claims no support — A.4.1 admits "
-        + "an optional element's syntax only when support is claimed, so it is refused by name rather than "
-        + "silently accepted and dropped. The facility exists from COBOL-2002. WiseOwl COBOL's conformance statement "
-        + "records the facility as not claimed (section 5).",
-        "ISO §2023:4.2.7 / Annex A.4.1 / Annex A.4.2 / §2023:13.9 / §2023:13.17 / §2023:12.3.7", Annex: DeclinedAnnex.A4,
-        No1985Rule: "The screen facility (SCREEN SECTION, screen description entries, SPECIAL-NAMES CURSOR and CRT STATUS) is not in "
-            + "ANSI X3.23-1985: its Data Division has no Screen Section and its SPECIAL-NAMES paragraph no CURSOR or CRT STATUS "
-            + "clause (§1985:VI.4.5.2), so there is no 1985 rule to cite; the message names the edition where the facility begins "
-            + "(COBOL-2002).",
-        Title2002: "A SCREEN SECTION construct (the section header §2002:13.8, a screen description entry §2002:13.15, one of its "
-            + "clauses in §2002:13.16, or the SPECIAL-NAMES CURSOR / CRT STATUS clause §2002:12.2.6) is screen handling, a "
-            + ScreenProcessorDependentIn2002 + ", so it is refused by name rather than silently accepted and dropped. "
-            + "WiseOwl COBOL's conformance statement records the facility as not claimed (section 5).",
-        Title2014: "A SCREEN SECTION construct (the section header §2014:13.9, a screen description entry §2014:13.17, one of its "
-            + "clauses in §2014:13.18, or the SPECIAL-NAMES CURSOR / CRT STATUS clause §2014:12.3.6) is part of the OPTIONAL "
-            + "screen handling module (§2014:3.2.6; Annex A.4.1), for which WiseOwl COBOL claims no support — Annex A.4 admits "
-            + "an optional element's syntax only when support is claimed, so it is refused by name rather than "
-            + "silently accepted and dropped. The facility exists from COBOL-2002. WiseOwl COBOL's conformance statement "
-            + "records the facility as not claimed (section 5).");
-    /// <summary>COBOL1707 — the A.4.2 PROCEDURE-division surface: ACCEPT format 3 (screen, §2023:14.9.1), DISPLAY
-    /// format 2 (screen, §2023:14.9.11 — A.4.2 item 9 misprints the cross-reference as 14.9.10, which is DELETE),
-    /// SET format 6 (attribute, §2023:14.9.39), and the EC-SCREEN exception-names in the six contexts A.4.2 item 10
-    /// names (RAISING on EXIT / GOBACK / the procedure division header, USE, the PERFORM WHEN phrase, RAISE, and
-    /// the &gt;&gt;TURN directive).</summary>
-    public static readonly DiagnosticDescriptor ScreenStatementUnsupported = new(
-        "COBOL1707", "screen-statement-unsupported", DiagnosticSeverity.Error,
-        "A screen-handling STATEMENT or exception-name — ACCEPT format 3 (§2023:14.9.1), DISPLAY format 2 (§2023:14.9.11), "
-        + "SET format 6 ATTRIBUTE (§2023:14.9.39), or an EC-SCREEN exception-name in a RAISING phrase, a USE "
-        + "statement, a PERFORM WHEN phrase, a RAISE statement or a >>TURN directive — is part of the OPTIONAL "
-        + "screen handling module (§2023:4.2.7; Annex A.4.2 items 1, 9, 10, 24), for which WiseOwl COBOL claims no "
-        + "support. A.4.1 admits an optional element's syntax only when support is claimed; a screen ACCEPT or "
-        + "DISPLAY silently re-read as its device format would transfer the wrong data, and a catalogued "
-        + "EC-SCREEN name with no raise site reads as implemented to every consumer that can see it. "
-        + "See the conformance statement, section 5.",
-        "ISO §2023:4.2.7 / Annex A.4.1 / Annex A.4.2 items 1, 9, 10, 24 / §2023:14.9.1 / §2023:14.9.11 / §2023:14.9.39",
-        Annex: DeclinedAnnex.A4,
-        No1985Rule: No1985Screen,
-        Title2002: "A screen-handling STATEMENT or exception-name — ACCEPT format 3 (§2002:14.8.1), DISPLAY format 2 (§2002:14.8.10), "
-            + "SET format 6 ATTRIBUTE (§2002:14.8.35), or an EC-SCREEN exception-name — is screen handling, a "
-            + ScreenProcessorDependentIn2002 + ". A screen ACCEPT or DISPLAY silently re-read as its device format would transfer the "
-            + "wrong data, and a catalogued EC-SCREEN name with no raise site reads as implemented to every consumer that can see "
-            + "it, so each is refused by name. See the conformance statement, section 5.",
-        Title2014: "A screen-handling STATEMENT or exception-name — ACCEPT format 3 (§2014:14.9.1), DISPLAY format 2 (§2014:14.9.10), "
-            + "SET format 6 ATTRIBUTE (§2014:14.9.35), or an EC-SCREEN exception-name in a RAISING phrase, a USE "
-            + "statement, a RAISE statement or a >>TURN directive — is part of the OPTIONAL "
-            + "screen handling module (§2014:3.2.6; Annex A.4.1 items 1, 9, 10, 23), for which WiseOwl COBOL claims no "
-            + "support. Annex A.4 admits an optional element's syntax only when support is claimed; a screen ACCEPT or "
-            + "DISPLAY silently re-read as its device format would transfer the wrong data, and a catalogued "
-            + "EC-SCREEN name with no raise site reads as implemented to every consumer that can see it. "
-            + "See the conformance statement, section 5.");
+    // ── Annex A.4.2, ACCEPT and DISPLAY screen handling: claimed at 2002, 2014 and 2023
+    //    (docs/rearchitecture/DESIGN-screen-facility.md). COBOL1560 ("screen-facility-unsupported") and COBOL1707
+    //    ("screen-statement-unsupported") refused the module while it was not claimed. Both ids are RETIRED: never reallocate them.
 
     // The diagnostics of the screen statements and of the SPECIAL-NAMES clauses CURSOR and CRT STATUS
     // (docs/rearchitecture/DESIGN-screen-facility.md sections 2.7 to 2.9): one per syntax rule, COBOL9811 to COBOL9818.
@@ -4613,7 +4525,7 @@ public static class DiagnosticCatalog
     //    nowhere else — no catalogue row, so no `docs/DIAGNOSTICS.md` row, no drift test, and nothing for
     //    `session-probe`'s next-free scan or the suppress-key machinery to see. They are BANDS: one code over
     //    a family of neighbouring rules, the shape COBOL1720 (`io-phrase-forbidden-here`, three syntax
-    //    rules) and COBOL1707 (four statement formats) already use, so the descriptor's Title states the
+    //    rules) already uses, so the descriptor's Title states the
     //    BAND and each site composes the rule it caught. Converting the sites changes no emitted byte:
     //    `Error(DiagnosticDescriptor, string)` forwards to `Error(descriptor.Code, string)`.
 

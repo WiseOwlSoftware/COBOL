@@ -630,7 +630,6 @@ public sealed class WordCharacterScreenTests
             """;
         var (ok, errors, _) = EditionHarness.CompileFull(source, 2023);
         Assert.False(ok);
-        Assert.Contains(errors, e => e.Contains("COBOL1560"));
         Assert.Contains(errors, e => e.Contains("COBOL2773") && e.Contains("'-X'") && e.Contains("as its first character"));
     }
 

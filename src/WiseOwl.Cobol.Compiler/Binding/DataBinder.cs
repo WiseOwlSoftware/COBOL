@@ -631,22 +631,22 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         ReportSection.BindReportSection(program);               // RD entries → ReportModels (ISO §2023:13.14; ReportSectionBinder.cs)
         FileControl.BindIoControl(program);                  // I-O-CONTROL: SAME RECORD AREA → cross-file shared record area (§2023:12.4.6.4.4 GR2)
 
-        // SCREEN SECTION (ISO §2023:13.9) is an OPTIONAL element of Annex A.4.2, the module docs/CONFORMANCE.md §5
-        // records as Not claimed. A.4.1 admits an optional element's syntax ONLY when support is claimed, so the
-        // section, every entry in it and every clause inside those entries are refused BY NAME (COBOL1560) —
-        // ScreenFacility is the one funnel and names the construct the user actually wrote. The declared
-        // screen-names are recorded there as well, so a later reference reports "declared in a refused section"
-        // rather than the §2023:8.4.2.1 UNDEFINED verdict (kb/Work R32; the differential's syn_screen:221 flip).
-        // ⚠ A declined facility is an ERROR, never a WARNING: the program would compile with the screen behavior absent,
-        // and a DISPLAY of the screen record would print its characters.
+        // SCREEN SECTION (ISO §2023:13.9; §2002:13.8). Its entries bind to the unit's screen records (ScreenSectionBinder). At an
+        // edition without screen handling the section's gate is the one report (screen-section-2002, VersionConformancePass): the
+        // binder binds no entry there and only declares the screen-names (§2023:8.3.2.2), on the refusal ledger, so a reference to
+        // one is that report's consequence and no §2023:8.4.2.1 UNDEFINED report of its own.
         if (program.dataDivision()?.screenSection() is { } scr)
         {
             List<string> screenNames = [];
-            ScreenFacility.ReportSection(Edition, scr, screenNames);
-            // The section is refused, but its screen-names are declared all the same (§2023:8.3.2.2).
-            // Under construction (ScreenFacility.Constructing) the funnel said nothing and listed no name: the entries are bound.
-            if (ScreenFacility.Constructing(Edition)) ScreenSection.BindSection(scr, screenNames);
-            foreach (var sn in Symbols.DataNames.DeclareScreenNames(ScreenFacility.Constructing(Edition) ? null : scr, screenNames)) Words.DeclareUserWord(sn, UserWordKind.ScreenName);
+            bool refused = Edition.GateRefuses(Constructs.ScreenSection2002);
+            if (refused)
+            {
+                Edition.NoteEntryRefusalReported(scr);
+                foreach (var entry in scr.screenDescriptionEntry())
+                    if (entry.dataName()?.cobolWord()?.GetText() is { } sn) screenNames.Add(sn);
+            }
+            else ScreenSection.BindSection(scr, screenNames);
+            foreach (var sn in Symbols.DataNames.DeclareScreenNames(refused ? scr : null, screenNames)) Words.DeclareUserWord(sn, UserWordKind.ScreenName);
             // A constant entry among the screen entries (§2023:13.9.2) is a constant of this source element
             // like any other (§2023:13.10), bound as the report section binds its own (BindReportSectionEntries).
             foreach (var constant in scr.constantEntry())
