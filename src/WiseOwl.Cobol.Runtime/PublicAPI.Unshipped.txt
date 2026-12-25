@@ -1711,7 +1711,6 @@ WiseOwl.Cobol.Runtime.Screens.StreamTerminal.LeaveScreenMode() -> void
 WiseOwl.Cobol.Runtime.Screens.StreamTerminal.Present(WiseOwl.Cobol.Runtime.Screens.VirtualScreen! screen) -> void
 WiseOwl.Cobol.Runtime.Screens.StreamTerminal.ReadKey() -> WiseOwl.Cobol.Runtime.Screens.TerminalKey?
 WiseOwl.Cobol.Runtime.Screens.StreamTerminal.Size.get -> WiseOwl.Cobol.Runtime.Screens.TerminalSize
-WiseOwl.Cobol.Runtime.Screens.StreamTerminal.StreamTerminal(System.IO.TextReader? input, System.IO.TextWriter? output, WiseOwl.Cobol.Runtime.Screens.TerminalSize size) -> void
 WiseOwl.Cobol.Runtime.Screens.StreamTerminal.StreamTerminal(System.IO.TextReader? input, System.IO.TextWriter? output, WiseOwl.Cobol.Runtime.Screens.TerminalSize size, bool color = true) -> void
 WiseOwl.Cobol.Runtime.Screens.TerminalKey
 WiseOwl.Cobol.Runtime.Screens.TerminalKey.Character.get -> char
