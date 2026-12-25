@@ -13,20 +13,10 @@ internal enum ReplaceKind { Whole, Leading, Trailing }
 
 /// <summary>One REPLACING-phrase operand pair of a COPY (§2023:7.2.3) or REPLACE (§2023:7.2.4) statement: pseudo-text-1 or
 /// partial-word-1 as the text-words it is compared by, the replacement text exactly as written with the origins of the
-/// place it was written at (<see cref="To"/>), whether it is pseudo-text (<see cref="ToIsPseudoText"/>),
-/// and — for a whole pseudo-text-2 — what its replacing action would introduce that its statement's rule forbids
-/// (<see cref="Introduces"/>; null when nothing), and the literals the replacement text holds (<see cref="Literals"/>),
-/// each with the area it begins in, for the COBOL-85 continued-literal rule.</summary>
+/// place it was written at (<see cref="To"/>), whether it is pseudo-text (<see cref="ToIsPseudoText"/>), and the literals the
+/// replacement text holds (<see cref="Literals"/>), each with the area it begins in, for the COBOL-85 continued-literal rule.</summary>
 internal readonly record struct Replacement(IReadOnlyList<TextWord> From, MappedText To, bool ToIsPseudoText,
-    ReplaceKind Kind, ForbiddenResult? Introduces = null, IReadOnlyList<IntroducedLiteral>? Literals = null);
-
-/// <summary>What a replacing action produces that its statement's result rule forbids (§2023:7.2.3.4 GR13, §2023:7.2.4.4 GR9;
-/// §1985:XII.2.4 GR12, §1985:XII.3.4 GR5): <see cref="What"/> names it for the COBOL2574 message, and <see cref="IsStatement"/>
-/// says it is a COPY or REPLACE statement — text the rule forbids AND no later step can read: COPY statements were processed
-/// before replacement and a REPLACE statement's own text is not processed again, so the parser would meet the statement as a
-/// stray verb (kb/Work PB7380). Such a product is reported and LEFT OUT of the resultant text; a comment or a SOURCE FORMAT
-/// directive is reported and kept, since the text after it still reads as written.</summary>
-internal readonly record struct ForbiddenResult(string What, bool IsStatement);
+    ReplaceKind Kind, IReadOnlyList<IntroducedLiteral>? Literals = null);
 
 /// <summary>A literal a replacement places into the resultant text: its value as written, the character positions it
 /// takes, and whether it begins in area A — known for a literal of pseudo-text-2, which "begins in the same area of the
@@ -37,7 +27,7 @@ internal readonly record struct IntroducedLiteral(string Value, int Positions, b
 /// <summary>The rule on the text a replacing action produces — §2023:7.2.3.4 GR13 for COPY, §2023:7.2.4.4
 /// GR9 for REPLACE, which differ only in that a COPY replacing action MAY produce a REPLACE statement (REPLACE
 /// statements "shall be syntactically correct after the action of the replacing phrase of the COPY statement",
-/// §2023:7.2.1). Which lines of the produced text are debugging lines is the same for both (<see cref="IntroducedText"/>).</summary>
+/// §2023:7.2.1). <see cref="ReplacingResultScreen"/> asks it. Which lines of the produced text are debugging lines is the same for both (<see cref="IntroducedText"/>).</summary>
 internal sealed record ResultRule(string Statement, bool ForbidsReplaceStatement, string Rule, string Rule2002,
     string Rule2014, string Quoted, string Rule1985, string Quoted1985)
 {
@@ -105,46 +95,6 @@ internal static class ReplacingMatcher
         }
     }
 
-    /// <summary>What <paramref name="produced"/> — text a replacing action places into the resultant text — holds that
-    /// <paramref name="rule"/> forbids: a COPY statement, a REPLACE statement (REPLACE's rule only), a SOURCE FORMAT
-    /// directive or a comment; null when nothing. Comments and blank lines were removed from pseudo-text before text
-    /// manipulation began — §2023:6.5 GR2 "If the line is a comment line or a blank line, that line is logically discarded"
-    /// — so a comment can arrive only as the <c>*&gt;</c> a partial-word result spells (<c>LEADING ==Q== BY ==*==</c>
-    /// on <c>Q&gt;1</c>), which is asked of the TEXT: the text-word scanner skips a comment, so no word ever starts with
-    /// its indicator. A blank line cannot arrive at all: an empty line inside a written pseudo-text-2 (NIST SM208A) is
-    /// the line-count-preserving trace of a discarded blank line, not a blank line of the resultant text.</summary>
-    /// <remarks>⛔ The comment and SOURCE FORMAT arms are the 2002 rule's: COBOL-85 names only the COPY (and, for REPLACE, the REPLACE)
-    /// statement (§1985:XII.2.4 GR12, §1985:XII.3.4 GR5) and has neither an in-line comment nor a compiler directive, so at
-    /// COBOL-85 a "*&gt;" or "&gt;&gt;SOURCE" in replacement text is ordinary text and no rule of the edition is broken
-    ///.</remarks>
-    /// <summary>Does replacement text <paramref name="produced"/> write its own separator period (a produced statement ends inside it)?</summary>
-    private static bool EndsItsStatement(string produced, EditionInfo edition)
-    {
-        int pos = 0;
-        while (TextWordScanner.TryNext(produced, ref pos, out var w, edition.HasCompilerDirectives))
-            if (w.IsSeparatorPeriod) return true;
-        return false;
-    }
-
-    internal static ForbiddenResult? ForbiddenIn(string produced, ResultRule rule, EditionInfo edition)
-    {
-        bool laterArms = edition.HasCompilerDirectives;   // the 2002 rule's comment and directive arms
-        if (laterArms && TextWordScanner.HoldsComment(produced, edition.HasCompilerDirectives)) return new("a comment", false);
-        int pos = 0;
-        bool directiveNext = false;
-        while (TextWordScanner.TryNext(produced, ref pos, out var w, edition.HasCompilerDirectives))
-        {
-            if (w.IsWord("COPY")) return new("a COPY statement", true);
-            if (rule.ForbidsReplaceStatement && w.IsWord("REPLACE")) return new("a REPLACE statement", true);
-            var span = w.Span;
-            if (laterArms && (directiveNext && CobolKeywords.StartsWith(span, "SOURCE")
-                || span.StartsWith(">>") && CobolKeywords.StartsWith(span[2..].TrimStart(CobolSpace.Separators), "SOURCE")))
-                return new("a SOURCE FORMAT directive", false);
-            directiveNext = span.SequenceEqual(">>");
-        }
-        return null;
-    }
-
     /// <summary>
     /// Apply COPY REPLACING / REPLACE substitutions (ISO §2023:7.2.3.4 GR 9 / §2023:7.2.4.4 GR 8) over the §2023:7.2.2.5 text-words
     /// of the text: at each leftmost text-word the operands are tried in the order written and the first match wins
@@ -154,11 +104,9 @@ internal static class ReplacingMatcher
     /// replacement text, so white space and line breaks between the matched words vanish with them; the unmatched
     /// text keeps its origins and a replacement takes the origin of the line its match started on.
     /// </summary>
-    /// <para><paramref name="rule"/> screens what each replacing action produces (§2023:7.2.3.4 GR13 / §2023:7.2.4.4 GR9):
-    /// a forbidden result is reported (COBOL2574, once per operand pair per call). A comment or a SOURCE FORMAT directive is
-    /// still produced, so the downstream parse stays coherent; a COPY or REPLACE statement is left out
-    /// (<see cref="ForbiddenResult.IsStatement"/>), because no later step reads it and the parser would refuse it a second time.
-    /// The diagnostic is the verdict.</para>
+    /// <para><paramref name="rule"/> is asked of the text the replacing action gives (§2023:7.2.3.4 GR13 / §2023:7.2.4.4 GR9), whose
+    /// text-words a replacement can form with the text beside it: <see cref="ReplacingResultScreen"/> reports a forbidden
+    /// result (COBOL2574) and leaves a COPY or REPLACE statement the action introduced out of the text returned.</para>
     /// <para>A whole replacement's lines carry the debugging-line indicator <see cref="IntroducedText"/> gives them
     ///, decided by the line the match begins on: <paramref name="firstLineIsDebugging"/> says whether the
     /// text's first line is (the rest of) a debugging line, for a slice that begins inside a line. When the replacement
@@ -179,15 +127,6 @@ internal static class ReplacingMatcher
         bool fixedForm = edition.ReplacedTextIsLaidOutInFixedForm;
         var active = replacements.Where(r => r.From.Count > 0).ToList();   // an empty operand cannot match
         if (active.Count == 0) return mapped;
-        HashSet<int>? reported = null;
-        void Forbidden(int operand, int at, ForbiddenResult what)
-        {
-            if (diagnostics is null || !(reported ??= []).Add(operand)) return;
-            diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.ReplacingResultForbidden.Code,
-                $"the replacing action of a {rule.Statement} statement produces {what.What} — {rule.In(edition).Rule}: \"{rule.In(edition).Quoted}\"",
-                mapped.LocateAt(at), default);
-        }
-
         // COBOL7039: the replacement is placed on a debugging line, and the program-text area from the
         // margin of the area a literal begins in (§1985:XII.2.4 GR9) to margin R cannot hold it, so it would have to be
         // continued on a debugging line.
@@ -231,13 +170,11 @@ internal static class ReplacingMatcher
         int nextAlone = 0;
         var sb = new OriginWriter();
         int copiedUpTo = 0; // chars of `text` already emitted
-        // A COPY or REPLACE statement a replacing action produced is left out WHOLE: the statement runs to its separator period
-        // (§2023:7.2.3.2, §2023:7.2.4.2 print the period as part of each), so the source text after the match, through that
-        // period, is the produced statement's tail and goes with it — `END-OF-NAMES.` replaced by `REPLACE OFF` leaves no stray '.'.
-        void SkipThroughPeriod(ref int next)
+        var screen = new ReplacingResultScreen(mapped, words, rule, edition, diagnostics);
+        void CopyThrough(int end)   // the text between the last match and `end`
         {
-            while (next < words.Count && !words[next].IsSeparatorPeriod) next++;
-            if (next < words.Count) { copiedUpTo = words[next].End; next++; }
+            screen.Copy(sb.Length, copiedUpTo, end - copiedUpTo);
+            sb.AppendSlice(mapped, copiedUpTo, end - copiedUpTo);
         }
 
         var written = diagnostics is not null && edition.HasCompilerDirectives
@@ -248,7 +185,7 @@ internal static class ReplacingMatcher
             bool matched = false;
             for (int operand = 0; operand < active.Count; operand++)
             {
-                var (from, to, toIsPseudoText, kind, introduces, literals) = active[operand];
+                var (from, to, toIsPseudoText, kind, literals) = active[operand];
                 if (kind == ReplaceKind.Whole)
                 {
                     if (w + from.Count > words.Count) continue;
@@ -262,7 +199,7 @@ internal static class ReplacingMatcher
                     int matchEnd = words[w + from.Count - 1].End;
                     onMatch?.Invoke(matchStart);
                     written?.Judge(w, w + from.Count);
-                    sb.AppendSlice(mapped, copiedUpTo, matchStart - copiedUpTo);
+                    CopyThrough(matchStart);
                     int lineStart = matchStart == 0 ? 0 : text.LastIndexOf('\n', matchStart - 1) + 1;
                     bool onDebuggingLine = lineStart == 0 ? firstLineIsDebugging : TextCarrier.DebugLine.IsAt(text, lineStart);
                     // Only pseudo-text-2 keeps the debugging lines written inside it (§1985:XII.2.4 GR9, §2002:7.1.2.3 GR13:
@@ -284,11 +221,10 @@ internal static class ReplacingMatcher
                     // pseudo-text-2", and identifier-2, literal-2 and word-2 in that of the leftmost word replaced
                     // (§1985:XII.2.4 GR9; REPLACE's pseudo-text-2 the same, §1985:XII.3.4 GR10): pseudo-text-2 is laid out
                     // where it was written.
-                    bool leftOut = introduces is { IsStatement: true };
-                    if (introduces is { IsStatement: true } statement) Forbidden(operand, matchStart, statement);   // reported, and left out
-                    else if (toIsPseudoText) sb.AppendLaidOut(introducedText, mapped.PointAt(matchStart));
+                    int writtenAt = sb.Length;
+                    if (toIsPseudoText) sb.AppendLaidOut(introducedText, mapped.PointAt(matchStart));
                     else sb.Append(introduced.AsSpan(), mapped.PointAt(matchStart));
-                    if (introduces is { IsStatement: false } kept) Forbidden(operand, matchStart, kept);
+                    screen.Write(writtenAt, sb.Length, operand, matchStart);
                     if (onDebuggingLine && fixedForm) ContinuedLiterals(literals, matchStart);
                     while (nextAlone < aloneLines.Count && aloneLines[nextAlone].Start < matchStart) nextAlone++;
                     bool keptLine = false;
@@ -316,7 +252,6 @@ internal static class ReplacingMatcher
                     }
                     copiedUpTo = matchEnd;
                     w += from.Count;
-                    if (leftOut && !EndsItsStatement(to.Text, edition)) SkipThroughPeriod(ref w);
                     matched = true;
                     break;
                 }
@@ -335,23 +270,21 @@ internal static class ReplacingMatcher
 
                 onMatch?.Invoke(words[w].Start);
                 written?.Judge(w, w + 1);
-                sb.AppendSlice(mapped, copiedUpTo, words[w].Start - copiedUpTo);
+                CopyThrough(words[w].Start);
                 var at = mapped.PointAt(words[w].Start);
                 string produced = leading ? string.Concat(to.Text.AsSpan(), word[part.Length..])
                     : string.Concat(word[..^part.Length], to.Text.AsSpan());
-                var forbidden = ForbiddenIn(produced, rule, edition);
-                if (forbidden is not { IsStatement: true }) sb.Append(produced.AsSpan(), at);   // a produced COPY or REPLACE word is left out
-                if (forbidden is { } what) Forbidden(operand, words[w].Start, what);
+                screen.Write(sb.Length, sb.Length + produced.Length, operand, words[w].Start);
+                sb.Append(produced.AsSpan(), at);
                 copiedUpTo = words[w].End;
                 w++;
-                if (forbidden is { IsStatement: true }) SkipThroughPeriod(ref w);
                 matched = true;
                 break;
             }
             if (!matched) w++;
         }
-        sb.AppendSlice(mapped, copiedUpTo, text.Length - copiedUpTo);
-        var result = sb.Finish();
+        CopyThrough(text.Length);
+        var result = screen.Judge(sb.Finish());
         if (diagnostics is not null) InitialTextLiterals.ReportReplaced(mapped, result, edition, diagnostics);
         return result;
     }

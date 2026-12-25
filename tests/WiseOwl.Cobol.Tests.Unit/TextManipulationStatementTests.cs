@@ -411,7 +411,7 @@ public sealed class TextManipulationStatementTests : IDisposable
         var (text, bag) = Run(" COPY NOSUCH.\n MOVE 1 TO X.\n", edition);
         Assert.Contains(bag.Diagnostics, d => d.Code == "COBOL3620");
         Assert.Contains(TextCarrier.CopyNote.Text, text, StringComparison.Ordinal);
-        Assert.False(TextWordScanner.HoldsComment(text, directiveLines: true), text);
+        Assert.DoesNotContain(TextWordScanner.Scan(text, directiveLines: true), w => w.HoldsCommentIndicator);
         Assert.Equal(["MOVE", "1", "TO", "X", "."], TextWordScanner.MatchWords(text, directiveLines: true).Select(w => w.Value));
     }
 
@@ -438,6 +438,111 @@ public sealed class TextManipulationStatementTests : IDisposable
         var (text, bag2) = Run(" COPY bkrep REPLACING ==YY== BY ==REPLACE==.\n");
         Clean(bag2);
         Assert.Equal(["A1"], Shown(text));
+    }
+
+    // The rule is about the text the action gives, so a statement the replacement only COMPLETES with the text beside it is
+    // introduced as one pseudo-text-2 writes whole is (kb/Work PB9840). The statement is left out through its period: its library
+    // text is not copied and nothing after it is lost.
+    [Theory]
+    [InlineData(85, "§1985:XII.2.4 GR12")]
+    [InlineData(2002, "§2002:7.1.2.3 GR15")]
+    [InlineData(2014, "§2014:7.2.2.3 GR14")]
+    [InlineData(2023, "§2023:7.2.3.4 GR13")]
+    public void CopyResult_ACopyStatementJoinedFromTheTextBesideTheMatch_IsIntroduced(int edition, string clause)
+    {
+        Copybook("bkin.cpy", " SHOW INNER\n");
+        Copybook("bkjoin.cpy", " SHOW OUTER\n CO(4)PY bkin.\n SHOW AFTER\n");
+        var (text, bag) = Run(" COPY bkjoin REPLACING ==(4)== BY ====.\n SHOW LAST\n", edition);
+        Rejects(bag, "COBOL2574", clause);
+        Assert.Single(bag.Diagnostics);
+        Assert.Equal(["OUTER", "AFTER", "LAST"], Shown(text));
+    }
+
+    [Theory] // The same for REPLACE, whose rule names the REPLACE statement too, at every edition.
+    [InlineData(85, "CO(4)PY bkin.", "a COPY statement", "§1985:XII.3.4 GR5")]
+    [InlineData(2002, "CO(4)PY bkin.", "a COPY statement", "§2002:7.1.3.3 GR9")]
+    [InlineData(2014, "CO(4)PY bkin.", "a COPY statement", "§2014:7.2.3.3 GR9")]
+    [InlineData(2023, "CO(4)PY bkin.", "a COPY statement", "§2023:7.2.4.4 GR9")]
+    [InlineData(85, "REPL(4)ACE OFF.", "a REPLACE statement", "§1985:XII.3.4 GR5")]
+    [InlineData(2002, "REPL(4)ACE OFF.", "a REPLACE statement", "§2002:7.1.3.3 GR9")]
+    [InlineData(2014, "REPL(4)ACE OFF.", "a REPLACE statement", "§2014:7.2.3.3 GR9")]
+    [InlineData(2023, "REPL(4)ACE OFF.", "a REPLACE statement", "§2023:7.2.4.4 GR9")]
+    // A period inside the pseudo-text of the statement it makes does not end that statement.
+    [InlineData(2023, "REPL(4)ACE ==A. B== BY ==C. D==.", "a REPLACE statement", "§2023:7.2.4.4 GR9")]
+    public void ReplaceResult_AStatementJoinedFromTheTextBesideTheMatch_IsIntroduced(int edition, string line, string what, string clause)
+    {
+        var (text, bag) = Run($" REPLACE ==(4)== BY ====.\n SHOW BEFORE\n {line}\n SHOW AFTER\n", edition);
+        Rejects(bag, "COBOL2574", what);
+        Rejects(bag, "COBOL2574", clause);
+        Assert.Single(bag.Diagnostics);
+        Assert.Equal(["BEFORE", "AFTER"], Shown(text));
+    }
+
+    [Fact] // A partial-word result joins too: the text-word "(" loses its one character and CO stands beside PY.
+    public void ReplacingResult_APartialWordDeletedBetweenTwoWords_JoinsThem()
+    {
+        Copybook("bkin.cpy", " SHOW INNER\n");
+        Copybook("bkpart.cpy", " CO(PY bkin.\n");
+        var (_, copy) = Run(" COPY bkpart REPLACING LEADING ==(== BY ====.\n");
+        Rejects(copy, "COBOL2574", "a COPY statement");
+        var (_, replace) = Run(" REPLACE TRAILING ==(== BY ====.\n REPL(ACE OFF.\n");
+        Rejects(replace, "COBOL2574", "a REPLACE statement");
+    }
+
+    [Theory] // The 2002 rule's other two results, joined; COBOL-85's rule names neither, and *> there is text.
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void ReplacingResult_AJoinedCommentOrSourceFormatDirective_IsIntroduced(int edition)
+    {
+        Copybook("bkcm.cpy", " SHOW *(4)> \"B\"\n");
+        Rejects(Run(" COPY bkcm REPLACING ==(4)== BY ====.\n", edition).Diags, "COBOL2574", "a comment");
+        Rejects(Run(" REPLACE ==(4)== BY ====.\n SHOW *(4)> \"B\"\n", edition).Diags, "COBOL2574", "a comment");
+        Copybook("bksf.cpy", " >(4)>SOURCE FORMAT IS FREE\n");
+        Rejects(Run(" COPY bksf REPLACING ==(4)== BY ====.\n", edition).Diags, "COBOL2574", "a SOURCE FORMAT directive");
+        Rejects(Run(" REPLACE ==(4)== BY ====.\n >(4)>SOURCE FORMAT IS FREE\n", edition).Diags, "COBOL2574", "a SOURCE FORMAT directive");
+        Assert.DoesNotContain(Run(" REPLACE ==(4)== BY ====.\n SHOW *(4)> \"B\"\n", 85).Diags.Diagnostics, d => d.Code == "COBOL2574");
+    }
+
+    [Fact] // The letters of COPY and REPLACE that form no statement in the resultant text break nothing: part of a longer word, the
+           // content of a literal, and for a COPY statement's action the REPLACE statement it may write.
+    public void ReplacingResult_TheLettersThatFormNoStatement_AreLegal()
+    {
+        var (longer, bag) = Run(" REPLACE ==(4)== BY ==REPLACE==.\n SHOW X(4)Y\n");
+        Clean(bag);
+        Assert.Equal(["XREPLACEY"], Shown(longer));
+        var (literal, bag2) = Run(" REPLACE ==(4)== BY ==\"COPY X. REPLACE OFF.\"==.\n SHOW (4)\n");
+        Clean(bag2);
+        Assert.Equal(["\"COPY X. REPLACE OFF.\""], Shown(literal));
+        Copybook("bkrj.cpy", " REPL(4)ACE ==X1== BY ==A1==.\n SHOW X1\n");
+        var (replace, bag3) = Run(" COPY bkrj REPLACING ==(4)== BY ====.\n");
+        Clean(bag3);
+        Assert.Equal(["A1"], Shown(replace));
+    }
+
+    [Fact] // §1985:XII.2.4 GR12 judges the text the COPY statement gives, both ways: the word COPY the action joins to a longer word
+           // leaves no COPY statement, and one that only loses what bounded it (COPY. is a text-word before the parenthesis) is made.
+    public void CopyResultAt85_IsJudgedInTheProducedText()
+    {
+        Copybook("bkaway.cpy", " SHOW COPY(4)-X\n");
+        var (text, bag) = Run(" COPY bkaway REPLACING ==(4)== BY ====.\n", 85);
+        Clean(bag);
+        Assert.Equal(["COPY-X"], Shown(text));
+        Copybook("bkdot.cpy", " COPY.(4) bkin.\n");
+        Rejects(Run(" COPY bkdot REPLACING ==(4)== BY ====.\n", 85).Diags, "COBOL2574", "a COPY statement");
+        Copybook("bkin.cpy", " SHOW INNER\n");
+        Copybook("bkkept.cpy", " COPY bkin.\n SHOW X(4)\n");
+        var (_, kept) = Run(" COPY bkkept REPLACING ==(4)== BY ====.\n", 85);
+        Rejects(kept, "COBOL0900", "§1985:XII.2.4 GR12");
+        Assert.DoesNotContain(kept.Diagnostics, d => d.Code == "COBOL2574");
+    }
+
+    [Fact] // §1985:XII.2.3 SR10: the word COPY in a comment-entry is part of the comment-entry, joined or not.
+    public void CopyResultAt85_ACopyWordJoinedInACommentEntry_IsPartOfIt()
+    {
+        Copybook("bkauth.cpy", "       AUTHOR. CO(4)PY bkin.\n       DATA DIVISION.\n");
+        var (_, bag) = Run(" IDENTIFICATION DIVISION.\n PROGRAM-ID. P.\n COPY bkauth REPLACING ==(4)== BY ====.\n", 85);
+        Clean(bag);
     }
 
     [Fact] // §2023:7.2.3.4 GR12: a COPY inside library text shall not have a REPLACING phrase.

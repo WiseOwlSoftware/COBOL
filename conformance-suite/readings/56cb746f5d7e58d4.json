@@ -10,5 +10,7 @@
   {"test": "GR-7_2_3_4-13", "test-digest": "7188822ea07db98a", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "copy-replacing-introduces-a-copy-statement", "test-digest": "badba60af55b3640", "shows": ["copy"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "copy-replacing-introduces-a-source-format-directive", "test-digest": "b2e086c908bf4bac", "shows": ["source-format"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "copy-replacing-joins-a-copy-statement", "test-digest": "f397a65ee0860dc2", "shows": ["copy"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "copy-replacing-joins-a-copy-statement-control", "test-digest": "02c9139900e26251", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "copy_replacing_introduces_a_statement", "test-digest": "973ee56213791c13", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "copy_replacing_introduces_no_comment", "test-digest": "6ac01d6b8b180cd7", "shows": ["comment"], "how": "read", "reader": "claude-opus-5-6"}]}
