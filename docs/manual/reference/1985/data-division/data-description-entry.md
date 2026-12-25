@@ -324,6 +324,8 @@ SAME 012 012
 - `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-ws-sync-group-ok`
 - `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-ws-unnamed-global`
 - `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-ws-unnamed-global-ok`
+- `conformance-suite/cases/13.16-Data-description/condition-name-of-a-group-inner-group-usage`
+- `conformance-suite/cases/13.16-Data-description/condition-name-of-a-group-inner-group-usage-ok`
 - `conformance-suite/cases/13.16-Data-description/dde-blank-when-zero-on-a-group`
 - `conformance-suite/cases/13.16-Data-description/dde-blank-when-zero-on-a-group-ok`
 - `conformance-suite/cases/13.16-Data-description/dde-entry-name-after-a-clause`
