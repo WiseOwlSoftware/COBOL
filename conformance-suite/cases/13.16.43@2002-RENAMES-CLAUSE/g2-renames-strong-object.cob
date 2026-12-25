@@ -1,21 +1,22 @@
       *>--- conformance-case
       *> id: g2-renames-strong-object
-      *> rules: [2002-SR-13.16.43.2-7, 2014-SR-13.18.45.2-8]
+      *> rules: [2002-SR-13.16.43.2-7, 2014-SR-13.18.45.2-8,
+      *>    SR-13.18.45.3-8]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: g2-renames-strong-object-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:13.16.43.2 SR7 - "None of the items within the range,
+      *> §2023:13.18.45.3 SR8: "None of the items within the range,
       *> including data-name-2 and data-name-3, if specified, shall be of
-      *> class object or pointer". At 2002 a USAGE OBJECT REFERENCE item may
-      *> be "an elementary data item with level 1 or subordinate to a type
-      *> declaration that includes the STRONG phrase" (§2002:13.16.58.2
-      *> SR13), and a level-1 item cannot be a RENAMES operand
-      *> (§2002:13.16.43.2 SR5), so the only legal place for an object
-      *> reference inside a range is a strongly-typed group: OB sits between
-      *> S1 and S2 of R2 TYPE ST. The 66 entry is refused at its line (the
-      *> object arm and the strong arm of SR7 both apply; no legal 2002
-      *> program separates them). The pointer twin is
-      *> g2-renames-strong-pointer. Fails if the entry is accepted.
+      *> class object, message-tag, or pointer, a strongly-typed group
+      *> item, an item subordinate to a strongly-typed group item, a
+      *> variable-length data item, or an occurs-depending table."
+      *> (§2002:13.16.43.2 SR7 and §2014:13.18.45.2 SR8 say the same of the
+      *> classes of their editions.)
+      *> An item of class object can stand inside a record only in a strong
+      *> type declaration (USAGE clause), so the item is also subordinate
+      *> to a strongly-typed group item, which the same rule forbids. The
+      *> control is the same program without the RENAMES entry.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2REN29.
        DATA DIVISION.
@@ -25,7 +26,7 @@
            05 OB USAGE OBJECT REFERENCE.
            05 S2 PIC X(8).
        01  R2 TYPE ST.
-       66  X1 RENAMES S1 OF R2 THRU S2 OF R2.
+<<     66  X1 RENAMES S1 OF R2 THRU S2 OF R2.
        PROCEDURE DIVISION.
-           DISPLAY "RAN"
+           DISPLAY "DONE"
            STOP RUN.

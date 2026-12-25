@@ -1,0 +1,6 @@
+{"rule-digest": "4f63e2722b079c65",
+ "parts": [
+  {"id": "detail", "text": "Data-name-2 shall be the name of a detail", "observable": "yes", "restricts": "yes"},
+  {"id": "qualified", "text": "It may be qualified by a report-name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb482-sum-upon-not-detail", "test-digest": "05748db97c3afd1d", "shows": ["detail"], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb153-pointer-to-type-without-typedef
-      *> rules: [SR-13.18.60.3-18, 2014-SR-13.18.60.2-18]
+      *> rules: [SR-13.18.60.3-18, 2014-SR-13.18.60.2-18,
+      *>    2002-SR-13.16.58.2-17]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: usage_restricted_pointer_in_typedef
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 13.18.60.3 SR18: "If type-name-1 is specified, the
       *> TYPEDEF clause shall be specified for the subject of the
@@ -21,7 +23,7 @@
        WORKING-STORAGE SECTION.
        01 TPT TYPEDEF STRONG.
           05 F PIC 9(4).
-       01 P USAGE POINTER TO TPT.
+<<     01 P USAGE POINTER TO TPT.
        PROCEDURE DIVISION.
        MAIN.
            STOP RUN.

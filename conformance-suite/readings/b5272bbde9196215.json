@@ -1,0 +1,19 @@
+{"rule-digest": "b5272bbde9196215",
+ "parts": [
+  {"id": "a", "text": "absolute lines whose line numbers are not in increasing numerical order", "observable": "yes", "restricts": "yes"},
+  {"id": "b", "text": "two or more lines, or groups of lines, that overlap each other", "observable": "yes", "restricts": "yes"},
+  {"id": "c", "text": "no line appears above the upper limit or below the lower limit", "observable": "yes", "restricts": "yes"},
+  {"id": "d", "text": "relative lines at the end shall not cause the report group's lower limit to be exceeded", "observable": "yes", "restricts": "yes"},
+  {"id": "e", "text": "an absolute line whose description appears later than that of a relative line", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-line-paged-absolute-after-relative-flagged", "test-digest": "511ffbdc48c71508", "shows": ["e"], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-paged-control-footing-region-flagged", "test-digest": "d3d849ce49642157", "shows": ["c"], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-paged-line-above-upper-limit-flagged", "test-digest": "1ef987a075edc089", "shows": ["c"], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-paged-line-below-lower-limit-flagged", "test-digest": "919003ccd8fee97f", "shows": ["c"], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-paged-lines-not-increasing-flagged", "test-digest": "974a6811fa64e7e5", "shows": ["a"], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-paged-lines-overlap-flagged", "test-digest": "46d551bc42cd25c8", "shows": ["b"], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-paged-page-footing-region-flagged", "test-digest": "c51f12ae4e0a441b", "shows": ["c"], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-paged-page-heading-region-flagged", "test-digest": "0e0aacde43822105", "shows": ["c"], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-paged-relative-line-past-lower-limit-flagged", "test-digest": "2488804dac4dccc9", "shows": ["d"], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-paged-report-footing-region-flagged", "test-digest": "8e9b15076ccc97e9", "shows": ["c"], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-paged-report-heading-region-flagged", "test-digest": "787bd159dfd7b7a6", "shows": ["c"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "811edc24b01b5191",
+ "parts": [
+  {"id": "follow", "text": "shall follow the entries defining the area of data-name-2", "observable": "yes", "restricts": "yes"},
+  {"id": "no-intervening", "text": "without intervening entries that define new storage areas", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb2518-redefines-past-intervening-storage", "test-digest": "78b9fb235e7d6bfb", "shows": ["no-intervening"], "how": "read", "reader": "opus"},
+  {"test": "redefines-before-the-entry-it-names", "test-digest": "9a25950cae6a8cc2", "shows": ["follow"], "how": "read", "reader": "opus"}]}

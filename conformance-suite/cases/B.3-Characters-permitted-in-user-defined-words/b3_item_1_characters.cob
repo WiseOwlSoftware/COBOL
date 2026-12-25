@@ -1,26 +1,27 @@
 *>--- conformance-case
 *> id: b3_item_1_characters
 *> rules: [SR-B.3-1, SR-B.3-p1, SR-B.3-p2, SR-B.3-p3, SR-B.3-p4, SR-B.3-p5, SR-B.3-p6, SR-B.3-p7,
-*>    SR-B.3-p8, SR-B.3-p9, SR-B.3-p10, SR-B.3-p11, SR-B.3-p12, SR-B.3-p13, SR-B.3-p14, SR-B.3-p15,
-*>    SR-B.3-p16, SR-B.3-p17, SR-B.3-p18, SR-B.3-p19, SR-B.3-p20, SR-B.3-p21, SR-B.3-p22, SR-B.3-p23,
-*>    SR-B.3-p24, SR-B.3-p25, SR-B.3-p26, SR-B.3-p27, SR-B.3-p28, SR-B.3-p29, SR-B.3-p30, SR-B.3-p31,
-*>    SR-B.3-p32, SR-B.3-p33, SR-B.3-p34, SR-B.3-p35, SR-B.3-p36, SR-B.3-p37, SR-B.3-p38, SR-B.3-p39,
-*>    SR-B.3-p40, SR-B.3-p41, SR-B.3-p42, SR-B.3-p43, SR-B.3-p44, SR-B.3-p45, SR-B.3-p46, SR-B.3-p47,
-*>    SR-B.3-p48, SR-B.3-p49, SR-B.3-p50, SR-B.3-p51, SR-B.3-p52, SR-B.3-p53, SR-B.3-p54, SR-B.3-p55,
-*>    SR-B.3-p56, SR-B.3-p57, SR-B.3-p58, SR-B.3-p59, SR-B.3-p60, SR-B.3-p61, SR-B.3-p62, SR-B.3-p63,
-*>    SR-B.3-p64, SR-B.3-p65, SR-B.3-p66, SR-B.3-p67, SR-B.3-p68, SR-B.3-p69, SR-B.3-p70, SR-B.3-p71,
-*>    SR-B.3-p72, SR-B.3-p73, SR-B.3-p74, SR-B.3-p75, SR-B.3-p76, SR-B.3-p77, SR-B.3-p78, SR-B.3-p79,
-*>    SR-B.3-p80, SR-B.3-p81, SR-B.3-p82, SR-B.3-p83, SR-B.3-p84, SR-B.3-p85, SR-B.3-p86, SR-B.3-p87,
-*>    SR-B.3-p88, SR-B.3-p89, SR-B.3-p90, SR-B.3-p91, SR-B.3-p92, SR-B.3-p93, SR-B.3-p94, SR-B.3-p95,
-*>    SR-B.3-p96, SR-B.3-p97, SR-B.3-p98, SR-B.3-p99, SR-B.3-p100, SR-B.3-p101, SR-B.3-p102,
-*>    SR-B.3-p103, SR-B.3-p104, SR-B.3-p105, SR-B.3-p106, SR-B.3-p107, SR-B.3-p108, SR-B.3-p109,
-*>    SR-B.3-p110, SR-B.3-p111, SR-B.3-p112, SR-B.3-p113, SR-B.3-p114, SR-B.3-p115, SR-B.3-p116,
-*>    SR-B.3-p117, SR-B.3-p118, SR-B.3-p119, SR-B.3-p120, SR-B.3-p121, SR-B.3-p122, SR-B.3-p123,
-*>    SR-B.3-p124, SR-B.3-p125, SR-B.3-p126, SR-B.3-p127, SR-B.3-p128, SR-B.3-p129, SR-B.3-p130,
-*>    SR-B.3-p131, SR-B.3-p132, SR-B.3-p133, SR-B.3-p134, SR-B.3-p135, SR-B.3-p136, SR-B.3-p137,
-*>    SR-B.3-p138, SR-B.3-p139, SR-B.3-p140, SR-B.3-p141, SR-B.3-p142, SR-B.3-p143, SR-B.3-p144,
-*>    SR-B.3-p145, SR-B.3-p146, SR-B.3-p147, SR-B.3-p148, SR-B.3-p149, SR-B.3-p150, SR-B.3-p151,
-*>    SR-B.3-p152, SR-B.3-p153, SR-B.3-p154, SR-B.1-p1]
+*>    SR-B.3-p8, SR-B.3-p9, SR-B.3-p10, SR-B.3-p11, SR-B.3-p12, SR-B.3-p13, SR-B.3-p14,
+*>    SR-B.3-p15, SR-B.3-p16, SR-B.3-p17, SR-B.3-p18, SR-B.3-p19, SR-B.3-p20, SR-B.3-p21,
+*>    SR-B.3-p22, SR-B.3-p23, SR-B.3-p24, SR-B.3-p25, SR-B.3-p26, SR-B.3-p27, SR-B.3-p28,
+*>    SR-B.3-p29, SR-B.3-p30, SR-B.3-p31, SR-B.3-p32, SR-B.3-p33, SR-B.3-p34, SR-B.3-p35,
+*>    SR-B.3-p36, SR-B.3-p37, SR-B.3-p38, SR-B.3-p39, SR-B.3-p40, SR-B.3-p41, SR-B.3-p42,
+*>    SR-B.3-p43, SR-B.3-p44, SR-B.3-p45, SR-B.3-p46, SR-B.3-p49, SR-B.3-p50, SR-B.3-p51,
+*>    SR-B.3-p52, SR-B.3-p53, SR-B.3-p54, SR-B.3-p55, SR-B.3-p56, SR-B.3-p57, SR-B.3-p58,
+*>    SR-B.3-p59, SR-B.3-p60, SR-B.3-p61, SR-B.3-p62, SR-B.3-p63, SR-B.3-p64, SR-B.3-p65,
+*>    SR-B.3-p66, SR-B.3-p67, SR-B.3-p68, SR-B.3-p69, SR-B.3-p70, SR-B.3-p71, SR-B.3-p72,
+*>    SR-B.3-p73, SR-B.3-p74, SR-B.3-p75, SR-B.3-p76, SR-B.3-p77, SR-B.3-p78, SR-B.3-p79,
+*>    SR-B.3-p80, SR-B.3-p81, SR-B.3-p82, SR-B.3-p83, SR-B.3-p84, SR-B.3-p85, SR-B.3-p86,
+*>    SR-B.3-p87, SR-B.3-p88, SR-B.3-p89, SR-B.3-p90, SR-B.3-p91, SR-B.3-p92, SR-B.3-p93,
+*>    SR-B.3-p94, SR-B.3-p95, SR-B.3-p96, SR-B.3-p97, SR-B.3-p98, SR-B.3-p99, SR-B.3-p100,
+*>    SR-B.3-p101, SR-B.3-p102, SR-B.3-p103, SR-B.3-p104, SR-B.3-p105, SR-B.3-p106, SR-B.3-p107,
+*>    SR-B.3-p108, SR-B.3-p109, SR-B.3-p110, SR-B.3-p111, SR-B.3-p112, SR-B.3-p113, SR-B.3-p114,
+*>    SR-B.3-p115, SR-B.3-p116, SR-B.3-p117, SR-B.3-p118, SR-B.3-p119, SR-B.3-p120, SR-B.3-p121,
+*>    SR-B.3-p122, SR-B.3-p123, SR-B.3-p124, SR-B.3-p125, SR-B.3-p126, SR-B.3-p127, SR-B.3-p128,
+*>    SR-B.3-p129, SR-B.3-p130, SR-B.3-p131, SR-B.3-p132, SR-B.3-p133, SR-B.3-p134, SR-B.3-p135,
+*>    SR-B.3-p136, SR-B.3-p137, SR-B.3-p138, SR-B.3-p139, SR-B.3-p140, SR-B.3-p142, SR-B.3-p143,
+*>    SR-B.3-p144, SR-B.3-p145, SR-B.3-p146, SR-B.3-p147, SR-B.3-p148, SR-B.3-p149, SR-B.3-p150,
+*>    SR-B.3-p151, SR-B.3-p152, SR-B.3-p153, SR-B.3-p154, SR-B.1-p1]
 *> accept: {from: 2023}
 *> requires: [A.4.6]
 *> source-format: free
@@ -28,9 +29,9 @@
       *> A character of Annex B is an extended letter "if it exists in the implementor-defined compile-time
       *>   coded character set" (§2023:8.1.3.2 GR4a): the optional element of A.4.6, named in requires.
       *> §2023:B.3 SR1: its characters are permitted anywhere in a word. Each line names one row of the
-      *>   list. The data-names of a row hold each of its characters. Only the ranges of more than 1000
-      *>   characters, in the rows Han, Hangul and Tangut, are SAMPLED: 128 characters spread evenly over the
-      *>   range, the second and the last but one. A character newly allowed as the first one (§2023:E.3.3
+      *>   list. The data-names of a row hold each of its characters. The rows Han, Hangul and Tangut have
+      *>   only samples of their longest ranges here, and a test each with every character
+      *>   (b3_item_1_every_han_character and its two siblings). A character newly allowed as the first one (§2023:E.3.3
       *>   item 4) begins a data-name; b3_item_1_first_characters has the two ends of each range there.
       *> Fails if a character shown is refused where it stands, as the first, an inner or the last character
       *>   of a word: a row has data-names of its own, so the program is refused at the lines of that row.

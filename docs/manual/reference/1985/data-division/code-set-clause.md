@@ -175,8 +175,10 @@ HELLO
 ## Proven by
 
 <!-- generated:proven-by -->
-11 conformance-suite test(s) name a rule of this entry in their header:
+13 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.18.13-CODE-SET/code-set-alphanumeric-over-a-binary-item`
+- `conformance-suite/cases/13.18.13-CODE-SET/code-set-alphanumeric-signed-not-separate`
 - `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7031_fd_optional_words_omitted_85`
 - `conformance-suite/cases/VII.3.4@1985-CODE-SET-CLAUSE/1985-FMT-VII_3_4_2`
 - `conformance-suite/cases/VII.3.4@1985-CODE-SET-CLAUSE/1985-GR-VII_3_4_4-1`

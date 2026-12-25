@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected ALL", "cause": "gnucobol-nonconformance", "citation": "§2023:8.4.2.3.3 SR6", "defects": ["PB8928"]}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected ALL", "cause": "gnucobol-nonconformance", "citation": "§2023:8.4.2.3.3 SR6", "defects": ["PB8928"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected ALL"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected ALL"}}}

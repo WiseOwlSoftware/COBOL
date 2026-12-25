@@ -1,0 +1,5 @@
+{"rule-digest": "efb66d5ad73c79c8",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb93-redefines-of-redefinition", "test-digest": "9095969bd8ae44f6", "shows": ["rule"], "how": "read", "reader": "opus"}]}

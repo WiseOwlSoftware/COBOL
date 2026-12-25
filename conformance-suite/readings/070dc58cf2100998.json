@@ -1,0 +1,10 @@
+{"rule-digest": "070dc58cf2100998",
+ "parts": [
+  {"id": "results", "text": "the results of floating insertion editing", "observable": "yes", "restricts": "no"},
+  {"id": "exclusive", "text": "the floating insertion characters are mutually exclusive in a given PICTURE character-string", "observable": "yes", "restricts": "yes"},
+  {"id": "two-ways", "text": "there are only two ways of representing floating insertion editing", "observable": "yes", "restricts": "yes"},
+  {"id": "left-of-point", "text": "at least one of the insertion characters must be to the left of the decimal point", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-picture-float-right-of-point-flagged", "test-digest": "89594768577eb971", "shows": ["left-of-point"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-floating-part-of-fraction-flagged", "test-digest": "47d3357e21378f93", "shows": ["two-ways"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-two-floating-strings-flagged", "test-digest": "ee781105e527288b", "shows": ["exclusive"], "how": "read", "reader": "opus"}]}

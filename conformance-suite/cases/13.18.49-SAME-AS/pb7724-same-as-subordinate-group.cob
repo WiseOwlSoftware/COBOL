@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb7724-same-as-subordinate-group
-*> rules: [SR-13.18.49.3-7, 2014-SR-13.18.49.2-7]
+*> rules: [SR-13.18.49.3-7, 2014-SR-13.18.49.2-7,
+*>    2002-SR-13.16.47.2-7]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: same_as_an_elementary_item_of_a_group
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7724SG.
@@ -14,7 +16,7 @@
        01 G.
           05 H.
              10 L PIC X(3).
-       01 Y SAME AS H.
+       01 Y SAME AS H. *> <<
        PROCEDURE DIVISION.
        MAIN.
            STOP RUN.

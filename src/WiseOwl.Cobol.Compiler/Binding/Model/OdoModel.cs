@@ -56,6 +56,10 @@ public sealed class OccursSpec
     /// name <c>CNTOFG1</c> and reject legal source.</summary>
     public WrittenDataName? DependingOperand { get; init; }
 
+    /// <summary>Where the DEPENDING phrase is written, so a rule the phrase breaks is reported at it (§2023:13.18.62.3 SR3); unset for a
+    /// description decoded from a repository record.</summary>
+    public WiseOwl.Cobol.Editions.DiagnosticCursor DependingAt { get; init; }
+
     /// <summary>The occurrence of data-name-1 its subscripts name, outermost table level first: COBOL-2002 admits a subscript of any form
     /// (<see cref="Binding.SubscriptedClauseOperand.OccursDependingOn"/>), and the table's count is then that occurrence, read at each
     /// reference to the table (<see cref="PlaceBuilder.ResolveDepending"/>, §2002:13.16.36.3 GR7); <see cref="ClauseOccurrence.None"/> when

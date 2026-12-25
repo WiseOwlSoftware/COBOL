@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: l1c24-redefines-any-length-target
-      *> rules: [SR-13.18.44.3-16, 2014-SR-13.18.44.2-16]
+      *> rules: [SR-13.18.44.3-16, 2014-SR-13.18.44.2-16,
+      *>    2002-SR-13.16.42.2-16]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: redefines_target_without_any_length
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.44.3 SR16 — REDEFINES naming an ANY LENGTH item
       *> "Data-name-2 shall not be described with the ANY LENGTH
@@ -27,7 +29,7 @@
        DATA DIVISION.
        LINKAGE SECTION.
        01 L PIC X ANY LENGTH.
-       01 M REDEFINES L PIC X.
+<<     01 M REDEFINES L PIC X.
        PROCEDURE DIVISION USING BY REFERENCE L.
        B-P.
            DISPLAY M.

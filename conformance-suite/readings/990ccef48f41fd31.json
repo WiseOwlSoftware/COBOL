@@ -1,0 +1,5 @@
+{"rule-digest": "990ccef48f41fd31",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2002-program-pointer-to-no-typedef", "test-digest": "260018e9e6709e51", "shows": ["rule"], "how": "read", "reader": "opus"}]}

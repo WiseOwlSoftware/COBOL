@@ -1,0 +1,16 @@
+{"rule-digest": "6246c5328fe247fe",
+ "parts": [
+  {"id": "a", "text": "a report heading report group", "observable": "yes", "restricts": "yes"},
+  {"id": "b", "text": "a page heading report group", "observable": "yes", "restricts": "yes"},
+  {"id": "c", "text": "a control heading or detail report group", "observable": "yes", "restricts": "yes"},
+  {"id": "d", "text": "a control footing report group", "observable": "yes", "restricts": "yes"},
+  {"id": "e", "text": "a page footing report group", "observable": "yes", "restricts": "yes"},
+  {"id": "f", "text": "a report footing report group", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-line-paged-control-footing-region-flagged", "test-digest": "d3d849ce49642157", "shows": ["d"], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-paged-line-above-upper-limit-flagged", "test-digest": "1ef987a075edc089", "shows": ["c"], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-paged-line-below-lower-limit-flagged", "test-digest": "919003ccd8fee97f", "shows": ["c"], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-paged-page-footing-region-flagged", "test-digest": "c51f12ae4e0a441b", "shows": ["e"], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-paged-page-heading-region-flagged", "test-digest": "0e0aacde43822105", "shows": ["b"], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-paged-report-footing-region-flagged", "test-digest": "8e9b15076ccc97e9", "shows": ["f"], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-paged-report-heading-region-flagged", "test-digest": "787bd159dfd7b7a6", "shows": ["a"], "how": "read", "reader": "opus"}]}

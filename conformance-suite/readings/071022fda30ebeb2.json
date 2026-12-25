@@ -1,0 +1,7 @@
+{"rule-digest": "071022fda30ebeb2",
+ "parts": [
+  {"id": "level-1-group", "text": "shall reference an elementary item or a level 1 group item", "observable": "yes", "restricts": "yes"},
+  {"id": "section", "text": "described in the file, working-storage, local-storage, or linkage section", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb7724-same-as-subordinate-group", "test-digest": "5c462cbd3d5c75c2", "shows": ["level-1-group"], "how": "read", "reader": "opus"},
+  {"test": "same-as-a-report-group", "test-digest": "110e6e19813d438c", "shows": ["section"], "how": "read", "reader": "opus"}]}

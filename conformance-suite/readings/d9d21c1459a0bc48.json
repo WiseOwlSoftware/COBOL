@@ -1,0 +1,5 @@
+{"rule-digest": "d9d21c1459a0bc48",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1249-linkage-item-not-referenceable", "test-digest": "1199234ec310dd84", "shows": ["rule"], "how": "read", "reader": "opus"}]}

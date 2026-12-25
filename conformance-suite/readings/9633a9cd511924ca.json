@@ -1,0 +1,10 @@
+{"rule-digest": "9633a9cd511924ca",
+ "parts": [
+  {"id": "digits", "text": "must not exceed three significant digits in length", "observable": "yes", "restricts": "yes"},
+  {"id": "region", "text": "no line of a report group outside the vertical subdivision of the page for its type", "observable": "yes", "restricts": "yes"},
+  {"id": "zero", "text": "Integer-2 may be zero", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "c13r-line-paged-integer-1-beyond-limit-flagged", "test-digest": "c2fab8653165a128", "shows": ["region"], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-paged-integer-2-beyond-limit-flagged", "test-digest": "d6946a1ea740ea89", "shows": ["region"], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-paged-relative-line-past-lower-limit-flagged", "test-digest": "2488804dac4dccc9", "shows": ["region"], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-unpaged-integer-2-beyond-999-flagged", "test-digest": "10e5f6acf2dad67e", "shows": ["digits"], "how": "read", "reader": "opus"}]}
