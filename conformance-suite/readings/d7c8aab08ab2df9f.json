@@ -1,0 +1,19 @@
+{"rule-digest": "d7c8aab08ab2df9f",
+ "parts": [
+  {"id": "source-text", "text": "may be specified anywhere in a compilation group, in source text", "observable": "yes", "restricts": "no"},
+  {"id": "library-text", "text": "or in library text", "observable": "yes", "restricts": "no"},
+  {"id": "directive-rules", "text": "except as restricted by the rules for the specific compiler directive", "observable": "no", "restricts": "no", "clause": "§2023:7.3.3", "quote": "as restricted by the rules for the specific compiler directive"},
+  {"id": "statement", "text": "within a source text manipulation statement", "observable": "yes", "restricts": "yes"},
+  {"id": "continued", "text": "between the lines of a continued character-string", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-GR-7-T2_11", "test-digest": "68ff29c9e53231c1", "shows": ["library-text"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-7_3_3-8", "test-digest": "d28c82061aa5fb88", "shows": ["source-text"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "copy_replacing_without_a_directive", "test-digest": "b789d8d0d07ddfe3", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "directive-between-the-lines-of-a-literal", "test-digest": "b61a79f8911fea60", "shows": ["continued"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "directive_after_a_continued_literal", "test-digest": "a58018fcdb89e845", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1353-source-format-in-copy-pseudo-text", "test-digest": "6a019f492b17833f", "shows": ["statement"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1353-source-format-in-replace-pseudo-text", "test-digest": "0467a2247a3f69c4", "shows": ["statement"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1384-directive-within-copy", "test-digest": "23f55e16051d56e0", "shows": ["statement"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1384-directive-within-replace", "test-digest": "656ca0f70b2a9f21", "shows": ["statement"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "replace_after_a_space_without_a_directive", "test-digest": "76a57c6c2c693d67", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_evaluate_all_in_library_text", "test-digest": "84572063a9c7771e", "shows": ["library-text"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,12 @@
+{"rule-digest": "565c0ed35e47e53e",
+ "parts": [
+  {"id": "scope", "text": "the scope of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "rounded", "text": "the ROUNDED phrase", "observable": "yes", "restricts": "no"},
+  {"id": "size-error", "text": "the ON SIZE ERROR phrase", "observable": "yes", "restricts": "no"},
+  {"id": "arithmetic", "text": "operands of different descriptions are converted and aligned", "observable": "yes", "restricts": "no"},
+  {"id": "multiple", "text": "multiple results", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-VI_6_8_2", "test-digest": "16600f40474b63c8", "shows": ["scope", "rounded"], "how": "read", "reader": "opus"},
+  {"test": "l1c04_arith_mixed_descriptions", "test-digest": "6be338e8a0659d07", "shows": ["arithmetic"], "how": "read", "reader": "opus"},
+  {"test": "l1c04_arith_multiple_receivers", "test-digest": "6c878fc13389e410", "shows": ["size-error", "multiple"], "how": "read", "reader": "opus"},
+  {"test": "l1c09_overlap_same_entry", "test-digest": "a286c0fac1f001dd", "shows": [], "how": "read", "reader": "opus"}]}

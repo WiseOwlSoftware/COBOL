@@ -7,5 +7,8 @@
   {"id": "receiver-end", "text": "or up to the end of the receiver", "observable": "yes", "restricts": "no"},
   {"id": "size", "text": "SIZE or a zero-length identifier-2: the entire content", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_39_3-3", "test-digest": "d09ae8b05e39bb55", "shows": ["no-fill", "zero-length", "delimiter", "size"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-GR-14_8_39_3-3-2", "test-digest": "0244dc8e51047806", "shows": ["no-fill", "delimiter", "receiver-end", "size"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1179_string_into_national_receiver", "test-digest": "ac0292c384f8f87c", "shows": ["national"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb4089_string_into_numeric_display", "test-digest": "a4778ac7375caea4", "shows": ["no-fill"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "string_zero_length_operands", "test-digest": "682d5d48d66743e1", "shows": ["no-fill", "zero-length", "size"], "how": "read", "reader": "claude-opus-5-6"}]}

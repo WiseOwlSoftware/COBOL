@@ -1,0 +1,7 @@
+{"rule-digest": "5678102266f15617",
+ "parts": [
+  {"id": "alphanumeric", "text": "Data-name-1 shall reference an alphanumeric data item", "observable": "yes", "restricts": "yes"},
+  {"id": "not-subordinate", "text": "shall not be subordinate to the file description entry for file-name-1", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-12_4_4_2-7-2", "test-digest": "55e7c2207db50224", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_4_4_2-7-3", "test-digest": "d2553f8e662638eb", "shows": ["not-subordinate"], "how": "read", "reader": "opus"}]}

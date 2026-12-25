@@ -1,0 +1,10 @@
+{"rule-digest": "e10d1efdd7c845ce",
+ "parts": [
+  {"id": "rule", "text": "the program must be correct with and without the debugging lines", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb5466-debugging-line-no-mode-parses-both-ways", "test-digest": "8d759943d8c9cdae", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5924-debug-line-both-ways-runs-85", "test-digest": "1d5fa621ba82aa89", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5924-debug-line-not-source-syntax-85", "test-digest": "7d0662757a4c4583", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-debug-line-not-source-syntax-85-control", "test-digest": "1928eb8e4747fab7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-program-incomplete-without-debugging-line", "test-digest": "2b962331da7267fc", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "r85-program-incomplete-without-debugging-line-control", "test-digest": "fdf63576c4fd7d47", "shows": [], "how": "read", "reader": "opus"}]}

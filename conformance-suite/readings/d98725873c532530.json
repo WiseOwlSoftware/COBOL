@@ -1,5 +1,6 @@
 {"rule-digest": "d98725873c532530",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2002:8.5.2.9", "quote": "Such an item is referred to as a numeric data item."}],
  "pairs": [
-  {"test": "numeric_data_items_of_several_kinds", "test-digest": "4fd430ad6c7a7627", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8b"}]}
+  {"test": "2002-GR-8_5_2_9-p2", "test-digest": "3999840b90f0137c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "numeric_data_items_of_several_kinds", "test-digest": "4fd430ad6c7a7627", "shows": [], "how": "read", "reader": "refute-tests-a1-c8b"}]}

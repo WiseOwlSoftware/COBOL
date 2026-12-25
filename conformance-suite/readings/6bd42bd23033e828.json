@@ -3,4 +3,5 @@
   {"id": "forward", "text": "begins at the leftmost character position of the data item referenced by identifier-1, regardless of its class, and proceeds from left to right to the rightmost character position", "observable": "yes", "restricts": "no"},
   {"id": "backward", "text": "unless BACKWARD is specified, in which case, inspection begins at the rightmost character position and proceeds from right to left to the leftmost character position", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1152_inspect_backward_leftmost_match_at_current_position", "test-digest": "4217957c7784fd7e", "shows": ["backward"], "how": "read", "reader": "opus"}]}
+  {"test": "l1p5_inspect_general_rules", "test-digest": "30b792981fb1d31c", "shows": ["forward"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1152_inspect_backward_leftmost_match_at_current_position", "test-digest": "4217957c7784fd7e", "shows": ["backward"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "565290d5695af512",
+ "parts": [
+  {"id": "order", "text": "the records come back in the order they were written", "observable": "yes", "restricts": "no"},
+  {"id": "length", "text": "the additions of the implementor are not in the length the programmer sees", "observable": "yes", "restricts": "no"},
+  {"id": "additions", "text": "what is added on the medium", "observable": "implementor", "restricts": "no", "clause": "§2023:12.4.5.10.3 GR3", "quote": "any information the implementor may add to the record on the physical storage medium"}],
+ "pairs": [
+  {"test": "pb706_organization_record_sequential", "test-digest": "cc4803beae9a8ded", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "record_sequential_length_of_each_record", "test-digest": "c3331a9769f445cd", "shows": ["order", "length"], "how": "read", "reader": "opus"}]}

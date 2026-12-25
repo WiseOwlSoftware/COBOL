@@ -1,0 +1,8 @@
+{"rule-digest": "423c16ef3beca9fb",
+ "parts": [
+  {"id": "classification", "text": "LC_CTYPE affects character classification", "observable": "yes", "restricts": "no"},
+  {"id": "conversion", "text": "LC_CTYPE affects case conversion", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_6-2", "test-digest": "1bfbbcb15cb50d43", "shows": [], "how": "mutation", "reader": "opus"},
+  {"test": "GR-8_2_1-T1_2", "test-digest": "15cc79307f4dee38", "shows": ["conversion"], "how": "read", "reader": "opus"},
+  {"test": "case_conversion_follows_the_locale", "test-digest": "6b8640ed1635503a", "shows": ["conversion"], "how": "read", "reader": "opus"}]}

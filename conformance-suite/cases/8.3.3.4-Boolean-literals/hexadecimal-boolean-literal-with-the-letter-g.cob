@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: hexadecimal-boolean-literal-with-the-letter-g
-*> rules: [SR-8.3.3.4.3-3, 2014-SR-8.3.1.2.3.2-3, 2002-SR-8.3.1.2.3.2-3]
+*> rules: [SR-8.3.3.4.3-3, 2014-SR-8.3.1.2.3.2-3, 2002-SR-8.3.1.2.3.2-3, SR-8.3.3.1-p3, 2002-SR-8.3.1.2-p3]
 *> flag: {kind: syntax, at: {from: 2002}}
 *> control: boolean-literals-of-admitted-characters
 *> source-format: free

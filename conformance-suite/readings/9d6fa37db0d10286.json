@@ -1,0 +1,8 @@
+{"rule-digest": "9d6fa37db0d10286",
+ "parts": [
+  {"id": "same-size", "text": "a national character has the same number of bytes whichever it is", "observable": "yes", "restricts": "no"},
+  {"id": "compile-time", "text": "the number is determined at compile time", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_1_1-2", "test-digest": "7faa9273165d1652", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-8_1_2-2", "test-digest": "0bb73189331949c5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "national_characters_of_one_size", "test-digest": "2ff59aba221add2a", "shows": ["same-size", "compile-time"], "how": "read", "reader": "opus"}]}

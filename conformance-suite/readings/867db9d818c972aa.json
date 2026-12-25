@@ -1,0 +1,8 @@
+{"rule-digest": "867db9d818c972aa",
+ "parts": [
+  {"id": "replacing", "text": "a literal, identifier, word or group of words is replaced during copying", "observable": "yes", "restricts": "no"},
+  {"id": "libraries", "text": "more than one library is available", "observable": "yes", "restricts": "no"},
+  {"id": "replace", "text": "new text is substituted for text of the source program", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-XII_2_2-named-libraries", "test-digest": "6ffa7ba73bd20504", "shows": ["libraries"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-XII_1_1-p1", "test-digest": "993dab028b940e47", "shows": ["replacing", "replace"], "how": "read", "reader": "opus"}]}

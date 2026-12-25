@@ -1,9 +1,11 @@
-*>--- conformance-case
-*> id: pb389-active-class-factory-presence
-*> rules: [SR-14.9.39.3-12, 2014-SR-14.9.35.2-12]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb389-active-class-factory-presence
+      *> rules: [SR-14.9.39.3-12, 2014-SR-14.9.35.2-12,
+      *>    2002-SR-14.8.35.2-12]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb389-active-class-factory-presence-control
+      *> source-format: fixed
+      *>---
       *> ISO §2023:14.9.39.3 syntax rule 12 b)3.: with an ACTIVE-CLASS sender into a receiver
       *> described with an object-class-name, "the presence or absence of the FACTORY phrase
       *> shall be the same as in the description of the data item referenced by
@@ -15,6 +17,7 @@
        PROGRAM-ID. PB389N7.
        PROCEDURE DIVISION.
        MAIN.
+           DISPLAY "DONE".
            STOP RUN.
        END PROGRAM PB389N7.
 
@@ -31,7 +34,7 @@
        PROCEDURE DIVISION.
        MAIN.
            SET A TO SELF.
-           SET RCVF TO A.
+<<         SET RCVF TO A.
        END METHOD MK.
        END OBJECT.
        END CLASS PB389N7C.

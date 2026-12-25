@@ -2,4 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-12_3_4_4_3-4", "test-digest": "6b250331f521460a", "shows": ["rule"], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}
+  {"test": "2002-GR-12_3_4_4_3-4", "test-digest": "6b250331f521460a", "shows": ["rule"], "how": "read", "reader": "calibration: fable, opus and sonnet agree"},
+  {"test": "GR-12_4_5_5_3-4", "test-digest": "e31350cb826e81b2", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c12_access_mode_random_dynamic", "test-digest": "f008d2075688c08d", "shows": ["rule"], "how": "read", "reader": "opus"}]}

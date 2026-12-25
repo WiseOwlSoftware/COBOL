@@ -1,0 +1,11 @@
+{"rule-digest": "0a144391ccf917c8",
+ "parts": [
+  {"id": "group", "text": "data-name-1 is a group item", "observable": "yes", "restricts": "no"},
+  {"id": "from-elementary", "text": "it starts with data-name-2, an elementary item", "observable": "yes", "restricts": "no"},
+  {"id": "from-group", "text": "or with the first elementary item of data-name-2, a group item", "observable": "yes", "restricts": "no"},
+  {"id": "to-elementary", "text": "it ends with data-name-3, an elementary item", "observable": "yes", "restricts": "no"},
+  {"id": "to-group", "text": "or with the last elementary item of data-name-3, a group item", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1284_renames_range_fixed", "test-digest": "cf3cd6bd35a7f01c", "shows": ["to-group"], "how": "read", "reader": "opus"},
+  {"test": "pb3563_renames_thru_numeric_leaf_characters", "test-digest": "ef278b1a433fc76c", "shows": ["group", "from-elementary", "to-elementary"], "how": "read", "reader": "opus"},
+  {"test": "pb7029-renames-ranges-and-attributes-85", "test-digest": "a9ffad626c51ee48", "shows": ["group", "from-elementary", "from-group", "to-elementary"], "how": "read", "reader": "opus"}]}

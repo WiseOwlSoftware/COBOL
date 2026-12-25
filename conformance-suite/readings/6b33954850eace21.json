@@ -1,0 +1,7 @@
+{"rule-digest": "6b33954850eace21",
+ "parts": [
+  {"id": "precedence", "text": "precedence and evaluation are those of arithmetic expressions", "observable": "yes", "restricts": "no"},
+  {"id": "standard", "text": "standard arithmetic is used", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-7_2_5_2-1", "test-digest": "73350b19a8075bb1", "shows": ["precedence", "standard"], "how": "read", "reader": "opus"},
+  {"test": "pb5575-ct-arith-32-digit-truncation", "test-digest": "2ce84619bb015f4a", "shows": ["precedence", "standard"], "how": "read", "reader": "opus"}]}

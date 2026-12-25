@@ -1,0 +1,9 @@
+{"rule-digest": "e3d5e8620cdcb1f9",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "boolean_expressions_in_a_constant_condition", "test-digest": "acaef91170a262f1", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "cce_boolean_operands", "test-digest": "567b2bb3659128b2", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c05-cce-boolean-alnum-operand", "test-digest": "e8e74f1e08bd0a37", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c05-cce-boolean-numeric-operand", "test-digest": "3adfc7c3872082f2", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_cce_boolean_condition", "test-digest": "ba3cd066ffd99439", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

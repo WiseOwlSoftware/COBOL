@@ -1,0 +1,5 @@
+{"rule-digest": "ab1c82a5c5e974e2",
+ "parts": [
+  {"id": "rule", "text": "segmentation deals only with procedures: data are not reset", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XVI_1_3-p1", "test-digest": "26c7d22e86bae89d", "shows": ["rule"], "how": "read", "reader": "opus"}]}

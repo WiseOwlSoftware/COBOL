@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb6221-annex-b-special-character-last-in-a-word-2014
 *> rules: [GR-8.1.3.2-4, 2014-GR-8.1.2.1-4, 2014-GR-B.3.1-T1.58]
+*> flag: {kind: syntax, at: [2014], why: "the word and the place of the character in it are in the source text"}
+*> control: suite14_special_character_inside_a_word
+*> requires: [A.4.6]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB6221 - §2014:8.1.2.1 GR4b: "Characters identified as special characters in Annex B shall not be
       *> written as the first or last character of a user-defined word." U+00B5 MICRO SIGN is a special character of
@@ -11,7 +13,7 @@
        PROGRAM-ID. PB6221L.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 Xµ PIC X(3) VALUE "OK".
+       01 Xµ PIC X(8).  *> <<
        PROCEDURE DIVISION.
-           DISPLAY Xµ.
+           DISPLAY "ACCEPTED".
            STOP RUN.

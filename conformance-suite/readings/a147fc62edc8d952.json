@@ -1,5 +1,8 @@
 {"rule-digest": "a147fc62edc8d952",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "input-output-extend", "text": "open in the input, output and extend modes", "observable": "yes", "restricts": "no"},
+  {"id": "i-o", "text": "open in the i-o mode", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite23_two_logical_files_one_physical_file", "test-digest": "00c1b8835869c9aa", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}
+  {"test": "2002-GR-9_1_11-p1", "test-digest": "0ac1419d7731bd1b", "shows": ["i-o"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_1_4-p1", "test-digest": "3b9f26d655486612", "shows": ["input-output-extend"], "how": "read", "reader": "opus"},
+  {"test": "suite23_two_logical_files_one_physical_file", "test-digest": "00c1b8835869c9aa", "shows": ["input-output-extend", "i-o"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}

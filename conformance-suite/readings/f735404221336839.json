@@ -2,5 +2,10 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-8_4_5_1-2", "test-digest": "6d528d54c3a0c3cf", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_5_1-p1", "test-digest": "3059a010e80d4b6c", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "global-record-qualified-by-a-redeclared-file-name", "test-digest": "c7ebbe5b803f824b", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "global-record-under-a-redeclared-file-name", "test-digest": "ca11d31fd494f83e", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "global-record-under-a-redeclared-file-name", "test-digest": "ca11d31fd494f83e", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb163_global_local_storage", "test-digest": "ff993c862a3754ec", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb4432_qualified_condition_name_beside_own_capacity_register", "test-digest": "5520797764731946", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb4432_qualified_condition_name_beside_own_index_name", "test-digest": "c6a5c8ba22582503", "shows": ["rule"], "how": "read", "reader": "opus"}]}

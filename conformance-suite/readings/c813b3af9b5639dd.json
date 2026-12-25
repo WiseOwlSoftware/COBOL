@@ -1,0 +1,8 @@
+{"rule-digest": "c813b3af9b5639dd",
+ "parts": [
+  {"id": "word", "text": "word-1 matches as pseudo-text of that word alone", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "so does literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "identifier", "text": "so does identifier-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XII_2_4-4", "test-digest": "c4616f6c19c1da4e", "shows": ["word", "literal"], "how": "read", "reader": "opus"},
+  {"test": "pb5469-replacing-identifier-operands", "test-digest": "bdd3fd5357cd5322", "shows": ["identifier"], "how": "read", "reader": "opus"}]}

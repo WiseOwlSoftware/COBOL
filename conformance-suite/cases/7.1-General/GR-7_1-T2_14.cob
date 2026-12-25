@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-7_1-T2_14
-      *> rules: [GR-7.1-T2.14]
-      *> accept: {from: 2023}
+      *> rules: [GR-7.1-T2.14, 2014-GR-7.1-T1.15, 2002-GR-7-T2.9]
+      *> accept: {from: 2002}
       *> requires: [A.3-46]
       *> source-format: fixed
       *>---

@@ -1,5 +1,10 @@
 {"rule-digest": "3cc615f08675a59d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "user-word", "text": "compiler-directive words may be used as user-defined words", "observable": "yes", "restricts": "no"},
+  {"id": "system-name", "text": "compiler-directive words may be used as system-names", "observable": "yes", "restricts": "no"},
+  {"id": "reserved", "text": "except those that are also reserved words", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "compiler_directive_words_as_names", "test-digest": "781ce62d483c6971", "shows": [], "how": "read", "reader": "refute-tests-a1-c8a"}]}
+  {"test": "compiler_directive_words_as_names", "test-digest": "781ce62d483c6971", "shows": ["user-word", "system-name"], "how": "read", "reader": "opus"},
+  {"test": "directive-word-not-reserved-as-a-name", "test-digest": "117d2ea48c86c67b", "shows": ["user-word"], "how": "read", "reader": "opus"},
+  {"test": "directive-word-reserved-as-a-name", "test-digest": "c34f7f42ba4ef49c", "shows": ["reserved"], "how": "read", "reader": "opus"},
+  {"test": "directive_word_as_a_system_name", "test-digest": "091ad935688da3c5", "shows": ["user-word", "system-name"], "how": "read", "reader": "opus"}]}

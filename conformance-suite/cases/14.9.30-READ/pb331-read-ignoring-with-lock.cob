@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb331-read-ignoring-with-lock
-*> rules: [SR-14.9.30.3-3, 2014-SR-14.9.29.2-3]
+*> rules: [SR-14.9.30.3-3, 2014-SR-14.9.29.2-3, 2002-SR-14.8.29.2-4]
+*> requires: [A.4.7]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb331-read-ignoring-with-lock-control
 *>---
       *> ISO 14.9.30.3 SR3: "The LOCK phrase shall not be specified in the same READ
       *> statement as the IGNORING LOCK phrase."
@@ -30,7 +32,7 @@
        PROCEDURE DIVISION.
        MAIN.
            OPEN INPUT SQF.
-           READ SQF NEXT RECORD IGNORING LOCK WITH LOCK
+           READ SQF NEXT RECORD IGNORING LOCK WITH LOCK  *> <<
                AT END CONTINUE
            END-READ.
            CLOSE SQF.

@@ -1,4 +1,7 @@
 {"rule-digest": "8712d5ba741187b6",
  "parts": [
-  {"id": "term", "text": "All exception-names are context-sensitive because they may appear only following [the phrases listed].", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+  {"id": "keyword", "text": "the word is a keyword in the named construct", "observable": "yes", "restricts": "no"},
+  {"id": "user-word", "text": "elsewhere the word is a user-defined word", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-8_10-p2-2", "test-digest": "2aa77c190d5104db", "shows": ["keyword", "user-word"], "how": "read", "reader": "opus"},
+  {"test": "g2exi04_exit_raising_each_format", "test-digest": "2cbe5f6c2edff2f1", "shows": ["keyword"], "how": "read", "reader": "opus"}]}

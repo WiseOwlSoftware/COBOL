@@ -1,0 +1,8 @@
+{"rule-digest": "3aebff88329ca3b5",
+ "parts": [
+  {"id": "accepted", "text": "a source unit may contain the identification division", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "it stands in its place in the order of the divisions", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-10_2-1", "test-digest": "c93979632fd76286", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-10_2-1-2", "test-digest": "3df0ea543d5e920c", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-10_2-1-2-control", "test-digest": "1299a26a111ba342", "shows": [], "how": "read", "reader": "opus"}]}

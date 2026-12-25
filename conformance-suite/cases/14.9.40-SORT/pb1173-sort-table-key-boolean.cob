@@ -1,10 +1,11 @@
-*>--- conformance-case
-*> id: pb1173-sort-table-key-boolean
-*> rules: [SR-14.9.40.3-14,
-*>    2002-SR-14.8.36.2-14, 2014-SR-14.9.36.2-14]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb1173-sort-table-key-boolean
+      *> rules: [SR-14.9.40.3-14, 2002-SR-14.8.36.2-14,
+      *>    2014-SR-14.9.36.2-14]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb1173-sort-table-key-boolean-control
+      *> source-format: fixed
+      *>---
       *> kb/Work PB1173 — A TABLE SORT KEY OF CLASS BOOLEAN IS REFUSED BY SR14 c).
       *>   cite.py --check 14.9.40.3 "Key data items shall not be of class boolean, object, or pointer." ->
       *>     OK §2023:14.9.40.3 SR14
@@ -20,5 +21,6 @@
              10 TB PIC 1 USAGE BIT.
        PROCEDURE DIVISION.
        MAIN.
-           SORT TE ASCENDING KEY TB
+<<         SORT TE ASCENDING KEY TB
+           DISPLAY "DONE"
            STOP RUN.

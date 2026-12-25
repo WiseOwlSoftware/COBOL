@@ -1,0 +1,9 @@
+{"rule-digest": "ef6f03b4ffb99d75",
+ "parts": [
+  {"id": "key-required", "text": "an underlined uppercase word is required", "observable": "yes", "restricts": "yes"},
+  {"id": "optional", "text": "a word not underlined need not be written", "observable": "yes", "restricts": "no"},
+  {"id": "spelled", "text": "uppercase words must be spelled correctly", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb5924-keyword-required-refused-85", "test-digest": "474e35bac8114b28", "shows": ["key-required"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-spelling-refused-85", "test-digest": "a1d0b8d47cbe8b5d", "shows": ["spelled"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_general_format_words_85", "test-digest": "747f81a7e7cb48b1", "shows": ["optional"], "how": "read", "reader": "opus"}]}

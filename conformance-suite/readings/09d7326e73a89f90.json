@@ -1,0 +1,7 @@
+{"rule-digest": "09d7326e73a89f90",
+ "parts": [
+  {"id": "alphanumeric", "text": "one is a numeric integer and the other is class alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "one is a numeric integer and the other is class national", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-8_8_4_1_1-6", "test-digest": "cde28cad61758bcf", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb3691_relation_national_function_controls", "test-digest": "3c49e01f8d4f14f9", "shows": ["national"], "how": "read", "reader": "opus"}]}

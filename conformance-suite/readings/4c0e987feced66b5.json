@@ -1,0 +1,8 @@
+{"rule-digest": "4c0e987feced66b5",
+ "parts": [
+  {"id": "self", "text": "SELF", "observable": "yes", "restricts": "no"},
+  {"id": "super", "text": "SUPER", "observable": "yes", "restricts": "no"},
+  {"id": "class-of-super", "text": "a class-name OF SUPER", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-8_4_3_8_2", "test-digest": "42fb7b5561c0ec71", "shows": ["self", "super"], "how": "read", "reader": "opus"},
+  {"test": "oo-inherits-diamond", "test-digest": "43c798f831a19bbd", "shows": ["class-of-super"], "how": "read", "reader": "opus"}]}

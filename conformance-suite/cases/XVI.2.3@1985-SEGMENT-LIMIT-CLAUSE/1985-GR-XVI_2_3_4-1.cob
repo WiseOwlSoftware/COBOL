@@ -1,11 +1,11 @@
       *>--- conformance-case
       *> id: 1985-GR-XVI_2_3_4-1
-      *> rules: [1985-GR-XVI.2.3.4-1]
+      *> rules: [1985-GR-XVI.2.3.4-2]
       *> accept: [85]
       *> requires: [segment-limit-removed-2002, segment-numbers-removed-2002]
       *> source-format: fixed
       *>---
-      *> §1985:XVI.2.3.4 GR1 (THE SEGMENT-LIMIT CLAUSE). An output test:
+      *> §1985:XVI.2.3.4 GR2 (THE SEGMENT-LIMIT CLAUSE). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
       *> the lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by

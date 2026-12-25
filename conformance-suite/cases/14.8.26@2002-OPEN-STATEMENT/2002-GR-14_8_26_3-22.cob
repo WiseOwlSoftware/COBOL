@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_26_3-22
-      *> rules: [2002-GR-14.8.26.3-22, 2002-GR-14.8.26.3-21]
-      *> accept: [2002]
-      *> requires: [A.4.7]
+      *> rules: [2002-GR-14.8.26.3-22, GR-14.9.27.4-23,
+      *>    2014-GR-14.9.26.3-22, 2002-GR-14.8.26.3-21]
+      *> accept: {from: 2002}
+      *> requires: [A.4.7, A.4.12]
       *> source-format: fixed
       *>---
       *> §2002:14.8.26.3 GR22: "The SHARING phrase overrides any

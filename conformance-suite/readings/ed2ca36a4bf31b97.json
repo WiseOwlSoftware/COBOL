@@ -1,0 +1,8 @@
+{"rule-digest": "ed2ca36a4bf31b97",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-IV_4_2_1-2", "test-digest": "4162ab6c89b4d2e1", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c17_separator_spaces", "test-digest": "0f4dddadc450eec2", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5793_list_separator_where_space_2023", "test-digest": "04f15b887ffaea08", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5867_picture_separator_85", "test-digest": "9b841326aaebc117", "shows": ["rule"], "how": "read", "reader": "opus"}]}

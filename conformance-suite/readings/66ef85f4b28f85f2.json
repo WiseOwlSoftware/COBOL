@@ -1,0 +1,10 @@
+{"rule-digest": "66ef85f4b28f85f2",
+ "parts": [
+  {"id": "described", "text": "Reference format is described in terms of character positions on a line on an input-output medium", "observable": "no", "restricts": "no", "clause": "§2014:6.1", "quote": "Reference format is described in terms of character positions on a line on an input-output medium"},
+  {"id": "accepted", "text": "A COBOL compiler shall accept source text and library text written in reference format", "observable": "yes", "restricts": "no"},
+  {"id": "positions", "text": "The implementor shall specify the meaning of lines and character positions", "observable": "implementor", "restricts": "no", "clause": "§2014:6.1", "quote": "The implementor shall specify the meaning of lines and character positions"},
+  {"id": "ends", "text": "the last character-string of a compilation group is treated as though it were followed by a separator space", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-6-1", "test-digest": "c0a11fbe64d14d0b", "shows": ["accepted"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-GR-6-1-last-string", "test-digest": "992aceab0b91ac0b", "shows": ["accepted", "ends"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1354_copy_header_2002", "test-digest": "17bc5e26895c7750", "shows": ["accepted"], "how": "read", "reader": "claude-opus-5-6"}]}

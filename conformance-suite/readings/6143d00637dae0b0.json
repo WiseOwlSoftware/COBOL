@@ -1,0 +1,5 @@
+{"rule-digest": "6143d00637dae0b0",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2014:8.3.1.1.6", "quote": "An exception-name is a COBOL word that identifies an exception condition"}],
+ "pairs": [
+  {"test": "pb5703_turn_exception_name_2014_set", "test-digest": "3bb480a5cf94908f", "shows": [], "how": "read", "reader": "opus"}]}

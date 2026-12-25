@@ -1,0 +1,13 @@
+{"rule-digest": "289826043b475122",
+ "parts": [
+  {"id": "keyword", "text": "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword", "observable": "yes", "restricts": "no"},
+  {"id": "user-word", "text": "otherwise it is treated as a user-defined word", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_10-p1", "test-digest": "2c07dcbf7c30fd9d", "shows": ["user-word"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_10-T1_1", "test-digest": "537480dd1171e739", "shows": ["keyword", "user-word"], "how": "read", "reader": "opus"},
+  {"test": "pb3794_multiple_data_item_lock_on_multiple", "test-digest": "956463338b401f72", "shows": ["keyword", "user-word"], "how": "read", "reader": "opus"},
+  {"test": "pb8160_dynamic_length_structure_free_position", "test-digest": "cf8220720ea2bfb9", "shows": ["keyword", "user-word"], "how": "read", "reader": "opus"},
+  {"test": "pb8160_inspect_backward_before_2023", "test-digest": "1765240d8e741cb8", "shows": ["user-word"], "how": "read", "reader": "opus"},
+  {"test": "pb8160_record_varying_bytes_before_2023", "test-digest": "6ccbd68b464f00a0", "shows": ["user-word"], "how": "read", "reader": "opus"},
+  {"test": "pb8161_same_file_named_apply", "test-digest": "273d964e745eeeba", "shows": ["user-word"], "how": "read", "reader": "opus"},
+  {"test": "strong_and_intrinsic_in_and_outside_their_contexts", "test-digest": "9e838e556b5aa8fe", "shows": ["keyword", "user-word"], "how": "read", "reader": "opus"}]}

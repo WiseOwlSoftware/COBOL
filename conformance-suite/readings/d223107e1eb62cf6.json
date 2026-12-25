@@ -1,0 +1,6 @@
+{"rule-digest": "d223107e1eb62cf6",
+ "parts": [
+  {"id": "element", "text": "what a runtime element is", "observable": "no", "restricts": "no", "clause": "§2023:10.5", "quote": "A runtime element is the result of successful compilation of a function, a method, or a program containing a procedure division"}],
+ "pairs": [
+  {"test": "2002-GR-10_4-p2", "test-digest": "bbe53b78897f8b00", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-13_5_4-1", "test-digest": "68d1b28fd62dbee8", "shows": [], "how": "read", "reader": "opus"}]}

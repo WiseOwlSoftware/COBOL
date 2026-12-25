@@ -1,0 +1,8 @@
+{"rule-digest": "de52f3a96da12a5d",
+ "parts": [
+  {"id": "final", "text": "a subclass that overrides a FINAL method is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "GR-11_7_4-3", "test-digest": "09af3147f3348b5a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2002-gr-11-6-3-3-final-method-inherited", "test-digest": "5e4f45565f6b3243", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2002-gr-11-6-3-3-final-method-overridden", "test-digest": "07bec6bf0a0d3066", "shows": ["final"], "how": "read", "reader": "opus"},
+  {"test": "g2002-gr-11-6-3-3-final-method-overridden-control", "test-digest": "42e95536721190d4", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "f79a774389fbba12",
+ "parts": [
+  {"id": "by-reference", "text": "a) BY REFERENCE for an identifier permitted as a receiving operand", "observable": "yes", "restricts": "no"},
+  {"id": "by-content", "text": "b) BY CONTENT for a literal, an expression or another identifier", "observable": "yes", "restricts": "no"},
+  {"id": "by-value", "text": "c) BY VALUE when the formal parameter is so specified", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2fni02_argument_forms_and_passing_manner", "test-digest": "603ea0e8a2e24719", "shows": ["by-reference", "by-value"], "how": "read", "reader": "opus"},
+  {"test": "pb7962_function_argument_zero", "test-digest": "3d1418d63569b8d0", "shows": ["by-content"], "how": "read", "reader": "opus"}]}

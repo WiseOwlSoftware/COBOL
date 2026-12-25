@@ -3,5 +3,6 @@
   {"id": "phrases", "text": "by the KEY phrases and the collating sequence of the statement", "observable": "yes", "restricts": "no"},
   {"id": "own-key", "text": "without them, by the KEY phrase of the table", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb1175_table_sort_shared_storage", "test-digest": "ffc93c7142380dff", "shows": ["phrases"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb846_sort_table_occurs_keys", "test-digest": "e4466161483c0a2b", "shows": ["phrases", "own-key"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "sort_table_order_2023", "test-digest": "84382446709dfd22", "shows": ["phrases", "own-key"], "how": "read", "reader": "claude-opus-5-6"}]}

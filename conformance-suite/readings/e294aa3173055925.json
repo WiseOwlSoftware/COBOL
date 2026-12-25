@@ -1,0 +1,7 @@
+{"rule-digest": "e294aa3173055925",
+ "parts": [
+  {"id": "identified", "text": "the function to be activated is identified by function-prototype-name-1 in accordance with the REPOSITORY paragraph", "observable": "yes", "restricts": "no"},
+  {"id": "characteristics", "text": "function-prototype-name-1 is used to determine the characteristics of the activated function", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_4_3_2_4-3", "test-digest": "5d78be06b4b0ab17", "shows": ["identified"], "how": "read", "reader": "opus"},
+  {"test": "pb1100_class_repository_function_program", "test-digest": "86c66fbd7028f674", "shows": ["identified", "characteristics"], "how": "read", "reader": "opus"}]}

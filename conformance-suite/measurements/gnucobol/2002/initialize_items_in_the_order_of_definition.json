@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 14.9.20-INITIALIZE", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.19.3 GR7", "defects": ["PB8549"]}

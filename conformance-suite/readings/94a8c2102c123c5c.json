@@ -1,0 +1,9 @@
+{"rule-digest": "94a8c2102c123c5c",
+ "parts": [
+  {"id": "initial", "text": "the initial setting of the index is ignored", "observable": "yes", "restricts": "no"},
+  {"id": "not-found", "text": "no match: AT END, or the end of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "found", "text": "a match: the index shows the occurrence and imperative-statement-2 is executed", "observable": "yes", "restricts": "no"},
+  {"id": "next-sentence", "text": "NEXT SENTENCE goes to the next separator period", "observable": "yes", "restricts": "no"},
+  {"id": "manner", "text": "the manner in which the index is varied", "observable": "implementor", "restricts": "no", "clause": "§1985:VI.6.22.4", "quote": "its setting is varied during the search operation in a manner specified by the implementor"}],
+ "pairs": [
+  {"test": "g85_bf15_05", "test-digest": "12b1df4daf9f2c2b", "shows": ["initial", "not-found", "found", "next-sentence"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,15 @@
+{"rule-digest": "dd54cdac99f40ede",
+ "parts": [
+  {"id": "a", "text": "The identification division shall not contain an ARITHMETIC clause", "observable": "yes", "restricts": "yes"},
+  {"id": "b", "text": "The environment division shall not contain an object-computer paragraph", "observable": "yes", "restricts": "yes"},
+  {"id": "c", "text": "The only clauses that may be specified in the SPECIAL-NAMES paragraph are", "observable": "yes", "restricts": "yes"},
+  {"id": "d", "text": "The environment division shall not contain an input-output section", "observable": "yes", "restricts": "yes"},
+  {"id": "e", "text": "The data division may contain only a linkage section", "observable": "yes", "restricts": "yes"},
+  {"id": "f", "text": "The procedure division shall contain only a procedure division header", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-10_6_2-4-2", "test-digest": "0fc50fbd97e63c1d", "shows": ["a"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-10_6_2-4-3", "test-digest": "c80f76edfbb610a7", "shows": ["b"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-10_6_2-4-4", "test-digest": "6959fd5e7ce011f6", "shows": ["d"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-10_6_2-4-5", "test-digest": "a09d8b43c7259000", "shows": ["e"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-10_6_2-4-6", "test-digest": "426a2008a252a8ea", "shows": ["f"], "how": "read", "reader": "opus"},
+  {"test": "g2002-prototype-special-names-class", "test-digest": "70f14cd6e6c2ac09", "shows": ["c"], "how": "read", "reader": "opus"}]}

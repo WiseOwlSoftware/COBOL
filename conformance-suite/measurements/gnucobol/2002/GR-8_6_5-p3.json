@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 8.6-Scope-and-life-cycle-of-data", "cause": "gnucobol-nonconformance", "citation": "§2002:8.6.4 p3", "defects": ["PB8614"]}

@@ -1,0 +1,11 @@
+{"rule-digest": "4916dd663125d2ee",
+ "parts": [
+  {"id": "external", "text": "the entry gives the file connector, records and data items the external attribute", "observable": "yes", "restricts": "no"},
+  {"id": "internal", "text": "without EXTERNAL they are internal", "observable": "yes", "restricts": "no"},
+  {"id": "global", "text": "the entry makes the file-name a global name", "observable": "yes", "restricts": "no"},
+  {"id": "local", "text": "without GLOBAL the file-name is a local name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-X_4_2_1-p1", "test-digest": "99aab96472506d94", "shows": ["external", "global"], "how": "read", "reader": "opus"},
+  {"test": "external-names-are-not-global-85", "test-digest": "3caabe05c48b7ea9", "shows": ["local"], "how": "read", "reader": "opus"},
+  {"test": "file-connectors-of-one-name-are-internal-85", "test-digest": "abc4bbaadc04d366", "shows": ["internal"], "how": "read", "reader": "opus"},
+  {"test": "names-not-global-in-the-middle-program-85", "test-digest": "4a436fa7030176bb", "shows": ["global", "local"], "how": "read", "reader": "opus"}]}

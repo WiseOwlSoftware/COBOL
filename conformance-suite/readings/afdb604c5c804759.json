@@ -1,0 +1,6 @@
+{"rule-digest": "afdb604c5c804759",
+ "parts": [
+  {"id": "by-type", "text": "items described with equivalent types are of the same type", "observable": "yes", "restricts": "no"},
+  {"id": "subordinate", "text": "so are the same subordinate items of them", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "strongly_typed_by_type_and_by_subordination", "test-digest": "e7f764ef69a2df89", "shows": ["by-type", "subordinate"], "how": "read", "reader": "opus"}]}

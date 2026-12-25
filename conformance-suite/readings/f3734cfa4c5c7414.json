@@ -1,0 +1,13 @@
+{"rule-digest": "f3734cfa4c5c7414",
+ "parts": [
+  {"id": "argument-exception", "text": "Each argument-1 is evaluated at the beginning; if an exception condition exists, no function is activated", "observable": "yes", "restricts": "no"},
+  {"id": "not-found", "text": "If the function is not found, EC-PROGRAM-NOT-FOUND is set to exist and the function is not activated", "observable": "yes", "restricts": "no"},
+  {"id": "resources", "text": "the resources necessary to execute the function are not available: EC-PROGRAM-RESOURCES", "observable": "implementor", "restricts": "no", "clause": "§2002:8.4.2.2.3", "quote": "The runtime resources that are checked in order to determine the availability of the function for execution are defined by the implementor."},
+  {"id": "transfer", "text": "control is transferred to the activated function", "observable": "yes", "restricts": "no"},
+  {"id": "propagated", "text": "After control is returned, if an exception condition is propagated from the activated function, execution continues as in rule 5f", "observable": "yes", "restricts": "no"},
+  {"id": "declarative", "text": "any declarative that is associated with that exception condition is executed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_4_2_2_3-5", "test-digest": "71d960f988ffa002", "shows": ["transfer"], "how": "read", "reader": "opus"},
+  {"test": "function_of_a_prototype_not_found", "test-digest": "b6747a33cce00ea5", "shows": ["not-found"], "how": "read", "reader": "opus"},
+  {"test": "pb8330_no_function_is_activated", "test-digest": "df1c8d218198725c", "shows": ["argument-exception", "transfer", "propagated", "declarative"], "how": "read", "reader": "opus"},
+  {"test": "pb8351_fatal_condition_in_an_argument", "test-digest": "c92f588611c613b9", "shows": ["argument-exception", "declarative"], "how": "read", "reader": "opus"}]}

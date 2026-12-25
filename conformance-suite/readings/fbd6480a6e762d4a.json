@@ -11,6 +11,7 @@
  "pairs": [
   {"test": "1985-GR-VI_6_19_4-4", "test-digest": "2f5bd641d823f77f", "shows": ["sign-not-moved", "sign", "integer-sender"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_19_4-4-all-literal", "test-digest": "e16e225eb9a23f51", "shows": ["decimal-point", "integer-sender"], "how": "read", "reader": "opus"},
+  {"test": "move_scaled_edited_and_alphabetic_85", "test-digest": "4dab779031c9f14a", "shows": ["p-positions", "de-editing", "alphabetic"], "how": "read", "reader": "opus"},
   {"test": "pb5677_figurative_digit_to_noninteger_85", "test-digest": "15acaf14bbee7013", "shows": ["decimal-point", "sign", "integer-sender"], "how": "read", "reader": "opus"},
   {"test": "pb8560_literal_negative_zero", "test-digest": "f77da8f563258d44", "shows": ["sign"], "how": "read", "reader": "opus"},
   {"test": "pb9161_numeric_edited_content_copied_85", "test-digest": "35a6e67486e827f5", "shows": ["no-deediting"], "how": "read", "reader": "opus"}]}

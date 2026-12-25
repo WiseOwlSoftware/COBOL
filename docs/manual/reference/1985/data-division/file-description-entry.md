@@ -458,7 +458,7 @@ WRITTEN BY ADDLINE
 ## Proven by
 
 <!-- generated:proven-by -->
-70 conformance-suite test(s) name a rule of this entry in their header:
+78 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.5-File-control/pb773_legal_file_control_entries_85`
 - `conformance-suite/cases/13.18.46-REPORT/c13d-report-file-read`
@@ -466,6 +466,8 @@ WRITTEN BY ADDLINE
 - `conformance-suite/cases/13.4.5-File-description/pb1171-report-fd-record-entry`
 - `conformance-suite/cases/13.4.5-File-description/pb1171-report-fd-record-entry-ok`
 - `conformance-suite/cases/13.4.5-File-description/pb1238_fd_formats_admitted`
+- `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/merge-giving-report-file`
+- `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/merge-giving-report-file-control`
 - `conformance-suite/cases/8.4.6.2-Local-and-global-names/global-record-qualified-by-a-redeclared-file-name`
 - `conformance-suite/cases/8.4.6.2-Local-and-global-names/global-record-under-a-redeclared-file-name`
 - `conformance-suite/cases/IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O/1985-GR-IX_1_1-p1`
@@ -505,16 +507,22 @@ WRITTEN BY ADDLINE
 - `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_f17_05`
 - `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb5299-value-of-table-element-relative`
 - `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7032_relative_fd_record_forms_85`
+- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/file-connectors-of-one-name-are-internal-85`
+- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/names-not-global-in-the-middle-program-85`
 - `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/1985-FMT-X_4_2_2`
 - `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/1985-GR-X_4_2_1-p1`
 - `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/1985-GR-X_4_2_4-2`
 - `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/1985-SR-X_4_2_3-3`
+- `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/fd-external-global-value-of-series-indexed-85`
+- `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/fd-external-global-value-of-series-relative-85`
+- `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/fd-external-global-value-of-series-sequential-85`
 - `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/g85_f06_07`
 - `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/pb7033_fd_forms_85`
 - `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/pb7033_fd_value_of_pairs_85`
 - `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/pb7033_linage_counter_scope_85`
 - `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/pb7199_report_fd_varying_85`
 - `conformance-suite/cases/X.4.4@1985-REPORT-DESCRIPTION-ENTRY-IN-THE-INTER/pb7033_rd_forms_85`
+- `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/external-names-are-not-global-85`
 - `conformance-suite/cases/XIII.1@1985-INTRODUCTION-TO-THE-REPORT-WRITER-MODULE/1985-GR-XIII_1_1-p1`
 - `conformance-suite/cases/XIII.3.11@1985-COLUMN-NUMBER-CLAUSE/pb6024_column_past_999_accepted_85`
 - `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-FMT-XIII_3_2_2`

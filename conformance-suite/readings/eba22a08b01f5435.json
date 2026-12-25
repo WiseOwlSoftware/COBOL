@@ -1,0 +1,18 @@
+{"rule-digest": "eba22a08b01f5435",
+ "parts": [
+  {"id": "aligned", "text": "argument-1 is aligned on a byte boundary", "observable": "yes", "restricts": "yes"},
+  {"id": "subscript-literal", "text": "subscripting consists of only numeric literals or arithmetic expressions of numeric literals", "observable": "yes", "restricts": "yes"},
+  {"id": "leftmost-literal", "text": "the leftmost position in a reference modification consists of only numeric literals or arithmetic expressions of numeric literals", "observable": "yes", "restricts": "yes"},
+  {"id": "positive", "text": "whose result is a positive integer", "observable": "yes", "restricts": "yes"},
+  {"id": "exponentiation", "text": "the exponentiation operator is not specified", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "SR-8_4_3_2_3-14", "test-digest": "e89adcad13c82a4a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "function-bit-slice-leftmost-position-is-an-item", "test-digest": "a7f34ee2b5be43aa", "shows": ["leftmost-literal"], "how": "read", "reader": "opus"},
+  {"test": "function-bit-slice-leftmost-position-is-zero", "test-digest": "89f2e564b1ac1b03", "shows": ["positive"], "how": "read", "reader": "opus"},
+  {"test": "function-bit-slice-not-byte-aligned", "test-digest": "5a7e60faff6c5dbd", "shows": ["aligned"], "how": "read", "reader": "opus"},
+  {"test": "function_bit_argument_reference_modified_control", "test-digest": "d50bd38f35bdb17a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5669_function_arg_bit_slice_length_data_name", "test-digest": "ab735859fa528ece", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14-function-bit-exponentiation", "test-digest": "58f88d049bd8ca9b", "shows": ["exponentiation"], "how": "read", "reader": "opus"},
+  {"test": "suite14-function-bit-subscript-item", "test-digest": "ec5831128d726280", "shows": ["subscript-literal"], "how": "read", "reader": "opus"},
+  {"test": "suite14-function-pointer-bit-subscript", "test-digest": "a97d47076054c3da", "shows": ["subscript-literal"], "how": "read", "reader": "opus"},
+  {"test": "suite14_function_bit_argument_control", "test-digest": "6b7d3e4f525118a9", "shows": [], "how": "read", "reader": "opus"}]}

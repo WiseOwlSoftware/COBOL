@@ -1,0 +1,13 @@
+{"rule-digest": "9be1fd5f341330ea",
+ "parts": [
+  {"id": "different", "text": "different", "observable": "yes", "restricts": "yes"},
+  {"id": "non-overlapping", "text": "non-overlapping", "observable": "yes", "restricts": "yes"},
+  {"id": "level", "text": "01 or 77 level data-items", "observable": "yes", "restricts": "yes"},
+  {"id": "section", "text": "in the linkage, working-storage and local-storage sections", "observable": "yes", "restricts": "yes"},
+  {"id": "reference-modified", "text": "They shall not be reference-modified", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2023-apply-commit-file-section-item", "test-digest": "5325233d53d32b94", "shows": ["section"], "how": "read", "reader": "opus"},
+  {"test": "g2023-apply-commit-overlapping-items", "test-digest": "1f23e640a2a2a9d1", "shows": ["non-overlapping"], "how": "read", "reader": "opus"},
+  {"test": "g2023-apply-commit-reference-modified", "test-digest": "77d46f316de7c5fd", "shows": ["reference-modified"], "how": "read", "reader": "opus"},
+  {"test": "pb3338_apply_commit_sr3_repeated_item", "test-digest": "5050971ff06053b7", "shows": ["different"], "how": "read", "reader": "opus"},
+  {"test": "pb3338_apply_commit_sr3_subordinate_item", "test-digest": "01c4fe3fce893345", "shows": ["level"], "how": "read", "reader": "opus"}]}

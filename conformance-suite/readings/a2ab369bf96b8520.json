@@ -1,0 +1,5 @@
+{"rule-digest": "a2ab369bf96b8520",
+ "parts": [
+  {"id": "rule", "text": "without a segment-number the number is 0: the section is fixed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-XVI_3_2_3-2", "test-digest": "d6be4e327cb4f398", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,12 @@
+{"rule-digest": "e5ba1e60d6b5eda3",
+ "parts": [
+  {"id": "clauses", "text": "an argument is an exact match only for the same clauses", "observable": "yes", "restricts": "no"},
+  {"id": "currency", "text": "and only when the currency strings are the same", "observable": "yes", "restricts": "no"},
+  {"id": "decimal", "text": "and only when DECIMAL-POINT IS COMMA is in effect for both or neither", "observable": "yes", "restricts": "no"},
+  {"id": "locale", "text": "and only for the same SIZE and external identification of the locale", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "exact_match_currency_decimal_point_and_locale", "test-digest": "00a6fd221e127e5d", "shows": ["currency", "decimal", "locale"], "how": "read", "reader": "opus"},
+  {"test": "pb7810_search_levels_and_factory", "test-digest": "3ae9f4d77675ce27", "shows": ["clauses"], "how": "read", "reader": "opus"},
+  {"test": "pb7810_search_through_interface", "test-digest": "4bf5e1b1662125b3", "shows": ["clauses"], "how": "read", "reader": "opus"},
+  {"test": "pb7810_search_two_superclasses", "test-digest": "5a9e8148a627d226", "shows": ["clauses"], "how": "read", "reader": "opus"},
+  {"test": "pb7812_interface_method_of_other_kind", "test-digest": "4e79e496c8fdd7d0", "shows": [], "how": "read", "reader": "opus"}]}

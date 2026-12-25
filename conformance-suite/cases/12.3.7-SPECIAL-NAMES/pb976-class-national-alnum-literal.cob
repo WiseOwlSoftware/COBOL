@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb976-class-national-alnum-literal
-*> rules: [SR-12.3.7.3-17, 2014-SR-12.3.6.2-17]
+*> rules: [SR-12.3.7.3-17, 2014-SR-12.3.6.2-17, 2002-SR-12.2.6.2-17]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb976-class-national-alnum-literal-control
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB976 - ISO 12.3.7.3 SR17 c) 3.: "When the NATIONAL phrase is specified: ... Each noninteger
 *> literal shall be a national literal."  "0" and "9" are ALPHANUMERIC literals in a FOR NATIONAL
@@ -14,7 +15,7 @@ PROGRAM-ID. PB976NEG.
 ENVIRONMENT DIVISION.
 CONFIGURATION SECTION.
 SPECIAL-NAMES.
-    CLASS HN FOR NATIONAL IS "0" THRU "9".
+    CLASS HN FOR NATIONAL IS "0" THRU "9". *> <<
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 NX PIC N(2) VALUE N"12".

@@ -1,0 +1,9 @@
+{"rule-digest": "6ed62b27cbe0e84a",
+ "parts": [
+  {"id": "call", "text": "CALL", "observable": "yes", "restricts": "no"},
+  {"id": "cancel", "text": "CANCEL", "observable": "yes", "restricts": "no"},
+  {"id": "address", "text": "the program-address-identifier", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_3_2_2-L5_1", "test-digest": "a205764518f16ba0", "shows": ["call"], "how": "read", "reader": "opus"},
+  {"test": "pb817_restricted_program_pointer", "test-digest": "3db1980605d2bab6", "shows": ["address"], "how": "read", "reader": "opus"},
+  {"test": "prototype_name_in_call_cancel_and_address", "test-digest": "12e8fa4138db9acc", "shows": ["call", "cancel", "address"], "how": "read", "reader": "opus"}]}

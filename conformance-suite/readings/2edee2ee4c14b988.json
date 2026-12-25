@@ -1,0 +1,9 @@
+{"rule-digest": "2edee2ee4c14b988",
+ "parts": [
+  {"id": "data-name", "text": "a data-name that is not global is local", "observable": "yes", "restricts": "no"},
+  {"id": "file-name", "text": "a file-name that is not global is local", "observable": "yes", "restricts": "no"},
+  {"id": "condition-name", "text": "a condition-name that is not global is local", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "names-not-global-in-the-middle-program-85", "test-digest": "4a436fa7030176bb", "shows": ["data-name", "file-name", "condition-name"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_scope_of_names_85", "test-digest": "5a06eba21aaa499b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_global_local_names", "test-digest": "fb069f544aa926b1", "shows": ["data-name"], "how": "read", "reader": "opus"}]}

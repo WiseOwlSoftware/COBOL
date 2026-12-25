@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb303_as_literal_zero_length
 *> rules: [SR-11.10.3-1, 2014-SR-11.10.2-1]
+*> flag: {kind: syntax, at: {from: 2014}}
+*> control: pb303_as_literal_zero_length-control
 *> source-format: free
-*> portable: unverified
 *>---
        *> kb/Work PB303 - the zero-length half of ISO 11.10.3 syntax rule 1 ("shall be
        *> neither a figurative constant NOR A ZERO-LENGTH LITERAL").  It is pinned apart
@@ -11,7 +12,7 @@
        *> two halves are independently observable and the asymmetry is deliberate, not a
        *> transcription slip.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB303ZRO AS "".
+       PROGRAM-ID. PB303ZRO AS "". *> <<
        PROCEDURE DIVISION.
        MAIN-P.
            STOP RUN.

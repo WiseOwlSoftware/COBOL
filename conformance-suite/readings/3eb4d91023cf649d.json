@@ -1,0 +1,10 @@
+{"rule-digest": "3eb4d91023cf649d",
+ "parts": [
+  {"id": "figuratives", "text": "one value each for SPACE, QUOTE and ZERO with a national item", "observable": "yes", "restricts": "no"},
+  {"id": "space-fill", "text": "one value for the space filling of national items", "observable": "yes", "restricts": "no"},
+  {"id": "editing", "text": "one value each for the editing characters B, C, D, R, 0, -, +, *, /, comma, period", "observable": "yes", "restricts": "no"},
+  {"id": "editing-e", "text": "one value for the editing character E", "observable": "yes", "restricts": "no"},
+  {"id": "digits", "text": "one value each for the digits in national items and literals", "observable": "yes", "restricts": "no"},
+  {"id": "currency", "text": "one value for the default currency string character of '$': the implied CURRENCY SIGN '$' is an alphanumeric literal, so no national item is edited with it", "observable": "no", "restricts": "no", "clause": "§2023:12.3.7.3 SR28", "quote": "If literal-7 is of class alphanumeric, the associated currency symbol may be used only to define a numeric-edited item with usage display."}],
+ "pairs": [
+  {"test": "suite14_national_editing_characters", "test-digest": "b050a4b192c62cc5", "shows": ["figuratives", "space-fill", "editing", "editing-e", "digits"], "how": "read", "reader": "opus"}]}

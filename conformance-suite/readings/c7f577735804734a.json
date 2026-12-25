@@ -1,0 +1,7 @@
+{"rule-digest": "c7f577735804734a",
+ "parts": [
+  {"id": "value", "text": "the null value itself", "observable": "implementor", "restricts": "no", "clause": "§2023:8.4.3.10.4", "quote": "The null function address is an implementor-defined value that is guaranteed not to represent the address of any function."},
+  {"id": "never-real", "text": "the null function address does not represent the address of any function", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb452_function_address_runtime", "test-digest": "42fec5bab09ad17f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb452_set_function_pointer", "test-digest": "4418f0528a3ba651", "shows": ["never-real"], "how": "read", "reader": "opus"}]}

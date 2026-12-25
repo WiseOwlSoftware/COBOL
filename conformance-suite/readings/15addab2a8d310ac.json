@@ -1,0 +1,7 @@
+{"rule-digest": "15addab2a8d310ac",
+ "parts": [
+  {"id": "before", "text": "one BEFORE phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "after", "text": "one AFTER phrase", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "inspect-two-after-phrases", "test-digest": "104d347ad67fdc8a", "shows": ["after"], "how": "read", "reader": "opus"},
+  {"test": "inspect-two-before-phrases", "test-digest": "147c68ef4949e018", "shows": ["before"], "how": "read", "reader": "opus"}]}

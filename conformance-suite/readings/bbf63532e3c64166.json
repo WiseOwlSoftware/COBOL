@@ -1,0 +1,11 @@
+{"rule-digest": "bbf63532e3c64166",
+ "parts": [
+  {"id": "property", "text": "the name of a property method", "observable": "implementor", "restricts": "no", "clause": "§2023:11.7.4", "quote": "If the PROPERTY clause is specified, the name is implementor-defined"},
+  {"id": "name", "text": "the method-name names the method", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "the literal of the AS phrase is its externalized name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-11_7_4-4", "test-digest": "22ab29ddd3340385", "shows": ["name"], "how": "read", "reader": "opus"},
+  {"test": "oo_hello", "test-digest": "248f62439741ed0e", "shows": ["name"], "how": "read", "reader": "opus"},
+  {"test": "oo_property_methods", "test-digest": "5111ea6ce0bef614", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb303_as_module_name_and_invoke", "test-digest": "9efc226a24cbd8e6", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "pb4893-interface-externalized-method-name", "test-digest": "b38e78aea7712689", "shows": ["literal"], "how": "read", "reader": "opus"}]}

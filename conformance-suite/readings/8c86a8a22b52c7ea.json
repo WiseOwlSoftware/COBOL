@@ -1,0 +1,5 @@
+{"rule-digest": "8c86a8a22b52c7ea",
+ "parts": [
+  {"id": "handling", "text": "the format of records and groups with SYNCHRONIZED items and the generation of implicit FILLER", "observable": "implementor", "restricts": "no", "clause": "§1985:VI.5.13.4", "quote": "the implementor must specify how elementary items associated with this clause are handled"}],
+ "pairs": [
+  {"test": "pb6842_synchronized_items_keep_their_values_85", "test-digest": "1b6d566eec346075", "shows": [], "how": "read", "reader": "opus"}]}

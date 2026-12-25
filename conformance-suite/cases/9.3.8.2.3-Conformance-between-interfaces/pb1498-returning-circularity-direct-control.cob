@@ -1,0 +1,53 @@
+*>--- conformance-case
+*> id: pb1498-returning-circularity-direct-control
+*> rules: [GR-9.3.8.2.3-5, 2014-GR-9.3.8.1.2-5, 2002-GR-9.3.7.1.2-5]
+*> accept: {from: 2002}
+*> source-format: free
+*>---
+*> The control of pb1498-returning-circularity-direct: the
+*> returning item of the prototype is universal, so it does not
+*> reference the class.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. ICIRCK.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY. CLASS CCIRCK.
+       PROCEDURE DIVISION.
+       METHOD-ID. M.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 R USAGE OBJECT REFERENCE.
+       PROCEDURE DIVISION RETURNING R.
+       END METHOD M.
+       END INTERFACE ICIRCK.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. CCIRCK INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY. CLASS BASE CLASS CCIRCK INTERFACE ICIRCK.
+       IDENTIFICATION DIVISION.
+       OBJECT. IMPLEMENTS ICIRCK.
+       PROCEDURE DIVISION.
+       METHOD-ID. M.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 R USAGE OBJECT REFERENCE CCIRCK.
+       PROCEDURE DIVISION RETURNING R.
+           SET R TO SELF
+           GOBACK.
+       END METHOD M.
+       END OBJECT.
+       END CLASS CCIRCK.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB1498DK.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY. CLASS CCIRCK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 O USAGE OBJECT REFERENCE CCIRCK.
+       PROCEDURE DIVISION.
+           INVOKE CCIRCK "NEW" RETURNING O
+           DISPLAY "OK"
+           STOP RUN.
+       END PROGRAM PB1498DK.

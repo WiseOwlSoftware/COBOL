@@ -2,4 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "comment_text_of_page_is_documentation", "test-digest": "cb567a89781e9988", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c21_page_directive_comment_text", "test-digest": "6b1ae5383ca24f6a", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "suite23_page_has_no_effect_on_the_program", "test-digest": "61c319622ca3a960", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}

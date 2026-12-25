@@ -1,0 +1,11 @@
+{"rule-digest": "3dc19ada57bd4f4b",
+ "parts": [
+  {"id": "pseudo", "text": "pseudo-text-1 is replaced by pseudo-text-2", "observable": "yes", "restricts": "no"},
+  {"id": "text", "text": "text-1, word-1 and literal-3 are replaced", "observable": "yes", "restricts": "no"},
+  {"id": "partial", "text": "partial-word-1 is replaced by partial-word-2", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-7_1_2_3-8", "test-digest": "5bfa227afd512f2c", "shows": ["text"], "how": "read", "reader": "opus"},
+  {"test": "g2-copy-replacing-text-word-literal", "test-digest": "2587a89835790f10", "shows": ["text"], "how": "read", "reader": "opus"},
+  {"test": "g2-copy-replacing-word-operands", "test-digest": "70f907bfabecae3c", "shows": ["text"], "how": "read", "reader": "opus"},
+  {"test": "pb1670_replacing_partial_word_copy_replace", "test-digest": "48338e2c2e3aa5a6", "shows": ["partial"], "how": "read", "reader": "opus"},
+  {"test": "pb7902_copy_replacing_selected_lines_2002", "test-digest": "f5b69ae174c56e60", "shows": ["pseudo"], "how": "read", "reader": "opus"}]}

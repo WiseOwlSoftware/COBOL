@@ -1,0 +1,6 @@
+{"rule-digest": "c8f758015f1edd85",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_4_3_13_4-3", "test-digest": "2d8c8c5c3abd0254", "shows": ["rule"], "how": "mutation", "reader": "opus"},
+  {"test": "l1m7_program_address_prototype_restricted", "test-digest": "b2826bf3b1edb728", "shows": ["rule"], "how": "mutation", "reader": "opus"}]}

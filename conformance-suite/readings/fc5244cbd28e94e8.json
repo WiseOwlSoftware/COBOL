@@ -1,0 +1,7 @@
+{"rule-digest": "fc5244cbd28e94e8",
+ "parts": [
+  {"id": "same-item", "text": "temp-1 and temp-2 are the same temporary data item: the value is determined by the get property method and assigned by the set property method", "observable": "yes", "restricts": "no"},
+  {"id": "description", "text": "The data descriptions of temp-1 and temp-2 are the same as that of the RETURNING item of the get property method", "observable": "no", "restricts": "no", "clause": "§2014:8.4.2.9.2", "quote": "The data description of the item specified in the RETURNING phrase of the get property method shall be the same as the data description of the item specified as the USING parameter of the set property method."}],
+ "pairs": [
+  {"test": "GR-8_4_3_9_4-3", "test-digest": "8e641598fb4ad052", "shows": ["same-item"], "how": "read", "reader": "opus"},
+  {"test": "pb1448_group_valued_property", "test-digest": "6c2b0d2ec279fa40", "shows": ["same-item"], "how": "read", "reader": "opus"}]}

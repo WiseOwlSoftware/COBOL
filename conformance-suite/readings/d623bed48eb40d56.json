@@ -1,0 +1,15 @@
+{"rule-digest": "d623bed48eb40d56",
+ "parts": [
+  {"id": "forms", "text": "an expression may begin with (, +, -, an identifier or a literal and end with ), an identifier or a literal", "observable": "yes", "restricts": "no"},
+  {"id": "begin-end", "text": "it may begin and end with nothing else", "observable": "yes", "restricts": "yes"},
+  {"id": "balanced", "text": "each left parenthesis has its right parenthesis after it", "observable": "yes", "restricts": "yes"},
+  {"id": "unary", "text": "a first unary operator after an identifier or expression is taken as unary only behind a left parenthesis", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "expression-begins-with-a-binary-operator", "test-digest": "6924e7e7f0d2b24d", "shows": ["begin-end"], "how": "read", "reader": "opus"},
+  {"test": "expression-ends-with-a-binary-operator", "test-digest": "58a85e1f41060afa", "shows": ["begin-end"], "how": "read", "reader": "opus"},
+  {"test": "expression_begins_with_an_operand_control", "test-digest": "9fa49f48dbde12d8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "expression_ends_with_an_operand_control", "test-digest": "98bd6e689c79b851", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c17-paren-unclosed", "test-digest": "4fd37f9c732387a3", "shows": ["balanced"], "how": "read", "reader": "opus"},
+  {"test": "paren_closed_control", "test-digest": "1ad2cecf61c2e9aa", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb136_subscript_expressions", "test-digest": "79540d8828ded79f", "shows": ["forms", "unary"], "how": "read", "reader": "opus"},
+  {"test": "pb5781_argument_after_non_table_name", "test-digest": "facedf86ca5e6d50", "shows": ["unary"], "how": "read", "reader": "opus"}]}

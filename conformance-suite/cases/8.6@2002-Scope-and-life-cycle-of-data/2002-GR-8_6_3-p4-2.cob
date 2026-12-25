@@ -3,7 +3,6 @@
       *> rules: [2002-GR-8.6.3-p4, 2014-GR-8.6.3-p4]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.6.3 p4 (Scope and life cycle of data). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly
@@ -27,6 +26,8 @@
           05 WE PIC X OCCURS 5 TIMES INDEXED BY WX.
        01 NEXT-D PIC 9.
        01 OUT-N PIC 9.
+       01 OUT-X PIC X.
+       01 LS-X PIC X.
        LOCAL-STORAGE SECTION.
        01 LS-V PIC 9.
        01 LS-TBL.
@@ -42,8 +43,11 @@
                CALL "REC" USING NEXT-D
            END-IF
            SET OUT-N TO LX
-           DISPLAY "LV=" LS-V " LX=" OUT-N
+           MOVE OUT-N TO OUT-X
+           MOVE LS-V TO LS-X
+           DISPLAY "LV=" LS-X " LX=" OUT-X
            SET OUT-N TO WX
-           DISPLAY "WX=" OUT-N
+           MOVE OUT-N TO OUT-X
+           DISPLAY "WX=" OUT-X
            GOBACK.
        END PROGRAM REC.

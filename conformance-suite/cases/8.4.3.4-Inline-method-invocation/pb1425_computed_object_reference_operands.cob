@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1425_computed_object_reference_operands
 *> rules: [GR-8.4.3.4.4-1, FMT-14.9.29.2, GR-9.3.2-p1,
-*>    2014-GR-8.4.2.4.3-1, 2014-GR-9.3.2-p1]
+*>    2014-GR-8.4.2.4.3-1, 2014-GR-9.3.2-p1, 2002-GR-9.3.2-p1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

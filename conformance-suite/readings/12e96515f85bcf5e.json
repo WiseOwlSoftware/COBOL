@@ -1,0 +1,5 @@
+{"rule-digest": "12e96515f85bcf5e",
+ "parts": [
+  {"id": "rule", "text": "a program named in CANCEL must be callable by the program that cancels it", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable."}],
+ "pairs": [
+  {"test": "g85_bf32_04", "test-digest": "17793c173f1ac75a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

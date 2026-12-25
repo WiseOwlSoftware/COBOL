@@ -1,0 +1,9 @@
+{"rule-digest": "43e5d20aec631796",
+ "parts": [
+  {"id": "identified", "text": "A comment line is identified by a floating comment indicator as the first character-string on a line", "observable": "yes", "restricts": "no"},
+  {"id": "any-line", "text": "A comment line may be written as any line in a compilation group", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-6_3_3_1-p1", "test-digest": "4c90c969fadb4a47", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1359_floating_continuation_free", "test-digest": "9aa48d2532d6c6bd", "shows": ["identified"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1493_floating_comment_free", "test-digest": "883872c9cf6892ae", "shows": ["identified"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_comment_lines_among_directives", "test-digest": "a124842f0655606d", "shows": ["identified", "any-line"], "how": "read", "reader": "claude-opus-5-6"}]}

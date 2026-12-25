@@ -239,17 +239,19 @@ receiving item is aligned by its decimal point and truncated on the left
 ## Proven by
 
 <!-- generated:proven-by -->
-44 conformance-suite test(s) name a rule of this entry in their header:
+50 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/7.2.2.5-Text-words/pb1350_text_words_85`
 - `conformance-suite/cases/7.2.3-COPY/pb1353_replacing_operands_legal`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5214-debugging-line-copy-mode`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5214-debugging-line-copy-no-mode`
+- `conformance-suite/cases/XII.1@1985-INTRODUCTION-TO-THE-SOURCE-TEXT-MANIPULATION/1985-GR-XII_1_1-p1`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-FMT-XII_2_2`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-FMT-XII_2_2-named-libraries`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-GR-XII_2_4-10`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-GR-XII_2_4-11`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-GR-XII_2_4-12`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-GR-XII_2_4-12-control`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-GR-XII_2_4-3`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-GR-XII_2_4-4`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-GR-XII_2_4-5`
@@ -264,6 +266,9 @@ receiving item is aligned by its decimal point and truncated on the left
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-SR-XII_2_3-7`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-SR-XII_2_3-8`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-SR-XII_2_3-9`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-replacing-areas-of-the-words-placed-85`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-replacing-ignores-the-case-of-words-85`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-replacing-on-a-continuation-line-85`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/g85_bf34_01`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/g85_f28_01`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5313-copy-pseudo-text-area-a`
@@ -283,6 +288,7 @@ receiving item is aligned by its decimal point and truncated on the left
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5803-copy-pseudo-text-1-line-initial-gt-at-85`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb6963-pseudo-text-2-separator-space`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb7033_copy_position_85`
+- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/g85_f28_02`
 - `conformance-suite/wiseowl/cases/XII.2@1985-COPY-STATEMENT/pb5473-copy-every-text-qualified`
 - `conformance-suite/wiseowl/cases/XII.2@1985-COPY-STATEMENT/pb5473-copy-unqualified-text-name`
 <!-- /generated:proven-by -->

@@ -1,6 +1,8 @@
       *>--- conformance-case
       *> id: pb7813-final-method-of-same-signature
       *> rules: [2002-SR-11.6.2-3, 2014-SR-11.7.2-3, SR-11.7.3-3]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb7813-final-method-of-same-signature-control
       *> source-format: fixed
       *>---
       *> kb/Work PB7813 - Q6A's M is FINAL with a PIC X(4) formal.
@@ -42,7 +44,7 @@
        IDENTIFICATION DIVISION.
        OBJECT.
        PROCEDURE DIVISION.
-       METHOD-ID. M OVERRIDE.
+<<     METHOD-ID. M OVERRIDE.
        DATA DIVISION.
        LINKAGE SECTION.
        01  P PIC X(4).

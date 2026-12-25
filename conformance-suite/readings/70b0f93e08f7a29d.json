@@ -5,9 +5,10 @@
   {"id": "closed", "text": "all files associated with the MERGE statement are closed", "observable": "yes", "restricts": "no"},
   {"id": "undefined", "text": "the results of the merge operation are undefined", "observable": "no", "restricts": "no", "clause": "§2023:14.9.24.4", "quote": "the results of the merge operation are undefined"}],
  "pairs": [
-  {"test": "2014-GR-14_9_23_3-6", "test-digest": "7715f83143cb955c", "shows": ["condition"], "how": "read", "reader": "opus"},
-  {"test": "2014-GR-14_9_23_3-6-2", "test-digest": "befb0f5321361252", "shows": ["condition"], "how": "read", "reader": "opus"},
-  {"test": "2014-GR-14_9_23_3-6-3", "test-digest": "133cbb8de58ec1dd", "shows": ["condition"], "how": "read", "reader": "opus"},
-  {"test": "g2mrgs6-merge-sequence-closes", "test-digest": "3a18e7a75836a822", "shows": ["condition", "closed"], "how": "read", "reader": "opus"},
-  {"test": "g2mrgs6-merge-sequence-closes-2023", "test-digest": "c693836169da0c88", "shows": ["condition", "closed"], "how": "read", "reader": "opus"},
-  {"test": "pb5612_merge_sequence_normal_completion_2002", "test-digest": "b6f48613e5f183f5", "shows": ["condition"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-GR-14_9_23_3-6", "test-digest": "7715f83143cb955c", "shows": ["condition"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2014-GR-14_9_23_3-6-2", "test-digest": "befb0f5321361252", "shows": ["condition"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2014-GR-14_9_23_3-6-3", "test-digest": "133cbb8de58ec1dd", "shows": ["condition"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2mrgs6-merge-sequence-closes", "test-digest": "3a18e7a75836a822", "shows": ["condition", "closed"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2mrgs6-merge-sequence-closes-2023", "test-digest": "c693836169da0c88", "shows": ["condition", "closed"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "merge_sequence_is_checked_in_the_named_alphabet", "test-digest": "8211277681f7f2c4", "shows": ["collating"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5612_merge_sequence_normal_completion_2002", "test-digest": "b6f48613e5f183f5", "shows": ["condition"], "how": "read", "reader": "claude-opus-5-6"}]}

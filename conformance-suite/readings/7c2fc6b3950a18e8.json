@@ -1,0 +1,14 @@
+{"rule-digest": "7c2fc6b3950a18e8",
+ "parts": [
+  {"id": "f1", "text": "format 1, sequential file: every clause and alternative", "observable": "yes", "restricts": "no"},
+  {"id": "f2", "text": "format 2, relative or indexed file: every clause and alternative", "observable": "yes", "restricts": "no"},
+  {"id": "f3", "text": "format 3, report file: every clause and alternative", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-X_4_2_2", "test-digest": "6b5cc3e3b1baed43", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "fd-external-global-value-of-series-indexed-85", "test-digest": "4c52d85ddec4b13e", "shows": ["f2"], "how": "read", "reader": "opus"},
+  {"test": "fd-external-global-value-of-series-relative-85", "test-digest": "52d8003b4e6aa3b0", "shows": ["f2"], "how": "read", "reader": "opus"},
+  {"test": "fd-external-global-value-of-series-sequential-85", "test-digest": "f84b07c65501aca8", "shows": ["f1"], "how": "read", "reader": "opus"},
+  {"test": "pb1238_fd_formats_admitted", "test-digest": "22c4f14b254cbd03", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7033_fd_forms_85", "test-digest": "d1b7155dfb859c72", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7033_rd_forms_85", "test-digest": "3684322df5e379e8", "shows": ["f3"], "how": "read", "reader": "opus"},
+  {"test": "pb7199_report_fd_varying_85", "test-digest": "97417a6dc0b3f300", "shows": [], "how": "read", "reader": "opus"}]}

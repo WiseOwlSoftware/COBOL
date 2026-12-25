@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2014-SR-7_2_2_2-2
-      *> rules: [2014-SR-7.2.2.2-2]
-      *> accept: [2014]
+      *> rules: [2014-SR-7.2.2.2-2, SR-7.2.3.3-2]
+      *> accept: {from: 2014}
       *> files: [FIRSTHD.cpy]
       *> source-format: fixed
       *>---

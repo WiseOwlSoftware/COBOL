@@ -1,0 +1,8 @@
+{"rule-digest": "7c154ad150b1bcf0",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_5_2-T3_1", "test-digest": "f4f6178296dd5978", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "accept_date_to_an_alphanumeric_item", "test-digest": "d40725a02ed22fe4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1_picture_alphabetic_only_a", "test-digest": "40ef17d0a0e8f2db", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb139-accept-alphabetic-temporal", "test-digest": "f7c6998d61dc4fce", "shows": ["rule"], "how": "read", "reader": "opus"}]}

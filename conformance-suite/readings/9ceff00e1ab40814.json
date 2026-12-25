@@ -1,0 +1,8 @@
+{"rule-digest": "9ceff00e1ab40814",
+ "parts": [
+  {"id": "positions", "text": "the clauses define the items at the stated positions of the record area", "observable": "yes", "restricts": "no"},
+  {"id": "description", "text": "with the stated class and size", "observable": "yes", "restricts": "no"},
+  {"id": "second", "text": "the second way of naming them defines the same record", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XIV_2_2_4-2", "test-digest": "2cc5241baff016ba", "shows": ["positions", "description", "second"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7196_cd_input_optional_phrases", "test-digest": "1039cd4145c119a9", "shows": [], "how": "read", "reader": "opus"}]}

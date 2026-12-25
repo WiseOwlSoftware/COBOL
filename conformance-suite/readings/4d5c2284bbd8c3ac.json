@@ -1,0 +1,14 @@
+{"rule-digest": "4d5c2284bbd8c3ac",
+ "parts": [
+  {"id": "pseudo-text-1", "text": "Character-strings within pseudo-text-1 ... may be continued", "observable": "yes", "restricts": "no"},
+  {"id": "pseudo-text-2", "text": "Character-strings within ... pseudo-text-2 may be continued", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-7_1_2_2-8", "test-digest": "75ebbc7bf5fc487e", "shows": ["pseudo-text-2"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-SR-7_1_3_2-8", "test-digest": "f1b307730aa7d6dd", "shows": ["pseudo-text-2"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-7_2_3_3-8", "test-digest": "fe41656058f3fc19", "shows": ["pseudo-text-2"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-7_2_4_3-8", "test-digest": "08fd5c7f62910a50", "shows": ["pseudo-text-2"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2-replace-pseudo-text-continuation", "test-digest": "a2c571230f3f1a67", "shows": ["pseudo-text-1", "pseudo-text-2"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1359_floating_continuation_copy_replacing", "test-digest": "8454247ff63aed3f", "shows": ["pseudo-text-1", "pseudo-text-2"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1359_floating_continuation_fixed", "test-digest": "183e11f4db077418", "shows": ["pseudo-text-2"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1359_floating_continuation_free", "test-digest": "9aa48d2532d6c6bd", "shows": ["pseudo-text-2"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "replace_literal_continued_in_pseudo_text", "test-digest": "16c0f1341b5ffcff", "shows": ["pseudo-text-1", "pseudo-text-2"], "how": "read", "reader": "claude-opus-5-6"}]}

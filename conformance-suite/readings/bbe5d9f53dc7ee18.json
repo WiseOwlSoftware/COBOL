@@ -1,0 +1,9 @@
+{"rule-digest": "bbe5d9f53dc7ee18",
+ "parts": [
+  {"id": "input", "text": "input mode: the record is in the record area after a successful READ", "observable": "yes", "restricts": "no"},
+  {"id": "output", "text": "output or extend mode: the record is available until a successful WRITE, so an unsuccessful one leaves it", "observable": "yes", "restricts": "no"},
+  {"id": "io", "text": "i-o mode: the record is available after a successful READ until a READ or a successful REWRITE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_1_2-p1", "test-digest": "0d04e35372074b0f", "shows": ["input"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_1_2-p1-2", "test-digest": "9b6a6f461fab854e", "shows": ["input", "io"], "how": "read", "reader": "opus"},
+  {"test": "suite14_record_area_extend_unsuccessful_write", "test-digest": "a1d29c6480397f68", "shows": ["output"], "how": "read", "reader": "opus"}]}

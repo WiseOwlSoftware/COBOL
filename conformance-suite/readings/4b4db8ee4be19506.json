@@ -7,5 +7,7 @@
   {"id": "other-table", "text": "index-name TO an index of another table: the same occurrence number", "observable": "yes", "restricts": "no"},
   {"id": "item", "text": "identifier-1: an index data item takes the value, a numeric item the occurrence number", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-VI_6_23_4-3", "test-digest": "50334034133ad76e", "shows": ["identified", "other-table", "item"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1_set_format1_once_and_itemid", "test-digest": "049891c937668253", "shows": ["start-value", "identified", "expression"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "set-index-outside-table-checked", "test-digest": "8bbf8238f5bfbda8", "shows": ["expression", "item"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "suite14_set_index_expression_unsuccessful", "test-digest": "a062cbf77ece600d", "shows": ["expression", "copy"], "how": "read", "reader": "claude-opus-5-6"}]}

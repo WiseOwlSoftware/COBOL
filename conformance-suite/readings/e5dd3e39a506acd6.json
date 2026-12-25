@@ -1,0 +1,8 @@
+{"rule-digest": "e5dd3e39a506acd6",
+ "parts": [
+  {"id": "access", "text": "the access mode of the file connector referenced by file-name-1 is sequential", "observable": "yes", "restricts": "yes"},
+  {"id": "linage", "text": "the LINAGE clause is not specified", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "open-extend-indexed-random", "test-digest": "833edc6f86d55175", "shows": ["access"], "how": "read", "reader": "opus"},
+  {"test": "open-extend-relative-random", "test-digest": "977599041cbe56c6", "shows": ["access"], "how": "read", "reader": "opus"},
+  {"test": "open-extend-with-linage", "test-digest": "afaf0ffeb9973ea8", "shows": ["linage"], "how": "read", "reader": "opus"}]}

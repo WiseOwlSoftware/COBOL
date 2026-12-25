@@ -1,0 +1,10 @@
+{"rule-digest": "6e297ace105e7bde",
+ "parts": [
+  {"id": "unneeded", "text": "a unique name may be qualified", "observable": "yes", "restricts": "no"},
+  {"id": "any-set", "text": "any set of qualifiers that ensures uniqueness may be used", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-8_4_1_1_2-2", "test-digest": "8c7dd369f2d8e7ca", "shows": ["unneeded", "any-set"], "how": "read", "reader": "opus"},
+  {"test": "g2-qual-cd-name-qualifier", "test-digest": "f93c4fb12241ea32", "shows": ["unneeded", "any-set"], "how": "read", "reader": "opus"},
+  {"test": "pb1454_sum_counter_group_qualifier", "test-digest": "bf631c80bcae6982", "shows": ["unneeded", "any-set"], "how": "read", "reader": "opus"},
+  {"test": "pb5423_reset_on_qualified_control", "test-digest": "98a4757148f1d65b", "shows": ["unneeded"], "how": "read", "reader": "opus"},
+  {"test": "pb567_condition_name_qualification", "test-digest": "1a4985950573391f", "shows": ["unneeded", "any-set"], "how": "read", "reader": "opus"}]}

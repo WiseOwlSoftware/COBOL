@@ -1,0 +1,8 @@
+{"rule-digest": "da5f13b94e266c1f",
+ "parts": [
+  {"id": "up", "text": "UP BY adds the number of occurrences to each index-name-3", "observable": "yes", "restricts": "no"},
+  {"id": "down", "text": "DOWN BY subtracts it", "observable": "yes", "restricts": "no"},
+  {"id": "beginning", "text": "identifier-3 is used as it was at the beginning", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-VI_6_23_2", "test-digest": "82990114c393b32f", "shows": ["down"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_23_4-4", "test-digest": "4a67ea7311854623", "shows": ["up", "beginning"], "how": "read", "reader": "opus"}]}

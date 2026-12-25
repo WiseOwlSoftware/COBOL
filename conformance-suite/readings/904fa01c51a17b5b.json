@@ -1,0 +1,5 @@
+{"rule-digest": "904fa01c51a17b5b",
+ "parts": [
+  {"id": "purpose", "text": "the purpose of the module", "observable": "no", "restricts": "no", "clause": "§1985:XVI.1.1", "quote": "The Segmentation module provides a means by which the user may communicate with the compiler to specify object program overlay requirements."}],
+ "pairs": [
+  {"test": "1985-GR-XVI_1_1-p1", "test-digest": "36b1c2c33ae37651", "shows": [], "how": "read", "reader": "opus"}]}

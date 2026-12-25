@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb743-alternate-key-numeric
-*> rules: [SR-12.4.5.6.3-2, 2014-SR-12.4.4.5.2-2]
+*> rules: [SR-12.4.5.6.3-2, 2014-SR-12.4.4.5.2-2, 2002-SR-12.3.4.5.2-2]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb743-alternate-key-numeric-control
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 1989:2023 12.4.5.6.3 SR2, the CATEGORY arm - "Data-name-1 and data-name-2 shall be defined as
 *> a data item of category alphanumeric or national within a record description entry associated with
@@ -20,7 +21,7 @@ FILE-CONTROL.
         ORGANIZATION IS INDEXED
         ACCESS MODE IS RANDOM
         RECORD KEY IS IX-KEY
-        ALTERNATE RECORD KEY IS IX-ALT.
+        ALTERNATE RECORD KEY IS IX-ALT. *> <<
 DATA DIVISION.
 FILE SECTION.
 FD IXF.

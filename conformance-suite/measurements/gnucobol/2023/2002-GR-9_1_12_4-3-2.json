@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: START not allowed on SEQUENTIAL files", "cause": "gnucobol-nonconformance", "citation": "§2023:9.1.13.5 GR3", "defects": ["PB8923"]}

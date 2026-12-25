@@ -1,0 +1,11 @@
+{"rule-digest": "7d48869e825df954",
+ "parts": [
+  {"id": "sequential", "text": "sequential: the record number of the current record", "observable": "yes", "restricts": "no"},
+  {"id": "relative", "text": "relative: the relative record number of the current record", "observable": "yes", "restricts": "no"},
+  {"id": "indexed", "text": "indexed: the current key within the key of reference, and the primary key", "observable": "yes", "restricts": "no"},
+  {"id": "condition", "text": "or one of the conditions listed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "files_9_1_11-1", "test-digest": "c0749019e7671bb4", "shows": ["sequential", "condition"], "how": "read", "reader": "opus"},
+  {"test": "files_9_1_11-p2", "test-digest": "7a11a1b58926edc7", "shows": ["relative"], "how": "read", "reader": "opus"},
+  {"test": "pb336_optional_absent_read_46_2023", "test-digest": "677b423f055fa0ae", "shows": ["condition"], "how": "read", "reader": "opus"},
+  {"test": "write_keeps_file_position", "test-digest": "859b6984033173aa", "shows": ["relative", "indexed"], "how": "read", "reader": "opus"}]}

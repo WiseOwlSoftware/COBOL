@@ -1,0 +1,5 @@
+{"rule-digest": "2ae37c0df656f853",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb757-invoke-omitted-not-optional", "test-digest": "c511351f4dc03a56", "shows": ["rule"], "how": "read", "reader": "opus"}]}

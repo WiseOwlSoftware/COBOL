@@ -1,0 +1,9 @@
+{"rule-digest": "85b4422b96589730",
+ "parts": [
+  {"id": "alternatives", "text": ">>SOURCE FORMAT IS FIXED and >>SOURCE FORMAT IS FREE", "observable": "yes", "restricts": "no"},
+  {"id": "optional-words", "text": "FORMAT and IS, not required words, may be left out", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-7_2_18_1", "test-digest": "c117157fd5c68faf", "shows": ["alternatives"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1006_source_format_in_false_path", "test-digest": "1fa73d0ad9b20d76", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1359_floating_continuation_free", "test-digest": "9aa48d2532d6c6bd", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8019_source_format_optional_words_left_out", "test-digest": "4633ea0ad14c6f8c", "shows": ["alternatives", "optional-words"], "how": "read", "reader": "claude-opus-5-6"}]}

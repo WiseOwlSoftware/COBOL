@@ -1,0 +1,5 @@
+{"rule-digest": "df28587949d9642e",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1c16_justified_spellings", "test-digest": "ccee44d5f23ffe62", "shows": ["rule"], "how": "read", "reader": "opus"}]}

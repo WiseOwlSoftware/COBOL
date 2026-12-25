@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: switch_status_condition_in_each_place
-      *> rules: [FMT-8.8.4.6.2, GR-8.8.4.6.3-1]
+      *> rules: [FMT-8.8.4.6.2, GR-8.8.4.6.3-1, FMT-8.4.4.2,
+      *>    GR-8.4.4.1-p3]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

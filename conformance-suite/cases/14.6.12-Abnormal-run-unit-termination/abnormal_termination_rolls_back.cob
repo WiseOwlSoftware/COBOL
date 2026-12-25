@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: abnormal_termination_rolls_back
-      *> rules: [GR-14.6.12-p2]
+      *> rules: [GR-14.6.12-p2, GR-9.1.18.5-p1]
       *> accept: {from: 2023}
       *> requires: [A.3-6, A.4.3]
       *> source-format: fixed
@@ -25,7 +25,7 @@
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT ROLL-FILE ASSIGN TO "ROLLED.DAT"
-               ORGANIZATION IS SEQUENTIAL.
+               ORGANIZATION IS LINE SEQUENTIAL.
        I-O-CONTROL.
            APPLY COMMIT ON ROLL-FILE.
        DATA DIVISION.

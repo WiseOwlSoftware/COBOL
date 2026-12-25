@@ -1,0 +1,11 @@
+{"rule-digest": "058f7accf7135529",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "SR-7_3_3-1", "test-digest": "566780c9f99257c8", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "conditional_compilation", "test-digest": "a102b964e55a37fe", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "define_directive_on_one_line", "test-digest": "9dbfbc06f137909a", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2cd01_one_line_directives", "test-digest": "041fb962eeb6a537", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1360-define-directive-continued-fixed", "test-digest": "ccf81a2e96e922f9", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1360-display-directive-continued-fixed", "test-digest": "fe6163866012f412", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite23_display_directives_well_formed", "test-digest": "124f15b2100245d5", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

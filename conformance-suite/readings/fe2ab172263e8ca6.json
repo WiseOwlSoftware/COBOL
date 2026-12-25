@@ -7,7 +7,13 @@
   {"id": "report-name", "text": "A program cannot reference any report-name declared in any program it contains.", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-X_1_3_8_2-p3", "test-digest": "9317c8980ca64a91", "shows": ["file-name"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_1_3_8_2-p3-control", "test-digest": "e10d27b41cfa6033", "shows": [], "how": "read", "reader": "opus"},
   {"test": "contained-program-record-name-referenced-85", "test-digest": "1fc2b759ad0602bd", "shows": ["record-name"], "how": "read", "reader": "opus"},
+  {"test": "contained-program-record-name-referenced-85-control", "test-digest": "c713eadf5a9ac99d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "contained-program-report-name-referenced-85", "test-digest": "2363eb237080dc55", "shows": ["report-name"], "how": "read", "reader": "opus"},
+  {"test": "contained-program-report-name-referenced-85-control", "test-digest": "145eed8e787c46f9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5924-outer-own-name-not-contained-85", "test-digest": "ea9c77b65e535de9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5924-outer-refs-contained-condition-name-85", "test-digest": "816b03c0b8ad08ea", "shows": ["condition-name"], "how": "read", "reader": "opus"},
-  {"test": "pb5924-outer-refs-contained-data-name-85", "test-digest": "ef22610650f3cd82", "shows": ["data-name"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5924-outer-refs-contained-condition-name-85-control", "test-digest": "d115937fcf7e1d79", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5924-outer-refs-contained-data-name-85", "test-digest": "ef22610650f3cd82", "shows": ["data-name"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-outer-refs-contained-data-name-85-control", "test-digest": "0a8432f9aa497e3f", "shows": [], "how": "read", "reader": "opus"}]}

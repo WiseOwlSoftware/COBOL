@@ -1,0 +1,9 @@
+{"rule-digest": "5ca05f0966368871",
+ "parts": [
+  {"id": "converted", "text": "an operand that is not exact in SDIDI form is converted to it, rounded to 34 digits", "observable": "yes", "restricts": "no"},
+  {"id": "by-clause", "text": "the rounding is that of the INTERMEDIATE ROUNDING clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb145_round_away", "test-digest": "649d3d0b42315737", "shows": ["converted"], "how": "read", "reader": "opus"},
+  {"test": "pb145_round_even", "test-digest": "7d261ddfad8eafd6", "shows": ["converted"], "how": "read", "reader": "opus"},
+  {"test": "pb145_round_prohib", "test-digest": "77e59bd69584d96c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb145_round_trunc", "test-digest": "2451e9748ce856d8", "shows": ["by-clause"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "b56b747ed521c44a",
+ "parts": [
+  {"id": "language", "text": "The function may be written in COBOL or in another supported language", "observable": "implementor", "restricts": "no", "clause": "§2023:8.4.3.12.4", "quote": "The function may be written in COBOL or in another language for which the implementor has declared support."},
+  {"id": "externalized", "text": "For a COBOL function, the address is that of the function identified by the externalized function-name in its FUNCTION-ID paragraph", "observable": "yes", "restricts": "no"},
+  {"id": "non-cobol", "text": "For a non-COBOL function, the relation between the address and the associated function", "observable": "implementor", "restricts": "no", "clause": "§2023:8.4.3.12.4", "quote": "For a non-COBOL function, the relation between the address and the associated function is defined by the implementor."}],
+ "pairs": [
+  {"test": "pb452_function_address_runtime", "test-digest": "42fec5bab09ad17f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb452_set_function_pointer", "test-digest": "4418f0528a3ba651", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7800_address_of_function_prototype_word", "test-digest": "c9eb68d49fbfcaa3", "shows": ["externalized"], "how": "read", "reader": "opus"}]}

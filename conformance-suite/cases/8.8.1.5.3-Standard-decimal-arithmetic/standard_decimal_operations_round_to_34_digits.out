@@ -1,0 +1,6 @@
+ADD       01.0
+SUBTRACT  05.0
+MULTIPLY  00.0
+DIVIDE    01.0
+PLUS     -12.0
+MINUS     12.0

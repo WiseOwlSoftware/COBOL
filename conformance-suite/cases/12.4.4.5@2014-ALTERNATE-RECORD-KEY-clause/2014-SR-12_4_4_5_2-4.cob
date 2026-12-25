@@ -1,10 +1,9 @@
       *>--- conformance-case
       *> id: 2014-SR-12_4_4_5_2-4
-      *> rules: [2014-SR-12.4.4.5.2-4]
+      *> rules: [2014-SR-12.4.4.5.2-4, 2014-FMT-12.4.4.5.1]
       *> accept: [2014]
       *> requires: [A.3-40]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:12.4.4.5.2 SR4 (ALTERNATE RECORD KEY clause). An output
       *> test: the program must translate and run at 2014 and DISPLAY

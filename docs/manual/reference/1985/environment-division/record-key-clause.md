@@ -173,8 +173,10 @@ P300 BOLT
 ## Proven by
 
 <!-- generated:proven-by -->
-19 conformance-suite test(s) name a rule of this entry in their header:
+23 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/12.3.4.12@2002-RECORD-KEY-CLAUSE/pb1073-record-key-variable-table-2002`
+- `conformance-suite/cases/12.3.4.12@2002-RECORD-KEY-CLAUSE/pb1073-record-key-variable-table-2002-control`
 - `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_indexed_access_and_keys_85`
 - `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_indexed_external_file_85`
 - `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/1985-FMT-IX_2_7_2`
@@ -185,6 +187,8 @@ P300 BOLT
 - `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/g85_bf25_05`
 - `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/g85_bf25_05-use-85`
 - `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/g85_f16_05`
+- `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/pb1025-indexed-key-beyond-minimum-85`
+- `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/pb1025-indexed-key-beyond-minimum-85-control`
 - `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/pb5361-record-key-sum-counter-85`
 - `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/pb5566-record-key-ambiguous`
 - `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/pb5731_indexed_key_format3_odo_minimum_at_maximum`

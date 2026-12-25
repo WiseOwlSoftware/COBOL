@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb859_integer_n_zero_permitted
-      *> rules: [SR-5.5-1, 2014-SR-5.5-1, 2002-FMT-13.3.4.1]
+      *> rules: [SR-5.5-1, 2014-SR-5.5-1, 2002-SR-5.4-1,
+      *>    2002-FMT-13.3.4.1]
       *> accept: [85, 2002, 2014]
       *> requires: [A.3-37, A.4.11]
       *> source-format: fixed

@@ -1,0 +1,6 @@
+{"rule-digest": "971ad30e53acc908",
+ "parts": [
+  {"id": "clauses", "text": "every clause applies to the contained program", "observable": "yes", "restricts": "no"},
+  {"id": "switch", "text": "the condition-names of the paragraph name switch statuses", "observable": "implementor", "restricts": "no", "clause": "§1985:III.2", "quote": "assigned to a status of an implementor-defined switch or device"}],
+ "pairs": [
+  {"test": "g85_f06_04", "test-digest": "9695e63bedd7dab0", "shows": ["clauses"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "5015f971014366e0",
+ "parts": [
+  {"id": "entries", "text": "one entry and several", "observable": "yes", "restricts": "no"},
+  {"id": "none", "text": "no entry", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-12_4_4_2", "test-digest": "463d87d6ad4e0cc8", "shows": ["entries"], "how": "read", "reader": "opus"},
+  {"test": "l1c10_file_control_no_entries", "test-digest": "1b5f34583cc11b47", "shows": ["none"], "how": "read", "reader": "opus"}]}

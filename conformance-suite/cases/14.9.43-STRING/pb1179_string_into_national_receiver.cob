@@ -3,10 +3,9 @@
 *> rules: [GR-14.9.43.4-1, GR-14.9.43.4-2, GR-14.9.43.4-3,
 *>    GR-14.9.43.4-6, GR-14.9.43.4-7, 2014-GR-14.9.39.3-1,
 *>    2014-GR-14.9.39.3-2, 2014-GR-14.9.39.3-3, 2014-GR-14.9.39.3-6,
-*>    2014-GR-14.9.39.3-7]
+*>    2014-GR-14.9.39.3-7, 2002-GR-14.8.39.3-2, 2002-GR-14.8.39.3-3]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> PB1179 - ISO 14.9.43.3 SR1 admits an identifier-3 of usage
       *>   national; 14.9.43.4 GR3 a) moves the characters national-to-
@@ -40,14 +39,34 @@
        01 NF PIC N(4) VALUE N"....".
        PROCEDURE DIVISION.
            STRING NS DELIMITED BY SIZE INTO NOUT
-           DISPLAY "A[" NOUT "]"
+           IF NOUT = N"AB-C...."
+               DISPLAY "A AB-C...."
+           ELSE
+               DISPLAY "A WRONG"
+           END-IF
            STRING NS DELIMITED BY N"-" N"-Z" DELIMITED BY SIZE INTO NB
-           DISPLAY "B[" NB "]"
+           IF NB = N"AB-ZXX"
+               DISPLAY "B AB-ZXX"
+           ELSE
+               DISPLAY "B WRONG"
+           END-IF
            MOVE N"........" TO NOUT
            STRING NS DELIMITED BY SIZE INTO NOUT WITH POINTER NP
-           DISPLAY "C[" NOUT "] " NP
+           IF NOUT = N"..AB-C.." AND NP = 7
+               DISPLAY "C ..AB-C.. 07"
+           ELSE
+               DISPLAY "C WRONG"
+           END-IF
            STRING NX DELIMITED BY SIZE INTO NG
-           DISPLAY "G[" NG1 "][" NG2 "]"
+           IF NG1 = N"XY." AND NG2 = N"..."
+               DISPLAY "G XY. ..."
+           ELSE
+               DISPLAY "G WRONG"
+           END-IF
            STRING SPACE DELIMITED BY SIZE INTO NF
-           DISPLAY "F[" NF "]"
+           IF NF = N" ..."
+               DISPLAY "F  ..."
+           ELSE
+               DISPLAY "F WRONG"
+           END-IF
            STOP RUN.

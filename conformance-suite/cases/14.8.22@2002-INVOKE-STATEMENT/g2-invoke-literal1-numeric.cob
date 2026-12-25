@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: g2-invoke-literal1-numeric
-      *> rules: [2002-SR-14.8.22.2-2, 2014-SR-14.9.22.2-2]
+      *> rules: [2002-SR-14.8.22.2-2, 2014-SR-14.9.22.2-2,
+      *>    SR-14.9.23.3-2]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: g2-invoke-literal1-numeric-control
       *>---
       *> §2002:14.8.22.2 SR2 - "Literal-1 shall be of class alphanumeric
       *> or national." The numeric literal 123 as the method name is of
@@ -18,7 +20,7 @@
        PROCEDURE DIVISION.
        MAIN.
            IF O NOT = NULL
-               INVOKE O 123
+<<             INVOKE O 123
            END-IF.
            DISPLAY "COMPILED".
            STOP RUN.

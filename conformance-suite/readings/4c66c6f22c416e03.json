@@ -4,6 +4,8 @@
   {"id": "leave", "text": "a GOBACK or EXIT that leaves the source element ends the range: the PERFORM is not active when it is entered again", "observable": "yes", "restricts": "no"},
   {"id": "declaratives", "text": "the declarative procedures executed as a result of the statements in the range are included", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_5_2_1_1-p5", "test-digest": "6a89cf287a8cc487", "shows": ["leave"], "how": "read", "reader": "opus"},
   {"test": "f3_when_exit_paragraph_section", "test-digest": "0e4c7150ddc8f061", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb3511_implicit_goback_go_to_out_of_perform", "test-digest": "ff8ece08b0084d41", "shows": ["transfer"], "how": "read", "reader": "opus"},
-  {"test": "pb442_f3_when_activation_scope", "test-digest": "bae656b145f287e0", "shows": ["transfer"], "how": "read", "reader": "opus"}]}
+  {"test": "pb442_f3_when_activation_scope", "test-digest": "bae656b145f287e0", "shows": ["transfer"], "how": "read", "reader": "opus"},
+  {"test": "perform_range_includes_a_use_procedure", "test-digest": "066d5932db505a87", "shows": ["declaratives"], "how": "read", "reader": "opus"}]}

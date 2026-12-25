@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2014-SR-12_4_4_6_2-1
-      *> rules: [2014-SR-12.4.4.6.2-1]
+      *> rules: [2014-SR-12.4.4.6.2-1, 2002-SR-12.3.4.6.2-1,
+      *>    SR-12.4.5.7.3-1]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-12_4_4_6_2-1-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:12.4.4.6.2 SR1 (COLLATING SEQUENCE clause). A refusal:
       *> the rule forbids line 14 of the program below, and WiseOwl
@@ -22,7 +24,7 @@
                ORGANIZATION IS INDEXED
                ACCESS MODE IS DYNAMIC
                RECORD KEY IS K
-               COLLATING SEQUENCE IS NNAT
+<<             COLLATING SEQUENCE IS NNAT
                FILE STATUS IS FS.
        DATA DIVISION.
        FILE SECTION.

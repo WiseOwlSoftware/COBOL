@@ -1,60 +1,72 @@
       *>--- conformance-case
       *> id: GR-8_5_3_1-p7
-      *> rules: [GR-8.5.3.1-p7, 2014-GR-8.5.3-p7]
+      *> rules: [GR-8.5.3.1-p7, 2014-GR-8.5.3-p7, 2002-GR-8.5.3-p7,
+      *>    SR-14.8.2.2-p2, 2014-SR-14.8.1.1-p2, 2002-SR-14.7.1.1-p2]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "Both type
+      *>    declarations and the CALL are in the source text"}
+      *> control: one_locale_specification_in_two_declarations
+      *> requires: [A.4.9]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2023:8.5.3.1 (Types). A refusal: the rule forbids line 31 of
-      *> the program below, and WiseOwl refuses it at 2023 with
-      *> COBOL1688 there; a compiler that accepts it fails. Placed from
-      *> written and run by inventory-2023 new-04 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> refused on the CALL: LOCALE SIZE differs (§2023:8.5.3.1), COBOL1688
+      *> §2023:8.5.3.1 p7 (§2014:8.5.3, §2002:8.5.3): locale
+      *> specifications of two PICTURE clauses match only if "both
+      *> specify the same SIZE phrase in the LOCALE phrase of the
+      *> PICTURE clause, and both specify the LOCALE phrase without a
+      *> locale-name or both specify the LOCALE phrase with the same
+      *> external identification". A strongly-typed argument and its
+      *> formal parameter "shall be of the same type" (§2023:14.8.2.2,
+      *> §2014:14.8.1.1, §2002:14.7.1.1).
+      *> The size is 16 in the prototype and 18 in the calling program.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. EQSUB IS PROTOTYPE.
+       PROGRAM-ID. LOCT1S IS PROTOTYPE.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           LOCALE LA IS "fr_FR".
+           LOCALE LB IS SUITE-LOCALE.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 T1 TYPEDEF STRONG.
-           05 F PIC +$9(5).99 LOCALE LA SIZE 18.
-           05 G PIC 9(3).
-       01 L TYPE T1.
+       01  T TYPEDEF STRONG.
+           05  F PIC +$9(5).99 LOCALE LB SIZE 16.
+           05  G PIC X(3).
+       01  L TYPE T.
        PROCEDURE DIVISION USING L.
-       END PROGRAM EQSUB.
+       END PROGRAM LOCT1S.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. EQMAIN.
+       PROGRAM-ID. LOCT1.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           LOCALE LA IS "fr_FR".
+           LOCALE LA IS SUITE-LOCALE.
        REPOSITORY.
-           PROGRAM EQSUB.
+           PROGRAM LOCT1S.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 T1 TYPEDEF STRONG.
-           05 F PIC +$9(5).99 LOCALE LA SIZE 16.
-           05 G PIC 9(3).
-       01 A TYPE T1.
+       01  T TYPEDEF STRONG.
+           05  F PIC +$9(5).99 LOCALE LA SIZE 18.
+           05  G PIC X(3).
+       01  A TYPE T.
        PROCEDURE DIVISION.
-           CALL "EQSUB" AS EQSUB USING A
-           DISPLAY "CONFORMS"
+       MAIN-P.
+           MOVE "ABC" TO G OF A
+<<         CALL LOCT1S USING A
+           DISPLAY G OF A
            STOP RUN.
-       END PROGRAM EQMAIN.
+       END PROGRAM LOCT1.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. EQSUB.
+       PROGRAM-ID. LOCT1S.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           LOCALE LA IS "fr_FR".
+           LOCALE LB IS SUITE-LOCALE.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 T1 TYPEDEF STRONG.
-           05 F PIC +$9(5).99 LOCALE LA SIZE 18.
-           05 G PIC 9(3).
-       01 L TYPE T1.
+       01  T TYPEDEF STRONG.
+           05  F PIC +$9(5).99 LOCALE LB SIZE 16.
+           05  G PIC X(3).
+       01  L TYPE T.
        PROCEDURE DIVISION USING L.
+       MAIN-P.
+           DISPLAY G OF L
+           MOVE "XYZ" TO G OF L
            GOBACK.
-       END PROGRAM EQSUB.
+       END PROGRAM LOCT1S.

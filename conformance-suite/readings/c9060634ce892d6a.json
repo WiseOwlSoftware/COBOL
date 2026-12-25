@@ -1,0 +1,10 @@
+{"rule-digest": "c9060634ce892d6a",
+ "parts": [
+  {"id": "own", "text": "procedure-name-1 and -2 must not name procedures of another program", "observable": "yes", "restricts": "yes"},
+  {"id": "call", "text": "statements of another program are obeyed when the range has CALL and EXIT PROGRAM", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "r85-perform-paragraph-of-contained-program", "test-digest": "7ac730388eb633ca", "shows": ["own"], "how": "read", "reader": "opus"},
+  {"test": "r85-perform-paragraph-of-contained-program-control", "test-digest": "c630fd176feaa93f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-perform-paragraph-of-containing-program", "test-digest": "6efb2842cc8eb0a3", "shows": ["own"], "how": "read", "reader": "opus"},
+  {"test": "r85-perform-paragraph-of-containing-program-control", "test-digest": "a694f1b4c4e8dd24", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85_perform_range_reaches_another_program_by_call", "test-digest": "c1cee1359b9079ee", "shows": ["call"], "how": "read", "reader": "opus"}]}

@@ -2,7 +2,7 @@
  "parts": [
   {"id": "rule", "text": "Item identification for any identifier is done only once as the first operation in the execution of the INSPECT statement.", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_21_3-5", "test-digest": "2db8fa90459fd842", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb1123_inspect_item_identification_once", "test-digest": "9262963cdf40b96c", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb4115_inspect_function_evaluated_once", "test-digest": "a2dbd40adc4a8a9a", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb5184_replacing_function_once", "test-digest": "de643634bdd2f467", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_21_3-5", "test-digest": "2db8fa90459fd842", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1123_inspect_item_identification_once", "test-digest": "9262963cdf40b96c", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb4115_inspect_function_evaluated_once", "test-digest": "a2dbd40adc4a8a9a", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5184_replacing_function_once", "test-digest": "de643634bdd2f467", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

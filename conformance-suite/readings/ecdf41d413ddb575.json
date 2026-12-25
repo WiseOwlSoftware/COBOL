@@ -1,0 +1,7 @@
+{"rule-digest": "ecdf41d413ddb575",
+ "parts": [
+  {"id": "fixed-debugging-indicator", "text": "a fixed debugging indicator", "observable": "yes", "restricts": "yes"},
+  {"id": "fixed-continuation-indicator", "text": "a fixed continuation indicator", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2-floating-debugging-indicator-on-continuation-line-refused", "test-digest": "01701007bf9003e4", "shows": ["fixed-continuation-indicator"], "how": "read", "reader": "opus"},
+  {"test": "g2-floating-debugging-indicator-on-fixed-debugging-line-refused", "test-digest": "9d330a7a5a18b9bf", "shows": ["fixed-debugging-indicator"], "how": "read", "reader": "opus"}]}

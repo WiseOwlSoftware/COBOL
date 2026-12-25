@@ -1,0 +1,9 @@
+{"rule-digest": "65a0d15a2f29cebc",
+ "parts": [
+  {"id": "explicit", "text": "explicitly described as usage function-pointer", "observable": "yes", "restricts": "no"},
+  {"id": "implicit", "text": "implicitly described as usage function-pointer", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_18_60_4-26", "test-digest": "c3f15c49f86369c8", "shows": ["explicit"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_4_3_12_4-3", "test-digest": "f21f946aef704320", "shows": ["explicit"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_2_7-p1", "test-digest": "2e9e4a3e87ad80bd", "shows": ["implicit"], "how": "read", "reader": "opus"},
+  {"test": "pb452_set_function_pointer", "test-digest": "4418f0528a3ba651", "shows": ["explicit"], "how": "read", "reader": "opus"}]}

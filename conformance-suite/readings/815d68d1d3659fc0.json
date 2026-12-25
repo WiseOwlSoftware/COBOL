@@ -1,0 +1,11 @@
+{"rule-digest": "815d68d1d3659fc0",
+ "parts": [
+  {"id": "context", "text": "CENTER is reserved in the context: COLUMN clause", "observable": "yes", "restricts": "no"},
+  {"id": "elsewhere", "text": "otherwise it is treated as a user-defined word", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-8_10-T1_9", "test-digest": "06bd2847cac8503e", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_10-T1_9-2", "test-digest": "dd22ed92e0d2f3fe", "shows": ["context", "elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "GR-13_18_14_4-6", "test-digest": "37c0c437a5d288e1", "shows": ["context"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_10-all-words", "test-digest": "2cdd7cec431248ff", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "pb8160_center_free_positions", "test-digest": "56c1ebd971317f1d", "shows": ["context", "elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "suite14_context_sensitive_words_as_names", "test-digest": "22cd8d4d842f8aae", "shows": ["elsewhere"], "how": "read", "reader": "opus"}]}

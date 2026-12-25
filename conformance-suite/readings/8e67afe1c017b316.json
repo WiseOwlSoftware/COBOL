@@ -1,0 +1,5 @@
+{"rule-digest": "8e67afe1c017b316",
+ "parts": [
+  {"id": "rule", "text": "the conventions of these names apply to the condition-name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7033_scope_of_names_85", "test-digest": "5a06eba21aaa499b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

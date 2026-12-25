@@ -1,0 +1,5 @@
+{"rule-digest": "ae0d4f5c64023124",
+ "parts": [
+  {"id": "rule", "text": "the choice of the implementor", "observable": "implementor", "restricts": "no", "clause": "§2014:13.18.60.3 GR25", "quote": "Each implementor defines the precise effect of the USAGE FUNCTION-POINTER clause upon alignment, size, and representation of the data item in the storage of the computer"}],
+ "pairs": [
+  {"test": "pb452_function_address_runtime", "test-digest": "42fec5bab09ad17f", "shows": [], "how": "read", "reader": "opus"}]}

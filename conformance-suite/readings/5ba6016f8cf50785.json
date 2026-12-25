@@ -1,0 +1,10 @@
+{"rule-digest": "5ba6016f8cf50785",
+ "parts": [
+  {"id": "only", "text": "in no other statement", "observable": "yes", "restricts": "yes"},
+  {"id": "send", "text": "permitted in SEND", "observable": "yes", "restricts": "no"},
+  {"id": "write", "text": "permitted in WRITE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-A_2_6_2-5-legal", "test-digest": "a33874e489017681", "shows": ["send"], "how": "read", "reader": "opus"},
+  {"test": "suite14-feature-mnemonic-in-accept", "test-digest": "468f336ec238cf61", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "suite14-feature-mnemonic-in-display", "test-digest": "35c49ea7485214bf", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "suite14_feature_mnemonic_in_write", "test-digest": "9a87a04f1e825acf", "shows": ["write"], "how": "read", "reader": "opus"}]}

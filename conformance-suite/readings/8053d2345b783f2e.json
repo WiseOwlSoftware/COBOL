@@ -1,5 +1,9 @@
 {"rule-digest": "8053d2345b783f2e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "no-other-beginning", "text": "A boolean expression shall begin with one of the following", "observable": "yes", "restricts": "yes"},
+  {"id": "beginnings", "text": "the symbol (, an identifier that references a boolean data item, a boolean literal, the unary operator B-NOT", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-8_8_2-1", "test-digest": "8cf17fdc69a2027f", "shows": [], "how": "read", "reader": "refute-tests-a1-c8b"}]}
+  {"test": "SR-8_8_2-1", "test-digest": "8cf17fdc69a2027f", "shows": ["beginnings"], "how": "read", "reader": "opus"},
+  {"test": "boolean-expression-begins-with-binary-operator", "test-digest": "a7f53ed667f8e7dc", "shows": ["no-other-beginning"], "how": "read", "reader": "opus"},
+  {"test": "boolean-expression-begins-with-numeric-item", "test-digest": "91a1ae03d96466d5", "shows": ["no-other-beginning"], "how": "read", "reader": "opus"},
+  {"test": "boolean_expression_first_and_last_control", "test-digest": "1f99a53da9753129", "shows": [], "how": "read", "reader": "opus"}]}

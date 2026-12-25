@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite23_cobol_words_undefine_and_reserve
       *> rules: [SR-7.3.10.3-1, SR-7.3.10.3-2, SR-7.3.10.3-3,
-      *>    SR-7.3.10.3-4]
+      *>    SR-7.3.10.3-4, FMT-7.3.10.2]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

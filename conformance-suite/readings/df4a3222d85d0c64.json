@@ -1,0 +1,8 @@
+{"rule-digest": "df4a3222d85d0c64",
+ "parts": [
+  {"id": "identified", "text": "a record is identified by its relative record number, its ordinal position", "observable": "yes", "restricts": "no"},
+  {"id": "from-one", "text": "the first record is 1, the next ones 2, 3 and so on", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-12_3_4_13_3-1", "test-digest": "5147a80ad56e1ca4", "shows": ["identified", "from-one"], "how": "read", "reader": "opus"},
+  {"test": "pb4597_relative_key_zero_23", "test-digest": "b32a718e6da9c9bd", "shows": ["identified"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_access_modes_85", "test-digest": "ae5024236fdc4682", "shows": ["identified", "from-one"], "how": "read", "reader": "opus"}]}

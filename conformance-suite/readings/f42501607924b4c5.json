@@ -1,0 +1,6 @@
+{"rule-digest": "f42501607924b4c5",
+ "parts": [
+  {"id": "rule", "text": "EXTERNAL does not make the file-name or data-name global", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "external-names-are-not-global-85", "test-digest": "3caabe05c48b7ea9", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_external_record_rules_85", "test-digest": "80cc70abb0ad4623", "shows": [], "how": "read", "reader": "opus"}]}

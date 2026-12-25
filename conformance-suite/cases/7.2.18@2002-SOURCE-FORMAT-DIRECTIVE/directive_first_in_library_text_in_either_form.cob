@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: directive_first_in_library_text_in_either_form
-      *> rules: [2002-GR-7.2.18.2-4]
-      *> accept: [2002]
+      *> rules: [2002-GR-7.2.18.2-4, 2002-GR-6-p1, GR-7.3.24.3-4,
+      *>    2014-GR-7.3.19.2-4]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> files: [SFFREE.cpy, SFFIXED.cpy]
       *>---

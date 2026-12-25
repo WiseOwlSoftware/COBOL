@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7030_search_forms_85
-      *> rules: [1985-FMT-VI.6.22.2, 2014-FMT-14.9.34.1]
-      *> accept: [85, 2002, 2014]
+      *> rules: [1985-FMT-VI.6.22.2, 2014-FMT-14.9.34.1,
+      *>    2002-FMT-14.8.34.1, FMT-14.9.37.2]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §1985:VI.6.22.2 and §1985:VI.6.22.4 - SEARCH ALL (format 2)

@@ -1,0 +1,5 @@
+{"rule-digest": "9ae6a944f3ed444f",
+ "parts": [
+  {"id": "rule", "text": "an optional word may be written or not, with the same meaning", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IV_4_2_2_1_3_2-p1", "test-digest": "b462e95832db6cde", "shows": ["rule"], "how": "read", "reader": "opus"}]}

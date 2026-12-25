@@ -1,0 +1,7 @@
+{"rule-digest": "ca1b30c591df0a8f",
+ "parts": [
+  {"id": "ignored", "text": "without a listing the directive is ignored", "observable": "yes", "restricts": "no"},
+  {"id": "listing", "text": "whether a listing is produced", "observable": "implementor", "restricts": "no", "clause": "§2002:7.2.15.2", "quote": "Whether the compiler produces a source listing is implementor defined"}],
+ "pairs": [
+  {"test": "2002-GR-7_2_15_2-4", "test-digest": "a005f8d9041376a4", "shows": ["ignored"], "how": "read", "reader": "opus"},
+  {"test": "pb725_directive_facility", "test-digest": "940153d73aaa8c14", "shows": ["ignored"], "how": "read", "reader": "opus"}]}

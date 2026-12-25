@@ -1,0 +1,5 @@
+{"rule-digest": "dd8b6a20384151fe",
+ "parts": [
+  {"id": "freed", "text": "the resources are freed when the program encounters a fatal exception", "observable": "implementor", "restricts": "no", "clause": "§2023:8.5.1.11.3", "quote": "The actual time when the resources used by a variable-length data item are freed is implementor-defined."}],
+ "pairs": [
+  {"test": "l1_vldi_fatal_exception_resumed", "test-digest": "8eb85ed719fd513b", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "8f98bf792fb4caa0",
+ "parts": [
+  {"id": "rule", "text": "the class-name of a Configuration Section may be referenced in a contained program", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb7024_global_local_names", "test-digest": "fb069f544aa926b1", "shows": ["rule"], "how": "read", "reader": "opus"}]}

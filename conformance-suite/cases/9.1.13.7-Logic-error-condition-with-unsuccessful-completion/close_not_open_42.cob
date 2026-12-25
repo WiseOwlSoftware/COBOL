@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: close_not_open_42
 *> rules: [GR-9.1.13.7-2, GR-14.9.6.4-1, 2014-GR-9.1.12.6-2, 2014-GR-14.9.6.3-1,
-*>    2002-GR-9.1.12.6-2, 2002-GR-14.8.6.3-1]
+*>    2002-GR-9.1.12.6-2, 2002-GR-14.8.6.3-1, GR-9.1.13.1-p1]
 *> accept: {from: 2002}
 *> requires: [A.4.12]
 *> source-format: free

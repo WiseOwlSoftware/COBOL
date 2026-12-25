@@ -6,7 +6,7 @@
   {"id": "end", "text": "The comparison operation continues until the rightmost character position has participated in a match or has been considered as the leftmost character position", "observable": "yes", "restricts": "no"},
   {"id": "characters", "text": "If the CHARACTERS phrase is specified, an implied one character operand participates in the cycle", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_21_3-16", "test-digest": "5903da48796fdbad", "shows": ["order", "advance", "end", "characters"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-14_8_21_3-7", "test-digest": "bd863ab16e2900d2", "shows": ["order", "advance", "end", "characters"], "how": "read", "reader": "opus"},
-  {"test": "g2-inspect-comparison-cycle", "test-digest": "9dd6d390a294d343", "shows": ["order", "advance", "resume", "end", "characters"], "how": "read", "reader": "opus"},
-  {"test": "pb1124_inspect_leading_anchor_at_first_eligible_cycle", "test-digest": "f62be767e41ee8d6", "shows": ["advance"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_21_3-16", "test-digest": "5903da48796fdbad", "shows": ["order", "advance", "end", "characters"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-GR-14_8_21_3-7", "test-digest": "bd863ab16e2900d2", "shows": ["order", "advance", "end", "characters"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2-inspect-comparison-cycle", "test-digest": "9dd6d390a294d343", "shows": ["order", "advance", "resume", "end", "characters"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1124_inspect_leading_anchor_at_first_eligible_cycle", "test-digest": "f62be767e41ee8d6", "shows": ["advance"], "how": "read", "reader": "claude-opus-5-6"}]}

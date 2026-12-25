@@ -1,0 +1,6 @@
+{"rule-digest": "169752b2c22b112e",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "address_of_qualified", "test-digest": "d026ed5cce24361d", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1407_address_of_reference_modified", "test-digest": "27fc80876ce82eee", "shows": ["rule"], "how": "read", "reader": "opus"}]}

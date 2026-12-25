@@ -1,0 +1,5 @@
+{"rule-digest": "237f5270d7931422",
+ "parts": [
+  {"id": "unsupported", "text": "the locks have no effect without support", "observable": "implementor", "restricts": "no", "clause": "§2002:12.3.4.8.3", "quote": "If the processor does not support record locking"}],
+ "pairs": [
+  {"test": "2002-GR-12_3_4_8_3-2", "test-digest": "cc20a8862f800797", "shows": [], "how": "read", "reader": "opus"}]}

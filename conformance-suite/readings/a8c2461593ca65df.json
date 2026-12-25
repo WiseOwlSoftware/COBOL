@@ -1,0 +1,8 @@
+{"rule-digest": "a8c2461593ca65df",
+ "parts": [
+  {"id": "index-name", "text": "an index data item and an index-name", "observable": "yes", "restricts": "no"},
+  {"id": "index-data", "text": "or another index data item", "observable": "yes", "restricts": "no"},
+  {"id": "unconverted", "text": "The actual values are compared without conversion", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.60.4", "quote": "Each implementor specifies the precise effect of the USAGE INDEX clause"}],
+ "pairs": [
+  {"test": "GR-8_8_4_2_13-3", "test-digest": "28aea0557979e32a", "shows": ["index-name", "index-data"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_index_data_item_compare_85", "test-digest": "7070f39aecdf6512", "shows": ["index-name", "index-data"], "how": "read", "reader": "opus"}]}

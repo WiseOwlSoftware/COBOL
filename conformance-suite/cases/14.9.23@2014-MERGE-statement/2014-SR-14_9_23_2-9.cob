@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_23_2-9
-      *> rules: [2014-SR-14.9.23.2-9]
+      *> rules: [2014-SR-14.9.23.2-9, 2002-SR-14.8.23.2-9,
+      *>    SR-14.9.24.3-9, 1985-SR-XI.4.1.3-5]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: 2014-SR-14_9_23_2-9-control
       *>---
       *> §2014:14.9.23.2 SR9 (MERGE statement). A refusal: the rule
       *> forbids line 26 of the program below, and WiseOwl refuses it at
@@ -22,7 +24,7 @@
        FILE SECTION.
        SD SW.
        01 SW-REC.
-          05 SW-K PIC XX.
+          05 SW-K PIC 99.
           05 SW-X PIC X(2).
        SD S2.
        01 S2-REC.
@@ -34,5 +36,5 @@
        01 G1-REC PIC X(4).
        PROCEDURE DIVISION.
        MAIN.
-           MERGE SW ASCENDING KEY SW-K USING S2 U2 GIVING G1.
+<<         MERGE SW ASCENDING KEY SW-K USING S2 U2 GIVING G1.
            STOP RUN.

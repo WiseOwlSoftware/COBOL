@@ -1,0 +1,7 @@
+{"rule-digest": "9a59fd1ed650f79a",
+ "parts": [
+  {"id": "files", "text": "the files are restored", "observable": "yes", "restricts": "no"},
+  {"id": "items", "text": "the data items are restored", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb3338_apply_commit_rollback", "test-digest": "f648e043da775aed", "shows": ["files", "items"], "how": "read", "reader": "opus"},
+  {"test": "pb3340_sequential_file_under_apply_commit", "test-digest": "3862f526ad8f6bda", "shows": ["files"], "how": "read", "reader": "opus"}]}

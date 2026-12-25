@@ -1,0 +1,7 @@
+{"rule-digest": "40b7f820c3b21f83",
+ "parts": [
+  {"id": "headers", "text": "the headers listed for the two divisions", "observable": "yes", "restricts": "no"},
+  {"id": "only", "text": "no other header is permissible", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-III_2-p213", "test-digest": "6ef97306ac478b2e", "shows": ["headers"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-III_2-p213-other-header-85", "test-digest": "fa7ed4bba55f0929", "shows": ["only"], "how": "read", "reader": "opus"}]}

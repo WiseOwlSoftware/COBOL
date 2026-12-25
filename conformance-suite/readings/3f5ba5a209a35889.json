@@ -1,0 +1,7 @@
+{"rule-digest": "3f5ba5a209a35889",
+ "parts": [
+  {"id": "clauses", "text": "the clauses that describe the data do not change the transfer", "observable": "yes", "restricts": "no"},
+  {"id": "translation", "text": "the translation of the CODE-SET clause", "observable": "implementor", "restricts": "no", "clause": "§1985:VI.4.5.4", "quote": "the implementor defines the ordinal number within the character code set being specified for each character within the native character set"},
+  {"id": "padding", "text": "padding characters are added or deleted", "observable": "implementor", "restricts": "no", "clause": "§1985:IV.4.3.1.2", "quote": "Padding characters are added or deleted as necessary"}],
+ "pairs": [
+  {"test": "w85_pb7024_code_set_round_trip", "test-digest": "1fc0a2e2a07426a7", "shows": ["clauses"], "how": "read", "reader": "opus"}]}

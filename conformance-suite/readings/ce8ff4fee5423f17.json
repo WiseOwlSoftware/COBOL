@@ -1,0 +1,9 @@
+{"rule-digest": "ce8ff4fee5423f17",
+ "parts": [
+  {"id": "merged", "text": "the records merged by a MERGE statement", "observable": "yes", "restricts": "no"},
+  {"id": "only", "text": "it is created and used only by the merge function", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-GR-III_2-p171-control-85", "test-digest": "946972d4169dc329", "shows": ["merged"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-III_2-p171-open-85", "test-digest": "938187e4bef4b55a", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-III_2-p171-write-85", "test-digest": "5614255993a0c026", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_merge_file_85", "test-digest": "89bd72f02c3f9160", "shows": ["merged"], "how": "read", "reader": "opus"}]}

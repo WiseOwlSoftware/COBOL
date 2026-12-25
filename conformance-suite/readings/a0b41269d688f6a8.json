@@ -1,0 +1,6 @@
+{"rule-digest": "a0b41269d688f6a8",
+ "parts": [
+  {"id": "content", "text": "the characters between the delimiters", "observable": "yes", "restricts": "no"},
+  {"id": "conversion", "text": "the conversion to the runtime set", "observable": "implementor", "restricts": "no", "clause": "§2002:8.1.1", "quote": "The implementor shall define the correspondence of each character"}],
+ "pairs": [
+  {"test": "2002-GR-8_3_1_2_4_3-3", "test-digest": "e2fcf5a4850bb19e", "shows": ["content"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,13 @@
+{"rule-digest": "9d399ad510b42eda",
+ "parts": [
+  {"id": "replacing", "text": "REPLACE == pseudo-text-1 == BY == pseudo-text-2 ==", "observable": "yes", "restricts": "no"},
+  {"id": "repeated", "text": "more than one operand pair", "observable": "yes", "restricts": "no"},
+  {"id": "also", "text": "ALSO", "observable": "yes", "restricts": "no"},
+  {"id": "leading", "text": "LEADING == partial-word-1 == BY == partial-word-2 ==", "observable": "yes", "restricts": "no"},
+  {"id": "trailing", "text": "TRAILING", "observable": "yes", "restricts": "no"},
+  {"id": "off", "text": "REPLACE OFF", "observable": "yes", "restricts": "no"},
+  {"id": "last-off", "text": "REPLACE LAST OFF", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1354_copy_header_2002", "test-digest": "17bc5e26895c7750", "shows": ["replacing", "repeated"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1357_replace_also_last", "test-digest": "c033f69ef2a66874", "shows": ["replacing", "also", "off", "last-off"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "replace_matching_items", "test-digest": "779a034534b93e2f", "shows": ["repeated", "leading", "trailing"], "how": "read", "reader": "claude-opus-5-6"}]}

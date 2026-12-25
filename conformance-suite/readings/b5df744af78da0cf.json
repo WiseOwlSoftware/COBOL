@@ -3,5 +3,5 @@
   {"id": "elements", "text": "all the elements of the table up to current capacity, if any, are initialized, whether or not the INITIALIZED phrase is present in the OCCURS clause", "observable": "yes", "restricts": "no"},
   {"id": "capacity", "text": "the current capacity of the table is left unchanged", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_20_4-10", "test-digest": "abb1022c2ac447ee", "shows": ["elements", "capacity"], "how": "read", "reader": "opus"},
-  {"test": "pb8031_initialized_table_opening_occurrences", "test-digest": "eee80b2cf4af4a73", "shows": ["elements"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-14_9_20_4-10", "test-digest": "abb1022c2ac447ee", "shows": ["elements", "capacity"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8031_initialized_table_opening_occurrences", "test-digest": "eee80b2cf4af4a73", "shows": ["elements"], "how": "read", "reader": "claude-opus-5-6"}]}

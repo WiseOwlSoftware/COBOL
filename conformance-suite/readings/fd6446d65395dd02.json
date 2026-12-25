@@ -1,0 +1,10 @@
+{"rule-digest": "fd6446d65395dd02",
+ "parts": [
+  {"id": "truth", "text": "A simple condition has a truth value of true or false", "observable": "yes", "restricts": "no"},
+  {"id": "parentheses", "text": "The inclusion in parentheses of simple conditions does not change the simple condition truth value", "observable": "yes", "restricts": "no"},
+  {"id": "kinds", "text": "The simple conditions are the relation, boolean, class, condition-name, switch-status, sign, and omitted-argument conditions", "observable": "no", "restricts": "no", "clause": "§2023:8.8.4.2.1", "quote": "The simple conditions are the relation, boolean, class, condition-name, switch-status, sign, and omitted-argument conditions"}],
+ "pairs": [
+  {"test": "2002-GR-8_8_4_1-p1", "test-digest": "9716eef06e2ff324", "shows": ["truth", "parentheses"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_8_4_2_1-p2-all", "test-digest": "adce890af84fe998", "shows": ["truth", "parentheses"], "how": "read", "reader": "opus"},
+  {"test": "l1_perform_until_condition_forms", "test-digest": "8a1f77eb7f252e54", "shows": ["truth"], "how": "read", "reader": "opus"},
+  {"test": "pb1464_parenthesized_boolean_operands", "test-digest": "d4d59154dcdd5774", "shows": ["truth", "parentheses"], "how": "read", "reader": "opus"}]}

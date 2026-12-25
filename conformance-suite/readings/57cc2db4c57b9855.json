@@ -1,0 +1,6 @@
+{"rule-digest": "57cc2db4c57b9855",
+ "parts": [
+  {"id": "data", "text": "the Linkage Section describes data of the calling program referred to in both programs", "observable": "yes", "restricts": "no"},
+  {"id": "index-names", "text": "index-names in the called and calling programs always refer to separate indices", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7033_linkage_index_names_85", "test-digest": "e7cde4ec5662e63f", "shows": ["data", "index-names"], "how": "read", "reader": "opus"}]}

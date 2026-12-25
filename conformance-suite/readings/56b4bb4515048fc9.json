@@ -1,0 +1,5 @@
+{"rule-digest": "56b4bb4515048fc9",
+ "parts": [
+  {"id": "rule", "text": "a GO TO referred to by an ALTER of the same program is set to its initial state", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-X_2_4_1-4", "test-digest": "9d34431a697dce68", "shows": ["rule"], "how": "read", "reader": "opus"}]}

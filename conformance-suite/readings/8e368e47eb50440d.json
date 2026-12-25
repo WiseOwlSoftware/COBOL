@@ -1,0 +1,5 @@
+{"rule-digest": "8e368e47eb50440d",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb4454_global_file_operand_beside_intermediate_same_name", "test-digest": "d4d8363dcd7b1637", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "d44547311a7a340b",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_3_3_6_4-5", "test-digest": "6d307c3deb1d951c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb3468_figurative_constant_receivers", "test-digest": "fe3e892534615fd1", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_fig_space_quote", "test-digest": "cd0f3d534579b8d2", "shows": ["rule"], "how": "read", "reader": "opus"}]}

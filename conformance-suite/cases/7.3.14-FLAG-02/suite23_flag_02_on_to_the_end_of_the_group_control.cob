@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite23_flag_02_on_to_the_end_of_the_group_control
-      *> rules: [GR-7.3.14.4-3, GR-7.3.14.4-2]
-      *> accept: {from: 2023}
+      *> rules: [GR-7.3.14.4-3, GR-7.3.14.4-2, 2014-GR-7.3.11.3-2]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:7.3.14.4 GR3: "If OFF is specified, flagging for the

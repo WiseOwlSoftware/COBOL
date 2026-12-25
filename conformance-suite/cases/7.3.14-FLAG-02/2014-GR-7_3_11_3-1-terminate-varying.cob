@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: 2014-GR-7_3_11_3-1-terminate-varying
 *> rules: [GR-7.3.14.4-1, 2014-GR-7.3.11.3-1, 2014-FMT-7.3.11.1,
-*>    2014-GR-7.3.11.3-4, GR-7.3.14.4-5, 2014-GR-7.3.11.3-5]
+*>    2014-GR-7.3.11.3-4, GR-7.3.14.4-5, 2014-GR-7.3.11.3-5, GR-7.3.14.4-4]
 *> accept: {from: 2014}
 *> requires: [A.4.11]
 *> flag: {kind: directive, at: {from: 2014}}

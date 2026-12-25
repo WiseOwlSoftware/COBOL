@@ -1,0 +1,7 @@
+{"rule-digest": "37d60ff98c80220c",
+ "parts": [
+  {"id": "external", "text": "the EXTERNAL clause in the file description entry gives the file connector the external attribute", "observable": "yes", "restricts": "no"},
+  {"id": "internal", "text": "without it the file connector is internal to the program that describes the file-name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-X_1_3_2-p1", "test-digest": "d06281fb4f713b76", "shows": ["external"], "how": "read", "reader": "opus"},
+  {"test": "file-connectors-of-one-name-are-internal-85", "test-digest": "abc4bbaadc04d366", "shows": ["external", "internal"], "how": "read", "reader": "opus"}]}

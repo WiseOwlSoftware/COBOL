@@ -1,0 +1,11 @@
+{"rule-digest": "9d03a8220ec01437",
+ "parts": [
+  {"id": "refused-self", "text": "the OPEN is refused when the file is open elsewhere", "observable": "yes", "restricts": "no"},
+  {"id": "refused-later", "text": "a later OPEN elsewhere is refused until this one is closed", "observable": "yes", "restricts": "no"},
+  {"id": "locks", "text": "record locks are ignored", "observable": "no", "restricts": "no", "clause": "§2023:9.1.15", "quote": "specifies exclusive access to a physical file"}],
+ "pairs": [
+  {"test": "2002-GR-9_1_14-1", "test-digest": "69c55c582088bc8a", "shows": ["refused-self", "refused-later"], "how": "read", "reader": "opus"},
+  {"test": "pb683_open_sharing_no_other", "test-digest": "3db803d77dff2d79", "shows": ["refused-self", "refused-later"], "how": "read", "reader": "opus"},
+  {"test": "pb740_clauseless_share_2023", "test-digest": "144b01fdb952cab2", "shows": ["refused-later"], "how": "read", "reader": "opus"},
+  {"test": "pb771_keyed_file_lock_2002", "test-digest": "0e727ac0383866b6", "shows": ["refused-later"], "how": "read", "reader": "opus"},
+  {"test": "pb771_keyed_file_lock_2023", "test-digest": "a9fe4c26b2fee240", "shows": ["refused-later"], "how": "read", "reader": "opus"}]}

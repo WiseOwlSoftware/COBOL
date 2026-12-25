@@ -1,0 +1,6 @@
+{"rule-digest": "18f38b88a464b47c",
+ "parts": [
+  {"id": "several", "text": "INHERITS may name more than one class", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "oo-inherits-diamond", "test-digest": "43c798f831a19bbd", "shows": ["several"], "how": "read", "reader": "opus"},
+  {"test": "pb5580_multiple_inheritance", "test-digest": "e78106fad21395ac", "shows": ["several"], "how": "read", "reader": "opus"}]}

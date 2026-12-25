@@ -1,0 +1,6 @@
+{"rule-digest": "0be45407f33d8e41",
+ "parts": [
+  {"id": "computer", "text": "which computer is the source computer", "observable": "no", "restricts": "no", "clause": "§2002:12.2.4.3", "quote": "the computer on which the source unit is being compiled is the source computer"}],
+ "pairs": [
+  {"test": "g2src02_no_source_computer", "test-digest": "7ebfc5263a21b128", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_f05_03", "test-digest": "6fb5f44d588255ef", "shows": [], "how": "read", "reader": "opus"}]}

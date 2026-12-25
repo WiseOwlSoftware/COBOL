@@ -1,0 +1,9 @@
+{"rule-digest": "5866fc475664b375",
+ "parts": [
+  {"id": "match", "text": "two dynamic-length items match regardless of their definitions", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "they count as zero length in the relative positions", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-GR-8_5_1_9_2-p1", "test-digest": "51f586758cba1673", "shows": ["match", "zero"], "how": "read", "reader": "opus"},
+  {"test": "pb1937_vlg_formal_limit_keeps_argument_storage", "test-digest": "f893bb98698605ac", "shows": ["match"], "how": "read", "reader": "opus"},
+  {"test": "pb204_vlg_boundary", "test-digest": "c2e2a56d0f5cc85b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "variable_length_group_relation", "test-digest": "c77e3cdca7f592ce", "shows": [], "how": "read", "reader": "opus"}]}

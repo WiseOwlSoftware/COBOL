@@ -1,0 +1,16 @@
+{"rule-digest": "427f44dffc5ad215",
+ "parts": [
+  {"id": "own-item", "text": "a source element's reference to an identically named item is to the item which that source element describes", "observable": "yes", "restricts": "no"},
+  {"id": "other-kind", "text": "even when it is a different type of user-defined word", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_4_5-p1", "test-digest": "17b20f60a5dcd1f3", "shows": ["own-item"], "how": "read", "reader": "opus"},
+  {"test": "GR-11_7_4-5", "test-digest": "db3707bd72152549", "shows": ["own-item"], "how": "read", "reader": "opus"},
+  {"test": "pb7945_container_global_type_name_no_nearer_name", "test-digest": "67b306e0a812e8c1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7945_data_name_hides_container_global_type_name", "test-digest": "e5ccdedec0616e5f", "shows": ["own-item", "other-kind"], "how": "read", "reader": "opus"},
+  {"test": "pb7945_paragraph_name_beside_container_global_data_item", "test-digest": "83e1c136367f3107", "shows": ["own-item"], "how": "read", "reader": "opus"},
+  {"test": "pb7945_paragraph_name_hides_container_global_data_item", "test-digest": "0114981adda6ea0e", "shows": ["own-item", "other-kind"], "how": "read", "reader": "opus"},
+  {"test": "pb7945_paragraph_name_hides_container_global_type_name", "test-digest": "b980c0ff2a75afa8", "shows": ["own-item", "other-kind"], "how": "read", "reader": "opus"},
+  {"test": "pb7945_program_name_hides_container_global_data_item", "test-digest": "4e4cfe914cdf1ec1", "shows": ["own-item", "other-kind"], "how": "read", "reader": "opus"},
+  {"test": "pb7945_section_name_hides_container_global_condition_name", "test-digest": "23ca82a441482b4b", "shows": ["own-item", "other-kind"], "how": "read", "reader": "opus"},
+  {"test": "pb7945_type_name_beside_container_global_data_item", "test-digest": "eb3e035b10defec6", "shows": ["own-item", "other-kind"], "how": "read", "reader": "opus"},
+  {"test": "pb7945_type_name_hides_container_global_data_item", "test-digest": "34c63855e443414b", "shows": ["own-item", "other-kind"], "how": "read", "reader": "opus"}]}

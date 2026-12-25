@@ -22,7 +22,7 @@
       *> would be a nested COPY statement, refused at 85.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5732R.
-       COPY PB5732A REPLACING ==PLACEHOLDER== BY
+<<     COPY PB5732A REPLACING ==PLACEHOLDER== BY
        ==AUTHOR==.
        DATA DIVISION.
        WORKING-STORAGE SECTION.

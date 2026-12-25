@@ -1,0 +1,10 @@
+{"rule-digest": "76b431b070df79c1",
+ "parts": [
+  {"id": "literal", "text": "a numeric literal which is an integer", "observable": "yes", "restricts": "yes"},
+  {"id": "unsigned", "text": "not signed", "observable": "yes", "restricts": "yes"},
+  {"id": "zero", "text": "not zero", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-III_2-p142-not-integer-85", "test-digest": "63223c5c455243f8", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "occurs-signed-integer", "test-digest": "e2dc53f6906d6bd6", "shows": ["unsigned"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_integer_forms_85", "test-digest": "974f774bbda4e66c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb859-occurs-zero-times", "test-digest": "48e7b97917be1a55", "shows": ["zero"], "how": "read", "reader": "opus"}]}

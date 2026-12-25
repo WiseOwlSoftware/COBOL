@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: record_key_name_collating_sequence
       *> rules: [SR-12.4.5.7.3-5, 2002-SR-12.3.4.6.2-5,
-      *>    2014-SR-12.4.4.6.2-5]
+      *>    2014-SR-12.4.4.6.2-5, 2014-FMT-12.4.4.6.1,
+      *>    2002-FMT-12.3.4.6.1, FMT-12.4.5.7.2, GR-12.4.5.7.4-6,
+      *>    2014-GR-12.4.4.6.3-6, 2002-GR-12.3.4.6.3-6, FMT-14.9.41.2]
       *> accept: {from: 2002}
       *> requires: [A.3-40, A.3-41]
       *> source-format: fixed

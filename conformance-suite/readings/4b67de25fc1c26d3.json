@@ -1,0 +1,6 @@
+{"rule-digest": "4b67de25fc1c26d3",
+ "parts": [
+  {"id": "radix", "text": "radix 2, alignment and representation", "observable": "implementor", "restricts": "no", "clause": "§1985:VI.5.14.4", "quote": "Each implementor specifies the precise effect of the USAGE IS BINARY clause upon the alignment and representation of the data item in the storage of the computer"},
+  {"id": "range", "text": "the storage holds the maximum range of values of the PICTURE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb7024_binary_capacity", "test-digest": "fa1941e93efad765", "shows": ["range"], "how": "read", "reader": "opus"}]}

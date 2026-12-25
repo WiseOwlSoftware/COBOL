@@ -8,6 +8,8 @@
   {"id": "type", "text": "only a sender of the type is valid for a type-name receiver", "observable": "yes", "restricts": "yes"},
   {"id": "yes", "text": "the moves the table marks Yes are valid", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g2mov15_table17_admitted_cells", "test-digest": "ea6e0f3a00e95801", "shows": ["yes"], "how": "read", "reader": "opus"},
+  {"test": "pb2076_universal_returning_move_match", "test-digest": "794a876cfe149283", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-move-alphabetic-to-boolean", "test-digest": "1c5eea303736549a", "shows": ["boolean"], "how": "read", "reader": "opus"},
   {"test": "suite14-move-alphabetic-to-numeric", "test-digest": "34a5064b011130a7", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "suite14-move-alphabetic-to-numeric-edited", "test-digest": "2947f1913c3af2d4", "shows": ["numeric"], "how": "read", "reader": "opus"},
@@ -54,4 +56,5 @@
   {"test": "suite14_move_table_control", "test-digest": "9fb6153181f0c364", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_move_table_type_control", "test-digest": "c79957a2e6d53bd4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite23-move-concat-alphabetic-to-boolean", "test-digest": "65c5846ac1b8b72c", "shows": ["boolean"], "how": "read", "reader": "opus"},
-  {"test": "suite23-move-concat-alphabetic-to-numeric", "test-digest": "4ec2b86201013d29", "shows": ["numeric"], "how": "read", "reader": "opus"}]}
+  {"test": "suite23-move-concat-alphabetic-to-numeric", "test-digest": "4ec2b86201013d29", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "suite23_move_concat_control", "test-digest": "01b7377775542a8d", "shows": [], "how": "read", "reader": "opus"}]}

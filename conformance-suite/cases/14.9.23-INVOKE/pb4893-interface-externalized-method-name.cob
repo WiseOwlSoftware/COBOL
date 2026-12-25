@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb4893-interface-externalized-method-name
 *> rules: [GR-14.9.23.4-2, GR-8.3.2.2-p15, 2014-SR-8.3.1.1.1-L3.6,
-*>    2014-GR-11.7.3-1, 2014-GR-8.3.1.1.1-p15, 2014-SR-8.3.1.1.1-p13]
+*>    2014-GR-11.7.3-1, 2014-GR-8.3.1.1.1-p15, 2014-SR-8.3.1.1.1-p13,
+*>    SR-8.3.2.2-L3.6, 2002-SR-8.3.1.1.1-L3.6, 2002-GR-11.6.3-1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

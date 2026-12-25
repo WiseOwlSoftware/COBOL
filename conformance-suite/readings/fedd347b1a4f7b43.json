@@ -1,0 +1,13 @@
+{"rule-digest": "fedd347b1a4f7b43",
+ "parts": [
+  {"id": "reserved", "text": "an exception-name is refused as a compilation-variable-name", "observable": "yes", "restricts": "yes"},
+  {"id": "added", "text": "so is an exception-name that the edition adds", "observable": "yes", "restricts": "yes"},
+  {"id": "near", "text": "a word that is no exception-name of the edition is not reserved", "observable": "yes", "restricts": "no"},
+  {"id": "directives-only", "text": "outside the directives an exception-name is a user-defined word", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-8_12-p2", "test-digest": "d11988ed4b95293f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "compilation_variable_like_an_exception_name_control", "test-digest": "6b9f1850582d0770", "shows": ["near"], "how": "read", "reader": "opus"},
+  {"test": "exception_names_in_directives_and_outside", "test-digest": "24786cba9c99bd6c", "shows": ["near", "directives-only"], "how": "read", "reader": "opus"},
+  {"test": "pb1366-define-name-is-directive-word-exception-name", "test-digest": "d6ef5d1176f8f02b", "shows": ["reserved"], "how": "read", "reader": "opus"},
+  {"test": "suite14-exception-name-as-variable", "test-digest": "dbbf810608a198ac", "shows": ["added"], "how": "read", "reader": "opus"},
+  {"test": "suite14_exception_names_of_2023_as_variables", "test-digest": "2a99d13afa3c3730", "shows": ["near"], "how": "read", "reader": "opus"}]}

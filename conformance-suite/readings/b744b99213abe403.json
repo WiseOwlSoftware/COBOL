@@ -1,0 +1,7 @@
+{"rule-digest": "b744b99213abe403",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "gr_8_5_1_11_3_p2_object_items_persist", "test-digest": "6ec8e7433d0b0a63", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1_vldi_fatal_exception_resumed", "test-digest": "8eb85ed719fd513b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1_vldi_initial_program_reverts", "test-digest": "1f8f56dcf308da65", "shows": ["rule"], "how": "read", "reader": "opus"}]}

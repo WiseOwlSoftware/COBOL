@@ -1,0 +1,17 @@
+{"rule-digest": "7af9ef3e8dd6a5f4",
+ "parts": [
+  {"id": "picture", "text": "the PICTURE clause of a parameter takes part in the match", "observable": "yes", "restricts": "no"},
+  {"id": "usage", "text": "the USAGE clause does", "observable": "yes", "restricts": "no"},
+  {"id": "sign", "text": "the SIGN clause does", "observable": "yes", "restricts": "no"},
+  {"id": "zero-just", "text": "the BLANK WHEN ZERO and JUSTIFIED clauses do", "observable": "yes", "restricts": "no"},
+  {"id": "any-length", "text": "the ANY LENGTH clause does", "observable": "yes", "restricts": "no"},
+  {"id": "dynamic-length", "text": "the DYNAMIC LENGTH clause does", "observable": "yes", "restricts": "no"},
+  {"id": "returning", "text": "the description of the returning item does", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-GR-9_3_5_2-6-9", "test-digest": "7e82f2fa1e382bfd", "shows": ["returning"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2014-GR-9_3_5_2-6-9-control", "test-digest": "3b94d8fd8029cbef", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2014-GR-9_3_6-L3_3-2", "test-digest": "2f2d03e9e6282275", "shows": ["usage", "sign", "zero-just"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2014-GR-9_3_6-L3_3-3", "test-digest": "ad53d59155c63019", "shows": ["dynamic-length"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-9_3_5_3-6", "test-digest": "6cb8941f280f86a6", "shows": ["picture"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb2076_universal_returning_move_match", "test-digest": "794a876cfe149283", "shows": ["returning"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "universal_argument_any_length_and_fixed_length", "test-digest": "79ba44971ce58b1e", "shows": ["any-length"], "how": "read", "reader": "claude-opus-5-6"}]}

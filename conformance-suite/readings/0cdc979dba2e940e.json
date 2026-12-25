@@ -1,0 +1,9 @@
+{"rule-digest": "0cdc979dba2e940e",
+ "parts": [
+  {"id": "if", "text": "DEFINE and IF select lines", "observable": "yes", "restricts": "no"},
+  {"id": "evaluate", "text": "EVALUATE selects lines", "observable": "yes", "restricts": "no"},
+  {"id": "constants", "text": "compilation variables may be referenced in constant entries", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-7_2_10_1", "test-digest": "44618f9296938d3d", "shows": ["evaluate"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-7_2_4-p1", "test-digest": "59d09f06ca97b70c", "shows": ["if"], "how": "read", "reader": "opus"},
+  {"test": "pb1368_constant_from_compilation_variable", "test-digest": "a5d6fff875fb8ea9", "shows": ["constants"], "how": "read", "reader": "opus"}]}

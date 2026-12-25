@@ -1,0 +1,7 @@
+{"rule-digest": "25707a8607cb0475",
+ "parts": [
+  {"id": "lock", "text": "the LOCK clause", "observable": "yes", "restricts": "yes"},
+  {"id": "unlock", "text": "the UNLOCK statement", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "apply-commit-lock-mode", "test-digest": "3cd26c024db7d292", "shows": ["lock"], "how": "read", "reader": "opus"},
+  {"test": "apply-commit-unlock", "test-digest": "8502808a9eab5023", "shows": ["unlock"], "how": "read", "reader": "opus"}]}

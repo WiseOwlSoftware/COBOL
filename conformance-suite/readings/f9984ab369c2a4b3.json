@@ -1,0 +1,6 @@
+{"rule-digest": "f9984ab369c2a4b3",
+ "parts": [
+  {"id": "technique", "text": "the techniques of native arithmetic", "observable": "implementor", "restricts": "no", "clause": "§2014:11.9.4.2", "quote": "the techniques used in handling arithmetic expressions and intrinsic functions shall be those specified by the implementor"}],
+ "pairs": [
+  {"test": "2002-GR-11_8_4_2-1", "test-digest": "627d5f28aee8cfce", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1_native_arithmetic_intermediate", "test-digest": "c179ecda2a1277b6", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,12 @@
+{"rule-digest": "86110397cb356f3b",
+ "parts": [
+  {"id": "strings", "text": "character-strings and separators, when the indicator area contains a source indicator", "observable": "yes", "restricts": "no"},
+  {"id": "continuation", "text": "when the indicator area contains a continuation indicator", "observable": "yes", "restricts": "no"},
+  {"id": "comments", "text": "comments", "observable": "yes", "restricts": "no"},
+  {"id": "floating", "text": "floating indicators", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-6_3_4-2", "test-digest": "6061f7c620121e32", "shows": ["strings", "continuation"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "fixed_form_indicators", "test-digest": "98dc5fa76d48e87c", "shows": ["strings"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "letter-in-the-indicator-area", "test-digest": "8244ed539c052aec", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1359_floating_continuation_fixed", "test-digest": "183e11f4db077418", "shows": ["strings", "floating"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1493_floating_comment_fixed", "test-digest": "e28d13f168e106d2", "shows": ["strings", "continuation", "comments", "floating"], "how": "read", "reader": "claude-opus-5-6"}]}

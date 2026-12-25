@@ -8,10 +8,15 @@
   {"id": "figurative-boolean", "text": "when identifier-1 is of class boolean, the figurative constant ZERO is of class boolean", "observable": "yes", "restricts": "no"},
   {"id": "zero-length", "text": "Literal-1, literal-2, literal-3, literal-4, or literal-5 shall not be a zero-length literal", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb1127_inspect_constant_name_operands", "test-digest": "144cfaa2b1f2d5ee", "shows": ["one-character", "figurative-boolean"], "how": "read", "reader": "opus"},
-  {"test": "pb1663_inspect_hexadecimal_alphanumeric_literal", "test-digest": "80b978a8f9313252", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite14-inspect-all-figurative-after", "test-digest": "9281f573c36f7f4b", "shows": ["all-figurative"], "how": "read", "reader": "opus"},
-  {"test": "suite14-inspect-all-figurative-converting", "test-digest": "c2b9c35ee6618484", "shows": ["all-figurative"], "how": "read", "reader": "opus"},
-  {"test": "suite14-inspect-all-figurative-replacement", "test-digest": "e3f00010c30452f1", "shows": ["all-figurative"], "how": "read", "reader": "opus"},
-  {"test": "suite14-inspect-all-figurative-tallied", "test-digest": "4dcc1d31a8a79494", "shows": ["all-figurative"], "how": "read", "reader": "opus"},
-  {"test": "suite14_inspect_all_figurative_control", "test-digest": "f725fb39c5f1548d", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "inspect_literal_of_the_class_of_the_item", "test-digest": "fc4da478f8dcfc4f", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "inspect_national_and_boolean_items", "test-digest": "e36a753a82181618", "shows": ["figurative-national"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1029-inspect-numeric-literal", "test-digest": "45347921ed2f9da8", "shows": ["literal-class"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1127-inspect-boolean-figurative-not-zero", "test-digest": "de0c7c9f36e9417f", "shows": ["only-zero"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1127-inspect-zero-length-literal", "test-digest": "e4e57637c7354bae", "shows": ["zero-length"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1127_inspect_constant_name_operands", "test-digest": "144cfaa2b1f2d5ee", "shows": ["one-character", "figurative-boolean"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1663_inspect_hexadecimal_alphanumeric_literal", "test-digest": "80b978a8f9313252", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14-inspect-all-figurative-after", "test-digest": "9281f573c36f7f4b", "shows": ["all-figurative"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14-inspect-all-figurative-converting", "test-digest": "c2b9c35ee6618484", "shows": ["all-figurative"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14-inspect-all-figurative-replacement", "test-digest": "e3f00010c30452f1", "shows": ["all-figurative"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14-inspect-all-figurative-tallied", "test-digest": "4dcc1d31a8a79494", "shows": ["all-figurative"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_inspect_all_figurative_control", "test-digest": "f725fb39c5f1548d", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

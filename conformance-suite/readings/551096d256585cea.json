@@ -1,0 +1,7 @@
+{"rule-digest": "551096d256585cea",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-VI_6_3_1_1_3-p1", "test-digest": "dbdd1e5ddb23bffc", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VI_6_3_1_1_3-p1-control", "test-digest": "e38d5545a41103fb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7030_relation_numeric_alnum_85", "test-digest": "2aab99b6a9df9a05", "shows": [], "how": "read", "reader": "opus"}]}

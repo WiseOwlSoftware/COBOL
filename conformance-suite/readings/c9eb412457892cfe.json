@@ -1,0 +1,5 @@
+{"rule-digest": "c9eb412457892cfe",
+ "parts": [
+  {"id": "rule", "text": "FILE-CONTROL names the files, I-O-CONTROL the techniques", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IV_6_2_1-p1", "test-digest": "19361964e02d5840", "shows": ["rule"], "how": "read", "reader": "opus"}]}

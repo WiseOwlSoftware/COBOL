@@ -1,0 +1,9 @@
+{"rule-digest": "d316365c0686bdbf",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf30_01", "test-digest": "d32d0691aa811518", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7510-relative-key-subscript-bound-2002", "test-digest": "5565079fc07c3902", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7510-relative-key-varying-subscript-2002", "test-digest": "5bbe12d363cb091c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7522-relative-key-division-subscript-2002", "test-digest": "bbd046a1ef39a96e", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7522-relative-key-function-subscript-2002", "test-digest": "d29b2328a35db97d", "shows": ["rule"], "how": "read", "reader": "opus"}]}

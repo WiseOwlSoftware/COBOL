@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: every_clause_of_the_four_formats
-      *> rules: [2002-FMT-12.3.4.1, 2002-FMT-12.3.4.10.1]
+      *> rules: [2002-FMT-12.3.4.1, 2002-FMT-12.3.4.10.1,
+      *>    2002-FMT-12.3.4.8.1]
       *> accept: [2002]
       *> requires: [A.3-40, A.4.7, padding-character-removed-2014]
       *> source-format: fixed

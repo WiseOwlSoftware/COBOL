@@ -1,0 +1,7 @@
+{"rule-digest": "fd359e2b3bfc014c",
+ "parts": [
+  {"id": "one", "text": "character-strings in pseudo-text-1 are continued", "observable": "yes", "restricts": "no"},
+  {"id": "two", "text": "character-strings in pseudo-text-2 are continued", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f28_01", "test-digest": "704afb8d9911a8e5", "shows": ["one", "two"], "how": "read", "reader": "opus"},
+  {"test": "g85_f28_02", "test-digest": "51245f81b48a0440", "shows": ["one", "two"], "how": "read", "reader": "opus"}]}

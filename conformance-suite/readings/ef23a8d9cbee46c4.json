@@ -1,0 +1,6 @@
+{"rule-digest": "ef23a8d9cbee46c4",
+ "parts": [
+  {"id": "permitted", "text": "debugging lines are permitted in pseudo-text", "observable": "yes", "restricts": "no"},
+  {"id": "match", "text": "their words take part in matching as if there were no D", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XII_3_4-8", "test-digest": "08b25d60f216d299", "shows": ["permitted", "match"], "how": "read", "reader": "opus"}]}

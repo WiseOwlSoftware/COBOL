@@ -1,0 +1,5 @@
+{"rule-digest": "16679190f6e413c7",
+ "parts": [
+  {"id": "avail", "text": "availability depends on the Report Writer module", "observable": "implementor", "restricts": "no", "clause": "§1985:X.5.6.3", "quote": "The availability of the USE BEFORE REPORTING statement is dependent on whether the Report Writer module is supported by the implementation."}],
+ "pairs": [
+  {"test": "1985-SR-X_5_6_3-1", "test-digest": "1dca42d1699f8ef8", "shows": [], "how": "read", "reader": "opus"}]}

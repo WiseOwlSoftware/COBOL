@@ -1,0 +1,12 @@
+{"rule-digest": "4a62daafa31c35a0",
+ "parts": [
+  {"id": "alphanumeric", "text": "of alphanumeric items: an alphanumeric sequence other than the native one orders it", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "of national items: a national sequence orders it, a position is a national character", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-SR-12_4_4_11_2-5", "test-digest": "0a339aca3d84de0b", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "SR-12_4_5_12_3-5", "test-digest": "8ec50e8c5550f251", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-12_4_5_6_3-6", "test-digest": "b548153c58656e24", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1099_record_key_source", "test-digest": "12b2b2f127f2b2ec", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5602-indexed-keys-subscripted-2002", "test-digest": "b945389cad88e96d", "shows": [], "how": "read", "reader": "opus", "places": 2},
+  {"test": "pb5602-record-key-source-subscripted-2002", "test-digest": "374cfa315c553110", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "record_key_name_has_the_class_of_its_items", "test-digest": "18f9188a823e852c", "shows": ["alphanumeric", "national"], "how": "read", "reader": "opus", "places": 2}]}

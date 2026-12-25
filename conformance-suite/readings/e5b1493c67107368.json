@@ -1,0 +1,6 @@
+{"rule-digest": "e5b1493c67107368",
+ "parts": [
+  {"id": "zero", "text": "It is the unique value zero or an abstract, signed, normalized decimal floating-point temporary data item", "observable": "yes", "restricts": "no"},
+  {"id": "representation", "text": "The internal representation shall be defined by the implementor", "observable": "implementor", "restricts": "no", "clause": "§2002:8.8.1.3.1", "quote": "The internal representation shall be defined by the implementor."}],
+ "pairs": [
+  {"test": "2002-GR-8_8_1_3_1-p1", "test-digest": "9ac0c46ae6c8c84d", "shows": ["zero"], "how": "read", "reader": "opus"}]}

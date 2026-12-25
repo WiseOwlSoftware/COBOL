@@ -1,0 +1,12 @@
+{"rule-digest": "feef6715b3ee4050",
+ "parts": [
+  {"id": "set", "text": "OPEN, READ and START set the file position indicator", "observable": "yes", "restricts": "no"},
+  {"id": "delete", "text": "DELETE leaves it", "observable": "yes", "restricts": "no"},
+  {"id": "rewrite", "text": "REWRITE leaves it", "observable": "yes", "restricts": "no"},
+  {"id": "write", "text": "WRITE leaves it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_1_11-p1", "test-digest": "0ac1419d7731bd1b", "shows": ["set", "rewrite"], "how": "read", "reader": "opus"},
+  {"test": "l1_delete_fpi_unaffected", "test-digest": "f7b1643bef925aee", "shows": ["set", "delete"], "how": "read", "reader": "opus"},
+  {"test": "l1c25_rewrite_position_unaffected", "test-digest": "eeb7d5dc0a07cba9", "shows": ["set", "rewrite"], "how": "read", "reader": "opus"},
+  {"test": "l1c37_write_keeps_fpi", "test-digest": "3a8733631861201e", "shows": ["set", "write"], "how": "read", "reader": "opus"},
+  {"test": "write_keeps_file_position", "test-digest": "859b6984033173aa", "shows": ["set", "delete", "rewrite", "write"], "how": "read", "reader": "opus"}]}

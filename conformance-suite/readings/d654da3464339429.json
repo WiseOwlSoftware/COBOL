@@ -1,0 +1,5 @@
+{"rule-digest": "d654da3464339429",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb816-set-up-by-strong-restricted-pointer", "test-digest": "2edd57ac29cf2994", "shows": ["rule"], "how": "read", "reader": "opus"}]}

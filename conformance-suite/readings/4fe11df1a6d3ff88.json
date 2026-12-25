@@ -1,0 +1,8 @@
+{"rule-digest": "4fe11df1a6d3ff88",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "r85_collating_sequence_applies_to_contained_programs", "test-digest": "9e782d7d1584d7e6", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "r85_collating_sequence_of_a_contained_sort", "test-digest": "f1fe1357fec29f39", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_program_collating_sequence", "test-digest": "f10307ba3ca5088d", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_segment_limit_collating", "test-digest": "6d728133e35bf932", "shows": ["rule"], "how": "read", "reader": "opus"}]}

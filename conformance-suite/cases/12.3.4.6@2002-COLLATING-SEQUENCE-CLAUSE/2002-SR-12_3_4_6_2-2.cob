@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: 2002-SR-12_3_4_6_2-2
-      *> rules: [2002-SR-12.3.4.6.2-2, 2014-SR-12.4.4.6.2-2]
+      *> rules: [2002-SR-12.3.4.6.2-2, 2014-SR-12.4.4.6.2-2,
+      *>    SR-12.4.5.7.3-2]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2002-SR-12_3_4_6_2-2-control
+      *> requires: [A.3-41]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.3.4.6.2 SR2 (COLLATING SEQUENCE clause). A refusal:
       *> the rule forbids line 12 of the program below, and WiseOwl
@@ -20,7 +23,7 @@
            SELECT IXF ASSIGN TO "COLSR2.DAT"
                ORGANIZATION IS INDEXED
                RECORD KEY IS IX-KEY
-               COLLATING SEQUENCE FOR NATIONAL IS REV.
+<<             COLLATING SEQUENCE FOR NATIONAL IS REV.
        DATA DIVISION.
        FILE SECTION.
        FD  IXF.

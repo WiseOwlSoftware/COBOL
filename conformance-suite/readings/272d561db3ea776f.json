@@ -1,0 +1,9 @@
+{"rule-digest": "272d561db3ea776f",
+ "parts": [
+  {"id": "increase", "text": "SET may increase the capacity", "observable": "yes", "restricts": "no"},
+  {"id": "decrease", "text": "SET may decrease the capacity", "observable": "yes", "restricts": "no"},
+  {"id": "deleted", "text": "a reduction deletes the higher occurrences", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "dyn_capacity_set", "test-digest": "9a104d964edab7a8", "shows": ["increase", "decrease"], "how": "read", "reader": "opus"},
+  {"test": "l1_vldi_reduce_regrow", "test-digest": "a88e6957d2a4adfd", "shows": ["increase", "decrease", "deleted"], "how": "read", "reader": "opus"},
+  {"test": "suite14_dynamic_table_capacity_decrease", "test-digest": "e4e1bc78a8b2ddd9", "shows": ["increase", "decrease", "deleted"], "how": "read", "reader": "opus"}]}

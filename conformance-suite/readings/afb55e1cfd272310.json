@@ -2,4 +2,4 @@
  "parts": [
   {"id": "rule", "text": "Additional rules affecting the execution of the MERGE statement are given in 12.4.4, File control entry, general rules 3 and 4.", "observable": "no", "restricts": "no", "clause": "§2014:14.9.23.3", "quote": "Additional rules affecting the execution of the MERGE statement are given in 12.4.4, File control entry, general rules 3 and 4."}],
  "pairs": [
-  {"test": "GR-14_9_24_4-14", "test-digest": "a7c6d5993b1e51f6", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "GR-14_9_24_4-14", "test-digest": "a7c6d5993b1e51f6", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

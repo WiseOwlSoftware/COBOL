@@ -1,0 +1,9 @@
+{"rule-digest": "0bb36f27e5ed6f4b",
+ "parts": [
+  {"id": "parameter", "text": "the parameter declarations", "observable": "yes", "restricts": "yes"},
+  {"id": "returning", "text": "returning item", "observable": "yes", "restricts": "yes"},
+  {"id": "exceptions", "text": "exceptions that may be raised on the procedure division header", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2002-override-adds-raising", "test-digest": "e5ac865b5a1bec1d", "shows": ["exceptions"], "how": "read", "reader": "opus"},
+  {"test": "g2002-override-adds-returning", "test-digest": "87c67b52b24ea523", "shows": ["returning"], "how": "read", "reader": "opus"},
+  {"test": "pb6236-skeleton-override-signature-mismatch", "test-digest": "08ed69ddfeed825e", "shows": ["parameter"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,18 @@
+{"rule-digest": "f7c5838357badb93",
+ "parts": [
+  {"id": "data", "text": "The types of user-defined words are: condition-name, constant-name, data-name, dynamic-length-structure-name, index-name, level-number, record-name, report-name, screen-name, type-name", "observable": "yes", "restricts": "no"},
+  {"id": "procedure", "text": "The types of user-defined words are: paragraph-name, section-name", "observable": "yes", "restricts": "no"},
+  {"id": "environment", "text": "The types of user-defined words are: alphabet-name, class-name, file-name, locale-name, mnemonic-name, ordering-name, record-key-name, symbolic-character", "observable": "yes", "restricts": "no"},
+  {"id": "units", "text": "The types of user-defined words are: function-prototype-name, interface-name, method-name, object-class-name, parameter-name, program-name, program-prototype-name, property-name, user-function-name", "observable": "yes", "restricts": "no"},
+  {"id": "directives", "text": "The types of user-defined words are: compilation-variable-name, directive-name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-12_3_7_3-9", "test-digest": "c1b06ccec2e15ed2", "shows": ["environment"], "how": "read", "reader": "opus"},
+  {"test": "names_qualified_by_a_report_name", "test-digest": "e23615bea21728c9", "shows": ["data"], "how": "read", "reader": "opus"},
+  {"test": "pb1403_letterless_words_by_type", "test-digest": "2f65700860da5778", "shows": ["procedure"], "how": "read", "reader": "opus"},
+  {"test": "pb829_dynamic_length_structure", "test-digest": "07fcd3b681aa8ab4", "shows": ["data"], "how": "read", "reader": "opus"},
+  {"test": "pb990_user_word_types_one_per_word", "test-digest": "84b93396770bf770", "shows": ["procedure"], "how": "read", "reader": "opus"},
+  {"test": "program_sequence_follows_the_locale", "test-digest": "eb391fc25572189f", "shows": ["environment"], "how": "read", "reader": "opus"},
+  {"test": "qualified_record_key_name", "test-digest": "e4ab3ae3baf0b210", "shows": ["environment"], "how": "read", "reader": "opus"},
+  {"test": "screen_name_qualified_by_a_screen_name", "test-digest": "5b9f250ee149b935", "shows": ["data"], "how": "read", "reader": "opus"},
+  {"test": "suite23_parameter_name_as_a_class", "test-digest": "dde8d721e73de94c", "shows": ["units"], "how": "read", "reader": "opus"},
+  {"test": "user_words_of_each_type", "test-digest": "2b375b93e092c359", "shows": ["data", "procedure", "environment", "units", "directives"], "how": "read", "reader": "opus"}]}

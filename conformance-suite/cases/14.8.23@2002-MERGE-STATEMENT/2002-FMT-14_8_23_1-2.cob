@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-FMT-14_8_23_1-2
-      *> rules: [2002-FMT-14.8.23.1]
-      *> accept: [2002]
+      *> rules: [2002-FMT-14.8.23.1, 2014-FMT-14.9.23.1, FMT-14.9.24.2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:14.8.23.1, MERGE, two arms: COLLATING SEQUENCE IS

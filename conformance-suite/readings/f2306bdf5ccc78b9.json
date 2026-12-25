@@ -1,0 +1,8 @@
+{"rule-digest": "f2306bdf5ccc78b9",
+ "parts": [
+  {"id": "value", "text": "the concatenation of the values of which it is composed", "observable": "yes", "restricts": "no"},
+  {"id": "zero-length", "text": "both literals of zero length: a zero-length literal", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_8_3_3-2", "test-digest": "d56c5e8bbab1e493", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "concatenation_operand_classes", "test-digest": "94776943d5ffc482", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "concatenation_zero_length_literals", "test-digest": "bbfd609ac73a38dd", "shows": ["value", "zero-length"], "how": "read", "reader": "opus"}]}

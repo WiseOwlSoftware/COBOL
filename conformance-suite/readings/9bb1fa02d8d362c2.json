@@ -1,5 +1,11 @@
 {"rule-digest": "9bb1fa02d8d362c2",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "purpose", "text": "the words of 8.9 are reserved for use as keywords, optional words or special-character words", "observable": "no", "restricts": "no", "clause": "§2023:8.3.2.4.1", "quote": "The COBOL words shown in 8.9, Reserved words, are reserved for use as keywords, optional words, or special-character words in language constructs."},
+  {"id": "system-name", "text": "reserved words shall not be used as system-names", "observable": "yes", "restricts": "yes"},
+  {"id": "user-word", "text": "reserved words shall not be used as user-defined words", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-8_3_1_1_3-p1-legal", "test-digest": "e35ff0d1ee31b1e9", "shows": [], "how": "read", "reader": "refute-tests-a1-c8a"}]}
+  {"test": "2002-SR-8_3_1_1_3-p1", "test-digest": "dc4361e510f1cb5a", "shows": ["user-word"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_3_1_1_3-p1-control", "test-digest": "93e6577370bb9779", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_3_1_1_3-p1-legal", "test-digest": "e35ff0d1ee31b1e9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "computer_name_that_is_no_reserved_word", "test-digest": "ba6495a27853ec24", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "reserved-word-as-a-computer-name", "test-digest": "43c8e421b53b2f7a", "shows": ["system-name"], "how": "read", "reader": "opus"}]}

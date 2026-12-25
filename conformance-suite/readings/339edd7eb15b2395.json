@@ -1,0 +1,7 @@
+{"rule-digest": "339edd7eb15b2395",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2002:8.4.2.1.2 SR7", "quote": "Predefined-object references are defined by 8.4.2.6, EXCEPTION-OBJECT; 8.4.2.7, NULL; and 8.4.2.8, SELF and SUPER."}],
+ "pairs": [
+  {"test": "pb1425_predefined_object_operands", "test-digest": "52c78cde7053fc6b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1425_qualified_super", "test-digest": "6858652c1f23da6c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb922_exception_object_reference", "test-digest": "6dc5d5d0b46a7d7c", "shows": [], "how": "read", "reader": "opus"}]}

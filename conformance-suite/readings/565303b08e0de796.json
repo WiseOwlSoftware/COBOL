@@ -1,0 +1,7 @@
+{"rule-digest": "565303b08e0de796",
+ "parts": [
+  {"id": "directives", "text": "compiler directives may stand between and within the units of the group", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-10_5_2-6", "test-digest": "76eaa0e0c5512806", "shows": ["directives"], "how": "read", "reader": "opus"},
+  {"test": "SR-10_6_2-5", "test-digest": "50724dfea75a0e98", "shows": ["directives"], "how": "read", "reader": "opus"},
+  {"test": "g2-cg-flag-directives", "test-digest": "7610df77e57ea9e3", "shows": ["directives"], "how": "read", "reader": "opus"}]}

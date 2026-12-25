@@ -1,0 +1,5 @@
+{"rule-digest": "69f23e89c876efbf",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2002:8.1.1", "quote": "The implementor shall specify the set of characters in and the encoding of each of the computer's alphanumeric character set and the computer's national character set."}],
+ "pairs": [
+  {"test": "2002-GR-8_5_1_5_2-p1", "test-digest": "49b3e14351d6c881", "shows": [], "how": "read", "reader": "opus"}]}

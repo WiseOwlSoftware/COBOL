@@ -1,0 +1,7 @@
+{"rule-digest": "6f1bf824ad64db11",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:12.4.1", "quote": "The input-output section deals with the information needed to control transmission and handling of data between external media and a runtime element."}],
+ "pairs": [
+  {"test": "2002-GR-12_3-p1", "test-digest": "57d779b9b3507560", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-12_3_4_9_2-1", "test-digest": "2c4b47d88b423bd5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-12_4_5_5_3-1", "test-digest": "b2e5d236c5183018", "shows": [], "how": "read", "reader": "opus"}]}

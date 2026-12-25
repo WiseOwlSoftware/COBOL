@@ -1,12 +1,11 @@
 *>--- conformance-case
 *> id: pb1381_turn_at_procedure_header
-*> rules: [GR-7.3.25.4-6, GR-7.3.25.4-8, 2014-GR-7.3.20.3-5,
-*>    2014-GR-7.3.20.3-7]
-*> accept: [2002, 2014]
+*> rules: [GR-7.3.25.4-6, 2014-GR-7.3.20.3-5, 2002-GR-7.2.19.3-4]
+*> accept: {from: 2002}
 *> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
-      *> ISO §2023:7.3.25.4 GR6/GR8 - a >>TURN written between an activated
+      *> ISO §2023:7.3.25.4 GR6 - a >>TURN written between an activated
       *> element's DATA DIVISION and its PROCEDURE DIVISION header
       *> governs that header, so it decides the activated half of the
       *> "enabled in both" parameter-conformance gates (kb/Work PB1381)
@@ -17,13 +16,6 @@
       *>   cite.py --check 7.3.25.4 "procedure division statements and
       *>   procedure division headers that follow in the compilation
       *>   group" -> OK §2023:7.3.25.4 GR6
-      *> RULE §2023:7.3.25.4 GR8: the OFF phrase disables checking "for all
-      *>   procedure division statements and procedure division headers
-      *>   that follow in the compilation group".
-      *>   cite.py --check 7.3.25.4 "checking for the exception condition
-      *>   associated with exception-name-1 is disabled for all
-      *>   procedure division statements and procedure division
-      *>   headers" -> OK §2023:7.3.25.4 GR8
       *> RULE §2023:14.9.4.4 GR3d: EC-PROGRAM-ARG-MISMATCH "is set to exist
       *>   if checking for it is enabled in both the activated program
       *>   and activating runtime element".
@@ -53,27 +45,23 @@
       *> §2023:14.8.4.1's "before the Environment division" fold point is
       *>   the EC-EXTERNAL conditions' alone; it is not these rules'.
       *> SET-UP: line 1 enables both conditions, so every activating
-      *>   statement of PB1381P is enabled. The CALLs pass TWO
-      *>   arguments to one-formal programs (a count violation); the
+      *>   statement of PB1381P is enabled. The CALL passes TWO
+      *>   arguments to a one-formal program (a count violation); the
       *>   INVOKE receives TAKE's PIC 9(4) returning item into PIC 9(6)
       *>   through a universal object reference (bound by §2023:9.3.6 7),
       *>   a §2023:14.8.3.3 returning-item conformance violation).
       *>   PB1381A: EC-ALL OFF before its IDENTIFICATION DIVISION, then
       *>     EC-PROGRAM-ARG-MISMATCH ON just before its header.
-      *>   PB1381B: EC-PROGRAM-ARG-MISMATCH OFF just before its header.
       *>   Method TAKE: EC-OO-UNIVERSAL ON just before its header (the
       *>     state at its METHOD-ID line is OFF, from PB1381A's EC-ALL).
-      *>   (A method whose header is DISABLED has no golden leg: with
-      *>   the condition not enabled in both, a nonconforming universal
-      *>   crossing stops the run unit as an implementor-defined fatal
-      *>   error - OoEmitter.OoUnivStop.)
+      *>   (A header where checking is DISABLED has no leg here: §2002:
+      *>   14.5.12.1.2 GR5, "the implementor defines whether or not
+      *>   execution will continue, how it will continue".)
       *> EXPECTED OUTPUT, DERIVED:
       *>   A EXC [EC-PROGRAM-ARG-MISMATCH] (the name padded to the
       *>        31-character EXCEPTION-STATUS value): enabled at
       *>        PB1381A's header and at the CALL - set, and the call
       *>        is not successful.
-      *>   IN-B / B OK: disabled at PB1381B's header - not set, the
-      *>        call succeeds.
       *>   HANDLED=EC-OO-UNIVERSAL / C AFTER: enabled at TAKE's
       *>        header and at the INVOKE - set, the declarative runs
       *>        and RESUME AT NEXT STATEMENT continues.
@@ -88,7 +76,6 @@
        WORKING-STORAGE SECTION.
        01 A PIC X(4) VALUE "AAAA".
        01 PA PIC X(8) VALUE "PB1381A".
-       01 PB PIC X(8) VALUE "PB1381B".
        01 O USAGE OBJECT REFERENCE.
        01 C USAGE OBJECT REFERENCE PB1381C.
        01 W PIC 9(6) VALUE 000007.
@@ -108,12 +95,6 @@
                    "]"
              NOT ON EXCEPTION DISPLAY "A OK"
            END-CALL
-           CALL PB USING A A
-             ON EXCEPTION
-               DISPLAY "B EXC [" FUNCTION EXCEPTION-STATUS
-                   "]"
-             NOT ON EXCEPTION DISPLAY "B OK"
-           END-CALL
            INVOKE PB1381C "NEW" RETURNING C
            SET O TO C
            INVOKE O "TAKE" RETURNING W
@@ -132,17 +113,6 @@
            DISPLAY "IN-A"
            GOBACK.
        END PROGRAM PB1381A.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB1381B.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 X PIC X(4).
-       >>TURN EC-PROGRAM-ARG-MISMATCH CHECKING OFF
-       PROCEDURE DIVISION USING X.
-       P-MAIN.
-           DISPLAY "IN-B"
-           GOBACK.
-       END PROGRAM PB1381B.
        IDENTIFICATION DIVISION.
        CLASS-ID. PB1381C INHERITS FROM BASE.
        ENVIRONMENT DIVISION.

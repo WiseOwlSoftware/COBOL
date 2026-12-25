@@ -1,0 +1,5 @@
+{"rule-digest": "db9a8ad7878fd041",
+ "parts": [
+  {"id": "rule", "text": "the next phrase of the containing statement ends the contained one", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1c31_scope_termination", "test-digest": "c8ec2193835195cf", "shows": ["rule"], "how": "read", "reader": "opus"}]}

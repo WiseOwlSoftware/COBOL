@@ -2,4 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "alphanumeric_locale_incompatible_depends_on_the_characters", "test-digest": "9b95152afdc1ca8f", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8b"}]}
+  {"test": "alphanumeric_locale_incompatible_depends_on_the_characters", "test-digest": "9b95152afdc1ca8f", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8b"},
+  {"test": "locale_incompatible_alphanumeric_characters", "test-digest": "0dfb3bcd863d817c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "locale_incompatible_depends_on_the_characters", "test-digest": "39b5bb510f95c414", "shows": ["rule"], "how": "read", "reader": "opus"}]}

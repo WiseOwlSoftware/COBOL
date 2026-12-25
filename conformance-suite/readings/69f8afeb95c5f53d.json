@@ -1,0 +1,5 @@
+{"rule-digest": "69f8afeb95c5f53d",
+ "parts": [
+  {"id": "rule", "text": "the correspondence of parameters is positional, not by name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f21_07", "test-digest": "af510fb091e05580", "shows": ["rule"], "how": "read", "reader": "opus"}]}

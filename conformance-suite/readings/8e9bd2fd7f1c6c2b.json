@@ -1,0 +1,10 @@
+{"rule-digest": "8e9bd2fd7f1c6c2b",
+ "parts": [
+  {"id": "binary", "text": "binary-char, binary-short, binary-long, binary-double", "observable": "yes", "restricts": "no"},
+  {"id": "float", "text": "float-short, float-long, float-extended", "observable": "yes", "restricts": "no"},
+  {"id": "float-binary", "text": "float-binary-32, float-binary-64", "observable": "yes", "restricts": "no"},
+  {"id": "not-provided", "text": "float-binary-128, float-decimal-16, float-decimal-34", "observable": "implementor", "restricts": "no", "clause": "§2023:A.3", "quote": "The usages FLOAT-BINARY-32, FLOAT-BINARY-64 and FLOAT-BINARY-128 are dependent on the capabilities of the processor."}],
+ "pairs": [
+  {"test": "2002-GR-8_5_2_9-2", "test-digest": "45338e339d2610ad", "shows": ["binary"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_2_12-2", "test-digest": "7cb79e705316b685", "shows": ["binary"], "how": "read", "reader": "opus"},
+  {"test": "w59_numeric_category_usages", "test-digest": "50d7e5d23d0a26be", "shows": ["binary", "float", "float-binary"], "how": "read", "reader": "opus"}]}

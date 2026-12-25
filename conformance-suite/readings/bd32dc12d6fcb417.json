@@ -1,0 +1,13 @@
+{"rule-digest": "bd32dc12d6fcb417",
+ "parts": [
+  {"id": "format-1", "text": "INTO, several receivers, ROUNDED", "observable": "yes", "restricts": "no"},
+  {"id": "format-2", "text": "INTO ... GIVING, ROUNDED", "observable": "yes", "restricts": "no"},
+  {"id": "format-3", "text": "BY ... GIVING, ROUNDED", "observable": "yes", "restricts": "no"},
+  {"id": "format-4", "text": "INTO ... GIVING ... REMAINDER", "observable": "yes", "restricts": "no"},
+  {"id": "format-5", "text": "BY ... GIVING ROUNDED REMAINDER", "observable": "yes", "restricts": "no"},
+  {"id": "format-4-rounded", "text": "ROUNDED in format 4", "observable": "yes", "restricts": "no"},
+  {"id": "size-error", "text": "[NOT] [ON] SIZE ERROR and END-DIVIDE in each format", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-VI_6_11_2", "test-digest": "2ade7458a9bba193", "shows": ["format-1", "format-2", "format-3", "format-4", "format-5"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_11_4-6", "test-digest": "f86753eca378bb6c", "shows": ["format-4-rounded"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_divide_operands_and_forms_85", "test-digest": "bb0b3880936e47b4", "shows": ["format-4", "size-error"], "how": "read", "reader": "opus"}]}

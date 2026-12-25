@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-9_1_12_4-2-2
       *> rules: [2002-GR-9.1.12.4-2, 2014-GR-9.1.12.4-2,
-      *>    2014-GR-9.1.7.3-p3]
-      *> accept: [2002, 2014]
+      *>    2014-GR-9.1.7.3-p3, GR-9.1.13.5-2]
+      *> accept: {from: 2002}
       *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
@@ -13,6 +13,8 @@
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
       *> §2002:9.1.12.4 GR2 b) duplicate prime key, c) duplicate alternate key
       *> without DUPLICATES (WRITE and REWRITE), control: with DUPLICATES.
+      *> The later texts have the same rule: §2014:9.1.12.4 GR2 and
+      *> §2023:9.1.13.5 GR2.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. D4B.
        ENVIRONMENT DIVISION.

@@ -1,0 +1,10 @@
+{"rule-digest": "217622d8524e81bd",
+ "parts": [
+  {"id": "created", "text": "a class is created from the parameterized class", "observable": "yes", "restricts": "no"},
+  {"id": "count", "text": "the number of the parameters is the same", "observable": "yes", "restricts": "yes"},
+  {"id": "interface", "text": "its interface is that of class-name-2 with the parameters replaced", "observable": "yes", "restricts": "no"},
+  {"id": "replaced", "text": "each formal parameter is replaced", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb759-expands-parameter-count", "test-digest": "3fca86ebdf967883", "shows": ["count"], "how": "read", "reader": "opus"},
+  {"test": "pb759-expands-parameter-count-control", "test-digest": "9dd38c8a7954fd26", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb759_parameterized_class", "test-digest": "6dfadb2c7392b158", "shows": ["created", "interface", "replaced"], "how": "read", "reader": "opus"}]}

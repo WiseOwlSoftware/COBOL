@@ -1,0 +1,7 @@
+{"rule-digest": "55c54b6463615fce",
+ "parts": [
+  {"id": "reverses", "text": "NOT reverses the truth value of the condition to which it is applied", "observable": "yes", "restricts": "no"},
+  {"id": "parentheses", "text": "a negated condition in parentheses keeps its truth value", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_3_2-T1_1", "test-digest": "08e154be3bed961c", "shows": ["reverses", "parentheses"], "how": "read", "reader": "opus"},
+  {"test": "l1_perform_until_condition_forms", "test-digest": "8a1f77eb7f252e54", "shows": ["reverses"], "how": "read", "reader": "opus"}]}

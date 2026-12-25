@@ -1,0 +1,6 @@
+{"rule-digest": "a6b730a50d9cae40",
+ "parts": [
+  {"id": "line", "text": "a comment line, the indicator as the first character-string", "observable": "yes", "restricts": "no"},
+  {"id": "inline", "text": "an inline comment after character-strings", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-6_1_2-T1_1", "test-digest": "03324950caa9939f", "shows": ["line", "inline"], "how": "read", "reader": "opus"}]}

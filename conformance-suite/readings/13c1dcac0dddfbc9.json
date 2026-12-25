@@ -1,0 +1,7 @@
+{"rule-digest": "13c1dcac0dddfbc9",
+ "parts": [
+  {"id": "object", "text": "the program-name identifies the source and object program", "observable": "yes", "restricts": "no"},
+  {"id": "listings", "text": "it identifies the listings", "observable": "no", "restricts": "no", "clause": "§1985:VI.3.3.4", "quote": "all listings pertaining to a particular program"}],
+ "pairs": [
+  {"test": "1985-GR-VI_3_3_4-1", "test-digest": "e126237c6187c756", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-X_3_1_4-1", "test-digest": "40b1652f67bde578", "shows": ["object"], "how": "read", "reader": "opus"}]}

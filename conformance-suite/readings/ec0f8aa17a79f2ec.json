@@ -5,4 +5,5 @@
   {"id": "empty", "text": "contiguous delimiters give a literal of length zero", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "alphanumeric_literal_forms_compared", "test-digest": "6f54cfebc9794991", "shows": ["either", "both", "empty"], "how": "read", "reader": "sonnet"},
-  {"test": "pb5160_apostrophe_quotation_symbol", "test-digest": "046a0a4c472461a1", "shows": ["either", "both"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb5160_apostrophe_quotation_symbol", "test-digest": "046a0a4c472461a1", "shows": ["either", "both"], "how": "read", "reader": "opus"},
+  {"test": "zero_length_literals", "test-digest": "2965d47966657503", "shows": ["empty"], "how": "read", "reader": "opus"}]}

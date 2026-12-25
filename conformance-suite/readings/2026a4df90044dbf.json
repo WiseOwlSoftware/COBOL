@@ -1,0 +1,7 @@
+{"rule-digest": "2026a4df90044dbf",
+ "parts": [
+  {"id": "compiled", "text": "under WITH DEBUGGING MODE the line is compiled", "observable": "yes", "restricts": "no"},
+  {"id": "comment", "text": "without it the line is a comment line", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-6_1_1-T1_3", "test-digest": "6d425362290e1377", "shows": ["compiled"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-6_2_7-p3", "test-digest": "853e2760c080ea54", "shows": ["comment"], "how": "read", "reader": "opus"}]}

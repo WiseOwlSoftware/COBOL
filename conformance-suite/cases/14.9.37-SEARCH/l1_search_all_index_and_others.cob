@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_search_all_index_and_others
       *> rules: [GR-14.9.37.4-8, 2014-GR-14.9.34.3-8,
-      *>    2014-GR-14.9.34.3-9]
+      *>    2014-GR-14.9.34.3-9, GR-14.9.37.4-9]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

@@ -1,9 +1,10 @@
       *>--- conformance-case
       *> id: pb5700-copy-pseudo-text-word-323-refused
       *> rules: [2002-SR-7.1.2.2-11]
+      *> flag: {kind: syntax, at: [2002]}
+      *> control: pb5700-copy-pseudo-text-word-323-refused-control
       *> files: [PB5700A.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.1.2.2 SR11 - "The length of a text-word within
       *> pseudo-text and within library text shall be from 1 through 322
@@ -20,7 +21,7 @@
        WORKING-STORAGE SECTION.
        PROCEDURE DIVISION.
        MAIN-P.
-           COPY PB5700A REPLACING =="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+<<         COPY PB5700A REPLACING =="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
       -    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
       -    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
       -    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA

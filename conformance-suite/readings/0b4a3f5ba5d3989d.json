@@ -1,0 +1,9 @@
+{"rule-digest": "0b4a3f5ba5d3989d",
+ "parts": [
+  {"id": "order", "text": "the receivers in the order written, each located immediately before its move", "observable": "yes", "restricts": "no"},
+  {"id": "once", "text": "subscript, reference modifier and length of identifier-1 are evaluated once, before the first move", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "a function-identifier is evaluated once, before the first move", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf05_02", "test-digest": "11e7c54e93bf14cd", "shows": ["order", "once"], "how": "read", "reader": "opus"},
+  {"test": "pb5767_move_corresponding_redefined_subscript_per_pair_85", "test-digest": "fea3a19bd4cf2382", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-move-function-to-several-receivers", "test-digest": "8b2bcd962c03f419", "shows": ["function"], "how": "read", "reader": "opus"}]}

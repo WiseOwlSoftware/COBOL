@@ -45,6 +45,7 @@
   "l1c33_terminate_single_in_exc_perform",
   "l1c33_turn_io_warning_explicit_only",
   "national_of_with_or_without_correspondence",
+  "pb1139-merge-in-exception-perform-control",
   "pb1139_table_sort_legal_regions",
   "pb1373_cobol_words_separators_header_populations",
   "pb344_use_f3_perform_preempt",
@@ -63,6 +64,7 @@
   "pb7814_implements_by_second_superclass",
   "pb8101_goback_in_method_global_range_returns",
   "pb9174_result_count_within_bounds",
+  "raise-level-2-exception-name-control",
   "rv_method_resolution_returning_between",
   "suite14_flag_02_all_program_exceptions",
   "suite14_flag_02_all_set_index",
@@ -109,6 +111,11 @@
   "2002-GR-8_8_1_3_6-4",
   "2002-RV-15_25_2-1",
   "GR-7_3_21_4-3",
+  "l1c13-initiate-multi-in-exception-perform-control",
+  "l1c23-raise-in-perform-finally-control",
+  "pb1154-initialize-multi-in-f3-control",
+  "pb1154-perform-f3-sr15-exception-name-repeat-control",
+  "pb1154-resume-at-in-f3-when-control",
   "pb5891-impure-identity",
   "pb8201_nonfatal_condition_in_item_identification"
  ]

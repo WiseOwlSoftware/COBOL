@@ -1,0 +1,6 @@
+{"rule-digest": "9d74211207c4f6a6",
+ "parts": [
+  {"id": "cycle", "text": "when the life cycle of an object begins and ends", "observable": "no", "restricts": "no", "clause": "§2023:9.3.14.1", "quote": "The life cycle for an object begins when it is created and ends when it is destroyed"}],
+ "pairs": [
+  {"test": "2002-GR-9_3_14-p1", "test-digest": "8a980ce48c3bfaa7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-9_3_6-2", "test-digest": "16f83cd93e865036", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "cdb946f7d69b56fb",
+ "parts": [
+  {"id": "alphanumeric", "text": "an alphanumeric group item is treated as an elementary alphanumeric item, a class alphabetic operand as alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "national-bit", "text": "A national group item or a bit group item is treated as an elementary national or bit data item", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_8_4_1_1-p4", "test-digest": "fd8c20e9b938eb90", "shows": ["national-bit"], "how": "read", "reader": "opus"},
+  {"test": "l1c32_relation_alphabetic_alphanumeric", "test-digest": "83de572658dcaa06", "shows": ["alphanumeric"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "738ff0b88d575881",
+ "parts": [
+  {"id": "last-used", "text": "without INITIAL and RECURSIVE the data is in last-used state on other than the first activation", "observable": "yes", "restricts": "no"},
+  {"id": "not-active", "text": "such a program cannot be activated while it is active", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_6_5-p6", "test-digest": "5f45db316e50be4f", "shows": ["last-used"], "how": "read", "reader": "opus"},
+  {"test": "g2rcr01_recursive_attribute", "test-digest": "cda01f846590f5bc", "shows": ["not-active"], "how": "read", "reader": "opus"},
+  {"test": "scope_8_6_5-p6", "test-digest": "bb64b25065d6433f", "shows": ["last-used"], "how": "read", "reader": "opus"},
+  {"test": "scope_containing_definition", "test-digest": "9ac4d0740df65dc0", "shows": ["not-active"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "944262f304cee45a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "open-reversed-relative-file", "test-digest": "7b34c03fc8ed9f8c", "shows": ["rule"], "how": "read", "reader": "opus"}]}

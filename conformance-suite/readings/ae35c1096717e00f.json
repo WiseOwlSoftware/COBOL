@@ -1,0 +1,9 @@
+{"rule-digest": "ae35c1096717e00f",
+ "parts": [
+  {"id": "start", "text": "the alignment of the start relative to the first item", "observable": "implementor", "restricts": "no", "clause": "§2023:8.5.1.6.1", "quote": "The alignment of the start of an alphanumeric group item relative to the first item within that group is defined by the implementor"},
+  {"id": "national", "text": "coincident with a first item that is national", "observable": "yes", "restricts": "no"},
+  {"id": "boolean", "text": "coincident with a first item of class boolean", "observable": "yes", "restricts": "no"},
+  {"id": "others", "text": "coincident with a first item of class message-tag, object or pointer; only a strongly-typed group contains one", "observable": "no", "restricts": "no", "clause": "§2023:13.18.60.3", "quote": "A USAGE clause with the MESSAGE-TAG, OBJECT REFERENCE, POINTER, FUNCTION-POINTER, or PROGRAM-POINTER phrase may be specified only for an elementary data item at level 1 or an elementary data item subordinate to a type declaration that includes the STRONG phrase."}],
+ "pairs": [
+  {"test": "group_starts_with_its_first_bit_item", "test-digest": "7ae8852903ceb8ae", "shows": ["boolean"], "how": "read", "reader": "opus"},
+  {"test": "suite14_group_start_with_first_item", "test-digest": "d2be0f08d8153071", "shows": ["national"], "how": "read", "reader": "opus"}]}

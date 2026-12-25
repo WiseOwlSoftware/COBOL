@@ -1,0 +1,10 @@
+{"rule-digest": "12e490dcc0b04f49",
+ "parts": [
+  {"id": "phrase", "text": "the NOT INVALID KEY phrase runs after a successful completion, then control goes to the end of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "end", "text": "without the phrase control goes to the end of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "branch", "text": "a transfer of control in the phrase is obeyed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VIII_4_9_4-9", "test-digest": "201c3522743def0a", "shows": ["phrase", "end"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf26_05", "test-digest": "8b49c71e83dc0660", "shows": ["phrase", "end"], "how": "read", "reader": "opus"},
+  {"test": "go_to_in_the_not_invalid_key_phrase", "test-digest": "c2b59f2490d56cb2", "shows": ["phrase", "end", "branch"], "how": "read", "reader": "opus"},
+  {"test": "l1c11_invalid_key_no_phrase_no_use", "test-digest": "b5e62339ed407bcc", "shows": ["phrase", "end"], "how": "read", "reader": "opus"}]}

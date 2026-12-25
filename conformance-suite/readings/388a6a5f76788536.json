@@ -1,0 +1,5 @@
+{"rule-digest": "388a6a5f76788536",
+ "parts": [
+  {"id": "rule", "text": "zero, one or more sentences, and where a paragraph ends", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IV_6_4_1_2-p3", "test-digest": "87ed12e7d8259d9b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

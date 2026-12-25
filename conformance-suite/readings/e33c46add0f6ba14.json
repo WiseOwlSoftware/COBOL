@@ -1,0 +1,6 @@
+{"rule-digest": "e33c46add0f6ba14",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7029-end-program-header-85", "test-digest": "4ad7697236c1960f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_end_program_nesting_85", "test-digest": "21d2cac01e0c0f44", "shows": ["rule"], "how": "read", "reader": "opus"}]}

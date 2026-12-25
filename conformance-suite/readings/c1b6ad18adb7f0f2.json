@@ -1,0 +1,5 @@
+{"rule-digest": "c1b6ad18adb7f0f2",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1507-recursive-in-initial-program", "test-digest": "1b0df719e4f6c768", "shows": ["rule"], "how": "read", "reader": "opus"}]}

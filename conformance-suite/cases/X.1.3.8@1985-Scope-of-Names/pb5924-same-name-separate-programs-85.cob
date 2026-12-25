@@ -2,28 +2,35 @@
       *> id: pb5924-same-name-separate-programs-85
       *> rules: [1985-SR-X.1.3.8.1-p1]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [85], conflict: "the two separately
+      *>    compiled programs that are both named DUPP"}
+      *> control: pb5924-same-name-separate-programs-85-control
       *>---
-      *> kb/Work PB5924. §1985:X.1.3.8.1 (cite.py: OK): "at least one of those two programs must be directly or indirectly contained"
-      *> Two separately compiled programs named DUPP, neither contained in another program, are refused.
+      *> §1985:X.1.3.8.1 p1: "when two programs in a run unit are
+      *> identically named, at least one of those two programs must be
+      *> directly or indirectly contained within another separately
+      *> compiled program which does not contain the other of those two
+      *> programs"
+      *> Two separately compiled programs of one run unit are named
+      *> DUPP; neither is contained in another program.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. MAINP.
+       PROGRAM-ID. DUPMAIN.
        PROCEDURE DIVISION.
        P1.
            CALL "DUPP".
            STOP RUN.
-       END PROGRAM MAINP.
+       END PROGRAM DUPMAIN.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. DUPP.
+<<     PROGRAM-ID. DUPP.
        PROCEDURE DIVISION.
        P2.
-           DISPLAY "FIRST DUPP".
+           DISPLAY "FIRST".
            EXIT PROGRAM.
        END PROGRAM DUPP.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. DUPP.
+<<     PROGRAM-ID. DUPP.
        PROCEDURE DIVISION.
        P3.
-           DISPLAY "SECOND DUPP".
+           DISPLAY "SECOND".
            EXIT PROGRAM.
        END PROGRAM DUPP.

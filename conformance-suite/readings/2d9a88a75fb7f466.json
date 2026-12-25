@@ -1,0 +1,16 @@
+{"rule-digest": "2d9a88a75fb7f466",
+ "parts": [
+  {"id": "in-record", "text": "within a record of the file", "observable": "yes", "restricts": "yes"},
+  {"id": "leftmost", "text": "Its leftmost character position within a record of the file corresponds to the leftmost character position of a prime or alternate record key", "observable": "yes", "restricts": "yes"},
+  {"id": "source", "text": "that is defined without the SOURCE phrase in the RECORD KEY clause or ALTERNATE RECORD KEY clause", "observable": "yes", "restricts": "yes"},
+  {"id": "category", "text": "It has the same class, category", "observable": "yes", "restricts": "yes"},
+  {"id": "usage", "text": "and usage as that record key", "observable": "yes", "restricts": "yes"},
+  {"id": "length", "text": "Its length is not greater than the length of that record key", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2-start-generic-over-source-key", "test-digest": "1b8fdb204d357109", "shows": ["source"], "how": "read", "reader": "opus"},
+  {"test": "pb354-start-operand-class-mismatch", "test-digest": "3da1f825c2ab333c", "shows": ["usage"], "how": "read", "reader": "opus"},
+  {"test": "pb354-start-operand-outside-record", "test-digest": "9b105f16b58da9cf", "shows": ["in-record"], "how": "read", "reader": "opus"},
+  {"test": "pb354-start-operand-too-long", "test-digest": "d548562b185e9fe1", "shows": ["length"], "how": "read", "reader": "opus"},
+  {"test": "start-operand-alphanumeric-edited", "test-digest": "e1bb0231417d08a3", "shows": ["category"], "how": "read", "reader": "opus"},
+  {"test": "start-operand-not-leftmost", "test-digest": "6c3e9b2bbbe54118", "shows": ["leftmost"], "how": "read", "reader": "opus"},
+  {"test": "start-operand-numeric-display", "test-digest": "1854bc801a454bf1", "shows": ["category"], "how": "read", "reader": "opus"}]}

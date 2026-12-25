@@ -1,7 +1,9 @@
 *>--- conformance-case
 *> id: sort_merge_collating_precedence
-*> rules: [GR-14.9.24.4-5, GR-14.9.40.4-5]
-*> accept: {from: 2023}
+*> rules: [GR-14.9.24.4-5, GR-14.9.40.4-5, GR-12.3.6.4-13,
+*>    2014-GR-12.3.5.3-13, 2002-GR-12.2.5.3-13, 2014-GR-14.9.23.3-5,
+*>    2002-GR-14.8.23.3-5, FMT-14.9.40.2, 2014-FMT-14.9.36.1]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
 *> §2023:14.9.24.4 GR5 and §2023:14.9.40.4 GR5: the alphanumeric and the national collating sequence of the keys are each

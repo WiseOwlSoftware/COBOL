@@ -1,0 +1,6 @@
+{"rule-digest": "8cca0e12dc5a28f8",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_4_3_8_4-2", "test-digest": "38adb7789c4db3b0", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "oo_self_polymorphic", "test-digest": "7c5e0846de3724b1", "shows": ["rule"], "how": "read", "reader": "opus"}]}

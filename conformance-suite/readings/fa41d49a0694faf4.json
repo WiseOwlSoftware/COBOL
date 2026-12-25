@@ -1,0 +1,9 @@
+{"rule-digest": "fa41d49a0694faf4",
+ "parts": [
+  {"id": "argument", "text": "the ANY LENGTH item is a zero-length item when its argument is", "observable": "yes", "restricts": "no"},
+  {"id": "returning", "text": "the ANY LENGTH item is a zero-length item when its returning item is", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_5_4-3", "test-digest": "8d83dadd1b502cd6", "shows": ["argument"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_4-3", "test-digest": "4fcaa2e4ab7449b7", "shows": ["argument"], "how": "read", "reader": "opus"},
+  {"test": "any_length_returning_item_of_a_method", "test-digest": "1edddd09fd772da4", "shows": ["argument", "returning"], "how": "read", "reader": "opus"},
+  {"test": "any_length_returning_item_of_zero_length", "test-digest": "d7398c302e818527", "shows": ["returning"], "how": "read", "reader": "opus"}]}

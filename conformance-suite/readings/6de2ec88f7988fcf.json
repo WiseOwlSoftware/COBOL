@@ -1,0 +1,5 @@
+{"rule-digest": "6de2ec88f7988fcf",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "r02-inspect-characters-by-two-characters", "test-digest": "6452644bab695546", "shows": ["rule"], "how": "read", "reader": "opus"}]}

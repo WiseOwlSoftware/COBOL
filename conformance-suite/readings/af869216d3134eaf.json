@@ -1,0 +1,9 @@
+{"rule-digest": "af869216d3134eaf",
+ "parts": [
+  {"id": "qualified", "text": "Data-name-2 may be qualified", "observable": "yes", "restricts": "no"},
+  {"id": "occurs", "text": "shall have an OCCURS clause in its data description entry", "observable": "yes", "restricts": "yes"},
+  {"id": "subscripts", "text": "subscripts shall be specified for all levels with the exception that the rightmost subscript shall be the word ALL", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-14_8_36_2-14-control", "test-digest": "b8347f1971850419", "shows": ["qualified"], "how": "read", "reader": "opus"},
+  {"test": "sort-table-subject-rightmost-not-all", "test-digest": "f2762ffb71a5f37f", "shows": ["subscripts"], "how": "read", "reader": "opus"},
+  {"test": "sort-table-subject-without-occurs", "test-digest": "85bff3e22744626b", "shows": ["occurs"], "how": "read", "reader": "opus"}]}

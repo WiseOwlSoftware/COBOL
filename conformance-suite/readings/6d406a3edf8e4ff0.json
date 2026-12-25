@@ -1,0 +1,7 @@
+{"rule-digest": "6d406a3edf8e4ff0",
+ "parts": [
+  {"id": "subject", "text": "the subject of the REDEFINES clause is global", "observable": "yes", "restricts": "no"},
+  {"id": "only", "text": "and it alone: the redefined item stays local", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "global-redefinition-leaves-its-object-local-85", "test-digest": "33051f816effd5b1", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_global_data_rules_85", "test-digest": "e537982f6b61710f", "shows": ["subject"], "how": "read", "reader": "opus"}]}

@@ -16,7 +16,11 @@
   {"test": "e85-rel-merge-using-random-control", "test-digest": "f89a920ea26e9f85", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "e85-rel-sort-giving-random", "test-digest": "46c81cb63e51aa26", "shows": ["sort-giving"], "how": "read", "reader": "sonnet"},
   {"test": "e85-rel-sort-giving-random-control", "test-digest": "6536b996dc30d9a5", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "g85-merge-giving-random-access", "test-digest": "6d9b1c220d3fc276", "shows": ["merge"], "how": "read", "reader": "opus"},
+  {"test": "g85-merge-using-random-access", "test-digest": "74dfa6c515ed8ce3", "shows": ["merge"], "how": "read", "reader": "opus"},
+  {"test": "g85-sort-giving-random-access", "test-digest": "5f3c425a451d9ca2", "shows": ["sort-giving"], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_sort_using_85", "test-digest": "877be03cb3a78fd9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_sort_using_random_flagged_85", "test-digest": "65b870c5a4b1ea11", "shows": ["sort-using"], "how": "read", "reader": "opus"},
   {"test": "pb7032_relative_sort_using_85", "test-digest": "f69f5138a81759a6", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7032_relative_sort_using_random_flagged_85", "test-digest": "3f078cb12a269a4a", "shows": ["sort-using"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7032_relative_sort_using_random_flagged_85", "test-digest": "3f078cb12a269a4a", "shows": ["sort-using"], "how": "read", "reader": "opus"},
+  {"test": "pb994-sort-using-random-access", "test-digest": "31891c8960a8feda", "shows": ["sort-using"], "how": "read", "reader": "opus"}]}

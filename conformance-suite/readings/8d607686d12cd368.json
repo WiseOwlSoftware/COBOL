@@ -1,0 +1,6 @@
+{"rule-digest": "8d607686d12cd368",
+ "parts": [
+  {"id": "only", "text": "USING is written only if the called program has USING, with the same number of operands", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable."},
+  {"id": "non-cobol", "text": "USING for a program that is not COBOL", "observable": "implementor", "restricts": "no", "clause": "§1985:X.5.2.4", "quote": "If the program being called is other than a COBOL program, the use of the USING phrase is defined by the implementor."}],
+ "pairs": [
+  {"test": "1985-GR-X_5_2_4-9", "test-digest": "e6a0274e99790ca4", "shows": ["only"], "how": "read", "reader": "opus"}]}

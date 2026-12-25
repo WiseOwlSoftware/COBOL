@@ -1,0 +1,6 @@
+{"rule-digest": "215c0b44b66aba4a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-III_2-p272", "test-digest": "480c76d4e8e764b7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7029-end-program-header-85", "test-digest": "4ad7697236c1960f", "shows": ["rule"], "how": "read", "reader": "opus"}]}

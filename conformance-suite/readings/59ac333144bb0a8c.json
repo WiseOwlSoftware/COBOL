@@ -1,0 +1,5 @@
+{"rule-digest": "59ac333144bb0a8c",
+ "parts": [
+  {"id": "rule", "text": "the action depends on the truth value", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IV_6_4_2_1_1-p1", "test-digest": "e485b9fb604a3f78", "shows": ["rule"], "how": "read", "reader": "opus"}]}

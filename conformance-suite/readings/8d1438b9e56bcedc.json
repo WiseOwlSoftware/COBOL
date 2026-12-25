@@ -1,0 +1,9 @@
+{"rule-digest": "8d1438b9e56bcedc",
+ "parts": [
+  {"id": "with", "text": "with comment-text-1", "observable": "yes", "restricts": "no"},
+  {"id": "without", "text": "without it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-7_2_16_3-2", "test-digest": "ba159b1d28885f13", "shows": ["without"], "how": "read", "reader": "opus"},
+  {"test": "g2pg01_comment_text_unchecked", "test-digest": "fa68e14c24cf3422", "shows": ["with", "without"], "how": "read", "reader": "opus"},
+  {"test": "l1c21_page_directive_comment_text", "test-digest": "6b1ae5383ca24f6a", "shows": ["with", "without"], "how": "read", "reader": "opus"},
+  {"test": "pb725_directive_facility", "test-digest": "940153d73aaa8c14", "shows": ["with", "without"], "how": "read", "reader": "opus"}]}

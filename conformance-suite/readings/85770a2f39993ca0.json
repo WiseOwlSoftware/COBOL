@@ -1,0 +1,12 @@
+{"rule-digest": "85770a2f39993ca0",
+ "parts": [
+  {"id": "declared", "text": "The program-name of a program is declared in the PROGRAM-ID paragraph", "observable": "no", "restricts": "no", "clause": "§1985:X.1.3.8.1", "quote": "The program-name of a program is declared in the PROGRAM-ID paragraph of the program's Identification Division."},
+  {"id": "references", "text": "a program-name may be referenced only by CALL, CANCEL and the end program header", "observable": "yes", "restricts": "yes"},
+  {"id": "not-unique", "text": "the program-names of a run unit are not necessarily unique", "observable": "yes", "restricts": "no"},
+  {"id": "one-contained", "text": "at least one of two identically named programs must be contained in a separately compiled program which does not contain the other", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-X_1_3_8_1-p1", "test-digest": "54ae5ab222c18720", "shows": ["references"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_1_3_8_1-p1-control", "test-digest": "e6e860123af52aa4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5924-same-name-nested-programs-85", "test-digest": "9deec2b2edb7675a", "shows": ["not-unique"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-same-name-separate-programs-85", "test-digest": "3dc4c5b0c578ffe4", "shows": ["one-contained"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-same-name-separate-programs-85-control", "test-digest": "7bc9ab5e8dcd62b3", "shows": [], "how": "read", "reader": "opus"}]}

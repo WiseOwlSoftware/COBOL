@@ -1,0 +1,15 @@
+{"rule-digest": "9b232c47166f1234",
+ "parts": [
+  {"id": "optional", "text": "a) the OPTIONAL phrase differs", "observable": "no", "restricts": "no", "clause": "§2023:4.2.2", "quote": "An implementation may, but is not required to, flag violations of such rules."},
+  {"id": "assign", "text": "b) the ASSIGN clause", "observable": "implementor", "restricts": "no", "clause": "§2014:12.4.4.3 GR1", "quote": "The implementor shall specify the consistency rules for data-name-1, device-name-1, and literal-1."},
+  {"id": "delimiter", "text": "c) STANDARD-1 beside a feature-name", "observable": "no", "restricts": "no", "clause": "§2023:4.2.2", "quote": "An implementation may, but is not required to, flag violations of such rules."},
+  {"id": "organization", "text": "d, e, f) RESERVE, organization or access mode differs", "observable": "no", "restricts": "no", "clause": "§2023:4.2.2", "quote": "An implementation may, but is not required to, flag violations of such rules."},
+  {"id": "collating", "text": "g) the COLLATING SEQUENCE differs", "observable": "no", "restricts": "no", "clause": "§2023:4.2.2", "quote": "An implementation may, but is not required to, flag violations of such rules."},
+  {"id": "items", "text": "h, i) another RELATIVE KEY or FILE STATUS item", "observable": "no", "restricts": "no", "clause": "§2023:4.2.2", "quote": "An implementation may, but is not required to, flag violations of such rules."},
+  {"id": "keys", "text": "the record key, an alternate key or DUPLICATES differs", "observable": "no", "restricts": "no", "clause": "§2023:4.2.2", "quote": "An implementation may, but is not required to, flag violations of such rules."},
+  {"id": "sharing", "text": "sharing mode, lock mode or single and multiple locking differs", "observable": "no", "restricts": "no", "clause": "§2023:4.2.2", "quote": "An implementation may, but is not required to, flag violations of such rules."},
+  {"id": "alike", "text": "entries that agree are accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5069_external_entries_agree", "test-digest": "27e78a67ff6d1f99", "shows": ["alike"], "how": "read", "reader": "opus"},
+  {"test": "pb6741-external-relative-key-under-redefines-85", "test-digest": "88ac157406aacaf9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_external_file_same_entries", "test-digest": "dac521215a5d98b0", "shows": ["alike"], "how": "read", "reader": "opus"}]}

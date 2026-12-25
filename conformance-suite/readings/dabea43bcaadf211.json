@@ -1,5 +1,17 @@
 {"rule-digest": "dabea43bcaadf211",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "permitted", "text": "may be preceded by a simple-condition or ), and followed by a simple-condition, NOT or (", "observable": "yes", "restricts": "no"},
+  {"id": "not-first", "text": "May element be first? No", "observable": "yes", "restricts": "yes"},
+  {"id": "not-last", "text": "May element be last? No", "observable": "yes", "restricts": "yes"},
+  {"id": "preceded", "text": "may be immediately preceded by only: simple-condition, )", "observable": "yes", "restricts": "yes"},
+  {"id": "followed", "text": "may be immediately followed by only: simple-condition, NOT, (", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "SR-8_8_4_11_3-T5-accept", "test-digest": "13576c0566b1b9d2", "shows": [], "how": "read", "reader": "refute-tests-a1-c8b"}]}
+  {"test": "SR-8_8_4_11_3-T5-accept", "test-digest": "13576c0566b1b9d2", "shows": ["permitted"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_4_11_3-T5-and-first", "test-digest": "3187ca6e5a7b44d1", "shows": ["not-first"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_4_11_3-T5-and-rp", "test-digest": "b4b7346466ea7d83", "shows": ["followed"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_4_11_3-T5-or-last", "test-digest": "3e1425e7cd71fb61", "shows": ["not-last"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_4_11_3-T5-xor-first", "test-digest": "15c3ce0662327aa8", "shows": ["not-first"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_4_11_3-T5-xor-last", "test-digest": "1adc73d60ca8fe46", "shows": ["not-last"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_4_11_3-T5-xor-or", "test-digest": "6f39bee2a49c704e", "shows": ["preceded", "followed"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_4_11_3-T5_2", "test-digest": "38700968f748516b", "shows": ["preceded", "followed"], "how": "read", "reader": "opus"},
+  {"test": "condition_element_pairs_control", "test-digest": "e7d08c8d9f020e81", "shows": [], "how": "read", "reader": "opus"}]}

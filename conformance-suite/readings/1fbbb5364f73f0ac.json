@@ -3,5 +3,6 @@
   {"id": "position", "text": "the position is that of the first or last record", "observable": "yes", "restricts": "no"},
   {"id": "empty", "text": "no record: the invalid key condition and the START unsuccessful", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_37_3-11", "test-digest": "20ed0fc6880dd7f2", "shows": ["position", "empty"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "l1_start_first_last_relative", "test-digest": "3b2b1275cc400b19", "shows": ["position", "empty"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb870_start_first_last_relative_exceptions", "test-digest": "e8c1beacd8a3bdf7", "shows": ["position", "empty"], "how": "read", "reader": "claude-opus-5-6"}]}

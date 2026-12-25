@@ -1,0 +1,9 @@
+{"rule-digest": "aa859e115ab51379",
+ "parts": [
+  {"id": "usage", "text": "BINARY-ENCODING is reserved in the context: USAGE clause", "observable": "yes", "restricts": "no"},
+  {"id": "float-decimal", "text": "BINARY-ENCODING is reserved in the context: FLOAT-DECIMAL clause", "observable": "yes", "restricts": "no"},
+  {"id": "elsewhere", "text": "otherwise it is treated as a user-defined word", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-8_10-all-words", "test-digest": "2cdd7cec431248ff", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "float_decimal_words_in_and_outside_their_contexts", "test-digest": "d04a3a58d503d384", "shows": ["usage", "float-decimal", "elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "suite14_context_sensitive_words_as_names", "test-digest": "22cd8d4d842f8aae", "shows": ["elsewhere"], "how": "read", "reader": "opus"}]}

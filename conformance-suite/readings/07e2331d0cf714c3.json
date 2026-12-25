@@ -4,5 +4,7 @@
   {"id": "no-io", "text": "no input-output statements may be executed for this sort or merge file", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_47_2-12-2", "test-digest": "22076a27b1f4fcca", "shows": ["no-io"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-9_1_16-p2", "test-digest": "c4e31e280d935348", "shows": ["no-io"], "how": "read", "reader": "opus"},
   {"test": "g2-sd-open", "test-digest": "6e488dcc979602b2", "shows": ["no-io"], "how": "read", "reader": "opus"},
+  {"test": "g85-sort-file-without-record", "test-digest": "e22e58c0e9ffbcf5", "shows": ["record-entry"], "how": "read", "reader": "opus"},
   {"test": "sd-without-a-record-description", "test-digest": "d1244f109bcc0b68", "shows": ["record-entry"], "how": "read", "reader": "opus"}]}

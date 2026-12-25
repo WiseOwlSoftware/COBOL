@@ -1,0 +1,6 @@
+{"rule-digest": "c3416852a4a9ce3a",
+ "parts": [
+  {"id": "not-ignored", "text": "after a fatal status the NOT AT END or NOT INVALID KEY phrase is not executed", "observable": "yes", "restricts": "no"},
+  {"id": "action", "text": "whether the run unit goes on or ends", "observable": "implementor", "restricts": "no", "clause": "§2023:9.1.13.1", "quote": "The implementor may either continue or terminate the execution of the run unit."}],
+ "pairs": [
+  {"test": "fatal_status_ignores_not_phrases", "test-digest": "1cc4406480273376", "shows": ["not-ignored"], "how": "read", "reader": "opus"}]}

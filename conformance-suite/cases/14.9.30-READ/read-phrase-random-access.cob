@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: read-phrase-random-access
-*> rules: [SR-14.9.30.3-6, 2014-SR-14.9.29.2-5]
+*> rules: [SR-14.9.30.3-6, 2014-SR-14.9.29.2-5, 2002-SR-14.8.29.2-6]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: read-phrase-random-access-control
 *>---
       *> ISO 14.9.30.3 SR6: "None of the phrases ADVANCING, AT END, NEXT,
       *> NOT AT END, or PREVIOUS shall be specified if ACCESS MODE RANDOM
@@ -30,7 +31,6 @@
        MAIN.
            OPEN INPUT X
            MOVE "K01" TO X-KEY
-           READ X NEXT
-               AT END CONTINUE
+           READ X NEXT  *> <<
            END-READ
            STOP RUN.

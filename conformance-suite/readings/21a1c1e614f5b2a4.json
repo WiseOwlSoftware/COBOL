@@ -1,0 +1,9 @@
+{"rule-digest": "21a1c1e614f5b2a4",
+ "parts": [
+  {"id": "next", "text": "a division ends where the next one begins", "observable": "yes", "restricts": "no"},
+  {"id": "marker", "text": "a division ends at the end marker of the source unit", "observable": "yes", "restricts": "no"},
+  {"id": "group", "text": "a division ends at the end of the compilation group", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-10_2-p1", "test-digest": "7bcccc2b0c930fc0", "shows": ["next", "marker", "group"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-10_2-p4", "test-digest": "e5e7ca69b12c90e3", "shows": ["next", "marker"], "how": "read", "reader": "opus"},
+  {"test": "GR-10_7_4-1", "test-digest": "14b5478ee9dfb781", "shows": ["next", "marker"], "how": "read", "reader": "opus"}]}

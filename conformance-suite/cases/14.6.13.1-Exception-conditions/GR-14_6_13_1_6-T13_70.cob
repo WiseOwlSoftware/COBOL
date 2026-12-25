@@ -1,10 +1,10 @@
       *>--- conformance-case
       *> id: GR-14_6_13_1_6-T13_70
-      *> rules: [GR-14.6.13.1.6-T13.70, GR-14.6.13.1.6-T13.76]
+      *> rules: [GR-14.6.13.1.6-T13.70, GR-14.6.13.1.6-T13.76,
+      *>    GR-14.9.38.4-3]
       *> accept: {from: 2023}
-      *> requires: [A.3-4]
+      *> requires: [A.3-4, A.3-46]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.13.1.6 (Exception conditions). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the

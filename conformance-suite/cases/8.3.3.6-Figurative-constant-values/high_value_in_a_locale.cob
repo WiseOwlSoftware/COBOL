@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: high_value_in_a_locale
-*> rules: [GR-8.3.3.6.4-6]
-*> accept: {from: 2023}
+*> rules: [GR-8.3.3.6.4-6, GR-8.3.3.6.4-7, 2014-GR-8.3.1.2.5.3-5, 2002-GR-8.3.1.2.5.3-5, 2014-GR-8.3.1.2.5.3-6,
+*>    2002-GR-8.3.1.2.5.3-6]
+*> accept: {from: 2002}
 *> requires: [A.4.9]
 *> source-format: free
 *>---
@@ -11,8 +12,7 @@
 *> The program collating sequences are the locale of SUITE-LOCALE. None of the 81 basic characters is greater than HIGH-VALUES
 *> there, alphanumeric or national, and none is less than LOW-VALUES. Which character is the highest is the locale's
 *> and is not shown.
-*> Fails if HIGH-VALUES is the highest character of another sequence, which this one has before a letter,
-*> or LOW-VALUES the lowest of another one.
+*> Fails if HIGH-VALUES or LOW-VALUES is a character that has another of the 81 beyond it in the locale's sequence.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. S23C8HVL.
 ENVIRONMENT DIVISION.

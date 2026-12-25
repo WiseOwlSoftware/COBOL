@@ -1,0 +1,7 @@
+{"rule-digest": "3164c120a2a4851d",
+ "parts": [
+  {"id": "written", "text": "a format with a special character word is accepted with it written", "observable": "yes", "restricts": "no"},
+  {"id": "required", "text": "the special character word is required", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb5924-special-char-word-legal-85", "test-digest": "571ef7efff43916b", "shows": ["written"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-special-char-word-refused-85", "test-digest": "28bc54eec1122a21", "shows": ["required"], "how": "read", "reader": "opus"}]}

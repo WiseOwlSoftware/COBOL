@@ -1,0 +1,9 @@
+{"rule-digest": "69dfceb32156e2f0",
+ "parts": [
+  {"id": "external", "text": "a working-storage record with EXTERNAL and the items subordinate to it are external", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the items a type declaration brings into an external record are external", "observable": "yes", "restricts": "no"},
+  {"id": "internal", "text": "a record or item without the external attribute is internal", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_6_3-p2", "test-digest": "ae743393e59c5275", "shows": ["type"], "how": "read", "reader": "opus"},
+  {"test": "scope_8_6_2-p1", "test-digest": "ccb4ccc817876fb7", "shows": ["external", "internal"], "how": "read", "reader": "opus"},
+  {"test": "scope_8_6_2-p2", "test-digest": "f89977eeac6dad9a", "shows": ["external", "internal"], "how": "read", "reader": "opus"}]}

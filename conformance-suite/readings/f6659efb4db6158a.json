@@ -1,0 +1,10 @@
+{"rule-digest": "f6659efb4db6158a",
+ "parts": [
+  {"id": "space", "text": "A COPY statement shall be preceded by a space", "observable": "yes", "restricts": "yes"},
+  {"id": "first", "text": "except when it is the first statement in a compilation group", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-SR-7_2_2_2-2", "test-digest": "2ccec32a11bea14e", "shows": ["first"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-7_2_3_3-2", "test-digest": "0f2a1c85ab08f285", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "copy-directly-after-a-period", "test-digest": "f2e430a294785233", "shows": ["space"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "copy_two_statements_partial_word", "test-digest": "edd38f9e6ca13ded", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2-copy-placement-debugging-mode", "test-digest": "192e779bc1fc7464", "shows": ["first"], "how": "read", "reader": "claude-opus-5-6"}]}

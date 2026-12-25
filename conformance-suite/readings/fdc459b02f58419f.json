@@ -1,0 +1,8 @@
+{"rule-digest": "fdc459b02f58419f",
+ "parts": [
+  {"id": "operational-item", "text": "an operational sign is associated with a signed numeric data item", "observable": "yes", "restricts": "no"},
+  {"id": "operational-literal", "text": "and with a signed numeric literal", "observable": "yes", "restricts": "no"},
+  {"id": "editing", "text": "editing signs appear in edited results", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_5_1_4-p1", "test-digest": "c9c1d38ea8032f76", "shows": ["operational-item", "operational-literal", "editing"], "how": "read", "reader": "opus"},
+  {"test": "GR-13_18_40_4-16", "test-digest": "3746721526692361", "shows": ["operational-literal", "editing"], "how": "read", "reader": "opus"}]}

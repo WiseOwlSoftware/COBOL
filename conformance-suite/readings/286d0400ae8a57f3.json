@@ -1,0 +1,6 @@
+{"rule-digest": "286d0400ae8a57f3",
+ "parts": [
+  {"id": "altered", "text": "SET mnemonic-name alters the status of the switch", "observable": "yes", "restricts": "no"},
+  {"id": "which", "text": "which switches", "observable": "implementor", "restricts": "no", "clause": "§2023:12.3.7.4 GR3", "quote": "The implementor defines which external switches may be referenced by the SET statement."}],
+ "pairs": [
+  {"test": "SR-12_3_7_3-5", "test-digest": "65e8baf9475eb785", "shows": ["altered"], "how": "read", "reader": "opus"}]}

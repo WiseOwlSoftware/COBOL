@@ -1,0 +1,5 @@
+{"rule-digest": "f2afff7c1196aae7",
+ "parts": [
+  {"id": "rule", "text": "the characteristics of data are described in the standard data format", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IV_4_3-p1", "test-digest": "40ded4df7811f328", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2df02_off_defined_condition_redefine
-      *> rules: [2002-GR-7.2.9.3-2, 2014-GR-7.3.9.3-2]
+      *> rules: [2002-GR-7.2.9.3-2, 2014-GR-7.3.9.3-2,
+      *>    2002-SR-7.2.9.2-2]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

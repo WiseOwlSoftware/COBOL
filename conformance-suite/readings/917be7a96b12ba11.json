@@ -1,0 +1,12 @@
+{"rule-digest": "917be7a96b12ba11",
+ "parts": [
+  {"id": "collate", "text": "by the algorithm associated with category LC_COLLATE of the current locale", "observable": "yes", "restricts": "no"},
+  {"id": "zero-length", "text": "Two zero-length operands are equal", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_8_4_1_1_6_2-p3", "test-digest": "b35faef5255b1413", "shows": ["zero-length"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_8_4_2_7-p6-zero", "test-digest": "f1e5ae1559051689", "shows": ["zero-length"], "how": "read", "reader": "opus"},
+  {"test": "alphanumeric_comparison_by_locale_or_standard", "test-digest": "7889988912c2daf0", "shows": ["collate"], "how": "read", "reader": "opus"},
+  {"test": "locale_comparison_of_alphanumeric_operands", "test-digest": "7db80a4b87469403", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "locale_comparison_zero_length_equal", "test-digest": "870fe3cc340d3408", "shows": ["zero-length"], "how": "read", "reader": "opus"},
+  {"test": "national_comparison_by_locale_or_standard", "test-digest": "1d441e8b474cbb93", "shows": ["collate"], "how": "read", "reader": "opus"},
+  {"test": "standard_and_locale_based_comparison", "test-digest": "cac37a78ac847779", "shows": ["zero-length"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,19 @@
+{"rule-digest": "475ea774ca6bab23",
+ "parts": [
+  {"id": "program", "text": "a program definition with a contained one", "observable": "yes", "restricts": "no"},
+  {"id": "attributes", "text": "COMMON, INITIAL, RECURSIVE and AS", "observable": "yes", "restricts": "no"},
+  {"id": "others", "text": "the prototypes, function, class and interface definitions", "observable": "yes", "restricts": "no"},
+  {"id": "phrases", "text": "FINAL, INHERITS, USING, IMPLEMENTS and OVERRIDE", "observable": "yes", "restricts": "no"},
+  {"id": "property", "text": "METHOD-ID with GET and SET PROPERTY", "observable": "yes", "restricts": "no"},
+  {"id": "options", "text": "the options paragraph", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-10_5_1", "test-digest": "47a8f69648cbc77b", "shows": ["program"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-11_8_5_2-1", "test-digest": "c2f769a952cc674f", "shows": ["others", "options"], "how": "read", "reader": "opus"},
+  {"test": "g2rcr01_recursive_attribute", "test-digest": "cda01f846590f5bc", "shows": ["attributes"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c10_function_id_prototype_as_and_is", "test-digest": "49d7f1a2c8d65826", "shows": ["others"], "how": "read", "reader": "opus"},
+  {"test": "l1c23_program_address_outermost", "test-digest": "3f93953851164322", "shows": ["attributes"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "oo_override_final", "test-digest": "e9c0c9051a2d03aa", "shows": ["phrases"], "how": "read", "reader": "opus"},
+  {"test": "pb1449_interface_property", "test-digest": "9c7f5056204d0854", "shows": ["phrases", "property"], "how": "read", "reader": "opus"},
+  {"test": "pb1507_source_unit_shapes_legal", "test-digest": "76a40a7ca58b64e6", "shows": ["program", "attributes"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb759_parameterized_class", "test-digest": "6dfadb2c7392b158", "shows": ["phrases"], "how": "read", "reader": "opus"},
+  {"test": "pb988_end_markers", "test-digest": "36c3497c0b421e4b", "shows": ["others"], "how": "read", "reader": "opus"}]}

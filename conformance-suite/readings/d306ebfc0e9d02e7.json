@@ -1,0 +1,11 @@
+{"rule-digest": "d306ebfc0e9d02e7",
+ "parts": [
+  {"id": "associated", "text": "an unsuccessful status is associated with its exception condition", "observable": "yes", "restricts": "no"},
+  {"id": "enabled", "text": "the condition is raised only if checking for it is enabled", "observable": "yes", "restricts": "no"},
+  {"id": "warning", "text": "a successful status other than 00 is EC-I-O-WARNING", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "files_9_1_12-T1_5", "test-digest": "5a5281fd6bf32d81", "shows": ["associated"], "how": "read", "reader": "opus"},
+  {"test": "l1_read_at_end_ec", "test-digest": "93db3408b8c639ae", "shows": ["associated"], "how": "read", "reader": "opus"},
+  {"test": "l1c33_turn_io_warning_explicit_only", "test-digest": "c9dfbaaff285ba39", "shows": ["enabled", "warning"], "how": "read", "reader": "opus"},
+  {"test": "pb142_retry_conflict_class_ec", "test-digest": "93b8775d9ee634d5", "shows": ["associated"], "how": "read", "reader": "opus"},
+  {"test": "pb1515_io_warning_07_raises_ec", "test-digest": "be0f08a370406a70", "shows": ["warning"], "how": "read", "reader": "opus"}]}

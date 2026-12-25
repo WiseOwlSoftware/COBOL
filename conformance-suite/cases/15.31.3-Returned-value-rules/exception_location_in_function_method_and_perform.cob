@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: exception_location_in_function_method_and_perform
-*> rules: [RV-15.30.3-2, RV-15.31.3-2, RV-15.32.3-2]
+*> rules: [RV-15.30.3-2, RV-15.31.3-2, RV-15.32.3-2, GR-14.9.28.4-14, FMT-14.9.28.2]
 *> accept: {from: 2023}
 *> requires: [A.3-46]
 *> source-format: free

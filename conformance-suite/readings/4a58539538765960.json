@@ -1,0 +1,16 @@
+{"rule-digest": "4a58539538765960",
+ "parts": [
+  {"id": "restricted-receiver", "text": "identifier-6 shall be the predefined address NULL or shall reference a data-pointer restricted to the same type", "observable": "yes", "restricts": "yes"},
+  {"id": "strong-data-name-1", "text": "If data-name-1 is a strongly-typed group item", "observable": "yes", "restricts": "yes"},
+  {"id": "restricted-pointer-data-name-1", "text": "or a restricted pointer, identifier-6 shall reference a data-pointer restricted to the type of data-name-1", "observable": "yes", "restricts": "yes"},
+  {"id": "restricted-sender-identifier-5", "text": "either identifier-5 shall reference a data-pointer restricted to the same type", "observable": "yes", "restricts": "yes"},
+  {"id": "restricted-sender-data-name-1", "text": "data-name-1 shall be a typed item of the type to which identifier-6 is restricted", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb153-set-address-strong-to-unrestricted", "test-digest": "92b5d08a9f2fb957", "shows": ["strong-data-name-1"], "how": "read", "reader": "opus"},
+  {"test": "pb548-set-restricted-into-unrestricted", "test-digest": "303960bb77891267", "shows": ["restricted-sender-identifier-5"], "how": "read", "reader": "opus"},
+  {"test": "pb548-set-unrestricted-into-restricted", "test-digest": "cb528d9ae32b4d92", "shows": ["restricted-receiver"], "how": "read", "reader": "opus"},
+  {"test": "pb665-set-address-of-untyped-from-restricted", "test-digest": "76b081b6878339a8", "shows": ["restricted-sender-data-name-1"], "how": "read", "reader": "opus"},
+  {"test": "set-address-of-strong-from-other-type", "test-digest": "63c5da358804184b", "shows": ["strong-data-name-1", "restricted-sender-data-name-1"], "how": "read", "reader": "opus"},
+  {"test": "set-address-of-typed-from-other-type", "test-digest": "4d88a34e5ca21bb5", "shows": ["restricted-sender-data-name-1"], "how": "read", "reader": "opus"},
+  {"test": "set-address-restricted-pointer-from-unrestricted", "test-digest": "85a564ed0da7f90b", "shows": ["restricted-pointer-data-name-1"], "how": "read", "reader": "opus"},
+  {"test": "set-pointer-restricted-to-other-type", "test-digest": "ab1c2e3eda2173a0", "shows": ["restricted-receiver", "restricted-sender-identifier-5"], "how": "read", "reader": "opus"}]}

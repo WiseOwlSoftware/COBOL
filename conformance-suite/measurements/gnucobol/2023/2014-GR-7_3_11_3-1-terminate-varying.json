@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 7.3.14-FLAG-02", "cause": "gnucobol-nonconformance", "citation": "§2023:7.3.14.4 GR1", "defects": ["PB9420"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 7.3.14-FLAG-02"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 7.3.14-FLAG-02"}}}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 7.3.14-FLAG-02", "cause": "gnucobol-nonconformance", "citation": "§2023:7.3.14.4 GR1", "defects": ["PB9420"]}

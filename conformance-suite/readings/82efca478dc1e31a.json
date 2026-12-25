@@ -1,0 +1,12 @@
+{"rule-digest": "82efca478dc1e31a",
+ "parts": [
+  {"id": "match", "text": "the symbols match when the clause is in effect for both or for neither", "observable": "yes", "restricts": "no"},
+  {"id": "differs", "text": "they do not match when it is in effect for one only", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-GR-8_5_3-2", "test-digest": "df9e59194c990dd3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-8_5_3-2", "test-digest": "32e98f622858061c", "shows": ["match"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-8_5_3-2-2", "test-digest": "11f18fba1d396a26", "shows": ["match"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-8_5_3-2-3", "test-digest": "5be41c9a1eea50a8", "shows": ["match"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_3_1-2", "test-digest": "fd11a144d754d001", "shows": ["match"], "how": "read", "reader": "opus"},
+  {"test": "repository-decimal-point-differs", "test-digest": "ab2639396a763b42", "shows": ["differs"], "how": "read", "reader": "opus"},
+  {"test": "w66g_pb1475_strong_type_locale_identification", "test-digest": "03aba36f2263faeb", "shows": ["match"], "how": "read", "reader": "opus"}]}

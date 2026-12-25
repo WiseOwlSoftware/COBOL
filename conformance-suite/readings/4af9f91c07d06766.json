@@ -1,0 +1,5 @@
+{"rule-digest": "4af9f91c07d06766",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2002:8.1.2.1", "quote": "The implementor shall define a mapping of the basic letters"}],
+ "pairs": [
+  {"test": "pb1402_basic_letters_case_2002", "test-digest": "980c9c253c3978e5", "shows": [], "how": "read", "reader": "opus"}]}

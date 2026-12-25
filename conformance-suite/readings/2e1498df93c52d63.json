@@ -1,0 +1,5 @@
+{"rule-digest": "2e1498df93c52d63",
+ "parts": [
+  {"id": "rule", "text": "program-names are user-defined words, a set of their own (that a word belongs to one set only is p4)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7028_user_defined_words_names_85", "test-digest": "34bfeb180b4b9dd7", "shows": ["rule"], "how": "read", "reader": "opus"}]}

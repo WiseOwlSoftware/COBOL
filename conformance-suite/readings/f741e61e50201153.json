@@ -1,0 +1,6 @@
+{"rule-digest": "f741e61e50201153",
+ "parts": [
+  {"id": "copy", "text": "by content, the value is moved to a storage item of its own when the CALL is executed", "observable": "yes", "restricts": "no"},
+  {"id": "same", "text": "the descriptions of the parameter must be the same", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable."}],
+ "pairs": [
+  {"test": "1985-GR-X_5_1-1", "test-digest": "3533344720f4e61a", "shows": ["copy", "same"], "how": "read", "reader": "opus"}]}

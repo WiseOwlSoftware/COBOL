@@ -1,0 +1,8 @@
+{"rule-digest": "abf43407b2c54c92",
+ "parts": [
+  {"id": "definition", "text": "FUNCTION-ID of a definition", "observable": "yes", "restricts": "no"},
+  {"id": "prototype", "text": "FUNCTION-ID with PROTOTYPE, with and without IS", "observable": "yes", "restricts": "no"},
+  {"id": "as", "text": "AS literal-1 in both", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1c10_function_id_prototype_as_and_is", "test-digest": "49d7f1a2c8d65826", "shows": ["definition", "prototype", "as"], "how": "read", "reader": "opus"},
+  {"test": "pb988_end_markers", "test-digest": "36c3497c0b421e4b", "shows": ["definition"], "how": "read", "reader": "opus"}]}

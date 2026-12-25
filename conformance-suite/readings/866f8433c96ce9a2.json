@@ -1,0 +1,6 @@
+{"rule-digest": "866f8433c96ce9a2",
+ "parts": [
+  {"id": "rule", "text": "defines out-of-line and in-line PERFORM", "observable": "no", "restricts": "no", "clause": "§1985:VI.6.21.4", "quote": "is referred to as an out-of-line PERFORM statement"}],
+ "pairs": [
+  {"test": "pb432_varying_brace_group", "test-digest": "eb6335baa62a0bca", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb440_perform_empty_range_85", "test-digest": "5459d09f8dd9212a", "shows": [], "how": "read", "reader": "opus"}]}

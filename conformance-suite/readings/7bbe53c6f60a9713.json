@@ -1,0 +1,7 @@
+{"rule-digest": "7bbe53c6f60a9713",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_4_2_4_3-2", "test-digest": "568fac84dcc0c020", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-8_4_3_4_4-2", "test-digest": "22216e8ddd8a4349", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb8351_fatal_condition_in_an_argument", "test-digest": "c92f588611c613b9", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "df1617c6f80809bb",
+ "parts": [
+  {"id": "fixed", "text": "without the clause, segments 0 through 49 belong to the fixed portion: an altered GO TO in them keeps its last used state", "observable": "yes", "restricts": "no"},
+  {"id": "memory", "text": "whether such a segment is permanent or overlayable is a matter of memory", "observable": "no", "restricts": "no", "clause": "§1985:XVI.1.4.2", "quote": "although logically treated as if it were always in memory, can be overlaid by another segment to optimize memory utilization."}],
+ "pairs": [
+  {"test": "1985-GR-XVI_2_3_4-3", "test-digest": "42aad85ece328c6c", "shows": ["fixed"], "how": "read", "reader": "opus"}]}

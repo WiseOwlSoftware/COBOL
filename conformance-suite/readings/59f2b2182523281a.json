@@ -1,0 +1,5 @@
+{"rule-digest": "59f2b2182523281a",
+ "parts": [
+  {"id": "rule", "text": "an unconditional action, a delimited statement and a sequence of them are imperative", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7028_statements_and_sentences_85", "test-digest": "8a0675d6dcab03ca", "shows": ["rule"], "how": "read", "reader": "opus"}]}

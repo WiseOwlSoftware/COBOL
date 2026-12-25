@@ -1,9 +1,19 @@
       *>--- conformance-case
       *> id: pb5238_read_inside_record_clause_is_no_length_conflict
       *> rules: [GR-14.9.30.4-14, 2014-GR-14.9.29.3-14]
-      *> accept: {from: 85}
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: READ truncates a record longer than "the maximum
+      *> size specified by the record description entries", and "The
+      *> standard is ambiguous as to when and under what circumstances
+      *> an I-O status 04 is returned" (§2002:H.2 item 3, §2014:G.2
+      *> item 1). The 1985 rule has the same words (§1985:VII.4.4.4
+      *> GR13). The output is that of the reading in which the sizes
+      *> of the RECORD clause decide. At 2023 the test is
+      *> pb5238_read_inside_record_clause_is_no_length_conflict_2023
+      *> (§2023:9.1.13.2 GR3).
       *> kb/Work PB5238 - a READ of a record that lies inside the file's minimum and maximum record size is a plain successful
       *> READ, 00, whatever the sizes of the record DESCRIPTIONS the reading program has: the record length conflict, I-O status
       *> 04, is a violation of the FIXED FILE ATTRIBUTES.

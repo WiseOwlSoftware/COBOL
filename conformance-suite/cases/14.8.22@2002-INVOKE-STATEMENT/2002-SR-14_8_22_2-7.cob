@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_22_2-7
-      *> rules: [2002-SR-14.8.22.2-7]
+      *> rules: [2002-SR-14.8.22.2-7, 2014-SR-14.9.22.2-7,
+      *>    SR-14.9.23.3-7]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2002-SR-14_8_22_2-7-control
       *>---
       *> §2002:14.8.22.2 SR7 (INVOKE statement). A refusal: the rule
       *> forbids line 13 of the program below, and WiseOwl refuses it at
@@ -21,5 +23,5 @@
        01 UOBJ USAGE OBJECT REFERENCE.
        01 MNAME PIC X(30) VALUE "FactoryObject".
        PROCEDURE DIVISION.
-           INVOKE OBJ MNAME
+<<         INVOKE OBJ MNAME
            STOP RUN.

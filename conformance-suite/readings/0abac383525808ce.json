@@ -1,0 +1,8 @@
+{"rule-digest": "0abac383525808ce",
+ "parts": [
+  {"id": "continues", "text": "processing continues with the resultant logically-converted compilation group", "observable": "yes", "restricts": "no"},
+  {"id": "listing", "text": "The implementor shall define the effect on the source listing", "observable": "implementor", "restricts": "no", "clause": "§2023:6.5", "quote": "The implementor shall define the effect on the source listing, if any, of logical conversion"}],
+ "pairs": [
+  {"test": "2002-GR-6_4-p3", "test-digest": "37aa6fcbf7146a90", "shows": ["continues"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-7_2_4_3-8", "test-digest": "08fd5c7f62910a50", "shows": ["continues"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1359_floating_continuation_copy_replacing", "test-digest": "8454247ff63aed3f", "shows": ["continues"], "how": "read", "reader": "claude-opus-5-6"}]}

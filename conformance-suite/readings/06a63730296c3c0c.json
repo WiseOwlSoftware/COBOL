@@ -1,0 +1,12 @@
+{"rule-digest": "06a63730296c3c0c",
+ "parts": [
+  {"id": "dimensions", "text": "a table may have several dimensions", "observable": "yes", "restricts": "no"},
+  {"id": "elements", "text": "an element may be elementary or a group", "observable": "yes", "restricts": "no"},
+  {"id": "subscripts", "text": "an element is referenced by subscripts", "observable": "yes", "restricts": "no"},
+  {"id": "fixed", "text": "a fixed-capacity table", "observable": "yes", "restricts": "no"},
+  {"id": "depending", "text": "an occurs-depending table", "observable": "yes", "restricts": "no"},
+  {"id": "dynamic", "text": "a dynamic-capacity table", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-13_18_38_2", "test-digest": "199bb3e2ff56f138", "shows": ["elements", "subscripts", "fixed", "depending"], "how": "read", "reader": "opus"},
+  {"test": "GR-13_18_38_4-17", "test-digest": "3332a1878e7925b9", "shows": ["subscripts", "dynamic"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_38_3-1", "test-digest": "eabb93086ae54f01", "shows": ["dimensions", "elements", "subscripts", "fixed"], "how": "read", "reader": "opus"}]}

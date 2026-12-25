@@ -1,0 +1,11 @@
+{"rule-digest": "7f621fe06b8e0b07",
+ "parts": [
+  {"id": "relation", "text": "a) relation conditions", "observable": "yes", "restricts": "no"},
+  {"id": "condition-name", "text": "b) condition-name conditions", "observable": "yes", "restricts": "no"},
+  {"id": "control", "text": "c) the CONTROL clause of a report description entry", "observable": "yes", "restricts": "no"},
+  {"id": "locale", "text": "an alphabet associated with a locale uses LC_COLLATE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "initial_sequences_of_literal_alphabets", "test-digest": "79061517e934f7d2", "shows": ["relation", "condition-name", "control"], "how": "read", "reader": "opus"},
+  {"test": "pb1131_control_break_collating_85", "test-digest": "2644d4549b78b601", "shows": ["relation", "control"], "how": "read", "reader": "opus"},
+  {"test": "pb78_object_computer_optional_name", "test-digest": "1c6684b07812b028", "shows": ["relation"], "how": "read", "reader": "opus"},
+  {"test": "program_sequence_of_a_locale", "test-digest": "62939614e1e4c69d", "shows": ["relation", "locale"], "how": "read", "reader": "opus"}]}

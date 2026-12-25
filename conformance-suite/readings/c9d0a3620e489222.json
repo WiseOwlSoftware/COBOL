@@ -1,0 +1,7 @@
+{"rule-digest": "c9d0a3620e489222",
+ "parts": [
+  {"id": "incorporated", "text": "the library text of COPY statements is incorporated", "observable": "yes", "restricts": "no"},
+  {"id": "false-path", "text": "SOURCE FORMAT directives in a false path are processed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-7_1-1", "test-digest": "d1ce63f60cd8f87f", "shows": ["incorporated"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-7_1-1-2", "test-digest": "3f181d528fc78cc8", "shows": ["false-path"], "how": "read", "reader": "opus"}]}

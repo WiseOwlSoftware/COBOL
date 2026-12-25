@@ -1,0 +1,5 @@
+{"rule-digest": "278ec28385dbc889",
+ "parts": [
+  {"id": "term", "text": "Such an item is referred to as a message tag or a message-tag data item.", "observable": "no", "restricts": "no", "clause": "§2023:8.5.2.9", "quote": "Such an item is referred to as a message tag or a message-tag data item."}],
+ "pairs": [
+  {"test": "message-tag-external", "test-digest": "afb81ee5627f4716", "shows": [], "how": "read", "reader": "opus"}]}

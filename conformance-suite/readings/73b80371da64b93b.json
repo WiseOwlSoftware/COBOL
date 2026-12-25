@@ -2,4 +2,8 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "function-omitted-argument-for-a-parameter-not-optional", "test-digest": "75d0c6ae93357177", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "function-omitted-argument-for-a-parameter-not-optional", "test-digest": "75d0c6ae93357177", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb757_invoke_omitted", "test-digest": "ab3c58f4750bede2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14-function-pointer-argument-class", "test-digest": "84298d87d086928f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14-function-pointer-omitted", "test-digest": "2ce1a1b0e645f270", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "suite14_function_pointer_argument_control", "test-digest": "1711a1f5ad3a6e5b", "shows": [], "how": "read", "reader": "opus"}]}

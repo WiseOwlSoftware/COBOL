@@ -1,0 +1,8 @@
+{"rule-digest": "eb824be8de28ffad",
+ "parts": [
+  {"id": "sequence", "text": "the logical sequence is the physical one but for transfers of control", "observable": "yes", "restricts": "no"},
+  {"id": "controls", "text": "a segment operates whenever it is used", "observable": "yes", "restricts": "no"},
+  {"id": "any", "text": "control may go to any paragraph of a section", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5924-seg-control-transfers-85", "test-digest": "f2ad037f276f22db", "shows": ["sequence", "controls", "any"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-seg-controls-operate-85", "test-digest": "b5e2c8e6429d35d8", "shows": ["controls", "any"], "how": "read", "reader": "opus"}]}

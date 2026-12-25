@@ -7,9 +7,11 @@
   {"id": "all-names", "text": "condition-name-1 and the AND phrases", "observable": "yes", "restricts": "no"},
   {"id": "all-next", "text": "SEARCH ALL ... NEXT SENTENCE", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_34_3-4", "test-digest": "1852cfdb4b4ce13e", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "2002-SR-14_8_34_2-7", "test-digest": "f3db11e5fd33214e", "shows": ["all-names"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "FMT-14_9_37_2", "test-digest": "727beb9a28fcbe36", "shows": ["serial-varying", "serial-phrases", "all-comparison"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "SR-13_18_38_3-7", "test-digest": "b553db3a1750cb83", "shows": ["serial-varying"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_bf15_07", "test-digest": "a2d95ea30c0d92f2", "shows": ["serial-varying"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb5723_search_next_sentence_archaic", "test-digest": "98017c07131f1f40", "shows": ["serial-next"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb7030_search_forms_85", "test-digest": "5858ff0488a7bc23", "shows": ["serial-phrases", "serial-next", "all-comparison", "all-names", "all-next"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb7198_search_all_conditions_85", "test-digest": "81bdcfde25b92af4", "shows": ["all-comparison", "all-names"], "how": "read", "reader": "claude-opus-5-6"}]}

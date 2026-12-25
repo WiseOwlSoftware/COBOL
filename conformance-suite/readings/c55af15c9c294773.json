@@ -1,0 +1,11 @@
+{"rule-digest": "c55af15c9c294773",
+ "parts": [
+  {"id": "convert", "text": "input lines are logically converted before replacing", "observable": "yes", "restricts": "no"},
+  {"id": "incorporate", "text": "Library text identified in COPY statements is incorporated, and replaced only in step 2", "observable": "yes", "restricts": "no"},
+  {"id": "omit", "text": "false path lines may be omitted", "observable": "implementor", "restricts": "no", "clause": "§2014:7.2", "quote": "Recognition of true and false paths during logical conversion is neither required nor precluded"},
+  {"id": "format", "text": "SOURCE FORMAT directives in the false path shall be processed to correctly interpret input lines", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-7_1-1-2", "test-digest": "3f181d528fc78cc8", "shows": ["format"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-GR-7_1-p5", "test-digest": "7763feca6419c249", "shows": ["incorporate"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-7_1-p2-falsepath-control", "test-digest": "f07db4742726a301", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1359_floating_continuation_copy_replacing", "test-digest": "8454247ff63aed3f", "shows": ["convert", "incorporate"], "how": "read", "reader": "opus"}]}

@@ -349,8 +349,14 @@ CLOSE: 00
 ## Proven by
 
 <!-- generated:proven-by -->
-84 conformance-suite test(s) name a rule of this entry in their header:
+91 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4-3`
+- `conformance-suite/cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4-3-control`
+- `conformance-suite/cases/12.4.4@2014-File-control-entry/g85-assign-to-numeric-literal`
+- `conformance-suite/cases/12.4.4@2014-File-control-entry/g85-assign-to-numeric-literal-control`
+- `conformance-suite/cases/12.4.5-File-control/l1c11-select-not-first`
+- `conformance-suite/cases/12.4.5-File-control/l1c11-select-not-first-control`
 - `conformance-suite/cases/12.4.5-File-control/l1c11_select_clause_any_order`
 - `conformance-suite/cases/12.4.5-File-control/pb4236_assign_clause_forms`
 - `conformance-suite/cases/12.4.5-File-control/pb773_legal_file_control_entries_85`
@@ -358,6 +364,7 @@ CLOSE: 00
 - `conformance-suite/cases/12.4.5.14-RESERVE/l1c24_reserve_clause_forms`
 - `conformance-suite/cases/12.4.5.14-RESERVE/pb643_reserve_areas_all_organizations`
 - `conformance-suite/cases/12.4.5.14-RESERVE/suite14_reserve_areas`
+- `conformance-suite/cases/13.16-Data-description/pb917_clause_lists_repeat_where_printed`
 - `conformance-suite/cases/13.4.5-File-description/pb1238_fd_formats_admitted`
 - `conformance-suite/cases/IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O/1985-GR-IX_1_1-p1`
 - `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/1985-FMT-IX_2_3_2`

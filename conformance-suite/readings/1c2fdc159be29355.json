@@ -5,13 +5,15 @@
   {"id": "not-found", "text": "b) If the method is not found the EC-OO-METHOD exception condition is set to exist, the method invocation is not successful", "observable": "yes", "restricts": "no"},
   {"id": "universal", "text": "c) If a violation of these rules is detected, the EC-OO-UNIVERSAL exception condition is set to exist and the method is not invoked", "observable": "yes", "restricts": "no"},
   {"id": "external-format", "text": "d) an external item of the invoked method with another format", "observable": "yes", "restricts": "no"},
-  {"id": "external-files", "text": "d) an external data item or file connector of the invoked method that does not match", "observable": "yes", "restricts": "no"},
+  {"id": "external-data", "text": "d) an external data item of the invoked method that does not match: EC-EXTERNAL-DATA-MISMATCH", "observable": "yes", "restricts": "no"},
+  {"id": "external-files", "text": "d) a file connector of the invoked method whose file control entry differs: EC-EXTERNAL-FILE-MISMATCH", "observable": "yes", "restricts": "no"},
   {"id": "transfer", "text": "e) to g) control is transferred to the method and comes back, and a condition propagated from it exists for the INVOKE statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1123_returning_item_identification_once", "test-digest": "19a639c8b6ac3ae8", "shows": ["evaluate-first", "transfer"], "how": "read", "reader": "opus"},
-  {"test": "pb2985_active_class_formal_universal_invocation", "test-digest": "2a1564efe0b00fb9", "shows": ["not-found", "universal"], "how": "read", "reader": "opus"},
-  {"test": "pb6353_unchecked_oo_method_raises_no_condition", "test-digest": "d32bb3653e2d9888", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7491_typed_group_argument_no_match", "test-digest": "9446f0d80328c1a4", "shows": ["not-found", "transfer"], "how": "read", "reader": "opus"},
-  {"test": "pb8292_condition_in_an_argument_of_invoke", "test-digest": "afaf0edecf951ed9", "shows": ["condition-in-argument", "transfer"], "how": "read", "reader": "opus"},
-  {"test": "pb8351_fatal_condition_in_an_argument", "test-digest": "c92f588611c613b9", "shows": ["condition-in-argument"], "how": "read", "reader": "opus"},
-  {"test": "w68r_pb1138_method_external_check", "test-digest": "5f9e65a2cc9fb674", "shows": ["external-format"], "how": "read", "reader": "opus"}]}
+  {"test": "invoke_checks_external_files", "test-digest": "9fa9d5ecabb6c7d5", "shows": ["external-data"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1123_returning_item_identification_once", "test-digest": "19a639c8b6ac3ae8", "shows": ["evaluate-first", "transfer"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb2985_active_class_formal_universal_invocation", "test-digest": "2a1564efe0b00fb9", "shows": ["not-found", "universal"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb6353_unchecked_oo_method_raises_no_condition", "test-digest": "d32bb3653e2d9888", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7491_typed_group_argument_no_match", "test-digest": "9446f0d80328c1a4", "shows": ["not-found", "transfer"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8292_condition_in_an_argument_of_invoke", "test-digest": "afaf0edecf951ed9", "shows": ["condition-in-argument", "transfer"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8351_fatal_condition_in_an_argument", "test-digest": "c92f588611c613b9", "shows": ["condition-in-argument"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "w68r_pb1138_method_external_check", "test-digest": "5f9e65a2cc9fb674", "shows": ["external-format"], "how": "read", "reader": "claude-opus-5-6"}]}

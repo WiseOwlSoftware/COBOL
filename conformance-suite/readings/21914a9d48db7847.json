@@ -1,6 +1,13 @@
 {"rule-digest": "21914a9d48db7847",
  "parts": [
-  {"id": "rule", "text": "Parameter-names may be referenced only within the class definition or interface definition in which they are specified in the USING phrase", "observable": "yes", "restricts": "yes"}],
+  {"id": "within", "text": "a parameter-name may be referenced in its class definition", "observable": "yes", "restricts": "no"},
+  {"id": "outside-class", "text": "the parameter-name of a class is referenced nowhere else", "observable": "yes", "restricts": "yes"},
+  {"id": "interface", "text": "a parameter-name may be referenced in its interface definition", "observable": "yes", "restricts": "no"},
+  {"id": "outside-interface", "text": "the parameter-name of an interface is referenced nowhere else", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "SR-8_4_6-parameterized-class", "test-digest": "fd2d56c920021fb0", "shows": [], "how": "read", "reader": "refute-tests-a1-c8a"},
-  {"test": "parameter-name-outside-its-class", "test-digest": "79293444073d26d8", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-8_4_6-parameterized-class", "test-digest": "fd2d56c920021fb0", "shows": ["within", "interface"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_4_6_10-p1", "test-digest": "31e1b7a5f4827dea", "shows": ["outside-class"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_4_6_10-p1-control", "test-digest": "442d036847f40675", "shows": ["within"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_4_6_10-p1-interface", "test-digest": "367645ba1addba5b", "shows": ["outside-interface"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_4_6_10-p1-interface-control", "test-digest": "19eaf8ea0480bd92", "shows": ["interface"], "how": "read", "reader": "opus"},
+  {"test": "parameter-name-outside-its-class", "test-digest": "79293444073d26d8", "shows": ["within", "outside-class", "interface", "outside-interface"], "how": "read", "reader": "opus"}]}

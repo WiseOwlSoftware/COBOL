@@ -1,0 +1,6 @@
+{"rule-digest": "f61cbc90cfea06d1",
+ "parts": [
+  {"id": "entry", "text": "the level indicator CD, a cd-name and clauses", "observable": "yes", "restricts": "no"},
+  {"id": "interface", "text": "it describes the interface", "observable": "no", "restricts": "no", "clause": "§1985:III.2", "quote": "It describes the interface between the message control system (MCS) and the COBOL program."}],
+ "pairs": [
+  {"test": "1985-GR-III_2-p37", "test-digest": "00ae90e011c74713", "shows": ["entry"], "how": "read", "reader": "opus"}]}

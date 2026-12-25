@@ -1,0 +1,23 @@
+{"rule-digest": "9f77917ed335af4e",
+ "parts": [
+  {"id": "literal", "text": "literal-1 shall be specified", "observable": "yes", "restricts": "yes"},
+  {"id": "a", "text": "a) If identifier-1 references", "observable": "yes", "restricts": "yes"},
+  {"id": "b", "text": "b) If identifier-1 references", "observable": "yes", "restricts": "yes"},
+  {"id": "c", "text": "c) If identifier-1 references", "observable": "yes", "restricts": "yes"},
+  {"id": "d", "text": "d) If identifier-1 references", "observable": "yes", "restricts": "yes"},
+  {"id": "e", "text": "e) If identifier-1 references", "observable": "yes", "restricts": "yes"},
+  {"id": "f", "text": "f) If identifier-1 references", "observable": "yes", "restricts": "yes"},
+  {"id": "g", "text": "g) If identifier-1 references", "observable": "yes", "restricts": "yes"},
+  {"id": "h", "text": "h) If identifier-1 references", "observable": "yes", "restricts": "yes"},
+  {"id": "i", "text": "i) If identifier-1 references", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "invoke-active-class-factory-instance-method", "test-digest": "4cff878fdef25509", "shows": ["c"], "how": "read", "reader": "opus"},
+  {"test": "invoke-active-class-factory-method", "test-digest": "38b719516071a2f3", "shows": ["d"], "how": "read", "reader": "opus"},
+  {"test": "invoke-factory-reference-instance-method", "test-digest": "39cbd8d48e126fb6", "shows": ["a"], "how": "read", "reader": "opus"},
+  {"test": "invoke-interface-reference-other-method", "test-digest": "a73accc50092e079", "shows": ["e"], "how": "read", "reader": "opus"},
+  {"test": "invoke-object-reference-factory-method", "test-digest": "73d69810a8ee46f5", "shows": ["b"], "how": "read", "reader": "opus"},
+  {"test": "invoke-self-in-factory-instance-method", "test-digest": "61a8b0a3e390be29", "shows": ["f"], "how": "read", "reader": "opus"},
+  {"test": "invoke-super-in-factory-instance-method", "test-digest": "e55707ac76d2e4fd", "shows": ["h"], "how": "read", "reader": "opus"},
+  {"test": "invoke-super-in-method-factory-method", "test-digest": "7dde1987ec7bd12e", "shows": ["i"], "how": "read", "reader": "opus"},
+  {"test": "invoke-typed-reference-method-in-identifier", "test-digest": "38ce952ba1079d64", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "pb1136-invoke-self-method", "test-digest": "3a8e80410010f7ef", "shows": ["g"], "how": "read", "reader": "opus"}]}

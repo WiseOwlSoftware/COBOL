@@ -1,0 +1,7 @@
+{"rule-digest": "a6b8be9c000b7de5",
+ "parts": [
+  {"id": "name", "text": "computer-name-1 written", "observable": "yes", "restricts": "no"},
+  {"id": "omitted", "text": "computer-name-1 omitted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-12_3_3-2", "test-digest": "9d9eb736bd6ec2bd", "shows": ["name"], "how": "read", "reader": "opus"},
+  {"test": "pb78_object_computer_optional_name", "test-digest": "1c6684b07812b028", "shows": ["omitted"], "how": "read", "reader": "opus"}]}

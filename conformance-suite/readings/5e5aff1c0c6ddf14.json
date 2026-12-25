@@ -1,0 +1,8 @@
+{"rule-digest": "5e5aff1c0c6ddf14",
+ "parts": [
+  {"id": "included", "text": "the included PERFORM range lies wholly inside", "observable": "yes", "restricts": "no"},
+  {"id": "excluded", "text": "the included PERFORM range lies wholly outside, or overlaps while the outer is not active (the other two figures)", "observable": "yes", "restricts": "no"},
+  {"id": "common", "text": "active PERFORMs must not share an exit or pass each other's", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:VI.6.21.4", "quote": "must not allow control to pass to the exit of the other active PERFORM statement"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_21_4-14", "test-digest": "1463acbb16f6b7c7", "shows": ["included", "common"], "how": "read", "reader": "opus"},
+  {"test": "r85-perform-range-excluded-or-overlapping", "test-digest": "98715668f5932d78", "shows": ["excluded"], "how": "read", "reader": "opus"}]}

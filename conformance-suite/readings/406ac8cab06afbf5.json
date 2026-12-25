@@ -1,0 +1,6 @@
+{"rule-digest": "406ac8cab06afbf5",
+ "parts": [
+  {"id": "rule", "text": "every phrase of both formats", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-IV_4_3_8_5_2", "test-digest": "b5f04cc1a01ac253", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_identifier_forms_85", "test-digest": "1739d63b2a6cc289", "shows": ["rule"], "how": "read", "reader": "opus"}]}

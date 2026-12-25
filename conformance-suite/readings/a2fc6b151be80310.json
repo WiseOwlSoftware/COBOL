@@ -1,0 +1,13 @@
+{"rule-digest": "a2fc6b151be80310",
+ "parts": [
+  {"id": "exception-perform", "text": "a MERGE statement may not appear in imperative-statement-1 of an exception-checking PERFORM statement", "observable": "yes", "restricts": "yes"},
+  {"id": "merge-output", "text": "a MERGE statement may not appear in an output procedure of another MERGE statement", "observable": "yes", "restricts": "yes"},
+  {"id": "sort-input", "text": "a MERGE statement may not appear in an input procedure of a file format SORT statement", "observable": "yes", "restricts": "yes"},
+  {"id": "sort-output", "text": "a MERGE statement may not appear in an output procedure of a file format SORT statement", "observable": "yes", "restricts": "yes"},
+  {"id": "declarative", "text": "a MERGE statement may not appear in a declarative procedure", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "merge-in-merge-output-procedure", "test-digest": "3a8f6db2e5b7e2f2", "shows": ["merge-output"], "how": "read", "reader": "opus"},
+  {"test": "merge-in-sort-output-procedure", "test-digest": "adddb6d77bcc793a", "shows": ["sort-output"], "how": "read", "reader": "opus"},
+  {"test": "pb1139-merge-in-declarative", "test-digest": "49cb601c894c12a5", "shows": ["declarative"], "how": "read", "reader": "opus"},
+  {"test": "pb1139-merge-in-exception-perform", "test-digest": "65b0c3891937eea1", "shows": ["exception-perform"], "how": "read", "reader": "opus"},
+  {"test": "pb1139-merge-in-sort-procedure", "test-digest": "579ade88a46c1509", "shows": ["sort-input"], "how": "read", "reader": "opus"}]}

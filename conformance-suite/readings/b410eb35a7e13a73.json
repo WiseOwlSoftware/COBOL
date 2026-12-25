@@ -1,0 +1,9 @@
+{"rule-digest": "b410eb35a7e13a73",
+ "parts": [
+  {"id": "paragraph", "text": "a level-number may be the same as a paragraph-name", "observable": "yes", "restricts": "no"},
+  {"id": "section", "text": "a level-number may be the same as a section-name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-8_3_1_1_1-2", "test-digest": "46f0d2faaa384e6f", "shows": ["paragraph"], "how": "read", "reader": "opus"},
+  {"test": "l1c03_level_number_as_procedure_name", "test-digest": "9519bea64bd25536", "shows": ["paragraph", "section"], "how": "read", "reader": "opus"},
+  {"test": "l1c03_level_number_as_procedure_name_2023", "test-digest": "a1a686b6c95cf350", "shows": ["paragraph", "section"], "how": "read", "reader": "opus"},
+  {"test": "pb990_user_word_types_one_per_word", "test-digest": "84b93396770bf770", "shows": [], "how": "read", "reader": "opus"}]}

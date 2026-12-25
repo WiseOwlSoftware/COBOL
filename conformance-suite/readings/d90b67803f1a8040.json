@@ -1,0 +1,9 @@
+{"rule-digest": "d90b67803f1a8040",
+ "parts": [
+  {"id": "limit", "text": "the value declared in the LIMIT phrase", "observable": "yes", "restricts": "no"},
+  {"id": "prefixed", "text": "the largest integer that the item of the PREFIXED phrase can store", "observable": "implementor", "restricts": "no", "clause": "§2023:12.3.7.4", "quote": "If the implementor allows larger values, the maximum value that can be expressed in a length field"},
+  {"id": "implementor-maximum", "text": "the maximum permitted by the implementor", "observable": "implementor", "restricts": "no", "clause": "§2023:8.5.1.10.1", "quote": "the maximum permitted by the implementor"}],
+ "pairs": [
+  {"test": "dynamic_length_limit", "test-digest": "728cfd75bcf2cc60", "shows": ["limit"], "how": "read", "reader": "opus"},
+  {"test": "pb463_dyn_implementor_maximum", "test-digest": "72f28e23f12206e6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb829_dynamic_length_structure", "test-digest": "07fcd3b681aa8ab4", "shows": ["limit"], "how": "read", "reader": "opus"}]}

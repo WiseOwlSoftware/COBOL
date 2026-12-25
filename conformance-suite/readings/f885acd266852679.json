@@ -1,0 +1,9 @@
+{"rule-digest": "f885acd266852679",
+ "parts": [
+  {"id": "intermediate", "text": "NEAREST-TOWARD-ZERO is reserved in the context: INTERMEDIATE ROUNDING clause", "observable": "no", "restricts": "no", "clause": "§2023:8.10", "quote": "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword"},
+  {"id": "rounded", "text": "NEAREST-TOWARD-ZERO is reserved in the context: ROUNDED phrase", "observable": "yes", "restricts": "no"},
+  {"id": "elsewhere", "text": "otherwise it is treated as a user-defined word", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-14_7_4_2", "test-digest": "13a7614577a37728", "shows": ["rounded"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_10-all-words", "test-digest": "2cdd7cec431248ff", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "suite14_context_sensitive_words_as_names", "test-digest": "22cd8d4d842f8aae", "shows": ["elsewhere"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "7c29ec079f33203d",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_8_1_3_1-1", "test-digest": "ed9b441181bd460c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-8_8_1_3_1_3_2-p1", "test-digest": "da9ccf9387ab1d4a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7751_36_digit_literal_standard", "test-digest": "673766bf69c1152d", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "single_operand_keeps_31_digits", "test-digest": "59cba3ea32bb136a", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

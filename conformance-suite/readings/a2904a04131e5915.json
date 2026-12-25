@@ -1,0 +1,6 @@
+{"rule-digest": "a2904a04131e5915",
+ "parts": [
+  {"id": "close", "text": "an implicit CLOSE for each open file", "observable": "yes", "restricts": "no"},
+  {"id": "use", "text": "USE procedures of these files are not executed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_z07", "test-digest": "bcec0fb0b29b5995", "shows": ["close"], "how": "read", "reader": "opus"}]}

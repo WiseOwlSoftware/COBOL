@@ -5,6 +5,8 @@
   {"id": "other-program", "text": "A paragraph-name or section-name appearing in a program may not be referenced from any other program.", "observable": "yes", "restricts": "yes"},
   {"id": "enough", "text": "All available qualifiers need not be specified so long as uniqueness is established.", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-SR-IV_4_3_8_1-3", "test-digest": "33ff78652bf23b18", "shows": ["enough"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IV_4_3_8_1-3-paragraph-of-other-program", "test-digest": "5c78b75a9ba7ee7a", "shows": ["other-program"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IV_4_3_8_1-3-redefines-unqualified", "test-digest": "a43320ddbb18555b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IV_4_3_8_1-L2_8", "test-digest": "52110ca2f60df8f1", "shows": ["registers"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_1_1_2-1", "test-digest": "8fdfd1d928b5b24e", "shows": ["uniqueness"], "how": "read", "reader": "opus"}]}

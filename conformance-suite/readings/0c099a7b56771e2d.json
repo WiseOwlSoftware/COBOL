@@ -2,6 +2,6 @@
  "parts": [
   {"id": "rule", "text": "If identifier-3 does not reference an address-identifier, identifier-3 is a receiving operand", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-14_9_23_3-20", "test-digest": "75f7dfd3273a3863", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g2-invoke-cd-receiving-operands", "test-digest": "4c2d85b2ed1cef59", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "suite14_invoke_reference_receives", "test-digest": "9e468c1ff28f0ed0", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-14_9_23_3-20", "test-digest": "75f7dfd3273a3863", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2-invoke-cd-receiving-operands", "test-digest": "4c2d85b2ed1cef59", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_invoke_reference_receives", "test-digest": "9e468c1ff28f0ed0", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

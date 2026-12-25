@@ -1,0 +1,7 @@
+{"rule-digest": "591b9915fc767005",
+ "parts": [
+  {"id": "level", "text": "level-number 77 describes a noncontiguous item", "observable": "yes", "restricts": "no"},
+  {"id": "divided", "text": "it is not a subdivision and is not subdivided", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-GR-IV_4_3_2_1-p5", "test-digest": "8ddcbc1b5dcf756a", "shows": ["divided"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_level_numbers_85", "test-digest": "c352a84ed8b20d3f", "shows": ["level"], "how": "read", "reader": "opus"}]}

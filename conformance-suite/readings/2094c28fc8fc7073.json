@@ -1,0 +1,7 @@
+{"rule-digest": "2094c28fc8fc7073",
+ "parts": [
+  {"id": "integer", "text": "Identifier-2 shall reference a data item whose usage is index or a data item that is an integer", "observable": "yes", "restricts": "yes"},
+  {"id": "subscript", "text": "Identifier-2 shall not be subscripted by the first or only index-name", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb211-search-varying-noninteger", "test-digest": "879fe750dfaba9e2", "shows": ["integer"], "how": "read", "reader": "opus"},
+  {"test": "pb211-search-varying-self-subscript", "test-digest": "198519ff81da8bc7", "shows": ["subscript"], "how": "read", "reader": "opus"}]}

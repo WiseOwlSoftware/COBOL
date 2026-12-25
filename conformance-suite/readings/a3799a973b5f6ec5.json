@@ -14,4 +14,6 @@
   {"test": "pb451-active-class-factory-receiver-in-instance-method", "test-digest": "cbcae0d7ab99384b", "shows": ["factory", "active"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "pb451-active-class-receiver-in-factory-method", "test-digest": "9c68c742a9e98e5a", "shows": ["active"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "pb6969_class_reference_holds_subclass_object", "test-digest": "8e42e1707e6fd732", "shows": ["universal"], "how": "read", "reader": "opus"},
-  {"test": "pb929-set-sr10-class-sender-not-implementing", "test-digest": "05b9403af6410e14", "shows": ["interface"], "how": "read", "reader": "claude-sonnet-5-6"}]}
+  {"test": "pb929-set-sr10-class-sender-not-implementing", "test-digest": "05b9403af6410e14", "shows": ["interface"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "set-reference-to-object-of-an-unrelated-class", "test-digest": "0c302dab6d19fd24", "shows": ["class"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "set-reference-to-object-of-an-unrelated-class-control", "test-digest": "dda1c14fd8556dee", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

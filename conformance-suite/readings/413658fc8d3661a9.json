@@ -1,0 +1,6 @@
+{"rule-digest": "413658fc8d3661a9",
+ "parts": [
+  {"id": "storage", "text": "by reference, specified or implied, the items occupy the same storage", "observable": "yes", "restricts": "no"},
+  {"id": "size", "text": "the same number of character positions", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable."}],
+ "pairs": [
+  {"test": "1985-GR-X_5_2_4-13", "test-digest": "536f9c3d10831154", "shows": ["storage", "size"], "how": "read", "reader": "opus"}]}

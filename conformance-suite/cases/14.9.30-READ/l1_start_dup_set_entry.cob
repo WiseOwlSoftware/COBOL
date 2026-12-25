@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1_start_dup_set_entry
-      *> rules: [GR-14.9.30.4-21, GR-14.9.30.4-26]
+      *> rules: [GR-14.9.30.4-21, GR-14.9.30.4-26, GR-14.9.30.4-27]
       *> accept: {from: 2023}
       *> requires: [A.3-39]
       *> source-format: fixed

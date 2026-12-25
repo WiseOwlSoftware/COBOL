@@ -1,0 +1,11 @@
+{"rule-digest": "34f8ec6aac17fe3a",
+ "parts": [
+  {"id": "display", "text": "identifier-1 references a data item whose usage is DISPLAY", "observable": "yes", "restricts": "yes"},
+  {"id": "function", "text": "a function-identifier references an alphanumeric function", "observable": "yes", "restricts": "yes"},
+  {"id": "zero-length", "text": "without NOT, the test of a zero-length group item is false", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_3_1_2-p1", "test-digest": "2b98e871c612f344", "shows": ["zero-length"], "how": "read", "reader": "opus"},
+  {"test": "pb5122-numeric-comp-item-at-85", "test-digest": "f4926b0ff1ac9744", "shows": ["display"], "how": "read", "reader": "opus"},
+  {"test": "pb5122-numeric-comp-item-at-85-control", "test-digest": "e9a8fa9cc6c34cad", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5476-function-length-numeric-at-85", "test-digest": "7ed346bc822d7f8d", "shows": ["function"], "how": "read", "reader": "opus"},
+  {"test": "pb5476-function-length-numeric-at-85-control", "test-digest": "0c07fe94179a0bb2", "shows": [], "how": "read", "reader": "opus"}]}

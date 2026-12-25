@@ -6,4 +6,10 @@
   {"id": "qualification", "text": "the normal rules for qualification are applied to this set", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "global-record-qualified-by-a-redeclared-file-name", "test-digest": "c7ebbe5b803f824b", "shows": ["container", "qualification"], "how": "read", "reader": "opus"},
-  {"test": "global-record-under-a-redeclared-file-name", "test-digest": "ca11d31fd494f83e", "shows": ["own", "container", "indirect"], "how": "read", "reader": "opus"}]}
+  {"test": "global-record-under-a-redeclared-file-name", "test-digest": "ca11d31fd494f83e", "shows": ["own", "container", "indirect"], "how": "read", "reader": "opus"},
+  {"test": "pb1047_nearest_declaring_element", "test-digest": "fa841e845bcd63d7", "shows": ["own", "container", "indirect", "qualification"], "how": "read", "reader": "opus"},
+  {"test": "pb5310_nested_global_sum_counter_odo_object", "test-digest": "50b722e5b1faca4f", "shows": ["container"], "how": "read", "reader": "opus"},
+  {"test": "pb5973-global-sum-counter-qualified-85", "test-digest": "4b916c3754117fb0", "shows": ["own", "container", "qualification"], "how": "read", "reader": "opus"},
+  {"test": "pb5973-hidden-global-file-qualifies-85", "test-digest": "9b7b25a76f624d08", "shows": ["own", "container", "qualification"], "how": "read", "reader": "opus"},
+  {"test": "pb5973-hidden-global-names-qualify-counters-85", "test-digest": "7c91b446dbdf3870", "shows": ["own", "container", "qualification"], "how": "read", "reader": "opus"},
+  {"test": "pb5975-qualified-global-data-beside-own-index-85", "test-digest": "c45535616ae7272c", "shows": ["own", "container", "qualification"], "how": "read", "reader": "opus"}]}

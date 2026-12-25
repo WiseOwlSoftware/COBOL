@@ -1,0 +1,10 @@
+{"rule-digest": "479b3a89ad6f9516",
+ "parts": [
+  {"id": "integer-1-signed", "text": "Integer-1", "observable": "yes", "restricts": "no"},
+  {"id": "integer-2-signed", "text": "integer-2 may be signed", "observable": "yes", "restricts": "no"},
+  {"id": "positive", "text": "Integer-1 must be positive", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb7030_set_operand_kinds_85", "test-digest": "6373258e9138b73c", "shows": ["integer-2-signed"], "how": "read", "reader": "opus"},
+  {"test": "set-index-to-negative-85", "test-digest": "b12131f097e2233f", "shows": ["positive"], "how": "read", "reader": "opus"},
+  {"test": "set-index-to-negative-85-control", "test-digest": "b1be78156bac9f9b", "shows": ["integer-1-signed"], "how": "read", "reader": "opus"},
+  {"test": "set-index-to-zero-85", "test-digest": "79a8550c97cb4d38", "shows": ["positive"], "how": "read", "reader": "opus"}]}

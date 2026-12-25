@@ -1,0 +1,10 @@
+{"rule-digest": "4ff8283408e6a76c",
+ "parts": [
+  {"id": "accepts", "text": "source text in reference format is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "library", "text": "library text in reference format is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "implied-spaces", "text": "a separator space is implied before the first and after the last character-string of the group", "observable": "yes", "restricts": "no"},
+  {"id": "positions", "text": "the meaning of lines and character positions", "observable": "implementor", "restricts": "no", "clause": "§2002:6", "quote": "The implementor shall specify the meaning of lines and character positions"}],
+ "pairs": [
+  {"test": "2002-GR-6-1", "test-digest": "c0a11fbe64d14d0b", "shows": ["accepts"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-6-1-last-string", "test-digest": "992aceab0b91ac0b", "shows": ["accepts", "implied-spaces"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-7_1-1", "test-digest": "d1ce63f60cd8f87f", "shows": ["library"], "how": "read", "reader": "opus"}]}

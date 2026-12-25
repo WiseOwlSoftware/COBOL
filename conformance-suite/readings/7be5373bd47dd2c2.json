@@ -1,0 +1,5 @@
+{"rule-digest": "7be5373bd47dd2c2",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb449-set-up-by-non-index-receiver", "test-digest": "6dcb1e5eb8027b64", "shows": ["rule"], "how": "read", "reader": "opus"}]}

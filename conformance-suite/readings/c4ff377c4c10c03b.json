@@ -1,0 +1,6 @@
+{"rule-digest": "c4ff377c4c10c03b",
+ "parts": [
+  {"id": "optional", "text": "the division is optional", "observable": "yes", "restricts": "no"},
+  {"id": "purpose", "text": "what it specifies", "observable": "no", "restricts": "no", "clause": "§1985:VI.4.1", "quote": "The Environment Division specifies a standard method of expressing those aspects"}],
+ "pairs": [
+  {"test": "1985-GR-VI_4_1-p1", "test-digest": "137a943848d5449b", "shows": ["optional"], "how": "read", "reader": "opus"}]}

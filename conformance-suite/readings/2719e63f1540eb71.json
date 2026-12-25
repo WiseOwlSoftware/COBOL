@@ -1,0 +1,7 @@
+{"rule-digest": "2719e63f1540eb71",
+ "parts": [
+  {"id": "locale-name-1", "text": "Locale-name-1", "observable": "yes", "restricts": "yes"},
+  {"id": "locale-name-2", "text": "locale-name-2", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-12_3_5_2-3", "test-digest": "a01c6758c64eafa5", "shows": ["locale-name-2"], "how": "read", "reader": "opus"},
+  {"test": "g2002-classification-names-no-locale", "test-digest": "f1e565fd31505407", "shows": ["locale-name-1"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "c287169412d32ce4",
+ "parts": [
+  {"id": "alone", "text": "DYNAMIC LENGTH", "observable": "yes", "restricts": "no"},
+  {"id": "structure", "text": "[ dynamic-length-structure-name-1 ]", "observable": "yes", "restricts": "no"},
+  {"id": "limit", "text": "[ LIMIT IS integer-1 ]", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-12_3_7_4-18", "test-digest": "11650b20d07375b4", "shows": ["structure", "limit"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_19_3-1", "test-digest": "63942ca58e695ec8", "shows": ["alone"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_19_3-4", "test-digest": "14638e32081441d5", "shows": ["structure", "limit"], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb7693-file-status-based
       *> rules: [SR-12.4.5.8.3-4]
+      *> flag: {kind: syntax, at: {from: 2023}}
+      *> control: pb7693-file-status-based-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7693. §2023:12.4.5.8.3 SR4 - "Data-name-1 shall not
       *> be subject to a BASED clause in its data description." Here
@@ -14,7 +15,7 @@
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT F1 ASSIGN TO "pb7693rf.dat" FILE STATUS IS FS-1.
+<<         SELECT F1 ASSIGN TO "pb7693rf.dat" FILE STATUS IS FS-1.
        DATA DIVISION.
        FILE SECTION.
        FD F1.

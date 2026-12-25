@@ -1,0 +1,7 @@
+{"rule-digest": "aa4efc00d98dbe68",
+ "parts": [
+  {"id": "dynamic", "text": "DYNAMIC", "observable": "yes", "restricts": "yes"},
+  {"id": "random", "text": "RANDOM", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb692-access-dynamic-organization-sequential", "test-digest": "45e3b29cbda0994d", "shows": ["dynamic"], "how": "read", "reader": "opus"},
+  {"test": "pb692-access-random-organization-sequential", "test-digest": "a2326b8cfb9ad89a", "shows": ["random"], "how": "read", "reader": "opus"}]}

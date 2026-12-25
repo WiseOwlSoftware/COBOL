@@ -1,0 +1,5 @@
+{"rule-digest": "70890f6788449bc5",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb339_into_current_record_85", "test-digest": "4d5c70572c041478", "shows": ["rule"], "how": "read", "reader": "opus"}]}

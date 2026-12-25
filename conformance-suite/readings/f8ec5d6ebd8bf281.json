@@ -1,0 +1,11 @@
+{"rule-digest": "f8ec5d6ebd8bf281",
+ "parts": [
+  {"id": "to-the-end", "text": "remains active until ... the end of the compilation group is reached", "observable": "yes", "restricts": "no"},
+  {"id": "inactive", "text": "until it is placed in the inactive state", "observable": "yes", "restricts": "no"},
+  {"id": "canceled", "text": "until ... it is canceled", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-7_2_4_4-3", "test-digest": "18945fa3126505d0", "shows": ["canceled"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-7_2_4_4-4", "test-digest": "447797c3949380f1", "shows": ["inactive", "canceled"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1357_replace_also_last", "test-digest": "c033f69ef2a66874", "shows": ["inactive", "canceled"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5277_replace_scope_compilation_group", "test-digest": "0b26eec5bffe9e3f", "shows": ["to-the-end"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite02-replace-to-end-of-compilation-group-control", "test-digest": "fcd25b1b2a771a57", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

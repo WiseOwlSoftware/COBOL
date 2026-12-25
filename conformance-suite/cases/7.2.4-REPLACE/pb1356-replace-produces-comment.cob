@@ -1,19 +1,25 @@
-*>--- conformance-case
-*> id: pb1356-replace-produces-comment
-*> rules: [GR-7.2.4.4-9, 2014-GR-7.2.3.3-9]
-*> source-format: free
-*> portable: unverified
-*>---
-*> ISO §2023:7.2.4.4 GR9 "The text produced as a result of processing a
-*> REPLACE statement shall not contain a COPY statement, a REPLACE
-*> statement, a SOURCE FORMAT directive, a comment, or a blank line"
-*> (cite.py --check: OK §2023:7.2.4.4 GR9). LEADING ==Q== BY ==*== turns
-*> the text-word Q>1 into *>1, a comment that would swallow the rest
-*> of the line: COBOL2574 (kb/Work PB1356). Pinned from 2002, the
-*> introducing edition of the partial-word phrase is kb/Work PB1670.
+      *>--- conformance-case
+      *> id: pb1356-replace-produces-comment
+      *> rules: [2002-GR-7.1.3.3-9, 2014-GR-7.2.3.3-9, GR-7.2.4.4-9]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "the rule restricts
+      *>    the source text: the compiler sees the text that its REPLACE
+      *>    statement produces"}
+      *> control: pb1356-replace-produces-comment-control
+      *> source-format: fixed
+      *>---
+      *> §2002:7.1.3.3 GR9: "The text produced as a result of processing
+      *> a REPLACE statement shall not contain a COPY statement, a
+      *> REPLACE statement, a SOURCE FORMAT directive, a comment, or a
+      *> blank line." The REPLACE statement and the text it acts on
+      *> stand on the marked line. The word Q>1 becomes *>1, a comment.
+      *> Fails if the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1356RC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 AAA PIC X(3) VALUE "AAA".
        PROCEDURE DIVISION.
-           REPLACE LEADING ==Q== BY ==*==.
-           DISPLAY "A" Q>1 "B".
+       MAIN-P.
+<<     REPLACE LEADING ==Q== BY ==*==. DISPLAY AAA. Q>1.
+           DISPLAY "END".
            STOP RUN.

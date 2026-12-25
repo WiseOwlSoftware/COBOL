@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: l1_delete_fpi_unaffected
       *> rules: [GR-14.9.10.4-9, GR-9.1.11-p1, 2014-GR-14.9.9.3-9,
-      *>    2014-GR-9.1.11-p1]
-      *> accept: {from: 2014}
+      *>    2014-GR-9.1.11-p1, 2002-GR-9.1.11-p1]
+      *> accept: {from: 2002}
       *> requires: [A.3-31, A.3-32]
       *> source-format: fixed
       *>---
@@ -26,6 +26,8 @@
       *> RELATIVE KEY item and is NOT the one at the FPI): deleting RRN
       *> 4 while the FPI holds 2 leaves the FPI at 2, so GREAD3 is S003
       *> and the following READ is the at-end '10' (RRN 4 is gone).
+      *> The earlier texts have the same rules: §2014:14.9.9.3 GR9 and
+      *> §2014:9.1.11, §2002:14.8.9.3 GR9 and §2002:9.1.11.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1DEL03.
        ENVIRONMENT DIVISION.

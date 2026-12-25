@@ -1,0 +1,6 @@
+{"rule-digest": "59642635888a80e6",
+ "parts": [
+  {"id": "each", "text": "each occurrence of the item is SYNCHRONIZED", "observable": "implementor", "restricts": "no", "clause": "§1985:VI.5.13.4", "quote": "the implementor must specify how elementary items associated with this clause are handled"},
+  {"id": "filler", "text": "implicit FILLER is generated for each occurrence, so every occurrence has the same size", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf04_02", "test-digest": "2f448c4f36da91fb", "shows": ["filler"], "how": "read", "reader": "opus"}]}

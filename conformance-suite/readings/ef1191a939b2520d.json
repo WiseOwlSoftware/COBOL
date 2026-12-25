@@ -1,0 +1,11 @@
+{"rule-digest": "ef1191a939b2520d",
+ "parts": [
+  {"id": "omitted-phrase", "text": "if the OMITTED phrase is specified as the argument corresponding to data-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "trailing", "text": "the argument corresponding to data-name-1 was a trailing argument that was omitted from the activating statement", "observable": "yes", "restricts": "no"},
+  {"id": "forwarded", "text": "the argument is itself a formal parameter for which the omitted-argument condition is true", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_8_4_8_4-1", "test-digest": "17725934f31b3c72", "shows": ["omitted-phrase"], "how": "read", "reader": "opus"},
+  {"test": "omitted_in_function_method_and_program", "test-digest": "6775cd1a719a3ba9", "shows": ["omitted-phrase", "trailing", "forwarded"], "how": "read", "reader": "opus"},
+  {"test": "pb133_omitted_args", "test-digest": "7893b34b4df5002b", "shows": ["omitted-phrase", "trailing"], "how": "read", "reader": "opus"},
+  {"test": "pb757_invoke_omitted", "test-digest": "ab3c58f4750bede2", "shows": ["omitted-phrase", "trailing", "forwarded"], "how": "read", "reader": "opus"},
+  {"test": "pb7802_omitted_formal_forwarded_to_function", "test-digest": "a33d49654c5c1e7c", "shows": ["omitted-phrase", "forwarded"], "how": "read", "reader": "opus"}]}

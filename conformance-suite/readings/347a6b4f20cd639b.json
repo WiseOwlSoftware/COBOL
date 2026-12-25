@@ -1,0 +1,10 @@
+{"rule-digest": "347a6b4f20cd639b",
+ "parts": [
+  {"id": "new-line", "text": ">>IF shall begin on a new line", "observable": "yes", "restricts": "yes"},
+  {"id": "entire", "text": ">>IF and its condition shall be specified entirely on that line", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-7_2_13_2-1", "test-digest": "6b7b19f54bdff309", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-7_3_16_3-1", "test-digest": "66edb638df5b303f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "if_directive_each_phrase_on_its_line", "test-digest": "cd74423c011c2444", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c13-if-directive-cce-split", "test-digest": "4977b2e02f4b1d6e", "shows": ["entire"], "how": "read", "reader": "opus"},
+  {"test": "l1c13-if-directive-mid-line", "test-digest": "d964f53f0da99d82", "shows": ["new-line"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "4008600bb39dc47a",
+ "parts": [
+  {"id": "pointer", "text": "a pointer below 1 or beyond identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "rest", "text": "all receiving areas used and characters left", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f14_05", "test-digest": "79183a9d9cc53b54", "shows": ["pointer", "rest"], "how": "read", "reader": "opus"}]}

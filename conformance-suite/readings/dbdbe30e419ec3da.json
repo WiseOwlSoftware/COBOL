@@ -1,0 +1,6 @@
+{"rule-digest": "dbdbe30e419ec3da",
+ "parts": [
+  {"id": "exceeds", "text": "data larger than one transfer is sent in further transfers", "observable": "implementor", "restricts": "no", "clause": "§1985:VI.6.10.4", "quote": "The implementor will define, for each hardware device, the size of a data transfer."},
+  {"id": "smaller", "text": "data smaller than the transfer is aligned to the left", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_l1_display_transfer_size", "test-digest": "bc6a1dd7fa113dc3", "shows": ["smaller"], "how": "read", "reader": "opus"}]}

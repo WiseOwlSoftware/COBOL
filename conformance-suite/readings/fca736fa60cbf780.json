@@ -1,0 +1,5 @@
+{"rule-digest": "fca736fa60cbf780",
+ "parts": [
+  {"id": "rule", "text": "the values of the parameters are made available when the CALL is executed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf31_08", "test-digest": "c164a279b78f5278", "shows": ["rule"], "how": "read", "reader": "opus"}]}

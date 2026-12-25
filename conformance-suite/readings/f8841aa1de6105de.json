@@ -1,0 +1,10 @@
+{"rule-digest": "f8841aa1de6105de",
+ "parts": [
+  {"id": "accepted", "text": "a source unit may contain the procedure division", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "it stands in its place in the order of the divisions", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-10_2-3-2", "test-digest": "81f81d1c27be1b28", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-10_2-3-2-control", "test-digest": "11377f144e99437f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-10_2-4", "test-digest": "f1cbaee022776a05", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-10_3-4", "test-digest": "3d8166c116adfc9d", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-10_3-4-control", "test-digest": "08010e98f08443f0", "shows": [], "how": "read", "reader": "opus"}]}

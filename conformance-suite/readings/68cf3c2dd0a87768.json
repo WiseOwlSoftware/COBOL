@@ -1,0 +1,6 @@
+{"rule-digest": "68cf3c2dd0a87768",
+ "parts": [
+  {"id": "order", "text": "the content of each operand is transferred in the order listed", "observable": "yes", "restricts": "no"},
+  {"id": "conversion", "text": "conversion between the operand and the device", "observable": "implementor", "restricts": "no", "clause": "§1985:VI.6.10.4", "quote": "Any conversion of data required between literal-1 or the data item referenced by identifier-1 and the hardware device is defined by the implementor"}],
+ "pairs": [
+  {"test": "g85_bf13_03", "test-digest": "8a16677e42a1a7a9", "shows": ["order"], "how": "read", "reader": "opus"}]}

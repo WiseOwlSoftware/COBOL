@@ -1,0 +1,16 @@
+{"rule-digest": "66be89fc7d53078c",
+ "parts": [
+  {"id": "enabled", "text": "ON enables checking for the statements that follow", "observable": "yes", "restricts": "no"},
+  {"id": "headers", "text": "and for the procedure division headers that follow", "observable": "yes", "restricts": "no"},
+  {"id": "file", "text": "with file-name-1 only for the conditions of that file", "observable": "yes", "restricts": "no"},
+  {"id": "until-off", "text": "it remains enabled until a TURN directive with OFF", "observable": "yes", "restricts": "no"},
+  {"id": "implied", "text": "ON implied has the same effect", "observable": "yes", "restricts": "no"},
+  {"id": "off", "text": "what follows when checking is not turned on", "observable": "implementor", "restricts": "no", "clause": "§2023:7.3.25.4", "quote": "the results of continuing execution are undefined or defined by the implementor"}],
+ "pairs": [
+  {"test": "l1c33_turn_level2_file_name", "test-digest": "d406e0ac92d6ff1e", "shows": ["enabled", "file"], "how": "read", "reader": "opus"},
+  {"test": "pb1365_turn_checking_implied_on", "test-digest": "a300f2dd603ef1b6", "shows": ["enabled", "implied"], "how": "read", "reader": "opus"},
+  {"test": "pb1365_turn_checking_location_optional_with", "test-digest": "272d67111e0da70f", "shows": ["enabled"], "how": "read", "reader": "opus"},
+  {"test": "pb1365_turn_checking_with_location_implied_on", "test-digest": "8a4df08bb0cc0afa", "shows": ["enabled", "implied"], "how": "read", "reader": "opus"},
+  {"test": "pb1381_turn_at_procedure_header", "test-digest": "3947d159e2a55d12", "shows": ["headers"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8294_nonfatal_condition_in_a_source_clause", "test-digest": "374016eb6cd8434b", "shows": ["enabled"], "how": "read", "reader": "opus"},
+  {"test": "pb963_turn_file_name_arms", "test-digest": "9bccd9303093d1cc", "shows": ["enabled", "file", "until-off"], "how": "read", "reader": "opus"}]}

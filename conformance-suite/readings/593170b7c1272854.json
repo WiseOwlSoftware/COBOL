@@ -1,0 +1,5 @@
+{"rule-digest": "593170b7c1272854",
+ "parts": [
+  {"id": "rule", "text": "PURGE cd-name-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb7175_purge_forms", "test-digest": "07fd229b5d974968", "shows": ["rule"], "how": "read", "reader": "opus"}]}

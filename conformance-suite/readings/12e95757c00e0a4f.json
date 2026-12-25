@@ -1,0 +1,7 @@
+{"rule-digest": "12e95757c00e0a4f",
+ "parts": [
+  {"id": "parameter", "text": "the interface has a formal parameter, and its name stands for the actual one", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-11_6_4-3", "test-digest": "f945348f2ade5137", "shows": ["parameter"], "how": "read", "reader": "opus"},
+  {"test": "pb5753_repeated_parameter_name_2002", "test-digest": "76bc5135e4dfac31", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb759_parameterized_class", "test-digest": "6dfadb2c7392b158", "shows": ["parameter"], "how": "read", "reader": "opus"}]}

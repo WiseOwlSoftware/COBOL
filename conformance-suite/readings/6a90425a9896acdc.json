@@ -1,0 +1,7 @@
+{"rule-digest": "6a90425a9896acdc",
+ "parts": [
+  {"id": "class", "text": "a class-name is an actual parameter", "observable": "yes", "restricts": "no"},
+  {"id": "interface", "text": "an interface-name is an actual parameter", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-12_3_8_4-4", "test-digest": "1c014e1b52ba6514", "shows": ["interface"], "how": "read", "reader": "opus"},
+  {"test": "expands_two_parameters_in_order", "test-digest": "74e2f78142c67d44", "shows": ["class", "interface"], "how": "read", "reader": "opus"}]}

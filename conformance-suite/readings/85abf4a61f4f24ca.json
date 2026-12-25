@@ -1,0 +1,8 @@
+{"rule-digest": "85abf4a61f4f24ca",
+ "parts": [
+  {"id": "selected", "text": "the corresponding items, and only they, are moved", "observable": "yes", "restricts": "no"},
+  {"id": "separate", "text": "as if each pair stood in a MOVE statement of its own", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_19_4-1", "test-digest": "fe9c17086c93b2e3", "shows": ["selected"], "how": "read", "reader": "opus"},
+  {"test": "pb5185_move_corresponding_subscript_per_pair", "test-digest": "9559d6b94e31de32", "shows": ["separate"], "how": "read", "reader": "opus"},
+  {"test": "pb5767_move_corresponding_redefined_subscript_per_pair_85", "test-digest": "fea3a19bd4cf2382", "shows": ["separate"], "how": "read", "reader": "opus"}]}

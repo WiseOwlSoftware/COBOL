@@ -1,0 +1,7 @@
+{"rule-digest": "683871cf20509367",
+ "parts": [
+  {"id": "no-effect", "text": "the clause has no effect in the sharing with no other mode", "observable": "yes", "restricts": "no"},
+  {"id": "otherwise", "text": "the general rules that follow", "observable": "no", "restricts": "no", "clause": "§2014:12.4.4.8.3", "quote": "the LOCK MODE clause has the effects described in the general rules that follow"}],
+ "pairs": [
+  {"test": "2002-GR-12_3_4_8_3-3", "test-digest": "ddd9cf5ca538a517", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "no_other_and_locks_without_end", "test-digest": "1e585a9371fe8004", "shows": ["no-effect"], "how": "read", "reader": "opus"}]}

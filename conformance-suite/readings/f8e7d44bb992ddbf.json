@@ -1,0 +1,9 @@
+{"rule-digest": "f8e7d44bb992ddbf",
+ "parts": [
+  {"id": "native", "text": "NATIVE", "observable": "yes", "restricts": "no"},
+  {"id": "standard", "text": "STANDARD", "observable": "yes", "restricts": "no"},
+  {"id": "standard-decimal", "text": "STANDARD-DECIMAL", "observable": "yes", "restricts": "no"},
+  {"id": "standard-binary", "text": "STANDARD-BINARY", "observable": "implementor", "restricts": "no", "clause": "§2014:A.3", "quote": "The ARITHMETIC IS STANDARD-BINARY clause in the OPTIONS paragraph is dependent on the capabilities of the processor"}],
+ "pairs": [
+  {"test": "g2002_arithmetic_native_standard", "test-digest": "79f3ce2e2724839c", "shows": ["native", "standard"], "how": "read", "reader": "opus"},
+  {"test": "pb116_sqrt_standard_decimal", "test-digest": "06ca4739c6c5f436", "shows": ["standard-decimal"], "how": "read", "reader": "opus"}]}

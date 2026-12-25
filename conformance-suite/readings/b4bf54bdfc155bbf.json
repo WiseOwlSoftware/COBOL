@@ -1,0 +1,9 @@
+{"rule-digest": "b4bf54bdfc155bbf",
+ "parts": [
+  {"id": "on", "text": "ON", "observable": "yes", "restricts": "no"},
+  {"id": "off", "text": "OFF", "observable": "yes", "restricts": "no"},
+  {"id": "omitted", "text": "ON omitted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-7_2_15_2-2", "test-digest": "f459b8a7dbb138d1", "shows": ["on", "off"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-7_2_15_2-5", "test-digest": "bba35901adeb9ef8", "shows": ["on", "off", "omitted"], "how": "read", "reader": "opus"},
+  {"test": "pb725_directive_facility", "test-digest": "940153d73aaa8c14", "shows": ["on"], "how": "read", "reader": "opus"}]}

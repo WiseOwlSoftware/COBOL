@@ -1,0 +1,6 @@
+{"rule-digest": "49c1a8ea597787c0",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:12.3.6.1", "quote": "The OBJECT-COMPUTER paragraph provides a means of describing the computer on which the runtime module created by the compiler is to be executed."}],
+ "pairs": [
+  {"test": "2002-GR-12_2_5-p1", "test-digest": "1852c2b6c2b413ee", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-12_3_7_4-9", "test-digest": "5f7de6e5ef21fe17", "shows": [], "how": "read", "reader": "opus"}]}

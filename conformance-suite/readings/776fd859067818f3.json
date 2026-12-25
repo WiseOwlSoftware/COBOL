@@ -1,0 +1,7 @@
+{"rule-digest": "776fd859067818f3",
+ "parts": [
+  {"id": "boolean", "text": "class boolean", "observable": "yes", "restricts": "yes"},
+  {"id": "national", "text": "national", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "inspect-boolean-with-alnum-literal", "test-digest": "c1045fcfd661f23f", "shows": ["boolean"], "how": "read", "reader": "opus"},
+  {"test": "inspect-national-with-alnum-literal", "test-digest": "c00936b00b18b690", "shows": ["national"], "how": "read", "reader": "opus"}]}

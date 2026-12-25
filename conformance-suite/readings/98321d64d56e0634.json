@@ -1,0 +1,8 @@
+{"rule-digest": "98321d64d56e0634",
+ "parts": [
+  {"id": "off", "text": "OFF disables checking for the statements that follow, until ON", "observable": "yes", "restricts": "no"},
+  {"id": "headers", "text": "and for the procedure division headers", "observable": "implementor", "restricts": "no", "clause": "§2023:14.6.13.1.3", "quote": "If checking for the exception condition is not enabled, the implementor defines whether or not execution will continue"},
+  {"id": "file", "text": "with file-name-1 only for the conditions of that file", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-7_3_25_4-8", "test-digest": "5d5cc7cadf8b4032", "shows": ["off"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb963_turn_file_name_arms", "test-digest": "9bccd9303093d1cc", "shows": ["off", "file"], "how": "read", "reader": "claude-opus-5-6"}]}

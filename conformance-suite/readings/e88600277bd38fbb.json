@@ -1,0 +1,7 @@
+{"rule-digest": "e88600277bd38fbb",
+ "parts": [
+  {"id": "qualified", "text": "IN and OF a file-name", "observable": "yes", "restricts": "no"},
+  {"id": "unqualified", "text": "LINAGE-COUNTER alone", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-8_4_3_14_2", "test-digest": "11082ee2acb7c8ae", "shows": ["qualified"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_4_3_14_4-1", "test-digest": "050585d530826873", "shows": ["unqualified"], "how": "read", "reader": "opus"}]}

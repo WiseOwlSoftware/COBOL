@@ -1,5 +1,7 @@
 {"rule-digest": "e85167fc40b51269",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "default", "text": "without library-name-1 and literal-2 a default library is used", "observable": "yes", "restricts": "no"},
+  {"id": "locating", "text": "the rules for locating the text", "observable": "implementor", "restricts": "no", "clause": "§2014:7.2.2.3", "quote": "The implementor shall define the rules for locating the library text"}],
  "pairs": [
-  {"test": "suite23_copy_library_name_gives_the_library", "test-digest": "5a9dfdcb9b62bfb8", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}
+  {"test": "2002-GR-7_1_2_3-3", "test-digest": "1ff9b57b8ab2ef99", "shows": ["default"], "how": "read", "reader": "opus"},
+  {"test": "suite23_copy_library_name_gives_the_library", "test-digest": "5a9dfdcb9b62bfb8", "shows": ["default"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "a1e6a2eac9aafdd4",
+ "parts": [
+  {"id": "format", "text": "the words are placed by the rules for reference format", "observable": "yes", "restricts": "no"},
+  {"id": "spaces", "text": "spaces are introduced only where a space exists", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XII_3_4-10", "test-digest": "2dae610b137094cb", "shows": ["format"], "how": "read", "reader": "opus"},
+  {"test": "pb5313-replace-introduced-line-in-area-a", "test-digest": "d697b0a7b4be1fc7", "shows": ["format"], "how": "read", "reader": "opus"},
+  {"test": "replace-places-no-space-of-its-own-85", "test-digest": "f03a1a27d68bfee0", "shows": ["spaces"], "how": "read", "reader": "opus"}]}

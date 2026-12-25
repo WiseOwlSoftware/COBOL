@@ -1,0 +1,10 @@
+{"rule-digest": "877dc7442d3c581c",
+ "parts": [
+  {"id": "returning", "text": "both methods have a RETURNING phrase, or neither", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "GR-9_3_8_2_3-4", "test-digest": "e047533372a437f7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c05-oo-returning-absent-in-impl", "test-digest": "4583e19e1fdb9014", "shows": ["returning"], "how": "read", "reader": "opus"},
+  {"test": "l1c05-oo-returning-absent-in-impl-control", "test-digest": "9795f718fb1e4b04", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c05-oo-returning-extra-in-impl", "test-digest": "24c958c087a679c9", "shows": ["returning"], "how": "read", "reader": "opus"},
+  {"test": "l1c05-oo-returning-extra-in-impl-control", "test-digest": "3ad1b123117948e2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1012_strong_type_override_factory", "test-digest": "da21f74dbf96b2ae", "shows": [], "how": "read", "reader": "opus"}]}

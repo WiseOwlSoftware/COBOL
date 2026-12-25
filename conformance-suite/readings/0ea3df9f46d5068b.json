@@ -1,0 +1,6 @@
+{"rule-digest": "0ea3df9f46d5068b",
+ "parts": [
+  {"id": "same", "text": "sections with one segment-number are one segment", "observable": "yes", "restricts": "no"},
+  {"id": "apart", "text": "they need not be contiguous (level 2)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XVI_3_2_4-1", "test-digest": "82956bad5fc9f003", "shows": ["same", "apart"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "ce3b3719f2e21d00",
+ "parts": [
+  {"id": "inside", "text": "the word is reserved within its directive", "observable": "yes", "restricts": "yes"},
+  {"id": "outside", "text": "it is not reserved elsewhere", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-7_2_2-7", "test-digest": "bab52c0275c6b198", "shows": ["outside"], "how": "read", "reader": "opus"},
+  {"test": "define-name-is-the-directive-word-parameter", "test-digest": "a2eb86c670e6c466", "shows": ["inside"], "how": "read", "reader": "opus"},
+  {"test": "define-name-is-the-directive-word-parameter-control", "test-digest": "fdbef4ab54f2e717", "shows": [], "how": "read", "reader": "opus"}]}

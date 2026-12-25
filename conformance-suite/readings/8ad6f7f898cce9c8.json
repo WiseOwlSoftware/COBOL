@@ -1,0 +1,7 @@
+{"rule-digest": "8ad6f7f898cce9c8",
+ "parts": [
+  {"id": "typed", "text": "through an object reference that is not universal the method-name is mapped as the class or the interface that contains the method says", "observable": "yes", "restricts": "no"},
+  {"id": "universal", "text": "through a universal object reference the ENTRY-CONVENTION is ignored: only an entry-convention-name could tell it, and its meaning is the implementor's", "observable": "implementor", "restricts": "no", "clause": "§2023:11.9.7.4 GR3", "quote": "When entry-convention-name-1 is specified, the meaning of the entry convention is implementor-defined."}],
+ "pairs": [
+  {"test": "pb4893-interface-externalized-method-name", "test-digest": "b38e78aea7712689", "shows": ["typed"], "how": "read", "reader": "opus"},
+  {"test": "w67q_pb1405_universal_externalized_name", "test-digest": "f48fbb0628b97252", "shows": ["typed"], "how": "read", "reader": "opus"}]}

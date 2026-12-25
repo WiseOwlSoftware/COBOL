@@ -1,0 +1,6 @@
+{"rule-digest": "31b300d5a1ecda5e",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:8.1.2", "quote": "The computer's coded character set is the set of characters used in the memory of the computer during compilation or during execution of a COBOL runtime element."}],
+ "pairs": [
+  {"test": "2002-GR-8_1_1-p1", "test-digest": "984a29177cb2f673", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-8_1_2-2", "test-digest": "0bb73189331949c5", "shows": [], "how": "read", "reader": "opus"}]}

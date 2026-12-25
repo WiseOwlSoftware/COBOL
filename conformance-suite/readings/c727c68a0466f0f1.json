@@ -1,6 +1,12 @@
 {"rule-digest": "c727c68a0466f0f1",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "sum-counter", "text": "a sum counter is refused as a subscript", "observable": "yes", "restricts": "yes"},
+  {"id": "line-counter", "text": "LINE-COUNTER is refused as a subscript", "observable": "yes", "restricts": "yes"},
+  {"id": "page-counter", "text": "PAGE-COUNTER is refused as a subscript", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-8_4_1_2_2-8", "test-digest": "e66bf875ed39be28", "shows": [], "how": "read", "reader": "refute-tests-a1-c8a"},
-  {"test": "pb4420-line-counter-spelled-with-dotted-capital-i-is-a-user-word", "test-digest": "07281d79c3b95166", "shows": [], "how": "read", "reader": "refute-tests-a1-c8a"}]}
+  {"test": "2002-SR-8_4_1_2_2-8", "test-digest": "e66bf875ed39be28", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1474-source-expression-subscripted-by-page-counter", "test-digest": "258378c358195054", "shows": ["page-counter"], "how": "read", "reader": "opus"},
+  {"test": "pb1474-source-subscripted-by-line-counter", "test-digest": "e9a3c83342339f0f", "shows": ["line-counter"], "how": "read", "reader": "opus"},
+  {"test": "pb1474-sum-addend-subscripted-by-sum-counter", "test-digest": "5a0913af7fba823f", "shows": ["sum-counter"], "how": "read", "reader": "opus"},
+  {"test": "pb4420-line-counter-spelled-with-dotted-capital-i-is-a-user-word", "test-digest": "07281d79c3b95166", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "report-section-subscript-of-a-data-item", "test-digest": "2067b188018e8afa", "shows": [], "how": "read", "reader": "opus"}]}

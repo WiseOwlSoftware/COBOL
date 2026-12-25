@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb1087-same-sort-area-without-sort-file
-*> rules: [SR-12.4.6.4.3-8, 2014-SR-12.4.6.2-8]
+*> rules: [SR-12.4.6.4.3-8, 2014-SR-12.4.6.2-8, 2002-SR-12.3.6.2-8]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1087-same-sort-area-without-sort-file-control
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1087 - a SAME SORT AREA clause over two plain files.
       *>   cite.py --check 12.4.6.4.3 "At least one file-name specified in a sort-merge-area format SAME clause shall represent a sort or merge file" -> OK
@@ -18,7 +20,7 @@
            SELECT S1 ASSIGN TO "PB1087N9s.dat".
            SELECT R1 ASSIGN TO "PB1087N9r.dat".
        I-O-CONTROL.
-           SAME SORT AREA FOR F1 F2.
+           SAME SORT AREA FOR F1 F2. *> <<
        DATA DIVISION.
        FILE SECTION.
        FD F1.

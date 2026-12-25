@@ -1,0 +1,9 @@
+{"rule-digest": "2adbd853587929fa",
+ "parts": [
+  {"id": "item-item", "text": "an elementary bit item after an elementary bit item is at the next bit", "observable": "yes", "restricts": "no"},
+  {"id": "item-group", "text": "an elementary bit item after a bit group", "observable": "yes", "restricts": "no"},
+  {"id": "group-group", "text": "a bit group after a bit group", "observable": "yes", "restricts": "no"},
+  {"id": "group-item", "text": "a bit group after an elementary bit item", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_5_1_5_3-p1", "test-digest": "c6f8a9e8ca18e3dc", "shows": ["item-item"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_1_6_3-p1", "test-digest": "174866928f7527ed", "shows": ["item-group", "group-group", "group-item"], "how": "read", "reader": "opus"}]}

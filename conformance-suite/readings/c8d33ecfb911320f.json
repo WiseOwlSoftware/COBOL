@@ -8,4 +8,6 @@
   {"id": "open-fails", "text": "a nonfatal open condition leaves that file out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_36_3-11", "test-digest": "84a2bb8ebd6575c8", "shows": ["transferred"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb8111_sort_using_record_size", "test-digest": "69ee9178df75fe1d", "shows": ["size", "larger", "smaller"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb714_sort_using_sharing_read_only", "test-digest": "30c980fef99cb81f", "shows": ["sharing"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8111_sort_using_record_size", "test-digest": "69ee9178df75fe1d", "shows": ["size", "larger", "smaller"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "sort_using_file_not_opened", "test-digest": "4cdaabfe4f56ead8", "shows": ["open-fails"], "how": "read", "reader": "claude-opus-5-6"}]}

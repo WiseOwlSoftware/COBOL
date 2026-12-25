@@ -1,0 +1,7 @@
+{"rule-digest": "56acb51ff71a671e",
+ "parts": [
+  {"id": "format-1", "text": "every alternative of format 1", "observable": "yes", "restricts": "no"},
+  {"id": "format-2", "text": "every alternative of format 2 but <>", "observable": "yes", "restricts": "no"},
+  {"id": "not-equal-symbol", "text": "the alternative <> of format 2", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-8_7_5_1", "test-digest": "5b34c8015945efb5", "shows": ["format-1", "format-2", "not-equal-symbol"], "how": "read", "reader": "opus"}]}

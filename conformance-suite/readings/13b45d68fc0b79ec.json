@@ -1,0 +1,7 @@
+{"rule-digest": "13b45d68fc0b79ec",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_5_2-T3_6", "test-digest": "0580ecf5f0e7c8ff", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "AR-15_7_3-1", "test-digest": "f03b34da88b76c89", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "suite14_class_numeric_of_each_usage", "test-digest": "0df4b05365d599d8", "shows": ["rule"], "how": "read", "reader": "opus"}]}

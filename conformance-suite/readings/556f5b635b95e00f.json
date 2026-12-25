@@ -1,0 +1,6 @@
+{"rule-digest": "556f5b635b95e00f",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-VI_6_15_2", "test-digest": "6a79cf32f26dd3b8", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_go_to_forms_and_alter_85", "test-digest": "27e7573d5ef27703", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: l1c09-factory-implements-not-in-class-repository
-      *> rules: [SR-11.4.3-1, 2014-SR-11.4.2-1]
+      *> rules: [SR-11.4.3-1, 2014-SR-11.4.2-1, 2002-SR-11.3.2-1]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: l1c09-factory-implements-not-in-class-repository-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:11.4.3 SR1 — the FACTORY paragraph's IMPLEMENTS names an
       *> interface that is not in the class definition's REPOSITORY.
@@ -38,7 +39,7 @@
        IDENTIFICATION DIVISION.
        CLASS-ID. L1C09K.
        IDENTIFICATION DIVISION.
-       FACTORY. IMPLEMENTS L1C09I.
+<<     FACTORY. IMPLEMENTS L1C09I.
        PROCEDURE DIVISION.
        METHOD-ID. SPEAK.
        PROCEDURE DIVISION.

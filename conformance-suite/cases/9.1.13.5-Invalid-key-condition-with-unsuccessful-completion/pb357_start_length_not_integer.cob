@@ -2,7 +2,7 @@
 *> id: pb357_start_length_not_integer
 *> rules: [GR-9.1.13.5-3, GR-14.9.41.4-13, GR-14.9.41.4-14,
 *>    2014-GR-9.1.12.4-3, 2014-GR-14.9.37.3-14]
-*> accept: [2002, 2014]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> !! START WITH LENGTH - GR14 IS ASKED OF THE EXPRESSION ITSELF (kb/Work PB357).

@@ -1,0 +1,13 @@
+{"rule-digest": "64e3268e67c09eaa",
+ "parts": [
+  {"id": "flag-prototype", "text": "where the user asks for it, a prototype that differs from the repository is flagged", "observable": "yes", "restricts": "no"},
+  {"id": "flag-definition", "text": "so is a definition that differs", "observable": "yes", "restricts": "no"},
+  {"id": "decline", "text": "where the user declines it, the difference is not flagged", "observable": "yes", "restricts": "no"},
+  {"id": "same", "text": "a unit that does not differ is not flagged", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "repository_definition_difference_flagged", "test-digest": "cd4dcfed83bd79e3", "shows": ["flag-definition"], "how": "read", "reader": "opus"},
+  {"test": "repository_definition_no_difference", "test-digest": "02d36bd59db469de", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "repository_difference_flagged", "test-digest": "f5335f55adac6c31", "shows": ["flag-prototype", "same"], "how": "read", "reader": "opus"},
+  {"test": "repository_flagging_asked_for", "test-digest": "8ac974190c94a391", "shows": ["flag-prototype", "decline"], "how": "read", "reader": "opus"},
+  {"test": "repository_flagging_declined", "test-digest": "17a2b084c884c5db", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "repository_no_difference", "test-digest": "6e49372d084583cb", "shows": [], "how": "read", "reader": "opus"}]}

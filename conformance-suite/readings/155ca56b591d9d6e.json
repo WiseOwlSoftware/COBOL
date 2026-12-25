@@ -1,0 +1,9 @@
+{"rule-digest": "155ca56b591d9d6e",
+ "parts": [
+  {"id": "interface-name-3", "text": "Interface-name-3", "observable": "yes", "restricts": "yes"},
+  {"id": "class-name-4", "text": "class-name-4", "observable": "yes", "restricts": "yes"},
+  {"id": "interface-name-4", "text": "interface-name-4", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-12_3_7_2-7", "test-digest": "763258a845b549d2", "shows": ["class-name-4"], "how": "read", "reader": "opus"},
+  {"test": "g2002-expanded-interface-interface-not-in-repository", "test-digest": "b1107278e17ec042", "shows": ["interface-name-4"], "how": "read", "reader": "opus"},
+  {"test": "g2002-expanded-interface-not-in-repository", "test-digest": "a9699069e4c80bf7", "shows": ["interface-name-3"], "how": "read", "reader": "opus"}]}

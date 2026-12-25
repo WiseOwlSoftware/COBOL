@@ -1,0 +1,6 @@
+{"rule-digest": "60df995b30517fa1",
+ "parts": [
+  {"id": "pseudo-text", "text": "within pseudo-text", "observable": "yes", "restricts": "yes"},
+  {"id": "library-text", "text": "within library text", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2014-copy-text-word-65536", "test-digest": "3d747ac1a40fd625", "shows": ["pseudo-text"], "how": "read", "reader": "opus"}]}

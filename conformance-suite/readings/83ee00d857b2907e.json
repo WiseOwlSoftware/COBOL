@@ -1,0 +1,9 @@
+{"rule-digest": "83ee00d857b2907e",
+ "parts": [
+  {"id": "components", "text": "a key is made up from one or more portions of the record area", "observable": "yes", "restricts": "no"},
+  {"id": "fixed", "text": "the components of each key stay as they were when the file was created", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-12_4_5_12_4-2", "test-digest": "e891dcfb6a5b5fda", "shows": ["components"], "how": "read", "reader": "opus"},
+  {"test": "GR-12_4_5_6_4-2", "test-digest": "adaa03ebd5a530a6", "shows": ["components"], "how": "read", "reader": "opus"},
+  {"test": "a_later_open_leaves_the_keys_of_the_file", "test-digest": "e64cf2bfe901f7eb", "shows": ["fixed"], "how": "read", "reader": "opus"},
+  {"test": "pb1099_record_key_source", "test-digest": "12b2b2f127f2b2ec", "shows": ["components"], "how": "read", "reader": "opus"}]}

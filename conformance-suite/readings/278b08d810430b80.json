@@ -1,0 +1,7 @@
+{"rule-digest": "278b08d810430b80",
+ "parts": [
+  {"id": "overlay", "text": "it can overlay and be overlaid", "observable": "no", "restricts": "no", "clause": "§1985:XVI.1.4.3", "quote": "An independent segment is defined as part of the object program which can overlay, and can be overlaid by, either a fixed overlayable segment or another independent segment."},
+  {"id": "first", "text": "it is in its initial state at the first transfer", "observable": "yes", "restricts": "no"},
+  {"id": "later", "text": "and at the later transfers that the following rules name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5924-seg-classification-85", "test-digest": "04258d568ef78429", "shows": ["first", "later"], "how": "read", "reader": "opus"}]}

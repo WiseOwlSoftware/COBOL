@@ -1,0 +1,12 @@
+{"rule-digest": "d5c402522c92e2ad",
+ "parts": [
+  {"id": "expression", "text": "it evaluates an arithmetic expression", "observable": "yes", "restricts": "no"},
+  {"id": "statement", "text": "it evaluates an arithmetic statement", "observable": "yes", "restricts": "no"},
+  {"id": "sum-clause", "text": "it evaluates the SUM clause", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "it evaluates certain integer and numeric functions", "observable": "yes", "restricts": "no"},
+  {"id": "in-effect", "text": "it is in effect when STANDARD-DECIMAL is specified", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb145_round_trunc", "test-digest": "2451e9748ce856d8", "shows": ["expression", "in-effect"], "how": "read", "reader": "opus"},
+  {"test": "pb228_add_standard_decimal", "test-digest": "9ccec662f999baf5", "shows": ["statement", "in-effect"], "how": "read", "reader": "opus"},
+  {"test": "pb252_mod_rem_standard_decimal", "test-digest": "a46f484dfa148458", "shows": ["function"], "how": "read", "reader": "opus"},
+  {"test": "standard_decimal_in_expression_statement_and_sum", "test-digest": "910b4fba96be07f9", "shows": ["expression", "statement", "sum-clause"], "how": "read", "reader": "opus"}]}

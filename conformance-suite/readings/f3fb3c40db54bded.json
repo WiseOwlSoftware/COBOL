@@ -1,0 +1,5 @@
+{"rule-digest": "f3fb3c40db54bded",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2023:11.9.11.2 GR1", "quote": "the rounding rules that apply to intermediate data items are defined by the implementor"}],
+ "pairs": [
+  {"test": "pb156_float_literal_exact_native", "test-digest": "f24cfaaae2809f18", "shows": [], "how": "read", "reader": "opus"}]}

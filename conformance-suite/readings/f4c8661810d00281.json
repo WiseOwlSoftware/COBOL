@@ -1,0 +1,10 @@
+{"rule-digest": "f4c8661810d00281",
+ "parts": [
+  {"id": "operator", "text": "The relational operator that joins the two operands specifies the type of comparison", "observable": "yes", "restricts": "no"},
+  {"id": "truth", "text": "a truth value of 'true' if the specified relation exists between the two operands, and 'false' if the relation condition does not exist", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_8_4_1_1-p1", "test-digest": "b1a36ddcfb2a96fb", "shows": ["operator", "truth"], "how": "read", "reader": "opus"},
+  {"test": "FMT-8_7_5_1", "test-digest": "5b34c8015945efb5", "shows": ["operator", "truth"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_8_4_2_1-1", "test-digest": "91ee16169260a17b", "shows": ["operator"], "how": "read", "reader": "opus"},
+  {"test": "g2_relation_formats", "test-digest": "d25c9d15e37badb1", "shows": ["operator", "truth"], "how": "read", "reader": "opus"},
+  {"test": "l1_perform_until_condition_forms", "test-digest": "8a1f77eb7f252e54", "shows": ["truth"], "how": "read", "reader": "opus"}]}

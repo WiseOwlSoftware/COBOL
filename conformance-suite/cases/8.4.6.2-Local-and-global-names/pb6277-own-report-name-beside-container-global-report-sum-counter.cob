@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb6277-own-report-name-beside-container-global-report-sum-counter
-      *> rules: [GR-8.4.6.2.1-1, GR-8.4.6.2.1-3]
+      *> rules: [GR-8.4.6.2.1-1, GR-8.4.6.2.1-3, 1985-SR-X.1.3.8.2-p5]
       *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed

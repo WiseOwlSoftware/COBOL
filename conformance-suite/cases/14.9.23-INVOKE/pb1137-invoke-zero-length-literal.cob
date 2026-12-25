@@ -2,7 +2,8 @@
       *> id: pb1137-invoke-zero-length-literal
       *> rules: [SR-14.9.23.3-17, 2014-SR-14.9.22.2-17]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: pb1137-invoke-zero-length-literal-control
       *>---
       *> kb/Work PB1137 - ISO 14.9.23.3 SR17: "Literal-2 shall not be a
       *> zero-length literal."
@@ -18,7 +19,7 @@
        PROCEDURE DIVISION.
        MAIN.
            INVOKE PB1137N4K "NEW" RETURNING O.
-           INVOKE O "TAKE" USING BY CONTENT "".
+<<         INVOKE O "TAKE" USING BY CONTENT "".
            STOP RUN.
        END PROGRAM PB1137N4.
 

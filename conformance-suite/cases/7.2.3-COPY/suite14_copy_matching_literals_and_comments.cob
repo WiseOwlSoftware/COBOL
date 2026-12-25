@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite14_copy_matching_literals_and_comments
       *> rules: [GR-7.2.3.4-9, 2014-GR-7.2.2.3-10, 2002-GR-7.1.2.3-10,
-      *>    GR-7.2.2.5-p1, 2014-GR-7.2.1.4-p1, 2002-GR-7.1.1.4-p1]
+      *>    GR-7.2.2.5-p1, 2014-GR-7.2.1.4-p1, 2002-GR-7.1.1.4-p1,
+      *>    2002-GR-6.4-p1, 2002-GR-7.1.1.4-3]
       *> accept: {from: 2002}
       *> files: [W14MCH.cpy]
       *> source-format: fixed

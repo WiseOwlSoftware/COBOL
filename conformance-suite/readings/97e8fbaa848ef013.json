@@ -1,0 +1,9 @@
+{"rule-digest": "97e8fbaa848ef013",
+ "parts": [
+  {"id": "sequence", "text": "a sequence bounded by separators is one text-word", "observable": "yes", "restricts": "no"},
+  {"id": "comments", "text": "a comment is no text-word", "observable": "yes", "restricts": "no"},
+  {"id": "copy", "text": "the word COPY is no text-word", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-7_1_1_4-3", "test-digest": "3fd39d74bca6d3dc", "shows": ["sequence"], "how": "read", "reader": "opus"},
+  {"test": "suite14-replace-the-word-copy", "test-digest": "23b3993bfccdd66c", "shows": ["copy"], "how": "read", "reader": "opus"},
+  {"test": "suite14_copy_matching_literals_and_comments", "test-digest": "78b544472e215ef5", "shows": ["comments"], "how": "read", "reader": "opus"}]}

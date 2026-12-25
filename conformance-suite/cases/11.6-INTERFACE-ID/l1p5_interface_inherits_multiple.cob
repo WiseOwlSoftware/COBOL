@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1p5_interface_inherits_multiple
       *> rules: [GR-11.6.4-2, 2002-GR-11.5.3-2, 2014-DOC-A.4.9-2,
-      *>    2014-GR-11.6.3-2, 2014-GR-9.3.10-p1]
+      *>    2014-GR-11.6.3-2, 2014-GR-9.3.10-p1, 2002-FMT-11.5.1,
+      *>    2014-FMT-11.6.1, 2002-GR-9.3.10-p1]
       *> accept: [2002, 2014]
       *> requires: [A.4.10]
       *> source-format: fixed

@@ -7,4 +7,6 @@
   {"test": "integers_in_occurs_and_perform", "test-digest": "6198353b58f27e2a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb86-perform-times-non-integer-item", "test-digest": "1c7d71ea3c8abff9", "shows": ["integer"], "how": "read", "reader": "opus"},
   {"test": "pb86_perform_times_function_count", "test-digest": "17b6afd9b7dfd088", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "perform_operands_numeric_elementary", "test-digest": "0e9d662732edb106", "shows": ["legal"], "how": "read", "reader": "opus"}]}
+  {"test": "perform-varying-item-not-numeric", "test-digest": "38ef85fba4c7b364", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "perform_operands_numeric_elementary", "test-digest": "0e9d662732edb106", "shows": ["legal"], "how": "read", "reader": "opus"},
+  {"test": "perform_varying_item_numeric", "test-digest": "44a4a98bf5a121d4", "shows": [], "how": "read", "reader": "opus"}]}

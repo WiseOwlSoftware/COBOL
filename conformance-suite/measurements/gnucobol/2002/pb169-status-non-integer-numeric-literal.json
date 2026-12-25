@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 5.5-Integer-operands", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.38.2 SR3", "defects": ["PB9603"]}

@@ -1,0 +1,7 @@
+{"rule-digest": "c336f1e455d51589",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "dynamic_length_item", "test-digest": "0332156f84501e05", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "dynamic_length_limit", "test-digest": "728cfd75bcf2cc60", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "suite14_dynamic_length_national_item", "test-digest": "830bd16f5810080f", "shows": ["rule"], "how": "read", "reader": "opus"}]}

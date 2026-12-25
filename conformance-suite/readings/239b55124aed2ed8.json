@@ -1,0 +1,5 @@
+{"rule-digest": "239b55124aed2ed8",
+ "parts": [
+  {"id": "truncated", "text": "when no method matches otherwise, a literal argument that is truncated still binds", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-9_3_6-L2_5", "test-digest": "3caa6cc09ee8b1cd", "shows": ["truncated"], "how": "read", "reader": "opus"}]}

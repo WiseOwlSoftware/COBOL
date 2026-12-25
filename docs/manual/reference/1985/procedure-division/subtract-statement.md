@@ -179,9 +179,8 @@ BALANCE=-50.00
 ## Proven by
 
 <!-- generated:proven-by -->
-26 conformance-suite test(s) name a rule of this entry in their header:
+25 conformance-suite test(s) name a rule of this entry in their header:
 
-- `conformance-suite/cases/14.7.7-Arithmetic-statements/l1c04_arith_multiple_receivers`
 - `conformance-suite/cases/14.9.44-SUBTRACT/l1-subtract-sr2-format2-minuend-alphanumeric`
 - `conformance-suite/cases/14.9.44-SUBTRACT/l1-subtract-sr2-receiver-numeric-edited`
 - `conformance-suite/cases/14.9.44-SUBTRACT/l1-subtract-sr2-sending-alphanumeric`

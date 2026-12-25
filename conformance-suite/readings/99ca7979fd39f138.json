@@ -1,0 +1,5 @@
+{"rule-digest": "99ca7979fd39f138",
+ "parts": [
+  {"id": "rule", "text": "each matched occurrence of pseudo-text-1 is replaced by its pseudo-text-2", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1350_text_words_85", "test-digest": "d7786ed2b48f5bec", "shows": ["rule"], "how": "read", "reader": "opus"}]}

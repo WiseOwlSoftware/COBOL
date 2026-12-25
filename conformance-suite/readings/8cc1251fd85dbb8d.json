@@ -1,0 +1,7 @@
+{"rule-digest": "8cc1251fd85dbb8d",
+ "parts": [
+  {"id": "working-storage", "text": "Working-Storage data with a VALUE clause are initialized to the defined value", "observable": "yes", "restricts": "no"},
+  {"id": "communication", "text": "Communication Section data with a VALUE clause are initialized to the defined value", "observable": "yes", "restricts": "no"},
+  {"id": "no-value", "text": "without a VALUE clause the initial value is undefined", "observable": "no", "restricts": "no", "clause": "§1985:X.2.4.1", "quote": "If a VALUE clause is not associated with a data item, the initial value of the data item is undefined."}],
+ "pairs": [
+  {"test": "1985-GR-X_2_4_1-1", "test-digest": "4364e37b4504928d", "shows": ["working-storage", "communication"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "17463fbae2ebf18c",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1139-merge-file-in-using-and-giving", "test-digest": "880db4597a86e6d9", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1139-merge-file-repeated", "test-digest": "cfa5ab996c82f2c3", "shows": ["rule"], "how": "read", "reader": "opus"}]}

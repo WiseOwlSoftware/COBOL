@@ -1,0 +1,12 @@
+{"rule-digest": "bc3307e24992a82e",
+ "parts": [
+  {"id": "column", "text": "NUMBERS is reserved in the context: COLUMN clause", "observable": "yes", "restricts": "no"},
+  {"id": "line", "text": "NUMBERS is reserved in the context: LINE clause", "observable": "yes", "restricts": "no"},
+  {"id": "elsewhere", "text": "otherwise it is treated as a user-defined word", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-8_10-T1_37", "test-digest": "9111756ddf536024", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_10-T1_37-2", "test-digest": "cc3a6428c3c4100d", "shows": ["column", "line", "elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_10-all-words", "test-digest": "2cdd7cec431248ff", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "pb7608-report-synonym-spellings", "test-digest": "253c706a8a1b31bb", "shows": ["column", "line"], "how": "read", "reader": "opus"},
+  {"test": "pb8160_numbers_free_positions", "test-digest": "ac9120af9c3c0c80", "shows": ["column", "line", "elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "suite14_context_sensitive_words_as_names", "test-digest": "22cd8d4d842f8aae", "shows": ["elsewhere"], "how": "read", "reader": "opus"}]}

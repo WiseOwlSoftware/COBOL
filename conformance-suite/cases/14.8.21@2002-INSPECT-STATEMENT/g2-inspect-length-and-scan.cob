@@ -30,9 +30,10 @@
       *>   receiving operand (SR8 makes it sending in format 1 only),
       *>   so only GR1 gives the sending length. Storage "5AAAAA",
       *>   then HC=2: as a sending item H is "2AA", so ALL "A" tallies
-      *>   2 and replaces those 2 (GR18), and HE(3..5) stay "A"; shown
-      *>   after HC=5 again. The receiving maximum "2AAAAA" would give
-      *>   [5BBBBB]                                -> S1=02 [5BBAAA]
+      *>   2 and replaces those 2 (GR18). H is shown at HC=2, because
+      *>   HE(3..5) are undefined then (§2002:13.16.36.3 GR7). The
+      *>   receiving maximum "2AAAAA" would give S1=05
+      *>                                           -> S1=02 [2BB]
       *>  GR2, BEFORE boundary from the left: "A12C21D12EF" CHARACTERS
       *>   BEFORE INITIAL "12": the first "12" scanning left to right
       *>   is at 2-3 (§2002:14.8.21.3 GR8b "from its leftmost character
@@ -94,7 +95,6 @@
            MOVE 0 TO T.
            INSPECT H TALLYING T FOR ALL "A"
                    REPLACING ALL "A" BY "B".
-           MOVE 5 TO HC.
            MOVE T TO T-E
            DISPLAY "S1=" T-E " [" H "]".
            INSPECT S1 TALLYING T1 FOR CHARACTERS BEFORE INITIAL "12".

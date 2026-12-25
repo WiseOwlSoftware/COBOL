@@ -1,0 +1,5 @@
+{"rule-digest": "430fe5addaf9e6a3",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "signaling_nan_in_sign_condition", "test-digest": "6b88a755446d8eba", "shows": ["rule"], "how": "read", "reader": "opus"}]}

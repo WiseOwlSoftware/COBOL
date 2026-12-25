@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb133_recursive_containee
 *> rules: [SR-8.4.6.3-3, GR-11.10.4-4, GR-14.9.4.4-1, GR-8.6.6-p4,
-*>    2014-GR-11.10.3-4, 2014-GR-14.9.4.3-1, 2014-GR-8.6.5-p4]
-*> accept: {from: 2014}
+*>    2014-GR-11.10.3-4, 2014-GR-14.9.4.3-1, 2014-GR-8.6.5-p4,
+*>    2002-GR-8.6.5-p4]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> kb/Work PB133 - ISO 11.10.4 GR4: "The RECURSIVE clause specifies that the program AND ANY

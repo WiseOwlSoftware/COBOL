@@ -6,6 +6,7 @@
   {"id": "increment", "text": "not satisfied: the search index is incremented to the next occurrence and the evaluation is repeated", "observable": "yes", "restricts": "no"},
   {"id": "no-match", "text": "beyond the last occurrence: the search is unsuccessful, EC-RANGE-SEARCH-NO-MATCH", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_34_3-4", "test-digest": "1852cfdb4b4ce13e", "shows": ["start", "order"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "ec_range_search", "test-digest": "bb1edde51bd06788", "shows": ["outside", "increment", "no-match"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb5119_odo_object_changed_by_statement", "test-digest": "04bc2c4eb9fc8120", "shows": ["increment"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb5121_search_index_below_table", "test-digest": "d000a336008bfb8c", "shows": ["outside"], "how": "read", "reader": "claude-opus-5-6"}]}

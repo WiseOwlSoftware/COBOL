@@ -1,0 +1,17 @@
+{"rule-digest": "4787197d1af94dab",
+ "parts": [
+  {"id": "copy", "text": "COPY statements shall be correct", "observable": "yes", "restricts": "yes"},
+  {"id": "directives", "text": "compiler directives shall be correct", "observable": "yes", "restricts": "yes"},
+  {"id": "literals", "text": "literals shall be correct", "observable": "yes", "restricts": "yes"},
+  {"id": "indicators", "text": "fixed and floating indicators shall be correct", "observable": "yes", "restricts": "yes"},
+  {"id": "constants", "text": "constant entries with FROM shall be correct", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-7_1-p2", "test-digest": "e6a41827f91d2a44", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-7_1-p2-falsepath-constant-flagged", "test-digest": "2d500f3e87ac2fe7", "shows": ["constants"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-7_1-p2-falsepath-control", "test-digest": "f07db4742726a301", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-7_1-p2-falsepath-copy-flagged", "test-digest": "099798a91ecb0efd", "shows": ["copy"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-7_1-p2-falsepath-directive-control", "test-digest": "9c40f8f29441518c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-7_1-p2-falsepath-directive-flagged", "test-digest": "d3f6ac19963debd4", "shows": ["directives"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-7_1-p2-falsepath-indicator-control", "test-digest": "5e59c4a31ce7b4a3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-7_1-p2-falsepath-indicator-flagged", "test-digest": "3decfddc0b189cf7", "shows": ["indicators"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-7_1-p2-falsepath-literal-flagged", "test-digest": "7d8de1e6b271b0d7", "shows": ["literals"], "how": "read", "reader": "opus"}]}

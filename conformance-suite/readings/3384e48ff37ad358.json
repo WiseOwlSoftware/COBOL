@@ -1,0 +1,7 @@
+{"rule-digest": "3384e48ff37ad358",
+ "parts": [
+  {"id": "itself", "text": "when an initial program is called it is placed in its initial state", "observable": "yes", "restricts": "no"},
+  {"id": "contained", "text": "and any programs contained within it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1c15_initial_container_resets_nested", "test-digest": "6ce96319ff0499f5", "shows": ["contained"], "how": "read", "reader": "opus"},
+  {"test": "l1c21_initial_program_state", "test-digest": "ab133495350e0098", "shows": ["itself", "contained"], "how": "read", "reader": "opus"}]}

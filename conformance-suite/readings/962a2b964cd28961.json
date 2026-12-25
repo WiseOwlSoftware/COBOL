@@ -1,0 +1,6 @@
+{"rule-digest": "962a2b964cd28961",
+ "parts": [
+  {"id": "factory", "text": "what follows the FACTORY paragraph is the factory definition: its methods are those of the factory object", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-11_3-p1", "test-digest": "6ed689881a8e6f95", "shows": ["factory"], "how": "read", "reader": "opus"},
+  {"test": "FMT-11_4_2", "test-digest": "941df550744f1425", "shows": ["factory"], "how": "read", "reader": "opus"}]}

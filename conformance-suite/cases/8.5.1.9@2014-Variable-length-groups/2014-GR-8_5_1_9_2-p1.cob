@@ -1,10 +1,15 @@
       *>--- conformance-case
       *> id: 2014-GR-8_5_1_9_2-p1
-      *> rules: [2014-GR-8.5.1.9.2-p1, 2014-GR-8.5.1.9-p3]
-      *> accept: [2014]
+      *> rules: [2014-GR-8.5.1.9.2-p1, 2014-GR-8.5.1.9-p3,
+      *>    GR-8.5.1.12.3-p1]
+      *> accept: {from: 2014}
       *> requires: [A.4.4, A.4.5]
       *> source-format: fixed
       *>---
+      *> §2023:8.5.1.12.3 p1: D and E match with their unlike LIMIT
+      *> phrases, and each counts as zero length, so the tables T and U
+      *> stand at the same relative byte position 3 and the MOVE is
+      *> allowed. E takes the first five characters, its limit.
       *> §2014:8.5.1.9.2 p1; §2014:8.5.1.9 p3 (Variable-length groups).
       *> An output test: the program must translate and run at 2014 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule

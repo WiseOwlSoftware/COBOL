@@ -7,4 +7,6 @@
   {"id": "unshared", "text": "without file sharing the phrase is ignored", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_30_4-22", "test-digest": "b28fbf47f8722b40", "shows": ["skip", "no-conflict"], "how": "read", "reader": "opus"},
+  {"test": "pb340_advancing_on_lock_indexed", "test-digest": "0ea33e14e45aa95b", "shows": ["end", "previous"], "how": "read", "reader": "opus"},
+  {"test": "read_advancing_on_lock_without_sharing", "test-digest": "5ed0d95322aa6b7d", "shows": ["unshared"], "how": "read", "reader": "opus"},
   {"test": "read_lock_phrases_run_every_format", "test-digest": "0e8bacfc52914768", "shows": ["skip", "no-conflict"], "how": "read", "reader": "opus"}]}

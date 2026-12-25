@@ -1,0 +1,12 @@
+{"rule-digest": "b6b4093a8281f06c",
+ "parts": [
+  {"id": "subject-literal", "text": "a literal as the first selection subject", "observable": "yes", "restricts": "no"},
+  {"id": "subjects", "text": "identifier, expression, TRUE and FALSE as subjects, ALSO in a series", "observable": "yes", "restricts": "no"},
+  {"id": "objects", "text": "ANY, condition, TRUE, FALSE, [NOT] identifier, literal or expression, ALSO", "observable": "yes", "restricts": "no"},
+  {"id": "range", "text": "THROUGH and THRU between identifiers or literals", "observable": "yes", "restricts": "no"},
+  {"id": "range-expression", "text": "THROUGH between arithmetic expressions", "observable": "yes", "restricts": "no"},
+  {"id": "when", "text": "several WHEN phrases before one statement, WHEN OTHER, END-EVALUATE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-VI_6_13_2", "test-digest": "01679e0165dd3693", "shows": ["subjects", "objects", "range", "when"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_evaluate_through_thru_85", "test-digest": "a92e3b5a701f9a9b", "shows": ["range"], "how": "read", "reader": "opus"},
+  {"test": "r85-evaluate-literal-subject-and-expression-range", "test-digest": "c79bc25c38e17f3f", "shows": ["subject-literal", "range-expression"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "253c2ca9c31dbdd0",
+ "parts": [
+  {"id": "native", "text": "without IN the ordinal is of the native set", "observable": "yes", "restricts": "no"},
+  {"id": "in", "text": "with IN it is of the set alphabet-name-2 names", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb7024_native_sequence_figuratives", "test-digest": "70b9b0141ac0fd88", "shows": ["native", "in"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,11 @@
+{"rule-digest": "27bb5c39dc4902a0",
+ "parts": [
+  {"id": "context", "text": "NONE is reserved in the context: DEFAULT clause", "observable": "yes", "restricts": "no"},
+  {"id": "elsewhere", "text": "otherwise it is treated as a user-defined word", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-8_10-T1_35", "test-digest": "8bcb0db909a4df87", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_10-all-words", "test-digest": "2cdd7cec431248ff", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "pb7235-default-variable-length-group", "test-digest": "fe1191c44a2d379d", "shows": ["context"], "how": "read", "reader": "opus"},
+  {"test": "pb7606-default-all-spaces-edited-and-mixed-group", "test-digest": "775d55a27d1486bb", "shows": ["context"], "how": "read", "reader": "opus"},
+  {"test": "pb8160_default_none_free_positions", "test-digest": "422d61eeb6bc21ff", "shows": ["context", "elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "suite14_context_sensitive_words_as_names", "test-digest": "22cd8d4d842f8aae", "shows": ["elsewhere"], "how": "read", "reader": "opus"}]}

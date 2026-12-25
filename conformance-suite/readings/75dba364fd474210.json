@@ -1,0 +1,10 @@
+{"rule-digest": "75dba364fd474210",
+ "parts": [
+  {"id": "value", "text": "ALL literal is all or part of the repeated literal", "observable": "yes", "restricts": "no"},
+  {"id": "nonnumeric", "text": "the literal must be nonnumeric", "observable": "yes", "restricts": "yes"},
+  {"id": "not-figurative", "text": "the literal must not be a figurative constant", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-GR-IV_4_2_2_2_3-6", "test-digest": "263d3e274bdef58e", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf03_09", "test-digest": "54b0a9b133a9644e", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "pb9231-all-numeric-literal-85", "test-digest": "2819110e9b4a4367", "shows": ["nonnumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb9231-all-of-an-all-literal-85", "test-digest": "1909b8a237377d9f", "shows": ["not-figurative"], "how": "read", "reader": "opus"}]}

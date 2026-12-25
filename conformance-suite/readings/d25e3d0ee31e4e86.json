@@ -1,0 +1,7 @@
+{"rule-digest": "d25e3d0ee31e4e86",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2023:4.2.2", "quote": "An implementation may, but is not required to, flag violations of such rules."}],
+ "pairs": [
+  {"test": "GR-7_2_3_4-10", "test-digest": "a1a4abf98472b558", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2-copy-replacing-word-and-nesting-mode", "test-digest": "af0f926076ffca54", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_copy_suppress_nested", "test-digest": "01dc8994d9ae828a", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

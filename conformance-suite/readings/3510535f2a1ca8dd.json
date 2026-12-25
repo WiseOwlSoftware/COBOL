@@ -1,0 +1,9 @@
+{"rule-digest": "3510535f2a1ca8dd",
+ "parts": [
+  {"id": "structure", "text": "the clause gives the file its structure", "observable": "yes", "restricts": "no"},
+  {"id": "unchanged", "text": "the structure is that of the creation and does not change", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-12_3_4_9_2-1", "test-digest": "2c4b47d88b423bd5", "shows": ["structure"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_access_and_keys_85", "test-digest": "9e188b1ce8175edb", "shows": ["structure"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_access_modes_85", "test-digest": "ae5024236fdc4682", "shows": ["structure"], "how": "read", "reader": "opus"},
+  {"test": "suite23_organization_of_a_file", "test-digest": "1f0e7056e0a4d4b0", "shows": ["structure", "unchanged"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "054fc65f30b977ac",
+ "parts": [
+  {"id": "class", "text": "literal-1: a class", "observable": "yes", "restricts": "no"},
+  {"id": "interface", "text": "literal-2: an interface", "observable": "yes", "restricts": "no"},
+  {"id": "program", "text": "literal-3: a program", "observable": "yes", "restricts": "no"},
+  {"id": "property", "text": "literal-4: a property", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "literal-5: a function", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-12_3_8_4-2", "test-digest": "48000eafb48f418f", "shows": ["program"], "how": "read", "reader": "opus"},
+  {"test": "as_phrase_of_each_specifier", "test-digest": "643036b17044c01a", "shows": ["class", "interface", "property", "function"], "how": "read", "reader": "opus"}]}

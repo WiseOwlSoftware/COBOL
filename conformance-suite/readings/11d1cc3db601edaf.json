@@ -2,4 +2,9 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-9_1_12-p1", "test-digest": "b10388ba1b5c4306", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_1_12_5-3", "test-digest": "24cec85be3bf7b94", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf18_01", "test-digest": "d03b313ea979b956", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf18_04", "test-digest": "0e97ee6a5bdf14b7", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf18_06", "test-digest": "e9108187a3801b6b", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "suite23_status_00_of_each_statement", "test-digest": "86d97e1537aae998", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}

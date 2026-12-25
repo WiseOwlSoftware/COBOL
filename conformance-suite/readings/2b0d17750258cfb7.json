@@ -1,0 +1,19 @@
+{"rule-digest": "2b0d17750258cfb7",
+ "parts": [
+  {"id": "one-of", "text": "the data item referenced by identifier-4 shall be one of the following", "observable": "yes", "restricts": "yes"},
+  {"id": "interface", "text": "an object reference described with an interface-name that identifies int-1 or an interface inheriting from int-1", "observable": "yes", "restricts": "yes"},
+  {"id": "class-factory", "text": "the factory object of the specified class shall implement int-1", "observable": "yes", "restricts": "yes"},
+  {"id": "class-instance", "text": "the objects of the specified class shall implement int-1", "observable": "yes", "restricts": "yes"},
+  {"id": "active-class-factory", "text": "the factory object of the class containing the data item referenced by identifier-4 shall implement int-1", "observable": "yes", "restricts": "yes"},
+  {"id": "active-class-instance", "text": "the objects of the class containing the data item referenced by identifier-4 shall implement int-1", "observable": "yes", "restricts": "yes"},
+  {"id": "self-factory", "text": "that factory definition shall be described with an IMPLEMENTS clause that references int-1", "observable": "yes", "restricts": "yes"},
+  {"id": "self-instance", "text": "that instance definition shall be described with an IMPLEMENTS clause that references int-1", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "oo-set-self-interface-not-implemented", "test-digest": "3a8f1a3b9d2bbc33", "shows": ["self-instance"], "how": "read", "reader": "opus"},
+  {"test": "pb451-self-sender-factory-not-implements", "test-digest": "b43663af29beeec0", "shows": ["self-factory"], "how": "read", "reader": "opus"},
+  {"test": "pb929-set-sr10-active-class-sender-not-implementing", "test-digest": "eaab02944bc14a8f", "shows": ["active-class-instance"], "how": "read", "reader": "opus"},
+  {"test": "pb929-set-sr10-class-sender-not-implementing", "test-digest": "3508ab620af4c72b", "shows": ["class-instance"], "how": "read", "reader": "opus"},
+  {"test": "pb929-set-sr10-factory-sender-not-implementing", "test-digest": "3b5fa384ff2e3a7d", "shows": ["class-factory"], "how": "read", "reader": "opus"},
+  {"test": "pb929-set-sr10-interface-sender-unrelated", "test-digest": "7df06e0b99131d9a", "shows": ["interface"], "how": "read", "reader": "opus"},
+  {"test": "set-interface-from-active-class-factory", "test-digest": "5e4afe6e511e83cb", "shows": ["active-class-factory"], "how": "read", "reader": "opus"},
+  {"test": "set-interface-from-universal-object-reference", "test-digest": "5139194ddba47f87", "shows": ["one-of"], "how": "read", "reader": "opus"}]}

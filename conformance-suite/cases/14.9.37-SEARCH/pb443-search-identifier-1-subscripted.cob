@@ -1,13 +1,15 @@
-*>--- conformance-case
-*> id: pb443-search-identifier-1-subscripted
-*> rules: [SR-14.9.37.3-2]
-*> source-format: free
-*> portable: unverified
-*>---
-*> kb/Work PB443 - ISO 14.9.37.3 SR2, second sentence: identifier-1 "shall not be subscripted at the
-*> level for which the SEARCH is applicable". The statement supplies that occurrence itself by varying
-*> the table's first index (14.9.37.4 GR1), so a subscript there contradicts the statement. E lies
-*> within no enclosing table, so SR3 requires none either.
+      *>--- conformance-case
+      *> id: pb443-search-identifier-1-subscripted
+      *> rules: [SR-14.9.37.3-2, 2002-SR-14.8.34.2-1,
+      *>    2014-SR-14.9.34.2-1, 1985-SR-VI.6.22.3-1]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: pb443-search-identifier-1-subscripted-control
+      *> source-format: fixed
+      *>---
+      *> kb/Work PB443 - ISO 14.9.37.3 SR2, second sentence: identifier-1 "shall not be subscripted at the
+      *> level for which the SEARCH is applicable". The statement supplies that occurrence itself by varying
+      *> the table's first index (14.9.37.4 GR1), so a subscript there contradicts the statement. E lies
+      *> within no enclosing table, so SR3 requires none either.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB443SR2A.
        DATA DIVISION.
@@ -26,8 +28,9 @@
        PROCEDURE DIVISION.
        MAIN-P.
            SET IX TO 1.
-           SEARCH E(IX)
+<<         SEARCH E(IX)
                AT END CONTINUE
                WHEN K (IX) = 03 CONTINUE
            END-SEARCH.
+           DISPLAY "DONE".
            STOP RUN.

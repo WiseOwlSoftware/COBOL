@@ -1,0 +1,6 @@
+{"rule-digest": "53a99e8f0c2fae35",
+ "parts": [
+  {"id": "code", "text": "a refused WRITE or REWRITE gives 71 and leaves the record area", "observable": "yes", "restricts": "no"},
+  {"id": "which", "text": "which characters are refused", "observable": "implementor", "restricts": "no", "clause": "§2023:9.1.13.10", "quote": "one or more characters not in the implementor-defined character set for the file"}],
+ "pairs": [
+  {"test": "suite23_status_71_or_character_allowed", "test-digest": "b6a836d121794f06", "shows": ["code"], "how": "read", "reader": "opus"}]}

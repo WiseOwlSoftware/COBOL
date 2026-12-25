@@ -1,0 +1,11 @@
+{"rule-digest": "0c91cfaee169ae8d",
+ "parts": [
+  {"id": "name", "text": "the paragraph introduces a class and gives it its name", "observable": "yes", "restricts": "no"},
+  {"id": "attributes", "text": "it assigns the class attributes, such as a superclass or a formal parameter", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-11_2-p1", "test-digest": "7c2762a836ab909e", "shows": ["name"], "how": "read", "reader": "opus"},
+  {"test": "GR-11_3_4-3", "test-digest": "565148766532a251", "shows": ["name"], "how": "read", "reader": "opus"},
+  {"test": "GR-11_3_4-5", "test-digest": "ec5708a710acf8e7", "shows": ["name", "attributes"], "how": "read", "reader": "opus"},
+  {"test": "GR-11_7_4-2", "test-digest": "8c93687da9ea0897", "shows": ["name", "attributes"], "how": "read", "reader": "opus"},
+  {"test": "pb5580_multiple_inheritance", "test-digest": "e78106fad21395ac", "shows": ["name", "attributes"], "how": "read", "reader": "opus"},
+  {"test": "pb759_parameterized_class", "test-digest": "6dfadb2c7392b158", "shows": ["name", "attributes"], "how": "read", "reader": "opus"}]}

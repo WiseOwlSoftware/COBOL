@@ -1,0 +1,5 @@
+{"rule-digest": "269a048947b64931",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2023:11.9.7.4 GR2", "quote": "other aspects of the entry convention are implementor-defined"}],
+ "pairs": [
+  {"test": "GR-11_9_7_4-1", "test-digest": "317d3d5213f3f382", "shows": [], "how": "read", "reader": "opus"}]}

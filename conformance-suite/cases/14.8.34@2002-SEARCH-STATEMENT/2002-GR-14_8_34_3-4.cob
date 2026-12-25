@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_34_3-4
       *> rules: [2002-GR-14.8.34.3-4, 2014-GR-14.9.34.3-4,
-      *>    2014-FMT-14.9.34.1]
-      *> accept: [2002, 2014]
+      *>    2014-FMT-14.9.34.1, GR-14.9.37.4-4]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:14.8.34.3 GR4 (SEARCH statement). An output test: the

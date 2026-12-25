@@ -1,0 +1,7 @@
+{"rule-digest": "2200487d82a5300b",
+ "parts": [
+  {"id": "line", "text": "a line with D in the indicator area is a debugging line", "observable": "yes", "restricts": "no"},
+  {"id": "blank", "text": "a debugging line of spaces is a blank line", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_7_3-p1", "test-digest": "87e8ff219004430e", "shows": ["blank"], "how": "read", "reader": "opus"},
+  {"test": "pb7315-nucleus-debugging-not-obsolete-85", "test-digest": "89b796c413f9d6ad", "shows": ["line"], "how": "read", "reader": "opus"}]}

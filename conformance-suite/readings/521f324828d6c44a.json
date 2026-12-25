@@ -1,0 +1,14 @@
+{"rule-digest": "521f324828d6c44a",
+ "parts": [
+  {"id": "bits", "text": "positions are bits for usage bit", "observable": "yes", "restricts": "no"},
+  {"id": "characters", "text": "positions are characters otherwise", "observable": "yes", "restricts": "no"},
+  {"id": "leftmost", "text": "leftmost-position gives the first position", "observable": "yes", "restricts": "no"},
+  {"id": "length", "text": "length gives the size", "observable": "yes", "restricts": "no"},
+  {"id": "to-the-end", "text": "without length the item runs to the end", "observable": "yes", "restricts": "no"},
+  {"id": "exception", "text": "a position or a sum outside the item raises EC-BOUND-REF-MOD", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "ec_bound_ref_mod", "test-digest": "a17769194b1607cd", "shows": ["exception"], "how": "read", "reader": "opus"},
+  {"test": "pb7951_slice_length_compared", "test-digest": "3d86939491d90f85", "shows": ["leftmost", "length", "to-the-end"], "how": "read", "reader": "opus"},
+  {"test": "positions_of_bits_and_of_characters", "test-digest": "927523147900b16d", "shows": ["bits", "characters"], "how": "read", "reader": "opus"},
+  {"test": "suite14_ref_mod_position_values", "test-digest": "7d1060136782d722", "shows": ["leftmost", "exception"], "how": "read", "reader": "opus"},
+  {"test": "suite14_ref_mod_zero_length", "test-digest": "fc9ad5c22bf98a66", "shows": ["exception"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "d226c17348fbf0bd",
+ "parts": [
+  {"id": "successful", "text": "no USE procedure is executed after a successful completion", "observable": "yes", "restricts": "no"},
+  {"id": "others", "text": "other conditions follow rules stated elsewhere", "observable": "no", "restricts": "no", "clause": "§2014:9.1.12", "quote": "execution of such a procedure is dependent on rules stated elsewhere"}],
+ "pairs": [
+  {"test": "2002-GR-9_1_12-p2", "test-digest": "7ff5202955e1b326", "shows": ["successful"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf18_06", "test-digest": "e9108187a3801b6b", "shows": ["successful"], "how": "read", "reader": "opus"}]}

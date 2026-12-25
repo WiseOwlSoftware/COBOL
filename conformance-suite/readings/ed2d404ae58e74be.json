@@ -2,4 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-10_5_3-1", "test-digest": "c3ea9cb91e5a64bc", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "repository_signature_of_prototype_and_definition", "test-digest": "69ef4e08aba1aff6", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "suite23_prototypes_give_information", "test-digest": "588ffda624449b50", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}

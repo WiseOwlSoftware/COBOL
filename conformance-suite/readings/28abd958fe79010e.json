@@ -1,0 +1,8 @@
+{"rule-digest": "28abd958fe79010e",
+ "parts": [
+  {"id": "sequential-file", "text": "Format 3 shall be specified only for a sequential file or a report file", "observable": "yes", "restricts": "yes"},
+  {"id": "not-sort-merge", "text": "shall not be a sort-merge file description entry", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb773-record-delimiter-on-indexed-file", "test-digest": "b800f9f52a2f85d3", "shows": ["sequential-file"], "how": "read", "reader": "opus"},
+  {"test": "pb773-sd-file-status-clause", "test-digest": "115ef3ad0f835173", "shows": ["not-sort-merge"], "how": "read", "reader": "opus"},
+  {"test": "pb773-sd-record-delimiter-clause", "test-digest": "47c2afa1c256622a", "shows": ["not-sort-merge"], "how": "read", "reader": "opus"}]}

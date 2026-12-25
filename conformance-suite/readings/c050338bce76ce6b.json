@@ -1,0 +1,12 @@
+{"rule-digest": "c050338bce76ce6b",
+ "parts": [
+  {"id": "varying", "text": "the VARYING phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "test-before", "text": "the TEST BEFORE", "observable": "yes", "restricts": "yes"},
+  {"id": "test-after", "text": "TEST AFTER phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "under", "text": "or under a PERFORM statement", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "perform-until-exit-under-test-after", "test-digest": "0fbcf946332f980a", "shows": ["under"], "how": "read", "reader": "opus"},
+  {"test": "perform-until-exit-under-varying", "test-digest": "7fbfd1485f369d5b", "shows": ["under"], "how": "read", "reader": "opus"},
+  {"test": "perform-until-exit-with-test-after", "test-digest": "b8df9051cbcdc656", "shows": ["test-after"], "how": "read", "reader": "opus"},
+  {"test": "perform-until-exit-with-test-before", "test-digest": "00a2cfb34a251eea", "shows": ["test-before"], "how": "read", "reader": "opus"},
+  {"test": "perform-until-exit-with-varying", "test-digest": "495f46419cdd6fb3", "shows": ["varying"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "e9987aec10cc02b4",
+ "parts": [
+  {"id": "data-name-1", "text": "Data-name-1", "observable": "yes", "restricts": "yes"},
+  {"id": "data-name-2", "text": "data-name-2", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2023-alternate-key-source-occurs", "test-digest": "0c37f00e5dcff94b", "shows": ["data-name-2"], "how": "read", "reader": "opus"},
+  {"test": "g2023-record-key-source-occurs", "test-digest": "758e73123e02bff4", "shows": ["data-name-2"], "how": "read", "reader": "opus"},
+  {"test": "pb354-alternate-key-occurs", "test-digest": "4db3afdea47da506", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
+  {"test": "pb354-record-key-occurs", "test-digest": "87c9221f07b184cb", "shows": ["data-name-1"], "how": "read", "reader": "opus"}]}

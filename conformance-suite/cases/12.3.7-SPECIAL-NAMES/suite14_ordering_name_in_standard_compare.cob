@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: suite14_ordering_name_in_standard_compare
       *> rules: [SR-12.3.7.3-9, 2014-SR-12.3.6.2-9, SR-12.3.7.3-11,
-      *>    2014-SR-12.3.6.2-11]
-      *> accept: {from: 2014}
+      *>    2014-SR-12.3.6.2-11, 2002-SR-12.2.6.2-9]
+      *> accept: {from: 2002}
       *> requires: [A.3-25, A.4.9]
       *> source-format: fixed
       *>---

@@ -1,0 +1,17 @@
+{"rule-digest": "9db8460f36befc6a",
+ "parts": [
+  {"id": "pointer-set-initialize", "text": "class pointer: a sending operand in an INITIALIZE or a SET statement", "observable": "yes", "restricts": "no"},
+  {"id": "pointer-argument", "text": "class pointer: an argument in a program-prototype format CALL, a function activation or a method invocation", "observable": "yes", "restricts": "no"},
+  {"id": "pointer-relation", "text": "class pointer: in a pointer-or-object-reference relation condition", "observable": "yes", "restricts": "no"},
+  {"id": "pointer-only", "text": "class pointer: used only in those cases", "observable": "yes", "restricts": "yes"},
+  {"id": "tag-forms", "text": "class message-tag: a sending operand in an INITIALIZE or a SET statement or in a message-tag relation condition", "observable": "yes", "restricts": "no"},
+  {"id": "tag-only", "text": "class message-tag: used only in those cases", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "SR-8_4_3_10_3-1", "test-digest": "ed917262eab56317", "shows": ["pointer-relation"], "how": "read", "reader": "opus"},
+  {"test": "null-argument-of-a-message-tag-formal", "test-digest": "4fcf06be78ec96d3", "shows": ["tag-only"], "how": "read", "reader": "opus"},
+  {"test": "null_argument_of_a_message_tag_formal_control", "test-digest": "7d1aa5ec442b7c12", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "null_content_of_a_message_tag_2023", "test-digest": "ebe773c1ac6ae3d8", "shows": ["tag-forms"], "how": "read", "reader": "opus"},
+  {"test": "pb1630_null_argument_crossing", "test-digest": "956e0c803212a8ec", "shows": ["pointer-argument", "pointer-relation"], "how": "read", "reader": "opus"},
+  {"test": "pb7924-null-argument-of-an-invocation", "test-digest": "8ffcebd608c4b8e0", "shows": ["pointer-relation"], "how": "read", "reader": "opus"},
+  {"test": "suite14-null-address-call-argument", "test-digest": "3a38d2bf39505de0", "shows": ["pointer-only"], "how": "read", "reader": "opus"},
+  {"test": "suite14_null_address_contexts_control", "test-digest": "0a96fb232bbd9fc0", "shows": ["pointer-set-initialize", "pointer-relation"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "1474658dcc87d985",
+ "parts": [
+  {"id": "condition", "text": "an implementor-defined successful condition", "observable": "implementor", "restricts": "no", "clause": "§2002:9.1.12.2", "quote": "An implementor-defined condition exists"}],
+ "pairs": [
+  {"test": "2002-GR-9_1_12_2-1", "test-digest": "d84bfb70f8207613", "shows": [], "how": "read", "reader": "opus"}]}

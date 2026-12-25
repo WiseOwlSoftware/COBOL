@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb1173-merge-key-boolean
-*> rules: [SR-14.9.24.3-4, 2014-SR-14.9.23.2-4]
+*> rules: [SR-14.9.24.3-4, 2014-SR-14.9.23.2-4, 2002-SR-14.8.23.2-4]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1173-merge-key-boolean-control
 *>---
       *> kb/Work PB2512 (review R1-3) - A MERGE KEY OF CLASS BOOLEAN IS REFUSED BY SR4 c).
       *>   cite.py --check 14.9.24.3 "Key data items shall not be of the class boolean, message-tag, object, or
@@ -25,7 +26,7 @@
        FILE SECTION.
        SD SW.
        01 SR.
-          05 K1 PIC X.
+          05 K1 PIC 9.
           05 KB PIC 1 USAGE BIT.
        FD MI1.
        01 M1R PIC X(2).
@@ -35,5 +36,7 @@
        01 MOR PIC X(2).
        PROCEDURE DIVISION.
        MAIN.
-           MERGE SW ASCENDING KEY KB USING MI1 MI2 GIVING MO1
+           OPEN OUTPUT MI1 MI2
+           CLOSE MI1 MI2
+           MERGE SW ASCENDING KEY KB USING MI1 MI2 GIVING MO1  *> <<
            STOP RUN.

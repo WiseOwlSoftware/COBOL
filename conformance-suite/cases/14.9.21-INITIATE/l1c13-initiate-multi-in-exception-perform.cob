@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: l1c13-initiate-multi-in-exception-perform
       *> rules: [SR-14.9.21.3-3]
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2023}}
+      *> control: l1c13-initiate-multi-in-exception-perform-control
       *>---
       *> ISO §2023:14.9.21.3 SR3 — "An INITIATE statement that specifies
       *> more than one report-name-1 shall not be specified in an
@@ -36,7 +38,7 @@
        MAIN-P.
            OPEN OUTPUT F-A F-B.
            PERFORM
-               INITIATE R-A R-B
+<<             INITIATE R-A R-B
            WHEN EC-REPORT-ACTIVE
                CONTINUE
            END-PERFORM.

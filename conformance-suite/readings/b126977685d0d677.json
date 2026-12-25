@@ -1,0 +1,17 @@
+{"rule-digest": "b126977685d0d677",
+ "parts": [
+  {"id": "comma-semicolon", "text": "a separator comma and a separator semicolon preceded by a space", "observable": "yes", "restricts": "no"},
+  {"id": "colon-parentheses", "text": "a colon and the parentheses preceded by a space", "observable": "yes", "restricts": "no"},
+  {"id": "period", "text": "the separator period preceded by a space", "observable": "yes", "restricts": "no"},
+  {"id": "closing", "text": "a space before a closing delimiter is part of the literal", "observable": "yes", "restricts": "no"},
+  {"id": "opening", "text": "an opening pseudo-text delimiter shall be preceded by a space", "observable": "yes", "restricts": "yes"},
+  {"id": "format", "text": "the exceptions of the reference format", "observable": "no", "restricts": "no", "clause": "§2014:8.3.2", "quote": "As specified by reference format rules"},
+  {"id": "picture", "text": "no space before the terminating period of an entry whose picture character-string ends in a comma or period", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-GR-8_1-p3", "test-digest": "f3db7cb23645bfc4", "shows": ["comma-semicolon"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_3_5-8", "test-digest": "029afdbd6b57f075", "shows": ["period", "closing"], "how": "read", "reader": "opus"},
+  {"test": "l1c17_separator_spaces", "test-digest": "0f4dddadc450eec2", "shows": ["colon-parentheses"], "how": "read", "reader": "opus"},
+  {"test": "opening-pseudo-text-delimiter-without-a-space", "test-digest": "55e540202145a939", "shows": ["opening"], "how": "read", "reader": "opus"},
+  {"test": "opening-pseudo-text-delimiter-without-a-space-control", "test-digest": "e978f9232fbee478", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite02-picture-period-separator-control", "test-digest": "d8bcf7a94ab92acf", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite02-picture-period-space-separator-refused", "test-digest": "6d7519462bd41fec", "shows": ["picture"], "how": "read", "reader": "opus"}]}

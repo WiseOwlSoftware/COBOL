@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: suite23_assign_using_data_item
-*> rules: [SR-12.4.5.2-7, GR-12.4.5.3-3]
+*> rules: [SR-12.4.5.2-7, GR-12.4.5.3-3, FMT-12.4.5.1]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

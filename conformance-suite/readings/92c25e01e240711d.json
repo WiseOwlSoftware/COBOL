@@ -1,0 +1,8 @@
+{"rule-digest": "92c25e01e240711d",
+ "parts": [
+  {"id": "file", "text": "records and subordinate items under a file description entry without EXTERNAL are internal", "observable": "yes", "restricts": "no"},
+  {"id": "sort-merge", "text": "records under a sort-merge file description entry are internal", "observable": "yes", "restricts": "no"},
+  {"id": "external", "text": "with EXTERNAL the data records and the data items attain the external attribute", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-X_1_3_2-p1", "test-digest": "d06281fb4f713b76", "shows": ["file", "external"], "how": "read", "reader": "opus"},
+  {"test": "sort-records-of-one-name-are-internal-85", "test-digest": "bc3bf1495fdd492b", "shows": ["file", "sort-merge", "external"], "how": "read", "reader": "opus"}]}

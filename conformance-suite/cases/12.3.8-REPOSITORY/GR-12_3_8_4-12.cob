@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: GR-12_3_8_4-12
-      *> rules: [GR-12.3.8.4-12, 2014-GR-12.3.7.3-12]
-      *> accept: {from: 2014}
+      *> rules: [GR-12.3.8.4-12, 2014-GR-12.3.7.3-12,
+      *>    2002-GR-12.2.7.3-12]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:12.3.8.4 GR12 (REPOSITORY paragraph). An output test: the

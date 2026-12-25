@@ -1,0 +1,10 @@
+{"rule-digest": "d35636934739fce2",
+ "parts": [
+  {"id": "rule", "text": "the clauses listed are required", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-VI_5_2_1-p2-control-85", "test-digest": "88a18f5ad3d5bcdb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VI_5_2_1-p2-no-picture-85", "test-digest": "0368829a9adf4fdf", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_4_1_1-p2-control-85", "test-digest": "49e34e1b30f77b92", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_4_1_1-p2-no-picture-85", "test-digest": "b56cf213fd6ee77c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-l77-required-clauses-85", "test-digest": "f9617769baac97a8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5924-linkage-77-required-clauses-85", "test-digest": "93bc3c1db89df85c", "shows": [], "how": "read", "reader": "opus"}]}

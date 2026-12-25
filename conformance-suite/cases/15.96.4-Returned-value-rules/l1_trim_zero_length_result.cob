@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1_trim_zero_length_result
-*> rules: [RV-15.96.4-4]
+*> rules: [RV-15.96.4-4, GR-8.5.4-6]
 *> accept: {from: 2023}
 *> requires: [A.4.5]
 *> source-format: free

@@ -1,0 +1,7 @@
+{"rule-digest": "56e556926a4792ab",
+ "parts": [
+  {"id": "identified", "text": "the prototype-name gives the function that is activated", "observable": "yes", "restricts": "no"},
+  {"id": "characteristics", "text": "the characteristics are those of its prototype", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_4_3_2_4-3", "test-digest": "5d78be06b4b0ab17", "shows": ["identified"], "how": "read", "reader": "opus"},
+  {"test": "pb7994_function_word_omitted_everywhere", "test-digest": "1c655ec9106ea4ed", "shows": ["characteristics"], "how": "read", "reader": "opus"}]}

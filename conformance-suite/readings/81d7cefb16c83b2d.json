@@ -1,0 +1,8 @@
+{"rule-digest": "81d7cefb16c83b2d",
+ "parts": [
+  {"id": "number", "text": "a section header with a segment-number", "observable": "yes", "restricts": "no"},
+  {"id": "none", "text": "a section header without one", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-XVI_3_2_2", "test-digest": "13b283b8dc911419", "shows": ["number"], "how": "read", "reader": "opus"},
+  {"test": "pb5379-segment-number-two-digit-form", "test-digest": "dc82b13297b84306", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5924-seg-classification-85", "test-digest": "04258d568ef78429", "shows": ["number", "none"], "how": "read", "reader": "opus"}]}

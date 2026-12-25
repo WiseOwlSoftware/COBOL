@@ -1,0 +1,5 @@
+{"rule-digest": "5ea9113632f13af5",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1020-inherits-repeated-class", "test-digest": "e8a258d691f8e3a2", "shows": ["rule"], "how": "read", "reader": "opus"}]}

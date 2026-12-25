@@ -1,0 +1,7 @@
+{"rule-digest": "1554f374ac140df9",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_value_thru_through_equivalent", "test-digest": "1159655c4e27153b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1477_range_on_occurs_depending_group", "test-digest": "6051dc01eb725afa", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb6265_level88_unsigned_wide_comp5", "test-digest": "3c5b130ecbddc7ac", "shows": ["rule"], "how": "read", "reader": "opus"}]}

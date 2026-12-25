@@ -1,0 +1,6 @@
+{"rule-digest": "5d3d7992941f677c",
+ "parts": [
+  {"id": "own-name", "text": "the conditional variable qualifies its condition-name", "observable": "yes", "restricts": "no"},
+  {"id": "its-qualifiers", "text": "the qualifiers of the conditional variable do too", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb567_condition_name_qualification", "test-digest": "1a4985950573391f", "shows": ["own-name", "its-qualifiers"], "how": "read", "reader": "opus"}]}

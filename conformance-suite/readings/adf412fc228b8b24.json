@@ -1,0 +1,5 @@
+{"rule-digest": "adf412fc228b8b24",
+ "parts": [
+  {"id": "rule", "text": "the delimiting quotation marks are not part of the value", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f03_03", "test-digest": "e433ff4a4480bcc6", "shows": ["rule"], "how": "read", "reader": "opus"}]}

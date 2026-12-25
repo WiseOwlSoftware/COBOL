@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7802_omitted_formal_forwarded_to_function
       *> rules: [GR-8.4.3.2.4-8, 2014-GR-8.4.2.2.3-8,
-      *>    GR-8.8.4.8.4-1]
+      *>    GR-8.8.4.8.4-1, FMT-8.4.3.2.2]
       *> accept: {from: 2014}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed

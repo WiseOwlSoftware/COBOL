@@ -1,0 +1,23 @@
+{"rule-digest": "e82dfda17b237513",
+ "parts": [
+  {"id": "hexadecimal", "text": "the content of a hexadecimal literal is in the repertoire", "observable": "yes", "restricts": "yes"},
+  {"id": "boolean", "text": "the content of a boolean literal is in the repertoire", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric", "text": "a numeric literal is in the repertoire", "observable": "yes", "restricts": "yes"},
+  {"id": "picture-currency", "text": "picture symbols and the currency sign are in the repertoire", "observable": "yes", "restricts": "yes"},
+  {"id": "words-separators", "text": "words, separators and format indicators are in the repertoire", "observable": "yes", "restricts": "yes"},
+  {"id": "mapping", "text": "the implementor maps the repertoire to coded character sets", "observable": "implementor", "restricts": "no", "clause": "§2023:8.1.3.1", "quote": "The implementor maps the COBOL character repertoire to one or more coded character sets to be used in writing source code."}],
+ "pairs": [
+  {"test": "2002-SR-8_1_2-p1", "test-digest": "2ea226bb233499c8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_1_2-p1", "test-digest": "896fa1434e21d842", "shows": ["picture-currency"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_1_2-p1-numeric-literal", "test-digest": "2fdfc32c03c616f1", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_1_3_1-p1", "test-digest": "f9a1501d2689cd0b", "shows": ["hexadecimal"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_1_3_1-p1-control", "test-digest": "42a497d5bd5cdf16", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "comma_as_a_separator", "test-digest": "aa7eca1c7212ac7f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "digits_in_a_boolean_literal", "test-digest": "999589cdd4b9eae9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "fullwidth-comma-as-a-separator", "test-digest": "06279713e9d7bf5f", "shows": ["words-separators"], "how": "read", "reader": "opus"},
+  {"test": "fullwidth-digit-in-a-boolean-literal", "test-digest": "942cef107016d216", "shows": ["boolean"], "how": "read", "reader": "opus"},
+  {"test": "numeric_literal_of_the_repertoire", "test-digest": "33d511ce8c31d198", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1354_copy_header_2002", "test-digest": "17bc5e26895c7750", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1402-not-an-annex-b-character", "test-digest": "2349ac2417761995", "shows": ["words-separators"], "how": "read", "reader": "opus"},
+  {"test": "pb1493_floating_comment_free", "test-digest": "883872c9cf6892ae", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "picture_symbol_of_the_repertoire", "test-digest": "51b683fb7339c854", "shows": [], "how": "read", "reader": "opus"}]}

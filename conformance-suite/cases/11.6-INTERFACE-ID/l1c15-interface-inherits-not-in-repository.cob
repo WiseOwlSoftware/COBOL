@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: l1c15-interface-inherits-not-in-repository
-      *> rules: [SR-11.6.3-2, SR-8.4.6.4-p3, 2014-SR-11.6.2-2]
+      *> rules: [SR-11.6.3-2, SR-8.4.6.4-p3, 2014-SR-11.6.2-2,
+      *>    2002-SR-11.5.2-2]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: l1c15-interface-inherits-not-in-repository-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:11.6.3 SR2 — an INHERITS interface-name-2 that is not in
       *> the REPOSITORY paragraph of the inheriting interface.
@@ -39,7 +41,7 @@
        END INTERFACE L1C15PC.
 
        IDENTIFICATION DIVISION.
-       INTERFACE-ID. L1C15PB INHERITS FROM L1C15PA.
+<<     INTERFACE-ID. L1C15PB INHERITS FROM L1C15PA.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.

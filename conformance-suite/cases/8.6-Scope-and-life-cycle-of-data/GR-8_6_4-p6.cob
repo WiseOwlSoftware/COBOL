@@ -1,9 +1,9 @@
       *>--- conformance-case
       *> id: GR-8_6_4-p6
-      *> rules: [GR-8.6.4-p6, GR-8.6.4-p8, GR-8.6.4-p9]
-      *> accept: {from: 2023}
+      *> rules: [GR-8.6.4-p6, GR-8.6.4-p8, GR-8.6.4-p9,
+      *>    2014-GR-8.6.3-p8, 2002-GR-8.6.3-p8]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.6.4 (Scope and life cycle of data). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the

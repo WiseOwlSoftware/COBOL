@@ -1,0 +1,8 @@
+{"rule-digest": "d82c4480fa2af274",
+ "parts": [
+  {"id": "explicit", "text": "explicitly described as usage index", "observable": "yes", "restricts": "no"},
+  {"id": "implicit", "text": "implicitly described as usage index", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_5_2_6-1", "test-digest": "96df2ab08be03a07", "shows": ["explicit", "implicit"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_2_8-1", "test-digest": "0414fb6cacc3e090", "shows": ["explicit", "implicit"], "how": "read", "reader": "opus"},
+  {"test": "l1c04_index_category_implicit", "test-digest": "658b4b4230b06cb5", "shows": ["implicit"], "how": "read", "reader": "opus"}]}

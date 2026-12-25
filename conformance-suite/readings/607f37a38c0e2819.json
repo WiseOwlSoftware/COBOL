@@ -1,0 +1,6 @@
+{"rule-digest": "607f37a38c0e2819",
+ "parts": [
+  {"id": "term", "text": "Such an item is referred to as an alphabetic data item.", "observable": "no", "restricts": "no", "clause": "§2023:8.5.2.2", "quote": "Such an item is referred to as an alphabetic data item."}],
+ "pairs": [
+  {"test": "2002-GR-8_5_2_1-p2", "test-digest": "a4b8c6d9573d3786", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1_picture_alphabetic_only_a", "test-digest": "40ef17d0a0e8f2db", "shows": [], "how": "read", "reader": "opus"}]}

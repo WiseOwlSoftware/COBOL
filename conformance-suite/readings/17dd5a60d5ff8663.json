@@ -1,0 +1,6 @@
+{"rule-digest": "17dd5a60d5ff8663",
+ "parts": [
+  {"id": "cause", "text": "the directive causes propagation of exception conditions to the activating runtime element", "observable": "yes", "restricts": "no"},
+  {"id": "stage", "text": "the stage of processing", "observable": "no", "restricts": "no", "clause": "§2023:7.3.21.1", "quote": "This directive is processed during the compilation stage of processing"}],
+ "pairs": [
+  {"test": "GR-7_3_21_4-2", "test-digest": "a060f08bc093e776", "shows": ["cause"], "how": "read", "reader": "opus"}]}

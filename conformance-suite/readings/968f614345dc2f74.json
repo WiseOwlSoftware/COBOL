@@ -1,0 +1,10 @@
+{"rule-digest": "968f614345dc2f74",
+ "parts": [
+  {"id": "statements", "text": "the applicable exception processing statements are executed", "observable": "yes", "restricts": "no"},
+  {"id": "return", "text": "when they return, control goes to the end of the input-output statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "fatal_status_ignores_not_phrases", "test-digest": "1cc4406480273376", "shows": ["statements"], "how": "read", "reader": "opus"},
+  {"test": "l1_delete_invalid_key_transfer_2023", "test-digest": "bfefba1e3eb14818", "shows": ["statements"], "how": "read", "reader": "opus"},
+  {"test": "pb870_start_first_last_relative_exceptions", "test-digest": "e8c1beacd8a3bdf7", "shows": ["statements"], "how": "read", "reader": "opus"},
+  {"test": "rewrite_open_mode_49", "test-digest": "1369991f5b546a57", "shows": ["statements"], "how": "read", "reader": "opus"},
+  {"test": "suite23_status_of_each_condition", "test-digest": "54b6ce07467c5c80", "shows": ["statements", "return"], "how": "read", "reader": "opus"}]}

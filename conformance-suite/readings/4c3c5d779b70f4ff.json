@@ -1,0 +1,7 @@
+{"rule-digest": "4c3c5d779b70f4ff",
+ "parts": [
+  {"id": "equivalent", "text": "of the same type when their type definitions are equivalent according to 8.5.3.3", "observable": "yes", "restricts": "no"},
+  {"id": "otherwise", "text": "When this is not true any comparison is unequal", "observable": "no", "restricts": "no", "clause": "§2023:8.8.4.2.3", "quote": "If either identifier-1 or identifier-2 is a strongly-typed group, both operands shall be of the same type"}],
+ "pairs": [
+  {"test": "GR-8_8_4_2_1-12", "test-digest": "7b175219ee01bce4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "strong_groups_of_equivalent_types", "test-digest": "956552d8c740255a", "shows": ["equivalent"], "how": "read", "reader": "opus"}]}

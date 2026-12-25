@@ -1,0 +1,8 @@
+{"rule-digest": "0bd2b0004eaeda56",
+ "parts": [
+  {"id": "between-clauses", "text": "only between clauses in divisions other than the procedure division", "observable": "yes", "restricts": "yes"},
+  {"id": "between-statements", "text": "only between statements in the procedure division", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-7_2_12_2-1-inside-statement", "test-digest": "07de08f403419f17", "shows": ["between-statements"], "how": "read", "reader": "opus"},
+  {"test": "g2002-flag-native-arithmetic-inside-a-clause", "test-digest": "72fd2a2042132134", "shows": ["between-clauses"], "how": "read", "reader": "opus"},
+  {"test": "g2002-flag-native-arithmetic-inside-a-statement", "test-digest": "d671c27ef18ee039", "shows": ["between-statements"], "how": "read", "reader": "opus"}]}

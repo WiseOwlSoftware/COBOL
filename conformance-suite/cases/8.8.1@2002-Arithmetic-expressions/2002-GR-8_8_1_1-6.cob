@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-8_8_1_1-6
-      *> rules: [2002-GR-8.8.1.1-6, 2014-GR-8.8.1.1-6]
-      *> accept: [2002, 2014]
+      *> rules: [2002-GR-8.8.1.1-6, 2014-GR-8.8.1.1-6, GR-8.8.1.2-6]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:8.8.1.1 GR6 (Arithmetic expressions). An output test: the

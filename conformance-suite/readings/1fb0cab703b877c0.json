@@ -1,0 +1,10 @@
+{"rule-digest": "1fb0cab703b877c0",
+ "parts": [
+  {"id": "vary", "text": "the capacity of a dynamic-capacity table may vary during execution", "observable": "yes", "restricts": "no"},
+  {"id": "terms", "text": "the logical capacity equals the physical; the term current capacity", "observable": "no", "restricts": "no", "clause": "§2023:8.5.1.9.1", "quote": "The number of occurrences allocated at a particular time is referred to as the current capacity of the table."}],
+ "pairs": [
+  {"test": "GR-8_5_1_9_1-1", "test-digest": "59ed5d2d89f25a12", "shows": ["vary"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_1_9_1-2", "test-digest": "2d333bdc8b867a66", "shows": ["vary"], "how": "read", "reader": "opus"},
+  {"test": "dyn_implicit_grow", "test-digest": "e7aa0b29c415d7d8", "shows": ["vary"], "how": "read", "reader": "opus"},
+  {"test": "suite14_dynamic_tables_nested_and_in_linkage", "test-digest": "aaccb25a8a2a383e", "shows": ["vary"], "how": "read", "reader": "opus"},
+  {"test": "suite14_local_storage_variable_length_items", "test-digest": "760b0ae0c918968a", "shows": ["vary"], "how": "read", "reader": "opus"}]}

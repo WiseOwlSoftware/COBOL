@@ -1,0 +1,9 @@
+{"rule-digest": "f085fd911a02b0a0",
+ "parts": [
+  {"id": "receiver", "text": "the receiving item is a dynamic-length elementary item", "observable": "yes", "restricts": "no"},
+  {"id": "sender", "text": "the sending item is a dynamic-length elementary item", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_25_4-8", "test-digest": "a88a1208a4562509", "shows": ["receiver", "sender"], "how": "read", "reader": "opus"},
+  {"test": "dynamic_length_figurative", "test-digest": "280d994db3f5518a", "shows": ["receiver"], "how": "read", "reader": "opus"},
+  {"test": "dynamic_length_item", "test-digest": "0332156f84501e05", "shows": ["receiver"], "how": "read", "reader": "opus"},
+  {"test": "dynamic_length_limit", "test-digest": "728cfd75bcf2cc60", "shows": ["receiver"], "how": "read", "reader": "opus"}]}

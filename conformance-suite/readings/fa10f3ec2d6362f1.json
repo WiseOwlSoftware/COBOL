@@ -1,0 +1,6 @@
+{"rule-digest": "fa10f3ec2d6362f1",
+ "parts": [
+  {"id": "alone", "text": "COPY and REPLACE function independently", "observable": "yes", "restricts": "no"},
+  {"id": "together", "text": "and in conjunction", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XII_1_1-p1", "test-digest": "993dab028b940e47", "shows": ["alone", "together"], "how": "read", "reader": "opus"}]}

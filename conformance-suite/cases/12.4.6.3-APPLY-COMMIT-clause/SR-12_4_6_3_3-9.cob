@@ -1,10 +1,9 @@
 *>--- conformance-case
 *> id: SR-12_4_6_3_3-9
-*> rules: [SR-12.4.6.3.3-9]
+*> rules: [SR-12.4.6.3.3-9, GR-14.9.36.4-3]
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.4.3, A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.4.6.3.3 SR9: the file status items and the items "specified in the linage or record clauses of those file
 *> descriptions are automatically subject to the APPLY COMMIT clause". Each is changed after the COMMIT and has
@@ -35,5 +34,5 @@ PROCEDURE DIVISION.
     MOVE 55 TO LN FT TP BT RL
     MOVE "99" TO FS
     ROLLBACK
-    DISPLAY LN FT TP BT RL FS OTH
+    DISPLAY LN(1:2) FT(1:2) TP(1:2) BT(1:2) RL(1:2) FS OTH
     STOP RUN.

@@ -1,0 +1,7 @@
+{"rule-digest": "1c0dcc451f8d7a3b",
+ "parts": [
+  {"id": "is", "text": "IS EXTERNAL", "observable": "yes", "restricts": "no"},
+  {"id": "short", "text": "EXTERNAL without IS", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-X_4_5_2", "test-digest": "a3a97e92df339f38", "shows": ["is"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf31_04", "test-digest": "032eade3ff65c0ec", "shows": ["short"], "how": "read", "reader": "opus"}]}

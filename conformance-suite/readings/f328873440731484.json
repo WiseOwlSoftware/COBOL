@@ -1,0 +1,6 @@
+{"rule-digest": "f328873440731484",
+ "parts": [
+  {"id": "format", "text": "every phrase and alternative of the entry", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-X_4_4_2", "test-digest": "7d4bb34bafa23a3d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7033_rd_forms_85", "test-digest": "3684322df5e379e8", "shows": ["format"], "how": "read", "reader": "opus"}]}

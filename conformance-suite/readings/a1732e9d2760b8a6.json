@@ -1,5 +1,8 @@
 {"rule-digest": "a1732e9d2760b8a6",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "open", "text": "an OPEN refused for the conflict gives 39", "observable": "yes", "restricts": "no"},
+  {"id": "delete-file", "text": "a DELETE FILE refused for the conflict gives 39", "observable": "yes", "restricts": "no"},
+  {"id": "which", "text": "which fixed file attributes are validated", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.27.4", "quote": "The implementor defines which of the fixed-file attributes are validated during the execution of the OPEN statement."}],
  "pairs": [
-  {"test": "suite23_status_39_or_not_validated", "test-digest": "1b6779648cf36a50", "shows": [], "how": "read", "reader": "refute-tests-a1-c9-12"}]}
+  {"test": "suite23_status_39_of_delete_file", "test-digest": "1f498115b1e2e125", "shows": ["delete-file"], "how": "read", "reader": "opus"},
+  {"test": "suite23_status_39_or_not_validated", "test-digest": "1b6779648cf36a50", "shows": ["open"], "how": "read", "reader": "opus"}]}

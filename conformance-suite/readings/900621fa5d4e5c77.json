@@ -1,0 +1,6 @@
+{"rule-digest": "900621fa5d4e5c77",
+ "parts": [
+  {"id": "file", "text": "the block size does not fix the size of the file", "observable": "yes", "restricts": "no"},
+  {"id": "physical", "text": "a physical unit of one or more records or part of one", "observable": "implementor", "restricts": "no", "clause": "§1985:III.2", "quote": "A physical unit of data that is normally composed of one or more logical records."}],
+ "pairs": [
+  {"test": "1985-GR-III_2-p17", "test-digest": "67908eca018a32c3", "shows": ["file"], "how": "read", "reader": "opus"}]}

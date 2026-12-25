@@ -1,5 +1,6 @@
 {"rule-digest": "d70138f2729c7425",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "purpose", "text": "the purpose of the paragraph", "observable": "no", "restricts": "no", "clause": "§2014:12.3.4", "quote": "provides a means of describing the computer upon which the compilation unit is to be compiled"}],
  "pairs": [
-  {"test": "suite23_source_computer_paragraph", "test-digest": "2387cedb01e55ffe", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}
+  {"test": "2002-GR-12_2_4-p1", "test-digest": "103b2762426f8041", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite23_source_computer_paragraph", "test-digest": "2387cedb01e55ffe", "shows": [], "how": "read", "reader": "refute-tests-a1-c9-12"}]}

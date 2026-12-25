@@ -1,0 +1,89 @@
+*>--- conformance-case
+*> id: rollback_deactivates_the_clause_of_a_canceled_program
+*> rules: [GR-9.1.16-p8, GR-9.1.18.2-p1, GR-14.9.36.4-4]
+*> accept: {from: 2023}
+*> requires: [A.3-6, A.4.3]
+*> source-format: free
+*>---
+*> §2023:9.1.16: "A ROLLBACK statement ... also deactivates any APPLY COMMIT clauses in initial programs that have
+*> been exited and runtime elements that have been canceled." The companion with a COMMIT statement is
+*> pb3541_deactivated_clause_releases_its_file.
+*> RBDEAS names the external file RELF in its APPLY COMMIT clause; it is called and canceled, and the first ROLLBACK
+*> deactivates its clause. RBDEAT, which has no such clause, then writes record 1. The second ROLLBACK restores W, the
+*> item of the clause of RBDEAM, and leaves the file, which is in no active clause. A compiler that keeps the clause
+*> of the canceled program undoes the WRITE: RECORD 1 ABSENT.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. RBDEAM.
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+I-O-CONTROL.
+    APPLY COMMIT ON W.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 W PIC X(4) VALUE "WAS1".
+01 OP PIC X.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    CALL "RBDEAS"
+    CANCEL "RBDEAS"
+    ROLLBACK
+    MOVE "W" TO OP
+    CALL "RBDEAT" USING OP
+    MOVE "NOW2" TO W
+    ROLLBACK
+    DISPLAY "W=" W
+    MOVE "R" TO OP
+    CALL "RBDEAT" USING OP
+    STOP RUN.
+END PROGRAM RBDEAM.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. RBDEAS.
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT RELF ASSIGN TO "RBDEA.DAT" ORGANIZATION IS RELATIVE ACCESS MODE IS RANDOM RELATIVE KEY IS RK.
+I-O-CONTROL.
+    APPLY COMMIT ON RELF.
+DATA DIVISION.
+FILE SECTION.
+FD RELF IS EXTERNAL.
+01 RREC PIC X(4).
+WORKING-STORAGE SECTION.
+01 RK PIC 9(4) IS EXTERNAL.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    DISPLAY "CLAUSE ACTIVE"
+    GOBACK.
+END PROGRAM RBDEAS.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. RBDEAT.
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT RELF ASSIGN TO "RBDEA.DAT" ORGANIZATION IS RELATIVE ACCESS MODE IS RANDOM RELATIVE KEY IS RK.
+DATA DIVISION.
+FILE SECTION.
+FD RELF IS EXTERNAL.
+01 RREC PIC X(4).
+WORKING-STORAGE SECTION.
+01 RK PIC 9(4) IS EXTERNAL.
+LINKAGE SECTION.
+01 OP PIC X.
+PROCEDURE DIVISION USING OP.
+MAIN-PARA.
+    MOVE 1 TO RK
+    IF OP = "W"
+        OPEN OUTPUT RELF
+        MOVE "KEPT" TO RREC
+        WRITE RREC INVALID KEY DISPLAY "INVALID KEY" END-WRITE
+        CLOSE RELF
+    ELSE
+        OPEN INPUT RELF
+        READ RELF
+            INVALID KEY DISPLAY "RECORD 1 ABSENT"
+            NOT INVALID KEY DISPLAY "RECORD 1=" RREC
+        END-READ
+        CLOSE RELF
+    END-IF
+    GOBACK.
+END PROGRAM RBDEAT.

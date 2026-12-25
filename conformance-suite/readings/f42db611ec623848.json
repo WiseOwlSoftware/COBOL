@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "file_lock_of_a_closed_file_ends_at_the_commit", "test-digest": "f5e385446ea9de11", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb3340_sequential_file_under_apply_commit", "test-digest": "3862f526ad8f6bda", "shows": [], "how": "read", "reader": "opus"}]}

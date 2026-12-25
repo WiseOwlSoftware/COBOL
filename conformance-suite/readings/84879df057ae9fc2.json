@@ -1,0 +1,13 @@
+{"rule-digest": "84879df057ae9fc2",
+ "parts": [
+  {"id": "area-b", "text": "Any sentence, entry, phrase, or clause may be continued by starting subsequent line(s) in area B", "observable": "yes", "restricts": "no"},
+  {"id": "word", "text": "Any word may be broken in such a way that part of it appears on a continuation line", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "Any literal", "observable": "yes", "restricts": "no"},
+  {"id": "picture", "text": "Any PICTURE character-string", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IV_7_1-p1", "test-digest": "fcaf1babf6afb763", "shows": ["area-b", "word", "literal", "picture"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb6018-statement-continued-in-area-b-85", "test-digest": "d54e1b10b25d85f5", "shows": ["area-b"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7946_hyphen_between_character_strings", "test-digest": "07412545b5d8b39e", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7946_numeric_literal_broken", "test-digest": "45147a9385a72b20", "shows": ["literal"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7946_picture_string_broken", "test-digest": "0609c1bbc87d5346", "shows": ["picture"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7946_special_character_word_broken", "test-digest": "1a56f5d379b4db9f", "shows": ["word"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: suite23_symbolic_characters_clause
-*> rules: [GR-12.3.7.4-11]
+*> rules: [GR-12.3.7.4-11, FMT-12.3.7.2]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

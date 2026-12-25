@@ -2,17 +2,17 @@
       *> id: pb5846-linkage-subscript-not-referenceable
       *> rules: [1985-GR-X.5.1-4]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [85], why: "the USING phrase and the
+      *>    reference both stand in the source text of the called program"}
+      *> control: pb5846-linkage-using-operand-position
       *>---
-      *> §1985:X.5.1 GR4 (cite.py --check: OK): Linkage items may be
-      *> referenced within the Procedure Division "if, and only if"
-      *> they meet the rule's legs; §2023:13.7.3 SR4 is the same rule.
-      *> L2 is in no leg (it is no USING operand, no subordinate of
-      *> one, no redefinition or renaming of one), and a data-name
-      *> written as a subscript is a reference within the Procedure
-      *> Division, so the program is refused with COBOL2746 as `DISPLAY
-      *> L2-N` is (kb/Work PB5846). The control, pb5846-linkage-using-
-      *> operand-position, names L2 in USING and is accepted.
+      *> §1985:X.5.1 GR4: "Data items defined in the Linkage Section of
+      *> the called program may be referenced within the Procedure
+      *> Division of that program if, and only if, they satisfy one of
+      *> the following conditions"
+      *> L2-N, written as a subscript, belongs to L2, which is no
+      *> operand of the USING phrase. The control names L2 in the
+      *> phrase.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5846A.
        DATA DIVISION.
@@ -34,7 +34,7 @@
           05 L2-N PIC 9.
        PROCEDURE DIVISION USING L1.
        P1.
-           DISPLAY L1-E (L2-N).
+<<         DISPLAY L1-E (L2-N).
            EXIT PROGRAM.
        END PROGRAM PB5846S.
        END PROGRAM PB5846A.

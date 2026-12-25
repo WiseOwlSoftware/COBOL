@@ -1,0 +1,9 @@
+{"rule-digest": "c8449c57abf82a0d",
+ "parts": [
+  {"id": "copy", "text": "COPY acts during compilation", "observable": "yes", "restricts": "no"},
+  {"id": "replace", "text": "REPLACE does", "observable": "yes", "restricts": "no"},
+  {"id": "use", "text": "USE does", "observable": "yes", "restricts": "no"},
+  {"id": "enter", "text": "ENTER does", "observable": "implementor", "restricts": "no", "clause": "§1985:I.1.5.2.5.5", "quote": "An implementation of Standard COBOL may include the ENTER statement or not, at the option of the implementor"}],
+ "pairs": [
+  {"test": "1985-GR-IV_4_4_2-3", "test-digest": "497941aaa7cbc2ee", "shows": ["use"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-IV_6_4_2_2_1-p1", "test-digest": "aa1a187a5025e3cd", "shows": ["copy", "replace"], "how": "read", "reader": "opus"}]}

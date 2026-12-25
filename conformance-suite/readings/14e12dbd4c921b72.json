@@ -1,0 +1,13 @@
+{"rule-digest": "14e12dbd4c921b72",
+ "parts": [
+  {"id": "ec-program", "text": "a warning mechanism that flags the incompatibilities for the selected option: EC-PROGRAM-EXCEPTIONS", "observable": "yes", "restricts": "no"},
+  {"id": "io-status-07", "text": "a warning mechanism that flags the incompatibilities for the selected option: I-O-STATUS-07", "observable": "yes", "restricts": "no"},
+  {"id": "move-same-name", "text": "a warning mechanism that flags the incompatibilities for the selected option: MOVE-TO-SAME-NAME", "observable": "yes", "restricts": "no"},
+  {"id": "range-index", "text": "a warning mechanism that flags the incompatibilities for the selected option: RANGE-EXCEPTION-FOR-INDEX", "observable": "yes", "restricts": "no"},
+  {"id": "terminate-varying", "text": "a warning mechanism that flags the incompatibilities for the selected option: TERMINATE-WITH-VARYING", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-GR-7_3_11_3-1-ec-program", "test-digest": "7920cfc84c81e6ce", "shows": ["ec-program"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2014-GR-7_3_11_3-1-io-status-07", "test-digest": "49b77a7ad881d6d2", "shows": ["io-status-07"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2014-GR-7_3_11_3-1-move-same-name", "test-digest": "c10f3285155c98ed", "shows": ["move-same-name"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2014-GR-7_3_11_3-1-range-index", "test-digest": "e5e4ffbf54063779", "shows": ["range-index"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2014-GR-7_3_11_3-1-terminate-varying", "test-digest": "51d3fcd1586d8644", "shows": ["terminate-varying"], "how": "read", "reader": "claude-opus-5-6"}]}

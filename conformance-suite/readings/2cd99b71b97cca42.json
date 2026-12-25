@@ -1,0 +1,7 @@
+{"rule-digest": "2cd99b71b97cca42",
+ "parts": [
+  {"id": "is", "text": "SEGMENT-LIMIT IS", "observable": "yes", "restricts": "no"},
+  {"id": "short", "text": "SEGMENT-LIMIT without IS", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-XVI_2_3_2", "test-digest": "d604333d2d0c36bd", "shows": ["is"], "how": "read", "reader": "opus"},
+  {"test": "object-computer-memory-size-and-empty-85", "test-digest": "4f8f222c767d8d97", "shows": ["short"], "how": "read", "reader": "opus"}]}

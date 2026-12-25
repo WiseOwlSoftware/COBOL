@@ -1,0 +1,5 @@
+{"rule-digest": "c6e31a4be9936ccc",
+ "parts": [
+  {"id": "boundaries", "text": "no other item occupies the character positions between the natural boundaries, and the unused positions count in the size of the group", "observable": "implementor", "restricts": "no", "clause": "§1985:VI.5.13.4", "quote": "the implementor must specify how elementary items associated with this clause are handled"}],
+ "pairs": [
+  {"test": "pb6842_synchronized_items_keep_their_values_85", "test-digest": "1b6d566eec346075", "shows": [], "how": "read", "reader": "opus"}]}

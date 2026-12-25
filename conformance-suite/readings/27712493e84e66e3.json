@@ -1,0 +1,6 @@
+{"rule-digest": "27712493e84e66e3",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb204_vlg_boundary", "test-digest": "c2e2a56d0f5cc85b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_dynamic_tables_of_group_elements_moved", "test-digest": "95733e7d2ac27849", "shows": ["rule"], "how": "read", "reader": "opus"}]}

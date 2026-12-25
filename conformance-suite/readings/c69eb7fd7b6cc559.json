@@ -1,0 +1,13 @@
+{"rule-digest": "c69eb7fd7b6cc559",
+ "parts": [
+  {"id": "qualified", "text": "Data-name-1 and all repetitions of data-name-2 may be qualified", "observable": "yes", "restricts": "no"},
+  {"id": "first-index", "text": "shall be subscripted by the first index-name associated with identifier-1", "observable": "yes", "restricts": "yes"},
+  {"id": "in-key", "text": "shall be referenced in the KEY phrase in the OCCURS clause associated with identifier-1", "observable": "yes", "restricts": "yes"},
+  {"id": "no-increment", "text": "The index-name subscript shall not be followed by a '+' or a '", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb445-search-all-skips-preceding-key-control", "test-digest": "1d444343ef9b273f", "shows": ["qualified"], "how": "read", "reader": "opus"},
+  {"test": "pb445-search-all-when-index-plus", "test-digest": "cddf7377e552c536", "shows": ["no-increment"], "how": "read", "reader": "opus"},
+  {"test": "pb445-search-all-when-literal-subscript", "test-digest": "22ce6b97041bfcf3", "shows": ["first-index"], "how": "read", "reader": "opus"},
+  {"test": "pb445-search-all-when-not-a-key", "test-digest": "ea9fe03a3e6d4778", "shows": ["in-key"], "how": "read", "reader": "opus"},
+  {"test": "search-all-key-second-index", "test-digest": "a77d6df99823cf8f", "shows": ["first-index"], "how": "read", "reader": "opus"},
+  {"test": "search-all-key-second-index-control", "test-digest": "bb3ba387d0d4c8d1", "shows": [], "how": "read", "reader": "opus"}]}

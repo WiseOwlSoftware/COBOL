@@ -1,0 +1,6 @@
+{"rule-digest": "9978bed9f4e8de5c",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb4305_relative_key_clause_alone_2002", "test-digest": "d0fdd5cb695f6be8", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "suite14_file_control_optional_words", "test-digest": "ce1111bcb34ed30b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

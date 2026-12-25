@@ -1,0 +1,6 @@
+{"rule-digest": "433b7d2f4a699076",
+ "parts": [
+  {"id": "exit", "text": "a called program that ends without a statement to leave it executes an implicit EXIT PROGRAM", "observable": "yes", "restricts": "no"},
+  {"id": "undefined", "text": "elsewhere the flow of control is undefined", "observable": "no", "restricts": "no", "clause": "§1985:IV.4.4.2", "quote": "the program flow of control is undefined"}],
+ "pairs": [
+  {"test": "pb7028_next_executable_statement_85", "test-digest": "1842ddeb1dfc8c30", "shows": ["exit"], "how": "read", "reader": "opus"}]}

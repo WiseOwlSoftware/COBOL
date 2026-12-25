@@ -1,0 +1,9 @@
+{"rule-digest": "d695635dd5467232",
+ "parts": [
+  {"id": "logical-records", "text": "input and output statements refer to logical records", "observable": "yes", "restricts": "no"},
+  {"id": "entry", "text": "a data description entry is a level-number, a data-name if required, and independent clauses", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_5_1_1-p1", "test-digest": "4253c708f3dd4581", "shows": ["logical-records"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_5_1_1-p2", "test-digest": "2a85075b99053490", "shows": ["entry"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_3_4-7", "test-digest": "34bfc0007bd75c55", "shows": ["entry"], "how": "read", "reader": "opus"},
+  {"test": "pb4604-clause-keyword-at-the-entry-name-slot", "test-digest": "736b2bfbf021b58b", "shows": ["entry"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "4172ea48f4fbf15e",
+ "parts": [
+  {"id": "rule", "text": "the definition of the function gives its class and characteristics", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb7024_function_reference", "test-digest": "a91e5abeb07f887b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

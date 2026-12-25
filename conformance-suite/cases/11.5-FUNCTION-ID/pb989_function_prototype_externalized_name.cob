@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb989_function_prototype_externalized_name
-*> rules: [GR-11.5.4-2, GR-12.3.8.4-11, 2002-GR-12.2.7.3-11]
-*> accept: [2002]
+*> rules: [GR-11.5.4-2, GR-12.3.8.4-11, 2002-GR-12.2.7.3-11, 2014-GR-12.3.7.3-11]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB989 - a REPOSITORY function entry activates the function whose EXTERNALIZED name it carries, and a

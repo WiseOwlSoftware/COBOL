@@ -2,11 +2,13 @@
       *> id: pb5924-declaratives-no-period-85
       *> rules: [1985-SR-IV.7.5-p1]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [85]}
+      *> control: pb5924-declaratives-own-lines-85
       *>---
-      *> kb/Work PB5924. §1985:IV.7.5 (cite.py: OK):
-      *> "be followed by the separator period"
-      *> DECLARATIVES without its separator period is refused.
+      *> §1985:IV.7.5 p1: "Each must begin in area A and be followed by
+      *> the separator period."
+      *> No period follows DECLARATIVES. The section header after it,
+      *> the marked line, stands where the period is due.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DECL.
        ENVIRONMENT DIVISION.
@@ -19,7 +21,7 @@
        01 R PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES
-       D1 SECTION.
+<<     D1 SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON F.
        D1-P.
            DISPLAY "ERR".

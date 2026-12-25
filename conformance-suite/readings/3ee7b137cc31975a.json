@@ -1,0 +1,7 @@
+{"rule-digest": "3ee7b137cc31975a",
+ "parts": [
+  {"id": "declarations", "text": "The items are described with TYPE clauses that reference equivalent type declarations", "observable": "yes", "restricts": "no"},
+  {"id": "subordinate", "text": "or as subordinate items in equivalent type declarations, starting at the same relative byte position and having the same length in bytes", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_5_3-p5", "test-digest": "07f1b00ce3b46c7c", "shows": ["declarations"], "how": "read", "reader": "opus"},
+  {"test": "same_type_subordinate_items", "test-digest": "21cec7a19cddb575", "shows": ["subordinate"], "how": "read", "reader": "opus"}]}

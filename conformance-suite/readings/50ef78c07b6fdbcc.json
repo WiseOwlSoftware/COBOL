@@ -1,0 +1,6 @@
+{"rule-digest": "50ef78c07b6fdbcc",
+ "parts": [
+  {"id": "ref", "text": "names the pages where the clauses are presented", "observable": "no", "restricts": "no", "clause": "§1985:X.4.2.4", "quote": "The EXTERNAL clause is presented on page X-23."}],
+ "pairs": [
+  {"test": "1985-GR-X_4_2_4-2", "test-digest": "9e3b463a1dea2eae", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_f06_07", "test-digest": "4deb2a478497119e", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "c6ce743a313a248b",
+ "parts": [
+  {"id": "extended", "text": "extended letters are of the repertoire: they form words", "observable": "implementor", "restricts": "no", "clause": "§2002:8.1.2.1", "quote": "if it exists in the implementor-defined compile-time coded character set"},
+  {"id": "table", "text": "the characters of table 2", "observable": "no", "restricts": "no", "clause": "§2002:8.1.2", "quote": "The COBOL character repertoire consists of the basic letters"}],
+ "pairs": [
+  {"test": "2002-GR-8_1_2-p2", "test-digest": "af505a292f7dfecb", "shows": [], "how": "read", "reader": "opus"}]}

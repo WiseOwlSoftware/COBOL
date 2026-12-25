@@ -4,4 +4,9 @@
   {"id": "container", "text": "b.1 Otherwise the object in program A if the name is declared in program A", "observable": "yes", "restricts": "no"},
   {"id": "outer", "text": "b.2 the object in the containing program if the name is not declared in program A, applied to further containing programs", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "global-record-under-a-redeclared-file-name", "test-digest": "ca11d31fd494f83e", "shows": ["own"], "how": "read", "reader": "opus"}]}
+  {"test": "global-record-under-a-redeclared-file-name", "test-digest": "ca11d31fd494f83e", "shows": ["own"], "how": "read", "reader": "opus"},
+  {"test": "names-not-global-in-the-middle-program-85", "test-digest": "4a436fa7030176bb", "shows": ["own", "outer"], "how": "read", "reader": "opus"},
+  {"test": "pb1047_nearest_declaring_element", "test-digest": "fa841e845bcd63d7", "shows": ["own", "container"], "how": "read", "reader": "opus"},
+  {"test": "pb5310_nested_sum_counter_hides_global", "test-digest": "c72a1cd1e9d08faf", "shows": ["own"], "how": "read", "reader": "opus"},
+  {"test": "pb5973-global-sum-counter-qualified-85", "test-digest": "4b916c3754117fb0", "shows": ["own"], "how": "read", "reader": "opus"},
+  {"test": "pb5973-hidden-global-names-qualify-counters-85", "test-digest": "7c91b446dbdf3870", "shows": ["own"], "how": "read", "reader": "opus"}]}

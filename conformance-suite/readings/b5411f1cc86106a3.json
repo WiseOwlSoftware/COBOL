@@ -1,0 +1,9 @@
+{"rule-digest": "b5411f1cc86106a3",
+ "parts": [
+  {"id": "recursive", "text": "activating an APPLY COMMIT clause in an element invoked by a recursive runtime element raises the exception", "observable": "yes", "restricts": "no"},
+  {"id": "sort", "text": "so it does under the control of a SORT statement", "observable": "yes", "restricts": "no"},
+  {"id": "merge", "text": "so it does under the control of a MERGE statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb3338_ec_flow_apply_commit_under_sort", "test-digest": "47b8d6757936560c", "shows": ["sort"], "how": "read", "reader": "opus"},
+  {"test": "pb3540_ec_flow_apply_commit_under_method", "test-digest": "569a1a73ef238bc3", "shows": ["recursive"], "how": "read", "reader": "opus"},
+  {"test": "pb8071_activation_under_a_merge", "test-digest": "e2eaafbecea7951b", "shows": ["merge"], "how": "read", "reader": "opus"}]}

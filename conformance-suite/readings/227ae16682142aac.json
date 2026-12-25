@@ -1,5 +1,7 @@
 {"rule-digest": "227ae16682142aac",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2002:8.5.1.5.4", "quote": "Each implementor who provides for special types of alignment shall specify the precise interpretations that are to be made."}],
  "pairs": [
-  {"test": "items_without_synchronized_and_their_group", "test-digest": "ac5b0f78ae2363b0", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8b"}]}
+  {"test": "2002-GR-8_5_1_5_4-2", "test-digest": "bda2e39b46a237c9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_bf04_01", "test-digest": "1304404cba2fff4b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "items_without_synchronized_and_their_group", "test-digest": "ac5b0f78ae2363b0", "shows": [], "how": "read", "reader": "refute-tests-a1-c8b"}]}

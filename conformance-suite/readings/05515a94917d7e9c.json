@@ -1,0 +1,8 @@
+{"rule-digest": "05515a94917d7e9c",
+ "parts": [
+  {"id": "comment", "text": "/ : a comment line", "observable": "yes", "restricts": "no"},
+  {"id": "ejection", "text": "with page ejection", "observable": "implementor", "restricts": "no", "clause": "§2023:6.5", "quote": "The implementor shall define the effect on the source listing, if any, of logical conversion"}],
+ "pairs": [
+  {"test": "2002-GR-6_1_1-T1_2", "test-digest": "b07be5ad2c454597", "shows": ["comment"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-SR-6_1_1-p1", "test-digest": "13ffcbe692a669e7", "shows": ["comment"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-6_3_4-1", "test-digest": "e53ee8785441ca4e", "shows": ["comment"], "how": "read", "reader": "claude-opus-5-6"}]}

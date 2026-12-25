@@ -2,7 +2,8 @@
       *> id: pb1154-initialize-multi-in-f3
       *> rules: [SR-14.9.20.3-2]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2023}}
+      *> control: pb1154-initialize-multi-in-f3-control
       *>---
       *> ISO §2023:14.9.20.3 SR2 — "Identifier-1 shall be specified only once if the
       *> INITIALIZE statement is specified in imperative-statement-1 of an
@@ -23,7 +24,7 @@
        PROCEDURE DIVISION.
        MAIN-P.
            PERFORM
-               INITIALIZE N M
+<<             INITIALIZE N M
            WHEN EC-SIZE
                DISPLAY "A"
            END-PERFORM.

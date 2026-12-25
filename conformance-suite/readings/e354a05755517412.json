@@ -1,0 +1,6 @@
+{"rule-digest": "e354a05755517412",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb3338_ec_flow_apply_commit_under_recursive_element", "test-digest": "d4f9d0a2cb07e9f1", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb3540_ec_flow_apply_commit_under_method", "test-digest": "569a1a73ef238bc3", "shows": ["rule"], "how": "read", "reader": "opus"}]}

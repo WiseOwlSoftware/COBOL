@@ -1,0 +1,9 @@
+{"rule-digest": "bf759c149a0ee39d",
+ "parts": [
+  {"id": "smallest", "text": "shall describe neither records smaller than the smallest record", "observable": "yes", "restricts": "yes"},
+  {"id": "largest", "text": "nor larger than the largest record described for file-name-3", "observable": "yes", "restricts": "yes"},
+  {"id": "fixed", "text": "the file description entry for file-name-1 shall not describe a record that is larger than the record described for file-name-3", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "sort-giving-record-above-fixed", "test-digest": "67597e1ac871e243", "shows": ["fixed"], "how": "read", "reader": "opus"},
+  {"test": "sort-giving-record-above-largest", "test-digest": "9be1a269786d9d86", "shows": ["largest"], "how": "read", "reader": "opus"},
+  {"test": "sort-giving-record-below-smallest", "test-digest": "a8d0728e78ec8120", "shows": ["smallest"], "how": "read", "reader": "opus"}]}

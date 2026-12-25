@@ -1,10 +1,11 @@
 {"rule-digest": "57ebce6f8f7985dd",
  "parts": [
-  {"id": "none", "text": "a) If the RETRY phrase is not specified the statement is unsuccessful, the appropriate value is placed in the I-O status and execution proceeds as for unsuccessful execution", "observable": "yes", "restricts": "no"},
-  {"id": "zero", "text": "a) or the result of the evaluation of arithmetic-expression-1 or arithmetic-expression-2 is negative or zero, the statement is unsuccessful", "observable": "yes", "restricts": "no"},
-  {"id": "granted", "text": "b) If the mass storage control system permits the requested access on one of these attempts, the statement is successful", "observable": "yes", "restricts": "no"},
-  {"id": "refused", "text": "b) Otherwise, the statement is unsuccessful, the appropriate value is placed in the I-O status", "observable": "yes", "restricts": "no"}],
+  {"id": "none", "text": "a) without the RETRY phrase the statement is unsuccessful, with the appropriate I-O status", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "a) with an arithmetic-expression that is negative or zero the statement is unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "granted", "text": "b) if the mass storage control system permits the access on one of these attempts, the statement is successful", "observable": "no", "restricts": "no", "clause": "§2023:14.7.9.3 GR4", "quote": "on one of these attempts"},
+  {"id": "refused", "text": "b) otherwise the statement is unsuccessful, with the appropriate I-O status", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "file_lock_of_a_closed_file_ends_at_the_commit", "test-digest": "f5e385446ea9de11", "shows": ["none", "refused"], "how": "read", "reader": "opus"},
   {"test": "pb3340_retry_forever_own_run_unit_hold", "test-digest": "74e7fdb34ad85f3d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb3340_sequential_holding_exception_paths", "test-digest": "585d35648d9a9919", "shows": ["none", "refused"], "how": "read", "reader": "opus"},
   {"test": "retry_zero_and_negative_make_no_attempt", "test-digest": "60e3087d22d921a3", "shows": ["zero"], "how": "read", "reader": "sonnet"}]}

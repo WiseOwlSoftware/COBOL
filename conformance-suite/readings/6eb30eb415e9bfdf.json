@@ -1,0 +1,7 @@
+{"rule-digest": "6eb30eb415e9bfdf",
+ "parts": [
+  {"id": "expected", "text": "the TO phrase gives a value that may be exceeded with a nonfatal exception", "observable": "yes", "restricts": "no"},
+  {"id": "maximum", "text": "the actual limit is the maximum capacity", "observable": "implementor", "restricts": "no", "clause": "§2023:8.5.1.9.1", "quote": "The actual limit for the current capacity imposed by the implementor and by current resource availability is referred to as the maximum capacity."}],
+ "pairs": [
+  {"test": "GR-13_18_38_4-17", "test-digest": "3332a1878e7925b9", "shows": ["expected"], "how": "read", "reader": "opus"},
+  {"test": "ec_bound_overflow", "test-digest": "5a47c91f5177920c", "shows": ["expected"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "41fed35eaf0c1a8d",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1c07_evaldir_boolean_operands", "test-digest": "655719b0922bcb78", "shows": ["rule"], "how": "read", "reader": "opus"}]}

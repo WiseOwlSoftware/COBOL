@@ -2,7 +2,7 @@
 *> id: pb892_operand_activation_resume
 *> rules: [GR-14.9.18.4-1, GR-14.9.33.4-2, 2014-GR-14.9.31.3-2,
 *>    2014-GR-14.9.17.3-3, 2002-GR-14.8.17.3-3]
-*> accept: [2002, 2014]
+*> accept: {from: 2002}
 *> requires: [A.4.12]
 *> source-format: free
 *>---
@@ -21,11 +21,14 @@
       *> C1 PERFORM UNTIL condition (per evaluation): DECL, then after
       *>    the PERFORM - BODY-1 never shows (the test is before).
       *> C2 COMPUTE (hoisted): DECL, the COMPUTE is abandoned - X stays 5.
-      *> C3 COMPUTE, the declarative completes normally (no RESUME): the
-      *>    COMPUTE finishes with the function's result 7 - X = 8
-      *>    (GR1 b) "execution continues ... as specified in the rules
-      *>    for the activating statement after the result ... is
-      *>    returned").
+      *> C3 COMPUTE, the declarative completes normally (no RESUME). At
+      *>    2002 and 2014 the COMPUTE finishes with the function's
+      *>    result 7 - X = 8 (§2014:14.6.12.1.3 GR2: "execution
+      *>    continues as specified in the statement for normal
+      *>    execution"). At 2023 X keeps its 5: "control is returned to
+      *>    an implicit CONTINUE statement following the statement
+      *>    whose execution caused the exception" (§2023:14.9.49.4
+      *>    GR13 a), and that is the COMPUTE (§2023:14.9.33.4 GR2 a) 2.).
       *> C4 IF condition (hoisted): DECL, then after the IF - no THEN.
       *> C5 a non-first AND operand (per evaluation): after the IF.
       *> C6 the same IF nested in an inline PERFORM: the IF is the lowest
@@ -105,13 +108,13 @@
            END-IF.
            DISPLAY "AFTER-4".
            MOVE 5 TO N.
-           IF X = 8 AND FUNCTION PB892FZ = 7
+           IF X > 4 AND FUNCTION PB892FZ = 7
                DISPLAY "THEN-5"
            END-IF.
            DISPLAY "AFTER-5".
            MOVE 6 TO N.
            PERFORM 2 TIMES
-               IF X = 8 AND FUNCTION PB892FZ = 7
+               IF X > 4 AND FUNCTION PB892FZ = 7
                    DISPLAY "THEN-6"
                END-IF
                DISPLAY "IN-6"

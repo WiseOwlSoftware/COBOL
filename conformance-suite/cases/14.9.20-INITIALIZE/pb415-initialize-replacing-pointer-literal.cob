@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb415-initialize-replacing-pointer-literal
-*> rules: [SR-14.9.20.3-3, 2014-SR-14.9.19.2-2]
+*> rules: [SR-14.9.20.3-3, 2014-SR-14.9.19.2-2, 2002-SR-14.8.19.2-2]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb415-initialize-replacing-pointer-literal-control
 *>---
 *> kb/Work PB415 — ISO 14.9.20.3 SR3: "For each DATA-POINTER, FUNCTION-POINTER, MESSAGE-TAG,
 *> OBJECT-REFERENCE, or PROGRAM-POINTER phrase specified as the category-name in the REPLACING phrase,
@@ -16,7 +17,8 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 P1 USAGE POINTER.
+       01 P2 USAGE POINTER.
        PROCEDURE DIVISION.
        MAIN.
-           INITIALIZE P1 REPLACING DATA-POINTER DATA BY "ZZZZ".
+           INITIALIZE P1 REPLACING DATA-POINTER DATA BY "ZZZZ".  *> <<
            STOP RUN.

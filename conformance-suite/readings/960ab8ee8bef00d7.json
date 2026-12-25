@@ -1,0 +1,6 @@
+{"rule-digest": "960ab8ee8bef00d7",
+ "parts": [
+  {"id": "seven", "text": "one through seven subscripts", "observable": "yes", "restricts": "no"},
+  {"id": "level1", "text": "three in level 1", "observable": "no", "restricts": "no", "clause": "§1985:VI.1.3.4", "quote": "One, two or three subscripts are permitted in level 1."}],
+ "pairs": [
+  {"test": "1985-SR-VI_1_3_4-p1", "test-digest": "430d2ecc8a7f7c12", "shows": ["seven"], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb1137-invoke-by-reference-page-counter
-*> rules: [SR-14.9.23.3-11, 2014-SR-14.9.22.2-9]
+*> rules: [2014-SR-14.9.22.2-9, SR-14.9.23.3-9, 2002-SR-14.8.22.2-9]
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1137-invoke-by-reference-page-counter-control
 *>---
       *> kb/Work PB1137 - ISO 14.9.23.3 SR9: identifier-3 (a BY REFERENCE
       *> INVOKE argument) shall be an address-identifier or a data item
@@ -32,7 +34,7 @@
            INVOKE PB1137N1K "NEW" RETURNING O.
            OPEN OUTPUT RPTF.
            INITIATE RPT.
-           INVOKE O "TAKEPC" USING BY REFERENCE PAGE-COUNTER.
+           INVOKE O "TAKEPC" USING BY REFERENCE PAGE-COUNTER.  *> <<
            TERMINATE RPT.
            CLOSE RPTF.
            STOP RUN.

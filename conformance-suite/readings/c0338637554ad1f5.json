@@ -1,0 +1,11 @@
+{"rule-digest": "c0338637554ad1f5",
+ "parts": [
+  {"id": "rule", "text": "the listed names declared in a Communication Section may be referenced only in that program", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-X_1_3_8-L3_1", "test-digest": "8940f3c88b9ee3ff", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_1_3_8-L3_1-control", "test-digest": "00a38bb488745fa5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_1_3_8-L3_2", "test-digest": "ecc7d02e42ab0ac8", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_1_3_8-L3_2-control", "test-digest": "0b1059b0a4d2ff5d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_1_3_8-L3_3", "test-digest": "2dda3de3a1c77c5b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_1_3_8-L3_3-control", "test-digest": "ee9be208e5f9a6ef", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7033_cd_names_local_85", "test-digest": "55f3db3a9dc8d3d0", "shows": [], "how": "read", "reader": "opus"}]}

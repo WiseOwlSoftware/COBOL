@@ -1,0 +1,5 @@
+{"rule-digest": "8d6bd177dc95d361",
+ "parts": [
+  {"id": "rule", "text": "the Linkage Section of the called program describes data items referred to by both programs", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-X_4_1-p1", "test-digest": "bab266d24209b1f5", "shows": ["rule"], "how": "read", "reader": "opus"}]}

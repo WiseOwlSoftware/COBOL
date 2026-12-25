@@ -1,0 +1,8 @@
+{"rule-digest": "b2b7d34b35bdca14",
+ "parts": [
+  {"id": "relations", "text": "relation, sign, arithmetic and combined conditions", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "a class condition", "observable": "yes", "restricts": "no"},
+  {"id": "condition-name", "text": "a condition-name condition", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7225_conditions_with_a_variable_85", "test-digest": "2ed8f2d969edfa2b", "shows": ["relations"], "how": "read", "reader": "opus"},
+  {"test": "r85-search-with-class-and-condition-name", "test-digest": "b239e5bebf0eca12", "shows": ["class", "condition-name"], "how": "read", "reader": "opus"}]}

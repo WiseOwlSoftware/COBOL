@@ -1,0 +1,5 @@
+{"rule-digest": "d41e84b9b12882e4",
+ "parts": [
+  {"id": "aspect", "text": "the means by which the file shall be identified", "observable": "no", "restricts": "no", "clause": "§2002:9.1.1", "quote": "The physical aspects of a file describe the data as it appears on the input or output media"}],
+ "pairs": [
+  {"test": "2002-GR-9_1_1-2", "test-digest": "223f80f1d78d3ca8", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "3bf4fbb5f69b843f",
+ "parts": [
+  {"id": "copy", "text": "text is copied from a library into the source program", "observable": "yes", "restricts": "no"},
+  {"id": "unchanged", "text": "without change", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XII_1_1-p1", "test-digest": "993dab028b940e47", "shows": ["copy", "unchanged"], "how": "read", "reader": "opus"}]}

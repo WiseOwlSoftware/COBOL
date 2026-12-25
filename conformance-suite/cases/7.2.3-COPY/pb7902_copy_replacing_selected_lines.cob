@@ -2,7 +2,7 @@
       *> id: pb7902_copy_replacing_selected_lines
       *> rules: [GR-7.2.1-p9,
       *>    GR-7.2.3.4-8, GR-7.2.3.4-9, GR-7.3.16.4-2,
-      *>    GR-7.3.16.4-3]
+      *>    GR-7.3.16.4-3, GR-7.3.16.4-1, 2014-GR-7.3.14.3-1]
       *> accept: {from: 2002}
       *> files: [PB7902A.cpy, PB7902B.cpy, PB7902F.cpy, PB7902W.cpy]
       *> source-format: fixed

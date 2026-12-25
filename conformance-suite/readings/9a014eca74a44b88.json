@@ -1,0 +1,11 @@
+{"rule-digest": "9a014eca74a44b88",
+ "parts": [
+  {"id": "permanent", "text": "a COMMIT makes the changes of the files permanent: a later ROLLBACK keeps them", "observable": "yes", "restricts": "no"},
+  {"id": "status", "text": "it saves the file status", "observable": "yes", "restricts": "no"},
+  {"id": "fd-items", "text": "it saves the data items of the LINAGE and RECORD clauses", "observable": "yes", "restricts": "no"},
+  {"id": "items", "text": "it saves the data items of the active APPLY COMMIT clauses", "observable": "yes", "restricts": "no"},
+  {"id": "locks", "text": "it releases the record locks of the files", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb3338_apply_commit_rollback", "test-digest": "f648e043da775aed", "shows": ["permanent", "status", "items"], "how": "read", "reader": "opus"},
+  {"test": "pb3340_sequential_file_under_apply_commit", "test-digest": "3862f526ad8f6bda", "shows": ["permanent"], "how": "read", "reader": "opus"},
+  {"test": "rollback_restores_items_of_the_file_description", "test-digest": "00e5409c5bfc8fb2", "shows": ["fd-items"], "how": "read", "reader": "opus"}]}

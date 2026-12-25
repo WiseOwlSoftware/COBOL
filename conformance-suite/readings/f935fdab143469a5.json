@@ -1,5 +1,7 @@
 {"rule-digest": "f935fdab143469a5",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "scope", "text": "The scope of a compilation-variable-name is from the point of definition to the end of the compilation group", "observable": "yes", "restricts": "no"},
+  {"id": "where", "text": "Compilation-variable-names may be referenced in compiler directives and in a constant entry", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "compilation_variable_scope", "test-digest": "da4246bb703577a7", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8a"}]}
+  {"test": "2002-SR-8_4_5_8-p1", "test-digest": "ad10bd396b8d63f4", "shows": ["where"], "how": "read", "reader": "opus"},
+  {"test": "compilation_variable_scope", "test-digest": "da4246bb703577a7", "shows": ["scope"], "how": "read", "reader": "opus"}]}

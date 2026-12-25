@@ -1,0 +1,46 @@
+*>--- conformance-case
+*> id: implements-parameter-active-class-factory-added
+*> rules: [GR-9.3.8.2.3-2, 2014-GR-9.3.8.1.2-2, 2002-GR-9.3.7.1.2-2]
+*> flag: {kind: syntax, at: {from: 2002}, why: "the conformance rules
+*>    between interfaces are among those the warning mechanism checks
+*>    (§2023:4.2.2)"}
+*> control: implements-parameter-active-class-factory-added-control
+*> source-format: free
+*>---
+*> §2023:9.3.8.2.3 2) d): "and the presence or absence of the FACTORY phrase is the same in both interfaces."
+*> The parameter of the prototype is ACTIVE-CLASS, that of the method FACTORY OF ACTIVE-CLASS.
+IDENTIFICATION DIVISION.
+INTERFACE-ID. ICD32I.
+PROCEDURE DIVISION.
+METHOD-ID. M.
+DATA DIVISION.
+LINKAGE SECTION.
+01 P USAGE OBJECT REFERENCE ACTIVE-CLASS.
+PROCEDURE DIVISION USING P.
+END METHOD M.
+END INTERFACE ICD32I.
+IDENTIFICATION DIVISION.
+CLASS-ID. ICD32C INHERITS FROM BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS BASE
+    INTERFACE ICD32I.
+IDENTIFICATION DIVISION.
+OBJECT. IMPLEMENTS ICD32I.
+PROCEDURE DIVISION.
+METHOD-ID. M. *> <<
+DATA DIVISION.
+LINKAGE SECTION.
+01 P USAGE OBJECT REFERENCE FACTORY OF ACTIVE-CLASS.
+PROCEDURE DIVISION USING P.
+    CONTINUE.
+END METHOD M.
+END OBJECT.
+END CLASS ICD32C.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. ICD32M.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    STOP RUN.
+END PROGRAM ICD32M.

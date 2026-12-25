@@ -1,0 +1,11 @@
+{"rule-digest": "2b6d22d2ebb644a9",
+ "parts": [
+  {"id": "outermost", "text": "the address is that of the outermost program", "observable": "yes", "restricts": "no"},
+  {"id": "externalized", "text": "the program is found by its externalized name", "observable": "yes", "restricts": "no"},
+  {"id": "foreign", "text": "the address of a non-COBOL program", "observable": "implementor", "restricts": "no", "clause": "§2023:8.4.3.13.4 GR2", "quote": "the relation between the address and the associated program is defined by the implementor"}],
+ "pairs": [
+  {"test": "2002-GR-8_4_2_12_3-2", "test-digest": "0b16bd33df17332f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_4_2_12_3-2-2", "test-digest": "4a6730719bb3c185", "shows": ["outermost"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_4_3_13_4-2", "test-digest": "41de8cf55b17a89f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c23_program_address_outermost", "test-digest": "3f93953851164322", "shows": ["outermost", "externalized"], "how": "read", "reader": "opus"},
+  {"test": "pb6608_pointer_call_outermost", "test-digest": "33dc2ed79b82f93b", "shows": ["outermost"], "how": "read", "reader": "opus"}]}

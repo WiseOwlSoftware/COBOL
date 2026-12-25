@@ -1,0 +1,6 @@
+{"rule-digest": "5b9659094a2ec801",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-7_3_21_4-4", "test-digest": "cdaf62aa1d698936", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c21_propagate_default_off", "test-digest": "140883ef7c960aa9", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "b126ee6c6c65ecc2",
+ "parts": [
+  {"id": "obsolete", "text": "the module is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XVI_1_4_3-1", "test-digest": "71a781b16c255cfe", "shows": [], "how": "read", "reader": "opus"}]}

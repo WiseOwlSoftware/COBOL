@@ -1,0 +1,10 @@
+{"rule-digest": "5e73b7b9ed6861aa",
+ "parts": [
+  {"id": "length", "text": "an elementary item of the same length as the number of digits in the integer", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "of the same class and usage as the other operand; then the comparison of that class", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_8_4_1_1_4-p2", "test-digest": "7ab27fe603cff444", "shows": ["length"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_8_4_2_5-p2", "test-digest": "839603a432bc831d", "shows": ["length", "class"], "how": "read", "reader": "opus"},
+  {"test": "pb3691_relation_function_operands", "test-digest": "31e0e20786ea52c2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb3691_relation_national_function_controls", "test-digest": "3c49e01f8d4f14f9", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "suite14_integer_comparison_control", "test-digest": "bfba436647e837ef", "shows": ["length", "class"], "how": "read", "reader": "opus"}]}

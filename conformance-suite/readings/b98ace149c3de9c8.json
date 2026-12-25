@@ -1,0 +1,8 @@
+{"rule-digest": "b98ace149c3de9c8",
+ "parts": [
+  {"id": "raised", "text": "a parameter for which the omitted-argument condition is true is referenced in an activated function: the EC-PROGRAM-ARG-OMITTED exception condition is set to exist", "observable": "yes", "restricts": "no"},
+  {"id": "as-argument", "text": "except as an argument", "observable": "yes", "restricts": "no"},
+  {"id": "in-condition", "text": "except in the omitted-argument condition", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "function_omitted_parameter_as_argument", "test-digest": "9595e46f6c5cb0a0", "shows": ["as-argument"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb6107_function_arg_omitted_2002", "test-digest": "68cc697911a5980a", "shows": ["raised", "in-condition"], "how": "read", "reader": "opus"}]}

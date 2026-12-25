@@ -3,7 +3,7 @@
   {"id": "keywords", "text": "The keywords in category-name correspond to a category of data", "observable": "yes", "restricts": "no"},
   {"id": "all", "text": "If ALL is specified in the VALUE phrase it is as if all of the categories listed in category-name were specified", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_20_4-2", "test-digest": "861cb631e8a194dc", "shows": ["all"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf13_05", "test-digest": "5a3531f47b4e532c", "shows": ["keywords"], "how": "read", "reader": "opus"},
-  {"test": "pb415_initialize_replacing_set_form", "test-digest": "d28b53aa9d62c328", "shows": ["keywords", "all"], "how": "read", "reader": "opus"},
-  {"test": "pb5813_initialize_refmod_alphabetic", "test-digest": "907f7be9d4b60c9c", "shows": ["keywords"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-14_9_20_4-2", "test-digest": "861cb631e8a194dc", "shows": ["all"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_bf13_05", "test-digest": "5a3531f47b4e532c", "shows": ["keywords"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb415_initialize_replacing_set_form", "test-digest": "d28b53aa9d62c328", "shows": ["keywords", "all"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5813_initialize_refmod_alphabetic", "test-digest": "907f7be9d4b60c9c", "shows": ["keywords"], "how": "read", "reader": "claude-opus-5-6"}]}

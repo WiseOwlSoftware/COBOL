@@ -1,0 +1,7 @@
+{"rule-digest": "f0b4dfc30a602bf8",
+ "parts": [
+  {"id": "class", "text": "no inherited method shall have the same method resolution signature", "observable": "yes", "restricts": "yes"},
+  {"id": "interface", "text": "no inherited method prototype shall have the same method resolution signature", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1502-interface-prototype-redeclares-inherited", "test-digest": "40d46b5308c4756d", "shows": ["interface"], "how": "read", "reader": "opus"},
+  {"test": "pb1582-new-without-override", "test-digest": "37eb450a886d05a7", "shows": ["class"], "how": "read", "reader": "opus"}]}

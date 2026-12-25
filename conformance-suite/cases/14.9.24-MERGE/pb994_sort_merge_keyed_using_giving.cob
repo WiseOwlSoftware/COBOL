@@ -5,7 +5,7 @@
       *>    1985-SR-XI.4.4.3-8, 2014-GR-14.9.23.3-12,
       *>    2014-SR-12.4.4.4.2-1, 2014-SR-14.9.36.2-12,
       *>     1985-GR-XI.4.4.4-12]
-      *> accept: [85, 2002, 2014]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB994 - SORT AND MERGE USE AND GIVE RELATIVE AND INDEXED FILES.

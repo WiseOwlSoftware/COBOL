@@ -1,0 +1,9 @@
+{"rule-digest": "00b1be94942c6d9d",
+ "parts": [
+  {"id": "unknown-names", "text": "transfer control to programs whose names are not known at compile time", "observable": "yes", "restricts": "no"},
+  {"id": "availability", "text": "determine the availability of object time memory for the program to which control is being passed", "observable": "implementor", "restricts": "no", "clause": "§1985:X.5.2.4", "quote": "The object time resources which must be checked in order to determine the availability of the called program for execution are defined by the implementor."},
+  {"id": "external", "text": "external attributes", "observable": "yes", "restricts": "no"},
+  {"id": "global", "text": "global names", "observable": "yes", "restricts": "no"},
+  {"id": "nesting", "text": "nesting of source programs", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-X_1_1-p1", "test-digest": "8a27a882e4164b14", "shows": ["unknown-names", "external", "global", "nesting"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "b1f89b3a8c33ab2e",
+ "parts": [
+  {"id": "data-name-1", "text": "data-name-1", "observable": "yes", "restricts": "yes"},
+  {"id": "record-key-name-1", "text": "record-key-name-1", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-12_4_4_6_2-8", "test-digest": "7e14e3b93d2b47f4", "shows": ["record-key-name-1"], "how": "read", "reader": "opus"},
+  {"test": "g2002-collating-sequence-twice-data-name", "test-digest": "71dee4062b9ba89d", "shows": ["data-name-1"], "how": "read", "reader": "opus"}]}

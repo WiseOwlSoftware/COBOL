@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: rc09_intermediate_rounding_without_is
-*> rules: [FMT-11.9.11.1, 2014-FMT-11.9.9.1]
+*> rules: [FMT-11.9.11.1, 2014-FMT-11.9.9.1, GR-11.9.11.2-3]
 *> accept: {from: 2014}
 *> requires: [A.3-1, A.3-3, A.3-10]
 *> source-format: free

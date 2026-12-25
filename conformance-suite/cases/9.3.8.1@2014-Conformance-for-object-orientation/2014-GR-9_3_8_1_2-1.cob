@@ -1,15 +1,18 @@
       *>--- conformance-case
       *> id: 2014-GR-9_3_8_1_2-1
-      *> rules: [2014-GR-9.3.8.1.2-1]
+      *> rules: [2014-GR-9.3.8.1.2-1, 2002-GR-9.3.7.1.2-1,
+      *>    GR-9.3.8.2.3-1]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "The numbered items
+      *>    say what every method of the implementing interface shall
+      *>    satisfy, a requirement on the source text"}
+      *> control: 2014-GR-9_3_8_1_2-1-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:9.3.8.1.2 GR1 (Conformance for object orientation). A
-      *> refusal: the rule forbids line 29 of the program below, and
-      *> WiseOwl refuses it at 2014 with COBOL0829 there; a compiler
-      *> that accepts it fails. Placed from written and run by
-      *> inventory-2014 r8 by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
+      *> §2002:9.3.7.1.2 GR1: for every method of interface-2 there is
+      *> one in interface-1 "with the same name taking the same number
+      *> of parameters". The overridden method has two parameters and
+      *> the one that overrides it, on whose paragraph the mark stands,
+      *> has one (§2002:11.6.2 SR9). The control has two in both.
        IDENTIFICATION DIVISION.
        CLASS-ID. BA INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
@@ -38,7 +41,7 @@
        IDENTIFICATION DIVISION.
        OBJECT.
        PROCEDURE DIVISION.
-       METHOD-ID. M OVERRIDE.
+<<     METHOD-ID. M OVERRIDE.
        DATA DIVISION.
        LINKAGE SECTION.
        01 P PIC X.

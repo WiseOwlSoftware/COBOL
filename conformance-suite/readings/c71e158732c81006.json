@@ -4,4 +4,5 @@
   {"id": "permitted", "text": "the statements marked X in table 20 are permitted in the open mode", "observable": "yes", "restricts": "no"},
   {"id": "refused", "text": "the statements not marked are unsuccessful", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1_table20_indexed", "test-digest": "481283ef16e4c4b5", "shows": ["permitted", "refused"], "how": "read", "reader": "opus"}]}
+  {"test": "l1_table20_indexed", "test-digest": "481283ef16e4c4b5", "shows": ["permitted", "refused"], "how": "read", "reader": "opus"},
+  {"test": "open_not_open_exempt_statements", "test-digest": "e1c176fa04d82954", "shows": ["opened"], "how": "read", "reader": "opus"}]}

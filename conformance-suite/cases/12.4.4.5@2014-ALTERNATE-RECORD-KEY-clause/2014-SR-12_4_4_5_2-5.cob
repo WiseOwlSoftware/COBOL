@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: 2014-SR-12_4_4_5_2-5
-      *> rules: [2014-SR-12.4.4.5.2-5]
+      *> rules: [2014-SR-12.4.4.5.2-5, SR-12.4.5.6.3-5,
+      *>    2002-SR-12.3.4.5.2-5]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-12_4_4_5_2-5-control
+      *> requires: [A.3-40]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:12.4.4.5.2 SR5 (ALTERNATE RECORD KEY clause). A refusal:
       *> the rule forbids line 10 of the program below, and WiseOwl
@@ -18,7 +21,7 @@
                ORGANIZATION IS INDEXED
                ACCESS MODE IS DYNAMIC
                RECORD KEY IS K
-               ALTERNATE RECORD KEY IS AK SOURCE IS B C
+<<             ALTERNATE RECORD KEY IS AK SOURCE IS B C
                FILE STATUS IS FS.
        DATA DIVISION.
        FILE SECTION.

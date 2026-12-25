@@ -3,5 +3,8 @@
   {"id": "external", "text": "shall not be used as the name of an external record and as the name of any other external data item", "observable": "yes", "restricts": "yes"},
   {"id": "global", "text": "shall not be used as the name of an item possessing the global attribute and as the name of any other data item described in the source element that describes that global data item", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "1985-SR-IV_4_3_8_1-p2", "test-digest": "a53337fdfbfbe991", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5073-global-data-name-duplicated", "test-digest": "7252524373235d58", "shows": ["global"], "how": "read", "reader": "opus"},
+  {"test": "pb7730-external-record-name-in-two-programs-85", "test-digest": "90de00f1d66e1a6b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7730_external_record_name_legal", "test-digest": "7856ad8e86761260", "shows": [], "how": "read", "reader": "opus"},
   {"test": "same-data-name-for-two-external-items-85", "test-digest": "23f3ecb9117f2b2a", "shows": ["external"], "how": "read", "reader": "opus"}]}

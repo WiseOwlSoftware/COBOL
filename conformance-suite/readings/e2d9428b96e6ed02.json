@@ -1,0 +1,13 @@
+{"rule-digest": "e2d9428b96e6ed02",
+ "parts": [
+  {"id": "sync", "text": "filler for a bit item with the SYNCHRONIZED clause", "observable": "implementor", "restricts": "no", "clause": "§2023:8.5.1.6.3", "quote": "As defined by the implementor for a bit data item described with the SYNCHRONIZED clause"},
+  {"id": "within-alphanumeric", "text": "filler after a bit item within an alphanumeric group, up to the boundary of the next item", "observable": "yes", "restricts": "no"},
+  {"id": "within-strong", "text": "the same within a strongly-typed group item", "observable": "yes", "restricts": "no"},
+  {"id": "within-bit-group", "text": "the same within a bit group item", "observable": "yes", "restricts": "no"},
+  {"id": "end-of-record", "text": "filler after the last bit item of a record to fill whole characters", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_5_1_5_3-p4", "test-digest": "3cd41d500198e862", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_1_6_3-p4", "test-digest": "7ac6f765ab9a9f57", "shows": ["within-alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_1_6_5-p1", "test-digest": "1c15e3d7f00a946c", "shows": ["within-strong"], "how": "read", "reader": "opus"},
+  {"test": "implicit_filler_of_bit_items", "test-digest": "a463f008d5458062", "shows": ["within-alphanumeric", "within-strong", "within-bit-group", "end-of-record"], "how": "read", "reader": "opus"},
+  {"test": "pb7874_sync_group_of_bit_items", "test-digest": "35a8c74cf5322680", "shows": [], "how": "read", "reader": "opus"}]}

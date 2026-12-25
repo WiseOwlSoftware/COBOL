@@ -1,9 +1,11 @@
-*>--- conformance-case
-*> id: pb929-set-sr10-active-class-sender-not-implementing
-*> rules: [SR-14.9.39.3-10, 2014-SR-14.9.35.2-10]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb929-set-sr10-active-class-sender-not-implementing
+      *> rules: [SR-14.9.39.3-10, 2014-SR-14.9.35.2-10,
+      *>    2002-SR-14.8.35.2-10]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb929-set-sr10-active-class-sender-not-implementing-control
+      *> source-format: fixed
+      *>---
       *> ISO §2023:14.9.39.3 syntax rule 10 c) 2.: for an interface-name receiver, a sender described with an ACTIVE-CLASS
       *> phrase and WITHOUT a FACTORY phrase is permitted only if "the objects of the class containing the data item
       *> referenced by identifier-4 shall implement int-1".  A is described ACTIVE-CLASS inside method MK of the
@@ -24,6 +26,7 @@
        MAIN.
            INVOKE P9C2C "NEW" RETURNING OY.
            INVOKE OY "MK".
+           DISPLAY "DONE".
            STOP RUN.
        END PROGRAM P9C2.
 
@@ -53,7 +56,7 @@
        PROCEDURE DIVISION.
        MAIN.
            SET A TO SELF.
-           SET IR TO A.
+<<         SET IR TO A.
        END METHOD MK.
        END OBJECT.
        END CLASS P9C2C.

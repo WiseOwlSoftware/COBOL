@@ -1,0 +1,6 @@
+{"rule-digest": "1cac05cb89227929",
+ "parts": [
+  {"id": "contiguous", "text": "a sequence of contiguous characters is one text word", "observable": "yes", "restricts": "no"},
+  {"id": "margins", "text": "the characters between margin A and margin R", "observable": "implementor", "restricts": "no", "clause": "§1985:IV.7.2", "quote": "Area B occupies a finite number of character positions specified by the"}],
+ "pairs": [
+  {"test": "w85_pb7024_text_word", "test-digest": "1ab50608de484b33", "shows": ["contiguous"], "how": "read", "reader": "opus"}]}

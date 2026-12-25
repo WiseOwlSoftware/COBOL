@@ -1,0 +1,7 @@
+{"rule-digest": "f8ebef656c30a087",
+ "parts": [
+  {"id": "free-form", "text": "The text that results ... shall be in logical free-form reference format. Text-words inserted ... are placed in accordance with the rules of free-form reference format", "observable": "yes", "restricts": "no"},
+  {"id": "spaces", "text": "additional spaces may be introduced only between text-words where there already exists a space or a space is assumed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-7_2_4_4-10", "test-digest": "44b8937bece4a324", "shows": ["free-form"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "replace_inside_a_picture", "test-digest": "a7b432c8eb029ffb", "shows": ["spaces"], "how": "read", "reader": "claude-opus-5-6"}]}

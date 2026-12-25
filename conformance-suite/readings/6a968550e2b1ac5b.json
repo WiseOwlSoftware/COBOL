@@ -1,0 +1,11 @@
+{"rule-digest": "6a968550e2b1ac5b",
+ "parts": [
+  {"id": "independent", "text": "each source element may use identical user-defined words independent of the use by others", "observable": "yes", "restricts": "no"},
+  {"id": "own", "text": "a reference to an identically named item, even of a different type of word, is to the item the source element describes", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7945_data_name_hides_container_global_type_name", "test-digest": "e5ccdedec0616e5f", "shows": ["own"], "how": "read", "reader": "opus"},
+  {"test": "pb7945_method_name_hides_object_data_item", "test-digest": "d5997aeac39de548", "shows": ["own"], "how": "read", "reader": "opus"},
+  {"test": "pb7945_paragraph_name_beside_container_global_data_item", "test-digest": "83e1c136367f3107", "shows": ["independent", "own"], "how": "read", "reader": "opus"},
+  {"test": "pb7945_paragraph_name_hides_container_global_data_item", "test-digest": "0114981adda6ea0e", "shows": ["own"], "how": "read", "reader": "opus"},
+  {"test": "pb7945_type_name_beside_container_global_data_item", "test-digest": "eb3e035b10defec6", "shows": ["independent", "own"], "how": "read", "reader": "opus"},
+  {"test": "pb7945_type_name_hides_container_global_data_item", "test-digest": "34c63855e443414b", "shows": ["own"], "how": "read", "reader": "opus"}]}

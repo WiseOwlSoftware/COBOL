@@ -1,0 +1,6 @@
+{"rule-digest": "4490be87996f3ac2",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:8.3.2.2", "quote": "A user-defined word is a COBOL word that is supplied by the user to satisfy the format of a clause or statement."}],
+ "pairs": [
+  {"test": "2002-GR-8_3_1_1_1-p1", "test-digest": "de9bdbb3a1efeec3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb990_user_word_types_one_per_word", "test-digest": "84b93396770bf770", "shows": [], "how": "read", "reader": "opus"}]}

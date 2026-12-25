@@ -21,5 +21,5 @@
        MAIN-P.
            COPY W14WRD REPLACING WA BY WB
                SHOW BY DISPLAY
-               NOWHERE BY DISPLAY.
+<<             NOWHERE BY DISPLAY.
            STOP RUN.

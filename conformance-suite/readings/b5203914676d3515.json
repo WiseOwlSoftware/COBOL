@@ -1,0 +1,8 @@
+{"rule-digest": "b5203914676d3515",
+ "parts": [
+  {"id": "data", "text": "each object has its own data", "observable": "yes", "restricts": "no"},
+  {"id": "connectors", "text": "each object has its own file connectors", "observable": "yes", "restricts": "no"},
+  {"id": "methods", "text": "the objects of a class share its methods", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_3_1-p1", "test-digest": "395d622fe35c72ae", "shows": ["data", "methods"], "how": "read", "reader": "opus"},
+  {"test": "oo_object_file_two_instances", "test-digest": "7643349d28cc8886", "shows": ["connectors"], "how": "read", "reader": "claude-opus-5-6"}]}

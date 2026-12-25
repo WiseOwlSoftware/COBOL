@@ -1,0 +1,13 @@
+{"rule-digest": "5c58a0a9208d7c03",
+ "parts": [
+  {"id": "literal", "text": "if that operand is a literal, it shall be an integer literal", "observable": "yes", "restricts": "yes"},
+  {"id": "function", "text": "it shall reference ... an integer intrinsic function", "observable": "yes", "restricts": "no"},
+  {"id": "item", "text": "if that operand is a data-name or an identifier, it shall reference one of the following: an integer intrinsic function, a fixed-point numeric data item whose description does not include any digit positions to the right of the radix point", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "SR-5_5-2", "test-digest": "564a3d5fec18fdc2", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "integer_function_where_an_integer_is_required", "test-digest": "fecb38bd670528fb", "shows": ["function"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "integers_in_occurs_and_perform", "test-digest": "6198353b58f27e2a", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7028_integer_forms_85", "test-digest": "974f774bbda4e66c", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb86-perform-times-non-integer-item", "test-digest": "1c7d71ea3c8abff9", "shows": ["item"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "perform-varying-index-by-fraction", "test-digest": "4fae104aceb99f66", "shows": ["literal"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "perform_varying_index_by_integer", "test-digest": "85c374297d37a5e2", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

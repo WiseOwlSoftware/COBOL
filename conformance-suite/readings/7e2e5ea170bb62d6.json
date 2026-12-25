@@ -1,0 +1,15 @@
+{"rule-digest": "7e2e5ea170bb62d6",
+ "parts": [
+  {"id": "clauses", "text": "level-number, data-name, FILLER, REDEFINES, DISPLAY, SIGN LEADING SEPARATE, OCCURS, JUSTIFIED, BLANK, VALUE", "observable": "yes", "restricts": "no"},
+  {"id": "usage", "text": "BINARY COMPUTATIONAL COMP INDEX PACKED-DECIMAL; SIGN TRAILING", "observable": "yes", "restricts": "no"},
+  {"id": "sync", "text": "SYNCHRONIZED, SYNC, LEFT, RIGHT", "observable": "yes", "restricts": "no"},
+  {"id": "tables", "text": "KEY, INDEXED, DEPENDING", "observable": "yes", "restricts": "no"},
+  {"id": "picture", "text": "the word PICTURE", "observable": "yes", "restricts": "no"},
+  {"id": "just", "text": "the word JUST", "observable": "yes", "restricts": "no"},
+  {"id": "format2", "text": "66 RENAMES", "observable": "yes", "restricts": "no"},
+  {"id": "format3", "text": "88 VALUES ARE with THRU", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-VI_5_3_2", "test-digest": "608aec3102b02b08", "shows": ["clauses", "format2", "format3"], "how": "read", "reader": "opus"},
+  {"test": "1985-FMT-VI_5_9_2", "test-digest": "167ad6490e87475c", "shows": ["picture"], "how": "read", "reader": "opus"},
+  {"test": "l1c16_justified_spellings", "test-digest": "ccee44d5f23ffe62", "shows": ["just"], "how": "read", "reader": "opus"},
+  {"test": "pb7029-data-description-entry-forms-85", "test-digest": "45cb54fae60a5d95", "shows": ["usage", "sync", "tables"], "how": "read", "reader": "opus"}]}

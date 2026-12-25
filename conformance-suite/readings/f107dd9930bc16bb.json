@@ -1,0 +1,9 @@
+{"rule-digest": "f107dd9930bc16bb",
+ "parts": [
+  {"id": "single-or-range", "text": "identifies a condition-name and a specific value or range of values", "observable": "yes", "restricts": "no"},
+  {"id": "set", "text": "or a set of values: the condition is true for each of them", "observable": "yes", "restricts": "no"},
+  {"id": "true", "text": "can be used in a SET statement to make the condition-name true", "observable": "yes", "restricts": "no"},
+  {"id": "false", "text": "can be used in a SET statement to make the condition-name false", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-13_16_61_1", "test-digest": "cd41783d76a95800", "shows": ["single-or-range", "true", "false"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_4_3-p2", "test-digest": "2aeb12aca8584562", "shows": ["single-or-range", "set", "true"], "how": "read", "reader": "opus"}]}

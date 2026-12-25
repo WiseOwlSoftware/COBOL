@@ -1,0 +1,12 @@
+{"rule-digest": "4402de822e78e2a6",
+ "parts": [
+  {"id": "control", "text": "a record lock controls concurrent access to a logical record of a shared file", "observable": "yes", "restricts": "no"},
+  {"id": "auto-single", "text": "automatic mode with single-record locking", "observable": "yes", "restricts": "no"},
+  {"id": "auto-multiple", "text": "automatic mode with multiple-record locking", "observable": "yes", "restricts": "no"},
+  {"id": "manual-single", "text": "manual mode with single-record locking", "observable": "yes", "restricts": "no"},
+  {"id": "manual-multiple", "text": "manual mode with multiple-record locking", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_1_15-p1", "test-digest": "93f4157632de5a47", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_1_15-p2-2", "test-digest": "da578f7407bcb8ec", "shows": ["control", "auto-single", "auto-multiple"], "how": "read", "reader": "opus"},
+  {"test": "l1_read_lock_mode_governs", "test-digest": "6a70688dc2a8bb8a", "shows": ["control", "auto-single"], "how": "read", "reader": "opus"},
+  {"test": "l1c25_rewrite_record_lock_release", "test-digest": "45bcae863259f535", "shows": ["control", "manual-single", "manual-multiple"], "how": "read", "reader": "opus"}]}

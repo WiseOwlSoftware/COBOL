@@ -1,55 +1,66 @@
       *>--- conformance-case
       *> id: pb6007-merge-output-reach-out-and-back-85
-      *> rules: [1985-SR-XVI.3.3.3-1]
+      *> rules: [1985-SR-XVI.3.3.3-p1, 1985-SR-XVI.3.3.3-1]
+      *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [85]}
+      *> control: pb6007-merge-output-reach-out-and-back-85-control
       *>---
-      *> kb/Work PB6007 - the MERGE twin of
-      *> pb6007-perform-reach-out-and-back-85. OUTPUT PROCEDURE O30
-      *> THRU O70 from segment 10 names O30 (segment 30) and O70
-      *> (independent segment 70); O30-1 goes to O20-1, outside the
-      *> named procedures, which goes back to O30-X, and O30-X falls
-      *> into O70. The procedures execution reaches lie neither
-      *> totally within non-independent segments nor wholly in one
-      *> independent segment (§1985:XVI.3.3.3). Refused COBOL6877.
+      *> §1985:XVI.3.3.3: "If the MERGE statement appears in a section
+      *> that is not in an independent segment, then any output
+      *> procedure referenced by that MERGE statement must appear"
+      *> The output procedure named is O30 (segment 30) and O70 (segment
+      *> 70). O30-1 goes out to O20-1, which comes back to O30-X, and
+      *> O30-X falls into O70: both segments hold it. In the control O70
+      *> has segment 40.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB6007MR.
+       PROGRAM-ID. SEGMG5.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT IN1 ASSIGN TO "P6007MI1".
-           SELECT IN2 ASSIGN TO "P6007MI2".
-           SELECT SD-FILE ASSIGN TO "P6007MW".
+           SELECT F1 ASSIGN TO "SEGMG51.DAT".
+           SELECT F2 ASSIGN TO "SEGMG52.DAT".
+           SELECT M ASSIGN TO "SEGMG5W.DAT".
        DATA DIVISION.
        FILE SECTION.
-       FD  IN1.
-       01  IN1-REC PIC X(4).
-       FD  IN2.
-       01  IN2-REC PIC X(4).
-       SD  SD-FILE.
-       01  SD-REC.
-           05 SD-KEY PIC X(4).
+       FD  F1.
+       01  R1 PIC X(2).
+       FD  F2.
+       01  R2 PIC X(2).
+       SD  M.
+       01  MR.
+           05  K PIC 9.
+           05  T PIC X.
        PROCEDURE DIVISION.
        MAIN-SEC SECTION.
        M-1.
-           GO TO MRG-1.
-       MRG-SEC SECTION 10.
-       MRG-1.
-           MERGE SD-FILE ON ASCENDING KEY SD-KEY
-               USING IN1 IN2
-               OUTPUT PROCEDURE IS O30 THRU O70.
-           STOP RUN.
+           OPEN OUTPUT F1 F2.
+           MOVE "1A" TO R1.
+           WRITE R1.
+           MOVE "3C" TO R1.
+           WRITE R1.
+           MOVE "2B" TO R2.
+           WRITE R2.
+           CLOSE F1 F2.
+           GO TO MERGE-1.
        O20 SECTION 20.
        O20-1.
+           DISPLAY "O20".
            GO TO O30-X.
+       MERGE-SEC SECTION 10.
+       MERGE-1.
+           MERGE M ON ASCENDING KEY K USING F1 F2
+<<             OUTPUT PROCEDURE IS O30 THRU O70.
+           STOP RUN.
        O30 SECTION 30.
        O30-1.
            GO TO O20-1.
        O30-X.
            DISPLAY "O30-X".
        O70 SECTION 70.
-       OUT-1.
-           RETURN SD-FILE AT END GO TO OUT-X.
-           GO TO OUT-1.
-       OUT-X.
+       O70-1.
+           RETURN M AT END GO TO O70-X.
+           DISPLAY T.
+           GO TO O70-1.
+       O70-X.
            EXIT.

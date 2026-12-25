@@ -1,0 +1,10 @@
+{"rule-digest": "04ecb2a600889d1c",
+ "parts": [
+  {"id": "context", "text": "ARITHMETIC is reserved in the context: OPTIONS paragraph", "observable": "yes", "restricts": "no"},
+  {"id": "elsewhere", "text": "otherwise it is treated as a user-defined word", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-8_10-T1_1", "test-digest": "537480dd1171e739", "shows": ["context", "elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "FMT-11_9_5_1", "test-digest": "afe7d82657818e96", "shows": ["context"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_10-all-words", "test-digest": "2cdd7cec431248ff", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "options_words_in_and_outside_the_paragraph", "test-digest": "b823c92803ff2352", "shows": ["context", "elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "suite14_context_sensitive_words_as_names", "test-digest": "22cd8d4d842f8aae", "shows": ["elsewhere"], "how": "read", "reader": "opus"}]}

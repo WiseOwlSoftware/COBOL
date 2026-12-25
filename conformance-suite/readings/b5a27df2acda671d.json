@@ -1,0 +1,6 @@
+{"rule-digest": "b5a27df2acda671d",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "l1-perform-f3-sr14-file-repeat-bare", "test-digest": "f95e1f12931b485d", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1-perform-f3-sr14-file-repeat-cross-form", "test-digest": "03ae6ba9df38be4b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "37addb335dda6df7",
+ "parts": [
+  {"id": "radix", "text": "radix 10, each digit position in the minimum possible configuration, alignment and representation", "observable": "implementor", "restricts": "no", "clause": "§1985:VI.5.14.4", "quote": "Each implementor specifies the precise effect of the USAGE IS PACKED-DECIMAL clause upon the alignment and representation of the data item in the storage of the computer"},
+  {"id": "range", "text": "the storage holds the maximum range of values of the PICTURE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_5_14_4-9", "test-digest": "77ba6c10edb0847a", "shows": ["range"], "how": "read", "reader": "opus"}]}

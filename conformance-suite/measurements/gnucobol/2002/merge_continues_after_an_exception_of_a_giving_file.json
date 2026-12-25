@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 14.9.24-MERGE", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.23.3 GR12", "defects": ["PB8552", "PB8913"]}

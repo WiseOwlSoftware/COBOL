@@ -1,0 +1,5 @@
+{"rule-digest": "909e1d9ca6d3e1bd",
+ "parts": [
+  {"id": "mapping", "text": "class alphanumeric and alphabetic operands are mapped to their corresponding representation in the national character set", "observable": "implementor", "restricts": "no", "clause": "§2002:8.8.4.1.1.6.2", "quote": "the correspondence between alphanumeric characters and national characters is defined by the implementor"}],
+ "pairs": [
+  {"test": "2002-GR-8_8_4_1_1_6_2-p2", "test-digest": "63eacb7ddedbb682", "shows": [], "how": "read", "reader": "opus"}]}

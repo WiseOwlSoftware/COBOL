@@ -9,7 +9,7 @@
   {"id": "end", "text": "END-REWRITE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-14_8_33_1", "test-digest": "d827af6513074d83", "shows": ["record-name", "file", "from", "end"], "how": "read", "reader": "opus"},
-  {"test": "file_sharing_mutate", "test-digest": "be183530b687bfe8", "shows": ["record-name", "retry"], "how": "read", "reader": "opus"},
+  {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": ["record-name", "retry"], "how": "read", "reader": "opus"},
   {"test": "l1c25_rewrite_record_lock_release", "test-digest": "45bcae863259f535", "shows": ["record-name", "lock"], "how": "read", "reader": "opus"},
   {"test": "pb5158_io_phrases_reversed", "test-digest": "f095b0ebec3ba042", "shows": ["invalid", "end"], "how": "read", "reader": "opus"},
   {"test": "pb5579_rewrite_file_2002", "test-digest": "769ac4992de29a67", "shows": ["file", "from", "end"], "how": "read", "reader": "opus"},

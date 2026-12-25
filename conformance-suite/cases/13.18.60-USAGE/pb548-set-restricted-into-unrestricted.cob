@@ -1,9 +1,12 @@
-*>--- conformance-case
-*> id: pb548-set-restricted-into-unrestricted
-*> rules: [GR-13.18.60.4-23, SR-14.9.39.3-19, 2014-SR-14.9.35.2-19]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb548-set-restricted-into-unrestricted
+      *> rules: [GR-13.18.60.4-23, SR-14.9.39.3-19,
+      *>    2014-SR-14.9.35.2-19, 2002-SR-14.8.35.2-19]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "the violation is
+      *>    in the words the source writes"}
+      *> control: pb548-set-restricted-into-unrestricted-control
+      *> source-format: fixed
+      *>---
       *> kb/Work PB548 - the CONVERSE direction over the same third arm of SET Format 7: `SET R TO P`
       *> with a plain pointer-item sender (setToValueStatement -> SetPointerBinder.BindSetPointer). P is
       *> restricted to type TT; R is an unrestricted USAGE POINTER.
@@ -28,5 +31,6 @@
        PROCEDURE DIVISION.
        MAIN-P.
            SET P TO ADDRESS OF V
-           SET R TO P
+<<         SET R TO P
+           DISPLAY "DONE"
            STOP RUN.

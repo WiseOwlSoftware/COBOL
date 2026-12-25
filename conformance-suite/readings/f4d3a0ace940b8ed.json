@@ -1,0 +1,5 @@
+{"rule-digest": "f4d3a0ace940b8ed",
+ "parts": [
+  {"id": "atomic", "text": "the lock is set within the I-O statement", "observable": "no", "restricts": "no", "clause": "§2014:12.4.4.8.3", "quote": "The setting of a record lock is part of the atomic operation of an I-O statement"}],
+ "pairs": [
+  {"test": "2002-GR-12_3_4_8_3-8", "test-digest": "b27416d248a49821", "shows": [], "how": "read", "reader": "opus"}]}

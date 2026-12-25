@@ -1,0 +1,10 @@
+{"rule-digest": "a739897a873e934f",
+ "parts": [
+  {"id": "truncated", "text": "trailing spaces are truncated from the operands", "observable": "yes", "restricts": "no"},
+  {"id": "all-spaces", "text": "an operand consisting of all spaces is truncated to a single space", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_8_4_1_1_6_2-p1", "test-digest": "003ce38312c8069e", "shows": ["truncated"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_8_4_1_1_6_2-p2", "test-digest": "63eacb7ddedbb682", "shows": ["truncated"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_8_4_1_1_8_2-p1", "test-digest": "21b9aec0ed57ad37", "shows": ["truncated"], "how": "read", "reader": "opus"},
+  {"test": "locale_comparison_all_spaces", "test-digest": "5add62b9cb51ba11", "shows": ["all-spaces"], "how": "read", "reader": "claude-opus-5-6", "places": 2},
+  {"test": "suite14_national_locale_all_spaces", "test-digest": "14a84b8fc761f4c4", "shows": ["all-spaces"], "how": "read", "reader": "claude-opus-5-6"}]}

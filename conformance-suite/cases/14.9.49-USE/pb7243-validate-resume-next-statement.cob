@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7243-validate-resume-next-statement
       *> rules: [GR-14.9.33.4-2, GR-14.9.50.4-3, GR-14.9.49.4-11,
-      *>    2014-GR-14.9.46.3-3]
+      *>    2014-GR-14.9.46.3-3, FMT-14.9.33.2]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.12, A.4.14]
       *> source-format: fixed

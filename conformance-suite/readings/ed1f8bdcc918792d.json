@@ -1,0 +1,7 @@
+{"rule-digest": "ed1f8bdcc918792d",
+ "parts": [
+  {"id": "extend", "text": "OPEN EXTEND creates the optional file that is absent", "observable": "yes", "restricts": "no"},
+  {"id": "io", "text": "OPEN I-O creates it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_26_3-15", "test-digest": "bf926bc2f4f61da2", "shows": ["extend"], "how": "read", "reader": "opus"},
+  {"test": "l1_open_optional_create", "test-digest": "a45c6d62e26dd5d7", "shows": ["extend", "io"], "how": "read", "reader": "opus"}]}

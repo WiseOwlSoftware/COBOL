@@ -1,0 +1,7 @@
+{"rule-digest": "0529c8aaa2e75f72",
+ "parts": [
+  {"id": "order", "text": "REPLACE statements are applied in order", "observable": "yes", "restricts": "no"},
+  {"id": "conditional", "text": "they are applied to the conditionally-processed group", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-7_1-3", "test-digest": "da70b0d2aabbe966", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "l1c24_replace_source_text_is_cc_group", "test-digest": "56c551d2e2be633a", "shows": ["conditional"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,13 @@
+{"rule-digest": "8df6ee68355eaf58",
+ "parts": [
+  {"id": "run-unit", "text": "the storage belongs to the run unit, not to a runtime element of it", "observable": "yes", "restricts": "no"},
+  {"id": "same-data-item", "text": "separate descriptions of an external data item in different runtime elements reference one item", "observable": "yes", "restricts": "no"},
+  {"id": "same-connector", "text": "separate descriptions of an external file connector reference one connector", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_6_2-p3", "test-digest": "246fc83ec4863a38", "shows": ["same-connector"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_6_2-p7", "test-digest": "e586d7b14af31275", "shows": ["same-data-item"], "how": "read", "reader": "opus"},
+  {"test": "GR-13_18_22_4-5", "test-digest": "b885821c3fccd1ae", "shows": ["same-data-item"], "how": "read", "reader": "opus"},
+  {"test": "files_9_1_3-p3", "test-digest": "6160fadaff45fd07", "shows": ["same-connector"], "how": "read", "reader": "opus"},
+  {"test": "l1_cancel_external_unchanged", "test-digest": "90ad76207bdb29d0", "shows": ["run-unit", "same-data-item"], "how": "read", "reader": "opus"},
+  {"test": "oo_external_file_shared", "test-digest": "bc0286b6f827b966", "shows": ["same-connector"], "how": "read", "reader": "opus"},
+  {"test": "udf_per_eval", "test-digest": "f6d5af351dcfcff2", "shows": ["same-data-item"], "how": "read", "reader": "opus"}]}

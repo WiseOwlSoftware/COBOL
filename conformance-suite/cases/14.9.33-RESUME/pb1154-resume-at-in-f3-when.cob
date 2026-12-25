@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb1154-resume-at-in-f3-when
       *> rules: [SR-14.9.33.3-1]
+      *> requires: [A.4.12]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2023}}
+      *> control: pb1154-resume-at-in-f3-when-control
       *>---
       *> ISO §2023:14.9.33.3 SR1 — a RESUME in a WHEN phrase of an exception-checking
       *> PERFORM shall specify the NEXT STATEMENT phrase; RESUME AT procedure-name is
@@ -23,7 +25,7 @@
            PERFORM
                ADD 1 TO N
            WHEN EC-SIZE
-               RESUME AT DONE
+<<             RESUME AT DONE
            END-PERFORM.
        DONE.
            STOP RUN.

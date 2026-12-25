@@ -1,0 +1,14 @@
+{"rule-digest": "f71503c0c573a6c1",
+ "parts": [
+  {"id": "permitted", "text": "an intrinsic-function-name is permitted as a user-defined word", "observable": "yes", "restricts": "no"},
+  {"id": "four", "text": "LENGTH, RANDOM, SIGN and SUM are not", "observable": "yes", "restricts": "yes"},
+  {"id": "specifier", "text": "a name written in a function-specifier of the REPOSITORY paragraph is not", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-8_3_1_1-5", "test-digest": "0cac81c831a6cbf9", "shows": ["permitted"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_3_1_1-5", "test-digest": "d8dae4273abed03b", "shows": ["four"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_3_1_1-5-2", "test-digest": "30f31652d3460381", "shows": ["four"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_3_1_1-5-3", "test-digest": "604f7d67e19b6a3b", "shows": ["four"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_3_1_1-5-4", "test-digest": "c0f3f560405f6d50", "shows": ["four"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_3_1_1-5-control", "test-digest": "5398a7f8da2b8f27", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "function-name-of-a-function-specifier-as-data-name", "test-digest": "eadd390c15facfd9", "shows": ["specifier"], "how": "read", "reader": "opus"},
+  {"test": "function-name-of-a-function-specifier-as-data-name-control", "test-digest": "722e0c314608f0a9", "shows": [], "how": "read", "reader": "opus"}]}

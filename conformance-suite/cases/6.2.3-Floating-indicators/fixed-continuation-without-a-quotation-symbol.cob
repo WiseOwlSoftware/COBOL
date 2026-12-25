@@ -1,7 +1,6 @@
       *>--- conformance-case
       *> id: fixed-continuation-without-a-quotation-symbol
-      *> rules: [SR-6.2.3.2-6, SR-6.3.5-p4, SR-6.3.5-2,
-      *>    2014-SR-6.2.2.1-6]
+      *> rules: [SR-6.2.3.2-6, SR-6.3.5-p4, 2014-SR-6.2.2.1-6]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: fixed_continuation_with_the_same_symbol
       *> source-format: fixed

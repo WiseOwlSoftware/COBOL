@@ -1,0 +1,11 @@
+{"rule-digest": "424deedee2731935",
+ "parts": [
+  {"id": "sections", "text": "with segmentation the entire Procedure Division must be in sections", "observable": "yes", "restricts": "yes"},
+  {"id": "classified", "text": "each section belongs to the fixed portion or to an independent segment", "observable": "yes", "restricts": "no"},
+  {"id": "qualification", "text": "a procedure-name that is not unique needs qualification although its sections are in different segments", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-XVI_1_4_1-p1", "test-digest": "9d8e7bc487e9ec9d", "shows": ["qualification"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XVI_1_4_1-p1-control", "test-digest": "62c21c2062920615", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5924-seg-all-sections-85", "test-digest": "dbd05eb10b6f90df", "shows": ["sections"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-seg-all-sections-85-control", "test-digest": "053c6cbdca015c83", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5924-seg-classification-85", "test-digest": "04258d568ef78429", "shows": ["classified"], "how": "read", "reader": "opus"}]}

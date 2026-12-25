@@ -1,0 +1,6 @@
+{"rule-digest": "c5432b7387847aa8",
+ "parts": [
+  {"id": "required", "text": "the separator period of a format is a required word", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-IV_2_1_6-p2", "test-digest": "9712319d1720703b", "shows": ["required"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_general_format_words_85", "test-digest": "747f81a7e7cb48b1", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "4c7679e8f4bba814",
+ "parts": [
+  {"id": "table", "text": "the ways in which conditions and logical operators may be combined and parenthesized", "observable": "no", "restricts": "no", "clause": "§2023:8.8.4.11.3", "quote": "indicates the ways in which conditions and logical operators may be combined and parenthesized"},
+  {"id": "pairs", "text": "There shall be a one-to-one correspondence between left and right parentheses such that each left parenthesis is to the left of its corresponding right parenthesis", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "suite14-condition-surplus-right-parenthesis", "test-digest": "228f8a9cd236ea2f", "shows": ["pairs"], "how": "read", "reader": "opus"},
+  {"test": "suite14_condition_parentheses_control", "test-digest": "462d9e4918f88733", "shows": [], "how": "read", "reader": "opus"}]}

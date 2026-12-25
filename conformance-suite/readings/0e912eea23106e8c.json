@@ -1,0 +1,5 @@
+{"rule-digest": "0e912eea23106e8c",
+ "parts": [
+  {"id": "one-copy", "text": "a class inherited along two ways gives one copy of its data", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "oo-inherits-diamond", "test-digest": "43c798f831a19bbd", "shows": ["one-copy"], "how": "read", "reader": "opus"}]}

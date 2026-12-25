@@ -1,0 +1,5 @@
+{"rule-digest": "c79b4a7415734715",
+ "parts": [
+  {"id": "computer", "text": "which computer is the source computer", "observable": "no", "restricts": "no", "clause": "§2002:12.2.4.3", "quote": "the computer upon which the source unit is being compiled is the source computer"}],
+ "pairs": [
+  {"test": "pb5609_debugging_mode_without_name", "test-digest": "8d7a3769bce2e793", "shows": [], "how": "read", "reader": "opus"}]}

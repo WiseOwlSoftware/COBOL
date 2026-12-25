@@ -1,0 +1,11 @@
+{"rule-digest": "1fa85bff0d9d706f",
+ "parts": [
+  {"id": "nested", "text": "the library text may contain a COPY statement that does not include a REPLACING phrase", "observable": "yes", "restricts": "no"},
+  {"id": "five-levels", "text": "The implementation shall support nesting of at least 5 levels, including the first COPY statement in the sequence", "observable": "yes", "restricts": "no"},
+  {"id": "itself", "text": "The library text being copied shall not cause the processing of a COPY statement that directly or indirectly copies itself", "observable": "implementor", "restricts": "no", "clause": "§2023:4.2.2", "quote": "An implementation may, but is not required to, flag violations of such rules."}],
+ "pairs": [
+  {"test": "2002-GR-7_1_2_3-14", "test-digest": "e24d0f17eb0a52fd", "shows": ["nested", "five-levels"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-7_2_3_4-12", "test-digest": "72f4cafb1fe15c46", "shows": ["nested"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "copy_nested_five_levels", "test-digest": "ef4b8a7dee27bb22", "shows": ["five-levels"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2-copy-debugging-line-library-no-mode", "test-digest": "95c83b33d729592b", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2-copy-replacing-word-and-nesting-mode", "test-digest": "af0f926076ffca54", "shows": ["nested", "five-levels"], "how": "read", "reader": "claude-opus-5-6"}]}

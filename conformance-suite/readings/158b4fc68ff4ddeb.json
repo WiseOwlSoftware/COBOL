@@ -1,0 +1,8 @@
+{"rule-digest": "158b4fc68ff4ddeb",
+ "parts": [
+  {"id": "others", "text": "the currency sign, symbolic-characters, alphabet-names, class-names", "observable": "yes", "restricts": "no"},
+  {"id": "point", "text": "the decimal point", "observable": "yes", "restricts": "no"},
+  {"id": "mnemonic", "text": "implementor-names and mnemonic-names", "observable": "implementor", "restricts": "no", "clause": "§1985:III.2", "quote": "a particular feature available on that implementor's computing system"}],
+ "pairs": [
+  {"test": "1985-FMT-VI_4_5_2", "test-digest": "188bc3308e3ffc8c", "shows": ["others", "point"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_4_3_1-p1", "test-digest": "2339bb445d5a2bcb", "shows": ["others"], "how": "read", "reader": "opus"}]}

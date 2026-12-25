@@ -1,0 +1,8 @@
+{"rule-digest": "908abe2ba8cfd681",
+ "parts": [
+  {"id": "same", "text": "an interface conforms to itself", "observable": "yes", "restricts": "no"},
+  {"id": "entry", "text": "different interfaces have the same entry convention", "observable": "implementor", "restricts": "no", "clause": "§2014:11.9.6.3", "quote": "When entry-convention-name-1 is specified, the meaning of the entry convention is implementor-defined"},
+  {"id": "methods", "text": "every method of interface-2 has a method of the same name in interface-1", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb7686_inherited_method_implements", "test-digest": "dd086fbbed741241", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_object_parameters_same_description", "test-digest": "c330f1d3eb40965d", "shows": ["same"], "how": "read", "reader": "opus"}]}

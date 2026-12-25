@@ -1,9 +1,12 @@
       *>--- conformance-case
       *> id: l1c05-oo-strong-type-vs-plain-group
       *> rules: [GR-9.3.8.2.3-7, GR-9.3.8.2.3-p3, 2014-GR-9.3.8.1.2-7,
-      *>    2014-GR-9.3.8.1.2-p2]
+      *>    2014-GR-9.3.8.1.2-p2, 2002-GR-9.3.7.1.2-7]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "the conformance
+      *>    rules between interfaces are among those the warning
+      *>    mechanism checks (§2023:4.2.2)"}
+      *> control: l1c05-oo-strong-type-vs-plain-group-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:9.3.8.2.3 GR7 — the formal is a plain (not strongly
       *>   typed) group of the same width
@@ -54,7 +57,7 @@
        IDENTIFICATION DIVISION.
        OBJECT. IMPLEMENTS L1C05WI.
        PROCEDURE DIVISION.
-       METHOD-ID. SWAPT.
+<<     METHOD-ID. SWAPT.
        DATA DIVISION.
        LINKAGE SECTION.
        01 TT TYPEDEF STRONG.

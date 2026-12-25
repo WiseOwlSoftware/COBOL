@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: l1c18-merge-file-not-sort-merge
-      *> rules: [SR-14.9.24.3-2, 2014-SR-14.9.23.2-2, 2014-SR-9.1.17-p2]
+      *> rules: [SR-14.9.24.3-2, 2014-SR-14.9.23.2-2, 2014-SR-9.1.17-p2,
+      *>    2002-SR-14.8.23.2-2, 1985-SR-XI.4.1.3-2]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: l1c18-merge-file-not-sort-merge-control
       *>---
       *> ISO §2023:14.9.24.3 SR2 — MERGE file-name-1 described by an
       *> ordinary FD (not a sort-merge file description entry).
@@ -29,11 +31,10 @@
        FD  F2.
        01  F2-REC        PIC X(5).
        FD  F3.
-       01  F3-REC        PIC X(5).
+       01  F3-REC        PIC 9(5).
        FD  FO.
        01  FO-REC        PIC X(5).
        PROCEDURE DIVISION.
        MAIN-P.
-           MERGE F3 ON ASCENDING KEY F3-REC
-               USING F1 F2 GIVING FO.
+<<         MERGE F3 ASCENDING F3-REC USING F1 F2 GIVING FO.
            STOP RUN.
