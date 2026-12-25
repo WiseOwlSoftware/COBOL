@@ -11,6 +11,9 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The comparison is "with respect to the algebraic value of the
+      *> operands": -125 is less than 125 and not equal to it. A
+      *> comparison of the magnitudes finds them equal.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RELNUM.
        DATA DIVISION.
@@ -18,6 +21,7 @@
        01 A  PIC S9(4) USAGE DISPLAY VALUE 125.
        01 B  PIC S9(9) USAGE BINARY VALUE 125.
        01 C  PIC S9(7) USAGE PACKED-DECIMAL VALUE 125.
+       01 M  PIC S9(4) VALUE -125.
        01 Z1 PIC S9 VALUE ZERO.
        01 Z2 PIC 9 VALUE ZERO.
        PROCEDURE DIVISION.
@@ -45,5 +49,15 @@
               DISPLAY "NEGZERO EQUAL"
            ELSE
               DISPLAY "NEGZERO UNEQUAL"
+           END-IF
+           IF M < A
+              DISPLAY "NEGATIVE LESS"
+           ELSE
+              DISPLAY "NEGATIVE NOT LESS"
+           END-IF
+           IF M NOT = C
+              DISPLAY "NEGATIVE UNEQUAL"
+           ELSE
+              DISPLAY "NEGATIVE EQUAL"
            END-IF
            STOP RUN.
