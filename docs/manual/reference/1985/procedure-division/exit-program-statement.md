@@ -152,13 +152,15 @@ TALLY 1
 ## Proven by
 
 <!-- generated:proven-by -->
-9 conformance-suite test(s) name a rule of this entry in their header:
+11 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/1985-FMT-X_5_4_2`
 - `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/1985-GR-X_5_4_4-2`
 - `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/1985-GR-X_5_4_4-4`
 - `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/1985-SR-X_5_4_3-1`
 - `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/1985-SR-X_5_4_3-2`
+- `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/exit-program-in-a-global-declarative-85`
+- `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/exit-program-in-a-global-declarative-85-control`
 - `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/g85_f02_09`
 - `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/g85_f26_02`
 - `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/pb5847_initial_exit_implicit_close_status_85`

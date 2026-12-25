@@ -171,7 +171,7 @@ Z COLLATES BEFORE 1
 ## Proven by
 
 <!-- generated:proven-by -->
-34 conformance-suite test(s) name a rule of this entry in their header:
+35 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.6-OBJECT-COMPUTER/pb5920-object-computer-literal-name`
 - `conformance-suite/cases/12.3.6-OBJECT-COMPUTER/pb5985-object-computer-reserved-word-name`
@@ -203,6 +203,7 @@ Z COLLATES BEFORE 1
 - `conformance-suite/cases/XVI.2.2@1985-OBJECT-COMPUTER-PARAGRAPH/1985-GR-XVI_2_2_4-3`
 - `conformance-suite/cases/XVI.2.2@1985-OBJECT-COMPUTER-PARAGRAPH/1985-SR-XVI_2_2_3-1`
 - `conformance-suite/cases/XVI.2.2@1985-OBJECT-COMPUTER-PARAGRAPH/g85_f06_03`
+- `conformance-suite/cases/XVI.2.2@1985-OBJECT-COMPUTER-PARAGRAPH/object-computer-memory-size-and-empty-85`
 - `conformance-suite/cases/XVI.2.2@1985-OBJECT-COMPUTER-PARAGRAPH/pb5298_collating_then_segment_limit`
 - `conformance-suite/cases/XVI.2.2@1985-OBJECT-COMPUTER-PARAGRAPH/pb5298_collating_then_segment_limit_is`
 - `conformance-suite/cases/XVI.2.2@1985-OBJECT-COMPUTER-PARAGRAPH/w85_pb7024_segment_limit_collating`

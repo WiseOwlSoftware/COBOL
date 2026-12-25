@@ -176,10 +176,11 @@ COUNTER CALL 1
 ## Proven by
 
 <!-- generated:proven-by -->
-21 conformance-suite test(s) name a rule of this entry in their header:
+26 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/11.10-PROGRAM-ID/l1c21_initial_program_state`
 - `conformance-suite/cases/14.6.2.3.2-Initial-state/l1c15_initial_container_resets_nested`
+- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-level-number-indentation-85`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb7033_scope_of_names_85`
 - `conformance-suite/cases/X.2.3@1985-STRUCTURE/1985-FMT-X_2_3_1`
 - `conformance-suite/cases/X.2.3@1985-STRUCTURE/1985-GR-X_2_3_3-1`
@@ -194,9 +195,13 @@ COUNTER CALL 1
 - `conformance-suite/cases/X.2.4@1985-INITIAL-STATE-OF-A-PROGRAM/1985-GR-X_2_4_2-3`
 - `conformance-suite/cases/X.2.4@1985-INITIAL-STATE-OF-A-PROGRAM/g85_bf06_02`
 - `conformance-suite/cases/X.2.4@1985-INITIAL-STATE-OF-A-PROGRAM/g85_f02_02`
+- `conformance-suite/cases/X.2.5@1985-END-PROGRAM-HEADER/1985-GR-X_2_5_4-3`
 - `conformance-suite/cases/X.2@1985-NESTED-SOURCE-PROGRAMS/1985-GR-X_2_1-p1`
 - `conformance-suite/cases/X.2@1985-NESTED-SOURCE-PROGRAMS/1985-GR-X_2_2-p2`
 - `conformance-suite/cases/X.2@1985-NESTED-SOURCE-PROGRAMS/1985-SR-X_2_2-p1`
+- `conformance-suite/cases/X.2@1985-NESTED-SOURCE-PROGRAMS/1985-SR-X_2_2-p1-control`
 - `conformance-suite/cases/X.2@1985-NESTED-SOURCE-PROGRAMS/1985-SR-X_2_3-p1`
+- `conformance-suite/cases/X.2@1985-NESTED-SOURCE-PROGRAMS/data-division-after-procedure-division-85`
+- `conformance-suite/cases/X.2@1985-NESTED-SOURCE-PROGRAMS/data-division-after-procedure-division-85-control`
 - `conformance-suite/cases/X.3.1@1985-PROGRAM-ID-PARAGRAPH-AND-NESTED-SOURCE/pb7033_program_id_forms_85`
 <!-- /generated:proven-by -->

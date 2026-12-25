@@ -272,7 +272,7 @@ PAGE  2
 ## Proven by
 
 <!-- generated:proven-by -->
-22 conformance-suite test(s) name a rule of this entry in their header:
+23 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.27-GLOBAL/pb1523_global_fd_records_and_redefiners`
 - `conformance-suite/cases/8.4.2.2-Qualification/pb1456_other_report_counters_85`
@@ -283,6 +283,7 @@ PAGE  2
 - `conformance-suite/cases/X.4.4@1985-REPORT-DESCRIPTION-ENTRY-IN-THE-INTER/1985-SR-X_4_4_3-1`
 - `conformance-suite/cases/X.4.4@1985-REPORT-DESCRIPTION-ENTRY-IN-THE-INTER/pb7033_global_report_scope_85`
 - `conformance-suite/cases/X.4.4@1985-REPORT-DESCRIPTION-ENTRY-IN-THE-INTER/pb7033_rd_forms_85`
+- `conformance-suite/cases/X.4.4@1985-REPORT-DESCRIPTION-ENTRY-IN-THE-INTER/report-name-not-global-in-the-middle-program-85`
 - `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/w85_pb1247_line_placement_unpaged_85`
 - `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/pb7034_report_clause_and_rd_forms_85`
 - `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/1985-FMT-XIII_3_5_2`

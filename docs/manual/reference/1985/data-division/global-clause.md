@@ -121,14 +121,16 @@ LINES 002
 ## Proven by
 
 <!-- generated:proven-by -->
-9 conformance-suite test(s) name a rule of this entry in their header:
+11 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.27-GLOBAL/pb1523_global_fd_records_and_redefiners`
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/w85_pb7024_global_local_names`
+- `conformance-suite/cases/X.4.4@1985-REPORT-DESCRIPTION-ENTRY-IN-THE-INTER/pb7033_global_report_scope_85`
 - `conformance-suite/cases/X.4.6@1985-GLOBAL-CLAUSE/1985-SR-X_4_6_3-1`
 - `conformance-suite/cases/X.4.6@1985-GLOBAL-CLAUSE/g85_bf32_03`
 - `conformance-suite/cases/X.4.6@1985-GLOBAL-CLAUSE/g85_x01`
 - `conformance-suite/cases/X.4.6@1985-GLOBAL-CLAUSE/g85_y93`
+- `conformance-suite/cases/X.4.6@1985-GLOBAL-CLAUSE/global-redefinition-leaves-its-object-local-85`
 - `conformance-suite/cases/X.4.6@1985-GLOBAL-CLAUSE/pb6010-cd-record-global-85`
 - `conformance-suite/cases/X.4.6@1985-GLOBAL-CLAUSE/pb7033_global_data_rules_85`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb5628_release_in_called_contained_program_85`
