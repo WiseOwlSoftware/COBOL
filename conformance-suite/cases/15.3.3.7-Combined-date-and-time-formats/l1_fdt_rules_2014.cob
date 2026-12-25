@@ -6,15 +6,10 @@
 *>    2014-AR-15.36.2-3]
 *> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
-      *> ISO §2023:15.40 FORMATTED-DATETIME - the §2023:15.40.2 general format and the
-      *> §2023:15.40.3 / §2023:15.40.4 rules at the edition that INTRODUCED the
-      *> function, so the "2014, 2023" span of the traceability rows is
-      *> MEASURED at both ends rather than assumed from the 2023 goldens.
-      *> None of these rules changed between COBOL-2014 and COBOL-2023, and
-      *> this file asserts exactly that: every value here is the value its
-      *> 2023 twin asserts.
+      *> ISO §2023:15.40 FORMATTED-DATETIME (§2014:15.36) - the general format, the argument rules and the returned
+      *> value rules, which are the same at both editions, over the combined formats of §2023:15.3.3.7
+      *> (§2014:15.3.1.3): basic and extended, with each kind of date.
       *>
       *> Rules exercised, one line group each:
       *>   §2023:15.40.2 - FUNCTION FORMATTED-DATETIME ( argument-1 argument-2
@@ -33,8 +28,7 @@
       *>   §2023:15.40.4 RV2/r3 - a UTC format ADJUSTS the time portion by the
       *>     offset; an offset format shows argument-3 and argument-4 DIRECT.
       *>
-      *> Derivations (all from the rule text; see the 2023 twins for the
-      *> full working): §2023:15.5.2 puts integer date 1 at 1601-01-01, so 143951
+      *> Derivations (all from the rule text): §2023:15.5.2 puts integer date 1 at 1601-01-01, so 143951
       *> is 1995-02-15, day 046 of 1995, and - by §2023:15.3.1.7's "first week ...
       *> includes January 4" - 1995-W07-3. §2023:15.5.5: 45296 seconds past
       *> midnight is 12:34:56, 0 is 00:00:00, 86399 is 23:59:59, and
@@ -74,7 +68,8 @@
       *> §2023:15.40.3 AR1 / §2023:15.40.1 - the national row of the type table.
            MOVE FUNCTION FORMATTED-DATETIME(N"YYYYMMDDThhmmss" D S)
                TO NR
-           DISPLAY "NAT-BASIC=" NR
+           IF NR = N"19950215T123456" DISPLAY "NAT-BASIC=OK"
+           ELSE DISPLAY "NAT-BASIC=WRONG" END-IF
       *> §2023:15.40.3 AR3 - both ends of the integer date form.
            MOVE FUNCTION FORMATTED-DATETIME("YYYYMMDDThhmmss" 1 S) TO R
            DISPLAY "DATE-MIN=" R

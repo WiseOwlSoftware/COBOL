@@ -1,12 +1,13 @@
       *>--- conformance-case
       *> id: 1989-GR-A_2_24_1-p1
-      *> rules: [1989-GR-A.2.24.1-p1]
-      *> accept: [85, 2002]
+      *> rules: [1989-GR-A.2.24.1-p1, 2014-RV-15.6-T22.50,
+      *>    RV-15.6-T21.54]
+      *> accept: {from: 85}
       *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.24.1 p1 (THE MEAN FUNCTION). An output test: the
-      *> program must translate and run at 85 and DISPLAY exactly the
+      *> program must translate and run and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the PB5453 reader of
       *> lineage-reads-1985/s-20.json by scripts/spec/place_witnesses.py

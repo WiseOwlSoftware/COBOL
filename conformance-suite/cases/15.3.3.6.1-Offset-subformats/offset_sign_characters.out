@@ -3,3 +3,5 @@ MINUS=  0
 ZERO=  0
 SPACE=  7
 Z=  7
+XMINUS=  0
+XSPACE=  9
