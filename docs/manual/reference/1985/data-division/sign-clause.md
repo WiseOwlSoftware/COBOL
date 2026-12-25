@@ -279,6 +279,7 @@ last digit, and `LEADING-S` carries it on the first.
 - `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/r85-report-sign-clause-on-an-alphanumeric-item`
 - `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/r85-report-sign-clause-on-an-alphanumeric-item-control`
 - `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/r85-report-signed-counter-in-computation`
+- `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/report_item_sign_without_clause_no_position_85`
 - `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/rw85-sign-without-s`
 - `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/rw85-signed-item-without-sign-clause`
 - `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/rw85-sign-and-value-ok`

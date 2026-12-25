@@ -154,7 +154,7 @@ OBO
 ## Proven by
 
 <!-- generated:proven-by -->
-100 conformance-suite test(s) name a rule of this entry in their header:
+101 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/15.10-ASIN-function/asin-alphanumeric-argument`
 - `conformance-suite/cases/15.11-ATAN-function/atan-alphanumeric-argument`
@@ -181,6 +181,7 @@ OBO
 - `conformance-suite/cases/15.77-REM-function/rem-alphanumeric-argument-1`
 - `conformance-suite/cases/15.77-REM-function/rem-alphanumeric-argument-2`
 - `conformance-suite/cases/15.78-REVERSE-function/reverse-numeric-argument`
+- `conformance-suite/cases/15.78-REVERSE-function/reverse-numeric-literal-argument`
 - `conformance-suite/cases/15.8-ACOS/acos-alphanumeric-argument`
 - `conformance-suite/cases/15.8-ACOS/numeric_arguments_of_the_numeric_functions`
 - `conformance-suite/cases/15.82-SIN/sin-alphanumeric-argument`
