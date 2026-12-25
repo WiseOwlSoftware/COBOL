@@ -25,6 +25,15 @@ public sealed class ScreenScope
 
     internal void Add(ScreenModel record) => _declared.Add(record);
 
+    /// <summary>How many containment levels out <paramref name="record"/> is declared: 0 for a record of this element, n for a GLOBAL
+    /// record of its n-th containing program (§2023:13.18.27.4 GR1, GR2). A GLOBAL record is one engine, a member of the program that
+    /// declares it, so the lowering reaches it that many programs out.</summary>
+    public int Depth(ScreenModel record) => _inherited.TryGetValue(record, out int depth) ? depth : 0;
+    private readonly Dictionary<ScreenModel, int> _inherited = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>A GLOBAL record of the containing program <paramref name="depth"/> levels out, which this element can name.</summary>
+    internal void Inherit(ScreenModel record, int depth) => _inherited[record] = depth;
+
     /// <summary>The entry an item was built from.</summary>
     internal ScreenEntry EntryOf(ScreenItemModel item) => _byItem[item];
     private readonly Dictionary<ScreenItemModel, ScreenEntry> _byItem = new(ReferenceEqualityComparer.Instance);

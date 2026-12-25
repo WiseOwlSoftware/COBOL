@@ -345,7 +345,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     private ImmutableArray<EmitMember> FileMembers(string csName, EmitType baseType, DataBindResult data)
     {
         var hostFiles = data.Files.Declared.Where(f => !f.IsSortMerge).ToList();
-        if (hostFiles.Count == 0) return [];
+        if (hostFiles.Count == 0 && data.Screens.Declared.Count == 0) return [];
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.ObjectOrientedUnits);
         var self = new ModuleType(csName);
@@ -357,6 +357,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         body.AddRange(U.SeqIo.Registration.FileRegistration(U.KeyedIo));   // each file registers under its key: a literal, or this.__fkey_X
         body.AddRange(U.ReportSection.EmitReportConstruction());   // a REPORT SECTION's engines, after their FDs register
         members.AddRange(U.ReportSection.TakeHeldControlFields(b));   // the held CONTROL subscripts the construction named
+        body.AddRange(U.ScreenSection.EmitScreenConstruction());   // a SCREEN SECTION's engines: a new object is in the initial state (§2023:14.6.2.3.2)
         foreach (var f in hostFiles.Where(f => f.InstanceKeyField is not null))   // closed and dropped when the object is deleted (§2023:9.1.4)
             body.Add(b.Do(b.Call(RuntimeRefs.CobolObject.__TrackInstanceFile, b.Load(b.ThisAt(self)), UseTierEmitter.FileKey(b, f, self))));
         members.Add(b.Stamp(new ConstructorDecl([], Visibility.Public, b.Block(body.ToImmutable())) { Base = b.BaseConstructor(new CtorRef(baseType, [])) }));   // the base class's parameterless constructor runs first
@@ -689,6 +690,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 classMembers.Add(ExternalDescribes(members, data, describerPath, classHalf: true));
             foreach (var member in PointerBackings(members, data, self)) classMembers.Add(member);   // BASED bridges + ADDRESS-OF cells of object/factory AND method data
             foreach (var member in U.ReportSection.EmitReportMembers()) classMembers.Add(member);   // M2-OO-1i review: a class REPORT SECTION's engine fields + compose methods (Report Writer is complete)
+            foreach (var member in U.ScreenSection.EmitScreenMembers()) classMembers.Add(member);   // a class SCREEN SECTION's engine fields and the methods they call back
             foreach (var member in FileMembers(csName, baseType, data)) classMembers.Add(member);   // M2-OO-1i: object/factory file connectors + report construction register in an emitted ctor
             // A method file verb under >>TURN EC-I-O … CHECKING emits an __IoCheckEc call (§2023:9.1.13.1 fatal-status
             // default); the class type must declare it. A class has no USE declaratives (Declaratives == null), so
