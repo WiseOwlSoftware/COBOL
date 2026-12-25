@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-SR-XIII_3_8_3-9-control
-      *> rules: [1985-SR-XIII.3.8.3-9]
+      *> rules: [1985-SR-XIII.3.15.3-8, 1985-SR-XIII.3.8.3-9]
       *> accept: [85]
       *> requires: [A.4.11]
       *> source-format: fixed
