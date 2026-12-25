@@ -311,7 +311,7 @@ SAME 012 012
 ## Proven by
 
 <!-- generated:proven-by -->
-110 conformance-suite test(s) name a rule of this entry in their header:
+113 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/2002-SR-13_14_2-1`
 - `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-fd-external-filler-record`
@@ -326,6 +326,7 @@ SAME 012 012
 - `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-ws-unnamed-global-ok`
 - `conformance-suite/cases/13.16-Data-description/condition-name-of-a-group-inner-group-usage`
 - `conformance-suite/cases/13.16-Data-description/condition-name-of-a-group-inner-group-usage-ok`
+- `conformance-suite/cases/13.16-Data-description/condition-name-on-an-item-of-an-index-group`
 - `conformance-suite/cases/13.16-Data-description/dde-blank-when-zero-on-a-group`
 - `conformance-suite/cases/13.16-Data-description/dde-blank-when-zero-on-a-group-ok`
 - `conformance-suite/cases/13.16-Data-description/dde-entry-name-after-a-clause`
@@ -334,6 +335,7 @@ SAME 012 012
 - `conformance-suite/cases/13.16-Data-description/dde-picture-on-a-renames-entry-ok`
 - `conformance-suite/cases/13.16-Data-description/dde-picture-on-index`
 - `conformance-suite/cases/13.16-Data-description/dde-picture-on-index-ok`
+- `conformance-suite/cases/13.16-Data-description/item-of-an-index-group-control`
 - `conformance-suite/cases/13.16-Data-description/l1_renames_through_thru`
 - `conformance-suite/cases/13.16-Data-description/pb1280-redefines-after-picture`
 - `conformance-suite/cases/13.16-Data-description/pb1280-redefines-after-picture-ok`
@@ -361,6 +363,7 @@ SAME 012 012
 - `conformance-suite/cases/13.16-Data-description/pb519-external-redefines-ok`
 - `conformance-suite/cases/13.16-Data-description/pb527-picture-on-a-group`
 - `conformance-suite/cases/13.16-Data-description/pb527-picture-on-a-group-ok`
+- `conformance-suite/cases/13.16-Data-description/picture-on-an-item-of-an-index-group`
 - `conformance-suite/cases/13.18.22-EXTERNAL/suite14-external-level-5`
 - `conformance-suite/cases/13.18.22-EXTERNAL/suite14-external-level-77`
 - `conformance-suite/cases/13.18.22-EXTERNAL/suite14_external_level_1`

@@ -18,6 +18,9 @@
       *>   index data items only because IDX-GRP's USAGE INDEX applies
       *>   to them, so SET and the relation condition on them hold
       *>   occurrence numbers (lines 1-4).
+      *>   I3 stands two levels below the USAGE clause of IDX-OUT and the
+      *>   group between has none: it is an index data item all the same
+      *>   (last line: I3 holds occurrence 3, C).
       *> Fails if: the pin refuses COMP beside COMPUTATIONAL (SR2/SR4),
       *>   refuses the pictureless I1/I2 (GR1), or any value differs.
        IDENTIFICATION DIVISION.
@@ -32,6 +35,9 @@
        01  IDX-GRP USAGE IS INDEX.
            05  I1.
            05  I2.
+       01  IDX-OUT USAGE IS INDEX.
+           05  IDX-IN.
+               10  I3.
        01  CMP-GRP USAGE IS COMP.
            05  CMP-SUB USAGE IS COMPUTATIONAL.
                10  CA PIC S9(4) USAGE COMP.
@@ -71,4 +77,9 @@
            MOVE "XYZ" TO DA.
            MOVE 7 TO DB.
            DISPLAY "SR2 DSP " DSP-GRP.
+           SET X1 TO 3.
+           SET I3 TO X1.
+           SET X1 TO 1.
+           SET X1 TO I3.
+           DISPLAY "GR1 I3 " TBL (X1).
            STOP RUN.
