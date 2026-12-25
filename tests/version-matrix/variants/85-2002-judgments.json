@@ -18440,6 +18440,38 @@
     "reached": false,
     "why": "Every selection object is a numeric literal, whose evaluation has no effect, so whether it is evaluated before or only when its pair is reached changes nothing displayed."
    }
+  },
+  "same-area-global-file-of-the-container-control": {
+   "R:1985-GR-X.5.4.4-4": {
+    "reached": false,
+    "why": "No program has declaratives; the one EXIT PROGRAM is in the ordinary paragraph P1 of the contained program."
+   },
+   "R:1985-SR-XIII.2.4.3-2": {
+    "reached": false,
+    "why": "The SAME AREA clause names F1 and F2, sequential files whose file description entries have no REPORT clause, so no report file."
+   }
+  },
+  "same-file-name-1-not-in-file-control-control": {
+   "R:1985-SR-XIII.2.4.3-2": {
+    "reached": false,
+    "why": "The SAME AREA clause names F2 and F1, sequential files whose file description entries have no REPORT clause, so no report file."
+   }
+  },
+  "2014-GR-8_4_5_1-3": {
+   "R:1985-GR-X.5.4.4-4": {
+    "reached": false,
+    "why": "No program has declaratives; each EXIT PROGRAM is the last statement of the ordinary paragraph P-1 of a called program."
+   }
+  },
+  "GR-8_4_6_2_3-p1-index-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "IX is the only index-name, declared once in one INDEXED BY and referenced unqualified in the one SET, so no index-name is declared twice or qualified."
+   },
+   "R:1985-GR-X.5.4.4-4": {
+    "reached": false,
+    "why": "No program has declaratives; each EXIT PROGRAM is in the ordinary paragraph M of a called program."
+   }
   }
  }
 }

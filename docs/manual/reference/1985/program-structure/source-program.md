@@ -134,12 +134,13 @@ FOUR DIVISIONS
 ## Proven by
 
 <!-- generated:proven-by -->
-16 conformance-suite test(s) name a rule of this entry in their header:
+17 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/IV.4.4@1985-EXPLICIT-AND-IMPLICIT-SPECIFICATIONS/1985-GR-IV_4_4_2-p1`
 - `conformance-suite/cases/IV.5.3@1985-STRUCTURE/1985-FMT-IV_5_3_1`
 - `conformance-suite/cases/IV.5@1985-A-COBOL-SOURCE-PROGRAM/1985-GR-IV_5_2-p2`
 - `conformance-suite/cases/IV.5@1985-A-COBOL-SOURCE-PROGRAM/1985-SR-IV_5_2-p1`
+- `conformance-suite/cases/IV.5@1985-A-COBOL-SOURCE-PROGRAM/e85-copy-and-replace-outside-the-divisions`
 - `conformance-suite/cases/VI.2.3@1985-STRUCTURE/1985-FMT-VI_2_3_1`
 - `conformance-suite/cases/VI.2.3@1985-STRUCTURE/1985-GR-VI_2_3_3-1`
 - `conformance-suite/cases/VI.2.3@1985-STRUCTURE/1985-GR-VI_2_3_3-2`

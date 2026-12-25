@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: GR-8_4_6_2_3-p1-index-control
-      *> rules: [GR-8.4.6.2.3-p1, 2014-GR-8.4.5.1.2-p1]
-      *> accept: {from: 2002}
+      *> rules: [GR-8.4.6.2.3-p1, 2014-GR-8.4.5.1.2-p1,
+      *>    1985-GR-X.1.3.8.3-p1]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §2023:8.4.6.2.3. Control of GR-8_4_6_2_3-p1-index: the table is GLOBAL.

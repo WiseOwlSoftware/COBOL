@@ -245,7 +245,7 @@ AFTER END: 13
 ## Proven by
 
 <!-- generated:proven-by -->
-62 conformance-suite test(s) name a rule of this entry in their header:
+64 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.32-JUSTIFIED/pb339_into_current_record_85`
 - `conformance-suite/cases/13.18.43-RECORD/c13r-record-above-maximum-flagged`
@@ -271,6 +271,7 @@ AFTER END: 13
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/1985-GR-VII_3_8_4-12`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/1985-GR-VII_3_8_4-14`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/1985-GR-VII_3_8_4-15`
+- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/1985-GR-VII_3_8_4-15-control`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/1985-GR-VII_3_8_4-2`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/1985-SR-VII_3_8_3-4`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/e85-record-contains-too-few`
@@ -299,6 +300,7 @@ AFTER END: 13
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/pb5801_record_depending_level66_85`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/pb7031_record_varying_sizes_85`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/pb7375-record-contains-inverted-85`
+- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/r85-second-record-larger-than-record-contains`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/record_size_moved_by_read_into_85`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/record_size_read_through_shorter_records_85`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/suite85_length_item_after_no_record`

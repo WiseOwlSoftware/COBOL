@@ -1,10 +1,10 @@
 *>--- conformance-case
 *> id: same_record_area_holds_the_record_read_last
-*> rules: [GR-12.4.6.4.4-2, 2014-GR-12.4.6.3-2]
-*> accept: {from: 2014}
+*> rules: [GR-12.4.6.4.4-2, 2014-GR-12.4.6.3-2, 2002-GR-12.3.6.3-2]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
-*> §2023:12.4.6.4.4 GR2 (§2014:12.4.6.3 GR2 the same): "A logical record in the shared memory area is a logical record of each file
+*> §2023:12.4.6.4.4 GR2 (§2014:12.4.6.3 GR2 and §2002:12.3.6.3 GR2 the same): "A logical record in the shared memory area is a logical record of each file
 *> open in the output mode and of the most recently-read file open in the input mode. This is equivalent to an implicit
 *> redefinition of the area with records aligned on the leftmost byte position." FA and FB are open for input at the same time.
 *> After each READ of the one file, the record description of the other shows the record just read, aligned at the left.
