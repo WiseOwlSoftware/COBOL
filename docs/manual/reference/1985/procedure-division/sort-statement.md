@@ -321,7 +321,7 @@ WEST100D1
 ## Proven by
 
 <!-- generated:proven-by -->
-75 conformance-suite test(s) name a rule of this entry in their header:
+84 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.24-MERGE/pb994_sort_merge_keyed_using_giving`
 - `conformance-suite/cases/14.9.24-MERGE/pb995_sort_merge_record_size_ranges`
@@ -372,6 +372,15 @@ WEST100D1
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/1985-SR-XI_4_4_3-6`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/1985-SR-XI_4_4_3-7`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/1985-SR-XI_4_4_3-9`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-duplicates-order-of-using`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-giving-invalid-key-use`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-merge-keep-record-sizes`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-merge-range-has-declaratives`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-proc-other-independent-segment`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-proc-other-independent-segment-control`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-procs-two-independent-segments`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-procs-two-independent-segments-control`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-using-absent-file-use`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/g85_bf07_03`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/g85_bf33_01`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/g85_f27_04`
