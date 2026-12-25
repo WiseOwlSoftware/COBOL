@@ -29,8 +29,15 @@ THE VERDICTS (§5):
                   its marked line (at one of them, where the test marks the entries that disagree) of a severity or code that the
                   control does not draw at the place it marks.
   FAIL            the output differs; an accepted test did not translate or did not run; a flagged test's control
-                  compiled but no diagnostic was reported at the marked line. Whether a flagged program also
-                  translates is not judged, and neither is a program's exit status (it is not standard, §3.2).
+                  compiled, and no diagnostic was reported at the marked line nor any elsewhere that the control does not
+                  draw, or the control draws at the place it marks all that the test draws there. Whether a flagged
+                  program also translates is not judged, and neither is a program's exit status (it is not standard, §3.2).
+  UNLOCATED       (decision 9) the compiler diagnoses the program, and only away from every marked line: a diagnostic
+                  that the control, under the same mechanism, does not draw (of a severity or code it draws fewer of, in
+                  the source or a file beside it), or a refusal of the program, its control translated, in words that name
+                  no line. No pass and no FAIL: nothing says the diagnostic is of the violation, so its exact text is kept
+                  (`diagnostics` in the results). A flagged test only: a test flagged where it is accepted (kind `directive`)
+                  FAILs, since a compiler that ignores the directive must fail whatever else it reports (§3.2).
   NOT APPLICABLE  the profile lacks the edition, a module or element the test requires, or the test uses a word the
                   profile reserves beyond the standard (ISO 4.2.10); or the flagged test's control did not compile,
                   so the compiler lacks what the test needs and a diagnostic would prove nothing.
@@ -40,14 +47,14 @@ THE VERDICTS (§5):
                   not run the test.
 
 RESULTS go to `--out` (default `conformance-suite/results/<compiler>/`, git-ignored): `results.json` (every verdict
-with its reason; totals per edition and per clause; the CHANGES) and `junit.xml` (FAIL a failure, NO VERDICT an
-error, NOT APPLICABLE skipped).
+with its reason, an UNLOCATED one with its diagnostics; totals per edition and per clause; the CHANGES) and `junit.xml`
+(FAIL and UNLOCATED a failure, NO VERDICT an error, NOT APPLICABLE skipped).
 
 THE CHANGES (§5) compare the run with `baselines/<compiler>/`: a regression (a recorded PASS that this run does
-not PASS), a new FAIL or NO VERDICT, any other change of verdict, an improvement, and a recorded test that did not run.
-The run is RED when a verdict differs from its recorded one (or has none) and is FAIL or NO VERDICT, or was a
-recorded PASS; so a second compiler's known failures are a regression net, never a permanently red leg, and a
-compiler with no baseline is RED on every FAIL. `--record-baseline` writes the run's verdicts as the baseline: a
+not PASS), a new FAIL, UNLOCATED or NO VERDICT, any other change of verdict, an improvement, and a recorded test that did
+not run. The run is RED when a verdict differs from its recorded one (or has none) and is FAIL, UNLOCATED or NO VERDICT, or
+was a recorded PASS; so a second compiler's known failures are a regression net, never a permanently red leg, and a
+compiler with no baseline is RED on every FAIL and UNLOCATED. `--record-baseline` writes the run's verdicts as the baseline: a
 whole run (never one narrowed by `--test`) replaces it, and an `--editions` run replaces the record of each edition it
 ran and keeps every other edition's.
 
@@ -73,6 +80,7 @@ import sys
 import tempfile
 import time
 import xml.etree.ElementTree as ET
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
@@ -85,7 +93,7 @@ sys.path.insert(0, str(HARNESS))
 import requires  # noqa: E402  (this directory's: the two comparisons a manifest entry names)
 import config  # noqa: E402  (this directory's: the adapter, profile and baseline formats)
 import implementor_names  # noqa: E402  (this directory's: the placeholders of the names only the implementor gives)
-from config import FAIL, NO_VERDICT, NOT_APPLICABLE, PASS, VERDICTS, Step, StepContext  # noqa: E402
+from config import FAIL, NO_VERDICT, NOT_APPLICABLE, PASS, UNLOCATED, VERDICTS, Step, StepContext  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "scripts"))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 import child_slots as slots  # noqa: E402  (scripts/: the host-wide child budget, kb/Work PB6807)
@@ -107,7 +115,7 @@ FILE_WATCH_INTERVAL = 0.25
 #: (`temporary_environment`), which the file guard measures and the run removes with the working directory.
 TEMPORARY_VARIABLES = ("TMPDIR", "TMP", "TEMP")
 #: The verdicts a test must not newly reach (with no recorded verdict, or a different one).
-BAD = (FAIL, NO_VERDICT)
+BAD = (FAIL, UNLOCATED, NO_VERDICT)
 
 
 def normalize(text: str) -> str:
@@ -449,6 +457,8 @@ class Result:
     verdict: str
     reason: str
     seconds: float
+    #: of an UNLOCATED verdict: what the compiler said, line for line.
+    diagnostics: tuple[str, ...] = ()
 
 
 @dataclass
@@ -468,7 +478,7 @@ class Run:
     #: the warm compile workers (kb/Work PB6808), or None: every compile is its own process.
     workers: WorkerPool | None = None
     #: a flagged test's control compile, once per (edition, control id, operation): what is read of it is the same for every test naming it.
-    controls: dict[tuple[str, str, str], tuple[str | None, int | None, frozenset[tuple[str, ...]]]] = field(default_factory=dict)
+    controls: dict[tuple[str, str, str], Control] = field(default_factory=dict)
     control_locks: dict[tuple[str, str, str], threading.Lock] = field(default_factory=dict)
     control_guard: threading.Lock = field(default_factory=threading.Lock)
 
@@ -478,8 +488,7 @@ class Run:
         """Put a test's source and declared files in `work`; return the source file's and the program's names. The
         source is staged with every placeholder of its program text replaced by the adapter's name (§3.3, implementor_names.py),
         read byte for byte (Latin-1) so no other byte of it changes; a declared file is copied as it is."""
-        name = entry["id"] if self.adapter.name_limit is None else entry["id"][:self.adapter.name_limit]
-        source = name + self.adapter.source_extension
+        source, name = self.names(entry)
         work.mkdir(parents=True)
         try:
             staged_source = implementor_names.staged((self.root / entry["source"]).read_bytes(), entry["source-format"],
@@ -494,6 +503,11 @@ class Run:
             (work / staged).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(self.root / declared, work / staged)
         return source, name
+
+    def names(self, entry: dict[str, Any]) -> tuple[str, str]:
+        """The source file's and the program's names a test is staged under."""
+        name = entry["id"] if self.adapter.name_limit is None else entry["id"][:self.adapter.name_limit]
+        return name + self.adapter.source_extension, name
 
     @staticmethod
     def staged(entry: dict[str, Any], declared: str) -> str:
@@ -572,17 +586,19 @@ class Run:
         return None
 
     def diagnostics(self, step: Step, source: str) -> list[Diagnostic]:
-        """Each diagnostic the compiler reported at a line of `source`, as the adapter reads them, by line."""
+        """Each diagnostic the compiler reported, as the adapter reads them, by line; one of another file than `source` (a
+        copybook, the command line) stands at line 0, which no program marks."""
         found: list[Diagnostic] = []
         pattern = self.adapter.diagnostic
         for line in step.text().splitlines():
             m = pattern.search(line)
             if m is None:
                 continue
+            at = int(m.group("line"))
             if "file" in pattern.groupindex and m.group("file") is not None:
                 if Path(m.group("file").strip()).name.casefold() != source.casefold():
-                    continue
-            found.append(Diagnostic(int(m.group("line")), tuple(m.groupdict().get(part) or "" for part in ("severity", "code"))))
+                    at = 0
+            found.append(Diagnostic(at, tuple(m.groupdict().get(part) or "" for part in ("severity", "code")), line.strip()))
         return sorted(found)
 
     # ── one test ──
@@ -590,13 +606,14 @@ class Run:
     def run_test(self, edition: str, entry: dict[str, Any]) -> Result:
         start = time.monotonic()
         verdict, reason = NOT_APPLICABLE, self.profile.declines(edition, entry, self.adapter)
+        said: list[tuple[str, ...]] = []
         if reason is None:
             work = self.work / edition / entry["id"]
             try:
                 if entry["expect"] == "accept":
-                    verdict, reason = self.accept(edition, entry, work)
+                    verdict, reason, *said = self.accept(edition, entry, work)
                 else:
-                    verdict, reason = self.flagged(edition, entry, work)
+                    verdict, reason, *said = self.flagged(edition, entry, work)
             except HarnessError as e:
                 verdict, reason = NO_VERDICT, f"the harness could not run it: {e}"
             except OSError as e:
@@ -605,7 +622,7 @@ class Run:
                 if not self.keep:
                     shutil.rmtree(work, ignore_errors=True)
         return Result(edition, entry["id"], entry.get("clause", ""), entry["expect"], verdict, reason or "",
-                      round(time.monotonic() - start, 3))
+                      round(time.monotonic() - start, 3), said[0] if said else ())
 
     def units(self, edition: str, entry: dict[str, Any], work: Path) -> tuple[str, str] | None:
         """Compile the units that a test's `compilations` (§3.1) put before its own source, in order, each into the test's working
@@ -685,10 +702,10 @@ class Run:
         return (PASS, "") if why is None else (FAIL, why)
 
     def control_compile(self, edition: str, control: dict[str, Any], work: Path, source: str,
-                        program: str, op: str = "compile") -> tuple[str | None, int | None, frozenset[tuple[str, ...]]]:
+                        program: str, op: str = "compile") -> Control:
         """What a flagged test's control shows under `op`, the ordinary compile or the one that invokes the warning mechanism: (why it
         cannot be judged, or None; its exit status; the kinds of the diagnostics it draws at the place it marks, none for one that
-        marks none). Only those are read of the control's compile, and they depend on the control, the edition and `op` alone, so a
+        marks none; the kind of each diagnostic it draws elsewhere). Only those are read of the control's compile, and they depend on the control, the edition and `op` alone, so a
         judged compile is made ONCE per run however many flagged tests name it (kb/Work PB6808)."""
         key = (edition, control["id"], op)
         with self.control_guard:
@@ -698,11 +715,12 @@ class Run:
                 return self.controls[key]
             if (settled := self.units(edition, control, work)) is not None:
                 verdict, why = settled
-                return (f"on its control {control['id']}: {why}" if verdict == NO_VERDICT else None), 1, NOTHING
+                return Control(f"on its control {control['id']}: {why}" if verdict == NO_VERDICT else None, 1, NOTHING, ())
             compiled = self.operation(op, edition, control, work, source, program)
-            judged = (self.unjudgeable(compiled, f"the compiler, on its control {control['id']},"), compiled.returncode,
-                      kinds_at(control.get("lines", ()), self.diagnostics(compiled, source)))
-            if judged[0] is None:
+            reported, marked = self.diagnostics(compiled, source), control.get("lines", ())
+            judged = Control(self.unjudgeable(compiled, f"the compiler, on its control {control['id']},"), compiled.returncode,
+                             kinds_at(marked, reported), tuple(sorted(d.kind for d in reported if d.line not in marked)))
+            if judged.why is None:
                 # Only a JUDGED compile is kept: a crash or a hang ends the one request it was in, so the next test naming this
                 # control compiles it again, as a cold run would.
                 self.controls[key] = judged
@@ -717,14 +735,14 @@ class Run:
             raise HarnessError(f"its control {entry['control']} is not a test of the {edition} suite")
         control_work = work / "control"
         source, program = self.stage(control, control_work)
-        why, returncode, reported = self.control_compile(edition, control, control_work, source, program)
+        why, returncode, reported, _ = self.control_compile(edition, control, control_work, source, program)
         if why:
             return (NO_VERDICT, why), reported
         if returncode != 0:
             return (NOT_APPLICABLE, f"its control {control['id']} did not compile (exit {returncode}), so "
                                     f"the compiler lacks what the test needs (§3.2)"), reported
         if entry["expect"] == "flag" and "lines" in control:
-            why, _, reported = self.control_compile(edition, control, control_work, source, program, "flag")
+            why, _, reported, _ = self.control_compile(edition, control, control_work, source, program, "flag")
             if why:
                 return (NO_VERDICT, why), reported
         return None, reported
@@ -736,12 +754,37 @@ class Run:
         the obsolete element at the place, gives both programs the same kinds, however many of each."""
         if kinds_at(entry["lines"], reported) - unflagged:
             return None
-        lines = dict.fromkeys(d.line for d in reported)
-        where = f"diagnostics at line(s) {', '.join(map(str, lines))}" if lines else "no diagnostic reported"
+        lines = dict.fromkeys(d.line for d in reported if d.line)
+        where = (f"diagnostics at line(s) {', '.join(map(str, lines))}" if lines
+                 else "diagnostics in another file only" if reported else "no diagnostic reported")
         beyond = f" of a kind its control {entry['control']} does not draw there" if unflagged else ""
         return f"no diagnostic at the marked line {' or '.join(map(str, entry['lines']))}{beyond} ({where})"
 
-    def flagged(self, edition: str, entry: dict[str, Any], work: Path) -> tuple[str, str]:
+    def off_the_mark(self, edition: str, entry: dict[str, Any], work: Path, step: Step, reported: list[Diagnostic],
+                     unflagged: frozenset[tuple[str, ...]], why: str) -> Outcome:
+        """The verdict of a flagged test whose flag compile flagged no marked line (`why`): steps 2, 4 and 5 of §3.2's
+        order. FAIL where the control is flagged at the place it marks (not discriminating, step 2). UNLOCATED, with what the
+        compiler said, where it diagnosed the program elsewhere: more diagnostics of some kind away from the marked lines
+        than the control draws away from its own under the same mechanism, or a refusal of the program in words the adapter reads no line
+        in, the control translated. Else FAIL: it said of the test what it said of the control."""
+        if unflagged:
+            return FAIL, why
+        control = self.tests[edition][entry["control"]]
+        source, program = self.names(control)
+        unjudged, returncode, _, control_away = self.control_compile(edition, control, work / "control", source, program, "flag")
+        if unjudged:
+            return NO_VERDICT, unjudged
+        away = Counter(d.kind for d in reported if d.line not in entry["lines"])
+        refused = step.returncode != 0 and returncode == 0
+        if not (away - Counter(control_away)) and not refused:
+            return FAIL, why
+        said = [d.text for d in reported] or [line.strip() for line in step.text().splitlines() if line.strip()]
+        if not said:
+            return FAIL, why
+        here = str(work)
+        return UNLOCATED, why, tuple(line.replace(here + os.sep, "").replace(here + "/", "") for line in said)
+
+    def flagged(self, edition: str, entry: dict[str, Any], work: Path) -> Outcome:
         source, program = self.stage(entry, work)
         verdict, unflagged = self.control_of(edition, entry, work)
         if verdict is not None or (verdict := self.units(edition, entry, work)) is not None:
@@ -750,8 +793,9 @@ class Run:
         why = self.unjudgeable(step, "the compiler")
         if why:
             return NO_VERDICT, why
-        why = self.not_flagged(entry, self.diagnostics(step, source), unflagged)
-        return (PASS, "") if why is None else (FAIL, why)
+        reported = self.diagnostics(step, source)
+        why = self.not_flagged(entry, reported, unflagged)
+        return (PASS, "") if why is None else self.off_the_mark(edition, entry, work, step, reported, unflagged, why)
 
 
 
@@ -761,6 +805,21 @@ class Diagnostic(NamedTuple):
     #: its severity and its code, each empty where the adapter's pattern does not read it: what tells two diagnostics apart, for no
     #: judgement reads a message
     kind: tuple[str, ...]
+    #: the line of the compiler's output that reports it, kept with an UNLOCATED verdict
+    text: str = ""
+
+
+class Control(NamedTuple):
+    """What is read of one compile of a control (`control_compile`)."""
+
+    why: str | None
+    returncode: int | None
+    at_mark: frozenset[tuple[str, ...]]
+    away: tuple[tuple[str, ...], ...]
+
+
+#: A verdict and its reason, and for UNLOCATED what the compiler said.
+Outcome = tuple[str, str] | tuple[str, str, tuple[str, ...]]
 
 
 #: The kinds of diagnostics at a place that draws none.
@@ -849,7 +908,7 @@ def junit(compiler: str, results: list[Result]) -> ET.ElementTree:
         by_edition.setdefault(r.edition, []).append(r)
     grand = dict.fromkeys(("tests", "failures", "errors", "skipped"), 0)
     for edition, rs in by_edition.items():
-        counts = {"tests": len(rs), "failures": sum(r.verdict == FAIL for r in rs),
+        counts = {"tests": len(rs), "failures": sum(r.verdict in (FAIL, UNLOCATED) for r in rs),
                   "errors": sum(r.verdict == NO_VERDICT for r in rs),
                   "skipped": sum(r.verdict == NOT_APPLICABLE for r in rs)}
         suite = ET.SubElement(suites, "testsuite", name=f"COBOL {edition}", **{k: str(v) for k, v in counts.items()},
@@ -857,8 +916,8 @@ def junit(compiler: str, results: list[Result]) -> ET.ElementTree:
         for r in rs:
             case = ET.SubElement(suite, "testcase", classname=r.clause or edition, name=r.test_id,
                                  time=f"{r.seconds:.3f}")
-            if r.verdict == FAIL:
-                ET.SubElement(case, "failure", message=r.reason, type=FAIL)
+            if r.verdict in (FAIL, UNLOCATED):
+                ET.SubElement(case, "failure", message=r.reason, type=r.verdict).text = "\n".join(r.diagnostics) or None
             elif r.verdict == NO_VERDICT:
                 ET.SubElement(case, "error", message=r.reason, type=NO_VERDICT)
             elif r.verdict == NOT_APPLICABLE:
@@ -878,7 +937,8 @@ def write_results(out: Path, run: Run, results: list[Result], found: dict[str, l
         "editions": list(by_edition), "totals": by_edition, "clauses": by_clause,
         "changes": {k: v for k, v in found.items() if k != "red"}, "red": found["red"],
         "tests": [{"edition": r.edition, "id": r.test_id, "clause": r.clause, "expect": r.expect,
-                   "verdict": r.verdict, "reason": r.reason, "seconds": r.seconds} for r in results],
+                   "verdict": r.verdict, "reason": r.reason, "seconds": r.seconds,
+                   **({"diagnostics": list(r.diagnostics)} if r.diagnostics else {})} for r in results],
     }
     (out / "results.json").write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8", newline="\n")
     tree = junit(run.adapter.compiler, results)
@@ -1161,6 +1221,9 @@ for d in directives:
             while True:
                 f.write(b"x" * 1048576)
                 f.flush()
+    elif word == "refuse-unlocated" and op == "flag":
+        print(source + ": rejected, naming no line", file=sys.stderr)
+        sys.exit(1)
     elif word == "refuse" and op == "compile":
         print(source + ":2: error: refused", file=sys.stderr)
         sys.exit(1)
@@ -1347,7 +1410,7 @@ def _self_test(rc: int) -> int:
         answers = list(pool.map(lambda _: counting.control_compile("85", {"id": "ctl"}, Path("control"), "ctl.cob", "ctl"),
                                 range(40)))
     check("arm: a control that compiles is compiled once for forty flag tests on eight threads",
-          set(answers) == {(None, 0, NOTHING)} and counting.operations == [("compile", "ctl")], (set(answers), counting.operations))
+          set(answers) == {(None, 0, NOTHING, ())} and counting.operations == [("compile", "ctl")], (set(answers), counting.operations))
     for edition, ident in [("85", "b"), ("2002", "ctl"), ("85", "ctl"), ("85", "b")]:
         counting.control_compile(edition, {"id": ident}, Path("control"), ident + ".cob", ident)
     check("arm: each distinct (edition, control) is compiled once",
@@ -1355,7 +1418,7 @@ def _self_test(rc: int) -> int:
     broken = CountingRun(control_exit=1)
     first = broken.control_compile("85", {"id": "bad"}, Path("control"), "bad.cob", "bad")
     check("arm: a control that does not compile answers every flag test alike from one compile",
-          first == (None, 1, NOTHING)
+          first == (None, 1, NOTHING, ())
           and broken.control_compile("85", {"id": "bad"}, Path("control"), "bad.cob", "bad") == first
           and broken.operations == [("compile", "bad")],
           (first, broken.operations))
@@ -1435,6 +1498,8 @@ def _self_test(rc: int) -> int:
         "flag-elsewhere": (["diag 9"], None, _entry("flag-elsewhere", c, "flag", line=4, control="control")),
         "flag-copybook": (["diag 4 CPY.cpy"], None, _entry("flag-copybook", c, "flag", line=4, control="control")),
         "flag-silent": ([], None, _entry("flag-silent", c, "flag", line=4, control="control")),
+        # A refusal in words that name no line, the control translated, is a diagnosis; a silent refusal is none.
+        "flag-unlocated": (["refuse-unlocated"], None, _entry("flag-unlocated", c, "flag", line=4, control="control")),
         "flag-crash": (["crash"], None, _entry("flag-crash", c, "flag", line=4, control="control")),
         "weak-control": (["refuse"], "x\n", _entry("weak-control", c)),
         "flag-na": (["diag 4"], None, _entry("flag-na", c, "flag", line=4, control="weak-control")),
@@ -1503,10 +1568,11 @@ def _self_test(rc: int) -> int:
         "ends-normal": PASS, "ends-error": PASS, "ends-not-normal": FAIL, "ends-not-error": FAIL, "ends-neither": FAIL, "ends-other-output": FAIL,
         "exit-status": PASS, "valued": PASS, "needs-module": NOT_APPLICABLE, "needs-claimed": PASS,
         "reserved-word": NOT_APPLICABLE, "named": PASS, "unnamed": NOT_APPLICABLE, "a-very-long-test-identifier": PASS, "control": PASS, "flag-pass": PASS,
-        "flag-elsewhere": FAIL, "flag-copybook": FAIL, "flag-silent": FAIL, "flag-crash": NO_VERDICT,
+        "flag-elsewhere": UNLOCATED, "flag-copybook": UNLOCATED, "flag-silent": FAIL, "flag-crash": NO_VERDICT,
+        "flag-unlocated": UNLOCATED,
         "dir-control": PASS, "dir-noisy-control": PASS, "dir-pass": PASS, "dir-ignored": FAIL, "dir-elsewhere": FAIL, "dir-same-remark": FAIL,
         "dir-remark-twice": FAIL, "obs-control": PASS, "obs-alone": FAIL, "obs-twice": FAIL, "obs-other-code": PASS, "obs-refused": PASS,
-        "obs-unmarked": PASS, "conflict-first": PASS, "conflict-second": PASS, "conflict-between": FAIL,
+        "obs-unmarked": PASS, "conflict-first": PASS, "conflict-second": PASS, "conflict-between": UNLOCATED,
         "dir-flag-beside-remark": PASS, "dir-differs": FAIL, "dir-refused": FAIL, "dir-na": NOT_APPLICABLE,
         "weak-control": FAIL, "flag-na": NOT_APPLICABLE, "repo-pass": PASS, "repo-bad": FAIL, "repo-flag": PASS, "repo-flag-na": NOT_APPLICABLE, "run-floods": NO_VERDICT, "compile-fills": NO_VERDICT,
         "run-fills": NO_VERDICT, "tmp-inside": PASS,
@@ -1608,12 +1674,19 @@ def _self_test(rc: int) -> int:
               "differs from cases/1.1.1-Rule/of-stdout.out" in reasons.get("of-stdout", ""), reasons.get("of-stdout"))
         check("arm: a flagged FAIL names where the diagnostics were", "diagnostics at line(s) 9"
               in reasons.get("flag-elsewhere", ""), reasons.get("flag-elsewhere"))
+        said = {t["id"]: t.get("diagnostics") for t in doc.get("tests", []) if t["edition"] == "85"}
+        check("arm: an UNLOCATED verdict keeps what the compiler said, line for line, and no other verdict does",
+              said.get("flag-elsewhere") and ":9: " in said["flag-elsewhere"][0] and said.get("flag-unlocated")
+              and not said.get("flag-silent") and not said.get("flag-pass")
+              and all(bool(t.get("diagnostics")) == (t["verdict"] == UNLOCATED) for t in doc.get("tests", [])),
+              {k: v for k, v in said.items() if k.startswith("flag")})
         check("arm: a test that writes a placeholder the adapter gives no name is NOT APPLICABLE, the reason naming it",
               "it writes SUITE-LOCALE, for which" in reasons.get("unnamed", ""), reasons.get("unnamed"))
         check("arm: the edition the profile lacks is NOT APPLICABLE for every test",
               {v for (e, _), v in got.items() if e == "2023"} == {NOT_APPLICABLE}, {v for (e, _), v in got.items()})
         check("arm: totals per edition", doc.get("totals", {}).get("85") == {
             PASS: sum(v == PASS for v in expected.values()), FAIL: sum(v == FAIL for v in expected.values()),
+            UNLOCATED: sum(v == UNLOCATED for v in expected.values()),
             NOT_APPLICABLE: sum(v == NOT_APPLICABLE for v in expected.values()),
             NO_VERDICT: sum(v == NO_VERDICT for v in expected.values())}, doc.get("totals"))
         check("arm: totals per clause", doc.get("clauses", {}).get("85", {}).get(c) == doc.get("totals", {}).get("85"),
@@ -1622,9 +1695,9 @@ def _self_test(rc: int) -> int:
         try:
             tree = ET.parse(out / "junit.xml").getroot()
             suite85 = next(s for s in tree if s.get("name") == "COBOL 85")
-            check("arm: JUnit XML counts FAIL as failures, NO VERDICT as errors, NOT APPLICABLE as skipped",
+            check("arm: JUnit XML counts FAIL and UNLOCATED as failures, NO VERDICT as errors, NOT APPLICABLE as skipped",
                   (suite85.get("failures"), suite85.get("errors"), suite85.get("skipped"), suite85.get("tests"))
-                  == (str(sum(v == FAIL for v in expected.values())), str(sum(v == NO_VERDICT for v in expected.values())),
+                  == (str(sum(v in (FAIL, UNLOCATED) for v in expected.values())), str(sum(v == NO_VERDICT for v in expected.values())),
                       str(sum(v == NOT_APPLICABLE for v in expected.values())), str(len(expected))),
                   dict(suite85.attrib))
         except (ET.ParseError, StopIteration, OSError) as e:
