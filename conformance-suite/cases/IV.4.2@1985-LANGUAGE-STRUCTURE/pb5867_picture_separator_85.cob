@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5867_picture_separator_85
-      *> rules: [1985-SR-IV.4.2.1-2, 1985-SR-IV.2.1.6-p1]
+      *> rules: [1985-SR-IV.4.2.1-2, 1985-SR-IV.2.1.6-p1,
+      *>    1985-GR-VI.5.9.5-4]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---

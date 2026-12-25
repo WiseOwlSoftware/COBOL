@@ -161,7 +161,7 @@ WRITTEN AND READ
 ## Proven by
 
 <!-- generated:proven-by -->
-16 conformance-suite test(s) name a rule of this entry in their header:
+17 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.2@2002-CONFIGURATION-SECTION/2002-SR-12_2_2-1`
 - `conformance-suite/cases/12.2@2002-CONFIGURATION-SECTION/2002-SR-12_2_2-1-control`
@@ -179,4 +179,5 @@ WRITTEN AND READ
 - `conformance-suite/cases/VI.4@1985-ENVIRONMENT-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_4_1-p1`
 - `conformance-suite/cases/VI.4@1985-ENVIRONMENT-DIVISION-IN-THE-NUCLEUS-MODULE/pb5924-cfg-contained-85`
 - `conformance-suite/cases/VI.4@1985-ENVIRONMENT-DIVISION-IN-THE-NUCLEUS-MODULE/pb5924-cfg-container-only-85`
+- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/separate-program-names-class-85-control`
 <!-- /generated:proven-by -->

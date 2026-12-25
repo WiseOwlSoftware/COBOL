@@ -193,7 +193,7 @@ ABCD
 ## Proven by
 
 <!-- generated:proven-by -->
-59 conformance-suite test(s) name a rule of this entry in their header:
+60 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.6.4-Item-identification/pb5119_odo_object_changed_by_statement`
 - `conformance-suite/cases/14.8.39@2002-STRING-STATEMENT/2002-GR-14_8_39_3-6`
@@ -234,6 +234,7 @@ ABCD
 - `conformance-suite/cases/14.9.43-STRING/string-pointer-with-p-symbol-control`
 - `conformance-suite/cases/14.9.43-STRING/string-sender-with-p-symbol`
 - `conformance-suite/cases/14.9.43-STRING/string-sender-with-p-symbol-control`
+- `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/1985-GR-IV_4_3_8-p4`
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/1985-FMT-VI_6_25_2`
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/1985-GR-VI_6_25_4-11`
 - `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/1985-GR-VI_6_25_4-3`

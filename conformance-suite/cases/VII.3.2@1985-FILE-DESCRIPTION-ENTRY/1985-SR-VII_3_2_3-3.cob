@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 1985-SR-VII_3_2_3-3
-      *> rules: [1985-SR-VII.3.2.3-3, 1985-SR-IV.6.3.2.1-p2]
+      *> rules: [1985-SR-VII.3.2.3-3, 1985-SR-IV.6.3.2.1-p2,
+      *>    1985-FMT-IV.6.3.2.2.1]
       *> flag: {kind: syntax, at: [85]}
       *> control: 1985-SR-VII_3_2_3-3-control
       *> source-format: fixed

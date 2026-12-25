@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: word-with-a-number-sign
       *> rules: [1985-SR-IV.4.2.2.1-p1, SR-8.3.2.1-p1,
-      *>    2014-SR-8.3.1.1-p1, 2002-SR-8.3.1.1-p1]
+      *>    2014-SR-8.3.1.1-p1, 2002-SR-8.3.1.1-p1, 1985-SR-IV.4.1-p1]
       *> flag: {kind: syntax, at: {from: 85}, why: "the characters of a
       *>    word are in the source text"}
       *> control: word_with_an_inner_hyphen

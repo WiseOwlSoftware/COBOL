@@ -166,7 +166,7 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-28 conformance-suite test(s) name a rule of this entry in their header:
+29 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.46-REPORT/report-file-without-a-report-description`
 - `conformance-suite/cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/cd-initial-using-refusal-control`
@@ -192,6 +192,7 @@ No diagnostic's descriptor cites a rule of this entry.
 - `conformance-suite/cases/VI.4@1985-ENVIRONMENT-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_4_1-p1`
 - `conformance-suite/cases/VI.6.7@1985-ALTER-STATEMENT/1985-GR-VI_6_7_4-2`
 - `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-VII_3_2_3-3`
+- `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g85-sort-file-without-record`
 - `conformance-suite/cases/XIII.3.18@1985-SOURCE-CLAUSE/source_from_file_and_linkage_section_85`
 - `conformance-suite/cases/XIII.4.2@1985-CLOSE-STATEMENT/1985-FMT-XIII_4_2_2`
 - `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7035_cd_entry_legal_forms`

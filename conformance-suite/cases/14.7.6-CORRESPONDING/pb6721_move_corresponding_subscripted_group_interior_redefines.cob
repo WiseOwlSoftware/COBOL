@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb6721_move_corresponding_subscripted_group_interior_redefines
-      *> rules: [GR-14.7.6-4, SR-14.9.25.3-13]
+      *> rules: [GR-14.7.6-4, SR-14.9.25.3-13, 1985-GR-VI.6.4.3-4]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

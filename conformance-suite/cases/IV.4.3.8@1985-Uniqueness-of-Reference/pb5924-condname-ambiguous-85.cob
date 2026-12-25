@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5924-condname-ambiguous-85
-      *> rules: [1985-SR-IV.4.3.8.6-p1]
+      *> rules: [1985-SR-IV.4.3.8.6-p1, 1985-SR-IV.4.3.8.1-L2.1]
       *> source-format: fixed
       *> flag: {kind: syntax, at: [85]}
       *> control: pb5924-condname-ambiguous-85-control

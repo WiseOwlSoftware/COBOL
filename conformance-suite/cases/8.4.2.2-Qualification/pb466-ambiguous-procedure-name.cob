@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb466-ambiguous-procedure-name
       *> rules: [SR-8.4.2.2.1-6, 2014-SR-8.4.1.1-6,
-      *>    1985-SR-IV.4.3.8.1-L2.1, 2002-SR-8.4.1.1.2-1]
+      *>    1985-SR-IV.4.3.8.1-L2.1, 2002-SR-8.4.1.1.2-1,
+      *>    1985-SR-IV.4.3.8.1-L2.6]
       *> flag: {kind: syntax, at: {from: 85}}
       *> control: pb466-ambiguous-procedure-name-control
       *> source-format: fixed

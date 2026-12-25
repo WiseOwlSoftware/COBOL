@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2002-alnum-literal-zero-length-quote
       *> rules: [2002-FMT-8.3.1.2.1.1, 2002-SR-8.3.1.2.1.2-1,
-      *>    1985-SR-IV.4.2.2.2.1-p1]
+      *>    1985-SR-IV.4.2.2.2.1-p1, 1985-FMT-IV.4.2.2.2.1.1]
       *> source-format: fixed
       *> flag: {kind: syntax, at: [85, 2002]}
       *> control: g2002-alnum-literal-zero-length-quote-control

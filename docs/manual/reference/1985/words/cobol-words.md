@@ -195,7 +195,7 @@ PARAGRAPH 100
 ## Proven by
 
 <!-- generated:proven-by -->
-116 conformance-suite test(s) name a rule of this entry in their header:
+117 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16-Data-description/pb501_condition_name_entry_format`
 - `conformance-suite/cases/8.1.3-COBOL-character-repertoire/pb4278-leading-hyphen-in-a-word`
@@ -298,6 +298,7 @@ PARAGRAPH 100
 - `conformance-suite/cases/IV.4.2.2@1985-Character-Strings/pb5924-word-hyphen-legal-85`
 - `conformance-suite/cases/IV.4.2.2@1985-Character-Strings/pb5924-word-trailing-hyphen-refused-85`
 - `conformance-suite/cases/IV.4.2.2@1985-Character-Strings/pb5924-word-underscore-refused-85`
+- `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb5972-condition-data-name-one-set-85`
 - `conformance-suite/cases/IV.4@1985-LANGUAGE-CONCEPTS/pb7028_external_switch_85`
 - `conformance-suite/cases/IV.6.4.2.1.1@1985-Definition-of-Conditional-Statement/pb7028_receive_conditional_phrases_85`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb6714-length-as-computer-name-85`

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: nonnumeric-literal-of-160-with-doubled-quotation-marks-85
-      *> rules: [1985-SR-IV.4.2.2.2.1-p1]
+      *> rules: [1985-SR-IV.4.2.2.2.1-p1, 1985-SR-IV.7.2.2-p1]
       *> accept: [85]
       *> source-format: fixed
       *>---

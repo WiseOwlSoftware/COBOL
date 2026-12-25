@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: r85-move-odo-lengths
-      *> rules: [1985-GR-VI.6.19.4-2]
+      *> rules: [1985-GR-VI.6.19.4-2, 1985-GR-VI.5.8.4-3,
+      *>    1985-GR-VI.6.19.4-5]
       *> accept: [85]
       *> source-format: fixed
       *>---
