@@ -300,6 +300,10 @@ public abstract class FileConnector
         return status;
     }
 
+    /// <summary>Put back the I-O status, and the exception-name with it, of the operation that preceded a CLOSE no statement of the program is
+    /// told of (<see cref="FileRegistry.CloseLeftOpen"/>). It is no operation's outcome, so it is not an assignment of <see cref="Status"/>.</summary>
+    internal void KeepStatus(string status, string? ecName) => (_status, IoConditionName) = (status, ecName);
+
     /// <summary>The connector has been opened, attempted to be opened, or otherwise attempted to be accessed (ISO
     /// §2023:15.28.4 RV2a / §2023:15.29.4 RV2a) — FUNCTION EXCEPTION-FILE(connector) returns two spaces until this is true.
     /// Set by the <see cref="Status"/> setter, i.e. by EVERY statement that assigns an I-O status; a never-touched
