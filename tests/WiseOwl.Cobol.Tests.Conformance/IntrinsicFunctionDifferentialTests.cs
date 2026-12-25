@@ -602,10 +602,16 @@ public sealed class IntrinsicFunctionDifferentialTests
     // §2023:15.19.3 AR4 over a literal HEX source: its characters are known, so the violation is flagged at compile time
     // (§2023:4.2.2, COBOL1514) by the rule the run time applies.
     [InlineData("\"41  \"")]     // trailing spaces are characters of the literal
-    [InlineData("\"4a\"")]       // lowercase is not a basic letter (§2023:8.3.3.1, §2023:8.1.3.1 Table 1)
+    [InlineData("\"4g\"")]       // g is no hexadecimal digit (§2023:3.98)
     [InlineData("\"414\"")]      // three digits do not represent complete bytes
     public void Convert_HexLiteralSource_NotValidHexDigits_Refused_2023(string literal)
         => AssertRejected(Program("01 R PIC X(8).", $"    MOVE FUNCTION CONVERT({literal} HEX ANUM) TO R.\n    DISPLAY R.", "IFCONVL"), "COBOL1514", 2023);
+
+    [Fact]
+    public void Convert_HexLiteralSource_SmallLettersAreDigits_2023()
+        // "where the letters A-F are equivalent to the letters a-f" (§2023:3.98, hexadecimal digit): 4a and 4B are "J" and "K".
+        => AssertSpec(Program("01 R PIC X(4).",
+            "    MOVE FUNCTION CONVERT(\"4a4B\" HEX ANUM) TO R.\n    DISPLAY \"R=\" R.", "IFCONVS"), "R=JK", 2023);
 
     [Fact]
     public void Convert_HexSource_LeadingSpaceIsContent_FatalWhenChecked_2023()

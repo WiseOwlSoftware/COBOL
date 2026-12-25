@@ -135,8 +135,9 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBinder ho
         // §2023:14.9.28.3 SR2 — "Each identifier shall reference a numeric elementary item described in the data
         // division": the varied identifier is a class-closed position of the ONE operand-class screen. A PIC X
         // induction variable is refused here, not compiled to throw at run time.
-        if (var is SetPlaceTarget { Place: var vp })
-            OperandClassScreen.Screen(ctx.Edition, OperandPositions.PerformVaryingIdentifier, vp, WrittenSource.Of(dref));
+        if (var is SetPlaceTarget { Place: var vp }
+            && !OperandClassScreen.Screen(ctx.Edition, OperandPositions.PerformVaryingIdentifier, vp, WrittenSource.Of(dref)))
+            ctx.Data.Procedure.WithdrawReceiver(vp);
         var from = BindVaryingOperand(ops[0], firstLevel ? VaryingSlot.FirstFrom : VaryingSlot.AfterFrom);
         var by = ops.Length > 1 ? BindVaryingOperand(ops[1], VaryingSlot.By) : OmittedBy;
         if (var is not null) CheckVaryingOperandRules(dref, var, from, by);

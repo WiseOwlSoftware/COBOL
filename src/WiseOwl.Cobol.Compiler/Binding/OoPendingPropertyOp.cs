@@ -28,6 +28,24 @@ internal sealed record OoPendingPropertyOp(
     /// <summary>The emitted type that qualifies <paramref name="accessor"/>'s formal statics at the call site.</summary>
     public string? OwnerClrNameOf(OoMethodSymbol accessor) => Interface?.ClrName ?? accessor.ProfileOwnerClrName;
 
+    /// <summary>The class the accessors are searched in, for SUPER the class its search starts in (§2023:8.4.3.8.4 GR3, GR4); null for an interface.</summary>
+    public OoClassSymbol? Searched { get; init; }
+
+    /// <summary>The superclass <see cref="Get"/> is a method of when the class named before OF SUPER has none, so that no GET is located when
+    /// the statement runs (<c>OoBinder.WarnMethodOfAnotherSuperclass</c>); null otherwise.</summary>
+    public OoClassSymbol? GetOfOtherSuperclass { get; init; }
+
+    /// <summary>As <see cref="GetOfOtherSuperclass"/>, for <see cref="Set"/>.</summary>
+    public OoClassSymbol? SetOfOtherSuperclass { get; init; }
+
+    /// <summary><see cref="GetOfOtherSuperclass"/> or <see cref="SetOfOtherSuperclass"/>, whichever <paramref name="accessor"/> is.</summary>
+    public OoClassSymbol? OtherSuperclassOf(OoMethodSymbol accessor) => ReferenceEquals(accessor, Get) ? GetOfOtherSuperclass : SetOfOtherSuperclass;
+
+    /// <summary>True once the binder refused the operand this property is and reported why
+    /// (<see cref="ProcedureBindState.WithdrawReceiver"/>): the statement was bound without the operand, so nothing says whether
+    /// the property was to be got or set, and no accessor of it is asked for.</summary>
+    public bool Withdrawn { get; set; }
+
     /// <summary>True once the binder that built the statement's receiver list CLAIMED this property as one of its
     /// receivers (<see cref="ProcedureBindState.ClaimInterleavedReceiver"/>): that statement's emitter accesses each
     /// receiver in turn, so the accessors go around THIS receiver (<c>BoundReceiverBrackets</c>)

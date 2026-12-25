@@ -1,14 +1,19 @@
       *>--- conformance-case
       *> id: 2014-GR-8_4_2_8_3-4
       *> rules: [2014-GR-8.4.2.8.3-4]
+      *> accept: [2014]
+      *> requires: [A.3-46, A.4.10, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:8.4.2.8.3 GR4 (SELF and SUPER). A refusal: the rule
-      *> forbids line 58 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL0825 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r6 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:8.4.2.8.3 GR4: "If class-name-1 is specified, the search
+      *> for the method shall include only those methods defined for
+      *> class-name-1." MB is a method of RMB, which RMC inherits, so
+      *> the INVOKE statement is legal (§2014:14.9.22.2 SR4i). RMA has
+      *> no MB, so the method is not found and the EC-OO-METHOD
+      *> exception condition is set to exist (§2014:14.9.22.3 GR7b).
+      *> Fails if RMA is searched first and RMB after it, or if RMC's
+      *> own MB, which SUPER ignores (GR3), is executed.
+        >>TURN EC-OO-METHOD CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RMI.
        ENVIRONMENT DIVISION.
@@ -60,13 +65,24 @@
        IDENTIFICATION DIVISION.
        OBJECT.
        PROCEDURE DIVISION.
-       METHOD-ID. MC.
+       METHOD-ID. MB OVERRIDE.
        PROCEDURE DIVISION.
-           DISPLAY "RAN-MC".
-       END METHOD MC.
+           DISPLAY "RAN-OWN-MB".
+       END METHOD MB.
        METHOD-ID. GO-IT.
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       H SECTION.
+           USE AFTER EXCEPTION CONDITION EC-OO-METHOD.
+       H-P.
+           DISPLAY "NOT FOUND".
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       MAIN SECTION.
+       MAIN-P.
+           INVOKE RMB OF SUPER "MB".
            INVOKE RMA OF SUPER "MB".
+           INVOKE RMA OF SUPER "MA".
        END METHOD GO-IT.
        END OBJECT.
        END CLASS RMC.
