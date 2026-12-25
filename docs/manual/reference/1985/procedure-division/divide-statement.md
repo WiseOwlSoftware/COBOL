@@ -228,7 +228,7 @@ AMOUNT=02.5
 ## Proven by
 
 <!-- generated:proven-by -->
-37 conformance-suite test(s) name a rule of this entry in their header:
+39 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.7.7-Arithmetic-statements/pb5386_arith_receiver_identified_at_store`
 - `conformance-suite/cases/14.9.11@2014-DIVIDE-statement/2014-SR-14_9_11_2-1`
@@ -237,6 +237,8 @@ AMOUNT=02.5
 - `conformance-suite/cases/14.9.11@2014-DIVIDE-statement/2014-SR-14_9_11_2-2`
 - `conformance-suite/cases/14.9.11@2014-DIVIDE-statement/2014-SR-14_9_11_2-2-2`
 - `conformance-suite/cases/14.9.11@2014-DIVIDE-statement/2014-SR-14_9_11_2-3`
+- `conformance-suite/cases/14.9.12-DIVIDE/divide-a-nonnumeric-literal-by`
+- `conformance-suite/cases/14.9.12-DIVIDE/divide-a-nonnumeric-literal-into-an-item`
 - `conformance-suite/cases/14.9.12-DIVIDE/divide-by-a-nonnumeric-literal`
 - `conformance-suite/cases/14.9.12-DIVIDE/divide-by-a-nonnumeric-literal-control`
 - `conformance-suite/cases/14.9.12-DIVIDE/divide-by-alphanumeric-dividend`
