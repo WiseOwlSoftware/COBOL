@@ -3,4 +3,5 @@
   {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is optional; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-13_18_34_2", "test-digest": "ec168deb43dab369", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "l1_linage_zero_margins", "test-digest": "6b1ad1751c62dea7", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "l1_linage_zero_margins", "test-digest": "6b1ad1751c62dea7", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb523_linage_margins_on_the_medium_85", "test-digest": "8c651de2f6b5db26", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

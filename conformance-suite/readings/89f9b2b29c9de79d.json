@@ -5,4 +5,6 @@
   {"id": "margins-first", "text": "data-name-3 and data-name-4 at OPEN OUTPUT give the margins of the first page", "observable": "yes", "restricts": "no"},
   {"id": "margins-next", "text": "their values at PAGE or overflow give those of the next page", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7031_linage_data_names_next_page_85", "test-digest": "9a189e047fd40dcd", "shows": ["body-first", "body-next"], "how": "read", "reader": "opus"}]}
+  {"test": "e85-linage-page-values-at-overflow", "test-digest": "bf0f2b7f429d86a6", "shows": ["margins-first", "margins-next"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7031_linage_data_names_next_page_85", "test-digest": "9a189e047fd40dcd", "shows": ["body-first", "body-next"], "how": "read", "reader": "opus"},
+  {"test": "pb7031_linage_top_bottom_margins_85", "test-digest": "b59e8a9d4ae5eb88", "shows": ["margins-first"], "how": "read", "reader": "sonnet"}]}

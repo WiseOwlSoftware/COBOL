@@ -3,6 +3,7 @@
   {"id": "integer", "text": "integer-1", "observable": "yes", "restricts": "no"},
   {"id": "data-name", "text": "the content of data-name-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb489_linage_qualified_operands", "test-digest": "c22ef58b71fceb3b", "shows": ["integer", "data-name"], "how": "read", "reader": "sonnet"},
   {"test": "pb5658_linage_subscripted", "test-digest": "e130ec987032139d", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb7031_linage_data_names_next_page_85", "test-digest": "9a189e047fd40dcd", "shows": ["data-name"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb7862_capacity_register_linage", "test-digest": "08258b6d98123172", "shows": ["data-name"], "how": "read", "reader": "sonnet"},

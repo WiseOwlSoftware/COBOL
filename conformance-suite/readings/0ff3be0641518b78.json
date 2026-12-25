@@ -9,4 +9,5 @@
   {"id": "mnemonic", "text": "the advance for a mnemonic-name is defined by the implementor", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.51.4", "quote": "advanced according to the rules specified by the implementor for that hardware device"},
   {"id": "negative", "text": "the results of a negative count are not defined", "observable": "no", "restricts": "no", "clause": "§2023:14.9.51.4", "quote": "If the value of the data item referenced by identifier-2 is negative, the results are undefined"}],
  "pairs": [
-  {"test": "2002-GR-14_8_47_3-21", "test-digest": "0a5e1bf646ec5079", "shows": ["default", "count", "zero", "page-linage"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_47_3-21", "test-digest": "0a5e1bf646ec5079", "shows": ["default", "count", "zero", "page-linage"], "how": "read", "reader": "opus"},
+  {"test": "write_advancing_bytes_between_the_lines", "test-digest": "3daf4ca1be864fbb", "shows": ["count", "order"], "how": "read", "reader": "sonnet"}]}
