@@ -36,15 +36,29 @@ public sealed class AcceptSourceTests
         Assert.Equal("BBB", next);
     }
 
-    // §2023:14.9.1.4 GR2, docs/conformance/7/DOC-A.1-5.md: one transfer is one line, padded to a whole number of 80-character records, and
-    // nothing is transferred at the end of the input. A dynamic-length receiver's new length is this length (§2023:8.5.1.10.4).
+    // §2023:14.9.1.4 GR2, docs/conformance/7/DOC-A.1-5.md: the transfer to a dynamic-length receiver is the characters of one line as entered, whatever
+    // their number, and nothing at the end of the input. Its new length is this length (§2023:8.5.1.10.4).
     [Fact]
-    public void OneTransfer_IsOneLineInWholeRecords_AndEmptyAtTheEnd()
+    public void DynamicLengthReceiver_TakesTheLineAsEntered_AndNothingAtTheEnd()
     {
         string line = new('A', 81);
-        string[] got = WithStdin("AB\n\n" + line + "\n", () => new[]
-            { AcceptSource.DeviceTransfer(), AcceptSource.DeviceTransfer(), AcceptSource.DeviceTransfer(), AcceptSource.DeviceTransfer() });
-        Assert.Equal(["AB".PadRight(80), new string(' ', 80), line.PadRight(160), ""], got);
+        string[] got = WithStdin("AB \n\n" + line + "\n", () => new[]
+            { AcceptSource.DeviceContent(0, 100), AcceptSource.DeviceContent(3, 100), AcceptSource.DeviceContent(0, 100), AcceptSource.DeviceContent(81, 100) });
+        Assert.Equal(["AB ", "", line, ""], got);
+    }
+
+    // §2023:14.9.1.4 GR4b: a transfer above the maximum of a dynamic-length receiver is ignored when the receiver is of length zero (§2023:8.5.4 item 4), and one
+    // that does not exceed it is the new content whatever the length was (§2023:8.5.1.10.4). Each call reads its own line.
+    [Theory]
+    [InlineData(0, 2, "")]
+    [InlineData(1, 2, "ABC")]    // the dynamic-length store cuts it at the maximum
+    [InlineData(0, 3, "ABC")]
+    [InlineData(0, 200, "ABC")]
+    public void DynamicLengthReceiver_IgnoresATransferAboveItsMaximum_WhenEmpty(int length, int maximum, string expected)
+    {
+        var (content, next) = WithStdin("ABC\nCD\n", () => (AcceptSource.DeviceContent(length, maximum), AcceptSource.Device(2)));
+        Assert.Equal(expected, content);
+        Assert.Equal("CD", next);
     }
 
     // §2023:14.9.1.4 GR2: one transfer is EXACTLY one 80-character record. An input line longer than 80
