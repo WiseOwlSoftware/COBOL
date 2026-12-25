@@ -3,7 +3,8 @@
       *> rules: [AR-15.82.3-1, RV-15.82.4-1, FMT-15.82.2,
       *>    RV-15.6-T21.76, 2014-RV-15.6-T22.71, RV-15.82.1-p1,
       *>    RV-15.82.1-p2, 2014-AR-15.77.2-1, 2014-RV-15.77.3-1,
-      *>    2014-FMT-15.77.1]
+      *>    2014-FMT-15.77.1,
+      *>    2002-RV-15.67.3-1, 1989-RV-A.2.39.4-1]
       *> accept: {from: 85}
       *> requires: [intrinsic-function-module]
       *> source-format: fixed

@@ -184,11 +184,12 @@ def _portability(program: Program, copies: list[cobol_text.CopyStatement], expan
                                                   f"form the implementor's)")
     accept = program.accept
     # The marked line of a flagged test owes a diagnostic from every implementation, and one without the letter gives it there.
-    letters = [i for i in cobol.extended_letter_issues(expanded) if not (
-        (i.source or rel) == rel and i.line in r.marked_lines)] if (
-        runs and "A.4.6" not in program.requires) else []
+    unmarked = lambda issues: [i for i in issues if not ((i.source or rel) == rel and i.line in r.marked_lines)]
+    letters = unmarked(cobol.extended_letter_issues(expanded)) if runs and "A.4.6" not in program.requires else []
+    # The statement at the mark of a program accepted at no edition returns no result, so no order it would read is shown.
+    ordered = cobol.collating_issues(expanded) + cobol.ordering_issues(expanded, accept)
     for issue in (cobol.usage_issues(expanded, accept) + cobol.storage_issues(expanded)
-                  + cobol.collating_issues(expanded) + cobol.ordering_issues(expanded, accept)
+                  + (ordered if accept else unmarked(ordered))
                   + cobol.initialization_issues(expanded) + cobol.system_name_issues(expanded, accept, program.requires)
                   + cobol.relation_of_literals_issues(expanded, accept) + letters):
         r.refuse(issue.source or rel, issue.line, f"portability lint: {issue.operand}: {issue.why} (§3.3)")

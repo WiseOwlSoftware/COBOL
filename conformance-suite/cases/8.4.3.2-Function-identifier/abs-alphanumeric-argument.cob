@@ -1,0 +1,30 @@
+*>--- conformance-case
+*> id: abs-alphanumeric-argument
+*> rules: [SR-8.4.3.2.3-8, 2014-SR-8.4.2.2.2-8, 2002-SR-8.4.2.2.2-6]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: numeric_arguments_of_functions_since_2002
+*> source-format: free
+*>---
+*> An argument of ABS is of class numeric; X1 is of class alphanumeric,
+*> although it holds a digit (§2023:15.7.3 AR1, §2023:8.4.3.2.3 SR8). The
+*> control has the same program with an argument that the function takes.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. NUMERICA.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 N1 PIC 9 VALUE 1.
+01 X1 PIC X VALUE "1".
+01 E PIC 99.99.
+PROCEDURE DIVISION.
+MAIN-P.
+    COMPUTE E ROUNDED = FUNCTION ABS (X1) *> <<
+    DISPLAY "ABS   " E
+    COMPUTE E ROUNDED = FUNCTION EXP (N1)
+    DISPLAY "EXP   " E
+    COMPUTE E ROUNDED = FUNCTION EXP10 (N1)
+    DISPLAY "EXP10 " E
+    COMPUTE E ROUNDED = FUNCTION SIGN (N1)
+    DISPLAY "SIGN  " E
+    COMPUTE E ROUNDED = FUNCTION SUM (N1 3)
+    DISPLAY "SUM   " E
+    STOP RUN.

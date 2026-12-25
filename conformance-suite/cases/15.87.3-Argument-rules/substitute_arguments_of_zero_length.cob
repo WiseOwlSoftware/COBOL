@@ -1,0 +1,64 @@
+*>--- conformance-case
+*> id: substitute_arguments_of_zero_length
+*> rules: [AR-15.87.3-3, RV-15.87.4-1]
+*> accept: {from: 2023}
+*> requires: [A.3-46, A.4.12]
+*> source-format: free
+*>---
+*> An argument-1 or an argument-2 of zero length sets
+*> EC-ARGUMENT-FUNCTION (§2023:15.87.4 RV1). TRIM of spaces gives the
+*> value of zero length, which the compiler does not see. The second
+*> program runs with checking off and prints the length of the returned
+*> value: zero also where only argument-2 is of zero length and
+*> argument-1 holds abc. An argument-3 of zero length is allowed and
+*> removes the b.
+>>TURN EC-ARGUMENT-FUNCTION CHECKING ON
+IDENTIFICATION DIVISION.
+PROGRAM-ID. SUBZERO.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 BLANKS PIC X(3) VALUE SPACES.
+01 R PIC X(5).
+PROCEDURE DIVISION.
+DECLARATIVES.
+H SECTION.
+    USE AFTER EXCEPTION CONDITION EC-ARGUMENT-FUNCTION.
+H-P.
+    DISPLAY "  INCORRECT".
+    RESUME AT NEXT STATEMENT.
+END DECLARATIVES.
+MAIN SECTION.
+MAIN-P.
+    MOVE FUNCTION SUBSTITUTE("abc" "b" FUNCTION TRIM(BLANKS)) TO R
+    DISPLAY "ARGUMENT-3 " R
+    DISPLAY "ARGUMENT-1"
+    MOVE FUNCTION SUBSTITUTE(FUNCTION TRIM(BLANKS) "b" "x") TO R
+    DISPLAY "ARGUMENT-2"
+    MOVE FUNCTION SUBSTITUTE("abc" FUNCTION TRIM(BLANKS) "x") TO R
+    DISPLAY "SECOND ARGUMENT-2"
+    MOVE FUNCTION SUBSTITUTE("abc" "b" "x" FUNCTION TRIM(BLANKS) "y")
+        TO R
+    CALL "SUBZOFF"
+    STOP RUN.
+END PROGRAM SUBZERO.
+>>TURN EC-ARGUMENT-FUNCTION CHECKING OFF
+IDENTIFICATION DIVISION.
+PROGRAM-ID. SUBZOFF.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 BLANKS PIC X(3) VALUE SPACES.
+01 L PIC 9.
+01 X REDEFINES L PIC X.
+PROCEDURE DIVISION.
+MAIN-P.
+    COMPUTE L = FUNCTION LENGTH(FUNCTION SUBSTITUTE(
+        "abc" "b" "x"))
+    DISPLAY "LENGTH " X
+    COMPUTE L = FUNCTION LENGTH(FUNCTION SUBSTITUTE(
+        FUNCTION TRIM(BLANKS) "b" "x"))
+    DISPLAY "LENGTH " X
+    COMPUTE L = FUNCTION LENGTH(FUNCTION SUBSTITUTE(
+        "abc" FUNCTION TRIM(BLANKS) "x"))
+    DISPLAY "LENGTH " X
+    GOBACK.
+END PROGRAM SUBZOFF.

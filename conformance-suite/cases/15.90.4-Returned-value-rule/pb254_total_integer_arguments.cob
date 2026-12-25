@@ -2,7 +2,7 @@
 *> id: pb254_total_integer_arguments
 *> rules: [RV-15.90.4-1, RV-15.91.4-1, 2002-RV-15.73.3-1, 2002-RV-15.74.3-1,
 *>    2014-RV-15.83.3-1, 2014-RV-15.84.3-1]
-*> accept: [2002, 2014]
+*> accept: {from: 2002}
 *> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
