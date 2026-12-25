@@ -282,11 +282,18 @@ public sealed class CobolScreen
             (entry.Behavior & (ScreenBehavior.Secure | ScreenBehavior.Input)) == (ScreenBehavior.Secure | ScreenBehavior.Input));
     }
 
+    /// <summary>Put the characters of a field's visible positions on the screen. A surrogate pair that the end of the line cuts
+    /// shows a space in its one visible position: half a character is none (row I11), and the field keeps the pair whole in the
+    /// positions beyond the line (row U8).</summary>
     private static void Draw(VirtualScreen screen, Shown shown, ReadOnlySpan<char> characters)
     {
         PlacedField field = shown.Field;
-        screen.Put(field.Line, field.Column, characters[..Math.Min(characters.Length, field.VisibleLength)], shown.Attributes,
-            shown.Foreground, shown.Background);
+        int visible = Math.Min(characters.Length, field.VisibleLength);
+        bool cut = visible > 0 && visible < characters.Length && char.IsHighSurrogate(characters[visible - 1])
+            && char.IsLowSurrogate(characters[visible]);
+        if (cut) visible--;
+        screen.Put(field.Line, field.Column, characters[..visible], shown.Attributes, shown.Foreground, shown.Background);
+        if (cut) screen.Put(field.Line, field.Column + visible, " ", shown.Attributes, shown.Foreground, shown.Background);
     }
 
     /// <summary>
