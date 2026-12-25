@@ -370,7 +370,7 @@ AC"XEYXFYZX#AB"D
 ## Proven by
 
 <!-- generated:proven-by -->
-97 conformance-suite test(s) name a rule of this entry in their header:
+125 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.6.4-Item-identification/pb1123_inspect_item_identification_once`
 - `conformance-suite/cases/14.8.21@2002-INSPECT-STATEMENT/2002-GR-14_8_21_3-3`
@@ -384,10 +384,35 @@ AC"XEYXFYZX#AB"D
 - `conformance-suite/cases/14.9.21@2014-INSPECT-statement/2014-SR-14_9_21_2-2-control`
 - `conformance-suite/cases/14.9.21@2014-INSPECT-statement/inspect-tallying-for-computational-item`
 - `conformance-suite/cases/14.9.21@2014-INSPECT-statement/inspect-tallying-for-computational-item-control`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-computational-after-operand-replacing`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-computational-before-operand`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-computational-item-converting`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-computational-item-replacing`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-computational-item-tallying-replacing`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-computational-operand-replaced`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-computational-replacement`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-computational-replacement-format-3`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-converting-from-computational-item`
 - `conformance-suite/cases/14.9.22-INSPECT/inspect-converting-to-binary-item`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-converting-to-longer-literal`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-counter-and-sizes-control`
 - `conformance-suite/cases/14.9.22-INSPECT/inspect-delimiter-and-converting-operands-control`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-format-3-alphanumeric-counter`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-format-3-characters-by-two-characters`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-format-3-shorter-literal-3`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-group-counter`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-numeric-literal-converting-from`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-numeric-literal-converting-to`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-numeric-literal-delimiter`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-numeric-literal-places-control`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-numeric-literal-replacing-by`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-numeric-literal-replacing-operand`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-operand-usage-control`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-replacing-by-longer-literal`
 - `conformance-suite/cases/14.9.22-INSPECT/inspect_formats_with_identifiers`
 - `conformance-suite/cases/14.9.22-INSPECT/inspect_replacing_keeps_the_sign`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect_signed_and_edited_operands`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect_subscript_in_the_item`
 - `conformance-suite/cases/14.9.22-INSPECT/pb1907_inspect_converting_overlap`
 - `conformance-suite/cases/14.9.22-INSPECT/pb1907_inspect_replacing_overlap`
 - `conformance-suite/cases/14.9.22-INSPECT/pb3233_inspect_figurative_pattern_size`
@@ -430,6 +455,7 @@ AC"XEYXFYZX#AB"D
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-converting-to-shorter-item`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-converting-to-shorter-item-control`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-first-with-two-before-phrases`
+- `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-format-3-two-before-phrases`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-identifier-1-computational`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-identifier-1-computational-control`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-leading-with-two-before-phrases`
@@ -447,6 +473,8 @@ AC"XEYXFYZX#AB"D
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-two-before-phrases`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-two-before-phrases-control`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect_linage_counter_85`
+- `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/pb4305-inspect-converting-to-all-at-85`
+- `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/pb4305-inspect-converting-to-all-at-85-control`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/pb5119_format3_odo_forms_1985`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/pb5119_format3_odo_length_1985`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/pb5375-inspect-scaled-numeric-characters`
