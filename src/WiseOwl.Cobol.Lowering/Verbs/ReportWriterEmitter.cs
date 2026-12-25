@@ -238,18 +238,11 @@ internal sealed class ReportWriterEmitter(EmitContext ctx, DispatchState dispatc
 
     /// <summary>The engine call(s) of a PRESENTING statement — a GENERATE or TERMINATE, the two statements that print report
     /// lines — inside the checking scope that carries the statement's EC-SIZE enablement to the compose and presence
-    /// methods those calls run (<c>ReportSectionEmitter.UnderPresentingChecking</c> and <c>ReportSectionEmitter.FieldImage</c>): one run-time flag for each size condition the line enables
-    /// (<see cref="EcState.SizeCheckRows"/>), which the compose reads back as the <see cref="SizeChecks"/> it passes to every
-    /// checked operator (<c>ExceptionState.SizeChecksEnabled</c>) and, for EC-SIZE-TRUNCATION, as the raising final
-    /// transfer's selector. The compile-time question is <see cref="EcState.EnabledChecks"/>, asked once here. The scope is
-    /// the ONE save/set/restore every statement guard opens (<see cref="EcEmitter.GateScope"/>), so a USE BEFORE
-    /// REPORTING procedure the engine runs between two groups starts from its own baseline and the flags stand again for
-    /// the next compose. A statement whose line enables none of them emits the bare call.</summary>
-    private ImmutableArray<EmitStmt> EmitPresenting(Func<ImmutableArray<EmitStmt>> calls)
-    {
-        var enabled = ecState.EnabledChecks;
-        return enabled == SizeChecks.None ? calls() : ec.GateScope([.. EcState.SizeCheckRows.Where(row => (enabled & row.Bit) != 0).Select(row => row.Flag)], calls);
-    }
+    /// methods those calls run (<c>ReportSectionEmitter.UnderPresentingChecking</c> and <c>ReportSectionEmitter.FieldImage</c>): the compose reads the flags back as the
+    /// <see cref="SizeChecks"/> it passes to every checked operator (<c>ExceptionState.SizeChecksEnabled</c>) and, for EC-SIZE-TRUNCATION, as the raising final
+    /// transfer's selector. The scope is <see cref="EcEmitter.SizeCheckingScope"/>, so a USE BEFORE REPORTING procedure the engine runs between two groups starts
+    /// from its own baseline and the flags stand again for the next compose.</summary>
+    private ImmutableArray<EmitStmt> EmitPresenting(Func<ImmutableArray<EmitStmt>> calls) => ec.SizeCheckingScope(calls);
 
     /// <summary>SUPPRESS PRINTING (§2023:14.9.45): name the group of the enclosing USE BEFORE REPORTING procedure
     /// (resolved at bind, <see cref="BoundSuppress.Group"/>) to its report's engine, which inhibits the CURRENT

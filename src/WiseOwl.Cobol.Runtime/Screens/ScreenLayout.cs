@@ -191,7 +191,8 @@ public sealed class ScreenFieldSpec
 }
 
 /// <summary>The exception conditions that the events of one screen statement raise when checking enables them (§2023:14.9.1.4 GR25,
-/// §2023:14.9.11.4 GR13 to GR19). The engine does not know whether checking is on.</summary>
+/// §2023:14.9.11.4 GR13 to GR19), and what the store of a screen record answers for one field. The engine does not know whether
+/// checking is on.</summary>
 [Flags]
 [GeneratedCodeCallable]
 public enum ScreenConditions
@@ -210,6 +211,9 @@ public enum ScreenConditions
     Implementor = 16,
     /// <summary>EC-DATA-INCOMPATIBLE.</summary>
     DataIncompatible = 32,
+    /// <summary>EC-SIZE-TRUNCATION: the transfer of a numeric or numeric-edited field had a size error (§2023:14.9.1.4 GR22 a and
+    /// b, §2023:14.7.5). The store of the record answers it, and only where checking for the condition is on.</summary>
+    SizeTruncation = 64,
 }
 
 /// <summary>What a screen statement did.</summary>

@@ -53,6 +53,9 @@ public sealed class CobolScreenTests
 
         public CobolScreen Engine { get; }
 
+        /// <summary>The items whose receiving item is too small for every value: their transfer has a size error under checking.</summary>
+        public HashSet<int> SizeErrors { get; } = [];
+
         /// <summary>What SET ATTRIBUTE changed for the record.</summary>
         public ScreenAttributeSettings Attributes { get; }
 
@@ -85,11 +88,12 @@ public sealed class CobolScreenTests
             return new string(_layout[item].Category is Numeric or NumericEdited or ScreenFieldCategory.Boolean ? '0' : ' ', _layout[item].Size);
         }
 
-        private bool Store(int item, int occurrence1, int occurrence2, string text)
+        private ScreenConditions Store(int item, int occurrence1, int occurrence2, string text)
         {
-            if (!Consistent(item, text)) return false;
+            if (!Consistent(item, text)) return ScreenConditions.DataIncompatible;
+            if (SizeErrors.Contains(item)) return ScreenConditions.SizeTruncation;
             Stores.Add((item, occurrence1, occurrence2, text));
-            return true;
+            return ScreenConditions.None;
         }
 
         private bool Consistent(int item, string text) => _layout[item].Category switch
@@ -451,6 +455,43 @@ public sealed class CobolScreenTests
         Assert.Equal("1003", outcome.CrtStatus);
         Assert.Equal([(1, 0, 0, "Q  ")], program.Stores);
         Assert.Equal((1, 2), (outcome.CursorLine, outcome.CursorColumn));
+    }
+
+    // §2023:14.9.1.4 GR22 a: "If the screen item is numeric, the data is transferred as though the following statement were
+    // executed" (a COMPUTE), and §2023:14.7.5: "if the result of the arithmetic statement is a value further from zero than
+    // permitted for the associated resultant data item, the EC-SIZE-TRUNCATION exception condition is set to exist". The
+    // record's store answers that condition for the field. The statement has it among its conditions, the field is not
+    // transferred and every other one is, and the CRT status and the cursor locator are those of the key that ended the
+    // ACCEPT (§2023:9.2.3 gives a size error no status).
+    [Theory]
+    [InlineData("{Enter}", "0000")]
+    [InlineData("{F3}", "1003")]
+    [InlineData("{PageUp}", "2001")]
+    public void ASizeErrorOfAFieldsTransferLeavesTheStatusOfTheKeyAndTransfersTheOtherFields(string terminator, string status)
+    {
+        var program = new Program(Group(), Item(1, 1, 3, Input, Numeric), Item(2, 1, 3, Input));
+        program.SizeErrors.Add(1);
+        var terminal = new ScriptedTerminal(4, 20, "12{Tab}AB" + terminator);
+        ScreenOutcome outcome = Run(terminal, () => program.Engine.Accept(0, 1, 1, 0));
+        Assert.Equal(status, outcome.CrtStatus);
+        Assert.Equal((ScreenConditions.SizeTruncation, ScreenConditions.SizeTruncation), (outcome.Conditions, outcome.First));
+        Assert.Equal([(2, 0, 0, "AB ")], program.Stores);
+        Assert.Equal((2, 3), (outcome.CursorLine, outcome.CursorColumn));
+    }
+
+    // A size error in one field and inconsistent data in another (the input ended, row I3): both conditions, and the status is
+    // 8001, the one of the two that makes the completion unsuccessful (§2023:14.9.1.4 GR21).
+    [Fact]
+    public void ASizeErrorBesideInconsistentDataGivesBothConditionsAndStatus8001()
+    {
+        var program = new Program(Group(), Item(1, 1, 3, Input, Numeric), Item(2, 1, 2, Input), Item(3, 1, 4, Input, Numeric));
+        program.SizeErrors.Add(1);
+        var terminal = new ScriptedTerminal(4, 20, "12{Tab}Z{Tab}1-2");
+        ScreenOutcome outcome = Run(terminal, () => program.Engine.Accept(0, 1, 1, 0));
+        Assert.Equal("8001", outcome.CrtStatus);
+        Assert.Equal(ScreenConditions.SizeTruncation | ScreenConditions.DataIncompatible, outcome.Conditions);
+        Assert.Equal(ScreenConditions.SizeTruncation, outcome.First);
+        Assert.Equal([(2, 0, 0, "Z ")], program.Stores);
     }
 
     // Design section 2.8: a field the operator did not change transfers the whole device form of its value, also when its
@@ -960,14 +1001,40 @@ public sealed class CobolScreenTests
         Assert.Equal(["enter", "present", "key", "present", "key", "bell fails", "leave"], terminal.Calls);
     }
 
+    // The device fails once and works again (a console that was detached and attached). The terminal that enters screen mode
+    // again shows nothing of the screen, so the next statement shows the whole of it and not only what changed since the last
+    // good present: line 1, which no statement touched after it was first shown, is changed in every column again.
+    [Fact]
+    public void AfterADeviceFailureTheWholeScreenIsShownAgain()
+    {
+        var program = new Program(Group(), Item(1, 1, 2, Output), Item(2, 1, 2, Output));
+        var terminal = new FailingTerminal(goodPresents: 1) { Recovers = true };
+        ScreenOutcome failed = default!, shown = default!;
+        RunUnit.Run(runUnit =>
+        {
+            runUnit.Terminal = terminal;
+            program.Engine.Display(1, 1, 1);
+            failed = program.Engine.Display(2, 1, 1);
+            shown = program.Engine.Display(2, 1, 1);
+        });
+        Assert.Equal((ScreenConditions.Implementor, ScreenConditions.None), (failed.Conditions, shown.Conditions));
+        Assert.Equal(["enter", "present", "present fails", "leave", "enter", "present", "leave"], terminal.Calls);
+        Assert.Equal([(1, 20), (1, 20)], terminal.ChangedOfLine1);
+    }
+
     /// <summary>A terminal whose device fails: its <paramref name="goodPresents"/> first presents succeed and every later one
-    /// throws, as a closed pipe does.</summary>
+    /// throws, as a closed pipe does; with <see cref="Recovers"/> only the next one does.</summary>
     private sealed class FailingTerminal(int goodPresents, string keys = "") : ITerminal
     {
         private readonly Queue<TerminalKey> _keys = new(ScriptedTerminal.Keys(keys));
         private int _presents;
 
         public List<string> Calls { get; } = [];
+
+        public bool Recovers { get; init; }
+
+        /// <summary>The first and the last changed column of line 1 at each present that succeeded; (0, 0) when none changed.</summary>
+        public List<(int First, int Last)> ChangedOfLine1 { get; } = [];
 
         public bool BellFails { get; init; }
 
@@ -979,9 +1046,13 @@ public sealed class CobolScreenTests
 
         public void Present(VirtualScreen screen)
         {
-            if (_presents++ < goodPresents)
+            int number = _presents++;
+            if (number < goodPresents || (Recovers && number > goodPresents))
             {
                 Calls.Add("present");
+                screen.TryGetChanged(1, out int first, out int last);
+                ChangedOfLine1.Add((first, last));
+                screen.MarkPresented();
                 return;
             }
             Calls.Add("present fails");
