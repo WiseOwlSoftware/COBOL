@@ -193,7 +193,7 @@ END REGION S
 ## Proven by
 
 <!-- generated:proven-by -->
-23 conformance-suite test(s) name a rule of this entry in their header:
+25 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-sum-without-picture-control`
 - `conformance-suite/cases/13.18.16-CONTROL/pb177-control-occurs-depending`
@@ -217,5 +217,7 @@ END REGION S
 - `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/pb5866-controls-renames-one-item-85`
 - `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/pb5866_controls_distinct_items_85`
 - `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/pb7034_code_and_control_clauses_85`
+- `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/r85-controls-third-operand-names-the-first`
+- `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/r85-controls-third-operand-names-the-first-control`
 - `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/rw85-levels-of-four-controls`
 <!-- /generated:proven-by -->
