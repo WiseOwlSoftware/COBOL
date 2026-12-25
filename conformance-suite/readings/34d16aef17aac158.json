@@ -1,0 +1,5 @@
+{"rule-digest": "34d16aef17aac158",
+ "parts": [
+  {"id": "elsewhere", "text": "an identifier of the expression may reference an entry of any section other than the report section", "observable": "yes", "restricts": "no"},
+  {"id": "report", "text": "it does not reference an entry of the report section", "observable": "yes", "restricts": "yes"}],
+ "pairs": []}

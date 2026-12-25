@@ -1,0 +1,5 @@
+{"rule-digest": "75fa5039700fb2b5",
+ "parts": [
+  {"id": "names", "text": "it asks the implementor and restricts no source text: which code-names there are, if any", "observable": "implementor", "restricts": "no", "clause": "§2002:12.2.6.2 SR15", "quote": "The implementor shall specify the names supported for code-name-1 and code-name-2 in the ALPHABET clause, if any."},
+  {"id": "supported", "text": "a supported code-name is accepted in the ALPHABET clause", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

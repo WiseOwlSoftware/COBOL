@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-local-storage-placement
-      *> rules: [2002-SR-13.5.2-1, 2014-SR-13.6.2-1]
-      *> accept: [2002, 2014]
+      *> rules: [2002-SR-13.5.2-1, 2014-SR-13.6.2-1, SR-13.6.3-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.5.2 SR1 - "The local-storage section may be specified

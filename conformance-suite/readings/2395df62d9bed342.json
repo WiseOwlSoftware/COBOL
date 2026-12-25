@@ -1,0 +1,5 @@
+{"rule-digest": "2395df62d9bed342",
+ "parts": [
+  {"id": "exclusive", "text": "the symbols +, -, CR and DB are mutually exclusive in character-string-1", "observable": "yes", "restricts": "yes"},
+  {"id": "floating", "text": "a floating-point numeric-edited character-string has a sign in the significand and + in the exponent", "observable": "yes", "restricts": "no"}],
+ "pairs": []}
