@@ -188,7 +188,7 @@ REMAINS C03CLARK
 ## Proven by
 
 <!-- generated:proven-by -->
-36 conformance-suite test(s) name a rule of this entry in their header:
+38 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.9@2002-DELETE-STATEMENT/2002-GR-14_8_9_3-2`
 - `conformance-suite/cases/14.9.10-DELETE/delete-record-invalid-key-sequential-access`
@@ -204,6 +204,7 @@ REMAINS C03CLARK
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb7032_indexed_invalid_key_and_use_85`
 - `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/1985-FMT-IX_4_3_2`
 - `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/1985-SR-IX_4_3_3-2`
+- `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/1985-SR-IX_4_3_3-2-control`
 - `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/g85_bf30_04`
 - `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/g85_bf30_04-use-85`
 - `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/g85_bf31_02`
@@ -217,6 +218,7 @@ REMAINS C03CLARK
 - `conformance-suite/cases/VIII.2.6@1985-I-O-CONTROL-PARAGRAPH/1985-GR-VIII_2_6_1-p1-use-85`
 - `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/1985-FMT-VIII_4_3_2`
 - `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/1985-SR-VIII_4_3_3-2`
+- `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/1985-SR-VIII_4_3_3-2-control`
 - `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/g85_bf30_03`
 - `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/g85_bf30_03-use-85`
 - `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/g85_bf31_01`

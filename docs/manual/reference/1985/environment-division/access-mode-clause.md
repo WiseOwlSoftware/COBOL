@@ -221,7 +221,7 @@ AT END: 10
 ## Proven by
 
 <!-- generated:proven-by -->
-61 conformance-suite test(s) name a rule of this entry in their header:
+62 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.5-File-control/pb4236_assign_clause_forms`
 - `conformance-suite/cases/12.4.5-File-control/pb829_assign_device_class`
@@ -261,6 +261,7 @@ AT END: 10
 - `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/1985-FMT-VIII_2_4_2`
 - `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/1985-SR-VIII_2_4_3-1`
 - `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/1985-SR-VIII_2_4_3-5`
+- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/1985-SR-VIII_2_4_3-5-control`
 - `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/e85-rel-merge-giving-random`
 - `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/e85-rel-merge-giving-random-control`
 - `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/e85-rel-merge-using-random`
