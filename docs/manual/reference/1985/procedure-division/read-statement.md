@@ -450,7 +450,7 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-169 conformance-suite test(s) name a rule of this entry in their header:
+171 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.30-READ/pb337_into_receiver_admissible_85`
 - `conformance-suite/cases/14.9.30-READ/pb344_use_mode_invalid_key_85`
@@ -564,9 +564,11 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/read-at-end-missing-without-use-control`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/read-into-own-record-area`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/read-into-own-record-area-control`
+- `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/read-into-the-item-that-is-the-whole-record`
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/g85_f22_02`
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/1985-GR-VII_4_6_4-6`
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/pb344_use_mode_read_exception-use-85`
+- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/record-item-as-from-or-into-operand-control`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/e85-rel-read-next-after-invalid-key`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/pb7032_relative_invalid_key_and_use_85`
 - `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/g85_f17_04`

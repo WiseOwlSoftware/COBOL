@@ -191,7 +191,7 @@ times, giving 6. REPLACE OFF ends the replacement ([§1985:XII.3.4 GR2](../../..
 ## Proven by
 
 <!-- generated:proven-by -->
-64 conformance-suite test(s) name a rule of this entry in their header:
+66 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/7.2.2.5-Text-words/pb1350_text_words_85`
 - `conformance-suite/cases/7.2.3-COPY/pb1353_replacing_operands_legal`
