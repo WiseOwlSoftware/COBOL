@@ -13,7 +13,7 @@
   **Determination:** the second reading, at `--std 2002`, `2014` and `2023`. A zero argument-1 returns argument-2 zero boolean
   positions and sets no exception condition; a negative argument-1 sets EC-ARGUMENT-FUNCTION, and so does an argument-2 that is zero or
   negative. The choice shows only while checking for EC-ARGUMENT-FUNCTION is enabled: with checking off, a rejected argument-1 has the same result
-  (row `DOC-A.1-90`). It is a reading of these two rules and extends to no other function. Where "a positive integer" stands without that
+  (A.1 item 90). It is a reading of these two rules and extends to no other function. Where "a positive integer" stands without that
   contrast, zero is refused: ANNUITY argument-2 (§2014:15.9.2 AR3).
   The one place is `CobolIntrinsics.BooleanOfInteger`; witnessed at the three editions by
   `conformance:wiseowl/cases/15.13.3-Arguments-rules/pb8171_boolean_of_integer_zero`.

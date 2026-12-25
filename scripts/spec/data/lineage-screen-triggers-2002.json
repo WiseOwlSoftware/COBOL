@@ -444,6 +444,38 @@
     "14.8.45"
    ],
    "why": "the processing of a nonfatal exception condition, §2002:14.5.12.1.3 2), which goes on in the interrupted statement after a declarative that completes normally, and the USE statement, §2002:14.8.45, which has no rule on where control goes after the declarative of a condition that is not an input-output one, where §2023:14.9.49.4 GR13 a) sends it after the statement (kb/Work PB8012, VCR row 7.153)"
+  },
+  "active-class-goback-raising-agrees-on-factory": {
+   "sections": [
+    "14.8.17"
+   ],
+   "why": "the GOBACK statement, §2002:14.8.17, which operates as an EXIT PROGRAM, EXIT FUNCTION or EXIT METHOD statement does (GR1, GR3, GR4) and so asks no FACTORY agreement of an ACTIVE-CLASS identifier-1, where §2023:14.9.18.3 SR4c does (VCR row 7.161; the EXIT statement is row 7.135)"
+  },
+  "case-mapping-of-2023": {
+   "sections": [
+    "8.1.2"
+   ],
+   "why": "the COBOL character repertoire, §2002:8.1.2.1, whose rules fold an extended letter to its lowercase letter \"in accordance with the case mapping described in Annex D\"; that list has the final sigma and the dotless i, which 2023's has not (VCR row 20)"
+  },
+  "fatal-exception-ends-declarative-abnormally": {
+   "sections": [
+    "14.5.12.1",
+    "14.8.45"
+   ],
+   "why": "the normal completion of a declarative procedure, §2002:14.5.12.1.1, whose GR1 has no fatal exception, where §2023:14.6.13.1.2 GR1 adds one; §2002:14.5.12.1.2 and §2002:14.5.12.1.3 decide by it what follows a declarative, and the USE statement, §2002:14.8.45, runs one (VCR row 7.157)"
+  },
+  "numeric-edited-value-zero-is-edited": {
+   "sections": [
+    "13.16.61"
+   ],
+   "why": "the VALUE clause, §2002:13.16.61, which leaves the edited form of a numeric-edited item's value to the programmer and has no rule on the figurative constant ZERO, where §2023:13.18.63.3 SR6 edits it as the number zero (VCR row 35)"
+  },
+  "odo-record-past-maximum-is-unsuccessful": {
+   "sections": [
+    "9.1.12.5",
+    "14.8.29"
+   ],
+   "why": "the permanent error conditions, §2002:9.1.12.5, whose status 34 (GR3) is of \"an attempt\" to write alone, and the READ statement, §2002:14.8.29, which ends successfully for a record longer than the file description allows, where §2023:9.1.13.6 GR4b makes it unsuccessful (VCR row 7.156)"
   }
  },
  "holds": {

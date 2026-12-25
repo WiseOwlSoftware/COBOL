@@ -3,8 +3,8 @@
  "rule-digest": "a9ca6099b23d",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#SameOccurrenceRule; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#ScreenSameClauses",
- "test-ref": "conformance:cases/12.4.6.4-SAME/pb1087-same-sort-file-file-area; conformance:cases/12.4.6.4-SAME/pb1087-same-sort-file-two-record-areas",
- "notes": "§1985:XI.2.5.3 SR4: \"A file-name that represents a sort or merge file must not appear in the SAME clause unless the SORT, SORT-MERGE, or RECORD phrase is used.\" Observed at --std 85: a sort file accepted with RECORD, SORT and SORT-MERGE; in the plain SAME clause refused by the test-ref. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-12.4.6.4.3-6).",
+ "test-ref": "conformance:cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/pb1087-same-sort-file-file-area-85",
+ "notes": "§1985:XI.2.5.3 SR4: \"A file-name that represents a sort or merge file must not appear in the SAME clause unless the SORT, SORT-MERGE, or RECORD phrase is used.\" Observed at --std 85: a sort file accepted with RECORD, SORT and SORT-MERGE; in the plain SAME clause refused by the test-ref. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-12.4.6.4.3-6). retired-witness: conformance:cases/12.4.6.4-SAME/pb1087-same-sort-file-file-area (the case does not run at COBOL-85: it is a test of the later editions, and the 1985 suite has its own) retired-witness: conformance:cases/12.4.6.4-SAME/pb1087-same-sort-file-two-record-areas (the case does not run at COBOL-85: it is a test of the later editions, and the 1985 suite has its own)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

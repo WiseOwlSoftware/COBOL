@@ -157,7 +157,7 @@ public sealed class RefusalCitesItsEditionTests
         var errors = Compile(Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n"
             + "           CLASS HEXA IS \"0\" THRU \"9\".\n       PROCEDURE DIVISION.\n       MAIN.\n"
             + "           IF HEXA CONTINUE END-IF.\n           STOP RUN.\n", edition);
-        Assert.Contains(errors, e => e.Contains("class-name-1\" (" + cite + ")"));
+        Assert.Contains(errors, e => e.Contains("identifier-1 IS [NOT] class-name-1 (" + cite + ")"));
     }
 
     /// <summary>A sending operand where Format 1 of an arithmetic statement prints receivers: every edition's citation names the
