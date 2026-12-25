@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-8_5_2-p2
-      *> rules: [2002-GR-8.5.2-p2]
-      *> accept: [2002]
+      *> rules: [2002-GR-8.5.2-p2,
+      *>    2014-GR-8.5.2-p2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.5.2 p2 (Data description and representation). An output

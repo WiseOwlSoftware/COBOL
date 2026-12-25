@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: standard_and_locale_based_comparison
       *> rules: [2002-GR-8.8.4.1.1.6-p2, 2002-GR-8.8.4.1.1.8-p2,
-      *>    2002-GR-8.8.4.1.1.8.2-p2]
+      *>    2002-GR-8.8.4.1.1.8.2-p2,
+      *>    2002-GR-8.8.4.1.1.8.1-1]
       *> accept: [2002]
       *> source-format: fixed
       *>---

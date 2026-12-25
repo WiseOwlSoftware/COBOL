@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2_relop_format1_simple
       *> rules: [2002-SR-8.7.5.2-2, 2002-SR-8.7.5.2-5,
-      *>    2014-SR-8.7.5.2-4, 2014-SR-8.7.5.2-6]
+      *>    2014-SR-8.7.5.2-4, 2014-SR-8.7.5.2-6,
+      *>    2002-FMT-8.7.5.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

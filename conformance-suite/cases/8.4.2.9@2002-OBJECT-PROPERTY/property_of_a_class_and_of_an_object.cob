@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: property_of_a_class_and_of_an_object
       *> rules: [2002-FMT-8.4.2.9.1, 2002-SR-8.4.2.1.2-8,
-      *>    2002-SR-13.14.2-19]
-      *> accept: [2002]
+      *>    2002-SR-13.14.2-19,
+      *>    2002-FMT-8.4.2.1.1, 2014-FMT-8.4.2.9.1,
+      *>    2014-FMT-8.4.2.1.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.4.2.9.1: a property OF a class-name is that of the

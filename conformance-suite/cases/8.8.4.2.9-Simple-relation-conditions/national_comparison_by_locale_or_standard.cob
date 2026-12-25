@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: national_comparison_by_locale_or_standard
-      *> rules: [GR-8.8.4.2.9-p2]
-      *> accept: {from: 2023}
+      *> rules: [GR-8.8.4.2.9-p2,
+      *>    2002-GR-8.8.4.1.1.8-p2, 2014-GR-8.8.4.1.1.8-p2,
+      *>    2002-GR-8.8.4.1.1.8.1-1, 2014-GR-8.8.4.1.1.8.1-1]
+      *> accept: {from: 2002}
       *> requires: [A.4.9]
       *> source-format: fixed
       *>---
