@@ -7,11 +7,7 @@
       *> accept: {from: 2002}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> NOT PORTABLE: it reads the report file back, and the structure
-      *> of that file's records is the implementor's (§2002:13.3.4.3
-      *> GR4).
       *> kb/Work PB7872. §2023:13.18.53.3 SR5 (§2002:13.16.51.2 SR5,
       *> §2014:13.18.53.2 SR5): "If identifier-1 is specified with the
       *> ROUNDED phrase, it is considered to be an
@@ -23,14 +19,16 @@
       *> phrase for each column: 1.55 is 002 and 2.55 is 003. The
       *> second line has no ROUNDED phrase and no parentheses, because
       *> SR7 asks nothing of two bare identifiers: GR1's MOVE
-      *> truncates, 001 and 002.
+      *> truncates, 001 and 002. The program reads the print file back
+      *> and shows each line that is not blank, without the characters
+      *> that end a line or a page.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7872A.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           SYMBOLIC CHARACTERS SYM-X0A SYM-X0D
-               ARE 11 14.
+           SYMBOLIC CHARACTERS SYM-X0A SYM-X0C SYM-X0D
+               ARE 11 13 14.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT PRT ASSIGN TO "pb7872a.txt".
@@ -43,7 +41,7 @@
        WORKING-STORAGE SECTION.
        01  WS-EOF  PIC X     VALUE "N".
        01  WS-I    PIC 99    VALUE 0.
-       01  WS-LINE PIC X(40) VALUE SPACES.
+       01  WS-LINE PIC X(16) VALUE SPACES.
        01  WA PIC 9V99 VALUE 1.55.
        01  WB PIC 9V99 VALUE 2.55.
        REPORT SECTION.
@@ -73,17 +71,18 @@
            PERFORM SHOW-LINE.
            STOP RUN.
        TAKE-BYTE.
-           IF CHK-REC = SYM-X0A
-               PERFORM SHOW-LINE
-           ELSE
-               IF CHK-REC NOT = SYM-X0D
+           EVALUATE TRUE
+               WHEN CHK-REC = SYM-X0A OR SYM-X0C OR SYM-X0D
+                   PERFORM SHOW-LINE
+               WHEN OTHER
                    ADD 1 TO WS-I
-                   MOVE CHK-REC TO WS-LINE(WS-I:1)
-               END-IF
-           END-IF.
+                   IF WS-I NOT > 16
+                       MOVE CHK-REC TO WS-LINE (WS-I:1)
+                   END-IF
+           END-EVALUATE.
        SHOW-LINE.
-           IF WS-I > 0
-               DISPLAY "[" WS-LINE(1:WS-I) "]"
-               MOVE SPACES TO WS-LINE
-               MOVE 0 TO WS-I
+           IF WS-LINE NOT = SPACES
+               DISPLAY "[" WS-LINE "]"
            END-IF.
+           MOVE SPACES TO WS-LINE.
+           MOVE 0 TO WS-I.
