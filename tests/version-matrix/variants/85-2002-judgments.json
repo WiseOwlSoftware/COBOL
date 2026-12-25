@@ -16650,6 +16650,278 @@
     "reached": false,
     "why": "Every figurative constant moved is SPACES, to a group item (T, U1, V); no digit fill is moved to a numeric receiver."
    }
+  },
+  "c13d-rgd-column-without-content-control": {
+   "VCR-7.102": {
+    "reached": false,
+    "why": "Every entry of its report groups has PICTURE, and COLUMN, SOURCE, SUM or VALUE only in the combinations that both 1985 Table 1 and the 2002 syntax rules allow."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-rgd-column-without-line-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-rgd-entry-name-after-clause-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-rgd-first-entry-not-level-1-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-rgd-group-referenced-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-rgd-in-working-storage-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-rgd-level-1-without-type-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-rgd-level-50-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-rgd-line-in-line-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-rgd-next-group-below-level-1-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-rgd-report-item-referenced-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-rgd-source-without-picture-control": {
+   "VCR-7.102": {
+    "reached": false,
+    "why": "Every entry of its report groups has PICTURE, and COLUMN, SOURCE, SUM or VALUE only in the combinations that both 1985 Table 1 and the 2002 syntax rules allow."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-rgd-sum-without-picture-control": {
+   "VCR-7.102": {
+    "reached": false,
+    "why": "Every entry of its report groups has PICTURE, and COLUMN, SOURCE, SUM or VALUE only in the combinations that both 1985 Table 1 and the 2002 syntax rules allow."
+   },
+   "VCR-7.58": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no sum counter is added to or printed, so none takes a size error."
+   },
+   "VCR-7.87": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no sum counter is added to."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-rgd-type-below-level-1-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-rgd-value-without-column-control": {
+   "VCR-7.102": {
+    "reached": false,
+    "why": "Every entry of its report groups has PICTURE, and COLUMN, SOURCE, SUM or VALUE only in the combinations that both 1985 Table 1 and the 2002 syntax rules allow."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-code-literal-numeric-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-code-not-on-every-report-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-external-name-twice-control": {
+   "R:1985-GR-VII.3.3.3-5": {
+    "reached": false,
+    "why": "The program has no file description entry, so no external file connector has a BLOCK CONTAINS clause."
+   },
+   "R:1985-GR-VII.3.4.4-3": {
+    "reached": false,
+    "why": "The program has no file description entry, so no external file connector has a CODE-SET clause."
+   }
+  },
+  "c13d-next-group-absolute-unpaged-control": {
+   "R:1985-GR-XIII.3.10.10-1": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no report footing limit is set."
+   },
+   "VCR-7.54": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no control footing advances a page."
+   },
+   "VCR-7.59": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no NEXT GROUP integer is saved and no TERMINATE is executed."
+   },
+   "VCR-7.82": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no NEXT GROUP integer is saved and no body group follows."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-next-group-in-page-heading-control": {
+   "R:1985-GR-XIII.4.3.4-6": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page heading or footing shows a control value."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   },
+   "VCR-7.99": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no vertical limit of a heading or footing group applies."
+   }
+  },
+  "c13d-next-group-in-report-footing-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   },
+   "VCR-7.99": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no vertical limit of a heading or footing group applies."
+   }
+  },
+  "c13d-next-group-next-page-footing-control": {
+   "R:1985-GR-XIII.3.10.10-1": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no report footing limit is set."
+   },
+   "R:1985-GR-XIII.4.3.4-6": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page heading or footing shows a control value."
+   },
+   "VCR-7.54": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no control footing advances a page."
+   },
+   "VCR-7.59": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no NEXT GROUP integer is saved and no TERMINATE is executed."
+   },
+   "VCR-7.82": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no NEXT GROUP integer is saved and no body group follows."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   },
+   "VCR-7.99": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no vertical limit of a heading or footing group applies."
+   }
+  },
+  "c13d-next-group-over-9999-unpaged-control": {
+   "R:1985-GR-XIII.3.10.10-1": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no report footing limit is set."
+   },
+   "VCR-7.54": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no control footing advances a page."
+   },
+   "VCR-7.59": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no NEXT GROUP integer is saved and no TERMINATE is executed."
+   },
+   "VCR-7.82": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no NEXT GROUP integer is saved and no body group follows."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-occurs-depending-external-outer-control": {
+   "R:1985-GR-VII.3.3.3-5": {
+    "reached": false,
+    "why": "The program has no file description entry, so no external file connector has a BLOCK CONTAINS clause."
+   },
+   "R:1985-GR-VII.3.4.4-3": {
+    "reached": false,
+    "why": "The program has no file description entry, so no external file connector has a CODE-SET clause."
+   }
+  },
+  "c13d-occurs-depending-not-external-control": {
+   "R:1985-GR-VII.3.3.3-5": {
+    "reached": false,
+    "why": "The program has no file description entry, so no external file connector has a BLOCK CONTAINS clause."
+   },
+   "R:1985-GR-VII.3.4.4-3": {
+    "reached": false,
+    "why": "The program has no file description entry, so no external file connector has a CODE-SET clause."
+   }
+  },
+  "c13d-report-file-read-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-report-name-in-two-files-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-report-name-without-rd-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
   }
  }
 }
