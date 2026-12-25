@@ -4,4 +4,4 @@
   {"id": "remainder", "text": "b) a size error in the remainder leaves identifier-4 unchanged", "observable": "yes", "restricts": "no"},
   {"id": "format-5", "text": "the same in format 5", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_f04_04", "test-digest": "702957184d80e4b2", "shows": ["quotient", "remainder"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f04_04", "test-digest": "fdd4a503599960cd", "shows": ["quotient", "remainder", "format-5"], "how": "read", "reader": "opus"}]}

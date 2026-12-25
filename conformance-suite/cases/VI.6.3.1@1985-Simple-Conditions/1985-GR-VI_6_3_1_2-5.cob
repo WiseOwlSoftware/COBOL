@@ -11,6 +11,9 @@
       *> zero edits to three spaces (alphabetic, 21 T), 7 to "  7" (not alphabetic, 22 F; not
       *> all vowels, 23 T). The other lines are the slice-04 draft's (kb/Work PB4995), each derived
       *> from GR1 to GR5 and the zero-length group paragraph.
+      *> 29: SS holds the valid sign + and the characters 1A, which are
+      *> not numeric: "numeric only if the content is numeric and a
+      *> valid operational sign is present" (§1985:VI.6.3.1.2 p5).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5122CN.
        ENVIRONMENT DIVISION.
@@ -80,4 +83,6 @@
            IF ZG IS NUMERIC DISPLAY "26 T" ELSE DISPLAY "26 F".
            IF ZG IS NOT NUMERIC DISPLAY "27 T" ELSE DISPLAY "27 F".
            IF ZG IS VOWEL DISPLAY "28 T" ELSE DISPLAY "28 F".
+           MOVE "+1A" TO SS-X.
+           IF SS IS NUMERIC DISPLAY "29 T" ELSE DISPLAY "29 F".
            STOP RUN.

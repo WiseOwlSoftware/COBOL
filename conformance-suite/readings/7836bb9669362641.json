@@ -6,5 +6,5 @@
   {"id": "multiple", "text": "multiple results", "observable": "yes", "restricts": "no"},
   {"id": "formats-4-5", "text": "ROUNDED and SIZE ERROR in formats 4 and 5 by rules 6 to 8", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_f04_04", "test-digest": "702957184d80e4b2", "shows": ["formats-4-5"], "how": "read", "reader": "opus"},
+  {"test": "g85_f04_04", "test-digest": "fdd4a503599960cd", "shows": ["formats-4-5"], "how": "read", "reader": "opus"},
   {"test": "g85_f04_05", "test-digest": "e7ec0c77650bdc5d", "shows": ["scope", "rounded", "size-error", "multiple"], "how": "read", "reader": "opus"}]}

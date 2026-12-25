@@ -10,4 +10,6 @@
   {"test": "pb5924-rel-op-paren-85-control", "test-digest": "c814c6202c7fcd59", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5924-rel-op-spaced-85", "test-digest": "8476b8bde1cef7ad", "shows": ["one-operator"], "how": "read", "reader": "opus"},
   {"test": "pb5924-rel-op-unspaced-85", "test-digest": "77301c0a3d6d0b2d", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5924-rel-op-unspaced-85-control", "test-digest": "6e85cec5a1ee2c71", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb5924-rel-op-unspaced-85-control", "test-digest": "6e85cec5a1ee2c71", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-relational-operator-after-a-parenthesis", "test-digest": "54e1b84ede852801", "shows": ["space-before"], "how": "read", "reader": "opus"},
+  {"test": "r85-relational-operator-after-a-parenthesis-control", "test-digest": "14b1a27a7d345a84", "shows": [], "how": "read", "reader": "opus"}]}

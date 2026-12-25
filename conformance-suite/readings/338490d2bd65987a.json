@@ -8,4 +8,8 @@
  "pairs": [
   {"test": "pb5924-logop-space-required-85", "test-digest": "68427ec7a675477a", "shows": ["and"], "how": "read", "reader": "opus"},
   {"test": "pb5924-logop-space-required-85-control", "test-digest": "5843da889cc483f2", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5924-logop-spaced-runs-85", "test-digest": "7982afde0a09288c", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb5924-logop-spaced-runs-85", "test-digest": "7982afde0a09288c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-logical-not-before-a-parenthesis", "test-digest": "8b7005f10eca4edd", "shows": ["after", "not"], "how": "read", "reader": "opus"},
+  {"test": "r85-logical-not-before-a-parenthesis-control", "test-digest": "72fe6f3bc99f37a2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-logical-or-after-a-parenthesis", "test-digest": "5db481cc362b8e18", "shows": ["before", "or"], "how": "read", "reader": "opus"},
+  {"test": "r85-logical-or-after-a-parenthesis-control", "test-digest": "0f4f2d3d0eabf5ca", "shows": [], "how": "read", "reader": "opus"}]}

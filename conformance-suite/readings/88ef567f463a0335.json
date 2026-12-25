@@ -7,5 +7,7 @@
   {"id": "equal", "text": "NOT EQUAL is one relational operator", "observable": "yes", "restricts": "no"},
   {"id": "equal-sign", "text": "NOT = is one relational operator", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb5123_logical_not_before_relop", "test-digest": "04b20824b77e966b", "shows": ["greater-sign"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_3_3-L2_2", "test-digest": "6a679754bf1d4e44", "shows": ["less-sign", "equal"], "how": "read", "reader": "opus"},
+  {"test": "g85_f11_02", "test-digest": "16372bfafded905d", "shows": ["less"], "how": "read", "reader": "opus"},
+  {"test": "pb5123_logical_not_before_relop", "test-digest": "f03d7b23a0f42a64", "shows": ["greater", "greater-sign", "equal-sign"], "how": "read", "reader": "opus"},
   {"test": "pb5784_not_not_abbreviated_relation_85", "test-digest": "21dfc6b1a10465a5", "shows": [], "how": "read", "reader": "opus"}]}

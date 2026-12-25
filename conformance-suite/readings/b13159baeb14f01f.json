@@ -8,7 +8,9 @@
   {"id": "refmod-d1", "text": "D1 may not be reference modified", "observable": "yes", "restricts": "yes"},
   {"id": "refmod-d2", "text": "D2 may not be reference modified", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_4_3-4", "test-digest": "f03264f0ac5e4c48", "shows": ["clauses-d1", "subordinates"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_4_3-4", "test-digest": "d0dffc67536c05c7", "shows": ["clauses-d1", "clauses-d2", "subordinates"], "how": "read", "reader": "opus"},
   {"test": "g85_bf04_05", "test-digest": "7f31b96cb37b5815", "shows": ["clauses-d1", "renames", "subordinates"], "how": "read", "reader": "opus"},
+  {"test": "r85-corresponding-into-a-reference-modified-group", "test-digest": "d8f64f74a5f69308", "shows": ["refmod-d2"], "how": "read", "reader": "opus"},
+  {"test": "r85-corresponding-operands-control", "test-digest": "88236b5f5e70816d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_corresponding_ignores_renames", "test-digest": "ffb415f74af894a0", "shows": ["renames"], "how": "read", "reader": "opus"},
   {"test": "suite85-corresponding-reference-modified", "test-digest": "a97808fd05c567bc", "shows": ["refmod-d1"], "how": "read", "reader": "opus"}]}
