@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: delete_retry_makes_more_attempts
-*> rules: [2002-GR-14.8.9.3-6, GR-14.9.10.4-6]
+*> rules: [2002-GR-14.8.9.3-6, GR-14.9.10.4-6, 2014-GR-14.9.9.3-6]
 *> accept: {from: 2002}
 *> requires: [A.4.7, A.4.12, A.3-32, A.3-31]
 *> source-format: free

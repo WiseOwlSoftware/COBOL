@@ -1,7 +1,8 @@
 {"rule-digest": "b5df744af78da0cf",
  "parts": [
-  {"id": "elements", "text": "all the elements of the table up to current capacity, if any, are initialized, whether or not the INITIALIZED phrase is present in the OCCURS clause", "observable": "yes", "restricts": "no"},
+  {"id": "without-phrase", "text": "the elements up to the current capacity of a table without the INITIALIZED phrase are initialized", "observable": "yes", "restricts": "no"},
+  {"id": "with-phrase", "text": "the elements up to the current capacity of a table with the INITIALIZED phrase are initialized", "observable": "yes", "restricts": "no"},
   {"id": "capacity", "text": "the current capacity of the table is left unchanged", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_20_4-10", "test-digest": "abb1022c2ac447ee", "shows": ["elements", "capacity"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb8031_initialized_table_opening_occurrences", "test-digest": "eee80b2cf4af4a73", "shows": ["elements"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "GR-14_9_20_4-10", "test-digest": "b72ad578a85436b8", "shows": ["without-phrase", "with-phrase", "capacity"], "how": "read", "reader": "opus"},
+  {"test": "pb8031_initialized_table_opening_occurrences", "test-digest": "eee80b2cf4af4a73", "shows": [], "how": "read", "reader": "opus"}]}

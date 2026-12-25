@@ -2,10 +2,9 @@
 *> id: l1_divide_quotient_remainder_standard_decimal
 *> rules: [GR-14.9.12.4-1, GR-14.9.12.4-7, 2014-GR-8.8.1.5.2-p1,
 *>    2014-GR-14.9.11.3-1, 2014-GR-14.9.11.3-7, 2014-FMT-14.9.11.1]
-*> accept: [2014]
+*> accept: {from: 2014}
 *> requires: [A.3-3]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.12.4 GR1 second sentence — "When standard-decimal arithmetic, or standard-binary
       *> arithmetic is in effect, the quotient … is the result of the arithmetic expression
@@ -28,11 +27,11 @@
       *> native quotient agree to far beyond the receivers' precision, and §2023:14.7.7 GR3 then applies the
       *> SAME truncation or ROUNDED transfer. A difference on any line would mean the mode had changed the
       *> ANSWER, which neither sentence permits:
-      *>   A=3333   10 / 3 truncated at three fraction digits.
+      *>   A=3.333  10 / 3 truncated at three fraction digits.
       *>   B=13     100 / 8 = 12.5, ROUNDED nearest-away-from-zero.
-      *>   C=014 002   quotient 14, remainder 100 − 14 × 7 = 2.
-      *>   D=333 001   quotient 3.33, remainder 10 − 3.33 × 3 = 0.01.
-      *>   E=67 020    stored quotient ROUNDED to 6.7; subsidiary quotient TRUNCATED to 6.6 (GR6c);
+      *>   C= 14   2   quotient 14, remainder 100 − 14 × 7 = 2.
+      *>   D=3.33 0.01  quotient 3.33, remainder 10 − 3.33 × 3 = 0.01.
+      *>   E=6.7 0.20  stored quotient ROUNDED to 6.7; subsidiary quotient TRUNCATED to 6.6 (GR6c);
       *>               remainder 20 − 6.6 × 3 = 0.20.
       *> The native twin is conformance:cases/14.9.12-DIVIDE/l1_divide_quotient_remainder_native, which also carries GR1's
       *> §2023:14.7.5 division-by-zero leg; the composite-expression consumers of the standard-decimal
@@ -46,14 +45,14 @@
            ARITHMETIC IS STANDARD-DECIMAL.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 W-QA PIC 9V999.
-       01 W-QB PIC 9(2).
-       01 W-QC PIC 9(3).
-       01 W-RC PIC 9(3).
-       01 W-QD PIC 9V99.
-       01 W-RD PIC 9V99.
-       01 W-QE PIC 9V9.
-       01 W-RE PIC 9V99.
+       01 W-QA PIC 9.999.
+       01 W-QB PIC Z9.
+       01 W-QC PIC ZZ9.
+       01 W-RC PIC ZZ9.
+       01 W-QD PIC 9.99.
+       01 W-RD PIC 9.99.
+       01 W-QE PIC 9.9.
+       01 W-RE PIC 9.99.
        PROCEDURE DIVISION.
        MAIN.
            DIVIDE 3 INTO 10 GIVING W-QA

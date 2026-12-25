@@ -26,7 +26,9 @@
       *> condition (14.9.30.4, AT END); a WRITE of a key already in
       *> the file and a READ, START or DELETE of a key that is not
       *> are the invalid key condition (9.1.14, cite.py OK), the
-      *> others succeed (NOT INVALID KEY); the sort returns its one
+      *> others succeed (NOT INVALID KEY). The DELETE statements of
+      *> the lines DS leave the optional word KEY out: the record is
+      *> deleted already, then written again. The sort returns its one
       *> record and then meets the at-end condition.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5158IO.
@@ -91,6 +93,11 @@
            MOVE "K001" TO IK.
            DELETE IX RECORD NOT INVALID KEY DISPLAY "DL NOT"
                INVALID KEY DISPLAY "DL INV" END-DELETE.
+           DELETE IX RECORD INVALID DISPLAY "DS INV"
+               NOT INVALID DISPLAY "DS NOT" END-DELETE.
+           WRITE IREC NOT INVALID KEY DISPLAY "W3 NOT" END-WRITE.
+           DELETE IX RECORD INVALID DISPLAY "DS INV"
+               NOT INVALID DISPLAY "DS NOT" END-DELETE.
            CLOSE IX.
            SORT SR ON ASCENDING KEY RREC USING SF
                OUTPUT PROCEDURE P2.

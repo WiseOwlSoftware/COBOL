@@ -34,7 +34,7 @@
   {"test": "pb4305_relative_key_clause_alone_2002", "test-digest": "d0fdd5cb695f6be8", "shows": ["relative"], "how": "read", "reader": "opus"},
   {"test": "pb5071_sort_merge_entry_organization", "test-digest": "dd94233a9f6e7267", "shows": ["sort"], "how": "read", "reader": "opus"},
   {"test": "pb5102_dynamic_at_end_implies_next", "test-digest": "4209814c015976f0", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5158_io_phrases_reversed", "test-digest": "f095b0ebec3ba042", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5158_io_phrases_reversed", "test-digest": "2f0c532bb81ddc8b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5386_return_into_subscript_after_return", "test-digest": "8ee56364ddf5cb0d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5731_indexed_key_format3_odo_minimum_at_maximum", "test-digest": "d36b8ef416420af9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5801_relative_key_level66", "test-digest": "22abbf88957ccf0e", "shows": [], "how": "read", "reader": "opus"},

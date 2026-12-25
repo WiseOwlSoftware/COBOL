@@ -13,5 +13,6 @@
   {"test": "SR-14_9_12_3-3", "test-digest": "1873b8982b5ff584", "shows": ["into-giving", "by-giving", "by-remainder"], "how": "read", "reader": "opus"},
   {"test": "divide_formats_with_identifiers", "test-digest": "db1886af6960cc2d", "shows": ["into", "into-giving", "by-giving", "into-remainder", "by-remainder", "receivers"], "how": "read", "reader": "opus"},
   {"test": "g2div02_rounded_each_format", "test-digest": "636c59e6d4d5a239", "shows": ["into", "into-giving", "by-giving", "into-remainder", "by-remainder", "receivers"], "how": "read", "reader": "opus"},
+  {"test": "l1_divide_quotient_remainder_standard_decimal", "test-digest": "082c72cf922dc61e", "shows": ["into-giving", "into-remainder"], "how": "read", "reader": "opus"},
   {"test": "pb7030_divide_operands_and_forms_85", "test-digest": "bb0b3880936e47b4", "shows": ["into", "into-giving", "by-giving", "into-remainder", "by-remainder"], "how": "read", "reader": "opus"},
   {"test": "phrase_order_arithmetic", "test-digest": "8ee6647f6da91ecd", "shows": ["into"], "how": "read", "reader": "opus"}]}

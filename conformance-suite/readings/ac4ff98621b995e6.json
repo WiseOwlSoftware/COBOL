@@ -12,7 +12,7 @@
  "pairs": [
   {"test": "2014-FMT-14_9_47_1-2", "test-digest": "012bbac83d9d6988", "shows": ["f1-retry-lock"], "how": "read", "reader": "sonnet"},
   {"test": "l1c37_write_eop_spelling", "test-digest": "a9c15a9a9fe3e4a9", "shows": ["eop", "eop-spelling"], "how": "read", "reader": "sonnet"},
-  {"test": "pb5158_io_phrases_reversed", "test-digest": "f095b0ebec3ba042", "shows": ["f2"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5158_io_phrases_reversed", "test-digest": "2f0c532bb81ddc8b", "shows": ["f2"], "how": "read", "reader": "opus"},
   {"test": "pb5579_write_file_indexed_relative", "test-digest": "55210023f9e665e1", "shows": ["file", "f2"], "how": "read", "reader": "sonnet"},
   {"test": "pb5579_write_file_sequential", "test-digest": "9a2dbcefee50efb2", "shows": ["file", "from"], "how": "read", "reader": "sonnet"},
   {"test": "suite14_feature_mnemonic_in_write", "test-digest": "9a87a04f1e825acf", "shows": ["mnemonic"], "how": "read", "reader": "sonnet"},

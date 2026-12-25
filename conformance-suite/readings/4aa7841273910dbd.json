@@ -1,7 +1,10 @@
 {"rule-digest": "4aa7841273910dbd",
  "parts": [
   {"id": "native", "text": "native arithmetic: dividend divided by divisor", "observable": "yes", "restricts": "no"},
-  {"id": "standard", "text": "standard arithmetic: the arithmetic expression", "observable": "yes", "restricts": "no"}],
+  {"id": "standard", "text": "standard arithmetic: the arithmetic expression", "observable": "yes", "restricts": "no"},
+  {"id": "standard-decimal", "text": "standard-decimal arithmetic: the arithmetic expression", "observable": "yes", "restricts": "no"},
+  {"id": "standard-binary", "text": "standard-binary arithmetic: the arithmetic expression", "observable": "implementor", "restricts": "no", "clause": "§2014:A.3", "quote": "The ARITHMETIC IS STANDARD-BINARY clause in the OPTIONS paragraph is dependent on the capabilities of the processor."}],
  "pairs": [
   {"test": "2002-GR-14_8_11_3-1", "test-digest": "ba5576bd3c34fcb3", "shows": ["standard"], "how": "read", "reader": "opus"},
-  {"test": "l1_divide_quotient_remainder_native", "test-digest": "d193b6e569ad775a", "shows": ["native"], "how": "read", "reader": "opus"}]}
+  {"test": "l1_divide_quotient_remainder_native", "test-digest": "d193b6e569ad775a", "shows": ["native"], "how": "read", "reader": "opus"},
+  {"test": "l1_divide_quotient_remainder_standard_decimal", "test-digest": "082c72cf922dc61e", "shows": ["standard-decimal"], "how": "read", "reader": "opus"}]}

@@ -4,4 +4,5 @@
   {"id": "reference", "text": "If the BY REFERENCE phrase is specified for an argument, the BY REFERENCE phrase shall be specified for the corresponding formal parameter", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "s14-call-content-to-value-formal", "test-digest": "83cb3e66b9ddb8af", "shows": ["content"], "how": "read", "reader": "opus"},
-  {"test": "s14-call-reference-to-value-formal", "test-digest": "76c72b2bb2353790", "shows": ["reference"], "how": "read", "reader": "opus"}]}
+  {"test": "s14-call-reference-to-value-formal", "test-digest": "76c72b2bb2353790", "shows": ["reference"], "how": "read", "reader": "opus"},
+  {"test": "s14-call-reference-to-value-formal-ok", "test-digest": "5692a193236d2349", "shows": [], "how": "read", "reader": "opus"}]}

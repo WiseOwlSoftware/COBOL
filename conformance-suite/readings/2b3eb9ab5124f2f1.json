@@ -1,7 +1,9 @@
 {"rule-digest": "2b3eb9ab5124f2f1",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "once", "text": "only a single occurrence of the figurative constant is displayed", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric", "text": "a figurative constant other than ALL national literal is displayed as its alphanumeric representation", "observable": "yes", "restricts": "no"},
+  {"id": "all-national", "text": "ALL national literal: a single occurrence, the national literal itself", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.11.4 GR1", "quote": "Any conversion of data required between literal-1 or the data item referenced by identifier-1 and the device is defined by the implementor.", "reason": "the characters that a national operand gives on the device are the implementor's, so no expected output of ALL national literal is portable"}],
  "pairs": [
-  {"test": "GR-14_9_11_4-3", "test-digest": "4cec79ff962c8f67", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "ca3_figurative_display_pcs", "test-digest": "d7f633826c27e9f6", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "w85_pb7024_display_figurative_once", "test-digest": "67636e0a7638a7ef", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-14_9_11_4-3", "test-digest": "4cec79ff962c8f67", "shows": ["once", "alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "ca3_figurative_display_pcs", "test-digest": "d7f633826c27e9f6", "shows": ["once", "alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_display_figurative_once", "test-digest": "67636e0a7638a7ef", "shows": ["once", "alphanumeric"], "how": "read", "reader": "opus"}]}
