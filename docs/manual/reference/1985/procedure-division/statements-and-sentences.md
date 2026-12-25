@@ -252,7 +252,7 @@ Y = 8
 ## Proven by
 
 <!-- generated:proven-by -->
-117 conformance-suite test(s) name a rule of this entry in their header:
+118 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.2-Procedure-division-structure/declaratives-header-missing`
 - `conformance-suite/cases/14.2-Procedure-division-structure/declaratives-header-missing-ok`
@@ -272,6 +272,7 @@ Y = 8
 - `conformance-suite/cases/14.9.28-PERFORM/pb440_perform_empty_range_85`
 - `conformance-suite/cases/14@2014-Procedure-division/2014-SR-14_3-p1`
 - `conformance-suite/cases/14@2014-Procedure-division/2014-SR-14_3-p1-ok`
+- `conformance-suite/cases/IV.4.3.8.5@1985-Identifier/pb5924-identifier-subscript-unqualified-85`
 - `conformance-suite/cases/IV.4.3.8.5@1985-Identifier/pb7028_identifier_forms_85`
 - `conformance-suite/cases/IV.4.4@1985-EXPLICIT-AND-IMPLICIT-SPECIFICATIONS/1985-GR-IV_4_4_2-3`
 - `conformance-suite/cases/IV.4.4@1985-EXPLICIT-AND-IMPLICIT-SPECIFICATIONS/pb7028_next_executable_statement_85`
