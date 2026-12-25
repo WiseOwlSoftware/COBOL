@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5253_sum_counter_of_another_report
-      *> rules: [SR-13.18.54.3-4, 2014-FMT-13.2.1]
+      *> rules: [SR-13.18.54.3-4, 2014-FMT-13.2.1,
+      *>    2014-SR-13.18.54.2-4, 2002-SR-13.16.52.2-3]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed

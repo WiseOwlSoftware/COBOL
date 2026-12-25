@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: c13r-picture-no-required-symbol-flagged
-      *> rules: [2002-SR-13.16.38.2-9, 2014-SR-13.18.40.2-8]
-      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> rules: [2002-SR-13.16.38.2-9, 2014-SR-13.18.40.2-8,
+      *>    SR-13.18.40.3-12]
+      *> flag: {kind: syntax, at: {from: 2002}}
       *> control: c13r-picture-strings-2002-legal
       *> source-format: fixed
       *>---
