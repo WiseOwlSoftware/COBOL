@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Screens;
 /// Compiled programs with a SCREEN SECTION, run in this process on each back end with the run unit's terminal a <see cref="ScriptedTerminal"/>
 /// (docs/rearchitecture/DESIGN-screen-facility.md section 6.1): the binder and the lowering end to end. A program shows what it holds after its ACCEPT by a
 /// DISPLAY of a second screen record whose items are FROM its data items, so every expected value is read from a presented screen and none from the console.
-/// The screen module is under construction: each program compiles with the construction switch on.
+/// A program ends by GOBACK unless its test says otherwise.
 /// </summary>
 public sealed class ScreenProgramTests
 {
