@@ -67,8 +67,8 @@
     `cobol` run costs ~4 s of CPU on a 40-line program and ~3 s of that is the JIT compiling the compiler itself: Roslyn
     (Microsoft.CodeAnalysis*), ANTLR, System.CommandLine and the WiseOwl assemblies are plain IL, so every process JITs the
     parser, binder and Roslyn emit again. The ordinary build therefore also produces them ReadyToRun (DESIGN-test-build-ci
-    §3.19), and the images REPLACE the IL beside cobol.exe in this project's output, which is the compiler every harness, the
-    gate and `run_probe.py` start (TestRepo.CobolCommand, run_probe.compiler_of), at any configuration.
+    §3.19), and the images REPLACE the IL beside cobol.exe in this project's output, which the build then
+    releases (CobolRelease, below): the compiler every harness, the gate and `run_probe.py` start, at any configuration.
     * The images come from the SDK's own ReadyToRun publish of THIS project for the host platform, framework-dependent, into
       obj/r2r/ (not bin/), as the runtime's images do (src/WiseOwl.Cobol.Runtime): a nested build of the project itself
       (BuildProjectReferences=false, src/Directory.Build.props), its crossgen incremental per assembly, so Roslyn and ANTLR
@@ -110,6 +110,61 @@
       <_CobolCliImage Include="$(CobolCliReadyToRunDir)*.dll" />
     </ItemGroup>
     <Copy SourceFiles="@(_CobolCliImage)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+  <!--
+    A SUCCESSFUL BUILD RELEASES THE COMPILER (DESIGN-test-build-ci section 3.21). Windows locks a program's files while it runs, so
+    whatever runs the compiler from this project's output makes the next build fail. The last step of the build therefore copies the
+    finished output to release/<configuration>/<build>/ at the repository's root and names that folder in
+    release/<configuration>/latest (its path from the root); every test, script and runner starts the compiler the file names
+    (`python scripts/toolchain.py compiler`, TestRepo.CobolCommand), and none starts the one in the output.
+    * <build> is a hash of the path, size and write time of every file of the output: a build that changes nothing names the folder it
+      named before, and a build that changes something writes a folder no running compiler holds. No release is ever overwritten.
+    * latest is written after the copy, so it never names a release that is not whole; a build that fails leaves it as it was.
+    * A CI job builds once and never again, so nothing there can collide: its build copies nothing, and latest names the output itself.
+    * A release a day old that is not the latest is removed. Its cobol.dll goes first: Windows refuses that while a compiler of the
+      release runs, and the release then stays for a later build to remove.
+  -->
+  <Target Name="CobolRelease" AfterTargets="Build" DependsOnTargets="CobolCliReadyToRunImages;$(_CobolReleaseCopy)"
+          Condition="'$(RuntimeIdentifier)' == '' and '$(DesignTimeBuild)' != 'true'">
+    <PropertyGroup>
+      <_CobolReleased Condition="'$(_CobolReleased)' == ''">$(OutDir)</_CobolReleased>
+      <_CobolReleased>$([MSBuild]::MakeRelative('$(_CobolRoot)', '$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(_CobolReleased)'))').Replace('\', '/').TrimEnd('/'))</_CobolReleased>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(_CobolReleases)latest" Lines="$(_CobolReleased)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
+
+  <PropertyGroup>
+    <_CobolRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..'))</_CobolRoot>
+    <_CobolReleases>$([MSBuild]::NormalizeDirectory('$(_CobolRoot)', 'release', '$(Configuration)'))</_CobolReleases>
+    <_CobolReleaseCopy Condition="'$(GITHUB_ACTIONS)' != 'true'">CobolReleaseCopy</_CobolReleaseCopy>
+  </PropertyGroup>
+
+  <Target Name="CobolReleaseCopy">
+    <ItemGroup>
+      <_CobolBuilt Include="$(OutDir)**" />
+      <_CobolBuilt>
+        <Key>%(RecursiveDir)%(Filename)%(Extension)|$([System.IO.File]::GetLastWriteTimeUtc('%(FullPath)').Ticks)</Key>
+      </_CobolBuilt>
+    </ItemGroup>
+    <PropertyGroup>
+      <!-- The list is expanded by a property of its own: a property function takes an item list as the text that names it. -->
+      <_CobolBuiltKeys>@(_CobolBuilt->'%(Key)')</_CobolBuiltKeys>
+      <_CobolBuild>$([MSBuild]::StableStringHash('$(_CobolBuiltKeys)', 'Sha256').Substring(0, 16))</_CobolBuild>
+      <_CobolReleaseDir>$(_CobolReleases)$(_CobolBuild)$([System.IO.Path]::DirectorySeparatorChar)</_CobolReleaseDir>
+    </PropertyGroup>
+    <Copy SourceFiles="@(_CobolBuilt)" DestinationFiles="@(_CobolBuilt->'$(_CobolReleaseDir)%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Touch Files="$(_CobolReleaseDir)released" AlwaysCreate="true" />
+    <PropertyGroup>
+      <_CobolReleased>$(_CobolReleaseDir)</_CobolReleased>
+    </PropertyGroup>
+    <ItemGroup>
+      <_CobolOldRelease Include="$(_CobolReleases)*/released" Exclude="$(_CobolReleaseDir)released" />
+      <_CobolOldRelease Remove="@(_CobolOldRelease)"
+                        Condition="'@(_CobolOldRelease)' != '' and $([System.IO.File]::GetLastWriteTimeUtc('%(FullPath)').AddDays(1).Ticks) &gt; $([System.DateTime]::UtcNow.Ticks)" />
+    </ItemGroup>
+    <Delete Files="@(_CobolOldRelease->'%(RootDir)%(Directory)cobol.dll')" ContinueOnError="true" />
+    <RemoveDir Directories="@(_CobolOldRelease->'%(RootDir)%(Directory)')" Condition="!Exists('%(RootDir)%(Directory)cobol.dll')" ContinueOnError="true" />
   </Target>
 
   <!-- Opt-in build hook for the Obsidian vault code-reference notes (kb/Reference/, a GITIGNORED build output).
