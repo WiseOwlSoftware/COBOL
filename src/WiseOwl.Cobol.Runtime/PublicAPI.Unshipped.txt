@@ -458,7 +458,6 @@ WiseOwl.Cobol.Runtime.DialectBehavior.AddressOfSubordinateStrongGroupNeedsNoOwnT
 WiseOwl.Cobol.Runtime.DialectBehavior.AlgebraicArgumentInArithmeticRange = 86 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.AnyLengthAdmitsValue = 74 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.BlockContainsRangeOrdered = 52 -> WiseOwl.Cobol.Runtime.DialectBehavior
-WiseOwl.Cobol.Runtime.DialectBehavior.BooleanComputeReplicatesPositionlessValue = 90 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.CallAnyLengthOperandRuleByFormat = 66 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.CallRestrictedPointerSignatureSame = 65 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.CancelRefusesEveryActiveProgram = 16 -> WiseOwl.Cobol.Runtime.DialectBehavior
@@ -489,7 +488,7 @@ WiseOwl.Cobol.Runtime.DialectBehavior.GroupComparisonIsElementaryAlphanumeric = 
 WiseOwl.Cobol.Runtime.DialectBehavior.GroupIndicateAsPresentWhen = 48 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.GroupIndicateConsumedByIssuedGenerate = 10 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.ImpliedDollarCurrencyClause = 64 -> WiseOwl.Cobol.Runtime.DialectBehavior
-WiseOwl.Cobol.Runtime.DialectBehavior.IncorrectReturnedValueIsArgumentError = 106 -> WiseOwl.Cobol.Runtime.DialectBehavior
+WiseOwl.Cobol.Runtime.DialectBehavior.IncorrectReturnedValueIsArgumentError = 90 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.IndexNameQualification = 51 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.IndexedDuplicateKeyStatusSequentialOnly = 5 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.InspectBeforeFromFirstEligiblePosition = 15 -> WiseOwl.Cobol.Runtime.DialectBehavior
@@ -1676,11 +1675,12 @@ WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec.Behavior.get -> WiseOwl.Cobol.Runt
 WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec.Category.get -> WiseOwl.Cobol.Runtime.Screens.ScreenFieldCategory
 WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec.Column.get -> WiseOwl.Cobol.Runtime.Screens.ScreenOperand
 WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec.Foreground.get -> WiseOwl.Cobol.Runtime.Screens.ScreenOperand
+WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec.FullDigits.get -> int
 WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec.IsGroup.get -> bool
 WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec.Line.get -> WiseOwl.Cobol.Runtime.Screens.ScreenOperand
 WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec.Occurs.get -> int
 WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec.Parent.get -> int
-WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec.ScreenFieldSpec(int parent, bool isGroup, int size, WiseOwl.Cobol.Runtime.Screens.ScreenFieldCategory category, WiseOwl.Cobol.Runtime.Screens.ScreenAttributes attributes, WiseOwl.Cobol.Runtime.Screens.ScreenBehavior behavior, WiseOwl.Cobol.Runtime.Screens.ScreenOperand line, WiseOwl.Cobol.Runtime.Screens.ScreenOperand column, WiseOwl.Cobol.Runtime.Screens.ScreenOperand foreground, WiseOwl.Cobol.Runtime.Screens.ScreenOperand background, int occurs) -> void
+WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec.ScreenFieldSpec(int parent, bool isGroup, int size, WiseOwl.Cobol.Runtime.Screens.ScreenFieldCategory category, WiseOwl.Cobol.Runtime.Screens.ScreenAttributes attributes, WiseOwl.Cobol.Runtime.Screens.ScreenBehavior behavior, WiseOwl.Cobol.Runtime.Screens.ScreenOperand line, WiseOwl.Cobol.Runtime.Screens.ScreenOperand column, WiseOwl.Cobol.Runtime.Screens.ScreenOperand foreground, WiseOwl.Cobol.Runtime.Screens.ScreenOperand background, int occurs, int fullDigits = 0) -> void
 WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec.Size.get -> int
 WiseOwl.Cobol.Runtime.Screens.ScreenOperand
 WiseOwl.Cobol.Runtime.Screens.ScreenOperand.Constant.get -> long
@@ -1752,6 +1752,7 @@ WiseOwl.Cobol.Runtime.Screens.TerminalSize.Lines.init -> void
 WiseOwl.Cobol.Runtime.Screens.TerminalSize.TerminalSize() -> void
 WiseOwl.Cobol.Runtime.Screens.TerminalSize.TerminalSize(int Lines, int Columns) -> void
 WiseOwl.Cobol.Runtime.Screens.VirtualScreen
+WiseOwl.Cobol.Runtime.Screens.VirtualScreen.BeginsRun(int line, int column) -> bool
 WiseOwl.Cobol.Runtime.Screens.VirtualScreen.BlankScreen(int foreground, int background) -> void
 WiseOwl.Cobol.Runtime.Screens.VirtualScreen.Clear() -> void
 WiseOwl.Cobol.Runtime.Screens.VirtualScreen.ClearToEndOfLine(int line, int column) -> void

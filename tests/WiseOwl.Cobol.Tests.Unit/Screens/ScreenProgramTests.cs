@@ -15,15 +15,24 @@ namespace WiseOwl.Cobol.Tests.Unit.Screens;
 /// Compiled programs with a SCREEN SECTION, run in this process on each back end with the run unit's terminal a <see cref="ScriptedTerminal"/>
 /// (docs/rearchitecture/DESIGN-screen-facility.md section 6.1): the binder and the lowering end to end. A program shows what it holds after its ACCEPT by a
 /// DISPLAY of a second screen record whose items are FROM its data items, so every expected value is read from a presented screen and none from the console.
-/// The screen module is under construction: each program compiles with the construction switch on.
+/// A program ends by GOBACK unless its test says otherwise.
 /// </summary>
 public sealed class ScreenProgramTests
 {
     public static TheoryData<string> BackEnds => [.. CilWitness.All.Select(BackendNames.Of)];
 
     /// <summary>Compile <paramref name="source"/> (its PROGRAM-ID written <c>PROGID</c>) on <paramref name="backend"/>, call the program as a run unit whose operator
-    /// presses <paramref name="keys"/>, and return the terminal with every screen it was asked to present.</summary>
+    /// presses <paramref name="keys"/>, and return the terminal with every screen it was asked to present. The run unit ends by the program's GOBACK.</summary>
     private static async Task<ScriptedTerminal> Run(string backend, string stem, string source, string keys = "", int edition = 2023, int lines = 24, int columns = 80)
+    {
+        (ScriptedTerminal terminal, RunUnitEndedException? ended) = await RunToItsEnd(backend, stem, source, keys, edition, lines, columns);
+        Assert.True(ended is null, ended?.Message);
+        return terminal;
+    }
+
+    /// <summary>As <see cref="Run"/>, for a program that may end its run unit: the terminal, and how the run unit ended when the program did not return.</summary>
+    private static async Task<(ScriptedTerminal Terminal, RunUnitEndedException? Ended)> RunToItsEnd(string backend, string stem, string source, string keys = "",
+        int edition = 2023, int lines = 24, int columns = 80)
     {
         // A name of its own per test and back end: the image is loaded into this process, where an assembly name loads once.
         string id = stem + backend.ToUpperInvariant()[..3];
@@ -40,12 +49,20 @@ public sealed class ScreenProgramTests
                 .Single(t => t.IsPublic && t.Name == id && t.GetMethod("Call", Type.EmptyTypes) is not null).GetMethod("Call", Type.EmptyTypes)!.CreateDelegate<Action>();
             var terminal = new ScriptedTerminal(lines, columns, keys);
             // A flow of its own, so the run unit the entry activates in is this test's alone.
-            await Task.Run(() => RunUnit.Run(unit =>
+            RunUnitEndedException? ended = await Task.Run(() =>
             {
-                unit.Terminal = terminal;
-                call();
-            }));
-            return terminal;
+                try
+                {
+                    RunUnit.Run(unit =>
+                    {
+                        unit.Terminal = terminal;
+                        call();
+                    });
+                    return null;
+                }
+                catch (RunUnitEndedException end) { return end; }
+            });
+            return (terminal, ended);
         }
         finally { ScratchDirectory.Remove(dir); }
     }
@@ -500,5 +517,302 @@ public sealed class ScreenProgramTests
         Assert.Equal(ScreenAttributes.Highlight, terminal.Last[1, 1].Attributes);
         Assert.Equal(ScreenAttributes.None, terminal.Last[1, 3].Attributes);
         Assert.Equal("X Y", terminal.Last.Line(1));
+    }
+
+    /// <summary>The AT phrase: "The LINE and COLUMN phrases give the position on the terminal display screen at which the screen record associated with screen-name-1 is
+    /// to start", and "Each subordinate elementary screen item is located relative to the start of the containing screen record" (§2023:14.9.11.4 GR14). The record
+    /// starts at line 3, column 10, so its item at line 2, column 3 is shown at line 4, column 12. The operands are data items.</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task TheAtPhrase_PlacesTheScreenRecord(string backend)
+    {
+        ScriptedTerminal terminal = await Run(backend, "SATP", """
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PROGID.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 L PIC 9(2) VALUE 3.
+            01 C PIC 9(2) VALUE 10.
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 1 COLUMN 1 VALUE "AB".
+               05 LINE 2 COLUMN 3 VALUE "CD".
+            PROCEDURE DIVISION.
+            P1.
+                DISPLAY S1 AT LINE L COLUMN C.
+                GOBACK.
+            """);
+        Assert.Equal("", terminal.Last.Line(1));
+        Assert.Equal("         AB", terminal.Last.Line(3));
+        Assert.Equal("           CD", terminal.Last.Line(4));
+    }
+
+    /// <summary>A DISPLAY that is unsuccessful and has no ON EXCEPTION phrase: "If there is no applicable WHEN phrase and there is an applicable USE declarative, control
+    /// is transferred to the declarative", and afterwards "to the end of the DISPLAY statement and the NOT ON EXCEPTION phrase, if specified, is ignored"
+    /// (§2023:14.9.11.4 GR18 b). The statement after the DISPLAY runs.</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task AnUnsuccessfulDisplayWithoutOnException_RunsTheDeclarative_AndIgnoresNotOnException(string backend)
+    {
+        ScriptedTerminal terminal = await Run(backend, "SUSE", ">>TURN EC-SCREEN-LINE-NUMBER CHECKING ON\n" + Head + """
+            01 USED PIC X(3) VALUE "NO ".
+            01 AFTER-IT PIC X(3) VALUE "NO ".
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 30 COLUMN 1 VALUE "LOW".
+            01 R1.
+               05 LINE 5 COLUMN 1 PIC X(3) FROM WHICH.
+               05 LINE 6 COLUMN 1 PIC X(3) FROM USED.
+               05 LINE 7 COLUMN 1 PIC X(3) FROM AFTER-IT.
+            PROCEDURE DIVISION.
+            DECLARATIVES.
+            D1 SECTION.
+                USE AFTER EXCEPTION CONDITION EC-SCREEN-LINE-NUMBER.
+            D1P.
+                MOVE "YES" TO USED.
+            END DECLARATIVES.
+            M1 SECTION.
+            P1.
+                DISPLAY S1
+                    NOT ON EXCEPTION MOVE "NOT" TO WHICH
+                END-DISPLAY.
+                MOVE "YES" TO AFTER-IT.
+                DISPLAY R1.
+                GOBACK.
+            """);
+        Assert.Equal("???", terminal.Last.Line(5));
+        Assert.Equal("YES", terminal.Last.Line(6));
+        Assert.Equal("YES", terminal.Last.Line(7));
+    }
+
+    /// <summary>Inconsistent data that remains, with no ON EXCEPTION phrase and no exception processing procedure. Under checking EC-DATA-INCOMPATIBLE exists and
+    /// "execution continues as specified in 14.6.13.1.3, Fatal exception conditions" (§2023:14.9.1.4 GR25 c 1): the run unit ends abnormally and names the condition.
+    /// Without checking the condition does not exist, so "control is transferred to the end of the ACCEPT statement and the NOT ON EXCEPTION phrase, if specified, is
+    /// ignored" (GR25 c 2): the program goes on with CRT status 8001 (§2023:9.2.3).</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task InconsistentDataWithNoHandler_IsFatalUnderChecking_AndGoesOnWithoutIt(string backend)
+    {
+        const string program = """
+            01 N PIC 9(3) VALUE 7.
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 1 COLUMN 1 PIC 9(3) USING N.
+            01 R1.
+               05 LINE 5 COLUMN 1 PIC X(3) FROM WHICH.
+               05 LINE 7 COLUMN 1 PIC X(4) FROM CRT-ST.
+            PROCEDURE DIVISION.
+            P1.
+                ACCEPT S1
+                    NOT ON EXCEPTION MOVE "NOT" TO WHICH
+                END-ACCEPT.
+                DISPLAY R1.
+                GOBACK.
+            """;
+        (ScriptedTerminal fatal, RunUnitEndedException? ended) = await RunToItsEnd(backend, "SFAT", ">>TURN EC-DATA-INCOMPATIBLE CHECKING ON\n" + Head + program, keys: "1-");
+        Assert.NotNull(ended);
+        Assert.True(ended.Abnormal, ended.Message);
+        Assert.Contains("EC-DATA-INCOMPATIBLE", ended.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("8001", Shown(fatal, 7, 1, 4));
+
+        ScriptedTerminal plain = await Run(backend, "SFAP", Head + program, keys: "1-");
+        Assert.Equal("???", plain.Last.Line(5));
+        Assert.Equal("8001", plain.Last.Line(7));
+    }
+
+    /// <summary>The cursor locator as a group of two three-digit items: "The first three characters represent a three-digit number giving the line number" and
+    /// "The second three characters represent a three-digit number giving the column number" (§2023:9.2.5). It places the cursor in the second field
+    /// (§2023:14.9.1.4 GR18 b) and receives the position the cursor has when the enter key ends the statement (GR23).</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task TheCursorLocator_MayBeAGroupOfLineAndColumn(string backend)
+    {
+        ScriptedTerminal terminal = await Run(backend, "SCUG", """
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PROGID.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            SPECIAL-NAMES.
+                CURSOR IS CUR.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 CUR.
+               05 CUR-LINE PIC 9(3) VALUE 2.
+               05 CUR-COL PIC 9(3) VALUE 2.
+            01 A PIC X(3) VALUE "AAA".
+            01 B PIC X(3) VALUE "BBB".
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 1 COLUMN 1 PIC X(3) USING A.
+               05 LINE 2 COLUMN 1 PIC X(3) USING B.
+            01 R1.
+               05 LINE 5 COLUMN 1 PIC X(3) FROM A.
+               05 LINE 5 COLUMN 5 PIC X(3) FROM B.
+               05 LINE 6 COLUMN 1 PIC 9(3) FROM CUR-LINE.
+               05 LINE 6 COLUMN 5 PIC 9(3) FROM CUR-COL.
+            PROCEDURE DIVISION.
+            P1.
+                ACCEPT S1.
+                DISPLAY R1.
+                GOBACK.
+            """, keys: "Z{Enter}");
+        Assert.Equal("AAA BZB", terminal.Last.Text(5, 1, 7));
+        Assert.Equal("002 003", terminal.Last.Text(6, 1, 7));
+    }
+
+    /// <summary>The phrases of ACCEPT in COBOL 2002 and 2014, whose rules are those of 2023: a function key ends the statement with CRT status 1xxx and takes ON
+    /// EXCEPTION (§2002:14.8.1.3 GR25, §2014:14.9.1.3 GR25), the enter key takes NOT ON EXCEPTION with 0000 (§2002:14.8.1.3 GR24, §2014:14.9.1.3 GR24).</summary>
+    [Theory]
+    [InlineData("csharp", 2002)]
+    [InlineData("srm", 2002)]
+    [InlineData("cecil", 2002)]
+    [InlineData("csharp", 2014)]
+    [InlineData("srm", 2014)]
+    [InlineData("cecil", 2014)]
+    public async Task ThePhrasesOfAccept_AreSelectedAlikeInTheEarlierEditions(string backend, int edition)
+    {
+        const string program = """
+            01 A PIC X(2) VALUE SPACES.
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 1 COLUMN 1 PIC X(2) USING A.
+            01 R1.
+               05 LINE 5 COLUMN 1 PIC X(3) FROM WHICH.
+               05 LINE 6 COLUMN 1 PIC X(4) FROM CRT-ST.
+            PROCEDURE DIVISION.
+            P1.
+                ACCEPT S1
+                    ON EXCEPTION MOVE "ON " TO WHICH
+                    NOT ON EXCEPTION MOVE "NOT" TO WHICH
+                END-ACCEPT.
+                DISPLAY R1.
+                GOBACK.
+            """;
+        string year = edition == 2002 ? "A" : "B";
+        ScriptedTerminal key = await Run(backend, "SE" + year + "K", Head + program, keys: "{F12}", edition: edition);
+        Assert.Equal("ON", key.Last.Line(5));
+        Assert.Equal("1012", key.Last.Line(6));
+
+        ScriptedTerminal enter = await Run(backend, "SE" + year + "E", Head + program, keys: "{Enter}", edition: edition);
+        Assert.Equal("NOT", enter.Last.Line(5));
+        Assert.Equal("0000", enter.Last.Line(6));
+    }
+
+    /// <summary>A numeric-edited field the operator does not change. Its positions show the edited characters of the MOVE (§2023:14.9.1.4 GR13), here with check
+    /// protection, which are no argument of NUMVAL-C; the field stands for the whole device form of its value (design row I4), so the transfer of GR22 gives the
+    /// receiving item the value the item had, the statement ends normally and NOT ON EXCEPTION is taken (GR24).</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task AnUnchangedNumericEditedField_ReturnsTheValueItShows(string backend)
+    {
+        ScriptedTerminal terminal = await Run(backend, "SUNC", Head + """
+            01 PRICE PIC 9(3)V99 VALUE 12.5.
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 1 COLUMN 1 PIC **9.99 USING PRICE.
+            01 R1.
+               05 LINE 5 COLUMN 1 PIC 9(3).99 FROM PRICE.
+               05 LINE 6 COLUMN 1 PIC X(4) FROM CRT-ST.
+               05 LINE 7 COLUMN 1 PIC X(3) FROM WHICH.
+            PROCEDURE DIVISION.
+            P1.
+                ACCEPT S1
+                    ON EXCEPTION MOVE "ON " TO WHICH
+                    NOT ON EXCEPTION MOVE "NOT" TO WHICH
+                END-ACCEPT.
+                DISPLAY R1.
+                GOBACK.
+            """, keys: "{Enter}");
+        Assert.Contains("*12.50", Shown(terminal, 1, 1, 6));
+        Assert.Equal("012.50", terminal.Last.Text(5, 1, 6));
+        Assert.Equal("0000", terminal.Last.Text(6, 1, 4));
+        Assert.Equal("NOT", terminal.Last.Text(7, 1, 3));
+    }
+
+    /// <summary>Items with TO and no FROM, USING or VALUE clause: "the initial value is as if a MOVE statement were executed with the screen item as the receiving
+    /// field", the sending item alphanumeric SPACES for an alphanumeric item and ZEROS for a numeric and a numeric-edited one (§2023:14.9.1.4 GR13). The fields show
+    /// spaces, <c>000</c> and the edited zero, and with no key but the terminator each receiving item gets that initial value (GR22).</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task AnItemWithNoSource_StartsAsTheMoveOfItsFigurativeConstant(string backend)
+    {
+        ScriptedTerminal terminal = await Run(backend, "SINI", Head + """
+            01 A PIC X(3) VALUE "QQQ".
+            01 N PIC 9(3) VALUE 7.
+            01 P PIC 9(3)V99 VALUE 1.5.
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 1 COLUMN 1 VALUE "[".
+               05 LINE 1 COLUMN 2 PIC X(3) TO A.
+               05 LINE 1 COLUMN 5 VALUE "]".
+               05 LINE 2 COLUMN 1 PIC 9(3) TO N.
+               05 LINE 3 COLUMN 1 PIC ZZ9.99 TO P.
+            01 R1.
+               05 LINE 5 COLUMN 1 VALUE "[".
+               05 LINE 5 COLUMN 2 PIC X(3) FROM A.
+               05 LINE 5 COLUMN 5 VALUE "]".
+               05 LINE 6 COLUMN 1 PIC 9(3) FROM N.
+               05 LINE 7 COLUMN 1 PIC 9(3).99 FROM P.
+            PROCEDURE DIVISION.
+            P1.
+                ACCEPT S1.
+                DISPLAY R1.
+                GOBACK.
+            """, keys: "{Enter}");
+        Assert.Contains("[   ]", Shown(terminal, 1, 1, 5));
+        Assert.Contains("000", Shown(terminal, 2, 1, 3));
+        Assert.Contains("  0.00", Shown(terminal, 3, 1, 6));
+        Assert.Equal("[   ]", terminal.Last.Text(5, 1, 5));
+        Assert.Equal("000", terminal.Last.Text(6, 1, 3));
+        Assert.Equal("000.00", terminal.Last.Text(7, 1, 6));
+    }
+
+    /// <summary>A numeric screen item whose TO item is alphanumeric, which §2023:13.18.56.3 SR1 allows: the field's characters are read by NUMVAL into the screen
+    /// item (§2023:14.9.1.4 GR22 a) and the screen item is moved to the receiving item, a numeric integer to an alphanumeric item, aligned at the left and filled
+    /// with spaces. <c> 42</c> keyed in the field gives the item <c>042</c>.</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task ANumericItem_IsTransferredToAnAlphanumericItemThroughTheScreenItem(string backend)
+    {
+        ScriptedTerminal terminal = await Run(backend, "SN2A", Head + """
+            01 ALPHA PIC X(5) VALUE "QQQQQ".
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 1 COLUMN 1 PIC 9(3) TO ALPHA.
+            01 R1.
+               05 LINE 5 COLUMN 1 VALUE "[".
+               05 LINE 5 COLUMN 2 PIC X(5) FROM ALPHA.
+               05 LINE 5 COLUMN 7 VALUE "]".
+            PROCEDURE DIVISION.
+            P1.
+                ACCEPT S1.
+                DISPLAY R1.
+                GOBACK.
+            """, keys: " 42{Enter}");
+        Assert.Equal("[042  ]", terminal.Last.Text(5, 1, 7));
+    }
+
+    /// <summary>Two conditions in one ACCEPT with no ON EXCEPTION phrase and no procedure: an item on a line the terminal does not have
+    /// (EC-SCREEN-LINE-NUMBER, §2023:13.18.35.4 GR14, nonfatal) and inconsistent data that remains. "If the EC-DATA-INCOMPATIBLE exception condition exists,
+    /// execution continues as specified in 14.6.13.1.3, Fatal exception conditions" (§2023:14.9.1.4 GR25 c 1): the run unit ends abnormally by that condition,
+    /// though the other was detected first.</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task InconsistentDataIsFatal_ThoughANonfatalScreenConditionWasDetectedFirst(string backend)
+    {
+        (_, RunUnitEndedException? ended) = await RunToItsEnd(backend, "STWO", ">>TURN EC-SCREEN-LINE-NUMBER EC-DATA-INCOMPATIBLE CHECKING ON\n" + Head + """
+            01 N PIC 9(3) VALUE 7.
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 30 COLUMN 1 VALUE "LOW".
+               05 LINE 1 COLUMN 1 PIC 9(3) USING N.
+            PROCEDURE DIVISION.
+            P1.
+                ACCEPT S1.
+                GOBACK.
+            """, keys: "1-");
+        Assert.NotNull(ended);
+        Assert.True(ended.Abnormal, ended.Message);
+        Assert.Contains("EC-DATA-INCOMPATIBLE", ended.Message, StringComparison.Ordinal);
     }
 }

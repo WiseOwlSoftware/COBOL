@@ -1,15 +1,15 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
-// SCREEN SECTION, all screen description entry clauses, and the three screen STATEMENT surfaces
-// (ACCEPT format 3, DISPLAY format 2, SET format 6) — ISO/IEC 1989:2023 Annex A.4.2.
-// Imported by CobolParserCore.g4 — no options block.
+// SCREEN SECTION, the clauses of the screen description entry, and the three screen statement formats
+// (ACCEPT format 3, DISPLAY format 2, SET format 6): the screen module, ISO/IEC 1989:2023 Annex A.4.2.
+// Imported by CobolParserCore.g4, so it has no options block of its own.
 //
-// The module is claimed at COBOL-2002, 2014 and 2023 (docs/conformance/5/A.4.2.md): ScreenSectionBinder binds the
-// section, ScreenStatementBinder the three statements (docs/rearchitecture/DESIGN-screen-facility.md). The grammar
-// is a superset: it parses the section at every edition, and at COBOL-85 the construct catalogue refuses the
-// section and each statement format (COBOL0900). `DISPLAY screen-name-1` and `ACCEPT screen-name-1` are
-// token-identical to their DEVICE formats; the binder's screen-name test tells them apart (kb/Work PB260).
+// The module is implemented from COBOL-2002 (docs/rearchitecture/DESIGN-screen-facility.md). The rules below are the printed
+// general formats; ScreenSectionBinder holds the syntax rules of the entry and its clauses, and AcceptDisplayBinder and
+// SetBinder tell the screen format of a statement from its device format: `DISPLAY screen-name-1` and `ACCEPT screen-name-1`
+// are the same tokens as the device formats, and only the declaration of the name tells them apart (kb/Work PB260). At
+// COBOL-85 the construct catalogue refuses each construct by name (COBOL0900).
 
 parser grammar CobolScreen;
 
@@ -76,27 +76,26 @@ screenClause
     | globalClause
     ;
 
-// LINE NUMBER IS [PLUS | + | MINUS | -] {identifier-1 | integer-1}   (ISO §2023:13.17.2 formats 1 and 2, §2023:13.18.35
-// format 2). Measured on the rendered page (PDF page 431 = §2023:13.17.2): NUMBER and IS are NOT underlined, so both
-// are optional words; the four-way sign group is a BRACKET, so it too is optional; and MINUS / '-' are printed
-// alternatives the OCR'd list had, but this rule did not.
-// PLUSWORD = the reserved word PLUS; PLUS = the '+' symbol. ⚠ There is NO lexer token for the WORD MINUS (it is
-// §2023:8.9-reserved from 2002 and modelled in the reserved-word funnel, not the lexer), so it arrives as an
-// IDENTIFIER — which is why IDENTIFIER is an alternative here. That over-admits (`LINE FOO 5` parses);
-// ScreenSectionBinder refuses a word that is not MINUS.
+// LINE NUMBER IS [PLUS | + | MINUS | -] {identifier-1 | integer-1}   (ISO §2023:13.17.2 formats 1 and 2, §2023:13.18.35.2
+// format 2; the same in §2002:13.15.1 and §2014:13.17.1). On the printed page (PDF page 431 = §2023:13.17.2) NUMBER and IS are
+// not underlined, so both are optional words, and the four-way sign group is a bracket.
+// PLUSWORD is the reserved word PLUS; PLUS and MINUS are the symbols + and -. The word MINUS has no lexer token (§2023:8.9
+// reserves it from 2002, and the reserved-word funnel holds it), so it arrives as an IDENTIFIER and the alternative is taken
+// by its text alone (wordAhead). Any other word at that place is identifier-1: in `LINE WS-LINE AUTO` the word WS-LINE is the
+// operand and AUTO the next clause.
 screenLineClause
-    : LINE NUMBER? IS? (IDENTIFIER | PLUS | PLUSWORD | MINUS)? (refDataReference1=dataReference | integerLiteral)
+    : LINE NUMBER? IS? ({wordAhead("MINUS")}? IDENTIFIER | PLUS | PLUSWORD | MINUS)? (refDataReference1=dataReference | integerLiteral)
     ;
 
-// {COLUMN | COL | COLUMNS | COLS} NUMBER IS [PLUS | + | MINUS | -] {identifier-2 | integer-2}
-// (ISO §2023:13.17.2; §2023:13.18.14.3 SR1 admits the plural spellings).
+// {COLUMN | COL} NUMBER IS [PLUS | + | MINUS | -] {identifier-2 | integer-2}   (ISO §2023:13.17.2, §2023:13.18.14.2 format 2).
+// "COLUMN, COL, COLUMNS, and COLS are synonyms" (§2023:13.18.14.3 SR1, a rule of all formats).
 screenColumnClause
-    : (COLUMN | COL | COLUMNS | COLS) NUMBER? IS? (IDENTIFIER | PLUS | PLUSWORD | MINUS)? (refDataReference1=dataReference | integerLiteral)
+    : (COLUMN | COL | COLUMNS | COLS) NUMBER? IS? ({wordAhead("MINUS")}? IDENTIFIER | PLUS | PLUSWORD | MINUS)? (refDataReference1=dataReference | integerLiteral)
     ;
 
-// BLANK {LINE | SCREEN}   (§2023:13.18.7; the screen description entry's §2023:13.17.2 format 2 (elementary) is
-// where it may appear — format 1 (group) admits SCREEN only, bind-narrowed rather than grammar-narrowed,
-// since the whole entry is refused anyway)
+// BLANK {LINE | SCREEN}   (§2023:13.18.7.2). Format 2 of the entry (elementary) prints both and format 1 (group) BLANK SCREEN
+// alone. Which format an entry has is a fact of the level-numbers that follow it, so ScreenSectionBinder holds that rule for
+// this clause and for every clause format 1 does not print (COBOL9773).
 screenBlankClause
     : BLANK (LINE | SCREEN)
     ;
@@ -172,8 +171,9 @@ screenUsingClause
 // ⛔ THE EXCEPTION PHRASES ARE THE STATEMENT'S OWN `conditionalPhrases`, NOT A TAIL OF THIS PHRASE (kb/Work PB1528).
 // The printed formats (pages 607 and 640) put the AT group and the [| ON EXCEPTION | NOT ON EXCEPTION |] group in two
 // INDEPENDENT brackets, so `ACCEPT screen-name-1 ON EXCEPTION …` is the screen format too. The phrases used to be bound
-// to this phrase (a rule `screenTail`), which made that unpositioned spelling a parse error ("unexpected 'ON'").
-// The coupling existed to stop an inner DISPLAY STEALING an enclosing statement's arm:
+// to this phrase (a rule `screenTail`), which made that unpositioned spelling a parse error ("unexpected 'ON'") where
+// docs/CONFORMANCE.md §5 promises the named Annex A.4.2 refusal COBOL1707. The coupling existed to stop an inner
+// DISPLAY STEALING an enclosing statement's arm:
 //
 //     DELETE FILE F ON EXCEPTION DISPLAY X NOT ON EXCEPTION DISPLAY "NOEXC" END-DELETE
 //

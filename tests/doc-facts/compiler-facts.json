@@ -70,11 +70,6 @@
       "changedIn": 2002
     },
     {
-      "id": "boolean-compute-replicates-positionless-value",
-      "vcrRow": "7.146",
-      "changedIn": 2014
-    },
-    {
       "id": "call-any-length-operand-rule-by-format",
       "vcrRow": "7.122",
       "changedIn": 2014
@@ -1469,7 +1464,6 @@
     "COBOL9790",
     "COBOL9791",
     "COBOL9792",
-    "COBOL9793",
     "COBOL9795",
     "COBOL9796",
     "COBOL9811",

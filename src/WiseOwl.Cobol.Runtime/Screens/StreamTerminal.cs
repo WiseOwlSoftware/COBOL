@@ -10,6 +10,13 @@ namespace WiseOwl.Cobol.Runtime.Screens;
 /// screen is the whole screen, and a device DISPLAY of the program keeps its own lines on standard output. With a writer it
 /// writes the control sequences that show the screen (<see cref="VtWriter"/>) to it.
 /// </summary>
+/// <remarks>
+/// <para>A carriage return of the reader is Enter when it arrives, and the line feed after it is dropped at the terminal's
+/// next read of a key.</para>
+/// <para>A writer that fails or is closed is a device that failed: showing throws <see cref="IOException"/>, which is the
+/// statement's CRT status 9002 (row I7 of the design's section 2.14). A reader that fails or is closed is the end of the
+/// input.</para>
+/// </remarks>
 public sealed class StreamTerminal : ITerminal
 {
     private readonly KeyStreamDecoder? _keys;
@@ -39,23 +46,53 @@ public sealed class StreamTerminal : ITerminal
     {
         if (_entered) return;
         _entered = true;
-        _writer?.Begin(Size);
+        OnDevice(writer => writer.Begin(Size));
     }
 
     /// <inheritdoc/>
-    public void Present(VirtualScreen screen) => _writer?.Present(screen);
+    public void Present(VirtualScreen screen) => OnDevice(writer => writer.Present(screen));
 
     /// <inheritdoc/>
-    public TerminalKey? ReadKey() => _keys?.Read();
+    public TerminalKey? ReadKey()
+    {
+        try
+        {
+            return _keys?.Read();
+        }
+        catch (Exception e) when (e is IOException or ObjectDisposedException)
+        {
+            return null;   // the reader failed or is closed: the input has ended
+        }
+    }
 
     /// <inheritdoc/>
-    public void Bell() => _writer?.Bell();
+    public void Bell() => OnDevice(static writer => writer.Bell());
+
+    private void OnDevice(Action<VtWriter> show)
+    {
+        if (_writer is null) return;
+        try
+        {
+            show(_writer);
+        }
+        catch (ObjectDisposedException e)
+        {
+            throw new IOException("the terminal's writer is closed", e);
+        }
+    }
 
     /// <inheritdoc/>
     public void LeaveScreenMode()
     {
         if (!_entered) return;
         _entered = false;
-        _writer?.End();
+        try
+        {
+            _writer?.End();
+        }
+        catch (Exception e) when (e is IOException or ObjectDisposedException)
+        {
+            // The writer's stream is closed (the reader of the pipe ended): there is no device to give back.
+        }
     }
 }

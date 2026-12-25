@@ -2405,8 +2405,6 @@ static WiseOwl.Cobol.Runtime.CobolBits.Unpack(string! image, int count) -> strin
 static WiseOwl.Cobol.Runtime.CobolBits.WriteWindow(string? image, int startBit, string! bits) -> string!
 static WiseOwl.Cobol.Runtime.CobolBool.And(string? a, string? b) -> string!
 static WiseOwl.Cobol.Runtime.CobolBool.AndAll(string? concrete, string! bits) -> string!
-static WiseOwl.Cobol.Runtime.CobolBool.Equal(string? a, string? b) -> bool
-static WiseOwl.Cobol.Runtime.CobolBool.EqualAll(string? concrete, string! bits) -> bool
 static WiseOwl.Cobol.Runtime.CobolBool.IsTrue(string? a) -> bool
 static WiseOwl.Cobol.Runtime.CobolBool.Not(string? a) -> string!
 static WiseOwl.Cobol.Runtime.CobolBool.Or(string? a, string? b) -> string!
