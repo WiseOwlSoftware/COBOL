@@ -14,14 +14,15 @@ internal struct ScreenAttributeSetting
     public ScreenAttributes Off { get; private set; }
 
     /// <summary>Turn attributes on or off: the latest setting of each attribute stands. HIGHLIGHT and LOWLIGHT are the two
-    /// intensities of one entry (§2023:13.17.2 admits one of them in an entry), so turning one on takes the other's ON setting
-    /// away.</summary>
+    /// intensities of one entry (§2023:13.17.2 admits one of them in an entry), so turning one on turns the other off for the
+    /// entry (docs/rearchitecture/DESIGN-screen-facility.md row U12).</summary>
     public void Set(ScreenAttributes attributes, bool on)
     {
         if (on)
         {
-            On = (On & ~Opposite(attributes)) | attributes;
-            Off &= ~attributes;
+            ScreenAttributes opposite = Opposite(attributes);
+            On = (On & ~opposite) | attributes;
+            Off = (Off | opposite) & ~attributes;
         }
         else
         {
@@ -31,7 +32,7 @@ internal struct ScreenAttributeSetting
     }
 
     /// <summary>The other intensity of each intensity in <paramref name="attributes"/>.</summary>
-    internal static ScreenAttributes Opposite(ScreenAttributes attributes) =>
+    private static ScreenAttributes Opposite(ScreenAttributes attributes) =>
         ((attributes & ScreenAttributes.Highlight) != 0 ? ScreenAttributes.Lowlight : ScreenAttributes.None)
         | ((attributes & ScreenAttributes.Lowlight) != 0 ? ScreenAttributes.Highlight : ScreenAttributes.None);
 }
@@ -60,9 +61,8 @@ internal static class ScreenAppearance
         for (int at = item; at >= 0; at = layout[at].Parent)
         {
             ScreenAttributeSetting setting = settings.IsEmpty ? default : settings[at];
-            // The entry's own clauses, then the SET statements for it: a SET of one intensity replaces the clause of the other.
-            ScreenAttributes on =
-                ((layout[at].Attributes & ~ScreenAttributeSetting.Opposite(setting.On)) | setting.On) & ~setting.Off;
+            // The entry's own clauses, then the SET statements for it.
+            ScreenAttributes on = (layout[at].Attributes | setting.On) & ~setting.Off;
             ScreenAttributes specified = on | setting.Off;
             if ((on & Intensities) != 0) specified |= Intensities;
             result |= on & ~decided;

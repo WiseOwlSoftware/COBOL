@@ -154,8 +154,8 @@ public sealed class ScreenAppearanceTests
     }
 
     /// <summary>HIGHLIGHT against LOWLIGHT goes by level after a SET too (§2023:13.17.4 GR2): turning LOWLIGHT on for an item
-    /// under a HIGHLIGHT group gives the item LOWLIGHT alone, turning it on for an item that writes HIGHLIGHT replaces the
-    /// item's intensity, and turning HIGHLIGHT off for an item lets the group's LOWLIGHT through.</summary>
+    /// under a HIGHLIGHT group gives the item LOWLIGHT alone, turning it on for an item that writes HIGHLIGHT turns the item's
+    /// HIGHLIGHT off (row U12), and turning HIGHLIGHT off for an item lets the group's LOWLIGHT through.</summary>
     [Fact]
     public void SetOfAnIntensity_IsDecidedByLevel()
     {
@@ -182,5 +182,11 @@ public sealed class ScreenAppearanceTests
         settings[2].Set(ScreenAttributes.Highlight, on: true);
 
         Assert.Equal(ScreenAttributes.Highlight, ScreenAppearance.Attributes(layout, 2, settings));
+
+        // SET B ATTRIBUTE LOWLIGHT OFF: turning LOWLIGHT on had turned B's HIGHLIGHT off (row U12), and B's level still decides
+        // against the group's HIGHLIGHT.
+        settings[3].Set(ScreenAttributes.Lowlight, on: false);
+
+        Assert.Equal(ScreenAttributes.None, ScreenAppearance.Attributes(layout, 3, settings));
     }
 }
