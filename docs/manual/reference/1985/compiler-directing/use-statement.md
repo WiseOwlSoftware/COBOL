@@ -311,7 +311,7 @@ DONE
 ## Proven by
 
 <!-- generated:proven-by -->
-85 conformance-suite test(s) name a rule of this entry in their header:
+99 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.45@2002-USE-STATEMENT/2002-SR-14_8_45_2-1`
 - `conformance-suite/cases/14.9.30-READ/pb810_read_46_takes_no_at_end`
@@ -394,6 +394,20 @@ DONE
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/g85_bf27_07`
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/g85_bf28_04`
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/pb5878-report-file-both-modes-85`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-85-extend-phrase-twice`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-85-extend-phrase-twice-ok`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-85-file-name-in-two-procedures`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-85-file-name-in-two-procedures-ok`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-85-output-phrase-twice`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-85-output-phrase-twice-ok`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-after-85-after-a-paragraph-name`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-after-85-after-a-paragraph-name-ok`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-after-85-not-a-sentence-by-itself`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-after-85-not-a-sentence-by-itself-ok`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-after-85-outside-declaratives`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-after-85-outside-declaratives-ok`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-after-85-rest-not-paragraphs`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-after-85-rest-not-paragraphs-ok`
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-report-not-after-header-85`
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-report-not-alone-in-sentence-85`
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-report-outside-declaratives-85`

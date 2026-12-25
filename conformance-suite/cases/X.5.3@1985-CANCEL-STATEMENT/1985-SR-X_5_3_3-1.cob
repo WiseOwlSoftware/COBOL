@@ -1,25 +1,25 @@
       *>--- conformance-case
       *> id: 1985-SR-X_5_3_3-1
       *> rules: [1985-SR-X.5.3.3-1]
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-X_5_3_3-1-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §1985:X.5.3.3 SR1 (THE CANCEL STATEMENT). A refusal: the rule
-      *> forbids line 6 of the program below, and WiseOwl refuses it at
-      *> 85 with COBOL1627 there; a compiler that accepts it fails.
-      *> Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §1985:X.5.3.3 SR1: literal-1 of CANCEL shall be a nonnumeric
+      *> literal. It is numeric. The control cancels the program by
+      *> name. Fails if the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. MAINPGM.
+       PROGRAM-ID. CANNUM.
        PROCEDURE DIVISION.
-       MAIN-PARA.
-           CALL "SUBPGM".
-           CANCEL 12.
+       MAIN-P.
+           CALL "CANNUMS".
+<<         CANCEL 12.
            STOP RUN.
+       END PROGRAM CANNUM.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. SUBPGM.
+       PROGRAM-ID. CANNUMS.
        PROCEDURE DIVISION.
-       SUB-PARA.
+       S-P.
+           DISPLAY "IN".
            EXIT PROGRAM.
-       END PROGRAM SUBPGM.
-       END PROGRAM MAINPGM.
+       END PROGRAM CANNUMS.
