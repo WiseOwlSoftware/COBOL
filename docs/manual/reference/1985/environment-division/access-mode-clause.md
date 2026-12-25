@@ -106,6 +106,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **DOC-A.3-40** (Annex A.3, processor-dependent): SOURCE phrase of RECORD KEY / ALTERNATE RECORD KEY
 - **D-READ-KEY-ACCESS** (determination): a READ with a KEY phrase on a file whose access mode is SEQUENTIAL is refused
 - **DOC-A.1-149** (Annex A.1, implementor-defined): RECORD DELIMITER clause — consistency rules when used with external file connectors
+- **DOC-A.1-69** (Annex A.1, implementor-defined): Fatal exception conditions — which are detected at compile time, and when
 - **DOC-A.1-72** (Annex A.1, implementor-defined): FILE-CONTROL entry, ASSIGN clause — consistency rules for external file connectors
 - **DOC-A.1-73** (Annex A.1, implementor-defined): FILE-CONTROL entry, ASSIGN clause — USING phrase meaning and rules
 <!-- /generated:specifics -->
@@ -220,7 +221,7 @@ AT END: 10
 ## Proven by
 
 <!-- generated:proven-by -->
-48 conformance-suite test(s) name a rule of this entry in their header:
+61 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.5-File-control/pb4236_assign_clause_forms`
 - `conformance-suite/cases/12.4.5-File-control/pb829_assign_device_class`
@@ -240,11 +241,18 @@ AT END: 10
 - `conformance-suite/cases/12.4.5.5-General/g85-merge-using-random-access-control`
 - `conformance-suite/cases/12.4.5.5-General/g85-sort-giving-random-access`
 - `conformance-suite/cases/12.4.5.5-General/g85-sort-giving-random-access-control`
+- `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/e85-idx-merge-giving-random`
+- `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/e85-idx-merge-giving-random-control`
+- `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/e85-idx-merge-using-random`
+- `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/e85-idx-merge-using-random-control`
+- `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/e85-idx-sort-giving-random`
+- `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/e85-idx-sort-giving-random-control`
 - `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/g85_bf19_07`
 - `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_indexed_access_and_keys_85`
 - `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_indexed_external_file_85`
 - `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_indexed_sort_using_85`
 - `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_indexed_sort_using_random_flagged_85`
+- `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/1985-FMT-VII_2_3_2`
 - `conformance-suite/cases/VII.2.4@1985-ACCESS-MODE-CLAUSE/g85_bf19_05`
 - `conformance-suite/cases/VII.2.4@1985-ACCESS-MODE-CLAUSE/pb7031_external_file_same_clauses_85`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_1-p1`
@@ -253,6 +261,12 @@ AT END: 10
 - `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/1985-FMT-VIII_2_4_2`
 - `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/1985-SR-VIII_2_4_3-1`
 - `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/1985-SR-VIII_2_4_3-5`
+- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/e85-rel-merge-giving-random`
+- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/e85-rel-merge-giving-random-control`
+- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/e85-rel-merge-using-random`
+- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/e85-rel-merge-using-random-control`
+- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/e85-rel-sort-giving-random`
+- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/e85-rel-sort-giving-random-control`
 - `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/g85_bf19_06`
 - `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/g85_bf30_01`
 - `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/g85_f23_01`

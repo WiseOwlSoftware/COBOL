@@ -301,7 +301,7 @@ ends, so the program opens it to read the result.
 ## Proven by
 
 <!-- generated:proven-by -->
-72 conformance-suite test(s) name a rule of this entry in their header:
+80 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/2002-SR-14_8_23_2-10`
 - `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/2002-SR-14_8_23_2-10-control`
@@ -329,6 +329,12 @@ ends, so the program opens it to read the result.
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/1985-SR-XI_4_1_3-1`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/1985-SR-XI_4_1_3-5`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/1985-SR-XI_4_1_3-6`
+- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/e85-merge-collating-order`
+- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/e85-merge-proc-other-independent-segment`
+- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/e85-merge-proc-other-independent-segment-control`
+- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/e85-merge-procs-two-independent-segments`
+- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/e85-merge-procs-two-independent-segments-control`
+- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/e85-merge-using-absent-file-use`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/g85_bf33_02`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/g85_f27_01`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-files-in-same-sort-area`
@@ -373,6 +379,8 @@ ends, so the program opens it to read the result.
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/w85_l1c18_merge_key_order_ties`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/w85_pb3511_sort_merge_procedure_ends_at_last_paragraph`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/w85_pb7175_sort_merge_record_ranges`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-merge-keep-record-sizes`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-merge-range-has-declaratives`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb5274_sort_written_in_sort_merge_procedures`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb6767-critical-using-open-terminates-85`
 <!-- /generated:proven-by -->
