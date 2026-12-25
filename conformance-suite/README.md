@@ -64,7 +64,10 @@ Its expected stdout is `<id>.out`, `<id>.<edition>.out` where the standard's beh
 `<id>.<item>=<value>.out` for each value of an Annex A.1 item it names in `implementor-defined`. A test the standard
 requires a compiler to diagnose carries `flag: {kind, at}`, names its `control` (the same program without the
 violation) and marks the diagnosed line: `<<` opening the sequence number area in fixed form, a closing `*> <<` in free
-form. A test of what a FLAG directive flags (kind `directive`) is accepted and flagged at the same editions, and its control, the
+form, by the form in effect at that line (`>>SOURCE FORMAT` switches it). Where the marked entry or statement holds an element that is archaic or obsolete at an edition of the flag, the control marks the
+same place, and only a diagnostic of a severity or code that it does not draw there is the flag; `generate.py --check` names in a NOTE the
+tests that lack this. A violation that is a disagreement of two entries marks a line of each and says in the flag's `conflict` which they
+are: a diagnostic at either is the flag. A test of what a FLAG directive flags (kind `directive`) is accepted and flagged at the same editions, and its control, the
 program without the directive, with OFF, or without the flagged text, marks the same place, where nothing is flagged. A test of the
 external repository lists its `compilations`, each with the update and the flagging of differences asked for or declined; kind
 `repository` is such a test that must be flagged. Every field, every expectation and the portability lint (what a portable test may DISPLAY) are in design §3.
