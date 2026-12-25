@@ -4,4 +4,8 @@
   {"id": "subordinate", "text": "in an entry that is subordinate to an entry containing a REDEFINES clause", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g2-value-sr10-sub-ws", "test-digest": "431626c89a01fb68", "shows": ["subordinate"], "how": "read", "reader": "opus"},
-  {"test": "pb550-value-in-redefining-entry", "test-digest": "a5fe0cb0edb4e119", "shows": ["same-entry"], "how": "read", "reader": "opus"}]}
+  {"test": "pb550-value-in-redefining-entry", "test-digest": "a5fe0cb0edb4e119", "shows": ["same-entry"], "how": "read", "reader": "opus"},
+  {"test": "table-value-below-redefines", "test-digest": "d7f7dc7b63dd9bfb", "shows": ["subordinate"], "how": "read", "reader": "opus"},
+  {"test": "table-value-below-redefines-ok", "test-digest": "b5f02b6418ca1c77", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "table-value-with-redefines", "test-digest": "085913ab6b11425f", "shows": ["same-entry"], "how": "read", "reader": "opus"},
+  {"test": "table-value-with-redefines-ok", "test-digest": "3c0504e7595dbe25", "shows": [], "how": "read", "reader": "opus"}]}

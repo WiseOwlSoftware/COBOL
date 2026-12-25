@@ -3,4 +3,4 @@
   {"id": "receive", "text": "a message is received from a server or a requestor run unit and the tag is set", "observable": "implementor", "restricts": "no", "clause": "§2023:A.3", "quote": "The asynchronous messaging facility is dependent on the capability of a processor to allow run units to communicate with each other"},
   {"id": "refused", "text": "a tag that identifies no requestor makes RECEIVE unsuccessful with EC-MCS-INVALID-TAG or EC-MCS-REQUESTOR-FAILED", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "receive_from_a_tag_of_no_requestor_2023", "test-digest": "86820b1bcc89a250", "shows": ["refused"], "how": "read", "reader": "opus"}]}
+  {"test": "receive_from_a_tag_of_no_requestor_2023", "test-digest": "2990bcddab7a70c3", "shows": [], "how": "read", "reader": "opus"}]}

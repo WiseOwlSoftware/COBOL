@@ -6,4 +6,10 @@
  "pairs": [
   {"test": "c13n2-group-value-synchronized", "test-digest": "92a620bd7dfabbb9", "shows": ["synchronized"], "how": "read", "reader": "opus"},
   {"test": "pb184-group-value-justified", "test-digest": "5cb10cab22478f04", "shows": ["justified"], "how": "read", "reader": "opus"},
-  {"test": "pb184-group-value-non-display", "test-digest": "72ecb6b1d372478a", "shows": ["usage"], "how": "read", "reader": "opus"}]}
+  {"test": "pb184-group-value-non-display", "test-digest": "72ecb6b1d372478a", "shows": ["usage"], "how": "read", "reader": "opus"},
+  {"test": "table-value-of-a-group-with-a-binary-item", "test-digest": "164e223f88489f77", "shows": ["usage"], "how": "read", "reader": "opus"},
+  {"test": "table-value-of-a-group-with-a-binary-item-ok", "test-digest": "470116a18b76f219", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "table-value-of-a-group-with-a-justified-item", "test-digest": "ca0e406a14937301", "shows": ["justified"], "how": "read", "reader": "opus"},
+  {"test": "table-value-of-a-group-with-a-justified-item-ok", "test-digest": "2ef80e28444b471c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "table-value-of-a-group-with-a-synchronized-item", "test-digest": "307a87f3241defd2", "shows": ["synchronized"], "how": "read", "reader": "opus"},
+  {"test": "table-value-of-a-group-with-a-synchronized-item-ok", "test-digest": "4756fe38ba2a0909", "shows": [], "how": "read", "reader": "opus"}]}
