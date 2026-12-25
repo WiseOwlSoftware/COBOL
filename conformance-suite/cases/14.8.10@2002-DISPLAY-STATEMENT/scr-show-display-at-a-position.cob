@@ -24,7 +24,8 @@
 *> record starts four columns before it, and beyond it when it starts three columns before.
 *> No phrase: an item whose line number is WS-LAST is on the screen, and one with the next number is not, so the record
 *> starts on line 1. A record that starts one line higher has room for both, and one that starts on line 2 or later for
-*> neither. The same with the column.
+*> neither. The same with the column. The statement directly before has AT LINE 2, or AT COLUMN 2, so a compiler that
+*> keeps the line or the column of the last DISPLAY prints EXC for the last line or the last column.
 *> Evaluated once: the operands are elements of a table, and the subscripts are a function that counts its activations.
 *> The first element is 1, the others 99999, which no terminal has. The statement is successful, and the next
 *> activation after it returns 2 for each phrase.
@@ -135,21 +136,25 @@ MAIN-PARA.
         NOT ON EXCEPTION MOVE "OK" TO R6
     END-DISPLAY
     MOVE WS-LAST TO WS-N
+    DISPLAY S1 AT LINE 2 COLUMN 1 END-DISPLAY
     DISPLAY S4 AT COLUMN 1
         ON EXCEPTION MOVE "EXC" TO R7
         NOT ON EXCEPTION MOVE "OK" TO R7
     END-DISPLAY
     ADD 1 TO WS-N
+    DISPLAY S1 AT LINE 2 COLUMN 1 END-DISPLAY
     DISPLAY S4 AT COLUMN 1
         ON EXCEPTION MOVE "EXC" TO R8
         NOT ON EXCEPTION MOVE "OK" TO R8
     END-DISPLAY
     MOVE WS-WIDE TO WS-N
+    DISPLAY S1 AT LINE 1 COLUMN 2 END-DISPLAY
     DISPLAY S5 AT LINE 1
         ON EXCEPTION MOVE "EXC" TO R9
         NOT ON EXCEPTION MOVE "OK" TO R9
     END-DISPLAY
     ADD 1 TO WS-N
+    DISPLAY S1 AT LINE 1 COLUMN 2 END-DISPLAY
     DISPLAY S5 AT LINE 1
         ON EXCEPTION MOVE "EXC" TO R10
         NOT ON EXCEPTION MOVE "OK" TO R10

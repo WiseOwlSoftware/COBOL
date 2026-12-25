@@ -14,8 +14,9 @@
 *> ends its ACCEPT. The last item of the group gets DE and the enter key, rejected as in the first, then FFF and the
 *> enter key; QQQ goes to the last ACCEPT. A compiler that does not apply the clause of the group ends the first ACCEPT
 *> with a part of the item empty, and one that applies it to the first item alone does so in the last item of the
-*> group; one that applies it to the JUSTIFIED item too gives that item keys of a later line. The standard input holds
-*> the keys of the operator; a line end is the enter key.
+*> group; one that applies it to the JUSTIFIED item too rejects the enter key after XY and gives that item keys of a
+*> later line, D and E of the next one first. The standard input holds the keys of the operator; a line end is the
+*> enter key.
 *> The later texts have the same rule: §2014:13.18.26.2 GR1, §2023:13.18.26.3 GR1.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. FULLGRP.
@@ -54,11 +55,11 @@ MAIN-PARA.
     ELSE
         MOVE "PART" TO R3
     END-IF
-    INSPECT WS-J TALLYING N FOR ALL "Q"
+    INSPECT WS-J TALLYING N FOR ALL "D" ALL "E" ALL "F" ALL "Q"
     IF N = 0
-        MOVE "NO Q" TO R2
+        MOVE "NO" TO R2
     ELSE
-        MOVE "Q" TO R2
+        MOVE "YES" TO R2
     END-IF
     MOVE SPACES TO RESULT-LINE
     STRING "ITEM OF THE FULL GROUP " R1 DELIMITED BY SIZE
@@ -66,7 +67,7 @@ MAIN-PARA.
     DISPLAY RESULT-GAP
     DISPLAY RESULT-LINE
     MOVE SPACES TO RESULT-LINE
-    STRING "JUSTIFIED ITEM " R2 DELIMITED BY SIZE
+    STRING "JUSTIFIED ITEM, KEYS OF A LATER LINE " R2 DELIMITED BY SIZE
         INTO RESULT-LINE
     DISPLAY RESULT-GAP
     DISPLAY RESULT-LINE

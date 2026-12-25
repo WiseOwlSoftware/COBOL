@@ -20,10 +20,11 @@
 *> that ACCEPT statement" (§2002:9.2.3 p1): 0000. A compiler that executes the phrase of a statement by its CRT status
 *> alone executes NOT ON EXCEPTION, and one that sets the status after the phrase saves ????.
 *> No handler. The same ACCEPT with the NOT ON EXCEPTION phrase alone gets DEF; the phrase is ignored and the next
-*> statement is executed. An ACCEPT whose one input item is on line 999 is the first cause of the rule, an unsuccessful
-*> completion; it takes no key, its NOT ON EXCEPTION phrase is ignored too, and the next statement is executed. Last,
-*> the same with no phrase at all. A compiler that executes the NOT ON EXCEPTION phrase where there is no ON EXCEPTION
-*> phrase prints NOT, and one that ends the run unit at the condition prints no line.
+*> statement is executed. An ACCEPT whose one input item is on line 999 is unsuccessful and causes the condition too
+*> (the test scr-show-screen-conditions-not-checked has the unsuccessful completion alone); it takes no key, its NOT ON
+*> EXCEPTION phrase is ignored too, and the next statement is executed. Last, the same with no phrase at all. A
+*> compiler that executes the NOT ON EXCEPTION phrase where there is no ON EXCEPTION phrase prints NOT, and one that
+*> ends the run unit at the condition prints no line.
 *> The later texts have the same rules: §2014:14.9.1.3 GR25, §2023:14.9.1.4 GR25, §2014:9.2.3, §2023:9.2.3. The
 *> standard input holds the keys of the operator; a line end is the enter key.
 >>TURN EC-SCREEN CHECKING ON

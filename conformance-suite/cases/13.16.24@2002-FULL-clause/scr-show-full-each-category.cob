@@ -18,9 +18,10 @@
 *> GR3 a), an alphanumeric or alphanumeric-edited item: "either the entire item shall contain spaces, or both the first
 *> and last character positions shall contain non-space characters". The item A C has a space between two such
 *> characters and satisfies the clause. The item of PICTURE XBX satisfies it with A C and with three spaces, and not
-*> with A and two spaces.
-*> GR3 b) has the same words for a national and a national-edited item: the items of PICTURE N(3) and NBN take the same
-*> three values.
+*> with A and two spaces, which a compiler that looks at the first position alone takes.
+*> An item with a space first and a character last does not satisfy the clause either: a second item of each of these
+*> categories holds two spaces and C, and is keyed after the rejected key. GR3 b) has the same words for a national and
+*> a national-edited item: the items of PICTURE N(3) and NBN take the same four values.
 *> GR3 c), a numeric or numeric-edited item: "either the value shall be zero, or there shall be no digit position in
 *> which zero suppression has taken effect". The value 0 satisfies the clause in 9(3) and in ZZ9, where two digit
 *> positions are suppressed. The value 5 satisfies it in 9(3), whose digits are never suppressed, and 123 satisfies it
@@ -37,6 +38,8 @@ WORKING-STORAGE SECTION.
 01  SRC-AC PIC X(2) VALUE "AC".
 01  SRC-SP PIC X(2) VALUE SPACES.
 01  SRC-A PIC X(2) VALUE "A".
+01  SRC-C PIC X(2) VALUE " C".
+01  E4 PIC X(3) VALUE "???".
 01  E1 PIC X(3) VALUE "???".
 01  E2 PIC X(3) VALUE "???".
 01  E3 PIC X(3) VALUE "???".
@@ -46,6 +49,9 @@ WORKING-STORAGE SECTION.
 01  NAT-AC PIC N(2) VALUE N"AC".
 01  NAT-SP PIC N(2) VALUE N"  ".
 01  NAT-A PIC N(2) VALUE N"A ".
+01  NAT-C PIC N(2) VALUE N" C".
+01  N4 PIC N(3) VALUE N"  C".
+01  M4 PIC N(3) VALUE N"???".
 01  M1 PIC N(3) VALUE N"???".
 01  M2 PIC N(3) VALUE N"???".
 01  M3 PIC N(3) VALUE N"???".
@@ -64,6 +70,8 @@ WORKING-STORAGE SECTION.
     05  C5 PIC X(5) VALUE "NONE".
     05  C6 PIC X(5) VALUE "NONE".
     05  C7 PIC X(5) VALUE "NONE".
+    05  C8 PIC X(5) VALUE "NONE".
+    05  C9 PIC X(5) VALUE "NONE".
 01  RESULT-LINE PIC X(60).
 01  RESULT-GAP PIC X(60) VALUE ALL "*".
 SCREEN SECTION.
@@ -100,6 +108,12 @@ SCREEN SECTION.
 01  S16.
     05  LINE 1 COLUMN 1 PIC 1(3) USING B1 FULL.
 01  S17.
+    05  LINE 1 COLUMN 1 PIC XBX FROM SRC-C TO E4 FULL.
+01  S18.
+    05  LINE 1 COLUMN 1 PIC N(3) USING N4 FULL.
+01  S19.
+    05  LINE 1 COLUMN 1 PIC NBN FROM NAT-C TO M4 FULL.
+01  S20.
     05  LINE 1 COLUMN 1 PIC X(3) TO WS-END.
 PROCEDURE DIVISION.
 MAIN-PARA.
@@ -120,6 +134,9 @@ MAIN-PARA.
     ACCEPT S15 END-ACCEPT
     ACCEPT S16 END-ACCEPT
     ACCEPT S17 END-ACCEPT
+    ACCEPT S18 END-ACCEPT
+    ACCEPT S19 END-ACCEPT
+    ACCEPT S20 END-ACCEPT
     IF N1 = N"A C"
         MOVE "SAME" TO C1
     ELSE
@@ -154,6 +171,16 @@ MAIN-PARA.
         MOVE "SAME" TO C7
     ELSE
         MOVE "OTHER" TO C7
+    END-IF
+    IF N4 = N"XYZ"
+        MOVE "SAME" TO C8
+    ELSE
+        MOVE "OTHER" TO C8
+    END-IF
+    IF M4 = N"X Y"
+        MOVE "SAME" TO C9
+    ELSE
+        MOVE "OTHER" TO C9
     END-IF
     MOVE SPACES TO RESULT-LINE
     STRING "ALPHANUMERIC, A SPACE INSIDE=" A1 "." DELIMITED BY SIZE
@@ -232,6 +259,21 @@ MAIN-PARA.
     DISPLAY RESULT-LINE
     MOVE SPACES TO RESULT-LINE
     STRING "BOOLEAN IS 010 " C7 DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "ALPHANUMERIC-EDITED, THE LAST ONLY, THEN KEYED=" E4 "." DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "NATIONAL, THE LAST ONLY, THEN KEYED XYZ " C8 DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "NATIONAL-EDITED, THE LAST ONLY, THEN KEYED X Y " C9 DELIMITED BY SIZE
         INTO RESULT-LINE
     DISPLAY RESULT-GAP
     DISPLAY RESULT-LINE
