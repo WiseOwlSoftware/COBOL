@@ -1,6 +1,7 @@
 {"rule-digest": "7c7512805ecfbff7",
  "parts": [
   {"id": "delimited", "text": "DELIMITED BY with ALL, OR, identifiers and literals, and without the phrase", "observable": "yes", "restricts": "no"},
+  {"id": "by-out", "text": "the optional word BY of DELIMITED BY left out", "observable": "yes", "restricts": "no"},
   {"id": "into", "text": "INTO with DELIMITER IN and COUNT IN", "observable": "yes", "restricts": "no"},
   {"id": "phrases", "text": "POINTER, TALLYING, OVERFLOW, NOT OVERFLOW, END-UNSTRING", "observable": "yes", "restricts": "no"}],
  "pairs": [

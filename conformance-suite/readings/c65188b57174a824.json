@@ -1,7 +1,7 @@
 {"rule-digest": "c65188b57174a824",
  "parts": [
-  {"id": "character", "text": "an alphabetic or alphanumeric area is space filled", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric", "text": "an alphanumeric area is space filled", "observable": "yes", "restricts": "no"},
+  {"id": "alphabetic", "text": "an alphabetic area is space filled", "observable": "yes", "restricts": "no"},
   {"id": "numeric", "text": "a numeric area is zero filled", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf02_05", "test-digest": "bdd2984081a00b87", "shows": ["character"], "how": "read", "reader": "opus"},
-  {"test": "pb979_unstring_receiver_size", "test-digest": "890c3ecb6d9e35ef", "shows": ["character", "numeric"], "how": "read", "reader": "opus"}]}
+  {"test": "pb979_unstring_receiver_size", "test-digest": "890c3ecb6d9e35ef", "shows": ["alphanumeric", "numeric"], "how": "read", "reader": "opus"}]}

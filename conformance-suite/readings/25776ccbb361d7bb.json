@@ -1,6 +1,10 @@
 {"rule-digest": "25776ccbb361d7bb",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "immediately", "text": "the debugging sections must follow the DECLARATIVES header at once", "observable": "yes", "restricts": "yes"},
+  {"id": "together", "text": "the debugging sections must stand together", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-SR-XV_3_2_3-1", "test-digest": "26c5f44c5783d2f3", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "debugging-sections-apart-85", "test-digest": "07117ffe5cc1e53c", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-XV_3_2_3-1", "test-digest": "26c5f44c5783d2f3", "shows": ["immediately"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XV_3_2_3-1-ok", "test-digest": "5c1fa05cfe0bfd71", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "debugging-sections-apart-85", "test-digest": "07117ffe5cc1e53c", "shows": ["together"], "how": "read", "reader": "opus"},
+  {"test": "debugging-sections-apart-85-ok", "test-digest": "d9f213dd88f437c5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_debugging_forms_switch_free", "test-digest": "07d480a33e644c1d", "shows": [], "how": "read", "reader": "opus"}]}

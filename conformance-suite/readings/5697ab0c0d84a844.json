@@ -3,8 +3,13 @@
   {"id": "literal-3", "text": "The size of literal-3", "observable": "yes", "restricts": "yes"},
   {"id": "identifier-5", "text": "the data item referenced by identifier-5", "observable": "yes", "restricts": "yes"},
   {"id": "literal-1", "text": "the size of literal-1", "observable": "yes", "restricts": "yes"},
-  {"id": "identifier-3", "text": "the data item referenced by identifier-3", "observable": "yes", "restricts": "yes"}],
+  {"id": "identifier-3", "text": "the data item referenced by identifier-3", "observable": "yes", "restricts": "yes"},
+  {"id": "figurative", "text": "When a figurative constant is used as literal-3, its size is equal to the size of literal-1 or of the data item referenced by identifier-3", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "inspect-replacing-by-longer-item", "test-digest": "637fc023b3170c73", "shows": ["identifier-5", "literal-1"], "how": "read", "reader": "opus"},
+  {"test": "inspect-replacing-by-longer-item-control", "test-digest": "bf7571bd84243344", "shows": [], "how": "read", "reader": "opus"},
   {"test": "inspect-replacing-longer-item", "test-digest": "1bbaef944f8b2515", "shows": ["literal-3", "identifier-3"], "how": "read", "reader": "opus"},
-  {"test": "r02-inspect-replacing-literal-sizes", "test-digest": "3189b105cd385260", "shows": ["literal-3", "literal-1"], "how": "read", "reader": "opus"}]}
+  {"test": "inspect-replacing-longer-item-control", "test-digest": "0345da3657f128c5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5425_static_sizes_accepted_85", "test-digest": "99206932081e8d14", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r02-inspect-replacing-literal-sizes", "test-digest": "3189b105cd385260", "shows": ["literal-3", "literal-1"], "how": "read", "reader": "opus"},
+  {"test": "r02-inspect-replacing-literal-sizes-control", "test-digest": "90702bc2f3abc7dc", "shows": [], "how": "read", "reader": "opus"}]}

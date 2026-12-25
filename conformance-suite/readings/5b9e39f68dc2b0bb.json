@@ -1,7 +1,8 @@
 {"rule-digest": "5b9e39f68dc2b0bb",
  "parts": [
-  {"id": "replace", "text": "after REPLACE statements", "observable": "yes", "restricts": "no"},
-  {"id": "copy", "text": "after COPY statements", "observable": "yes", "restricts": "no"}],
+  {"id": "replace", "text": "the clause is present after REPLACE statements", "observable": "yes", "restricts": "no"},
+  {"id": "copy", "text": "the clause is present after COPY statements", "observable": "yes", "restricts": "no"},
+  {"id": "absent", "text": "the clause is absent after the statements: a REPLACE takes it away", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_7_2-p3", "test-digest": "2cc684a71c97c085", "shows": ["replace"], "how": "read", "reader": "opus"},
   {"test": "r85-debugging-mode-from-a-library-text", "test-digest": "f72b74b2033b4ab0", "shows": ["copy"], "how": "read", "reader": "opus"}]}

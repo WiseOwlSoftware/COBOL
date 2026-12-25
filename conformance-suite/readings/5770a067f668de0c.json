@@ -1,9 +1,13 @@
 {"rule-digest": "5770a067f668de0c",
  "parts": [
-  {"id": "usage", "text": "Identifier-4 must be described implicitly or explicitly, as USAGE IS DISPLAY", "observable": "yes", "restricts": "yes"},
-  {"id": "category", "text": "Identifier-4 may be described as either the category alphabetic, alphanumeric, or numeric", "observable": "yes", "restricts": "yes"},
-  {"id": "no-p", "text": "the symbol 'P' may not be used in the PICTURE character-string of identifier-4", "observable": "yes", "restricts": "yes"}],
+  {"id": "usage", "text": "identifier-4 must be USAGE DISPLAY: another usage is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "alphabetic", "text": "an alphabetic identifier-4 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric", "text": "an alphanumeric identifier-4 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "numeric", "text": "a numeric identifier-4 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "category", "text": "an identifier-4 of another category is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "no-p", "text": "the symbol P in the PICTURE of identifier-4 is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "unstring-operands-refusal-control-85", "test-digest": "bbfcfa26eee483f1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "unstring-receiver-computational-85", "test-digest": "7aeaf4c0de05d0e0", "shows": ["usage"], "how": "read", "reader": "opus"},
   {"test": "unstring-receiver-edited-85", "test-digest": "535fd08d7a86794c", "shows": ["category"], "how": "read", "reader": "opus"},
   {"test": "unstring-receiver-with-p-85", "test-digest": "a8868a54425b8856", "shows": ["no-p"], "how": "read", "reader": "opus"}]}

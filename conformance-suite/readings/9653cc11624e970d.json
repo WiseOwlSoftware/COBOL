@@ -1,5 +1,8 @@
 {"rule-digest": "9653cc11624e970d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "subordinate", "text": "an item subordinate to identifier-1 is described with the DEPENDING phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "itself", "text": "the data item referenced by identifier-1 is itself described with it", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "initialize-group-holding-odo", "test-digest": "3ffbfd636b68db35", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "initialize-group-holding-odo", "test-digest": "3ffbfd636b68db35", "shows": ["subordinate"], "how": "read", "reader": "opus"},
+  {"test": "initialize-group-holding-odo-control", "test-digest": "b260da5ebaa1b7bc", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7030_initialize_categories_85", "test-digest": "66115ec29c57b695", "shows": [], "how": "read", "reader": "opus"}]}

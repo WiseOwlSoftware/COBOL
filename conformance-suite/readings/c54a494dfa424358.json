@@ -3,7 +3,8 @@
   {"id": "to", "text": "format 1", "observable": "yes", "restricts": "no"},
   {"id": "up-down", "text": "format 2", "observable": "yes", "restricts": "no"},
   {"id": "switch", "text": "format 3, a mnemonic-name TO ON or OFF", "observable": "yes", "restricts": "no"},
-  {"id": "true", "text": "format 4", "observable": "yes", "restricts": "no"}],
+  {"id": "true", "text": "format 4", "observable": "yes", "restricts": "no"},
+  {"id": "several-switches", "text": "format 3 with several mnemonic-names before one TO", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VI_6_23_2", "test-digest": "82990114c393b32f", "shows": ["to", "up-down", "true"], "how": "read", "reader": "opus"},
   {"test": "pb4316_locale_is_a_user_word_85", "test-digest": "72f4f982c03a01ea", "shows": ["to"], "how": "read", "reader": "opus"},

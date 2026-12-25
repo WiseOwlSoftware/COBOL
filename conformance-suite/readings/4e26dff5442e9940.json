@@ -1,6 +1,9 @@
 {"rule-digest": "4e26dff5442e9940",
  "parts": [
   {"id": "collating", "text": "PROGRAM COLLATING SEQUENCE", "observable": "yes", "restricts": "no"},
+  {"id": "program-out", "text": "the optional word PROGRAM left out", "observable": "yes", "restricts": "no"},
+  {"id": "collating-out", "text": "the optional word COLLATING left out", "observable": "yes", "restricts": "no"},
+  {"id": "is-out", "text": "the optional word IS of the SEQUENCE phrase left out", "observable": "yes", "restricts": "no"},
   {"id": "limit", "text": "SEGMENT-LIMIT", "observable": "yes", "restricts": "no"},
   {"id": "memory", "text": "MEMORY SIZE with WORDS, CHARACTERS and MODULES", "observable": "yes", "restricts": "no"},
   {"id": "empty", "text": "the paragraph header alone", "observable": "yes", "restricts": "no"}],

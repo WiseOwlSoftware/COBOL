@@ -1,7 +1,15 @@
 {"rule-digest": "15addab2a8d310ac",
  "parts": [
-  {"id": "before", "text": "one BEFORE phrase", "observable": "yes", "restricts": "yes"},
-  {"id": "after", "text": "one AFTER phrase", "observable": "yes", "restricts": "yes"}],
+  {"id": "all-before", "text": "no more than one BEFORE phrase for an ALL phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "all-after", "text": "no more than one AFTER phrase for an ALL phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "leading", "text": "no more than one BEFORE and one AFTER phrase for a LEADING phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "characters", "text": "no more than one BEFORE and one AFTER phrase for a CHARACTERS phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "first", "text": "no more than one BEFORE and one AFTER phrase for a FIRST phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "converting", "text": "no more than one BEFORE and one AFTER phrase for a CONVERTING phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "both", "text": "one BEFORE phrase and one AFTER phrase together are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "inspect-two-after-phrases", "test-digest": "104d347ad67fdc8a", "shows": ["after"], "how": "read", "reader": "opus"},
-  {"test": "inspect-two-before-phrases", "test-digest": "147c68ef4949e018", "shows": ["before"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-VI_6_18_3-4-at-85", "test-digest": "82552a4618f456d8", "shows": ["both"], "how": "read", "reader": "opus"},
+  {"test": "inspect-two-after-phrases", "test-digest": "104d347ad67fdc8a", "shows": ["all-after"], "how": "read", "reader": "opus"},
+  {"test": "inspect-two-after-phrases-control", "test-digest": "4f08cf52b4a32f5c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "inspect-two-before-phrases", "test-digest": "147c68ef4949e018", "shows": ["all-before"], "how": "read", "reader": "opus"},
+  {"test": "inspect-two-before-phrases-control", "test-digest": "7f37f11d80f1b152", "shows": [], "how": "read", "reader": "opus"}]}

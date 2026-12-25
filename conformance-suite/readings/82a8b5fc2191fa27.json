@@ -1,6 +1,7 @@
 {"rule-digest": "82a8b5fc2191fa27",
  "parts": [
-  {"id": "fixed", "text": "segments from the segment-limit through 49 belong to the fixed portion: an altered GO TO in them keeps its last used state", "observable": "yes", "restricts": "no"},
+  {"id": "fixed", "text": "a segment from the segment-limit up belongs to the fixed portion: an altered GO TO in it keeps its last used state", "observable": "yes", "restricts": "no"},
+  {"id": "through-49", "text": "the segment 49, the last of the range, belongs to the fixed portion", "observable": "yes", "restricts": "no"},
   {"id": "memory", "text": "whether such a segment is permanent or overlayable is a matter of memory", "observable": "no", "restricts": "no", "clause": "§1985:XVI.1.4.2", "quote": "although logically treated as if it were always in memory, can be overlaid by another segment to optimize memory utilization."}],
  "pairs": [
   {"test": "1985-GR-XVI_2_3_4-1", "test-digest": "58d5786fb801fcc2", "shows": ["fixed"], "how": "read", "reader": "opus"},

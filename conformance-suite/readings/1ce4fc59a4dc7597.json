@@ -1,5 +1,6 @@
 {"rule-digest": "1ce4fc59a4dc7597",
  "parts": [
-  {"id": "rule", "text": "segments 50 through 99 are independent", "observable": "yes", "restricts": "no"}],
+  {"id": "from-50", "text": "the segment 50 is independent", "observable": "yes", "restricts": "no"},
+  {"id": "through-99", "text": "the segment 99 is independent", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XVI_3_2_4-3", "test-digest": "94a00f674f06c51f", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XVI_3_2_4-3", "test-digest": "94a00f674f06c51f", "shows": ["from-50"], "how": "read", "reader": "opus"}]}

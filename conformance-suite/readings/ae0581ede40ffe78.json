@@ -1,10 +1,13 @@
 {"rule-digest": "ae0581ede40ffe78",
  "parts": [
-  {"id": "elementary", "text": "Identifier-7 must be described as an elementary ... data item", "observable": "yes", "restricts": "yes"},
-  {"id": "numeric-integer", "text": "numeric integer data item", "observable": "yes", "restricts": "yes"},
-  {"id": "size", "text": "of sufficient size to contain a value equal to 1 plus the size of the data item referenced by identifier-1", "observable": "yes", "restricts": "yes"},
-  {"id": "no-p", "text": "The symbol 'P' must not be used in the picture character-string of identifier-7", "observable": "yes", "restricts": "yes"}],
+  {"id": "elementary", "text": "a group item as identifier-7 is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric-integer", "text": "an identifier-7 that is no integer is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "size", "text": "an identifier-7 that cannot hold the size of identifier-1 is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "size-plus-one", "text": "an identifier-7 that holds the size of identifier-1 but not 1 plus it is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "size-fits", "text": "an identifier-7 that just holds 1 plus the size is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "no-p", "text": "the symbol P in the PICTURE of identifier-7 is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "unstring-operands-refusal-control-85", "test-digest": "bbfcfa26eee483f1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "unstring-pointer-group-85", "test-digest": "3bf326cf631407e1", "shows": ["elementary"], "how": "read", "reader": "opus"},
   {"test": "unstring-pointer-noninteger-85", "test-digest": "ab20e96bca715ce0", "shows": ["numeric-integer"], "how": "read", "reader": "opus"},
   {"test": "unstring-pointer-too-small-85", "test-digest": "291da27a8b87faa8", "shows": ["size"], "how": "read", "reader": "opus"},

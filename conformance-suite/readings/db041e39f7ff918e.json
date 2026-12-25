@@ -2,7 +2,8 @@
  "parts": [
   {"id": "below", "text": "a pointer below one: nothing is transferred, overflow", "observable": "yes", "restricts": "no"},
   {"id": "beyond", "text": "a pointer beyond the receiving item: nothing further is transferred, overflow", "observable": "yes", "restricts": "no"},
-  {"id": "no-phrase", "text": "NOT ON OVERFLOW is ignored and without ON OVERFLOW control goes to the end of the statement", "observable": "yes", "restricts": "no"}],
+  {"id": "no-phrase", "text": "NOT ON OVERFLOW is ignored and without ON OVERFLOW control goes to the end of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "jump", "text": "a procedure branching statement in imperative-statement-1 takes control out of the STRING statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_25_4-9", "test-digest": "8027a2967510b01b", "shows": ["below", "beyond"], "how": "read", "reader": "opus"},
   {"test": "g85_bf02_04", "test-digest": "50e1c754832490af", "shows": ["no-phrase"], "how": "read", "reader": "opus"}]}

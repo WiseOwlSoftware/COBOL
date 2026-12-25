@@ -5,7 +5,8 @@
   {"id": "not-to-alphabetic", "text": "a numeric literal, ZERO, a numeric or a numeric edited item must not be moved to an alphabetic item", "observable": "yes", "restricts": "yes"},
   {"id": "noninteger", "text": "a noninteger numeric must not be moved to an alphanumeric or alphanumeric edited item", "observable": "yes", "restricts": "yes"},
   {"id": "others", "text": "all other elementary moves are legal", "observable": "yes", "restricts": "no"},
-  {"id": "level-1", "text": "the limit on numeric edited senders in level 1", "observable": "no", "restricts": "no", "clause": "§1985:VI.6.19.4", "quote": "In level 1 a numeric edited data item must not be moved to a numeric or numeric edited data item"}],
+  {"id": "level-1", "text": "the limit on numeric edited senders in level 1", "observable": "no", "restricts": "no", "clause": "§1985:VI.6.19.4", "quote": "In level 1 a numeric edited data item must not be moved to a numeric or numeric edited data item"},
+  {"id": "zero", "text": "ZERO moved to an item neither numeric nor numeric edited belongs to the category alphanumeric", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_19_4-3", "test-digest": "df86277fe07080d2", "shows": ["not-to-numeric"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_19_4-3-control", "test-digest": "1755c4d41497bbeb", "shows": [], "how": "read", "reader": "opus"},

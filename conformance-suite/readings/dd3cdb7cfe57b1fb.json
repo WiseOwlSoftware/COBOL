@@ -1,6 +1,10 @@
 {"rule-digest": "dd3cdb7cfe57b1fb",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "edited", "text": "identifier-3 must not be an edited data item", "observable": "yes", "restricts": "yes"},
+  {"id": "justified", "text": "identifier-3 must not be described with the JUSTIFIED clause", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2014-SR-14_9_39_2-5-2", "test-digest": "929569aebf7112b9", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb88-string-into-edited", "test-digest": "abf085d14c67891d", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-14_9_39_2-5-2", "test-digest": "929569aebf7112b9", "shows": ["justified"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_39_2-5-2-control", "test-digest": "ae6abbcf3e9fedec", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7030_string_forms_85", "test-digest": "80ca649ff1fd863d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb88-string-into-edited", "test-digest": "abf085d14c67891d", "shows": ["edited"], "how": "read", "reader": "opus"},
+  {"test": "pb88-string-into-edited-control", "test-digest": "f93e69ba238297e8", "shows": [], "how": "read", "reader": "opus"}]}
