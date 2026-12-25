@@ -203,7 +203,7 @@ FLAG 2 OFF
 ## Proven by
 
 <!-- generated:proven-by -->
-19 conformance-suite test(s) name a rule of this entry in their header:
+29 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.4.1.2@2002-Subscripts/2002-SR-8_4_1_2_2-2`
 - `conformance-suite/cases/8.4.1.2@2002-Subscripts/2002-SR-8_4_1_2_2-2-control`
@@ -223,5 +223,15 @@ FLAG 2 OFF
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/pb5564_qualified_subscript_data_name_85`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/pb5627-linage-occurs-85`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/pb7028_subscript_forms_85`
+- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-all-outside-a-function-argument`
+- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-all-outside-a-function-argument-control`
+- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-data-item-with-a-decimal-place`
+- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-data-item-with-a-decimal-place-control`
+- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-index-name-of-another-table`
+- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-index-name-of-another-table-control`
+- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-literal-that-is-negative`
+- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-literal-that-is-negative-control`
+- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/table-element-named-without-a-subscript`
+- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/table-element-named-without-a-subscript-control`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/w85_1985-SR-IV_4_3_8_2_3`
 <!-- /generated:proven-by -->
