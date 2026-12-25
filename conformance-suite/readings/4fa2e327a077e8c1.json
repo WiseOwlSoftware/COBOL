@@ -3,4 +3,5 @@
   {"id": "value", "text": "the returned value is as the table describes", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1989-GR-A_2_17_1-p1", "test-digest": "de97633db8f4f534", "shows": ["value"], "how": "read", "reader": "sonnet"},
-  {"test": "1989-RV-A_2_17_4-1", "test-digest": "a741a16dfd0d64d0", "shows": ["value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "1989-RV-A_2_17_4-1", "test-digest": "a741a16dfd0d64d0", "shows": ["value"], "how": "read", "reader": "sonnet"},
+  {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["value"], "how": "read", "reader": "opus"}]}

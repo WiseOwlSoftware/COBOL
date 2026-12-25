@@ -1,5 +1,10 @@
 {"rule-digest": "7d3f9365693047b2",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "format", "text": "content that is not eight digits, the format of positions 1 through 8 of CURRENT-DATE, is an incorrect argument", "observable": "yes", "restricts": "no"},
+  {"id": "valid", "text": "eight digits that are no date CURRENT-DATE can return are an incorrect argument", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite14_locale_date_not_eight_digits", "test-digest": "df36d9d5bc790e27", "shows": ["rule"], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}
+  {"test": "2002-AR-15_41_2-2", "test-digest": "bec9da87c45bab52", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-AR-15_41_2-2-2", "test-digest": "2604b6d3d1611aee", "shows": ["valid"], "how": "read", "reader": "opus"},
+  {"test": "AR-15_52_3-2", "test-digest": "594fcb0bb9392493", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7656_locale_date_year_floor_2002", "test-digest": "b2a281fbfa544cea", "shows": ["valid"], "how": "read", "reader": "opus"},
+  {"test": "suite14_locale_date_not_eight_digits", "test-digest": "df36d9d5bc790e27", "shows": ["format"], "how": "read", "reader": "opus"}]}

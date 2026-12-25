@@ -18,6 +18,6 @@
   {"test": "l1_datetime_general_formats", "test-digest": "21ccf6488103d733", "shows": ["arg"], "how": "read", "reader": "sonnet"},
   {"test": "lower_max_min_type_by_argument_class", "test-digest": "381aeaca4055d91c", "shows": ["arg", "type"], "how": "read", "reader": "sonnet", "places": 2},
   {"test": "pb7915_max_min_national_numeric_edited", "test-digest": "cd20317616478cf1", "shows": ["arg", "type"], "how": "read", "reader": "sonnet", "places": 2},
-  {"test": "rv_national_argument_functions", "test-digest": "b47952f1e7897a4a", "shows": ["arg", "type"], "how": "read", "reader": "sonnet"},
+  {"test": "rv_national_argument_functions", "test-digest": "5f52da96eb2f083e", "shows": ["arg", "type"], "how": "read", "reader": "sonnet"},
   {"test": "rv_substitute_types", "test-digest": "d94053195ce69fdb", "shows": ["arg", "type"], "how": "read", "reader": "sonnet"},
   {"test": "trim_national_type", "test-digest": "31dab719ebfcc232", "shows": ["arg", "type"], "how": "read", "reader": "sonnet"}]}

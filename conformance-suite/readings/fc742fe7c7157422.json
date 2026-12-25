@@ -1,7 +1,9 @@
 {"rule-digest": "fc742fe7c7157422",
  "parts": [
   {"id": "minutes", "text": "argument-3 is the offset in minutes", "observable": "yes", "restricts": "no"},
-  {"id": "limit", "text": "a magnitude over 1439 is an incorrect argument", "observable": "yes", "restricts": "no"}],
+  {"id": "limit", "text": "a magnitude up to 1439 is accepted, above it is an incorrect argument", "observable": "yes", "restricts": "no"},
+  {"id": "int", "text": "an argument-3 that is not an integer is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "AR-15_41_3-4", "test-digest": "4e6e8a809fbbf0e8", "shows": ["minutes"], "how": "read", "reader": "sonnet"},
-  {"test": "offset_of_a_formatted_time_is_below_a_day", "test-digest": "4a1fdf89ae9780ac", "shows": ["minutes", "limit"], "how": "read", "reader": "sonnet"}]}
+  {"test": "AR-15_41_3-4", "test-digest": "4e6e8a809fbbf0e8", "shows": ["minutes"], "how": "read", "reader": "opus"},
+  {"test": "formatted-time-with-an-offset-with-a-fraction", "test-digest": "f79c23e0bea3ad82", "shows": ["int"], "how": "read", "reader": "opus"},
+  {"test": "offset_of_a_formatted_time_is_below_a_day", "test-digest": "4a1fdf89ae9780ac", "shows": ["minutes", "limit"], "how": "read", "reader": "opus"}]}

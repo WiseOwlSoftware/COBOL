@@ -1,7 +1,10 @@
 {"rule-digest": "08eba8ce9fe2c390",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "zero", "text": "zero is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "below", "text": "a value below zero is an incorrect value: EC-ARGUMENT-FUNCTION", "observable": "yes", "restricts": "no"},
+  {"id": "int", "text": "an argument-1 that is not an integer is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-AR-15_31_2-1", "test-digest": "85f774f61cf72076", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-AR-15_31_2-1-2", "test-digest": "c18bb93ab065219a", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "argument_values_the_numeric_functions_exclude", "test-digest": "ca2f016fab92f0f1", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-AR-15_31_2-1", "test-digest": "85f774f61cf72076", "shows": ["zero"], "how": "read", "reader": "opus"},
+  {"test": "2002-AR-15_31_2-1-2", "test-digest": "c18bb93ab065219a", "shows": ["below"], "how": "read", "reader": "opus"},
+  {"test": "argument_values_the_numeric_functions_exclude", "test-digest": "ca2f016fab92f0f1", "shows": ["zero", "below"], "how": "read", "reader": "opus"},
+  {"test": "type-integer-a-literal-with-a-fraction", "test-digest": "892496d75d831b4f", "shows": ["int"], "how": "read", "reader": "opus"}]}

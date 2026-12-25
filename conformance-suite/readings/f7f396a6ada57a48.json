@@ -1,6 +1,7 @@
 {"rule-digest": "f7f396a6ada57a48",
  "parts": [
   {"id": "which-locale", "text": "a) locale-name-1 or else the current locale, category LC_MONETARY", "observable": "yes", "restricts": "no"},
+  {"id": "declared", "text": "a) a locale-name-1 that no LOCALE clause of SPECIAL-NAMES has is refused", "observable": "yes", "restricts": "yes"},
   {"id": "missing", "text": "a) an unavailable locale sets EC-LOCALE-MISSING", "observable": "yes", "restricts": "no"},
   {"id": "anycase", "text": "b1/b3) currency matching ignores case only with ANYCASE, folded by the LOWER-CASE rules of the locale", "observable": "yes", "restricts": "no"},
   {"id": "national", "text": "b2) a national argument is matched in national representation", "observable": "yes", "restricts": "no"},
@@ -10,7 +11,10 @@
  "pairs": [
   {"test": "AR-15_68_3-5", "test-digest": "eef3e5a647e8a449", "shows": ["national", "digit"], "how": "read", "reader": "sonnet"},
   {"test": "anycase_finds_the_currency_code_of_a_locale", "test-digest": "56eed3288dc36386", "shows": ["anycase"], "how": "read", "reader": "sonnet"},
+  {"test": "numval-c-by-an-undeclared-locale", "test-digest": "ca72f3273ca80bcc", "shows": ["declared"], "how": "read", "reader": "opus"},
   {"test": "numval_c_anycase_and_the_currency_code_of_a_locale", "test-digest": "086b8325cdc11e28", "shows": ["anycase", "currency-sign"], "how": "read", "reader": "sonnet"},
+  {"test": "numval_c_by_a_declared_locale_control", "test-digest": "c1aca914bdd8b148", "shows": ["which-locale"], "how": "read", "reader": "opus"},
+  {"test": "numval_c_reads_the_amount_of_a_locale", "test-digest": "62af179120e1c47c", "shows": ["which-locale", "missing", "separators", "digit"], "how": "read", "reader": "opus"},
   {"test": "numval_c_reads_what_the_locale_edits", "test-digest": "2b99a52af69670dc", "shows": ["which-locale", "missing", "national", "currency-sign", "separators"], "how": "read", "reader": "sonnet"},
   {"test": "pb7990-numval-c-locale-identified-before-argument", "test-digest": "a4ba0a9371f9f018", "shows": ["which-locale", "separators"], "how": "read", "reader": "sonnet"},
   {"test": "test_numval_c_of_a_missing_locale", "test-digest": "eb830b6f18078a2a", "shows": ["missing"], "how": "read", "reader": "sonnet"}]}

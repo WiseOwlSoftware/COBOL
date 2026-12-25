@@ -1,7 +1,8 @@
 {"rule-digest": "aee3a4334362f766",
  "parts": [
   {"id": "approx", "text": "the approximation of the arcsine", "observable": "yes", "restricts": "no"},
-  {"id": "range", "text": "the value lies from -pi/2 to +pi/2 on both sides", "observable": "yes", "restricts": "no"}],
+  {"id": "low-end", "text": "the least value is -pi/2, for the argument -1", "observable": "yes", "restricts": "no"},
+  {"id": "high-end", "text": "the greatest value is +pi/2, for the argument 1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "arc_functions_and_annuity_values", "test-digest": "ef18e373400222ef", "shows": ["approx", "range"], "how": "read", "reader": "sonnet"},
-  {"test": "pb56_dec_carrier_intrinsics", "test-digest": "db790f70491a93f0", "shows": ["approx"], "how": "read", "reader": "sonnet"}]}
+  {"test": "arc_functions_and_annuity_values", "test-digest": "11c9c2faf38a7644", "shows": ["approx", "low-end"], "how": "read", "reader": "opus"},
+  {"test": "pb56_dec_carrier_intrinsics", "test-digest": "db790f70491a93f0", "shows": ["approx", "high-end"], "how": "read", "reader": "opus"}]}

@@ -1,11 +1,11 @@
 {"rule-digest": "0722eac7cfd74b73",
  "parts": [
-  {"id": "value", "text": "formatted date equivalent of the integer date in argument-1's format", "observable": "yes", "restricts": "no"},
-  {"id": "anum1", "text": "argument type: alphanumeric argument-1", "observable": "yes", "restricts": "no"},
-  {"id": "nat1", "text": "argument type: national argument-1", "observable": "yes", "restricts": "no"},
-  {"id": "int2", "text": "argument type: integer argument-2", "observable": "yes", "restricts": "no"},
-  {"id": "type", "text": "the function's type depends on the argument type", "observable": "yes", "restricts": "no"}],
+  {"id": "value", "text": "the date of argument-2 in the format of argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "anum", "text": "an alphanumeric argument-1 gives an alphanumeric value", "observable": "yes", "restricts": "no"},
+  {"id": "nat", "text": "a national argument-1 gives a national value", "observable": "yes", "restricts": "no"},
+  {"id": "int2", "text": "an integer argument-2 is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": ["value", "anum1", "int2"], "how": "read", "reader": "sonnet"},
-  {"test": "l1_formatted_date_integer_date_form", "test-digest": "6ff37615256f7026", "shows": ["value", "anum1", "int2"], "how": "read", "reader": "sonnet"},
-  {"test": "national_formats_and_integer_of_a_formatted_date", "test-digest": "ac400f0aabb2ebb2", "shows": ["value", "anum1", "nat1", "int2", "type"], "how": "read", "reader": "sonnet"}]}
+  {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": ["value", "anum", "int2"], "how": "read", "reader": "opus"},
+  {"test": "l1_formatted_date_integer_date_form", "test-digest": "6ff37615256f7026", "shows": ["value", "anum", "int2"], "how": "read", "reader": "opus"},
+  {"test": "national_formats_and_integer_of_a_formatted_date", "test-digest": "ac400f0aabb2ebb2", "shows": ["value", "nat", "int2"], "how": "read", "reader": "opus"},
+  {"test": "table_national_functions_from_2014", "test-digest": "c78ff52c15131633", "shows": ["value", "nat", "int2"], "how": "read", "reader": "opus"}]}

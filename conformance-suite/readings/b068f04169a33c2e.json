@@ -3,7 +3,7 @@
   {"id": "recursive", "text": "EC-FLOW-COMMIT under a recursive element", "observable": "yes", "restricts": "no"},
   {"id": "sort-merge", "text": "EC-FLOW-COMMIT under a file SORT or MERGE", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "commit_under_the_control_of_a_sort", "test-digest": "17de7305fd5865b3", "shows": ["sort-merge"], "how": "read", "reader": "sonnet"},
+  {"test": "commit_under_the_control_of_a_sort", "test-digest": "4773696ed559a3cf", "shows": ["sort-merge"], "how": "read", "reader": "sonnet"},
   {"test": "pb3338_commit_rollback_under_recursive_element", "test-digest": "9f702bfb391b869b", "shows": ["recursive"], "how": "read", "reader": "opus"},
   {"test": "pb3540_commit_rollback_under_method", "test-digest": "ea695510c818e2d0", "shows": ["recursive"], "how": "read", "reader": "opus"},
   {"test": "pb3540_commit_under_factory_method_unchecked", "test-digest": "f99a56f8d71ce0ca", "shows": [], "how": "read", "reader": "opus"}]}

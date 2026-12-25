@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "fn85-integer-arguments-ok", "test-digest": "7471b767c43452b6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "numeric-function-outside-arithmetic-expression", "test-digest": "4839a84657969b0a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

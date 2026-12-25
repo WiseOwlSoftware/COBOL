@@ -1,7 +1,8 @@
 {"rule-digest": "4f05da94d86d79e2",
  "parts": [
   {"id": "len", "text": "the value has 63 positions", "observable": "yes", "restricts": "no"},
-  {"id": "sp", "text": "the value is all spaces", "observable": "yes", "restricts": "no"}],
+  {"id": "sp", "text": "the value is all spaces", "observable": "yes", "restricts": "no"},
+  {"id": "perform", "text": "checking enabled by a PERFORM statement without LOCATION: the same", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "exception_location_that_is_not_saved", "test-digest": "32163cf467a022a7", "shows": ["sp"], "how": "read", "reader": "sonnet"},
-  {"test": "exception_location_without_location", "test-digest": "5eaf4871d6fdd8b7", "shows": ["len"], "how": "read", "reader": "sonnet"}]}
+  {"test": "exception_location_that_is_not_saved", "test-digest": "32163cf467a022a7", "shows": ["sp"], "how": "read", "reader": "opus"},
+  {"test": "exception_location_without_location", "test-digest": "f8180787299f3dfb", "shows": ["len", "perform"], "how": "read", "reader": "opus"}]}

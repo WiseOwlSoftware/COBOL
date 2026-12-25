@@ -2,4 +2,9 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "fn85-date-of-integer-argument-with-a-fraction", "test-digest": "7c0af47b05133fb5", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "fn85-day-of-integer-argument-with-a-fraction", "test-digest": "2f245dd1f44816d8", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "fn85-integer-arguments-ok", "test-digest": "7471b767c43452b6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "fn85-integer-of-date-argument-with-a-fraction", "test-digest": "fbce72973743ee6b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "fn85-integer-of-day-argument-with-a-fraction", "test-digest": "5cfcd9f9346b31d1", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "function-argument-that-is-a-condition-85", "test-digest": "00b3f85fee2352c9", "shows": ["rule"], "how": "read", "reader": "opus"}]}

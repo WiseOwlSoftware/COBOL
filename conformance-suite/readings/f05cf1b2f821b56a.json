@@ -3,8 +3,11 @@
   {"id": "form", "text": "YYYYMMDD read as YYYY*10000+MM*100+DD, valid leap days accepted", "observable": "yes", "restricts": "no"},
   {"id": "year", "text": "a year outside 1601..9999 is an incorrect argument", "observable": "yes", "restricts": "no"},
   {"id": "month", "text": "a month outside 1..12 is an incorrect argument", "observable": "yes", "restricts": "no"},
-  {"id": "day", "text": "a day invalid for month and year is an incorrect argument", "observable": "yes", "restricts": "no"}],
+  {"id": "day", "text": "a day invalid for month and year is an incorrect argument", "observable": "yes", "restricts": "no"},
+  {"id": "int", "text": "an argument-1 that is not an integer is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2014-AR-15_42_2-1", "test-digest": "3300e5e5a4e25014", "shows": ["form", "year", "month", "day"], "how": "read", "reader": "sonnet"},
-  {"test": "l1_integer_date_form_returned", "test-digest": "0fbb6012c0507178", "shows": ["form"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_integer_date_form_limits", "test-digest": "ce648b281f38166d", "shows": ["form"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2014-AR-15_42_2-1", "test-digest": "3300e5e5a4e25014", "shows": ["form", "year", "month", "day"], "how": "read", "reader": "opus"},
+  {"test": "fn85-integer-arguments-ok", "test-digest": "7471b767c43452b6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "fn85-integer-of-date-argument-with-a-fraction", "test-digest": "fbce72973743ee6b", "shows": ["int"], "how": "read", "reader": "opus"},
+  {"test": "l1_integer_date_form_returned", "test-digest": "0fbb6012c0507178", "shows": ["form"], "how": "read", "reader": "opus"},
+  {"test": "suite14_integer_date_form_limits", "test-digest": "ce648b281f38166d", "shows": ["form"], "how": "read", "reader": "opus"}]}

@@ -8,4 +8,6 @@
  "pairs": [
   {"test": "2002-RV-15_5-T22_54", "test-digest": "da7335a52c0b455c", "shows": ["anum", "num"], "how": "read", "reader": "sonnet"},
   {"test": "g2-arg-index-pointer", "test-digest": "0a7e9b8282f675d1", "shows": ["index"], "how": "read", "reader": "sonnet"},
-  {"test": "g2-ord-min-class-and-position", "test-digest": "0bb6a5414b0fa99c", "shows": ["alph", "anum", "nat", "num"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g2-ord-min-class-and-position", "test-digest": "0bb6a5414b0fa99c", "shows": ["alph", "anum", "nat", "num"], "how": "read", "reader": "sonnet"},
+  {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["num"], "how": "read", "reader": "opus"},
+  {"test": "table_ordering_functions_by_class", "test-digest": "4a3ee89050e1c42e", "shows": ["alph", "anum", "index", "nat", "num"], "how": "read", "reader": "opus"}]}

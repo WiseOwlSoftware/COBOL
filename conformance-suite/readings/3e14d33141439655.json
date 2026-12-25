@@ -1,7 +1,9 @@
 {"rule-digest": "3e14d33141439655",
  "parts": [
   {"id": "use", "text": "an integer offset in minutes is applied", "observable": "yes", "restricts": "no"},
-  {"id": "bound", "text": "magnitude above 1439 rejected", "observable": "yes", "restricts": "no"}],
+  {"id": "bound", "text": "magnitude up to 1439 is accepted, above it is an incorrect value", "observable": "yes", "restricts": "no"},
+  {"id": "int", "text": "an argument-4 that is not an integer is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "AR-15_40_3-5", "test-digest": "e86e64e1cf972c34", "shows": ["use"], "how": "read", "reader": "sonnet"},
-  {"test": "offset_of_a_formatted_time_is_below_a_day", "test-digest": "4a1fdf89ae9780ac", "shows": ["use", "bound"], "how": "read", "reader": "sonnet"}]}
+  {"test": "AR-15_40_3-5", "test-digest": "e86e64e1cf972c34", "shows": ["use"], "how": "read", "reader": "opus"},
+  {"test": "formatted-datetime-with-an-offset-with-a-fraction", "test-digest": "642e86886f789656", "shows": ["int"], "how": "read", "reader": "opus"},
+  {"test": "offset_of_a_formatted_time_is_below_a_day", "test-digest": "4a1fdf89ae9780ac", "shows": ["use", "bound"], "how": "read", "reader": "opus"}]}

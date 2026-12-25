@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: index_function_is_an_index_data_item
-      *> rules: [GR-8.5.2.8-2, GR-8.5.2.8-p2]
+      *> rules: [GR-8.5.2.8-2, GR-8.5.2.8-p2, FMT-15.63.2]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

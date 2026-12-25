@@ -6,8 +6,10 @@
   {"id": "crdb-alnum", "text": "alphanumeric CR/DB in any case", "observable": "yes", "restricts": "no"},
   {"id": "crdb-national", "text": "national CR/DB in any case", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "numval-numeric-argument", "test-digest": "76d2e5db674d3219", "shows": ["class"], "how": "read", "reader": "sonnet"},
-  {"test": "numval_argument_formats", "test-digest": "bce629615605223f", "shows": ["lead-format", "trail-format"], "how": "read", "reader": "sonnet"},
-  {"test": "numval_signs_and_letters", "test-digest": "92a6ba2bd09a7857", "shows": ["lead-format", "trail-format", "crdb-alnum", "crdb-national"], "how": "read", "reader": "sonnet"},
-  {"test": "pb60_numval_one_scan", "test-digest": "5d893a875e95830c", "shows": ["trail-format"], "how": "read", "reader": "sonnet"},
-  {"test": "pb658_numval_category_positions", "test-digest": "6ad9053cc481217e", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "character_arguments_of_the_numval_functions", "test-digest": "afbd5efd4451c003", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "numval-numeric-argument", "test-digest": "76d2e5db674d3219", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "numval_argument_formats", "test-digest": "bce629615605223f", "shows": ["lead-format", "trail-format"], "how": "read", "reader": "opus"},
+  {"test": "numval_national_and_mixed_case_signs", "test-digest": "9d8ae3387d9bbd1f", "shows": ["lead-format", "trail-format", "crdb-alnum", "crdb-national"], "how": "read", "reader": "opus"},
+  {"test": "numval_signs_and_letters", "test-digest": "92a6ba2bd09a7857", "shows": ["lead-format", "trail-format", "crdb-alnum", "crdb-national"], "how": "read", "reader": "opus"},
+  {"test": "pb60_numval_one_scan", "test-digest": "5d893a875e95830c", "shows": ["trail-format"], "how": "read", "reader": "opus"},
+  {"test": "pb658_numval_category_positions", "test-digest": "6ad9053cc481217e", "shows": [], "how": "read", "reader": "opus"}]}
