@@ -20,7 +20,7 @@
        01  S.
            05 M PIC X OCCURS 3
               VALIDATE-STATUS "E" WHEN ERROR FOR
-               U.
+<<             U.
        PROCEDURE DIVISION.
        MAIN-P.
            VALIDATE REC UG

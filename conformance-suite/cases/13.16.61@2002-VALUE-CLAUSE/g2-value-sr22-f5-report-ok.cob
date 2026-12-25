@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-value-sr22-f5-report-ok
-      *> rules: [SR-13.18.63.3-30, 2014-SR-13.18.63.2-25,
-      *>    2002-SR-13.16.61.2-22]
+      *> rules: [SR-13.18.63.3-30, SR-13.18.63.3-36,
+      *>    2014-SR-13.18.63.2-25, 2002-SR-13.16.61.2-22]
       *> accept: {from: 2002}
       *> requires: [A.4.11, A.4.14]
       *> source-format: fixed

@@ -2,7 +2,7 @@
       *> id: pb5577-valid-and-invalid
       *> rules: [SR-13.18.63.3-37, 2014-SR-13.18.63.2-30,
       *>    2002-SR-13.16.61.2-27]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> flag: {kind: syntax, at: {from: 2002}, conflict: "the VALID entry and the INVALID entry of QTY, which the rule does not allow together"}
       *> control: pb5577-valid-and-invalid-ok
       *> requires: [A.4.14]
       *> source-format: fixed
@@ -18,7 +18,7 @@
        WORKING-STORAGE SECTION.
        01 QTY-REC.
           05 QTY      PIC 99.
-             88 VALUES 1 THRU 50 VALID.
+<<           88 VALUES 1 THRU 50 VALID.
 <<           88 VALUE 13 INVALID.
        PROCEDURE DIVISION.
            DISPLAY "DONE"
