@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_58_2-12
-      *> rules: [2002-SR-13.16.58.2-12]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.16.58.2-12, 2014-SR-13.18.60.2-13,
+      *>    SR-13.18.60.3-13]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.16.58.2 SR12 (USAGE clause). An output test: the

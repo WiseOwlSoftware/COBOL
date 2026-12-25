@@ -309,7 +309,7 @@ A RIGHT test meets all four conditions:
     SUITE-OTHER-LC-CTYPE, SUITE-OTHER-LC-MONETARY, SUITE-LOCALE-NAME, SUITE-LOCALE-MISSING, SUITE-ORDER-TABLE,
     SUITE-RECORD-DELIMITER, SUITE-ENTRY-CONVENTION, SUITE-SEND-FEATURE, SUITE-LONGER-LC-TIME,
     SUITE-PARTIAL-LC-COLLATE, SUITE-LOCALE-NATIONAL, SUITE-ORDER-TABLE-NATIONAL,
-    SUITE-CODE-NAME);
+    SUITE-CODE-NAME, SUITE-OTHER-MONETARY-GROUPS, SUITE-OTHER-MONETARY-SIGNS);
     it reads no item's bytes through another description
     (a REDEFINES of a binary, packed or signed item, a group holding numerics MOVEd and read back as characters); a file
     is ASSIGNed to an alphanumeric literal that names a file in the current directory.

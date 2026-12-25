@@ -1,6 +1,6 @@
 {"rule-digest": "8689861f9fa05470",
  "parts": [
-  {"id": "radix", "text": "a radix of 2 is used to represent a numeric item", "observable": "yes", "restricts": "no"},
+  {"id": "radix", "text": "a radix of 2 is used to represent a numeric item", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.60.4 GR4", "quote": "Each implementor specifies the precise effect of the USAGE BINARY clause upon the alignment and representation of the data item in the storage of the computer"},
   {"id": "range", "text": "sufficient storage for the maximum range of values implied by the picture character-string", "observable": "yes", "restricts": "no"},
   {"id": "effect", "text": "alignment and representation are the implementor's", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.60.4 GR4", "quote": "Each implementor specifies the precise effect of the USAGE BINARY clause"}],
  "pairs": [

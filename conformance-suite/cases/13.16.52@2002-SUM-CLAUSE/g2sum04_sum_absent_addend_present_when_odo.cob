@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2sum04_sum_absent_addend_present_when_odo
       *> rules: [2002-GR-13.16.52.3-11, 2002-GR-13.16.52.3-8,
-      *>    2014-GR-13.18.54.3-11, GR-13.18.54.4-11]
+      *>    2014-GR-13.18.54.3-11, GR-13.18.54.4-11, GR-13.18.54.4-8]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed

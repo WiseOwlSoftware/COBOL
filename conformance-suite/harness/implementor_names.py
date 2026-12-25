@@ -52,6 +52,8 @@ SUITE_PARTIAL_LC_COLLATE = "SUITE-PARTIAL-LC-COLLATE"
 SUITE_LOCALE_NATIONAL = "SUITE-LOCALE-NATIONAL"
 SUITE_ORDER_TABLE_NATIONAL = "SUITE-ORDER-TABLE-NATIONAL"
 SUITE_CODE_NAME = "SUITE-CODE-NAME"
+SUITE_OTHER_MONETARY_GROUPS = "SUITE-OTHER-MONETARY-GROUPS"
+SUITE_OTHER_MONETARY_SIGNS = "SUITE-OTHER-MONETARY-SIGNS"
 
 #: The three forms of a value: a system-name, a COBOL word of the basic letters, digits and hyphens, at most 30 long, neither
 #: beginning nor ending with a hyphen and holding a letter (the shape every edition gives one before the implementor's own rules
@@ -119,6 +121,11 @@ PLACEHOLDERS: dict[str, Placeholder] = {
                                               "sequence puts the letter A and the digit 0 in the other order than NATIVE does, and whose "
                                               "coded character set represents each of A, B, 1 to 4, + and - by another character code "
                                               "than the native set"),
+    SUITE_OTHER_MONETARY_GROUPS: Placeholder(LITERAL, "a literal of a locale whose LC_MONETARY has a grouping separator and does not "
+                                                      "put it after the digit 1 of 1234567.89, for its groups are not all of three "
+                                                      "digits"),
+    SUITE_OTHER_MONETARY_SIGNS: Placeholder(LITERAL, "a literal of a locale that edits -123 by the picture +9(3) in another way than "
+                                                     "SUITE-LOCALE's"),
 }
 
 #: The placeholders whose promise is about the characters CHAR gives under the native sequence. A program that writes one may read
@@ -138,7 +145,7 @@ DATA = "data"
 
 #: The placeholders that promise another locale than SUITE-LOCALE's.
 OTHER_LOCALES = (SUITE_LOCALE_2, SUITE_OTHER_LC_TIME, SUITE_OTHER_LC_COLLATE, SUITE_OTHER_LC_CTYPE, SUITE_OTHER_LC_MONETARY,
-                 SUITE_LONGER_LC_TIME)
+                 SUITE_LONGER_LC_TIME, SUITE_OTHER_MONETARY_GROUPS, SUITE_OTHER_MONETARY_SIGNS)
 #: The placeholders a test may ask to have as a default locale of its run (`default-locales`, §3.1): each names a locale that is there.
 DEFAULT_LOCALES = (SUITE_LOCALE, *OTHER_LOCALES, SUITE_PARTIAL_LC_COLLATE)
 

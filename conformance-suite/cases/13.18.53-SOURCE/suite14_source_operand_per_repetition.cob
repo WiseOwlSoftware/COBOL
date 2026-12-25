@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite14_source_operand_per_repetition
-      *> rules: [GR-13.18.53.4-4, 2014-GR-13.18.53.3-4]
-      *> accept: {from: 2014}
+      *> rules: [GR-13.18.53.4-4, 2014-GR-13.18.53.3-4,
+      *>    2002-GR-13.16.51.3-4]
+      *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---

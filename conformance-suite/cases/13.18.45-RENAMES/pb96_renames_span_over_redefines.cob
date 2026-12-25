@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb96_renames_span_over_redefines
-*> rules: [SR-13.18.45.3-11, GR-13.18.45.4-1, GR-13.18.45.4-2]
-*> accept: {from: 2023}
+*> rules: [SR-13.18.45.3-11, GR-13.18.45.4-1, GR-13.18.45.4-2,
+*>    2014-GR-13.18.45.3-2]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> PB96 - a level-66 RENAMES THRU alias is the record's STORAGE WINDOW from data-name-2's first character to
