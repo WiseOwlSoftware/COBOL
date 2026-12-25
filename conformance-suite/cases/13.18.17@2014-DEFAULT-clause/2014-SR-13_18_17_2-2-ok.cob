@@ -14,7 +14,7 @@
        WORKING-STORAGE SECTION.
        01 WS-A PIC A(2) VALUE "AB".
        01 WS-N PIC 9(2) VALUE 12.
-       01 SUBJ PIC 9(2) DEFAULT WS-N.
+<<     01 SUBJ PIC 9(2) DEFAULT WS-N.
        PROCEDURE DIVISION.
        MAIN.
            STOP RUN.

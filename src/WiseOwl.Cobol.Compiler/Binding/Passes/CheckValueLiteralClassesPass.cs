@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -97,10 +98,11 @@ internal sealed class CheckValueLiteralClassesPass : IBindPass
     /// a national or bit group has an as-if PICTURE and was already screened at bind.</summary>
     private static void ScreenGroupConditionName(DataBinder binder, DataItem group, Condition88 cond)
     {
-        using var _ = binder.Edition.At(group);
+        using var _ = binder.Edition.At(cond.DeclaredAt);
         var pic = CheckGroupValueDeclarationsPass.GroupSubjectPic(group);
         var subject = ValueSubject.ForConditionName(pic, binder.Edition.Edition);
-        string where = $"condition-name '{cond.DisplayName}' (of the alphanumeric group item '{group.DisplayName}')";
+        string where = cond.Name.Length == 0 ? $"the content-validation entry of the alphanumeric group item '{group.DisplayName}'"
+            : $"{cond.Subject} (of the alphanumeric group item '{group.DisplayName}')";
         foreach (var (lo, hi) in cond.Values)
         {
             binder.ValueLiterals.ValidateValueCategory(pic, lo, where, subject);
@@ -146,7 +148,7 @@ internal sealed class CheckValueLiteralClassesPass : IBindPass
                     foreach (var lit in specs.SelectMany(s => s.Literals).Distinct(StringComparer.Ordinal))
                         ScreenNumericEditedLiteralClass(binder, pic, lit, where, subject);
             }
-            foreach (var cond in item.Own88s)
+            foreach (var cond in item.Level88Entries)
             {
                 if (cond.ClonedFrom is not null) continue;
                 if (cond.Parent.OperandPic is not { } cp)
@@ -158,9 +160,9 @@ internal sealed class CheckValueLiteralClassesPass : IBindPass
                 foreach (var (lo, hi) in cond.Values)
                 {
                     var condSubject = ValueSubject.ForConditionName(cp, binder.Edition.Edition);
-                    ScreenNumericEditedLiteralClass(binder, cp, lo, $"condition-name '{cond.DisplayName}'", condSubject);
+                    ScreenNumericEditedLiteralClass(binder, cp, lo, cond.Subject, condSubject);
                     if (hi is not null)
-                        ScreenNumericEditedLiteralClass(binder, cp, hi, $"condition-name '{cond.DisplayName}'", condSubject);
+                        ScreenNumericEditedLiteralClass(binder, cp, hi, cond.Subject, condSubject);
                 }
             }
         }
