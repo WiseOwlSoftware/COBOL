@@ -1,0 +1,67 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Runtime.Screens;
+
+namespace WiseOwl.Cobol.Compiler.Binding.ScreenSection;
+
+/// <summary>One screen record: a level-1 screen description entry and its subordinates (§2023:13.17). It is a description, not storage
+/// (docs/rearchitecture/DESIGN-screen-facility.md section 3): the only data it owns are the compiler temporaries of its transfers.</summary>
+public sealed class ScreenModel
+{
+    /// <summary>The record's screen-name, or null for FILLER.</summary>
+    public string? Name { get; init; }
+
+    /// <summary>The record's number in its source element, which names its generated members.</summary>
+    public required int Ordinal { get; init; }
+
+    /// <summary>GLOBAL (§2023:13.18.27).</summary>
+    public bool IsGlobal { get; init; }
+
+    /// <summary>Every entry of the record in declaration order, groups included; an entry's place here is its item number in the
+    /// runtime's layout.</summary>
+    public List<ScreenItemModel> Items { get; } = [];
+
+    /// <summary>The identifier operands of LINE, COLUMN and the color clauses, by the index that <see cref="ScreenOperand.Operand"/>
+    /// holds. Each is an unsigned integer item, read when the engine asks.</summary>
+    public List<BoundOperand> Operands { get; } = [];
+}
+
+/// <summary>One screen description entry.</summary>
+public sealed class ScreenItemModel
+{
+    /// <summary>The record.</summary>
+    public required ScreenModel Record { get; init; }
+
+    /// <summary>The place in <see cref="ScreenModel.Items"/>.</summary>
+    public required int Index { get; init; }
+
+    /// <summary>The screen-name, or null for FILLER.</summary>
+    public string? Name { get; init; }
+
+    /// <summary>What the runtime's layout says of the entry.</summary>
+    public required ScreenFieldSpec Spec { get; init; }
+
+    /// <summary>The transfer into the item, for an output item; null for an item without a source, whose initial value is the fill of
+    /// its category (§2023:14.9.1.4 GR13).</summary>
+    public ScreenLoad? Load { get; init; }
+
+    /// <summary>The transfer out of the item, for an input item.</summary>
+    public ScreenStore? Store { get; init; }
+
+    /// <summary>The temporaries that hold the occurrence numbers of the item's dimensions, outermost first, which subscript the operands
+    /// of <see cref="Load"/> and <see cref="Store"/>; empty for an item in no table.</summary>
+    public IReadOnlyList<Place> Occurrences { get; init; } = [];
+}
+
+/// <summary>The transfer into a screen item: the statements of the MOVE rules (§2023:14.9.1.4 GR13, §2023:14.9.11.4 GR13), run in order,
+/// and the item whose characters are then the device form (row I4).</summary>
+/// <param name="Steps">The MOVE into the conceptual item and, for a numeric or numeric-edited item, the MOVE to the device item.</param>
+/// <param name="DeviceForm">The item that holds the device form afterwards.</param>
+public sealed record ScreenLoad(IReadOnlyList<BoundStatement> Steps, Place DeviceForm);
+
+/// <summary>The transfer out of a screen item (§2023:14.9.1.4 GR22).</summary>
+/// <param name="Text">The temporary that receives the field's characters.</param>
+/// <param name="Steps">COMPUTE of NUMVAL or NUMVAL-C, or the MOVE, over <paramref name="Text"/>.</param>
+public sealed record ScreenStore(Place Text, IReadOnlyList<BoundStatement> Steps);
