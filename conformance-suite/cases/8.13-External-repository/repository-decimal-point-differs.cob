@@ -2,7 +2,8 @@
       *> id: repository-decimal-point-differs
       *> rules: [GR-8.13-p1, 2002-GR-8.13-p1, 2014-GR-8.13-p1,
       *>    SR-14.8.2.2-p2, 2014-SR-14.8.1.1-p2,
-      *>    2002-SR-14.7.1.1-p2]
+      *>    2002-SR-14.7.1.1-p2, GR-8.5.3.1-2, 2014-GR-8.5.3-2,
+      *>    2002-GR-8.5.3-2]
       *> flag: {kind: syntax, at: {from: 2002}, why: "the 2023 text
       *>    states the rule among its rules of conformance"}
       *> control: repository_type_of_a_parameter
