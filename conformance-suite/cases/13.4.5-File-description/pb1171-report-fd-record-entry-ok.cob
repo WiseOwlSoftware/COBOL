@@ -1,13 +1,13 @@
-*>--- conformance-case
-*> id: pb1171-report-fd-record-entry-ok
-*> rules: [2002-SR-13.3.4.2-7, 2014-SR-13.4.4.2-7, SR-13.4.5.3-8,
-*>    SR-14.9.51.3-12]
-*> accept: {from: 2002}
-*> requires: [A.4.11]
-*> source-format: free
-*>---
-*> The control of pb1171-report-fd-record-entry:
-*> the same program with the violation removed.
+      *>--- conformance-case
+      *> id: pb1171-report-fd-record-entry-ok
+      *> rules: [2002-SR-13.3.4.2-7, 2014-SR-13.4.4.2-7, SR-13.4.5.3-8,
+      *>    SR-14.9.51.3-12]
+      *> accept: {from: 2002}
+      *> requires: [A.4.11]
+      *> source-format: fixed
+      *>---
+      *> The control of pb1171-report-fd-record-entry:
+      *> the same program with the violation removed.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1171N3-C.
        ENVIRONMENT DIVISION.
@@ -22,6 +22,7 @@
        01 DL TYPE DETAIL LINE PLUS 1.
           05 COLUMN 1 PIC X(5) VALUE "HELLO".
        PROCEDURE DIVISION.
+       MAIN-PARA.
            OPEN OUTPUT RPF
            INITIATE RPT
            GENERATE DL

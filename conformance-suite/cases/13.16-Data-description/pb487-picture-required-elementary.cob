@@ -1,10 +1,10 @@
-*>--- conformance-case
-*> id: pb487-picture-required-elementary
-*> rules: [2002-SR-13.14.2-8, 2014-SR-13.16.2-8, SR-13.16.3-8]
-*> flag: {kind: syntax, at: {from: 2002}}
-*> control: pb487-picture-required-elementary-ok
-*> source-format: free
-*>---
+      *>--- conformance-case
+      *> id: pb487-picture-required-elementary
+      *> rules: [2002-SR-13.14.2-8, 2014-SR-13.16.2-8, SR-13.16.3-8]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb487-picture-required-elementary-ok
+      *> source-format: fixed
+      *>---
       *> kb/Work PB487 - ISO 13.16.3 syntax rule 8, last sentence: "For any other entry describing an
       *> elementary item, a PICTURE clause shall be specified except as indicated in Syntax rule 9."
       *> M has nothing subordinate to it (8.5.1.3.1 makes it elementary - "The most basic subdivisions of a
@@ -21,7 +21,7 @@
        PROGRAM-ID. PB487NP.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 M.  *> <<
+<<     01 M.
        01 N PIC X(4).
        PROCEDURE DIVISION.
        MAIN-PARA.

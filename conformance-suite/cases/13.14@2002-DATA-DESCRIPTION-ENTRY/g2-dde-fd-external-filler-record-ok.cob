@@ -17,4 +17,5 @@
        FD  F1 IS EXTERNAL.
        01  F-REC PIC X(10).
        PROCEDURE DIVISION.
+       MAIN-PARA.
            STOP RUN.

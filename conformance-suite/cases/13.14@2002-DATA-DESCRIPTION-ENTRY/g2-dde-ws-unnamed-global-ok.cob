@@ -12,4 +12,5 @@
        WORKING-STORAGE SECTION.
        01  X-NAME IS GLOBAL PIC X.
        PROCEDURE DIVISION.
+       MAIN-PARA.
            STOP RUN.

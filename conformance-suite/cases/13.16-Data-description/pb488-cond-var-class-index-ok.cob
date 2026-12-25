@@ -13,5 +13,6 @@
        WORKING-STORAGE SECTION.
        01 IX USAGE INDEX.
        PROCEDURE DIVISION.
+       MAIN-PARA.
            DISPLAY "OK"
            STOP RUN.

@@ -14,4 +14,5 @@
            05 G1.
               10 B1 PIC X(4).
        PROCEDURE DIVISION.
+       MAIN-PARA.
            STOP RUN.

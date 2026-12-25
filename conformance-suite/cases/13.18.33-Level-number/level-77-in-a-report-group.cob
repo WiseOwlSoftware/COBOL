@@ -24,5 +24,6 @@
        01  DET-A TYPE DE LINE PLUS 1.
 <<         77  COLUMN 1 PIC X VALUE "A".
        PROCEDURE DIVISION.
+       MAIN-PARA.
            DISPLAY "OK"
            STOP RUN.

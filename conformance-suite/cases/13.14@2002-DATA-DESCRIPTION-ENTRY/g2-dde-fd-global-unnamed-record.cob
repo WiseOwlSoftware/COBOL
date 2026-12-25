@@ -24,4 +24,5 @@
        FD  F1 IS GLOBAL.
 <<     01   PIC X(10).
        PROCEDURE DIVISION.
+       MAIN-PARA.
            STOP RUN.

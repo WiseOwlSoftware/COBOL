@@ -20,5 +20,6 @@
        01 IX USAGE INDEX.
 <<     88 IX-ONE VALUE 1.
        PROCEDURE DIVISION.
+       MAIN-PARA.
            DISPLAY "OK"
            STOP RUN.

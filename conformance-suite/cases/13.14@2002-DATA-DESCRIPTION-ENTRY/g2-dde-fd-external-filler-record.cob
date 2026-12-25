@@ -24,4 +24,5 @@
        FD  F1 IS EXTERNAL.
 <<     01  FILLER PIC X(10).
        PROCEDURE DIVISION.
+       MAIN-PARA.
            STOP RUN.

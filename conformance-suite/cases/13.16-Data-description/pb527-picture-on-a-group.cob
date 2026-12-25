@@ -1,11 +1,11 @@
-*>--- conformance-case
-*> id: pb527-picture-on-a-group
-*> rules: [2002-SR-13.14.2-11, 2014-SR-13.16.2-11, SR-13.16.3-11,
-*>    SR-13.18.40.3-1, 2014-SR-13.18.40.2-1]
-*> flag: {kind: syntax, at: {from: 2002}}
-*> control: pb527-picture-on-a-group-ok
-*> source-format: free
-*>---
+      *>--- conformance-case
+      *> id: pb527-picture-on-a-group
+      *> rules: [2002-SR-13.14.2-11, 2014-SR-13.16.2-11, SR-13.16.3-11,
+      *>    SR-13.18.40.3-1, 2014-SR-13.18.40.2-1]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb527-picture-on-a-group-ok
+      *> source-format: fixed
+      *>---
       *> ISO 13.18.40.3 SR1, ALL FORMATS: "The PICTURE clause may be specified only at the elementary level."
       *> 8.5.1.3.1 says which entries those are: "The most basic subdivisions of a record, that is, those not
       *> further subdivided, are called elementary items". G is further subdivided, so it is not elementary and
@@ -21,7 +21,7 @@
        PROGRAM-ID. PB527NEGGROUPPIC.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  G  PIC X(3).  *> <<
+<<     01  G  PIC X(3).
            05  A  PIC X.
        PROCEDURE DIVISION.
        MAIN.

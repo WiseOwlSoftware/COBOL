@@ -13,5 +13,6 @@
        01  G.
            05  B PIC 9(4).
        PROCEDURE DIVISION.
+       MAIN-PARA.
            DISPLAY "OK"
            STOP RUN.

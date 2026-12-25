@@ -17,5 +17,6 @@
        01 A PIC X(4) VALUE "ABCD".
 <<     01 B PIC X(4) REDEFINES A.
        PROCEDURE DIVISION.
+       MAIN-PARA.
            DISPLAY "OK"
            STOP RUN.

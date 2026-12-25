@@ -1,12 +1,12 @@
-*>--- conformance-case
-*> id: pb205-control-operand-report-section-ok
-*> rules: [2002-SR-13.16.15.2-2, 2014-SR-13.18.16.2-2, SR-13.18.16.3-2]
-*> accept: {from: 2002}
-*> requires: [A.4.11]
-*> source-format: free
-*>---
-*> The control of pb205-control-operand-report-section:
-*> the same program with the violation removed.
+      *>--- conformance-case
+      *> id: pb205-control-operand-report-section-ok
+      *> rules: [2002-SR-13.16.15.2-2, 2014-SR-13.18.16.2-2, SR-13.18.16.3-2]
+      *> accept: {from: 2002}
+      *> requires: [A.4.11]
+      *> source-format: fixed
+      *>---
+      *> The control of pb205-control-operand-report-section:
+      *> the same program with the violation removed.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB205N3-C.
        ENVIRONMENT DIVISION.

@@ -13,4 +13,5 @@
        WORKING-STORAGE SECTION.
        01  X PIC ZZ9.
        PROCEDURE DIVISION.
+       MAIN-PARA.
            STOP RUN.

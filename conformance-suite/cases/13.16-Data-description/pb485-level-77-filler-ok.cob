@@ -1,11 +1,11 @@
-*>--- conformance-case
-*> id: pb485-level-77-filler-ok
-*> rules: [2002-SR-13.14.2-2, 2014-SR-13.16.2-2, SR-13.16.3-2]
-*> accept: {from: 2002}
-*> source-format: free
-*>---
-*> The control of pb485-level-77-filler:
-*> the same program with the violation removed.
+      *>--- conformance-case
+      *> id: pb485-level-77-filler-ok
+      *> rules: [2002-SR-13.14.2-2, 2014-SR-13.16.2-2, SR-13.16.3-2]
+      *> accept: {from: 2002}
+      *> source-format: fixed
+      *>---
+      *> The control of pb485-level-77-filler:
+      *> the same program with the violation removed.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB485NB-C.
        DATA DIVISION.
@@ -13,5 +13,6 @@
        01  V PIC X(3) VALUE "ABC".
        77  W PIC X(3).
        PROCEDURE DIVISION.
+       MAIN-PARA.
            DISPLAY V
            STOP RUN.

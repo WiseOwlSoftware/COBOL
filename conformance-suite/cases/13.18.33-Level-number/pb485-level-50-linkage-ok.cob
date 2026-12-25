@@ -14,5 +14,6 @@
        01  L-REC PIC X(4).
        01  L-BAD PIC X(3).
        PROCEDURE DIVISION.
+       MAIN-PARA.
            DISPLAY "OK"
            STOP RUN.

@@ -14,5 +14,6 @@
        WORKING-STORAGE SECTION.
 <<     01  PIC X(3) ITEMX.
        PROCEDURE DIVISION.
+       MAIN-PARA.
            DISPLAY "OK"
            STOP RUN.
