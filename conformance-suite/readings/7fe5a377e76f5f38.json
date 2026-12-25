@@ -1,0 +1,15 @@
+{"rule-digest": "7fe5a377e76f5f38",
+ "parts": [
+  {"id": "meaning", "text": "Integer-1 specifies an absolute line number. Integer-2 specifies a relative line number", "observable": "yes", "restricts": "no"},
+  {"id": "integer-1-limit", "text": "integer-1 shall not exceed the page limit", "observable": "yes", "restricts": "yes"},
+  {"id": "integer-2-limit", "text": "nor integer-2 the page limit", "observable": "yes", "restricts": "yes"},
+  {"id": "unpaged-limit", "text": "or 9999 if the report is not divided into pages", "observable": "yes", "restricts": "yes"},
+  {"id": "zero", "text": "Integer-2 may be zero", "observable": "yes", "restricts": "no"},
+  {"id": "integer-1-unsigned", "text": "Integer-1 shall be unsigned", "observable": "yes", "restricts": "yes"},
+  {"id": "integer-2-unsigned", "text": "integer-2 shall be unsigned", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-line-paged-integer-1-beyond-limit-flagged", "test-digest": "c2fab8653165a128", "shows": ["integer-1-limit"], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-paged-integer-1-signed-flagged", "test-digest": "c0d96e6c5f477fa8", "shows": ["integer-1-unsigned"], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-paged-integer-2-beyond-limit-flagged", "test-digest": "d6946a1ea740ea89", "shows": ["integer-2-limit"], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-paged-integer-2-signed-flagged", "test-digest": "aced4ad0333b2137", "shows": ["integer-2-unsigned"], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-unpaged-integer-2-beyond-9999-flagged", "test-digest": "ab66c63e6b0bb5d8", "shows": ["unpaged-limit"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "a57135f58bb8ffd2",
+ "parts": [
+  {"id": "parameters", "text": "The description of the parameters", "observable": "yes", "restricts": "yes"},
+  {"id": "returning-item", "text": "the returning item", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13n2-linkage-returning-conformance", "test-digest": "f8a2b32691e37ef6", "shows": ["returning-item"], "how": "read", "reader": "opus"},
+  {"test": "pb133-arg-conformance", "test-digest": "c2de33719e44aa23", "shows": ["parameters"], "how": "read", "reader": "opus"}]}

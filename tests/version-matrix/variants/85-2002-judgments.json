@@ -16656,6 +16656,664 @@
     "reached": false,
     "why": "Every figurative constant moved is SPACES, to a group item (T, U1, V); no digit fill is moved to a numeric receiver."
    }
+  },
+  "c13r-line-clause-heading-region-legal": {
+   "R:1985-GR-XIII.4.3.4-6": {
+    "reached": false,
+    "why": "The page heading and footing groups hold VALUE items only, no reference to a control data item, and the program performs no INITIATE, GENERATE or TERMINATE, so no report line is presented."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The PAGE clause writes no page width and every printable item is a few columns wide; the program performs no INITIATE, GENERATE or TERMINATE, so no report line is presented."
+   },
+   "VCR-7.92": {
+    "reached": false,
+    "why": "Each name of the CONTROL clause (FINAL and distinct data items) is written once."
+   },
+   "VCR-7.99": {
+    "reached": false,
+    "why": "Every LINE clause of a heading or footing group lies inside the limit both of the 1985 rule for its type and of TYPE GR8, or the report has no PAGE clause and no limit; the program performs no INITIATE, GENERATE or TERMINATE, so no report line is presented."
+   }
+  },
+  "c13r-line-clause-paged-legal": {
+   "R:1985-GR-XIII.4.3.4-6": {
+    "reached": false,
+    "why": "The page heading and footing groups hold VALUE items only, no reference to a control data item, and the program performs no INITIATE, GENERATE or TERMINATE, so no report line is presented."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The PAGE clause writes no page width and every printable item is a few columns wide; the program performs no INITIATE, GENERATE or TERMINATE, so no report line is presented."
+   },
+   "VCR-7.92": {
+    "reached": false,
+    "why": "Each name of the CONTROL clause (FINAL and distinct data items) is written once."
+   },
+   "VCR-7.99": {
+    "reached": false,
+    "why": "Every LINE clause of a heading or footing group lies inside the limit both of the 1985 rule for its type and of TYPE GR8, or the report has no PAGE clause and no limit; the program performs no INITIATE, GENERATE or TERMINATE, so no report line is presented."
+   }
+  },
+  "c13r-line-clause-regions-legal": {
+   "R:1985-GR-XIII.4.3.4-6": {
+    "reached": false,
+    "why": "The page heading and footing groups hold VALUE items only, no reference to a control data item, and the program performs no INITIATE, GENERATE or TERMINATE, so no report line is presented."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The PAGE clause writes no page width and every printable item is a few columns wide; the program performs no INITIATE, GENERATE or TERMINATE, so no report line is presented."
+   },
+   "VCR-7.92": {
+    "reached": false,
+    "why": "Each name of the CONTROL clause (FINAL and distinct data items) is written once."
+   },
+   "VCR-7.99": {
+    "reached": false,
+    "why": "Every LINE clause of a heading or footing group lies inside the limit both of the 1985 rule for its type and of TYPE GR8, or the report has no PAGE clause and no limit; the program performs no INITIATE, GENERATE or TERMINATE, so no report line is presented."
+   }
+  },
+  "c13r-line-clause-unpaged-legal": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The RD has no PAGE clause at all; the rightmost printable column is 1, far inside the 999 that §2002:13.16.37.3 GR5 assumes, so the column rule §2002:13.16.14.2 SR8b does not refuse it either; no INITIATE, GENERATE or TERMINATE is written, so no line is truncated or printed."
+   }
+  },
+  "c13r-page-clause-legal": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The PAGE clause writes no page width and every printable item is a few columns wide; the program performs no INITIATE, GENERATE or TERMINATE, so no report line is presented."
+   }
+  },
+  "c13r-picture-strings-legal": {
+   "F.1-33": {
+    "reached": false,
+    "why": "Every item with BLANK WHEN ZERO is unsigned: its PICTURE holds no S."
+   }
+  },
+  "c13r-record-clause-legal": {
+   "R:1985-FMT-VII.3.8.2": {
+    "reached": false,
+    "why": "The RECORD CONTAINS clauses are 4 TO 8: integer-5 is greater than integer-4."
+   },
+   "VCR-7.63": {
+    "reached": false,
+    "why": "The program writes no WRITE and no REWRITE statement."
+   }
+  },
+  "c13r-sign-clause-legal": {
+   "F.1-7": {
+    "reached": false,
+    "why": "No statement moves or writes a character under STANDARD-1, so no national-variation position is used."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The RD has no PAGE clause at all; the rightmost printable column is 4, far inside the 999 that §2002:13.16.37.3 GR5 assumes, so the column rule §2002:13.16.14.2 SR8b does not refuse it either; no INITIATE, GENERATE or TERMINATE is written, so no line is truncated or printed."
+   }
+  },
+  "c13r-source-clause-legal": {
+   "VCR-7.58": {
+    "reached": false,
+    "why": "No SUM counter takes a size error: the program performs no INITIATE, GENERATE or TERMINATE, so no report line is presented."
+   },
+   "VCR-7.87": {
+    "reached": false,
+    "why": "Each SUM counter adds one WORKING-STORAGE item and no counter is an addend, so there is no order of additions to see."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The PAGE clause writes no page width and every printable item is a few columns wide; the program performs no INITIATE, GENERATE or TERMINATE, so no report line is presented."
+   },
+   "VCR-7.92": {
+    "reached": false,
+    "why": "Each name of the CONTROL clause (FINAL and distinct data items) is written once."
+   }
+  },
+  "c13r-type-report-body-group-legal": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The RD has no PAGE clause at all; the rightmost printable column is 1, far inside the 999 that §2002:13.16.37.3 GR5 assumes, so the column rule §2002:13.16.14.2 SR8b does not refuse it either; no INITIATE, GENERATE or TERMINATE is written, so no line is truncated or printed."
+   }
+  },
+  "c13r-type-report-groups-legal": {
+   "R:1985-GR-XIII.4.3.4-6": {
+    "reached": false,
+    "why": "The page heading and footing groups hold VALUE items only, no reference to a control data item, and the program performs no INITIATE, GENERATE or TERMINATE, so no report line is presented."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The PAGE clause writes no page width and every printable item is a few columns wide; the program performs no INITIATE, GENERATE or TERMINATE, so no report line is presented."
+   },
+   "VCR-7.92": {
+    "reached": false,
+    "why": "Each name of the CONTROL clause (FINAL and distinct data items) is written once."
+   },
+   "VCR-7.99": {
+    "reached": false,
+    "why": "Every LINE clause of a heading or footing group lies inside the limit both of the 1985 rule for its type and of TYPE GR8, or the report has no PAGE clause and no limit; the program performs no INITIATE, GENERATE or TERMINATE, so no report line is presented."
+   }
+  },
+  "c13r-type-report-no-page-legal": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The RD has no PAGE clause at all; the rightmost printable column is 1, far inside the 999 that §2002:13.16.37.3 GR5 assumes, so the column rule §2002:13.16.14.2 SR8b does not refuse it either; no INITIATE, GENERATE or TERMINATE is written, so no line is truncated or printed."
+   },
+   "VCR-7.92": {
+    "reached": false,
+    "why": "Each name of the CONTROL clause (FINAL and distinct data items) is written once."
+   },
+   "VCR-7.99": {
+    "reached": false,
+    "why": "Every LINE clause of a heading or footing group lies inside the limit both of the 1985 rule for its type and of TYPE GR8, or the report has no PAGE clause and no limit; the program performs no INITIATE, GENERATE or TERMINATE, so no report line is presented."
+   }
+  },
+  "c13r-type-report-operands-85-legal": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The RD has no PAGE clause at all; the rightmost printable column is 1, far inside the 999 that §2002:13.16.37.3 GR5 assumes, so the column rule §2002:13.16.14.2 SR8b does not refuse it either; no INITIATE, GENERATE or TERMINATE is written, so no line is truncated or printed."
+   },
+   "VCR-7.92": {
+    "reached": false,
+    "why": "Each name of the CONTROL clause (FINAL and distinct data items) is written once."
+   }
+  },
+  "c13r-blank-when-zero-clause-legal": {
+   "F.1-33": {
+    "reached": false,
+    "why": "Every item with BLANK WHEN ZERO is unsigned: its PICTURE holds no S."
+   }
+  },
+  "2002-SR-13_16_32_2-1-ok": {
+   "VCR-7.84": {
+    "reached": false,
+    "why": "LINAGE IS PAGE-LINES-U LINES with the unsigned item holding 60 satisfies the value rules. No OPEN OUTPUT meets a violating LINAGE."
+   },
+   "VCR-7.145": {
+    "reached": false,
+    "why": "LINAGE IS PAGE-LINES-U LINES with the unsigned item holding 60 satisfies the value rules. No WRITE is executed, so none finds a violation and no later WRITE follows."
+   }
+  },
+  "2014-SR-13_18_34_2-2-2-ok": {
+   "VCR-7.84": {
+    "reached": false,
+    "why": "LINAGE IS 9 LINES, LINES AT TOP W with W = 1 satisfies the value rules. No OPEN OUTPUT meets a violating LINAGE."
+   },
+   "VCR-7.145": {
+    "reached": false,
+    "why": "LINAGE IS 9 LINES, LINES AT TOP W with W = 1 satisfies the value rules. No WRITE is executed, so none finds a violation and no later WRITE follows."
+   }
+  },
+  "2014-SR-13_18_34_2-2-3-ok": {
+   "VCR-7.84": {
+    "reached": false,
+    "why": "LINAGE IS 9 LINES, LINES AT BOTTOM W with W = 1 satisfies the value rules. No OPEN OUTPUT meets a violating LINAGE."
+   },
+   "VCR-7.145": {
+    "reached": false,
+    "why": "LINAGE IS 9 LINES, LINES AT BOTTOM W with W = 1 satisfies the value rules. No WRITE is executed, so none finds a violation and no later WRITE follows."
+   }
+  },
+  "pb524-linage-footing-beyond-page-ok": {
+   "VCR-7.84": {
+    "reached": false,
+    "why": "LINAGE IS 5 LINES WITH FOOTING AT 5 puts the footing start within the page body, as the value rules require. No OPEN OUTPUT meets a violating LINAGE."
+   },
+   "VCR-7.145": {
+    "reached": false,
+    "why": "LINAGE IS 5 LINES WITH FOOTING AT 5 puts the footing start within the page body, as the value rules require. No WRITE is executed, so none finds a violation and no later WRITE follows."
+   }
+  },
+  "pb524-linage-operand-not-unsigned-integer-ok": {
+   "VCR-7.84": {
+    "reached": false,
+    "why": "LINAGE IS PG-SIZE LINES with PG-SIZE = 7 satisfies the value rules. No OPEN OUTPUT meets a violating LINAGE."
+   },
+   "VCR-7.145": {
+    "reached": false,
+    "why": "LINAGE IS PG-SIZE LINES with PG-SIZE = 7 satisfies the value rules. No WRITE is executed, so none finds a violation and no later WRITE follows."
+   }
+  },
+  "2014-SR-13_18_28_2-1-ok": {
+   "VCR-7.60": {
+    "reached": false,
+    "why": "No GENERATE is executed (and no USE BEFORE REPORTING or SUPPRESS is written), so no suppressed GENERATE uses a GROUP INDICATE occasion."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The RD has no page width (no COLUMNS in a PAGE LIMIT clause) and no printable item reaches beyond column 1, so the default width of 2002 changes nothing printed."
+   },
+   "VCR-7.102": {
+    "reached": false,
+    "why": "The entries are a detail with a LINE group and one COLUMN, PICTURE, SOURCE, GROUP INDICATE elementary item: a combination both the 1985 Table 1 and the 2002 syntax rules permit."
+   }
+  },
+  "c13n2-column-on-group-entry-ok": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The RD has no page width (no COLUMNS in a PAGE LIMIT clause) and no printable item reaches beyond column 5, so the default width of 2002 changes nothing printed."
+   }
+  },
+  "pb1222-column-out-of-order-ok": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The RD has no page width (no COLUMNS in a PAGE LIMIT clause) and no printable item reaches beyond column 10, so the default width of 2002 changes nothing printed."
+   }
+  },
+  "pb1222-column-overlap-ok": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The RD has no page width (no COLUMNS in a PAGE LIMIT clause) and no printable item reaches beyond column 7, so the default width of 2002 changes nothing printed."
+   }
+  },
+  "pb1224-report-column-without-line-ok": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The RD has no page width (no COLUMNS in a PAGE LIMIT clause) and no printable item reaches beyond column 10, so the default width of 2002 changes nothing printed."
+   }
+  },
+  "pb1245-group-indicate-no-column-ok": {
+   "VCR-7.60": {
+    "reached": false,
+    "why": "No USE BEFORE REPORTING or SUPPRESS is written: the one GENERATE is presented, so no suppressed GENERATE uses a GROUP INDICATE occasion."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The RD has no page width (no COLUMNS in a PAGE LIMIT clause) and no printable item reaches beyond column 14, so the default width of 2002 changes nothing printed."
+   },
+   "VCR-7.102": {
+    "reached": false,
+    "why": "Both elementary entries write COLUMN, PICTURE and SOURCE, one with GROUP INDICATE in a detail: permitted by the 1985 Table 1 and by the 2002 syntax rules alike."
+   }
+  },
+  "pb1245-group-indicate-not-detail-ok": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The RD has no page width (no COLUMNS in a PAGE LIMIT clause) and no printable item reaches beyond column 5, so the default width of 2002 changes nothing printed."
+   },
+   "VCR-7.92": {
+    "reached": false,
+    "why": "CONTROL IS WK writes one name once."
+   },
+   "VCR-7.102": {
+    "reached": false,
+    "why": "Every elementary entry writes COLUMN, PICTURE and SOURCE: permitted by the 1985 Table 1 and by the 2002 syntax rules alike."
+   }
+  },
+  "c13n2-sum-reset-final-not-a-control-ok": {
+   "VCR-7.58": {
+    "reached": false,
+    "why": "The program executes STOP RUN only: no report is generated, so no SUM counter takes a size error or is printed."
+   },
+   "VCR-7.87": {
+    "reached": false,
+    "why": "No sum counter is the addend of another sum counter (at most one counter is written), so no order of additions between counters is visible."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The RD has no page width (no COLUMNS in a PAGE LIMIT clause) and no printable item reaches beyond column 3, so the default width of 2002 changes nothing printed."
+   },
+   "VCR-7.92": {
+    "reached": false,
+    "why": "The CONTROL clause writes each name once, so no name is written twice by reference or by item."
+   }
+  },
+  "c13n2-sum-reset-not-a-control-ok": {
+   "VCR-7.58": {
+    "reached": false,
+    "why": "The program executes STOP RUN only: no report is generated, so no SUM counter takes a size error or is printed."
+   },
+   "VCR-7.87": {
+    "reached": false,
+    "why": "No sum counter is the addend of another sum counter (at most one counter is written), so no order of additions between counters is visible."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The RD has no page width (no COLUMNS in a PAGE LIMIT clause) and no printable item reaches beyond column 3, so the default width of 2002 changes nothing printed."
+   },
+   "VCR-7.92": {
+    "reached": false,
+    "why": "The CONTROL clause writes each name once, so no name is written twice by reference or by item."
+   },
+   "VCR-7.96": {
+    "reached": false,
+    "why": "RESET ON FINAL in the control footing of CX names a level higher than the footing level, which the 1985 and 2002 rules both permit."
+   }
+  },
+  "pb1295-sum-entry-alphabetic-ok": {
+   "VCR-7.58": {
+    "reached": false,
+    "why": "One GENERATE adds WK = 1 into a four-digit counter: no size error."
+   },
+   "VCR-7.87": {
+    "reached": false,
+    "why": "No sum counter is the addend of another sum counter (at most one counter is written), so no order of additions between counters is visible."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The RD has no page width (no COLUMNS in a PAGE LIMIT clause) and no printable item reaches beyond column 4, so the default width of 2002 changes nothing printed."
+   },
+   "VCR-7.92": {
+    "reached": false,
+    "why": "CONTROL IS FINAL writes FINAL once and names no data item, so no name is written twice by reference or by item."
+   }
+  },
+  "pb482-sum-addend-not-numeric-ok": {
+   "VCR-7.58": {
+    "reached": false,
+    "why": "One GENERATE adds WS-TXT = 1234 into a four-digit counter: no size error."
+   },
+   "VCR-7.87": {
+    "reached": false,
+    "why": "No sum counter is the addend of another sum counter (at most one counter is written), so no order of additions between counters is visible."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The RD has no page width (no COLUMNS in a PAGE LIMIT clause) and no printable item reaches beyond column 10, so the default width of 2002 changes nothing printed."
+   },
+   "VCR-7.92": {
+    "reached": false,
+    "why": "CONTROL IS FINAL writes FINAL once and names no data item, so no name is written twice by reference or by item."
+   }
+  },
+  "pb482-sum-upon-not-detail-ok": {
+   "VCR-7.58": {
+    "reached": false,
+    "why": "One GENERATE adds WS-A = 11 into a four-digit counter: no size error."
+   },
+   "VCR-7.87": {
+    "reached": false,
+    "why": "No sum counter is the addend of another sum counter (at most one counter is written), so no order of additions between counters is visible."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The RD has no page width (no COLUMNS in a PAGE LIMIT clause) and no printable item reaches beyond column 10, so the default width of 2002 changes nothing printed."
+   },
+   "VCR-7.92": {
+    "reached": false,
+    "why": "CONTROL IS FINAL writes FINAL once and names no data item, so no name is written twice by reference or by item."
+   }
+  },
+  "c13d-rgd-column-without-content-control": {
+   "VCR-7.102": {
+    "reached": false,
+    "why": "Not every entry has PICTURE (the 01 and LINE entries have none, and need none). The elementary entries are COLUMN, PIC, VALUE: each is a permitted row of 1985 Table 1 and satisfies §2002:13.13.2 SR10, SR12 and SR13; no JUSTIFIED, BLANK WHEN ZERO or GROUP INDICATE is written."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-rgd-column-without-line-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-rgd-entry-name-after-clause-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-rgd-first-entry-not-level-1-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-rgd-group-referenced-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-rgd-in-working-storage-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-rgd-level-1-without-type-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-rgd-level-50-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-rgd-line-in-line-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-rgd-next-group-below-level-1-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-rgd-report-item-referenced-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-rgd-source-without-picture-control": {
+   "VCR-7.102": {
+    "reached": false,
+    "why": "Not every entry has PICTURE (the 01 and LINE entries have none, and need none). The elementary entries are COLUMN, PIC, SOURCE and COLUMN, PIC, VALUE: each is a permitted row of 1985 Table 1 and satisfies §2002:13.13.2 SR10, SR12 and SR13; no JUSTIFIED, BLANK WHEN ZERO or GROUP INDICATE is written."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-rgd-sum-without-picture-control": {
+   "VCR-7.102": {
+    "reached": false,
+    "why": "Not every entry has PICTURE (the 01 and LINE entries have none, and need none). The elementary entries are COLUMN, PIC, SUM and COLUMN, PIC, VALUE (and the detail's LINE, COLUMN, PIC, VALUE): each is a permitted row of 1985 Table 1 and satisfies §2002:13.13.2 SR10, SR12 and SR13; no JUSTIFIED, BLANK WHEN ZERO or GROUP INDICATE is written."
+   },
+   "VCR-7.58": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no sum counter is added to or printed, so none takes a size error."
+   },
+   "VCR-7.87": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no sum counter is added to."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-rgd-type-below-level-1-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-rgd-value-without-column-control": {
+   "VCR-7.102": {
+    "reached": false,
+    "why": "Not every entry has PICTURE (the 01 and LINE entries have none, and need none). The elementary entries are COLUMN, PIC, VALUE: each is a permitted row of 1985 Table 1 and satisfies §2002:13.13.2 SR10, SR12 and SR13; no JUSTIFIED, BLANK WHEN ZERO or GROUP INDICATE is written."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-code-literal-numeric-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-code-not-on-every-report-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-external-name-twice-control": {
+   "R:1985-GR-VII.3.3.3-5": {
+    "reached": false,
+    "why": "The program has no file description entry, so no external file connector has a BLOCK CONTAINS clause."
+   },
+   "R:1985-GR-VII.3.4.4-3": {
+    "reached": false,
+    "why": "The program has no file description entry, so no external file connector has a CODE-SET clause."
+   }
+  },
+  "c13d-next-group-absolute-unpaged-control": {
+   "R:1985-GR-XIII.3.10.10-1": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no report footing limit is set."
+   },
+   "VCR-7.54": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no control footing advances a page."
+   },
+   "VCR-7.59": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no NEXT GROUP integer is saved and no TERMINATE is executed."
+   },
+   "VCR-7.82": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no NEXT GROUP integer is saved and no body group follows."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-next-group-in-page-heading-control": {
+   "R:1985-GR-XIII.4.3.4-6": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page heading or footing shows a control value."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   },
+   "VCR-7.99": {
+    "reached": false,
+    "why": "The limits do apply to a group that is never presented, since §2002:13.16.33.2 SR6c and §1985:XIII.3.8.3 SR8 make them syntax rules. The two editions agree here. PH LINE 1 is inside 1 to 4 (FIRST DETAIL 5 less 1) in both editions and no report heading precedes it."
+   }
+  },
+  "c13d-next-group-in-report-footing-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   },
+   "VCR-7.99": {
+    "reached": false,
+    "why": "The limits do apply to a group that is never presented, since §2002:13.16.33.2 SR6c and §1985:XIII.3.8.3 SR8 make them syntax rules. The two editions agree here. RF is one relative line with no page footing: its region is FOOTING 20 plus 1 to the page limit 30 in both editions."
+   }
+  },
+  "c13d-next-group-next-page-footing-control": {
+   "R:1985-GR-XIII.3.10.10-1": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no report footing limit is set."
+   },
+   "R:1985-GR-XIII.4.3.4-6": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page heading or footing shows a control value."
+   },
+   "VCR-7.54": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no control footing advances a page."
+   },
+   "VCR-7.59": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no NEXT GROUP integer is saved and no TERMINATE is executed."
+   },
+   "VCR-7.82": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no NEXT GROUP integer is saved and no body group follows."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   },
+   "VCR-7.99": {
+    "reached": false,
+    "why": "The limits do apply to a group that is never presented, since §2002:13.16.33.2 SR6c and §1985:XIII.3.8.3 SR8 make them syntax rules. The two editions agree here. PF LINE 22 is inside FOOTING 20 plus 1 to the page limit 30 in both editions; there is no report footing for its NEXT GROUP to move."
+   }
+  },
+  "c13d-next-group-over-9999-unpaged-control": {
+   "R:1985-GR-XIII.3.10.10-1": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no report footing limit is set."
+   },
+   "VCR-7.54": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no control footing advances a page."
+   },
+   "VCR-7.59": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no NEXT GROUP integer is saved and no TERMINATE is executed."
+   },
+   "VCR-7.82": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no NEXT GROUP integer is saved and no body group follows."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-occurs-depending-external-outer-control": {
+   "R:1985-GR-VII.3.3.3-5": {
+    "reached": false,
+    "why": "The program has no file description entry, so no external file connector has a BLOCK CONTAINS clause."
+   },
+   "R:1985-GR-VII.3.4.4-3": {
+    "reached": false,
+    "why": "The program has no file description entry, so no external file connector has a CODE-SET clause."
+   }
+  },
+  "c13d-occurs-depending-not-external-control": {
+   "R:1985-GR-VII.3.3.3-5": {
+    "reached": false,
+    "why": "The program has no file description entry, so no external file connector has a BLOCK CONTAINS clause."
+   },
+   "R:1985-GR-VII.3.4.4-3": {
+    "reached": false,
+    "why": "The program has no file description entry, so no external file connector has a CODE-SET clause."
+   }
+  },
+  "c13d-report-file-read-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-report-name-in-two-files-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "c13d-report-name-without-rd-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no page width changes anything it prints."
+   }
+  },
+  "code_set_alphanumeric_over_display_items": {
+   "F.1-7": {
+    "reached": false,
+    "why": "The program describes the file and its CODE-SET clause but opens, reads and writes nothing, so no character is ever represented under STANDARD-1."
+   }
+  },
+  "code_set_alphanumeric_signed_separate": {
+   "F.1-7": {
+    "reached": false,
+    "why": "The program describes the file and its CODE-SET clause but opens, reads and writes nothing, so no character is ever represented under STANDARD-1."
+   }
   }
  }
 }

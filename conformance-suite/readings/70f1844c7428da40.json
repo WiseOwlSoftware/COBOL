@@ -1,0 +1,7 @@
+{"rule-digest": "70f1844c7428da40",
+ "parts": [
+  {"id": "not-elsewhere", "text": "Data-name-1 shall not be defined elsewhere in the source element", "observable": "yes", "restricts": "yes"},
+  {"id": "subordinate", "text": "except as data-name-1 in another VARYING clause of an entry not subordinate to the subject of the current entry", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1306-varying-name-reused-in-subordinate", "test-digest": "4061036aebbcd39d", "shows": ["subordinate"], "how": "read", "reader": "opus"},
+  {"test": "report-varying-name-is-a-data-item", "test-digest": "ac873f05e501bb5f", "shows": ["not-elsewhere"], "how": "read", "reader": "opus"}]}

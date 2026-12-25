@@ -366,11 +366,12 @@ def comparison(stream: str) -> str:
 
 
 def needs(stream: str, edition: str, optional: Mapping[str, Iterable[str]], defined: frozenset[str] = frozenset(),
-          compared: str | None = None) -> list[str]:
+          compared: str | None = None, used: Iterable[str] | None = None) -> list[str]:
     """The names of the elements the program text `stream` (a test's `Case.stream`) uses that are optional or
     processor-dependent at `edition`, or whose form it assumes, in annex order. `defined` is the user-defined words the program
-    defines, `compared` the file the harness compares after the run (`output-file`)."""
-    found = set(_uses(stream, defined))
+    defines, `compared` the file the harness compares after the run (`output-file`), `used` what `uses` says of the text where it is known
+    (a kept reading holds it)."""
+    found = set(uses(stream, defined) if used is None else used)
     for name, clause in ((READ_BACK, {"REPORT", "REPORTS"}), (FORMATTED, {"FORMAT"})):
         if _reads_back(_words(stream), clause, compared):
             found.add(name)
@@ -379,8 +380,7 @@ def needs(stream: str, edition: str, optional: Mapping[str, Iterable[str]], defi
     return sorted((n for n in found if applies(n, edition, optional)), key=annex_order)
 
 
-@functools.lru_cache(maxsize=16)                                  # a test is asked at each of its editions, one after the other
-def _uses(stream: str, defined: frozenset[str]) -> frozenset[str]:
+def uses(stream: str, defined: frozenset[str] = frozenset()) -> frozenset[str]:
     """Every element of `ANNEX` and `CONSTRUCTS` the program text uses, at any edition, `DETECTION` apart (`checked`)."""
     words = _words(stream)
     found: set[str] = set()
@@ -597,10 +597,12 @@ def _long_float(words: list[str]) -> bool:
     """A floating-point literal or floating-point numeric-edited PICTURE whose significand is longer than 31 digits or whose
     exponent is longer than 3 (A.3 item 1 a-d)."""
     for w in words:
+        if not w.startswith(("<#:", "<P:")) or "E" not in w:
+            continue
         if m := re.fullmatch(r"<#:[+-]?([0-9.,]+)E[+-]?([0-9]+)>", w):
             if sum(ch.isdigit() for ch in m.group(1)) > 31 or len(m.group(2)) > 3:
                 return True
-        elif w.startswith("<P:") and "E" in w:
+        elif w.startswith("<P:"):
             significand, _, exponent = _expand(w[3:-1]).partition("E")
             if significand.count("9") > 31 or exponent.count("9") > 3:
                 return True
@@ -685,7 +687,7 @@ def omitted(case: Any, optional: Mapping[str, Iterable[str]], editions: Iterable
     placed = {*case.accept, *(case.flag.at if case.flag is not None else ())}
     chosen = placed if editions is None else placed & set(editions)
     compared = case.output_file[0] if case.output_file is not None else None
-    used = {n for e in chosen for n in needs(case.stream or "", e, optional, case.defined, compared)}
+    used = {n for e in chosen for n in needs(case.stream or "", e, optional, case.defined, compared, case.uses)}
     if case.termination is not None:   # the test's expectation, not its program, needs the indication (§3.2)
         used |= {config.TERMINATION_ELEMENT for e in chosen if applies(config.TERMINATION_ELEMENT, e, optional)}
     missing = used - set(case.requires)

@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: l1c27-same-as-file-objref-group
-      *> rules: [SR-13.18.49.3-6, 2014-SR-13.18.49.2-6]
+      *> rules: [SR-13.18.49.3-6, 2014-SR-13.18.49.2-6,
+      *>    2002-SR-13.16.47.2-6]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: same_as_group_without_an_object_in_the_file
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.49.3 SR6 — file-section SAME AS a group holding an
       *> object reference
@@ -30,7 +32,7 @@
        DATA DIVISION.
        FILE SECTION.
        FD F.
-       01 FR SAME AS OGI.
+<<     01 FR SAME AS OGI.
        WORKING-STORAGE SECTION.
        01 OG TYPEDEF STRONG.
           05 OG-K PIC X.

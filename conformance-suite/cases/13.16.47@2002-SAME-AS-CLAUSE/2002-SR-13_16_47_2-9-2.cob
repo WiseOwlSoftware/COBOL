@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_47_2-9-2
-      *> rules: [2002-SR-13.16.47.2-9, 2014-SR-13.18.49.2-9]
+      *> rules: [SR-13.18.49.3-9, 2014-SR-13.18.49.2-9,
+      *>    2002-SR-13.16.47.2-9]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: same_as_below_a_group_without_usage
+      *> requires: [A.3-15]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.47.2 SR9 (SAME AS clause). A refusal: the rule
       *> forbids line 12 of the program below, and WiseOwl refuses it at
@@ -20,7 +23,7 @@
        01  SRC.
            05 SA PIC 9(3).
        01  OUTER USAGE BINARY.
-           05 W SAME AS SRC.
+<<         05 W SAME AS SRC.
        PROCEDURE DIVISION.
            DISPLAY "RAN"
            STOP RUN.

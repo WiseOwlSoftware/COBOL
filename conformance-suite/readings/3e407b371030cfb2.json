@@ -1,0 +1,9 @@
+{"rule-digest": "3e407b371030cfb2",
+ "parts": [
+  {"id": "factory", "text": "a factory definition", "observable": "yes", "restricts": "yes"},
+  {"id": "instance", "text": "an instance definition", "observable": "yes", "restricts": "yes"},
+  {"id": "method", "text": "or a method definition", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-13_18_27_2-4", "test-digest": "663e595ffc9fddce", "shows": ["factory"], "how": "read", "reader": "opus"},
+  {"test": "global-in-a-method-definition", "test-digest": "1fb4427018f91aa8", "shows": ["method"], "how": "read", "reader": "opus"},
+  {"test": "pb1045-global-constant-in-object", "test-digest": "281dfdd1ca9f18ba", "shows": ["instance"], "how": "read", "reader": "opus"}]}

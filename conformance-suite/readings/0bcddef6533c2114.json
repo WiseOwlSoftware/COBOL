@@ -1,0 +1,8 @@
+{"rule-digest": "0bcddef6533c2114",
+ "parts": [
+  {"id": "entry", "text": "this entry shall not contain a VALUE clause", "observable": "yes", "restricts": "yes"},
+  {"id": "subordinate", "text": "nor any entry subordinate to it", "observable": "yes", "restricts": "yes"},
+  {"id": "level-88", "text": "unless that VALUE clause is specified in an entry with the level-number 88", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb550-value-in-redefining-entry", "test-digest": "a5fe0cb0edb4e119", "shows": ["entry"], "how": "read", "reader": "opus"},
+  {"test": "redefines-value-in-subordinate-entry", "test-digest": "95d78f800c5fb10e", "shows": ["subordinate"], "how": "read", "reader": "opus"}]}

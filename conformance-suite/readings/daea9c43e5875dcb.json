@@ -1,0 +1,13 @@
+{"rule-digest": "daea9c43e5875dcb",
+ "parts": [
+  {"id": "a", "text": "contains an absolute LINE clause", "observable": "yes", "restricts": "yes"},
+  {"id": "b", "text": "has an entry with an absolute LINE clause subordinate to it", "observable": "yes", "restricts": "yes"},
+  {"id": "c", "text": "contains an absolute COLUMN clause", "observable": "yes", "restricts": "yes"},
+  {"id": "d", "text": "is subordinate to an entry with a LINE clause and has an entry with an absolute COLUMN clause subordinate to it", "observable": "yes", "restricts": "yes"},
+  {"id": "optional", "text": "In all other cases, the STEP phrase is optional.", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "c13d-occurs-report-no-step-absolute-column", "test-digest": "44da7e3d53de5947", "shows": ["c"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-report-no-step-absolute-line", "test-digest": "67dde341cd155bec", "shows": ["a"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-report-no-step-over-absolute-column", "test-digest": "e2a7bb1c6ad5d32f", "shows": ["d"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-report-no-step-over-absolute-line", "test-digest": "98f527768d8263d2", "shows": ["b"], "how": "read", "reader": "opus"},
+  {"test": "report_occurs_intervals", "test-digest": "a53dd7e1e6975494", "shows": ["optional"], "how": "read", "reader": "opus"}]}

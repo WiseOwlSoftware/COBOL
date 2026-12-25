@@ -1,0 +1,9 @@
+{"rule-digest": "7c4bd1c8a5b12f35",
+ "parts": [
+  {"id": "plus", "text": "'+' may appear only once", "observable": "yes", "restricts": "yes"},
+  {"id": "point", "text": "'.' may appear only once", "observable": "yes", "restricts": "yes"},
+  {"id": "currency", "text": "the currency symbol may appear only once", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-picture-locale-two-currency-flagged", "test-digest": "f85b25a9cf2843b5", "shows": ["currency"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-locale-two-plus-flagged", "test-digest": "91d2ad2d03f84765", "shows": ["plus"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-locale-two-points-flagged", "test-digest": "b94c51b4a08652e9", "shows": ["point"], "how": "read", "reader": "opus"}]}

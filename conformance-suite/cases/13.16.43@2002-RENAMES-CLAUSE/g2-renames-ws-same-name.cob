@@ -1,22 +1,25 @@
       *>--- conformance-case
       *> id: g2-renames-ws-same-name
-      *> rules: [2002-SR-13.16.43.2-4, 2014-SR-13.18.45.2-4]
+      *> rules: [SR-13.18.45.3-4, 2014-SR-13.18.45.2-4,
+      *>    2002-SR-13.16.43.2-4, 1985-SR-VI.5.11.3-4]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: g2-renames-ws-same-name-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:13.16.43.2 SR4 - data-name-2 and data-name-3 "shall not be
-      *> the same data-name". A1 THRU A1 in a working-storage record is
-      *> refused.
-      *> cite.py --check of the quoted rule: OK. Refused at --std 2002.
+      *> §2023:13.18.45.3 SR4: "Data-name-2 and data-name-3 shall be names
+      *> of elementary items or groups of elementary items in the same
+      *> record, and shall not be the same data-name." (§2002:13.16.43.2
+      *> SR4 and §2014:13.18.45.2 SR4 say the same.)
+      *> This leg: data-name-2 and data-name-3 are the same data-name.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2RENN4.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  A.
-           05 A1 PIC X(2).
-           05 A2 PIC X(2).
-       66  R RENAMES A1 THRU A1.
+           05 A1 PIC X(2) VALUE "a1".
+           05 A2 PIC X(2) VALUE "a2".
+<<     66  R RENAMES A1 THRU A1.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           DISPLAY "SHOULD NOT COMPILE"
+           DISPLAY R
            STOP RUN.

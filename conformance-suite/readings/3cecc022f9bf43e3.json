@@ -1,0 +1,7 @@
+{"rule-digest": "3cecc022f9bf43e3",
+ "parts": [
+  {"id": "fixed", "text": "For fixed editing sign control, the currency symbol shall be either the leftmost or the rightmost symbol", "observable": "yes", "restricts": "yes"},
+  {"id": "extended", "text": "For extended editing sign control, the currency symbol shall be either the leftmost or the rightmost symbol", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-picture-currency-in-middle-flagged", "test-digest": "6bceb3c5ce230d37", "shows": ["fixed"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-editing-currency-in-middle-flagged", "test-digest": "1489a77237745eb0", "shows": ["extended"], "how": "read", "reader": "opus"}]}

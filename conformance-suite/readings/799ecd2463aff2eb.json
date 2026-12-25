@@ -1,0 +1,4 @@
+{"rule-digest": "799ecd2463aff2eb",
+ "parts": [
+  {"id": "format-2", "text": "Data-name-1 shall be the name of a single data item in the data division described with a standard floating-point usage, and that name shall not be enclosed in parentheses.", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

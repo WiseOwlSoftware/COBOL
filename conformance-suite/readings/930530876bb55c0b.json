@@ -1,0 +1,13 @@
+{"rule-digest": "930530876bb55c0b",
+ "parts": [
+  {"id": "qualified", "text": "Data-name-3 may be qualified", "observable": "yes", "restricts": "no"},
+  {"id": "data-name-3", "text": "Data-name-3", "observable": "yes", "restricts": "yes"},
+  {"id": "final", "text": "FINAL shall be an operand of the CONTROL clause of the current report description", "observable": "yes", "restricts": "yes"},
+  {"id": "literals", "text": "leftmost-position and length shall be integer literals", "observable": "yes", "restricts": "yes"},
+  {"id": "lower", "text": "If the current report group is a control footing, its level of control shall be a lower level than that of data-name-3", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13n2-sum-reset-final-not-a-control", "test-digest": "82b121820c8c0b57", "shows": ["final"], "how": "read", "reader": "opus"},
+  {"test": "c13n2-sum-reset-not-a-control", "test-digest": "a77911789a3fa82d", "shows": ["data-name-3"], "how": "read", "reader": "opus"},
+  {"test": "c13n2-sum-reset-refmod-not-literal", "test-digest": "1b1b2c04cb15c202", "shows": ["literals"], "how": "read", "reader": "opus"},
+  {"test": "pb5079-reset-lower-control", "test-digest": "3d37a90afc3c9cda", "shows": ["lower"], "how": "read", "reader": "opus"},
+  {"test": "pb5079-reset-own-control", "test-digest": "28e1aaf047a37bb7", "shows": ["lower"], "how": "read", "reader": "opus"}]}

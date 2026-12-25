@@ -1,0 +1,7 @@
+{"rule-digest": "bb718b1b9832abb0",
+ "parts": [
+  {"id": "function", "text": "referenced in a function identifier", "observable": "yes", "restricts": "yes"},
+  {"id": "inline", "text": "or inline method invocation", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-report-item-group-in-function-flagged", "test-digest": "10298e7a726a37b8", "shows": ["function"], "how": "read", "reader": "opus"},
+  {"test": "c13r-report-item-group-in-inline-invocation-flagged", "test-digest": "cb2924cbc36369d2", "shows": ["inline"], "how": "read", "reader": "opus"}]}

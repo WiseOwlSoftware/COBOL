@@ -1,0 +1,1 @@
+{"verdict": "PASS", "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 13.18.2@2014-ANY-LENGTH-clause"}}, "judged": {"accepted-must-reject: 13.18.2@2014-ANY-LENGTH-clause": {"cause": "gnucobol-nonconformance", "citation": "§2023:13.18.2.3 SR3", "defects": ["PB9277"]}}}

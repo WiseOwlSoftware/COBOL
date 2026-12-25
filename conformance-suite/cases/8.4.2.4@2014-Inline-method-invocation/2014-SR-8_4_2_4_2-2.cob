@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2014-SR-8_4_2_4_2-2
-      *> rules: [2014-SR-8.4.2.4.2-2]
+      *> rules: [2014-SR-8.4.2.4.2-2, 2002-SR-8.4.2.4.2-2,
+      *>    SR-8.4.3.4.3-2]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-8_4_2_4_2-2-control
       *>---
       *> §2014:8.4.2.4.2 SR2 (Inline method invocation). A refusal: the
       *> rule forbids line 16 of the program below, and WiseOwl refuses
@@ -24,7 +26,7 @@
        PROCEDURE DIVISION.
        MAIN.
            INVOKE S9ILZC "NEW" RETURNING O.
-           MOVE NULL :: "NAME" TO W.
+<<         MOVE NULL :: "NAME" TO W.
            STOP RUN.
        END PROGRAM S9ILZ.
        IDENTIFICATION DIVISION.

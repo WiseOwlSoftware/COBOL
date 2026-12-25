@@ -1,0 +1,7 @@
+{"rule-digest": "46eb23b3f47967d4",
+ "parts": [
+  {"id": "global", "text": "data-name-1, if specified, must be a global name", "observable": "yes", "restricts": "yes"},
+  {"id": "same-division", "text": "and must reference a data item which is described in the same Data Division", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13d-occurs-depending-not-global", "test-digest": "66ee1efc3f026947", "shows": ["global"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-depending-outer-division", "test-digest": "0eca3fcb7d458d1d", "shows": ["same-division"], "how": "read", "reader": "opus"}]}
