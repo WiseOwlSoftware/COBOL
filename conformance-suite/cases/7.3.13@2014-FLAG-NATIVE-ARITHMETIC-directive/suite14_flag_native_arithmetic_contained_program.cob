@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: suite14_flag_native_arithmetic_contained_program
-*> rules: [2014-GR-7.3.13.3-1, 2002-GR-7.2.12.3-1]
+*> rules: [2014-GR-7.3.13.3-1, 2002-GR-7.2.12.3-1, 2002-GR-7.2.12.3-2,
+*>    2014-GR-7.3.13.3-2]
 *> accept: [2002, 2014]
 *> flag: {kind: directive, at: [2002, 2014]}
 *> control: flag_native_arithmetic_contained_program_control

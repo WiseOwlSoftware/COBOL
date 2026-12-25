@@ -1,6 +1,10 @@
 {"rule-digest": "575232cb4bc9dfc4",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "fixed", "text": "fixed form if FIXED is specified", "observable": "yes", "restricts": "no"},
+  {"id": "free", "text": "free form if FREE is specified", "observable": "yes", "restricts": "no"},
+  {"id": "until", "text": "the source text continuing through a subsequent SOURCE FORMAT directive", "observable": "yes", "restricts": "no"},
+  {"id": "library", "text": "or library text following the directive", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-7_2_18_2-1", "test-digest": "3b94658ef57d068a", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "source_format_fixed_after_free_reads_the_columns", "test-digest": "3fa09632e5c4a5d9", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-7_2_18_2-1", "test-digest": "3b94658ef57d068a", "shows": ["fixed", "free", "until"], "how": "read", "reader": "opus"},
+  {"test": "pb1067_library_text_source_format", "test-digest": "c60b7b084ffdb254", "shows": ["fixed", "free", "until", "library"], "how": "read", "reader": "opus"},
+  {"test": "source_format_fixed_after_free_reads_the_columns", "test-digest": "3fa09632e5c4a5d9", "shows": ["fixed", "free", "until"], "how": "read", "reader": "opus"}]}
