@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_29_2-1-3
-      *> rules: [2002-SR-14.8.29.2-1]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.29.2-1, 2014-SR-14.9.29.2-1,
+      *>    SR-14.9.30.3-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:14.8.29.2 SR1: the INTO phrase may be specified "If

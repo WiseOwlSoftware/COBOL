@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: qualifier-of-another-group
-      *> rules: [1985-SR-IV.4.3.8.1-L2.4, 2002-SR-8.4.1.1.2-4]
+      *> rules: [1985-SR-IV.4.3.8.1-L2.4, 2002-SR-8.4.1.1.2-4,
+      *>    2014-SR-8.4.1.1.2-4, SR-8.4.2.2.3-4]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: [85, 2002]}
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: qualifier-of-another-group-control
       *>---
       *> §2002:8.4.1.1.2 SR4: "Each data-name-2 shall be the name

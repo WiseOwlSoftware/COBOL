@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: qualifier-of-another-group-control
-      *> rules: [1985-SR-IV.4.3.8.1-L2.4, 2002-SR-8.4.1.1.2-4]
-      *> accept: [85, 2002]
+      *> rules: [1985-SR-IV.4.3.8.1-L2.4, 2002-SR-8.4.1.1.2-4,
+      *>    2014-SR-8.4.1.1.2-4, SR-8.4.2.2.3-4]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The control of qualifier-of-another-group: the same program

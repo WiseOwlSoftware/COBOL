@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_26_3-16
-      *> rules: [2002-GR-14.8.26.3-16]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.26.3-16, 2014-GR-14.9.26.3-16,
+      *>    GR-14.9.27.4-18]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:14.8.26.3 GR16: "If the OUTPUT phrase is specified,
