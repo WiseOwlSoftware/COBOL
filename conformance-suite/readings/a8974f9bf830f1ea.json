@@ -16,6 +16,7 @@
   {"id": "index-item-from-item", "text": "b) identifier-1 is an index data item: the content of the data item referenced by identifier-2 is placed unchanged", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_23_4-3", "test-digest": "50334034133ad76e", "shows": ["identified", "item", "index-other", "index-item", "numeric-item"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_8_4_2_13-3", "test-digest": "28aea0557979e32a", "shows": ["index-item", "index-item-from-item"], "how": "read", "reader": "opus"},
   {"test": "l1_set_format1_once_and_itemid", "test-digest": "049891c937668253", "shows": ["once", "identified", "expression", "numeric-item"], "how": "read", "reader": "opus"},
   {"test": "pb5074_set_expression_operand_2002", "test-digest": "08f173b35d4a7215", "shows": ["expression"], "how": "read", "reader": "opus"},
   {"test": "pb5386_set_receiver_identified_at_store", "test-digest": "44c3e9195a6700de", "shows": ["identified", "numeric-item"], "how": "read", "reader": "opus"},

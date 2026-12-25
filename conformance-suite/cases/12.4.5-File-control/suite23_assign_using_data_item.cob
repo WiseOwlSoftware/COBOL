@@ -1,11 +1,12 @@
 *>--- conformance-case
 *> id: suite23_assign_using_data_item
-*> rules: [SR-12.4.5.2-7, GR-12.4.5.3-3, FMT-12.4.5.1]
-*> accept: {from: 2023}
+*> rules: [SR-12.4.5.2-7, GR-12.4.5.3-3, FMT-12.4.5.1, 2014-SR-12.4.4.2-7, 2002-SR-12.3.4.2-7,
+*>    2014-GR-12.4.4.3-3, 2002-GR-12.3.4.3-3]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
 *> §2023:12.4.5.2 SR7: "Data-name-1 shall reference an alphanumeric data item and shall not be subordinate to the
-*> file description entry for file-name-1." §2023:12.4.5.3 GR3: "The association occurs at the time of execution of
+*> file description entry for file-name-1" (§2014:12.4.4.2 SR7, §2002:12.3.4.2 SR7 the same). §2023:12.4.5.3 GR3: "The association occurs at the time of execution of
 *> an OPEN, SORT, or MERGE statement that referenced file-name-1", and with the USING phrase the connector is
 *> associated with "a physical file identified by the content of the data item referenced by data-name-1" (GR3 b).
 *> The data item of DYN is an elementary one of working storage, that of DYN2 one of another file's record, subordinate

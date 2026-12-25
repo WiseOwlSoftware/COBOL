@@ -12,4 +12,5 @@
   {"test": "2002-GR-8_6_3-p2", "test-digest": "d37d2370d64253be", "shows": ["connector"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_6_3-p5", "test-digest": "a2eeff2016004e8d", "shows": ["value"], "how": "read", "reader": "opus"},
   {"test": "GR-8_6_4-p12", "test-digest": "b79b1a6cac85abce", "shows": ["states", "value", "description"], "how": "read", "reader": "opus"},
+  {"test": "program_pointer", "test-digest": "279307545a1476e3", "shows": ["value-absent"], "how": "read", "reader": "opus"},
   {"test": "scope_file_connector_persists", "test-digest": "dd4ab56394f75692", "shows": ["connector"], "how": "read", "reader": "opus"}]}

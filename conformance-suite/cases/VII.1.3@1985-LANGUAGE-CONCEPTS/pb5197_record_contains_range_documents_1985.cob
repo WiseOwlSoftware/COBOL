@@ -12,29 +12,23 @@
       *> record description entry."  The
       *> rule that makes a Format 3 range bound a WRITE is §2002:13.16.41.3 GR19, from COBOL-2002 (see the binds_2002 twin).
       *>
-      *> FD FX is 3 TO 5 over records of 2, 4 and 6 bytes: all three WRITEs succeed ('00'), and the Format 2 file GX
-      *> (2 TO 6) reads the three records back with sizes 2, 4 and 6.
+      *> FD FX is 3 TO 5 over records of 2, 4 and 6 bytes: all three WRITEs succeed ('00'), and the file reads the
+      *> three records back, each in its own record description (§1985:VII.3.8.4 GR14). A compiler that takes the
+      *> sizes from the RECORD clause cuts the record of 6 or refuses the one of 2.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5197A.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT FX ASSIGN TO "PB5197A.DAT" FILE STATUS IS ST.
-           SELECT GX ASSIGN TO "PB5197A.DAT" FILE STATUS IS SG.
        DATA DIVISION.
        FILE SECTION.
        FD  FX RECORD CONTAINS 3 TO 5 CHARACTERS.
        01  RX2 PIC X(2).
        01  RX4 PIC X(4).
        01  RX6 PIC X(6).
-       FD  GX RECORD IS VARYING IN SIZE FROM 2 TO 6 CHARACTERS
-               DEPENDING ON LG.
-       01  RG PIC X(6).
        WORKING-STORAGE SECTION.
        01  ST PIC XX VALUE "XX".
-       01  SG PIC XX VALUE "XX".
-       01  LG PIC 99.
-       01  LG-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT FX.
@@ -45,17 +39,14 @@
            MOVE "XX" TO ST. MOVE "666666" TO RX6. WRITE RX6.
            DISPLAY "WRITE 6 UNDER 3 TO 5 " ST.
            CLOSE FX.
-           OPEN INPUT GX.
-           READ GX AT END CONTINUE END-READ.
-           MOVE LG TO LG-E
-           DISPLAY "G " SG " L=" LG-E " [" RG (1:LG) "]".
-           READ GX AT END CONTINUE END-READ.
-           MOVE LG TO LG-E
-           DISPLAY "G " SG " L=" LG-E " [" RG (1:LG) "]".
-           READ GX AT END CONTINUE END-READ.
-           MOVE LG TO LG-E
-           DISPLAY "G " SG " L=" LG-E " [" RG (1:LG) "]".
-           READ GX AT END CONTINUE END-READ.
-           DISPLAY "G " SG.
-           CLOSE GX.
+           OPEN INPUT FX.
+           READ FX AT END CONTINUE END-READ.
+           DISPLAY "READ " ST " [" RX2 "]".
+           READ FX AT END CONTINUE END-READ.
+           DISPLAY "READ " ST " [" RX4 "]".
+           READ FX AT END CONTINUE END-READ.
+           DISPLAY "READ " ST " [" RX6 "]".
+           READ FX AT END CONTINUE END-READ.
+           DISPLAY "READ " ST.
+           CLOSE FX.
            STOP RUN.

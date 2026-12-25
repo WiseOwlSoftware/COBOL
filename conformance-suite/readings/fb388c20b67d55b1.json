@@ -12,7 +12,10 @@
   {"test": "2002-GR-14_3_1-p1", "test-digest": "672c6a7ded218cc0", "shows": ["next"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_3_2-p1", "test-digest": "2c17e19b3a4fbefb", "shows": ["empty", "headerless", "next"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_2-p1", "test-digest": "0c9fe8a0614fb79b", "shows": ["enddecl"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_4_2-p1", "test-digest": "0966e374b172ee4f", "shows": ["name-period"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_4_2-p1-control", "test-digest": "8a50417084095838", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_40_3-34", "test-digest": "e49c4a62a5e84eb8", "shows": ["headerless"], "how": "read", "reader": "opus"},
   {"test": "l1_transfer_of_control_implicit", "test-digest": "ee633291738e7ad0", "shows": ["empty", "next", "section"], "how": "read", "reader": "opus"},
+  {"test": "pb4305_declarative_sentence_before_first_paragraph_2002", "test-digest": "04e3d1dd88f367fc", "shows": ["headerless-sec", "enddecl"], "how": "read", "reader": "opus"},
   {"test": "pb4305_sentences_before_first_paragraph_2002", "test-digest": "f4b7dea12d52340d", "shows": ["headerless-sec"], "how": "read", "reader": "opus"},
   {"test": "strong14_section_and_paragraph_ends", "test-digest": "84a6db3c459a8fe0", "shows": ["headerless-sec", "enddecl", "endpd"], "how": "read", "reader": "opus"}]}

@@ -9,5 +9,7 @@
  "pairs": [
   {"test": "2002-GR-14_8_19_3-4", "test-digest": "770a2fb2cf35f9b1", "shows": ["move", "data-pointer"], "how": "read", "reader": "opus"},
   {"test": "g2ini03_initialize_objref_default", "test-digest": "83f483697be82558", "shows": ["object-reference"], "how": "read", "reader": "opus"},
+  {"test": "initialize_phrases", "test-digest": "909037372488c0f8", "shows": ["move", "move-converts"], "how": "read", "reader": "opus"},
   {"test": "initialize_program_pointer", "test-digest": "213392f2556fa392", "shows": ["program-pointer"], "how": "read", "reader": "opus"},
-  {"test": "pb415_initialize_function_pointer", "test-digest": "d265144ea5173edc", "shows": ["function-pointer"], "how": "read", "reader": "opus"}]}
+  {"test": "pb415_initialize_function_pointer", "test-digest": "d265144ea5173edc", "shows": ["function-pointer"], "how": "read", "reader": "opus"},
+  {"test": "picture_category_of_each_character_string", "test-digest": "8b20fb3283b53cac", "shows": ["move", "move-converts"], "how": "read", "reader": "opus"}]}

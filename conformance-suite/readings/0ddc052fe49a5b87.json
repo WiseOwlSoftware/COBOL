@@ -5,4 +5,5 @@
   {"id": "hexadecimal-national", "text": "so does a hexadecimal-national literal", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-8_5_1_1-p2-hexadecimal", "test-digest": "febae927f08ffe79", "shows": ["hexadecimal"], "how": "read", "reader": "opus"},
-  {"test": "da3_hex_literal_operand", "test-digest": "b4d45b0df24381e5", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "da3_hex_literal_operand", "test-digest": "b4d45b0df24381e5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "literal_characters_at_run_time", "test-digest": "0f13eb4aebdb851d", "shows": ["hexadecimal", "hexadecimal-national"], "how": "read", "reader": "opus"}]}

@@ -25,6 +25,11 @@
 *> record "KEY-OLD-1" (prime key "KEY") is read by key and rewritten FROM W9, "KEY-NEW-9": the key is unchanged, so the
 *> rewrite is valid, and the record read back is "KEY-NEW-9". Every REWRITE ends with status 00. Each leg can fail: a
 *> REWRITE of the record area instead of the operand would leave the old content in place.
+*> F3 holds one record "OLD". REWRITE FILE F3 FROM S, S PIC S9(2) SIGN LEADING SEPARATE with the value -12: by b) the
+*> implicit record is described as S is, so the implicit MOVE stores the sign and the two digits and the record read
+*> back is "-12". A compiler that takes the implicit record as an alphanumeric item of three characters moves only the
+*> digits to it (§2023:14.9.25.4 GR6a, "if the operational sign occupies a separate character position, that
+*> character is not moved") and shows "12 ".
 IDENTIFICATION DIVISION.
 PROGRAM-ID. PB5579RW.
 ENVIRONMENT DIVISION.
@@ -33,6 +38,7 @@ FILE-CONTROL.
     SELECT F ASSIGN TO "pb5579rw.dat" ORGANIZATION IS SEQUENTIAL FILE STATUS IS FS.
     SELECT FI ASSIGN TO "pb5579ri.dat" ORGANIZATION IS INDEXED
         ACCESS MODE IS DYNAMIC RECORD KEY IS KEY1 FILE STATUS IS FS.
+    SELECT F3 ASSIGN TO "pb5579r3.dat" ORGANIZATION IS SEQUENTIAL FILE STATUS IS FS.
 DATA DIVISION.
 FILE SECTION.
 FD F RECORD CONTAINS 10 CHARACTERS.
@@ -40,6 +46,8 @@ FD FI.
 01 RI.
    05 KEY1 PIC X(3).
    05 DAT1 PIC X(6).
+FD F3.
+01 R3 PIC X(3).
 WORKING-STORAGE SECTION.
 01 FS PIC XX.
 01 W.
@@ -47,6 +55,7 @@ WORKING-STORAGE SECTION.
    05 C1 PIC X(6) VALUE "NEWREC".
 01 W9 PIC X(9) VALUE "KEY-NEW-9".
 01 BUF PIC X(10).
+01 S PIC S9(2) SIGN IS LEADING SEPARATE CHARACTER VALUE -12.
 PROCEDURE DIVISION.
 MAIN.
     OPEN OUTPUT F.
@@ -81,4 +90,16 @@ MAIN.
     READ FI.
     DISPLAY "FI read [" RI "]".
     CLOSE FI.
+    OPEN OUTPUT F3.
+    WRITE R3 FROM "OLD".
+    CLOSE F3.
+    OPEN I-O F3.
+    READ F3.
+    REWRITE FILE F3 FROM S.
+    DISPLAY "F3 rewritten " FS.
+    CLOSE F3.
+    OPEN INPUT F3.
+    READ F3.
+    DISPLAY "F3 read [" R3 "]".
+    CLOSE F3.
     STOP RUN.

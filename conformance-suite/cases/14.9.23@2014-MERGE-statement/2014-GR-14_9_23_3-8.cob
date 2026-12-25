@@ -1,13 +1,13 @@
       *>--- conformance-case
       *> id: 2014-GR-14_9_23_3-8
       *> rules: [2014-GR-14.9.23.3-8, 2014-GR-14.6.12.1.5-T14.118,
-      *>    GR-14.9.24.4-8]
-      *> accept: {from: 2014}
+      *>    GR-14.9.24.4-8, 2002-GR-14.8.23.3-8]
+      *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> §2014:14.9.23.3 GR8 (MERGE statement). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
+      *> program must translate and run and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by inventory-2014 r18 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
@@ -16,7 +16,9 @@
       *> this rule is violated, the EC-SORT-MERGE-ACTIVE exception
       *> condition is set to exist and the results of the merge operation
       *> are undefined", so the USE procedure ends the run unit.
-      *> Here a RELEASE. Fails if the condition is not set to exist (R).
+      *> A SORT of a table is not the file format: it runs and gives 123.
+      *> Then a RELEASE. Fails if the SORT of the table sets the
+      *> condition (no 123), or if the RELEASE does not (R).
        >>TURN EC-SORT-MERGE-ACTIVE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G8ACT.
@@ -48,6 +50,8 @@
        01 SS-REC PIC XX.
        WORKING-STORAGE SECTION.
        01 EOF-SW PIC X VALUE "N".
+       01 T VALUE "312".
+          05 E PIC 9 OCCURS 3 TIMES.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H SECTION.
@@ -71,6 +75,8 @@
            RETURN SM AT END GO TO OP-X
            END-RETURN.
            DISPLAY SM-REC.
+           SORT E ON ASCENDING KEY E.
+           DISPLAY T.
            RELEASE SS-REC.
            DISPLAY "R".
            PERFORM UNTIL EOF-SW = "Y"

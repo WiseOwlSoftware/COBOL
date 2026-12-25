@@ -13,6 +13,7 @@
   {"id": "b-two-occurs-clauses-the-outer-pair-unequal", "text": "b) two OCCURS clauses, the outer pair unequal", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_60_2-6", "test-digest": "14db7aea9fcc283b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-13_18_62_3-8", "test-digest": "c65a30df990ff19f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_62_3-7", "test-digest": "2c51ffc0ab38446e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-vstat-nesting-differs", "test-digest": "cb9be89b7868a056", "shows": ["b-nesting"], "how": "read", "reader": "opus"},
   {"test": "c13d-vstat-nesting-differs-control", "test-digest": "2b3fa668386859a3", "shows": [], "how": "read", "reader": "opus"},
@@ -28,4 +29,8 @@
   {"test": "c13d-vstat-table-occurrences-differ-control", "test-digest": "29dc4d19eda67446", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-vstat-too-few-subscripts", "test-digest": "f597022df889a1ca", "shows": ["a-count"], "how": "read", "reader": "opus"},
   {"test": "c13d-vstat-too-few-subscripts-control", "test-digest": "5e0a46048491aec7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-status-occurrence-counts", "test-digest": "cdb2c15fbcd4828a", "shows": ["b-occurrences", "b-the-subject-has-more-occurrences-than-identifi"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-status-occurrence-counts-control", "test-digest": "2961ffc7d5f35590", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "validate-status-outer-occurrences-differ", "test-digest": "1012c9eb2cca8ed1", "shows": ["b-occurrences", "b-two-occurs-clauses-the-outer-pair-unequal"], "how": "read", "reader": "opus"},
+  {"test": "validate-status-under-more-occurs-than-its-operand", "test-digest": "c51cf88ff6ad2b89", "shows": ["b-nesting", "b-the-subject-is-subject-to-more-occurs-clauses"], "how": "read", "reader": "opus"},
   {"test": "validate_status_table_of_the_maximum", "test-digest": "2ecf88c0045087bd", "shows": ["depending-maximum"], "how": "read", "reader": "opus"}]}

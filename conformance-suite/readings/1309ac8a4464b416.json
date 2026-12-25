@@ -4,6 +4,6 @@
   {"id": "error", "text": "and the error key item, if applicable", "observable": "yes", "restricts": "no"},
   {"id": "io-cd", "text": "the status key of an input-output CD, which has no error key", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "purge-updates-the-error-key-85", "test-digest": "c1dfc9de8054adf4", "shows": ["status", "error"], "how": "read", "reader": "opus"},
+  {"test": "purge-updates-the-error-key-85", "test-digest": "6e77425a184df1cd", "shows": ["status", "error", "io-cd"], "how": "read", "reader": "opus"},
   {"test": "status-key-of-purge-enable-and-disable-85", "test-digest": "5cf983c0089b9b4b", "shows": ["status"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7175_destination_count_invalid", "test-digest": "2d6eb61a1438e08b", "shows": [], "how": "read", "reader": "opus"}]}

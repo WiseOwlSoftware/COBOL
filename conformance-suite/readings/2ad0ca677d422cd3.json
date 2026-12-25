@@ -4,4 +4,6 @@
   {"id": "elementary", "text": "a group combined with other elementary items into a containing group", "observable": "yes", "restricts": "no"},
   {"id": "belongs", "text": "an elementary item belongs to each containing group", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-13_18_38_3-1", "test-digest": "eabb93086ae54f01", "shows": ["belongs"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-13_18_33_3-3", "test-digest": "92856b9ac574dccc", "shows": ["groups", "belongs"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_38_3-1", "test-digest": "eabb93086ae54f01", "shows": ["belongs"], "how": "read", "reader": "opus"},
+  {"test": "pb1246_level_hierarchy_legal", "test-digest": "e7037f455d224753", "shows": ["elementary"], "how": "read", "reader": "opus"}]}

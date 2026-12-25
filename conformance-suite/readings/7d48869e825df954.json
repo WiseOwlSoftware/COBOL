@@ -9,4 +9,5 @@
   {"test": "files_9_1_11-1", "test-digest": "c0749019e7671bb4", "shows": ["sequential", "condition"], "how": "read", "reader": "opus"},
   {"test": "files_9_1_11-p2", "test-digest": "7a11a1b58926edc7", "shows": ["relative"], "how": "read", "reader": "opus"},
   {"test": "pb336_optional_absent_read_46_2023", "test-digest": "677b423f055fa0ae", "shows": ["condition"], "how": "read", "reader": "opus"},
+  {"test": "suite23_fixed_file_attributes_persist", "test-digest": "83fa83847c4903ee", "shows": ["indexed-primary"], "how": "read", "reader": "opus"},
   {"test": "write_keeps_file_position", "test-digest": "859b6984033173aa", "shows": ["relative", "indexed"], "how": "read", "reader": "opus"}]}

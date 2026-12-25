@@ -5,4 +5,5 @@
   {"id": "status", "text": "the I-O status tells the cause", "observable": "yes", "restricts": "no"},
   {"id": "indexed-and-sequential-files", "text": "the write operation does not take place, the content of the record area is unaffected (indexed and sequential files)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "write_unsuccessful_keeps_record_area", "test-digest": "0564cbd8f27f8b7f", "shows": ["not-written", "area", "status"], "how": "read", "reader": "opus"}]}
+  {"test": "write_unsuccessful_keeps_record_area", "test-digest": "0564cbd8f27f8b7f", "shows": ["not-written", "area", "status"], "how": "read", "reader": "opus"},
+  {"test": "write_unsuccessful_record_area", "test-digest": "b282a572219476a3", "shows": ["not-written", "area", "status", "indexed-and-sequential-files"], "how": "read", "reader": "opus"}]}

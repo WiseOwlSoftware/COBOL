@@ -9,4 +9,5 @@
   {"test": "l1c17-lock-multiple-access-sequential", "test-digest": "47b74ae3105de5f0", "shows": ["access"], "how": "read", "reader": "opus"},
   {"test": "l1c17-lock-multiple-access-sequential-control", "test-digest": "5d5a434d444795dc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "lock-mode-multiple-sequential", "test-digest": "04931fe6d8b88dcb", "shows": ["organization"], "how": "read", "reader": "opus"},
-  {"test": "lock-mode-multiple-sequential-control", "test-digest": "2626aa6bebe25e1a", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "lock-mode-multiple-sequential-control", "test-digest": "2626aa6bebe25e1a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb3794_multiple_data_item_lock_on_multiple", "test-digest": "956463338b401f72", "shows": ["accepted"], "how": "read", "reader": "opus"}]}

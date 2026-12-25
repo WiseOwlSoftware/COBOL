@@ -1,9 +1,11 @@
       *>--- conformance-case
       *> id: suite02_validate_edited_symbols
-      *> rules: [2002-GR-13.16.38.3-14]
-      *> accept: [2002]
+      *> rules: [2002-GR-13.16.38.3-14, 2014-GR-13.18.40.3-14]
+      *> accept: [2002, 2014]
+      *> requires: [A.4.14]
       *> source-format: fixed
       *>---
+      *> §2014:13.18.40.3 GR14 and
       *> §2002:13.16.38.3 GR14, the checks of the format validation
       *> stage. The symbol E is checked "to contain the character
       *> 'E'". The symbols DB are checked for a valid sign, DB or

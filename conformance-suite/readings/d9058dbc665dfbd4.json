@@ -3,4 +3,4 @@
   {"id": "dyn", "text": "a dynamic-length result with no trailing spaces", "observable": "yes", "restricts": "no"},
   {"id": "main", "text": "ACTIVATING in the main program returns one space", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "module_name_activating_by_every_activation", "test-digest": "4e048abd4f59fd5a", "shows": ["dyn", "main"], "how": "read", "reader": "sonnet"}]}
+  {"test": "module_name_activating_by_every_activation", "test-digest": "d07894bd15c45b96", "shows": ["dyn", "main"], "how": "read", "reader": "opus"}]}

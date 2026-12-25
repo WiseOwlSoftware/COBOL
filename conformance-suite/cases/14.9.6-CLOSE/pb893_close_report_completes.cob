@@ -13,6 +13,10 @@
       *> exist." GR4 updates the I-O status; GR10 makes CLOSE RPT OTH
       *> two implicit CLOSE statements, and a RESUME NEXT STATEMENT
       *> "resumes at the next implicit CLOSE statement, if any".
+      *> First a report that is terminated: no report of RPT is active,
+      *> so CLOSE sets no exception condition, the declarative is not
+      *> executed and the status is 00. Fails if every CLOSE of a
+      *> report file raises the condition.
       *> 1st CLOSE: RPT is closed (status 00) BEFORE the declarative
       *>   runs; RESUME AT P2 (14.9.33.4 GR3, as if GO TO P2) skips the
       *>   implicit CLOSE OTH, so OTH stays open - but RPT is closed,
@@ -61,6 +65,12 @@
        END DECLARATIVES.
        MAIN SECTION.
        P1.
+           OPEN OUTPUT RPT
+           INITIATE R-1
+           GENERATE DET-A
+           TERMINATE R-1
+           CLOSE RPT
+           DISPLAY "TERMINATED ST=" WS-ST
            OPEN OUTPUT RPT OTH
            INITIATE R-1
            CLOSE RPT OTH

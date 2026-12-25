@@ -1702,6 +1702,7 @@ WiseOwl.Cobol.Runtime.Screens.ScreenPositionKind.Absent = 0 -> WiseOwl.Cobol.Run
 WiseOwl.Cobol.Runtime.Screens.ScreenPositionKind.Absolute = 1 -> WiseOwl.Cobol.Runtime.Screens.ScreenPositionKind
 WiseOwl.Cobol.Runtime.Screens.ScreenPositionKind.Minus = 3 -> WiseOwl.Cobol.Runtime.Screens.ScreenPositionKind
 WiseOwl.Cobol.Runtime.Screens.ScreenPositionKind.Plus = 2 -> WiseOwl.Cobol.Runtime.Screens.ScreenPositionKind
+WiseOwl.Cobol.Runtime.Screens.ScreenStatement
 WiseOwl.Cobol.Runtime.Screens.StreamTerminal
 WiseOwl.Cobol.Runtime.Screens.StreamTerminal.Bell() -> void
 WiseOwl.Cobol.Runtime.Screens.StreamTerminal.EnterScreenMode(WiseOwl.Cobol.Runtime.Screens.VirtualScreen! screen) -> void
@@ -1710,7 +1711,7 @@ WiseOwl.Cobol.Runtime.Screens.StreamTerminal.LeaveScreenMode() -> void
 WiseOwl.Cobol.Runtime.Screens.StreamTerminal.Present(WiseOwl.Cobol.Runtime.Screens.VirtualScreen! screen) -> void
 WiseOwl.Cobol.Runtime.Screens.StreamTerminal.ReadKey() -> WiseOwl.Cobol.Runtime.Screens.TerminalKey?
 WiseOwl.Cobol.Runtime.Screens.StreamTerminal.Size.get -> WiseOwl.Cobol.Runtime.Screens.TerminalSize
-WiseOwl.Cobol.Runtime.Screens.StreamTerminal.StreamTerminal(System.IO.TextReader? input, System.IO.TextWriter? output, WiseOwl.Cobol.Runtime.Screens.TerminalSize size) -> void
+WiseOwl.Cobol.Runtime.Screens.StreamTerminal.StreamTerminal(System.IO.TextReader? input, System.IO.TextWriter? output, WiseOwl.Cobol.Runtime.Screens.TerminalSize size, bool color = true) -> void
 WiseOwl.Cobol.Runtime.Screens.TerminalKey
 WiseOwl.Cobol.Runtime.Screens.TerminalKey.Character.get -> char
 WiseOwl.Cobol.Runtime.Screens.TerminalKey.Character.init -> void
@@ -2623,6 +2624,14 @@ static WiseOwl.Cobol.Runtime.Screens.ScreenPlacement.EndOf(WiseOwl.Cobol.Runtime
 static WiseOwl.Cobol.Runtime.Screens.ScreenPlacement.FindOverlap(WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec![]! layout, System.ReadOnlySpan<WiseOwl.Cobol.Runtime.Screens.PlacedField> fields, int item, WiseOwl.Cobol.Runtime.Screens.ScreenBehavior kind) -> (int Earlier, int Later)
 static WiseOwl.Cobol.Runtime.Screens.ScreenPlacement.HasConstantPositions(WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec![]! layout) -> bool
 static WiseOwl.Cobol.Runtime.Screens.ScreenPlacement.Place(WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec![]! layout, long line, long column, System.Func<int, long>! operand, WiseOwl.Cobol.Runtime.Screens.TerminalSize size, ref WiseOwl.Cobol.Runtime.Screens.ScreenConditionLog log) -> WiseOwl.Cobol.Runtime.Screens.PlacedField[]!
+static WiseOwl.Cobol.Runtime.Screens.ScreenStatement.Characters(string! text, int size) -> string!
+static WiseOwl.Cobol.Runtime.Screens.ScreenStatement.CursorLocator(WiseOwl.Cobol.Runtime.Screens.ScreenOutcome! outcome) -> long
+static WiseOwl.Cobol.Runtime.Screens.ScreenStatement.CursorLocatorOf(string! locator) -> long
+static WiseOwl.Cobol.Runtime.Screens.ScreenStatement.CursorLocatorText(WiseOwl.Cobol.Runtime.Screens.ScreenOutcome! outcome) -> string!
+static WiseOwl.Cobol.Runtime.Screens.ScreenStatement.IsException(WiseOwl.Cobol.Runtime.Screens.ScreenOutcome! outcome, WiseOwl.Cobol.Runtime.Screens.ScreenConditions enabled) -> bool
+static WiseOwl.Cobol.Runtime.Screens.ScreenStatement.Occurrence(int number) -> long
+static WiseOwl.Cobol.Runtime.Screens.ScreenStatement.Raised(WiseOwl.Cobol.Runtime.Screens.ScreenOutcome! outcome, WiseOwl.Cobol.Runtime.Screens.ScreenConditions enabled) -> int
+static WiseOwl.Cobol.Runtime.Screens.ScreenStatement.StoresCursor(WiseOwl.Cobol.Runtime.Screens.ScreenOutcome! outcome) -> bool
 static WiseOwl.Cobol.Runtime.Screens.TerminalKey.Function(int number) -> WiseOwl.Cobol.Runtime.Screens.TerminalKey
 static WiseOwl.Cobol.Runtime.Screens.TerminalKey.Of(char character) -> WiseOwl.Cobol.Runtime.Screens.TerminalKey
 static WiseOwl.Cobol.Runtime.Screens.TerminalKey.operator !=(WiseOwl.Cobol.Runtime.Screens.TerminalKey left, WiseOwl.Cobol.Runtime.Screens.TerminalKey right) -> bool

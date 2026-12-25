@@ -20,6 +20,8 @@
   {"test": "ca6_binary_operand_composite", "test-digest": "f6952875d7103a3a", "shows": ["binary-double"], "how": "read", "reader": "opus"},
   {"test": "l1c19-multiply-composite-giving-counted", "test-digest": "8b39f2ef78c6c9b0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1c19-multiply-composite-giving-counted-control", "test-digest": "841d8db7309f3b80", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb228_add_standard_decimal", "test-digest": "9ccec662f999baf5", "shows": ["standard"], "how": "read", "reader": "opus"},
+  {"test": "pb228_subtract_standard_decimal_order", "test-digest": "bdbef4d8a4b5fd64", "shows": ["standard"], "how": "read", "reader": "opus"},
   {"test": "s14-composite-add", "test-digest": "a05d5d187f3766b8", "shows": ["add"], "how": "read", "reader": "opus"},
   {"test": "s14-composite-add-ok", "test-digest": "9f7f25c190d75e9b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "s14-composite-beside-binary", "test-digest": "697a468e5db9a999", "shows": ["beside"], "how": "read", "reader": "opus"},

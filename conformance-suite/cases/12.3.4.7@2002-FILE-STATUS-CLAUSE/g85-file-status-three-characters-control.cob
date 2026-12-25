@@ -1,11 +1,13 @@
       *>--- conformance-case
       *> id: g85-file-status-three-characters-control
-      *> rules: [2002-SR-12.3.4.7.2-2, 1985-SR-VII.2.5.3-2]
-      *> accept: [85, 2002]
+      *> rules: [2002-SR-12.3.4.7.2-2, 1985-SR-VII.2.5.3-2,
+      *>    2014-SR-12.4.4.7.2-2, SR-12.4.5.8.3-2]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
-      *> The control of g85-file-status-three-characters:
-      *> the same program without the violation.
+      *> The control of g85-file-status-three-characters and of
+      *> file-status-one-character: the same program without the
+      *> violation.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FSTATABK.
        ENVIRONMENT DIVISION.

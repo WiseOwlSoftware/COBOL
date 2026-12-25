@@ -21,5 +21,6 @@
   {"test": "pb7903_rollback_open_state_relative", "test-digest": "91bb53e32cbeab38", "shows": ["restore", "start"], "how": "read", "reader": "opus"},
   {"test": "pb7903_rollback_open_state_sequential", "test-digest": "4c5c37a8086608ac", "shows": ["restore", "start"], "how": "read", "reader": "opus"},
   {"test": "pb7903_rollback_restores_key_of_reference", "test-digest": "51a95b469fdcec83", "shows": ["restore"], "how": "read", "reader": "opus"},
+  {"test": "rollback_deactivates_the_clause_of_a_canceled_program", "test-digest": "e5351e014dde0415", "shows": ["items-to-start"], "how": "read", "reader": "opus"},
   {"test": "rollback_restores_an_external_item_of_an_ended_program", "test-digest": "12518ffc13dc8674", "shows": ["restore", "canceled-external"], "how": "read", "reader": "opus"},
   {"test": "rollback_restores_items_of_the_file_description", "test-digest": "00e5409c5bfc8fb2", "shows": ["fd-items"], "how": "read", "reader": "opus"}]}

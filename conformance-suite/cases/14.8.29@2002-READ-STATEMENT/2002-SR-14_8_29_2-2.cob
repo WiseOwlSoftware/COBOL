@@ -1,14 +1,16 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_29_2-2
       *> rules: [2002-SR-14.8.29.2-2]
+      *> flag: {kind: syntax, at: [2002]}
+      *> control: 2002-SR-14_8_29_2-2-legal
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:14.8.29.2 SR2 (READ statement). A refusal: the rule
-      *> forbids line 16 of the program below, and WiseOwl refuses it at
-      *> 2002 with COBOL6827 there; a compiler that accepts it fails.
-      *> Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:14.8.29.2 SR2: "The storage area associated with
+      *> identifier-1 and the record area associated with file-name-1
+      *> shall not be the same storage area."
+      *> F1-REC is the only record of F1, and INTO names it. The
+      *> control names an item of the working-storage section. Fails
+      *> if the rule is applied to another record of the file only.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. READREC.
        ENVIRONMENT DIVISION.
@@ -24,7 +26,7 @@
        01 WS-REC PIC X(10).
        PROCEDURE DIVISION.
            OPEN INPUT F1
-           READ F1 INTO F1-REC
+<<         READ F1 INTO F1-REC
                AT END CONTINUE
            END-READ
            CLOSE F1

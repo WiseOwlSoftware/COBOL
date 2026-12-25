@@ -69,6 +69,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// placement rules differ per unit kind). Set by <c>BinderDriver.BindUnitData</c> from the unit's Parent.</summary>
     public bool UnitIsContained { get; init; }
 
+    /// <summary>The unit is a program definition that contains program definitions (ISO §2023:12.3.7.3 SR4).</summary>
+    public bool UnitContainsPrograms { get; init; }
+
     /// <summary>True when this binder binds a FUNCTION-ID unit (ISO §2023:13.18.2.3 SR2/SR4). Set by
     /// <c>BinderDriver.BindUnitData</c> from <c>BoundUnit.IsFunction</c>.</summary>
     public bool UnitIsFunction { get; init; }
@@ -159,6 +162,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             Communication = State.Communication,
             StorageTier = State.StorageTier,
             Reports = State.Reports,
+            Screens = State.Screens,
             UnitChecking = State.UnitChecking,
             Linkage = new LinkageFacts(Linkage.Roots, Linkage.Formals, Linkage.Returning, Linkage.SuppressedRootFields,
                 Linkage.ExternalBackings),
@@ -640,7 +644,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             List<string> screenNames = [];
             ScreenFacility.ReportSection(Edition, scr, screenNames);
             // The section is refused, but its screen-names are declared all the same (§2023:8.3.2.2).
-            foreach (var sn in Symbols.DataNames.DeclareScreenNames(scr, screenNames)) Words.DeclareUserWord(sn, UserWordKind.ScreenName);
+            // Under construction (ScreenFacility.Constructing) the funnel said nothing and listed no name: the entries are bound.
+            if (ScreenFacility.Constructing(Edition)) ScreenSection.BindSection(scr, screenNames);
+            foreach (var sn in Symbols.DataNames.DeclareScreenNames(ScreenFacility.Constructing(Edition) ? null : scr, screenNames)) Words.DeclareUserWord(sn, UserWordKind.ScreenName);
             // A constant entry among the screen entries (§2023:13.9.2) is a constant of this source element
             // like any other (§2023:13.10), bound as the report section binds its own (BindReportSectionEntries).
             foreach (var constant in scr.constantEntry())
@@ -2210,7 +2216,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     private void BindFalsePhraseOperand(Core.ValueClauseContext value, DataItem parent, Condition88 cond)
     {
         if (value.valueClauseFalsePhrase()?.valueClauseOperand() is not { } falseOp) return;
-        string where = $"condition-name '{cond.DisplayName}' (WHEN SET TO FALSE)";
+        string where = $"condition-name '{cond.DisplayName}'{Condition88.FalsePhraseSubject}";
         // NULL = not a literal position at all, already reported at the ONE report.
         if (RawValueOperandText(falseOp, where) is not { } raw) return;
         if (parent.OperandPic is { } fp)

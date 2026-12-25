@@ -20,6 +20,9 @@
  "pairs": [
   {"test": "1985-FMT-VII_3_2_2", "test-digest": "9a1710c4ef814381", "shows": ["block", "label-standard"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VII_3_6_3-1", "test-digest": "a2689e3c59f7913a", "shows": ["label-omitted"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VII_3_7_4-2", "test-digest": "5e574f9fd8725c3b", "shows": ["linage-integers", "linage-alone"], "how": "read", "reader": "opus"},
+  {"test": "fd-external-global-value-of-series-sequential-85", "test-digest": "f749a9bb9fe7f006", "shows": ["block", "value", "label-standard", "varying-words", "label-record-is", "value-series", "data-series"], "how": "read", "reader": "opus"},
   {"test": "pb7031_fd_optional_words_omitted_85", "test-digest": "0162e7362692aa69", "shows": ["block", "record", "data-codeset", "label-standard", "linage-integers"], "how": "read", "reader": "opus"},
   {"test": "pb7031_linage_data_names_next_page_85", "test-digest": "229e60201caeccab", "shows": ["linage-data-names"], "how": "read", "reader": "opus"},
-  {"test": "pb7031_value_of_literal_and_data_name_85", "test-digest": "a1941b8d766343d7", "shows": ["value"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7031_value_of_literal_and_data_name_85", "test-digest": "a1941b8d766343d7", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_fd_forms_85", "test-digest": "c8a814fb37e07efd", "shows": ["block", "record", "value", "data-codeset", "label-standard", "label-omitted", "linage-integers", "linage-data-names", "block-characters", "varying-words", "varying-alone", "range-words", "label-record-is", "codeset-is", "linage-alone"], "how": "read", "reader": "opus"}]}

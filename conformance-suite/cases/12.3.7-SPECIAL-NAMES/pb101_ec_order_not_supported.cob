@@ -7,34 +7,23 @@
 *> accept: {from: 2002}
 *> requires: [A.3-25, A.3-46, A.4.9, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
-      *> ISO 15.85.4 rule 2: "If the cultural ordering table is not available on the processor, or the specified
-      *> ordering level is not available, or the level number specified by argument-4 is not defined in the
-      *> ordering table, the EC-ORDER-NOT-SUPPORTED exception condition is set to exist." Table 13 (14.6.13.1.6)
-      *> makes it FATAL, so 14.6.13.1.3 #5 runs the applicable USE declarative and RESUME AT NEXT STATEMENT is
-      *> what keeps the run unit alive.
-      *>
-      *> ⛔ THE POINT OF THIS GOLDEN IS THAT THE CONDITION IS *OBSERVED*, not merely registered. A registered
-      *> exception-name with no raise site is a zero-fan-out result that reads as coverage (the standing rule in
-      *> DESIGN-locale-facility 4.10). Two things are pinned: the raise itself, and the fact that the NAME is
-      *> legal again at every naming site — >>TURN and USE both take it. It was refused BY NAME with COBOL1518
-      *> until support for ISO/IEC 14651:2020 was claimed under Annex A.3 item 25 (kb/Work PB100 -> PB101 T7).
-      *>
-      *> 12.3.7.4 GR17 leaves the allowable content of literal-9 to the implementor, so "NO SUCH TABLE" is LEGAL
-      *> source that this processor cannot resolve: the compile succeeds with the COBOL1662 advisory and the
-      *> reference raises at run time. That is the whole point of the warning rather than an error.
-      *>
-      *> 15.85.4 r6 gives the returned value; with the condition raised and the declarative resuming at the next
-      *> statement, the MOVE never completes, so R keeps its VALUE — displayed to prove the statement was
-      *> interrupted rather than silently completed with a default.
+*> §2023:15.85.4 RV2 (§2014:15.79.3 RV2): "If the cultural ordering table is not available on the processor, or the
+*> specified ordering level is not available, or the level number specified by argument-4 is not defined in the ordering
+*> table, the EC-ORDER-NOT-SUPPORTED exception condition is set to exist." Here it is the table: what the ORDER TABLE
+*> clause may name is the implementor's (§2023:12.3.7.4 GR17), so the harness gives a literal the clause accepts and of
+*> which the processor has no table when the program runs. No level is written.
+*> The condition is fatal (§2023:14.6.13.1.6 Table 13), so the USE procedure is executed (§2023:14.6.13.1.3) and
+*> RESUME AT NEXT STATEMENT goes on after the MOVE, which is not completed: R keeps its value.
+*> Fails if the name of the condition is not accepted in TURN and USE, or if the function compares by the default table
+*> when the named one is missing.
        >>TURN EC-ORDER-NOT-SUPPORTED CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB101ECORD.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           ORDER TABLE BADT IS "NO SUCH TABLE".
+           ORDER TABLE BADT IS SUITE-ORDER-TABLE-MISSING.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R PIC X VALUE "?".

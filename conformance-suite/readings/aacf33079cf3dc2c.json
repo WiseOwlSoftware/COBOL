@@ -5,5 +5,5 @@
   {"id": "each", "text": "in each identifier-2", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "boolean_shift", "test-digest": "a5cda7d1648168cb", "shows": ["value"], "how": "read", "reader": "opus"},
-  {"test": "pb157_compute_bit_group", "test-digest": "64453a1c45fe24bb", "shows": ["value", "each"], "how": "read", "reader": "opus"},
+  {"test": "pb157_compute_bit_group", "test-digest": "1880ec8650fcd6af", "shows": ["value", "width", "each"], "how": "read", "reader": "opus"},
   {"test": "pb589_bool_refmod_width", "test-digest": "bf365cbe2a5a48ef", "shows": ["value", "width"], "how": "read", "reader": "sonnet"}]}

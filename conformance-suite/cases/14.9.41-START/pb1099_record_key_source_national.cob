@@ -1,10 +1,9 @@
 *>--- conformance-case
 *> id: pb1099_record_key_source_national
-*> rules: [GR-14.9.41.4-13, 2014-GR-14.9.37.3-13]
-*> accept: [2002, 2014]
+*> rules: [GR-14.9.41.4-13, 2014-GR-14.9.37.3-13, 2002-GR-14.8.37.3-13]
+*> accept: {from: 2002}
 *> requires: [A.3-40]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1099 review R1-3 - START ... WITH LENGTH on a NATIONAL
       *> record-key-name-1 (the SOURCE phrase's key) counts NATIONAL
@@ -39,14 +38,22 @@
       *>        area); only BB01 begins BB0. (By bytes: 00 42 00 begins
       *>        BA03 -> REC3.)
       *>   L4 23   IX-B = N"AC", LENGTH 2: no key begins AC, invalid key.
+      *> The order of the characters is that of UCS-4 (the COLLATING
+      *> SEQUENCE clause): without it the native national sequence
+      *> applies, which is the implementor's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1099RN.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1
+           ALPHABET NAT-SEQ FOR NATIONAL IS UCS-4.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT IXF ASSIGN TO "pb1099rn.dat"
                ORGANIZATION IS INDEXED
                ACCESS MODE IS DYNAMIC
+               COLLATING SEQUENCE IS ISO-SEQ NAT-SEQ
                RECORD KEY IS IX-RK SOURCE IS IX-B IX-A
                FILE STATUS IS FS.
        DATA DIVISION.

@@ -10,8 +10,12 @@
  "pairs": [
   {"test": "1985-SR-VI_6_18_3-1", "test-digest": "58e9834c6fb163da", "shows": ["alphanumeric-group", "display"], "how": "read", "reader": "opus"},
   {"test": "inspect-binary-item", "test-digest": "c7c7db5f0da6a948", "shows": ["usage"], "how": "read", "reader": "opus"},
+  {"test": "inspect-computational-item-converting", "test-digest": "cfc7ce0fd4588b7d", "shows": ["usage", "formats-2-3-4"], "how": "read", "reader": "opus"},
+  {"test": "inspect-computational-item-replacing", "test-digest": "f49b4ca5b0a2043c", "shows": ["usage", "formats-2-3-4"], "how": "read", "reader": "opus"},
+  {"test": "inspect-computational-item-tallying-replacing", "test-digest": "78f9fef82273453e", "shows": ["usage", "formats-2-3-4"], "how": "read", "reader": "opus"},
   {"test": "inspect-identifier-1-computational", "test-digest": "cf363db6a6ac72c2", "shows": ["usage"], "how": "read", "reader": "opus"},
   {"test": "inspect-identifier-1-computational-control", "test-digest": "03789e38788a81c6", "shows": ["display"], "how": "read", "reader": "opus"},
+  {"test": "inspect-operand-usage-control", "test-digest": "a579757ea880f75f", "shows": ["display"], "how": "read", "reader": "opus"},
   {"test": "inspect_item_of_usage_display", "test-digest": "5144765bfdca1632", "shows": ["display"], "how": "read", "reader": "opus"},
   {"test": "pb3665_inspect_omitted_keyword_function_controls", "test-digest": "75bc915afc7db5d0", "shows": ["display"], "how": "read", "reader": "opus"},
   {"test": "pb5646-inspect-national-group-national-literal", "test-digest": "ae8af0847f803cf3", "shows": ["national-group"], "how": "read", "reader": "opus"},

@@ -12,8 +12,8 @@
  "pairs": [
   {"test": "1985-GR-VI_6_25_4-11", "test-digest": "f7597088da8a8371", "shows": [], "how": "read", "reader": "opus"},
   {"test": "fmt_14_9_43_2_sender_groups_and_optional_words", "test-digest": "3150a099f15486fd", "shows": ["operands", "literal-delimiter", "omitted", "pointer", "overflow", "by-omitted", "with-omitted", "on-omitted"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf02_03", "test-digest": "148abe6b846f58f4", "shows": ["operands", "identifier-delimiter", "literal-delimiter", "pointer"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf02_03", "test-digest": "a5a2f5fb32f55075", "shows": ["operands", "identifier-delimiter", "literal-delimiter", "pointer"], "how": "read", "reader": "opus"},
   {"test": "g85_bf02_04", "test-digest": "ea2ef48aec4f7513", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1_string_delimited_omitted_size", "test-digest": "0ee3e2711514040c", "shows": ["operands", "literal-delimiter", "omitted", "pointer"], "how": "read", "reader": "opus"},
   {"test": "pb7030_string_forms_85", "test-digest": "80ca649ff1fd863d", "shows": ["identifier-delimiter", "literal-delimiter", "pointer", "with-omitted", "on-omitted"], "how": "read", "reader": "opus"},
-  {"test": "phrase_order_overflow", "test-digest": "c220f9eb475ea637", "shows": ["overflow"], "how": "read", "reader": "opus"}]}
+  {"test": "phrase_order_overflow", "test-digest": "d95af924efbd495e", "shows": ["overflow"], "how": "read", "reader": "opus"}]}

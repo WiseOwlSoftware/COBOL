@@ -20,6 +20,7 @@
   {"test": "2002-GR-14_1_3-11-3", "test-digest": "66cb54d1f652dc0a", "shows": ["copy"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_2_3-9", "test-digest": "e072271ccab9e207", "shows": ["copy", "noproto"], "how": "read", "reader": "opus"},
   {"test": "content_record_of_a_variable_occurrence_formal", "test-digest": "e6b1468a7da8cde2", "shows": ["copy", "specifier", "nested", "formal-odo", "move"], "how": "read", "reader": "opus"},
+  {"test": "formal_parameters_of_a_division_with_sections", "test-digest": "32fd16a9b955f57c", "shows": ["copy", "format-1"], "how": "read", "reader": "opus"},
   {"test": "pb640_call_argument_landing_checked_2014", "test-digest": "66d8af4973c7999b", "shows": ["nested", "compute"], "how": "read", "reader": "opus"},
   {"test": "pb640_call_argument_landing_legs_2023", "test-digest": "daa4c047271a6424", "shows": ["nested", "any-length", "dynamic-length", "set-index", "move"], "how": "read", "reader": "opus"},
   {"test": "pb663_linkage_managed_formal_carrier", "test-digest": "41e2d37dfadd8b79", "shows": ["copy", "set-pointer"], "how": "read", "reader": "opus"},

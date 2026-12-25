@@ -3,13 +3,14 @@
       *> rules: [2014-RV-15.28.2-1, 2014-FMT-15.28.1]
       *> accept: [2014]
       *> requires: [A.3-46, A.4.12]
+      *> implementor-defined: [204]
       *> source-format: fixed
       *>---
-      *> §2014:15.28.2 RV1 (EXCEPTION-LOCATION-N function). An output
-      *> test: the program must translate and run at 2014 and DISPLAY
-      *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from written and run by inventory-2014 r22 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:15.28.2 RV1: if the TURN directive has no LOCATION phrase
+      *> "and the implementor does not save the location information,
+      *> the returned value is one national space character". Whether he
+      *> saves it is his choice, so the test has two outputs: one
+      *> national space of the length 1, or a location, which is longer.
        >>TURN EC-SIZE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NOLOCN.

@@ -5,4 +5,5 @@
   {"id": "characters", "text": "c) CHARACTERS: incremented for each character matched", "observable": "yes", "restricts": "no"},
   {"id": "leading-after", "text": "b) LEADING with AFTER: anchored where the first cycle in which literal-1 is eligible begins", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_21_3-11", "test-digest": "d95e4f50603fc672", "shows": ["all", "leading", "characters"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_21_3-11", "test-digest": "d95e4f50603fc672", "shows": ["all", "leading", "characters"], "how": "read", "reader": "opus"},
+  {"test": "g2-inspect-comparison-cycle", "test-digest": "9dd6d390a294d343", "shows": ["all", "leading", "characters", "leading-after"], "how": "read", "reader": "opus"}]}

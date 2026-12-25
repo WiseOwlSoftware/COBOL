@@ -9,6 +9,7 @@
  "pairs": [
   {"test": "GR-14_9_30_4-4-varying-numeric-record", "test-digest": "49b6e300544c251c", "shows": ["size", "group"], "how": "read", "reader": "opus"},
   {"test": "g2_read_record_available", "test-digest": "1ac50deb3e1a29a1", "shows": ["both"], "how": "read", "reader": "opus"},
+  {"test": "g2rd-format-arms", "test-digest": "1459678166644d45", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "l1_read_into_unsuccessful", "test-digest": "c1b27fc8a3dd16d0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb339_into_current_record_2023", "test-digest": "0f42e698756e4b23", "shows": ["size", "group"], "how": "read", "reader": "opus"},
   {"test": "pb5077_from_into_outside_the_record_area", "test-digest": "586da96d0ae56da2", "shows": [], "how": "read", "reader": "opus"},

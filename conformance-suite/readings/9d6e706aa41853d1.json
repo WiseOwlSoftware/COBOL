@@ -34,9 +34,10 @@
   {"test": "pb491_editing_variable_width", "test-digest": "509ce09e8d5026bc", "shows": ["es"], "how": "read", "reader": "opus"},
   {"test": "pb535_picture_category_size_2023", "test-digest": "c35226dabcdec065", "shows": ["chars"], "how": "read", "reader": "opus"},
   {"test": "pb60_currency_sign_set", "test-digest": "f3a09e3f99576ed9", "shows": ["currency"], "how": "read", "reader": "opus"},
+  {"test": "pb7860_extended_floating_across_implied_point", "test-digest": "c9dbed4693f5db3c", "shows": ["es", "es-positive"], "how": "read", "reader": "opus"},
   {"test": "pb9111-validate-mixed-alphanumeric-positions", "test-digest": "9a1ac7a5ca248db8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "picture-32-digit-positions-with-p-flagged", "test-digest": "d3455059daa9e7ce", "shows": ["p-limit"], "how": "read", "reader": "opus"},
   {"test": "picture-edited-sender-with-p-to-an-edited-receiver", "test-digest": "929d5c26f63cf68f", "shows": ["p-edited-to-edited"], "how": "read", "reader": "opus"},
   {"test": "picture_31_digit_positions_with_p", "test-digest": "fb8a650ef8fd505f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "picture_category_of_each_character_string", "test-digest": "8b20fb3283b53cac", "shows": ["chars", "b"], "how": "read", "reader": "opus"},
-  {"test": "suite14_picture_symbols_size_and_value", "test-digest": "c41b7a52e632afce", "shows": ["slant", "point", "cr", "db", "p-right", "p-left", "p-not-counted", "p-sending", "p-edited-to-numeric", "p-edited-to-edited", "p-comparison", "p-other", "s-v", "a-any"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_picture_symbols_size_and_value", "test-digest": "e6e6088bc4bad8c6", "shows": ["slant", "point", "cr", "db", "p-right", "p-left", "p-not-counted", "p-sending", "p-edited-to-numeric", "p-edited-to-edited", "p-comparison", "p-other", "s-v", "a-any", "v-redundant"], "how": "read", "reader": "opus"}]}

@@ -4,4 +4,5 @@
   {"id": "final-result-only", "text": "the final result is truncated, not an operand", "observable": "yes", "restricts": "no"},
   {"id": "integer-literal", "text": "the resultant value shall be considered to be an integer numeric literal", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "l1c05_constant_expr_truncated_integer", "test-digest": "be9ebbe7e03c3989", "shows": ["truncated", "final-result-only", "integer-literal"], "how": "read", "reader": "opus"},
   {"test": "suite23_compile_time_result_is_truncated", "test-digest": "9436efad4f8e8e99", "shows": ["truncated", "integer-literal"], "how": "read", "reader": "opus"}]}

@@ -12,4 +12,4 @@
   {"test": "pb7034_file_and_io_clause_forms_85", "test-digest": "36299b33cfb5d7a0", "shows": ["block", "record", "label", "code-set", "report"], "how": "read", "reader": "opus"},
   {"test": "pb7034_report_clause_and_rd_forms_85", "test-digest": "713a2a49b84c2da3", "shows": ["report", "several"], "how": "read", "reader": "opus"},
   {"test": "pb7034_report_files_open_close_use_85", "test-digest": "1bf0914b138e93e8", "shows": ["report"], "how": "read", "reader": "opus"},
-  {"test": "pb7198_report_file_value_of_85", "test-digest": "d8af91d95568e52f", "shows": ["value-of", "report"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7198_report_file_value_of_85", "test-digest": "b65e5f73c1b1ae0e", "shows": ["value-of", "code-set", "report", "value-series"], "how": "read", "reader": "opus"}]}

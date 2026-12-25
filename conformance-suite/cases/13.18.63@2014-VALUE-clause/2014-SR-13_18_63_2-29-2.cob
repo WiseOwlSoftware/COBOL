@@ -1,36 +1,35 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_63_2-29-2
-      *> rules: [2014-SR-13.18.63.2-29]
+      *> rules: [SR-13.18.63.3-35, 2014-SR-13.18.63.2-29,
+      *>    2002-SR-13.16.61.2-26]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-13_18_63_2-29-2-ok
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:13.18.63.2 SR29 (VALUE clause). A refusal: the rule
-      *> forbids line 21 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL2012 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r14 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:13.18.63.2 SR29 (§2002:13.16.61.2 SR26, §2023:13.18.63.3
+      *> SR35): "The number of operands of the VALUE clause shall be
+      *> equal to the number of repetitions of the repeating entry or
+      *> the same number multiplied by the number of repetitions of any
+      *> number of successive repeating entries at higher levels than
+      *> the repeating entry."
+      *> The entry has three repetitions, on two lines: 3 and 6
+      *> operands are allowed, and it has four. A compiler that refuses
+      *> too few operands only accepts it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. D4329B.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT PRT ASSIGN TO "D4329.TXT".
-           SELECT CHK ASSIGN TO "D4329.TXT".
+           SELECT PRT ASSIGN TO "D4329B.TXT".
        DATA DIVISION.
        FILE SECTION.
        FD PRT REPORT IS R1.
-       FD CHK.
-       01 CHK-REC PIC X.
-       WORKING-STORAGE SECTION.
-       01 WS-EOF PIC X VALUE "N".
-       01 WS-I PIC 99 VALUE 0.
-       01 WS-LINE PIC X(20) VALUE SPACES.
        REPORT SECTION.
        RD R1.
        01 DT TYPE DE.
-          02 LINE PLUS 1 OCCURS 2 TIMES.
-             03 COLUMN 1 PIC X OCCURS 3 TIMES STEP 2
-                VALUES "A" "B" "C" "D".
+        02 LINE PLUS 1 OCCURS 2 TIMES.
+<<       03 COLUMN 1 PIC X OCCURS 3 STEP 2 VALUES "A" "B" "C" "D".
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT PRT
@@ -38,28 +37,5 @@
            GENERATE DT
            TERMINATE R1
            CLOSE PRT
-           OPEN INPUT CHK
-           PERFORM UNTIL WS-EOF = "Y"
-               READ CHK
-                   AT END MOVE "Y" TO WS-EOF
-                   NOT AT END PERFORM TAKE-BYTE
-               END-READ
-           END-PERFORM
-           CLOSE CHK
-           PERFORM SHOW-LINE
+           DISPLAY "DONE"
            STOP RUN.
-       TAKE-BYTE.
-           IF CHK-REC = X"0A"
-               PERFORM SHOW-LINE
-           ELSE
-               IF CHK-REC NOT = X"0D" AND CHK-REC NOT = X"0C"
-                   ADD 1 TO WS-I
-                   MOVE CHK-REC TO WS-LINE (WS-I:1)
-               END-IF
-           END-IF.
-       SHOW-LINE.
-           IF WS-I > 0
-               DISPLAY "[" WS-LINE (1:WS-I) "]"
-               MOVE SPACES TO WS-LINE
-               MOVE 0 TO WS-I
-           END-IF.

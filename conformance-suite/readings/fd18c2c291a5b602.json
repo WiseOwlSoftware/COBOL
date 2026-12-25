@@ -5,6 +5,8 @@
   {"id": "explicit-required", "text": "the explicit qualifier that uniqueness within the group needs is absent: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-8_4_1_1-5", "test-digest": "d5f43babcd4eaee4", "shows": ["implicit"], "how": "read", "reader": "opus"},
+  {"test": "l1m7-implicit-qualifier-ambiguous", "test-digest": "ebd6f6f06629972c", "shows": ["explicit-required"], "how": "read", "reader": "opus"},
+  {"test": "l1m7-implicit-qualifier-ambiguous-control", "test-digest": "ca8a7fa2cf0115b3", "shows": ["explicit"], "how": "read", "reader": "opus"},
   {"test": "l1m7_implicit_qualifier_odo", "test-digest": "b4ec5e334a5e195c", "shows": ["implicit", "explicit"], "how": "read", "reader": "opus"},
   {"test": "pb7890_global_type_copies_validated_contained", "test-digest": "c4952e0c186c82cc", "shows": ["implicit"], "how": "read", "reader": "opus"},
   {"test": "pb7890_type_copies_validation_clauses", "test-digest": "1dae583db77b8b97", "shows": ["implicit"], "how": "read", "reader": "opus"}]}

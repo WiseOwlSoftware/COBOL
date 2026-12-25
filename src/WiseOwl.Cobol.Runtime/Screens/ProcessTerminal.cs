@@ -32,7 +32,8 @@ internal sealed class ProcessTerminal : ITerminal
         return TerminalSettings.Choice() switch
         {
             TerminalChoice.None => new StreamTerminal(null, null, size),
-            _ => new StreamTerminal(Console.In, null, size),
+            TerminalChoice.Vt => new StreamTerminal(Console.In, Console.Out, size, !TerminalSettings.Monochrome()),
+            _ => Console.IsOutputRedirected ? new StreamTerminal(Console.In, null, size) : new ConsoleTerminal(),
         };
     }
 

@@ -16,7 +16,7 @@
       *> FORMAT directive is encountered" (GR5). The comment line and
       *> the sequence number after the second are of fixed form only.
       *> Fails if the format of the first directive holds for the whole
-      *> library text, or if the last one stays after it.
+      *> library text.
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. SRCFMT.
 000300 PROCEDURE DIVISION.

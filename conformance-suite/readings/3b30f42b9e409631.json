@@ -5,7 +5,7 @@
  "pairs": [
   {"test": "2002-GR-14_6_4-3", "test-digest": "e604ec0e7d1cf383", "shows": ["over", "after"], "how": "read", "reader": "sonnet"},
   {"test": "pb1196_float_resultant_rounded_mode", "test-digest": "3a59fa3a8a32e12a", "shows": ["over"], "how": "read", "reader": "sonnet"},
-  {"test": "pb2638_float_edited_rounded_store", "test-digest": "9280cf14989808d2", "shows": ["over", "after"], "how": "read", "reader": "sonnet"},
+  {"test": "pb2638_float_edited_rounded_store", "test-digest": "a1c874f11765a1f4", "shows": ["over", "after"], "how": "read", "reader": "opus"},
   {"test": "pb2639_floating_char1_digit_positions", "test-digest": "8f480e67d17b3920", "shows": ["over"], "how": "read", "reader": "sonnet"},
   {"test": "pb66_float_edited_picture", "test-digest": "7481f4163b9b2cad", "shows": ["over"], "how": "read", "reader": "sonnet"},
   {"test": "pb74_sdidi_store_size_error", "test-digest": "cdc633f30c5394b8", "shows": ["over"], "how": "read", "reader": "sonnet"},

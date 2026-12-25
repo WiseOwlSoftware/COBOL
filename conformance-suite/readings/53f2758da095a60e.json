@@ -13,7 +13,12 @@
   {"test": "c13n2-content-alphabet-numeric-ok", "test-digest": "83f80e228a7ef0f3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13n2-value-alphabet-national-literals", "test-digest": "9cd80c643661f6ed", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "c13n2-value-alphabet-national-literals-ok", "test-digest": "3fd5da7ae38ed7e8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "content-entry-alphabet-of-its-class-ok", "test-digest": "aa5baca519bc0ed9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "content-entry-alphanumeric-range-national-alphabet", "test-digest": "a52a4e619441b806", "shows": ["literal-5-and-literal-6-alphanumeric-with-a-nati"], "how": "read", "reader": "opus"},
+  {"test": "content-entry-national-range-alphanumeric-alphabet", "test-digest": "2b72056e9bbd78ed", "shows": ["literal-5-and-literal-6-national-with-an-alphanu"], "how": "read", "reader": "opus"},
   {"test": "pb502-value-range-alphabet-class-mismatch", "test-digest": "b7459b838d8996dc", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "pb502-value-range-alphabet-class-mismatch-ok", "test-digest": "b5aa55f697a8e8de", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb502-value-range-alphabet-numeric-operands", "test-digest": "0dfb99efaabfd3fb", "shows": ["class"], "how": "read", "reader": "opus"},
-  {"test": "pb502-value-range-alphabet-numeric-operands-ok", "test-digest": "bfdc4a590c3df2e8", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb502-value-range-alphabet-numeric-operands-ok", "test-digest": "bfdc4a590c3df2e8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb890-value-alphabet-without-through", "test-digest": "3cb4f4adceb7702b", "shows": ["alphabet-name-1-with-no-through-phrase"], "how": "read", "reader": "opus"},
+  {"test": "pb890-value-alphabet-without-through-ok", "test-digest": "43021e6f4f42a36c", "shows": [], "how": "read", "reader": "opus"}]}

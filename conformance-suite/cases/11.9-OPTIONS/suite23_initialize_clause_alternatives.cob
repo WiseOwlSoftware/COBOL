@@ -8,7 +8,7 @@
 *> order (§2023:5.2.6.4), "SECTION TO", then one of BINARY ZEROES, HIGH-VALUES, literal-1, LOW-VALUES and SPACES.
 *> Five programs take the five fill specifications; ALL, LOCAL-STORAGE and WORKING-STORAGE alone, and the two in both orders
 *> are written.
-*> SECTION and TO are optional words, written once and omitted once. Each program has one item without a VALUE clause in its
+*> SECTION and TO are optional words, each written and omitted; S23INID omits both. Each program has one item without a VALUE clause in its
 *> working-storage and one in its local-storage; a program that receives both by reference compares them with the fill
 *> character (§2023:11.9.10.4 GR1 to GR5). Where the clause names one of the two sections only, the other item is not
 *> initialized by it, so it is not passed.
@@ -70,7 +70,7 @@ END PROGRAM S23INIC.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. S23INID.
 OPTIONS.
-    INITIALIZE WORKING-STORAGE TO LOW-VALUES.
+    INITIALIZE WORKING-STORAGE LOW-VALUES.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 FILL-NAME PIC X(9) VALUE "LOW".

@@ -5,4 +5,4 @@
   {"id": "exact-fit", "text": "data that exactly fill the receiver are no overflow", "observable": "yes", "restricts": "no"},
   {"id": "on-alone", "text": "ON OVERFLOW as the only phrase is ignored without overflow, and control goes to the end of the STRING", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "phrase_order_overflow", "test-digest": "c220f9eb475ea637", "shows": ["on-ignored", "imperative-2"], "how": "read", "reader": "opus"}]}
+  {"test": "phrase_order_overflow", "test-digest": "d95af924efbd495e", "shows": ["on-ignored", "imperative-2", "exact-fit", "on-alone"], "how": "read", "reader": "opus"}]}

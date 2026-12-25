@@ -4,6 +4,7 @@
   {"id": "all", "text": "every other operand is in the composite", "observable": "yes", "restricts": "yes"},
   {"id": "native-only", "text": "When native arithmetic is in effect: under standard arithmetic the composite is not limited", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_11_3-7-standard", "test-digest": "6526563bfed17ea9", "shows": ["native-only"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_11_2-4", "test-digest": "65a919c10b015b22", "shows": ["excluded"], "how": "read", "reader": "opus"},
   {"test": "divide-composite-with-the-quotient", "test-digest": "781383b40a9e526a", "shows": ["all"], "how": "read", "reader": "opus"},
   {"test": "divide_composite_without_remainder", "test-digest": "9d58b8be92c6d3e8", "shows": ["excluded"], "how": "read", "reader": "opus"}]}

@@ -3,5 +3,5 @@
   {"id": "values", "text": "the results are those of the 128-bit decimal format", "observable": "yes", "restricts": "no"},
   {"id": "exceptions", "text": "the exception conditions are those of that format", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb145_pow_range", "test-digest": "290728635910c491", "shows": ["exceptions"], "how": "read", "reader": "opus"},
+  {"test": "pb145_pow_range", "test-digest": "afb137152730e248", "shows": ["exceptions"], "how": "read", "reader": "opus"},
   {"test": "pb145_round_even", "test-digest": "7d261ddfad8eafd6", "shows": ["values"], "how": "read", "reader": "opus"}]}

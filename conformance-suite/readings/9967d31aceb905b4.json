@@ -14,6 +14,7 @@
  "pairs": [
   {"test": "2002-GR-14_8_39_3-3", "test-digest": "d09ae8b05e39bb55", "shows": ["no-fill", "zero-length", "delimiter-identifier", "size", "zero-length-delimiter"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_39_3-3-2", "test-digest": "0244dc8e51047806", "shows": ["no-fill", "delimiter-literal", "sender-end", "receiver-end", "size"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf02_03", "test-digest": "a5a2f5fb32f55075", "shows": ["no-fill", "delimiter-literal", "delimiter-identifier", "sender-end", "receiver-end", "size", "several-characters", "receiver-end-delimited"], "how": "read", "reader": "opus"},
   {"test": "pb1179_string_into_national_receiver", "test-digest": "ac0292c384f8f87c", "shows": ["national", "delimiter-literal"], "how": "read", "reader": "opus"},
   {"test": "pb4089_string_into_numeric_display", "test-digest": "a4778ac7375caea4", "shows": ["no-fill"], "how": "read", "reader": "opus"},
   {"test": "pb664_string_operand_screen", "test-digest": "32c324513192bdd7", "shows": ["delimiter-identifier", "size"], "how": "read", "reader": "opus"},

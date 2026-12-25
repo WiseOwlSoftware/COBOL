@@ -19,11 +19,11 @@
   {"id": "filler-implicit", "text": "a2: an elementary item without a name (implicit FILLER clause) is excluded unless FILLER is specified", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2ini01_cd_initialize_phrases-ws", "test-digest": "602e8028ac7928b1", "shows": ["filler", "redefines", "occurrences", "value-category", "value-item", "value-table", "replacing", "default", "neither"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf13_04", "test-digest": "dc1e2f2aa10d790e", "shows": ["redefines-subordinate", "redefining-identifier", "neither"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf13_04", "test-digest": "2b4c9bd1c5c148c7", "shows": ["redefines", "redefines-subordinate", "redefining-identifier", "neither"], "how": "read", "reader": "opus"},
   {"test": "g85_bf13_05", "test-digest": "5a3531f47b4e532c", "shows": ["occurrences", "replacing"], "how": "read", "reader": "opus"},
   {"test": "initialize-message-tag", "test-digest": "bf9fece6aba10c61", "shows": ["neither", "value-message-tag"], "how": "read", "reader": "opus"},
   {"test": "initialize_index_item_and_redefining_item", "test-digest": "81a141699a37ab0c", "shows": ["invalid", "redefines-subordinate", "renames", "redefining-identifier", "redefining-subordinate", "neither"], "how": "read", "reader": "opus"},
-  {"test": "initialize_items_that_receive", "test-digest": "f06b288cb38e6e4d", "shows": ["invalid", "filler", "occurrences", "value-category", "value-item", "value-table", "replacing", "default", "neither"], "how": "read", "reader": "opus"},
+  {"test": "initialize_items_that_receive", "test-digest": "02213daa8914aaca", "shows": ["invalid", "filler", "occurrences", "value-category", "value-item", "value-table", "replacing", "default", "neither", "filler-implicit"], "how": "read", "reader": "opus"},
   {"test": "initialize_value_sent_to_each_category", "test-digest": "a527f7fd59bad1b3", "shows": ["value-pointer", "value-table", "neither"], "how": "read", "reader": "opus"},
   {"test": "pb415_initialize_function_pointer", "test-digest": "d265144ea5173edc", "shows": ["replacing", "neither"], "how": "read", "reader": "opus"},
   {"test": "pb415_initialize_replacing_set_form", "test-digest": "d28b53aa9d62c328", "shows": ["replacing"], "how": "read", "reader": "opus"}]}

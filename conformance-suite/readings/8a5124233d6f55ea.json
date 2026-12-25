@@ -6,4 +6,5 @@
   {"id": "control", "text": "c, control goes to imperative-statement-2 or to the end of the READ", "observable": "yes", "restricts": "no"},
   {"id": "transfer", "text": "an explicit transfer of control in imperative-statement-2 follows its own rules", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VIII_4_5_4-11", "test-digest": "70efac216ec990fc", "shows": ["ignored", "exception", "record", "control"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VIII_4_5_4-11", "test-digest": "70efac216ec990fc", "shows": ["ignored", "exception", "record", "control"], "how": "read", "reader": "opus"},
+  {"test": "e85-not-phrase-branches-away", "test-digest": "801f406c347fc543", "shows": ["record", "control", "transfer"], "how": "read", "reader": "opus"}]}

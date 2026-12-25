@@ -14,6 +14,11 @@
       *> EXTEND; an exception-name follows WHEN directly
       *> (§2023:14.9.28.2 Format 3), so WHEN EXCEPTION EC-I-O named a
       *> file.
+      *> The rule names imperative-statement-1 of an exception-checking
+      *> PERFORM alone. CLOSE F1 F2 stands in an in-line PERFORM without
+      *> a WHEN phrase and, after the empty F1 gives the at end
+      *> condition, in the WHEN phrase itself; both close both files
+      *> (00 and 00). Fails if a CLOSE of two files is refused there.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CLSPERF.
        ENVIRONMENT DIVISION.
@@ -48,4 +53,16 @@
            END-PERFORM
            DISPLAY FS1
            DISPLAY FS2
+           OPEN OUTPUT F1 F2
+           PERFORM 1 TIMES
+               CLOSE F1 F2
+           END-PERFORM
+           DISPLAY "IN-LINE " FS1 " " FS2
+           OPEN INPUT F1 F2
+           PERFORM
+               READ F1
+           WHEN EC-I-O-AT-END
+               CLOSE F1 F2
+           END-PERFORM
+           DISPLAY "IN WHEN " FS1 " " FS2
            STOP RUN.

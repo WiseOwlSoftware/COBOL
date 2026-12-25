@@ -5,4 +5,6 @@
   {"id": "labels", "text": "no label procedures; blocking and storage are peculiar to SORT and MERGE", "observable": "no", "restricts": "no", "clause": "§1985:XI.3.1.1", "quote": "There are no label procedures which the user can control"},
   {"id": "period", "text": "an entry without its period is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "1985-SR-XI_3_1_1-p1", "test-digest": "19f771111380a8d0", "shows": ["period"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XI_3_1_1-p1-control", "test-digest": "0fa7d3acb119a180", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7033_sort_sd_forms_85", "test-digest": "79d31706a9881ec9", "shows": ["entry", "data"], "how": "read", "reader": "opus"}]}

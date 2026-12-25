@@ -33,6 +33,7 @@
   {"test": "suite02_unlisted_characters_in_native_order", "test-digest": "bef7824a589cbded", "shows": ["rest", "rest-order"], "how": "read", "reader": "opus"},
   {"test": "suite14-utf-16-as-collating-sequence", "test-digest": "e3d499c2323e1f36", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_alphabet_national_literal_phrases", "test-digest": "3ac4a8e52d1e9306", "shows": ["also-equal"], "how": "read", "reader": "opus"},
+  {"test": "suite14_high_value_of_shared_position", "test-digest": "7dfb7c48791b9474", "shows": ["ordinal"], "how": "read", "reader": "opus"},
   {"test": "suite14_sort_by_named_alphabets", "test-digest": "84d8c605b89ba309", "shows": ["standard"], "how": "read", "reader": "opus"},
   {"test": "suite14_symbolic_characters_in_alphabets", "test-digest": "7e72cf553dde1e7c", "shows": ["class", "literals", "also"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_native_sequence_figuratives", "test-digest": "70b9b0141ac0fd88", "shows": ["native", "also"], "how": "read", "reader": "opus"}]}

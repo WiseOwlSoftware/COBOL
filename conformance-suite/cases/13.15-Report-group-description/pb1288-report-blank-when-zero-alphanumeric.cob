@@ -1,8 +1,11 @@
 *>--- conformance-case
 *> id: pb1288-report-blank-when-zero-alphanumeric
-*> rules: [GR-13.15.4-2, 2014-GR-13.15.3-2, 2014-SR-13.18.8.2-1]
+*> rules: [GR-13.15.4-2, 2014-GR-13.15.3-2, 2002-GR-13.13.3-2, 2014-SR-13.18.8.2-1]
+*> flag: {kind: syntax, at: {from: 2002}, why: "a syntax rule of the clause,
+*>    which the general rule applies to the report group entry"}
+*> control: pb1288-report-blank-when-zero-alphanumeric-control
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1288 - ISO 13.15.4 GR2: "the USAGE, PICTURE, BLANK WHEN ZERO and JUSTIFIED clauses are the same clauses as
       *> those that are described under the general format for a data description entry and shall obey the syntax rules and
@@ -28,7 +31,7 @@
        RD  R1 PAGE LIMIT IS 20 LINES.
        01  D1 TYPE DE.
            03  LINE 1.
-               05  COLUMN 1 PIC X(3) BLANK WHEN ZERO SOURCE WA.
+               05  COLUMN 1 PIC X(3) BLANK WHEN ZERO SOURCE WN.  *> <<
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT RPT.
@@ -36,4 +39,5 @@
            GENERATE D1.
            TERMINATE R1.
            CLOSE RPT.
+           DISPLAY "DONE".
            STOP RUN.

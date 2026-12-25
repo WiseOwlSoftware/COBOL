@@ -2,7 +2,8 @@
       *> id: l1-invoke-byref-constant-record
       *> rules: [SR-14.9.23.3-20, 2014-SR-14.9.22.2-20]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: l1-invoke-byref-constant-record-control
       *>---
       *> ISO §2023:14.9.23.3 SR20 — "If identifier-3 does not reference an
       *> address-identifier, identifier-3 is a receiving operand."
@@ -21,7 +22,7 @@
       *> a class of the group). The universal arm is the separate
       *> fixture l1-invoke-byref-constant-record-universal.
       *> Editions: INVOKE is COBOL-2002 and CONSTANT RECORD is COBOL-2014, so the rule applies from 2014.
-      *> Expected: COBOL1548 (docs/DIAGNOSTICS.md,
+      *> WiseOwl COBOL: COBOL1548 (docs/DIAGNOSTICS.md,
       *> constant-as-receiver:
       *> "a data item of a CONSTANT RECORD shall not be specified as a
       *> receiving operand").
@@ -37,7 +38,7 @@
           05 KA PIC X(4) VALUE "AAAA".
        PROCEDURE DIVISION.
        MAIN.
-           INVOKE L1IV20RK "PUT" USING BY REFERENCE KA
+<<         INVOKE L1IV20RK "PUT" USING BY REFERENCE KA
            DISPLAY KA
            STOP RUN.
        END PROGRAM L1IV20RA.

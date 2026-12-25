@@ -10,4 +10,5 @@
   {"test": "g2002-relative-key-required-dynamic", "test-digest": "72bcec195fa517ea", "shows": ["dynamic"], "how": "read", "reader": "opus"},
   {"test": "g2002-relative-key-required-dynamic-control", "test-digest": "17d895fbc3e1d481", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "pb699-relative-key-required-entry-only", "test-digest": "51088ad6d6650b19", "shows": ["random"], "how": "read", "reader": "opus"},
-  {"test": "pb699-relative-key-required-entry-only-control", "test-digest": "4c57e6bd5b9fceec", "shows": ["accepted"], "how": "read", "reader": "opus"}]}
+  {"test": "pb699-relative-key-required-entry-only-control", "test-digest": "4c57e6bd5b9fceec", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "pb742-relative-format-on-sort-merge-entry-control", "test-digest": "14a1c0063c9845ef", "shows": ["neither-phrase"], "how": "read", "reader": "opus"}]}

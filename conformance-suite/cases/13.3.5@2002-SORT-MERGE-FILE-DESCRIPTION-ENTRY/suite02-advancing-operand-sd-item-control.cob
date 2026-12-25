@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite02-advancing-operand-sd-item-control
-      *> rules: [2002-SR-13.3.5.2-4]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.3.5.2-4, 2014-SR-13.4.5.2-4,
+      *>    SR-13.4.6.3-4]
+      *> accept: {from: 2002}
       *> requires: [A.3-37]
       *> source-format: fixed
       *>---

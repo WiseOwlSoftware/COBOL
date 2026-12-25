@@ -11,13 +11,14 @@
   {"id": "expression", "text": "an arithmetic expression as the addend", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_52_3-7", "test-digest": "88168abed1184c46", "shows": ["twice"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_54_3-6", "test-digest": "f565663d5cedb8d0", "shows": ["c1-detail", "expression"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_54_3-7", "test-digest": "00a9d5e5e25fa0d6", "shows": ["c2"], "how": "read", "reader": "opus"},
   {"test": "g2sum01_sum_cd_addends_timing", "test-digest": "abdce4fe149c9d46", "shows": ["a", "c1-detail", "c2", "twice", "upon-twice"], "how": "read", "reader": "opus"},
-  {"test": "g2sum01_sum_cd_addends_timing-ws", "test-digest": "934158a5b4431824", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2sum01_sum_cd_addends_timing-ws", "test-digest": "934158a5b4431824", "shows": ["a", "c1-detail", "c2", "twice", "upon-twice", "expression"], "how": "read", "reader": "opus"},
   {"test": "pb4552_report_sum_upon_reset_rounded", "test-digest": "36ff605742532761", "shows": ["upon-twice"], "how": "read", "reader": "opus"},
   {"test": "pb5127_detail_use_computes_source_before_rolled_addition", "test-digest": "087c5819a3072e9c", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "pb5249_generate_report_name_sum_upon", "test-digest": "2f048f00a6b5312c", "shows": ["c1-report", "c1-detail", "c2", "twice"], "how": "read", "reader": "opus"},
   {"test": "pb5337_generate_report_name_sums_detail_entry", "test-digest": "fccc020ba46f4bfb", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "pb8481_sum_varying_counter_conditions", "test-digest": "ec598d569a995c91", "shows": [], "how": "read", "reader": "opus"},
   {"test": "sum-size-indicator-of-one-group-and-a-name-twice", "test-digest": "335bf531544bd4a1", "shows": ["twice-data-name-1"], "how": "read", "reader": "opus"},
-  {"test": "sum_addition_times", "test-digest": "57fb26f384ae6d56", "shows": ["a", "b", "c1-detail", "c2", "twice-data-name-1", "upon-twice"], "how": "read", "reader": "opus"}]}
+  {"test": "sum_addition_times", "test-digest": "2dd9cf2119288f62", "shows": ["a", "b", "c1-detail", "c2", "twice-data-name-1", "upon-twice"], "how": "read", "reader": "opus"}]}

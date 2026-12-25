@@ -4,4 +4,5 @@
   {"id": "interface", "text": "the data the message control system gives", "observable": "implementor", "restricts": "no", "clause": "§1985:IV.6.3.2.1", "quote": "the interface between the message control system (MCS) and the program"},
   {"id": "data", "text": "the item the section describes holds data", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-FMT-IV_4_3_8_5_2", "test-digest": "b5f04cc1a01ac253", "shows": ["section", "data"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-IV_6_3_2_1-p5", "test-digest": "00db11ddf5aab579", "shows": ["section"], "how": "read", "reader": "opus"}]}

@@ -13,4 +13,6 @@
   {"test": "validate_default_in_a_redefinition", "test-digest": "1a76f61118e9c3c3", "shows": ["overlap"], "how": "read", "reader": "opus"},
   {"test": "validate_default_in_a_redefinition_control", "test-digest": "161340454650902b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "validate_default_names_an_item_that_follows", "test-digest": "88609429f47058e3", "shows": ["contain"], "how": "read", "reader": "opus"},
-  {"test": "validate_default_names_an_item_that_follows_control", "test-digest": "eff7e0b1c21c58c3", "shows": ["permitted"], "how": "read", "reader": "opus"}]}
+  {"test": "validate_default_names_an_item_that_follows_control", "test-digest": "eff7e0b1c21c58c3", "shows": ["permitted"], "how": "read", "reader": "opus"},
+  {"test": "validate_default_of_the_operand_itself", "test-digest": "adeb3eb7380124b5", "shows": ["clause-of-identifier-1-itself"], "how": "read", "reader": "opus"},
+  {"test": "validate_default_of_the_operand_itself_control", "test-digest": "ae9a21ad7c08bedc", "shows": [], "how": "read", "reader": "opus"}]}

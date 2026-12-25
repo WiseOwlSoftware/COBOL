@@ -9,4 +9,5 @@
   {"test": "suite23-push-directive-name-page", "test-digest": "7bdf66c3c1ce8fba", "shows": ["five"], "how": "read", "reader": "opus"},
   {"test": "suite23-push-directive-name-pop", "test-digest": "cc66d2bf01136668", "shows": ["five"], "how": "read", "reader": "opus"},
   {"test": "suite23-push-directive-name-push", "test-digest": "a363e1cb1ce69141", "shows": ["five"], "how": "read", "reader": "opus"},
+  {"test": "suite23-push-directive-name-unknown", "test-digest": "1ee757b4df02dab5", "shows": ["name"], "how": "read", "reader": "opus"},
   {"test": "suite23_push_and_pop_of_named_directives", "test-digest": "b6edd81da89baa9b", "shows": [], "how": "read", "reader": "opus"}]}

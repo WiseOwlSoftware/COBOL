@@ -11,5 +11,5 @@
   {"test": "1985-GR-IV_4_2_2_2_3-1", "test-digest": "25eb6a82299768a8", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "figurative_constants_in_a_national_context", "test-digest": "38f72be9828b5d1d", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "figurative_in_national_context", "test-digest": "eef99ee196e3bec3", "shows": ["national", "alphanumeric"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf02_03", "test-digest": "148abe6b846f58f4", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf02_03", "test-digest": "a5a2f5fb32f55075", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "g85_bf02_05", "test-digest": "41af6ddccc37bc6a", "shows": [], "how": "read", "reader": "opus"}]}

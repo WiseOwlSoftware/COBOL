@@ -5,4 +5,5 @@
   {"id": "associated", "text": "a USE AFTER EXCEPTION procedure must be associated: neither the INVALID KEY phrase nor a USE procedure is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-VIII_1_3_1-p1-use-85", "test-digest": "054380e44a2b5b24", "shows": ["use", "not-invalid"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-VIII_1_3_5-3", "test-digest": "11af5a3e2f4d9c41", "shows": ["use"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VIII_1_3_5-3", "test-digest": "11af5a3e2f4d9c41", "shows": ["use"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VIII_4_9_3-3", "test-digest": "7b369b04a4743ebd", "shows": ["associated"], "how": "read", "reader": "opus"}]}

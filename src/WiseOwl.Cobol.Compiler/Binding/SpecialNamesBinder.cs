@@ -250,8 +250,20 @@ public sealed partial class SpecialNamesBinder
                 // `CRT STATUS IS WS-CRT` would compile clean with ZERO diagnostics: a declined facility that a program
                 // could write and get a clean compile out of is not declined, it is undiagnosed. Refused by name
                 // (COBOL1560), the same posture as the SCREEN SECTION they belong to.
-                if (entry.cursorClause() is { } curs) { ScreenFacility.ReportCursorClause(Edition, curs); continue; }
-                if (entry.crtStatusClause() is { } crt) { ScreenFacility.ReportCrtStatusClause(Edition, crt); continue; }
+                // With the construction switch on the funnel says nothing, and the clause is kept for the pass that resolves its
+                // data-name once the unit's data items are declared (ScreenSpecialNameClauses).
+                if (entry.cursorClause() is { } curs)
+                {
+                    ScreenFacility.ReportCursorClause(Edition, curs);
+                    if (ScreenFacility.Constructing(Edition)) ScreenSpecialNameClauses.Write(_host, curs, null);
+                    continue;
+                }
+                if (entry.crtStatusClause() is { } crt)
+                {
+                    ScreenFacility.ReportCrtStatusClause(Edition, crt);
+                    if (ScreenFacility.Constructing(Edition)) ScreenSpecialNameClauses.Write(_host, null, crt);
+                    continue;
+                }
                 if (entry.implementorSwitchEntry() is { } sw) BindImplementorNameEntry(sw);
             }
             foreach (var alpha in alphabetClauses)                        // phase 2 — every locale-name is declared

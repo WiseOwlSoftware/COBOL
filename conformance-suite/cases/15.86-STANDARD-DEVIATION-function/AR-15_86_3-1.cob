@@ -12,12 +12,14 @@
       *> exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> WS-B has a decimal place: an argument need not be an integer
+      *> (§2023:15.6 Table 21, Num1).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SDTEST.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-A    PIC 9 VALUE 2.
-       01 WS-B    PIC 9 VALUE 4.
+       01 WS-B    PIC 9V9 VALUE 4.
        01 WS-SD   PIC 9.99.
        01 WS-SD1  PIC 9.99.
        PROCEDURE DIVISION.

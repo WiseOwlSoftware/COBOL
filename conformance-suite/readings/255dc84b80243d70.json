@@ -20,6 +20,9 @@
   {"test": "r85-value-alignment-and-blank-when-zero", "test-digest": "5a7a42490f277703", "shows": ["numeric-alignment", "nonnumeric-alignment", "blank-justified"], "how": "read", "reader": "opus"},
   {"test": "r85-value-numeric-on-alphabetic", "test-digest": "008b06eca0a6928a", "shows": ["alphabetic"], "how": "read", "reader": "opus"},
   {"test": "r85-value-numeric-on-alphabetic-control", "test-digest": "613d1e69d6455a8b", "shows": ["nonnumeric-alignment"], "how": "read", "reader": "opus"},
-  {"test": "r85-value-numeric-on-alphanumeric-edited", "test-digest": "a6a5a007c9114ea4", "shows": ["alphanumeric-edited"], "how": "read", "reader": "opus"},
+  {"test": "r85-value-numeric-on-alphanumeric-edited", "test-digest": "e58520b1bb539e87", "shows": ["alphanumeric-edited"], "how": "read", "reader": "opus"},
   {"test": "r85-value-numeric-on-numeric-edited", "test-digest": "a6e278c488eefd6f", "shows": ["numeric-edited"], "how": "read", "reader": "opus"},
-  {"test": "r85-value-numeric-on-numeric-edited-control", "test-digest": "602f8e2c310ff2e5", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "r85-value-numeric-on-numeric-edited-control", "test-digest": "602f8e2c310ff2e5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "value-later-literals-comply-ok", "test-digest": "6cfa21e6d3e9eb81", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "value-second-literal-nonnumeric", "test-digest": "448a2ee6bde14256", "shows": ["all-numeric"], "how": "read", "reader": "opus"},
+  {"test": "value-second-literal-numeric", "test-digest": "9d7927f4a59fcaf7", "shows": ["all-nonnumeric"], "how": "read", "reader": "opus"}]}

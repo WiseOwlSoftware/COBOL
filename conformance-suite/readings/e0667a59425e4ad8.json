@@ -7,7 +7,7 @@
   {"id": "source", "text": "it is referenced in a SOURCE clause", "observable": "yes", "restricts": "no"},
   {"id": "only", "text": "another reference in the Report Section is not allowed, and the program does not change it", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb1456_other_report_counters_85", "test-digest": "e0599788ac95d02e", "shows": ["each", "source"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1456_other_report_counters_85", "test-digest": "ff2139dddfcc0378", "shows": ["each", "maintained", "source"], "how": "read", "reader": "opus"},
   {"test": "pb5924-line-counter-range-85", "test-digest": "9375848b041a142a", "shows": ["range", "maintained"], "how": "read", "reader": "opus"},
   {"test": "rw85-line-counter-as-an-addend", "test-digest": "ae20a88b1d6bd01b", "shows": ["only"], "how": "read", "reader": "sonnet"},
   {"test": "rw85-line-counter-changed", "test-digest": "7cdb263d3de69b50", "shows": ["only"], "how": "read", "reader": "sonnet"},

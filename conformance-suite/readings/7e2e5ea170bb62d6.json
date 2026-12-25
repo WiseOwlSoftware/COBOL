@@ -18,9 +18,11 @@
  "pairs": [
   {"test": "1985-FMT-VI_5_3_2", "test-digest": "608aec3102b02b08", "shows": ["clauses", "format2", "format3"], "how": "read", "reader": "opus"},
   {"test": "1985-FMT-VI_5_5_2", "test-digest": "76125eb6c52d9aa5", "shows": ["unnamed"], "how": "read", "reader": "opus"},
+  {"test": "1985-FMT-VI_5_8_2", "test-digest": "4790b07691333660", "shows": ["tables", "several-keys"], "how": "read", "reader": "opus"},
   {"test": "1985-FMT-VI_5_9_2", "test-digest": "167ad6490e87475c", "shows": ["picture"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-IV_4_3_2_1-1-renames", "test-digest": "879935c167986970", "shows": ["format2", "renames-one"], "how": "read", "reader": "opus"},
   {"test": "l1c16_justified_spellings", "test-digest": "ccee44d5f23ffe62", "shows": ["just"], "how": "read", "reader": "opus"},
+  {"test": "pb5876-linkage-odo-object-using-operand", "test-digest": "cd50c81af2528f76", "shows": ["depending-alone"], "how": "read", "reader": "opus"},
   {"test": "pb602_start_key_identity", "test-digest": "53cb80336ffb739e", "shows": ["format2", "renames-one", "renames-through"], "how": "read", "reader": "opus"},
   {"test": "pb7029-data-description-entry-forms-85", "test-digest": "45cb54fae60a5d95", "shows": ["usage", "sync", "tables"], "how": "read", "reader": "opus"},
   {"test": "pb7033_dd_forms_85", "test-digest": "1f50f7ff6086ba94", "shows": ["usage", "sync", "tables", "picture", "just", "bare", "value-is"], "how": "read", "reader": "opus"}]}

@@ -9,4 +9,5 @@
   {"id": "format-1", "text": "FORMATS 1 AND 2: in a division with sections: two arguments correspond by position", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_2_3-2", "test-digest": "a4709893d5be8d6c", "shows": ["positional", "call"], "how": "read", "reader": "opus"},
+  {"test": "every_national_character_is_one_position", "test-digest": "b1e55f15341c605d", "shows": ["positional", "call", "format-1"], "how": "read", "reader": "opus"},
   {"test": "l1c22_positional_formals_oo_func", "test-digest": "cbed4c8281a3fc4f", "shows": ["invoke", "inline", "function", "property"], "how": "read", "reader": "sonnet"}]}

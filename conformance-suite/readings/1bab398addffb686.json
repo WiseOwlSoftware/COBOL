@@ -4,5 +4,6 @@
   {"id": "other-perform", "text": "the restriction is on an exception checking PERFORM only: a POP within another PERFORM is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-7_3_20_3-4", "test-digest": "c645cd22a8eed2b0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-7_3_22_3-4", "test-digest": "166d302f626ce545", "shows": ["other-perform"], "how": "read", "reader": "opus"},
   {"test": "suite23-pop-inside-an-exception-checking-perform", "test-digest": "ca2bcda596845de5", "shows": ["inside"], "how": "read", "reader": "opus"},
   {"test": "suite23_pop_before_an_exception_checking_perform", "test-digest": "54c362232b27d4bf", "shows": [], "how": "read", "reader": "opus"}]}

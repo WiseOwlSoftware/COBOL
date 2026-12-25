@@ -13,5 +13,7 @@
   {"test": "c13n2-value-thru-numeric-descending-ok", "test-digest": "152211ad2b679edb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5181_value_through_figurative_1985", "test-digest": "7911230d48313bf3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7029-value-signed-external-range-85", "test-digest": "79b4a13744031afb", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "r85-value-thru-of-equal-literals", "test-digest": "88ee58d40bd94339", "shows": ["equal"], "how": "read", "reader": "opus"},
-  {"test": "r85-value-thru-of-equal-literals-control", "test-digest": "acbe8014c47fa715", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "r85-value-thru-of-equal-literals", "test-digest": "5f1e2ae77cbc6f7c", "shows": ["equal"], "how": "read", "reader": "opus"},
+  {"test": "r85-value-thru-of-equal-literals-control", "test-digest": "acbe8014c47fa715", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "value-later-literals-comply-ok", "test-digest": "6cfa21e6d3e9eb81", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "value-second-range-descends", "test-digest": "718a9f14ccf55dd4", "shows": ["wherever"], "how": "read", "reader": "opus"}]}

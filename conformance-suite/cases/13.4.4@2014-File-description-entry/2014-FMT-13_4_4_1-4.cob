@@ -1,16 +1,20 @@
       *>--- conformance-case
       *> id: 2014-FMT-13_4_4_1-4
-      *> rules: [2014-FMT-13.4.4.1, 2014-FMT-13.18.13.1]
-      *> accept: [2014]
+      *> rules: [2014-FMT-13.4.4.1, 2014-FMT-13.18.13.1, FMT-13.4.5.2]
+      *> accept: {from: 2014}
       *> requires: [A.3-27, A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:13.4.4.1 (File description entry). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r3 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:13.4.4.1 and §2023:13.4.5.2, format 3: the file
+      *> description entry of a report file. The seven entries write
+      *> EXTERNAL with and without AS, BLOCK CONTAINS with RECORDS, with
+      *> integer-1 TO and CHARACTERS and with neither, and CODE-SET in
+      *> its forms: IS alphabet-name-1 (F5), two alphabet-names without
+      *> IS (F4), FOR ALPHANUMERIC alone (F3), FOR NATIONAL before FOR
+      *> ALPHANUMERIC (F6) and both without FOR (F7). Each file is
+      *> opened, its report is produced and the file is closed; the name
+      *> of the report shows after that. Fails to translate if the clause
+      *> of a report file takes an alphanumeric alphabet only.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RF044.
        ENVIRONMENT DIVISION.

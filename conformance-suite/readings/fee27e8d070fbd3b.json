@@ -36,7 +36,9 @@
   {"test": "r85-picture-counts-and-places-control", "test-digest": "17f957907ec70115", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-picture-edited-19-positions-with-p", "test-digest": "e438bb0fe495f8c2", "shows": ["p-18-edited"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-lowercase-currency-symbol-control", "test-digest": "377319a0391309d3", "shows": ["cs-clause"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-minus-and-db", "test-digest": "48124bb9612f51e0", "shows": ["sign-exclusive", "sign-exclusive-minus-db"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-minus-and-db-control", "test-digest": "67a5dbefbea8bda1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-picture-repetition-of-each-symbol", "test-digest": "eb7f0653e4fc5928", "shows": ["a-size", "insertion"], "how": "read", "reader": "opus"},
-  {"test": "r85-picture-symbols-counted-in-the-size", "test-digest": "87b3517cb1fd27b7", "shows": ["p", "p-edited", "s-v", "insertion"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-symbols-counted-in-the-size", "test-digest": "83b4c7d567777799", "shows": ["p", "p-edited", "s-v", "insertion", "p-arithmetic", "p-edited-receiver", "v-digit"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-v-twice", "test-digest": "b30142384cbee88e", "shows": ["v-once"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-v-twice-control", "test-digest": "d385bbf90ead6fca", "shows": [], "how": "read", "reader": "opus"}]}

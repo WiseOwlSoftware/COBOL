@@ -7,4 +7,6 @@
   {"test": "SR-13_18_38_3-27", "test-digest": "ce623d9705b151eb", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-report-depending-followed", "test-digest": "654962d9f79a81c0", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-report-depending-followed-control", "test-digest": "ee768eb5b0a949f4", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "report_occurs_intervals", "test-digest": "a53dd7e1e6975494", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "occurs-report-depending-after-a-line", "test-digest": "e527aabb91a73ada", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "occurs-report-depending-followed-by-a-line", "test-digest": "01ed94751ebf7572", "shows": ["entry-after-the-line"], "how": "read", "reader": "opus"},
+  {"test": "report_occurs_intervals", "test-digest": "193fe1b97649e1ab", "shows": [], "how": "read", "reader": "opus"}]}

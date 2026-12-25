@@ -10,4 +10,6 @@
   {"test": "1985-SR-IV_4_2_2_2_3-L3_2", "test-digest": "490fff371f64b9cc", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "obsolete-85-all-literal-numeric", "test-digest": "d888ca41ed6043cf", "shows": ["numeric", "obsolete"], "how": "read", "reader": "opus"},
   {"test": "obsolete-85-all-literal-numeric-control", "test-digest": "f9ee9df091be3353", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "obsolete-85-all-literal-numeric-edited", "test-digest": "53a7aac51640e978", "shows": ["numeric-edited", "obsolete-edited"], "how": "read", "reader": "opus"},
+  {"test": "obsolete-85-all-literal-numeric-edited-control", "test-digest": "de4c77cb34fee460", "shows": ["one-character"], "how": "read", "reader": "opus"},
   {"test": "pb7790_value_all_multichar_edited_85", "test-digest": "e1b689ed7022b40f", "shows": ["numeric-edited"], "how": "read", "reader": "opus"}]}

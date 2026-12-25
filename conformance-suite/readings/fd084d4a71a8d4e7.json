@@ -14,6 +14,7 @@
   {"id": "exit", "text": "raised by EXIT with the RAISING phrase", "observable": "yes", "restricts": "no"},
   {"id": "only", "text": "raised by nothing else", "observable": "no", "restricts": "no", "clause": "§2023:14.6.13.1.1", "quote": "A user-defined exception condition may be raised only by a RAISE statement"}],
  "pairs": [
+  {"test": "exit_program_raising_last", "test-digest": "2872625cfad9f39d", "shows": ["define", "nonfatal", "raise", "exit"], "how": "read", "reader": "opus"},
   {"test": "pb8292_condition_in_an_argument", "test-digest": "7af70b17136d8928", "shows": ["chars", "hyphen", "define", "nonfatal", "goback"], "how": "read", "reader": "opus"},
   {"test": "suite14-user-exception-name-extended-letter", "test-digest": "f2752a6d530bf0f5", "shows": ["charset"], "how": "read", "reader": "opus"},
   {"test": "suite14-user-exception-name-trailing-hyphen", "test-digest": "bdac742f92be6b15", "shows": ["last-hyphen"], "how": "read", "reader": "opus"},

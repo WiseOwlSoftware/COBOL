@@ -4,6 +4,12 @@
   {"id": "options", "text": "flagging for each of several selected options is disabled", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-7_2_11_3-3-off", "test-digest": "e647a546e4f2710f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "flag_02_off_for_other_options", "test-digest": "011d652b7bd6def1", "shows": ["option", "options"], "how": "read", "reader": "opus"},
+  {"test": "flag_02_off_for_other_options_control", "test-digest": "8c73d981c8674f1d", "shows": ["options"], "how": "read", "reader": "opus"},
+  {"test": "flag_14_off_for_other_options", "test-digest": "1a0680053db205dd", "shows": ["option", "options"], "how": "read", "reader": "opus"},
+  {"test": "flag_14_off_for_other_options_control", "test-digest": "0dde8b6e39dd2a3b", "shows": ["options"], "how": "read", "reader": "opus"},
+  {"test": "flag_85_off_for_other_options", "test-digest": "acba4629a9fbd00d", "shows": ["option", "options"], "how": "read", "reader": "opus"},
+  {"test": "flag_85_off_for_other_options_control", "test-digest": "5249512c66de554f", "shows": ["options"], "how": "read", "reader": "opus"},
   {"test": "g2002_flag_85_off", "test-digest": "05fdb2efe8a3b559", "shows": ["option"], "how": "read", "reader": "opus"},
   {"test": "g2002_flag_85_off_control", "test-digest": "ec1cad15e429e1ec", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_flag_02_all_off", "test-digest": "dd293922c287fca4", "shows": ["option"], "how": "read", "reader": "opus"},

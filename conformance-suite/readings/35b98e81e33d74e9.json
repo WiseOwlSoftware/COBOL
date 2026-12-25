@@ -4,5 +4,5 @@
   {"id": "data-name", "text": "implementor-name-1 IS data-name-1", "observable": "yes", "restricts": "no"},
   {"id": "several", "text": "more than one implementor-name in the clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "e85-value-of-two-items", "test-digest": "6ba99f7034076f18", "shows": ["several"], "how": "read", "reader": "opus"},
+  {"test": "e85-value-of-two-items", "test-digest": "23cd3b10a49c36d1", "shows": ["literal", "several"], "how": "read", "reader": "opus"},
   {"test": "pb7031_value_of_literal_and_data_name_85", "test-digest": "a1941b8d766343d7", "shows": ["literal", "data-name"], "how": "read", "reader": "opus"}]}

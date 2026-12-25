@@ -3,7 +3,17 @@
   {"id": "own", "text": "Data-name-1 shall not be subject to any OCCURS clauses: one in its own entry, named without a subscript", "observable": "yes", "restricts": "yes", "open-at": ["SR-13.18.49.3-1"], "clause": "§2023:13.18.49.3 SR5", "quote": "The description of data-name-1 shall not contain an OCCURS clause", "reason": "for SAME AS that form breaks SR5 as well, whose row shows it"},
   {"id": "superior", "text": "Data-name-1 shall not be subject to any OCCURS clauses: one in the entry of a group that holds it", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "SR-12_4_5_13_3-1", "test-digest": "6e7bc4a151076899", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-12_4_5_8_3-1", "test-digest": "414520dec3c86f99", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_16_3-3", "test-digest": "2bad98b6772f5a4a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "control-operand-with-an-occurs-clause", "test-digest": "051aedde259ea607", "shows": ["own"], "how": "read", "reader": "opus"},
+  {"test": "control-operand-with-an-occurs-clause-control", "test-digest": "508079ffbf13bc1e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "file-status-item-below-an-occurs-group", "test-digest": "fdae2e5a781e2128", "shows": ["superior"], "how": "read", "reader": "opus"},
   {"test": "g2023-file-status-occurs", "test-digest": "f0625f51135fa662", "shows": ["own"], "how": "read", "reader": "opus"},
+  {"test": "g2023-file-status-occurs-control", "test-digest": "3085d8840f6f6c3b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb205-control-operand-subscripted", "test-digest": "abd08044c6f24cc8", "shows": ["superior"], "how": "read", "reader": "opus"},
+  {"test": "pb205-control-operand-subscripted-ok", "test-digest": "62458e0f3a5d747f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb354-relative-key-occurs", "test-digest": "9299e60e2875a44b", "shows": ["own"], "how": "read", "reader": "opus"},
+  {"test": "pb354-relative-key-occurs-control", "test-digest": "aa1ee0f6e6274ccf", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "relative-key-below-an-occurs-group", "test-digest": "6b5195e1f738be95", "shows": ["superior"], "how": "read", "reader": "opus"},
   {"test": "same-as-data-name-1-subject-to-occurs", "test-digest": "ce7464fa17b13f22", "shows": ["superior"], "how": "read", "reader": "opus"}]}

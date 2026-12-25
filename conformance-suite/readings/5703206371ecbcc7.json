@@ -5,5 +5,6 @@
   {"id": "digits-native", "text": "native arithmetic: a literal and an item of up to 31 digits evaluate to the exact value", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_7_3-1", "test-digest": "252a09128336db2f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "compute_single_operand_keeps_every_digit", "test-digest": "80329b1daefec934", "shows": ["digits-native"], "how": "read", "reader": "opus"},
   {"test": "compute_single_operand_standard_arithmetic", "test-digest": "2f0c02b7061086ee", "shows": ["literal", "item"], "how": "read", "reader": "opus"},
   {"test": "g2cmp06_single_operand_standard", "test-digest": "c6ea0b1e8ce84edd", "shows": ["literal", "item"], "how": "read", "reader": "opus"}]}

@@ -59,6 +59,14 @@
       *>       NA takes 4                                      -> 01 02
       *>   F5  "ABCXABCX" REPLACING ALL "A" BY "*" AFTER "X"
       *>                                             -> "ABCX*BCX"
+      *>   F6  "ABXB" REPLACING ALL "A" BY "X" ALL "B" BY "Y" AFTER
+      *>       "X": "The position of this first occurrence is
+      *>       determined before the first cycle": the X at 3, not the
+      *>       X that replaces the A at 1, so the B at 2 stays
+      *>                                                  -> "XBXY"
+      *>   F7  "AAB" ALL "A" AFTER "Z": no "Z", so literal-1 is never
+      *>       eligible either                                    -> 00
+      *>   F8  same, REPLACING ALL "A" BY "X" AFTER "Z"     -> "AAB"
       *> GR16 ALL/FIRST/LEADING carry to the following operands until
       *>   another one appears (with GR17d for FIRST).
       *>   T1  "ABAB" FIRST "A" BY "X" "B" BY "Y": B is FIRST too, so
@@ -181,6 +189,17 @@
            MOVE "ABCXABCX" TO X6.
            INSPECT X6 REPLACING ALL "A" BY "*" AFTER INITIAL "X".
            DISPLAY "F5=[" X6 "]".
+           MOVE "ABXB" TO X5.
+           INSPECT X5 REPLACING ALL "A" BY "X"
+                                ALL "B" BY "Y" AFTER INITIAL "X".
+           DISPLAY "F6=[" X5 "]".
+           MOVE "AAB" TO X3.
+           MOVE 0 TO N.
+           INSPECT X3 TALLYING N FOR ALL "A" AFTER INITIAL "Z".
+           MOVE N TO N-E
+           DISPLAY "F7=" N-E.
+           INSPECT X3 REPLACING ALL "A" BY "X" AFTER INITIAL "Z".
+           DISPLAY "F8=[" X3 "]".
       *> GR16
            MOVE "ABAB" TO X5.
            INSPECT X5 REPLACING FIRST "A" BY "X" "B" BY "Y".

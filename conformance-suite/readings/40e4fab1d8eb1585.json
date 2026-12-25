@@ -22,4 +22,5 @@
   {"test": "pb681-table-element-not-subscripted", "test-digest": "86e573a34a334448", "shows": ["shall"], "how": "read", "reader": "opus"},
   {"test": "pb7522-padding-varying-subscript-2002", "test-digest": "6f3996afa983509b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7522-same-as-varying-subscript-2002", "test-digest": "0be3897869eca9a7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb8210_select_when_subscripted", "test-digest": "e0bec209ada348f5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "redefines_names_a_table_element", "test-digest": "9187d789d015251e", "shows": ["redefines"], "how": "read", "reader": "opus"}]}

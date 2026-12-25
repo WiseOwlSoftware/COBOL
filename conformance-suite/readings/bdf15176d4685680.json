@@ -7,4 +7,4 @@
   {"id": "letter-outside-base", "text": "a letter of A to F whose value is not below the base is an incorrect argument at execution", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "AR-15_12_3-2", "test-digest": "1cd624741c517558", "shows": ["accept"], "how": "read", "reader": "opus"},
-  {"test": "baseconvert_argument_values_excluded", "test-digest": "a6fce3cfb5d897a9", "shows": ["accept", "excl"], "how": "read", "reader": "opus"}]}
+  {"test": "baseconvert_argument_values_excluded", "test-digest": "7c12e913d5960934", "shows": ["accept", "excl", "digit-equal-to-base", "letter-outside-base"], "how": "read", "reader": "opus"}]}

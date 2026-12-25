@@ -43,6 +43,10 @@
       *> rightmost text-word that participated in the match is then
       *> considered as the leftmost text-word", so the PB that replaces
       *> PA is not compared again (compared again: cc).
+      *> 16, f): after a match the comparison starts again with the
+      *> first operand: PB matches the last operand and the PA behind
+      *> it the one before (a cycle that goes on with the next operand
+      *> after a match: ca).
       *> 15, SR1: a COPY statement is no part of a literal; the
       *> characters stay as they are.
        IDENTIFICATION DIVISION.

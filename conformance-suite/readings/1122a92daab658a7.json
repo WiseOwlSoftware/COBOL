@@ -10,4 +10,5 @@
   {"test": "g2-qual-linage-counter-two-fds-unqualified", "test-digest": "581583860162945d", "shows": ["more-than-one"], "how": "read", "reader": "opus"},
   {"test": "g2-qual-linage-counter-two-fds-unqualified-control", "test-digest": "5aaf9152deff40d8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5166-linage-counter-own-entries-2002", "test-digest": "06e92ae640aaa65a", "shows": ["source-element"], "how": "read", "reader": "opus"},
-  {"test": "pb5787-linage-counter-nearest-container-2002", "test-digest": "7b8fc4ae043e601e", "shows": ["source-element"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5787-linage-counter-nearest-container-2002", "test-digest": "7b8fc4ae043e601e", "shows": ["source-element"], "how": "read", "reader": "opus"},
+  {"test": "pb859_integer_n_zero_permitted", "test-digest": "6ace0d8dffc45d42", "shows": ["containing-linage"], "how": "read", "reader": "opus"}]}

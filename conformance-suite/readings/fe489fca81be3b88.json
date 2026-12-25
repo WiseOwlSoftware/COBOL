@@ -4,4 +4,5 @@
   {"id": "integer", "text": "integer-4, other than zero, is the number of lines of the bottom margin", "observable": "yes", "restricts": "no"},
   {"id": "zero", "text": "the value may be zero", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7031_linage_top_bottom_margins_85", "test-digest": "b59e8a9d4ae5eb88", "shows": ["data-name", "zero"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7031_linage_top_bottom_margins_85", "test-digest": "b59e8a9d4ae5eb88", "shows": ["data-name", "zero"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb489_linage_qualified_operands", "test-digest": "5fa9073b80ddbd7f", "shows": ["data-name", "integer"], "how": "read", "reader": "opus"}]}

@@ -7,7 +7,8 @@
       *>---
       *> The control of
       *> merge-key-holding-occurs-depending:
-      *> the same program with the violation removed.
+      *> the key is the same group item, whose table has a fixed
+      *> number of occurrences.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MRGKODO-C.
        ENVIRONMENT DIVISION.
@@ -26,7 +27,7 @@
        01  SR.
            05 SV PIC X(6).
            05 GK.
-              10 T PIC 9 OCCURS 1 TO 2 TIMES DEPENDING ON N.
+              10 T PIC 9 OCCURS 2 TIMES.
        FD  F1.
        01  R1 PIC X(8).
        FD  F2.
@@ -40,7 +41,7 @@
        MAIN-PARA.
            OPEN OUTPUT F1 F2.
            CLOSE F1 F2.
-           MERGE SW ASCENDING KEY SV
+           MERGE SW ASCENDING KEY GK
            COLLATING SEQUENCE IS S1
            USING F1 F2 GIVING FG.
            DISPLAY "DONE".

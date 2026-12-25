@@ -9,6 +9,7 @@
   {"id": "none", "text": "without the phrase and without an applicable USE procedure control goes to the end of the statement", "observable": "yes", "restricts": "no"},
   {"id": "not-enabled", "text": "where it is not enabled, EC-I-O-AT-END is not set to exist", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_5_12_1-p3", "test-digest": "926998bf34996e75", "shows": ["status", "at-end", "not-enabled"], "how": "read", "reader": "opus"},
   {"test": "SR-12_4_5_8_3-4", "test-digest": "4491a249e29f90c8", "shows": ["status", "none"], "how": "read", "reader": "opus"},
   {"test": "l1_read_at_end_ec", "test-digest": "93db3408b8c639ae", "shows": ["status", "ec", "at-end"], "how": "read", "reader": "opus"},
   {"test": "l1_read_at_end_transfer", "test-digest": "6429be5524c0caee", "shows": ["position", "only"], "how": "read", "reader": "opus"},

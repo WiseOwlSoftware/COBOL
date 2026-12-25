@@ -14,7 +14,8 @@
       *> their forms are allowed is the implementor's.
       *> PADDING CHARACTER (§2002:12.3.4.10.1) is written with a
       *> literal and with a data-name; ORGANIZATION also with
-      *> SEQUENTIAL alone. The entry of SQ2 has none of the
+      *> SEQUENTIAL alone, LOCK ON RECORDS
+      *> also without MULTIPLE. The entry of SQ2 has none of the
       *> optional words TO, MODE, IS, WITH, CHARACTER, OTHER and
       *> FILE.
       *> IX: written K003, K001, K002; read in key order, then by
@@ -58,7 +59,7 @@
            SELECT SQ ASSIGN TO "FC4SQ.DAT"
                ACCESS MODE IS SEQUENTIAL
                FILE STATUS IS FS-SQ
-               LOCK MODE IS MANUAL WITH LOCK ON RECORD
+               LOCK MODE IS MANUAL WITH LOCK ON RECORDS
                ORGANIZATION IS SEQUENTIAL
                PADDING CHARACTER IS "*"
                RESERVE 3

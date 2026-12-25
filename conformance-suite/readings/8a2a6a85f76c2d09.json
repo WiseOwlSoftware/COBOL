@@ -7,4 +7,6 @@
  "pairs": [
   {"test": "2002-SR-14_4-p7", "test-digest": "f7864ae31edbb2d0", "shows": ["several", "period", "phrase"], "how": "read", "reader": "opus"},
   {"test": "SR-12_4_3-1", "test-digest": "74b1c569ac975625", "shows": ["several", "phrase"], "how": "read", "reader": "opus"},
+  {"test": "pb351-return-at-end-conditional", "test-digest": "0a72e3b20e26e6db", "shows": ["undelimited"], "how": "read", "reader": "opus"},
+  {"test": "pb351-return-at-end-conditional-control", "test-digest": "db3a719fb6089601", "shows": ["phrase"], "how": "read", "reader": "opus"},
   {"test": "pb3830_phrase_association", "test-digest": "46279b0a8b0814b0", "shows": ["period", "phrase"], "how": "read", "reader": "opus"}]}

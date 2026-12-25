@@ -5,5 +5,6 @@
   {"id": "assumed", "text": "All other data description clauses and subordinate data descriptions are assumed by data defined using the type-name", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_56_3-3", "test-digest": "9a903fe30c638fac", "shows": ["assumed"], "how": "read", "reader": "opus"},
+  {"test": "g2-type-global-not-carried", "test-digest": "ae1bd14f5a4ccf45", "shows": ["global-not-data"], "how": "read", "reader": "opus"},
   {"test": "g2-typedef-cd-record-assumes-clauses", "test-digest": "ff1e2f59eb77e15a", "shows": ["global", "assumed"], "how": "read", "reader": "opus"},
   {"test": "suite14_global_type_name", "test-digest": "7e4e8551b4597484", "shows": ["global", "assumed"], "how": "read", "reader": "opus"}]}

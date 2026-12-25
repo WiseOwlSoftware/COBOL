@@ -15,6 +15,7 @@
   {"id": "np-saved-otherwise", "text": "3c: the saved integer is not less than the line: a second page advance", "observable": "yes", "restricts": "no"},
   {"id": "abs-equal", "text": "3a: LINE-COUNTER equal to the absolute line: a page advance", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-XIII_3_10_4-p1", "test-digest": "a1dbd86f6521ac28", "shows": ["abs-current", "abs-advance", "np-advance", "abs-equal"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XIII_3_10_8-3", "test-digest": "7e958cdeb68603ee", "shows": ["rel-fits", "rel-exceeds", "rel-not-set"], "how": "read", "reader": "opus"},
   {"test": "g85_bf36_02", "test-digest": "b6fd2f58b9ad9689", "shows": ["abs-current", "rel-fits", "rel-exceeds", "rel-not-set", "rel-saved-fits", "np-advance"], "how": "read", "reader": "opus"},
   {"test": "g85_bf36_07", "test-digest": "0e6408d08507e110", "shows": ["rel-fits", "rel-not-set", "np-advance", "np-not-set"], "how": "read", "reader": "opus"},

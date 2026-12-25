@@ -5,5 +5,5 @@
   {"id": "xor-before-or", "text": "B-XOR before B-OR", "observable": "yes", "restricts": "no"},
   {"id": "left-right", "text": "operations with the same precedence proceed from left to right", "observable": "no", "restricts": "no", "clause": "§2002:8.8.2", "quote": "the evaluation of operations with the same precedence shall proceed from left to right"}],
  "pairs": [
-  {"test": "2002-GR-8_8_2-6", "test-digest": "5412b51b284566df", "shows": ["parentheses", "not-and"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_8_2-6", "test-digest": "a27b0de52ea86a4a", "shows": ["parentheses", "not-and", "xor-before-or"], "how": "read", "reader": "opus"},
   {"test": "pb1465_boolean_paren_after_operator", "test-digest": "0697288e0b5e86d1", "shows": ["parentheses"], "how": "read", "reader": "opus"}]}

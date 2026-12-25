@@ -16,3 +16,5 @@
 16 NOT EQUAL X OR 5        TFT
 17 NOT > X AND 9           FTT
 18 = X OR NOT LESS 6 OR X  TTF
+19 NOT GREATER             FTT
+20 NOT LESS                TTF

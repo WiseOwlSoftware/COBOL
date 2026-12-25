@@ -1,9 +1,10 @@
 *>--- conformance-case
 *> id: pb989-function-definition-follows-the-specifier
 *> rules: [GR-12.3.8.4-11, SR-12.3.8.3-10, SR-8.4.6.7-p1,
-*>    2014-SR-12.3.7.2-10]
+*>    2014-SR-12.3.7.2-10, 2002-SR-12.2.7.2-10]
+*> flag: {kind: syntax, at: {from: 2002}, why: "The order of the two source units in the compilation group shows it"}
+*> control: pb989-function-definition-follows-the-specifier-control
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB989 - ISO 12.3.8.4 GR11 a): the details of a function prototype come from a function definition "specified
 *> previously in the same compilation group", else from a function prototype definition in it (b), else from the
@@ -18,7 +19,7 @@ PROGRAM-ID. PB989N1.
 ENVIRONMENT DIVISION.
 CONFIGURATION SECTION.
 REPOSITORY.
-    FUNCTION PB989LATE.
+    FUNCTION PB989LATE. *> <<
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 WS-N PIC 9(4) VALUE 7.

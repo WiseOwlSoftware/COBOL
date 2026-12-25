@@ -9,4 +9,5 @@
   {"id": "condition", "text": "condition-name-1", "observable": "yes", "restricts": "no"},
   {"id": "optional-words", "text": "EVERY, and the OF of END OF, left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb4919_rerun_optional_words_85", "test-digest": "138f33ed7299cb6f", "shows": ["on-file", "on-name", "reel", "records", "optional-words"], "how": "read", "reader": "opus"},
   {"test": "pb7031_rerun_every_forms_85", "test-digest": "e5c6d41065e7d15a", "shows": ["on-file", "on-name", "omitted", "reel", "records", "clock", "condition"], "how": "read", "reader": "opus"}]}

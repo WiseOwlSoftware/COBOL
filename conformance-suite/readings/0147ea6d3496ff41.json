@@ -5,5 +5,6 @@
   {"id": "not-longer", "text": "a replaced record is not longer than the original", "observable": "yes", "restricts": "no"},
   {"id": "no-add", "text": "no record can be added in that mode", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "e85-seq-rewrite-size-not-allowed", "test-digest": "61dfacafd257de7a", "shows": ["not-shorter", "not-longer"], "how": "read", "reader": "opus"},
   {"test": "g85_f20_03-io-use-85", "test-digest": "c96bcdb8023842dd", "shows": ["no-add"], "how": "read", "reader": "opus"},
   {"test": "pb5924-seq-update-in-place-use-85", "test-digest": "63d94bd261824fbc", "shows": ["in-place", "not-shorter"], "how": "read", "reader": "opus"}]}

@@ -21,6 +21,7 @@
        FD  F.
        01  R.
            05 K PIC X(4).
+       01  R2 PIC X(4).
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT F.

@@ -11,6 +11,7 @@
  "pairs": [
   {"test": "2002-GR-14_8_45_3-3", "test-digest": "c449d28d2147d8ee", "shows": ["mode", "ec", "first"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_45_3-3", "test-digest": "05876de0438d6a17", "shows": ["file", "file-ec"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_49_4-14", "test-digest": "8a8bcf72f11416ad", "shows": ["format-4"], "how": "read", "reader": "opus"},
   {"test": "pb1515_io_warning_07_raises_ec", "test-digest": "be0f08a370406a70", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb367_use_procedure_is_the_section", "test-digest": "718025b8f9821f5e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb367_use_procedure_is_the_section_ec_io", "test-digest": "da30ba63b89eac40", "shows": [], "how": "read", "reader": "opus"},

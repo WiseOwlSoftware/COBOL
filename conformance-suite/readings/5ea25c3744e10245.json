@@ -19,4 +19,7 @@
   {"test": "l1c22-interface-pd-not-format3", "test-digest": "75afca929182a408", "shows": ["interface"], "how": "read", "reader": "opus"},
   {"test": "l1c22-object-pd-not-format3", "test-digest": "eb2777b44486f834", "shows": ["instance"], "how": "read", "reader": "opus"},
   {"test": "l1c22_returning_three_arms", "test-digest": "698547aef1c0591c", "shows": ["program-prototype"], "how": "read", "reader": "opus"},
+  {"test": "pb1010-declaratives-outside-method", "test-digest": "ecf235d5ac3b5bcc", "shows": ["instance", "format1-refused"], "how": "read", "reader": "opus"},
+  {"test": "pb1010-declaratives-outside-method-control", "test-digest": "9cb3efef3b2289f1", "shows": ["method", "program", "format1-accepted"], "how": "read", "reader": "opus"},
+  {"test": "pb1146_procedure_division_formats", "test-digest": "fd3946056b3d6fb9", "shows": ["program", "format1-accepted"], "how": "read", "reader": "opus"},
   {"test": "strong14-pd-object-format-legal", "test-digest": "560cf827e9fcd5ad", "shows": ["function", "method", "program"], "how": "read", "reader": "opus"}]}

@@ -5,5 +5,6 @@
   {"id": "false-path-evaluate", "text": "SOURCE FORMAT directives in the false path of an EVALUATE directive are processed", "observable": "yes", "restricts": "no"},
   {"id": "identifiable", "text": "COPY statements and their incorporated text shall be identifiable for processing associated with a REPLACING phrase: it acts on that text alone", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-7_1-1", "test-digest": "d1ce63f60cd8f87f", "shows": ["incorporated"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-7_1-1-2", "test-digest": "3f181d528fc78cc8", "shows": ["false-path"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-7_1-1", "test-digest": "2dd99e5f7ca35393", "shows": ["incorporated", "identifiable"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-7_1-1-2", "test-digest": "3f181d528fc78cc8", "shows": ["false-path"], "how": "read", "reader": "opus"},
+  {"test": "source_format_in_an_unselected_when", "test-digest": "9d78764536be4590", "shows": ["false-path-evaluate"], "how": "read", "reader": "opus"}]}

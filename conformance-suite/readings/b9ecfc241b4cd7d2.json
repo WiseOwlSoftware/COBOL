@@ -8,5 +8,5 @@
   {"id": "first-again", "text": "d) this applies to each successive FIRST phrase regardless of the value of literal-1", "observable": "yes", "restricts": "no"},
   {"id": "leading-after", "text": "c) LEADING with AFTER: anchored where the first cycle in which literal-1 is eligible begins", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_21_3-16", "test-digest": "5903da48796fdbad", "shows": ["characters", "all", "leading", "not-leading", "first", "first-again"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_21_3-16", "test-digest": "feb46846bfd210c7", "shows": ["characters", "all", "leading", "not-leading", "first", "first-again", "leading-after"], "how": "read", "reader": "opus"},
   {"test": "pb8184_inspect_signed_national_characters", "test-digest": "c2129226a7d6dc5f", "shows": [], "how": "read", "reader": "opus"}]}

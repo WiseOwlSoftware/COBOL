@@ -2,14 +2,21 @@
       *> id: locale_picture_symbols_and_their_order
       *> rules: [2014-SR-13.18.40.2-30, 2014-SR-13.18.40.2-31,
       *>    2014-SR-13.18.40.5-p9, GR-13.18.40.5-15,
-      *>    2014-GR-13.18.40.4-15]
-      *> accept: {from: 2014}
+      *>    2014-GR-13.18.40.4-15, 2002-GR-13.16.38.4-15]
+      *> accept: {from: 2002}
       *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> E13: of 0.05 the Z positions are spaces and "the decimal point
       *> position" stops the suppression, so the zero after the point
       *> stays, as in E14.
+      *> E15 has Z in each digit position, on both sides of the point.
+      *> "If the value is not zero, the result is the same as if the
+      *> zero suppression with replacement were defined only to the left
+      *> of the decimal point position", so 0.05 in E15 is as in E13;
+      *> "If the value is zero, all character positions of the item will
+      *> contain the character space", the point too (§2014:13.18.40.4
+      *> GR15, §2002:13.16.38.4 GR15).
       *> The PICTURE clause with the LOCALE phrase, format 2.
       *> §2014:13.18.40.2 SR30: "Character-string-1 shall contain at
       *> least one of the symbols 'Z' or '9'." E1 has the 9 alone, E2
@@ -47,6 +54,7 @@
            05  E12 PIC +Z9        LOCALE SIZE IS 12.
        01  E13 PIC ZZ.99 LOCALE SIZE IS 12.
        01  E14 PIC .99 LOCALE SIZE IS 12.
+       01  E15 PIC ZZ.ZZ LOCALE SIZE IS 12.
        01  L PIC 999.
        PROCEDURE DIVISION.
        MAIN-P.
@@ -83,5 +91,17 @@
                DISPLAY "Z STOPS AT THE POINT"
            ELSE
                DISPLAY "WRONG: Z STOPS AT THE POINT"
+           END-IF
+           MOVE 0.05 TO E15
+           IF E15 = E13
+               DISPLAY "ALL Z, NOT ZERO: ZEROS AFTER THE POINT"
+           ELSE
+               DISPLAY "WRONG: NO ZEROS AFTER THE POINT"
+           END-IF
+           MOVE 0 TO E15
+           IF E15 = SPACES
+               DISPLAY "ALL Z, ZERO: SPACES"
+           ELSE
+               DISPLAY "WRONG: THE POINT OF A ZERO STAYS"
            END-IF
            STOP RUN.

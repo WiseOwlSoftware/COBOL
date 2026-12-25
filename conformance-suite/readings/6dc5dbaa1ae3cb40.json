@@ -4,5 +4,6 @@
   {"id": "other-signature", "text": "a function-pointer restricted to a prototype of another signature refuses the address", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-8_4_3_12_4-3", "test-digest": "f21f946aef704320", "shows": ["same-prototype"], "how": "read", "reader": "opus"},
+  {"test": "function-address-restricted-to-another-signature", "test-digest": "33e4a01f70f3d6c6", "shows": ["other-signature"], "how": "read", "reader": "opus"},
   {"test": "pb452-set-function-pointer-signature", "test-digest": "daa7e90c0ce06e2a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb452_set_function_pointer", "test-digest": "4418f0528a3ba651", "shows": ["same-prototype"], "how": "read", "reader": "opus"}]}

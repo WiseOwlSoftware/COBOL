@@ -28,5 +28,5 @@
   {"test": "FMT-8_4_3_7_2", "test-digest": "198c2d24bc8df65a", "shows": ["null-object"], "how": "read", "reader": "opus"},
   {"test": "FMT-8_4_3_8_2", "test-digest": "42fb7b5561c0ec71", "shows": ["self", "super"], "how": "read", "reader": "opus"},
   {"test": "FMT-8_4_3_9_2", "test-digest": "85b907c6bd0d7b66", "shows": ["property"], "how": "read", "reader": "opus"},
-  {"test": "pb1425_object_property_identifier", "test-digest": "6061a10dfd44f6bc", "shows": ["self", "super", "class-of-super", "property"], "how": "read", "reader": "opus"},
+  {"test": "pb1425_object_property_identifier", "test-digest": "ffeca94f4e5d3f34", "shows": ["function", "data-name", "modified", "inline-invocation", "object-view", "self", "super", "class-of-super", "property"], "how": "read", "reader": "opus"},
   {"test": "pb1425_object_view", "test-digest": "65dfac07e1ae9680", "shows": ["inline-invocation", "object-view"], "how": "read", "reader": "opus"}]}

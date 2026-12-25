@@ -6,6 +6,6 @@
   {"id": "storage", "text": "the storage for the new size is not available: the size stays and EC-STORAGE-NOT-AVAIL exists", "observable": "no", "restricts": "no", "clause": "§2023:14.9.39.4 GR38", "quote": "If the amount of storage required to expand the size of data-name-3 is not available"},
   {"id": "maximum-equal", "text": "a value equal to the maximum size is not greater: that length, no exception", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "ec_storage_not_avail", "test-digest": "d8cd6b94ffcb468a", "shows": ["expression", "maximum"], "how": "read", "reader": "opus"},
+  {"test": "ec_storage_not_avail", "test-digest": "36dc50da73ba444c", "shows": ["expression", "maximum", "maximum-equal"], "how": "read", "reader": "opus"},
   {"test": "pb463_dyn_implementor_maximum", "test-digest": "72f28e23f12206e6", "shows": ["integer"], "how": "read", "reader": "opus"},
   {"test": "set_size", "test-digest": "45c9b1a21070086f", "shows": ["integer"], "how": "read", "reader": "opus"}]}

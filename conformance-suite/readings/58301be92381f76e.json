@@ -42,6 +42,10 @@
   {"test": "group-of-relative-lines-past-the-lower-limit", "test-digest": "893fe029d45ea74f", "shows": ["d-groups"], "how": "read", "reader": "opus"},
   {"test": "group-of-relative-lines-past-the-lower-limit-control", "test-digest": "04dc9cd95c6d4b2a", "shows": ["d-at-limit"], "how": "read", "reader": "opus"},
   {"test": "lines_under_different_present_when_clauses", "test-digest": "ac8052bb13cd30b4", "shows": ["a-excused", "b-excused", "d-excused", "e-excused"], "how": "read", "reader": "opus"},
+  {"test": "one-present-when-absolute-after-relative", "test-digest": "97ee1210897e765b", "shows": ["e", "e-one-clause"], "how": "read", "reader": "opus"},
+  {"test": "one-present-when-lines-not-increasing", "test-digest": "7e27f69145ed3676", "shows": ["a", "a-one-clause"], "how": "read", "reader": "opus"},
+  {"test": "one-present-when-lines-overlap", "test-digest": "afa243ef2d242d33", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "one-present-when-relative-lines-past-limit", "test-digest": "b75cda854444c23e", "shows": ["d-lines", "d-one-clause"], "how": "read", "reader": "opus"},
   {"test": "page-heading-reaches-first-detail", "test-digest": "ab7ebe71690fa8d6", "shows": ["c-lower"], "how": "read", "reader": "opus"},
   {"test": "page-heading-reaches-first-detail-control", "test-digest": "a3d3c22488818a79", "shows": ["c-at-lower"], "how": "read", "reader": "opus"},
   {"test": "pb1270-report-heading-after-page-heading", "test-digest": "ce1f7619312e5b68", "shows": ["c-lower"], "how": "read", "reader": "opus"},
@@ -53,4 +57,6 @@
   {"test": "same-present-when-lines-not-increasing", "test-digest": "00b6f6fc428fd947", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "same-present-when-lines-overlap", "test-digest": "35719a2d3e09ce6a", "shows": ["b-lines"], "how": "read", "reader": "opus"},
   {"test": "same-present-when-relative-lines-past-limit", "test-digest": "907db923360a06ea", "shows": ["d-lines", "d-groups"], "how": "read", "reader": "opus"},
-  {"test": "step-puts-a-line-on-a-line-of-a-later-repetition", "test-digest": "67752f788d6f5f2a", "shows": ["b-lines"], "how": "read", "reader": "opus"}]}
+  {"test": "step-puts-a-line-on-a-line-of-a-later-repetition", "test-digest": "67752f788d6f5f2a", "shows": ["b-lines"], "how": "read", "reader": "opus"},
+  {"test": "type-footing-above-its-limit-below-an-or-page-heading-flagged", "test-digest": "2d54896ea5039fdd", "shows": ["c-upper"], "how": "read", "reader": "opus"},
+  {"test": "type-footing-at-its-limit-below-an-or-page-heading", "test-digest": "1a946444fdbc5129", "shows": ["c-at-upper"], "how": "read", "reader": "opus"}]}

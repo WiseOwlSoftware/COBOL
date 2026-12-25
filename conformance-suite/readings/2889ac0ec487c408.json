@@ -6,4 +6,4 @@
  "pairs": [
   {"test": "1985-GR-VII_3_8_4-2", "test-digest": "fd73661de2f103fe", "shows": ["fixed"], "how": "read", "reader": "opus"},
   {"test": "g85_bf24_01", "test-digest": "a560be66c5501737", "shows": ["none"], "how": "read", "reader": "opus"},
-  {"test": "pb5387-external-record-varying-agree", "test-digest": "e0cc141f9dae6e9d", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb5387-external-record-varying-agree", "test-digest": "3e3a94cbb4463d2d", "shows": ["range"], "how": "read", "reader": "opus"}]}

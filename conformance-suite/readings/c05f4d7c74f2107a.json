@@ -5,6 +5,7 @@
   {"id": "sign-positive", "text": "SIGN POSITIVE", "observable": "yes", "restricts": "no"},
   {"id": "sign-omitted", "text": "no SIGN phrase: positive", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_39_4-33", "test-digest": "739cf9c26af747b9", "shows": ["sign-negative", "sign-omitted"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_39_4-33", "test-digest": "3eedc6fbd99f0f4f", "shows": ["sign-negative", "sign-positive", "sign-omitted"], "how": "read", "reader": "opus"},
   {"test": "pb452-set-content-not-standard-float", "test-digest": "65019045b214f9e1", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb452-set-content-not-standard-float-control", "test-digest": "c7bd084f9c9e4c84", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb452-set-content-not-standard-float-control", "test-digest": "c7bd084f9c9e4c84", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "standard_float_class_conditions", "test-digest": "06d3635d19b6ef12", "shows": ["infinity"], "how": "read", "reader": "opus"}]}

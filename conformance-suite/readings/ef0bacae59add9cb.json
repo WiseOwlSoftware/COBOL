@@ -4,4 +4,5 @@
   {"id": "left-to-right", "text": "consecutive additions and subtractions, multiplications and divisions go from left to right", "observable": "yes", "restricts": "no"},
   {"id": "exponentiations", "text": "and so do consecutive exponentiations", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb158_arith_precedence_spine", "test-digest": "c52bf6ade98582fe", "shows": ["parentheses", "left-to-right", "exponentiations"], "how": "read", "reader": "opus"},
   {"test": "pb7030_arith_order_and_pairs_85", "test-digest": "fd58dfb4646bcb1c", "shows": ["parentheses", "left-to-right"], "how": "read", "reader": "opus"}]}

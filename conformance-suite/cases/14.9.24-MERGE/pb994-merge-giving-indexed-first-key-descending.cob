@@ -31,7 +31,7 @@
        SD SW.
        01 SR.
           05 SK PIC 99.
-          05 SV PIC XX.
+          05 SV PIC 99.
        FD F1.
        01 FR1.
           05 IK PIC XX.
@@ -47,5 +47,6 @@
        PROCEDURE DIVISION.
        MAIN SECTION.
        M1.
-<<         MERGE SW DESCENDING KEY SK USING F2 R1 GIVING F1
+<<         MERGE SW DESCENDING KEY SK ASCENDING KEY SV
+               USING F2 R1 GIVING F1
            STOP RUN.

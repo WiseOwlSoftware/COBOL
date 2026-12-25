@@ -3,4 +3,5 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
   {"id": "fraction", "text": "an item with a digit position to the right of the decimal point is no integer", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb7028_integer_forms_85", "test-digest": "974f774bbda4e66c", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7028_integer_forms_85", "test-digest": "974f774bbda4e66c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "perform-times-noninteger-identifier", "test-digest": "2378223101b47d20", "shows": ["fraction"], "how": "read", "reader": "opus"}]}

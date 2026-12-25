@@ -4,5 +4,5 @@
   {"id": "first", "text": "the first character defined for a shared position is returned", "observable": "yes", "restricts": "no"},
   {"id": "undef", "text": "which one, when the order is undefined", "observable": "implementor", "restricts": "no", "clause": "§2023:15.15.4", "quote": "the implementor shall define which of those multiple characters is returned"}],
  "pairs": [
-  {"test": "1989-RV-A_2_9_4-1", "test-digest": "c5c283a874da1e8f", "shows": ["shared"], "how": "read", "reader": "opus"},
+  {"test": "1989-RV-A_2_9_4-1", "test-digest": "1e61f59061618a85", "shows": ["shared", "first"], "how": "read", "reader": "opus"},
   {"test": "RV-15_15_4-2", "test-digest": "dea61fde2fdaaaf5", "shows": ["shared"], "how": "read", "reader": "opus"}]}
