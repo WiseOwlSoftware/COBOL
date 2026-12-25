@@ -193,8 +193,12 @@ page whose heading shows page 2.
 ## Proven by
 
 <!-- generated:proven-by -->
-5 conformance-suite test(s) name a rule of this entry in their header:
+9 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.18.53-SOURCE/c13r-source-alphabetic-to-numeric-flagged`
+- `conformance-suite/cases/13.18.53-SOURCE/c13r-source-clause-legal`
+- `conformance-suite/cases/13.18.53-SOURCE/c13r-source-report-item-flagged`
+- `conformance-suite/cases/13.18.53-SOURCE/c13r-source-sum-counter-of-other-report-flagged`
 - `conformance-suite/cases/XIII.3.18@1985-SOURCE-CLAUSE/1985-FMT-XIII_3_18_2`
 - `conformance-suite/cases/XIII.3.18@1985-SOURCE-CLAUSE/g85_bf09_08`
 - `conformance-suite/cases/XIII.3.18@1985-SOURCE-CLAUSE/pb5775-source-homonym-85`
