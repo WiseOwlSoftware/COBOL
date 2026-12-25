@@ -250,7 +250,7 @@ SCOPEDEMO SEES HELPER OUTER
 ## Proven by
 
 <!-- generated:proven-by -->
-116 conformance-suite test(s) name a rule of this entry in their header:
+117 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.6.3-Explicit-and-implicit-transfers-of-control/l1c09_sort_merge_procedure_transfer`
 - `conformance-suite/cases/14.9.28-PERFORM/pb440_perform_empty_range_85`
@@ -262,6 +262,7 @@ SCOPEDEMO SEES HELPER OUTER
 - `conformance-suite/cases/9.1.5-Sharing-file-connectors/l1c11_global_file_common_connector`
 - `conformance-suite/cases/II.6.4.1@1985-Transfer-of-Control/1985-SR-II_6_4_1_2-3`
 - `conformance-suite/cases/II.6.4.1@1985-Transfer-of-Control/1985-SR-II_6_4_1_2-4`
+- `conformance-suite/cases/II.6.4.1@1985-Transfer-of-Control/common-program-not-from-within-itself-85`
 - `conformance-suite/cases/II.6.4.1@1985-Transfer-of-Control/g85_f02_01`
 - `conformance-suite/cases/II.6.5@1985-INTRA-PROGRAM-COMMUNICATION/1985-GR-II_6_5_1-1`
 - `conformance-suite/cases/II.6.5@1985-INTRA-PROGRAM-COMMUNICATION/1985-GR-II_6_5_1-4`
