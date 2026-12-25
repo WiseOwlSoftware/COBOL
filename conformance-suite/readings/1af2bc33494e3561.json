@@ -6,5 +6,6 @@
   {"test": "2002-SR-14_7_2_1-p1", "test-digest": "0d4db3cb4b69a685", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8110_returning_into_slice", "test-digest": "2d1a2683fbe784cc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "returning-group-length-differs", "test-digest": "75b2af7ad0c05d70", "shows": ["length"], "how": "read", "reader": "sonnet"},
+  {"test": "strong02-returning-numeric-into-group", "test-digest": "f14651cb35fc7eb6", "shows": ["category"], "how": "read", "reader": "opus"},
   {"test": "suite14-returning-group-and-numeric", "test-digest": "0f5ee2dd50a94d9f", "shows": ["category"], "how": "read", "reader": "opus"},
   {"test": "suite14_returning_group_and_elementary", "test-digest": "b190f9f906b57e61", "shows": [], "how": "read", "reader": "opus"}]}

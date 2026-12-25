@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: goback_in_declarative_2023
-*> rules: [SR-14.9.18.3-1]
+*> rules: [SR-14.9.18.3-1, GR-14.6.13.1.2-1]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

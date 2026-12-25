@@ -1,9 +1,22 @@
 {"rule-digest": "57af7efaadb94d97",
  "parts": [
-  {"id": "section", "text": "Identifier-2 shall reference an address-identifier or a data item defined in the file, working-storage, local-storage, or linkage section", "observable": "yes", "restricts": "yes"},
+  {"id": "not-section", "text": "Identifier-2 shall not reference an item that is neither an address-identifier nor a data item of one of the four sections (a function-identifier)", "observable": "yes", "restricts": "yes"},
+  {"id": "address", "text": "identifier-2 may be an address-identifier", "observable": "yes", "restricts": "no"},
+  {"id": "file", "text": "identifier-2 may be a data item of the file section", "observable": "yes", "restricts": "no"},
+  {"id": "working-storage", "text": "identifier-2 may be a data item of the working-storage section", "observable": "yes", "restricts": "no"},
+  {"id": "local-storage", "text": "identifier-2 may be a data item of the local-storage section", "observable": "yes", "restricts": "no"},
+  {"id": "linkage", "text": "identifier-2 may be a data item of the linkage section", "observable": "yes", "restricts": "no"},
   {"id": "factory", "text": "If the BY REFERENCE phrase is specified or implied, identifier-2 shall not be defined in the working-storage section of a factory object", "observable": "yes", "restricts": "yes"},
   {"id": "instance", "text": "If the BY REFERENCE phrase is specified or implied, identifier-2 shall not be defined in the file section of an instance object", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-14_9_4_2-3", "test-digest": "64d3b185656b4118", "shows": ["factory"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_4_2-3-2", "test-digest": "a3fb607e632625c6", "shows": ["instance"], "how": "read", "reader": "opus"},
-  {"test": "pb7985-call-content-function-identifier", "test-digest": "40aaad1a12194417", "shows": ["section"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-14_9_4_2-3-2-ok", "test-digest": "16fb37d2676b66cb", "shows": ["file"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_4_2-3-legal", "test-digest": "0302297ccfcda277", "shows": ["file", "working-storage", "local-storage", "linkage"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_4_2-3-ok", "test-digest": "2b88210bdaeb7884", "shows": ["working-storage"], "how": "read", "reader": "opus"},
+  {"test": "pb239_call_address_identifier", "test-digest": "12876991db9ff0ec", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb258_call_address_identifier_sending", "test-digest": "8e44e100b467875b", "shows": ["address", "working-storage"], "how": "read", "reader": "opus"},
+  {"test": "pb4305_call_using_level_05_group_2002", "test-digest": "03e445ad50fcdf91", "shows": ["working-storage"], "how": "read", "reader": "opus"},
+  {"test": "pb7985-call-content-function-identifier", "test-digest": "40aaad1a12194417", "shows": ["not-section"], "how": "read", "reader": "opus"},
+  {"test": "pb7985-call-content-function-identifier-ok", "test-digest": "8b43ca5912e984eb", "shows": ["working-storage"], "how": "read", "reader": "opus"},
+  {"test": "strong02-call-implied-reference-factory-item", "test-digest": "c4bc2808ff489e94", "shows": ["factory"], "how": "read", "reader": "opus"}]}

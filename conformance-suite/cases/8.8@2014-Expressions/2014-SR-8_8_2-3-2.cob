@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2014-SR-8_8_2-3-2
-      *> rules: [2014-SR-8.8.2-3]
+      *> rules: [2014-SR-8.8.2-3, 2002-SR-8.8.2-3, SR-8.8.2-3]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-8_8_2-3-2-control
       *>---
       *> §2014:8.8.2 SR3 (Expressions). A refusal: the rule forbids line
       *> 10 of the program below, and WiseOwl refuses it at 2014 with
@@ -18,6 +19,6 @@
        01 BR PIC 1(4).
        01 N1 PIC 9(4) VALUE 1010.
        PROCEDURE DIVISION.
-           COMPUTE BR = B1) B-AND (B2
-           DISPLAY BR
+<<         COMPUTE BR = B1) B-AND (B2
+           DISPLAY "DONE"
            STOP RUN.

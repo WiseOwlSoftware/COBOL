@@ -1,11 +1,14 @@
 {"rule-digest": "c07f3ba0897cc6a3",
  "parts": [
-  {"id": "states", "text": "Data items have two states: initial and last-used", "observable": "yes", "restricts": "no"},
-  {"id": "value", "text": "The initial state of a data item depends on the VALUE clause, the section and the description", "observable": "yes", "restricts": "no"},
-  {"id": "connector", "text": "The initial state of a file connector is that it is not in an open mode", "observable": "yes", "restricts": "no"},
-  {"id": "screen", "text": "The initial state of a screen item attribute depends on the description of the screen item", "observable": "yes", "restricts": "no"}],
+  {"id": "states", "text": "a data item has an initial state and a last-used state", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "with a VALUE clause the initial state of a data item is that value", "observable": "yes", "restricts": "no"},
+  {"id": "description", "text": "without a VALUE clause the initial state depends on the description of the item, as the initial capacity of a dynamic table does", "observable": "yes", "restricts": "no"},
+  {"id": "section", "text": "the section in which the data item is described: outside the working-storage and local-storage sections the initial value is not defined by the VALUE clause", "observable": "no", "restricts": "no", "clause": "§2023:13.18.63.4 GR2", "quote": "The initial value of the data items in the file section is undefined."},
+  {"id": "connector", "text": "a file connector is not in an open mode in its initial state, and has a last-used state", "observable": "yes", "restricts": "no"},
+  {"id": "screen", "text": "the initial state of a screen item attribute depends on the description of the screen item", "observable": "implementor", "restricts": "no", "clause": "§2023:A.4.1", "quote": "This list identifies features, statements, formats (or parts of formats), clauses, or phrases that are optional."}],
  "pairs": [
-  {"test": "2002-GR-8_6_3-p1", "test-digest": "fdf026918bd1f88d", "shows": ["states", "value"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_6_3-p1", "test-digest": "987e3ba13813e494", "shows": ["states", "value", "description"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_6_3-p2", "test-digest": "d37d2370d64253be", "shows": ["connector"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_6_3-p5", "test-digest": "a2eeff2016004e8d", "shows": ["value"], "how": "read", "reader": "opus"},
-  {"test": "GR-8_6_4-p12", "test-digest": "b79b1a6cac85abce", "shows": ["states", "value", "connector", "screen"], "how": "read", "reader": "refute-tests-a1-c8b"}]}
+  {"test": "GR-8_6_4-p12", "test-digest": "b79b1a6cac85abce", "shows": ["states", "value", "description"], "how": "read", "reader": "opus"},
+  {"test": "scope_file_connector_persists", "test-digest": "dd4ab56394f75692", "shows": ["connector"], "how": "read", "reader": "opus"}]}

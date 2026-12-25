@@ -36,6 +36,9 @@
       *>       the other alphabet, fails the leg).
       *>  DPC  DECIMAL-POINT IS COMMA is in effect for BOTH elements, so
       *>       rule 2 b) makes Z9,99 match Z9,99: 12,34 arrives as 12,34.
+      *>  PER  the same rule for the period symbol (14.8.3.3 "Period
+      *>       picture symbols match"), an insertion character here:
+      *>       1234 arrives as 1.234.
       *>  NG   a national group BY REFERENCE into a PIC N(5) formal and a
       *>       PIC N(5) argument into a national-group formal: 5 national
       *>       positions each side, so "Additionally" c) makes them match.
@@ -60,6 +63,7 @@
        01 O  USAGE OBJECT REFERENCE W61BPB1166C.
        01 RCUR PIC UUU9,99.
        01 RDPC PIC Z9,99.
+       01 RPER PIC 9.999.
        01 GN GROUP-USAGE NATIONAL.
           05 GN1 PIC N(2).
           05 GN2 PIC N(3).
@@ -81,6 +85,8 @@
            DISPLAY "CUR [" RCUR "]"
            INVOKE O "GETD" RETURNING RDPC
            DISPLAY "DPC [" RDPC "]"
+           INVOKE O "GETP" RETURNING RPER
+           DISPLAY "PER [" RPER "]"
            MOVE N"VWXYZ" TO GN
            INVOKE O "TAKEN" USING GN
            IF GN1 = N"KL"
@@ -181,6 +187,14 @@
        PROCEDURE DIVISION RETURNING LD.
            MOVE 12,34 TO LD.
        END METHOD GETD.
+       METHOD-ID. GETP.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 LP PIC 9.999.
+       PROCEDURE DIVISION RETURNING LP.
+           MOVE 1234 TO LP.
+       END METHOD GETP.
+       IDENTIFICATION DIVISION.
        METHOD-ID. TAKEN.
        DATA DIVISION.
        LOCAL-STORAGE SECTION.

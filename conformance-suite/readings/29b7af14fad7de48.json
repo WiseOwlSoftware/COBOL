@@ -1,9 +1,15 @@
 {"rule-digest": "29b7af14fad7de48",
  "parts": [
+  {"id": "name", "text": "an interface-name with no AS", "observable": "yes", "restricts": "no"},
   {"id": "as", "text": "AS literal-1", "observable": "yes", "restricts": "no"},
-  {"id": "inherits", "text": "INHERITS FROM one and more interfaces", "observable": "yes", "restricts": "no"},
-  {"id": "using", "text": "USING parameter-names", "observable": "yes", "restricts": "no"}],
+  {"id": "inherits-one", "text": "INHERITS FROM one interface", "observable": "yes", "restricts": "no"},
+  {"id": "inherits-several", "text": "INHERITS FROM more than one interface", "observable": "yes", "restricts": "no"},
+  {"id": "using-one", "text": "USING one parameter-name", "observable": "yes", "restricts": "no"},
+  {"id": "using-several", "text": "USING more than one parameter-name", "observable": "yes", "restricts": "no"},
+  {"id": "no-from", "text": "INHERITS without the optional word FROM", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1p5_interface_inherits_multiple", "test-digest": "84105036efb5bad0", "shows": ["inherits"], "how": "read", "reader": "opus"},
-  {"test": "pb759_parameterized_class", "test-digest": "6dfadb2c7392b158", "shows": ["using"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-11_5_2-3", "test-digest": "1df7453380436e95", "shows": ["no-from"], "how": "read", "reader": "opus"},
+  {"test": "expands_two_parameters_in_order", "test-digest": "74e2f78142c67d44", "shows": ["using-several"], "how": "read", "reader": "opus"},
+  {"test": "l1p5_interface_inherits_multiple", "test-digest": "84105036efb5bad0", "shows": ["name", "inherits-one", "inherits-several"], "how": "read", "reader": "opus"},
+  {"test": "pb759_parameterized_class", "test-digest": "6dfadb2c7392b158", "shows": ["name", "using-one"], "how": "read", "reader": "opus"},
   {"test": "pb974_repository_as_phrase", "test-digest": "5ef6bb32f97a84a6", "shows": ["as"], "how": "read", "reader": "opus"}]}

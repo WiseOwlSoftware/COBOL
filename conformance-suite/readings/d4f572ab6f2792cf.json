@@ -1,10 +1,12 @@
 {"rule-digest": "d4f572ab6f2792cf",
  "parts": [
-  {"id": "cobol-word", "text": "under the COBOL convention the program-name is a COBOL word that maps to the externalized name", "observable": "yes", "restricts": "no"},
+  {"id": "implied", "text": "the COBOL call convention is implied: the program-name is a COBOL word that maps to the externalized name", "observable": "yes", "restricts": "no"},
+  {"id": "specified", "text": "COBOL is specified in a CALL-CONVENTION directive: the same mapping", "observable": "yes", "restricts": "no"},
   {"id": "literal", "text": "under call-convention-name-1 it is a literal", "observable": "implementor", "restricts": "no", "clause": "§2023:8.3.2.2", "quote": "the program-name is treated as a literal that maps, in a manner defined by the implementor, to the externalized name of the program"}],
  "pairs": [
-  {"test": "2002-GR-8_3_1_1_1-L5_2", "test-digest": "0260248619e7cfca", "shows": ["cobol-word"], "how": "read", "reader": "opus"},
-  {"test": "GR-8_3_2_2-L5_2", "test-digest": "720b4885492cc8bd", "shows": ["cobol-word"], "how": "read", "reader": "opus"},
-  {"test": "g2cc01_default_cobol_on_overflow", "test-digest": "6c0ec7d62c0d5ab1", "shows": ["cobol-word"], "how": "read", "reader": "opus"},
-  {"test": "l1c02_call_convention_default", "test-digest": "9dd658f408b79211", "shows": ["cobol-word"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_3_1_1_1-L5_2", "test-digest": "0260248619e7cfca", "shows": ["implied"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_3_2_2-L5_2", "test-digest": "720b4885492cc8bd", "shows": ["implied"], "how": "read", "reader": "opus"},
+  {"test": "g2cc01_default_cobol_on_overflow", "test-digest": "6c0ec7d62c0d5ab1", "shows": ["implied"], "how": "read", "reader": "opus"},
+  {"test": "l1c02_call_convention_default", "test-digest": "9dd658f408b79211", "shows": ["implied"], "how": "read", "reader": "opus"},
+  {"test": "pb1383_call_convention_cobol", "test-digest": "a7c42fd4190f88f3", "shows": ["specified"], "how": "read", "reader": "opus"},
   {"test": "pb303_as_externalized_name", "test-digest": "76e20ebd04adb469", "shows": [], "how": "read", "reader": "opus"}]}

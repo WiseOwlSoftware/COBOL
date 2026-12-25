@@ -1,12 +1,13 @@
 {"rule-digest": "6bdc3babb03547a6",
  "parts": [
-  {"id": "higher", "text": "a USE naming a higher level of the hierarchy applies", "observable": "yes", "restricts": "no"},
+  {"id": "name", "text": "a USE that names the exception-name itself applies", "observable": "yes", "restricts": "no"},
+  {"id": "higher", "text": "a USE that names a higher level of the hierarchy applies", "observable": "yes", "restricts": "no"},
   {"id": "continue", "text": "a normally completing declarative lets the statement's normal execution continue", "observable": "yes", "restricts": "no"},
   {"id": "skipnot", "text": "the NOT phrase of the interrupted statement is not executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_12_1_3-2", "test-digest": "8d75449146ccf6ab", "shows": ["continue", "skipnot"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-GR-14_5_12_1_5-T14_55", "test-digest": "90c9a17fbccbbd06", "shows": ["higher"], "how": "read", "reader": "sonnet"},
-  {"test": "nonfatal_condition_skips_every_not_phrase", "test-digest": "7fb04852b4ec0f9b", "shows": ["continue", "skipnot"], "how": "read", "reader": "sonnet"},
-  {"test": "nonfatal_use_procedure_statement_finishes", "test-digest": "bf179f1de8656ba3", "shows": ["continue"], "how": "read", "reader": "sonnet"},
-  {"test": "pb8201_table_overflow_continues", "test-digest": "599c50796243b7ec", "shows": ["continue"], "how": "read", "reader": "sonnet"},
-  {"test": "table_overflow_skips_the_not_phrase", "test-digest": "8ffb6d8abe08f9d5", "shows": ["continue", "skipnot"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_5_12_1_3-2", "test-digest": "8d75449146ccf6ab", "shows": ["name", "continue", "skipnot"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_5_12_1_5-T14_55", "test-digest": "90c9a17fbccbbd06", "shows": ["higher", "continue"], "how": "read", "reader": "opus"},
+  {"test": "nonfatal_condition_skips_every_not_phrase", "test-digest": "7fb04852b4ec0f9b", "shows": ["name", "continue", "skipnot"], "how": "read", "reader": "opus"},
+  {"test": "nonfatal_use_procedure_statement_finishes", "test-digest": "bf179f1de8656ba3", "shows": ["name", "continue"], "how": "read", "reader": "opus"},
+  {"test": "pb8201_table_overflow_continues", "test-digest": "599c50796243b7ec", "shows": ["name", "continue"], "how": "read", "reader": "opus"},
+  {"test": "table_overflow_skips_the_not_phrase", "test-digest": "8ffb6d8abe08f9d5", "shows": ["name", "continue", "skipnot"], "how": "read", "reader": "opus"}]}

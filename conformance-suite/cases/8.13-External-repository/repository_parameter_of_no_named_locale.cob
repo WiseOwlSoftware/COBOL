@@ -20,6 +20,9 @@
       *> with the same external identification" (§2023:14.8.2.3.2,
       *> §2014:14.8.1.2.1, §2002:14.7.1.2.1). The argument here has no
       *> locale-name either.
+      *> The contained program C8BRLK is called with the NESTED phrase:
+      *> its parameter and the argument name the same locale, so they
+      *> have the same external identification.
       *> The control of repository-parameter-of-a-named-locale.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C8BRLM.
@@ -36,5 +39,16 @@
        PROCEDURE DIVISION.
        MAIN-P.
            CALL C8BRLC USING WITHOUT-NAME
+           CALL "C8BRLK" AS NESTED USING WITH-NAME
            STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. C8BRLK.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  L PIC $9.99 LOCALE IS LX SIZE IS 12.
+       PROCEDURE DIVISION USING L.
+       SUB-P.
+           DISPLAY "CALLED WITH THE SAME LOCALE"
+           GOBACK.
+       END PROGRAM C8BRLK.
        END PROGRAM C8BRLM.

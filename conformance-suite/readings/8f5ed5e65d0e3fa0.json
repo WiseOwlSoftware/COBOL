@@ -1,5 +1,9 @@
 {"rule-digest": "8f5ed5e65d0e3fa0",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "none", "text": "the paragraph without IMPLEMENTS", "observable": "yes", "restricts": "no"},
+  {"id": "one", "text": "IMPLEMENTS with one interface-name", "observable": "yes", "restricts": "no"},
+  {"id": "several", "text": "IMPLEMENTS with several interface-names", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "oo_implements_repeated", "test-digest": "b7be995619e9cee1", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "oo_hello", "test-digest": "248f62439741ed0e", "shows": ["none"], "how": "read", "reader": "opus"},
+  {"test": "oo_implements_repeated", "test-digest": "b7be995619e9cee1", "shows": ["several"], "how": "read", "reader": "opus"},
+  {"test": "oo_interface", "test-digest": "196ba7312927a056", "shows": ["one"], "how": "read", "reader": "opus"}]}

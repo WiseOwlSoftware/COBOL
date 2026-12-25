@@ -8,5 +8,5 @@
   {"id": "invalid", "text": "INVALID KEY and NOT INVALID KEY, END-START", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-14_8_37_1", "test-digest": "de0bf229766df16c", "shows": ["first", "last", "key-data-name", "length", "invalid"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb5158_io_phrases_reversed", "test-digest": "f095b0ebec3ba042", "shows": ["key-data-name", "invalid"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5158_io_phrases_reversed", "test-digest": "2f0c532bb81ddc8b", "shows": ["key-data-name", "invalid"], "how": "read", "reader": "opus"},
   {"test": "record_key_name_collating_sequence", "test-digest": "18af9519a6c53ee8", "shows": ["key-record-key-name"], "how": "read", "reader": "claude-opus-5-6"}]}

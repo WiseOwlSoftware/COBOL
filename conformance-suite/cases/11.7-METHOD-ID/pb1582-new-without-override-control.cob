@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1582-new-without-override-control
-*> rules: [2014-SR-11.7.2-4, SR-11.7.3-4]
+*> rules: [2014-SR-11.7.2-4, SR-11.7.3-4, GR-14.8.3.3-2]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

@@ -1,7 +1,7 @@
 {"rule-digest": "34ea9bb84a0138dd",
  "parts": [
   {"id": "space", "text": "SPACE in the FROM phrase is the alphanumeric space", "observable": "yes", "restricts": "no"},
-  {"id": "one", "text": "it is one character, not as many as the record holds", "observable": "yes", "restricts": "no"}],
+  {"id": "one", "text": "it is one character, not as many as the record holds", "observable": "yes", "restricts": "no", "open-at": ["2002"], "clause": "§2002:14.5.8 GR5", "quote": "aligned at the leftmost character position in the data item with space fill or truncation to the right, as required", "reason": "No record of 2002 takes its length from the FROM operand, so one space and a record full of them leave the same record. The item of dynamic length, which takes the length of the sending operand, is of 2014."}],
  "pairs": [
   {"test": "2002-GR-14_8_47_3-4", "test-digest": "f13323917ed221f3", "shows": ["space"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_47_3-4", "test-digest": "e189627893fd1988", "shows": ["space", "one"], "how": "read", "reader": "sonnet"},

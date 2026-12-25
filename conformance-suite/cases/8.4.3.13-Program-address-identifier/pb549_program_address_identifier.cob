@@ -4,7 +4,7 @@
 *>    2014-SR-8.4.2.13.2-1, 2014-GR-8.4.2.13.3-1, 2014-GR-13.18.60.3-23,
 *>    2014-FMT-8.4.2.13.1,
 *>    2002-FMT-8.4.2.12.1, 2002-FMT-8.4.2.1.1]
-*> accept: [2002, 2014]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> kb/Work PB989 - ISO 12.3.8.4 GR10 a): the details come from a program definition specified PREVIOUSLY in the

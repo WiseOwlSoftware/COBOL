@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: inherited_names_reusable_in_subclass
-      *> rules: [SR-9.3.9-p5]
-      *> accept: {from: 2023}
+      *> rules: [SR-9.3.9-p5, 2002-SR-9.3.9-p5, 2014-SR-9.3.9-p5]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2023 §2023:9.3.9 p5 (SR-9.3.9-p5): "User-defined

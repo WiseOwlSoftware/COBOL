@@ -1,6 +1,15 @@
 {"rule-digest": "11510c6f822e5d08",
  "parts": [
-  {"id": "levels", "text": "level-1 and level-2 names cover the level-3 names for checking and declaratives", "observable": "yes", "restricts": "no"}],
+  {"id": "enable-1", "text": "EC-ALL enables the checking of level-3 conditions", "observable": "yes", "restricts": "no"},
+  {"id": "select-1", "text": "a declarative for EC-ALL is selected by a level-3 condition", "observable": "yes", "restricts": "no"},
+  {"id": "enable-2", "text": "a level-2 name enables its level-3 conditions", "observable": "yes", "restricts": "no"},
+  {"id": "select-2", "text": "a declarative for a level-2 name is selected by its level-3 conditions", "observable": "yes", "restricts": "no"},
+  {"id": "level-3", "text": "a level-3 name enables its condition and selects its declarative", "observable": "yes", "restricts": "no"},
+  {"id": "report", "text": "the level-3 name is the one reported", "observable": "yes", "restricts": "no"},
+  {"id": "names", "text": "the listed level-2 names each cover their own level-3 names", "observable": "yes", "restricts": "no"},
+  {"id": "screen", "text": "so does EC-SCREEN", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_12_1-p5", "test-digest": "03dbb437dd85edbd", "shows": ["levels"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_level_2_names_select_declaratives", "test-digest": "f555533f4b07eb5e", "shows": ["levels"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_5_12_1-p4", "test-digest": "ee8dc7723e419808", "shows": ["level-3", "report"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_5_12_1-p5", "test-digest": "03dbb437dd85edbd", "shows": ["enable-2", "select-2", "report"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_5_12_1_5-T14_1", "test-digest": "435946e6da20e3b1", "shows": ["enable-1", "select-1"], "how": "read", "reader": "opus"},
+  {"test": "suite14_level_2_names_select_declaratives", "test-digest": "f555533f4b07eb5e", "shows": ["enable-1", "select-2", "report", "names"], "how": "read", "reader": "opus"}]}

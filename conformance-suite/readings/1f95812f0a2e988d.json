@@ -30,6 +30,7 @@
   {"test": "l1c30_thru_through_equivalent", "test-digest": "a3200cb9f8b6cfbb", "shows": ["through"], "how": "read", "reader": "opus"},
   {"test": "national_alphabets_of_10646_agree", "test-digest": "f933eaf04e885c74", "shows": ["alphabet", "symbolic"], "how": "read", "reader": "opus"},
   {"test": "pb7482-special-names-sequence-2002", "test-digest": "d6d3f7ea029f35a1", "shows": ["decimal-point"], "how": "read", "reader": "opus"},
+  {"test": "suite02_code_set_forms", "test-digest": "92b6cb796c8fbe31", "shows": ["code-name"], "how": "read", "reader": "opus"},
   {"test": "suite02_special_names_short_forms", "test-digest": "a78bd15cdf124d07", "shows": ["switch", "switch-bare", "switch-no-name", "status-short", "currency-short"], "how": "read", "reader": "opus"},
   {"test": "suite14_alphabet_of_a_named_locale", "test-digest": "9f5b59f8b20bd4ed", "shows": ["alphabet", "locale"], "how": "read", "reader": "opus"},
   {"test": "suite14_symbolic_characters_in_alphabets", "test-digest": "7e72cf553dde1e7c", "shows": ["alphabet", "symbolic"], "how": "read", "reader": "opus"},

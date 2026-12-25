@@ -6,16 +6,20 @@
       *> requires: [A.4.5]
       *> source-format: fixed
       *>---
-      *> §2023:14.6.2.3.2 GRL2.7 (Initial and last-used states of data).
-      *> An output test: the program must translate and run at 2023 and
-      *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.6.2.3.2 GRL2.7 (§2014:14.6.2.1.2.1 GRL2.6): "The length
+      *> of each dynamic-length elementary item that is specified without
+      *> a VALUE clause is set to zero." Two items without the clause
+      *> have the length zero when the program is activated first, and
+      *> the one with it, between the two, has the length of its value.
+      *> Fails if only the first item is set, or if the item with a value
+      *> is.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DYNINIT.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  D-ITEM PIC X DYNAMIC LENGTH.
+       01  V-ITEM PIC X DYNAMIC LENGTH VALUE "abc".
+       01  D-ITEM-2 PIC N DYNAMIC LENGTH.
        01  L-NUM  PIC 9(4).
        01  L-NUM-E PIC ZZZ9.
        PROCEDURE DIVISION.
@@ -28,4 +32,10 @@
                DISPLAY "INITIAL LENGTH NOT ZERO"
            END-IF
            DISPLAY "[" D-ITEM "]"
+           IF FUNCTION LENGTH(D-ITEM-2) = 0
+               DISPLAY "SECOND ITEM LENGTH ZERO"
+           ELSE
+               DISPLAY "SECOND ITEM LENGTH NOT ZERO"
+           END-IF
+           DISPLAY "[" V-ITEM "]"
            STOP RUN.

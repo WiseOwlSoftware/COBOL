@@ -1,11 +1,20 @@
 {"rule-digest": "30a0cb62d471573b",
  "parts": [
-  {"id": "external", "text": "the file status, linage and relative key data items shall be external data items", "observable": "yes", "restricts": "yes"},
-  {"id": "same-storage", "text": "and shall refer to the same corresponding storage in each runtime element", "observable": "yes", "restricts": "no"}],
+  {"id": "external-status", "text": "the file status data item of an external file connector shall be an external data item", "observable": "yes", "restricts": "yes"},
+  {"id": "external-linage", "text": "the linage data item of an external file connector shall be an external data item", "observable": "yes", "restricts": "yes"},
+  {"id": "external-key", "text": "the relative key data item of an external file connector shall be an external data item", "observable": "yes", "restricts": "yes"},
+  {"id": "same-status", "text": "the file status data items shall refer to the same corresponding storage in each runtime element", "observable": "yes", "restricts": "no"},
+  {"id": "same-linage", "text": "the linage data items shall refer to the same corresponding storage in each runtime element", "observable": "yes", "restricts": "no"},
+  {"id": "same-key", "text": "the relative key data items shall refer to the same corresponding storage in each runtime element", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_8_4_2-p1", "test-digest": "671e92bb8082e3e2", "shows": ["same-storage"], "how": "read", "reader": "sonnet"},
-  {"test": "ec_external_data_mismatch", "test-digest": "cdccfc4ca410dd99", "shows": ["same-storage"], "how": "read", "reader": "sonnet"},
-  {"test": "external-linage-externality-at-2023", "test-digest": "e67ee66d36e562ef", "shows": ["external"], "how": "read", "reader": "sonnet"},
-  {"test": "external_file_linage_item_is_external", "test-digest": "ad0de71b16841ed5", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "external_linage_item_with_the_external_clause", "test-digest": "d39d5ae147a01970", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb6741-external-relative-key-under-redefines-85", "test-digest": "88ac157406aacaf9", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "GR-14_8_4_2-p1", "test-digest": "671e92bb8082e3e2", "shows": ["same-linage"], "how": "read", "reader": "opus"},
+  {"test": "ec_external_data_mismatch", "test-digest": "cdccfc4ca410dd99", "shows": ["same-linage"], "how": "read", "reader": "opus"},
+  {"test": "external-linage-externality-at-2023", "test-digest": "e67ee66d36e562ef", "shows": ["external-linage"], "how": "read", "reader": "opus"},
+  {"test": "external_file_control_entries_that_differ", "test-digest": "9bd2b528a899fce1", "shows": ["same-status", "same-key"], "how": "read", "reader": "opus"},
+  {"test": "external_file_linage_item_is_external", "test-digest": "ad0de71b16841ed5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "external_linage_item_with_the_external_clause", "test-digest": "d39d5ae147a01970", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb6741-external-relative-key-under-redefines-85", "test-digest": "88ac157406aacaf9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "strong23-external-file-status-not-external", "test-digest": "140c4fe1ed4c0e72", "shows": ["external-status"], "how": "read", "reader": "opus"},
+  {"test": "strong23-external-relative-key-not-external", "test-digest": "7e94e4a44319899f", "shows": ["external-key"], "how": "read", "reader": "opus"},
+  {"test": "strong23_external_file_status_and_relative_key", "test-digest": "091f6e10867bcf9e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite23_ec_external_data_mismatch_is_fatal", "test-digest": "0bfaeb95f28e9233", "shows": ["same-status"], "how": "read", "reader": "opus"}]}

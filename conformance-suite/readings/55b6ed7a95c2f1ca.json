@@ -1,8 +1,12 @@
 {"rule-digest": "55b6ed7a95c2f1ca",
  "parts": [
   {"id": "expanded", "text": "the expansion is a class that functions as any other", "observable": "yes", "restricts": "no"},
-  {"id": "replaced", "text": "the formal parameter is replaced by the actual one", "observable": "yes", "restricts": "no"}],
+  {"id": "class", "text": "a class-name replaces the formal parameter", "observable": "yes", "restricts": "no"},
+  {"id": "interface", "text": "an interface-name replaces it", "observable": "yes", "restricts": "no"},
+  {"id": "several", "text": "several formal parameters are replaced in their order", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_3_12-p1", "test-digest": "b6eb1be7a6adcd8a", "shows": ["expanded"], "how": "read", "reader": "opus"},
   {"test": "SR-11_3_3-9", "test-digest": "4891dc97f7834067", "shows": ["expanded"], "how": "read", "reader": "opus"},
-  {"test": "pb759_parameterized_class", "test-digest": "6dfadb2c7392b158", "shows": ["expanded", "replaced"], "how": "read", "reader": "opus"}]}
+  {"test": "class_expanded_using_an_interface", "test-digest": "2a275bf8fdf42bae", "shows": ["expanded", "interface"], "how": "read", "reader": "opus"},
+  {"test": "expands_two_parameters_in_order", "test-digest": "74e2f78142c67d44", "shows": ["class", "several"], "how": "read", "reader": "opus"},
+  {"test": "pb759_parameterized_class", "test-digest": "6dfadb2c7392b158", "shows": ["expanded", "class"], "how": "read", "reader": "opus"}]}

@@ -5,6 +5,7 @@
   {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb233_call_exception_partition", "test-digest": "f51d3ee802e92de7", "shows": ["condition"], "how": "read", "reader": "sonnet"},
+  {"test": "pb452_function_address_runtime", "test-digest": "42fec5bab09ad17f", "shows": ["name", "condition"], "how": "read", "reader": "opus"},
   {"test": "suite14_ec_function_not_found_is_fatal", "test-digest": "e8f5d738d324545c", "shows": ["name", "category"], "how": "read", "reader": "sonnet"},
   {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "category"], "how": "read", "reader": "sonnet"},
   {"test": "table14-fatal-2014", "test-digest": "7df88988cfba35c8", "shows": ["name", "category"], "how": "read", "reader": "claude-opus-5-6"}]}

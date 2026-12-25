@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: float_binary_byte_order_of_each_phrase
 *> rules: [2014-GR-13.18.60.3-18, GR-13.18.60.4-19, 2014-FMT-13.18.60.1,
-*>    FMT-13.18.60.2]
+*>    FMT-13.18.60.2, 2014-SR-11.9.7.2-2, SR-11.9.8.3-2, 2014-SR-11.9.7.2-3,
+*>    SR-11.9.8.3-3]
 *> accept: {from: 2014}
 *> requires: [A.3-12, A.3-17, A.3-18]
 *> source-format: free

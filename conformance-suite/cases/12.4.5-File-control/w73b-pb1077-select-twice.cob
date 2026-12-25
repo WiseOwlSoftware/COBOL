@@ -1,21 +1,21 @@
       *>--- conformance-case
       *> id: w73b-pb1077-select-twice
-      *> rules: [SR-12.4.5.2-2]
+      *> rules: [2014-SR-12.4.4.2-2, 2002-SR-12.3.4.2-2, SR-12.4.5.2-2]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: select_in_a_function_and_in_a_program
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> kb/Work PB1077 - ISO 12.4.5.2 SR2: "A given file-name may be
-      *> specified in only one SELECT clause within a factory, function,
-      *> object, or program." F1 is selected twice. Before the fix the
-      *> second entry silently replaced the first and the program wrote
-      *> b1.dat only.
+      *> §2023:12.4.5.2 SR2 (§2014:12.4.4.2 SR2 and §2002:12.3.4.2 SR2
+      *> the same): "A given file-name may be specified in only one
+      *> SELECT clause within a factory, function, object, or program."
+      *> The program selects F1 twice.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W73BSR2.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT F1 ASSIGN TO "w73b_a1.dat".
-           SELECT F1 ASSIGN TO "w73b_b1.dat".
+<<         SELECT F1 ASSIGN TO "w73b_b1.dat".
        DATA DIVISION.
        FILE SECTION.
        FD F1.

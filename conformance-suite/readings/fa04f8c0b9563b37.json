@@ -4,7 +4,7 @@
   {"id": "unary-binary-parentheses", "text": "a boolean expression preceded by a unary operator, two separated by a binary operator, one enclosed in parentheses", "observable": "yes", "restricts": "no"},
   {"id": "shift", "text": "a boolean expression and an integer operand separated by a boolean shift operator", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-8_8_2-7", "test-digest": "289f1d9850616445", "shows": ["unary-binary-parentheses"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_8_2-7", "test-digest": "819ce069b5ded901", "shows": ["unary-binary-parentheses"], "how": "read", "reader": "opus"},
   {"test": "SR-8_8_2-1", "test-digest": "8cf17fdc69a2027f", "shows": ["unary-binary-parentheses"], "how": "read", "reader": "opus"},
   {"test": "SR-8_8_2-4", "test-digest": "575e2c971e952ad3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "boolean_shift", "test-digest": "a5cda7d1648168cb", "shows": ["shift"], "how": "read", "reader": "opus"},

@@ -1,10 +1,11 @@
 {"rule-digest": "17ae2f104e7004b4",
  "parts": [
-  {"id": "off", "text": "not enabled: execution continues as if no exception", "observable": "yes", "restricts": "no"},
+  {"id": "off", "text": "not enabled: execution continues as if no exception occurred", "observable": "yes", "restricts": "no"},
+  {"id": "off-special", "text": "not enabled, and the statement has its own rules for the case: they apply", "observable": "yes", "restricts": "no"},
   {"id": "on", "text": "enabled: the statement is interrupted and the listed actions apply", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_6_13_1_4-1", "test-digest": "640c3191a8deed77", "shows": ["off"], "how": "read", "reader": "sonnet"},
-  {"test": "pb1120_handled_warning_by_when_phrase_skips_not_invalid_key", "test-digest": "9f6216cc5cfcdca9", "shows": ["on"], "how": "read", "reader": "sonnet"},
-  {"test": "pb3237_delete_file_handled_warning_by_use_declarative_skips_not_on_exception", "test-digest": "1ff519e98ae2624a", "shows": ["on"], "how": "read", "reader": "sonnet"},
-  {"test": "pb3237_delete_file_unhandled_warning_runs_not_on_exception", "test-digest": "dd1497597cabd2f1", "shows": ["on"], "how": "read", "reader": "sonnet"},
-  {"test": "pb867_raise_checking_not_enabled", "test-digest": "6883204472e099e1", "shows": ["off", "on"], "how": "read", "reader": "sonnet"}]}
+  {"test": "GR-14_6_13_1_4-1", "test-digest": "640c3191a8deed77", "shows": ["off-special"], "how": "read", "reader": "opus"},
+  {"test": "pb1120_handled_warning_by_when_phrase_skips_not_invalid_key", "test-digest": "9f6216cc5cfcdca9", "shows": ["on"], "how": "read", "reader": "opus"},
+  {"test": "pb3237_delete_file_handled_warning_by_use_declarative_skips_not_on_exception", "test-digest": "1ff519e98ae2624a", "shows": ["on"], "how": "read", "reader": "opus"},
+  {"test": "pb3237_delete_file_unhandled_warning_runs_not_on_exception", "test-digest": "dd1497597cabd2f1", "shows": ["on"], "how": "read", "reader": "opus"},
+  {"test": "pb867_raise_checking_not_enabled", "test-digest": "6883204472e099e1", "shows": ["off", "on"], "how": "read", "reader": "opus"}]}

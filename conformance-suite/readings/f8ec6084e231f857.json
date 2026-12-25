@@ -6,5 +6,4 @@
  "pairs": [
   {"test": "1985-GR-XIII_3_16_4-4", "test-digest": "b1bd14d6a3a7825c", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "g85_bf36_01", "test-digest": "22c93448ac8c3e1e", "shows": ["absolute", "relative", "next-page"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "g85_bf36_03", "test-digest": "16d40cfbfa9157e0", "shows": ["absolute"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "g85_f01_04", "test-digest": "fffedd56d1aca56d", "shows": ["absolute", "relative", "next-page"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "g85_bf36_03", "test-digest": "16d40cfbfa9157e0", "shows": ["absolute"], "how": "read", "reader": "claude-opus-5-6"}]}

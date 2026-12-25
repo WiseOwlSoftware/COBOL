@@ -3,5 +3,11 @@
   {"id": "pointer", "text": "If the formal parameter is of class pointer, the conformance rules shall be the same as if a SET statement were performed", "observable": "yes", "restricts": "yes"},
   {"id": "object", "text": "If the formal parameter is an object reference described without the ACTIVE-CLASS phrase, the conformance rules shall be the same as if a SET statement were performed", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-14_7_1_2_2-p2-legal", "test-digest": "38631b5c28d5b0c8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7940_object_reference_content_and_value", "test-digest": "3fd5f4e8f81ce439", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb9352_returned_function_pointer_argument", "test-digest": "05445f2213cb41c0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb9352_returned_program_pointer_argument", "test-digest": "99d93404d87237d4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "s14-content-argument-pointer-category", "test-digest": "35bf1fa70b673f62", "shows": ["pointer"], "how": "read", "reader": "opus"},
-  {"test": "s14-content-argument-superclass", "test-digest": "5faf7d8f4d9a73d0", "shows": ["object"], "how": "read", "reader": "opus"}]}
+  {"test": "s14-content-argument-pointer-category-ok", "test-digest": "7a300e781a356f3e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "s14-content-argument-superclass", "test-digest": "5faf7d8f4d9a73d0", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "s14-content-argument-superclass-ok", "test-digest": "883cb4a718967c0d", "shows": [], "how": "read", "reader": "opus"}]}

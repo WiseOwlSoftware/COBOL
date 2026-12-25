@@ -5,9 +5,11 @@
   {"id": "digits", "text": "b) no digit", "observable": "yes", "restricts": "yes"},
   {"id": "characters", "text": "b) none of + - , . *", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "currency-string-with-digit-nine", "test-digest": "0eb1ac26569e98c3", "shows": ["digits"], "how": "read", "reader": "opus"},
+  {"test": "currency-string-with-digit-zero", "test-digest": "b5e48cd976894cac", "shows": ["digits"], "how": "read", "reader": "opus"},
   {"test": "pb1920-currency-string-refused-symbol-stands", "test-digest": "39c0a6356c618eda", "shows": ["digits"], "how": "read", "reader": "opus"},
   {"test": "pb1920-currency-string-refused-symbol-stands-control", "test-digest": "b1555158ccc2e70f", "shows": ["string"], "how": "read", "reader": "opus"},
-  {"test": "pb60_currency_sign_set", "test-digest": "f78c72afebb24e77", "shows": ["string"], "how": "read", "reader": "opus"},
+  {"test": "pb60_currency_sign_set", "test-digest": "f3a09e3f99576ed9", "shows": ["string"], "how": "read", "reader": "opus"},
   {"test": "suite14-currency-string-asterisk", "test-digest": "461a7eaa7dec9a7d", "shows": ["characters"], "how": "read", "reader": "opus"},
   {"test": "suite14-currency-string-comma", "test-digest": "f6ff0fb42d27703b", "shows": ["characters"], "how": "read", "reader": "opus"},
   {"test": "suite14-currency-string-minus", "test-digest": "43396dd26f27be7b", "shows": ["characters"], "how": "read", "reader": "opus"},

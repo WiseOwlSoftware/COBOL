@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: suite02_index_argument_by_content
-      *> rules: [2002-SR-14.7.1.2.2-L2.2, 2014-SR-14.8.1.2.2-L2.2]
+      *> rules: [2002-SR-14.7.1.2.2-L2.2, 2014-SR-14.8.1.2.2-L2.2,
+      *>    2002-GR-14.1.3-9, 2014-GR-14.2.3-9]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

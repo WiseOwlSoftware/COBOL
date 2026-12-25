@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite14_initialize_replacing_pointer_control
       *> rules: [2002-SR-14.8.19.2-2, 2014-SR-14.9.19.2-2,
-      *>    SR-14.9.20.3-3]
+      *>    SR-14.9.20.3-3, 2002-GR-14.8.19.3-4]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

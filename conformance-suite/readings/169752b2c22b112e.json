@@ -1,6 +1,8 @@
 {"rule-digest": "169752b2c22b112e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "of", "text": "ADDRESS OF identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "no-of", "text": "ADDRESS identifier-1, the optional word OF left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "address_of_qualified", "test-digest": "d026ed5cce24361d", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb1407_address_of_reference_modified", "test-digest": "27fc80876ce82eee", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-FMT-8_4_2_11_1", "test-digest": "6fccce2a745e9e79", "shows": ["of", "no-of"], "how": "read", "reader": "opus"},
+  {"test": "address_of_qualified", "test-digest": "d026ed5cce24361d", "shows": ["of"], "how": "read", "reader": "opus"},
+  {"test": "pb1407_address_of_reference_modified", "test-digest": "27fc80876ce82eee", "shows": ["of"], "how": "read", "reader": "opus"}]}

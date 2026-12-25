@@ -1,5 +1,9 @@
 {"rule-digest": "49df9d4e863bf091",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "organization", "text": "the organization of a file stays that of its creation", "observable": "yes", "restricts": "no"},
+  {"id": "keys", "text": "the prime and alternate record keys stay those of its creation", "observable": "yes", "restricts": "no"},
+  {"id": "others", "text": "what an OPEN with another attribute does", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.27.4 GR10", "quote": "The implementor defines which of the fixed-file attributes are validated during the execution of the OPEN statement."},
+  {"id": "sharing", "text": "whether sharing is a fixed attribute", "observable": "implementor", "restricts": "no", "clause": "§2023:9.1.6", "quote": "The implementor shall specify whether the ability to share a physical file is a fixed file attribute."}],
  "pairs": [
-  {"test": "suite23_fixed_file_attributes_persist", "test-digest": "83fa83847c4903ee", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}
+  {"test": "suite23_fixed_file_attributes_persist", "test-digest": "83fa83847c4903ee", "shows": ["keys"], "how": "read", "reader": "opus"},
+  {"test": "suite23_organization_of_a_file", "test-digest": "1f0e7056e0a4d4b0", "shows": ["organization"], "how": "read", "reader": "opus"}]}

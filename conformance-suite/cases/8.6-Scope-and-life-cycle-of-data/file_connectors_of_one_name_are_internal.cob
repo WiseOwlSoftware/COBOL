@@ -2,7 +2,8 @@
       *> id: file_connectors_of_one_name_are_internal
       *> rules: [GR-8.6.3-p1, GR-8.6.3-p3, GR-8.6.3-p8,
       *>    2014-GR-8.6.2-p1, 2014-GR-8.6.2-p3, 2002-GR-8.6.2-p1,
-      *>    2002-GR-8.6.2-p3]
+      *>    2002-GR-8.6.2-p3, 2002-SR-8.6.2-p6, 2014-SR-8.6.2-p6,
+      *>    SR-8.6.3-p6]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

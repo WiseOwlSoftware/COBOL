@@ -1,5 +1,7 @@
 {"rule-digest": "5301b480cd137636",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "context", "text": "NAT is reserved in the context: CONVERT intrinsic function", "observable": "yes", "restricts": "no"},
+  {"id": "elsewhere", "text": "otherwise it is treated as a user-defined word", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "function_argument_words_as_data_names_2023", "test-digest": "2d59ae7bc5a19e99", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8b"}]}
+  {"test": "SR-8_10-all-words", "test-digest": "2cdd7cec431248ff", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "function_argument_words_as_data_names_2023", "test-digest": "2d59ae7bc5a19e99", "shows": ["context", "elsewhere"], "how": "read", "reader": "opus"}]}

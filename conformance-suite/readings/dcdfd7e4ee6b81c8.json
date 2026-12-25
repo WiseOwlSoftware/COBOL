@@ -2,7 +2,9 @@
  "parts": [
   {"id": "direct", "text": "A recursive program may call itself directly", "observable": "yes", "restricts": "no"},
   {"id": "indirect", "text": "or indirectly", "observable": "yes", "restricts": "no"},
-  {"id": "data", "text": "The program's internal data is initialized as described in 14.5.2", "observable": "yes", "restricts": "no"}],
+  {"id": "data", "text": "The program's internal data is initialized as described in 14.5.2", "observable": "yes", "restricts": "no"},
+  {"id": "clause", "text": "the attribute is attained by the RECURSIVE clause: a program without it is not recursive", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_6_5-p4", "test-digest": "39272dc8210f034f", "shows": ["direct", "data"], "how": "read", "reader": "opus"},
+  {"test": "g2rcr01_recursive_attribute", "test-digest": "cda01f846590f5bc", "shows": ["clause"], "how": "read", "reader": "opus"},
   {"test": "pb133_recursive_containee", "test-digest": "afd6c5438d954018", "shows": ["indirect"], "how": "read", "reader": "opus"}]}

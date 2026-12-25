@@ -9,4 +9,6 @@
   {"test": "1985-SR-VIII_4_3_3-2", "test-digest": "ee6c2e8c5fd08376", "shows": ["required"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-VIII_4_3_3-2-control", "test-digest": "da1447d7700b1753", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "5ea3910b1c2b36b9", "shows": ["use"], "how": "read", "reader": "opus"},
-  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["use"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7032_indexed_sequential_statements_85", "test-digest": "e8be07b10ff103d9", "shows": ["sequential"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["use"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_sequential_statements_85", "test-digest": "b1f507d8601e5d29", "shows": ["sequential"], "how": "read", "reader": "opus"}]}

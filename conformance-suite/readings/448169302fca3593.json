@@ -1,8 +1,16 @@
 {"rule-digest": "448169302fca3593",
  "parts": [
-  {"id": "plain", "text": "without intrinsic or binary/float operands the composite of operands is at most 31 digits", "observable": "yes", "restricts": "yes"},
-  {"id": "excluded", "text": "with them, only the other operands' composite is limited", "observable": "yes", "restricts": "yes"}],
+  {"id": "add", "text": "ADD: the composite of operands has at most 31 digits", "observable": "yes", "restricts": "yes"},
+  {"id": "divide", "text": "DIVIDE: likewise", "observable": "yes", "restricts": "yes"},
+  {"id": "multiply", "text": "MULTIPLY: likewise", "observable": "yes", "restricts": "yes"},
+  {"id": "subtract", "text": "SUBTRACT: likewise", "observable": "yes", "restricts": "yes"},
+  {"id": "excluded", "text": "beside an intrinsic function or an operand of a usage binary-char to float-extended, the composite of the other operands has at most 31", "observable": "yes", "restricts": "yes"},
+  {"id": "native-only", "text": "with standard arithmetic in effect there is no such limit", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "s14-composite-beside-binary", "test-digest": "697a468e5db9a999", "shows": ["excluded"], "how": "read", "reader": "sonnet"},
-  {"test": "suite02-composite-over-31-digits-control", "test-digest": "82387f340c45fd6f", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "suite02-composite-over-31-digits-flagged", "test-digest": "74c73c3887c68104", "shows": ["plain"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_8_2_3-3", "test-digest": "3a10087ada1ac1a1", "shows": ["native-only"], "how": "read", "reader": "opus"},
+  {"test": "divide-composite-with-the-quotient", "test-digest": "781383b40a9e526a", "shows": ["divide"], "how": "read", "reader": "opus"},
+  {"test": "s14-composite-beside-binary", "test-digest": "697a468e5db9a999", "shows": ["add", "excluded"], "how": "read", "reader": "opus"},
+  {"test": "s14-composite-beside-binary-ok", "test-digest": "f96c746a8f88c974", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "subtract-composite-of-all-operands", "test-digest": "ca2671a02ed2a1bd", "shows": ["subtract"], "how": "read", "reader": "opus"},
+  {"test": "suite02-composite-over-31-digits-control", "test-digest": "82387f340c45fd6f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite02-composite-over-31-digits-flagged", "test-digest": "74c73c3887c68104", "shows": ["multiply"], "how": "read", "reader": "opus"}]}

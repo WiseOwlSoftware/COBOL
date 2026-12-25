@@ -1,32 +1,48 @@
       *>--- conformance-case
       *> id: 2002-GR-14_5_12_1_4-L2_3
-      *> rules: [2002-GR-14.5.12.1.4-L2.3]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.5.12.1.4-L2.3, 2014-GR-14.6.12.1.4-L2.3,
+      *>    GR-14.6.13.1.5-L2.3]
+      *> accept: {from: 2002}
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
-      *> §2002:14.5.12.1.4 GRL2.3 (Exception conditions). An output
-      *> test: the program must translate and run at 2002 and DISPLAY
-      *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from written and run by the review pass of the
-      *> suite-2002 stage 1 (kb/Work PB7257), its verdict on the earlier
-      *> test WRONG: MAINPROG names class MYEXC in USE AFTER EXCEPTION
-      *> OBJECT without declaring it in a REPOSITORY paragraph; a
-      *> class-name must be declared there. Otherwise the expected line
-      *> is right; by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:14.5.12.1.4, the same at §2014:14.6.12.1.4 and
+      *> §2023:14.6.13.1.5: "Otherwise, if a PROPAGATE ON directive is
+      *> in effect for the activating runtime element, the exception is
+      *> propagated as if a GOBACK statement with the RAISING LAST
+      *> EXCEPTION phrase were specified in this activating runtime
+      *> element. However, if no applicable class or interface is
+      *> specified in the RAISING phrase of the procedure division
+      *> header in the activating element, the RAISING phrase is
+      *> EXCEPTION EC-OO-EXCEPTION, instead of LAST EXCEPTION."
+      *> MIDPROG and MIDPROG2 are the activating elements, under
+      *> PROPAGATE ON and with no USE statement. The header of MIDPROG
+      *> names FACTORY OF the class of the object that LOWPROG raises;
+      *> the header of MIDPROG2 names an interface that the object of
+      *> LOWPROG2 implements. The object itself reaches MAINPROG each
+      *> time, whose procedures for the class and for the interface
+      *> complete, and the statement after the CALL runs.
+      *> Fails if the object is not propagated (a line CONTINUED of a
+      *> middle program) or if EC-OO-EXCEPTION is propagated in its
+      *> place.
        >>TURN EC-ALL CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINPROG.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           CLASS MYEXC.
+           CLASS MYEXC
+           INTERFACE MYIF.
        PROCEDURE DIVISION.
        DECLARATIVES.
        OBJ-HANDLER SECTION.
            USE AFTER EXCEPTION OBJECT MYEXC.
        OBJ-PARA.
-           DISPLAY "OBJECT PROPAGATED"
-           STOP RUN.
+           DISPLAY "OBJECT PROPAGATED".
+       IF-HANDLER SECTION.
+           USE AFTER EXCEPTION OBJECT MYIF.
+       IF-PARA.
+           DISPLAY "OBJECT OF THE INTERFACE PROPAGATED".
        OO-HANDLER SECTION.
            USE AFTER EXCEPTION CONDITION EC-OO-EXCEPTION.
        OO-PARA.
@@ -37,6 +53,8 @@
        MAIN-PARA.
            CALL "MIDPROG"
            DISPLAY "TOP CONTINUED"
+           CALL "MIDPROG2"
+           DISPLAY "TOP CONTINUED AGAIN"
            STOP RUN.
        END PROGRAM MAINPROG.
        >>TURN EC-ALL CHECKING ON
@@ -69,6 +87,45 @@
            GOBACK RAISING WS-REF.
        END PROGRAM LOWPROG.
        IDENTIFICATION DIVISION.
+       INTERFACE-ID. MYIF.
+       END INTERFACE MYIF.
+       CLASS-ID. MYEXC2 INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           INTERFACE MYIF.
+       OBJECT.
+       IMPLEMENTS MYIF.
+       END OBJECT.
+       END CLASS MYEXC2.
+       >>TURN EC-ALL CHECKING ON
+       >>PROPAGATE ON
+       PROGRAM-ID. MIDPROG2.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           INTERFACE MYIF.
+       PROCEDURE DIVISION RAISING MYIF.
+       MID-PARA.
+           CALL "LOWPROG2"
+           DISPLAY "MIDDLE CONTINUED"
+           GOBACK.
+       END PROGRAM MIDPROG2.
+       >>PROPAGATE OFF
+       PROGRAM-ID. LOWPROG2.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS MYEXC2.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-REF USAGE OBJECT REFERENCE MYEXC2.
+       PROCEDURE DIVISION RAISING MYEXC2.
+       LOW-PARA.
+           INVOKE MYEXC2 "NEW" RETURNING WS-REF
+           GOBACK RAISING WS-REF.
+       END PROGRAM LOWPROG2.
        CLASS-ID. MYEXC.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.

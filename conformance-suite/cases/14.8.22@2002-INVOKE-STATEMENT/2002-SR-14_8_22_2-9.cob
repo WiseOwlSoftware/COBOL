@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.22.2-9, 2002-SR-14.8.22.2-11]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.22.2 SR9: "Identifier-3 shall be an
       *> address-identifier or shall reference a data item defined in

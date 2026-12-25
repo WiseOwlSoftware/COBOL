@@ -1,7 +1,24 @@
 {"rule-digest": "12c051f97b5b4831",
  "parts": [
-  {"id": "container", "text": "that program-name may be referenced only by statements included in that containing program and any programs directly or indirectly contained within that containing program", "observable": "yes", "restricts": "yes"},
-  {"id": "recursive", "text": "the program possessing the common attribute and any programs contained within it may reference the program-name only if the program possesses the recursive attribute", "observable": "yes", "restricts": "yes"}],
+  {"id": "container", "text": "a statement of the directly containing program may refer to the program-name", "observable": "yes", "restricts": "no"},
+  {"id": "directly-contained", "text": "so may a program directly contained within that containing program", "observable": "yes", "restricts": "no"},
+  {"id": "indirectly-contained", "text": "so may a program indirectly contained within that containing program", "observable": "yes", "restricts": "no"},
+  {"id": "outside", "text": "a statement outside the containing program is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "itself-not-recursive", "text": "without the recursive attribute, a reference in the program itself is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "contained-not-recursive", "text": "without the recursive attribute, a reference in a program contained within it is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "itself-recursive", "text": "with the recursive attribute, the program itself may refer to it", "observable": "yes", "restricts": "no"},
+  {"id": "contained-recursive", "text": "with the recursive attribute, a program contained within it may refer to it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "common-program-called-from-outside-its-container", "test-digest": "7e9ef7e85f7f2fbc", "shows": ["container"], "how": "read", "reader": "opus"},
-  {"test": "w73d2-pb1460-as-nested-own-containee", "test-digest": "a51f44242b90cc6b", "shows": ["recursive"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-X_1_3_8_1-2", "test-digest": "0026f1cafb5d526d", "shows": ["container", "directly-contained", "indirectly-contained"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_5_2-2", "test-digest": "7a9e3eda4ada8145", "shows": ["container", "directly-contained"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_5_2-2-2", "test-digest": "ef39577a6cb92946", "shows": ["directly-contained"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_4_5_2-2-2", "test-digest": "24cb4b35ac4d4643", "shows": ["container", "itself-recursive"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_4_6_3-2", "test-digest": "96b31b1f78d34832", "shows": ["directly-contained"], "how": "read", "reader": "opus"},
+  {"test": "common-program-called-from-outside-its-container", "test-digest": "7e9ef7e85f7f2fbc", "shows": ["outside"], "how": "read", "reader": "opus"},
+  {"test": "common-program-called-from-outside-its-container-control", "test-digest": "08d24060bf4f83ee", "shows": ["container"], "how": "read", "reader": "opus"},
+  {"test": "g2-cancel-program-name-scope", "test-digest": "b9c5082c957bfdb1", "shows": ["directly-contained"], "how": "read", "reader": "opus"},
+  {"test": "w73d2-pb1460-as-nested-own-containee", "test-digest": "a51f44242b90cc6b", "shows": ["contained-not-recursive"], "how": "read", "reader": "opus"},
+  {"test": "w73d2-pb1460-as-nested-own-containee-control", "test-digest": "e810c702bc6e14ff", "shows": ["container"], "how": "read", "reader": "opus"},
+  {"test": "w73d2-pb1460-as-nested-self", "test-digest": "946114dc1eb9049f", "shows": ["itself-not-recursive"], "how": "read", "reader": "opus"},
+  {"test": "w73d2-pb1460-as-nested-self-control", "test-digest": "454f60c759881fdc", "shows": ["container"], "how": "read", "reader": "opus"},
+  {"test": "w73d2_pb1460_common_recursive_nested", "test-digest": "92713f22ec4c5978", "shows": ["container", "contained-recursive"], "how": "read", "reader": "opus"}]}

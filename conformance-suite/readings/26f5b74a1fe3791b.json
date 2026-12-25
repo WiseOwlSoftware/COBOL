@@ -1,6 +1,11 @@
 {"rule-digest": "26f5b74a1fe3791b",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "permitted", "text": "operands of class alphabetic, alphanumeric, national and numeric and strongly-typed groups are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "other-class", "text": "an operand of another class is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2014-SR-8_8_4_1_1_2-2", "test-digest": "dcb475570dc3324b", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "relation-of-a-pointer-with-a-numeric-item", "test-digest": "3b7707858465d643", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_8_4_1_1_2-2-control", "test-digest": "3ee8f7119540625e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_8_4_1_1_2-2", "test-digest": "dcb475570dc3324b", "shows": ["other-class"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_8_4_1_1_2-2-control", "test-digest": "32b479d3dbc5b259", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2_relation_operand_classes", "test-digest": "54fb5153d58efdbf", "shows": ["permitted"], "how": "read", "reader": "opus"},
+  {"test": "relation-of-a-pointer-with-a-numeric-item", "test-digest": "3b7707858465d643", "shows": ["other-class"], "how": "read", "reader": "opus"},
+  {"test": "relation-of-a-pointer-with-a-numeric-item-control", "test-digest": "b87dbe51e852de66", "shows": [], "how": "read", "reader": "opus"}]}

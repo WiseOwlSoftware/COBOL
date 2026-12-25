@@ -2,4 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-8_4_1_2_2-2", "test-digest": "c42fc418e5129899", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_4_1_2_2-2", "test-digest": "c42fc418e5129899", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "subscript-on-condition-name-of-no-table", "test-digest": "c42e035829687bf2", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "subscript-on-condition-name-of-no-table-control", "test-digest": "afe84c6746f24b70", "shows": [], "how": "read", "reader": "opus"}]}

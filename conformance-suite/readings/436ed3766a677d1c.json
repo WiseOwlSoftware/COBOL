@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "basic_characters_in_the_syntax", "test-digest": "89e0d02c63bd261a", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8a"}]}
+  {"test": "basic_characters_in_the_syntax", "test-digest": "89e0d02c63bd261a", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8a"},
+  {"test": "pb1402_extended_letters_2023", "test-digest": "d9226e717e6af087", "shows": [], "how": "read", "reader": "opus"}]}

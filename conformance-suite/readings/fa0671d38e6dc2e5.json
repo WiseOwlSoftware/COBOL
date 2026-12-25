@@ -1,5 +1,11 @@
 {"rule-digest": "fa0671d38e6dc2e5",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "class", "text": "AS class-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "factory", "text": "AS FACTORY OF class-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "only", "text": "ONLY after class-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "interface", "text": "AS interface-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "universal", "text": "AS UNIVERSAL", "observable": "yes", "restricts": "no"},
+  {"id": "no-of", "text": "FACTORY without the optional word OF", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1425_object_view", "test-digest": "65dfac07e1ae9680", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-FMT-8_4_2_5_1", "test-digest": "88a2a9d6dc168a7b", "shows": ["no-of"], "how": "read", "reader": "opus"},
+  {"test": "pb1425_object_view", "test-digest": "65dfac07e1ae9680", "shows": ["class", "factory", "only", "interface", "universal"], "how": "read", "reader": "opus"}]}

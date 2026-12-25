@@ -1,15 +1,15 @@
       *>--- conformance-case
       *> id: 2014-SR-8_4_5_2-2-2
-      *> rules: [2014-SR-8.4.5.2-2]
-      *> accept: [2014]
+      *> rules: [2014-SR-8.4.5.2-2, 2002-SR-8.4.5.2-2, SR-8.4.6.3-2]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:8.4.5.2 SR2 (Scope of names). An output test: the program
-      *> must translate and run at 2014 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from
-      *> written and run by inventory-2014 r7 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:8.4.5.2 SR2, the same in §2002:8.4.5.2 SR2 and
+      *> §2023:8.4.6.3 SR2: "the program possessing the common attribute
+      *> and any programs contained within it may reference the
+      *> program-name only if the program possesses the recursive
+      *> attribute." S11P is COMMON and RECURSIVE, so it calls itself
+      *> once.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S11O.
 

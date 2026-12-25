@@ -1,16 +1,20 @@
       *>--- conformance-case
       *> id: 2014-GR-12_4_4_11_3-4
-      *> rules: [2014-GR-12.4.4.11.3-4]
-      *> accept: [2014]
+      *> rules: [2014-GR-12.4.4.11.3-4, 2002-GR-12.3.4.12.3-4,
+      *>    GR-12.4.5.12.4-4]
+      *> accept: {from: 2002}
       *> requires: [A.3-40]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:12.4.4.11.3 GR4 (RECORD KEY clause). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r9 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:12.4.5.12.4 GR4 (§2014:12.4.4.11.3 GR4 and
+      *> §2002:12.3.4.12.3 GR4 the same): the key items described in one
+      *> record description entry hold for every record description entry
+      *> of the file.
+      *> The record key PK is B-K of the record B-R and C-K of the record
+      *> C-R; the records are written through A-R, which has no items.
+      *> The key of BByy22 is BB22 and that of AAzz11 is AA11, so the
+      *> second comes first.
+      *> Fails if a record written through A-R has no key or another key.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. D341.
        ENVIRONMENT DIVISION.

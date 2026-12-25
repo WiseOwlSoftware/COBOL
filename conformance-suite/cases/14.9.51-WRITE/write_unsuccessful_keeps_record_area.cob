@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: write_unsuccessful_keeps_record_area
       *> rules: [GR-14.9.51.4-15, 1985-GR-VIII.4.9.4-15,
-      *>    2002-GR-14.8.47.3-13, 2014-GR-14.9.47.3-14]
+      *>    2002-GR-14.8.47.3-13, 2014-GR-14.9.47.3-14,
+      *>    2002-GR-9.1.2-p1, GR-9.1.2-p1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

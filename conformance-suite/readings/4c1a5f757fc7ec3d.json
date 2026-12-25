@@ -2,4 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "l1-delete-record-sequential-organization", "test-digest": "56774df144ec8d34", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-14_9_10_3-1", "test-digest": "29db4afc97a98ca7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1-delete-record-sequential-organization", "test-digest": "56774df144ec8d34", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1-delete-record-sequential-organization-ok", "test-digest": "a138778ee02b82a5", "shows": [], "how": "read", "reader": "opus"}]}

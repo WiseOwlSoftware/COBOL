@@ -22,5 +22,6 @@
   {"test": "fd-unlock-of-a-report-file-ok", "test-digest": "3f687939bf8c67f2", "shows": ["close", "open-output"], "how": "read", "reader": "opus"},
   {"test": "pb1171-sort-merge-report-file", "test-digest": "1e55f5aeb345120b", "shows": ["statements"], "how": "read", "reader": "opus", "places": 2},
   {"test": "pb1171-sort-merge-report-file-control", "test-digest": "1ad437de4ffca348", "shows": [], "how": "read", "reader": "opus", "places": 2},
+  {"test": "report_file_named_by_use_open_close_and_when", "test-digest": "0091dc35ae848b27", "shows": ["use", "close", "open-output", "open-extend", "when"], "how": "read", "reader": "opus", "places": 2},
   {"test": "report_file_perform_when", "test-digest": "db07b6dfba5d230b", "shows": ["use", "close", "open-output", "when"], "how": "read", "reader": "opus"},
   {"test": "report_file_use_open_extend_close", "test-digest": "bdd7ec129b083ad0", "shows": ["use", "close", "open-output", "open-extend"], "how": "read", "reader": "opus"}]}

@@ -6,6 +6,8 @@
   {"id": "characters", "text": "b) none of + - , . *", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-12_2_6_2-20", "test-digest": "720c6a63ed0aeb9d", "shows": ["string"], "how": "read", "reader": "opus"},
+  {"test": "currency-string-with-digit-nine", "test-digest": "0eb1ac26569e98c3", "shows": ["digits"], "how": "read", "reader": "opus"},
+  {"test": "currency-string-with-digit-zero", "test-digest": "b5e48cd976894cac", "shows": ["digits"], "how": "read", "reader": "opus"},
   {"test": "pb1920-currency-string-refused-symbol-stands", "test-digest": "39c0a6356c618eda", "shows": ["digits"], "how": "read", "reader": "opus"},
   {"test": "pb1920-currency-string-refused-symbol-stands-control", "test-digest": "b1555158ccc2e70f", "shows": ["string"], "how": "read", "reader": "opus"},
   {"test": "suite14-currency-string-asterisk", "test-digest": "461a7eaa7dec9a7d", "shows": ["characters"], "how": "read", "reader": "opus"},
