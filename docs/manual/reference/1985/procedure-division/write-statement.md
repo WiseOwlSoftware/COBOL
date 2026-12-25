@@ -489,12 +489,14 @@ BRAVO IS RECORD 0002
 ## Proven by
 
 <!-- generated:proven-by -->
-147 conformance-suite test(s) name a rule of this entry in their header:
+155 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.5.3.2-Explicit-scope-termination/l1c31_scope_termination`
 - `conformance-suite/cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-13`
 - `conformance-suite/cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-14`
 - `conformance-suite/cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-15`
+- `conformance-suite/cases/14.8.47@2002-WRITE-STATEMENT/write-from-another-record-of-the-file`
+- `conformance-suite/cases/14.8.47@2002-WRITE-STATEMENT/write-from-another-record-of-the-file-control`
 - `conformance-suite/cases/14.9.32-RELEASE/pb347_record_name_identity_85`
 - `conformance-suite/cases/14.9.47@2014-WRITE-statement/2014-SR-14_9_47_2-18`
 - `conformance-suite/cases/14.9.47@2014-WRITE-statement/2014-SR-14_9_47_2-18-2`
@@ -504,6 +506,8 @@ BRAVO IS RECORD 0002
 - `conformance-suite/cases/14.9.51-WRITE/l1c37_write_keeps_fpi`
 - `conformance-suite/cases/14.9.51-WRITE/l1c38_write_key_any_order`
 - `conformance-suite/cases/14.9.51-WRITE/pb1023_write_advancing_count`
+- `conformance-suite/cases/14.9.51-WRITE/pb347-write-record-of-no-file`
+- `conformance-suite/cases/14.9.51-WRITE/pb347-write-record-of-no-file-control`
 - `conformance-suite/cases/14.9.51-WRITE/w-advancing-alphanumeric-item`
 - `conformance-suite/cases/14.9.51-WRITE/w-advancing-page-with-end-of-page`
 - `conformance-suite/cases/14.9.51-WRITE/write-advancing-refusal-control`
@@ -542,6 +546,8 @@ BRAVO IS RECORD 0002
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-from-indexed-refusal-control-85`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-indexed-from-numeric-function-85`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-indexed-from-same-storage-85`
+- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-indexed-use-procedure-of-another-file-85`
+- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-indexed-use-procedure-of-another-file-85-control`
 - `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-GR-VII_3_6_1-p1`
 - `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-GR-VII_3_6_1-p1-use-85`
 - `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/e85-linage-counter-advancing-page`
@@ -632,6 +638,8 @@ BRAVO IS RECORD 0002
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/write-from-relative-refusal-control-85`
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/write-relative-from-numeric-function-85`
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/write-relative-from-same-storage-85`
+- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/write-relative-use-procedure-of-another-file-85`
+- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/write-relative-use-procedure-of-another-file-85-control`
 - `conformance-suite/wiseowl/cases/IX.4.9@1985-WRITE-STATEMENT/pb5591_indexed_input_use_excuses_write_85`
 - `conformance-suite/wiseowl/cases/VII.4.7@1985-WRITE-STATEMENT/pb5683_print_close_ends_the_line_85`
 - `conformance-suite/wiseowl/cases/VII.4.7@1985-WRITE-STATEMENT/pb5766_external_advancing_separate_unit`

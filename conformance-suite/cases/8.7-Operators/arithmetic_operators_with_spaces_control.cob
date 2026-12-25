@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: arithmetic_operators_with_spaces_control
-      *> rules: [SR-8.7.1-p1, 2014-SR-8.7.1-p1, 2002-SR-8.7.1-p1]
-      *> accept: {from: 2002}
+      *> rules: [SR-8.7.1-p1, 2014-SR-8.7.1-p1, 2002-SR-8.7.1-p1,
+      *>    1985-SR-VI.6.2.2-p1]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §2023:8.7.1: the arithmetic operators "shall be preceded by a

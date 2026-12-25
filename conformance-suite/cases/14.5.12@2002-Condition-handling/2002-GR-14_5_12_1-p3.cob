@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-14_5_12_1-p3
-      *> rules: [2002-GR-14.5.12.1-p3, 2014-GR-14.6.12.1-p3]
-      *> accept: [2002, 2014]
+      *> rules: [2002-GR-14.5.12.1-p3, 2014-GR-14.6.12.1-p3,
+      *>    GR-14.9.30.4-24]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:14.5.12.1 p3 (Condition handling). An output test: the

@@ -18,6 +18,11 @@
       *> The sending values follow one another: AB, 07, 9.5, XY, then
       *> the literal up to its slash. The pointer starts at 1 and ends
       *> one past the 11 characters.
+      *>
+      *> "All literals shall be described as alphanumeric, boolean, or
+      *> national literals": a boolean literal sends its characters
+      *> (GR3a), 101, and AB follows. Fails if a boolean literal is
+      *> refused.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C14E09.
        DATA DIVISION.
@@ -30,6 +35,7 @@
            05  G2 PIC X VALUE "Y".
        01  D PIC X USAGE IS DISPLAY VALUE "/".
        01  R PIC X(14).
+       01  RB PIC X(6) VALUE ALL "-".
        01  P PIC 99 USAGE COMP.
        01  P-E PIC Z9.
        PROCEDURE DIVISION.
@@ -42,4 +48,6 @@
                INTO R WITH POINTER P.
            MOVE P TO P-E.
            DISPLAY R P-E.
+           STRING B"101" "AB" DELIMITED BY SIZE INTO RB.
+           DISPLAY RB.
            STOP RUN.

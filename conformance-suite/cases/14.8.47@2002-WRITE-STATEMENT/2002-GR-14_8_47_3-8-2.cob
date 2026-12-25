@@ -10,7 +10,8 @@
 *> successful." F1 writes one record WITH LOCK and one without the phrase. A second file connector, F2, then reads them:
 *> the first has status 51, the second 00. §2002:9.1.12.7 GR1: "The input-output statement is unsuccessful due to an
 *> attempt to access a record that is currently locked by another file connector". After F1 has released its locks F2
-*> reads the first record too.
+*> reads the first record too. A second WRITE of record 1 WITH LOCK is unsuccessful, status 22, so it sets no lock: F2
+*> reads record 1 again. A compiler that sets the lock before it writes, and keeps it, displays 51 there.
 *> A compiler that ignores the phrase displays 00 for READ 1. One that locks every record written displays 51 for READ
 *> 2. BLOCK CONTAINS 1 RECORDS keeps the records in physical blocks of their own (§2002:9.1.15).
 *> The later texts have the same rule: §2014:14.9.47.3 GR9, §2023:14.9.51.4 GR11.
@@ -51,6 +52,11 @@ MAIN-P.
     MOVE 2 TO K2 READ F2 END-READ
     DISPLAY "READ 2 " S2 " " R2
     UNLOCK F1 RECORDS
+    MOVE 1 TO K2 READ F2 END-READ
+    DISPLAY "READ 1 " S2 " " R2
+    MOVE 1 TO K1 MOVE "LATE" TO R1
+    WRITE R1 WITH LOCK INVALID KEY DISPLAY "INVALID KEY " S1 END-WRITE
+    MOVE SPACES TO R2
     MOVE 1 TO K2 READ F2 END-READ
     DISPLAY "READ 1 " S2 " " R2
     CLOSE F1

@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: perform-times-noninteger-identifier
-      *> rules: [2002-SR-14.8.27.2-2, 1985-SR-VI.6.21.3-4]
+      *> rules: [2002-SR-14.8.27.2-2, 1985-SR-VI.6.21.3-4,
+      *>    1985-GR-III.2-L2.2]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: [85, 2002]}
+      *> flag: {kind: syntax, at: [85, 2002], why: "the PICTURE of the
+      *>    item and the PERFORM statement are in the program"}
       *> control: perform-times-noninteger-identifier-control
       *>---
        IDENTIFICATION DIVISION.

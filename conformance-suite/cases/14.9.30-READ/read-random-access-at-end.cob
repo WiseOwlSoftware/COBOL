@@ -1,9 +1,9 @@
       *>--- conformance-case
       *> id: read-random-access-at-end
       *> rules: [2002-SR-14.8.29.2-6, 2014-SR-14.9.29.2-5,
-      *>    SR-14.9.30.3-6]
+      *>    SR-14.9.30.3-6, 1985-SR-VIII.4.5.3-4]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: read-random-access-at-end-control
       *>---
       *> The leg of §2002:14.8.29.2 SR6, §2014:14.9.29.2 SR5,

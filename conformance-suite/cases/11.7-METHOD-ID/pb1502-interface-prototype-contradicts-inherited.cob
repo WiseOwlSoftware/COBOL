@@ -1,15 +1,16 @@
 *>--- conformance-case
 *> id: pb1502-interface-prototype-contradicts-inherited
-*> rules: [SR-11.7.3-4]
+*> rules: [SR-11.7.3-9]
 *> source-format: free
 *> portable: unverified
 *>---
-      *> ISO 11.7.3 SR4 b) and 9.3.10 ("The inheriting interface shall always conform to each of the inherited
-      *> interfaces"): N5OC declares its OWN SPEAK with no formal and inherits SPEAK USING X from N5OA.  The own
-      *> prototype shares the inherited one's method resolution signature in this implementation (the method-name,
-      *> kb/Work PB1519), so SR4 b) refuses it -- and a contradicting SPEAK could not conform to N5OA in any case
-      *> (9.3.8.2.3 rule 1).  The interface twin of the class-side redefinition without OVERRIDE.  COBOL2761.
-      *> kb/Work PB1502.
+      *> N5OC inherits SPEAK USING X from N5OA and declares a SPEAK with no parameter.  Its method resolution
+      *> signature is another one, so 11.7.3 SR4 b) forbids nothing from COBOL 2014 on.  SR9 does: a method-name
+      *> "inherited or implemented by the containing definition" has parameters that "obey the rules of conformance
+      *> according to 9.3.8.2.3", whose rule 1 asks the same number of them, and "The inheriting interface shall
+      *> always conform to each of the inherited interfaces" (9.3.10).  COBOL0829.  SR9 names the factory and the
+      *> instance definition where it says what conforms, so another compiler may read it of classes alone.
+      *> kb/Work PB1502, PB9782.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1502N3.
        PROCEDURE DIVISION.

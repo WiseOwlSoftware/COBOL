@@ -26,11 +26,16 @@
       *> E3  GR22, the CONVERTING twin: F (3) TO T2 (2).
       *> E4  NOT a mismatch: GR14's last sentence sizes a FIGURATIVE literal-3 to identifier-3, so
       *>     REPLACING ALL P2 BY SPACES sets nothing; the declarative does not run and XABX => "X  X".
+      *> E5  GR14 in format 3 (FORMATS 2 AND 3): P2 is two characters, "Q" one.
+      *> E6  GR14 with the longer replacement: F is three characters, P2 two.
+      *> E7  GR15 in format 3: R2 is two characters.
+      *> E8  GR22 with the longer replacement: F (3) for T2 (2).
       *>
       *>   E1=EC-RANGE-INSPECT-SIZE
       *>   E2=EC-RANGE-INSPECT-SIZE
       *>   E3=EC-RANGE-INSPECT-SIZE
       *>   E4=X  X
+      *>   E5 to E8=EC-RANGE-INSPECT-SIZE
       *> (each status line padded to 31 characters, trimmed by the comparison)
        >>TURN EC-RANGE-INSPECT-SIZE CHECKING ON
        IDENTIFICATION DIVISION.
@@ -46,6 +51,7 @@
        01 R2 PIC X(2) VALUE "**".
        01 F  PIC X(3) VALUE "abc".
        01 T2 PIC X(2) VALUE "XY".
+       01 K  PIC 9 VALUE 0.
        PROCEDURE DIVISION.
        DECLARATIVES.
        HSIZE SECTION.
@@ -65,4 +71,16 @@
            MOVE "E4" TO TAG
            INSPECT S4 REPLACING ALL P2 BY SPACES
            DISPLAY "E4=" S4
+           MOVE "XABX" TO S1
+           MOVE "E5" TO TAG
+           INSPECT S1 TALLYING K FOR ALL "Z" REPLACING ALL P2 BY "Q"
+           MOVE "XABX" TO S1
+           MOVE "E6" TO TAG
+           INSPECT S1 REPLACING ALL P2 BY F
+           MOVE "XABX" TO S2
+           MOVE "E7" TO TAG
+           INSPECT S2 TALLYING K FOR ALL "Z" REPLACING CHARACTERS BY R2
+           MOVE "XYZXYZ" TO S3
+           MOVE "E8" TO TAG
+           INSPECT S3 CONVERTING T2 TO F
            STOP RUN.

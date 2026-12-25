@@ -7,6 +7,11 @@
       *>---
       *> The control of type-85-footing-source-group-holding-control:
       *> the same program with the violation removed.
+      *> SR5 names control footings, page headings, page footings and
+      *> report footings: the detail prints the group that holds the
+      *> control item and a part of the item, and the control heading a
+      *> redefinition of it. Fails if the rule is applied to a detail
+      *> or a control heading too.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TYGRP-C.
        ENVIRONMENT DIVISION.
@@ -33,9 +38,14 @@
        01  PHG TYPE IS PAGE HEADING.
            05  LINE 1.
                10  COLUMN 1 PIC XX SOURCE WS-OTHER.
+       01  CHG TYPE IS CONTROL HEADING WS-KEY.
+           05  LINE PLUS 1.
+               10  COLUMN 1 PIC XX SOURCE WS-KEY-X.
        01  DL TYPE IS DETAIL.
            05  LINE PLUS 1.
                10  COLUMN 1 PIC X(4) VALUE "LINE".
+               10  COLUMN 6 PIC XX SOURCE WS-CTL.
+               10  COLUMN 9 PIC X SOURCE WS-KEY-A.
        01  CFG TYPE IS CONTROL FOOTING WS-KEY.
            05  LINE PLUS 1.
                10  COLUMN 1 PIC XX SOURCE WS-OTHER.

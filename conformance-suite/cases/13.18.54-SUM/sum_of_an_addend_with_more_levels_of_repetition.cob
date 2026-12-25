@@ -17,7 +17,8 @@
 *> §2002:13.16.52.3 GR8.
 *> The addend has two lines of three items: 1 2 3 and 4 5 6. The highest
 *> level, the lines, is totalled: a counter with three occurrences gets 1 +
-*> 4, 2 + 5 and 3 + 6, and a counter without repetition gets 21. A compiler
+*> 4, 2 + 5 and 3 + 6, and a counter without repetition gets 21. Counters with
+*> the same two levels get one occurrence each (GR8 a). A compiler
 *> that totals the lowest level gets 6 and 15, and one that adds the first
 *> line alone 1 2 3.
 IDENTIFICATION DIVISION.
@@ -51,9 +52,12 @@ RD  R CONTROL IS FINAL PAGE LIMIT IS 10 LINES.
 01  D TYPE DETAIL.
     03  LINE PLUS 1 OCCURS 2 TIMES.
         05  AD COLUMN 1 PIC 9 OCCURS 3 TIMES STEP 2 SOURCES ARE W-1 W-2 W-3 W-4 W-5 W-6.
-01  F TYPE CONTROL FOOTING FINAL LINE PLUS 1.
-    03  COLUMN 1 PIC 99 OCCURS 3 TIMES STEP 3 SUM AD.
-    03  COLUMN 12 PIC 99 SUM AD.
+01  F TYPE CONTROL FOOTING FINAL.
+    03  LINE PLUS 1.
+        05  COLUMN 1 PIC 99 OCCURS 3 TIMES STEP 3 SUM AD.
+        05  COLUMN 12 PIC 99 SUM AD.
+    03  LINE PLUS 1 OCCURS 2 TIMES.
+        05  COLUMN 1 PIC 99 OCCURS 3 TIMES STEP 3 SUM AD.
 PROCEDURE DIVISION.
 MAIN-P.
     OPEN OUTPUT PRT

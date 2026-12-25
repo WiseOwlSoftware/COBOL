@@ -31,6 +31,10 @@
       *> identification, so NO "IDENT=" line may stand between "C1=00"
       *> and "C2-ATEND=10".  The trailing MOVE re-fires the declarative
       *> to show it is still armed after the READs.
+      *> LEG D - A RANDOM READ.  The rule stands under ALL FORMATS. The
+      *> relative file L has record 1 only, the key is 2: the READ INTO
+      *> with the INVALID KEY phrase leaves "KEEP" in WS-T, and the one
+      *> into TE(IDX) displays no "IDENT=" line.
       *> The I-O status is stored before the implicit move, so C1 prints
       *> '00' even though the fatal condition was raised inside it.
        >>TURN EC-BOUND-SUBSCRIPT CHECKING ON
@@ -42,12 +46,19 @@
            SELECT F ASSIGN TO "l1rd05a.dat"
                ORGANIZATION IS SEQUENTIAL
                FILE STATUS IS F-ST.
+           SELECT L ASSIGN TO "l1rd05l.dat"
+               ORGANIZATION IS RELATIVE ACCESS MODE IS RANDOM
+               RELATIVE KEY IS L-K FILE STATUS IS L-ST.
        DATA DIVISION.
        FILE SECTION.
        FD F.
        01 F-REC PIC X(4).
+       FD L.
+       01 L-REC PIC X(4).
        WORKING-STORAGE SECTION.
        01 F-ST PIC XX.
+       01 L-ST PIC XX.
+       01 L-K PIC 9 VALUE 1.
        01 WS-T PIC X(4).
        01 TBL.
           05 TE PIC X(4) OCCURS 3 TIMES.
@@ -85,6 +96,23 @@
            END-READ.
            DISPLAY "C2=" F-ST.
            CLOSE F.
+      *> LEG D - the unsuccessful random READ INTO.
+           OPEN OUTPUT L.
+           MOVE "LLLL" TO L-REC.
+           WRITE L-REC.
+           CLOSE L.
+           OPEN INPUT L.
+           READ L INTO WS-T INVALID KEY DISPLAY "D0-INV" END-READ.
+           DISPLAY "D0=" L-ST " " WS-T.
+           MOVE 2 TO L-K.
+           MOVE "KEEP" TO WS-T.
+           READ L INTO WS-T INVALID KEY DISPLAY "D1-INV" END-READ.
+           DISPLAY "D1=" L-ST " " WS-T.
+           READ L INTO TE (IDX)
+               INVALID KEY DISPLAY "D2-INV"
+           END-READ.
+           DISPLAY "D2=" L-ST.
+           CLOSE L.
       *> The declarative is still armed - a direct reference fires it.
            MOVE TE (IDX) TO WS-T.
            DISPLAY "DONE".

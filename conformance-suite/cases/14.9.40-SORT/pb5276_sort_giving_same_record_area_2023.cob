@@ -1,11 +1,13 @@
       *>--- conformance-case
       *> id: pb5276_sort_giving_same_record_area_2023
-      *> rules: [SR-14.9.40.3-10, GR-14.9.40.4-12]
-      *> accept: {from: 2023}
+      *> rules: [SR-14.9.40.3-10, GR-14.9.40.4-12,
+      *>    2014-SR-14.9.36.2-10, 2002-SR-14.8.36.2-10]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> Fails if a legal SORT is refused, or a record is lost.
-      *> kb/Work PB5276. §2023:14.9.40.3 SR10 bars the GIVING files of
+      *> kb/Work PB5276. §2023:14.9.40.3 SR10 (§2014:14.9.36.2 SR10,
+      *>   §2002:14.8.36.2 SR10) bars the GIVING files of
       *>   one SORT only from the same SAME AREA clause ("File-names
       *>   associated with the GIVING phrase shall not be specified in
       *>   the same SAME AREA clause"), so two of them may share a SAME

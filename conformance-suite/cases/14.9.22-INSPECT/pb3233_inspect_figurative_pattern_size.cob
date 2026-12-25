@@ -23,6 +23,8 @@
       *>      "ABCABC" -> "  C  C"
       *>   W  ALL "AB" BY ZERO (GR14: ZERO is two zeros)
       *>      "ABCABC" -> "00C00C"
+      *>   VI and WI, the same with the item PT, "AB", in the place of
+      *>      "AB": the figurative constant has the size of the item
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB3233FP.
        ENVIRONMENT DIVISION.
@@ -36,6 +38,7 @@
        01 Z PIC X(6) VALUE "A*B*C*".
        01 V PIC X(6) VALUE "ABCABC".
        01 W PIC X(6) VALUE "ABCABC".
+       01 PT PIC X(2) VALUE "AB".
        PROCEDURE DIVISION.
        PB4305-LEAD.
            INSPECT X REPLACING ALL SPACE BY "Q".
@@ -48,4 +51,10 @@
            DISPLAY "V=[" V "]".
            INSPECT W REPLACING ALL "AB" BY ZERO.
            DISPLAY "W=[" W "]".
+           MOVE "ABCABC" TO V.
+           INSPECT V CONVERTING PT TO SPACE.
+           DISPLAY "VI=[" V "]".
+           MOVE "ABCABC" TO W.
+           INSPECT W REPLACING ALL PT BY ZERO.
+           DISPLAY "WI=[" W "]".
            STOP RUN.

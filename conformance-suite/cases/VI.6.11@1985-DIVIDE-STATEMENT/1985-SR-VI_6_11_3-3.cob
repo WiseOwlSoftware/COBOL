@@ -10,14 +10,14 @@
       *> all receiving data items (except the REMAINDER data item) of a
       *> given statement aligned on their decimal points, must not
       *> contain more than 18 digits." B with 18 integer places and C
-      *> with 2 decimal places give 20.
+      *> with 1 decimal place give 19, one more than the limit.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. R85WBPF.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  A PIC 9 VALUE 2.
+       01  A PIC 9V9 VALUE 2.
        01  B PIC 9(18) VALUE 10.
-       01  C PIC V99 VALUE .50.
+       01  C PIC V9 VALUE .5.
        01  D PIC 99 VALUE 50.
        PROCEDURE DIVISION.
        MAIN-P.

@@ -54,7 +54,9 @@ internal sealed partial class OoBinder
     private BoundStatement OoBindSearchedInvoke(InvocationSite site, OoMethodSymbol named, MethodSearch search, InvokeForm form,
         Place? receiver, ObjectRefDescriptor invokedWith)
     {
-        var candidates = search.Class is { } searched ? MethodRoster.Of(searched, search.Factory).Candidates(named.RosterKey) : [named];
+        var roster = search.Class is { } searched ? MethodRoster.Of(searched, search.Factory)
+            : MethodRoster.Of(search.Interface!, host.OoClasses!.Names.AllPrototypes(search.Interface!));
+        var candidates = roster.Candidates(named.RosterKey);
         // The search is made here and nowhere else: SUPER in a FINAL class has no entry a subclass could answer otherwise (OoClassSymbol.SuperEntries).
         bool madeHere = form is InvokeForm.SuperOf || form is InvokeForm.Super && search.Containing!.IsFinal;
         bool classKnown = madeHere || form is InvokeForm.Factory || form is InvokeForm.Instance && invokedWith.Only

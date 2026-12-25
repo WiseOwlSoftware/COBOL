@@ -1,18 +1,25 @@
       *>--- conformance-case
       *> id: 2014-GR-13_18_54_3-2
-      *> rules: [2014-GR-13.18.54.3-2, 2014-GR-13.18.54.3-3]
-      *> accept: [2014]
+      *> rules: [2014-GR-13.18.54.3-2, 2014-GR-13.18.54.3-3,
+      *>    GR-13.18.54.4-2, GR-13.18.54.4-3]
+      *> accept: {from: 2014}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:13.18.54.3 GR2; §2014:13.18.54.3 GR3 (SUM clause). An
-      *> output test: the program must translate and run at 2014 and
-      *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from written and run by inventory-2014 r14 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> draft for 2014-GR-13.18.54.3-2: the end-of-group reset unsets the indicator; GR3: an expression addend that divides by zero is a size error
-      *> source-format: fixed
+      *> §2023:13.18.54.4 GR3 (§2014:13.18.54.3 GR3): the adding is
+      *> consistent with "the ADD statement with the ON SIZE ERROR
+      *> phrase or, in the case of an arithmetic expression, the COMPUTE
+      *> statement with the ON SIZE ERROR phrase", and "Each addition is
+      *> tested for size error". In the first control group K is 5 and Z
+      *> is 0: S1, one digit, gets 5 + 5; S2 the quotient K / Z, a
+      *> division by zero; S3, two digits, 625. All three have a size
+      *> error, and "the printable item is filled with spaces" (GR4).
+      *> S4 has 25 + 25, 50. GR2: "the sum counter is reset to zero and
+      *> the size error indicator is unset at the end of the processing
+      *> of the report group in which it is printed": with K and Z 1 the
+      *> second footing prints 1 in each. Fails if the value of an
+      *> expression is added without the test, if the program ends at
+      *> the division, or if the indicator stays set.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C2.
        ENVIRONMENT DIVISION.

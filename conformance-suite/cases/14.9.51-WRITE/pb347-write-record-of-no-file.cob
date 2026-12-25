@@ -1,19 +1,18 @@
-*>--- conformance-case
-*> id: pb347-write-record-of-no-file
-*> rules: [SR-14.9.51.3-5, 2014-SR-14.9.47.2-5]
-*> source-format: free
-*> portable: unverified
-*>---
-*> ISO 1989:2023 §2023:14.9.51.3 syntax rule 5: "Record-name-1 is the name of a logical record in the
-*> file section of the data division and may be qualified."
-*> WS-REC is a WORKING-STORAGE 01. It is a record description entry but not a logical record OF A FILE,
-*> so §2023:14.9.51.3 SR1 - "The write file is the file referenced by file-name-1 or by the file-name
-*> associated with record-name-1" - has no file to name. This is the arm that used to draw only the
-*> COBOL1756 DEFERRAL WARNING: the compiler announced ITS OWN gap for what is the source's error, and
-*> the program compiled.
-*> §2023:4.2.2 makes the compile-time indication mandatory for "violations of the general formats and the
-*> explicit syntax rules of standard COBOL". The rule is written identically in 1985, 2002 and 2014, so
-*> there is no edition gate and every edition rejects. COBOL1757 (kb/Work PB347).
+      *>--- conformance-case
+      *> id: pb347-write-record-of-no-file
+      *> rules: [SR-14.9.51.3-5, 2014-SR-14.9.47.2-5,
+      *>    2002-SR-14.8.47.2-5, 1985-SR-VII.4.7.3-2]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: pb347-write-record-of-no-file-control
+      *> source-format: fixed
+      *>---
+      *> §2023:14.9.51.3 SR5 (§2014:14.9.47.2 SR5 and §2002:14.8.47.2
+      *> SR5 the same; §1985:VII.4.7.3 SR2 likewise): "Record-name-1 is
+      *> the name of a logical record in the file section of the data
+      *> division and may be qualified." WS-REC is a level 01 entry of
+      *> the working-storage section with the description of the file's
+      *> record. Fails when a compiler takes any level 01 item as
+      *> record-name-1.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB347N7.
        ENVIRONMENT DIVISION.
@@ -34,8 +33,12 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT IOF.
-           MOVE "AAA" TO IR-KEY.
-           MOVE "aaaaa" TO IR-DATA.
-           WRITE WS-REC.
+           MOVE "AAAaaaaa" TO WS-REC.
+           MOVE "BBBbbbbb" TO IO-REC.
+<<         WRITE WS-REC.
+           CLOSE IOF.
+           OPEN INPUT IOF.
+           READ IOF AT END DISPLAY "NO RECORD".
+           DISPLAY IO-REC.
            CLOSE IOF.
            STOP RUN.
