@@ -108,10 +108,32 @@ public sealed class RecordedFailureTests
     public void AnAcceptedMustRejectRecord_IsHeldToTheAcceptance()
     {
         SuiteTest test = PassingFlagged();
-        SuiteTest unmarked = test with { Line = 9999, Failure = Record("accepted-must-reject: 1.1.1") };
+        SuiteTest unmarked = test with { Lines = [9999], Failure = Record("accepted-must-reject: 1.1.1") };
         SuiteResult result = ConformanceSuiteRunner.Judge(Edition, unmarked with { Failure = null });
         Assert.Equal((ConformanceSuiteRunner.Fail, FailureKind.AcceptedMustReject), (result.Verdict, result.Kind));
         Assert.Null(RecordedFailureJudgement.Violation(Edition, unmarked, result));
+    }
+
+    /// <summary>What a control draws at the place it marks is no flag of its test, however often it is said (design §3.2): only a severity or
+    /// a code the control does not draw there is, at any one of the lines the test marks. <c>run.py --self-test</c> has the same arms.</summary>
+    [Theory]
+    [InlineData("4 warning W1", "", "4", true)]
+    [InlineData("4 warning W1", "warning W1", "4", false)]
+    [InlineData("4 warning W1;4 warning W1", "warning W1", "4", false)]
+    [InlineData("4 warning W1;4 warning W2", "warning W1", "4", true)]
+    [InlineData("4 error W1", "warning W1", "4", true)]
+    [InlineData("4 warning W1;5 error E1", "warning W1", "4", false)]
+    [InlineData("4 warning W1;7 error E1", "warning W1", "4 7", true)]
+    [InlineData("5 error E1", "", "4 7", false)]
+    public void AFlaggedTest_PassesOnADiagnosticItsControlDoesNotDraw(string reported, string control, string lines, bool passes)
+    {
+        static ConformanceSuiteRunner.DiagnosticKind Kind(string[] words) => new(words[^2], words[^1]);
+        ConformanceSuiteRunner.Diagnostic[] diagnostics =
+            [.. reported.Split(';').Select(d => d.Split(' ')).Select(w => new ConformanceSuiteRunner.Diagnostic(int.Parse(w[0]), Kind(w)))];
+        IReadOnlySet<ConformanceSuiteRunner.DiagnosticKind> unflagged =
+            control.Length == 0 ? ConformanceSuiteRunner.NoKinds : new HashSet<ConformanceSuiteRunner.DiagnosticKind> { Kind(control.Split(' ')) };
+        SuiteTest test = PassingFlagged() with { Lines = [.. lines.Split(' ').Select(int.Parse)] };
+        Assert.Equal(passes, ConformanceSuiteRunner.NotFlagged(test, diagnostics, unflagged) is null);
     }
 
     [Theory]
