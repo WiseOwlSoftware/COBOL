@@ -2553,6 +2553,10 @@
    "VCR-7.90": {
     "reached": false,
     "why": "The report has no COLUMN beyond about 20 and no line near 999 columns; with the PAGE clause carrying no width, the default page width of 999 never limits what prints."
+   },
+   "VCR-7.160": {
+    "reached": false,
+    "why": "Every NEXT GROUP of a body group is relative or NEXT PAGE (DL has NEXT GROUP PLUS 2), so no integer is saved and no group is placed after one."
    }
   },
   "1985-GR-XIII_3_10_9-3": {
@@ -2671,6 +2675,10 @@
    "VCR-7.90": {
     "reached": false,
     "why": "The report has no COLUMN beyond about 20 and no line near 999 columns; with the PAGE clause carrying no width, the default page width of 999 never limits what prints."
+   },
+   "VCR-7.160": {
+    "reached": false,
+    "why": "Every NEXT GROUP of a body group is relative or NEXT PAGE (D1 has NEXT GROUP PLUS 3), so no integer is saved and no group is placed after one."
    }
   },
   "1985-GR-XIII_3_19_4-1": {
@@ -5985,6 +5993,10 @@
    "VCR-7.99": {
     "reached": false,
     "why": "No report here has a report heading sharing a page with a page heading placed within the heading's extent, and no heading or footing group lies in the zone where the 1985 and 2002 limits differ (or the report has no PAGE clause); placement is identical."
+   },
+   "VCR-7.160": {
+    "reached": false,
+    "why": "The absolute NEXT GROUP 5 is on the report heading RH-A; no body group has a NEXT GROUP clause, so no integer is saved."
    }
   },
   "g85_bf36_02": {
@@ -6023,6 +6035,10 @@
    "VCR-7.99": {
     "reached": false,
     "why": "R-1 has only a page heading (LINE 1) and no report heading or report footing, so no limit of the differing types applies."
+   },
+   "VCR-7.160": {
+    "reached": false,
+    "why": "DE-AS saves the integer 6; the next body group, DE-R with one line LINE PLUS 1, is printed on line 7 and the last detail line is 20: it fits, no second page advance is taken, and LINE-COUNTER is read after the GENERATE statement only, 7 at both editions."
    }
   },
   "g85_bf36_03": {
@@ -6061,6 +6077,10 @@
    "VCR-7.99": {
     "reached": false,
     "why": "No report here has a report heading sharing a page with a page heading placed within the heading's extent, and no heading or footing group lies in the zone where the 1985 and 2002 limits differ (or the report has no PAGE clause); placement is identical."
+   },
+   "VCR-7.160": {
+    "reached": false,
+    "why": "The absolute integers are on the report heading RH-4 (NEXT GROUP 4) and the page footing PF-4 (NEXT GROUP 24); the control footings have PLUS 3 and PLUS 2, so no integer is saved."
    }
   },
   "g85_bf36_04": {
@@ -6095,6 +6115,10 @@
    "VCR-7.99": {
     "reached": false,
     "why": "No report here has a report heading sharing a page with a page heading placed within the heading's extent, and no heading or footing group lies in the zone where the 1985 and 2002 limits differ (or the report has no PAGE clause); placement is identical."
+   },
+   "VCR-7.160": {
+    "reached": false,
+    "why": "NEXT GROUP 25 and NEXT GROUP PLUS 2 are on page footings; no body group has the clause, so no integer is saved."
    }
   },
   "g85_bf36_05": {
@@ -6135,6 +6159,10 @@
    "VCR-7.99": {
     "reached": false,
     "why": "No report here has a report heading sharing a page with a page heading placed within the heading's extent, and no heading or footing group lies in the zone where the 1985 and 2002 limits differ (or the report has no PAGE clause); placement is identical."
+   },
+   "VCR-7.160": {
+    "reached": false,
+    "why": "Every NEXT GROUP of a body group is relative or NEXT PAGE (DE-X has NEXT GROUP NEXT PAGE), so no integer is saved and no group is placed after one."
    }
   },
   "g85_bf36_07": {
@@ -6195,6 +6223,10 @@
    "VCR-7.99": {
     "reached": false,
     "why": "No report here has a report heading sharing a page with a page heading placed within the heading's extent, and no heading or footing group lies in the zone where the 1985 and 2002 limits differ (or the report has no PAGE clause); placement is identical."
+   },
+   "VCR-7.160": {
+    "reached": false,
+    "why": "Every NEXT GROUP of a body group is relative or NEXT PAGE (the detail group has NEXT GROUP NEXT PAGE), so no integer is saved and no group is placed after one."
    }
   },
   "g85_bf37_02": {
@@ -6359,6 +6391,10 @@
    "VCR-7.99": {
     "reached": false,
     "why": "No report here has a report heading sharing a page with a page heading placed within the heading's extent, and no heading or footing group lies in the zone where the 1985 and 2002 limits differ (or the report has no PAGE clause); placement is identical."
+   },
+   "VCR-7.160": {
+    "reached": false,
+    "why": "DEB saves the integer 5, and no body group is generated after it: the TERMINATE statement follows."
    }
   },
   "g85_f01_06": {
@@ -6385,6 +6421,10 @@
    "VCR-7.99": {
     "reached": false,
     "why": "No report here has a report heading sharing a page with a page heading placed within the heading's extent, and no heading or footing group lies in the zone where the 1985 and 2002 limits differ (or the report has no PAGE clause); placement is identical."
+   },
+   "VCR-7.160": {
+    "reached": false,
+    "why": "Every NEXT GROUP of a body group is relative or NEXT PAGE (PLUS 2 and PLUS 3), so no integer is saved and no group is placed after one."
    }
   },
   "g85_f02_03": {
@@ -8305,6 +8345,10 @@
    "VCR-7.92": {
     "reached": false,
     "why": "Every CONTROL clause names distinct data items once each (no name, qualified or not, repeated)."
+   },
+   "VCR-7.160": {
+    "reached": false,
+    "why": "Every NEXT GROUP of a body group is relative or NEXT PAGE (DET-A has NEXT GROUP PLUS 1), so no integer is saved and no group is placed after one."
    }
   },
   "l1c32_index_name_relation": {
@@ -8443,6 +8487,10 @@
    "VCR-7.90": {
     "reached": false,
     "why": "RD R-CNT gives PAGE LIMIT IS 12 LINES with no width; columns used are 1 to 6."
+   },
+   "VCR-7.160": {
+    "reached": false,
+    "why": "Every NEXT GROUP of a body group is relative or NEXT PAGE (PLUS 1 and PLUS 9), so no integer is saved and no group is placed after one."
    }
   },
   "level-77-in-a-report-group-ok": {
@@ -8499,6 +8547,10 @@
    "VCR-7.99": {
     "reached": false,
     "why": "The one-line report heading sits above the page heading's first line and below FIRST DETAIL - 1, so the 1985 limit and TYPE GR8 (line preceding the page heading) both admit it and print the same lines."
+   },
+   "VCR-7.160": {
+    "reached": false,
+    "why": "The NEXT GROUP clause is on the report heading; the body group D1 has none, so no integer is saved."
    }
   },
   "pb1003_report_footing_after_page_footing_85": {
@@ -8529,6 +8581,10 @@
    "VCR-7.99": {
     "reached": false,
     "why": "The relative report footing (LINE PLUS 1) follows the page footing's final LINE-COUNTER 11 and prints on line 12, within the page limit under both the 1985 rule and TYPE GR8."
+   },
+   "VCR-7.160": {
+    "reached": false,
+    "why": "The NEXT GROUP clause is on the page footing; the body group D1 has none, so no integer is saved."
    }
   },
   "pb1018_occurs_key_qualified": {
@@ -10123,6 +10179,10 @@
    "R:1985-GR-VI.6.2.3-5": {
     "reached": false,
     "why": "The only exponentiation is 10 ** -15: positive base with an integer exponent."
+   },
+   "VCR-7.154": {
+    "reached": false,
+    "why": "The argument of the function in the COMPUTE statement with the SIZE ERROR phrase is the literal \"2\"; the zero divisor is outside the function, in the expression of the statement itself."
    }
   },
   "pb3563_renames_thru_numeric_leaf_characters": {
@@ -12865,6 +12925,10 @@
    "VCR-7.99": {
     "reached": false,
     "why": "The one-line report heading sits above the page heading's first line and below FIRST DETAIL - 1, so the 1985 limit and TYPE GR8 (line preceding the page heading) both admit it and print the same lines."
+   },
+   "VCR-7.160": {
+    "reached": false,
+    "why": "The NEXT GROUP clause is on the report heading; the body group D1 has none, so no integer is saved."
    }
   },
   "pb5789_page_heading_relative_after_rh_85": {
@@ -13145,6 +13209,10 @@
    "VCR-7.99": {
     "reached": false,
     "why": "No PAGE clause, so no heading or footing group has a page limit; the report footings are LINE PLUS 1 on an unpaged report."
+   },
+   "VCR-7.160": {
+    "reached": false,
+    "why": "Every NEXT GROUP of a body group is relative or NEXT PAGE (NEXT GROUP PLUS 3, and the report has no PAGE clause), so no integer is saved and no group is placed after one."
    }
   },
   "pb5826_condition_without_variable_runs": {
@@ -16800,7 +16868,7 @@
   "pb9240_shared_area_is_a_value": {
    "VCR-7.138": {
     "reached": false,
-    "why": "Every figurative constant moved is SPACES, to a group item (T, U1, V); no digit fill is moved to a numeric receiver."
+    "why": "Every figurative constant of a MOVE statement is SPACES, sent to a group item (T, U1, V). INITIALIZE O (2) also sends ZERO to N, PIC 9(4), which has as many digits as character positions and takes 0 at both editions; no digit fill of another size is sent to a numeric receiver."
    }
   },
   "c13r-line-clause-heading-region-legal": {
@@ -17615,6 +17683,30 @@
    "R:1985-GR-VIII.1.3.4-L2.5": {
     "reached": false,
     "why": "The program has one SELECT entry, so no second file-name names an open file; the one status of the rule shown is the 46 of a READ NEXT with no valid next record."
+   }
+  },
+  "g85_bf12_05": {
+   "VCR-7.154": {
+    "reached": false,
+    "why": "The statement with the SIZE ERROR phrase is ADD 1 TO B4, which refers to no function; the FUNCTION ORD references are in other statements and have no arithmetic in their arguments."
+   }
+  },
+  "g85_bf12_06": {
+   "VCR-7.154": {
+    "reached": false,
+    "why": "The statements with a SIZE ERROR phrase are ADD statements that refer to no function; the FUNCTION ORD references are in other statements and have no arithmetic in their arguments."
+   }
+  },
+  "w85_pb7024_pin_computational": {
+   "VCR-7.154": {
+    "reached": false,
+    "why": "The statement with the SIZE ERROR phrase is ADD 1 TO CU, which refers to no function; the FUNCTION ORD references are in other statements and have no arithmetic in their arguments."
+   }
+  },
+  "pb6721_move_corresponding_subscripted_group_interior_redefines": {
+   "R:1985-GR-VI.6.19.4-1": {
+    "reached": false,
+    "why": "The subscript of G (2) is a literal, so no pair can change the occurrence."
    }
   }
  }
