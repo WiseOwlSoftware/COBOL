@@ -2127,10 +2127,7 @@ public static class DiagnosticCatalog
     // and it stays loud because the RESTORE half has no float channel — see that guard's own comment.)
     public static readonly DiagnosticDescriptor ReportControlOperandIndex = new(
         "COBOL1700", "report-control-operand-index", DiagnosticSeverity.Error,
-        "ISO §2023:13.18.60.3 syntax rule 10: \"An index data item may be referenced explicitly only in a SEARCH or "
-        + "SET statement, a relation condition, an intrinsic function argument, an inline method invocation "
-        + "argument, the USING phrase of a procedure division header, or the USING phrase of a CALL or INVOKE "
-        + "statement.\" A CONTROL clause naming the item is an explicit reference (§2023:8.4.5).",
+        "ISO §2023:13.18.60.3 syntax rule 10: \"" + ExplicitReferenceLists.Index + ".\" A CONTROL clause naming the item is an explicit reference (§2023:8.4.5).",
         "ISO §2023:13.18.60.3 SR10 / §2023:8.4.5",
         No1985Rule: "COBOL-85's CONTROL clause syntax rules (§1985:XIII.3.7.3) state no restriction on an index data item and §1985:XIII.3.7.4 GR3b provides the control-break test for one, so a COBOL-85 CONTROL clause may name an index data item and this rule is not applied.");
     // ⛔ §2023:13.18.44.3 SR5 SENTENCE 1, RESTORED AS THE OBJECT-SIDE AUTHORITY.
@@ -11172,9 +11169,7 @@ public static class DiagnosticCatalog
     public static readonly DiagnosticDescriptor IndexDataItemContext = new(
         "COBOL6979", "index-data-item-context", DiagnosticSeverity.Error,
         "A statement or a procedure division header references an index data item where its edition does not allow one. "
-        + "ISO §2023:13.18.60.3 SR10: \"An index data item may be referenced explicitly only in a SEARCH or SET statement, a "
-        + "relation condition, an intrinsic function argument, an inline method invocation argument, the USING phrase of a "
-        + "procedure division header, or the USING phrase of a CALL or INVOKE statement.\" So it may not be the RETURNING item "
+        + "ISO §2023:13.18.60.3 SR10: \"" + ExplicitReferenceLists.Index + ".\" So it may not be the RETURNING item "
         + "of a CALL statement, a program or a function. COBOL-85's list (§1985:VI.5.14.3 SR5) has no intrinsic function argument either.",
         "ISO §2023:13.18.60.3 SR10",
         Rule1985: "§1985:VI.5.14.3 SR5");
