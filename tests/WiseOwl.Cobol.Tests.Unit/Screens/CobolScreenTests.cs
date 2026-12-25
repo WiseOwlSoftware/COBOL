@@ -173,6 +173,75 @@ public sealed class CobolScreenTests
         Assert.Equal(new ScreenCell('A', ScreenAttributes.None, 7, 1), terminal.Last[1, 1]);
     }
 
+    // §2023:14.9.11.4 GR13: the statement references "each elementary screen item that is subordinate to screen-name-1". A group
+    // above the entry it names is not referenced, and §2023:13.18.7.3 has no rule that a group's BLANK reaches its items, so
+    // the group's BLANK SCREEN does not run: DISPLAY of one item refreshes that item and leaves the rest of the screen. The
+    // group's color clause belongs to the item whichever statement shows it (§2023:13.18.4.4 GR3).
+    [Fact]
+    public void ADisplayOfASubordinateItemDoesNotRunTheBlankScreenOfTheGroupAboveIt()
+    {
+        var program = new Program(Group(behavior: BlankScreen, background: At(1)), Item(1, 1, 5, Output), Item(2, 1, 5, Output));
+        program.Data[(1, 0, 0)] = "TITLE";
+        program.Data[(2, 0, 0)] = "VALUE";
+        var terminal = new ScriptedTerminal(4, 10);
+        Run(terminal, () =>
+        {
+            program.Engine.Display(0, 1, 1);
+            program.Data[(2, 0, 0)] = "OTHER";
+            return program.Engine.Display(2, 1, 1);
+        });
+        Assert.Equal(["TITLE", "VALUE", "", ""], Enumerable.Range(1, 4).Select(terminal.Presented[0].Line));
+        Assert.Equal(["TITLE", "OTHER", "", ""], Enumerable.Range(1, 4).Select(terminal.Last.Line));
+        Assert.Equal(new ScreenCell('O', ScreenAttributes.None, -1, 1), terminal.Last[2, 1]);
+    }
+
+    // The same for a hierarchy of two groups that both write BLANK SCREEN: a statement that names the item runs neither clause. A
+    // statement that names the inner group runs the inner group's clause, which takes its color from the outer group, "a screen
+    // item to which it is subordinate" (§2023:13.18.7.3 GR4).
+    [Theory]
+    [InlineData(0, "", 2)]
+    [InlineData(1, "", 2)]
+    [InlineData(2, "OLD", -1)]
+    public void OnlyTheBlankScreenOfTheNamedEntryAndItsSubordinatesRuns(int named, string line1, int defaultForeground)
+    {
+        var background = new Program(Group(), Item(1, 1, 3, Output));
+        background.Data[(1, 0, 0)] = "OLD";
+        var program = new Program(Group(behavior: BlankScreen, foreground: At(2)), Group(parent: 0, behavior: BlankScreen),
+            Item(2, 1, 3, Output, parent: 1));
+        program.Data[(2, 0, 0)] = "NEW";
+        var terminal = new ScriptedTerminal(4, 10);
+        Run(terminal, () =>
+        {
+            background.Engine.Display(0, 1, 1);
+            return program.Engine.Display(named, 1, 1);
+        });
+        Assert.Equal([line1, "NEW"], Enumerable.Range(1, 2).Select(terminal.Last.Line));
+        Assert.Equal(defaultForeground, terminal.Last[4, 10].Foreground);
+    }
+
+    // §2023:13.18.7.3 GR1 and §2023:13.18.21.4 GR1 clear "before data is transferred to the screen item" that writes the clause: an
+    // item the statement does not reference clears nothing.
+    [Theory]
+    [InlineData(BlankLine)]
+    [InlineData(BlankScreen)]
+    [InlineData(EraseLine)]
+    [InlineData(EraseScreen)]
+    public void AClearingClauseOfAnItemTheStatementDoesNotNameDoesNothing(ScreenBehavior clause)
+    {
+        var program = new Program(Group(), Item(1, 1, 3, Output | clause), Item(1, 5, 3, Output), Item(2, 1, 3, Output));
+        program.Data[(1, 0, 0)] = "ONE";
+        program.Data[(2, 0, 0)] = "TWO";
+        program.Data[(3, 0, 0)] = "END";
+        var terminal = new ScriptedTerminal(4, 10);
+        Run(terminal, () =>
+        {
+            program.Engine.Display(0, 1, 1);
+            program.Data[(2, 0, 0)] = "2ND";
+            return program.Engine.Display(2, 1, 1);
+        });
+        Assert.Equal(["ONE 2ND", "END"], Enumerable.Range(1, 2).Select(terminal.Last.Line));
+    }
+
     // §2023:13.18.7.3 GR1: BLANK LINE clears "the entire line specified for the screen item"; §2023:13.18.21.4 GR1: ERASE clears
     // from the item's coordinates to the end of the line or of the screen; all before the item's data.
     [Theory]

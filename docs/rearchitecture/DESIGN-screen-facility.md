@@ -75,8 +75,8 @@ the hierarchy is the one that takes effect").
 |---|---|---|---|
 | LINE (§2023:13.18.35 format 2) | `[PLUS\|+\|MINUS\|-] {identifier\|integer}`; identifier an "elementary unsigned integer data item" (§2023:13.18.35.3 SR12) of the file, working-storage, local-storage or linkage section; no PLUS or MINUS "for the first elementary item in a screen record" (SR13) | D A: section 2.4 | section 2.4 |
 | COLUMN, COL (§2023:13.18.14 format 2) | same shape (SR12, SR13) | D A: section 2.4 | section 2.4 |
-| BLANK LINE, BLANK SCREEN (§2023:13.18.7) | group: SCREEN only | D: before the item's data, clear the item's whole line (GR1), or "the screen is cleared and the cursor is placed at line 1, column 1" (GR2); with a color clause in the hierarchy BLANK SCREEN sets the screen's default colors "until the same combination is encountered" (GR3, GR4). A: "ignored during all phases" (GR5) | the entry that writes it: a group's clause acts once in a statement, before the first participating field of the group is drawn |
-| ERASE (§2023:13.18.21) | `EOL` = `END OF LINE`, `EOS` = `END OF SCREEN` (SR1, SR2) | D: clear from the item's coordinates to the end of the line or screen before its data (GR1). A: ignored (GR2) | the entry that writes it: a group's clause acts once, from the coordinates of the group's first participating field |
+| BLANK LINE, BLANK SCREEN (§2023:13.18.7) | group: SCREEN only | D: before the item's data, clear the item's whole line (GR1), or "the screen is cleared and the cursor is placed at line 1, column 1" (GR2); with a color clause in the hierarchy BLANK SCREEN sets the screen's default colors "until the same combination is encountered" (GR3, GR4). A: "ignored during all phases" (GR5) | the entry that writes it, when the statement names that entry or one above it. A group's clause acts once in a statement, before the first participating field of the group is drawn. A statement that names an entry below the group does not run the group's clause: it references the named entry's items (§2023:14.9.11.4 GR13), and §2023:13.18.7.3 has no rule that carries a group's BLANK to its items, as BELL and the color clauses have. The color of a BLANK SCREEN is the one its whole hierarchy gives it (GR3, GR4), above the named entry too |
+| ERASE (§2023:13.18.21) | `EOL` = `END OF LINE`, `EOS` = `END OF SCREEN` (SR1, SR2) | D: clear from the item's coordinates to the end of the line or screen before its data (GR1). A: ignored (GR2) | the item that writes it, for each of its fields; a group does not write it (§2023:13.17.2 format 1) |
 | BELL (§2023:13.18.6) | none | D: "The audio tone sounds once at the start of the execution of the DISPLAY screen statement regardless of how many entries specify the clause" (GR1) | each elementary item (GR2) |
 | BLINK, UNDERLINE, REVERSE-VIDEO (§2023:13.18.9, 13.18.59, 13.18.48) | none | D A: the attribute of every character of the item | each elementary item |
 | HIGHLIGHT, LOWLIGHT (§2023:13.18.30, 13.18.36) | one of the two | D A: highest or lowest intensity of the foreground color | each elementary item; when both stand in the hierarchy the lowest level wins (§2023:13.17.4 GR2) |
@@ -522,8 +522,10 @@ EC-SCREEN-IMP is among its conditions. Each identifier operand is read at most o
 2. Bell once if a participating field of the statement has BELL.
 3. For each participating field of the statement in order: BLANK, ERASE, then for an output field `Load`, fit the device form to the
    field's positions (row I4: drop leading integer zeros, else asterisks) and put the characters on the virtual screen with the field's
-   attributes and colors. A clearing clause that a group writes acts once, before the first participating field of the group. The cursor
-   is left after the last character drawn (row U4).
+   attributes and colors. BLANK and ERASE are those of the entries the statement references: the named entry and its subordinates.
+   A group writes BLANK SCREEN only, and the clause of a group from the named entry down acts once, before the first participating
+   field of the group; a group above the named entry does nothing, so `DISPLAY` of one item refreshes that item and leaves the rest
+   of the screen. The cursor is left after the last character drawn (row U4).
 4. Overlap test over the participating output fields of the statement.
 5. `terminal.Present`, then the dump of section 5.2. Return the `ScreenOutcome`: CRT status `0000`, the conditions, the first of them.
 
