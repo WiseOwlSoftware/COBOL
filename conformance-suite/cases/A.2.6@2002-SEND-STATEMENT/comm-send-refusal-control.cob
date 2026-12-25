@@ -39,7 +39,7 @@
            SEND COUT FROM
                MSG WITH EMI.
            SEND COUT FROM MSG
-               WITH K1.
+<<             WITH K1.
            SEND COUT FROM MSG WITH EMI AFTER ADVANCING
                LN LINES.
            SEND COUT FROM

@@ -2,7 +2,7 @@
       *> id: 2002-SR-A_2_6_2-1
       *> rules: [2002-SR-A.2.6.2-1]
       *> flag: {kind: syntax, at: [2002]}
-      *> control: comm-send-refusal-control
+      *> control: comm-send-refusal-control-cd
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---

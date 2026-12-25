@@ -2,7 +2,7 @@
       *> id: comm-disable-output-input-cd
       *> rules: [2002-SR-A.2.2.2-3]
       *> flag: {kind: syntax, at: [2002]}
-      *> control: comm-disable-refusal-control
+      *> control: comm-disable-refusal-control-output
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---

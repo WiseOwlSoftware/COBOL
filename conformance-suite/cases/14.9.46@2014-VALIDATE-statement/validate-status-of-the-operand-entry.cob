@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: validate-status-of-the-operand-entry
-      *> rules: [2014-SR-14.9.46.2-3, 2002-SR-14.8.46.2-3]
-      *> flag: {kind: syntax, at: [2002, 2014]}
-      *> control: validate-operand-refusal-control
+      *> rules: [SR-14.9.50.3-3, 2014-SR-14.9.46.2-3,
+      *>     2002-SR-14.8.46.2-3]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: validate-operand-refusal-control-status-entry
       *> requires: [A.4.11, A.4.14]
       *> source-format: fixed
       *>---

@@ -23,7 +23,7 @@
            GO TO DONE-P.
        NEVER-P.
            PURGE
-               COUT.
+<<             COUT.
        DONE-P.
            DISPLAY "OK".
            STOP RUN.

@@ -33,7 +33,7 @@
            RECEIVE
                CIN MESSAGE INTO MSG.
            RECEIVE CIN MESSAGE INTO
-               MSG.
+<<             MSG.
        DONE-P.
            DISPLAY "OK".
            STOP RUN.

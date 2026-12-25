@@ -2,7 +2,7 @@
       *> id: cd-io-duplicate-name
       *> rules: [2002-SR-A.1.2.2-15]
       *> flag: {kind: syntax, at: [2002]}
-      *> control: cd-entry-refusal-control
+      *> control: cd-entry-refusal-control-io-names
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---

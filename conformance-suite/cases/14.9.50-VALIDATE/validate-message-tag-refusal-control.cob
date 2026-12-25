@@ -16,6 +16,6 @@
        PROCEDURE DIVISION.
        MAIN-P.
            VALIDATE
-               WA.
+<<             WA.
            DISPLAY "OK".
            STOP RUN.

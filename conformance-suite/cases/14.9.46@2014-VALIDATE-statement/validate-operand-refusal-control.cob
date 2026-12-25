@@ -1,10 +1,11 @@
       *>--- conformance-case
       *> id: validate-operand-refusal-control
-      *> rules: [2014-SR-14.9.46.2-1, 2002-SR-14.8.46.2-1,
+      *> rules: [SR-14.9.50.3-1, SR-14.9.50.3-3, SR-14.9.50.3-4,
+      *>     SR-14.9.50.3-5, 2014-SR-14.9.46.2-1, 2002-SR-14.8.46.2-1,
       *>     2014-SR-14.9.46.2-3, 2002-SR-14.8.46.2-3,
       *>     2014-SR-14.9.46.2-4, 2002-SR-14.8.46.2-4,
       *>     2014-SR-14.9.46.2-5, 2002-SR-14.8.46.2-5]
-      *> accept: [2002, 2014]
+      *> accept: {from: 2002}
       *> requires: [A.4.11, A.4.14]
       *> source-format: fixed
       *>---
@@ -51,7 +52,7 @@
            VALIDATE A1.
            VALIDATE REC2.
            VALIDATE REC3.
-           VALIDATE WA.
+<<         VALIDATE WA.
            CALL "C4VALOKI" USING WA.
            DISPLAY "OK".
            STOP RUN.

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: validate-linage-counter
-      *> rules: [2014-SR-14.9.46.2-1, 2002-SR-14.8.46.2-1]
-      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> rules: [SR-14.9.50.3-1, 2014-SR-14.9.46.2-1,
+      *>     2002-SR-14.8.46.2-1]
+      *> flag: {kind: syntax, at: {from: 2002}}
       *> control: validate-operand-refusal-control
       *> requires: [A.4.11, A.4.14]
       *> source-format: fixed

@@ -24,7 +24,7 @@
            GO TO DONE-P.
        NEVER-P.
            ACCEPT
-               CIN MESSAGE COUNT.
+<<             CIN MESSAGE COUNT.
        DONE-P.
            DISPLAY "OK".
            STOP RUN.

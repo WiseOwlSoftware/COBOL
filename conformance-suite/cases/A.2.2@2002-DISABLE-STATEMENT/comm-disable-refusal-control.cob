@@ -25,7 +25,7 @@
            GO TO DONE-P.
        NEVER-P.
            DISABLE INPUT
-               CIN.
+<<             CIN.
            DISABLE I-O TERMINAL
                CIO.
            DISABLE OUTPUT

@@ -1,21 +1,37 @@
       *>--- conformance-case
       *> id: 2002-SR-A_1_2_2-2-2
       *> rules: [2002-SR-A.1.2.2-2]
+      *> flag: {kind: syntax, at: [2002],
+      *>     conflict: "the CD entry that specifies INITIAL and the
+      *>       procedure division header that specifies USING"}
+      *> control: cd-initial-using-refusal-control
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:A.1.2.2 SR2 (Communication description entry). A refusal:
-      *> the rule forbids line 9 of the program below, and WiseOwl
-      *> refuses it at 2002 with COBOL6169 there; a compiler that
-      *> accepts it fails. Placed from written and run by inventory-2002
-      *> w3 by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:A.1.2.2 SR2: "The INITIAL clause shall not be used in a
+      *> program that specifies the USING phrase of the procedure
+      *> division header." The marked entries break it: an input CD
+      *> entry specifies INITIAL and the header USING.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. CDU.
+       PROGRAM-ID. C4CDUT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 W PIC X VALUE "W".
+       PROCEDURE DIVISION.
+       MAIN-P.
+           CALL "C4CDUTS" USING W.
+           DISPLAY "OK".
+           STOP RUN.
+       END PROGRAM C4CDUT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. C4CDUTS.
        DATA DIVISION.
        LINKAGE SECTION.
        01 P PIC X.
        COMMUNICATION SECTION.
-       CD CDIN FOR INITIAL INPUT
-           SYMBOLIC QUEUE IS Q.
-       PROCEDURE DIVISION USING P.
-           STOP RUN.
+<<     CD CIN FOR INITIAL INPUT.
+       01 R1 PIC X(87).
+<<     PROCEDURE DIVISION USING P.
+       S1.
+           EXIT PROGRAM.
+       END PROGRAM C4CDUTS.

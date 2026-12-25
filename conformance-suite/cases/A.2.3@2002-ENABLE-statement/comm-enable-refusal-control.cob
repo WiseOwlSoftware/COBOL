@@ -25,7 +25,7 @@
            GO TO DONE-P.
        NEVER-P.
            ENABLE INPUT
-               CIN.
+<<             CIN.
            ENABLE I-O TERMINAL
                CIO.
            ENABLE OUTPUT
