@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb1213-constant-length-variable-group
-*> rules: [SR-13.10.3-12, 2014-SR-13.10.2-12]
+*> rules: [2014-SR-13.10.2-12, SR-13.10.3-12]
+*> flag: {kind: syntax, at: {from: 2014}}
+*> control: pb1213-constant-length-variable-group-ok
+*> requires: [A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1213 — ISO/IEC 1989:2023 §2023:13.10.3 SR12: "Data-name-1 and data-name-2 shall not be dynamic-length
       *> elementary items or variable-length groups." G is a variable-length group (§2023:8.5.1.12.1) because the
@@ -15,7 +17,7 @@
        01 G.
           05 A PIC X(2).
           05 W PIC X DYNAMIC LENGTH.
-       01 K CONSTANT AS LENGTH OF G.
+       01 K CONSTANT AS LENGTH OF G.  *> <<
        PROCEDURE DIVISION.
-           DISPLAY K.
+           DISPLAY "OK".
            STOP RUN.

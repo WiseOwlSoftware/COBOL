@@ -1,0 +1,5 @@
+{"rule-digest": "6a89f23077a49040",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "code-set-alphanumeric-phrase-names-national-alphabet", "test-digest": "25ab1a99897b85a7", "shows": ["rule"], "how": "read", "reader": "opus"}]}

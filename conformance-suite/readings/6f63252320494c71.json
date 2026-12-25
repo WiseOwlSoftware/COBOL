@@ -1,0 +1,13 @@
+{"rule-digest": "6f63252320494c71",
+ "parts": [
+  {"id": "heading", "text": "HEADING", "observable": "yes", "restricts": "yes"},
+  {"id": "first-detail", "text": "FIRST DETAIL", "observable": "yes", "restricts": "yes"},
+  {"id": "last-heading", "text": "LAST CONTROL HEADING", "observable": "yes", "restricts": "yes"},
+  {"id": "last-detail", "text": "LAST DETAIL", "observable": "yes", "restricts": "yes"},
+  {"id": "footing", "text": "FOOTING", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-page-first-detail-without-limit-flagged", "test-digest": "d2a1eac31085b432", "shows": ["first-detail"], "how": "read", "reader": "opus"},
+  {"test": "c13r-page-footing-without-limit-flagged", "test-digest": "b43b8a102510b3ef", "shows": ["footing"], "how": "read", "reader": "opus"},
+  {"test": "c13r-page-heading-without-limit-flagged", "test-digest": "d75fa2bb24687d6e", "shows": ["heading"], "how": "read", "reader": "opus"},
+  {"test": "c13r-page-last-detail-without-limit-flagged", "test-digest": "e77d21ed6e2bbf88", "shows": ["last-detail"], "how": "read", "reader": "opus"},
+  {"test": "c13r-page-last-heading-without-limit-flagged", "test-digest": "3cbcdceeef035fe1", "shows": ["last-heading"], "how": "read", "reader": "opus"}]}

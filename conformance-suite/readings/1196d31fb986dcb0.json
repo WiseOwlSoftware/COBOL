@@ -1,0 +1,7 @@
+{"rule-digest": "1196d31fb986dcb0",
+ "parts": [
+  {"id": "class", "text": "Literal-1 shall be an alphanumeric or national literal", "observable": "yes", "restricts": "yes"},
+  {"id": "figurative", "text": "Literal-1 shall not be a figurative constant", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13d-external-as-figurative", "test-digest": "5fbbe01dbdd5eaff", "shows": ["figurative"], "how": "read", "reader": "opus"},
+  {"test": "c13d-external-as-numeric", "test-digest": "13419df91abedd52", "shows": ["class"], "how": "read", "reader": "opus"}]}

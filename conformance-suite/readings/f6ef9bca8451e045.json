@@ -1,0 +1,9 @@
+{"rule-digest": "f6ef9bca8451e045",
+ "parts": [
+  {"id": "index", "text": "of class index", "observable": "yes", "restricts": "yes"},
+  {"id": "object", "text": "of class object", "observable": "yes", "restricts": "yes"},
+  {"id": "pointer", "text": "of class pointer", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "usage-condition-name-on-index-item", "test-digest": "4f9ba9af373b79d6", "shows": ["index"], "how": "read", "reader": "opus"},
+  {"test": "usage-condition-name-on-object-item", "test-digest": "d965078adae751ad", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "usage-condition-name-on-pointer-item", "test-digest": "3166b864fc6b2033", "shows": ["pointer"], "how": "read", "reader": "opus"}]}

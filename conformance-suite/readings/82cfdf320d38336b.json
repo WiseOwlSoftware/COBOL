@@ -1,0 +1,9 @@
+{"rule-digest": "82cfdf320d38336b",
+ "parts": [
+  {"id": "basic", "text": "any basic letter in the COBOL character set", "observable": "yes", "restricts": "yes"},
+  {"id": "not-currency", "text": "except those specified in a CURRENCY-SIGN clause", "observable": "yes", "restricts": "yes"},
+  {"id": "not-listed", "text": "or a basic letter character A, B, C, D, E, N, P, R, S, V, X, Z", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-picture-editing-currency-letter-flagged", "test-digest": "a4a12d6094628740", "shows": ["not-currency"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-editing-excluded-letter-flagged", "test-digest": "757075ae4f9e7404", "shows": ["not-listed"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-editing-extended-letter-flagged", "test-digest": "aab6b4d1cdb46474", "shows": ["basic"], "how": "read", "reader": "opus"}]}

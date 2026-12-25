@@ -1,12 +1,22 @@
       *>--- conformance-case
       *> id: pb5079-reset-own-control
-      *> rules: [SR-13.18.54.3-8, 2014-SR-13.18.54.2-8]
+      *> rules: [SR-13.18.54.3-8, 2014-SR-13.18.54.2-8,
+      *>    2002-SR-13.16.52.2-7]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb5079-reset-higher-control
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> kb/Work PB5079 review R1-2 - RESET ON the control of the footing that holds the SUM: legal at COBOL-85 (1985:XIII.3.19.3 SR4 refuses
-      *> only a LOWER level control), refused at COBOL-2002 and later (2023:13.18.54.3 SR8: the footing's level shall be lower than data-name-3's).
-      *> conformance:pb5079-reset-own-control-legal is the legal side at COBOL-85.
+      *> §2023:13.18.54.3 SR8: "Data-name-3 may be qualified and
+      *> reference-modified. Data-name-3 or FINAL shall be an operand of
+      *> the CONTROL clause of the current report description. If
+      *> data-name-3 is reference-modified, leftmost-position and length
+      *> shall be integer literals. If the current report group is a
+      *> control footing, its level of control shall be a lower level than
+      *> that of data-name-3." (§2002:13.16.52.2 SR7 and §2014:13.18.54.2
+      *> SR8 say the same.)
+      *> This leg: the RESET operand is the level of control of the footing
+      *> that holds the SUM clause, so the footing is not at a lower level.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5079OR.
        ENVIRONMENT DIVISION.
@@ -26,7 +36,7 @@
        01  DET TYPE IS DETAIL LINE NUMBER IS PLUS 1.
            05  COLUMN NUMBER IS 1 PIC X(4) VALUE "DATA".
        01  TYPE IS CONTROL FOOTING WS-A LINE NUMBER IS PLUS 1.
-           05  COLUMN NUMBER IS 1 PIC 9(5) SUM WS-AMT RESET ON WS-A.
+<<         05  COLUMN NUMBER IS 1 PIC 9(5) SUM WS-AMT RESET ON WS-A.
        PROCEDURE DIVISION.
        MAIN-PARA.
            STOP RUN.

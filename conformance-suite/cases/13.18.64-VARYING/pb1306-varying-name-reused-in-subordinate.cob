@@ -1,8 +1,11 @@
 *>--- conformance-case
 *> id: pb1306-varying-name-reused-in-subordinate
-*> rules: [SR-13.18.64.3-2, 2014-SR-13.18.64.2-2]
+*> rules: [SR-13.18.64.3-2, 2014-SR-13.18.64.2-2,
+*>    2002-SR-13.16.62.2-2]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: report_varying_with_distinct_names
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1306 - ISO 13.18.64.3 SR2: "Data-name-1 shall not be defined elsewhere in the source element, except as
       *> data-name-1 in another VARYING clause of an entry not subordinate to the subject of the current entry."
@@ -25,8 +28,7 @@
        01  DET-A TYPE DE.
            02  LINE PLUS 1.
                03  OCCURS 2 TIMES STEP 10 VARYING K FROM 1 BY 1.
-                   04  COLUMN 1 PIC 9 OCCURS 2 TIMES STEP 3
-                       VARYING K FROM 3 SOURCE K.
+                   04  COLUMN 1 PIC 9 OCCURS 2 TIMES STEP 3 VARYING K FROM 3 SOURCE K. *> <<
        PROCEDURE DIVISION.
            OPEN OUTPUT RPT.
            INITIATE R1.

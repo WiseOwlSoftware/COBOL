@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb1238-line-sequential-record-contains
 *> rules: [SR-13.4.5.3-4]
+*> flag: {kind: syntax, at: {from: 2023}}
+*> control: pb1238-line-sequential-record-contains-ok
 *> source-format: free
-*> portable: unverified
 *>---
       *> RECORD CONTAINS ON A LINE SEQUENTIAL FILE (kb/Work PB1238).
       *> ISO/IEC 1989:2023 §2023:13.4.5.3 SR4: "If the LINE SEQUENTIAL phrase of the ORGANIZATION
@@ -19,7 +20,7 @@
                ORGANIZATION LINE SEQUENTIAL.
        DATA DIVISION.
        FILE SECTION.
-       FD F RECORD CONTAINS 10 CHARACTERS.
+       FD F RECORD CONTAINS 10 CHARACTERS.  *> <<
        01 R PIC X(10).
        PROCEDURE DIVISION.
            DISPLAY "RAN"

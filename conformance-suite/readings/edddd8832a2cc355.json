@@ -1,0 +1,5 @@
+{"rule-digest": "edddd8832a2cc355",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-source-variable-length-group-flagged", "test-digest": "9ba31833311b5848", "shows": ["rule"], "how": "read", "reader": "opus"}]}

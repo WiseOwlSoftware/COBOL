@@ -1,9 +1,10 @@
 *>--- conformance-case
 *> id: pb488-cond-var-class-pointer
-*> rules: [SR-13.16.3-24, SR-13.18.60.3-11, GR-8.5.2.1-T2.9,
-*>    2014-SR-13.16.2-24]
+*> rules: [2002-SR-13.14.2-22, 2014-SR-13.16.2-24, SR-13.16.3-24,
+*>    SR-13.18.60.3-11, GR-8.5.2.1-T2.9]
+*> flag: {kind: syntax, at: {from: 2002}, why: "The usage that gives the class is written in the entry"}
+*> control: pb488-cond-var-class-pointer-ok
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 1989:2023 13.16.3 syntax rule 24 e) / 13.18.60.3 syntax rule 11 - a data item of the class pointer
 *> shall not be a conditional variable.
@@ -17,7 +18,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 P USAGE POINTER.
-       88 P-NULL VALUE NULL.
+       88 P-NULL VALUE 0.  *> <<
        PROCEDURE DIVISION.
-           IF P-NULL DISPLAY "T" ELSE DISPLAY "F" END-IF
+           DISPLAY "OK"
            STOP RUN.

@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: message-tag-refused-picture
 *> rules: [SR-13.16.3-8]
+*> flag: {kind: syntax, at: {from: 2023}}
+*> control: message-tag-refused-picture-ok
+*> requires: [A.3-4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4740 - a message tag (USAGE MESSAGE-TAG, ISO 13.18.60.4 GR9: class and category message-tag) in a position its rules refuse.
       *> ISO 13.16.3 SR8 lists USAGE MESSAGE-TAG among the usages whose item has no PICTURE clause: the PICTURE
@@ -13,7 +15,7 @@
        PROGRAM-ID. NEGMESSAGETAGREFUSEDPICTURE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 T USAGE MESSAGE-TAG PIC X.
+       01 T USAGE MESSAGE-TAG PIC X.  *> <<
        PROCEDURE DIVISION.
        MAIN-PARA.
            CONTINUE

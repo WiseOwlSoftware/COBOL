@@ -1,0 +1,5 @@
+{"rule-digest": "eb14937f64899dfa",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-record-contains-negative-minimum-flagged", "test-digest": "cebc76d7dd0cba63", "shows": ["rule"], "how": "read", "reader": "opus"}]}

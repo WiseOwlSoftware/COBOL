@@ -1,0 +1,6 @@
+{"rule-digest": "ac27ecf1b217332d",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "redefines-after-picture-clause", "test-digest": "c42ad9cb764f1035", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "redefines-after-picture-unnamed", "test-digest": "b8ed7f4c28a4ff81", "shows": ["rule"], "how": "read", "reader": "opus"}]}

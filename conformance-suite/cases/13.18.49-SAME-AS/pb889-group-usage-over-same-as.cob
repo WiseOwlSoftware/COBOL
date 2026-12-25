@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb889-group-usage-over-same-as
-*> rules: [SR-13.18.49.3-9, 2014-SR-13.18.49.2-9]
+*> rules: [SR-13.18.49.3-9, 2014-SR-13.18.49.2-9,
+*>    2002-SR-13.16.47.2-9]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: same_as_below_a_group_without_group_usage
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB889 - ISO 13.18.49.3 SR9: "A group item to which the subject of the entry is subordinate
       *> shall not contain a GROUP-USAGE, SIGN, or USAGE clause." THREE clauses. The binder's ancestor walk
@@ -16,7 +18,7 @@
        WORKING-STORAGE SECTION.
        01 SRC2 PIC N(4).
        01 OUTER GROUP-USAGE NATIONAL.
-          02 INNER SAME AS SRC2.
+          02 INNER SAME AS SRC2. *> <<
        PROCEDURE DIVISION.
            DISPLAY "COMPILED"
            STOP RUN.

@@ -1,0 +1,15 @@
+{"rule-digest": "f568b7672e12f692",
+ "parts": [
+  {"id": "message-tag", "text": "the MESSAGE-TAG phrase, only at level 1 or below a STRONG type declaration", "observable": "yes", "restricts": "yes"},
+  {"id": "object-reference", "text": "the OBJECT REFERENCE phrase, only at level 1 or below a STRONG type declaration", "observable": "yes", "restricts": "yes"},
+  {"id": "pointer", "text": "the POINTER phrase, only at level 1 or below a STRONG type declaration", "observable": "yes", "restricts": "yes"},
+  {"id": "function-pointer", "text": "the FUNCTION-POINTER phrase, only at level 1 or below a STRONG type declaration", "observable": "yes", "restricts": "yes"},
+  {"id": "program-pointer", "text": "the PROGRAM-POINTER phrase, only at level 1 or below a STRONG type declaration", "observable": "yes", "restricts": "yes"},
+  {"id": "elementary", "text": "may be specified only for an elementary data item", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb183-usage-objref-in-group", "test-digest": "ad496f86ffee6ad6", "shows": ["object-reference"], "how": "read", "reader": "opus"},
+  {"test": "pb183-usage-pointer-in-group", "test-digest": "712fadfd49f0fba8", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb183-usage-progptr-in-group", "test-digest": "65cd1c172bd2a430", "shows": ["program-pointer"], "how": "read", "reader": "opus"},
+  {"test": "usage-function-pointer-in-group", "test-digest": "b2e10e0c5797db87", "shows": ["function-pointer"], "how": "read", "reader": "opus"},
+  {"test": "usage-message-tag-in-group", "test-digest": "080f280d0cb78ed9", "shows": ["message-tag"], "how": "read", "reader": "opus"},
+  {"test": "usage-pointer-on-group-item", "test-digest": "a6f69636c9652d58", "shows": ["elementary"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "434ceb1dd3f140be",
+ "parts": [
+  {"id": "page-heading", "text": "The NEXT GROUP clause must not be specified in a page heading report group.", "observable": "yes", "restricts": "yes"},
+  {"id": "report-footing", "text": "The NEXT GROUP clause must not be specified in a report footing report group.", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13d-next-group-in-page-heading", "test-digest": "d471fc445c536c02", "shows": ["page-heading"], "how": "read", "reader": "opus"},
+  {"test": "c13d-next-group-in-report-footing", "test-digest": "dadbadf62f9b4e5d", "shows": ["report-footing"], "how": "read", "reader": "opus"}]}
