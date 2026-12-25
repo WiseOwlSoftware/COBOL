@@ -489,7 +489,7 @@ BRAVO IS RECORD 0002
 ## Proven by
 
 <!-- generated:proven-by -->
-161 conformance-suite test(s) name a rule of this entry in their header:
+165 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.5.3.2-Explicit-scope-termination/l1c31_scope_termination`
 - `conformance-suite/cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-13`
@@ -606,9 +606,13 @@ BRAVO IS RECORD 0002
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb6854-seq-linage-footing-operands-85`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb6854-seq-varying-depending-on-85`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb7031_write_advancing_forms_85`
+- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/record-item-as-from-or-into-operand-control`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/w85_l1c37_write_same_record_area`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/w85_pb7142_rd_absent_linage_counter`
+- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/write-from-a-record-of-the-same-record-area`
+- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/write-from-a-record-of-the-same-record-area-control`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/write-from-sequential-refusal-control-85`
+- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/write-from-the-item-that-is-the-whole-record`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/write-sequential-from-numeric-function-85`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/write-sequential-from-same-storage-85`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/pb7032_relative_invalid_key_and_use_85`

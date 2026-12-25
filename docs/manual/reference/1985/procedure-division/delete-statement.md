@@ -188,7 +188,7 @@ REMAINS C03CLARK
 ## Proven by
 
 <!-- generated:proven-by -->
-46 conformance-suite test(s) name a rule of this entry in their header:
+48 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.9@2002-DELETE-STATEMENT/2002-GR-14_8_9_3-2`
 - `conformance-suite/cases/14.9.10-DELETE/delete-record-invalid-key-sequential-access`
@@ -225,8 +225,10 @@ REMAINS C03CLARK
 - `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/1985-SR-VIII_4_3_3-2`
 - `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/1985-SR-VIII_4_3_3-2-control`
 - `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/delete-after-a-read-at-end-85`
+- `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/delete-after-a-rewrite-or-a-start-85`
 - `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/delete-relative-use-of-another-file-85`
 - `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/delete-relative-use-of-another-file-85-control`
+- `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/delete_relative_without_phrase_under_use_on_i_o_85`
 - `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/g85_bf30_03`
 - `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/g85_bf30_03-use-85`
 - `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/g85_bf31_01`
