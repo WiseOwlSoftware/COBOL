@@ -86,6 +86,8 @@ output is a file or a pipe the program draws nothing, and it reads its keys from
 | `WISEOWL_COBOL_TERMINAL` | which terminal the screens use | `auto` (default): the console when standard output is one. `vt`: the program writes its control sequences to standard output, whatever it is. `none`: no screen and no keyboard |
 | `WISEOWL_COBOL_TERMINAL_SIZE` | the size of the screen when standard output is not a console | `<lines>x<columns>`, each from 1 to 999; the default is `24x80` |
 | `WISEOWL_COBOL_SCREEN_DUMP` | a file to which the program appends its screen, as text, after every ACCEPT and DISPLAY of a screen | a file path; unset or empty, there is no dump |
+| `NO_COLOR` | whether the screens have colors; many terminal programs read this variable | any value: the program leaves the colors out and keeps the other attributes; unset or empty, the screens have their colors |
+| `TERM` | the type of the terminal; the operating system sets it | `dumb`: the program leaves the colors out |
 
 ## Communication and messaging
 

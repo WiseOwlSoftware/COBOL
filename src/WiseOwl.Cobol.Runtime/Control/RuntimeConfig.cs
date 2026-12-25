@@ -153,6 +153,15 @@ public static class RuntimeConfig
             "the path of a file the run may create and append to; unset or blank = no dump",
             typeof(Screens.TerminalSettings), "Screens/TerminalSettings.cs"),
 
+        new(Screens.TerminalSettings.NoColorVariable, "terminal",
+            "the convention of terminal programs for a user who wants no color: a screen's colors are left out and its other attributes stay; read and never set by the runtime",
+            "any value but an empty one = no color; unset or empty = color",
+            typeof(Screens.TerminalSettings), "Screens/TerminalSettings.cs"),
+        new(Screens.TerminalSettings.TermVariable, "terminal",
+            "the operating system's name of the terminal's type; read and never set by the runtime",
+            "dumb = a terminal without color: a screen's colors are left out; any other value or unset = color",
+            typeof(Screens.TerminalSettings), "Screens/TerminalSettings.cs"),
+
         // ── file I-O (IO/FileRegistry.cs — the §2023:14.9.27.4 GR10 / A.1 item 129 key-check opt-out) ──
         new(FileRegistry.KeyCheckVariable, "files",
             "whether an INDEXED file's KEY TABLE is part of the §2023:14.9.27.4 GR10 fixed-file-attribute set the OPEN statement validates (docs/CONFORMANCE.md DOC-A.1-129; GnuCOBOL's COB_KEYCHECK) — off means an OPEN whose declared keys disagree with the store header's succeeds instead of answering '39', and the organization, record type and record sizes are still validated",
