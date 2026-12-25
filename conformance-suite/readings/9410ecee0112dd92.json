@@ -4,4 +4,5 @@
   {"id": "report", "text": "nor a file used by report writer", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g2023-apply-commit-report-file", "test-digest": "25edbbd5bd3d451b", "shows": ["report"], "how": "read", "reader": "opus"},
-  {"test": "pb3338_apply_commit_sr2_sort_file", "test-digest": "4e29ffeda8a86950", "shows": ["sort-merge"], "how": "read", "reader": "opus"}]}
+  {"test": "pb3338_apply_commit_sr2_sort_file", "test-digest": "b81888e432ed90a6", "shows": ["sort-merge"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3338_apply_commit_sr2_sort_file-control", "test-digest": "e4851ce4bd208a95", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

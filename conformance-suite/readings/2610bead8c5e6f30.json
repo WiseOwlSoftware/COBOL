@@ -13,9 +13,11 @@
   {"test": "l1c23-program-address-zero-length-literal-control", "test-digest": "03a9e427d7f41425", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8066-program-address-numeric-literal", "test-digest": "337d063b24c85c45", "shows": ["refused"], "how": "read", "reader": "opus"},
   {"test": "pb8066-program-address-numeric-literal-control", "test-digest": "a6d5562ea4146914", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "program_address_by_national_literal_2002", "test-digest": "fc659ad06ad09ffa", "shows": ["accepted"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "send-to-boolean-literal", "test-digest": "6307ec78bff16983", "shows": ["refused"], "how": "read", "reader": "opus"},
   {"test": "send-to-boolean-literal-control", "test-digest": "5d8bb22f4bd81613", "shows": [], "how": "read", "reader": "opus"},
   {"test": "send-to-numeric-literal", "test-digest": "043503857f185ee3", "shows": ["refused"], "how": "read", "reader": "opus"},
   {"test": "send-to-numeric-literal-control", "test-digest": "1b0b623852cce49c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "send_to_national_literal", "test-digest": "958767e92223d3df", "shows": ["accepted"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "suite14-cancel-boolean-literal", "test-digest": "d6287a21022e7ec4", "shows": ["refused"], "how": "read", "reader": "opus"},
   {"test": "suite14_cancel_literal_class_control", "test-digest": "9e8fa8640acefa7d", "shows": [], "how": "read", "reader": "opus"}]}

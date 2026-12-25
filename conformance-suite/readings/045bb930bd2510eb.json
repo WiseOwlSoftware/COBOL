@@ -1,0 +1,6 @@
+{"rule-digest": "045bb930bd2510eb",
+ "parts": [
+  {"id": "national", "text": "character-1 may be a character of the national coded character set that the implementor has designated for source code representation", "observable": "implementor", "restricts": "no", "clause": "§2014:8.3.1.2.4.2", "quote": "any character in the national coded character set that the implementor has designated for source code representation"},
+  {"id": "alphanumeric", "text": "character-1 may be an alphanumeric character that has a corresponding national character", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-8_3_3_5_3-2", "test-digest": "158a57a27e28b3e5", "shows": ["alphanumeric"], "how": "read", "reader": "claude-opus-5-6"}]}

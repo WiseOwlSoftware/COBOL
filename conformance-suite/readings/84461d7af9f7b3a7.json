@@ -1,0 +1,11 @@
+{"rule-digest": "84461d7af9f7b3a7",
+ "parts": [
+  {"id": "description", "text": "no VALUE clause in an entry of the description of an external data record", "observable": "yes", "restricts": "yes"},
+  {"id": "redefinition", "text": "none in an entry of its redefinition", "observable": "yes", "restricts": "yes"},
+  {"id": "condition-names", "text": "the clause may be specified for condition-name entries associated with such entries", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-VI_5_15_3-4", "test-digest": "f3ab146a73699447", "shows": ["description"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "1985-SR-VI_5_15_3-4-control", "test-digest": "d514c7ac7517c2dc", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7029-value-signed-external-range-85", "test-digest": "79b4a13744031afb", "shows": ["condition-names"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-value-in-redefinition-of-external", "test-digest": "d8900adb690031be", "shows": ["redefinition"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-value-in-redefinition-of-external-control", "test-digest": "890d355ff7ce59ce", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

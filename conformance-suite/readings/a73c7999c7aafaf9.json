@@ -1,0 +1,7 @@
+{"rule-digest": "a73c7999c7aafaf9",
+ "parts": [
+  {"id": "rule", "text": "a format 1 GO TO statement without procedure-name-1 can only appear in a single statement paragraph", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-VI_6_15_3-3", "test-digest": "646403a2a1aea0f4", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "1985-SR-VI_6_15_3-3-control", "test-digest": "b09c7f78ca9f51b8", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7030_go_to_forms_and_alter_85", "test-digest": "27e7573d5ef27703", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -4,5 +4,7 @@
   {"id": "entry", "text": "different interfaces have the same entry convention", "observable": "implementor", "restricts": "no", "clause": "§2014:11.9.6.3", "quote": "When entry-convention-name-1 is specified, the meaning of the entry convention is implementor-defined"},
   {"id": "methods", "text": "every method of interface-2 has a method of the same name in interface-1", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "g2002-object-lacks-interface-method", "test-digest": "fcfe7d26f07509c2", "shows": ["methods"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2002-object-lacks-interface-method-control", "test-digest": "05fbc6f92ed642f5", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb7686_inherited_method_implements", "test-digest": "dd086fbbed741241", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_object_parameters_same_description", "test-digest": "c330f1d3eb40965d", "shows": ["same"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,13 @@
+{"rule-digest": "1934a5ea0ae923b1",
+ "parts": [
+  {"id": "formed", "text": "a floating-point numeric literal is two fixed-point numeric literals separated by the letter 'E'", "observable": "yes", "restricts": "no"},
+  {"id": "no-spaces", "text": "without intervening spaces", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-8_3_1_2_2_2-1", "test-digest": "919dcd568ac5fe71", "shows": ["formed"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-SR-8_3_1_2_2_2-2-legal", "test-digest": "febacd6cf8ece18a", "shows": ["formed"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-SR-8_3_1_2_2_2-3-legal", "test-digest": "401cff00d040e94b", "shows": ["formed"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "floating-literal-with-a-space", "test-digest": "46d001f09befc026", "shows": ["no-spaces"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "floating-literal-with-a-space-control", "test-digest": "7aecadff7133583f", "shows": ["formed"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb66_float_edited_comma_mode", "test-digest": "22a6d506cadd613d", "shows": ["formed"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb674_floating_point_literal_2002", "test-digest": "109dd6119cc8d422", "shows": ["formed"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb99_floating_literal_extremes", "test-digest": "5d9435cbe5787014", "shows": ["formed"], "how": "read", "reader": "claude-opus-5-6"}]}

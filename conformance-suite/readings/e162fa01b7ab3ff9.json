@@ -5,17 +5,6 @@
   {"id": "prototype", "text": "format 3: AS NESTED, the prototype-name alone, AS prototype-name", "observable": "yes", "restricts": "no"},
   {"id": "arguments", "text": "format 3: OMITTED, arithmetic and boolean expressions, identifiers and literals BY CONTENT and BY VALUE", "observable": "yes", "restricts": "no"},
   {"id": "prototype-exception", "text": "format 3: ON EXCEPTION and NOT ON EXCEPTION", "observable": "yes", "restricts": "no"},
-  {"id": "order", "text": "RETURNING is written after USING", "observable": "yes", "restricts": "yes"},
-  {"id": "archaic", "text": "ON OVERFLOW is an archaic feature, which the compiler can flag", "observable": "yes", "restricts": "no"}],
+  {"id": "order", "text": "RETURNING is written after USING", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "archaic-2002-call-on-overflow", "test-digest": "e1e4697e13caa3b1", "shows": ["archaic"], "how": "read", "reader": "opus"},
-  {"test": "g2call05_three_formats", "test-digest": "afe4bc275d00e17f", "shows": ["overflow", "exception", "prototype", "arguments", "prototype-exception"], "how": "read", "reader": "opus"},
-  {"test": "pb238_call_format2_operands", "test-digest": "88b4d08d71d5669a", "shows": ["prototype", "arguments"], "how": "read", "reader": "sonnet"},
-  {"test": "pb3760_literal_and_expression_arguments", "test-digest": "dcf1d41de507ec91", "shows": ["arguments"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7952_content_slice_of_numeric", "test-digest": "191346fbdab4ebb6", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7952_slice_of_a_native_item_every_activation", "test-digest": "d575dc26c7db0cf2", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7953_returning_unsigned_binary_every_storage", "test-digest": "47e43e10ea454492", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7954_returning_float_every_storage", "test-digest": "056818ab8dd43ef2", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb8220_call_prototype_exception", "test-digest": "8e13faeb6fd32c8c", "shows": ["prototype", "prototype-exception"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14-call-returning-before-using", "test-digest": "ba81eb8274e1cec7", "shows": ["order"], "how": "read", "reader": "opus"},
   {"test": "suite14_call_three_formats", "test-digest": "600ac3274191961a", "shows": ["overflow", "exception"], "how": "read", "reader": "opus"}]}

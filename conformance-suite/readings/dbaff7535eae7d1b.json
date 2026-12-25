@@ -1,0 +1,7 @@
+{"rule-digest": "dbaff7535eae7d1b",
+ "parts": [
+  {"id": "rule", "text": "the composite of operands must not contain more than 18 digits", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-VI_6_26_3-3", "test-digest": "5a296e4a79c92bca", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "1985-SR-VI_6_26_3-3-control", "test-digest": "4439206281cac3a3", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "w85_1985-SR-VI_6_26_3-2-3", "test-digest": "3f0941cd448cb059", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

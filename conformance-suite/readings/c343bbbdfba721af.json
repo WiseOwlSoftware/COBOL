@@ -1,0 +1,6 @@
+{"rule-digest": "c343bbbdfba721af",
+ "parts": [
+  {"id": "level-1", "text": "the restriction of level 1", "observable": "no", "restricts": "no", "clause": "§1985:VI.5.10.3", "quote": "In level 1, data-name-2 cannot be subordinate to an entry which contains a REDEFINES clause."},
+  {"id": "level-2", "text": "in level 2 data-name-2 may be subordinate to an entry that contains a REDEFINES clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f09_01", "test-digest": "3fc680480dd9f9cc", "shows": ["level-2"], "how": "read", "reader": "claude-opus-5-6"}]}
