@@ -337,13 +337,30 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     private long? _reprintedHeadingEnd;
 
     /// <summary>The trial sum of §2023:13.18.35.4 GR4c: whether a group of relative lines placed from LINE-COUNTER ends within its lower
-    /// limit. An absent line adds nothing (§2023:13.18.41.4 GR3d).</summary>
+    /// limit.</summary>
     private bool RelativeGroupFits(ReportGroup group)
     {
-        long trial = _page.LineCounter;
+        var line = group.Lines[group.FirstPresentLine()];
+        return LowestLine(group, _page.LineCounter + ReportLinePlacement.RelativeOperand(line.Kind, line.Value, line.RelativeBase)) <= LowerLimit(group);
+    }
+
+    /// <summary>The lowest line on the page that <paramref name="group"/> prints with its first line on <paramref name="firstLine"/>: "the
+    /// expected position of the last line of the report group" (§2023:13.18.35.4 GR4c). The lines are placed as <see cref="PresentLines"/>
+    /// places them, so a STEP phrase counts once for each occurrence beyond the first and an absent line not at all (§2023:13.18.41.4
+    /// GR3d). It is not always the line printed last: a repetition can end above the last line of the one before (§2023:13.18.38.4
+    /// GR12 d, with a line that is absent from the later one).</summary>
+    private long LowestLine(ReportGroup group, long firstLine)
+    {
+        Array.Clear(_lineAnchors);
+        long lowest = long.MinValue, at = 0;
         foreach (var line in group.Lines)
-            if (group.IsPresent(line.PresentSlot)) trial += line.TrialInterval;
-        return trial <= LowerLimit(group);
+        {
+            if (!group.IsPresent(line.PresentSlot)) continue;
+            at = lowest == long.MinValue ? firstLine : SubsequentTarget(line, at);
+            SeedAnchor(line, at);
+            lowest = Math.Max(lowest, at);
+        }
+        return lowest;
     }
 
     /// <summary>⛔ ISO §2023:13.18.37.4 GR4a — THE NEXT NON-DUMMY BODY GROUP AFTER A SAVED ABSOLUTE NEXT GROUP. The
@@ -398,11 +415,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
             _page.LineCounter = saved;                                             // §1985:XIII.3.10.8 GR3b
         else if (_reprintedHeadingEnd > saved)
             return null;                                                           // a reprinted OR PAGE heading occupies the line saved + 1
-        // GR4a 3 — the first line at saved + 1; every later present line adds what it adds to a GR4c trial sum.
-        long last = saved + 1;
-        for (int i = first + 1; i < lines.Length; i++)
-            if (group.IsPresent(lines[i].PresentSlot)) last += lines[i].TrialInterval;
-        if (last <= LowerLimit(group)) return saved + 1;
+        if (LowestLine(group, saved + 1) <= LowerLimit(group)) return saved + 1;  // GR4a 3
         AdvancePage(group);                                                       // the page devoid of body groups
         return null;                                                         // FIRST DETAIL, no save reference
     }
@@ -482,20 +495,27 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// heading/footing) reach it, so the STEP arm cannot be live in one of them and missing in the others —
     /// the two-arm dispatch this repo keeps paying for was here as FOUR copies of
     /// <c>LineCounter + l.Value</c>.</summary>
-    private long SubsequentTarget(ReportGroupLine l) =>
-        ReportLinePlacement.SubsequentLine(l.Kind, l.Value, l.RelativeBase, _page.LineCounter, Anchor(l.Anchor));
+    private long SubsequentTarget(ReportGroupLine l, long previous) =>
+        ReportLinePlacement.SubsequentLine(l.Kind, l.Value, l.RelativeBase, previous, Anchor(l.Anchor));
 
     /// <summary>The step anchors of the presentation in progress (ISO §2023:13.18.38.4 GR12), indexed by
-    /// <see cref="ReportGroupLine.Anchor"/>; 0 = not yet seeded (a page line number is always ≥ 1). Cleared at
-    /// the start of every group presentation, because each presentation re-places every line.</summary>
+    /// <see cref="ReportGroupLine.Anchor"/>; 0 = not yet seeded (a page line number is always ≥ 1). Cleared before
+    /// the first line of a group is placed (<see cref="PresentLines"/>, <see cref="LowestLine"/>), so no group reads what
+    /// another, a page heading of the advance it caused for one, has seeded.</summary>
     private long[] _lineAnchors = [];
 
     private long Anchor(int id) => (uint)id < (uint)_lineAnchors.Length ? _lineAnchors[id] : 0;
 
-    private void SeedAnchor(int id, long value)
+    /// <summary>ISO §2023:13.18.38.4 GR12c/GR12d: the datum a later occurrence of <paramref name="line"/> steps from is the page
+    /// line THIS one landed on. A Step line re-anchors only when its own anchor was never seeded (the first
+    /// occurrence was absent, §2023:13.18.41.4 GR2b) — otherwise its Value is the displacement FROM the seed, and
+    /// moving the seed would compound it.</summary>
+    private void SeedAnchor(ReportGroupLine line, long target)
     {
+        int id = line.Anchor;
+        if (id == 0 || (line.Kind == ReportLineKind.Step && Anchor(id) != 0)) return;
         if (id >= _lineAnchors.Length) Array.Resize(ref _lineAnchors, id + 1);
-        _lineAnchors[id] = value;
+        _lineAnchors[id] = ReportLinePlacement.AnchorSeed(line.Kind, line.Value, target);
     }
 
     /// <summary>⛔ THE ONE PROLOGUE OF EVERY GROUP PRESENTATION — body, page heading, page footing, report heading
@@ -554,13 +574,12 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
         return false;
     }
 
-    /// <summary>Begin ONE group presentation: clear the per-presentation step anchors, then take the group's
+    /// <summary>Begin ONE group presentation: take the group's
     /// presence snapshot (ISO §2023:13.18.41.4 GR2 / §2023:13.18.38.4 GR13 — once per presentation, before any LINE clause
     /// is processed; <see cref="ReportGroup.SetPresence"/>). Returns the index of the first present line (−1 =
     /// none).</summary>
     private int BeginPresentation(ReportGroup group)
     {
-        Array.Clear(_lineAnchors);
         group.SnapshotPresence();
         return group.FirstPresentLine();
     }
@@ -652,11 +671,12 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// the first line's placement has read what the page held before it.</summary>
     private bool PresentLines(ReportGroup group, long? firstTarget = null)
     {
+        Array.Clear(_lineAnchors);
         bool isFirst = true, whole = true;
         foreach (var l in group.Lines)
         {
             if (!group.IsPresent(l.PresentSlot)) continue;                  // §2023:13.18.41.4 GR2b
-            long target = !isFirst ? SubsequentTarget(l) : firstTarget ?? FirstLineTarget(group, l);
+            long target = !isFirst ? SubsequentTarget(l, _page.LineCounter) : firstTarget ?? FirstLineTarget(group, l);
             isFirst = false;
             if (!PresentLine(target, l)) { whole = false; break; }
         }
@@ -768,15 +788,12 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
             && ExceptionState.ReportPageLimitError($"report {_report.Name}: line {target} is past the page limit {_page.PageLimit} "
                 + "- the report group is split between two pages (ISO §2023:13.18.35.4 GR2)"))
             return false;                         // §2023:14.9.16.4 GR8 / §2023:14.9.46.4 GR5 — resume at the next report group
-        // ISO §2023:13.18.38.4 GR12c/GR12d: the datum a later occurrence of this same line steps from is the page
-        // line THIS one landed on. A Step line re-anchors only when its own anchor was never seeded (the first
-        // occurrence was absent, §2023:13.18.41.4 GR2b) — otherwise its Value is the displacement FROM the seed, and
-        // moving the seed would compound it.
-        if (line.Anchor != 0 && (line.Kind != ReportLineKind.Step || Anchor(line.Anchor) == 0))
-            SeedAnchor(line.Anchor, ReportLinePlacement.AnchorSeed(line.Kind, line.Value, target));
+        SeedAnchor(line, target);
         // An abandoned line is never printed, so LINE-COUNTER keeps naming the line that was (GR1 — "the line
         // number within the page of the most recent line to have been printed"): the raise precedes GR6's set.
-        bool overwrites = line.Kind == ReportLineKind.Relative && line.Value == 0 && target == _page.PrecedingLine;
+        // A later occurrence of a relative line with an integer-2 of zero is one too (§2023:13.18.38.4 GR10 d).
+        bool overwrites = line.Kind != ReportLineKind.Absolute && target == _page.PrecedingLine
+            && ReportLinePlacement.RelativeOperand(line.Kind, line.Value, line.RelativeBase) == 0;
         if (_page.IsPrinted(target) && !overwrites
             && ExceptionState.ReportLineOverlapError($"report {_report.Name}: line {target} is already printed on this page "
                 + "(ISO §2023:13.18.35.4 GR3)"))

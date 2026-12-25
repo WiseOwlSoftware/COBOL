@@ -26,9 +26,6 @@
   {"rule": "§2023:8.4.3.2.2", "edition": 2002, "citations": [""],
    "reason": "The site refuses a function-pointer item as a function name; COBOL-2002 has no function-pointer."},
 
-  {"rule": "§2023:9.3.9", "edition": 2002, "citations": ["§2002:11.2.2 SR7"],
-   "reason": "§2002:11.2.2 SR7 is the rule itself (an inherited method redefined with the same name); §2002:9.3.9 is the general description of inheritance."},
-
   {"rule": "§2023:12.3.7.3 SR11", "edition": 2002, "citations": ["§2002:12.2.6.2 SR11", "§2002:12.2.6.2 SR11; §2002:8.3.1.2.1.2 SR1", "§2002:8.3.1.2.1.2 SR1", "§2002:8.3.1.2.4.2 SR1"],
    "reason": "COBOL-2002's SR11 names the symbolic-character figurative constant alone; a zero-length literal is refused there by the literal's own length rule."},
 

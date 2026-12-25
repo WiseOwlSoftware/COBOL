@@ -494,11 +494,6 @@ public sealed class ReportLineModel(ReportLineKindModel kind, int value) : IRepo
     /// absent under a PRESENT WHEN clause, so its anchor was never seeded (§2023:13.18.41.4 GR2b).</summary>
     public int RelativeBase { get; init; }
 
-    /// <summary>A Step line's §2023:13.18.35.4 GR4c page-fit contribution: integer-3 when this line OPENS an
-    /// occurrence, 0 otherwise — "the vertical interval between successive occurrences is added into the trial
-    /// sum once for each occurrence beyond the first". Absolute and relative lines compute their own.</summary>
-    public int TrialInterval { get; init; }
-
     /// <summary>The line's LINE clause carries the NEXT PAGE phrase (ISO §2023:13.18.35.2 Format 1 — <c>integer-1 ON
     /// NEXT PAGE</c>, or the bare <c>ON NEXT PAGE</c> operand). Set on the FIRST occurrence only: §2023:13.18.35.3 SR7
     /// allows the phrase only in the group's first LINE clause, and SR10a only with a multiple LINE clause's first

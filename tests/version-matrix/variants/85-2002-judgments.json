@@ -18398,7 +18398,7 @@
   "fn85-integer-arguments-ok": {
    "F.1-7": {
     "reached": false,
-    "why": "STANDARD-1 is the program collating sequence of ORD and CHAR, whose operands are the letters A, B and Q; none is at a national-variation position of ISO/IEC 646."
+    "why": "STANDARD-1 is the program collating sequence of ORD, whose arguments are the letters A, B and Q, and of CHAR, whose argument is the ordinal position of Q; none of the three is at a national-variation position of ISO/IEC 646."
    },
    "VCR-7.61": {
     "reached": false,

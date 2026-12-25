@@ -41,6 +41,7 @@
            WRITE RPT-REC.
            WRITE RPT-REC.
            WRITE RPT-REC.
+           MOVE "LINE" TO RPT-REC.
            WRITE RPT2-REC FROM RPT-REC.
            MOVE LINAGE-COUNTER OF RPT TO N.
            MOVE N TO N-E

@@ -26,6 +26,10 @@ disagree with a fact, and the fact is one of three things:
 No compiler test reads a `*.md` or `docs/` file, so the audits here are what hold them. The one
 Markdown file a test reads is the ISO text itself, the oracle (CLAUDE.md rule 1), a READ entry of that classification.
 
+One module is not about Markdown: `docchecks/gates.py` runs the GATE AUDITS THAT ARE SCRIPTS OF THEIR OWN (the variant
+registers, the lineage edge, the rule catalogs, …), so that no script calls itself a gate audit and is run by nothing. They run
+in processes of their own beside the checks of this one.
+
 Each module of scripts/docchecks/ holds its checks as pure functions of the text they judge, and a `self_test()` that
 plants every violation in fabricated text and requires the finding back (a guard that cannot fail is no evidence).
 """
@@ -34,13 +38,18 @@ from __future__ import annotations
 import argparse
 import importlib
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from standard_streams import ensure_utf8
 
 REPO = Path(__file__).resolve().parents[1]
 #: The modules of scripts/docchecks/, in the order the audit reports them.
-MODULES = ("register", "design", "facts", "vcr", "manual", "inventory", "tree", "reference", "citations", "testrefs")
+MODULES = ("register", "design", "facts", "vcr", "manual", "inventory", "tree", "reference", "citations", "testrefs", "gates")
+#: The processes the `apart` checks share, beside this one.
+PROCESSES = 2
+#: Fewer checks than this and a module lost its own.
+LEAST = 60
 VERDICT = "=== DOC AUDITS: "
 
 
@@ -50,11 +59,12 @@ def load(name: str):
 
 def check(root: Path) -> int:
     findings = 0
-    ran = 0
-    for name in MODULES:
-        for c in load(name).CHECKS:
-            ran += 1
-            problems = c.run(root)
+    checks = [c for name in MODULES for c in load(name).CHECKS]
+    ran = len(checks)
+    with ThreadPoolExecutor(PROCESSES) as pool:
+        waiting = {c.name: pool.submit(c.run, root) for c in checks if c.apart}
+        for c in checks:
+            problems = waiting[c.name].result() if c.apart else c.run(root)
             if problems:
                 findings += len(problems)
                 print(f"RED  {c.name}")
@@ -62,7 +72,7 @@ def check(root: Path) -> int:
                     print(f"       {p}")
                 if len(problems) > 40:
                     print(f"       … and {len(problems) - 40} more")
-    if ran < 34:
+    if ran < LEAST:
         print(f"{VERDICT}RED — only {ran} checks ran: a module lost its checks, and a missing observation is not a negative one ===")
         return 1
     if findings:

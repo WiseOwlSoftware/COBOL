@@ -11,7 +11,7 @@
       *> number of digits in a group are determined from the locale
       *> category LC_MONETARY."
       *> The locale of L has a grouping separator and does not put it
-      *> after the 1 of 1234567.89, for its groups are not all of
+      *> after the 1 of 1234567, for its groups are not all of
       *> three digits (the harness promises it). So the character
       *> after the first digit is a digit, and a character that is no
       *> digit stands before the 7. NUMVAL-C with the locale reads
@@ -27,15 +27,15 @@
            LOCALE L IS SUITE-OTHER-LC-MONETARY-GROUP.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  E PIC 9(7).99 LOCALE IS L SIZE IS 40 USAGE NATIONAL.
+       01  E PIC 9(7) LOCALE IS L SIZE IS 40 USAGE NATIONAL.
        01  X PIC N(40).
-       01  V PIC 9(7)V99.
+       01  V PIC 9(7).
        01  P PIC 99.
        01  Q PIC 99.
        01  S PIC 99 VALUE 0.
        PROCEDURE DIVISION.
        MAIN-P.
-           MOVE 1234567.89 TO E.
+           MOVE 1234567 TO E.
            MOVE E TO X.
            PERFORM VARYING P FROM 1 BY 1
                UNTIL P > 38 OR X (P:1) = N"1"
@@ -59,7 +59,7 @@
                DISPLAY "THE DIGITS ARE NOT GROUPED"
            END-IF.
            MOVE FUNCTION NUMVAL-C (X LOCALE L) TO V.
-           IF V = 1234567.89
+           IF V = 1234567
                DISPLAY "READ BACK"
            ELSE
                DISPLAY "READ BACK ANOTHER AMOUNT"

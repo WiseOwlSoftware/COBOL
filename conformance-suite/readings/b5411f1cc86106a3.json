@@ -4,6 +4,8 @@
   {"id": "sort", "text": "so it does under the control of a SORT statement", "observable": "yes", "restricts": "no"},
   {"id": "merge", "text": "so it does under the control of a MERGE statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb3338_ec_flow_apply_commit_under_sort", "test-digest": "47b8d6757936560c", "shows": ["sort"], "how": "read", "reader": "opus"},
+  {"test": "pb3540_ec_flow_apply_commit_under_method", "test-digest": "569a1a73ef238bc3", "shows": ["recursive"], "how": "read", "reader": "opus"},
   {"test": "pb8071_activation_under_a_merge", "test-digest": "e2eaafbecea7951b", "shows": ["merge"], "how": "read", "reader": "opus"},
   {"test": "suite23_apply_commit_under_a_recursive_program", "test-digest": "df14442171a92de8", "shows": ["recursive"], "how": "read", "reader": "opus"},
   {"test": "suite23_apply_commit_under_a_sort", "test-digest": "4fce9996a1537fa6", "shows": ["sort"], "how": "read", "reader": "opus"}]}

@@ -44,7 +44,9 @@ internal sealed partial class OoBinder
     /// <see cref="MethodRoster.Candidates"/>), whose answer the conformance rules, the marshaling and every diagnostic are about;
     /// <paramref name="named"/>, the first method of the name, stands where it has none. And it states how the invocation meets each
     /// method another class can have (<see cref="WithInvocation"/>), unless no other class can be the object's: a class-name, a reference described with
-    /// ONLY, a FINAL class, and object-class-name-1 OF SUPER, whose search no runtime class changes (§2023:8.4.3.8.4 GR4).</summary>
+    /// ONLY, a FINAL class, and object-class-name-1 OF SUPER, whose search no runtime class changes (§2023:8.4.3.8.4 GR4).
+    /// <para>A class that inherits methods of several signatures under the name can resolve the invocation in another CLR member than the one the described class has. What the
+    /// invocation passes depends on the method, so the statement calls that member itself on an object of such a class (<see cref="BoundInvoke.OfSubclasses"/>).</para></summary>
     private BoundStatement OoBindSearchedInvoke(InvocationSite site, OoMethodSymbol named, MethodSearch search, InvokeForm form,
         Place? receiver, ObjectRefDescriptor invokedWith)
     {
@@ -59,27 +61,82 @@ internal sealed partial class OoBinder
             var asked = new Dictionary<OoMethodSymbol, MethodMatch>(ReferenceEqualityComparer.Instance);
             var selected = candidates.Count > 1 ? MethodRoster.Resolve(candidates, m => asked.TryGetValue(m, out var known) ? known : asked[m] = Ask(m)) ?? named : named;
             if (form is InvokeForm.Super or InvokeForm.SuperOf) search.Containing!.RecordSuperSelection(selected, unqualified: form is InvokeForm.Super);
-            var bound = OoBindResolvedInvoke(site, selected, form, receiver, invokedWith);
-            if (madeHere || bound is not BoundInvoke invoke) return bound;
-            invoke = invoke with { Presented = named };
-            if (!_resolvedByObject && candidates.Count == 1) return invoke;
+            var elsewhere = _resolvedByObject ? OfSubclasses(selected, asked) : [];
+            var bound = Bind(selected);
+            if (madeHere || selected.Standard is not StandardMethod.None || bound is not BoundInvoke invoke) return bound;
+            // the methods the CLR member of the selected one presents, the first of which gives the member its signature
+            var presented = candidates.Where(m => m.Slot == selected.Slot).ToList();
+            invoke = invoke with { Presented = presented[0], OfSubclasses = [.. elsewhere.Select(e => WithOperandsOf(invoke, e))] };
+            if (!_resolvedByObject && presented.Count == 1) return invoke;
             invoke = WithInvocation(invoke, selected, site.Args.Count);
             if (search.Interface is { } presenting) WarnOfImplementers($"{site.Verb} \"{selected.DisplayName}\"", invoke, presenting);
             return invoke;
         }
         finally { _resolvedByObject = false; }
 
-        MethodMatch Ask(OoMethodSymbol m)
+        // A method of the standard class BASE has a call of its own (§2023:16.2).
+        BoundStatement Bind(OoMethodSymbol m) => m.Standard is not StandardMethod.None && search.Class is not null
+            ? OoBindStandardInvoke(site, m, form, receiver, search.Containing is null ? search.Class : null, invokedWith)
+            : OoBindResolvedInvoke(site, m, form, receiver, invokedWith);
+
+        // Bound without a word, and without the steps its operands put ahead of the statement.
+        BoundStatement Silently(OoMethodSymbol m)
         {
             var mark = host.Window.Mark;
             BoundStatement probe;
-            _asking = true;
-            using (ctx.Edition.Probing()) probe = OoBindResolvedInvoke(site, m, form, receiver, invokedWith);
-            _asking = false;
+            using (ctx.Edition.Probing()) probe = Bind(m);
             host.Window.Discard(mark);
+            return probe;
+        }
+
+        MethodMatch Ask(OoMethodSymbol m)
+        {
+            _asking = true;
+            var probe = Silently(m);
+            _asking = false;
             return probe is not BoundInvoke { NoMatch: null } met ? MethodMatch.None
+                : (met.Args ?? []).Any(a => a.Truncated) ? MethodMatch.Truncating
                 : (met.Args ?? []).All(a => a.MatchesExactly) ? MethodMatch.Exact : MethodMatch.Match;
         }
+
+        // The classes of the described class or interface that inherit methods of several signatures under the name, the most derived first, each with the invocation of the
+        // method it resolves to. A class whose answer is the described class's member needs none, unless a class it inherits from has another. For an unqualified SUPER they are
+        // the subclasses of the containing class, each with its restricted search as the runtime class (§2023:8.4.3.8.4 GR3), whose answer is called without dispatch.
+        List<BoundInvoke> OfSubclasses(OoMethodSymbol selected, Dictionary<OoMethodSymbol, MethodMatch> asked)
+        {
+            var calls = new List<BoundInvoke>();
+            int needed = 0;
+            bool super = form is InvokeForm.Super;
+            var described = super ? search.Containing : search.Class;
+            foreach (var cls in (host.OoClasses is { } table ? table.Classes.Concat(table.ImportedClasses) : []).OrderByDescending(c => c.Lineage().Count()))
+                foreach (bool factory in search.Interface is null ? [search.Factory] : (ReadOnlySpan<bool>)[false, true])
+                {
+                    if (!(search.Interface is { } implemented ? ObjectReferenceFacts.ImplementsClosure(cls, factory).Contains(implemented) : cls.Lineage().Skip(1).Contains(described))) continue;
+                    var roster = MethodRoster.Of(cls, factory);
+                    var methods = super ? cls.SuperSearchMethods(described!, named.RosterKey, factory) : roster.Candidates(named.RosterKey);
+                    if (methods.All(m => m.Slot == methods[0].Slot)) continue;
+                    if (MethodRoster.Resolve(methods, m => asked.TryGetValue(m, out var known) ? known : asked[m] = Ask(m)) is not { } bound) continue;
+                    if (Silently(bound) is not BoundInvoke { Method.Standard: StandardMethod.None } call) continue;
+                    calls.Add(WithInvocation(call with
+                    {
+                        Presented = super ? bound : methods.First(m => m.Slot == bound.Slot), ReceiverClass = cls, FoundClass = cls.Described(factory, only: false),
+                    }, bound, site.Args.Count));
+                    if (bound.Slot != (search.Interface is null ? selected : OverrideResolver.Implementing(roster, selected))?.Slot) needed = calls.Count;
+                    if (super) described!.RecordSuperSelectionOf(cls, bound);
+                }
+            return calls[..needed];
+        }
+
+        // The operands of the statement are evaluated and identified once (§2023:14.9.23.4 GR7a), whichever method runs. An inline invocation references the temporary of the
+        // described class's method, whose description it was compiled for, so the result of another is moved there (match rule 7).
+        BoundInvoke WithOperandsOf(BoundInvoke statement, BoundInvoke call) => call with
+        {
+            Receiver = statement.Receiver,
+            Returning = statement.Returning,
+            ReturningVia = site.ReturningImplicit && call.ReturningSource?.Pic is not { Category: PicCategory.ObjectReference } ? call.Returning : call.ReturningVia,
+            Args = [.. (call.Args ?? []).Select((a, i) => i < site.Args.Count && statement.Args![i] is var evaluated
+                ? a with { Source = evaluated.Source, ContentExpr = evaluated.ContentExpr, ContentBool = evaluated.ContentBool } : a)],
+        };
     }
 
     /// <summary>COBOL9508 for an invocation through a reference described with <paramref name="presenting"/> that matches the prototype and no method of a class known here that

@@ -22,6 +22,7 @@
           05 T PIC X(3) OCCURS DYNAMIC CAPACITY IN C FROM 0
              INDEXED BY IX.
        PROCEDURE DIVISION.
+           MOVE "x" TO DL
            SET DL-AB TO TRUE
            IF DL-AB DISPLAY "88[" DL "]" ELSE DISPLAY "88NO".
            MOVE "," TO DL

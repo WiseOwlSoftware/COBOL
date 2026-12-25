@@ -182,7 +182,7 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
                     $"{hit.Origin.Path}: the class \"{hit.Record.ExternalizedName}\" records two {(dm.Record.IsFactory ? "factory " : "")}methods "
                     + $"externalized \"{m.ExternalizedName}\" (ISO §2023:8.13)");
             else if (dm.Record.Override)
-                m.OverrideOf = MethodRoster.Of(symbol, dm.Record.IsFactory).FindInherited(m.RosterKey);
+                m.OverrideOf = symbol.Lineage().Skip(1).Select(c => c.OwnMethod(m.RosterKey, m.IsFactory)).FirstOrDefault(b => b?.ClrName == m.ClrName);   // an override has the member of what it overrides
         }
 
         void Implemented(List<OoInterfaceSymbol> into, RecordList<string> identities)
