@@ -6,11 +6,28 @@
       *> requires: [A.3-37, A.3-37-line, A.4.11]
       *> source-format: fixed
       *>---
-      *> §2014:14.9.47.3 GR23 (WRITE statement). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r22 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:14.9.47.3 GR23 a (§2023:14.9.51.4 GR26 a and
+      *> §2002:14.8.47.3 GR22 a likewise): on a page overflow with
+      *> AFTER the device is repositioned to the first line of the next
+      *> logical page and the record is presented there; "If the BEFORE
+      *> phrase is specified, the logical record is presented and the
+      *> device is repositioned to the first line that may be written on
+      *> the next logical page."
+      *> A logical page has 6 lines: a top margin of 1, a body of 4 and
+      *> a bottom margin of 1. "/" is a line end (A.3-37-line).
+      *>   A  line 2 of the file, body line 1; one line follows.
+      *>   B  BEFORE 5 from body line 2: 7 passes the page size. B is
+      *>      presented on line 3 and the device goes to line 8, the
+      *>      first body line of the second page: five line ends, EOP.
+      *>   C  line 8; one line follows.
+      *>   D  AFTER 1 from body line 2: line 10, body line 3.
+      *>   E  AFTER 2 from body line 3: 5 passes the page size. The
+      *>      device goes to line 14, the first body line of the third
+      *>      page, four line ends, and E is presented there: EOP.
+      *> No WRITE stops on the line equal to the page size, where GR23 a
+      *> and its first sentence do not agree.
+      *> Fails when BEFORE repositions first and presents B on the next
+      *> page, or AFTER presents E before it repositions.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. R67LN.
        ENVIRONMENT DIVISION.
@@ -23,7 +40,7 @@
            SELECT R ASSIGN TO "r67ln.prt" ORGANIZATION IS SEQUENTIAL.
        DATA DIVISION.
        FILE SECTION.
-       FD Q LINAGE IS 3 LINES LINES AT TOP 1 LINES AT BOTTOM 1.
+       FD Q LINAGE IS 4 LINES LINES AT TOP 1 LINES AT BOTTOM 1.
        01 QR PIC X.
        FD R.
        01 RR PIC X.
@@ -51,7 +68,7 @@
                AT END-OF-PAGE DISPLAY "D EOP"
            END-WRITE
            MOVE "E" TO QR
-           WRITE QR AFTER ADVANCING 1 LINE
+           WRITE QR AFTER ADVANCING 2 LINES
                AT END-OF-PAGE DISPLAY "E EOP"
            END-WRITE
            CLOSE Q

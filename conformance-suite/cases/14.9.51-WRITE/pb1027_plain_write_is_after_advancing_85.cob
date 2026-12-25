@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb1027_plain_write_is_after_advancing_85
-      *> rules: [GR-14.9.51.4-25]
-      *> accept: [85, 2002]
-      *> requires: [A.3-37, A.3-37-line]
+      *> rules: [GR-14.9.51.4-25, 2014-GR-14.9.47.3-22]
+      *> accept: {from: 85}
+      *> requires: [A.3-37, A.3-37-line, A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB1027 -- a WRITE with no ADVANCING phrase acts as
@@ -16,10 +16,6 @@
       *>   phrase is used, the line is presented before the
       *>   representation of the printed page is advanced"
       *>                                          -> OK  §2023:14.9.51.4 GR25e
-      *>   python scripts/spec/cite.py --check 14.9.51.4 "If the AFTER
-      *>   phrase is specified or implied, the device is repositioned to
-      *>   the first line that may be written on the next logical page"
-      *>                                          -> OK  §2023:14.9.51.4 GR26
       *>   python scripts/spec/cite.py --check 13.18.34.4 "When the
       *>   ADVANCING phrase of the WRITE statement is not specified, the
       *>   LINAGE-COUNTER is incremented by the value one"
@@ -42,30 +38,20 @@
       *>   B  the same, with every plain WRITE spelled AFTER ADVANCING
       *>      1 LINE. => AAA//BBB/CCC/DDD/
       *>
-      *>   C  LINAGE IS 3 LINES, TOP 1, BOTTOM 1: the logical page is
-      *>      1 + 3 + 1 = 5 lines (GR1), physical lines 1-5, the next
-      *>      page 6-10. OPEN sets LINAGE-COUNTER to 1 (GR7 d): the
-      *>      device is on body line 1. Three plain WRITEs, AAA BBB CCC:
-      *>        AAA: AFTER 1, counter 1 -> 2: top margin (line 1), one
-      *>             advance past body line 1 (line 2), AAA on body
-      *>             line 2 = physical line 3.
-      *>        BBB: counter 3 = the page size, no overflow (PB686):
-      *>             BBB on body line 3 = physical line 4.
-      *>        CCC: counter 4 would pass the page size: page overflow
-      *>             (GR26 a) with the AFTER phrase IMPLIED -- the device
-      *>             is repositioned to the first line that may be
-      *>             written on the next page = physical line 7 (line 5
-      *>             is the bottom margin, line 6 the next top margin)
-      *>             and CCC is presented ON it; the counter is 1.
-      *>      The file is seven physical lines, each ended: "" "" AAA
-      *>      BBB "" "" CCC (lines 5 and 6 are the bottom margin and the
-      *>      next top margin, GR4/GR5 and GR8's contiguous pages).
-      *>        => //AAA/BBB///CCC/
+      *>   C  LINAGE IS 5 LINES, TOP 1, BOTTOM 1. OPEN sets
+      *>      LINAGE-COUNTER to 1 (§2023:13.18.34.4 GR7): the device is
+      *>      on body line 1, line 2 of the file. Three plain WRITEs,
+      *>      each AFTER 1:
+      *>        AAA: body line 2 = line 3 of the file.
+      *>        BBB: body line 3 = line 4.
+      *>        CCC: body line 4 = line 5, short of the page size, so
+      *>             there is no page overflow.
+      *>        => //AAA/BBB/CCC/
       *>      The line end of a LINAGE file is the host newline (CR LF
       *>      on Windows, LF on Linux), so the reader below drops a CR:
       *>      it is the LF that ends a line on every host.
       *>   D  the same with every WRITE spelled AFTER ADVANCING 1 LINE.
-      *>        => //AAA/BBB///CCC/
+      *>        => //AAA/BBB/CCC/
       *> The bytes are read back through a ONE-character record
       *> sequential record, so a welded or misplaced line shows.
       *> THE 2002 OUTPUT. §2002:14.8.47.3 GR21: "If the ADVANCING
@@ -106,9 +92,9 @@
        01 PA-REC PIC X(3).
        FD PB.
        01 PB-REC PIC X(3).
-       FD PC LINAGE IS 3 LINES LINES AT TOP 1 LINES AT BOTTOM 1.
+       FD PC LINAGE IS 5 LINES LINES AT TOP 1 LINES AT BOTTOM 1.
        01 PC-REC PIC X(3).
-       FD PD LINAGE IS 3 LINES LINES AT TOP 1 LINES AT BOTTOM 1.
+       FD PD LINAGE IS 5 LINES LINES AT TOP 1 LINES AT BOTTOM 1.
        01 PD-REC PIC X(3).
        FD QA.
        01 QA-REC PIC X.
