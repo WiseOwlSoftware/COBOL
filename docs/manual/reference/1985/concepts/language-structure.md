@@ -159,7 +159,7 @@ each sentence ([§1985:IV.4.2.1 SR3](../../../../standard/1985/section-iv/#iv-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-58 conformance-suite test(s) name a rule of this entry in their header:
+60 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/7.1@2002-Text-manipulation/pb8146-statement-pseudo-text-literal`
 - `conformance-suite/cases/8.3.3.3.2-Fixed-point-numeric-literals/pb1446_comma_point_literal_value_and_size`
@@ -211,6 +211,8 @@ each sentence ([§1985:IV.4.2.1 SR3](../../../../standard/1985/section-iv/#iv-4-
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/pb5793_list_separator_where_space`
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/pb5867_picture_separator_85`
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/pb7028_quotation_mark_separator_85`
+- `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/picture-string-without-a-separator-after-it-85`
+- `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/picture-string-without-a-separator-after-it-85-control`
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/reference-modifier-without-its-colon-85`
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/reference-modifier-without-its-colon-85-control`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/pb5163-empty-argument-list-85`

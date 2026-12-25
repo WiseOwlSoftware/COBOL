@@ -1,20 +1,18 @@
       *>--- conformance-case
       *> id: 1985-SR-IV_4_2_2_1_1-L2_11
-      *> rules: [1985-SR-IV.4.2.2.1.1-L2.11]
+      *> rules: [1985-SR-IV.4.2.2.1.1-L2.11, 1985-SR-IV.4.2.2.1.1-p4]
+      *> flag: {kind: syntax, at: [85], conflict: "a report-name and
+      *>    a data-name are the same word"}
+      *> control: 1985-SR-IV_4_2_2_1_1-L2_11-control
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §1985:IV.4.2.2.1.1 SRL2.11 (COBOL Words). A refusal: the rule
-      *> forbids line 16 of the program below, and WiseOwl refuses it at
-      *> 85 with COBOL2692 there; a compiler that accepts it fails.
-      *> Placed from written and run by the PB5453 reader of
-      *> lineage-reads-1985/s-02.json by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
-      * s-02 probe ds11_report_data:
-      * the same word in two disjoint sets is refused at 85
-      * (§1985:IV.4.2.2.1.1 p4: "can belong to one and only one
-      * of these disjoint sets"; "must be unique").
-      * CONTROL: udw_types.cob, udw_types2.cob, udw_cd.cob.
+      *> §1985:IV.4.2.2.1.1 p4: "All user-defined words, except
+      *> segment-numbers and level-numbers, can belong to one and only
+      *> one of these disjoint sets."
+      *> ZQ is a report-name and a data-name, which
+      *> are in two of the sets. Fails if the names of the one set are
+      *> not compared with those of the other.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DS11-REPORT-DATA.
        ENVIRONMENT DIVISION.
@@ -25,9 +23,9 @@
        FILE SECTION.
        FD  F1 REPORT IS ZQ.
        WORKING-STORAGE SECTION.
-       01  ZQ PIC X VALUE "Z".
+<<     01  ZQ PIC X VALUE "Z".
        REPORT SECTION.
-       RD  ZQ.
+<<     RD  ZQ.
        01  TYPE DETAIL LINE PLUS 1.
            05  COLUMN 1 PIC X VALUE "A".
        PROCEDURE DIVISION.
