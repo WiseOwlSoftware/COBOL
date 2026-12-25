@@ -349,7 +349,7 @@ CLOSE: 00
 ## Proven by
 
 <!-- generated:proven-by -->
-130 conformance-suite test(s) name a rule of this entry in their header:
+135 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4-3`
 - `conformance-suite/cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4-3-control`
@@ -365,6 +365,7 @@ CLOSE: 00
 - `conformance-suite/cases/12.4.5.14-RESERVE/pb643_reserve_areas_all_organizations`
 - `conformance-suite/cases/12.4.5.14-RESERVE/suite14_reserve_areas`
 - `conformance-suite/cases/13.16-Data-description/pb917_clause_lists_repeat_where_printed`
+- `conformance-suite/cases/13.18.43-RECORD/record_length_item_unaltered_85`
 - `conformance-suite/cases/13.4.4@2014-File-description-entry/2014-SR-13_4_4_2-1`
 - `conformance-suite/cases/13.4.4@2014-File-description-entry/2014-SR-13_4_4_2-1-ok`
 - `conformance-suite/cases/13.4.5-File-description/pb1238_fd_formats_admitted`
@@ -405,6 +406,7 @@ CLOSE: 00
 - `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-VII_2_3_4-3`
 - `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-VII_2_3_4-4`
 - `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/e85-external-file-optional-reserve`
+- `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/e85-seq-assign-to-implementor-name`
 - `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/g85_bf19_01`
 - `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/g85_bf19_01-use-85`
 - `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/pb5683_assign_symbolic_character_word_85`
@@ -424,6 +426,8 @@ CLOSE: 00
 - `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-VIII_2_3_4-1`
 - `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-VIII_2_3_4-4`
 - `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-VIII_2_3_4-7`
+- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/e85-rel-assign-to-implementor-name`
+- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/e85-rel-select-optional-words-omitted`
 - `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/g85_bf03_06`
 - `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/g85_bf19_02`
 - `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/g85_bf19_02-use-85`
@@ -443,6 +447,7 @@ CLOSE: 00
 - `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/w85_pb7175_assign_figurative_relative`
 - `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/w85_pb7175_assign_numeric_relative`
 - `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_relative_access_modes_85`
+- `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7032_relative_fd_record_forms_85`
 - `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/1985-GR-VIII_4_8_4-1`
 - `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/1985-FMT-XI_2_3_2`
 - `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-XI_2_3_1-p1`
