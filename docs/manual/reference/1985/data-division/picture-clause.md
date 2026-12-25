@@ -329,9 +329,11 @@ places: 12345 stores as 12, and its value is 12000 when it is moved to a numeric
 ## Proven by
 
 <!-- generated:proven-by -->
-129 conformance-suite test(s) name a rule of this entry in their header:
+131 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.16-Data-description/item-of-an-index-group-control`
 - `conformance-suite/cases/13.16-Data-description/pb515_index_item_without_value`
+- `conformance-suite/cases/13.16-Data-description/picture-on-an-item-of-an-index-group`
 - `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-currency-in-middle-flagged`
 - `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-float-right-of-point-flagged`
 - `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-minus-and-currency-strings-flagged`

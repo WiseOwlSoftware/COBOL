@@ -250,15 +250,18 @@ arithmetic gives. The sizes of the three groups are WiseOwl COBOL's choices
 ## Proven by
 
 <!-- generated:proven-by -->
-68 conformance-suite test(s) name a rule of this entry in their header:
+71 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16-Data-description/dde-picture-on-index`
 - `conformance-suite/cases/13.16-Data-description/dde-picture-on-index-ok`
+- `conformance-suite/cases/13.16-Data-description/item-of-an-index-group-control`
 - `conformance-suite/cases/13.16-Data-description/pb515-value-on-index-item`
 - `conformance-suite/cases/13.16-Data-description/pb515-value-on-index-item-ok`
+- `conformance-suite/cases/13.16-Data-description/picture-on-an-item-of-an-index-group`
 - `conformance-suite/cases/13.16.58@2002-USAGE-CLAUSE/2002-SR-13_16_58_2-3`
 - `conformance-suite/cases/13.18.60-USAGE/pb488-usage-clause-on-level-66`
 - `conformance-suite/cases/13.18.60-USAGE/pb488-usage-clause-on-level-88`
+- `conformance-suite/cases/13.18.60-USAGE/usage-binary-numeric-edited-picture`
 - `conformance-suite/cases/13.18.60-USAGE/usage-computational-alphanumeric-picture`
 - `conformance-suite/cases/13.18.60-USAGE/usage-condition-name-on-index-item`
 - `conformance-suite/cases/13.18.60-USAGE/usage-index-record-written`
