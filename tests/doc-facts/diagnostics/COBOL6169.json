@@ -5,8 +5,8 @@
       "source": "catalog",
       "id": "communication-entry-rule",
       "severity": "error",
-      "title": "A communication section or communication description entry breaks a syntax rule of the communication facility: ISO/IEC 1989:2002 Annex A (the facility \"may be used only in a program definition\"), A.1.2.1 (the clauses each format prints) and A.1.2.2 (the INITIAL clause, the record area's size, the VALUE clauses and the data-names).",
-      "rule": "ISO/IEC 1989:2002 Annex A; A.1.2.1; A.1.2.2",
+      "title": "A communication section or communication description entry breaks a syntax rule of the communication facility: ISO §2002:A (the facility \"may be used only in a program definition\"), §2002:A.1.2.1 (the clauses each format prints) and §2002:A.1.2.2 (the INITIAL clause, the record area's size, the VALUE clauses and the data-names).",
+      "rule": "ISO §2002:A; §2002:A.1.2.1; §2002:A.1.2.2; §2002:A.1.2.3",
       "rule1985": "§1985:XIV.2.2.2 / §1985:XIV.2.2.3 SR2 / §1985:XIV.2.2.3 SR4 / §1985:XIV.2.2.3 SR5 / §1985:XIV.2.2.3 SR6 / §1985:XIV.2.2.3 SR8 / §1985:XIV.2.2.3 SR9 / §1985:XIV.2.2.3 SR10 / §1985:XIV.2.2.3 SR14 / §1985:XIV.2.2.3 SR15 / §1985:XIV.2.2.4 GR2k / §1985:XIV.2.2.4 GR24"
     }
   ]

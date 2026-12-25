@@ -5,7 +5,7 @@
       "source": "parser",
       "id": "COBOL3620",
       "severity": "error",
-      "title": "COPY copybook '{0}' not found. Searched: {1}"
+      "title": "COPY copybook '{0}' not found ({2}). Searched: {1}"
     }
   ]
 }
