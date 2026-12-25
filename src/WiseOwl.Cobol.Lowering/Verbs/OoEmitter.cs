@@ -314,21 +314,18 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             // §2023:14.8.4.2: each reference is the item's identity key, compared at run time for equality only; a present item
             // that is NOT external is marked in the descriptor's own NonExternalItem field, never by a token a reader would have to
             // find in the text, since an AS literal-1 record name inside a key may hold any character.
-            var fsId = f.FileStatusOperand is null ? null : f.FileStatusItem?.ExternalItemIdentity(f.FileStatusOccurrence);
-            var rkId = f.RelativeKeyOperand is null ? null : f.RelativeKeyItem?.ExternalItemIdentity(f.RelativeKeyOccurrence);
-            bool nonExternal = (f.FileStatusOperand is not null && fsId is null) || (f.RelativeKeyOperand is not null && rkId is null)
+            string? status = FileEntryIdentity.FileStatusRef(f), relativeKey = FileEntryIdentity.RelativeKeyRef(f);
+            bool nonExternal = status == ExternalFileDescriptor.NotExternal || relativeKey == ExternalFileDescriptor.NotExternal
                 || (f.Linage?.Operands.Any(op => op.DataName is not null && op.Item?.ExternalItemIdentity(op.Occurrence) is null) ?? false);
-            string? ItemRef(string? clauseName, ExternalDataItemIdentity? identity) => clauseName is null ? null
-                : identity?.Key ?? "!";   // "!" = the place of an item that is not external; NonExternalItem says so
             // Each LINAGE operand's token is written with its length before it, so the joined text is injective whatever a key holds.
             string? linage = f.Linage is null ? null
                 : string.Concat(f.Linage.Operands.Select(op => op.DataName is null
                     ? $"={op.Literal}"
-                    : op.Item?.ExternalItemIdentity(op.Occurrence)?.Key ?? "!").Select(tok => $"{tok.Length}:{tok};"));
+                    : op.Item?.ExternalItemIdentity(op.Occurrence)?.Key ?? ExternalFileDescriptor.NotExternal).Select(tok => $"{tok.Length}:{tok};"));
             string fingerprint = f.SelectFingerprint
                 ?? throw new InvalidOperationException($"OoEmitter: the EXTERNAL file '{f.ExternalName}' has no bound entry identity (BackendAnswers writes one for every EXTERNAL file)");
-            body.Add(Describe(f.ExternalName!, b.New(RuntimeRefs.ExternalFileDescriptor.New, Text(ItemRef(f.FileStatusOperand?.Name, fsId)),
-                    Text(ItemRef(f.RelativeKeyOperand?.Name, rkId)), Text(linage), Text(fingerprint), Text(f.RecordDelimiter), b.Constant(flag, nonExternal)),
+            body.Add(Describe(f.ExternalName!, b.New(RuntimeRefs.ExternalFileDescriptor.New, Text(status),
+                    Text(relativeKey), Text(linage), Text(fingerprint), Text(f.RecordDelimiter), b.Constant(flag, nonExternal)),
                 "§2023:14.8.4.2 / §2023:14.8.4.4 / §2023:12.4.5.3 GR1"));
         }
         return classHalf

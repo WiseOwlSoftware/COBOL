@@ -2577,8 +2577,9 @@ GR1), and some of their items to be external data items. The compiler compared o
 compared nothing else at compile time; the run time compared the rest (the entry fingerprint) only between separately compiled
 elements. **The decision:** `FileEntryIdentity.Segments` is the ONE list of what an entry specifies (one segment per GR1 item, with
 the clause's name for a diagnostic), and two readers compare it: `ExternalFileConnectorRules.Check`, at the end of the group bind at
-every edition (COBOL6847 at the first entry that differs from the first describer), and the run time's EC-EXTERNAL-FILE-MISMATCH
-(`FileEntryIdentity.Of`, the segments joined into `FileModel.SelectFingerprint`). A segment added for a new clause is checked by both,
+every edition (COBOL6847 at the first entry that differs from an earlier one), and the run time's EC-EXTERNAL-FILE-MISMATCH
+(`FileEntryIdentity.Of`, the segments joined into `FileModel.SelectFingerprint`). Which EC-EXTERNAL condition a difference is, `ExternalFileDescriptor.ConditionsOf`
+says for both, and the group is refused unless `ExternalActivationChecks` finds an activation that can raise it (§2023:14.8.4.1: checking in both halves). A segment added for a new clause is checked by both,
 and a clause an edition does not have leaves its segment empty in every entry, so no row carries an edition window. The externality
 conjunct reads `DataItem.ExternalItemIdentity` (a model member, so the emitter does not call the binder driver): RELATIVE KEY at
 every edition, PADDING CHARACTER's data-name-1 where the clause exists, FILE STATUS and LINAGE at 2023. The identity is the item's STORAGE as well as its name: the external record (its externalized name, `DataItem.ExternalizedRecordName`, §2023:13.18.22.4 GR5) and no name below it, neither the groups between nor the item's own (each program describes the subordinate entries its own way, §1985:X.4.5.4 GR2, and §1985:II.6.2.2.2 holds that "References to an external object from different programs using separate descriptions of the object are always to the same object"), its character offset in the external record (`RecordLayout.OffsetOf`, the offset the RECORD KEY segment carries) and its width, because the items "shall refer to the same corresponding storage" (`§2023:14.8.4.2`; `§1985:VIII.2.4.4 GR8`'s "that same external data item"); a same-named item at other character positions is another item and a differently named one at the same positions is the same item, refused at compile time and mismatched at run time alike. The PADDING CHARACTER clause
@@ -2586,7 +2587,7 @@ is captured (`FileModel.Padding`, `FileControlBinder.CapturePadding`) for its sy
 entries**: `FileDescriptionIdentity.Rules` is the same table for the FD, one row per 1985 clause that states its own
 agreement (LABEL RECORDS §1985:VII.3.6.3 GR4, BLOCK CONTAINS §1985:VII.3.3.3 GR5, CODE-SET §1985:VII.3.4.4 GR3, LINAGE §1985:VII.3.7.4 GR11, RECORD §1985:VII.3.8.4 GR2, VALUE OF
 §1985:VII.3.9.4 GR2): the binder captures what each entry writes (`FileModel.FdClauses`, LINAGE read from `FileModel.Linage` and RECORD from `FileModel.RecordClause`), and
-`ExternalFileConnectorRules.CheckFileDescriptions` compares each entry that writes a clause with the first entry that writes it (COBOL6847, at the clause). The identity is compile-time only; the
+`ExternalFileConnectorRules.CheckFileDescriptions` compares each entry that writes a clause with the earlier entries that write it (COBOL6847, at the clause). The identity is compile-time only; the
 run time's fingerprint stays the file control entry's. At COBOL-85 an omitted clause is no clause ("all LABEL RECORDS clauses in the run unit"), so it agrees
 with anything. From COBOL-2002 the rules are the file description entry's own (`FileDescriptionIdentity.LaterRules`; §2002:13.3.4.3 GR2, §2014:13.4.4.3 GR2, §2023:13.4.5.4 GR2): the
 BLOCK CONTAINS, CODE-SET, LINAGE and REPORT clauses, which every entry writes if any does, and "the same smallest and largest record size"

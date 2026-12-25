@@ -225,6 +225,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **DOC-A.1-10** (Annex A.1, implementor-defined): ASSIGN clause, USING phrase — consistency rules between data-name-1's content and device-name-1 / literal-1
 - **DOC-A.1-129** (Annex A.1, implementor-defined): OPEN statement — validation of fixed file attributes
 - **DOC-A.1-164** (Annex A.1, implementor-defined): RESERVE clause — the number of input-output areas when the clause is not specified
+- **DOC-A.1-69** (Annex A.1, implementor-defined): Fatal exception conditions — which are detected at compile time, and when
 - **DOC-A.1-72** (Annex A.1, implementor-defined): FILE-CONTROL entry, ASSIGN clause — consistency rules for external file connectors
 - **DOC-A.1-73** (Annex A.1, implementor-defined): FILE-CONTROL entry, ASSIGN clause — USING phrase meaning and rules
 <!-- /generated:specifics -->
