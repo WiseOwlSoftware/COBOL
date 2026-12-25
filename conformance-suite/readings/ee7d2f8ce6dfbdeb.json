@@ -1,7 +1,8 @@
 {"rule-digest": "ee7d2f8ce6dfbdeb",
  "parts": [
-  {"id": "a", "text": "ON phrase not specified: when the internal indicator still has its initial valid value", "observable": "yes", "restricts": "no"},
-  {"id": "b", "text": "ON phrase specified: when the indicator does not have the value of a stage specified, also when it is invalid at another stage", "observable": "yes", "restricts": "no"}],
+  {"id": "a", "text": "ON phrase not specified: when the internal indicator still has its initial valid value, and not when it has another", "observable": "yes", "restricts": "no"},
+  {"id": "b", "text": "ON phrase with one stage: when the indicator does not have the value of that stage, also when it is invalid at another stage", "observable": "yes", "restricts": "no"},
+  {"id": "b-several", "text": "ON phrase with more than one stage: not when the indicator has one of their values", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_60_3-3", "test-digest": "39caa54cfcad3823", "shows": ["a", "b"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_62_3-2", "test-digest": "75523dff7d50a1be", "shows": [], "how": "read", "reader": "opus"},

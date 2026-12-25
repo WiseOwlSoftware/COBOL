@@ -1,11 +1,16 @@
 {"rule-digest": "d6f2a70016ff8925",
  "parts": [
-  {"id": "compatibility", "text": "the rules for compatibility are defined by the implementor", "observable": "implementor", "restricts": "no", "clause": "§2014:13.18.60.3", "quote": "Rules for compatibility are implementor-defined"},
-  {"id": "fails", "text": "an item that fails the check is set to invalid on format", "observable": "yes", "restricts": "no"},
-  {"id": "index-pointer", "text": "items of usage index, pointer and program-pointer are ignored", "observable": "yes", "restricts": "no"},
-  {"id": "object-reference", "text": "an item of usage object reference is ignored", "observable": "yes", "restricts": "no"},
-  {"id": "function-pointer", "text": "an item of usage function-pointer is ignored", "observable": "yes", "restricts": "no"}],
+  {"id": "picture", "text": "content not compatible with the PICTURE clause sets the item to invalid on format", "observable": "yes", "restricts": "no"},
+  {"id": "sign", "text": "content not compatible with the SIGN clause", "observable": "yes", "restricts": "no"},
+  {"id": "usage", "text": "content not compatible with the USAGE clause", "observable": "yes", "restricts": "no"},
+  {"id": "index", "text": "an item of usage index is ignored", "observable": "yes", "restricts": "no"},
+  {"id": "object", "text": "an item of usage object reference is ignored", "observable": "yes", "restricts": "no"},
+  {"id": "pointer", "text": "an item of usage pointer is ignored", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "an item of usage function-pointer is ignored", "observable": "yes", "restricts": "no"},
+  {"id": "program", "text": "an item of usage program-pointer is ignored", "observable": "yes", "restricts": "no"},
+  {"id": "rules", "text": "the rules for compatibility are defined by the implementor", "observable": "implementor", "restricts": "no", "clause": "§2014:13.18.60.3 GR3", "quote": "Rules for compatibility are implementor-defined"}],
  "pairs": [
-  {"test": "pb5577-validate-format-stage", "test-digest": "2582ed780f3fa051", "shows": ["fails"], "how": "read", "reader": "opus"},
-  {"test": "suite14_validate_ignores_index_and_pointer", "test-digest": "f02180f6f49f8650", "shows": ["index-pointer"], "how": "read", "reader": "sonnet"},
-  {"test": "validate_passes_over_pointers_and_references", "test-digest": "a12c79fbbcc1d3f2", "shows": ["object-reference", "function-pointer"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb5577-validate-format-stage", "test-digest": "2582ed780f3fa051", "shows": ["picture"], "how": "read", "reader": "opus"},
+  {"test": "suite14_validate_ignores_index_and_pointer", "test-digest": "f02180f6f49f8650", "shows": ["picture", "index", "pointer", "program"], "how": "read", "reader": "opus"},
+  {"test": "validate_checks_sign_and_usage", "test-digest": "75f261dc54baa6e9", "shows": ["sign", "usage"], "how": "read", "reader": "opus"},
+  {"test": "validate_passes_over_pointers_and_references", "test-digest": "a12c79fbbcc1d3f2", "shows": ["object", "pointer", "function", "program"], "how": "read", "reader": "opus"}]}

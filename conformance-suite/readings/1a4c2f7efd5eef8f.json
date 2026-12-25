@@ -1,5 +1,6 @@
 {"rule-digest": "1a4c2f7efd5eef8f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "one", "text": "subject to one OCCURS clause: each occurrence for the corresponding occurrence of identifier-2", "observable": "yes", "restricts": "no"},
+  {"id": "more", "text": "subject to more than one OCCURS clause: the same for each occurrence", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["one"], "how": "read", "reader": "opus"}]}

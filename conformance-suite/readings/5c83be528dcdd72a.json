@@ -1,7 +1,14 @@
 {"rule-digest": "5c83be528dcdd72a",
  "parts": [
-  {"id": "integer", "text": "integer", "observable": "yes", "restricts": "yes"},
-  {"id": "literal", "text": "numeric literals", "observable": "yes", "restricts": "yes"}],
+  {"id": "subscript-1-integer", "text": "a subscript-1 that is not an integer is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "subscript-1-literal", "text": "a subscript-1 that is not a literal is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "subscript-2", "text": "a subscript-2 that is not an integer numeric literal is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13n2-value-subscript-data-name", "test-digest": "a6ef8b211332db98", "shows": ["literal"], "how": "read", "reader": "opus"},
-  {"test": "g2-value-sr15-decimal-ws", "test-digest": "0ccc80f9e49e6d39", "shows": ["integer"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-13_18_63_3-19", "test-digest": "035fed53e6c0a03a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13n2-value-subscript-data-name", "test-digest": "a6ef8b211332db98", "shows": ["subscript-1-literal"], "how": "read", "reader": "opus"},
+  {"test": "c13n2-value-subscript-data-name-ok", "test-digest": "78e3b83bf220a9a1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-value-cd-record-table", "test-digest": "75ce440cc119bfde", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-value-cd-record-table-ws", "test-digest": "bf3009eadfd92621", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-value-sr15-decimal-ws", "test-digest": "0ccc80f9e49e6d39", "shows": ["subscript-1-integer"], "how": "read", "reader": "opus"},
+  {"test": "g2-value-sr15-decimal-ws-ok", "test-digest": "41079ed842ce04b4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb553_table_value_signed_subscript", "test-digest": "b3edcd9be03873b9", "shows": [], "how": "read", "reader": "opus"}]}

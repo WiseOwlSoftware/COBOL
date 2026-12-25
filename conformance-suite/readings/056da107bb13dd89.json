@@ -1,9 +1,10 @@
 {"rule-digest": "056da107bb13dd89",
  "parts": [
   {"id": "a", "text": "ON phrase not specified: when the associated internal indicator is not set to its initial valid value", "observable": "yes", "restricts": "no"},
-  {"id": "b", "text": "ON phrase specified: when the indicator is set to the value corresponding to the stage specified", "observable": "yes", "restricts": "no"}],
+  {"id": "b", "text": "ON phrase with one stage: when the indicator is set to the value of that stage, not of another", "observable": "yes", "restricts": "no"},
+  {"id": "b-several", "text": "ON phrase with more than one stage: when the indicator is set to one of their values", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_60_3-2", "test-digest": "78934a9a2000a5ac", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_60_3-3", "test-digest": "39caa54cfcad3823", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["b"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["a", "b"], "how": "read", "reader": "opus"},
   {"test": "validate_status_no_error_of_several_items", "test-digest": "44caefe4d8d5f98c", "shows": [], "how": "read", "reader": "opus"}]}

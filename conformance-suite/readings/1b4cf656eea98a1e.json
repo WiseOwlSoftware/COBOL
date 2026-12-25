@@ -1,7 +1,11 @@
 {"rule-digest": "1b4cf656eea98a1e",
  "parts": [
-  {"id": "format-3", "text": "A format 3", "observable": "yes", "restricts": "yes"},
-  {"id": "format-5", "text": "or 5 VALUE clause", "observable": "yes", "restricts": "yes"}],
+  {"id": "format-3", "text": "a format 3 VALUE clause below CONSTANT RECORD is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "format-5", "text": "a format 5 VALUE clause below CONSTANT RECORD is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "format-4", "text": "a format 4 VALUE clause: it stands in the report section only, where no CONSTANT RECORD clause can be", "observable": "no", "restricts": "no", "clause": "§2023:13.18.15.3 SR1", "quote": "The CONSTANT RECORD clause may be specified only in the local-storage or working-storage sections."}],
  "pairs": [
   {"test": "pb551-condition-name-under-constant-record", "test-digest": "8102297dd7319341", "shows": ["format-3"], "how": "read", "reader": "opus"},
-  {"test": "pb5577-content-entry-under-constant-record", "test-digest": "5fd1ed748ad6ac7d", "shows": ["format-5"], "how": "read", "reader": "opus"}]}
+  {"test": "pb551-condition-name-under-constant-record-ok", "test-digest": "b9b1f478737740c4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb551_constant_record_value_content", "test-digest": "b532b64ca404ede5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5577-content-entry-under-constant-record", "test-digest": "5fd1ed748ad6ac7d", "shows": ["format-5"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-content-entry-under-constant-record-ok", "test-digest": "4e74e46e845650c4", "shows": [], "how": "read", "reader": "opus"}]}

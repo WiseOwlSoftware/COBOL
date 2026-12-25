@@ -1,5 +1,9 @@
 {"rule-digest": "e8f673ac689ccbc8",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "explicit", "text": "an explicit picture character-string with the symbol N and another usage than NATIONAL is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "implicit", "text": "an implicit one (PICTURE omitted, a national literal in the VALUE clause) is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-13_16_58_2-19", "test-digest": "876e3fd58cc659b8", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-13_16_58_2-19", "test-digest": "876e3fd58cc659b8", "shows": ["explicit"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_60_3-20", "test-digest": "4fb235eaa0167469", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-usage-pic-n-national", "test-digest": "8170a9f4be1c6961", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "usage_national_for_picture_n", "test-digest": "109b8eda192db210", "shows": [], "how": "read", "reader": "opus"}]}

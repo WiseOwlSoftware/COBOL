@@ -1,7 +1,13 @@
 {"rule-digest": "2d114d7e057a79a6",
  "parts": [
-  {"id": "elementary", "text": "any subordinate elementary item, but the same usage shall be specified in both entries", "observable": "yes", "restricts": "yes"},
-  {"id": "group", "text": "any subordinate group item, but the same usage shall be specified in both entries", "observable": "yes", "restricts": "yes"}],
+  {"id": "elementary", "text": "a subordinate elementary item with another usage than the group is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "group", "text": "a subordinate group item with another usage than the group is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "may-elementary", "text": "it may also be written, the same, for a subordinate elementary item", "observable": "yes", "restricts": "no"},
+  {"id": "may-group", "text": "it may also be written, the same, for a subordinate group item", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-13_18_60_3-2", "test-digest": "e58e4835b16abd30", "shows": ["may-elementary"], "how": "read", "reader": "opus"},
+  {"test": "g2002-cd-usage-group-same-ws", "test-digest": "e5c03a5153681795", "shows": ["may-elementary", "may-group"], "how": "read", "reader": "opus"},
   {"test": "usage-subordinate-contradicts-group", "test-digest": "faa7bcc87d97ca8e", "shows": ["elementary"], "how": "read", "reader": "opus"},
-  {"test": "usage-subordinate-group-contradicts-group", "test-digest": "a26a6bcddf99d7f0", "shows": ["group"], "how": "read", "reader": "opus"}]}
+  {"test": "usage-subordinate-group-contradicts-group", "test-digest": "a26a6bcddf99d7f0", "shows": ["group"], "how": "read", "reader": "opus"},
+  {"test": "usage_group_and_subordinate_agree", "test-digest": "4147d7a5e62eccc3", "shows": ["may-elementary"], "how": "read", "reader": "opus"},
+  {"test": "usage_group_and_subordinate_group_agree", "test-digest": "7d837d41c327717a", "shows": [], "how": "read", "reader": "opus"}]}
