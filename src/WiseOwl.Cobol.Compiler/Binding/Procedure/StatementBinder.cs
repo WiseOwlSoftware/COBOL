@@ -530,7 +530,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         // to remember to ask (ExplicitReferenceRules).
         // A statement bound to nothing is a gated one, whose gate is the whole answer.
         if (data.Edition.ErrorsRecorded == errorMark && core is not BoundNop)
-            ExplicitReferenceRules.Screen(s, data.State.ResolvedOperands, data.Edition);
+            ExplicitReferenceRules.Screen(s, data);
         bool drewError = data.Edition.ErrorsRecorded != errorMark;
         // ⛔ A STATEMENT AN EXPANSION OWNS: a site of this statement met a question only an expansion of
         // the parameterized definition being bound as itself can answer (EditionContext.NoteExpansionDeferred). Its own

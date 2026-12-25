@@ -325,6 +325,8 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
                     ? ctx.Symbols.IdentifyWithin(table, keyName, report: true)
                     : new NameCandidates<DataItem>([]);   // a reference that writes no name names no key
                 DataItem? key = ctx.Data.UniqueOrReportAmbiguous(within, "SORT table key", kn, out bool ambiguous);
+                // A table key is identified under the table, not by the reference resolver, so it is recorded here.
+                if (key is not null) ctx.Data.State.ResolvedOperands.RecordItem(dref, key);
                 if (key is null)
                 {
                     if (!ambiguous)

@@ -31,6 +31,7 @@ internal sealed class ResolvedOperands : IOperandFacts
     private readonly Dictionary<Core.DataReferenceContext, Condition88> _conditions = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<Core.DataReferenceContext> _indexNames = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<Core.DataReferenceContext> _constants = new(ReferenceEqualityComparer.Instance);
+    private readonly HashSet<Core.DataReferenceContext> _keywords = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<ParserRuleContext, FileModel> _files = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<Core.ReportNameContext, ReportModel> _reports = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<ParserRuleContext, ProcedureElement> _elements = new(ReferenceEqualityComparer.Instance);
@@ -54,6 +55,7 @@ internal sealed class ResolvedOperands : IOperandFacts
             foreach (var (k, v) in part._conditions) union._conditions.TryAdd(k, v);
             union._indexNames.UnionWith(part._indexNames);
             union._constants.UnionWith(part._constants);
+            union._keywords.UnionWith(part._keywords);
             foreach (var (k, v) in part._files) union._files.TryAdd(k, v);
             foreach (var (k, v) in part._reports) union._reports.TryAdd(k, v);
             foreach (var (k, v) in part._elements) union._elements.TryAdd(k, v);
@@ -129,6 +131,14 @@ internal sealed class ResolvedOperands : IOperandFacts
         _constants.Add(dref);
     }
 
+    /// <summary><paramref name="dref"/>, written as an argument of an intrinsic function, is one of the function's keywords
+    /// (<c>IntrinsicBinder</c>).</summary>
+    internal void RecordKeyword(Core.DataReferenceContext dref)
+    {
+        Require();
+        _keywords.Add(dref);
+    }
+
     /// <summary>The file a file-name operand (<c>fileName</c>, or the base word of a file-name written as a reference) names,
     /// or the file whose logical record a record-name operand (a <c>dataReference</c>) names.</summary>
     internal void RecordFile(ParserRuleContext operand, FileModel file)
@@ -171,6 +181,14 @@ internal sealed class ResolvedOperands : IOperandFacts
     }
 
     // ── The reads, by node. ──
+
+    /// <summary>Whether the bind recorded what <paramref name="dref"/> names, as anything: a data item, an activation, an intrinsic
+    /// function, a condition-name, an index-name, a constant-name, a function's keyword or a file.</summary>
+    public bool Records(Core.DataReferenceContext dref) =>
+        _items.ContainsKey(dref) || _results.ContainsKey(dref) || _intrinsics.ContainsKey(dref) || _conditions.ContainsKey(dref)
+        || _indexNames.Contains(dref) || _constants.Contains(dref) || _keywords.Contains(dref) || _files.ContainsKey(dref)
+        // A file-name written as a reference is recorded on its base word (RecordFile).
+        || (dref.cobolWord() is { } word && _files.ContainsKey(word));
 
     /// <summary>The data item <paramref name="dref"/> identified, or null (no data item, or never bound).</summary>
     public DataItem? ItemOf(Core.DataReferenceContext dref) => _items.GetValueOrDefault(dref);

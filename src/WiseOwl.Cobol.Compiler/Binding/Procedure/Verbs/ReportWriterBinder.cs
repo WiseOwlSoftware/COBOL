@@ -435,7 +435,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         if (value is null && o.Source is not (FieldComputeSource { Rejected: true } or FieldReferenceSource { Rejected: true }))
             ctx.Edition.Error(DiagnosticCatalog.ReportSumDataNameRule, $"RD '{report.DisplayName}': the entry '{o.Family.Name}' is the data-name-1 of "
                 + "a SUM clause, but the operand of its SOURCE or VALUE clause is not a number a sum counter can add "
-                + $"({ctx.Edition.Edition.CiteRule("§2023:13.18.54.4 GR6", "§2023:13.18.54.4 GR6", y2002: "§2002:13.16.52.3 GR6", y2014: "§2014:13.18.54.3 GR6")} — the value added is that of the operand; GR3 — added by the ADD statement's rules)");
+                + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:13.16.52.3 GR6", "§2023:13.18.54.4 GR6", y2014: "§2014:13.18.54.3 GR6")} — the value added is that of the operand; GR3 — added by the ADD statement's rules)");
         // The SOURCE operand's own steps run again at the rolled addition: GR6 adds "the value of the
         // operand" when the entry's group is processed, which is an evaluation of its own.
         return value is not null && o.Source?.Steps is { } steps ? new BoundUdfEvaluatedExpr(steps, value) : value;
