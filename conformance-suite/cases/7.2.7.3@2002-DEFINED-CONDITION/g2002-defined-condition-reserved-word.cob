@@ -6,12 +6,12 @@
 *> source-format: free
 *>---
 *> §2002:7.2.7.3.2 SR1 - "Compilation-variable-name-1 shall not be the same as a compiler-directive
-*> reserved word": EVALUATE is a compiler-directive reserved word.
+*> reserved word": PROPAGATE is a compiler-directive reserved word.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. DFCRSVB.
 PROCEDURE DIVISION.
 MAIN-P.
->>IF EVALUATE IS NOT DEFINED *> <<
+>>IF PROPAGATE IS NOT DEFINED *> <<
     DISPLAY "OK"
 >>END-IF
     STOP RUN.
