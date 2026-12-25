@@ -178,9 +178,10 @@ screenUsingClause
 //
 // and that is §2023:14.5.3.3's association question, which ConditionalPhraseAssociation answers for every owner: a literal,
 // function-identifier, inline-invocation or second operand, UPON, NO ADVANCING or FROM rules the screen format out
-// (Format.Unprinted); this positioning phrase PROVES it; with neither, the format is only PRESUMED — whether `X` is a
-// screen-name is a declaration fact the parser does not see — and the inner statement takes the phrase only when no
-// enclosing open statement may (Format.ProvedBy). AcceptDisplayBinder.ScreenFormatOf names what the screen format took.
+// (Format.Unprinted); this positioning phrase proves it, and so does an operand that is a screen-name, which the parser
+// knows from the screen description entries it has read (Format.ProvedBy, ScreenNameScopes). With neither, `X` is the
+// identifier-1 of the device format and the phrase is the DELETE's. AcceptDisplayBinder.ScreenFormatOf names what the
+// screen format took.
 screenPositionPhrase
     : AT? screenPositionLeg+
     ;
