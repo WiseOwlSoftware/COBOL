@@ -63,6 +63,9 @@ internal sealed partial class CallEmitter
             b.Constant(NullableSending, null));
     }
 
+    /// <summary>The argument that is the value <paramref name="value"/> of the CLR type <paramref name="type"/>, which no data item or operand states: SELF.</summary>
+    internal EmitExpr ObjectArgument(CobolPassMode mode, EmitType type, EmitExpr value) => NewArg(mode, Cell(type, value));
+
     private EmitExpr Mode(CobolPassMode mode) => B.Constant(RuntimeRefs.Types.CobolPassMode, (int)mode);
 
     /// <summary>A carrier as the <c>ManagedPointer</c> the argument holds: a <c>ManagedPointer&lt;T&gt;</c> upcast, which C# and the IL leave implicit.</summary>
@@ -566,6 +569,10 @@ internal sealed partial class CallEmitter
             : x.Dec ? NewSending(chars, image, computed: computed)
             : NewSending(chars, image, value: (ToWide(x.Node), x.Scale), computed: computed);
     }
+
+    /// <summary><see cref="DeEditOf"/> for an item that sends one, or null for any other.</summary>
+    internal EmitExpr? DeEditOfSender(DataItem item) =>
+        item is { IsGroup: false, Pic: { Category: PicCategory.NumericEdited } edited } && (edited.LocaleEdit is not null || edited.EditMask is not null) ? DeEditOf(item) : null;
 
     /// <summary>A numeric-edited sender's de-edit, <c>static __e => value</c> over the characters it sends (§2023:14.9.25.4 GR5; <see cref="NumValue.DeEditedExact"/>, which holds
     /// the §2023:14.6.13.2 GR4 test).</summary>

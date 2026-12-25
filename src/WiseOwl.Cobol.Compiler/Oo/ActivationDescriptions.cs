@@ -106,29 +106,7 @@ public static class ActivationDescriptions
                 : null;
         }
         if (item.Pic is not { } p) return null;
-        if (p.Category is PicCategory.ObjectReference)
-        {
-            var d = p.ObjectRef ?? ObjectRefDescriptor.Universal;
-            // The class facts by IDENTITY (the externalized names, DESIGN-external-repository §6.4): a description is
-            // compared with one of another, separately compiled group, whose words are its own.
-            var facts = classes is null ? (ObjectReferenceOperand?)null : ObjectReferenceFacts.DescribedOperand(classes, d);
-            return new ActivationDescription
-            {
-                Shape = ActivationShape.ObjectReference,
-                Category = ActivationCategory.Object,
-                ObjectKind = d.RuntimeKind,
-                // The containing class of an ACTIVE-CLASS description is not part of its identity (§2023:9.3.8.2.3 GR2
-                // d)); the SET table reads it from the class facts (ObjectClasses' first entry).
-                // A reader with no class table (classes: null — the signature identity of a prototype, which hashes this
-                // text) spells the identity the description was resolved to, as the table does.
-                ObjectName = d.IsActiveClass || (facts?.Name ?? d.Identity ?? d.Name) is not { } named ? null : CobolNames.Fold(named),
-                Factory = d.Factory,
-                Only = d.Only,
-                ObjectNameIsParameter = d.Formal,
-                ObjectClasses = Folded(facts?.Classes),
-                ObjectInterfaces = Folded(facts?.Interfaces),
-            };
-        }
+        if (p.Category is PicCategory.ObjectReference) return OfObjectReference(p.ObjectRef ?? ObjectRefDescriptor.Universal, classes);
         var (clauses, phrases) = ElementaryClauses(item, aligned);
         return new ActivationDescription
         {
@@ -150,6 +128,30 @@ public static class ActivationDescriptions
             LocaleFromLiteral = p.LocaleEdit?.Locale.Named?.FromLiteral ?? false,
             Table16 = Table16Operand.Of(item).Heading,
             BinaryWidth = MoveTable16.IsBinaryWidth(item),
+        };
+    }
+
+    /// <summary>The description of an object reference described with <paramref name="d"/>: a data item's, or SELF's, which has the ACTIVE-CLASS description of its class.</summary>
+    internal static ActivationDescription OfObjectReference(ObjectRefDescriptor d, OoClassTable? classes)
+    {
+        // The class facts by IDENTITY (the externalized names, DESIGN-external-repository §6.4): a description is
+        // compared with one of another, separately compiled group, whose words are its own.
+        var facts = classes is null ? (ObjectReferenceOperand?)null : ObjectReferenceFacts.DescribedOperand(classes, d);
+        return new ActivationDescription
+        {
+            Shape = ActivationShape.ObjectReference,
+            Category = ActivationCategory.Object,
+            ObjectKind = d.RuntimeKind,
+            // The containing class of an ACTIVE-CLASS description is not part of its identity (§2023:9.3.8.2.3 GR2
+            // d)); the SET table reads it from the class facts (ObjectClasses' first entry).
+            // A reader with no class table (classes: null — the signature identity of a prototype, which hashes this
+            // text) spells the identity the description was resolved to, as the table does.
+            ObjectName = d.IsActiveClass || (facts?.Name ?? d.Identity ?? d.Name) is not { } named ? null : CobolNames.Fold(named),
+            Factory = d.Factory,
+            Only = d.Only,
+            ObjectNameIsParameter = d.Formal,
+            ObjectClasses = Folded(facts?.Classes),
+            ObjectInterfaces = Folded(facts?.Interfaces),
         };
     }
 

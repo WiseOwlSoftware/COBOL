@@ -98,6 +98,10 @@ public static class NamingConvention
     /// <see cref="SuperTargetName"/>.</summary>
     public static string SuperEntryName(OoClassSymbol containing, string methodClrName) => SuperName(SuperEntryPrefix, containing, methodClrName);
 
+    /// <summary>What an unqualified SUPER in a method of <paramref name="containing"/> goes by when the class of the object makes its search (<see cref="MethodSearchByName.Key"/>):
+    /// the entry name's words after a space, which no method's dispatch key begins with.</summary>
+    public static string SuperSearchKey(OoClassSymbol containing, string dispatchKey) => " " + SuperName(SuperEntryPrefix, containing, dispatchKey);
+
     /// <summary>The word of a SUPER target or entry name that names its class: the class's EXTERNALIZED name in its one upper-case
     /// spelling (<see cref="CobolNames.UpperFold"/>, the fold <c>ExternalizedNames.Same</c> compares by, edition-independent), written
     /// by the injective <see cref="DataItem.IdentifierCharacters"/>. Never the C# type name: two classes in two modules may share one

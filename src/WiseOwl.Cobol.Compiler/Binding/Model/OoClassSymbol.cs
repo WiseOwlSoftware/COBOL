@@ -36,6 +36,20 @@ public sealed record SuperEntryOverride(OoClassSymbol Containing, OoMethodSymbol
     public bool Factory => Declared.IsFactory;
 }
 
+/// <summary>One search that a class's own type makes when a method is invoked by a name (<see cref="OoClassSymbol.UniversalSearches"/>): the <paramref name="Methods"/> it asks, in resolution
+/// order, in the <paramref name="Factory"/> or the instance half, for the name or, with <paramref name="Containing"/>, for that name after an unqualified SUPER in a method of that
+/// superclass (§2023:8.4.3.8.4 GR3). <paramref name="ResultsHeld"/> says whether each CLR member returns the results of all its methods: two inherited methods that differ
+/// in the class of the returned object alone have one member.</summary>
+public sealed record MethodSearchByName(bool Factory, IReadOnlyList<OoMethodSymbol> Methods, bool ResultsHeld, OoClassSymbol? Containing = null)
+{
+    /// <summary>What the invocation goes by: the name's dispatch key, or an unqualified SUPER's.</summary>
+    public string Key => Containing is { } super ? NamingConvention.SuperSearchKey(super, Methods[0].DispatchKey) : Methods[0].DispatchKey;
+
+    /// <summary>Whether no one CLR member leads to all the methods, so that a typed invocation is made by the name too: they have several members, or one that does not return the results
+    /// of them all.</summary>
+    public bool IsApart => !ResultsHeld || Methods.Any(m => m.Slot != Methods[0].Slot);
+}
+
 /// <summary>The assembly an imported class or interface was taken from (DESIGN-external-repository §10.1): its file, its
 /// module version id and the CLR namespace its types live in (<c>Cobol.&lt;assembly&gt;</c>, §2023:4.5), which is how
 /// <c>ImportedOoSymbols.NamespaceCollision</c> finds two assemblies a compilation needs that share a namespace (REPO-6) — and its
@@ -497,17 +511,6 @@ public sealed class OoClassSymbol
         if (unqualified) RecordUnqualifiedSuperSearch(selected.RosterKey, selected.IsFactory);
     }
 
-    /// <summary>The methods an unqualified SUPER in this class's method bodies resolves to in an object of a class of the compilation, the runtime class, that inherits several methods
-    /// of the name in several CLR members (<c>BoundInvoke.OfSubclasses</c>): the call names the method's SUPER target in that class's derivation.</summary>
-    public IReadOnlyList<(OoClassSymbol RuntimeClass, OoMethodSymbol Method)> SuperSelectionsOfSubclasses => _superSelectionsOfSubclasses;
-    private readonly List<(OoClassSymbol RuntimeClass, OoMethodSymbol Method)> _superSelectionsOfSubclasses = [];
-
-    /// <summary>Record one selection of <see cref="SuperSelectionsOfSubclasses"/>.</summary>
-    internal void RecordSuperSelectionOf(OoClassSymbol runtimeClass, OoMethodSymbol selected)
-    {
-        if (!_superSelectionsOfSubclasses.Contains((runtimeClass, selected))) _superSelectionsOfSubclasses.Add((runtimeClass, selected));
-    }
-
     /// <summary>The method names an UNQUALIFIED SUPER in this class's method bodies searches for, each with its half (§2023:8.4.3.8.4
     /// GR3): the searches whose answer depends on the runtime class, where <c>object-class-name-1 OF SUPER</c>'s does not (GR4). A
     /// source class records them as its bodies bind; an imported class's come from its repository entry
@@ -536,12 +539,21 @@ public sealed class OoClassSymbol
     /// presents them to a typed invocation: for each, the methods of the name it asks, in the order §2023:9.3.6
     /// inspects them (<see cref="MethodRoster.Candidates"/>). Any other name is answered by the dispatch below it, the inherited class's.
     /// Written once every body has bound, by <c>OoClassTable.ResolveSuperCalls</c>, which makes each method reachable from this class's
-    /// own type; <c>OoClassTable.UniversalAnswer</c> says which names those are.</summary>
-    public IReadOnlyList<(bool Factory, IReadOnlyList<OoMethodSymbol> Methods)> UniversalSearches => _universalSearches;
-    private readonly List<(bool Factory, IReadOnlyList<OoMethodSymbol> Methods)> _universalSearches = [];
+    /// own type; <c>OoClassTable.UniversalAnswer</c> says which names those are. The searches of the unqualified SUPERs of this class and its superclasses whose answers in an object of this class
+    /// no one CLR member leads to are among them, each under a key of its own (<see cref="MethodSearchByName.Key"/>).</summary>
+    public IReadOnlyList<MethodSearchByName> UniversalSearches => _universalSearches;
+    private readonly List<MethodSearchByName> _universalSearches = [];
 
-    /// <summary>Record one universal search (see <see cref="UniversalSearches"/>).</summary>
-    internal void RecordUniversalSearch(bool factory, IReadOnlyList<OoMethodSymbol> methods) => _universalSearches.Add((factory, methods));
+    /// <summary>Record one search (see <see cref="UniversalSearches"/>).</summary>
+    internal void RecordUniversalSearch(MethodSearchByName search) => _universalSearches.Add(search);
+
+    /// <summary>⛔ THE KEYS WHOSE SEARCH AN OBJECT OF THIS CLASS MAKES ITSELF, for a typed invocation too (<see cref="WiseOwl.Cobol.Runtime.CobolObject.ResolvesApart"/>), each with whether it does:
+    /// the CLR member the described class's method has does not lead to all its methods (<see cref="MethodSearchByName.IsApart"/>). A class that declares the method itself where its
+    /// superclass inherits several overrides them all, and does not.</summary>
+    public IEnumerable<(string Key, bool Apart)> SearchedApart(bool factory) =>
+        _universalSearches.Where(s => s.Factory == factory && (s.IsApart
+                || s.Containing is null && EmittedBase is { } b && MethodRoster.Of(b, factory).Candidates(s.Methods[0].RosterKey).Count > 1))
+            .Select(s => (s.Key, s.IsApart));
 
     /// <summary>The method-names of one half of this class's lineage whose answer this class can change: every name when it has several
     /// superclasses, else the names it declares itself.</summary>

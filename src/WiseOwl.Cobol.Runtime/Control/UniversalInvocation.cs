@@ -27,6 +27,9 @@ namespace WiseOwl.Cobol.Runtime;
 [GeneratedCodeCallable]
 public static class UniversalInvocation
 {
+    /// <summary>Why no universal invocation meets a method with a BY VALUE parameter.</summary>
+    private const string ByValueFormal = "a formal parameter is specified BY VALUE and a universal invocation passes every argument by reference (ISO §2002:14.8.22.2 SR5a, SR6; §2002:14.8.22.3 GR7c)";
+
     /// <summary>The clauses the two editions' texts state GR7c in.</summary>
     private const string ByNameRule = " (ISO §2002:14.8.22.3 GR7c)", ByMatchRule = " (ISO §2023:14.9.23.4 GR7c)";
 
@@ -75,6 +78,37 @@ public static class UniversalInvocation
         if (returned is { AnyLength: true } || Array.Exists(formals, f => f.AnyLength))
             Stop(enabledInMethod, $"{what}: a formal parameter or the returning item is described with the ANY LENGTH clause, which a method invoked through a "
                 + "universal object reference shall not have" + ByMatchRule);
+        return true;
+    }
+
+    /// <summary>⛔ WHETHER AN INVOCATION THAT REACHES A CLASS WITH SEVERAL MEMBERS OF ITS NAME BINDS ONE OF THEM: <see cref="Binds"/> for a universal one, and for a typed one
+    /// (<see cref="CobolObject.ResolvesApart"/>) the match alone, in the step the search is in (<see cref="ActivationMatch.Meets"/>). The conformance rules of §2023:14.9.23.3 SR5c govern
+    /// a typed invocation and the method the compiler sees, and what the bound method's parameter receives is the record §2023:14.2.3 GR9 fills; an argument passed by reference shares
+    /// its storage with the parameter, so one the storage cannot hold stops the invocation.</summary>
+    /// <param name="capacities">What each formal parameter holds of a literal.</param>
+    /// <inheritdoc cref="Binds" path="/param"/>
+    [GeneratedCodeCallable]
+    public static bool BindsOneOfSeveral(CobolObject receiver, string what, bool enabledInMethod, CobolInvokeArg[] args, CobolInvokeArg? returning,
+        ActivationDescription[] formals, ActivationDescription? returned, LiteralCapacity[] capacities)
+    {
+        ArgumentNullException.ThrowIfNull(args);
+        ArgumentNullException.ThrowIfNull(formals);
+        ArgumentNullException.ThrowIfNull(capacities);
+        if (!CobolInvokeArg.AreTyped(args, returning))
+        {
+            if (!Array.Exists(formals, f => f.ByValue)) return Binds(receiver, what, enabledInMethod, args, returning, formals, returned);
+            MatchesNone(enabledInMethod, $"{what}: {ByValueFormal}");
+            return false;
+        }
+        int required = Array.FindLastIndex(formals, f => !f.Optional) + 1;
+        if (args.Length < required || args.Length > formals.Length || returning is null != returned is null) return false;
+        for (int i = 0; i < args.Length; i++)
+            if (!(args[i].IsSent ? ActivationMatch.Meets(args[i], formals[i], capacities[i], receiver)
+                : ActivationMatch.Matches(args[i].Description, args[i].Value, formals[i], receiver))) return false;
+        if (returned is not null && !ActivationMatch.ReturningMatches(returning!.Description, returned)) return false;
+        for (int i = 0; i < args.Length; i++)
+            if (!args[i].IsSent && !args[i].Omitted && ArgumentConformance.ParameterViolation(args[i].Description, formals[i], ConformanceClauses.InForce) is { } violation)
+                Stop(enabledInMethod: false, $"{what}: {violation}");
         return true;
     }
 

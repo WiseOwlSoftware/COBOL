@@ -1123,7 +1123,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // RETURNING item compiled with the checking off locates no method, as each argument's non-match does (OoBindInvocationArg).
         bool matches = ResolvesByMatch;
         string? invocationNoMatch = null;
-        void Unmatched(string why, bool elsewhere = false)
+        void Unmatched(string why, bool elsewhere)
         {
             if (!matches || invocationNoMatch is not null) return;
             invocationNoMatch = why;
@@ -1135,7 +1135,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         }
         if (!ParameterConformance.ArgumentCountConforms(formals, argCtxs.Count, f => f.Optional))
             Unmatched($"the invocation has {argCtxs.Count} argument(s) and the method {formals.Count} formal parameter(s), of which "
-                + "only trailing OPTIONAL ones may be omitted (ISO §2023:9.3.6 match rule 1)");
+                + "only trailing OPTIONAL ones may be omitted (ISO §2023:9.3.6 match rule 1)", elsewhere: _resolvedByObject && argCtxs.Count <= formals.Count);
         // §2023:14.9.23.4 GR7a: identifier-1 and the arguments "are evaluated … at the beginning of the execution of the INVOKE statement", left to
         // right (§2023:14.6.4 GR7): one that crosses by value is held against a later one's activation.
         var order = host.OperandOrder.Operands(identificationStep: true);
@@ -1226,7 +1226,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     $"INVOKE \"{m.DisplayName}\": the method declares a RETURNING item ('{m.Binding!.Returning.DisplayName}') — "
                     + $"the INVOKE must specify RETURNING to receive it ({InvokeReturningRule})");
             Unmatched($"the method declares a RETURNING item ('{m.Binding!.Returning.DisplayName}') and the invocation specifies none "
-                + "(ISO §2023:9.3.6 match rule 1)");
+                + "(ISO §2023:9.3.6 match rule 1)", elsewhere: _resolvedByObject);
         }
         if (retRef is not null)
         {
@@ -1244,7 +1244,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             }
             string? returningNoMatch = ReturningMatchViolation(m.Binding!.Returning!, rp, invokedWith);
             if (matches && returningNoMatch is not null)
-                Unmatched(returningNoMatch, elsewhere: _resolvedByObject && m.ReturningVaries);
+                Unmatched(returningNoMatch, elsewhere: _resolvedByObject);
             retPlace = rp;
             // ⛔ A RETURNING ITEM THAT MATCHES BUT DOES NOT CONFORM (kb/Work PB7521) — compiled only under --conformance-checking off — has no
             // §2023:14.8.3.3 delivery: that rule's delivery is the identity of two items of one description. The relation the standard does state
@@ -1368,7 +1368,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // never located (§2023:14.9.23.4 GR7b, §2023:9.3.6 6)), and the INVOKE raises EC-OO-METHOD when it runs, with the checking on or off.
         BoundInvokeArg Located(BoundInvokeArg bound, ArgumentVerdict verdict, string shown)
         {
-            bound = bound with { OfOtherKind = verdict.OfOtherKind, MatchingLength = verdict.MatchingLength };
+            bound = bound with { OfOtherKind = verdict.OfOtherKind, MatchingLength = verdict.MatchingLength, ByName = verdict.ByName };
             bound = bound with { ConvertedForOtherKind = OtherKindOf(bound, oof) };
             if (verdict.NoMatch is not { } noMatch) return bound with { MatchesExactly = bound.WriteBack || verdict.Exact, Truncated = verdict.Truncated };
             ctx.Edition.Warning(DiagnosticCatalog.InvokeArgumentNeverMatches,
@@ -1377,7 +1377,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     ? $"conforms to formal parameter '{formal.DisplayName}' but does not match it"
                     : $"does not match formal parameter '{formal.DisplayName}' (its conformance is not checked: "
                       + "--conformance-checking off, ISO §2023:4.2.2)")
-                + $", {NothingLocated(verdict.OfOtherKind is not MethodMatch.None)} "
+                + $", {NothingLocated(_resolvedByObject)} "
                 + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.22.3 GR7b", "§2023:14.9.23.4 GR7b; §2023:9.3.6 6)", y2014: "§2014:14.9.22.3 GR7b; §2014:9.3.6 6)")}): {noMatch}"
                 + (!bound.WriteBack ? ""
                     : formal.IsPlainGroup ? $" — '{formal.DisplayName}' is a group: describe it as the elementary item the argument is or with the ANY LENGTH "
@@ -1459,6 +1459,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             return new BoundInvokeArg(formal, null, null, null, WriteBack: false, ByContent: true)
             {
                 Address = ao,
+                ByName = OfAnotherSignature(new BoundCallArg(addressMode, null, null) { DataAddress = ao.Data, ProgramAddress = ao.Program }, byValue),
                 MatchesExactly = addressMode is CobolPassMode.Reference || SameDescription(oof,
                     new BoundCallArg(addressMode, null, null) { DataAddress = ao.Data, ProgramAddress = ao.Program }),
             };
@@ -1504,7 +1505,11 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             }
             return selfConforms
                 ? new BoundInvokeArg(formal, null, null, null, WriteBack: false, ByContent: true)
-                    { SelfObject = true, MatchesExactly = formal.Pic.ObjectRef is { Kind: ObjectRefKind.ActiveClass, Factory: false } }
+                    {
+                        SelfObject = true, MatchesExactly = formal.Pic.ObjectRef is { Kind: ObjectRefKind.ActiveClass, Factory: false },
+                        ByName = _resolvedByObject && ActivationDescriptions.OfObjectReference(selfClass.ActiveClass(host.OoInFactory), host.OoClasses) is var self
+                            ? new(self, self, null, null, byValue ? CobolPassMode.Value : CobolPassMode.Content) : null,
+                    }
                 : null;
         }
 
@@ -1626,6 +1631,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // BY CONTENT, like the inline temporary above: the §2023:15.4 item is not "a data item defined in the file,
         // working-storage, local-storage, or linkage section", so §2023:14.9.23.3 SR9 is not met and GR6 a)2 assumes it.
         string? foldedAlnum = null;
+        BoundOperand? sentFunction = null;   // the function whose value an item of this formal's description holds
         if (dref is null && inlinePlace is null && formal.Pic?.Category is not PicCategory.Numeric
             && soleFunction && arithCtx is { } soleFn && host.SendingId.Temporary(soleFn) is { } fnOperand)
         {
@@ -1657,6 +1663,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             {
                 if (ContentArgumentVerdict(oof, LiteralArg(fnOperand)).Refusal is { } unfit) { Err(ContentRefusal(WrittenSource.Of(soleFn), unfit)); return null; }
                 inlinePlace = host.SendingValue.MaterializeFor(fnOperand, formal, "invokearg");
+                sentFunction = fnOperand;
             }
             else if (host.SendingValue.Materialize(fnOperand, "invokearg") is { } fnTemp) inlinePlace = fnTemp;
             else
@@ -1738,7 +1745,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     return null;
                 }
                 return Located(new BoundInvokeArg(formal, place, null, null, WriteBack: true),
-                    WithMatchOfOtherKind(verdict, place, oof), argText);
+                    WithMatchOfOtherKind(verdict, place, oof) with { ByName = PassedByReference(place) }, argText);
             }
 
             // Effective BY CONTENT (§2023:14.8.2.3.3 / §2023:14.8.2.2 SR2): the ONE activation entry CALL and a function ask too,
@@ -1754,6 +1761,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // §2023:14.8.2.3.3 rule 2a is "the same as for a COMPUTE statement", and a COMPUTE takes any numeric sender
             // in either direction: the INVOKE marshalling carries the fixed-point⇄float and float⇄float CONTENT
             // conversions (OoEmitter's float landing through FloatResultant).
+            if (sentFunction is not null) contentVerdict = contentVerdict with { ByName = OfAnotherSignature(LiteralArg(sentFunction), byValue) };
             return Located(new BoundInvokeArg(formal, place, null, null, WriteBack: false, ByContent: true), contentVerdict,
                 argText);
         }
@@ -1823,6 +1831,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // zero — §2023:8.3.3.6.3 SR1a makes ZERO the one figurative a numeric literal's position admits, and §2023:8.8.1.1 names
         // it among a COMPUTE's operands — so it takes the numeric-literal lane (its verdict and its carrier split), and
         // only a character-carried formal takes the fill below.
+        var writtenLiteral = literal2;
         literal2 = ParameterConformance.ArgumentForFormal(literal2, formal);
         string literalText = constantName ?? (nonNumCtx is null ? null : WrittenSource.Of(nonNumCtx)) ?? writtenLit?.Image ?? foldedAlnum ?? "";
         switch (literal2)
@@ -1872,6 +1881,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 // unsigned integer into PIC X — `-5` keeps no sign there, §2023:14.9.25.4 GR6, and `12.5` edits into a
                 // numeric-edited mask). A GROUP formal is §2023:14.9.25.4 GR4's group move, which the emitter sends through the one
                 // sending codec as the digits of the literal (docs/CONFORMANCE.md D-B4).
+                if (!ReferenceEquals(writtenLiteral, literal2)) numVerdict = numVerdict with { ByName = OfAnotherSignature(LiteralArg(writtenLiteral), byValue) };
                 return Located(new BoundInvokeArg(formal, null, numLit.Text, null, WriteBack: false, ByContent: true), numVerdict,
                     numLit.Text);
             case BoundPredefinedNull:
@@ -2538,33 +2548,32 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         {
             string? mismatch = OoConformance.ActiveClassFormalMismatch(host.OoClasses, activeClass, reference.ObjectRef ?? ObjectRefDescriptor.Universal,
                 invocation, byReference: false, OoConformance.SetRules(ctx.Edition.Edition), clauses);
-            return new ArgumentVerdict(null, mismatch is null ? null : $"{mismatch} (ISO {clauses.MethodMatch} GRL3.{(formal.ByValue ? '5' : '4')}c)", Exact: mismatch is null);
+            return new ArgumentVerdict(null, mismatch is null ? null : $"{mismatch} (ISO {clauses.MethodMatch} GRL3.{(formal.ByValue ? '5' : '4')}c)", Exact: mismatch is null)
+                { ByName = OfAnotherSignature(argument, formal.ByValue) };
         }
         var described = literal ? ActivationDescriptions.OfLiteral(argument, ctx.Edition) : a;
         var ofOtherKind = !_resolvedByObject || ActivationDescriptions.OfOtherKind(formal) is not { } other
                 || WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation(a, other, clauses) is not null ? MethodMatch.None
             : DescribedAs(other) ? MethodMatch.Exact : MethodMatch.Match;
         return new ArgumentVerdict(null, WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation(a, f, clauses), DescribedAs(f), ofOtherKind)
-            { Truncated = literal && LiteralTruncation.Truncates(argument, formal.Item) };
+            { Truncated = literal && LiteralTruncation.Truncates(argument, formal.Item), ByName = OfAnotherSignature(argument, formal.ByValue, literal) };
 
-        bool DescribedAs(WiseOwl.Cobol.Runtime.ActivationDescription parameter) => described is { } d && DescribedAlike(d, parameter, clauses);
+        bool DescribedAs(WiseOwl.Cobol.Runtime.ActivationDescription parameter) => described is { } d && WiseOwl.Cobol.Runtime.ActivationMatch.DescribedAlike(d, parameter, clauses);
     }
 
+    /// <summary><paramref name="argument"/>, passed by content or by value, for a method whose parameter this statement does not see (<see cref="BoundInvokeArg.ByName"/>), or null when the
+    /// class of the object cannot have one. A <paramref name="literal"/> is described for the exact match as the data item it is equivalent to, and with the positions a parameter may truncate.</summary>
+    private ArgumentByName? OfAnotherSignature(BoundCallArg argument, bool byValue, bool literal = false) =>
+        !_resolvedByObject || ActivationDescriptions.OfCallArgument(argument, ctx.Symbols.Prototypes.ProgramRestrictionOf(argument.ProgramAddress), host.OoClasses) is not { } description ? null
+            : new(description, literal ? ActivationDescriptions.OfLiteral(argument, ctx.Edition) : description, literal ? LiteralTruncation.ShapeOf(argument) : null, argument,
+                byValue ? CobolPassMode.Value : CobolPassMode.Content);
+
     /// <summary>Whether an argument passed by content or by value is an EXACT match of its formal (§2023:9.3.6, the three criteria after match
-    /// rule 7): the same class and category, the same object reference description, or the same clauses (<see cref="DescribedAlike"/>).</summary>
+    /// rule 7): the same class and category, the same object reference description, or the same clauses (<see cref="WiseOwl.Cobol.Runtime.ActivationMatch.DescribedAlike"/>).</summary>
     private bool SameDescription(OoFormal formal, BoundCallArg argument) =>
         ActivationDescriptions.OfCallArgument(argument, programRestriction: null, host.OoClasses) is { } a
         && ActivationDescriptions.OfFormal(formal, host.OoClasses) is { } f
-        && DescribedAlike(a, f, ConformanceChapter.Of(ctx.Edition.Edition));
-
-    /// <summary>⛔ THE CRITERIA OF AN EXACT MATCH OVER TWO DESCRIPTIONS (§2023:9.3.6, 1) to 3)). They are the identities match rule 3 c) to e) states for an argument passed by reference, so that
-    /// relation is asked, with one difference: rule 3 e) reads the ANY LENGTH clause of a parameter as one that takes an argument of any length (docs/conformance D-RM1 a)), because an
-    /// argument passed by reference would else have no such parameter to match. Criterion 3 only prefers one of several methods that match, and asks "the same ANY LENGTH ... clauses"
-    /// as it says: an item without the clause is described otherwise than a parameter with it.</summary>
-    private static bool DescribedAlike(WiseOwl.Cobol.Runtime.ActivationDescription argument, WiseOwl.Cobol.Runtime.ActivationDescription formal,
-        WiseOwl.Cobol.Runtime.ConformanceClauses clauses) =>
-        argument.AnyLength == formal.AnyLength
-        && WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(argument, formal with { ByValue = false }, clauses) is null;
+        && WiseOwl.Cobol.Runtime.ActivationMatch.DescribedAlike(a, f, ConformanceChapter.Of(ctx.Edition.Edition));
 
     /// <summary>The typed lane's two answers for one argument (<see cref="ByReferenceArgumentVerdict"/>,
     /// <see cref="ContentArgumentVerdict"/>), one per rule and each asked at its own time: <paramref name="Refusal"/>, the reason
@@ -2586,6 +2595,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
 
         /// <summary>Whether the argument is a literal the parameter truncates (<see cref="LiteralTruncation"/>), so that it matches in resolution step 5 only.</summary>
         public bool Truncated { get; init; }
+
+        /// <summary>The argument for a method of another signature (<see cref="BoundInvokeArg.ByName"/>).</summary>
+        public ArgumentByName? ByName { get; init; }
     }
 
     // ── Method-context control flow (deep-dive D8) ──────────────────────────────────────────────────────────
