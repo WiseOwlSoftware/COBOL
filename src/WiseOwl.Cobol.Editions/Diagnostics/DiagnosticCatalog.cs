@@ -4695,13 +4695,6 @@ public static class DiagnosticCatalog
         + "description entry also includes a LINE clause with a PLUS or MINUS phrase.\" SR15 says the same of the LINE clause.",
         "ISO §2023:13.18.38.3 SR14 / §2023:13.18.38.3 SR15");
 
-    /// <summary>COBOL9793: a word that is neither PLUS nor MINUS before the operand of LINE or COLUMN.</summary>
-    public static readonly DiagnosticDescriptor ScreenPositionSign = ScreenRule("COBOL9793", "screen-position-sign",
-        "The LINE or COLUMN clause of a screen description entry writes a word before its operand that is neither PLUS nor MINUS. "
-        + "Format 2 of the LINE clause (ISO §2023:13.18.35.2) and of the COLUMN clause (§2023:13.18.14.2) admit PLUS, +, MINUS or - "
-        + "there.",
-        "ISO §2023:13.18.35.2 / §2023:13.18.14.2");
-
     /// <summary>COBOL9795 (warning): two items of a screen record overlap at every execution.</summary>
     public static readonly DiagnosticDescriptor ScreenItemsOverlap = ScreenRule("COBOL9795", "screen-items-overlap",
         "Two items of a screen record whose LINE and COLUMN operands are all integers occupy the same character position, so every "
