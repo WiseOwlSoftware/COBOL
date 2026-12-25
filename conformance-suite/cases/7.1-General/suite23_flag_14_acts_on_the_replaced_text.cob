@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: suite23_flag_14_acts_on_the_replaced_text
-      *> rules: [GR-7.1-T2.7]
+      *> rules: [GR-7.1-T2.7, GR-7.1-p2]
       *> accept: {from: 2023}
       *> flag: {kind: directive, at: {from: 2023}}
       *> control: suite23_flag_14_acts_on_the_replaced_text_control

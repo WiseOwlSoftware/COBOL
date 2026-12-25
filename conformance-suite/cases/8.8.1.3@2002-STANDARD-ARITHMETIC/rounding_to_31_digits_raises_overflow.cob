@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: rounding_to_31_digits_raises_overflow
-      *> rules: [2002-GR-8.8.1.3.1.3-3, 2014-GR-8.8.1.3.1.3.1-3]
+      *> rules: [2002-GR-8.8.1.3.1.3-3, 2014-GR-8.8.1.3.1.3.1-3,
+      *>    2002-GR-14.6.4-5]
       *> accept: [2002, 2014]
       *> requires: [A.3-46, arithmetic-standard-2002]
       *> source-format: fixed
@@ -20,7 +21,11 @@
       *> With N * 10 the last of the 32 digits is zero and the rounding
       *> changes nothing. That value is only too large for R:
       *> EC-SIZE-TRUNCATION (§2002:14.6.4). A compiler that does not
-      *> round prints it twice.
+      *> round prints it twice. The size error condition exists by the
+      *> rule of the expression alone (§2002:14.6.4 GR5: "if the rules
+      *> for a statement or an expression explicitly specify that an
+      *> EC-SIZE exception condition is set to exist"): the rounding is
+      *> no arithmetic operation of GR4, and GR3 names the truncation.
        >>TURN EC-SIZE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. STDOVF.
