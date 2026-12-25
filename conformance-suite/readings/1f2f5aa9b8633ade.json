@@ -6,4 +6,5 @@
   {"id": "standard-binary", "text": "any mode of standard arithmetic: standard-binary", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb1890_position_expression_standard_decimal", "test-digest": "401ccd0ee8e20960", "shows": ["standard-decimal"], "how": "read", "reader": "opus"},
-  {"test": "position_expression_standard_binary", "test-digest": "a9e7538fb1253318", "shows": ["standard-binary"], "how": "read", "reader": "opus"}]}
+  {"test": "position_expression_standard_binary", "test-digest": "a9e7538fb1253318", "shows": ["standard-binary"], "how": "read", "reader": "opus"},
+  {"test": "set-pointer-by-standard-sdidi-amount", "test-digest": "956f012210da8a01", "shows": ["standard"], "how": "read", "reader": "opus"}]}

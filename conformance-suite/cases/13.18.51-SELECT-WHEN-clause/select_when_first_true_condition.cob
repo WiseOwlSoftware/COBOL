@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: select_when_first_true_condition
-*> rules: [2014-GR-13.18.51.3-3, GR-13.18.51.4-3]
-*> accept: {from: 2014}
+*> rules: [2014-GR-13.18.51.3-3, GR-13.18.51.4-3,
+*>    2002-GR-13.16.49.3-3]
+*> accept: {from: 2002}
 *> requires: [A.3-23, A.4.8, A.4.13]
 *> source-format: free
 *>---
@@ -10,7 +11,7 @@
 *> the order the record description entries are written, until the
 *> evaluation is true. When the evaluation is true, the associated record
 *> description entry is selected for use with the CODE-SET and FORMAT
-*> clauses." The rule is §2014:13.18.51.3 GR3.
+*> clauses." The rule is §2014:13.18.51.3 GR3 and §2002:13.16.49.3 GR3.
 *> Both conditions of F and both of G are true for the key A. F has the
 *> description with a packed number first, so FORMAT writes the number as
 *> characters, and H, whose one description has a packed number too, reads

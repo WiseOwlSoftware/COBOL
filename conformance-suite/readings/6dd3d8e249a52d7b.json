@@ -7,8 +7,10 @@
  "pairs": [
   {"test": "2002-SR-14_8_35_2-21", "test-digest": "119265d834d2328d", "shows": ["null"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_39_3-22", "test-digest": "41f74930fa34fbc8", "shows": ["null"], "how": "read", "reader": "opus"},
+  {"test": "l1m7-program-address-prototype-signature", "test-digest": "a9306482fd3093ea", "shows": ["signature"], "how": "read", "reader": "opus"},
   {"test": "pb817-set-program-pointer-signature", "test-digest": "adddf5df1cd2b5ca", "shows": ["null-or-restricted"], "how": "read", "reader": "opus"},
   {"test": "pb817-set-program-pointer-signature-control", "test-digest": "c1906dee51359616", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb817_restricted_program_pointer", "test-digest": "3db1980605d2bab6", "shows": ["null"], "how": "read", "reader": "opus"},
-  {"test": "set-program-pointer-other-signature", "test-digest": "3eacbb1878bc2b8e", "shows": ["signature"], "how": "read", "reader": "opus"},
-  {"test": "set-program-pointer-other-signature-control", "test-digest": "15e8448e1173b7b8", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "set-program-pointer-other-signature", "test-digest": "ab9c6c268f9c613e", "shows": ["signature"], "how": "read", "reader": "opus"},
+  {"test": "set-program-pointer-other-signature-control", "test-digest": "15e8448e1173b7b8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "set_unrestricted_program_pointer_to_a_restricted_one", "test-digest": "2be7bf1883e689d7", "shows": ["unrestricted-receiver"], "how": "read", "reader": "opus"}]}

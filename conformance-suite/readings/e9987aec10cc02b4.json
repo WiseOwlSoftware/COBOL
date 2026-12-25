@@ -6,6 +6,7 @@
  "pairs": [
   {"test": "SR-12_4_5_12_3-1", "test-digest": "0bb90a2d02367312", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-12_4_5_6_3-1", "test-digest": "86bbca2084f33a90", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "alternate-key-under-an-occurring-group", "test-digest": "cf96a027e2edf2b5", "shows": ["enclosing"], "how": "read", "reader": "opus"},
   {"test": "g2023-alternate-key-source-occurs", "test-digest": "0c37f00e5dcff94b", "shows": ["data-name-2"], "how": "read", "reader": "opus"},
   {"test": "g2023-alternate-key-source-occurs-control", "test-digest": "b6fb70a39f36fa11", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2023-record-key-source-occurs", "test-digest": "758e73123e02bff4", "shows": ["data-name-2"], "how": "read", "reader": "opus"},
@@ -13,4 +14,5 @@
   {"test": "pb354-alternate-key-occurs", "test-digest": "4db3afdea47da506", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
   {"test": "pb354-alternate-key-occurs-control", "test-digest": "95807b0491a88968", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb354-record-key-occurs", "test-digest": "87c9221f07b184cb", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
-  {"test": "pb354-record-key-occurs-control", "test-digest": "cc12f3d1f0869178", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb354-record-key-occurs-control", "test-digest": "cc12f3d1f0869178", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "record-key-under-an-occurring-group", "test-digest": "77eefe0caf44d251", "shows": ["enclosing"], "how": "read", "reader": "opus"}]}

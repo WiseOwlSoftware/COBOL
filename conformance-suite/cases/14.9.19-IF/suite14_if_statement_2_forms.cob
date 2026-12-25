@@ -21,6 +21,9 @@
       *> ends with END-IF, so that the DISPLAY after it belongs to the
       *> outer ELSE. In S7 the outer condition is true and none of
       *> statement-2 is executed.
+      *> S1 to S7 have no END-IF of the outer IF. S8 and S9 have one:
+      *> the ADD with ON SIZE ERROR follows a DISPLAY there too, and
+      *> stands last before END-IF.
       *> The other editions state the same (§1985:VI.6.16.3 SR1,
       *> §2002:14.8.18.2, §2023:14.9.19.3).
        IDENTIFICATION DIVISION.
@@ -54,7 +57,24 @@
            MOVE "Y" TO A
            DISPLAY "S7"
            PERFORM NESTED-P
+           MOVE "N" TO A
+           MOVE 9 TO N
+           DISPLAY "S8"
+           PERFORM SCOPED-P
+           MOVE 1 TO N
+           DISPLAY "S9"
+           PERFORM SCOPED-P
            STOP RUN.
+       SCOPED-P.
+           IF A = "Y"
+               DISPLAY " A"
+           ELSE
+               DISPLAY " NOT A"
+               ADD 1 TO N
+                   ON SIZE ERROR
+                       DISPLAY " SIZE"
+           END-IF
+           DISPLAY " AFTER".
        NESTED-P.
            IF A = "Y"
                DISPLAY " A"

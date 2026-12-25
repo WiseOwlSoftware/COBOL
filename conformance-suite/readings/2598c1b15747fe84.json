@@ -11,4 +11,6 @@
   {"test": "validate_destination_in_a_redefinition", "test-digest": "fb852bf591a2cc61", "shows": ["overlap"], "how": "read", "reader": "opus"},
   {"test": "validate_destination_in_a_redefinition_control", "test-digest": "e729bb0a4c5ed43d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "validate_destination_inside_the_operand", "test-digest": "27463777df1a0adf", "shows": ["contain"], "how": "read", "reader": "opus"},
-  {"test": "validate_destination_inside_the_operand_control", "test-digest": "ba8ca8b11d0fd616", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "validate_destination_inside_the_operand_control", "test-digest": "ba8ca8b11d0fd616", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "validate_destination_of_the_operand_itself", "test-digest": "f79fceb62a2847d1", "shows": ["clause-of-identifier-1-itself"], "how": "read", "reader": "opus"},
+  {"test": "validate_destination_of_the_operand_itself_control", "test-digest": "28a42e850c5eba25", "shows": [], "how": "read", "reader": "opus"}]}

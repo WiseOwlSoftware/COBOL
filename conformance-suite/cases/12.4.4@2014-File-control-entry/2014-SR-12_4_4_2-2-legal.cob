@@ -1,15 +1,18 @@
       *>--- conformance-case
       *> id: 2014-SR-12_4_4_2-2-legal
-      *> rules: [2014-SR-12.4.4.2-2]
-      *> accept: [2014]
+      *> rules: [2014-SR-12.4.4.2-2, 2002-SR-12.3.4.2-2, SR-12.4.5.2-2,
+      *>    2014-SR-12.4.4.2-3, 2002-SR-12.3.4.2-3, SR-12.4.5.2-3]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:12.4.4.2 SR2 (File control entry). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r9 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:12.4.5.2 SR2 (§2014:12.4.4.2 SR2 and §2002:12.3.4.2 SR2
+      *> the same): "A given file-name may be specified in only one
+      *> SELECT clause within a factory, function, object, or program."
+      *> The factory and the object of one class each select F once and
+      *> each describe it in the file section of their own (SR3), so
+      *> the group is legal, and its program prints OK.
+      *> Fails at a compiler that counts the SELECT clauses of a class
+      *> as those of one unit. The control of 2014-SR-12_4_4_2-3-4.
        IDENTIFICATION DIVISION.
        CLASS-ID. S021K INHERITS BASE.
        ENVIRONMENT DIVISION.

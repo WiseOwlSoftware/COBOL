@@ -13,5 +13,5 @@
   {"test": "pb398_range_in_alphabet", "test-digest": "fd3d6824e5f9210f", "shows": ["alphanumeric", "national", "ends"], "how": "read", "reader": "opus"},
   {"test": "pb401_range_invalid_by_class", "test-digest": "38b7255cadbac3c6", "shows": ["invalid"], "how": "read", "reader": "opus"},
   {"test": "strong02_range_in_native_and_in_the_current_locale", "test-digest": "4c50c9cfe15dfee7", "shows": ["native"], "how": "read", "reader": "opus"},
-  {"test": "strong14_range_in_the_alphabet_of_a_locale", "test-digest": "14864070fa736c58", "shows": ["locale"], "how": "read", "reader": "opus"},
+  {"test": "strong14_range_in_the_alphabet_of_a_locale", "test-digest": "e2d2df44198d550b", "shows": ["locale", "current-locale"], "how": "read", "reader": "opus"},
   {"test": "suite14_through_range_ends_and_alphabet", "test-digest": "0af6d69ba991adac", "shows": ["alphanumeric", "ends"], "how": "read", "reader": "opus"}]}

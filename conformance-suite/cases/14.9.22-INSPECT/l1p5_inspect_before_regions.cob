@@ -17,6 +17,10 @@
       *>       item at length zero (8.5.4 item 4)               -> 05
       *>   R3  same, AFTER INITIAL DZ: GR9a governs, not GR9c's
       *>       "never eligible"                                 -> 05
+      *>   R9  "ABA" ALL "A" AFTER INITIAL DZ: literal-1 participates
+      *>       over the whole item too                          -> 02
+      *>   R10 same, REPLACING ALL "A" BY "X" BEFORE INITIAL DZ
+      *>                                                    -> "XBX"
       *> GR9b BEFORE: eligible "up to, but not including, the first
       *>   occurrence encountered of literal-2", that position fixed
       *>   "before the first cycle"; no occurrence -> "as though the
@@ -46,6 +50,7 @@
        01 X3    PIC X(4)  VALUE "AAXA".
        01 X4    PIC X(5)  VALUE "AAXAA".
        01 X5    PIC X(11) VALUE "A12C21D12EF".
+       01 X6    PIC X(3)  VALUE "ABA".
        01  N-E PIC Z9.
        01  NA-E PIC Z9.
        01  NB-E PIC Z9.
@@ -86,5 +91,11 @@
                FOR CHARACTERS BEFORE INITIAL "12".
            MOVE N TO N-E
            DISPLAY "R8=" N-E.
+           MOVE 0 TO N.
+           INSPECT X6 TALLYING N FOR ALL "A" AFTER INITIAL DZ.
+           MOVE N TO N-E
+           DISPLAY "R9=" N-E.
+           INSPECT X6 REPLACING ALL "A" BY "X" BEFORE INITIAL DZ.
+           DISPLAY "R10=[" X6 "]".
            STOP RUN.
        END PROGRAM L1P5RGN.

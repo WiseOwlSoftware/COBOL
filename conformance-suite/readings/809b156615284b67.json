@@ -4,4 +4,5 @@
   {"id": "selection", "text": "a USE statement that names EC-ALL is selected by any exception condition", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_5-T14_1", "test-digest": "435946e6da20e3b1", "shows": ["checking", "selection"], "how": "read", "reader": "opus"},
-  {"test": "GR-7_3_25_4-2", "test-digest": "db44ef9a189e7519", "shows": ["checking"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-7_3_25_4-2", "test-digest": "db44ef9a189e7519", "shows": ["checking"], "how": "read", "reader": "opus"},
+  {"test": "table13-descriptions", "test-digest": "37d6192b92a435fe", "shows": ["checking", "selection"], "how": "read", "reader": "opus"}]}

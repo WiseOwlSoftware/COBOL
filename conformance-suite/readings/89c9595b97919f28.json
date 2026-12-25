@@ -7,4 +7,6 @@
   {"id": "comment-library", "text": "a comment line and a blank line of library text outside a match stay a comment line and a blank line", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XII_2_4-6", "test-digest": "52322126fa3041b8", "shows": ["match"], "how": "read", "reader": "opus"},
+  {"test": "copy-comment-lines-of-pseudo-text-2-and-library-85", "test-digest": "33fef00da30470d0", "shows": ["comment-pseudo-2", "comment-library"], "how": "read", "reader": "opus"},
+  {"test": "g85_f28_01", "test-digest": "704afb8d9911a8e5", "shows": ["continued"], "how": "read", "reader": "opus"},
   {"test": "pb5470-copy-star-greater-is-a-text-word", "test-digest": "e358a2e2e22503c8", "shows": ["star-greater"], "how": "read", "reader": "opus"}]}

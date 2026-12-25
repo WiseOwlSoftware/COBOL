@@ -3,5 +3,5 @@
   {"id": "options", "text": "initialized as indicated in the INITIALIZE clause", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "initialized as indicated in the VALUE clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb152_options_initialize_sections", "test-digest": "277d6cc434aa8625", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite23_initialize_clause_alternatives", "test-digest": "8fd56f9ab9988ffd", "shows": ["options", "value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb152_options_initialize_sections", "test-digest": "83120b51c3da7d66", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite23_initialize_clause_alternatives", "test-digest": "5504558d6e860d73", "shows": ["options", "value"], "how": "read", "reader": "opus"}]}

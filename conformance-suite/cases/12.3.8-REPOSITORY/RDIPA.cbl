@@ -1,0 +1,10 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RDIPA.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  N PIC X(4).
+       PROCEDURE DIVISION USING N.
+       MAIN-P.
+           DISPLAY "CALLED"
+           GOBACK.
+       END PROGRAM RDIPA.

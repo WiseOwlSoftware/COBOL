@@ -8,6 +8,8 @@
   {"id": "off", "text": "REPLACE OFF", "observable": "yes", "restricts": "no"},
   {"id": "last-off", "text": "REPLACE LAST OFF", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-GR-7_2_3_3-10", "test-digest": "eefc6b0a56e58dc6", "shows": ["replacing", "off"], "how": "read", "reader": "opus"},
   {"test": "pb1354_copy_header_2002", "test-digest": "17bc5e26895c7750", "shows": ["replacing", "repeated"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb1357_replace_also_last", "test-digest": "c033f69ef2a66874", "shows": ["replacing", "also", "off", "last-off"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "replace_matching_items", "test-digest": "43156c477813e449", "shows": ["repeated", "leading", "trailing"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1670_replacing_partial_word_copy_replace", "test-digest": "48338e2c2e3aa5a6", "shows": ["repeated", "leading", "trailing"], "how": "read", "reader": "opus"},
+  {"test": "replace_matching_items", "test-digest": "8f88cb564e4104d8", "shows": ["replacing", "repeated", "leading", "trailing"], "how": "read", "reader": "opus"}]}

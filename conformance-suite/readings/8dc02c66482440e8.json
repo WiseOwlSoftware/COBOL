@@ -4,4 +4,4 @@
   {"id": "large", "text": "larger than the message server allows", "observable": "implementor", "restricts": "no", "clause": "§2023:A.3", "quote": "The asynchronous messaging facility is dependent on the capability of a processor to allow run units to communicate with each other"},
   {"id": "zero-format-2", "text": "format 2: a length of zero: EC-MCS-MESSAGE-LENGTH, unsuccessful", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "send_zero_length_message", "test-digest": "1d6ced0117580c39", "shows": ["zero"], "how": "read", "reader": "opus"}]}
+  {"test": "send_zero_length_message", "test-digest": "55124c98a039abeb", "shows": ["zero"], "how": "read", "reader": "opus"}]}

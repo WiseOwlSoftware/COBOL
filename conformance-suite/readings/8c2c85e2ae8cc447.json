@@ -2,4 +2,4 @@
  "parts": [
   {"id": "rule", "text": "each report has its own LINE-COUNTER", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1456_other_report_counters_85", "test-digest": "e0599788ac95d02e", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1456_other_report_counters_85", "test-digest": "ff2139dddfcc0378", "shows": ["rule"], "how": "read", "reader": "opus"}]}

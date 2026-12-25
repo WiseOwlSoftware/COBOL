@@ -16,6 +16,7 @@
   {"test": "pb1283-renames-level-01-record-ok", "test-digest": "14588390987217d4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1283-renames-level-77-item", "test-digest": "eb8c51e7c4190305", "shows": ["level-77"], "how": "read", "reader": "opus"},
   {"test": "pb1283-renames-level-77-item-ok", "test-digest": "042137cdcf9b5949", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1284_renames_range_fixed", "test-digest": "cf3cd6bd35a7f01c", "shows": ["group"], "how": "read", "reader": "opus"},
   {"test": "pb7868-renames-level-66-entry", "test-digest": "438837304813aa92", "shows": ["level-66"], "how": "read", "reader": "opus"},
   {"test": "pb7868-renames-level-66-entry-ok", "test-digest": "61e091451b9627d9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7868-renames-thru-condition-name", "test-digest": "eb7b063d2c749010", "shows": ["level-88"], "how": "read", "reader": "opus"},

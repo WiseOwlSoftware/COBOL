@@ -9,5 +9,5 @@
   {"test": "c13r-line-paged-next-page-in-page-footing-flagged", "test-digest": "bcbe75c32318c1c0", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-next-page-in-page-heading-flagged", "test-digest": "b56850c5297ae3e5", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-next-page-in-report-heading-flagged", "test-digest": "4f4b8bc2472c68b4", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g2-line-next-page-body-rf", "test-digest": "b4f19aa02dc2ae43", "shows": ["body", "report-footing"], "how": "read", "reader": "opus"},
+  {"test": "g2-line-next-page-body-rf", "test-digest": "070499b346ff144e", "shows": ["body", "report-footing"], "how": "read", "reader": "opus"},
   {"test": "g85_f30_05", "test-digest": "31dde3024beb2eec", "shows": ["body", "report-footing"], "how": "read", "reader": "opus"}]}

@@ -4,4 +4,5 @@
   {"id": "value", "text": "the seconds past midnight of the system clock", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "RV-15_80_3-1", "test-digest": "6f91c4bc1211699a", "shows": ["value"], "how": "read", "reader": "opus"},
-  {"test": "RV-15_80_3-2", "test-digest": "a53a0b8a20f778ba", "shows": ["value"], "how": "read", "reader": "opus"}]}
+  {"test": "RV-15_80_3-2", "test-digest": "a53a0b8a20f778ba", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "seconds-past-midnight-as-an-integer", "test-digest": "d7c2ccfd7c06d213", "shows": ["type"], "how": "read", "reader": "opus"}]}

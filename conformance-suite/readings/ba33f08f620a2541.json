@@ -9,5 +9,6 @@
   {"test": "c13d-external-name-twice", "test-digest": "368ed3307a5f283f", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "c13d-external-name-twice-control", "test-digest": "103c095381e9acbc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "external_names_of_basic_letters", "test-digest": "f8a7a5d5d2c4dc03", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1_cancel_external_unchanged", "test-digest": "90ad76207bdb29d0", "shows": ["other-source-element"], "how": "read", "reader": "opus"},
   {"test": "pb511-externalized-name-not-unique", "test-digest": "1cb882be2a692569", "shows": ["rule", "as-name"], "how": "read", "reader": "opus"},
   {"test": "pb511-externalized-name-not-unique-control", "test-digest": "6b5ad77eaae3f2d0", "shows": [], "how": "read", "reader": "opus"}]}

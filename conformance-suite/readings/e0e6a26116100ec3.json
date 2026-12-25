@@ -16,5 +16,6 @@
   {"id": "all-no-at-end", "text": "format 2, no AT END, no exception: the end of the SEARCH statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1_search_no_at_end_no_checking", "test-digest": "5002e7f2dfbe49b3", "shows": ["no-checking"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_search_forms_85", "test-digest": "81177519eb152711", "shows": ["found", "at-end", "all-found", "all-at-end"], "how": "read", "reader": "opus"},
   {"test": "search_next_sentence_past_the_statement", "test-digest": "4b87dce4c78965bc", "shows": ["next"], "how": "read", "reader": "opus"},
   {"test": "search_outcomes", "test-digest": "64e06ce83a763aad", "shows": ["found", "at-end", "declarative", "outer", "subscript", "varying", "found-branch", "at-end-branch"], "how": "read", "reader": "opus"}]}

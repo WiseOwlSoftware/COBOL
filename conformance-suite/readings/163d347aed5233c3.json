@@ -8,5 +8,6 @@
   {"test": "currency-sign-r21-symbol-rebound-control", "test-digest": "e3723e09ba8fbd64", "shows": [], "how": "read", "reader": "opus"},
   {"test": "currency-symbol-twice", "test-digest": "29d21170486826b1", "shows": ["different-strings"], "how": "read", "reader": "opus"},
   {"test": "currency-symbol-twice-control", "test-digest": "b336e23456de6195", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "currency-symbols-equivalent-strings-differ", "test-digest": "b5aa0a11c4adf3ff", "shows": ["equivalent-symbols-of-other-strings"], "how": "read", "reader": "opus"},
   {"test": "pb5707-currency-picture-symbol-literal-8-repeated", "test-digest": "1e7f571d8f38e584", "shows": ["identical-strings"], "how": "read", "reader": "opus"},
   {"test": "suite14_currency_strings_and_symbols", "test-digest": "e58662ba815f9e7e", "shows": ["identical-strings"], "how": "read", "reader": "opus"}]}

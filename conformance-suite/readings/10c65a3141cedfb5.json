@@ -11,4 +11,5 @@
   {"test": "1985-GR-IX_4_5_4-11-use-85", "test-digest": "8a6a108d12b7e5ec", "shows": ["open-first"], "how": "read", "reader": "opus"},
   {"test": "e85-idx-statement-not-permitted-in-mode", "test-digest": "4fb8e45a63ca5f5f", "shows": ["not-input", "not-output", "not-i-o", "not-extend"], "how": "read", "reader": "opus"},
   {"test": "g85_bf24_09", "test-digest": "844483c68b0b214c", "shows": ["permitted"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf30_04-use-85", "test-digest": "bdd702bb80254616", "shows": ["not-input"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf30_04-use-85", "test-digest": "bdd702bb80254616", "shows": ["not-input"], "how": "read", "reader": "opus"},
+  {"test": "pb325-start-random-access", "test-digest": "97eda50c714468e0", "shows": ["start-random"], "how": "read", "reader": "opus"}]}

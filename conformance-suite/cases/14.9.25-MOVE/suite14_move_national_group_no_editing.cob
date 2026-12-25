@@ -13,6 +13,9 @@
       *> MOVE of each pair names the item and edits; the second names
       *> the group and stores the characters of the sender as they are,
       *> with spaces after them.
+      *> NI holds one numeric-edited item, IE. IE is 120, the value 12
+      *> with a zero inserted: MOVE IE de-edits it to 12, MOVE NI moves
+      *> the three characters, the value 120.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. WAA5D164.
        DATA DIVISION.
@@ -21,6 +24,10 @@
            02  NE PIC NN/NN.
        01  NH GROUP-USAGE NATIONAL.
            02  ZE PIC ZZ9.9.
+       01  NI GROUP-USAGE NATIONAL.
+           02  IE PIC 990.
+       01  N PIC 9(4).
+       01  NX PIC ZZZ9.
        01  A PIC X(5).
        PROCEDURE DIVISION.
        MAIN-P.
@@ -36,4 +43,11 @@
            MOVE N"012" TO NH
            MOVE FUNCTION DISPLAY-OF (NH) TO A
            DISPLAY "<" A ">"
+           MOVE N"12" TO IE
+           MOVE IE TO N
+           MOVE N TO NX
+           DISPLAY "<" NX ">"
+           MOVE NI TO N
+           MOVE N TO NX
+           DISPLAY "<" NX ">"
            STOP RUN.

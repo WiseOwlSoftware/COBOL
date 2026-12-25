@@ -20,7 +20,10 @@
       *> 3 NUMERIC VALUE: N1 alone.
       *> 4 REPLACING with two categories: A1 and A2, N1.
       *> 5 DEFAULT after VALUE: A2 and N1 their VALUE, A1 spaces.
-      *> Fails if one of the words is required.
+      *> 6 REPLACING with two category-names before one BY (one or more
+      *> may be specified, §2023:5.2.6.4): A1 and A2, N1.
+      *> Fails if one of the words is required, or if a REPLACING item
+      *> takes one category-name only.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INIOPTW.
        DATA DIVISION.
@@ -48,4 +51,7 @@
            MOVE "zzzzzz77" TO G
            INITIALIZE G ALL VALUE DEFAULT
            DISPLAY "5 [" G "]"
+           MOVE "zzzzzz77" TO G
+           INITIALIZE G REPLACING ALPHANUMERIC NUMERIC BY 5
+           DISPLAY "6 [" G "]"
            STOP RUN.

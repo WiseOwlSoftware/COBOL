@@ -9,4 +9,5 @@
   {"id": "result", "text": "execution continues after the result is returned", "observable": "yes", "restricts": "no"},
   {"id": "last-object", "text": "c) 1 LAST while an exception object is raised: the object becomes the current exception object of the activating element", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "exit_program_raising_last_passes_an_object", "test-digest": "acb2bee39465d788", "shows": ["last-object"], "how": "read", "reader": "opus"},
   {"test": "g2exi04_exit_raising_each_format", "test-digest": "2cbe5f6c2edff2f1", "shows": ["name", "name-disabled", "object", "last", "not-specified", "none-raised", "result"], "how": "read", "reader": "opus"}]}

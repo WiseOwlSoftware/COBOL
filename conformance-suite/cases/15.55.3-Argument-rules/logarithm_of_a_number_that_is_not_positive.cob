@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: logarithm_of_a_number_that_is_not_positive
-*> rules: [AR-15.55.3-2, AR-15.56.3-2, 2014-AR-15.51.2-2, 2014-AR-15.52.2-2,
-*>    2002-AR-15.43.2-2, 2002-AR-15.44.2-2, 2014-RV-15.6-T22.45, RV-15.6-T21.49]
+*> rules: [AR-15.55.3-2, AR-15.56.3-2, 2014-AR-15.51.2-2,
+*>    2014-AR-15.52.2-2, 2002-AR-15.43.2-2, 2002-AR-15.44.2-2]
 *> accept: {from: 2002}
 *> requires: [A.3-46, A.4.12]
 *> source-format: free

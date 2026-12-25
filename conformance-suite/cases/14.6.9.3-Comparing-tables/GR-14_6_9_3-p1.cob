@@ -1,13 +1,16 @@
       *>--- conformance-case
       *> id: GR-14_6_9_3-p1
-      *> rules: [GR-14.6.9.3-p1, GR-14.6.9.3-p2]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.6.9.3-p1, GR-14.6.9.3-p2,
+      *>    2014-GR-8.5.1.6.3.5.2-p2]
+      *> accept: {from: 2014}
       *> requires: [A.4.4]
       *> source-format: fixed
       *>---
-      *> §2023:14.6.9.3. Comparison of tables of unequal capacity. An
-      *> output test: the program must translate and run at 2023 and
-      *> DISPLAY exactly the lines its .out holds.
+      *> §2023:14.6.9.3 (§2014:8.5.1.6.3.5.2). Comparison of tables of
+      *> unequal capacity: "the first element of the first table, if
+      *> any, is compared with the first element of the other table".
+      *> Z1: neither table has an element, and they are equal. Z2: G2
+      *> has none, and "001" of G1 is compared with spaces.
       *> O (2) is stored again when K is 2: its content was undefined
       *> while K was 1.
        IDENTIFICATION DIVISION.

@@ -1,11 +1,12 @@
       *>--- conformance-case
       *> id: SR-14_9_13_3-6
-      *> rules: [SR-14.9.13.3-6, 2014-SR-14.9.12.2-6]
-      *> accept: {from: 2014}
+      *> rules: [SR-14.9.13.3-6, 2014-SR-14.9.12.2-6,
+      *>    2002-SR-14.8.12.2-6]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
-      *> §2023:14.9.13.3 SR6 (§2014:14.9.12.2 SR6): how a boolean
-      *> expression of one boolean character is classified. B1 is 1 and
+      *> §2023:14.9.13.3 SR6 (§2014:14.9.12.2 SR6, §2002:14.8.12.2
+      *> SR6): how a boolean expression of one boolean character is classified. B1 is 1 and
       *> B0 is 0.
       *> A: with the subject TRUE the object is a condition (a), so 0
       *> does not match and 1 does.

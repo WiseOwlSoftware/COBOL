@@ -13,6 +13,10 @@
       *> when AFTER ADVANCING PAGE sets its register to 1; Q, at line
       *> 2, is not touched. Again at line 6, BEFORE ADVANCING PAGE sets
       *> it to 1. A register that keeps counting shows 05 or 07.
+      *> GR9d: "automatically set to one at the time an OPEN statement
+      *> with the OUTPUT phrase is executed". Q is closed at line 2;
+      *> after the second OPEN OUTPUT its register is 1. One that is
+      *> set only when the program starts shows 02.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. E85C37.
        ENVIRONMENT DIVISION.
@@ -49,6 +53,9 @@
            PERFORM SHOW-N.
            MOVE "BODY" TO P-R.
            WRITE P-R BEFORE ADVANCING PAGE.
+           PERFORM SHOW-N.
+           CLOSE P Q.
+           OPEN OUTPUT P Q.
            PERFORM SHOW-N.
            CLOSE P Q.
            STOP RUN.

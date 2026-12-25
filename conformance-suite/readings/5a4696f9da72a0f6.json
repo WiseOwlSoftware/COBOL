@@ -16,10 +16,15 @@
   {"id": "rds", "text": "several report description entries", "observable": "yes", "restricts": "no"},
   {"id": "order", "text": "the sections stand in the order of the format", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "1985-FMT-IV_4_3_8_5_2", "test-digest": "b5f04cc1a01ac253", "shows": ["cd", "rd", "rds"], "how": "read", "reader": "opus"},
   {"test": "1985-FMT-IV_6_3_2_2_1", "test-digest": "ab4e0eb9283524cf", "shows": ["storage"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-IV_6_3_2_1-p4", "test-digest": "c80ebf6c62b868ae", "shows": ["linkage"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-IV_7_4-p3", "test-digest": "f3ab76e9483a08c1", "shows": ["file", "cd", "rd"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IV_6_3_2_1-p2", "test-digest": "a488114d9f1985c4", "shows": ["records"], "how": "read", "reader": "opus"},
+  {"test": "cd-initial-using-refusal-control", "test-digest": "323cfb9cf1e9cc6d", "shows": ["cd", "linkage-communication"], "how": "read", "reader": "opus"},
+  {"test": "data-division-sections-out-of-order-85", "test-digest": "2c1407e3c05288b5", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "data-division-sections-out-of-order-85-control", "test-digest": "ecb4017c7015470c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "data-division-sections-without-entries-85", "test-digest": "10a393b00a0b5617", "shows": ["empty-storage", "empty-linkage", "empty-file"], "how": "read", "reader": "opus"},
   {"test": "pb7198_empty_communication_and_report_sections_85", "test-digest": "625f0ef073ddf5af", "shows": ["empty"], "how": "read", "reader": "opus"},
+  {"test": "source_from_file_and_linkage_section_85", "test-digest": "19fbe0a8f24ae2c2", "shows": ["rd", "linkage-report"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_receive_forms_accepted", "test-digest": "c15369f2edacf142", "shows": ["cd-alone"], "how": "read", "reader": "opus"}]}

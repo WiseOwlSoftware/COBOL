@@ -3,4 +3,5 @@
   {"id": "from-the-main", "text": "TOP-LEVEL in an element that the main program activated: the main program, not the element itself", "observable": "yes", "restricts": "no"},
   {"id": "from-deeper", "text": "TOP-LEVEL in an element that another element than the main program activated: the main program, not the activating element", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "RV-15_65_4-10", "test-digest": "425a669c275697db", "shows": ["from-the-main"], "how": "read", "reader": "opus"}]}
+  {"test": "RV-15_65_4-10", "test-digest": "425a669c275697db", "shows": ["from-the-main"], "how": "read", "reader": "opus"},
+  {"test": "module_name_activating_by_every_activation", "test-digest": "d07894bd15c45b96", "shows": ["from-deeper"], "how": "read", "reader": "opus"}]}

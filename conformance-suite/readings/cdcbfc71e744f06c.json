@@ -5,5 +5,7 @@
   {"id": "unsuccessful-write-sets-no-lock", "text": "is set when the execution of the WRITE statement is successful (unsuccessful write sets no lock)", "observable": "yes", "restricts": "no"},
   {"id": "indexed-file", "text": "the record lock associated with the record written is set (indexed file)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_47_3-8-2", "test-digest": "a83904a16e5954e5", "shows": ["with-lock"], "how": "read", "reader": "opus"},
-  {"test": "write_lock_implied_under_commit", "test-digest": "b88e62ebe126837b", "shows": ["implied"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_47_3-8-2", "test-digest": "94f745c565bd826a", "shows": ["with-lock", "unsuccessful-write-sets-no-lock"], "how": "read", "reader": "opus"},
+  {"test": "write_indexed_with_lock_sets_the_record_lock", "test-digest": "02b5e0e8d1b802ed", "shows": ["with-lock", "indexed-file"], "how": "read", "reader": "opus"},
+  {"test": "write_lock_implied_under_commit", "test-digest": "b88e62ebe126837b", "shows": ["implied"], "how": "read", "reader": "opus"},
+  {"test": "write_sequential_with_lock_sets_the_record_lock", "test-digest": "58be2e9a0ce74f6c", "shows": ["with-lock"], "how": "read", "reader": "opus"}]}

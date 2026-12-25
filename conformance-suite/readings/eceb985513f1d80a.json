@@ -3,5 +3,6 @@
   {"id": "approx", "text": "under native arithmetic the value approximates the number represented", "observable": "yes", "restricts": "no"},
   {"id": "binary", "text": "under standard-binary arithmetic the value approximates the number represented", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "numval_f_letter_case_national_and_native_value", "test-digest": "ddba4c28c8bad8e8", "shows": ["approx"], "how": "read", "reader": "opus"},
+  {"test": "function_value_in_standard_binary", "test-digest": "fdedc3dc3c2410ac", "shows": ["binary"], "how": "read", "reader": "opus"},
+  {"test": "numval_f_letter_case_national_and_native_value", "test-digest": "436a7f0abcf040d4", "shows": ["approx"], "how": "read", "reader": "opus"},
   {"test": "numval_f_native_approximation", "test-digest": "2fa86156b6055f10", "shows": ["approx"], "how": "read", "reader": "opus"}]}

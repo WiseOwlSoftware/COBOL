@@ -3,4 +3,5 @@
   {"id": "open-only", "text": "only OPEN refers to a file that is not open", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XIII.4.5.4", "quote": "no statement may be executed which references the file, either explicitly or implicitly, except for an OPEN statement"},
   {"id": "closed-file", "text": "another statement for a file that is not open is unsuccessful", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XIII_4_5_4-2", "test-digest": "c056135d0b8689ea", "shows": ["open-only"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XIII_4_5_4-2", "test-digest": "c056135d0b8689ea", "shows": ["open-only"], "how": "read", "reader": "opus"},
+  {"test": "pb6888-report-close-forms-85", "test-digest": "89d541fdd8a4011b", "shows": ["closed-file"], "how": "read", "reader": "opus"}]}

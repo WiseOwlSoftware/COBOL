@@ -6,6 +6,7 @@ REFMOD BCD
 VIEW   100
 VIEWQ
 FUNC     5
+FUNCV     6
 RECV   100
 SELF   100     8
 SELFN     9

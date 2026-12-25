@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb370_start_indexed_reverse
-      *> rules: [GR-14.9.41.4-17, DOC-A.3-39, 2014-GR-14.9.37.3-17]
+      *> rules: [GR-14.9.41.4-17, DOC-A.3-39, 2014-GR-14.9.37.3-17,
+      *>    2002-GR-14.8.37.3-17]
       *> accept: {from: 2002}
       *> requires: [A.3-39]
       *> source-format: fixed
@@ -37,6 +38,8 @@
       *>        CCAZZZ): reverse over the truncated keys AAA, BBB, CCC;
       *>        CCC > CCA, so the first satisfying key in reverse is
       *>        BBB -> BBB200 (forward would give AAA100).
+      *>   NG   KEY NOT GREATER BBB200: BBB200 itself is not greater
+      *>        (LESS would give AAA100).
       *>   LT0  KEY < AAA000: nothing is below, e) 2. -> INVALID KEY,
       *>        '23'.
       *> The WITH LENGTH phrase and the reverse operators are COBOL-2002
@@ -97,6 +100,12 @@
            END-START
            READ FX NEXT AT END DISPLAY "NG3 AT END" END-READ
            DISPLAY "NG3 " ST " " X-KEY " " X-VAL
+           MOVE "BBB200" TO X-KEY
+           START FX KEY IS NOT GREATER THAN X-KEY
+               INVALID KEY DISPLAY "NG INVALID"
+           END-START
+           READ FX NEXT AT END DISPLAY "NG AT END" END-READ
+           DISPLAY "NG " ST " " X-KEY " " X-VAL
            MOVE "AAA000" TO X-KEY
            START FX KEY < X-KEY
                INVALID KEY DISPLAY "LT0 INVALID"

@@ -252,7 +252,7 @@ Y = 8
 ## Proven by
 
 <!-- generated:proven-by -->
-115 conformance-suite test(s) name a rule of this entry in their header:
+116 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.2-Procedure-division-structure/declaratives-header-missing`
 - `conformance-suite/cases/14.2-Procedure-division-structure/declaratives-header-missing-ok`
@@ -267,6 +267,7 @@ Y = 8
 - `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-period-after-paragraph-name`
 - `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-period-after-period`
 - `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-period-alone`
+- `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-period-alone-control`
 - `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193_sentences_and_phrases`
 - `conformance-suite/cases/14@2014-Procedure-division/2014-SR-14_3-p1`
 - `conformance-suite/cases/14@2014-Procedure-division/2014-SR-14_3-p1-ok`

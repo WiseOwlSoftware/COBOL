@@ -6,4 +6,4 @@
   {"id": "value", "text": "e raised to the power argument-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-RV-15_5-T22_24", "test-digest": "4b9e80b379f883e9", "shows": ["int", "type", "value"], "how": "read", "reader": "opus"},
-  {"test": "pb56_dec_carrier_intrinsics", "test-digest": "db790f70491a93f0", "shows": ["num"], "how": "read", "reader": "opus"}]}
+  {"test": "pb56_dec_carrier_intrinsics", "test-digest": "d71068f6da9172c3", "shows": ["num", "type", "value"], "how": "read", "reader": "opus"}]}

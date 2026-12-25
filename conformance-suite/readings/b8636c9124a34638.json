@@ -19,4 +19,6 @@
   {"test": "pb5211-read-into-edited-refmod", "test-digest": "f636962581c0f4b2", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "pb5386_read_into_subscript_after_read", "test-digest": "c25cc9d269121beb", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "read-into-numeric-record-beside-alphanumeric", "test-digest": "89e0b7b18c9cd53d", "shows": ["record-names"], "how": "read", "reader": "opus"},
-  {"test": "read-into-numeric-record-beside-alphanumeric-control", "test-digest": "6042ef301b4c5d63", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "read-into-numeric-record-beside-alphanumeric-control", "test-digest": "6042ef301b4c5d63", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "read-random-into-beside-numeric-record", "test-digest": "dee5f1092c2c552a", "shows": ["record-names", "format-2"], "how": "read", "reader": "opus"},
+  {"test": "read-random-into-beside-numeric-record-control", "test-digest": "ab42384f5454dbda", "shows": ["alphanumeric"], "how": "read", "reader": "opus"}]}

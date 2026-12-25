@@ -8,5 +8,6 @@
   {"test": "2002-SR-14_8_4_2-17", "test-digest": "76fa869ab4eb99b1", "shows": ["written"], "how": "read", "reader": "opus"},
   {"test": "pb131_gr9_formal_mode", "test-digest": "f7d4a51c3f4a309b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb238_call_sr20_object_property", "test-digest": "0578df052be60f10", "shows": ["property"], "how": "read", "reader": "opus"},
+  {"test": "pb7981_call_counter_arguments", "test-digest": "2380d8d39d14d35b", "shows": ["not-receiving"], "how": "read", "reader": "opus"},
   {"test": "pb7984-call-page-counter-without-content", "test-digest": "86628d0314072c88", "shows": ["omitted"], "how": "read", "reader": "opus"},
   {"test": "pb7984-call-page-counter-without-content-ok", "test-digest": "20a68ad2e4371853", "shows": ["written"], "how": "read", "reader": "opus"}]}

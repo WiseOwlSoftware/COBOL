@@ -9,7 +9,8 @@
   {"id": "apply-first", "text": "in any order: the APPLY COMMIT clause before a SAME clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-12_4_6_4_3-1", "test-digest": "f47e832c1bc0c993", "shows": ["same", "several"], "how": "read", "reader": "opus"},
-  {"test": "l1c16_io_section_paragraphs", "test-digest": "9356770d67db95eb", "shows": ["bare", "same"], "how": "read", "reader": "opus"},
+  {"test": "SR-12_4_6_4_3-11", "test-digest": "963955e6f8598638", "shows": ["apply-first"], "how": "read", "reader": "opus"},
+  {"test": "l1c16_io_section_paragraphs", "test-digest": "f9bb782fd0c60a7c", "shows": ["bare", "same"], "how": "read", "reader": "opus"},
   {"test": "pb7770_io_control_lone_period", "test-digest": "f28407e0c79703fb", "shows": ["periods"], "how": "read", "reader": "opus"},
   {"test": "pb7770_io_control_second_sentence_period", "test-digest": "640c5cfecc06dc4d", "shows": ["periods", "same"], "how": "read", "reader": "opus"},
   {"test": "pb7770_io_control_two_groups_2023", "test-digest": "01ec3e780c294e05", "shows": ["periods", "apply", "same", "same-first"], "how": "read", "reader": "opus"}]}

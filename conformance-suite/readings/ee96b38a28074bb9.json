@@ -7,4 +7,5 @@
   {"id": "format-1-is", "text": "format 1 with the optional word IS", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VI_5_15_2", "test-digest": "c0505fc8b01a91b2", "shows": ["format-1", "values-are"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-IV_4_2_2_1_3_2-p1", "test-digest": "b462e95832db6cde", "shows": ["format-1", "format-1-is"], "how": "read", "reader": "opus"},
   {"test": "pb7029-data-description-entry-forms-85", "test-digest": "45cb54fae60a5d95", "shows": ["value-is", "through"], "how": "read", "reader": "opus"}]}

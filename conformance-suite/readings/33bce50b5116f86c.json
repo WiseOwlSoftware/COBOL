@@ -8,4 +8,4 @@
   {"test": "1985-SR-IX_2_5_3-4-control", "test-digest": "e522afd99dd6f9cc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_access_and_keys_85", "test-digest": "9e188b1ce8175edb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-alternate-key-on-another-alternate-key", "test-digest": "a9bc4c0a9c5b847b", "shows": ["alternate"], "how": "read", "reader": "opus"},
-  {"test": "r85-alternate-key-on-another-alternate-key-control", "test-digest": "2851a787f8a13c7d", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "r85-alternate-key-on-another-alternate-key-control", "test-digest": "881a8389d0184ffc", "shows": ["other-start"], "how": "read", "reader": "opus"}]}

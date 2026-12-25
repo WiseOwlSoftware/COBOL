@@ -7,4 +7,6 @@
   {"test": "SR-14_9_39_3-4", "test-digest": "20d536a8b98a8e48", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb212-set-numeric-from-literal", "test-digest": "bcf3e49efa55710e", "shows": ["other-sender"], "how": "read", "reader": "opus"},
   {"test": "pb212-set-numeric-from-literal-control", "test-digest": "e97a12ed4394e80a", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb212_operand_class_screens", "test-digest": "3255da40e7143db8", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb212_operand_class_screens", "test-digest": "3255da40e7143db8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "set-integer-item-to-index-data-item", "test-digest": "875ab433b76bf33d", "shows": ["index-item-sender"], "how": "read", "reader": "opus"},
+  {"test": "set-integer-item-to-index-data-item-control", "test-digest": "889a6e18aa1a2082", "shows": [], "how": "read", "reader": "opus"}]}

@@ -5,6 +5,7 @@
   {"id": "pairs", "text": "c) In format 3, the two corresponding operands for each separate pair", "observable": "yes", "restricts": "no"},
   {"id": "native-only", "text": "When native arithmetic is in effect: under standard arithmetic the composite is not limited", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_2_3-1", "test-digest": "c46aa89b3f0a18f5", "shows": ["native-only"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_2_2-1", "test-digest": "a298c274a3039b47", "shows": ["giving"], "how": "read", "reader": "opus"},
   {"test": "add-composite-of-all-operands", "test-digest": "8dbb3e7c098363f6", "shows": ["simple"], "how": "read", "reader": "opus"},
   {"test": "add-corresponding-pair-over-31-digits", "test-digest": "ff24732a0d79e388", "shows": ["pairs"], "how": "read", "reader": "opus"},

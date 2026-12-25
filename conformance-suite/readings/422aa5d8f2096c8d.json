@@ -4,5 +4,6 @@
   {"id": "hexadecimal", "text": "ALL FORMATS: an NX literal is of the class and category national", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-8_3_3_5_4-2", "test-digest": "0087e1dc9963991a", "shows": ["basic"], "how": "read", "reader": "opus"},
+  {"test": "pb1136_invoke_selector_forms", "test-digest": "f6a776a1ebc7dece", "shows": ["basic", "hexadecimal"], "how": "read", "reader": "opus"},
   {"test": "quotation_symbols_and_class_of_national_literals", "test-digest": "284c0dad5d56355c", "shows": ["basic"], "how": "read", "reader": "opus"},
   {"test": "suite14_national_literal_is_of_class_national", "test-digest": "15ed8847ddc9cbbc", "shows": ["basic"], "how": "read", "reader": "opus"}]}

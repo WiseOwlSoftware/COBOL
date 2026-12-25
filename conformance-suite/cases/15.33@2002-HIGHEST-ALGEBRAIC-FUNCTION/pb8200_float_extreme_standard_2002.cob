@@ -4,7 +4,12 @@
       *> accept: [2002]
       *> requires: [A.3-22]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: the digits are those of the greatest binary32
+      *> and binary64 values; the size and the range of a floating-
+      *> point item are defined by the implementor (§2002:13.16.58.3
+      *> GR12).
       *> kb/Work PB8200 - an extreme of a floating-point item is the exact value its format holds.
       *> §2002:15.33.3 RV1 and §2002:15.46.3 RV1: the value returned is the positive algebraic value of greatest finite magnitude
       *> (LOWEST: the lowest finite algebraic value) that may be represented in argument-1. For a binary32

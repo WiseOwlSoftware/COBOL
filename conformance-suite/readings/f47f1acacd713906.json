@@ -3,4 +3,4 @@
   {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is optional; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-13_18_31_3-1", "test-digest": "8d443aa77fbeb7ee", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "pb5577-validate-relation-stage", "test-digest": "ee8dff9b96520507", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb5577-validate-relation-stage", "test-digest": "58991ad2d9f218d8", "shows": ["rule"], "how": "read", "reader": "opus"}]}

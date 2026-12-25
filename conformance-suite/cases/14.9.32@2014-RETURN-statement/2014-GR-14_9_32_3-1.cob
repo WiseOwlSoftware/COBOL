@@ -1,13 +1,14 @@
       *>--- conformance-case
       *> id: 2014-GR-14_9_32_3-1
       *> rules: [2014-GR-14.9.32.3-1, GR-14.9.34.4-1, FMT-14.9.40.2,
-      *>    GR-14.9.34.4-3, 2014-GR-14.6.12.1.5-T14.27, GR-14.6.13.1.6-T13.38]
-      *> accept: {from: 2014}
+      *>    GR-14.9.34.4-3, 2014-GR-14.6.12.1.5-T14.27, GR-14.6.13.1.6-T13.38,
+      *>    2002-GR-14.8.32.3-1]
+      *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> §2014:14.9.32.3 GR1 (RETURN statement). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
+      *> program must translate and run and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by inventory-2014 r20 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).

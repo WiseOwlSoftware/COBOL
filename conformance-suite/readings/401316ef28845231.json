@@ -13,6 +13,8 @@
   {"test": "exponentiation-in-a-define-directive", "test-digest": "56d72f627ef74b85", "shows": ["exponentiation"], "how": "read", "reader": "opus"},
   {"test": "floating-point-literal-in-a-define-directive", "test-digest": "6f9173abd0270237", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2cta01_formation_in_range", "test-digest": "b903ce6d9c4f795e", "shows": ["formed"], "how": "read", "reader": "opus"},
+  {"test": "g2cta03_fixed_point_operands", "test-digest": "ea379d48f6207c01", "shows": ["formed"], "how": "read", "reader": "opus"},
+  {"test": "g2cta03_floating_literal_refused", "test-digest": "135ce4cc66cb4a8f", "shows": ["fixed-point"], "how": "read", "reader": "opus"},
   {"test": "g2cta05_above_range_refused", "test-digest": "633cec78b1bef644", "shows": ["range"], "how": "read", "reader": "opus"},
   {"test": "g2cta06_below_range_refused", "test-digest": "e6c6062194549089", "shows": ["range"], "how": "read", "reader": "opus"},
   {"test": "l1c05-cce-arith-nonnumeric-operand", "test-digest": "36d17c639ae3d147", "shows": ["numeric"], "how": "read", "reader": "opus"},

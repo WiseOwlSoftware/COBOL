@@ -8,7 +8,8 @@
   {"id": "set-specified", "text": "If the SET phrase is not specified: with NO SET no method is defined", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2-property-implicit-accessor-arms", "test-digest": "a1ddaaf61a6b6f69", "shows": ["object", "edited", "other"], "how": "read", "reader": "opus"},
+  {"test": "g2opr07-instance-property-receiver-no-set", "test-digest": "5390090104754244", "shows": ["set-specified"], "how": "read", "reader": "opus"},
   {"test": "message-tag-property", "test-digest": "1bdb9ecb415d3ec9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1275_property_set_formats", "test-digest": "4117cef5524cff6a", "shows": ["object", "other"], "how": "read", "reader": "opus"},
   {"test": "property_of_a_message_tag", "test-digest": "34094d8588f710d5", "shows": ["tag"], "how": "read", "reader": "opus"},
-  {"test": "property_of_a_redefining_item", "test-digest": "65c29586fe0ae3c4", "shows": ["other", "redefines"], "how": "read", "reader": "opus"}]}
+  {"test": "property_of_a_redefining_item", "test-digest": "69c69cda731178bc", "shows": ["other", "redefines"], "how": "read", "reader": "opus"}]}

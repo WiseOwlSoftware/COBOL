@@ -3,4 +3,5 @@
   {"id": "basic", "text": "the digits 0030-0039 in words", "observable": "yes", "restricts": "no"},
   {"id": "extended", "text": "the first and the last digit of each of the 14 further ranges in words", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-C_2_1-T1_25", "test-digest": "013ae5fa08203143", "shows": ["extended"], "how": "read", "reader": "opus"},
   {"test": "basic_digits_hyphen_and_underscore_in_words", "test-digest": "a0fb0baea6e1295a", "shows": ["basic"], "how": "read", "reader": "opus"}]}

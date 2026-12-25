@@ -16,7 +16,7 @@
   {"test": "GR-7_3_13_4-6", "test-digest": "559b4564f97ef364", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "SR-7_3_13_3-11", "test-digest": "9e7f6dfaa4d23eb0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-7_3_13_3-14", "test-digest": "2fb7385b78fafaf9", "shows": ["arithmetic", "through"], "how": "read", "reader": "opus"},
-  {"test": "evaluate_directive_without_text", "test-digest": "4d092d264b17f37a", "shows": ["literal", "truth", "no-text"], "how": "read", "reader": "opus"},
+  {"test": "evaluate_directive_without_text", "test-digest": "d37c6039d3708967", "shows": ["literal", "truth", "other", "no-text"], "how": "read", "reader": "opus"},
   {"test": "l1c07_evaldir_alnum_equality", "test-digest": "dc653df86c545174", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "l1c07_evaldir_boolean_operands", "test-digest": "655719b0922bcb78", "shows": ["boolean"], "how": "read", "reader": "opus"},
   {"test": "pb1363_omitted_branch_directives_legal", "test-digest": "3af065f420ac7091", "shows": [], "how": "read", "reader": "opus"}]}

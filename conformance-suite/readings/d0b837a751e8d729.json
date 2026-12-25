@@ -5,4 +5,5 @@
   {"id": "format-5", "text": "the rule in format 5", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_11_3-7", "test-digest": "0e99db1a6e011524", "shows": ["native"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-14_8_11_3-7-standard", "test-digest": "6526563bfed17ea9", "shows": ["standard"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_11_3-7-standard", "test-digest": "6526563bfed17ea9", "shows": ["standard"], "how": "read", "reader": "opus"},
+  {"test": "g85_f04_04", "test-digest": "fdd4a503599960cd", "shows": ["native", "format-5"], "how": "read", "reader": "opus"}]}

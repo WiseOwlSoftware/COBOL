@@ -15,7 +15,9 @@
  "pairs": [
   {"test": "2002-GR-14_5_12_1_4-L2_1-2", "test-digest": "710069225aa31ad7", "shows": ["other", "by-goback"], "how": "read", "reader": "opus"},
   {"test": "GR-14_6_13_1_5-L2_1", "test-digest": "1dae1b5bde57e17e", "shows": ["class", "by-goback"], "how": "read", "reader": "opus"},
-  {"test": "pb1121_object_propagation_boundary", "test-digest": "bd438331d820e101", "shows": ["class", "factory-differs", "interface", "other", "by-goback"], "how": "read", "reader": "opus"},
+  {"test": "exit_raising_object_outside_the_raising_phrase", "test-digest": "4f4a4938a16892f9", "shows": ["interface", "other", "by-exit", "other-by-exit", "not-implemented"], "how": "read", "reader": "opus"},
+  {"test": "factory_object_raised_with_no_factory_in_the_header", "test-digest": "8f141c1720104e60", "shows": ["by-goback", "factory-object"], "how": "read", "reader": "opus"},
+  {"test": "pb1121_object_propagation_boundary", "test-digest": "7a6a677b4a8f8555", "shows": ["class", "factory-differs", "interface", "other", "by-goback", "other-by-exit", "not-implemented"], "how": "read", "reader": "opus"},
   {"test": "pb1425_predefined_object_operands", "test-digest": "52c78cde7053fc6b", "shows": ["subclass", "by-exit"], "how": "read", "reader": "opus"},
   {"test": "pb815_raising_factory_interface", "test-digest": "2737000fb77589ea", "shows": ["class", "factory-same", "interface", "by-goback"], "how": "read", "reader": "opus"},
   {"test": "pb9187_goback_raising_active_class_factory", "test-digest": "2030e4090051c354", "shows": ["factory-differs", "other"], "how": "read", "reader": "opus"},

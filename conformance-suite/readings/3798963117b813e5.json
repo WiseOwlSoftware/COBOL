@@ -4,5 +4,5 @@
   {"id": "stored", "text": "resultants unaffected by the error are stored before the phrase runs", "observable": "yes", "restricts": "no"},
   {"id": "end", "text": "on return control goes to the end of the statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_4_2-p2", "test-digest": "1ecf58ee477725d8", "shows": ["exec", "stored", "end"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_4_2-p2", "test-digest": "400dc1eac01513de", "shows": ["exec", "stored", "end"], "how": "read", "reader": "opus"},
   {"test": "suite14_size_error_phrases", "test-digest": "8f2b1d7b5193d2ec", "shows": ["exec", "end"], "how": "read", "reader": "sonnet"}]}

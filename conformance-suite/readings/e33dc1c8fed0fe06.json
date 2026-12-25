@@ -4,4 +4,4 @@
   {"id": "least-not-last", "text": "nor the size of the last record described", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_f18_02-fb-use-85", "test-digest": "c8c947c675f314bc", "shows": ["least"], "how": "read", "reader": "opus"},
-  {"test": "suite23_record_minimum_of_the_descriptions", "test-digest": "94494f4666f34dce", "shows": ["least", "least-not-last"], "how": "read", "reader": "opus"}]}
+  {"test": "suite23_record_minimum_of_the_descriptions", "test-digest": "f6399eb9e09635f4", "shows": ["least", "least-not-last"], "how": "read", "reader": "opus"}]}

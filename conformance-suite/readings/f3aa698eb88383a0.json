@@ -6,8 +6,8 @@
   {"id": "except", "text": "the excepted uses need not repeat", "observable": "no", "restricts": "no", "clause": "§2023:15.4.1", "quote": "With the exception of the DATE-TO-YYYYMMDD function"}],
  "pairs": [
   {"test": "RV-15_75_4-2", "test-digest": "2d1388aefde44928", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "function_value_in_standard_binary", "test-digest": "ac7f344940df6c98", "shows": ["standard-binary"], "how": "read", "reader": "opus"},
-  {"test": "pb56_dec_carrier_intrinsics", "test-digest": "db790f70491a93f0", "shows": ["standard-decimal"], "how": "read", "reader": "opus"},
+  {"test": "function_value_in_standard_binary", "test-digest": "fdedc3dc3c2410ac", "shows": ["standard-binary"], "how": "read", "reader": "opus"},
+  {"test": "pb56_dec_carrier_intrinsics", "test-digest": "d71068f6da9172c3", "shows": ["standard-decimal"], "how": "read", "reader": "opus"},
   {"test": "pb5891_standard_decimal_identity", "test-digest": "a0cffd74987be022", "shows": ["same"], "how": "read", "reader": "opus"},
   {"test": "pb62_standard_decimal_summing_family", "test-digest": "10a8b4ef4f1bbb79", "shows": ["standard-decimal"], "how": "read", "reader": "opus"},
   {"test": "seconds_past_midnight_advances", "test-digest": "4d55a96ec0b3bd00", "shows": [], "how": "read", "reader": "opus"}]}

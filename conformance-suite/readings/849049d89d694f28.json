@@ -33,8 +33,9 @@
   {"id": "inline-no-phrase", "text": "the inline format without a times-, until- or varying-phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-14_8_27_1", "test-digest": "bf895ebf929ec920", "shows": ["thru", "times-integer", "varying-identifier", "from-literal", "by-literal", "after-identifier", "after-from-literal", "after-by-literal", "inline-varying"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_27_3-2", "test-digest": "46bb6b7b237221fa", "shows": ["procedure", "thru", "inline-no-phrase"], "how": "read", "reader": "opus"},
   {"test": "g2prf20_inline_outofline_set", "test-digest": "8c31d22f5ff71eed", "shows": ["procedure", "thru", "times-integer", "varying-identifier", "inline-times", "inline-varying"], "how": "read", "reader": "opus"},
-  {"test": "g2prf21_varying_sequence", "test-digest": "d80713fd6c5bc3aa", "shows": ["procedure", "varying-identifier", "from-literal", "by-omitted", "by-identifier", "by-literal", "varying-test", "after-identifier", "after-from-literal", "after-by-omitted", "inline-varying"], "how": "read", "reader": "opus"},
+  {"test": "g2prf21_varying_sequence", "test-digest": "48252870e3b4f32c", "shows": ["procedure", "varying-identifier", "from-literal", "by-omitted", "by-identifier", "by-literal", "after-identifier", "after-from-identifier", "after-from-literal", "after-by-omitted", "after-by-identifier", "after-by-literal", "after-several", "inline-varying"], "how": "read", "reader": "opus"},
   {"test": "integers_in_occurs_and_perform", "test-digest": "6198353b58f27e2a", "shows": ["times-identifier"], "how": "read", "reader": "opus"},
   {"test": "l1_perform_test_before_default", "test-digest": "522e4bd6293cfea5", "shows": ["until", "until-before", "until-after", "varying-test", "inline-until", "inline-varying"], "how": "read", "reader": "opus"},
   {"test": "l1_perform_thru_through_equivalent", "test-digest": "47d5dbd598409836", "shows": ["thru", "through", "until"], "how": "read", "reader": "opus"},

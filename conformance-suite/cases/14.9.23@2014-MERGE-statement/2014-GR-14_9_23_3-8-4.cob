@@ -1,13 +1,14 @@
       *>--- conformance-case
       *> id: 2014-GR-14_9_23_3-8-4
       *> rules: [2014-GR-14.9.23.3-8, 2014-GR-14.6.12.1.5-T14.118,
-      *>    GR-14.9.24.4-8, GR-14.6.13.1.6-T13.143]
-      *> accept: {from: 2014}
+      *>    GR-14.9.24.4-8, GR-14.6.13.1.6-T13.143,
+      *>    2002-GR-14.8.23.3-8]
+      *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> §2014:14.9.23.3 GR8 (MERGE statement). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
+      *> program must translate and run and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by inventory-2014 r18 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).

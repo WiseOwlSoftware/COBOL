@@ -12,6 +12,7 @@
       *> cite.py --check 13.4.4 "A data-item format or table format VALUE
       *>   clause specified in the file section is ignored" -> OK
       *>   13.4.4 1)
+      *> The file is open, so its record area is accessible (9.1.2).
       *> Derivation: before any INITIALIZE both dynamic-length items in the
       *>   file record have length zero, VALUE or not: LEN-D=0 LEN-E=0.
       *>   INITIALIZE R ALL TO VALUE then applies the clause: D takes its

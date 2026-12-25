@@ -5,4 +5,5 @@
   {"id": "type", "text": "the function is of type numeric: a value that is no integer keeps its fraction", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "the tangent of argument-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1_tan_format", "test-digest": "ada76beffa3b90c0", "shows": ["num", "num-fraction", "value"], "how": "read", "reader": "opus"}]}
+  {"test": "l1_tan_format", "test-digest": "ada76beffa3b90c0", "shows": ["num", "num-fraction", "value"], "how": "read", "reader": "opus"},
+  {"test": "numeric_type_functions_return_fractions_2", "test-digest": "b1cdeeeaf16e724c", "shows": ["num", "type", "value"], "how": "read", "reader": "opus"}]}

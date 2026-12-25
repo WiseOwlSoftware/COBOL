@@ -16,4 +16,9 @@
   {"test": "2014-SR-12_4_4_2-4-6-control", "test-digest": "72fc624ed0c6189c", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "g85-assign-to-numeric-literal", "test-digest": "c5790fe0f3fa98fd", "shows": ["type"], "how": "read", "reader": "opus"},
   {"test": "g85-assign-to-numeric-literal-control", "test-digest": "7210b0541052dcd9", "shows": ["accepted"], "how": "read", "reader": "opus"},
-  {"test": "pb1078_assign_hex_and_concat_literal", "test-digest": "6a2fdddbe30116c2", "shows": ["accepted"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1078_assign_hex_and_concat_literal", "test-digest": "6a2fdddbe30116c2", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "pb5587-sort-merge-assign-numeric-2002", "test-digest": "3e9df1ecf1c69164", "shows": ["type", "format-4"], "how": "read", "reader": "opus"},
+  {"test": "r85-assign-literal-indexed-control", "test-digest": "85bdf218b1a8b4e0", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "r85-assign-literal-relative-control", "test-digest": "3c6ebaadfd2797ba", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7175_assign_figurative_indexed", "test-digest": "b2b28024032dc27f", "shows": ["figurative", "format-1"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7175_assign_figurative_relative", "test-digest": "5847a82e1b11168c", "shows": ["figurative", "format-2"], "how": "read", "reader": "opus"}]}

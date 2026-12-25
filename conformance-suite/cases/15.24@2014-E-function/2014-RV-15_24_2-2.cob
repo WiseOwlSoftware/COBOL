@@ -10,7 +10,9 @@
       *> arithmetic the expression is
       *> (2 + 0.7182818284590452353602874713526).
       *> Less 2.71828182845904523536028747135 it leaves 2.6E-30, and
-      *> times 10 ** 29 that is 0.26, stored as 0.2.
+      *> times 1.0E+31 that is 26: the last two digits of the constant.
+      *> The constant of standard-decimal arithmetic goes on after 352
+      *> with 662, which is 353 in 32 digits: it gives 27.
       *> EXPECTED OUTPUT, DERIVED FROM THE SPEC AND NOT FROM A RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ESTD.
@@ -22,6 +24,6 @@
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE D = (FUNCTION E - 2.71828182845904523536028747135)
-               * 10 ** 29
+               * 1.0E+31
            DISPLAY "REST=" D
            STOP RUN.

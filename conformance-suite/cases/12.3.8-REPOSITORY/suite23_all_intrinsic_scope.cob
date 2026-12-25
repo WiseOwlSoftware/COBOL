@@ -1,7 +1,9 @@
 *>--- conformance-case
 *> id: suite23_all_intrinsic_scope
-*> rules: [SR-12.3.8.3-13, GR-12.3.8.4-14]
-*> accept: {from: 2023}
+*> rules: [SR-12.3.8.3-13, GR-12.3.8.4-14, 2002-SR-12.2.7.2-13,
+*>    2014-SR-12.3.7.2-13, 2002-GR-12.2.7.3-14,
+*>    2014-GR-12.3.7.3-14]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
 *> §2023:12.3.8.3 SR13: "If ALL is specified in the intrinsic format of the function-specifier, none of the names of the intrinsic

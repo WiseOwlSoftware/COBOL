@@ -742,6 +742,7 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   | `SUITE-LOCALE-NAME` | an external-locale-name (a word) of the locale `SUITE-LOCALE` gives |
   | `SUITE-LOCALE-MISSING` | a literal the LOCALE clause accepts though no locale of it is available when the program runs |
   | `SUITE-ORDER-TABLE` | a literal the ORDER TABLE clause accepts, of an ordering table available when the program runs |
+  | `SUITE-ORDER-TABLE-MISSING` | a literal the ORDER TABLE clause accepts though no ordering table of it is available when the program runs |
   | `SUITE-RECORD-DELIMITER` | a feature-name the RECORD DELIMITER clause accepts for a sequential file of variable-length records, whose program may write and read the file; its method of determining a record's length is not the one of a file control entry without the clause, so an entry without it does not get the records written under the name |
   | `SUITE-ENTRY-CONVENTION` | an entry-convention-name under which a COBOL program activates a program or a function as it does without the ENTRY-CONVENTION clause |
   | `SUITE-SEND-FEATURE` | a feature-name whose mnemonic-name the ADVANCING phrase of SEND accepts; the implementor may restrict which feature-names a statement takes (§2002:12.2.6.2 SR6), so `SUITE-FEATURE` promises WRITE alone |

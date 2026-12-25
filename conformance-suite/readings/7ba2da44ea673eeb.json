@@ -10,4 +10,4 @@
   {"id": "less-or-equal", "text": "LESS OR EQUAL", "observable": "yes", "restricts": "no"},
   {"id": "invalid", "text": "no record satisfies: the invalid key condition", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb370_start_relative_reverse", "test-digest": "9d0daf66ea345000", "shows": ["numeric", "equal", "greater", "not-less", "greater-or-equal", "less", "not-greater", "less-or-equal", "invalid"], "how": "read", "reader": "opus"}]}
+  {"test": "pb370_start_relative_reverse", "test-digest": "504420132aeed4b0", "shows": ["numeric", "equal", "greater", "not-less", "greater-or-equal", "less", "not-greater", "less-or-equal", "invalid"], "how": "read", "reader": "opus"}]}

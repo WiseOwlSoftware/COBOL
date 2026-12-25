@@ -13,6 +13,8 @@
  "pairs": [
   {"test": "2002-SR-14_5_12_1-p7-legal", "test-digest": "1217530d761486d8", "shows": ["prefix", "define", "nonfatal", "by-raise"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_5_12_1-p7-legal-2", "test-digest": "1f6d096d9b85d9cf", "shows": ["prefix", "turn"], "how": "read", "reader": "opus"},
+  {"test": "g2exi04_exit_raising_each_format", "test-digest": "2cbe5f6c2edff2f1", "shows": ["prefix", "define", "nonfatal", "by-raise", "by-exit"], "how": "read", "reader": "opus"},
+  {"test": "pb8292_condition_in_an_argument", "test-digest": "7af70b17136d8928", "shows": ["prefix", "define", "nonfatal", "digit-hyphen", "by-goback"], "how": "read", "reader": "opus"},
   {"test": "suite14-user-exception-name-extended-letter", "test-digest": "f2752a6d530bf0f5", "shows": ["chars"], "how": "read", "reader": "opus"},
   {"test": "suite14-user-exception-name-trailing-hyphen", "test-digest": "bdac742f92be6b15", "shows": ["last"], "how": "read", "reader": "opus"},
   {"test": "suite14-user-exception-name-trailing-underscore", "test-digest": "add24cb3ab38ea36", "shows": ["last"], "how": "read", "reader": "opus"},

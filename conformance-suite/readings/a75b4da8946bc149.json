@@ -5,4 +5,4 @@
  "pairs": [
   {"test": "SR-14_9_17_3-3", "test-digest": "48ec4c1aee2aca87", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1154-goto-in-f3-when", "test-digest": "503c6f446e6e04ca", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb1154-goto-in-f3-when-ok", "test-digest": "86ca2d198b3e4870", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb1154-goto-in-f3-when-ok", "test-digest": "cbaf189505c9b093", "shows": ["outside"], "how": "read", "reader": "opus"}]}

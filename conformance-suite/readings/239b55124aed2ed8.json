@@ -6,4 +6,5 @@
   {"id": "any-literal", "text": "one literal among several parameters is enough for the steps to be repeated", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-9_3_6-L2_5", "test-digest": "929ebb251402860c", "shows": ["value", "content", "superclass"], "how": "read", "reader": "opus"},
-  {"test": "literal_that_every_method_truncates", "test-digest": "9e3fd770dd5333c9", "shows": ["content", "superclass"], "how": "read", "reader": "opus"}]}
+  {"test": "literal_that_every_method_truncates", "test-digest": "9e3fd770dd5333c9", "shows": ["content", "superclass"], "how": "read", "reader": "opus"},
+  {"test": "suite14_truncated_literal_binds", "test-digest": "7a84a087294e6afe", "shows": ["value", "content", "any-literal"], "how": "read", "reader": "opus"}]}

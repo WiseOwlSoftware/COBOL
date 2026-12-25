@@ -9,6 +9,7 @@
   {"test": "2002-SR-8_7_1-p1-legal", "test-digest": "6fc3ad1b5ab32b45", "shows": ["open-unary", "unary-open"], "how": "read", "reader": "opus"},
   {"test": "arithmetic_operators_with_spaces_control", "test-digest": "5284627621aefc84", "shows": [], "how": "read", "reader": "opus"},
   {"test": "binary-operator-no-space-before", "test-digest": "3e791687adea92e2", "shows": ["preceded"], "how": "read", "reader": "opus"},
+  {"test": "binary-operator-no-space-before-parenthesis", "test-digest": "9ea03400c86ed3a4", "shows": ["binary-open"], "how": "read", "reader": "opus"},
   {"test": "pb2017-binary-operator-no-space-after", "test-digest": "cd314f48489a1915", "shows": ["followed"], "how": "read", "reader": "opus"},
   {"test": "pb2017-binary-operator-no-spaces", "test-digest": "8ed2a6d3c66a9189", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb2017-unary-operator-no-space-after", "test-digest": "ba4b8aad5d29ab4e", "shows": ["followed"], "how": "read", "reader": "opus"},

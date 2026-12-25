@@ -6,7 +6,11 @@
   {"id": "literal-accepted", "text": "a literal-1 that names a class with information is accepted", "observable": "yes", "restricts": "no"},
   {"id": "expands", "text": "with EXPANDS no information for the name is needed", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-SR-12_3_7_2-4-control", "test-digest": "2f0645542682acf1", "shows": ["name-accepted", "expands"], "how": "read", "reader": "opus"},
   {"test": "SR-12_3_8_3-6", "test-digest": "e875730aca4befc4", "shows": ["name-accepted"], "how": "read", "reader": "opus"},
+  {"test": "as_phrase_of_each_specifier", "test-digest": "643036b17044c01a", "shows": ["literal-accepted"], "how": "read", "reader": "opus"},
   {"test": "pb7833-class-literal-names-nothing", "test-digest": "3c1045ea452513c8", "shows": ["literal-1"], "how": "read", "reader": "opus"},
+  {"test": "pb7833-class-literal-names-nothing-control", "test-digest": "35c6c5cd5b014f6c", "shows": ["name-accepted"], "how": "read", "reader": "opus"},
   {"test": "pb7833-class-name-names-nothing", "test-digest": "06f3d508e12479ba", "shows": ["class-name-1"], "how": "read", "reader": "opus"},
+  {"test": "pb7833-class-name-names-nothing-control", "test-digest": "44abeb28695aed6c", "shows": ["name-accepted"], "how": "read", "reader": "opus"},
   {"test": "suite14_class_specifier_base", "test-digest": "e4ef14731884d747", "shows": ["name-accepted"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-XIII_3_10_4-p1
-      *> rules: [1985-GR-XIII.3.10.4-p1, 1985-GR-XIII.3.10.4-p2, 1985-FMT-XIII.3.9.2]
+      *> rules: [1985-GR-XIII.3.10.4-p1, 1985-GR-XIII.3.10.4-p2,
+      *>    1985-FMT-XIII.3.9.2, 1985-GR-XIII.3.10.8-3]
       *> accept: [85]
       *> requires: [A.4.11]
       *> source-format: fixed
@@ -13,6 +14,11 @@
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
       * 1985 XIII.3.10.4: 'A' alone where 'A R' is permitted, and
       * 'NP' alone where 'NP R' is permitted, take the same rules.
+      * 1985 XIII.3.10.8 rule 3a: the group stays on the page "If the
+      * value in LINE-COUNTER is less than the integer of the first
+      * absolute LINE NUMBER clause". At the second GENERATE DA both
+      * are 5, so the detail goes to page 2, line 5, and DAR follows it
+      * there. "Not greater" in place of "less" keeps it on page 1.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P01.
        ENVIRONMENT DIVISION.
@@ -58,6 +64,8 @@
        MAIN-PARA.
            OPEN OUTPUT PRT-FILE.
            INITIATE RPT.
+           GENERATE DA.
+           PERFORM SHOW.
            GENERATE DA.
            PERFORM SHOW.
            GENERATE DAR.

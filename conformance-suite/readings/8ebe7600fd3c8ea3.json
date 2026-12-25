@@ -14,4 +14,5 @@
  "pairs": [
   {"test": "2014-GR-C_2-p1", "test-digest": "6474379f54315f5b", "shows": ["latin", "greek", "cyrillic-armenian", "compatibility"], "how": "read", "reader": "opus"},
   {"test": "pb4420-dotted-capital-i-name-is-a-word-of-its-own", "test-digest": "e51632a3dd012224", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite14_basic_characters_in_user_words", "test-digest": "357e8bbc1e04c79e", "shows": ["basic-letters"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_basic_characters_in_user_words", "test-digest": "357e8bbc1e04c79e", "shows": ["basic-letters"], "how": "read", "reader": "opus"},
+  {"test": "uppercase_folds_to_lowercase_2014", "test-digest": "0a5b58d134a3f79e", "shows": ["basic-letters", "latin-1", "latin", "latin-irregular", "greek", "greek-main", "greek-extended", "cyrillic-armenian", "cyrillic-main", "compatibility"], "how": "read", "reader": "opus"}]}

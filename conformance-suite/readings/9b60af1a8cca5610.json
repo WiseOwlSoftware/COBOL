@@ -22,5 +22,5 @@
   {"test": "picture-edited-sender-with-p-to-an-edited-receiver", "test-digest": "929d5c26f63cf68f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "picture_31_digit_positions_with_p", "test-digest": "fb8a650ef8fd505f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_picture_floating_exponent_forms", "test-digest": "2f1ba46269beb8fa", "shows": ["exponent"], "how": "read", "reader": "opus"},
-  {"test": "suite14_picture_symbols_size_and_value", "test-digest": "c41b7a52e632afce", "shows": ["a-1", "p", "sv"], "how": "read", "reader": "opus"},
+  {"test": "suite14_picture_symbols_size_and_value", "test-digest": "e6e6088bc4bad8c6", "shows": ["a-1", "p", "sv"], "how": "read", "reader": "opus"},
   {"test": "suite14_symbols_of_national_and_display_items", "test-digest": "5207419887626c46", "shows": ["national"], "how": "read", "reader": "opus"}]}

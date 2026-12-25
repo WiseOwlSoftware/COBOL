@@ -3,13 +3,16 @@
   {"id": "other-class", "text": "when the literals are of a class other than alphanumeric or national, the value of literal-5 shall be less than the value of literal-6", "observable": "yes", "restricts": "yes"},
   {"id": "alphanumeric", "text": "when literal-5 is of class alphanumeric, and the runtime collating sequence is known, its value shall be less than the value of literal-6", "observable": "yes", "restricts": "yes"},
   {"id": "national", "text": "so it is when literal-5 is of class national", "observable": "yes", "restricts": "yes"},
-  {"id": "literal-5-equal-to-literal-6-is-refused", "text": "literal-5 equal to literal-6 is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "a-descending-range-is-accepted-when-a-locale-def", "text": "a descending range is accepted when a locale defines the sequence", "observable": "yes", "restricts": "no"}],
+  {"id": "literal-5-equal-to-literal-6-is-refused", "text": "literal-5 equal to literal-6 is refused (numeric)", "observable": "yes", "restricts": "yes"},
+  {"id": "a-descending-range-is-accepted-when-a-locale-def", "text": "a descending range is accepted when a locale defines the sequence", "observable": "yes", "restricts": "no"},
+  {"id": "equal-characters", "text": "literal-5 equal to literal-6 is refused when they are of class alphanumeric or national and the sequence is known", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-13_18_63_3-38", "test-digest": "4e02a91610099c43", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13n2-content-thru-alnum-descending", "test-digest": "b92b17fc561b11cd", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "c13n2-content-thru-alnum-descending-ok", "test-digest": "ccd2412b14af395a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "content-entry-range-of-equal-literals", "test-digest": "efac43dccbaa94cf", "shows": ["literal-5-equal-to-literal-6-is-refused"], "how": "read", "reader": "opus"},
   {"test": "content-thru-national-descending-flagged", "test-digest": "fead6a9d9b4e5e49", "shows": ["national"], "how": "read", "reader": "opus"},
+  {"test": "content_range_in_a_locale_sequence", "test-digest": "4a938c7fb7666e54", "shows": ["a-descending-range-is-accepted-when-a-locale-def"], "how": "read", "reader": "opus"},
   {"test": "content_thru_national_ascending", "test-digest": "9a6f2e39942ce12f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5577-content-entry-descending", "test-digest": "ee21707ec890d7e9", "shows": ["other-class"], "how": "read", "reader": "opus"},
   {"test": "pb5577-content-entry-descending-ok", "test-digest": "1d999580c3dd7b4d", "shows": [], "how": "read", "reader": "opus"}]}

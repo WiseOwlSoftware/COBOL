@@ -6,4 +6,5 @@
  "pairs": [
   {"test": "2002-GR-C_2_1-T1_1", "test-digest": "516cb019087c362b", "shows": ["basic"], "how": "read", "reader": "opus"},
   {"test": "annex_c_latin_letters_in_words", "test-digest": "15c1f78add16f309", "shows": ["extended"], "how": "read", "reader": "opus"},
+  {"test": "character_outside_the_latin_list", "test-digest": "79d1432f987518b9", "shows": ["outside"], "how": "read", "reader": "opus"},
   {"test": "suite14_basic_characters_in_user_words", "test-digest": "357e8bbc1e04c79e", "shows": ["basic"], "how": "read", "reader": "opus"}]}

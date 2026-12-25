@@ -11,4 +11,6 @@
   {"test": "g2023-repository-property-literal-names-nothing-control", "test-digest": "e5af84bc4e471c01", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "g2023-repository-property-names-nothing", "test-digest": "06037ff3413ac0dd", "shows": ["name"], "how": "read", "reader": "opus"},
   {"test": "g2023-repository-property-names-nothing-control", "test-digest": "334d742a9a619fa9", "shows": ["class"], "how": "read", "reader": "opus"},
-  {"test": "property_of_an_interface_without_its_class", "test-digest": "c6b8be633c21e121", "shows": ["interface"], "how": "read", "reader": "opus"}]}
+  {"test": "property_of_an_interface_without_its_class", "test-digest": "c6b8be633c21e121", "shows": ["interface"], "how": "read", "reader": "opus"},
+  {"test": "repository-property-of-an-undeclared-class", "test-digest": "7af58f80f77d85a7", "shows": ["not-declared"], "how": "read", "reader": "opus"},
+  {"test": "repository-property-of-an-undeclared-class-control", "test-digest": "90dc7bd9fc9768bb", "shows": ["class"], "how": "read", "reader": "opus"}]}

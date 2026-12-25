@@ -5,5 +5,6 @@
   {"id": "extra-each", "text": "each successive remaining element is", "observable": "yes", "restricts": "no"},
   {"id": "empty", "text": "a table may have no first element (if any)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "strong14_tables_compared_element_by_element", "test-digest": "b1e8f6c2593d10c3", "shows": ["common"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_6_9_3-p1", "test-digest": "c253fb86f2cc6704", "shows": ["common", "extra", "empty"], "how": "read", "reader": "opus"},
+  {"test": "strong14_tables_compared_element_by_element", "test-digest": "0405f13fa74ad3d6", "shows": ["common", "extra-each"], "how": "read", "reader": "opus"},
   {"test": "variable_length_group_relation", "test-digest": "c77e3cdca7f592ce", "shows": ["common", "extra"], "how": "read", "reader": "opus"}]}

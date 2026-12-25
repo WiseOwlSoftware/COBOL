@@ -5,5 +5,6 @@
  "pairs": [
   {"test": "SR-11_6_3-5", "test-digest": "4a107417b1ae7c2d", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "SR-11_6_3-6", "test-digest": "9d9bdb721207a27e", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "interface_inherits_several_through_levels", "test-digest": "182559db7c01cd67", "shows": ["accepted", "second"], "how": "read", "reader": "opus"},
   {"test": "l1p5_interface_inherits_multiple", "test-digest": "84105036efb5bad0", "shows": ["accepted", "second"], "how": "read", "reader": "opus"},
   {"test": "pb1502-interface-inherits-conflicting-prototypes-control", "test-digest": "ecba56775c95454a", "shows": ["accepted"], "how": "read", "reader": "opus"}]}

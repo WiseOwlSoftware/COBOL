@@ -4,4 +4,8 @@
   {"id": "format-1-refused", "text": "format 1 for a file in random access mode is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g85_f21_03", "test-digest": "8c106d2546162e74", "shows": ["format-2"], "how": "read", "reader": "opus"},
-  {"test": "g85_f21_05", "test-digest": "ef72dfd9f453d69e", "shows": ["format-2"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f21_05", "test-digest": "ef72dfd9f453d69e", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "read-random-access-at-end", "test-digest": "99d4b8da42ff0e66", "shows": ["format-1-refused"], "how": "read", "reader": "opus"},
+  {"test": "read-random-access-at-end-control", "test-digest": "cd1198bd5a694a33", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "read-random-access-at-end-indexed", "test-digest": "ee874c26477cb53f", "shows": ["format-1-refused"], "how": "read", "reader": "opus"},
+  {"test": "read-random-access-at-end-indexed-control", "test-digest": "ee0bf7fd0a8a99b9", "shows": ["format-2"], "how": "read", "reader": "opus"}]}

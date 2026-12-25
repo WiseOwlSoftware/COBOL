@@ -6,5 +6,5 @@
   {"id": "section-omitted", "text": "the optional word SECTION left out", "observable": "yes", "restricts": "no"},
   {"id": "to-omitted", "text": "the optional word TO left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite23_initialize_clause_alternatives", "test-digest": "8fd56f9ab9988ffd", "shows": ["sections", "fill", "section-omitted"], "how": "read", "reader": "opus"},
+  {"test": "suite23_initialize_clause_alternatives", "test-digest": "5504558d6e860d73", "shows": ["sections", "fill", "section-omitted", "to-omitted"], "how": "read", "reader": "opus"},
   {"test": "suite23_initialize_clause_screen", "test-digest": "29e6b5bc7019c8b4", "shows": ["screen", "section-omitted"], "how": "read", "reader": "opus"}]}

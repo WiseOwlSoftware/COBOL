@@ -4,6 +4,7 @@
   {"id": "one", "text": "one record description entry", "observable": "yes", "restricts": "no"},
   {"id": "more", "text": "more than one record description entry", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-IX_4_5_4-7", "test-digest": "856982f42771b53d", "shows": ["one", "more"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IX_3_2_3-3", "test-digest": "3b5106039e0f3abb", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IX_3_2_3-3-control", "test-digest": "d219d0271da4a54d", "shows": ["one"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-VIII_3_2_3-3", "test-digest": "f47decaea576c640", "shows": ["rule"], "how": "read", "reader": "opus"},

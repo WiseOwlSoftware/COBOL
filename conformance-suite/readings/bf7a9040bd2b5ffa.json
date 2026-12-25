@@ -5,6 +5,7 @@
   {"id": "usage", "text": "all data items subordinate to an alphanumeric group item shall be explicitly or implicitly described with usage DISPLAY", "observable": "yes", "restricts": "yes"},
   {"id": "usage-display-is-asked-only-below-an-alphanumeri", "text": "usage DISPLAY is asked only below an alphanumeric group", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-13_16_61_2-5-legal", "test-digest": "08b28b32391bc4ad", "shows": ["usage-display-is-asked-only-below-an-alphanumeri"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_63_3-14", "test-digest": "b55a8953536f9a0d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13n2-group-value-synchronized", "test-digest": "92a620bd7dfabbb9", "shows": ["synchronized"], "how": "read", "reader": "opus"},
   {"test": "c13n2-group-value-synchronized-ok", "test-digest": "08ea42cec58b78b4", "shows": [], "how": "read", "reader": "opus"},

@@ -9,7 +9,9 @@
       *>---
       *> §2023:13.15.3 SR9: an elementary entry with a COLUMN clause
       *> and no LINE clause shall be subordinate to an entry with a
-      *> LINE clause. None encloses it.
+      *> LINE clause. The first item is subordinate to one, and the second
+      *> stands beside that entry. Fails if a LINE clause anywhere in the
+      *> group is enough.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C13D460.
        ENVIRONMENT DIVISION.
@@ -22,7 +24,9 @@
        REPORT SECTION.
        RD  R1 PAGE LIMIT 30 LINES.
        01  DET TYPE DE.
-<<         02  COLUMN 1 PIC X VALUE "A".
+           02  LINE PLUS 1.
+               03  COLUMN 1 PIC X VALUE "A".
+<<         02  COLUMN 3 PIC X VALUE "B".
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "OK"

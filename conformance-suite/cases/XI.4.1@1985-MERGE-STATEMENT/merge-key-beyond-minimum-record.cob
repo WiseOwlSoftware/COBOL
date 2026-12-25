@@ -6,6 +6,13 @@
       *> flag: {kind: syntax, at: {from: 85}}
       *> control: merge-key-beyond-minimum-record-control
       *>---
+      *> §1985:XI.4.1.3 SR4 (§2023:14.9.24.3 SR4 g): the key data items
+      *> are contained within the first x characters of the record,
+      *> where x is the minimum record size of the sort-merge file. x
+      *> is 4, and SK has the characters 4 and 5: it begins inside the
+      *> minimum and ends beyond it. In the control it has 3 and 4. A
+      *> compiler that compares the place where a key begins accepts
+      *> the program.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MRGKMIN.
        ENVIRONMENT DIVISION.
@@ -22,8 +29,9 @@
        01  SR-S.
            05 SS PIC X(4).
        01  SR.
-           05 SV PIC X(6).
+           05 SV PIC X(3).
            05 SK PIC 99.
+           05 FILLER PIC X(3).
        FD  F1.
        01  R1 PIC X(8).
        FD  F2.

@@ -11,9 +11,11 @@
   {"test": "2002-SR-9_1_16-p2-control", "test-digest": "ab8f7265e43b1d7f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-sd-open", "test-digest": "6e488dcc979602b2", "shows": ["no-io"], "how": "read", "reader": "opus"},
   {"test": "g2-sd-open-ok", "test-digest": "5a185222dad2349a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85-sort-file-in-close", "test-digest": "0d238e5f78fb8dc8", "shows": ["no-io-close-read"], "how": "read", "reader": "opus"},
+  {"test": "g85-sort-file-in-read", "test-digest": "cc54f007dd00571e", "shows": ["no-io-close-read"], "how": "read", "reader": "opus"},
   {"test": "g85-sort-file-without-record", "test-digest": "e22e58c0e9ffbcf5", "shows": ["record-entry"], "how": "read", "reader": "opus"},
   {"test": "g85-sort-file-without-record-control", "test-digest": "5edf19edf520589d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_f26_04", "test-digest": "886a1bcbd556614b", "shows": ["records"], "how": "read", "reader": "opus"},
-  {"test": "pb5827_sd_item_as_advancing_operand_runs", "test-digest": "c211e6998e972d0b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5827_sd_item_as_advancing_operand_runs", "test-digest": "dec9dde273d68265", "shows": [], "how": "read", "reader": "opus"},
   {"test": "sd-without-a-record-description", "test-digest": "d1244f109bcc0b68", "shows": ["record-entry"], "how": "read", "reader": "opus"},
   {"test": "sd-without-a-record-description-ok", "test-digest": "3193ab83abe0f8a5", "shows": [], "how": "read", "reader": "opus"}]}

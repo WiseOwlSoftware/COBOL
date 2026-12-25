@@ -2,4 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "mode_of_arithmetic_decides_the_evaluation", "test-digest": "cc8c9cecf1b50690", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8b"}]}
+  {"test": "mode_of_arithmetic_decides_the_evaluation", "test-digest": "5a8db314e845d9ce", "shows": ["rule"], "how": "read", "reader": "opus"}]}

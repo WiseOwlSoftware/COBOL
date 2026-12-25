@@ -5,5 +5,6 @@
  "pairs": [
   {"test": "2002-GR-14_8_15_3-3", "test-digest": "b465e564df974709", "shows": ["break"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_16_4-3", "test-digest": "0d52db1074cf88f5", "shows": ["break"], "how": "read", "reader": "opus"},
+  {"test": "control_operands_set_the_hierarchy", "test-digest": "d0c519a14990b7d4", "shows": ["break", "several-items"], "how": "read", "reader": "opus"},
   {"test": "pb1131_control_break_collating_85", "test-digest": "2644d4549b78b601", "shows": ["break"], "how": "read", "reader": "opus"},
   {"test": "pb5782_numeric_control_signed_zero", "test-digest": "c6f5f184feccc994", "shows": ["break", "several-items"], "how": "read", "reader": "opus"}]}

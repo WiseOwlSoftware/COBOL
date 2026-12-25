@@ -4,6 +4,8 @@
   {"id": "other", "text": "identifier-3 shall reference no other item", "observable": "yes", "restricts": "yes"},
   {"id": "format-3", "text": "the rule in format 3", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "call-nested-returning-report-item", "test-digest": "01b0aa3e7421f967", "shows": ["other", "format-3"], "how": "read", "reader": "opus"},
+  {"test": "call-nested-returning-report-item-ok", "test-digest": "597524a967d7d7b5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2call08_operand_sections", "test-digest": "b741583212e28d98", "shows": ["sections"], "how": "read", "reader": "opus"},
   {"test": "s14-call-returning-report-item", "test-digest": "e4ad9c7acb818f27", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "s14-call-returning-report-item-ok", "test-digest": "cdbb0e0cd9a09bc6", "shows": [], "how": "read", "reader": "opus"}]}

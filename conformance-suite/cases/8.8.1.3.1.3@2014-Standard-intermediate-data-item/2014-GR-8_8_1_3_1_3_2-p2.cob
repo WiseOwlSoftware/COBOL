@@ -4,15 +4,24 @@
       *> accept: [2014]
       *> requires: [A.3-10, A.3-14, arithmetic-standard-2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:8.8.1.3.1.3.2 p2 (Standard intermediate data item). An
       *> output test: the program must translate and run at 2014 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from written and run by inventory-2014 r29 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The rule: "When a standard intermediate data item is being
+      *> moved to a resultant-identifier for which the ROUNDED phrase is
+      *> specified, the number of digits to which rounding occurs is as
+      *> specified in 14.7.3, ROUNDED phrase." So INTERMEDIATE ROUNDING
+      *> IS NEAREST-EVEN does not round to 31 digits first.
+      *> NEAR: .25 - 5E-32 has 32 digits and lies below the tie, so
+      *> NEAREST-AWAY-FROM-ZERO gives 0.2. Rounded to 31 digits first it
+      *> is .25, the even neighbor, and then 0.3.
+      *> AWAY: .2 + 1E-32 lies above .2, so AWAY-FROM-ZERO gives 0.3.
+      *> Rounded to 31 digits first it is .2, and then 0.2.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. RNDP.
+       PROGRAM-ID. RND14P2.
        OPTIONS.
            ARITHMETIC IS STANDARD
            INTERMEDIATE ROUNDING IS NEAREST-EVEN.

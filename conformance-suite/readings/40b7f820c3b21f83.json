@@ -5,4 +5,6 @@
   {"id": "separator-period", "text": "followed by the separator period", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-III_2-p213", "test-digest": "6ef97306ac478b2e", "shows": ["headers"], "how": "read", "reader": "opus"},
-  {"test": "1985-SR-III_2-p213-other-header-85", "test-digest": "fa7ed4bba55f0929", "shows": ["only"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-III_2-p213-other-header-85", "test-digest": "fa7ed4bba55f0929", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "pb5168-comment-entry-header-without-period", "test-digest": "77e9f5571916b42c", "shows": ["separator-period"], "how": "read", "reader": "opus"},
+  {"test": "pb5168-comment-entry-header-without-period-control", "test-digest": "ac17eb3ffe37865e", "shows": [], "how": "read", "reader": "opus"}]}

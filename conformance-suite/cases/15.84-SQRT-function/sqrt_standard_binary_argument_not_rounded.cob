@@ -1,13 +1,15 @@
 *>--- conformance-case
 *> id: sqrt_standard_binary_argument_not_rounded
-*> rules: [RV-15.84.4-1]
-*> accept: {from: 2023}
+*> rules: [RV-15.84.4-1, 2014-RV-15.78.3-1]
+*> accept: {from: 2014}
 *> requires: [A.3-2]
 *> source-format: free
 *>---
 *> "When standard-binary arithmetic, or standard-decimal arithmetic is in
 *> effect, argument-1 is not rounded" (§2023:15.84.4 RV1). The phrase
 *> STANDARD-BINARY is processor-dependent (§2023:A.3 item 2).
+*> §2014:15.78.3 RV1 is the same rule for the three standard modes; there the
+*> root is rounded to 113 significant bits (§2014:15.78.3 RV4).
 *> A is 4 - 10**-30 and B is 4 + 10**-30, literals of 31 digits. A standard-
 *> binary intermediate data item has 113 significant bits, so near 4 its
 *> values stand less than 10**-33 apart, and the two square roots, within

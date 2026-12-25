@@ -6,8 +6,13 @@
   {"id": "d", "text": "is subordinate to an entry with a LINE clause and has an entry with an absolute COLUMN clause subordinate to it", "observable": "yes", "restricts": "yes"},
   {"id": "optional", "text": "In all other cases, the STEP phrase is optional.", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-13_18_38_3-25", "test-digest": "91224be047e1b9bc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-report-no-step-absolute-column", "test-digest": "44da7e3d53de5947", "shows": ["c"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-report-no-step-absolute-column-control", "test-digest": "fe5031469c1a4c49", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-report-no-step-absolute-line", "test-digest": "67dde341cd155bec", "shows": ["a"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-report-no-step-absolute-line-control", "test-digest": "08483e421d8b0c95", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-report-no-step-over-absolute-column", "test-digest": "e2a7bb1c6ad5d32f", "shows": ["d"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-report-no-step-over-absolute-column-control", "test-digest": "6fb0cae84ac0b05e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-report-no-step-over-absolute-line", "test-digest": "98f527768d8263d2", "shows": ["b"], "how": "read", "reader": "opus"},
-  {"test": "report_occurs_intervals", "test-digest": "a53dd7e1e6975494", "shows": ["optional"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-occurs-report-no-step-over-absolute-line-control", "test-digest": "957ca5be3116b880", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "report_occurs_intervals", "test-digest": "193fe1b97649e1ab", "shows": ["optional"], "how": "read", "reader": "opus"}]}

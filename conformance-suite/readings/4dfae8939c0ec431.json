@@ -31,6 +31,8 @@
   {"test": "pb451-active-class-receiver-in-factory-method", "test-digest": "9c68c742a9e98e5a", "shows": ["active-factory-for-instance"], "how": "read", "reader": "opus"},
   {"test": "pb451-classname-sender-only-receiver-subclass", "test-digest": "08d596cef1bb4859", "shows": ["factory-only-subclass"], "how": "read", "reader": "opus"},
   {"test": "pb451-classname-sender-only-receiver-subclass-control", "test-digest": "9636e0cd86a7ffe5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb451-classname-sender-superclass-name", "test-digest": "ea0ce61e0a867a5b", "shows": ["unrelated"], "how": "read", "reader": "opus"},
+  {"test": "pb451-self-sender-factory-method-instance-receiver", "test-digest": "819f71ab9b925392", "shows": ["factory-for-instance"], "how": "read", "reader": "opus"},
   {"test": "pb451_set_format5_class_name_sender", "test-digest": "97cf4ad3616a60ec", "shows": ["interface", "class-factory", "only"], "how": "read", "reader": "opus"},
   {"test": "pb451_set_format5_self_sender", "test-digest": "5d745ecc417c0878", "shows": ["null", "interface", "class", "class-factory"], "how": "read", "reader": "opus"},
   {"test": "pb496_active_class_positions", "test-digest": "d5c8ea6065f7f296", "shows": ["active"], "how": "read", "reader": "opus"},

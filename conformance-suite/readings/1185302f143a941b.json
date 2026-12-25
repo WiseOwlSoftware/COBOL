@@ -22,7 +22,13 @@
   {"test": "1985-GR-VI_4_5_4-11-numeric-85", "test-digest": "695ab14628df4fd2", "shows": ["nonnumeric"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_4_5_4-11-space-85", "test-digest": "282402f6f280fee4", "shows": ["space"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_4_5_4-11-special-85", "test-digest": "8d1b70d6161e399a", "shows": ["special"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_4_5_4-11-special-asterisk-85", "test-digest": "eab052f2532f62d4", "shows": ["special-others"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_4_5_4-11-special-parenthesis-85", "test-digest": "68bb58052ae34736", "shows": ["special-others"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_4_5_4-11-special-period-85", "test-digest": "c0e516bdce13f927", "shows": ["special-others"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_4_5_4-11-two-characters-85", "test-digest": "a27e648242553536", "shows": ["one-character"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_4_5_4-11-uppercase-85", "test-digest": "1154d44672f825d9", "shows": ["uppercase"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_4_5_4-11-uppercase-d-85", "test-digest": "767a58b6f76b54e8", "shows": ["uppercase-others"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_4_5_4-11-uppercase-p-85", "test-digest": "4ef4ad34dbd90e3a", "shows": ["uppercase-others"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_4_5_4-11-uppercase-z-85", "test-digest": "49541790393064ae", "shows": ["uppercase-others"], "how": "read", "reader": "opus"},
   {"test": "pb5173_currency_sign_e_at_85", "test-digest": "c417efa3f38cd87f", "shows": ["symbol", "any"], "how": "read", "reader": "opus"},
   {"test": "pb5173_currency_sign_n_at_85", "test-digest": "8a315998493bb924", "shows": ["symbol", "any"], "how": "read", "reader": "opus"}]}

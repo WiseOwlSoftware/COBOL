@@ -4,4 +4,5 @@
   {"id": "several-interfaces", "text": "the names of the interfaces: each of several", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-11_8_4-1", "test-digest": "71ce446848ff975a", "shows": ["implements"], "how": "read", "reader": "opus"},
+  {"test": "object_implements_two_interfaces", "test-digest": "f7d4821b0f915ccd", "shows": ["implements", "several-interfaces"], "how": "read", "reader": "opus"},
   {"test": "oo_interface", "test-digest": "196ba7312927a056", "shows": ["implements"], "how": "read", "reader": "opus"}]}

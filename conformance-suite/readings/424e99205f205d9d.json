@@ -4,6 +4,6 @@
   {"id": "others", "text": "the other resultants receive the values they would have had", "observable": "yes", "restricts": "no"},
   {"id": "negative", "text": "a negative result whose absolute value exceeds the maximum is a size error", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_4_2-p2", "test-digest": "1ecf58ee477725d8", "shows": ["unchanged", "others", "negative"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_4_2-p2", "test-digest": "400dc1eac01513de", "shows": ["unchanged", "others", "negative"], "how": "read", "reader": "opus"},
   {"test": "GR-14_7_5-L2_2", "test-digest": "67e90fdea8cb8b20", "shows": ["unchanged", "others"], "how": "read", "reader": "opus"},
   {"test": "g85_f04_04", "test-digest": "fdd4a503599960cd", "shows": ["unchanged", "others"], "how": "read", "reader": "opus"}]}

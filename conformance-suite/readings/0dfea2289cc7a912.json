@@ -15,7 +15,9 @@
   {"test": "pb345_record_less_fd_area_2023", "test-digest": "b6dd3679cf5ad709", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5579-rewrite-file-no-from", "test-digest": "fb76d3d6e55ff9bd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5579-rewrite-file-no-from-control", "test-digest": "9529fcaa7b0f8345", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5579_rewrite_file", "test-digest": "e2b180e14c2f3233", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5579_rewrite_file", "test-digest": "4a0b88363c1c1642", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5579_write_file_sequential", "test-digest": "9a2dbcefee50efb2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb694-read-no-into-relative", "test-digest": "6f2af80802395915", "shows": ["into", "format-2"], "how": "read", "reader": "opus"},
+  {"test": "pb694-read-no-into-relative-control", "test-digest": "5df8e092b1145b69", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb694-read-no-into-sequential", "test-digest": "b68d7d3d8671e43f", "shows": ["into"], "how": "read", "reader": "opus"},
   {"test": "pb694-read-no-into-sequential-ok", "test-digest": "2de892d136c5552b", "shows": [], "how": "read", "reader": "opus"}]}

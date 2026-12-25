@@ -5,9 +5,11 @@
   {"id": "occurs-relative", "text": "a) more than one integer-2 operand: no OCCURS clause either", "observable": "yes", "restricts": "yes"},
   {"id": "increasing-later", "text": "b) all the occurrences: the third is out of order, the first two are not", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2014-SR-13_18_14_2-10", "test-digest": "71f8a6aa2c4fee0e", "shows": ["occurs", "occurs-relative"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_14_2-10-control", "test-digest": "a027f2ac1b720234", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_14_3-10", "test-digest": "3c38d309e1a951c9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "column_placement_every_operand", "test-digest": "2fdabca0dadf67a5", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1222-multiple-column-not-increasing", "test-digest": "40cd9b1684148543", "shows": ["increasing"], "how": "read", "reader": "opus"},
-  {"test": "pb1222-multiple-column-not-increasing-ok", "test-digest": "80f2b09e1e612be5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1222-multiple-column-not-increasing", "test-digest": "2f5dc10f8a69e06d", "shows": ["increasing", "increasing-later"], "how": "read", "reader": "opus"},
+  {"test": "pb1222-multiple-column-not-increasing-ok", "test-digest": "d5f8e7d7713dc55b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1222-multiple-column-with-occurs", "test-digest": "5e4d002c01a01e9d", "shows": ["occurs"], "how": "read", "reader": "opus"},
   {"test": "pb1222-multiple-column-with-occurs-ok", "test-digest": "56cd053901d53872", "shows": [], "how": "read", "reader": "opus"}]}

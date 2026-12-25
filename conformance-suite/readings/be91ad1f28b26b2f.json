@@ -6,6 +6,8 @@
   {"id": "expands", "text": "with EXPANDS no information for class-name-1 is needed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-12_2_7_2-6", "test-digest": "389fd2e625afc462", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "as_phrase_of_each_specifier", "test-digest": "643036b17044c01a", "shows": ["literal-over-name"], "how": "read", "reader": "opus"},
+  {"test": "expands_two_parameters_in_order", "test-digest": "74e2f78142c67d44", "shows": ["expands"], "how": "read", "reader": "opus"},
   {"test": "pb7833-class-literal-names-nothing", "test-digest": "3c1045ea452513c8", "shows": ["literal-1"], "how": "read", "reader": "opus"},
   {"test": "pb7833-class-literal-names-nothing-control", "test-digest": "35c6c5cd5b014f6c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7833-class-name-names-nothing", "test-digest": "06f3d508e12479ba", "shows": ["class-name-1"], "how": "read", "reader": "opus"},

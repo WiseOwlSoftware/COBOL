@@ -2,4 +2,4 @@
  "parts": [
   {"id": "after-format", "text": "the CLASS clause of an elementary item takes effect only if the item is still valid on format", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_11_3-2", "test-digest": "7e0452cb08c5b23e", "shows": ["after-format"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-13_16_11_3-2", "test-digest": "07cddf125ba472fc", "shows": ["after-format"], "how": "read", "reader": "opus"}]}

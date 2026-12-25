@@ -6,4 +6,5 @@
   {"id": "format-1", "text": "FORMATS 1 AND 2: in a division with sections: data-name-2 gives the result", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_2_3-6", "test-digest": "a6b224df21a91b1a", "shows": ["function"], "how": "read", "reader": "opus"},
-  {"test": "l1c22_returning_three_arms", "test-digest": "698547aef1c0591c", "shows": ["program", "method"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c22_returning_three_arms", "test-digest": "698547aef1c0591c", "shows": ["program", "method"], "how": "read", "reader": "opus"},
+  {"test": "pb1216_recursive_initial_pointer_lifetime", "test-digest": "1888a5b42397d2bc", "shows": ["program", "format-1"], "how": "read", "reader": "opus"}]}

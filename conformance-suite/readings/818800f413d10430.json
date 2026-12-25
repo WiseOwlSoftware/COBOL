@@ -13,6 +13,7 @@
   {"test": "2002-GR-14_5_3-p7", "test-digest": "92c6da44d0eefbbc", "shows": ["stop"], "how": "read", "reader": "opus"},
   {"test": "FMT-10_6_1", "test-digest": "826d928a3c62925b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2_exit_program_main_is_continue", "test-digest": "9d1e3845950bfd18", "shows": ["exit-main"], "how": "read", "reader": "opus"},
+  {"test": "l1_transfer_of_control_implicit", "test-digest": "ee633291738e7ad0", "shows": ["exit-main"], "how": "read", "reader": "opus"},
   {"test": "pb154_cancel_active", "test-digest": "81e3ac8637897f5f", "shows": ["called", "goback-called"], "how": "read", "reader": "opus"},
   {"test": "pb3511_implicit_goback_called_program", "test-digest": "174df70e3d03b3fd", "shows": ["exit-implicit"], "how": "read", "reader": "opus"},
   {"test": "pb5241_cancel_main_program_active", "test-digest": "e84671f5fb3bae4b", "shows": ["os"], "how": "read", "reader": "opus"},

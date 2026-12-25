@@ -9,4 +9,5 @@
   {"test": "2014-GR-14_9_26_3-2-2", "test-digest": "c4ddd25ff3e98f83", "shows": ["others-allow", "this-permits"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_26_3-2-3", "test-digest": "82930dfc8628654d", "shows": ["others-allow", "this-permits"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_26_3-2-4", "test-digest": "6f6e5a5b383a2474", "shows": ["others-allow", "this-permits"], "how": "read", "reader": "opus"},
-  {"test": "pb321_table19_open_arbitration", "test-digest": "3dd4686176ca71f9", "shows": ["others-allow", "this-permits"], "how": "read", "reader": "opus"}]}
+  {"test": "pb321_table19_open_arbitration", "test-digest": "3dd4686176ca71f9", "shows": ["others-allow", "this-permits"], "how": "read", "reader": "opus"},
+  {"test": "suite23_open_against_other_connectors", "test-digest": "ab18a09fce08f54d", "shows": ["others-allow", "this-permits", "all-connectors"], "how": "read", "reader": "opus"}]}

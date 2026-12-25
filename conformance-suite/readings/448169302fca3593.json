@@ -11,7 +11,9 @@
   {"id": "other-usages", "text": "those of binary-char, binary-short, binary-double, float-short, float-long and float-extended items are left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_2_3-3", "test-digest": "3a10087ada1ac1a1", "shows": ["native-only"], "how": "read", "reader": "opus"},
+  {"test": "composite_leaves_out_each_kind_2002", "test-digest": "528c2044220cbdf3", "shows": ["function", "binary-long", "other-usages"], "how": "read", "reader": "opus"},
   {"test": "divide-composite-with-the-quotient", "test-digest": "781383b40a9e526a", "shows": ["divide"], "how": "read", "reader": "opus"},
+  {"test": "pb8090_function_operand_sum_keeps_every_digit", "test-digest": "10252c6d06b770f3", "shows": ["function"], "how": "read", "reader": "opus"},
   {"test": "s14-composite-beside-binary", "test-digest": "697a468e5db9a999", "shows": ["add", "excluded"], "how": "read", "reader": "opus"},
   {"test": "s14-composite-beside-binary-ok", "test-digest": "f96c746a8f88c974", "shows": ["binary-long"], "how": "read", "reader": "opus"},
   {"test": "subtract-composite-of-all-operands", "test-digest": "ca2671a02ed2a1bd", "shows": ["subtract"], "how": "read", "reader": "opus"},
