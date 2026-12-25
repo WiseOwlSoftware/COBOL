@@ -1,0 +1,11 @@
+{"rule-digest": "b528b902d0ec8935",
+ "parts": [
+  {"id": "set", "text": "the extended letters are the characters of Annex C that exist in the compile-time set", "observable": "yes", "restricts": "no"},
+  {"id": "outside", "text": "a character outside Annex C and the basic characters is no extended letter", "observable": "yes", "restricts": "yes"},
+  {"id": "edges-special", "text": "b) a special character of Annex C is not the first or the last character of a word", "observable": "yes", "restricts": "yes"},
+  {"id": "edges-combining", "text": "b) a combining character is not the first or the last character of a word", "observable": "yes", "restricts": "yes"},
+  {"id": "fold", "text": "c) an upper-case extended letter is treated as its lower-case extended letter", "observable": "yes", "restricts": "no"},
+  {"id": "no-lowercase", "text": "c) if any: one without a corresponding lower-case extended letter in Annex D is not folded", "observable": "yes", "restricts": "no"},
+  {"id": "length", "text": "d) base and combining characters are counted separately in the length of a word", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-GR-D_2_1-1-2", "test-digest": "dc7bbd8136f184f9", "shows": ["set", "fold"], "how": "read", "reader": "opus"}]}

@@ -6,5 +6,7 @@
   {"id": "both-subject", "text": "files that are both subject are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-12_4_6_4_3-11", "test-digest": "963955e6f8598638", "shows": ["both-subject"], "how": "read", "reader": "opus"},
+  {"test": "apply-commit-file-area", "test-digest": "baa4bc65ecb3fe70", "shows": ["file-area", "second-subject"], "how": "read", "reader": "opus"},
+  {"test": "apply-commit-file-area-control", "test-digest": "334dfc8ceb3eced4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "apply-commit-same-area", "test-digest": "b7873dd3ecadf769", "shows": ["record-area"], "how": "read", "reader": "opus"},
   {"test": "apply-commit-same-area-control", "test-digest": "ee3e9dd352b45333", "shows": [], "how": "read", "reader": "opus"}]}

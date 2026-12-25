@@ -3,6 +3,8 @@
   {"id": "last-entry", "text": "All RENAMES entries shall immediately follow the last data description entry of the record description entry: no entry of the record follows them", "observable": "yes", "restricts": "yes"},
   {"id": "associated-record", "text": "the associated record description entry: no other record stands between", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-13_16_43_2-2", "test-digest": "cb1615c1f1df8b31", "shows": ["associated-record"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_43_2-2-ok", "test-digest": "656c066d5e6ac0b4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_45_3-2", "test-digest": "252d6d89a957e882", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-renames-thru-cd-and-ws", "test-digest": "52e4e14d16864312", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1283-renames-entry-mid-record", "test-digest": "b8d906e6b26e0775", "shows": ["last-entry"], "how": "read", "reader": "opus"},

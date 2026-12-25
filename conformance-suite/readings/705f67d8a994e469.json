@@ -7,5 +7,6 @@
   {"id": "national-literal", "text": "c) a national literal: a record of class national", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb5579_rewrite_file_2002", "test-digest": "769ac4992de29a67", "shows": ["identifier", "literal"], "how": "read", "reader": "opus"},
+  {"test": "pb7263_rewrite_file_runtime_length", "test-digest": "8680876a4df2b972", "shows": ["function", "identifier", "length", "national-literal"], "how": "read", "reader": "opus"},
   {"test": "rewrite_file_from_function", "test-digest": "704a1fa0107218e7", "shows": ["function"], "how": "read", "reader": "opus"},
   {"test": "rewrite_from_boolean_and_national", "test-digest": "79e04760ddf2f53b", "shows": ["national-literal"], "how": "read", "reader": "opus"}]}

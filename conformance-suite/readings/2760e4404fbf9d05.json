@@ -7,4 +7,5 @@
   {"id": "total", "text": "the digits of the significand before and after the decimal separator are counted together", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1_numval_family_cap_discriminators", "test-digest": "2fe61680c5f4cf3b", "shows": ["native-31"], "how": "read", "reader": "opus"},
+  {"test": "numval_f_letter_case_national_and_native_value", "test-digest": "436a7f0abcf040d4", "shows": ["native-31", "native-over", "total"], "how": "read", "reader": "opus"},
   {"test": "pb5718_numval_family_31_digits_standard", "test-digest": "2e860c1bb6d1be4f", "shows": ["standard-31", "standard-over", "total"], "how": "read", "reader": "opus"}]}

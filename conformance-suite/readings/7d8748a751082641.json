@@ -6,5 +6,5 @@
   {"id": "description-of-identifier-1", "text": "implicit-record-1 has the description of an identifier-1 that is not alphanumeric (a signed numeric item keeps its sign)", "observable": "yes", "restricts": "no"},
   {"id": "class-of-literal-1", "text": "implicit-record-1 has the class of a literal-1 that is not alphanumeric (a national literal)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb5579_rewrite_file", "test-digest": "e2b180e14c2f3233", "shows": ["identifier", "literal"], "how": "read", "reader": "opus"},
-  {"test": "pb7263_rewrite_file_runtime_length", "test-digest": "958a0bf0121850ec", "shows": ["identifier", "function"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5579_rewrite_file", "test-digest": "4a0b88363c1c1642", "shows": ["identifier", "literal", "description-of-identifier-1"], "how": "read", "reader": "opus"},
+  {"test": "pb7263_rewrite_file_runtime_length", "test-digest": "8680876a4df2b972", "shows": ["identifier", "function", "literal", "class-of-literal-1"], "how": "read", "reader": "opus"}]}

@@ -9,8 +9,8 @@
   {"id": "two-levels", "text": "two levels are allowed", "observable": "yes", "restricts": "no"},
   {"id": "three-levels", "text": "three levels are allowed", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "c13d-rgd-entry-under-format-3", "test-digest": "9b92229b683bcdc4", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "c13d-rgd-entry-under-format-3-control", "test-digest": "28a3299b512030b4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-entry-under-format-3", "test-digest": "68d3f87c58dd429c", "shows": ["d"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-entry-under-format-3-control", "test-digest": "4ce1af552e59f242", "shows": ["two-levels"], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-first-entry-not-level-1", "test-digest": "67102bddff108c5e", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-first-entry-not-level-1-control", "test-digest": "58a897e370976003", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-format2-childless", "test-digest": "2e34133c26f43d12", "shows": ["c"], "how": "read", "reader": "opus"},

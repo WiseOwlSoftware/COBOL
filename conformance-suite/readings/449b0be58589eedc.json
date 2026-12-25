@@ -15,7 +15,7 @@
   {"test": "character_arguments_of_the_numval_functions", "test-digest": "afbd5efd4451c003", "shows": [], "how": "read", "reader": "opus"},
   {"test": "numval-f-numeric-argument", "test-digest": "ecb9c9a4d0d8660f", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "numval-f-of-a-numeric-item", "test-digest": "5b90cada51c10fb0", "shows": ["class"], "how": "read", "reader": "opus"},
-  {"test": "numval_f_letter_case_national_and_native_value", "test-digest": "ddba4c28c8bad8e8", "shows": ["format", "point-first", "point-last", "case", "national"], "how": "read", "reader": "opus"},
+  {"test": "numval_f_letter_case_national_and_native_value", "test-digest": "436a7f0abcf040d4", "shows": ["format", "point-first", "point-last", "case", "national", "exp-sign"], "how": "read", "reader": "opus"},
   {"test": "pb5719_numval_f_three_exponent_digits", "test-digest": "8dd81fbd58be1b16", "shows": ["exp"], "how": "read", "reader": "opus"},
   {"test": "pb7481_testnumvalf_exponent_space_2002", "test-digest": "3e28e7419baa6dac", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7654_testnumvalf_lone_point_2002", "test-digest": "18f545151deb397f", "shows": ["point-first"], "how": "read", "reader": "opus"}]}

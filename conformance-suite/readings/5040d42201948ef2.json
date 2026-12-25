@@ -5,9 +5,11 @@
   {"id": "middle-dot", "text": "the middle dot, 00B7, is permitted", "observable": "yes", "restricts": "no"},
   {"id": "middle-dot-special", "text": "Special characters: 00B7: the middle dot is identified as special, so a word may not begin or end with it", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2014-GR-B_3_2-p1", "test-digest": "bf9650c551a94112", "shows": ["middle-dot-special"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-B_3_2-p1-2", "test-digest": "c58121f9f7274d1e", "shows": ["middle-dot-special"], "how": "read", "reader": "opus"},
   {"test": "pb4234-leading-underscore-in-a-word", "test-digest": "cc52876ad8d34470", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb4234-trailing-underscore-in-a-word", "test-digest": "148041fffa935743", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb4234-underscore-inside-a-word", "test-digest": "a3f90aff8774d184", "shows": ["hyphen", "underscore"], "how": "read", "reader": "opus"},
   {"test": "pb4278-leading-hyphen-in-a-word", "test-digest": "fd5913b7b412769b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb4278-trailing-hyphen-in-a-word", "test-digest": "602d2b6afb86bd3f", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite14_middle_dot_in_a_word", "test-digest": "455336203ad0127e", "shows": ["middle-dot"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_middle_dot_in_a_word", "test-digest": "57ad5a031710073d", "shows": ["middle-dot"], "how": "read", "reader": "opus"}]}

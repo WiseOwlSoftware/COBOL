@@ -5,4 +5,4 @@
   {"id": "figurative", "text": "a figurative constant delimiter is a single character", "observable": "yes", "restricts": "no"},
   {"id": "several-characters", "text": "a delimiter of several characters delimits as a whole", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf02_03", "test-digest": "148abe6b846f58f4", "shows": ["delimiter", "size", "figurative"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf02_03", "test-digest": "a5a2f5fb32f55075", "shows": ["delimiter", "size", "figurative", "several-characters"], "how": "read", "reader": "opus"}]}

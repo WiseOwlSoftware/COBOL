@@ -9,4 +9,5 @@
   {"test": "l1-use-sr14-pair-in-two-statements", "test-digest": "c33d941d09126c5a", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "l1_use_sr14_bare_name_repeated", "test-digest": "eb68745d8d44dd45", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1_use_sr14_pair_twice_one_statement", "test-digest": "d545d19aeaf0f7e3", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "use-file-and-exception-once-refusal-control", "test-digest": "88c7b2cee96b0a50", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "use-file-and-exception-once-refusal-control", "test-digest": "88c7b2cee96b0a50", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "use_phrases_once_in_each_procedure_division", "test-digest": "03efada0819bf5cc", "shows": ["division"], "how": "read", "reader": "opus"}]}

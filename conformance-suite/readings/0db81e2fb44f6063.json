@@ -8,6 +8,6 @@
   {"id": "before-first", "text": "b) BEFORE: the first of several occurrences of literal-2 ends the part", "observable": "yes", "restricts": "no"},
   {"id": "after-long", "text": "c) AFTER: a literal-2 of several characters; the part begins right of its rightmost character", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_21_3-8", "test-digest": "9cb0d63d15136c46", "shows": ["before", "after", "absent"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_21_3-8", "test-digest": "cd928e6a29e539ba", "shows": ["before", "after", "absent", "after-long"], "how": "read", "reader": "opus"},
   {"test": "g2-inspect-comparison-cycle", "test-digest": "9dd6d390a294d343", "shows": ["neither", "zero", "before", "after", "absent"], "how": "read", "reader": "opus"},
   {"test": "g2-inspect-length-and-scan", "test-digest": "8ee125126e3a16da", "shows": ["neither", "before", "after", "before-first"], "how": "read", "reader": "opus"}]}

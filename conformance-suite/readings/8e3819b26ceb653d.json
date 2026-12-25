@@ -4,5 +4,5 @@
   {"id": "relation", "text": "the relation characters = > < are", "observable": "yes", "restricts": "no"},
   {"id": "inclusive", "text": "the relation characters >= and <= are", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_3_1_1_1-p1", "test-digest": "d371df2143697cf5", "shows": ["inclusive"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_3_1_1_1-p1", "test-digest": "d37d2bc5bc8c4249", "shows": ["relation", "inclusive"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IV_4_2_2_1_3_1-2", "test-digest": "b061f1c0f5e34b51", "shows": ["arithmetic", "relation"], "how": "read", "reader": "opus"}]}

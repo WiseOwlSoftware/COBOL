@@ -4,5 +4,7 @@
   {"id": "avail", "text": "availability depends on the level of the module", "observable": "implementor", "restricts": "no", "clause": "§1985:X.4.2.3", "quote": "The availability of specific clauses in this file description entry is dependent on the level of Sequential I-O module supported by the implementation."},
   {"id": "other-file", "text": "a clause that only format 1 has is refused in the entry of a file that is not sequential", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "fd-linage-indexed", "test-digest": "1ab10e248c8f0799", "shows": ["other-file"], "how": "read", "reader": "opus"},
+  {"test": "fd-linage-indexed-ok", "test-digest": "e3714e4ccb9ce9b0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1238_fd_formats_admitted", "test-digest": "22c4f14b254cbd03", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7033_fd_forms_85", "test-digest": "c8a814fb37e07efd", "shows": ["entry"], "how": "read", "reader": "opus"}]}

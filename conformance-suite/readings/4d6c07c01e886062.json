@@ -9,4 +9,4 @@
   {"test": "2002-GR-14_8_5_3-5", "test-digest": "8f274fdcfb674e15", "shows": ["raised", "not-canceled"], "how": "read", "reader": "opus"},
   {"test": "pb154_cancel_active", "test-digest": "81e3ac8637897f5f", "shows": ["raised", "not-canceled"], "how": "read", "reader": "opus"},
   {"test": "pb5241_cancel_main_program_active", "test-digest": "e84671f5fb3bae4b", "shows": ["raised", "not-canceled"], "how": "read", "reader": "opus"},
-  {"test": "r02_cancel_of_a_program_that_contains_an_active_program", "test-digest": "0478b363c3a79ed1", "shows": ["raised", "not-canceled", "caller"], "how": "read", "reader": "opus"}]}
+  {"test": "r02_cancel_of_a_program_that_contains_an_active_program", "test-digest": "a82d6240aaef1fdd", "shows": ["raised", "not-canceled", "caller"], "how": "read", "reader": "opus"}]}

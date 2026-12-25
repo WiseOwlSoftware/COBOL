@@ -5,4 +5,5 @@
   {"id": "standard-binary", "text": "standard-binary arithmetic: operand-1 + operand-2", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_2_4-3", "test-digest": "963ceaa768499a4c", "shows": ["added"], "how": "read", "reader": "opus"},
+  {"test": "add_standard_binary", "test-digest": "f03feb4921a5bb5c", "shows": ["standard-binary"], "how": "read", "reader": "opus"},
   {"test": "pb228_add_standard_decimal", "test-digest": "9ccec662f999baf5", "shows": ["added", "standard"], "how": "read", "reader": "opus"}]}

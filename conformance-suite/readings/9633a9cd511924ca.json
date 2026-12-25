@@ -14,6 +14,7 @@
   {"id": "region-pf", "text": "an absolute line outside the region of its type: page footing", "observable": "yes", "restricts": "yes"},
   {"id": "region-rf", "text": "an absolute line outside the region of its type: report footing", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "absolute-lines-ascending-then-relative-85", "test-digest": "139bf4d3887f489a", "shows": ["digits-1-accept"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-clause-paged-legal", "test-digest": "fcfd4169519daa4e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-line-clause-unpaged-legal", "test-digest": "05856d89bb2834f7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-control-footing-region-flagged", "test-digest": "0a2fbb8285fdc666", "shows": ["region-cf"], "how": "read", "reader": "opus"},

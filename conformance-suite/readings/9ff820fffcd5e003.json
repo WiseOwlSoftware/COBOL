@@ -10,6 +10,6 @@
   {"id": "second-false", "text": "the first of several conditions satisfied and another one not: unsuccessful", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "ec_range_search", "test-digest": "8f6eab98362428fb", "shows": ["no-match"], "how": "read", "reader": "opus"},
-  {"test": "l1_search_all_gr5_preconditions", "test-digest": "938bbade7cfa55aa", "shows": ["success", "two-true"], "how": "read", "reader": "opus"},
+  {"test": "l1_search_all_gr5_preconditions", "test-digest": "69979d30a337d65c", "shows": ["success", "two-true", "second-false"], "how": "read", "reader": "opus"},
   {"test": "l1_search_all_index_and_others", "test-digest": "0f6643aa107da6f6", "shows": ["ignored", "success"], "how": "read", "reader": "opus"},
   {"test": "pb447_search_all_index_stays_in_table", "test-digest": "32b5a65f66e58c66", "shows": ["range", "success", "beyond-ends"], "how": "read", "reader": "opus"}]}

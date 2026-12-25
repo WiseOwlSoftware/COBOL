@@ -6,8 +6,8 @@
   {"id": "operand-not-printed", "text": "the operand differs from the printed item", "observable": "yes", "restricts": "no"},
   {"id": "completed-first", "text": "an addend whose own additions take place in the same processing", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_52_3-6", "test-digest": "72e33e3837217652", "shows": ["counter", "source"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_16_52_3-6", "test-digest": "897c6019eb2c4b9f", "shows": ["counter", "source", "operand-not-printed"], "how": "read", "reader": "opus"},
   {"test": "g2sum01_sum_cd_addends_timing", "test-digest": "abdce4fe149c9d46", "shows": ["counter", "source", "value"], "how": "read", "reader": "opus"},
   {"test": "g2sum01_sum_cd_addends_timing-ws", "test-digest": "934158a5b4431824", "shows": ["value"], "how": "read", "reader": "opus"},
-  {"test": "suite23_sum_counter_signed_and_its_addends", "test-digest": "4c575aeeb1abbd02", "shows": ["counter", "source", "value"], "how": "read", "reader": "opus"},
-  {"test": "sum_addition_times", "test-digest": "57fb26f384ae6d56", "shows": ["counter", "source", "completed-first"], "how": "read", "reader": "opus"}]}
+  {"test": "suite23_sum_counter_signed_and_its_addends", "test-digest": "37e6f36b0fc0ea39", "shows": ["counter", "source", "value"], "how": "read", "reader": "opus"},
+  {"test": "sum_addition_times", "test-digest": "2dd9cf2119288f62", "shows": ["counter", "source", "completed-first"], "how": "read", "reader": "opus"}]}

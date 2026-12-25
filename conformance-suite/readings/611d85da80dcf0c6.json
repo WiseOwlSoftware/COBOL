@@ -8,4 +8,6 @@
   {"test": "1985-SR-VII_2_12_3-3-control", "test-digest": "aaf584f3514935a0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7031_rerun_every_forms_85", "test-digest": "e5c6d41065e7d15a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-rerun-clock-units-without-name", "test-digest": "51c2cdea15802a77", "shows": ["clock-units"], "how": "read", "reader": "opus"},
-  {"test": "r85-rerun-clock-units-without-name-control", "test-digest": "9fa040899cb5a8f5", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "r85-rerun-clock-units-without-name-control", "test-digest": "9fa040899cb5a8f5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-rerun-records-on-a-file", "test-digest": "29ec0c85f4faba74", "shows": ["file-in-on"], "how": "read", "reader": "opus"},
+  {"test": "r85-rerun-records-on-a-file-control", "test-digest": "195620afc3b557f3", "shows": [], "how": "read", "reader": "opus"}]}

@@ -5,6 +5,7 @@
   {"id": "none", "text": "no file connector is associated: no file-name", "observable": "yes", "restricts": "no"},
   {"id": "last", "text": "of several exception statuses the last decides", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-RV-15_23_2-1-2", "test-digest": "76b08dddbf4a74db", "shows": ["type", "none", "last"], "how": "read", "reader": "opus"},
   {"test": "2002-RV-15_24-p1", "test-digest": "4c8de6dd9242b710", "shows": ["io"], "how": "read", "reader": "opus"},
   {"test": "2002-RV-15_24-p2-legal", "test-digest": "0465f4187ad02ad1", "shows": ["type"], "how": "read", "reader": "opus"},
   {"test": "2002-RV-15_24_2-1", "test-digest": "99e5ea5bb23f7a9e", "shows": ["none"], "how": "read", "reader": "opus"},

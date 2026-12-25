@@ -8,4 +8,8 @@
  "pairs": [
   {"test": "fd-external-global-value-of-series-indexed-85", "test-digest": "6ed6a715ee951f6b", "shows": ["indexed"], "how": "read", "reader": "opus"},
   {"test": "fd-external-global-value-of-series-relative-85", "test-digest": "4edb45df4006dd08", "shows": ["relative"], "how": "read", "reader": "opus"},
+  {"test": "fd-linage-indexed", "test-digest": "1ab10e248c8f0799", "shows": ["indexed-refused"], "how": "read", "reader": "opus"},
+  {"test": "fd-linage-indexed-ok", "test-digest": "e3714e4ccb9ce9b0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1238-fd-linage-relative", "test-digest": "3393445ad9a0b059", "shows": ["relative-refused"], "how": "read", "reader": "opus"},
+  {"test": "pb1238-fd-linage-relative-ok", "test-digest": "f2435c904854e12c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1238_fd_formats_admitted", "test-digest": "22c4f14b254cbd03", "shows": ["relative"], "how": "read", "reader": "opus"}]}

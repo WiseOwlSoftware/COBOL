@@ -26,5 +26,6 @@
   {"test": "suite14-symbolic-national-in-alphanumeric-alphabet", "test-digest": "27bd807aa2778885", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "suite14-symbolic-repeated", "test-digest": "56495d5c59fd5b87", "shows": ["once"], "how": "read", "reader": "opus"},
   {"test": "suite14_ordinal_positions_of_the_native_set", "test-digest": "25d0bae55971669c", "shows": ["native-national-position-accepted"], "how": "read", "reader": "opus"},
-  {"test": "suite14_symbolic_characters_in_alphabets", "test-digest": "7e72cf553dde1e7c", "shows": ["position", "implied"], "how": "read", "reader": "opus"},
+  {"test": "suite14_symbolic_characters_in_alphabets", "test-digest": "41c094d7189e5eec", "shows": ["position", "implied"], "how": "read", "reader": "opus"},
+  {"test": "symbolic-integer-without-a-name", "test-digest": "a76640d0fceb01ea", "shows": ["integer-without-a-name"], "how": "read", "reader": "opus"},
   {"test": "symbolic_character_of_a_native_position", "test-digest": "5b8232b161a40a77", "shows": ["native-national-position-accepted"], "how": "read", "reader": "opus"}]}

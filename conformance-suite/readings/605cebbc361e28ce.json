@@ -15,8 +15,11 @@
   {"test": "2002-GR-14_8_36_3-14", "test-digest": "3ac5b5b9fa103ac9", "shows": ["write", "relative-key", "close"], "how": "read", "reader": "opus"},
   {"test": "pb994_sort_giving_indexed_io_warning", "test-digest": "f135303ca45df180", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb994_sort_merge_keyed_using_giving", "test-digest": "5d347731379b441e", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "sort_giving_file_not_opened", "test-digest": "2c0e26ada91afd90", "shows": ["use", "open-nonfatal"], "how": "read", "reader": "opus"},
+  {"test": "r85-sort-merge-keep-sizes-occurs-depending", "test-digest": "a1db930ee996eebc", "shows": ["write", "size-occurs-depending"], "how": "read", "reader": "opus"},
+  {"test": "sort_giving_file_not_opened", "test-digest": "1a4630b45020864e", "shows": ["use", "open-nonfatal", "open-nonfatal-continues"], "how": "read", "reader": "opus"},
+  {"test": "sort_giving_not_opened_without_use", "test-digest": "c4c02b6bf756a366", "shows": ["open-nonfatal", "open-nonfatal-continues"], "how": "read", "reader": "opus"},
   {"test": "sort_giving_open_fatal", "test-digest": "ae963c949261d8d6", "shows": ["use", "open-fatal"], "how": "read", "reader": "opus"},
+  {"test": "sort_giving_open_fatal_without_use", "test-digest": "1e408852debc225d", "shows": ["open-fatal-normal-use"], "how": "read", "reader": "opus"},
   {"test": "sort_giving_without_the_effect_of_select_when", "test-digest": "5343da5940fd735a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_sort_giving_keeps_record_size", "test-digest": "eea7ad9f538871db", "shows": ["write"], "how": "read", "reader": "opus"},
-  {"test": "suite14_sort_giving_opened_after_input", "test-digest": "7e73597d750097c0", "shows": ["open"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_sort_giving_opened_after_input", "test-digest": "43303517931263ff", "shows": ["open", "write", "close"], "how": "read", "reader": "opus"}]}

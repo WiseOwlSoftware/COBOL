@@ -6,4 +6,8 @@
  "pairs": [
   {"test": "SR-13_18_38_3-9", "test-digest": "e8af57d99a8321cf", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-key-variable-length-group", "test-digest": "0bf9642a37672247", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "c13d-occurs-key-variable-length-group-control", "test-digest": "ff50cb3b59d40e4b", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-occurs-key-variable-length-group-control", "test-digest": "ff50cb3b59d40e4b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "occurs-depending-table-key-of-variable-length", "test-digest": "9955314a6f3d31d6", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "occurs-depending-table-rules-kept", "test-digest": "f9d0cf1ed4c617ed", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "occurs-dynamic-table-key-of-variable-length", "test-digest": "5f9c15a673374d54", "shows": ["format-4"], "how": "read", "reader": "opus"},
+  {"test": "occurs-dynamic-table-rules-kept", "test-digest": "1257d0637d58d60c", "shows": [], "how": "read", "reader": "opus"}]}

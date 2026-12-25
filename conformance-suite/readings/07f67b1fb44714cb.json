@@ -10,7 +10,7 @@
   {"test": "1985-GR-VI_5_9_5-5", "test-digest": "3a64d8771af776ed", "shows": ["position", "last"], "how": "read", "reader": "opus"},
   {"test": "g85_f08_02", "test-digest": "49bca458e2f28381", "shows": ["position", "size", "last"], "how": "read", "reader": "opus"},
   {"test": "g85_f08_03", "test-digest": "96d736a24627600a", "shows": ["position", "size", "last-comma-mode"], "how": "read", "reader": "opus"},
-  {"test": "r85-picture-final-period-not-last-clause", "test-digest": "241511f4931ee427", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-final-period-not-last-clause", "test-digest": "589258fadf96b708", "shows": ["clause-last"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-final-period-not-last-clause-control", "test-digest": "d9ce8d7cdc98459b", "shows": ["last"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-v-with-period", "test-digest": "a2fafe7e7edb4763", "shows": ["not-with-v"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-v-with-period-control", "test-digest": "be88d262b84bb22d", "shows": [], "how": "read", "reader": "opus"}]}

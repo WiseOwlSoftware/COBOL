@@ -4,7 +4,7 @@
   {"id": "others", "text": "also available as a record of other file-names referenced in the same SAME RECORD AREA clause", "observable": "yes", "restricts": "no"},
   {"id": "file-name-1", "text": "the same after REWRITE FILE file-name-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2rw06_same_record_area", "test-digest": "1f13e9f6e3feb43e", "shows": ["own", "others"], "how": "read", "reader": "opus"},
+  {"test": "g2rw06_same_record_area", "test-digest": "24c10b1763c1b045", "shows": ["own", "others", "file-name-1"], "how": "read", "reader": "opus"},
   {"test": "g85_bf07_05", "test-digest": "6f38404d463bbf4b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_bf07_06", "test-digest": "3e7eae1211ea3897", "shows": ["others"], "how": "read", "reader": "opus"},
   {"test": "g85_bf07_08", "test-digest": "08064cc075e3ef2b", "shows": [], "how": "read", "reader": "opus"},

@@ -11,7 +11,7 @@
  "pairs": [
   {"test": "2002-GR-12_3_4_8_3-6", "test-digest": "7646ffab00a4c997", "shows": ["automatic", "lock-on-omitted"], "how": "read", "reader": "opus"},
   {"test": "SR-12_4_5_9_3-2", "test-digest": "648b0f73ead843b6", "shows": ["automatic", "record"], "how": "read", "reader": "opus"},
-  {"test": "every_clause_of_the_four_formats", "test-digest": "5e8a726ab3d7a5f8", "shows": ["manual", "automatic", "multiple", "record"], "how": "read", "reader": "opus"},
+  {"test": "every_clause_of_the_four_formats", "test-digest": "bbf0eb6ab73fcae2", "shows": ["manual", "automatic", "multiple", "record", "mode-is", "with"], "how": "read", "reader": "opus"},
   {"test": "pb3794_multiple_data_item_lock_on_multiple", "test-digest": "956463338b401f72", "shows": ["manual", "multiple"], "how": "read", "reader": "opus"},
   {"test": "pb695_lock_mode_optional_words", "test-digest": "bcf34fc06d9c10e6", "shows": ["with"], "how": "read", "reader": "opus"},
   {"test": "pb755_lock_on_multiple_records", "test-digest": "2986867fc7a1eb09", "shows": ["manual", "multiple"], "how": "read", "reader": "opus"},

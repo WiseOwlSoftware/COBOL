@@ -12,4 +12,5 @@
   {"test": "1985-SR-X_2_2-p1-control", "test-digest": "d659e3ed470e0734", "shows": ["legal"], "how": "read", "reader": "opus", "places": 3},
   {"test": "data-division-after-procedure-division-85", "test-digest": "200f4bdf4e58adea", "shows": ["data-last"], "how": "read", "reader": "opus", "places": 3},
   {"test": "data-division-after-procedure-division-85-control", "test-digest": "35ca84c3ab1900da", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "e85-copy-and-replace-outside-the-divisions", "test-digest": "5d05a9614b3f9cab", "shows": ["copy"], "how": "read", "reader": "opus"},
   {"test": "pb7033_scope_of_names_85", "test-digest": "5a06eba21aaa499b", "shows": ["legal"], "how": "read", "reader": "opus"}]}

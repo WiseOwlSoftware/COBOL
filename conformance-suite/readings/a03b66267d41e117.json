@@ -24,4 +24,7 @@
   {"test": "sort-key-variable-occurrence-85", "test-digest": "cccf8d16070d8c04", "shows": ["variable-occurrence"], "how": "read", "reader": "opus"},
   {"test": "sort-key-variable-occurrence-85-control", "test-digest": "6c2ffb66138b7b6a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "sort-key-with-occurs-85", "test-digest": "d2de99edcd389c84", "shows": ["occurs"], "how": "read", "reader": "opus"},
-  {"test": "sort-key-with-occurs-85-control", "test-digest": "45908b34e4b60da4", "shows": ["qualified"], "how": "read", "reader": "opus"}]}
+  {"test": "sort-key-with-occurs-85-control", "test-digest": "45908b34e4b60da4", "shows": ["qualified"], "how": "read", "reader": "opus"},
+  {"test": "sort-second-key-across-the-minimum", "test-digest": "bc6374bb021c2e30", "shows": ["minimum-size", "minimum-any-key"], "how": "read", "reader": "opus"},
+  {"test": "sort-second-key-across-the-minimum-control", "test-digest": "f8ba6dfc5a9ff709", "shows": ["one-description"], "how": "read", "reader": "opus"},
+  {"test": "sort-second-key-with-occurs-85", "test-digest": "c6937fa0a630a933", "shows": ["occurs", "occurs-any-key"], "how": "read", "reader": "opus"}]}

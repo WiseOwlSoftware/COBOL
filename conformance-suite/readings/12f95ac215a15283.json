@@ -5,4 +5,4 @@
   {"id": "transfer", "text": "control is immediately transferred to the end of the INSPECT statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_22_4-2", "test-digest": "572e9048a818e63f", "shows": ["unchanged", "transfer"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite14_inspect_zero_length_successful", "test-digest": "626f738d1202fbe7", "shows": ["unchanged", "successful", "transfer"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "suite14_inspect_zero_length_successful", "test-digest": "751d1b043bc6372f", "shows": ["unchanged", "successful", "transfer"], "how": "read", "reader": "opus"}]}

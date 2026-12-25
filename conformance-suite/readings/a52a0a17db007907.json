@@ -25,6 +25,6 @@
   {"test": "environment-paragraphs-without-entries-85", "test-digest": "ee57e0ae9d4457c2", "shows": ["empty"], "how": "read", "reader": "opus"},
   {"test": "pb7029-special-names-forms-a-85", "test-digest": "9d63731d386fcab7", "shows": ["class-bare", "point"], "how": "read", "reader": "opus"},
   {"test": "pb7029-special-names-forms-b-85", "test-digest": "9102dc871a4d3ac9", "shows": ["symbolic-bare", "currency-bare", "point-bare"], "how": "read", "reader": "opus"},
-  {"test": "pb7029-special-names-forms-c-85", "test-digest": "bc02c41034391bd4", "shows": ["alphabet-no-is", "class-through"], "how": "read", "reader": "opus"},
+  {"test": "pb7029-special-names-forms-c-85", "test-digest": "6b79a1df3904cad0", "shows": ["alphabet-no-is", "class-through", "symbolic-no-is"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_collating_relations_sort", "test-digest": "eb06e326aecb9486", "shows": ["thru", "also"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_native_sequence_figuratives", "test-digest": "70b9b0141ac0fd88", "shows": ["native", "symbolic"], "how": "read", "reader": "opus"}]}

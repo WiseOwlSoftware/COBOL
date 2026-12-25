@@ -1,8 +1,12 @@
 {"rule-digest": "471b7c99924e9434",
  "parts": [
   {"id": "rest", "text": "the rule apart from the parts beside it", "observable": "yes", "restricts": "yes"},
-  {"id": "format-3-identifier-2-that-is-no-elementary-nume", "text": "format 3: identifier-2 that is no elementary numeric item", "observable": "yes", "restricts": "yes"}],
+  {"id": "format-3-identifier-2-that-is-no-elementary-nume", "text": "format 3: identifier-2 that is no elementary numeric item", "observable": "yes", "restricts": "yes"},
+  {"id": "group", "text": "identifier-2 that is a group item: not elementary", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "inspect-counter-and-sizes-control", "test-digest": "d3c16b24c35e237b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "inspect-format-3-alphanumeric-counter", "test-digest": "21279b9c758d811b", "shows": ["format-3-identifier-2-that-is-no-elementary-nume"], "how": "read", "reader": "opus"},
+  {"test": "inspect-group-counter", "test-digest": "faa4c87ad123855f", "shows": ["group"], "how": "read", "reader": "opus"},
   {"test": "inspect-tally-counter-alnum", "test-digest": "829bdbbd787beedc", "shows": ["rest"], "how": "read", "reader": "opus"},
   {"test": "inspect-tally-counter-alnum-control", "test-digest": "78226a9b4acd9f0a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5859-inspect-tallying-whole-counter", "test-digest": "6de8cf57d42b8433", "shows": [], "how": "read", "reader": "opus"}]}

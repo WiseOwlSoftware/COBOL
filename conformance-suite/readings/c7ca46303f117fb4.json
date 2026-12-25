@@ -3,4 +3,5 @@
   {"id": "hyphen-underscore", "text": "hyphen and underscore in user-defined words", "observable": "yes", "restricts": "no"},
   {"id": "middle-dot", "text": "the middle dot in a user-defined word", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "basic_digits_hyphen_and_underscore_in_words", "test-digest": "a0fb0baea6e1295a", "shows": ["hyphen-underscore"], "how": "read", "reader": "opus"}]}
+  {"test": "basic_digits_hyphen_and_underscore_in_words", "test-digest": "a0fb0baea6e1295a", "shows": ["hyphen-underscore"], "how": "read", "reader": "opus"},
+  {"test": "suite14_middle_dot_in_a_word", "test-digest": "57ad5a031710073d", "shows": ["middle-dot"], "how": "read", "reader": "opus"}]}

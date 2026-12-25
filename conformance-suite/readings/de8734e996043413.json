@@ -20,4 +20,7 @@
   {"test": "c13d-occurs-level-88-control", "test-digest": "f792cb21b1e5bd50", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-over-depending-table", "test-digest": "713396a66a9f16cf", "shows": ["over-depending"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-over-depending-table-control", "test-digest": "5e29c865bc62725e", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "c13d-occurs-report-depending-followed-control", "test-digest": "ee768eb5b0a949f4", "shows": ["format-3-accepted"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-occurs-report-depending-followed-control", "test-digest": "ee768eb5b0a949f4", "shows": ["format-3-accepted"], "how": "read", "reader": "opus"},
+  {"test": "occurs-depending-table-level-01", "test-digest": "ef13ae5abd535da0", "shows": ["level-01", "format-2"], "how": "read", "reader": "opus"},
+  {"test": "occurs-depending-table-over-a-depending-table", "test-digest": "a31c63e97dcf8614", "shows": ["over-depending", "format-2"], "how": "read", "reader": "opus"},
+  {"test": "occurs-depending-table-rules-kept", "test-digest": "f9d0cf1ed4c617ed", "shows": [], "how": "read", "reader": "opus"}]}

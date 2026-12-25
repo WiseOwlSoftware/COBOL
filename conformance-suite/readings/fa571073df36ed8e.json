@@ -8,5 +8,6 @@
  "pairs": [
   {"test": "1985-GR-XIII_4_2_1-p1-use-85", "test-digest": "8e5f782b996db454", "shows": ["both", "close-first", "lock"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XIII_4_5_4-18", "test-digest": "578aa2b9a228163a", "shows": ["both", "close-first"], "how": "read", "reader": "opus"},
+  {"test": "e85-report-open-after-close-reel-and-unit", "test-digest": "2772e9f548a28f25", "shows": ["close-first", "no-close", "reel-unit"], "how": "read", "reader": "opus"},
   {"test": "g85_f19_05", "test-digest": "608ceacf6b4b26bd", "shows": ["both", "close-first"], "how": "read", "reader": "opus"},
   {"test": "r85-use-output-of-a-report-file-open-in-output-mode", "test-digest": "a50c00cb4337f27f", "shows": ["close-first", "no-close"], "how": "read", "reader": "opus"}]}

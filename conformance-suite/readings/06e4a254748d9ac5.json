@@ -13,7 +13,10 @@
   {"test": "classification_of_each_locale_phrase", "test-digest": "dbd566cfb2c28690", "shows": ["locale-name-2"], "how": "read", "reader": "opus"},
   {"test": "object_computer_for_phrases_and_locale_forms", "test-digest": "c805a304885b9694", "shows": ["sequence-two", "sequence-for", "classification", "both", "words-omitted"], "how": "read", "reader": "opus"},
   {"test": "object_computer_for_phrases_in_either_order", "test-digest": "38b7c92e76140142", "shows": ["name", "sequence-for", "classification", "both"], "how": "read", "reader": "opus"},
+  {"test": "pb3370_computer_paragraph_second_period", "test-digest": "c9ec9819891f9b5c", "shows": ["sequence"], "how": "read", "reader": "opus"},
+  {"test": "pb5985-object-computer-reserved-word-name", "test-digest": "f011fad138e8d8f4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb78_object_computer_optional_name", "test-digest": "1c6684b07812b028", "shows": ["name", "sequence"], "how": "read", "reader": "opus"},
+  {"test": "rc09_object_computer_both_forms_any_order", "test-digest": "17b9fd3d5fcdc237", "shows": ["name", "sequence-two", "sequence-for", "classification", "both", "words-omitted", "for-left-out"], "how": "read", "reader": "opus"},
   {"test": "suite02-memory-size-removed-control", "test-digest": "41f601a40c907b6c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite02-segment-limit-removed-control", "test-digest": "578458e21acce8c2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_classification_of_a_named_locale", "test-digest": "681aba18be62ca56", "shows": ["classification"], "how": "read", "reader": "opus"}]}

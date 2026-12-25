@@ -3,5 +3,5 @@
   {"id": "true", "text": "true when the subject is greater and when it is equal", "observable": "yes", "restricts": "no"},
   {"id": "false", "text": "false when it is less", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_3_1_1_1-p1", "test-digest": "d371df2143697cf5", "shows": ["false"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_3_1_1_1-p1", "test-digest": "d37d2bc5bc8c4249", "shows": ["false"], "how": "read", "reader": "opus"},
   {"test": "pb1034_printed_relational_operator_set", "test-digest": "7cdd4e12e6c2c016", "shows": ["true"], "how": "read", "reader": "opus"}]}

@@ -14,6 +14,7 @@
   {"id": "any-types", "text": "ANY with a literal, a condition or TRUE as the subject", "observable": "yes", "restricts": "no"},
   {"id": "later-pair", "text": "each selection object of a set, a later one too, corresponds to the subject of its own position", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2014-SR-14_9_12_2-7-legal", "test-digest": "dc16810d3591a200", "shows": ["any", "partial-accepted", "any-types"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_13_3-10", "test-digest": "18d5509fbfa2d5ea", "shows": ["any"], "how": "read", "reader": "opus"},
   {"test": "evaluate-condition-object-against-identifier", "test-digest": "997353d3cbf47c78", "shows": ["condition"], "how": "read", "reader": "opus"},
   {"test": "evaluate-condition-object-against-identifier-ok", "test-digest": "11252ecf185df3d4", "shows": [], "how": "read", "reader": "opus"},
@@ -25,6 +26,8 @@
   {"test": "evaluate-noninteger-subject-alphanumeric-object-ok", "test-digest": "71cfda8c5a563da4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "evaluate-partial-expression-forms-no-condition", "test-digest": "8b6447a697b81ff7", "shows": ["partial-words"], "how": "read", "reader": "opus"},
   {"test": "evaluate-partial-expression-forms-no-condition-ok", "test-digest": "3eccbfff8d11a296", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "evaluate-second-object-of-a-set-invalid", "test-digest": "d025bf55afa0ab6b", "shows": ["true", "later-pair"], "how": "read", "reader": "opus"},
+  {"test": "evaluate-second-object-of-a-set-invalid-ok", "test-digest": "04f0a3d6e81348e2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "evaluate-true-object-against-identifier", "test-digest": "0acc6b1d50c9af31", "shows": ["true"], "how": "read", "reader": "opus"},
   {"test": "evaluate-true-object-against-identifier-ok", "test-digest": "ca4278d7eaa9b551", "shows": [], "how": "read", "reader": "opus"},
   {"test": "evaluate_operands_that_correspond", "test-digest": "f44865e3396b6c3a", "shows": ["condition-accepted"], "how": "read", "reader": "opus"},

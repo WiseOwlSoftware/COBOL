@@ -6,4 +6,4 @@
   {"id": "else", "text": "An ELSE phrase associated with a previous IF statement", "observable": "yes", "restricts": "no"},
   {"id": "end-if", "text": "An END-IF phrase associated with a previous IF statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_22_4-1", "test-digest": "46fddab38a2092fb", "shows": ["end-search", "period", "else", "end-if"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_6_22_4-1", "test-digest": "dbd5db398f349401", "shows": ["end-search", "nesting", "period", "else", "end-if"], "how": "read", "reader": "opus"}]}

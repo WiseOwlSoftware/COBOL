@@ -13,6 +13,7 @@
   {"test": "constant_record", "test-digest": "4af4340ea203af05", "shows": ["filler-written"], "how": "read", "reader": "opus"},
   {"test": "dde-entry-name-after-a-clause", "test-digest": "ca0e659eefb52db0", "shows": ["entry-name"], "how": "read", "reader": "opus"},
   {"test": "dde-entry-name-after-a-clause-ok", "test-digest": "e7c8eb8acc18e7d6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-dde-typedef-unnamed", "test-digest": "84da29df5723a0c2", "shows": ["typedef-without-entry-name"], "how": "read", "reader": "opus"},
   {"test": "pb1280-redefines-after-picture", "test-digest": "70d4c5aaf0109b84", "shows": ["redefines"], "how": "read", "reader": "opus"},
   {"test": "pb1280-redefines-after-picture-ok", "test-digest": "1075be7d3e790c60", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb4604-clause-keyword-at-the-entry-name-slot", "test-digest": "736b2bfbf021b58b", "shows": ["filler", "any-order"], "how": "read", "reader": "opus"},

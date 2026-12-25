@@ -16,4 +16,4 @@
   {"test": "picture-32-digit-positions-with-p-flagged", "test-digest": "d3455059daa9e7ce", "shows": ["p-maximum"], "how": "read", "reader": "opus"},
   {"test": "picture-edited-sender-with-p-to-an-edited-receiver", "test-digest": "929d5c26f63cf68f", "shows": ["p-edited-sender"], "how": "read", "reader": "opus"},
   {"test": "picture_31_digit_positions_with_p", "test-digest": "fb8a650ef8fd505f", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite14_picture_symbols_size_and_value", "test-digest": "c41b7a52e632afce", "shows": ["p", "p-edited-sender", "s-v"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_picture_symbols_size_and_value", "test-digest": "e6e6088bc4bad8c6", "shows": ["p", "p-edited-sender", "s-v"], "how": "read", "reader": "opus"}]}

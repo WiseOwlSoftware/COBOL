@@ -7,6 +7,7 @@
   {"id": "table-descending-major", "text": "a table: a DESCENDING key specified before an ASCENDING one is the major one", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_40_4-8", "test-digest": "50d5af94e45ceaf4", "shows": ["records", "significance"], "how": "read", "reader": "opus"},
+  {"test": "g2-sort-key-significance", "test-digest": "083236c7127ed489", "shows": ["records", "table", "significance", "file-statement-order", "table-descending-major"], "how": "read", "reader": "opus"},
   {"test": "g85_f27_04", "test-digest": "c2d2081a53f4e175", "shows": ["records", "significance", "file-statement-order"], "how": "read", "reader": "opus"},
   {"test": "pb846_sort_table_occurs_keys", "test-digest": "e4466161483c0a2b", "shows": ["table", "significance"], "how": "read", "reader": "opus"},
   {"test": "sort-sd-record-with-managed-slots", "test-digest": "2f01f0c44a26b59a", "shows": ["records"], "how": "read", "reader": "opus"},

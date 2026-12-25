@@ -2,4 +2,4 @@
  "parts": [
   {"id": "rule", "text": "EXIT PROGRAM of an initial program is also a CANCEL of it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_f02_09", "test-digest": "3ded7a6d78858c63", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f02_09", "test-digest": "47c42c33a86a86cd", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -12,5 +12,5 @@
   {"test": "c13d-occurs-over-depending-table-control", "test-digest": "5e29c865bc62725e", "shows": ["on-left-out"], "how": "read", "reader": "opus"},
   {"test": "g2-fmt-cd-record-data-clauses", "test-digest": "774d2bfa2e82af1f", "shows": ["fixed", "variable", "keys"], "how": "read", "reader": "opus"},
   {"test": "g2-search-all-cd-keys", "test-digest": "15c77d5ef183435b", "shows": ["keys"], "how": "read", "reader": "opus"},
-  {"test": "report_occurs_intervals", "test-digest": "a53dd7e1e6975494", "shows": ["report"], "how": "read", "reader": "opus"},
+  {"test": "report_occurs_intervals", "test-digest": "193fe1b97649e1ab", "shows": ["report", "on-left-out"], "how": "read", "reader": "opus"},
   {"test": "suite02_occurs_keys_and_indexes_repeated", "test-digest": "7ca4b8d6b418a19a", "shows": ["repeated"], "how": "read", "reader": "opus"}]}

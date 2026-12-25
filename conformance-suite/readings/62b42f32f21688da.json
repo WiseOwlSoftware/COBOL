@@ -12,4 +12,6 @@
   {"test": "g2-renames-ws-same-name-ok", "test-digest": "d356ea768d020ebf", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-renames-ws-two-records", "test-digest": "e089e4da41b4e40a", "shows": ["same-record-data-name-2"], "how": "read", "reader": "opus"},
   {"test": "g2-renames-ws-two-records-ok", "test-digest": "e630cca156052f01", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1283_renames_legal", "test-digest": "65509bdf896492ac", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb1283_renames_legal", "test-digest": "65509bdf896492ac", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "renames-thru-an-item-of-another-record", "test-digest": "cd60727eb2de086f", "shows": ["same-record-data-name-3"], "how": "read", "reader": "opus"},
+  {"test": "renames-thru-an-item-of-another-record-ok", "test-digest": "cb4b9e01421c1899", "shows": [], "how": "read", "reader": "opus"}]}

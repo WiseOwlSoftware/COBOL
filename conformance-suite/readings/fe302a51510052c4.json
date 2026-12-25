@@ -5,4 +5,6 @@
   {"id": "name-needs-period", "text": "the period left out after a computer-name", "observable": "yes", "restricts": "yes"},
   {"id": "debugging-needs-period", "text": "the period left out after DEBUGGING MODE", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-12_2_4_2-1", "test-digest": "7698d5b488679bb0", "shows": ["omit"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-12_2_4_2-1", "test-digest": "feb342155e2010bb", "shows": ["omit", "both-periods"], "how": "read", "reader": "opus"},
+  {"test": "pb3370-source-computer-period-missing", "test-digest": "4c3faa0bd1bb080d", "shows": ["name-needs-period"], "how": "read", "reader": "opus"},
+  {"test": "source-computer-debugging-without-period", "test-digest": "eb30b8eab9b698a0", "shows": ["debugging-needs-period"], "how": "read", "reader": "opus"}]}

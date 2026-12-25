@@ -15,4 +15,5 @@
   {"test": "r85-class-literal-signed", "test-digest": "5b4cea166118f985", "shows": ["integer"], "how": "read", "reader": "opus"},
   {"test": "r85-class-literal-signed-control", "test-digest": "e63fab71546e6a6c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-class-ordinal-zero", "test-digest": "0cebeb46af8f6a48", "shows": ["range"], "how": "read", "reader": "opus"},
-  {"test": "r85-class-ordinal-zero-control", "test-digest": "3871674738f38798", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "r85-class-ordinal-zero-control", "test-digest": "3871674738f38798", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-class-through-literal-of-two-characters", "test-digest": "16017fbe3afae510", "shows": ["through-second"], "how": "read", "reader": "opus"}]}
