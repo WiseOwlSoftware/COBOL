@@ -1,8 +1,6 @@
       *>--- conformance-case
       *> id: 2014-GR-9_3_6-L3_3
-      *> rules: [2014-GR-9.3.6-L3.3,
-      *>    2014-FMT-12.3.6.1,
-      *>    GR-9.3.6-L3.3]
+      *> rules: [2014-GR-9.3.6-L3.3, 2014-FMT-12.3.6.1, GR-9.3.6-L3.3]
       *> accept: {from: 2014}
       *> requires: [A.3-46, A.4.9, A.4.12]
       *> source-format: fixed
@@ -19,9 +17,8 @@
       *> MXQ: DECIMAL-POINT IS COMMA is in effect for the program that
       *> invokes and not for MXC, so neither TQ nor TP of MXC matches.
       *> A compiler that looks for the clause in the program only when
-      *> the class has it binds both.
-      *> The program MXQ has the clause too: its Q matches TQ of MXD,
-      *> where both have it, and not TQ of MXC, where MXQ alone has it.
+      *> the class has it binds both. TQ of MXD, where both have the
+      *> clause, matches in MXQ too.
        >>TURN EC-OO CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MX.
@@ -85,15 +82,6 @@
        SPECIAL-NAMES.
            DECIMAL-POINT IS COMMA.
        REPOSITORY.
-           CLASS MXC.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 U USAGE OBJECT REFERENCE.
-       01 Q PIC ZZ9,99.
-       01 W PIC ZZ9.99.
-           CURRENCY SIGN IS "USD" WITH PICTURE SYMBOL "$"
-           DECIMAL-POINT IS COMMA.
-       REPOSITORY.
            CLASS MXC
            CLASS MXD.
        DATA DIVISION.
@@ -101,6 +89,7 @@
        01 U USAGE OBJECT REFERENCE.
        01 V USAGE OBJECT REFERENCE.
        01 Q PIC ZZ9,99.
+       01 W PIC ZZ9.99.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H SECTION.
@@ -114,13 +103,9 @@
            INVOKE MXC "NEW" RETURNING U
            INVOKE U "TQ" USING Q
            INVOKE U "TP" USING W
-           GOBACK.
-           DISPLAY "DECIMAL-POINT IS COMMA IN THE CALLER"
-           INVOKE MXC "NEW" RETURNING U
            INVOKE MXD "NEW" RETURNING V
-           INVOKE U "TQ" USING Q
            INVOKE V "TQ" USING Q
-           EXIT PROGRAM.
+           GOBACK.
        END PROGRAM MXQ.
        IDENTIFICATION DIVISION.
        CLASS-ID. MXC INHERITS FROM BASE.

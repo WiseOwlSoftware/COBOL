@@ -450,7 +450,7 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-185 conformance-suite test(s) name a rule of this entry in their header:
+187 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.30-READ/pb337_into_receiver_admissible_85`
 - `conformance-suite/cases/14.9.30-READ/pb344_use_mode_invalid_key_85`
@@ -570,6 +570,8 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/read-at-end-missing-use-on-another-file-85-control`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/read-at-end-missing-without-use`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/read-at-end-missing-without-use-control`
+- `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/read-into-a-record-of-the-same-record-area`
+- `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/read-into-a-record-of-the-same-record-area-control`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/read-into-own-record-area`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/read-into-own-record-area-control`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/read-into-the-item-that-is-the-whole-record`
