@@ -278,7 +278,7 @@ SECOND
 ## Proven by
 
 <!-- generated:proven-by -->
-67 conformance-suite test(s) name a rule of this entry in their header:
+70 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.49-USE/pb365_report_group_qualified_85`
 - `conformance-suite/cases/8.4.2.2-Qualification/pb1456_other_report_counters_85`
@@ -299,6 +299,7 @@ SECOND
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/1985-SR-IV_4_3_8_6-p1`
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/1985-SR-IV_4_3_8_6-p3`
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/1985-SR-IV_4_3_8_6-p3-control`
+- `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/condition-name-qualified-by-its-cd-name-85`
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/g85_f04_06`
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb5165-key-duplicate-name-1985`
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb5165-odo-duplicate-name-1985`
@@ -338,6 +339,7 @@ SECOND
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb7730-external-record-name-in-two-programs-85`
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb7730-one-external-file-two-records`
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb7730_external_record_name_legal`
+- `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/sum-counter-qualified-by-its-report-group-85`
 - `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/1985-GR-IV_4_3_8-p2`
 - `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/1985-GR-IV_4_3_8-p3`
 - `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/1985-GR-IV_4_3_8-p4`
@@ -346,5 +348,6 @@ SECOND
 - `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/pb5924-uniq-ref-qualified-85`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/1985-SR-X_1_3_8_2-p5`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-FMT-XII_2_2-named-libraries`
+- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/g85_bf09_04`
 - `conformance-suite/wiseowl/cases/XII.2@1985-COPY-STATEMENT/pb5473-copy-every-text-qualified`
 <!-- /generated:proven-by -->
