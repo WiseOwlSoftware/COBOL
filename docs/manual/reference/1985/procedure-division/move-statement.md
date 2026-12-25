@@ -286,8 +286,12 @@ leaves CODE-X and the FILLER alone
 ## Proven by
 
 <!-- generated:proven-by -->
-26 conformance-suite test(s) name a rule of this entry in their header:
+30 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.8.24@2002-MOVE-STATEMENT/move-corr-elementary-operand`
+- `conformance-suite/cases/14.8.24@2002-MOVE-STATEMENT/move-corr-elementary-operand-control`
+- `conformance-suite/cases/14.8.24@2002-MOVE-STATEMENT/move-index-item-sender`
+- `conformance-suite/cases/14.8.24@2002-MOVE-STATEMENT/move-index-item-sender-control`
 - `conformance-suite/cases/14.9.25-MOVE/pb421_move_general_formats`
 - `conformance-suite/cases/14.9.25-MOVE/pb6096-move-corr-two-receivers`
 - `conformance-suite/cases/14.9.25-MOVE/pb6113-move-size-error-no-receiver`
