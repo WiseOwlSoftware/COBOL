@@ -1,8 +1,11 @@
 *>--- conformance-case
 *> id: pb896-variable-length-group-to-elementary
-*> rules: [GR-14.9.25.4-1, 2014-GR-8.5.1.9-p2, SR-8.5.1.12.1-p2]
+*> rules: [GR-14.9.25.4-1, 2014-GR-8.5.1.9-p2, SR-8.5.1.12.1-p2,
+*>    SR-14.9.25.3-9, 2014-SR-14.9.24.2-9]
+*> flag: {kind: syntax, at: {from: 2014}, why: "The operands of the MOVE are in the source text"}
+*> control: pb896-variable-length-group-to-elementary-ok
+*> requires: [A.4.4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB896 - THE COMPLEMENT OF tests/conformance/85/pb896_zero_length_group_sender.cob, and the
       *> reason that golden covers ISO 8.5.4 item 1 rather than items 5 and 7.
@@ -22,6 +25,6 @@
           05 VE           PIC X(1) OCCURS DYNAMIC CAPACITY IN VCAP.
        01 R-ALPH          PIC X(4) VALUE "ABCD".
        PROCEDURE DIVISION.
-           MOVE VLG TO R-ALPH
+           MOVE VLG TO R-ALPH *> <<
            DISPLAY "R=[" R-ALPH "]"
            STOP RUN.
