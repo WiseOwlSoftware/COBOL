@@ -1,9 +1,11 @@
 *>--- conformance-case
 *> id: pb429-line-counter-receiving
-*> rules: [SR-8.4.3.15.3-3, SR-14.9.25.3-4, 2014-SR-8.4.2.15.2-3,
-*>    2014-SR-14.9.24.2-4]
+*> rules: [SR-8.4.3.15.3-3, SR-14.9.25.3-4, 2002-SR-8.4.2.14.2-3,
+*>    2014-SR-8.4.2.15.2-3]
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb429-line-counter-receiving-control
 *>---
 *> ⛔ LINE-COUNTER IS THE HALF OF §2023:8.4.3.15 THE STANDARD TAKES AWAY (kb/Work PB429).
 *> ISO/IEC 1989:2023 §2023:8.4.3.15.3 SR1 admits BOTH report counters wherever an integer data item may appear:
@@ -40,9 +42,9 @@
            OPEN OUTPUT RPT.
            INITIATE RPT1.
            GENERATE DETAIL-LINE.
-           MOVE 5 TO LINE-COUNTER OF RPT1.
+           MOVE 5 TO LINE-COUNTER OF RPT1.  *> <<
            MOVE LINE-COUNTER TO W.
-           DISPLAY "W=" W.
+           DISPLAY "OK".
            TERMINATE RPT1.
            CLOSE RPT.
            STOP RUN.

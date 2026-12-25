@@ -1,0 +1,4 @@
+{"rule-digest": "c92d47d9b567ec20",
+ "parts": [
+  {"id": "list", "text": "Reserved words shall be composed of at least two basic letters, except for special-character words.", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

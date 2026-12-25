@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb1273-property-in-method-storage
-*> rules: [SR-13.18.42.3-1, 2014-SR-13.18.42.2-1]
+*> rules: [SR-13.18.42.3-1, 2014-SR-13.18.42.2-1,
+*>    2002-SR-13.16.40.2-1]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: method_local_storage_item_without_property
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1273 — ISO/IEC 1989:2023 §2023:13.18.42.3 SR1: "The PROPERTY clause may be specified only in the
       *> working-storage section of a factory definition or an instance definition." N is in a METHOD's
@@ -38,7 +40,7 @@
        METHOD-ID. SHOW.
        DATA DIVISION.
        LOCAL-STORAGE SECTION.
-       01 N PIC 9 VALUE 3 PROPERTY.
+       01 N PIC 9 VALUE 3 PROPERTY. *> <<
        PROCEDURE DIVISION.
        MAIN.
            CONTINUE.

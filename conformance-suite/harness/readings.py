@@ -350,30 +350,44 @@ class Recorder:
         self.readings, self.claims, self.restricts, self.digest_of = readings, claims, restricts, digest_of
         self.changed: dict[str, Reading] = {}
         self.refused: list[str] = []
+        self._refusals: list[tuple[str, str]] = []
         self.notes: list[str] = []
-        self._divisions: dict[str, Any] = {}
+        #: digest -> the place of the line that divides the rule, and its parts; the digests of a division refused
+        self._divisions: dict[str, tuple[str, Any]] = {}
+        self._undivided: set[str] = set()
         self._read: dict[tuple[str, str], _Read] = {}
 
     def record(self, lines: Iterable[tuple[str, Any]]) -> None:
-        """Take every line, `(its place, for a message; its JSON)`: the divisions first, since a reading names their parts."""
+        """Take every line, `(its place, for a message; its JSON)`: the divisions first, since a reading names their parts. Every line that
+        is refused is named with all its reasons. Where a division is refused, what the readings of its rule show is not judged: the
+        parts they name are its parts."""
+        lines = list(lines)
         placed = [(at, line, digest) for at, line in lines if (digest := self._digest_of_line(at, line)) is not None]
         for at, line, digest in placed:
             if "parts" in line:
-                self._refuse(at, self._divide(line, digest))
+                if whys := self._divide(at, line, digest):
+                    self._undivided.add(digest)
+                    self._refuse(at, whys)
         for at, line, digest in placed:
             if "test" in line:
                 self._refuse(at, self._take(at, line, digest))
         for (digest, test), got in self._read.items():
             self._pair(digest, test, got)
+        for digest in self._undivided:
+            self.changed.pop(digest, None)
+        order = {at: n for n, (at, _) in enumerate(lines)}
+        self.refused = [f"{at}: {why}" for at, why in sorted(self._refusals, key=lambda refusal: order[refusal[0]])]
 
     def _refuse(self, at: str, whys: Iterable[str]) -> None:
-        self.refused.extend(f"{at}: {why}" for why in whys)
+        self._refusals.extend((at, why) for why in whys)
 
     def _digest_of_line(self, at: str, line: Any) -> str | None:
         """The digest of the rule text the line reads, None for a line refused as malformed or as naming no row."""
         whys = _keys("a reading", line, *_LINE_KEYS)
         if not whys and "test" not in line and "parts" not in line:
             whys = ["a reading names a `test`, or gives the rule's `parts`"]
+        if not whys and not (_is_text(line["edition"]) and _is_text(line["row"])):
+            whys = ["`edition` and `row` are texts"]
         if not whys and line["edition"] not in self.claims:
             whys = [f"{line['edition']!r} is no held edition ({', '.join(self.claims)})"]
         if not whys and line["row"] not in self.claims[line["edition"]].digest:
@@ -381,9 +395,10 @@ class Recorder:
         self._refuse(at, whys)
         return None if whys else self.claims[line["edition"]].digest[line["row"]]
 
-    def _divide(self, line: dict[str, Any], digest: str) -> list[str]:
-        if self._divisions.setdefault(digest, line["parts"]) != line["parts"]:
-            return [f"{line['row']} is divided in two ways: its text ({digest}) has one list of parts"]
+    def _divide(self, at: str, line: dict[str, Any], digest: str) -> list[str]:
+        first, parts = self._divisions.setdefault(digest, (at, line["parts"]))
+        if parts != line["parts"]:
+            return [f"{line['row']} is divided in two ways, here and at {first}: its text ({digest}) has one list of parts"]
         reading, whys = _divided(line["parts"], self.changed.get(digest, self.readings.get(digest)), self.restricts(digest))
         if reading is not None:
             self.changed[digest] = reading
@@ -401,10 +416,11 @@ class Recorder:
         reading = self.changed[digest]
         what = f"the reading of {row} by {test!r}"
         shows = [p.id for p in reading.observable] if line.get("shows") == ALL else line.get("shows")
-        whys = shows_problems(what, shows, line.get("how"), reading.parts)
+        divided = digest not in self._undivided
+        whys = shows_problems(what, shows if divided else [], line.get("how"), reading.parts)
         if not _is_text(line.get("reader")):
             whys.append(f"{what} names no reader")
-        if whys:
+        if whys or not divided:
             return whys
         if claimed := beyond(reading.parts, shows, case):
             return [f"{what} shows the restriction {', '.join(claimed)}, but no edition flags the test: a restriction is shown by a "
@@ -454,16 +470,21 @@ def spelled(entry: dict[str, Any]) -> str:
 
 
 def write(root: Path, changed: dict[str, Reading | None]) -> int:
-    """Write each reading of `changed` to its file, and delete the file of each None. The number of files written or deleted."""
-    directory = root / DIRECTORY
+    """Write each reading of `changed` to its file, and delete the file of each None. The number of files written or deleted: one that
+    already says what the reading says is left alone."""
+    directory, held, n = root / DIRECTORY, {f.name for f in (root / DIRECTORY).glob("*.json")}, 0
     for digest, reading in changed.items():
         path = directory / f"{digest}.json"
         if reading is None:
             path.unlink(missing_ok=True)
         else:
+            text = spelled(reading.as_json(digest)).encode("utf-8")
+            if path.name in held and path.read_bytes() == text:
+                continue
             directory.mkdir(exist_ok=True)
-            path.write_text(spelled(reading.as_json(digest)), encoding="utf-8", newline="\n")
-    return len(changed)
+            path.write_bytes(text)
+        n += 1
+    return n
 
 
 # ── running ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -472,12 +493,12 @@ def lines_of(paths: Iterable[Path]) -> list[tuple[str, Any]]:
     """Each line of the JSON-lines files with its place; a line that is no JSON is given as its text, which `record` refuses."""
     out: list[tuple[str, Any]] = []
     for path in paths:
-        for n, text in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        for n, text in enumerate(path.read_bytes().split(b"\n"), 1):   # a line ends at a line feed alone: JSON text may hold U+2028
             if text.strip():
                 try:
-                    out.append((f"{path.name}:{n}", json.loads(text)))
-                except ValueError:
-                    out.append((f"{path.name}:{n}", text))
+                    out.append((f"{path}:{n}", json.loads(text)))
+                except ValueError:   # no JSON, or no UTF-8
+                    out.append((f"{path}:{n}", text.strip().decode("utf-8", "replace")))
     return out
 
 
@@ -488,7 +509,9 @@ def main(argv: list[str]) -> int:
     rec.add_argument("files", nargs="+", type=Path, metavar="FILE")
     commands.add_parser("prune", help="delete the pairs and files whose test or rule text has changed")
     args = ap.parse_args(argv)
-    lines = lines_of(args.files) if args.command == "record" else []   # a missing file fails before the suite is read
+    if missing := [str(f) for f in getattr(args, "files", ()) if not f.is_file()]:   # before the suite is read
+        ap.error(f"no file {', '.join(missing)}")
+    lines = lines_of(args.files) if args.command == "record" else []
     import strength  # noqa: PLC0415  (strength.py counts what this module stores, so it imports this one)
     repo = strength.repository()
     if args.command == "prune":

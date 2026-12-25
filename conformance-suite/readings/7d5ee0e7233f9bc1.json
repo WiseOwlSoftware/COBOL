@@ -1,0 +1,6 @@
+{"rule-digest": "7d5ee0e7233f9bc1",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-picture-two-floating-strings-flagged", "test-digest": "ee781105e527288b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-two-suppression-strings-flagged", "test-digest": "ac5eb22c09d2e874", "shows": ["rule"], "how": "read", "reader": "opus"}]}

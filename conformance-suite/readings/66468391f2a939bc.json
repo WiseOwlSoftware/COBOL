@@ -1,0 +1,11 @@
+{"rule-digest": "66468391f2a939bc",
+ "parts": [
+  {"id": "operands", "text": "must be specified in the CONTROL clause", "observable": "yes", "restricts": "yes"},
+  {"id": "heading", "text": "At most, one control heading report group", "observable": "yes", "restricts": "yes"},
+  {"id": "footing", "text": "and one control footing report group", "observable": "yes", "restricts": "yes"},
+  {"id": "not-required", "text": "neither is required", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "c13r-type-report-operand-final-not-a-control-flagged", "test-digest": "3174f0e6ae62072c", "shows": ["operands"], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-report-operand-not-a-control-flagged", "test-digest": "ae9cfc7c787e5449", "shows": ["operands"], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-report-two-control-footings-flagged", "test-digest": "484550f020482aa7", "shows": ["footing"], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-report-two-control-headings-flagged", "test-digest": "52e131c9f2b1b5ba", "shows": ["heading"], "how": "read", "reader": "opus"}]}

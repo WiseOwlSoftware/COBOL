@@ -244,6 +244,29 @@ def case_10_a_prune_takes_what_no_longer_stands(expect):
     expect.equal("a file of no rule text goes", T.pruned(readings, {RULE, NEW}, {t: OLD for t in ("t-acc", "t-gone", "t-ref")}), {OTHER: None})
 
 
+def case_11_every_bad_line_is_named(expect):
+    bad = ["{", "no json", _line(["2002"]), _line(row={"r": 1}), _line("1974"), _line(test=["t"]), _line(shows=["z"]), 7, None]
+    got = _record(_line(), *bad, _line("2023", "n"))
+    expect.equal("each bad line is named with its place", sorted({why.split(": ")[0] for why in got.refused}, key=lambda at: int(at[2:])),
+                 [f"f:{n}" for n in range(2, 2 + len(bad))])
+    expect.equal("the good lines are taken", got.changed, {RULE: _whole()})
+    got = _record(_line(parts=[_part(text="")], shows=["a"]), _line("2023", "n", shows=["a"]), _line(shows=["a"], verdict="x"))
+    expect.equal("a refused division is named once, the readings of its parts are not blamed for it, and another defect of theirs is",
+                 [(w.split(": ")[0], "states no text" in w or "verdict" in w) for w in got.refused], [("f:1", True), ("f:3", True)])
+    expect.equal("nothing of a rule whose division is refused is taken", got.changed, {})
+    root = scratch_dir("readings-")
+    (root / "a.jsonl").write_bytes(b'{"x": 1}\n\n\xff\xfe\n{"y": "\xe2\x80\xa8"}\r\n[')
+    expect.equal("a line that is no UTF-8 is a bad line, and a line separator in a text ends none",
+                 [(at.rsplit(":", 1)[1], isinstance(line, dict)) for at, line in T.lines_of([root / "a.jsonl"])],
+                 [("1", True), ("3", False), ("4", True), ("5", False)])
+
+
+def case_12_a_file_that_says_it_already_is_not_written(expect):
+    root = scratch_dir("readings-")
+    expect.equal("written, then left alone", (T.write(root, {RULE: _whole()}), T.write(root, {RULE: _whole()})), (1, 0))
+    expect.equal("a changed one is written", T.write(root, {RULE: _whole(())}), 1)
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

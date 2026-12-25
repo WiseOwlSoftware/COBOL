@@ -1,12 +1,17 @@
 *>--- conformance-case
 *> id: any-length-bad-picture
-*> rules: [SR-13.18.2.3-1, 2014-SR-13.18.2.2-1]
+*> rules: [SR-13.18.2.3-1, 2014-SR-13.18.2.2-1,
+*>    2002-SR-13.16.2.2-4]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: any-length-bad-picture-ok
 *> source-format: free
-*> portable: unverified
 *>---
-*> ISO 1989:2023 13.18.2.3 SR1: the PICTURE character-string of an ANY LENGTH entry shall be exactly ONE
-*> instance of the picture symbol 'N', 'X', or '1' - PIC X(2) violates SR1 (COBOL1542), even in the
-*> otherwise SR2-legal contained-program placement.
+      *> §2023:13.18.2.3 SR1: "A PICTURE clause shall be specified for the
+      *> subject of the entry. The character-string specified in that
+      *> PICTURE clause shall be one instance of the picture symbol 'N',
+      *> 'X', or '1'." (§2002:13.16.2.2 SR4 and §2014:13.18.2.2 SR1 say the
+      *> same.)
+      *> This leg: the character-string is two instances of X.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. ALNBPP9AL.
 PROCEDURE DIVISION.
@@ -16,7 +21,7 @@ IDENTIFICATION DIVISION.
 PROGRAM-ID. ALNBPCP9AL.
 DATA DIVISION.
 LINKAGE SECTION.
-01 L PIC X(2) ANY LENGTH.
+01 L PIC X(2) ANY LENGTH. *> <<
 PROCEDURE DIVISION USING L.
 M.
     EXIT PROGRAM.

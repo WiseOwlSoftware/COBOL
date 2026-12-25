@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2002-SR-8_4_2_2_2-1
-      *> rules: [2002-SR-8.4.2.2.2-1, 2014-SR-8.4.2.2.2-1]
+      *> rules: [2002-SR-8.4.2.2.2-1, 2014-SR-8.4.2.2.2-1,
+      *>    SR-8.4.3.2.3-1]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2002-SR-8_4_2_2_2-1-control
       *>---
       *> §2002:8.4.2.2.2 SR1 (Function-identifier). A refusal: the rule
       *> forbids line 7 of the program below, and WiseOwl refuses it at
@@ -15,6 +17,6 @@
        WORKING-STORAGE SECTION.
        01 WS-X PIC X(5) VALUE "abcde".
        PROCEDURE DIVISION.
-           MOVE "HELLO" TO FUNCTION UPPER-CASE(WS-X).
+<<         MOVE "HELLO" TO FUNCTION UPPER-CASE(WS-X).
            DISPLAY WS-X.
            STOP RUN.

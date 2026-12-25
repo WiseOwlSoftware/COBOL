@@ -1,0 +1,5 @@
+{"rule-digest": "36b50e7bcd5dbe82",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1284-renames-odo-in-range", "test-digest": "a7b11f8e47b1f9b4", "shows": ["rule"], "how": "read", "reader": "opus"}]}

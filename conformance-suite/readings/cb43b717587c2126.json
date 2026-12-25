@@ -1,0 +1,5 @@
+{"rule-digest": "cb43b717587c2126",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb7806-strong-group-ordering-cites-2002", "test-digest": "32b3defb2d02adc5", "shows": ["rule"], "how": "read", "reader": "opus"}]}

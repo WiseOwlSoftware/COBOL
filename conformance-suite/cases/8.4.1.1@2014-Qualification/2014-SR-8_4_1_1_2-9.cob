@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: 2014-SR-8_4_1_1_2-9
-      *> rules: [2014-SR-8.4.1.1.2-9]
+      *> rules: [2014-SR-8.4.1.1.2-9, 2002-SR-8.4.1.1.2-7,
+      *>    SR-8.4.2.2.3-9]
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-8_4_1_1_2-9-control
       *>---
       *> §2014:8.4.1.1.2 SR9 (Qualification). A refusal: the rule
       *> forbids line 27 of the program below, and WiseOwl refuses it at
@@ -35,7 +38,7 @@
            OPEN OUTPUT P1 P2.
            INITIATE R1 R2.
            GENERATE D1.
-           MOVE LINE-COUNTER TO WS-N.
+<<         MOVE LINE-COUNTER TO WS-N.
            MOVE WS-N TO WS-NE.
            DISPLAY "N=" WS-NE.
            TERMINATE R1 R2.

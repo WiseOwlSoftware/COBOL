@@ -1,0 +1,5 @@
+{"rule-digest": "ae3e569969f3b149",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13d-report-name-in-two-files", "test-digest": "84a625ae9ab5efc4", "shows": ["rule"], "how": "read", "reader": "opus"}]}

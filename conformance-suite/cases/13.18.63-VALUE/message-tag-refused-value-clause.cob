@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: message-tag-refused-value-clause
 *> rules: [SR-13.18.63.3-9, SR-13.16.3-10]
+*> flag: {kind: syntax, at: {from: 2023}}
+*> control: message-tag-refused-value-clause-ok
+*> requires: [A.3-4]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB4740 - a message tag (USAGE MESSAGE-TAG, ISO 13.18.60.4 GR9: class and category message-tag) in a position its rules refuse.
       *> ISO 13.16.3 SR10: "The VALUE clause shall not be specified for data items of class index, message-tag,
@@ -15,7 +17,7 @@
        PROGRAM-ID. NEGMESSAGETAGREFUSEDVALUECLAUSE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 T USAGE MESSAGE-TAG VALUE "A".
+       01 T USAGE MESSAGE-TAG VALUE "A".  *> <<
        PROCEDURE DIVISION.
        MAIN-PARA.
            CONTINUE

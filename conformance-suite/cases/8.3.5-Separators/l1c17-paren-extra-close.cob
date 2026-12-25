@@ -2,7 +2,8 @@
       *> id: l1c17-paren-extra-close
       *> rules: [SR-8.3.5-4, 2014-SR-8.3.2-4, 2014-SR-8.8.1.1-5]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: l1c17-paren-extra-close-control
       *>---
       *> ISO §2023:8.3.5 SR4 — an unmatched right parenthesis
       *> "Except in pseudo-text, parentheses may appear only in
@@ -27,5 +28,5 @@
        01 W-S PIC X(5) VALUE "ABCDE".
        PROCEDURE DIVISION.
        MAIN.
-           COMPUTE N-A = (N-B + 1)).
+<<         COMPUTE N-A = (N-B + 1)).
            STOP RUN.

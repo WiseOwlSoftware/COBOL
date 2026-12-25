@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: l1c23-program-address-zero-length-literal
-*> rules: [SR-8.4.3.13.3-2, 2014-SR-8.4.2.13.2-2]
+*> rules: [SR-8.4.3.13.3-2, 2014-SR-8.4.2.13.2-2,
+*>    2002-SR-8.4.2.12.2-2]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: l1c23-program-address-zero-length-literal-control
 *>---
       *> ISO §2023:8.4.3.13.3 SR2 — literal-1 of ADDRESS OF PROGRAM shall not be of zero length
       *> Rule: "Literal-1 shall be an alphanumeric or national literal whose length is not zero."
@@ -18,6 +20,6 @@
        01  PP USAGE PROGRAM-POINTER.
        PROCEDURE DIVISION.
        MAIN.
-           SET PP TO ADDRESS OF PROGRAM ""
+           SET PP TO ADDRESS OF PROGRAM ""  *> <<
            STOP RUN.
        END PROGRAM L1C23E.

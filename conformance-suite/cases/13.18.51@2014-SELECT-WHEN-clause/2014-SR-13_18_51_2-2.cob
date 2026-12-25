@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_51_2-2
-      *> rules: [2014-SR-13.18.51.2-2]
+      *> rules: [2002-SR-13.16.49.2-2, 2014-SR-13.18.51.2-2,
+      *>    SR-13.18.51.3-2]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-13_18_51_2-2-ok
+      *> requires: [A.4.8]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:13.18.51.2 SR2 (SELECT WHEN clause). A refusal: the rule
       *> forbids line 10 of the program below, and WiseOwl refuses it at
@@ -18,7 +21,7 @@
        DATA DIVISION.
        FILE SECTION.
        FD  F.
-       01  F-A.
+<<     01  F-A.
            05  F-A-KEY PIC X.
        01  F-B SELECT WHEN F-IS-B.
            05  F-B-KEY PIC X.

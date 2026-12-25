@@ -1,0 +1,6 @@
+{"rule-digest": "53b106a59a712026",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "usage-index-item-as-sort-key", "test-digest": "3219a4dcc316c16f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "usage-index-record-written", "test-digest": "176eabac488649ca", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: 2014-SR-13_15_2-11-4
-      *> rules: [2014-SR-13.15.2-11]
+      *> rules: [2014-SR-13.15.2-11, SR-13.15.3-11,
+      *>     2002-SR-13.13.2-11]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-13_15_2-11-4-control
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:13.15.2 SR11 (Report group description entry). A refusal:
       *> the rule forbids line 15 of the program below, and WiseOwl
@@ -23,7 +26,7 @@
        REPORT SECTION.
        RD  R1.
        01  DL TYPE DE.
-           05  LINE PLUS 1 VALUE "A".
+<<         05  LINE PLUS 1 VALUE "A".
                10  COLUMN 9 PIC X VALUE "Z".
        PROCEDURE DIVISION.
        MAIN.

@@ -1,0 +1,5 @@
+{"rule-digest": "0bb90f8748a3fafd",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1221-column-are-singular", "test-digest": "06cd4b2a4a4dad78", "shows": ["rule"], "how": "read", "reader": "opus"}]}
