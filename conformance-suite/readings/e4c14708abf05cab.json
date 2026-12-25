@@ -10,4 +10,5 @@
   {"test": "pb5924-sysname-trailing-hyphen-85-control", "test-digest": "92c343420de5e8d6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5924-sysname-underscore-85", "test-digest": "1a1faa98e6a57d11", "shows": ["characters"], "how": "read", "reader": "opus"},
   {"test": "pb5924-sysname-underscore-85-control", "test-digest": "8bc4831a97172474", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "system-name-that-begins-with-a-hyphen-85", "test-digest": "26f94a11efb3ff46", "shows": ["ends-first"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7151_computer_name_placeholder", "test-digest": "dd4ef0a4da99d596", "shows": ["legal"], "how": "read", "reader": "opus"}]}

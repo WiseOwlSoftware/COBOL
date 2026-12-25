@@ -5,7 +5,12 @@
  "pairs": [
   {"test": "1985-SR-IV_4_2_2_4-p1", "test-digest": "e9a8e67435fa0537", "shows": ["any"], "how": "read", "reader": "opus"},
   {"test": "obsolete-85-author", "test-digest": "6542bce61c8de8c6", "shows": ["obsolete"], "how": "read", "reader": "opus"},
+  {"test": "obsolete-85-author-control", "test-digest": "668873bfc52d3328", "shows": [], "how": "read", "reader": "opus"},
   {"test": "obsolete-85-date-compiled", "test-digest": "34e66e6a1dc32703", "shows": ["obsolete"], "how": "read", "reader": "opus"},
+  {"test": "obsolete-85-date-compiled-control", "test-digest": "b456bf6909efc2ab", "shows": [], "how": "read", "reader": "opus"},
   {"test": "obsolete-85-date-written", "test-digest": "d3f77dbc26beae2c", "shows": ["obsolete"], "how": "read", "reader": "opus"},
+  {"test": "obsolete-85-date-written-control", "test-digest": "f16ed7aecdce8da4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "obsolete-85-installation", "test-digest": "94efdc0b84ae99bb", "shows": ["obsolete"], "how": "read", "reader": "opus"},
-  {"test": "obsolete-85-security", "test-digest": "a3ebfc6225385dd1", "shows": ["obsolete"], "how": "read", "reader": "opus"}]}
+  {"test": "obsolete-85-installation-control", "test-digest": "85bc9665e060fa89", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "obsolete-85-security", "test-digest": "a3ebfc6225385dd1", "shows": ["obsolete"], "how": "read", "reader": "opus"},
+  {"test": "obsolete-85-security-control", "test-digest": "4c835ea87f928942", "shows": [], "how": "read", "reader": "opus"}]}

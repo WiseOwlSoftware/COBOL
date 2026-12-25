@@ -9,7 +9,7 @@
   {"test": "2002-SR-8_4_1_1_2-4", "test-digest": "2600c5669efc7d20", "shows": ["order"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_1_1_2-4-control", "test-digest": "c544f20512d9b5dd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb365_report_group_qualified_85", "test-digest": "cc7c20e673ac81ec", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb567_condition_name_qualification", "test-digest": "1a4985950573391f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb567_condition_name_qualification", "test-digest": "1a4985950573391f", "shows": ["level-indicator", "group", "variable"], "how": "read", "reader": "opus"},
   {"test": "qualified_unique_match", "test-digest": "86a6aa21ac9b97e2", "shows": ["group"], "how": "read", "reader": "opus"},
   {"test": "qualifier-of-another-group", "test-digest": "b3bce618838883b8", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "qualifier-of-another-group-control", "test-digest": "b02b03f18ff79f03", "shows": [], "how": "read", "reader": "opus"}]}

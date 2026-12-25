@@ -8,6 +8,7 @@
  "pairs": [
   {"test": "1985-SR-IV_4_3_8_1-3-paragraph-of-other-program", "test-digest": "5c78b75a9ba7ee7a", "shows": ["other-program-paragraph"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IV_4_3_8_1-3-paragraph-of-other-program-control", "test-digest": "22bf0e2231fee4e2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_1_3_8-3", "test-digest": "6022d076727a2fe3", "shows": ["other-program-section"], "how": "read", "reader": "opus"},
   {"test": "pb466-paragraph-name-duplicated-in-section", "test-digest": "cb8e3b2cb874f423", "shows": ["duplicated"], "how": "read", "reader": "opus"},
   {"test": "pb466-paragraph-name-duplicated-in-section-control", "test-digest": "15d61a8e9d4b0b06", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7028_uniqueness_of_reference_85", "test-digest": "d79c3db8d29a00ac", "shows": ["same-section"], "how": "read", "reader": "opus"},

@@ -5,6 +5,7 @@
   {"id": "implicit", "text": "in the Report Section an unqualified reference to LINE-COUNTER is qualified implicitly by the report in whose entry it is made", "observable": "yes", "restricts": "no"},
   {"id": "different", "text": "the LINE-COUNTER of a different report is referenced with its report-name", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb1456_other_report_counters_85", "test-digest": "e0599788ac95d02e", "shows": ["implicit", "different"], "how": "read", "reader": "opus"},
   {"test": "pb5800_line_counter_contained_report_85", "test-digest": "aa3cf299c2a720ef", "shows": ["one-report"], "how": "read", "reader": "opus"},
   {"test": "pb5800_line_counter_own_report_over_global_85", "test-digest": "a5e79e780f9f1d92", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-line-counter-of-two-reports-not-qualified", "test-digest": "70577204c258e1ec", "shows": ["procedure"], "how": "read", "reader": "opus"},

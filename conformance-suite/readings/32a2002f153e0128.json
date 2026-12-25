@@ -9,4 +9,5 @@
  "pairs": [
   {"test": "1985-GR-IV_4_3_4-p3", "test-digest": "f9c6aad995e6673a", "shows": ["only-integer"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-IV_4_3_4-p3-control", "test-digest": "a84c1fd3b3dc0534", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "fn85-numeric-function-as-a-sending-item", "test-digest": "4770649c2ceba250", "shows": ["only-numeric"], "how": "read", "reader": "opus"},
   {"test": "pb7028_function_identifier_85", "test-digest": "15f334294207e962", "shows": ["size", "expression-integer", "expression-numeric"], "how": "read", "reader": "opus"}]}

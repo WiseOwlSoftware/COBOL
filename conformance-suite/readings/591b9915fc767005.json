@@ -6,4 +6,5 @@
  "pairs": [
   {"test": "1985-GR-IV_4_3_2_1-p5", "test-digest": "8ddcbc1b5dcf756a", "shows": ["not-subdivided"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-IV_4_3_2_1-p5-control", "test-digest": "06d6c066b37fab0d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1246_level_hierarchy_legal", "test-digest": "e7037f455d224753", "shows": ["level", "not-subdivision"], "how": "read", "reader": "opus"},
   {"test": "pb7028_level_numbers_85", "test-digest": "c352a84ed8b20d3f", "shows": ["level"], "how": "read", "reader": "opus"}]}

@@ -6,5 +6,9 @@
   {"id": "integer", "text": "data-name-2 must represent an integer", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-IV_4_3_8_2_3-5-renames-alias", "test-digest": "fcbc29ce9c5034b8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5564_qualified_subscript_data_name_85", "test-digest": "b16eb5a733456bdc", "shows": ["qualified"], "how": "read", "reader": "opus"},
+  {"test": "subscript-data-item-numeric-elementary-85-control", "test-digest": "89b19ad6838b60b4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "subscript-data-item-that-is-a-group-85", "test-digest": "94f20f4b668aa1a3", "shows": ["elementary"], "how": "read", "reader": "opus"},
+  {"test": "subscript-data-item-that-is-alphanumeric-85", "test-digest": "c1b3536ce7e67d71", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "subscript-data-item-with-a-decimal-place", "test-digest": "da593d72d59ddb92", "shows": ["integer"], "how": "read", "reader": "opus"},
   {"test": "subscript-data-item-with-a-decimal-place-control", "test-digest": "9457e098e8ccbefc", "shows": [], "how": "read", "reader": "opus"}]}

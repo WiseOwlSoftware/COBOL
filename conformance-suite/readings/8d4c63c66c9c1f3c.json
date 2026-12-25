@@ -6,4 +6,5 @@
  "pairs": [
   {"test": "quote-in-place-of-a-quotation-mark-85", "test-digest": "d88413a430a81873", "shows": ["not-delimiter-quote"], "how": "read", "reader": "opus"},
   {"test": "quote-in-place-of-a-quotation-mark-85-control", "test-digest": "9d30ea6f2783c222", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "quotes-in-place-of-a-quotation-mark-85", "test-digest": "0d7da85b815a6f06", "shows": ["not-delimiter-quotes"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_fig_space_quote", "test-digest": "cd0f3d534579b8d2", "shows": ["value"], "how": "read", "reader": "opus"}]}
