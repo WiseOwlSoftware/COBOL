@@ -163,7 +163,7 @@ separate record, is untouched.
 ## Proven by
 
 <!-- generated:proven-by -->
-48 conformance-suite test(s) name a rule of this entry in their header:
+49 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16.42@2002-REDEFINES-CLAUSE/2002-SR-13_16_42_2-9`
 - `conformance-suite/cases/13.16.42@2002-REDEFINES-CLAUSE/g2-redefines-cd-level-01`
@@ -202,6 +202,7 @@ separate record, is untouched.
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/pb7029-redefines-nested-condition-name-85`
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/pb7029-redefines-working-storage-85`
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/pb9231-redefines-across-lower-level-85`
+- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/pb9231-redefines-across-lower-level-85-control`
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-larger-below-level-01`
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-of-a-redefinition`
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-of-an-item-with-occurs`
