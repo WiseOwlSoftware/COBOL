@@ -7,7 +7,10 @@
       *>---
       *> §2023:14.9.31.4 GR5 b), an unsuccessful RECEIVE statement
       *> without the ON EXCEPTION phrase: 1. a WHEN phrase of the
-      *> exception-checking PERFORM statement around it; 2. "If there
+      *> exception-checking PERFORM statement around it, from which
+      *> "control is then transferred to the end of the RECEIVE
+      *> statement": the statement after it, still in the PERFORM,
+      *> is executed and counted; 2. "If there
       *> is no applicable WHEN phrase and there is an applicable USE
       *> declarative, control is transferred to that declarative",
       *> and then "to the end of the RECEIVE statement"; 3.
@@ -27,6 +30,7 @@
        01 CNT.
           02 TAGS PIC 9 VALUE 0.
           02 WHENS PIC 9 VALUE 0.
+          02 WHEN-ENDS PIC 9 VALUE 0.
           02 USES PIC 9 VALUE 0.
           02 ENDS PIC 9 VALUE 0.
           02 NONE-TAGS PIC 9 VALUE 0.
@@ -38,7 +42,7 @@
            CALL "RCVNOPHC" USING CNT
            CALL "RCVNOPHD" USING CNT
            IF TAGS = 0 DISPLAY "NO TAG: WRONG" END-IF
-           IF WHENS = TAGS
+           IF WHENS = TAGS AND WHEN-ENDS = TAGS
                DISPLAY "WHEN PHRASE EXECUTED"
            ELSE
                DISPLAY "WHEN PHRASE IS WRONG"
@@ -68,6 +72,7 @@
        01 CNT.
           02 TAGS PIC 9.
           02 WHENS PIC 9.
+          02 WHEN-ENDS PIC 9.
           02 USES PIC 9.
           02 ENDS PIC 9.
           02 NONE-TAGS PIC 9.
@@ -86,6 +91,7 @@
                ADD 1 TO TAGS
                PERFORM
                    RECEIVE FROM T GIVING BUF LEN END-RECEIVE
+                   ADD 1 TO WHEN-ENDS
                WHEN EC-MCS
                    ADD 1 TO WHENS
                END-PERFORM
@@ -107,6 +113,7 @@
        01 CNT.
           02 TAGS PIC 9.
           02 WHENS PIC 9.
+          02 WHEN-ENDS PIC 9.
           02 USES PIC 9.
           02 ENDS PIC 9.
           02 NONE-TAGS PIC 9.
@@ -125,6 +132,7 @@
                ADD 1 TO TAGS
                PERFORM
                    RECEIVE FROM T GIVING BUF LEN END-RECEIVE
+                   ADD 1 TO WHEN-ENDS
                WHEN EC-MCS
                    ADD 1 TO WHENS
                END-PERFORM
@@ -146,6 +154,7 @@
        01 CNT.
           02 TAGS PIC 9.
           02 WHENS PIC 9.
+          02 WHEN-ENDS PIC 9.
           02 USES PIC 9.
           02 ENDS PIC 9.
           02 NONE-TAGS PIC 9.
@@ -173,6 +182,7 @@
        01 CNT.
           02 TAGS PIC 9.
           02 WHENS PIC 9.
+          02 WHEN-ENDS PIC 9.
           02 USES PIC 9.
           02 ENDS PIC 9.
           02 NONE-TAGS PIC 9.

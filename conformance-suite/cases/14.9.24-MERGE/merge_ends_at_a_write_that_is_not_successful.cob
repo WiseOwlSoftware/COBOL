@@ -16,6 +16,10 @@
 *> written. The program of the MERGE has the INITIAL attribute, so its
 *> files are closed when it returns (the implicit CANCEL of the GOBACK
 *> statement). A MERGE that continues writes 3TWO and 4ONE too.
+*> The checking of EC-I-O is on, so the I-O status 22 is an exception
+*> condition (§2023:14.6.13.1.1: without it "there is no link between
+*> EC-I-O exception conditions and I-O status values").
+>>TURN EC-I-O CHECKING ON
 IDENTIFICATION DIVISION.
 PROGRAM-ID. MRGTERM.
 ENVIRONMENT DIVISION.
