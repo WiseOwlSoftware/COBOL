@@ -8,4 +8,4 @@
   {"id": "not-phrase", "text": "e) NOT ON OVERFLOW is ignored", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_5-T14_58-2", "test-digest": "f965be5c9b035df1", "shows": ["stop", "condition", "no-phrase"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-14_8_44_3-16", "test-digest": "1174654d25da5889", "shows": ["stop", "phrase", "not-phrase"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_44_3-16", "test-digest": "7001fb2896418d01", "shows": ["stop", "phrase", "transfer", "not-phrase"], "how": "read", "reader": "opus"}]}

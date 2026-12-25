@@ -7,7 +7,7 @@
   {"id": "invalid", "text": "INVALID KEY and NOT INVALID KEY, each alone, both, in any order", "observable": "yes", "restricts": "no"},
   {"id": "end", "text": "END-REWRITE", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1m8_rewrite_format_phrases", "test-digest": "af95edd0f1ccb6b4", "shows": ["from", "retry", "lock", "invalid", "end"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1m8_rewrite_format_phrases", "test-digest": "0b9ca70d3e779133", "shows": ["from", "retry", "lock", "invalid", "end"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb5158_io_phrases_reversed", "test-digest": "f095b0ebec3ba042", "shows": ["invalid", "end"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb5159_rewrite_record_word_2002", "test-digest": "3c32b613f6e40c90", "shows": ["from"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb5579_rewrite_file", "test-digest": "e2b180e14c2f3233", "shows": ["operand", "from", "end"], "how": "read", "reader": "claude-opus-5-6"}]}

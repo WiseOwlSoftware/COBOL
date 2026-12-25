@@ -12,6 +12,7 @@
   {"id": "numeric", "text": "c) a numeric item takes the occurrence number", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_23_4-3", "test-digest": "50334034133ad76e", "shows": ["identified", "copy-item", "other-table", "item-from-index", "numeric"], "how": "read", "reader": "opus"},
+  {"test": "g2set03-set-receiver-index-or-integer", "test-digest": "158b22d5f3e22b1b", "shows": ["expression", "copy-item", "item-from-index", "item-from-item", "numeric"], "how": "read", "reader": "opus"},
   {"test": "l1_set_format1_once_and_itemid", "test-digest": "049891c937668253", "shows": ["start-value", "identified", "expression", "numeric"], "how": "read", "reader": "opus"},
   {"test": "set-index-outside-table-checked", "test-digest": "8bbf8238f5bfbda8", "shows": ["expression", "numeric"], "how": "read", "reader": "opus"},
   {"test": "suite14_set_index_expression_unsuccessful", "test-digest": "a062cbf77ece600d", "shows": ["expression", "unsuccessful", "copy-index"], "how": "read", "reader": "opus"}]}

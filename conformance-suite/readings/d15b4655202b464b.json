@@ -7,4 +7,5 @@
   {"test": "2002-SR-14_7_2_2-L2_2", "test-digest": "77ec4a5d8fdaa4bb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_7_2_2-L2_2-2", "test-digest": "59c6e0d40027d5ea", "shows": ["no-match"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_7_2_2-L2_2-2-ok", "test-digest": "f817cb5dd20e7e3c", "shows": ["neither"], "how": "read", "reader": "opus"},
+  {"test": "strong02_decimal_point_is_comma_in_both_or_in_neither", "test-digest": "bb1f7696260560b8", "shows": ["both", "neither"], "how": "read", "reader": "opus"},
   {"test": "w61b_pb1166_picture_identity", "test-digest": "5974288d5f71795e", "shows": [], "how": "read", "reader": "opus"}]}

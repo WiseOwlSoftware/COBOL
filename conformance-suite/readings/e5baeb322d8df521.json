@@ -6,4 +6,5 @@
   {"id": "is-omitted", "text": "MODE without the optional word IS", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-14_7_4_2", "test-digest": "13a7614577a37728", "shows": ["seven"], "how": "read", "reader": "opus"},
+  {"test": "pb3839_max_min_round_once", "test-digest": "3ac015add7f140ed", "shows": ["is-omitted"], "how": "read", "reader": "opus"},
   {"test": "rounded_modes", "test-digest": "bbd1f2e1d284d8b2", "shows": ["prohibited", "bare"], "how": "read", "reader": "opus"}]}

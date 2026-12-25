@@ -8,4 +8,5 @@
  "pairs": [
   {"test": "2002-GR-14_6_8_2-4", "test-digest": "087540100d201972", "shows": ["unsuccessful"], "how": "read", "reader": "opus"},
   {"test": "pb142_retry_open_sharing", "test-digest": "760a29674adab360", "shows": ["unsuccessful", "exhausted"], "how": "read", "reader": "opus"},
+  {"test": "retry_zero_and_negative_make_no_attempt", "test-digest": "60e3087d22d921a3", "shows": ["unsuccessful", "negative", "record-conflict"], "how": "read", "reader": "opus"},
   {"test": "strong14_retry_a_negative_number_of_times", "test-digest": "50395bb369e5e87a", "shows": ["negative"], "how": "read", "reader": "opus"}]}

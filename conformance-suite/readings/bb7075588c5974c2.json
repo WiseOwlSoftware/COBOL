@@ -4,4 +4,4 @@
   {"id": "line-or-group", "text": "when no item follows, execution goes on with the next line or report group", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-14_9_42_3-5", "test-digest": "fec11cf51ba59b2c", "shows": ["item", "line-or-group"], "how": "read", "reader": "sonnet"},
-  {"test": "pb8294_nonfatal_condition_in_a_source_clause", "test-digest": "374016eb6cd8434b", "shows": ["item"], "how": "read", "reader": "opus"}]}
+  {"test": "pb8294_nonfatal_condition_in_a_source_clause", "test-digest": "ce5e8ec8e7a095f0", "shows": ["item"], "how": "read", "reader": "opus"}]}

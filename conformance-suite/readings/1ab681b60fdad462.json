@@ -8,6 +8,7 @@
   {"test": "2002-SR-14_8_40_2-1-legal", "test-digest": "2c9b1aa1c87f657c", "shows": ["giving"], "how": "read", "reader": "opus"},
   {"test": "sr_14_9_44_3_1_corresponding_composite_per_pair", "test-digest": "f9aecbbc4165b66e", "shows": ["pairs"], "how": "read", "reader": "opus"},
   {"test": "subtract-composite-of-all-operands", "test-digest": "ca2671a02ed2a1bd", "shows": ["simple"], "how": "read", "reader": "opus"},
+  {"test": "subtract-corresponding-pair-over-31-digits", "test-digest": "7a0f198b53ab9cc1", "shows": ["pair-over"], "how": "read", "reader": "opus"},
   {"test": "subtract-giving-composite-before-giving", "test-digest": "480d444b7d081f55", "shows": ["giving"], "how": "read", "reader": "opus"},
   {"test": "subtract_composite_of_31_digits", "test-digest": "a83fddf20908f13c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "subtract_giving_composite_without_receiver", "test-digest": "c11923428cc85ac8", "shows": ["giving"], "how": "read", "reader": "opus"}]}

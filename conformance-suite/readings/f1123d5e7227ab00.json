@@ -16,4 +16,8 @@
   {"test": "2002-GR-13_16_29_3-2-2", "test-digest": "5b5841d06bb21c44", "shows": ["format", "relation", "status"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_46_3-4", "test-digest": "097bb82e60aa4114", "shows": ["format", "status"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_46_3-6", "test-digest": "a0108d9e82be3b4e", "shows": ["distribution"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": ["format", "default", "content-class", "content-88", "conditions"], "how": "read", "reader": "opus"},
+  {"test": "pb8127_default_established_in_order", "test-digest": "2fed7203efd50805", "shows": ["format", "default", "distribution"], "how": "read", "reader": "opus"},
+  {"test": "strong02_condition_raised_within_a_validate", "test-digest": "567bb02e24e81317", "shows": ["fatal", "nonfatal", "relation", "status"], "how": "read", "reader": "opus"},
+  {"test": "validate_checks_sign_and_usage", "test-digest": "75f261dc54baa6e9", "shows": ["format-usage-sign", "status"], "how": "read", "reader": "opus"},
   {"test": "validate_condition_of_each_invalidity", "test-digest": "baa1c9184f25c971", "shows": ["format", "content-class", "relation", "conditions"], "how": "read", "reader": "opus"}]}

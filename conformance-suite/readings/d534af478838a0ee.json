@@ -6,4 +6,4 @@
   {"id": "length-national", "text": "a national group with a subordinate variable table: its length by the OCCURS clause", "observable": "yes", "restricts": "no"},
   {"id": "zero", "text": "length zero: the variable is unchanged", "observable": "no", "restricts": "no", "clause": "§2002:13.16.36.3", "quote": "The content of a data item whose occurrence number exceeds the value of the data item referenced by data-name-1 is undefined"}],
  "pairs": [
-  {"test": "pb455_set_false_group_length", "test-digest": "953493c1ed62f56c", "shows": ["literal", "length-alphanumeric"], "how": "read", "reader": "opus"}]}
+  {"test": "pb455_set_false_group_length", "test-digest": "5fcd6f33065be3a9", "shows": ["literal", "length-alphanumeric", "length-bit", "length-national"], "how": "read", "reader": "opus"}]}

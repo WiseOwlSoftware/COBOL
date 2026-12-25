@@ -5,4 +5,5 @@
   {"id": "end", "text": "control then goes to the end of the statement", "observable": "yes", "restricts": "no"},
   {"id": "alone", "text": "a SIZE ERROR phrase without a NOT SIZE ERROR phrase: control goes to the end of the statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-VI_6_4_2-p2", "test-digest": "06632650e7e375d8", "shows": ["alone"], "how": "read", "reader": "opus"},
   {"test": "suite14_size_error_phrases", "test-digest": "8f2b1d7b5193d2ec", "shows": ["ignored", "notse", "end"], "how": "read", "reader": "opus"}]}

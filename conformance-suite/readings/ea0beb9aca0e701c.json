@@ -4,4 +4,5 @@
   {"id": "subscript-sender", "text": "a subscript of identifier-3 is evaluated once, at the start", "observable": "yes", "restricts": "no"},
   {"id": "subscript-receiver", "text": "a subscript of identifier-4 is evaluated once, at the start", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_6_5-p3", "test-digest": "ec00b1c31cf1f0d9", "shows": ["pairs", "subscript-sender"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_24_3-6", "test-digest": "58698af231b1cf0d", "shows": ["pairs", "subscript-receiver"], "how": "read", "reader": "opus"}]}

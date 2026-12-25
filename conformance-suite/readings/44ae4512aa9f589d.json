@@ -16,4 +16,6 @@
   {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["format", "content", "indication"], "how": "read", "reader": "sonnet"},
   {"test": "pb7235-validate-contained-conditions", "test-digest": "392df75e0c25846b", "shows": ["content", "relation"], "how": "read", "reader": "opus"},
   {"test": "pb7243-validate-first-condition-selects", "test-digest": "5798d8389ea58750", "shows": ["indication"], "how": "read", "reader": "opus"},
-  {"test": "pb9111-validate-mixed-alphanumeric-positions", "test-digest": "9a1ac7a5ca248db8", "shows": ["format"], "how": "read", "reader": "opus"}]}
+  {"test": "pb8127_default_established_in_order", "test-digest": "2fed7203efd50805", "shows": ["format", "distribution"], "how": "read", "reader": "opus"},
+  {"test": "pb9111-validate-mixed-alphanumeric-positions", "test-digest": "9a1ac7a5ca248db8", "shows": ["format"], "how": "read", "reader": "opus"},
+  {"test": "strong02_condition_raised_within_a_validate", "test-digest": "567bb02e24e81317", "shows": ["interrupt", "relation"], "how": "read", "reader": "opus"}]}

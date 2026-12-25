@@ -4,5 +4,5 @@
   {"id": "stored", "text": "the sum of it and identifier-2 is the new value of each identifier-2", "observable": "yes", "restricts": "no"},
   {"id": "standard", "text": "standard arithmetic: equivalent to the arithmetic expression", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_2_3-1", "test-digest": "06de5cbda88eb332", "shows": ["sum", "stored", "standard"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_2_3-1", "test-digest": "c46aa89b3f0a18f5", "shows": ["sum", "stored", "standard"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_2_3-1-2", "test-digest": "39f4975b41323d04", "shows": ["sum", "stored"], "how": "read", "reader": "opus"}]}

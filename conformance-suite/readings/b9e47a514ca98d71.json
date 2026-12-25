@@ -9,5 +9,6 @@
  "pairs": [
   {"test": "2002-FMT-14_8_33_1", "test-digest": "d827af6513074d83", "shows": ["record"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_33_3-10-2", "test-digest": "844bef9f2d338a98", "shows": ["record", "retry"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-14_8_33_3-11", "test-digest": "50331aa91bd41b0a", "shows": ["lock"], "how": "read", "reader": "opus"},
-  {"test": "pb5579_rewrite_file_2002", "test-digest": "769ac4992de29a67", "shows": ["record", "invalid"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_33_3-11", "test-digest": "9e5c8dfc9f4f3de8", "shows": ["lock", "without-with"], "how": "read", "reader": "opus"},
+  {"test": "pb5579_rewrite_file_2002", "test-digest": "769ac4992de29a67", "shows": ["record", "invalid"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["record", "invalid", "without-key"], "how": "read", "reader": "opus"}]}

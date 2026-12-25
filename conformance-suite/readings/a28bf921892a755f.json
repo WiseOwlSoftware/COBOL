@@ -9,8 +9,11 @@
   {"id": "minimum", "text": "a key lies within the minimum record size", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_36_2-6-legal", "test-digest": "bed62f635f5bc663", "shows": ["qualified", "several-records"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1173-sort-file-key-pointer", "test-digest": "a0998790aee05dd5", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "pb1173_sort_key_second_record", "test-digest": "d0c2230af2a23471", "shows": ["several-records"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "sort-file-key-pointer-control", "test-digest": "13177662ad7f21ee", "shows": [], "how": "read", "reader": "opus"},
   {"test": "sort-key-beyond-the-smallest-record", "test-digest": "a4f89d7225952fe3", "shows": ["minimum"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "sort-key-inside-a-table", "test-digest": "e81f026c4050f2c1", "shows": ["occurs"], "how": "read", "reader": "opus"},
   {"test": "sort-key-not-of-the-record", "test-digest": "891de07aaee144c3", "shows": ["record"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "sort-key-of-class-boolean", "test-digest": "c8204ea2bda995bc", "shows": ["class"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "sort-key-of-dynamic-length", "test-digest": "d177d1219eb4b9b3", "shows": ["variable"], "how": "read", "reader": "claude-opus-5-6"},

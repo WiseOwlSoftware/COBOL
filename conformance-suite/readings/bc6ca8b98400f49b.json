@@ -8,6 +8,7 @@
   {"id": "object", "text": "an object reference does not correspond", "observable": "yes", "restricts": "no"},
   {"id": "pointer", "text": "a pointer does not correspond", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_6_5-4-2", "test-digest": "7d176ace72ad1b6c", "shows": ["redefines", "index", "object", "pointer"], "how": "read", "reader": "opus"},
   {"test": "g85_bf04_05", "test-digest": "7f31b96cb37b5815", "shows": ["occurs", "redefines", "renames", "index"], "how": "read", "reader": "opus"},
   {"test": "message-tag-move-corresponding", "test-digest": "74a12462cfa9a08c", "shows": ["message-tag"], "how": "read", "reader": "opus"},
   {"test": "pb6721_move_corresponding_subscripted_group_interior_redefines", "test-digest": "6b311d1799db88e7", "shows": [], "how": "read", "reader": "opus"},

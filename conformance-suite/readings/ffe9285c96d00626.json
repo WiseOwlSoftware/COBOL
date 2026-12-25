@@ -5,4 +5,5 @@
  "pairs": [
   {"test": "2002-GR-14_7-p2", "test-digest": "c7e920003d735a2f", "shows": ["parameters"], "how": "read", "reader": "opus"},
   {"test": "pb133_arg_mismatch_checked", "test-digest": "9318fd934de807d2", "shows": ["parameters"], "how": "read", "reader": "opus"},
-  {"test": "pb165_dynamic_call_description_check", "test-digest": "eed1d89bde141315", "shows": ["parameters"], "how": "read", "reader": "opus"}]}
+  {"test": "pb165_dynamic_call_description_check", "test-digest": "eed1d89bde141315", "shows": ["parameters"], "how": "read", "reader": "opus"},
+  {"test": "strong02_returning_item_checked_at_runtime", "test-digest": "7210acbe1b1b00a2", "shows": ["returning"], "how": "read", "reader": "opus"}]}

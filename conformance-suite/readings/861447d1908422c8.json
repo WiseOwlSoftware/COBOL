@@ -14,7 +14,7 @@
   {"test": "2002-GR-14_8_35_3-23", "test-digest": "cd406711ba195aa8", "shows": ["locale"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_35_2-13-legal", "test-digest": "d78f43fd57add851", "shows": ["object"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_35_2-15", "test-digest": "7fc8b9290d8a654a", "shows": ["attribute"], "how": "read", "reader": "opus"},
-  {"test": "2002-SR-14_8_35_2-19", "test-digest": "cf5be1787a5d4a0e", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_35_2-19", "test-digest": "4a5499cb22891533", "shows": ["pointer", "without-of"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_35_2-23", "test-digest": "03a3580f8229c2b8", "shows": ["pointer"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_35_2-24", "test-digest": "b600a844f9d4a60a", "shows": ["locale"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_35_2-25", "test-digest": "9779c8c18c014d02", "shows": ["locale"], "how": "read", "reader": "opus"},

@@ -8,4 +8,6 @@
   {"test": "2002-SR-14_7_1_2_1-2-2", "test-digest": "22c026246e5e1ec3", "shows": ["both"], "how": "read", "reader": "opus"},
   {"test": "argument-of-an-inheriting-interface-by-reference", "test-digest": "c262a48dc93ab398", "shows": ["both"], "how": "read", "reader": "opus"},
   {"test": "argument_of_the_same_class_and_interface", "test-digest": "5c9111ad4ce4b44d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "strong14-byref-class-argument-interface-formal", "test-digest": "05d9583636417135", "shows": ["formal"], "how": "read", "reader": "opus"},
+  {"test": "strong14-byref-interface-argument-class-formal", "test-digest": "f7f83da4d4588a20", "shows": ["argument"], "how": "read", "reader": "opus"},
   {"test": "strong14-byref-legal", "test-digest": "7f850305047ff48f", "shows": [], "how": "read", "reader": "opus"}]}

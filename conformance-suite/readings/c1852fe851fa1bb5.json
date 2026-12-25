@@ -7,4 +7,6 @@
   {"test": "pb229_corresponding_size_error_per_pair", "test-digest": "074e06e77a39c6b3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5185_add_corresponding_subscript_frozen", "test-digest": "143c8e251a87cfb0", "shows": ["ident"], "how": "read", "reader": "opus"},
   {"test": "pb5185_move_corresponding_subscript_frozen", "test-digest": "d23a90cfb216e28a", "shows": ["ident"], "how": "read", "reader": "opus"},
-  {"test": "pb8042_corresponding_dynamic_table", "test-digest": "d9ca5783ee6f3221", "shows": ["ident"], "how": "read", "reader": "opus"}]}
+  {"test": "pb8042_corresponding_dynamic_table", "test-digest": "d9ca5783ee6f3221", "shows": ["ident"], "how": "read", "reader": "opus"},
+  {"test": "strong02_corresponding_in_the_order_of_the_first_group", "test-digest": "bd92e04d65a4e018", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "strong14_corresponding_raises_the_last_size_error", "test-digest": "74054567aaa3aba4", "shows": ["order"], "how": "read", "reader": "opus"}]}

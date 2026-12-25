@@ -12,5 +12,6 @@
   {"test": "pb1165_active_class_returning_subclass", "test-digest": "77e9319e21288433", "shows": ["class-name", "other"], "how": "read", "reader": "opus"},
   {"test": "returning-factory-of-active-class-to-an-object", "test-digest": "ffb0028fdc641b4e", "shows": ["factory"], "how": "read", "reader": "opus"},
   {"test": "returning_factory_of_active_class_to_a_factory_item", "test-digest": "2eb55118ca24b22e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "strong02_active_class_returned_through_super", "test-digest": "8ff64eccdd409938", "shows": ["super"], "how": "read", "reader": "opus"},
   {"test": "suite14-active-class-through-interface-typed", "test-digest": "7f97540c3f4d74d1", "shows": ["interface"], "how": "read", "reader": "opus"},
   {"test": "suite14_active_class_through_interface", "test-digest": "45b5c28b35ad7cc8", "shows": ["interface"], "how": "read", "reader": "opus"}]}
