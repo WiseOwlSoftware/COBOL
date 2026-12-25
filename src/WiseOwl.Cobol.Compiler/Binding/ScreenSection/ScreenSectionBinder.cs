@@ -49,10 +49,20 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
         public string Display => Name ?? "FILLER";
     }
 
-    /// <summary>Bind every screen record of the section, and list the screen-names in source order.</summary>
-    public void BindSection(Core.ScreenSectionContext section, ICollection<string> screenNames)
+    /// <summary>The level-number of an entry the section binds. A level-number outside 1 through 49 is refused by the level-number
+    /// clause (§2023:13.18.33.3 SR6, COBOL1746), and that is the one report of the entry: it has no place in the hierarchy and is
+    /// not bound (null).</summary>
+    private static int? BoundLevelOf(Core.ScreenDescriptionEntryContext entry) =>
+        entry.levelNumber().Value() is { } level and >= 1 and <= 49 ? level : null;
+
+    /// <summary>Bind every screen record of the section, list the screen-names in source order, and list the entries the
+    /// level-number clause refuses, whose names the caller declares on the refusal ledger.</summary>
+    public void BindSection(Core.ScreenSectionContext section, ICollection<string> screenNames,
+        ICollection<Core.ScreenDescriptionEntryContext> refusedEntries)
     {
         var entries = section.screenDescriptionEntry();
+        foreach (var entry in entries)
+            if (BoundLevelOf(entry) is null) refusedEntries.Add(entry);
         for (int i = 0; i < entries.Length;)
         {
             int j = i + 1;
@@ -71,11 +81,9 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
         var written = new List<Written>(entries.Length);
         foreach (var syntax in entries)
         {
-            int level = syntax.levelNumber().Value() ?? 0;
-            // A level-number outside 1 through 49 is refused by the level-number clause (§2023:13.18.33.3 SR6, COBOL1746), and that
-            // is the one report of the entry: it has no place in the hierarchy and is not bound. The entry before it stays what
-            // it was written as: an elementary item when it has a clause of one, else the group its subordinate would make it.
-            if (level is < 1 or > 49)
+            // The entry before a refused one stays what it was written as: an elementary item when it has a clause of one, else
+            // the group its subordinate would make it.
+            if (BoundLevelOf(syntax) is not { } level)
             {
                 if (written.Count > 0 && !ElementaryOnly.Any(written[^1].Has)) written[^1].IsGroup = true;
                 continue;

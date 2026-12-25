@@ -40,11 +40,19 @@ public sealed partial class DataBinder
     /// ledger (§2023:8.3.2.2), so a reference to one is that report's consequence and draws no report of its own.</summary>
     internal void DeclareRefusedScreenSection(Core.ScreenSectionContext section)
     {
-        Edition.NoteEntryRefusalReported(section);
         List<string> names = [];
         foreach (var entry in section.screenDescriptionEntry())
             if (entry.dataName()?.cobolWord()?.GetText() is { } name) names.Add(name);
-        foreach (var name in Symbols.DataNames.DeclareScreenNames(section, names)) Words.DeclareUserWord(name, UserWordKind.ScreenName);
+        DeclareRefusedScreenNames(section, names);
+    }
+
+    /// <summary>Declare the screen-names of a refused declaration (a section, or one entry refused by its level-number,
+    /// §2023:13.18.33.3 SR6) on the refusal ledger: the report of the declaration is the one diagnostic, and a statement or a
+    /// condition that references one of the names reports nothing more.</summary>
+    internal void DeclareRefusedScreenNames(Antlr4.Runtime.ParserRuleContext refused, IEnumerable<string> names)
+    {
+        Edition.NoteEntryRefusalReported(refused);
+        foreach (var name in Symbols.DataNames.DeclareScreenNames(refused, names)) Words.DeclareUserWord(name, UserWordKind.ScreenName);
     }
 
     /// <summary>The literal operands of a VALUE clause as written, or null when the clause is not a list of literals.</summary>
