@@ -15,7 +15,10 @@
       *> 1: IN1 has C, A and IN2 has B, both in the order of REV. The
       *> result is C B A and no condition exists, although C, A is not
       *> the order of STANDARD-1.
-      *> 2: IN1 has A, C, which is the order of STANDARD-1 and not of
+      *> 2: IN1 has B, B and IN2 has A. Equal keys are ordered as an
+      *> ASCENDING KEY clause describes, so the result is B B A and no
+      *> condition exists. A check that asks for a greater key fails.
+      *> 3: IN1 has A, C, which is the order of STANDARD-1 and not of
       *> REV. The USE procedure displays the name of the condition and
       *> stops the run unit.
        >>TURN EC-SORT-MERGE-SEQUENCE CHECKING ON
@@ -66,6 +69,30 @@
            CLOSE IN1 IN2
            DISPLAY "1"
            PERFORM MERGE-THEM
+           PERFORM SHOW-RESULT
+           OPEN OUTPUT IN1 IN2
+           MOVE "B" TO IN1-R
+           WRITE IN1-R
+           MOVE "B" TO IN1-R
+           WRITE IN1-R
+           MOVE "A" TO IN2-R
+           WRITE IN2-R
+           CLOSE IN1 IN2
+           DISPLAY "2"
+           PERFORM MERGE-THEM
+           PERFORM SHOW-RESULT
+           OPEN OUTPUT IN1
+           MOVE "A" TO IN1-R
+           WRITE IN1-R
+           MOVE "C" TO IN1-R
+           WRITE IN1-R
+           CLOSE IN1
+           DISPLAY "3"
+           PERFORM MERGE-THEM
+           DISPLAY "NO CONDITION"
+           STOP RUN.
+       SHOW-RESULT.
+           MOVE "N" TO EOF-SW
            OPEN INPUT OUT1
            PERFORM UNTIL EOF-SW = "Y"
                READ OUT1
@@ -73,17 +100,7 @@
                    NOT AT END DISPLAY OUT1-R
                END-READ
            END-PERFORM
-           CLOSE OUT1
-           OPEN OUTPUT IN1
-           MOVE "A" TO IN1-R
-           WRITE IN1-R
-           MOVE "C" TO IN1-R
-           WRITE IN1-R
-           CLOSE IN1
-           DISPLAY "2"
-           PERFORM MERGE-THEM
-           DISPLAY "NO CONDITION"
-           STOP RUN.
+           CLOSE OUT1.
        MERGE-THEM.
            MERGE SW ON ASCENDING KEY SW-R
                COLLATING SEQUENCE IS REV

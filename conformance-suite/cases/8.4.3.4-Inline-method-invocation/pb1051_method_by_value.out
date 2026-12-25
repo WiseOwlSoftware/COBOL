@@ -4,6 +4,8 @@ LN=   42
 N=   42
 TOT=    3
 TOT=   47
+ADD2 N=   42
+ADD2 M=    5
 PTR KEPT
 OTH KEPT
 MIX N=   10

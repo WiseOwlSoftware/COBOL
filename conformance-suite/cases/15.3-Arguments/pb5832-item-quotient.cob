@@ -1,20 +1,18 @@
       *>--- conformance-case
       *> id: pb5832-item-quotient
-      *> rules: [AR-15.3-6]
+      *> rules: [AR-15.3-6, 2014-AR-15.3-5, 2002-AR-15.2-5]
+      *> flag: {kind: syntax, at: {from: 2002},
+      *>    why: "The argument rule states the number, class, category or
+      *>    type of an argument, and SR8 of the function-identifier sends
+      *>    to it"}
+      *> control: item_quotient_control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> kb/Work PB5832 - an integer argument written as a quotient
-      *> of two items, which does not always result in an integer
-      *> value.
-      *>
-      *> §2023:15.3 AR6 (cite.py --check): "An arithmetic
+      *> §2023:15.3 (§2014:15.3, §2002:15.2), integer: "An arithmetic
       *> expression that will always result in an integer value
-      *> or an integer data item shall be specified"; §1989:A.2.2
-      *> AR4 says the same at COBOL-85, where no run-time check
-      *> catches the value. With A = 1 and B = 3, A / B is 1/3, so
-      *> the program is refused (COBOL1627) at every edition, as
-      *> FUNCTION MOD (N / 2, 7) is.
+      *> or an integer data item shall be specified". A and B are both
+      *> integer items, but 7 / 2 is 3.5. A compiler that asks only
+      *> whether an operand has decimal places accepts the marked line.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5832I.
        DATA DIVISION.
@@ -24,5 +22,5 @@
        01  R  PIC 9(8).
        PROCEDURE DIVISION.
        MAIN-PARA.
-           COMPUTE R = FUNCTION MOD (A / B, 3).
+<<         COMPUTE R = FUNCTION MOD (A / B, 3).
            STOP RUN.

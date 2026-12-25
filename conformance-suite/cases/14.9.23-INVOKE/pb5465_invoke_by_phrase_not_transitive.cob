@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb5465_invoke_by_phrase_not_transitive
-*> rules: [GR-14.9.23.4-6, SR-14.9.23.3-14, FMT-14.9.23.2]
-*> accept: [2002]
+*> rules: [GR-14.9.23.4-6, 2014-GR-14.9.22.3-6, 2002-GR-14.8.22.3-6,
+*>    SR-14.9.23.3-14, FMT-14.9.23.2]
+*> accept: {from: 2002}
 *> requires: [A.3-15]
 *> source-format: free
 *>---
