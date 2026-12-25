@@ -505,7 +505,7 @@ public static class BoundStores
                 ? StoreKind.ReadWrite
                 : StoreOrKids(Hit(n.Returning), StoreKind.Write, n.OnException, n.NotOnException);
         public StoreKind Visit(BoundInvoke n) =>
-            crossingsStore && n.OfSubclasses.Prepend(n).Any(call => call.Args?.Any(a => a.WriteBack && Hit(a.Source)) ?? false) ? StoreKind.ReadWrite
+            crossingsStore && (n.Args?.Any(a => a.WriteBack && Hit(a.Source)) ?? false) ? StoreKind.ReadWrite
             : Hit(n.Returning) ? StoreKind.Write
             : StoreKind.None;
 
