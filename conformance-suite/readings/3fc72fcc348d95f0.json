@@ -1,0 +1,7 @@
+{"rule-digest": "3fc72fcc348d95f0",
+ "parts": [
+  {"id": "display", "text": "all data in that file must be described as USAGE IS DISPLAY", "observable": "yes", "restricts": "yes"},
+  {"id": "sign", "text": "any signed numeric data must be described with the SIGN IS SEPARATE clause", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "code-set-alphanumeric-over-a-binary-item", "test-digest": "c04d14d6e9c48b68", "shows": ["display"], "how": "read", "reader": "opus"},
+  {"test": "code-set-alphanumeric-signed-not-separate", "test-digest": "39259c919111ce77", "shows": ["sign"], "how": "read", "reader": "opus"}]}

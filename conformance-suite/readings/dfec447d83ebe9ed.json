@@ -1,0 +1,13 @@
+{"rule-digest": "dfec447d83ebe9ed",
+ "parts": [
+  {"id": "no-occurs", "text": "The data description entry for data-name-2 shall not contain an OCCURS clause.", "observable": "yes", "restricts": "yes"},
+  {"id": "under-table", "text": "data-name-2 may be subordinate to an item whose data description entry contains an OCCURS clause", "observable": "yes", "restricts": "no"},
+  {"id": "not-subscripted", "text": "the reference to data-name-2 in the REDEFINES clause shall not be subscripted", "observable": "yes", "restricts": "yes"},
+  {"id": "original", "text": "the original definition shall not include an occurs-depending table", "observable": "yes", "restricts": "yes"},
+  {"id": "redefinition", "text": "the redefinition shall not include an occurs-depending table", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1281-redefines-odo-in-redefinition", "test-digest": "c3d253e792bc28da", "shows": ["redefinition"], "how": "read", "reader": "opus"},
+  {"test": "pb1281-redefines-subscripted", "test-digest": "f8716ff99daf87ea", "shows": ["not-subscripted"], "how": "read", "reader": "opus"},
+  {"test": "pb177-redefines-target-occurs", "test-digest": "f5c2b3d433f1d86b", "shows": ["no-occurs"], "how": "read", "reader": "opus"},
+  {"test": "redefines-of-record-with-odo", "test-digest": "ce46e40d2614dc28", "shows": ["original"], "how": "read", "reader": "opus"},
+  {"test": "redefines_item_inside_a_table_unsubscripted", "test-digest": "630587755c210b55", "shows": ["under-table"], "how": "read", "reader": "opus"}]}

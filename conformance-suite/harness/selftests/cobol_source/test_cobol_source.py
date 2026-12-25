@@ -1131,19 +1131,6 @@ def case_an_agreement_with_locale_compare_needs_no_order(expect):
         found("ALPHABET CUR IS LOCALE LOC-1."), found("ALPHABET CUR IS NATIVE.")], [two, two])
 
 
-def case_display_upon_an_undeclared_name_is_a_refused_tests_violation(expect):
-    """§2023:14.9.11.3 SR2."""
-    def found(name, **how):
-        toks = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
-                     "       CONFIGURATION SECTION.", "       SPECIAL-NAMES. PRT IS OUT-DEV.", "       PROCEDURE DIVISION.",
-                     f"           DISPLAY \"A\" UPON {name}.", "           STOP RUN.")
-        return [i.operand for i in T.display_issues(toks, **how)]
-    expect.equal("a test accepted at no edition may name what no paragraph specifies, not a device",
-                 [found("NOWHERE-NAMED", refused=True), found("OUT-DEV", refused=True), found("PRT", refused=True)],
-                 [[], ["UPON"], ["UPON"]])
-    expect.equal("an accepted test may write no UPON phrase", found("NOWHERE-NAMED"), ["UPON"])
-
-
 def case_a_test_that_requires_the_tape_element_may_write_standard_1(expect):
     """§2023:A.3 item 26, §2014:A.3 item 20, §2002:B.3 item 10."""
     def found(editions, *requires):
@@ -1682,16 +1669,14 @@ def case_a_locale_or_an_ordering_table_written_out_is_refused(expect):
 
 
 def case_upon_the_mnemonic_name_of_a_placeholder(expect):
-    def upon(name, refused):
+    def upon(name):
         toks = _toks(*_SYSTEM_HEAD, _CONFIGURATION, "       SPECIAL-NAMES.", "           SUITE-DISPLAY-DEVICE IS DEV",
                      "           SUITE-SWITCH SW", "           SUITE-ACCEPT-DEVICE IS KEYS", "           SUITE-FEATURE IS TOP-LINE.", "       PROCEDURE DIVISION.",
                      f"           DISPLAY \"A\" UPON {name}.", "           STOP RUN.")
-        return [i.operand for i in T.display_issues(toks, refused)]
-    expect.equal("the placeholder's device is the standard display device, so any test may name it",
-                 [upon("DEV", False), upon("DEV", True)], [[], []])
-    names = ("SW", "TOP-LINE", "KEYS")
-    expect.equal("a switch, a feature or an input device is the violation of a flagged test and has no output in an accepted one",
-                 [[upon(n, refused) for n in names] for refused in (True, False)], [[[], [], []], [["UPON"], ["UPON"], ["UPON"]]])
+        return [i.operand for i in T.display_issues(toks)]
+    expect.equal("the placeholder's device is the standard display device", upon("DEV"), [])
+    expect.equal("a switch, a feature, an input device and a name no paragraph specifies are not",
+                 [upon(n) for n in ("SW", "TOP-LINE", "KEYS", "NOWHERE-NAMED")], [["UPON"]] * 4)
 
 
 def case_a_numeric_sort_key_of_usage_national_is_numeric(expect):

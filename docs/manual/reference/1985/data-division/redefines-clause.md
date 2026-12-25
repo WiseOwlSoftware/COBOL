@@ -162,7 +162,7 @@ separate record, is untouched.
 ## Proven by
 
 <!-- generated:proven-by -->
-45 conformance-suite test(s) name a rule of this entry in their header:
+46 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16.42@2002-REDEFINES-CLAUSE/2002-SR-13_16_42_2-9`
 - `conformance-suite/cases/13.16.42@2002-REDEFINES-CLAUSE/g2-redefines-cd-level-01`
@@ -178,6 +178,7 @@ separate record, is untouched.
 - `conformance-suite/cases/13.18.44-REDEFINES/pb2518-redefines-past-intervening-storage`
 - `conformance-suite/cases/13.18.44-REDEFINES/pb2518_redefines_only_redefinitions_between`
 - `conformance-suite/cases/13.18.44-REDEFINES/pb550-value-in-redefining-entry`
+- `conformance-suite/cases/13.18.44-REDEFINES/pb550-value-in-redefining-entry-ok`
 - `conformance-suite/cases/13.18.44-REDEFINES/pb8319_table_of_one_redefines`
 - `conformance-suite/cases/13.18.44-REDEFINES/pb93-redefines-of-redefinition`
 - `conformance-suite/cases/13.18.44-REDEFINES/redefines-after-picture-clause`

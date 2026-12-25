@@ -9,4 +9,6 @@
   {"test": "c13r-format-index-item-in-record-flagged", "test-digest": "d01f7d6f458eb222", "shows": ["index-record"], "how": "read", "reader": "opus"},
   {"test": "c13r-format-index-item-in-rewrite-from-flagged", "test-digest": "924a5b9a15bcb978", "shows": ["index-from"], "how": "read", "reader": "opus"},
   {"test": "c13r-format-index-item-in-write-from-flagged", "test-digest": "d22e58a04eb248d3", "shows": ["index-from"], "how": "read", "reader": "opus"},
-  {"test": "c13r-format-object-item-in-record-flagged", "test-digest": "80bb9ac623149908", "shows": ["object"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-format-message-tag-item-in-record-flagged", "test-digest": "8eeb355ea15c4878", "shows": ["message-tag"], "how": "read", "reader": "opus"},
+  {"test": "c13r-format-object-item-in-record-flagged", "test-digest": "80bb9ac623149908", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "c13r-format-pointer-item-in-record-flagged", "test-digest": "b380aa8870a63a0c", "shows": ["pointer"], "how": "read", "reader": "opus"}]}

@@ -16708,7 +16708,7 @@
   "c13r-line-clause-unpaged-legal": {
    "VCR-7.90": {
     "reached": false,
-    "why": "The PAGE clause writes no page width and every printable item is a few columns wide; the program performs no INITIATE, GENERATE or TERMINATE, so no report line is presented."
+    "why": "The RD has no PAGE clause at all; the rightmost printable column is 1, far inside the 999 that §2002:13.16.37.3 GR5 assumes, so the column rule §2002:13.16.14.2 SR8b does not refuse it either; no INITIATE, GENERATE or TERMINATE is written, so no line is truncated or printed."
    }
   },
   "c13r-page-clause-legal": {
@@ -16740,7 +16740,7 @@
    },
    "VCR-7.90": {
     "reached": false,
-    "why": "The PAGE clause writes no page width and every printable item is a few columns wide; the program performs no INITIATE, GENERATE or TERMINATE, so no report line is presented."
+    "why": "The RD has no PAGE clause at all; the rightmost printable column is 4, far inside the 999 that §2002:13.16.37.3 GR5 assumes, so the column rule §2002:13.16.14.2 SR8b does not refuse it either; no INITIATE, GENERATE or TERMINATE is written, so no line is truncated or printed."
    }
   },
   "c13r-source-clause-legal": {
@@ -16764,7 +16764,7 @@
   "c13r-type-report-body-group-legal": {
    "VCR-7.90": {
     "reached": false,
-    "why": "The PAGE clause writes no page width and every printable item is a few columns wide; the program performs no INITIATE, GENERATE or TERMINATE, so no report line is presented."
+    "why": "The RD has no PAGE clause at all; the rightmost printable column is 1, far inside the 999 that §2002:13.16.37.3 GR5 assumes, so the column rule §2002:13.16.14.2 SR8b does not refuse it either; no INITIATE, GENERATE or TERMINATE is written, so no line is truncated or printed."
    }
   },
   "c13r-type-report-groups-legal": {
@@ -16788,7 +16788,7 @@
   "c13r-type-report-no-page-legal": {
    "VCR-7.90": {
     "reached": false,
-    "why": "The PAGE clause writes no page width and every printable item is a few columns wide; the program performs no INITIATE, GENERATE or TERMINATE, so no report line is presented."
+    "why": "The RD has no PAGE clause at all; the rightmost printable column is 1, far inside the 999 that §2002:13.16.37.3 GR5 assumes, so the column rule §2002:13.16.14.2 SR8b does not refuse it either; no INITIATE, GENERATE or TERMINATE is written, so no line is truncated or printed."
    },
    "VCR-7.92": {
     "reached": false,
@@ -16802,7 +16802,7 @@
   "c13r-type-report-operands-85-legal": {
    "VCR-7.90": {
     "reached": false,
-    "why": "The PAGE clause writes no page width and every printable item is a few columns wide; the program performs no INITIATE, GENERATE or TERMINATE, so no report line is presented."
+    "why": "The RD has no PAGE clause at all; the rightmost printable column is 1, far inside the 999 that §2002:13.16.37.3 GR5 assumes, so the column rule §2002:13.16.14.2 SR8b does not refuse it either; no INITIATE, GENERATE or TERMINATE is written, so no line is truncated or printed."
    },
    "VCR-7.92": {
     "reached": false,
@@ -17028,7 +17028,7 @@
   "c13d-rgd-column-without-content-control": {
    "VCR-7.102": {
     "reached": false,
-    "why": "Every entry of its report groups has PICTURE, and COLUMN, SOURCE, SUM or VALUE only in the combinations that both 1985 Table 1 and the 2002 syntax rules allow."
+    "why": "Not every entry has PICTURE (the 01 and LINE entries have none, and need none). The elementary entries are COLUMN, PIC, VALUE: each is a permitted row of 1985 Table 1 and satisfies §2002:13.13.2 SR10, SR12 and SR13; no JUSTIFIED, BLANK WHEN ZERO or GROUP INDICATE is written."
    },
    "VCR-7.90": {
     "reached": false,
@@ -17098,7 +17098,7 @@
   "c13d-rgd-source-without-picture-control": {
    "VCR-7.102": {
     "reached": false,
-    "why": "Every entry of its report groups has PICTURE, and COLUMN, SOURCE, SUM or VALUE only in the combinations that both 1985 Table 1 and the 2002 syntax rules allow."
+    "why": "Not every entry has PICTURE (the 01 and LINE entries have none, and need none). The elementary entries are COLUMN, PIC, SOURCE and COLUMN, PIC, VALUE: each is a permitted row of 1985 Table 1 and satisfies §2002:13.13.2 SR10, SR12 and SR13; no JUSTIFIED, BLANK WHEN ZERO or GROUP INDICATE is written."
    },
    "VCR-7.90": {
     "reached": false,
@@ -17108,7 +17108,7 @@
   "c13d-rgd-sum-without-picture-control": {
    "VCR-7.102": {
     "reached": false,
-    "why": "Every entry of its report groups has PICTURE, and COLUMN, SOURCE, SUM or VALUE only in the combinations that both 1985 Table 1 and the 2002 syntax rules allow."
+    "why": "Not every entry has PICTURE (the 01 and LINE entries have none, and need none). The elementary entries are COLUMN, PIC, SUM and COLUMN, PIC, VALUE (and the detail's LINE, COLUMN, PIC, VALUE): each is a permitted row of 1985 Table 1 and satisfies §2002:13.13.2 SR10, SR12 and SR13; no JUSTIFIED, BLANK WHEN ZERO or GROUP INDICATE is written."
    },
    "VCR-7.58": {
     "reached": false,
@@ -17132,7 +17132,7 @@
   "c13d-rgd-value-without-column-control": {
    "VCR-7.102": {
     "reached": false,
-    "why": "Every entry of its report groups has PICTURE, and COLUMN, SOURCE, SUM or VALUE only in the combinations that both 1985 Table 1 and the 2002 syntax rules allow."
+    "why": "Not every entry has PICTURE (the 01 and LINE entries have none, and need none). The elementary entries are COLUMN, PIC, VALUE: each is a permitted row of 1985 Table 1 and satisfies §2002:13.13.2 SR10, SR12 and SR13; no JUSTIFIED, BLANK WHEN ZERO or GROUP INDICATE is written."
    },
    "VCR-7.90": {
     "reached": false,
@@ -17194,7 +17194,7 @@
    },
    "VCR-7.99": {
     "reached": false,
-    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no vertical limit of a heading or footing group applies."
+    "why": "The limits do apply to a group that is never presented, since §2002:13.16.33.2 SR6c and §1985:XIII.3.8.3 SR8 make them syntax rules. The two editions agree here. PH LINE 1 is inside 1 to 4 (FIRST DETAIL 5 less 1) in both editions and no report heading precedes it."
    }
   },
   "c13d-next-group-in-report-footing-control": {
@@ -17204,7 +17204,7 @@
    },
    "VCR-7.99": {
     "reached": false,
-    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no vertical limit of a heading or footing group applies."
+    "why": "The limits do apply to a group that is never presented, since §2002:13.16.33.2 SR6c and §1985:XIII.3.8.3 SR8 make them syntax rules. The two editions agree here. RF is one relative line with no page footing: its region is FOOTING 20 plus 1 to the page limit 30 in both editions."
    }
   },
   "c13d-next-group-next-page-footing-control": {
@@ -17234,7 +17234,7 @@
    },
    "VCR-7.99": {
     "reached": false,
-    "why": "The program issues no INITIATE, GENERATE or TERMINATE, so no report group is presented; no vertical limit of a heading or footing group applies."
+    "why": "The limits do apply to a group that is never presented, since §2002:13.16.33.2 SR6c and §1985:XIII.3.8.3 SR8 make them syntax rules. The two editions agree here. PF LINE 22 is inside FOOTING 20 plus 1 to the page limit 30 in both editions; there is no report footing for its NEXT GROUP to move."
    }
   },
   "c13d-next-group-over-9999-unpaged-control": {
