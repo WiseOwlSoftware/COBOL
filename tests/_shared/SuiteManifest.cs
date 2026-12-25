@@ -47,7 +47,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 internal sealed record SuiteTest(
     string Id, string Clause, string Source, string SourceFormat, IReadOnlyList<string> Files,
     IReadOnlyList<string> Requires, IReadOnlyList<string> Words, string Expect, IReadOnlyList<int> ImplementorDefined,
-    IReadOnlyDictionary<string, string> ExpectedOutput, int Line, string? Control, bool InSuite,
+    IReadOnlyDictionary<string, string> ExpectedOutput, IReadOnlyList<int> Lines, string? Control, bool InSuite,
     IReadOnlyDictionary<string, string> Options, IReadOnlyList<SuiteBuildStep>? Build, IReadOnlyList<SuiteServer>? Servers,
     string? Stdin = null, SuiteOutputFile? OutputFile = null, string? Warns = null,
     IReadOnlyDictionary<string, string>? Environment = null, RecordedFailure? Failure = null,
@@ -221,7 +221,7 @@ internal sealed record WiseOwlManifest(
             accepted
                 ? t.GetProperty("expected-output").EnumerateObject().ToDictionary(o => o.Name, o => o.Value.GetString()!, StringComparer.Ordinal)
                 : new Dictionary<string, string>(StringComparer.Ordinal),
-            t.TryGetProperty("line", out JsonElement line) ? line.GetInt32() : 0,
+            t.TryGetProperty("lines", out JsonElement lines) ? [.. lines.EnumerateArray().Select(l => l.GetInt32())] : [],
             accepted && !t.TryGetProperty("control", out _) ? null : t.GetProperty("control").GetString()!,
             t.GetProperty("in-suite").GetBoolean(), compilations?[^1].Options ?? Map(t.GetProperty("options")),
             t.TryGetProperty("build", out JsonElement build) ? [.. build.EnumerateArray().Select(Step)] : compilations,
