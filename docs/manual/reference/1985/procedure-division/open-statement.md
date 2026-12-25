@@ -460,7 +460,7 @@ THREE
 ## Proven by
 
 <!-- generated:proven-by -->
-157 conformance-suite test(s) name a rule of this entry in their header:
+159 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.26@2002-OPEN-STATEMENT/open-report-file-input`
 - `conformance-suite/cases/14.8.26@2002-OPEN-STATEMENT/open-report-file-input-control`
@@ -534,6 +534,8 @@ THREE
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/g85_bf25_01`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/g85_f19_01`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/g85_f19_02`
+- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/obsolete-85-open-reversed`
+- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/obsolete-85-open-reversed-control`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/open-extend-multiple-file-reel`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/open-extend-multiple-file-reel-control`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/open-extend-with-linage`

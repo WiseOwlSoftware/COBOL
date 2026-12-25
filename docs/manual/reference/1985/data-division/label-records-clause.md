@@ -126,7 +126,7 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-11 conformance-suite test(s) name a rule of this entry in their header:
+13 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7031_fd_optional_words_omitted_85`
 - `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-FMT-VII_3_6_2`
@@ -136,6 +136,8 @@ No diagnostic's descriptor cites a rule of this entry.
 - `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-GR-VII_3_6_3-2`
 - `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-GR-VII_3_6_3-3`
 - `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-GR-VII_3_6_3-4`
+- `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/obsolete-85-label-records`
+- `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/obsolete-85-label-records-control`
 - `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/pb5300-external-fd-clauses-agree`
 - `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/pb5300-external-label-records-differ`
 - `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/suite02-label-records-flagged`

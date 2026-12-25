@@ -328,7 +328,7 @@ places: 12345 stores as 12, and its value is 12000 when it is moved to a numeric
 ## Proven by
 
 <!-- generated:proven-by -->
-102 conformance-suite test(s) name a rule of this entry in their header:
+108 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-currency-in-middle-flagged`
 - `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-float-right-of-point-flagged`
@@ -372,7 +372,9 @@ places: 12345 stores as 12, and its value is 12000 when it is moved to a numeric
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-SR-VI_5_9_3-2`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-SR-VI_5_9_3-3`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-SR-VI_5_9_3-4`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-SR-VI_5_9_3-4-control`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-SR-VI_5_9_3-5`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-SR-VI_5_9_3-5-control`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-SR-VI_5_9_3-7`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/c13r-picture-floating-part-of-fraction-flagged`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/c13r-picture-p-with-period-flagged`
@@ -409,6 +411,10 @@ places: 12345 stores as 12, and its value is 12000 when it is moved to a numeric
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-lowercase-symbols`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-numeric-19-digits`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-numeric-19-digits-control`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-of-a-renames-entry`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-of-a-renames-entry-control`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-of-an-index-data-item`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-of-an-index-data-item-control`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-on-a-group`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-period-twice`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-period-twice-control`
