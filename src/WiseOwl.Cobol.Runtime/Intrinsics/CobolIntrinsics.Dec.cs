@@ -41,11 +41,13 @@ public static partial class CobolIntrinsics
 {
     /// <summary>§2023:15.81 SIGN over the SDIDI — the sign of the significand IS the sign of the value.</summary>
     [GeneratedCodeCallable]
-    public static long SignDec(CobolDec a) => a.Sig == 0 ? 0 : a.Sig < 0 ? -1 : 1;
+    public static long SignDec(CobolDec a) =>
+        NoReturnedValue(a.IsNaN, "SIGN", "§2023:15.81.4 RV1") ? 0 : a.Sig == 0 ? 0 : a.Sig < 0 ? -1 : 1;
 
     /// <summary>§2023:15.7 ABS — |argument|, exponent untouched.</summary>
     [GeneratedCodeCallable]
-    public static CobolDec AbsDec(CobolDec a) => a.Sig < 0 ? new CobolDec(-a.Sig, a.Exp) : a;
+    public static CobolDec AbsDec(CobolDec a) =>
+        NoReturnedValue(a.IsNaN, "ABS", "§2023:15.7.4 RV1") ? CobolDec.From(0, 0) : a.Sig < 0 ? new CobolDec(-a.Sig, a.Exp) : a;
 
     /// <summary>§2023:15.44 INTEGER — the greatest integer not greater than the argument (floor).</summary>
     /// <remarks>⛔ ON THE DECIMAL, NEVER THROUGH AN Int128 LANDING: <c>ToUnscaled</c> is the UNCHECKED
@@ -53,17 +55,20 @@ public static partial class CobolIntrinsics
     /// answered 0 where §2023:15.44.4 RV1 requires 10^40, which the SDIDI holds exactly. The ONE rule is
     /// <see cref="CobolDec.FloorToInteger"/>.</remarks>
     [GeneratedCodeCallable]
-    public static CobolDec FloorDec(CobolDec a) => a.FloorToInteger();
+    public static CobolDec FloorDec(CobolDec a) =>
+        NoReturnedValue(a.IsNonFinite, "INTEGER", "§2023:15.44.4 RV1") ? CobolDec.From(0, 0) : a.FloorToInteger();
 
     /// <summary>§2023:15.49 INTEGER-PART — truncation toward zero (<see cref="CobolDec.TruncateToInteger"/>; the same
     /// no-landing rule as <see cref="FloorDec"/>), by its equivalent arithmetic expression under ARITHMETIC IS STANDARD
     /// (<see cref="DecArithmetic.IntegerPart"/>), so FRACTION-PART and REM inherit it.</summary>
     [GeneratedCodeCallable]
-    public static CobolDec TruncDec(DecArithmetic ar, CobolDec a) => ar.IntegerPart(a);
+    public static CobolDec TruncDec(DecArithmetic ar, CobolDec a) =>
+        NoReturnedValue(a.IsNonFinite, "INTEGER-PART", "§2023:15.49.4 RV1") ? CobolDec.From(0, 0) : ar.IntegerPart(a);
 
     /// <summary>§2023:15.42 FRACTION-PART — argument − INTEGER-PART(argument), exact (aligned subtraction).</summary>
     [GeneratedCodeCallable]
-    public static CobolDec FractionPartDec(DecArithmetic ar, CobolDec a) => ar.Sub(a, TruncDec(ar, a));
+    public static CobolDec FractionPartDec(DecArithmetic ar, CobolDec a) =>
+        NoReturnedValue(a.IsNonFinite, "FRACTION-PART", "§2023:15.42.4 RV1") ? CobolDec.From(0, 0) : ar.Sub(a, ar.IntegerPart(a));
 
     /// <summary>§2023:15.64 MOD — argument-1 − argument-2 × INTEGER(argument-1 / argument-2) (§2023:15.64.4 RV1's EAE).
     /// A zero divisor violates §2023:15.64.3 AR2 → the one raise site shared with the exact carrier.</summary>
@@ -89,7 +94,11 @@ public static partial class CobolIntrinsics
     {
         if (b.IsZero) return CobolDec.From(RemZeroDivisor(), 0);
         // The expression's own steps, as MOD's: an infinite divisor is multiplied by the zero its quotient is, the invalid operation.
-        return ar.Sub(a, ar.Mul(b, TruncDec(ar, ar.Div(a, b))));
+        // The quotient is the argument of its INTEGER-PART: an infinite or NaN one has no integer part, so REM has no value.
+        CobolDec quotient = ar.Div(a, b);
+        return NoReturnedValue(quotient.IsNonFinite, "REM", "§2023:15.77.4 RV1")
+            ? CobolDec.From(0, 0)
+            : ar.Sub(a, ar.Mul(b, ar.IntegerPart(quotient)));
     }
 
     /// <summary>§2023:15.59 MAX — the leftmost argument with the greatest value (§2023:15.59.4 RV1/r2).</summary>
@@ -180,7 +189,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static CobolDec SqrtDec(DecArithmetic ar, CobolDec v)
     {
-        if (v.Sig < 0)
+        if (v.Sig < 0 || v.IsNaN)   // a NaN is neither zero nor positive, as the native screen reads it (AdmitsReal)
             return CobolDec.From(Exceptions.ExceptionState.ArgumentError(
                 $"SQRT argument-1 shall be zero or positive ({Exceptions.ExceptionState.EditionRule("§1989:A.2.40.3 AR2", "ISO §2023:15.84.3 AR2")})"), 0);
         return ar.Sqrt(v);
@@ -237,7 +246,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static CobolDec AnnuityDec(DecArithmetic ar, CobolDec rate, CobolDec periods)
     {
-        if (rate.Sig < 0 || periods.Sig <= 0 || periods.IsNonFinite)
+        if (rate.Sig < 0 || rate.IsNaN || periods.Sig <= 0 || periods.IsNonFinite)
             return CobolDec.From(AnnuityDomain(rate.ToDouble(), periods.ToDouble()), 0);
         CobolDec one = CobolDec.From(1, 0);
         if (rate.IsZero) return ar.Div(one, periods);
