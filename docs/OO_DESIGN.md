@@ -607,7 +607,9 @@ need no arm. What a word cannot spell is the grammar's `propertyObject` suffix (
 function-identifier | NULL`), bound by `OoBinder.OoBindPropertyObject` through the resolver's statement site (`IStatementSite.BindPropertyObject`):
 SELF / SUPER / `object-class-name-1 OF SUPER` select the accessor exactly as an INVOKE through them selects a method
 (the ONE `OoBinder.OoPredefinedSearchRoot` — §2023:8.4.3.8.3 SR1/SR4, §2023:8.4.3.8.4 GR2–GR4) and invoke it on `this` / `base`
-(`OoPendingPropertyOp.Form`); a view or a function is bound to its temporary, whose evaluating pre-ops travel with the
+(`OoPendingPropertyOp.Form`). A method or accessor that only another superclass than object-class-name-1 has is legal source (§2023:14.9.23.3 SR4 h), i)
+ask for a method "of a class inherited by" the class; §2023:8.4.3.9.3 SR3/SR4 for one in the object), and GR4's search does not find it: both are bound to that
+method with `BoundInvoke.InvocationNoMatch`, warned of (COBOL9771) and raise EC-OO-METHOD where they run (`OoBinder.WarnMethodOfAnotherSuperclass`); a view or a function is bound to its temporary, whose evaluating pre-ops travel with the
 property (`OoPendingPropertyOp.Prelude`) so they run before its GET. The pure PROBE (`ObjectPropertyResolver.IsObjectPropertyReference`,
 asked by CALL / INVOKE for §2023:14.9.4.3 SR20's BY CONTENT omission and by a user function's argument manner) cannot bind a view's
 conformance check or a function's activation, so it reads the object's DESCRIPTION instead and the committing arm reads it off the
