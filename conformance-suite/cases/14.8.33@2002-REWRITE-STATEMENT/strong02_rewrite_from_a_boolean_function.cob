@@ -2,7 +2,7 @@
       *> id: strong02_rewrite_from_a_boolean_function
       *> rules: [2002-SR-14.8.33.2-9]
       *> accept: [2002]
-      *> requires: [A.3-32]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> §2002:14.8.33.2 SR9: "If identifier-1 references an intrinsic
