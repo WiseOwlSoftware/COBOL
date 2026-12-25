@@ -38,7 +38,7 @@ namespace WiseOwl.Cobol.Editions.Diagnostics;
 /// picked up by <c>docs/DIAGNOSTICS.md</c> generation and the drift test without a hand-maintained list.
 /// </para>
 /// </remarks>
-public static class DiagnosticCatalog
+public static partial class DiagnosticCatalog
 {
     /// <summary>The shared emitted code for the "recognized but not implemented" bucket (kept byte-stable).</summary>
     private const string NotImplemented = "COBOL0899";
