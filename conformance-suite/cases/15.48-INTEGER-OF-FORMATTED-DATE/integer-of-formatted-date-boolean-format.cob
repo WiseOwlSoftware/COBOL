@@ -11,7 +11,8 @@
 *> §2023:15.48.3 AR1, §2014:15.44.2 AR1: "Argument-1 shall be a
 *> national or alphanumeric literal." Argument-1 of INTEGER-OF-FORMATTED-DATE
 *> is a boolean literal: a literal, of another class.
-*> BD is boolean too, so that argument-2 has the type of argument-1.
+*> BD is boolean too, so that argument-2 has the type of argument-1. It
+*> stands on the next line: what a compiler says of it is no flag here.
 *> Fails in a compiler that asks for a literal of any class.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. IOFDBOOL.
@@ -38,7 +39,8 @@ MAIN-P.
     DISPLAY "DATETIME  " E
     MOVE FUNCTION LENGTH (FUNCTION FORMATTED-TIME ("hhmmss" 1)) TO R MOVE R TO E
     DISPLAY "TIME      " E
-    MOVE FUNCTION INTEGER-OF-FORMATTED-DATE (B"0101" BD) TO R MOVE R TO E *> <<
+    MOVE FUNCTION INTEGER-OF-FORMATTED-DATE (B"0101" *> <<
+        BD) TO R MOVE R TO E
     DISPLAY "INTEGER   " E
     MOVE FUNCTION SECONDS-FROM-FORMATTED-TIME ("hhmmss" T6) TO R MOVE R TO E
     DISPLAY "SECONDS   " E

@@ -11,7 +11,8 @@
 *> §2023:15.79.3 AR1, §2014:15.74.2 AR1: "Argument-1 shall be a
 *> national or alphanumeric literal." Argument-1 of SECONDS-FROM-FORMATTED-TIME
 *> is a boolean literal: a literal, of another class.
-*> BD is boolean too, so that argument-2 has the type of argument-1.
+*> BD is boolean too, so that argument-2 has the type of argument-1. It
+*> stands on the next line: what a compiler says of it is no flag here.
 *> Fails in a compiler that asks for a literal of any class.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. SFFTBOOL.
@@ -40,7 +41,8 @@ MAIN-P.
     DISPLAY "TIME      " E
     MOVE FUNCTION INTEGER-OF-FORMATTED-DATE ("YYYYMMDD" D0) TO R MOVE R TO E
     DISPLAY "INTEGER   " E
-    MOVE FUNCTION SECONDS-FROM-FORMATTED-TIME (B"0101" BD) TO R MOVE R TO E *> <<
+    MOVE FUNCTION SECONDS-FROM-FORMATTED-TIME (B"0101" *> <<
+        BD) TO R MOVE R TO E
     DISPLAY "SECONDS   " E
     MOVE FUNCTION TEST-FORMATTED-DATETIME ("YYYYMMDD" D8) TO R MOVE R TO E
     DISPLAY "TEST      " E
