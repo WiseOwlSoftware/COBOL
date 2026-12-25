@@ -14,6 +14,12 @@
       *> The file has the records 1, 2 and 4. START at 4 and READ
       *> PREVIOUS gives record 4 itself, then 2 and 1, and then the
       *> at end condition. After OPEN, READ NEXT gives record 1.
+      *> "If the file position indicator was established by a prior OPEN
+      *> or START statement" a READ PREVIOUS selects the first existing
+      *> record that is not above it: directly after the OPEN of F, and
+      *> of the sequential file S, it gives the first record, and the
+      *> next one the at end condition. A compiler that finds nothing
+      *> before the first record, as for an indexed file, displays 10.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RDPRVST.
        ENVIRONMENT DIVISION.
@@ -22,10 +28,13 @@
            SELECT F ASSIGN TO "rdprvst.dat"
                ORGANIZATION IS RELATIVE ACCESS MODE IS DYNAMIC
                RELATIVE KEY IS RK FILE STATUS IS ST.
+           SELECT S ASSIGN TO "rdprvss.dat" FILE STATUS IS ST.
        DATA DIVISION.
        FILE SECTION.
        FD F.
        01 F-R PIC X(4).
+       FD S.
+       01 S-R PIC X(4).
        WORKING-STORAGE SECTION.
        01 RK PIC 9.
        01 ST PIC XX.
@@ -57,4 +66,30 @@
                AT END DISPLAY ST " AT END"
            END-READ
            CLOSE F
+           OPEN INPUT F
+           READ F PREVIOUS RECORD
+               AT END DISPLAY "RELATIVE " ST
+               NOT AT END DISPLAY "RELATIVE " ST " " F-R
+           END-READ
+           READ F PREVIOUS RECORD
+               AT END DISPLAY "RELATIVE " ST
+               NOT AT END DISPLAY "RELATIVE " ST " " F-R
+           END-READ
+           CLOSE F
+           OPEN OUTPUT S
+           MOVE "SEQ1" TO S-R
+           WRITE S-R
+           MOVE "SEQ2" TO S-R
+           WRITE S-R
+           CLOSE S
+           OPEN INPUT S
+           READ S PREVIOUS RECORD
+               AT END DISPLAY "SEQUENTIAL " ST
+               NOT AT END DISPLAY "SEQUENTIAL " ST " " S-R
+           END-READ
+           READ S PREVIOUS RECORD
+               AT END DISPLAY "SEQUENTIAL " ST
+               NOT AT END DISPLAY "SEQUENTIAL " ST " " S-R
+           END-READ
+           CLOSE S
            STOP RUN.

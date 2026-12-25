@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: start-random-access-relative-control
       *> rules: [2002-SR-14.8.37.2-1, 2014-SR-14.9.37.2-1,
-      *>    SR-14.9.41.3-1, 1985-SR-VIII.4.7.3-1]
+      *>    SR-14.9.41.3-1, 1985-SR-VIII.4.7.3-1, 1985-GR-VIII.4.4.4-4]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

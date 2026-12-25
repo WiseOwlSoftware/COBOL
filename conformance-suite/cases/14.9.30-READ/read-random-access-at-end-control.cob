@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: read-random-access-at-end-control
       *> rules: [2002-SR-14.8.29.2-6, 2014-SR-14.9.29.2-5,
-      *>    SR-14.9.30.3-6]
-      *> accept: {from: 2002}
+      *>    SR-14.9.30.3-6, 1985-SR-VIII.4.5.3-4]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The control of

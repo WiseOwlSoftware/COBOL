@@ -1,14 +1,17 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_29_2-8
-      *> rules: [2014-SR-14.9.29.2-8]
+      *> rules: [2002-SR-14.8.29.2-9, 2014-SR-14.9.29.2-8,
+      *>    SR-14.9.30.3-10]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-14_9_29_2-8-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.29.2 SR8 (READ statement). A refusal: the rule
-      *> forbids line 25 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL0864 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r19 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:14.8.29.2 SR9, §2014:14.9.29.2 SR8 and §2023:14.9.30.3
+      *> SR10: "The KEY phrase may be specified only if ORGANIZATION IS
+      *> INDEXED is specified in the file control entry for
+      *> file-name-1." F is a relative file, and the KEY phrase names
+      *> its relative key. A compiler that refuses the phrase for a
+      *> sequential file only accepts it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S8CONTROL.
        ENVIRONMENT DIVISION.
@@ -33,7 +36,7 @@
            CLOSE F
            OPEN INPUT F
            MOVE 1 TO WS-K
-           READ F KEY IS WS-K
-           END-READ
+<<         READ F KEY IS WS-K INVALID KEY DISPLAY "NONE" END-READ
+           DISPLAY F-REC
            CLOSE F
            STOP RUN.

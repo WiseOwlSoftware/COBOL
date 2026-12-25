@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: start-random-access-relative
       *> rules: [2002-SR-14.8.37.2-1, 2014-SR-14.9.37.2-1,
-      *>    SR-14.9.41.3-1, 1985-SR-VIII.4.7.3-1]
-      *> flag: {kind: syntax, at: {from: 85}}
+      *>    SR-14.9.41.3-1, 1985-SR-VIII.4.7.3-1, 1985-GR-VIII.4.4.4-4]
+      *> flag: {kind: syntax, at: {from: 85}, why: "the access mode in the file control entry of F1 and the START statement of F1 are both in the program"}
       *> control: start-random-access-relative-control
       *> source-format: fixed
       *>---
