@@ -3,8 +3,8 @@
  "rule-digest": "9143dfd5d2ce",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PtrBinder.cs#BindAllocate",
- "test-ref": "conformance:cases/14.9.3-ALLOCATE/pointer_alloc; conformance:cases/_unassigned/allocate-chars-no-returning",
- "notes": "§2002:14.8.3.2 SR2 \"If data-name-1 is specified, the RETURNING phrase may be omitted; otherwise, the RETURNING phrase shall be ...\" Observed at 2002: CHARACTERS without RETURNING is refused COBOL0869; ALLOCATE B alone and with RETURNING ran. Link right: SR-14.9.3.3-2 has the same words and effect.",
+ "test-ref": "conformance:cases/14.9.3-ALLOCATE/pointer_alloc; conformance:cases/14.9.3-ALLOCATE/allocate-chars-no-returning",
+ "notes": "§2002:14.8.3.2 SR2 \"If data-name-1 is specified, the RETURNING phrase may be omitted; otherwise, the RETURNING phrase shall be ...\" Observed at 2002: CHARACTERS without RETURNING is refused COBOL0869; ALLOCATE B alone and with RETURNING ran. Link right: SR-14.9.3.3-2 has the same words and effect. retired-witness: conformance:cases/_unassigned/allocate-chars-no-returning (the test moved to cases/14.9.3-ALLOCATE and is cited there)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
