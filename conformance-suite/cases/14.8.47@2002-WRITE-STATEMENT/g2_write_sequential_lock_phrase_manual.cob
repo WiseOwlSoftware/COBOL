@@ -42,5 +42,9 @@
            END-WRITE
            MOVE N TO N-E
            DISPLAY "W " FS " N=" N-E
+           WRITE P-REC LOCK
+           DISPLAY "W " FS
+           WRITE P-REC NO LOCK
+           DISPLAY "W " FS
            CLOSE LPF
            STOP RUN.

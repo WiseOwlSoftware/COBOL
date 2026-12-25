@@ -14,7 +14,10 @@
 *> next report item, line, or report group, whichever follows in logical
 *> order" (GENERATE 2023:14.9.16.4 GR8, 2014:14.9.15.3 GR8, 2002:14.8.15.3
 *> GR8; TERMINATE 2023:14.9.46.4 GR5, 2014:14.9.42.3 GR5, 2002:14.8.42.3
-*> GR5), so the second item of the line is evaluated too. RESUME AT a
+*> GR5), so the second item of the line is evaluated too. In the control
+*> footing the condition is also raised by the one item of the second line,
+*> after which the third line follows, and by the last item of the third
+*> line, after which the report footing follows. RESUME AT a
 *> procedure-name transfers control there.
 IDENTIFICATION DIVISION.
 FUNCTION-ID. GIVES.
@@ -48,16 +51,24 @@ FILE SECTION.
 FD PRINTED REPORT IS SALES.
 WORKING-STORAGE SECTION.
 01 PRICES.
-   05 PRICE PIC 9 OCCURS 3 VALUE 5.
+   05 PRICE PIC 9 OCCURS 5 VALUE 5.
 01 AWAY PIC X VALUE "N".
 REPORT SECTION.
 RD SALES CONTROL IS FINAL.
 01 A-LINE TYPE DETAIL LINE PLUS 1.
    05 COLUMN 1 PIC 9 SOURCE PRICE(GIVES(1)).
    05 COLUMN 5 PIC 9 SOURCE PRICE(GIVES(2)).
-01 TYPE CONTROL FOOTING FINAL LINE PLUS 1.
-   05 COLUMN 1 PIC 9 SOURCE PRICE(GIVES(1)).
-   05 COLUMN 5 PIC 9 SOURCE PRICE(GIVES(3)).
+01 TYPE CONTROL FOOTING FINAL.
+   05 LINE PLUS 1.
+      10 COLUMN 1 PIC 9 SOURCE PRICE(GIVES(1)).
+      10 COLUMN 5 PIC 9 SOURCE PRICE(GIVES(3)).
+   05 LINE PLUS 1.
+      10 COLUMN 1 PIC 9 SOURCE PRICE(GIVES(1)).
+   05 LINE PLUS 1.
+      10 COLUMN 1 PIC 9 SOURCE PRICE(GIVES(4)).
+      10 COLUMN 5 PIC 9 SOURCE PRICE(GIVES(1)).
+01 TYPE REPORT FOOTING LINE PLUS 1.
+   05 COLUMN 1 PIC 9 SOURCE PRICE(GIVES(5)).
 PROCEDURE DIVISION.
 DECLARATIVES.
 TAKES SECTION.
