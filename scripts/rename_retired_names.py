@@ -50,7 +50,7 @@ own a rule about the names — the two decision notes that quote the owner (kb/W
 `.claude/settings.local.json`, the per-machine settings file, which is not committed. Inside a file, a witness the traceability inventory records as RETIRED
 keeps the spelling it was retired under (PROTECTED, as in rename_diagnostic_prefix.py).
 
-⭐ AN AUDIT, NOT A TEST (`--check`; the gate driver's RETIRED NAMES audit and CI's `audits` job run it). A tracked
+⭐ AN AUDIT, NOT A TEST (`--check`, which `doc_audits.py --check` runs). A tracked
 path or a line of a tracked file outside EXCEPT that spells a retired name (RETIRED, one pattern, case-insensitive) is
 RED, naming each; it is an audit because a test that reads
 every tracked file makes every path one a test reads. A broken enumeration (no git, too few tracked paths) is NOT RUN,

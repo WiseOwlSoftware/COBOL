@@ -1174,14 +1174,16 @@ form 2002 makes legal. Each variant item says what reaches it in a program, in `
 format points a test credits (`coverage.py`); `tokens`, patterns over the program's words after its REPLACE statements act, with COPY text
 expanded (`Case.stream`); `written`, patterns over the same words before them (`Case.written`, where the REPLACE statement is still a word);
 `reserved`, the words 2002 reserves that 1985 does not; `judged`, a question a reading of the program answers, each answer one record of
-`<older>-<newer>-judgments.json` with its reason, attacked once, all together, by one refuter (`<older>-<newer>-judgment-refutations.jsonl`).
+`<older>-<newer>-judgments.json` with its reason, attacked once by a refuter (`<older>-<newer>-judgment-refutations.jsonl`). A judgment gets its record in the round that writes it:
+`audit_variants.py --owed` lists what has none, a `cobol-refuter` agent that did not judge it attacks the list, and
+`audit_variants.py --record FILE --edge E` adds its records.
 Every candidate a trigger finds is judged: no rule narrows a trigger, because a program that cites a neighbouring rule can still write the
 changed form; an item with `judged` and no trigger has as candidates the tests whose rules name it. A token is matched a whole word at a time
 and a literal is one word (`<A:n:text>`), so a token that reads into one closes it (`<A:3:[^>]*>`); `audit_variants.py` refuses a token no
 program of the suite matches. `generate.py` refuses a test classed `unchanged` whose own twin (`<id>_2002`, `<id>-2002`, the id without
 its `-85`) is flagged at 2002 or expects another output, a variant its class missed. A `relaxes` item is reached by no test 1985 accepts and has no entry. The class is
 the strongest expression of the items reached (`not-placed`, `flagged-twin`, `per-edition-out`). `audit_variants.py --check` holds every
-other variant to an entry, every point id to the catalog and every judgment to one refuter record. `generate.py` refuses a test
+other variant to an entry, every point id to the catalog and every judgment to one refuter record; `doc_audits.py --check` runs it. `generate.py` refuses a test
 accepted at both 85 and 2002 across a variant that is not a flagged twin or does not hold its 2002 output, across a removal, or across a
 candidate no judgment decides. The tests that
 already stood across a variant when the register arrived are listed in `conformance-suite/harness/variant-baseline.json`;
@@ -1215,7 +1217,7 @@ family and `--list <file>` writes every test with its hits.
   test may be placed; the run at 2014 decides whether it stays. A test with no failure record counts as cleared before it has run, so
   `obligations.py --edition 2014 --results DIR` takes the results of `run.py` and fails while a row rests on no test they pass.
 The committed pairs name the digest of everything they were computed from, and the generator refuses them when a text, a catalog,
-the trigger table or the register has another content; `lineage_edge.py --check` recomputes them.
+the trigger table or the register has another content; `lineage_edge.py --check`, which `doc_audits.py --check` runs, recomputes them.
 
 **The 2002|2014 register, as built.** It has the form of the 85|2002 register. The edge's entry in `inventory-schema.json` names its
 seed lists, its flag directive and the edge whose `later-edge` Table 7 rows it judges (`vcr-from`). It records no `reach` and no judgments

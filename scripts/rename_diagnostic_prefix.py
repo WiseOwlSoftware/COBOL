@@ -41,7 +41,7 @@ docs/rearchitecture/evidence/ — and the two files that own the rule: the decis
 this script, and the later rename that spells the former prefix in its own rules (scripts/rename_retired_names.py). Inside a file, a witness the traceability inventory records as RETIRED keeps the spelling it was
 retired under (PROTECTED, below).
 
-⭐ AN AUDIT, NOT A TEST (`--check`; the gate driver's DIAGNOSTIC PREFIX audit and CI's `audits` job run it). A tree
+⭐ AN AUDIT, NOT A TEST (`--check`, which `doc_audits.py --check` runs). A tree
 that still spells a code with the old prefix outside EXCEPT is RED, naming each line. It is the SAME rules, asked as a
 question: a line is an offender exactly when a rewrite would change it, so the rename and its guard cannot disagree.
 It is an audit rather than a tree-sweeping Unit test because
