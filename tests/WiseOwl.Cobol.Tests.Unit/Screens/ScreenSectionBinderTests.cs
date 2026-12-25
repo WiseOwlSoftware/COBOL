@@ -11,9 +11,9 @@ namespace WiseOwl.Cobol.Tests.Unit.Screens;
 
 /// <summary>
 /// The syntax rules of the screen description entry and its clauses (docs/rearchitecture/DESIGN-screen-facility.md sections 2.2, 2.3
-/// and 2.6), with the construction switch on: each rule refuses its violation with its own diagnostic and the rule of the edition in
-/// force (2002 numbers the entry 13.15 and the clauses 13.16.n; 2014 and 2023 13.17 and 13.18.n). With the switch off the same source
-/// draws the refusal of the declined module and none of these.
+/// and 2.6): each rule refuses its violation with its own diagnostic and the rule of the edition in force (2002 numbers the entry
+/// 13.15 and the clauses 13.16.n; 2014 and 2023 13.17 and 13.18.n). At COBOL-85 the same source draws the gate of the SCREEN SECTION
+/// and none of these.
 /// </summary>
 public sealed class ScreenSectionBinderTests
 {
@@ -55,9 +55,6 @@ public sealed class ScreenSectionBinderTests
         { "COBOL9776", "01 S1.\n  02 F1 PIC X(5) USING WS-A FULL JUSTIFIED.", "§2002:13.15.2 SR8", "§2014:13.17.2 SR8", "§2023:13.17.3 SR8" },
         // §2023:13.17.3 SR9: "If the LOCALE phrase of the PICTURE clause is specified, the SIGN clause shall not be specified."
         { "COBOL9777", "01 S1.\n  02 F1 PIC +9(3) LOCALE SIZE IS 5 SIGN IS LEADING SEPARATE FROM WS-N.", "§2002:13.15.2 SR9", "§2014:13.17.2 SR9", "§2023:13.17.3 SR9" },
-        // LINE and COLUMN format 2: before the operand stands PLUS, +, MINUS or -, and no other word.
-        { "COBOL9793", "01 S1.\n  02 FILLER LINE 1 VALUE \"T\".\n  02 F1 LINE BELOW 2 PIC X(5) FROM WS-A.", "§2002:13.16.33.1", "§2014:13.18.35.1", "§2023:13.18.35.2" },
-        { "COBOL9793", "01 S1.\n  02 FILLER LINE 1 VALUE \"T\".\n  02 F1 COLUMN BEYOND 2 PIC X(5) FROM WS-A.", "§2002:13.16.14.1", "§2014:13.18.14.1", "§2023:13.18.14.2" },
         // The general format has each clause once, and HIGHLIGHT or LOWLIGHT.
         { "COBOL9778", "01 S1.\n  02 F1 PIC X(5) FROM WS-A BELL BELL.", "§2002:13.15.1", "§2014:13.17.1", "§2023:13.17.2" },
         { "COBOL9778", "01 S1.\n  02 F1 PIC X(5) FROM WS-A HIGHLIGHT LOWLIGHT.", "§2002:13.15.1", "§2014:13.17.1", "§2023:13.17.2" },
@@ -179,6 +176,27 @@ public sealed class ScreenSectionBinderTests
             + "  02 F5 LINE PLUS 1 PIC X(2) FROM WS-P ERASE EOL BELL.");
         Assert.True(result.Success, string.Join("\n", result.Errors));
         Assert.Empty(result.Warnings);
+    }
+
+    /// <summary>"The remaining clauses may be specified in any order" (§2023:13.17.3 SR1; §2002:13.15.2 SR1, §2014:13.17.2 SR1), so
+    /// a clause that is one word follows the identifier of a LINE or COLUMN clause, and the identifier is the operand: the only
+    /// words the format has before the operand are PLUS and MINUS (§2023:13.18.35.2, §2023:13.18.14.2, format 2).</summary>
+    [Theory]
+    [InlineData("02 FILLER LINE WS-LINE COL WS-N LOWLIGHT VALUE \"A\".")]
+    [InlineData("02 LINE 1 COL WS-N BELL VALUE \"A\".")]
+    [InlineData("02 FILLER LINE WS-LINE HIGHLIGHT COL 1 VALUE \"A\".")]
+    [InlineData("02 LINE 1 COL WS-N SECURE PIC X(2) USING WS-P.")]
+    [InlineData("02 F1 LINE WS-LINE AUTO COLUMN WS-N FULL PIC X(5) USING WS-A.")]
+    [InlineData("02 F1 LINE WS-LINE REQUIRED COLUMN WS-N UNDERLINE PIC X(5) USING WS-A.")]
+    [InlineData("02 F1 LINE WS-LINE BLINK COLUMN WS-N REVERSE-VIDEO PIC X(5) FROM WS-A.")]
+    [InlineData("02 FILLER LINE 1 VALUE \"T\".\n  02 F1 LINE MINUS WS-N COLUMN PLUS WS-N BELL PIC X(5) FROM WS-A.")]
+    public void AOneWordClauseFollowsTheIdentifierOfLineOrColumn(string entries)
+    {
+        foreach (int edition in new[] { 2002, 2014, 2023 })
+        {
+            var result = Check(edition, Data + "\n01 WS-LINE PIC 99.", "01 S1.\n  " + entries);
+            Assert.True(result.Success, $"{edition}:\n{string.Join("\n", result.Errors)}");
+        }
     }
 
     /// <summary>docs/rearchitecture/DESIGN-screen-facility.md section 2.13: a numeric item with decimal places after an assumed

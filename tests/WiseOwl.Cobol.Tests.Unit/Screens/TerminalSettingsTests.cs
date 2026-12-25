@@ -124,6 +124,29 @@ public sealed class TerminalSettingsTests
         finally { Console.SetIn(was); }
     }
 
+    /// <summary>A standard input with the line ends of a Windows text file: the Enter of the screen ACCEPT is its carriage
+    /// return, and the device ACCEPT that reads the process's standard input next gets the next line, not the empty rest of the
+    /// first one.</summary>
+    [Fact]
+    public void AfterTheKeysOfAScreenAccept_ADeviceAcceptReadsTheNextLineOfStandardInput()
+    {
+        TextReader was = Console.In;
+        try
+        {
+            Console.SetIn(new StringReader("Q\r\nline for a device ACCEPT\r\nQ2\r\n"));
+            ITerminal terminal = new ProcessTerminal();
+            Assert.Equal(TerminalKey.Of('Q'), terminal.ReadKey());
+            Assert.Equal(new TerminalKey(TerminalKeyKind.Enter), terminal.ReadKey());
+            Assert.Equal("line for a device ACCEPT", Console.In.ReadLine());
+            Assert.Equal(TerminalKey.Of('Q'), terminal.ReadKey());
+            Assert.Equal(TerminalKey.Of('2'), terminal.ReadKey());
+            Assert.Equal(new TerminalKey(TerminalKeyKind.Enter), terminal.ReadKey());
+            Assert.Null(terminal.ReadKey());
+            Assert.Null(Console.In.ReadLine());
+        }
+        finally { Console.SetIn(was); }
+    }
+
     [Fact]
     public void AProcessEntry_KeepsTheTerminalAHostAssigned()
     {
