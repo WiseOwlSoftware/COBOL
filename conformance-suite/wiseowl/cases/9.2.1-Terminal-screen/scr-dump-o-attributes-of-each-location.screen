@@ -1,0 +1,25 @@
+=== screen 1: 6 lines, 30 columns, cursor 1,7 shown ===
+AAAAAA
+
+
+
+
+
+1,1-6: HIGHLIGHT
+=== screen 2: 6 lines, 30 columns, cursor 1,7 shown ===
+AAAABB
+
+
+
+
+
+1,1-4: HIGHLIGHT
+=== screen 3: 6 lines, 30 columns, cursor 1,5 shown ===
+AACCBB
+
+
+
+
+
+1,1-2: HIGHLIGHT
+1,3-4: UNDERLINE
