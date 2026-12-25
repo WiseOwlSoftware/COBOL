@@ -166,7 +166,7 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-11 conformance-suite test(s) name a rule of this entry in their header:
+16 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/IV.6.3.2.2@1985-Data-Division-Structure/1985-FMT-IV_6_3_2_2_1`
 - `conformance-suite/cases/IV.6.3.2.2@1985-Data-Division-Structure/pb5071-fd-varying-without-record-85`
@@ -178,5 +178,10 @@ No diagnostic's descriptor cites a rule of this entry.
 - `conformance-suite/cases/IV.6.3.2@1985-Physical-and-Logical-Aspects-of-Data/1985-GR-IV_6_3_2_1-p5`
 - `conformance-suite/cases/IV.6.3.2@1985-Physical-and-Logical-Aspects-of-Data/1985-GR-IV_6_3_2_1-p6`
 - `conformance-suite/cases/IV.6.3.2@1985-Physical-and-Logical-Aspects-of-Data/1985-SR-IV_6_3_2_1-p2`
+- `conformance-suite/cases/IV.6.3.2@1985-Physical-and-Logical-Aspects-of-Data/record-description-before-its-file-description-85`
+- `conformance-suite/cases/IV.6.3.2@1985-Physical-and-Logical-Aspects-of-Data/record-description-before-its-file-description-85-control`
+- `conformance-suite/cases/IV.6.3.2@1985-Physical-and-Logical-Aspects-of-Data/record-description-of-a-report-file-85`
+- `conformance-suite/cases/IV.6.3.2@1985-Physical-and-Logical-Aspects-of-Data/record-description-of-a-report-file-85-control`
+- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/1985-GR-IV_7_4-p3`
 - `conformance-suite/cases/VI.4@1985-ENVIRONMENT-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_4_1-p1`
 <!-- /generated:proven-by -->

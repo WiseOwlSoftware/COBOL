@@ -252,7 +252,7 @@ Y = 8
 ## Proven by
 
 <!-- generated:proven-by -->
-93 conformance-suite test(s) name a rule of this entry in their header:
+104 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.3-Declaratives/pb8193-declaratives-without-end`
 - `conformance-suite/cases/14.3-Declaratives/pb8193-declaratives-without-end-contained`
@@ -265,9 +265,13 @@ Y = 8
 - `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-period-alone`
 - `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193_sentences_and_phrases`
 - `conformance-suite/cases/IV.4.3.8.5@1985-Identifier/pb7028_identifier_forms_85`
+- `conformance-suite/cases/IV.4.4@1985-EXPLICIT-AND-IMPLICIT-SPECIFICATIONS/1985-GR-IV_4_4_2-3`
+- `conformance-suite/cases/IV.4.4@1985-EXPLICIT-AND-IMPLICIT-SPECIFICATIONS/pb7028_next_executable_statement_85`
 - `conformance-suite/cases/IV.6.4.1.4@1985-Procedure-Division-Structure/1985-SR-IV_6_4_1_4_2-p1`
 - `conformance-suite/cases/IV.6.4.1.4@1985-Procedure-Division-Structure/pb5924-pd-body-leading-sentence-85`
+- `conformance-suite/cases/IV.6.4.1.4@1985-Procedure-Division-Structure/pb5924-pd-body-leading-sentence-85-control`
 - `conformance-suite/cases/IV.6.4.1.4@1985-Procedure-Division-Structure/pb5924-pd-header-missing-85`
+- `conformance-suite/cases/IV.6.4.1.4@1985-Procedure-Division-Structure/pb5924-pd-header-missing-85-control`
 - `conformance-suite/cases/IV.6.4.1.4@1985-Procedure-Division-Structure/pb5924-proc-div-no-header-85`
 - `conformance-suite/cases/IV.6.4.1.4@1985-Procedure-Division-Structure/pb5924-proc-div-using-ok-85`
 - `conformance-suite/cases/IV.6.4.1@1985-General-Description/1985-GR-IV_6_4_1_2-p2`
@@ -275,9 +279,14 @@ Y = 8
 - `conformance-suite/cases/IV.6.4.1@1985-General-Description/1985-GR-IV_6_4_1_2-p5`
 - `conformance-suite/cases/IV.6.4.1@1985-General-Description/1985-SR-IV_6_4_1_2-p1`
 - `conformance-suite/cases/IV.6.4.1@1985-General-Description/1985-SR-IV_6_4_1_2-p4`
+- `conformance-suite/cases/IV.6.4.1@1985-General-Description/1985-SR-IV_6_4_1_2-p4-control`
+- `conformance-suite/cases/IV.6.4.1@1985-General-Description/declaratives-without-end-declaratives-85`
+- `conformance-suite/cases/IV.6.4.1@1985-General-Description/declaratives-without-end-declaratives-85-control`
 - `conformance-suite/cases/IV.6.4.1@1985-General-Description/pb5924-declaratives-first-85`
 - `conformance-suite/cases/IV.6.4.1@1985-General-Description/pb5924-declaratives-not-first-85`
+- `conformance-suite/cases/IV.6.4.1@1985-General-Description/pb5924-declaratives-not-first-85-control`
 - `conformance-suite/cases/IV.6.4.1@1985-General-Description/pb5924-paragraph-outside-section-85`
+- `conformance-suite/cases/IV.6.4.1@1985-General-Description/pb5924-paragraph-outside-section-85-control`
 - `conformance-suite/cases/IV.6.4.1@1985-General-Description/pb7028_execution_order_declaratives_85`
 - `conformance-suite/cases/IV.6.4.2.1.1@1985-Definition-of-Conditional-Statement/1985-GR-IV_6_4_2_1_1_1-1`
 - `conformance-suite/cases/IV.6.4.2.1.1@1985-Definition-of-Conditional-Statement/1985-GR-IV_6_4_2_1_1_1-2`
@@ -338,10 +347,12 @@ Y = 8
 - `conformance-suite/cases/IV.6.4.2.1@1985-Conditional-Statements-and-Sentences/g85_x41`
 - `conformance-suite/cases/IV.6.4.2.2@1985-Compiler-Directing-Statements-and-Compiler-Directing/1985-GR-IV_6_4_2_2_1-p1`
 - `conformance-suite/cases/IV.6.4.2.2@1985-Compiler-Directing-Statements-and-Compiler-Directing/1985-SR-IV_6_4_2_2_2-p1`
+- `conformance-suite/cases/IV.6.4.2.2@1985-Compiler-Directing-Statements-and-Compiler-Directing/1985-SR-IV_6_4_2_2_2-p1-control`
 - `conformance-suite/cases/IV.6.4.2.3@1985-Imperative-Statements-and-Imperative-Sentences/1985-SR-IV_6_4_2_3_1-p1`
 - `conformance-suite/cases/IV.6.4.2.3@1985-Imperative-Statements-and-Imperative-Sentences/1985-SR-IV_6_4_2_3_1-p2`
 - `conformance-suite/cases/IV.6.4.2.3@1985-Imperative-Statements-and-Imperative-Sentences/pb5924-imperative-seq-scope-85`
 - `conformance-suite/cases/IV.6.4.2.3@1985-Imperative-Statements-and-Imperative-Sentences/pb7028_statements_and_sentences_85`
+- `conformance-suite/cases/IV.6.4.2.3@1985-Imperative-Statements-and-Imperative-Sentences/receive-as-an-imperative-statement-85`
 - `conformance-suite/cases/IV.6.4.2@1985-Statements-and-Sentences/1985-SR-IV_6_4_2_4-p1`
 - `conformance-suite/cases/IV.6.4.3@1985-Scope-of-Statements/pb7028_nested_scope_terminators_85`
 - `conformance-suite/cases/IV.6.4@1985-PROCEDURE-DIVISION/1985-GR-IV_6_4_3-p5`
