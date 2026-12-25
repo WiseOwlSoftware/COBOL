@@ -100,6 +100,7 @@
   "suite14_small_result_in_fixed_point_item",
   "table_sort_in_both_procedures_checked",
   "terminate-exc-perform-refusal-control",
+  "terminate-multi-in-when-and-finally-control",
   "turn_names_with_files_each_once"
  ],
  "each condition it raises comes from a RAISE statement or a RAISING phrase": [

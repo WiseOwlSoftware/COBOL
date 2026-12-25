@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: subtract-1985-second-giving-alphanumeric
-      *> rules: [1985-SR-VI.6.26.3-1]
-      *> flag: {kind: syntax, at: [85]}
+      *> rules: [1985-SR-VI.6.26.3-1,
+      *>    2002-SR-14.8.40.2-4, 2014-SR-14.9.40.2-4,
+      *>    SR-14.9.44.3-4]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: subtract-operand-lists-85-control
       *> source-format: fixed
       *>---
@@ -9,6 +11,9 @@
       *> must refer to either an elementary numeric item or an elementary
       *> numeric edited item". XA, the second one, is alphanumeric. Fails
       *> if only the first identifier after GIVING is checked.
+      *> §2023:14.9.44.3 SR4: "Identifier-3 shall reference a numeric data
+      *> item or a numeric-edited data item." (§2014:14.9.40.2 and
+      *> §2002:14.8.40.2 likewise.)
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBLST3.
        DATA DIVISION.

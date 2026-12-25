@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: add-1985-format-1-second-receiving-edited
-      *> rules: [1985-SR-VI.6.6.3-1]
-      *> flag: {kind: syntax, at: [85]}
+      *> rules: [1985-SR-VI.6.6.3-1,
+      *>    2002-SR-14.8.2.2-2, 2014-SR-14.9.2.2-2,
+      *>    SR-14.9.2.3-2]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: add-1985-operand-lists-ok
       *> source-format: fixed
       *>---
@@ -12,6 +14,8 @@
       *> item."
       *> The second receiving item is numeric edited, the first is
       *> numeric. Fails if only the first of the list is checked.
+      *> §2023:14.9.2.3 SR2: "Identifier-1 and identifier-2 shall reference
+      *> numeric data items." (§2014:14.9.2.2, §2002:14.8.2.2 likewise.)
        IDENTIFICATION DIVISION.
        PROGRAM-ID. A11ADF3.
        DATA DIVISION.

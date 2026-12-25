@@ -8,7 +8,8 @@
       *> §1985:VI.6.27.3 SR6: "The DELIMITER IN phrase and the COUNT IN
       *> phrase may be specified only if the DELIMITED BY phrase is
       *> specified." The marked statement breaks it: COUNT IN stands
-      *> without DELIMITED BY.
+      *> without DELIMITED BY, on the second receiving item. Fails if
+      *> only the first receiving item is looked at.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C5UN21.
        DATA DIVISION.
@@ -43,8 +44,8 @@
                SRC
                INTO
                R1
-                   COUNT IN CI
                R2
+                   COUNT IN CI
                WITH POINTER PX
                TALLYING IN TA
            END-UNSTRING.

@@ -12,7 +12,8 @@
       *> the header, format 1. The REPOSITORY paragraph does not specify
       *> the class
       *> PRCCB. A compiler that checks the phrase only where
-      *> paragraphs follow the header accepts the marked line.
+      *> paragraphs follow the header accepts the marked line, and so
+      *> does one that looks up only the first class after RAISING.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PRCM.
        PROCEDURE DIVISION.
@@ -38,7 +39,7 @@
        REPOSITORY.
            CLASS PRCCA
            INTERFACE PRCIA.
-<<     PROCEDURE DIVISION RAISING PRCCB PRCIA.
+<<     PROCEDURE DIVISION RAISING PRCCA PRCCB PRCIA.
        S1 SECTION.
        P1.
            GOBACK.
