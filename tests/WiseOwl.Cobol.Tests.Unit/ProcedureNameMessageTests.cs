@@ -99,19 +99,19 @@ public sealed class ProcedureNameMessageTests
         """;
 
     [Theory]
-    [InlineData(PerformThruStraddle, "COBOL2186", true, "PERFORM 'P1 OF S1' THRU 'DP1 OF D1': 'P1 OF S1' is in the nondeclarative portion")]
-    [InlineData(AlterOfNonGoToParagraph, "COBOL1757", true, "ALTER 'P1 OF S1' — the procedure to be altered")]
-    [InlineData(Sr4Error,"COBOL2376", true, "GO TO 'DP1 OF D1': 'DP1 OF D1' is a procedure of declarative section 'D1'")]
-    [InlineData(Sr3Warning, "COBOL2375", false, "GO TO 'MAIN-P OF S1': 'MAIN-P OF S1' is in the nondeclarative portion")]
-    [InlineData(ResumeIntoDeclarative, "COBOL0714", true, "RESUME AT 'DP2 OF D1': the procedure shall be in the nondeclarative portion")]
-    public void AQualifiedProcedureNameIsQuotedAsWritten(string source, string code, bool isError, string expectedText)
+    [InlineData(PerformThruStraddle, 2023, "COBOL2186", true, "PERFORM 'P1 OF S1' THRU 'DP1 OF D1': 'P1 OF S1' is in the nondeclarative portion")]
+    [InlineData(AlterOfNonGoToParagraph, 85, "COBOL1757", true, "ALTER 'P1 OF S1' — the procedure to be altered")]
+    [InlineData(Sr4Error, 2023, "COBOL2376", true, "GO TO 'DP1 OF D1': 'DP1 OF D1' is a procedure of declarative section 'D1'")]
+    [InlineData(Sr3Warning, 2023, "COBOL2375", false, "GO TO 'MAIN-P OF S1': 'MAIN-P OF S1' is in the nondeclarative portion")]
+    [InlineData(ResumeIntoDeclarative, 2023, "COBOL0714", true, "RESUME AT 'DP2 OF D1': the procedure shall be in the nondeclarative portion")]
+    public void AQualifiedProcedureNameIsQuotedAsWritten(string source, int edition, string code, bool isError, string expectedText)
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_PB4277_");
         try
         {
             string src = Path.Combine(dir, "pn.cob");
             File.WriteAllText(src, source);
-            var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
+            var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             var line = (isError ? r.Errors : r.Warnings).Single(l => l.Contains(code, StringComparison.Ordinal));
             Assert.Contains(expectedText, line, StringComparison.Ordinal);
             Assert.DoesNotContain("OFD1", line, StringComparison.Ordinal);
