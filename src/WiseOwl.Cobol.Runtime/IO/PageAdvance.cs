@@ -104,7 +104,8 @@ internal sealed class PageAdvance(string fileName, bool paged, int pageLimit, in
     /// <summary>The NEXT GROUP SAVE LOCATION (ISO §2023:13.18.37.4 GR4a): integer-1 of a body group's absolute NEXT
     /// GROUP clause that LINE-COUNTER had already reached; 0 = empty (an absolute integer-1 is ≥ FIRST DETAIL ≥ 1,
     /// SR6b). While it is set, LINE-COUNTER holds the FOOTING integer and the next non-dummy body group is placed
-    /// by GR4a 1–3 instead of the ordinary §2023:13.18.35.4 GR4/GR5 rules.</summary>
+    /// by GR4a 1–3 instead of the ordinary §2023:13.18.35.4 GR4/GR5 rules. It lasts until that group is presented, also when the group
+    /// fits on the current page and does not read it, which only --std 85 allows (§1985:XIII.3.10.8 GR3).</summary>
     internal int NextGroupSave { get; set; }
 
     /// <summary>LINE-COUNTER as the group that filled <see cref="NextGroupSave"/> left it — restored when a
