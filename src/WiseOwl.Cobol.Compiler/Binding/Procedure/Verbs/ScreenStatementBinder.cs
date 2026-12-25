@@ -168,7 +168,7 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
                     // SR15, reported once for each repetition, at the word that repeats.
                     using var _ = ctx.Edition.At(name);
                     ctx.Edition.Error(DiagnosticCatalog.SetScreenAttributeRepeated,
-                        $"{WrittenSource.Of(name)} is written more than once in SET '{WrittenSource.Of(set.dataReference())}' ATTRIBUTE. Any "
+                        $"'{WrittenSource.Of(name)}' is written more than once in SET '{WrittenSource.Of(set.dataReference())}' ATTRIBUTE. Any "
                         + $"particular screen-attribute shall not be specified more than once in a SET statement ({SetAttributeRule.Cite(ctx.Edition.Edition)})");
                     repeated = true;
                     continue;
