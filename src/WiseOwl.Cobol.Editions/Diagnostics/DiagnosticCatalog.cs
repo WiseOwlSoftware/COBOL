@@ -8283,13 +8283,13 @@ public static class DiagnosticCatalog
     /// <summary>COBOL2634 — a file-name is specified in a second SELECT clause of the same factory, function, object
     /// or program (ISO §2023:12.4.5.2 SR2). The second entry must not replace the first in the binder's name
     /// map, or the program would run against whichever ASSIGN target came last. Reported by
-    /// <c>FileControlBinder.BindFileControl</c> at the second SELECT.</summary>
+    /// <c>FileControlBinder.ScreenFileNamesSelectedOnce</c> at the second SELECT.</summary>
     public static readonly DiagnosticDescriptor FileNameSelectedTwice = new(
         "COBOL2634", "file-name-selected-twice", DiagnosticSeverity.Error,
         "A file-name is specified in more than one SELECT clause. ISO §2023:12.4.5.2 SR2: \"A given file-name may be "
         + "specified in only one SELECT clause within a factory, function, object, or program.\" Give each file "
         + "control entry its own file-name, or remove the duplicate entry.", "ISO §2023:12.4.5.2 SR2",
-        Rule1985: "§1985:VII.2.3.3 SR2");
+        Rule1985: "§1985:VII.2.3.3 SR2 / §1985:VIII.2.3.3 SR2 / §1985:IX.2.3.3 SR2 / §1985:XIII.2.3.3 SR2 / §1985:XI.2.3.3 SR1");
 
     /// <summary>COBOL2635 — a SELECT clause names a file-name that has no file description entry and no sort-merge
     /// file description entry in the file section (ISO §2023:12.4.5.2 SR3). Such a file would compile clean and
@@ -8302,7 +8302,7 @@ public static class DiagnosticCatalog
         + "description entry or a sort-merge file description entry in the file section of the factory, function, "
         + "object, or program in which the SELECT clause is specified.\" Add the FD or SD, or remove the SELECT.",
         "ISO §2023:12.4.5.2 SR3",
-        Rule1985: "§1985:VII.2.3.3 SR2 / §1985:VIII.2.3.3 SR2 / §1985:IX.2.3.3 SR2");
+        Rule1985: "§1985:VII.2.3.3 SR2 / §1985:VIII.2.3.3 SR2 / §1985:IX.2.3.3 SR2 / §1985:XIII.2.3.3 SR2 / §1985:XI.2.3.3 SR1");
 
     /// <summary>COBOL2636 — a file description entry or a sort-merge file description entry names a file-name that
     /// no file control entry specifies (ISO §2023:13.4.5.3 SR1 for an FD, §2023:13.4.6.3 SR1 for an SD).
