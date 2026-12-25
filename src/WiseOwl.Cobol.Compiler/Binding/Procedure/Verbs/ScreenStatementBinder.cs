@@ -125,7 +125,7 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
     public BoundStatement BindSetAttribute(Core.SetScreenAttributeStatementContext set)
     {
         string format = SetAttributeRule.Format(ctx.Edition.Edition) + " Format 6";
-        if (ScreenNameOf(set.dataReference(), set.dataReference(), "SET … ATTRIBUTE", format) is not { } item)
+        if (ScreenNameOf(set.dataReference(), set.dataReference(), "SET ATTRIBUTE", format) is not { } item)
             return BoundRejected.Reported(ctx.Edition);
         var changes = new List<ScreenAttributeChange>();
         var seen = ScreenAttributes.None;
@@ -206,7 +206,7 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
             string word = isLine ? "LINE" : "COLUMN";
             if (isLine ? hasLine : hasColumn)
             {
-                ctx.Edition.Error(DiagnosticCatalog.StatementFormatShape, $"{statement} … {WrittenSource.Of(leg)}: the {word} phrase is written "
+                ctx.Edition.Error(DiagnosticCatalog.StatementFormatShape, $"{statement}, {WrittenSource.Of(leg)}: the {word} phrase is written "
                     + $"twice. The AT phrase holds the LINE phrase and the COLUMN phrase once each, in either order ({rule.Format(ctx.Edition.Edition)}; "
                     + ctx.Edition.Edition.CiteFrom2002("§2002:5.1.5.3", "§2023:5.2.6.4", "§2014:5.2.5.3") + ")");
                 failed = true;
@@ -215,7 +215,7 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
             if (isLine) hasLine = true; else hasColumn = true;
             if (!isLine && leg.COLUMN() is null && leg.COL() is null)
             {
-                ctx.Edition.Error(DiagnosticCatalog.StatementFormatShape, $"{statement} … {WrittenSource.Of(leg)}: the phrase is written COLUMN or "
+                ctx.Edition.Error(DiagnosticCatalog.StatementFormatShape, $"{statement}, {WrittenSource.Of(leg)}: the phrase is written COLUMN or "
                     + $"COL ({rule.Format(ctx.Edition.Edition)})");
                 failed = true;
                 continue;
@@ -226,7 +226,7 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
                 string digits = integer.Digits();
                 if (integer.Sign() is not null || digits.TrimStart('0').Length == 0)
                 {
-                    ctx.Edition.Error(descriptor, $"{statement} … {word} {WrittenSource.Of(integer)}: the integer of the {word} phrase is an "
+                    ctx.Edition.Error(descriptor, $"{statement}, {word} {WrittenSource.Of(integer)}: the integer of the {word} phrase is an "
                         + "unsigned integer that is not zero ("
                         + ctx.Edition.Edition.CiteRuleFrom2002("§2002:5.4 SR1", "§2023:5.5 SR1", "§2014:5.5 SR1") + ")");
                     failed = true;
@@ -241,7 +241,7 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
                 if (operand is BoundOperandError) { failed = true; continue; }
                 if (operand is not BoundFieldOperand { Place.DenotedItem.Pic: { IsIntegerDescription: true, Signed: false } })
                 {
-                    ctx.Edition.Error(descriptor, $"{statement} … {word} '{WrittenSource.Of(reference)}': the operand of the {word} phrase is "
+                    ctx.Edition.Error(descriptor, $"{statement}, {word} '{WrittenSource.Of(reference)}': the operand of the {word} phrase is "
                         + $"not an unsigned integer data item. {identifiers} shall be unsigned integer data items ({rule.Cite(ctx.Edition.Edition)})");
                     failed = true;
                     continue;
