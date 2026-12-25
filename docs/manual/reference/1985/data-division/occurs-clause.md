@@ -262,8 +262,46 @@ a receiver it takes only `XXYY` of the six characters sent.
 ## Proven by
 
 <!-- generated:proven-by -->
-43 conformance-suite test(s) name a rule of this entry in their header:
+81 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-depending-external-outer`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-depending-external-outer-control`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-depending-inside-range`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-depending-inside-range-control`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-depending-not-external`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-depending-not-external-control`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-depending-not-global`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-depending-not-global-control`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-depending-on-non-integer`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-depending-on-non-integer-control`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-depending-outer-division`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-depending-outer-division-control`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-integer-1-negative`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-integer-1-negative-control`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-integer-2-not-greater`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-integer-2-not-greater-control`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-key-first-outside`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-key-first-outside-control`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-key-has-occurs`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-key-has-occurs-control`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-key-later-not-under`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-key-later-not-under-control`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-key-subscripted`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-key-subscripted-control`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-key-under-occurs-group`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-key-under-occurs-group-control`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-level-01`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-level-01-control`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-level-66`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-level-66-control`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-level-77`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-level-77-control`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-level-88`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-level-88-control`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-odo-followed-by-sibling`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-odo-followed-by-sibling-control`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-over-depending-table`
+- `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-over-depending-table-control`
 - `conformance-suite/cases/13.18.38-OCCURS/l1c20_occurs_clauses_per_occurrence`
 - `conformance-suite/cases/13.18.38-OCCURS/pb1261_depending_attributes_and_area`
 - `conformance-suite/cases/13.18.38-OCCURS/pb1263_occurs_key_items_admitted`
