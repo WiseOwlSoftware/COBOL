@@ -18,6 +18,11 @@
       *> §1985:VI.6.8.2 - the word ON of ON SIZE ERROR and NOT ON SIZE
       *> ERROR is optional: L6 and L7 repeat L3 and L4 without ON, with
       *> the same results (S stays 5, then 9).
+      *> §1985:VI.6.8.2 - each identifier-1 has a ROUNDED of its own. L8:
+      *> the result 3.5 is rounded for N, 4, and truncated for S, 3. L9:
+      *> the phrase stands with the second receiver alone: N is 3, S is
+      *> 4. Fails if the ROUNDED of one receiver holds for all, or if one
+      *> of a later receiver is dropped.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7030J1.
        DATA DIVISION.
@@ -64,4 +69,12 @@
            END-COMPUTE.
            MOVE S TO S-E
            DISPLAY "L7 " S-E.
+           COMPUTE N ROUNDED S = 7 / 2.
+           MOVE N TO N-E.
+           MOVE S TO S-E.
+           DISPLAY "L8 " N-E " " S-E.
+           COMPUTE N S ROUNDED = 7 / 2.
+           MOVE N TO N-E.
+           MOVE S TO S-E.
+           DISPLAY "L9 " N-E " " S-E.
            STOP RUN.

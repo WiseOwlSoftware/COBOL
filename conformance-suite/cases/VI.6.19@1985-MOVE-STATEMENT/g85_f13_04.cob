@@ -31,6 +31,10 @@
       *> Why each leg can fail: a refusal of any line rejects a move the
       *> table makes legal; a value other than the derived one breaks
       *> the cell's rule.
+      *> GR5: "Any move that is not an elementary move is treated exactly
+      *> as if it were an alphanumeric to alphanumeric elementary move".
+      *> These moves are elementary, so they are not treated so: X-NON,
+      *> I-NED and N-INT fail if the characters are moved as they are.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85F1304.
        DATA DIVISION.

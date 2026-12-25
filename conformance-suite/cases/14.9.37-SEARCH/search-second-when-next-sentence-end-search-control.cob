@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: search-second-when-next-sentence-end-search-control
-      *> rules: [SR-14.9.37.3-4, 2014-SR-14.9.34.2-2,
+      *> rules: [1985-SR-VI.6.22.3-5, SR-14.9.37.3-4, 2014-SR-14.9.34.2-2,
       *>    2002-SR-14.8.34.2-2]
-      *> accept: {from: 2002}
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> Control of search-second-when-next-sentence-end-search: a

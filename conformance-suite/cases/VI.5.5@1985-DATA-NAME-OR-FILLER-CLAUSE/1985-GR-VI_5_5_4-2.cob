@@ -10,6 +10,10 @@
       *> requires. Placed from written and run by the witness-drafting
       *> pass (a rule the audit never drafted) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> SET HIGH-DIGIT TO TRUE, whose VALUE clause is 5 THRU 9, sets the
+      *> item to 5, "the value of the first literal that appears in the
+      *> VALUE clause" (§1985:VI.6.23.4 GR7). Fails if a range is not
+      *> taken or its last literal is.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FILLERCV.
        ENVIRONMENT DIVISION.

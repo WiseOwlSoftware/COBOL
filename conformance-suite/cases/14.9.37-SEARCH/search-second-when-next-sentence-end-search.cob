@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: search-second-when-next-sentence-end-search
-      *> rules: [SR-14.9.37.3-4, 2014-SR-14.9.34.2-2,
+      *> rules: [1985-SR-VI.6.22.3-5, SR-14.9.37.3-4, 2014-SR-14.9.34.2-2,
       *>    2002-SR-14.8.34.2-2]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: search-second-when-next-sentence-end-search-control
       *> source-format: fixed
       *>---
@@ -12,6 +12,7 @@
       *> of the marked SEARCH statement has an imperative statement,
       *> the second one NEXT SENTENCE. Fails if only the first WHEN
       *> phrase is examined.
+      *> §1985:VI.6.22.3 SR5 says the same.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SRNSES2.
        DATA DIVISION.

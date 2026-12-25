@@ -178,6 +178,7 @@ CHOICE 3: NO TRANSFER
 - `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/1985-SR-VI_6_15_3-3`
 - `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/1985-SR-VI_6_15_3-3-control`
 - `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/go-to-without-name-before-a-sentence`
+- `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/go-to-without-name-in-a-shared-sentence`
 - `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/obsolete-85-go-to-without-name`
 - `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/obsolete-85-go-to-without-name-control`
 - `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/pb7030_go_to_forms_and_alter_85`

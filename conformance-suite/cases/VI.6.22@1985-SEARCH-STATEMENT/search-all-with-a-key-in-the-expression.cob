@@ -19,7 +19,7 @@
        WORKING-STORAGE SECTION.
        01  T.
            05  E OCCURS 3 TIMES
-               ASCENDING KEY IS K K2 INDEXED BY IX.
+               ASCENDING KEY IS K K2 INDEXED BY IX IY.
                10  K  PIC 9(2).
                10  K2 PIC 9(2).
                10  V  PIC 9(2).
@@ -28,6 +28,11 @@
        MAIN-PARA.
            MOVE "010102020105030107" TO T.
 <<         SEARCH ALL E WHEN K (IX) = K2 (1) + 1
+               MOVE V (IX) TO V-E
+               DISPLAY "FOUND " V-E
+           END-SEARCH.
+           SET IY TO 1.
+           SEARCH ALL E WHEN K (IX) = V (IY) + 1
                MOVE V (IX) TO V-E
                DISPLAY "FOUND " V-E
            END-SEARCH.

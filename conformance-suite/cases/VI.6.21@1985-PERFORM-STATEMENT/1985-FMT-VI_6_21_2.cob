@@ -10,6 +10,11 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the confirmation pass's redraft (WEAK original) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> GR10c: "If the condition is true when the PERFORM statement is
+      *> entered, and the TEST BEFORE phrase is specified or implied, no
+      *> transfer to procedure-name-1 takes place". CNT is 3 where the
+      *> phrase WITH TEST BEFORE is written, so NEVER is not displayed.
+      *> Fails if the written phrase is taken for TEST AFTER.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PERFT.
        DATA DIVISION.

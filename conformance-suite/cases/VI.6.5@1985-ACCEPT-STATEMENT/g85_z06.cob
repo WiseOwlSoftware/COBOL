@@ -19,7 +19,10 @@
       *> plus the determination for a portion one record fills
       *> exactly; it is not GR3's. Lines 3 and 5: every ACCEPT begins
       *> at a new line of the device (DOC-A.1-5.md as corrected);
-      *> line 6: end of input leaves spaces (DOC-A.1-5.md).
+      *> line 6: X(200) needs three transfers, of 80, 80 and 40
+      *> characters: GR4 a requests data as long as a portion is not
+      *> occupied. Fails if data is requested once more only.
+      *> line 7: end of input leaves spaces (DOC-A.1-5.md).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85Z06.
        DATA DIVISION.
@@ -27,6 +30,7 @@
        01  R80   PIC X(80) VALUE ALL "Q".
        01  R5    PIC X(5).
        01  R160  PIC X(160) VALUE ALL "Q".
+       01  R200  PIC X(200) VALUE ALL "Q".
        PROCEDURE DIVISION.
        P1.
            ACCEPT R80.
@@ -40,7 +44,9 @@
            DISPLAY "4[" R160 "]".
            ACCEPT R5.
            DISPLAY "5[" R5 "]".
+           ACCEPT R200.
+           DISPLAY "6[" R200 "]".
            MOVE "QQQQQ" TO R5.
            ACCEPT R5.
-           DISPLAY "6[" R5 "]".
+           DISPLAY "7[" R5 "]".
            STOP RUN.
