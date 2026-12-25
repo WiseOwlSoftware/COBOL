@@ -532,8 +532,12 @@ on standard error like any other (section 5.4).
 
 ### 4.3 `CobolScreen`: the engine
 
-State: the layout (immutable), the attribute settings SET ATTRIBUTE changed (one setting for each entry, absent until the first SET), the
-five callbacks (load, store, consistent, operand, unchanged). `item` is the index in the layout of the entry the statement names; its fields are those
+State: the layout (immutable), the five callbacks (load, store, consistent, operand, unchanged), and a reference to the record's
+`ScreenAttributeSettings`: what SET ATTRIBUTE changed, one setting for each entry, none until the first SET. The settings are an object
+apart from the engine because "screen item attributes in a source element that is not an initial program are treated as static items"
+(§2023:8.6.4), one copy in the run unit, while an engine and its callbacks belong to one activation of a function or of a recursive
+program. The generated code keeps the settings where the source element's static items are and builds every engine of the record over
+them. `item` is the index in the layout of the entry the statement names; its fields are those
 of the entry and of its subordinates.
 
 Every statement begins alike. The engine asks the current run unit for its terminal's screen (`RunUnit.Screen`, a `RunUnitScreen`): the
