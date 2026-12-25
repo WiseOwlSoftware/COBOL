@@ -19,10 +19,17 @@ public readonly record struct ScreenCell(char Character, ScreenAttributes Attrib
 /// placed on the old size can lie outside the new one.</para>
 /// <para>The screen records which cells changed since <see cref="MarkPresented"/>, one column range for each line, so that a device
 /// writes only the difference. A new screen, a resized one and one after <see cref="Invalidate"/> have every cell changed.</para>
+/// <para>The screen also records where a run begins (<see cref="BeginsRun"/>): what one <see cref="Put"/> or one clearing wrote is a
+/// run, and a device that shows a character in two cells or in none lays out each run in the cells of its own columns (section
+/// 5.6), so a field starts at its column whatever the field before it holds. Where the runs begin is no part of the record of
+/// changes: a device that lays out a line by its runs reads them when it presents the line.</para>
 /// </remarks>
 public sealed class VirtualScreen
 {
     private ScreenCell[] _cells;
+
+    // For each cell, whether a run begins there. Column 1 of a line begins a run without a mark.
+    private bool[] _begins;
 
     // For each line, the first and last changed column since the screen was presented; the first is 0 for an unchanged line.
     private int[] _changedFrom;
@@ -34,6 +41,7 @@ public sealed class VirtualScreen
         Size = AtLeastOne(size);
         _cells = new ScreenCell[Size.Lines * Size.Columns];
         _cells.AsSpan().Fill(Blank);
+        _begins = new bool[_cells.Length];
         _changedFrom = new int[Size.Lines];
         _changedTo = new int[Size.Lines];
         Invalidate();
@@ -85,20 +93,36 @@ public sealed class VirtualScreen
         }
     }
 
+    /// <summary>Whether a run begins at a position: column 1 of a line, the first position of what one <see cref="Put"/> or one
+    /// clearing wrote, and the position after the last one a <see cref="Put"/> wrote.</summary>
+    public bool BeginsRun(int line, int column)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(line, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(line, Size.Lines);
+        ArgumentOutOfRangeException.ThrowIfLessThan(column, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(column, Size.Columns);
+        return column == 1 || _begins[Index(line, column)];
+    }
+
     /// <summary>Put characters from a position to the right, one character for each column, cut at the end of the line. A color of
-    /// -1, the color of an item that specifies none or one out of range, is the screen's default color (row I5).</summary>
+    /// -1, the color of an item that specifies none or one out of range, is the screen's default color (row I5). The characters
+    /// are one run (<see cref="BeginsRun"/>).</summary>
     public void Put(int line, int column, ReadOnlySpan<char> text, ScreenAttributes attributes, int foreground, int background)
     {
         if (line < 1 || line > Size.Lines) return;
         if (foreground < 0) foreground = DefaultForeground;
         if (background < 0) background = DefaultBackground;
+        bool first = true;
         for (int i = 0; i < text.Length; i++)
         {
             long at = (long)column + i;
             if (at < 1) continue;
             if (at > Size.Columns) break;
-            Set(line, (int)at, new ScreenCell(text[i], attributes, foreground, background));
+            Set(line, (int)at, new ScreenCell(text[i], attributes, foreground, background), first);
+            first = false;
         }
+        long after = (long)column + text.Length;
+        if (!first && after <= Size.Columns) _begins[Index(line, (int)after)] = true;
     }
 
     /// <summary>Clear from a position to the end of its line (ERASE EOL, §2023:13.18.21.4 GR1; from column 1 it is BLANK LINE,
@@ -107,8 +131,9 @@ public sealed class VirtualScreen
     {
         if (line < 1 || line > Size.Lines) return;
         ScreenCell blank = Blank;
-        for (int at = Math.Max(column, 1); at <= Size.Columns; at++)
-            Set(line, at, blank);
+        int first = Math.Max(column, 1);
+        for (int at = first; at <= Size.Columns; at++)
+            Set(line, at, blank, beginsRun: at == first);
     }
 
     /// <summary>Clear from a position to the end of the screen (ERASE EOS, §2023:13.18.21.4 GR1).</summary>
@@ -147,6 +172,8 @@ public sealed class VirtualScreen
     {
         Array.Copy(_cells, Size.Columns, _cells, 0, _cells.Length - Size.Columns);
         _cells.AsSpan(_cells.Length - Size.Columns).Fill(Blank);
+        Array.Copy(_begins, Size.Columns, _begins, 0, _begins.Length - Size.Columns);
+        _begins.AsSpan(_begins.Length - Size.Columns).Clear();
         Invalidate();
     }
 
@@ -157,12 +184,18 @@ public sealed class VirtualScreen
         size = AtLeastOne(size);
         if (size == Size) return;
         ScreenCell[] old = _cells;
+        bool[] oldBegins = _begins;
         TerminalSize was = Size;
         Size = size;
         _cells = new ScreenCell[size.Lines * size.Columns];
         _cells.AsSpan().Fill(Blank);
+        _begins = new bool[_cells.Length];
         for (int line = 0; line < Math.Min(was.Lines, size.Lines); line++)
+        {
             Array.Copy(old, line * was.Columns, _cells, line * size.Columns, Math.Min(was.Columns, size.Columns));
+            Array.Copy(oldBegins, line * was.Columns, _begins, line * size.Columns, Math.Min(was.Columns, size.Columns));
+            if (size.Columns > was.Columns) _begins[line * size.Columns + was.Columns] = true;   // the new columns are a run
+        }
         CursorLine = Math.Clamp(CursorLine, 1, size.Lines);
         CursorColumn = Math.Clamp(CursorColumn, 1, size.Columns);
         _changedFrom = new int[size.Lines];
@@ -218,9 +251,10 @@ public sealed class VirtualScreen
         return text.ToString();
     }
 
-    private void Set(int line, int column, ScreenCell cell)
+    private void Set(int line, int column, ScreenCell cell, bool beginsRun)
     {
         int index = Index(line, column);
+        _begins[index] = beginsRun;
         if (_cells[index] == cell) return;
         _cells[index] = cell;
         ref int from = ref _changedFrom[line - 1];

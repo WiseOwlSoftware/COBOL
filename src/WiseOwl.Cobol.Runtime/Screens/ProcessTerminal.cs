@@ -32,8 +32,8 @@ internal sealed class ProcessTerminal : ITerminal
         return TerminalSettings.Choice() switch
         {
             TerminalChoice.None => new StreamTerminal(null, null, size),
-            TerminalChoice.Vt => new StreamTerminal(Console.In, Console.Out, size, !TerminalSettings.Monochrome()),
-            _ => Console.IsOutputRedirected ? new StreamTerminal(Console.In, null, size) : new ConsoleTerminal(),
+            TerminalChoice.Vt => new StreamTerminal(LineEndReader.OfStandardInput(), Console.Out, size, !TerminalSettings.Monochrome()),
+            _ => Console.IsOutputRedirected ? new StreamTerminal(LineEndReader.OfStandardInput(), null, size) : new ConsoleTerminal(),
         };
     }
 
@@ -52,8 +52,12 @@ internal sealed class ProcessTerminal : ITerminal
     /// <inheritdoc/>
     public TerminalKey? ReadKey() => Device.ReadKey();
 
-    /// <inheritdoc/>
-    public void Bell() => Device.Bell();
+    /// <summary>Sound the device's bell. The screen dump counts the audio tones the process's terminal was asked for.</summary>
+    public void Bell()
+    {
+        ScreenDump.Bell();
+        Device.Bell();
+    }
 
     /// <summary>A program that never entered screen mode has no device to leave.</summary>
     public void LeaveScreenMode() => _device?.LeaveScreenMode();

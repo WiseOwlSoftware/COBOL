@@ -117,7 +117,7 @@ internal sealed class ScreenSectionEmitter(EmitContext ctx, NumericRenderer num,
         var ctor = RuntimeRefs.ScreenFieldSpec.New;
         return b.New(ctor, I(spec.Parent), b.Constant(Bool, spec.IsGroup), I(spec.Size), b.Constant(ctor.ParameterTypes[3], (int)spec.Category),
             b.Constant(ctor.ParameterTypes[4], (int)spec.Attributes), b.Constant(ctor.ParameterTypes[5], (int)spec.Behavior),
-            Position(spec.Line), Position(spec.Column), Position(spec.Foreground), Position(spec.Background), I(spec.Occurs));
+            Position(spec.Line), Position(spec.Column), Position(spec.Foreground), Position(spec.Background), I(spec.Occurs), I(spec.FullDigits));
     }
 
     /// <summary>One LINE, COLUMN or color clause of the layout table.</summary>
@@ -137,7 +137,7 @@ internal sealed class ScreenSectionEmitter(EmitContext ctx, NumericRenderer num,
     private ParameterDecl Param(string name, EmitType type) => ProgramClassRefs.Param(B, name, type);
 
     /// <summary>The stores of the occurrence numbers into the temporaries that subscript the item's operands (<see cref="ScreenItemModel.Occurrences"/>), outermost first.
-    /// The engine passes 0 for a table of one occurrence, which is occurrence 1.</summary>
+    /// Each written OCCURS clause is one dimension, <c>OCCURS 1 TIMES</c> too, and the engine passes its number from 1.</summary>
     private IEnumerable<EmitStmt> Occurrences(ScreenItemModel item)
     {
         var b = B;
@@ -145,7 +145,7 @@ internal sealed class ScreenSectionEmitter(EmitContext ctx, NumericRenderer num,
             throw new InvalidOperationException($"the screen item {item.Name ?? "FILLER"} has {item.Occurrences.Count} dimensions, and the engine passes two occurrence numbers");
         for (int dimension = 0; dimension < item.Occurrences.Count; dimension++)
         {
-            var number = b.Call(RuntimeRefs.ScreenStatement.Occurrence, null, b.Load(b.ParamAt(1 + dimension, dimension == 0 ? "occurrence1" : "occurrence2", Int)));
+            var number = b.Convert(b.Load(b.ParamAt(1 + dimension, dimension == 0 ? "occurrence1" : "occurrence2", Int)), Long, ConversionKind.NumericWiden);
             foreach (var statement in numericStore.StoreArith(item.Occurrences[dimension], new NumX(number, 0), CobolRounding.Truncation))
                 yield return statement;
         }

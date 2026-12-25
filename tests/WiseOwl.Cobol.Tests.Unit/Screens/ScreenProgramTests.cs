@@ -697,4 +697,122 @@ public sealed class ScreenProgramTests
         Assert.Equal("NOT", enter.Last.Line(5));
         Assert.Equal("0000", enter.Last.Line(6));
     }
+
+    /// <summary>A numeric-edited field the operator does not change. Its positions show the edited characters of the MOVE (§2023:14.9.1.4 GR13), here with check
+    /// protection, which are no argument of NUMVAL-C; the field stands for the whole device form of its value (design row I4), so the transfer of GR22 gives the
+    /// receiving item the value the item had, the statement ends normally and NOT ON EXCEPTION is taken (GR24).</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task AnUnchangedNumericEditedField_ReturnsTheValueItShows(string backend)
+    {
+        ScriptedTerminal terminal = await Run(backend, "SUNC", Head + """
+            01 PRICE PIC 9(3)V99 VALUE 12.5.
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 1 COLUMN 1 PIC **9.99 USING PRICE.
+            01 R1.
+               05 LINE 5 COLUMN 1 PIC 9(3).99 FROM PRICE.
+               05 LINE 6 COLUMN 1 PIC X(4) FROM CRT-ST.
+               05 LINE 7 COLUMN 1 PIC X(3) FROM WHICH.
+            PROCEDURE DIVISION.
+            P1.
+                ACCEPT S1
+                    ON EXCEPTION MOVE "ON " TO WHICH
+                    NOT ON EXCEPTION MOVE "NOT" TO WHICH
+                END-ACCEPT.
+                DISPLAY R1.
+                GOBACK.
+            """, keys: "{Enter}");
+        Assert.Contains("*12.50", Shown(terminal, 1, 1, 6));
+        Assert.Equal("012.50", terminal.Last.Text(5, 1, 6));
+        Assert.Equal("0000", terminal.Last.Text(6, 1, 4));
+        Assert.Equal("NOT", terminal.Last.Text(7, 1, 3));
+    }
+
+    /// <summary>Items with TO and no FROM, USING or VALUE clause: "the initial value is as if a MOVE statement were executed with the screen item as the receiving
+    /// field", the sending item alphanumeric SPACES for an alphanumeric item and ZEROS for a numeric and a numeric-edited one (§2023:14.9.1.4 GR13). The fields show
+    /// spaces, <c>000</c> and the edited zero, and with no key but the terminator each receiving item gets that initial value (GR22).</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task AnItemWithNoSource_StartsAsTheMoveOfItsFigurativeConstant(string backend)
+    {
+        ScriptedTerminal terminal = await Run(backend, "SINI", Head + """
+            01 A PIC X(3) VALUE "QQQ".
+            01 N PIC 9(3) VALUE 7.
+            01 P PIC 9(3)V99 VALUE 1.5.
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 1 COLUMN 1 VALUE "[".
+               05 LINE 1 COLUMN 2 PIC X(3) TO A.
+               05 LINE 1 COLUMN 5 VALUE "]".
+               05 LINE 2 COLUMN 1 PIC 9(3) TO N.
+               05 LINE 3 COLUMN 1 PIC ZZ9.99 TO P.
+            01 R1.
+               05 LINE 5 COLUMN 1 VALUE "[".
+               05 LINE 5 COLUMN 2 PIC X(3) FROM A.
+               05 LINE 5 COLUMN 5 VALUE "]".
+               05 LINE 6 COLUMN 1 PIC 9(3) FROM N.
+               05 LINE 7 COLUMN 1 PIC 9(3).99 FROM P.
+            PROCEDURE DIVISION.
+            P1.
+                ACCEPT S1.
+                DISPLAY R1.
+                GOBACK.
+            """, keys: "{Enter}");
+        Assert.Contains("[   ]", Shown(terminal, 1, 1, 5));
+        Assert.Contains("000", Shown(terminal, 2, 1, 3));
+        Assert.Contains("  0.00", Shown(terminal, 3, 1, 6));
+        Assert.Equal("[   ]", terminal.Last.Text(5, 1, 5));
+        Assert.Equal("000", terminal.Last.Text(6, 1, 3));
+        Assert.Equal("000.00", terminal.Last.Text(7, 1, 6));
+    }
+
+    /// <summary>A numeric screen item whose TO item is alphanumeric, which §2023:13.18.56.3 SR1 allows: the field's characters are read by NUMVAL into the screen
+    /// item (§2023:14.9.1.4 GR22 a) and the screen item is moved to the receiving item, a numeric integer to an alphanumeric item, aligned at the left and filled
+    /// with spaces. <c> 42</c> keyed in the field gives the item <c>042</c>.</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task ANumericItem_IsTransferredToAnAlphanumericItemThroughTheScreenItem(string backend)
+    {
+        ScriptedTerminal terminal = await Run(backend, "SN2A", Head + """
+            01 ALPHA PIC X(5) VALUE "QQQQQ".
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 1 COLUMN 1 PIC 9(3) TO ALPHA.
+            01 R1.
+               05 LINE 5 COLUMN 1 VALUE "[".
+               05 LINE 5 COLUMN 2 PIC X(5) FROM ALPHA.
+               05 LINE 5 COLUMN 7 VALUE "]".
+            PROCEDURE DIVISION.
+            P1.
+                ACCEPT S1.
+                DISPLAY R1.
+                GOBACK.
+            """, keys: " 42{Enter}");
+        Assert.Equal("[042  ]", terminal.Last.Text(5, 1, 7));
+    }
+
+    /// <summary>Two conditions in one ACCEPT with no ON EXCEPTION phrase and no procedure: an item on a line the terminal does not have
+    /// (EC-SCREEN-LINE-NUMBER, §2023:13.18.35.4 GR14, nonfatal) and inconsistent data that remains. "If the EC-DATA-INCOMPATIBLE exception condition exists,
+    /// execution continues as specified in 14.6.13.1.3, Fatal exception conditions" (§2023:14.9.1.4 GR25 c 1): the run unit ends abnormally by that condition,
+    /// though the other was detected first.</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task InconsistentDataIsFatal_ThoughANonfatalScreenConditionWasDetectedFirst(string backend)
+    {
+        (_, RunUnitEndedException? ended) = await RunToItsEnd(backend, "STWO", ">>TURN EC-SCREEN-LINE-NUMBER EC-DATA-INCOMPATIBLE CHECKING ON\n" + Head + """
+            01 N PIC 9(3) VALUE 7.
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 30 COLUMN 1 VALUE "LOW".
+               05 LINE 1 COLUMN 1 PIC 9(3) USING N.
+            PROCEDURE DIVISION.
+            P1.
+                ACCEPT S1.
+                GOBACK.
+            """, keys: "1-");
+        Assert.NotNull(ended);
+        Assert.True(ended.Abnormal, ended.Message);
+        Assert.Contains("EC-DATA-INCOMPATIBLE", ended.Message, StringComparison.Ordinal);
+    }
 }

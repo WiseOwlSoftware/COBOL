@@ -1755,6 +1755,7 @@ WiseOwl.Cobol.Runtime.Screens.TerminalSize.Lines.init -> void
 WiseOwl.Cobol.Runtime.Screens.TerminalSize.TerminalSize() -> void
 WiseOwl.Cobol.Runtime.Screens.TerminalSize.TerminalSize(int Lines, int Columns) -> void
 WiseOwl.Cobol.Runtime.Screens.VirtualScreen
+WiseOwl.Cobol.Runtime.Screens.VirtualScreen.BeginsRun(int line, int column) -> bool
 WiseOwl.Cobol.Runtime.Screens.VirtualScreen.BlankScreen(int foreground, int background) -> void
 WiseOwl.Cobol.Runtime.Screens.VirtualScreen.Clear() -> void
 WiseOwl.Cobol.Runtime.Screens.VirtualScreen.ClearToEndOfLine(int line, int column) -> void
@@ -2631,7 +2632,6 @@ static WiseOwl.Cobol.Runtime.Screens.ScreenStatement.CursorLocator(WiseOwl.Cobol
 static WiseOwl.Cobol.Runtime.Screens.ScreenStatement.CursorLocatorOf(string! locator) -> long
 static WiseOwl.Cobol.Runtime.Screens.ScreenStatement.CursorLocatorText(WiseOwl.Cobol.Runtime.Screens.ScreenOutcome! outcome) -> string!
 static WiseOwl.Cobol.Runtime.Screens.ScreenStatement.IsException(WiseOwl.Cobol.Runtime.Screens.ScreenOutcome! outcome, WiseOwl.Cobol.Runtime.Screens.ScreenConditions enabled) -> bool
-static WiseOwl.Cobol.Runtime.Screens.ScreenStatement.Occurrence(int number) -> long
 static WiseOwl.Cobol.Runtime.Screens.ScreenStatement.Raised(WiseOwl.Cobol.Runtime.Screens.ScreenOutcome! outcome, WiseOwl.Cobol.Runtime.Screens.ScreenConditions enabled) -> int
 static WiseOwl.Cobol.Runtime.Screens.ScreenStatement.StoresCursor(WiseOwl.Cobol.Runtime.Screens.ScreenOutcome! outcome) -> bool
 static WiseOwl.Cobol.Runtime.Screens.TerminalKey.Function(int number) -> WiseOwl.Cobol.Runtime.Screens.TerminalKey

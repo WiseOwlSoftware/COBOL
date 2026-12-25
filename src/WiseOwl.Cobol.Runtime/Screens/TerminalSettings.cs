@@ -94,18 +94,26 @@ internal static class TerminalSettings
 /// One dump is a heading line, <c>=== screen N: L lines, C columns, cursor LINE,COLUMN shown|hidden ===</c>, then the L lines of
 /// the screen with trailing spaces removed, then one line for each run of cells of a line that share attributes or colors other
 /// than none: <c>LINE,FIRST-LAST: NAME ... foreground N background N</c>, with the attributes by their clause names. N counts
-/// the dumps of the process from 1. The file is UTF-8 with line feeds.
+/// the dumps of the process from 1. The heading says two more things when they are so, before its closing <c> ===</c>:
+/// <c>, bell N</c> when the process's terminal was asked for N audio tones since the dump before (the BELL clause,
+/// §2023:13.18.6.3 GR1, and a key the editor refused), and <c>, default foreground N background N</c> with the default colors
+/// the screen has (BLANK SCREEN, §2023:13.18.7.3 GR3 and GR4), each only when set. The file is UTF-8 with line feeds.
 /// </remarks>
 internal static class ScreenDump
 {
     private static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false);
     private static int _count;
+    private static int _bells;
+
+    /// <summary>The process's terminal was asked for an audio tone.</summary>
+    internal static void Bell() => Interlocked.Increment(ref _bells);
 
     /// <summary>A screen statement has ended with this screen.</summary>
     internal static void AfterStatement(VirtualScreen screen)
     {
+        int bells = Interlocked.Exchange(ref _bells, 0);
         if (TerminalSettings.DumpFile() is not { } path) return;
-        string text = Render(screen, Interlocked.Increment(ref _count));
+        string text = Render(screen, Interlocked.Increment(ref _count), bells);
         try { File.AppendAllText(path, text, Utf8); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
         {
@@ -114,14 +122,22 @@ internal static class ScreenDump
         }
     }
 
-    /// <summary>The text of one dump.</summary>
-    internal static string Render(VirtualScreen screen, int number)
+    /// <summary>The text of one dump: number <paramref name="number"/>, after <paramref name="bells"/> audio tones.</summary>
+    internal static string Render(VirtualScreen screen, int number, int bells = 0)
     {
         var text = new StringBuilder();
         var runs = new StringBuilder();
         TerminalSize size = screen.Size;
         text.Append(CultureInfo.InvariantCulture,
-            $"=== screen {number}: {size.Lines} lines, {size.Columns} columns, cursor {screen.CursorLine},{screen.CursorColumn} {(screen.CursorVisible ? "shown" : "hidden")} ===\n");
+            $"=== screen {number}: {size.Lines} lines, {size.Columns} columns, cursor {screen.CursorLine},{screen.CursorColumn} {(screen.CursorVisible ? "shown" : "hidden")}");
+        if (bells > 0) text.Append(CultureInfo.InvariantCulture, $", bell {bells}");
+        if (screen.DefaultForeground >= 0 || screen.DefaultBackground >= 0)
+        {
+            text.Append(", default");
+            if (screen.DefaultForeground >= 0) text.Append(CultureInfo.InvariantCulture, $" foreground {screen.DefaultForeground}");
+            if (screen.DefaultBackground >= 0) text.Append(CultureInfo.InvariantCulture, $" background {screen.DefaultBackground}");
+        }
+        text.Append(" ===\n");
         char[] line = new char[size.Columns];
         for (int l = 1; l <= size.Lines; l++)
         {
