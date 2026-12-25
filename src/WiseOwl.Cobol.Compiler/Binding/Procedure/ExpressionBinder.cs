@@ -1310,6 +1310,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         ctx.Edition.Error(DiagnosticCatalog.ArithmeticResultantCategory,
             $"the arithmetic resultant '{refText}' is {actual}; {EditionInfo.Designated(clause.In(ctx.Edition.Edition))} requires an elementary numeric"
             + (editedOk ? " or numeric-edited" : "") + " data item");
+        ctx.Data.Procedure.WithdrawReceiver(p);
         return null;
     }
 

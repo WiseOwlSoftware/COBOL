@@ -1,4 +1,4 @@
-{"rule-digest": "e14786dff922bd20",
+{"rule-digest": "3d319bd573f29a7b",
  "parts": [
   {"id": "procedure", "text": "procedure-name-1 alone", "observable": "yes", "restricts": "no"},
   {"id": "thru", "text": "a range written with THRU", "observable": "yes", "restricts": "no"},

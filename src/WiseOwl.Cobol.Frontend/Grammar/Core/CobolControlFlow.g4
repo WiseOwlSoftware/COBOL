@@ -31,7 +31,7 @@ performStatement
     // correctly falls through to the out-of-line alternative (the continuity invariant).
     // imperative-statement-1 is UNBRACKETED in BOTH inline formats (rendered from PDF page 712 / printed folio
     // 682): Format 2 is `PERFORM [ times|until|varying ] imperative-statement-1 END-PERFORM`, Format 3 is
-    // `PERFORM [ WITH LOCATION ] imperative-statement-1 { WHEN … } … [ WHEN OTHER … ] [ WHEN COMMON … ]
+    // `PERFORM [ WITH LOCATION ] imperative-statement-1 { WHEN … } … [ WHEN OTHER … ] [ [WHEN] COMMON … ]
     // [ FINALLY … ] END-PERFORM`. §2023:5.2.6.2 licenses omission only inside brackets, so the body is REQUIRED in
     // both — `statementBlock`, not `statementBlock*` (kb/Work PB396: `PERFORM UNTIL cond END-PERFORM` with no
     // body compiled to a loop whose condition the body cannot change).
@@ -104,7 +104,7 @@ performWhenOther
     ;
 
 performWhenCommon
-    : WHEN COMMON EXCEPTION? statementBlock   // the 2nd EXCEPTION is an optional word (§2023:8.3.2.4.3)
+    : WHEN? COMMON EXCEPTION? statementBlock   // the page underlines COMMON alone: WHEN and EXCEPTION are optional words here (§2023:8.3.2.4.3)
     ;
 
 performFinally

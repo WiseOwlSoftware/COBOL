@@ -3,6 +3,6 @@
  "rule-digest": "b8b4f78abf3e",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindPropertyClauses; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#ScreenPropertyMethodHeader; src/WiseOwl.Cobol.Compiler/Binding/ObjectPropertyResolver.cs#ResolveObjectProperty; src/WiseOwl.Cobol.Compiler/Binding/CompilerTemps.cs#Create",
- "test-ref": "conformance:cases/8.4.3.9-Object-property/pb1448_group_valued_property; conformance:cases/8.4.3.9-Object-property/SR-8_4_3_9_3-5",
+ "test-ref": "conformance:cases/8.4.3.9-Object-property/pb1448_group_valued_property; conformance:cases/8.4.3.9-Object-property/SR-8_4_3_9_3-5; conformance:cases/8.4.3.8-SELF-and-SUPER/super_of_a_class_without_the_property",
  "notes": "§2014:8.4.2.9.3 GR1. pb1448: one GET-CALLED then SEND=123DEF, temp-1 taking the group description of the RETURNING item; SR-8_4_3_9_3-5 shows an elementary description ([042  ])."
 }
