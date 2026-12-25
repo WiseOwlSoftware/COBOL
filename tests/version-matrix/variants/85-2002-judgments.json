@@ -16770,6 +16770,20 @@
     "reached": false,
     "why": "The CONTROL clause writes FINAL once."
    }
+  },
+  "global-record-qualified-by-a-redeclared-file-name": {
+   "R:1985-GR-X.5.4.4-4": {
+    "reached": false,
+    "why": "The program has no declaratives; its EXIT PROGRAM stands in the ordinary procedure of the contained program."
+   },
+   "VCR-7.145": {
+    "reached": false,
+    "why": "LINAGE IS 20 LINES is a literal within the value rules, so no WRITE finds an invalid value."
+   },
+   "VCR-7.84": {
+    "reached": false,
+    "why": "LINAGE IS 20 LINES is a literal within the value rules, so no OPEN finds an invalid value."
+   }
   }
  }
 }

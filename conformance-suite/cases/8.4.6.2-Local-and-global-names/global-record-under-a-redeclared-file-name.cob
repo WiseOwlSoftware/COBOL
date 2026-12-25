@@ -1,10 +1,11 @@
       *>--- conformance-case
       *> id: global-record-under-a-redeclared-file-name
-      *> rules: [GR-8.4.6.2.1-1, GR-8.4.6.2.1-3, GR-8.4.6.2.6-p1,
-      *>    GR-13.18.27.4-2, 1985-GR-X.1.3.8.2-1, 1985-GR-X.1.3.8.2-3,
-      *>    1985-GR-X.4.6.4-2, 1985-GR-X.4.2.4-1, 2002-GR-8.4.5.1-1,
-      *>    2002-GR-8.4.5.1.5-p1, 2014-GR-8.4.5.1-1,
-      *>    2014-GR-8.4.5.1.5-p1]
+      *> rules: [GR-8.4.6.2.1-1, GR-8.4.6.2.1-2, GR-8.4.6.2.1-3,
+      *>     GR-8.4.6.2.6-p1, GR-13.18.27.4-2, 1985-GR-X.1.3.8.2-1,
+      *>     1985-GR-X.1.3.8.2-2, 1985-GR-X.1.3.8.2-3,
+      *>     1985-GR-X.4.6.4-2, 1985-GR-X.4.2.4-1, 2002-GR-8.4.5.1-1,
+      *>     2002-GR-8.4.5.1-2, 2002-GR-8.4.5.1.5-p1, 2014-GR-8.4.5.1-1,
+      *>     2014-GR-8.4.5.1-2, 2014-GR-8.4.5.1.5-p1]
       *> accept: {from: 85}
       *> requires: [A.3-32, A.3-35, A.4.11]
       *> source-format: fixed
@@ -84,7 +85,7 @@
            WRITE R2.
            CALL "C4SCOPED".
            MOVE "MID--OUT" TO R1.
-           WRITE R1 OF F1.
+           WRITE R1.
            CLOSE F1.
            OPEN INPUT F1.
            PERFORM 2 TIMES
@@ -98,11 +99,6 @@
            MOVE LINAGE-COUNTER TO N.
            IF N = 2
                DISPLAY "COUNTER 2"
-           END-IF.
-           MOVE 0 TO N.
-           MOVE LINAGE-COUNTER OF F2 TO N.
-           IF N = 2
-               DISPLAY "COUNTER OF F2 2"
            END-IF.
            EXIT PROGRAM.
        IDENTIFICATION DIVISION.
