@@ -16684,6 +16684,12 @@
     "reached": false,
     "why": "The selection objects are literals, data items or conditions with no side effect or failure, so the time of their evaluation changes nothing."
    }
+  },
+  "evaluate-noninteger-subject-alphanumeric-object-ok": {
+   "F.1-25": {
+    "reached": false,
+    "why": "The selection objects are literals, data items or conditions with no side effect or failure, so the time of their evaluation changes nothing."
+   }
   }
  }
 }
