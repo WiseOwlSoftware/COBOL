@@ -1,0 +1,7 @@
+{"rule-digest": "2d2d1acb3409d940",
+ "parts": [
+  {"id": "implicit", "text": "shall not be implicitly redefined", "observable": "yes", "restricts": "yes"},
+  {"id": "explicit", "text": "or explicitly redefined", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-type-strong-file-record-redefined-flagged", "test-digest": "e3906984a2c60e0b", "shows": ["implicit"], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-strong-redefined-flagged", "test-digest": "9f886b464a43b6ed", "shows": ["explicit"], "how": "read", "reader": "opus"}]}

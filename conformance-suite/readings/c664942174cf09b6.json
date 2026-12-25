@@ -1,0 +1,7 @@
+{"rule-digest": "c664942174cf09b6",
+ "parts": [
+  {"id": "numeric", "text": "For data items of category numeric, 1 through 31 digit positions", "observable": "yes", "restricts": "yes"},
+  {"id": "edited", "text": "For items of category numeric-edited, 1 through 31 digit positions", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-picture-32-digits-edited-flagged", "test-digest": "c1d15fde444249b0", "shows": ["edited"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-32-digits-numeric-flagged", "test-digest": "050e9a61397455dd", "shows": ["numeric"], "how": "read", "reader": "opus"}]}

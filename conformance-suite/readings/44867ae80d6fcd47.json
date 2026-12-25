@@ -1,0 +1,7 @@
+{"rule-digest": "44867ae80d6fcd47",
+ "parts": [
+  {"id": "after-name", "text": "shall immediately follow the entry-name clause", "observable": "yes", "restricts": "yes"},
+  {"id": "after-level-number", "text": "if the entry-name clause is not specified, the REDEFINES clause shall immediately follow the level-number", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "redefines-after-picture-clause", "test-digest": "c42ad9cb764f1035", "shows": ["after-name"], "how": "read", "reader": "opus"},
+  {"test": "redefines-after-picture-unnamed", "test-digest": "b8ed7f4c28a4ff81", "shows": ["after-level-number"], "how": "read", "reader": "opus"}]}

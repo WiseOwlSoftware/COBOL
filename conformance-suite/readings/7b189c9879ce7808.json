@@ -1,0 +1,13 @@
+{"rule-digest": "7b189c9879ce7808",
+ "parts": [
+  {"id": "a", "text": "The first entry that describes a report group must be a format 1 entry.", "observable": "yes", "restricts": "yes"},
+  {"id": "b", "text": "Both format 2 and format 3 entries may be immediately subordinate to a format 1 entry.", "observable": "yes", "restricts": "no"},
+  {"id": "c", "text": "At least one format 3 entry must be immediately subordinate to a format 2 entry.", "observable": "yes", "restricts": "yes"},
+  {"id": "d", "text": "Format 3 entries must define elementary data items.", "observable": "yes", "restricts": "yes"},
+  {"id": "levels", "text": "A description of a report group may consist of one, two, or three hierarchic levels", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13d-rgd-entry-under-format-3", "test-digest": "9b92229b683bcdc4", "shows": ["d"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-first-entry-not-level-1", "test-digest": "0d01b8d21930b579", "shows": ["a"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-format2-childless", "test-digest": "2e34133c26f43d12", "shows": ["c"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-four-levels", "test-digest": "fe83c0f054de07b4", "shows": ["levels"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": ["b"], "how": "read", "reader": "opus"}]}

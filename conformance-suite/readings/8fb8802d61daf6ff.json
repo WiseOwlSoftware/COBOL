@@ -1,0 +1,6 @@
+{"rule-digest": "8fb8802d61daf6ff",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "usage-report-group-binary", "test-digest": "d12bd1536316b7e7", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "usage-report-item-binary", "test-digest": "31951353475d385b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

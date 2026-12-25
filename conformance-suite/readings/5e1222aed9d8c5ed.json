@@ -1,0 +1,8 @@
+{"rule-digest": "5e1222aed9d8c5ed",
+ "parts": [
+  {"id": "detail", "text": "a detail report group entry", "observable": "yes", "restricts": "yes"},
+  {"id": "printable", "text": "that defines a printable item", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-13_18_28_2-1", "test-digest": "98ebfe35857cb798", "shows": ["printable"], "how": "read", "reader": "opus"},
+  {"test": "pb1245-group-indicate-no-column", "test-digest": "91a3b723704f9b0f", "shows": ["printable"], "how": "read", "reader": "opus"},
+  {"test": "pb1245-group-indicate-not-detail", "test-digest": "c3b1394164959b26", "shows": ["detail"], "how": "read", "reader": "opus"}]}

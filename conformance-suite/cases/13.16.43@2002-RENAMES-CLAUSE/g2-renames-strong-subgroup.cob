@@ -1,25 +1,19 @@
       *>--- conformance-case
       *> id: g2-renames-strong-subgroup
       *> rules: [2002-SR-13.16.43.2-7, 2014-SR-13.18.45.2-8,
-      *>    2014-SR-13.18.57.2-3]
+      *>    2014-SR-13.18.57.2-3, SR-13.18.45.3-8]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: g2-renames-strong-subgroup-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:13.16.43.2 SR7 - "None of the items within the range,
-      *> including data-name-2 and data-name-3, if specified, shall be ...
-      *> a strongly-typed group item". Data-name-2 SG OF R is itself a
-      *> strongly-typed group item (TYPE ST, ST a STRONG type declaration).
-      *> SG may sit below level 1 only inside a STRONG type declaration
-      *> (§2002:13.16.55.2 SR6), here ST2, so the range is also subordinate
-      *> to the strongly-typed record R: at 2002 the two arms always occur
-      *> together. The 66 entry is refused at its line. The level-1 record
-      *> arm alone is g2-renames-strong-record. Fails if the entry is
-      *> accepted.
-      *> The program also violates §2002:13.16.55.2 SR3 ("the
-      *> subject of the entry shall not be renamed in whole or in
-      *> part"), so the refusal does not show that the SR7 strong arm
-      *> is checked apart from the TYPE-clause rule; no legal 2002
-      *> program separates the two.
+      *> §2023:13.18.45.3 SR8: "None of the items within the range,
+      *> including data-name-2 and data-name-3, if specified, shall be of
+      *> class object, message-tag, or pointer, a strongly-typed group
+      *> item, an item subordinate to a strongly-typed group item, a
+      *> variable-length data item, or an occurs-depending table."
+      *> (§2002:13.16.43.2 SR7 and §2014:13.18.45.2 SR8 say the same of the
+      *> classes and items of their editions.)
+      *> This leg: the range starts at a strongly-typed group item.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2REN26.
        DATA DIVISION.
@@ -32,7 +26,7 @@
            05 SG TYPE ST.
            05 W2 PIC X(2).
        01  R TYPE ST2.
-       66  X1 RENAMES SG OF R THRU W2 OF R.
+<<     66  X1 RENAMES SG OF R THRU W2 OF R.
        PROCEDURE DIVISION.
-           DISPLAY "RAN"
+           DISPLAY "DONE"
            STOP RUN.

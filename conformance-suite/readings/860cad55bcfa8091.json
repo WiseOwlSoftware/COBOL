@@ -1,0 +1,7 @@
+{"rule-digest": "860cad55bcfa8091",
+ "parts": [
+  {"id": "subject", "text": "a data item described with the CONSTANT RECORD clause", "observable": "yes", "restricts": "yes"},
+  {"id": "subordinate", "text": "any data item subordinate to one", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-picture-locale-constant-self-flagged", "test-digest": "782261392bee823c", "shows": ["subject"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-locale-constant-subordinate-flagged", "test-digest": "5b765e7067c0d84a", "shows": ["subordinate"], "how": "read", "reader": "opus"}]}

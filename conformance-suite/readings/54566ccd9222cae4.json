@@ -1,0 +1,15 @@
+{"rule-digest": "54566ccd9222cae4",
+ "parts": [
+  {"id": "picture", "text": "The PICTURE clause may be written only in an elementary entry.", "observable": "yes", "restricts": "yes"},
+  {"id": "column", "text": "The COLUMN clause may be written only in an elementary entry.", "observable": "yes", "restricts": "yes"},
+  {"id": "source", "text": "The SOURCE clause may be written only in an elementary entry.", "observable": "yes", "restricts": "yes"},
+  {"id": "value", "text": "The VALUE clause may be written only in an elementary entry.", "observable": "yes", "restricts": "yes"},
+  {"id": "sum", "text": "The SUM clause may be written only in an elementary entry.", "observable": "yes", "restricts": "yes"},
+  {"id": "group-indicate", "text": "The GROUP INDICATE clause may be written only in an elementary entry.", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-13_15_2-11", "test-digest": "e4461a4df48efa3d", "shows": ["picture"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_15_2-11-2", "test-digest": "46d9f69ea37dc057", "shows": ["column"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_15_2-11-3", "test-digest": "216a1c5939e0f601", "shows": ["source"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_15_2-11-4", "test-digest": "f71ebe940302b423", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_15_2-11-6", "test-digest": "bac1dbe67b4d6dab", "shows": ["group-indicate"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-sum-on-group", "test-digest": "537fd751beb32303", "shows": ["sum"], "how": "read", "reader": "opus"}]}
