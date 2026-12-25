@@ -168,7 +168,7 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
                     // SR15, reported once for each repetition, at the word that repeats.
                     using var _ = ctx.Edition.At(name);
                     ctx.Edition.Error(DiagnosticCatalog.SetScreenAttributeRepeated,
-                        $"SET '{WrittenSource.Of(set.dataReference())}' ATTRIBUTE: {WrittenSource.Of(name)} is written more than once. Any "
+                        $"{WrittenSource.Of(name)} is written more than once in SET '{WrittenSource.Of(set.dataReference())}' ATTRIBUTE. Any "
                         + $"particular screen-attribute shall not be specified more than once in a SET statement ({SetAttributeRule.Cite(ctx.Edition.Edition)})");
                     repeated = true;
                     continue;
@@ -268,6 +268,7 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
                 if (operand is BoundOperandError) { failed = true; continue; }
                 if (operand is not BoundFieldOperand { Place.DenotedItem.Pic: { IsIntegerDescription: true, Signed: false } })
                 {
+                    using var atOperand = ctx.Edition.At(reference);
                     ctx.Edition.Error(descriptor, $"{statement}, {word} '{WrittenSource.Of(reference)}': the operand of the {word} phrase is "
                         + $"not an unsigned integer data item. {identifiers} shall be unsigned integer data items ({rule.Cite(ctx.Edition.Edition)})");
                     failed = true;
