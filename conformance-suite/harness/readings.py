@@ -32,7 +32,7 @@ A line of a file given to `record` is one reading of one row at one edition:
 
 `parts` divides the rule, or says that it restricts nothing, and may stand on a line of its own without a test; `shows: "all"` is
 every observable part; `test-digest`, optional, is the digest of the test as it was read, and refuses the line when the test has
-changed since. The readings of one text by one test at several rows or editions are one pair, which shows what each of them says.
+changed since; `note`, optional, is what the reader wrote for a person, and is not kept. The readings of one text by one test at several rows or editions are one pair, which shows what each of them says.
 """
 from __future__ import annotations
 
@@ -70,7 +70,7 @@ PART_ID = re.compile(r"[a-z0-9][a-z0-9-]*")
 _FILE_KEYS = {"rule-digest", "parts", "pairs"}
 _PART_KEYS = ({"id", "text", "observable", "restricts"}, {"distinguishable", "clause", "quote"})
 _PAIR_KEYS = ({"test", "test-digest", "shows", "how", "reader"}, {"places"})
-_LINE_KEYS = ({"edition", "row"}, {"parts", "test", "shows", "how", "reader", "test-digest"})
+_LINE_KEYS = ({"edition", "row"}, {"parts", "test", "shows", "how", "reader", "test-digest", "note"})
 #: The edition that asks for a flag of a violation only as an extension the compiler includes, "required to flag only extensions that
 #: are syntactically distinguishable" (§1985:I.1.5.2.5.2): where the source text does not show the violation, no refusal is owed and
 #: an accepted test of the legal form shows the restriction, as far as a program can. The later texts require a mechanism "to indicate
