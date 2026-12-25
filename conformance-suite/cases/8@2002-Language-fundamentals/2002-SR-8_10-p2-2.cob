@@ -3,7 +3,6 @@
       *> rules: [2002-SR-8.10-p2, 2014-SR-8.10-p2]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.10 p2 (Language fundamentals). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
@@ -15,7 +14,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 EC-USER-OVR PIC X(5) VALUE "HELLO".
-       01 EC-SIZE-ZERO-DIVIDE PIC 9 VALUE 3.
+       01 EC-SIZE-ZERO-DIVIDE PIC X VALUE "3".
        PROCEDURE DIVISION.
        DECLARATIVES.
        D1 SECTION.
