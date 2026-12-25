@@ -5,5 +5,4 @@
  "pairs": [
   {"test": "2002-AR-15_55_2-3", "test-digest": "0082220e2930951a", "shows": ["insensitive", "sensitive"], "how": "read", "reader": "sonnet"},
   {"test": "2002-AR-15_55_2-3-2", "test-digest": "472bc72adb9e16d1", "shows": ["insensitive", "sensitive"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-AR-15_76_2-4", "test-digest": "a3b101076f4b2640", "shows": ["insensitive", "sensitive"], "how": "read", "reader": "sonnet"},
-  {"test": "anycase_finds_the_currency_code_of_a_locale", "test-digest": "56eed3288dc36386", "shows": ["insensitive", "sensitive"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-AR-15_76_2-4", "test-digest": "a3b101076f4b2640", "shows": ["insensitive", "sensitive"], "how": "read", "reader": "sonnet"}]}

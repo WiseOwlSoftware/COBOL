@@ -12,7 +12,7 @@
       *> referred to by an ALTER statement in a section with a different
       *> segment-number."
       *> The ALTER statement stands in segment 0, the GO TO statement of
-      *> SW in segment 50; in the control in segment 49.
+      *> SW in segment 60; in the control in segment 49.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S19P09B.
        PROCEDURE DIVISION.
@@ -21,7 +21,7 @@
 <<         ALTER SW TO PROCEED TO I-ALT.
            PERFORM IND-SEC.
            STOP RUN.
-       IND-SEC SECTION 50.
+       IND-SEC SECTION 60.
        I-0.
            DISPLAY "I-0".
        SW.

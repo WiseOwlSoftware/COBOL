@@ -7,6 +7,8 @@
   {"id": "literal", "text": "a literal that would be truncated does not match in this step", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-9_3_6-L3_4", "test-digest": "4e95980bf4f1d5ed", "shows": ["move"], "how": "read", "reader": "opus"},
+  {"test": "literal_by_content_is_not_truncated", "test-digest": "fdb6ac9d5bb27fad", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "literal_that_every_method_truncates", "test-digest": "9e3fd770dd5333c9", "shows": ["move", "literal"], "how": "read", "reader": "opus"},
   {"test": "pb1063_restricted_pointer_by_content", "test-digest": "d02ff16791938018", "shows": ["set"], "how": "read", "reader": "opus"},
   {"test": "pb1630_null_argument_crossing", "test-digest": "956e0c803212a8ec", "shows": ["set"], "how": "read", "reader": "opus"},
   {"test": "pb7812_interface_method_of_other_kind", "test-digest": "4e79e496c8fdd7d0", "shows": ["move"], "how": "read", "reader": "opus"},

@@ -9,7 +9,7 @@
   {"id": "alphanumeric-edited", "text": "an alphanumeric edited data item is inspected as though it had been redefined as alphanumeric", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-VI_6_18_3-1", "test-digest": "58e9834c6fb163da", "shows": ["unsigned", "alphabetic"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-14_8_21_3-3", "test-digest": "7dbd2baf31bd72e0", "shows": ["edited", "unsigned", "signed", "alphabetic", "alphanumeric-edited"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_21_3-3", "test-digest": "3153a78ef73ab59e", "shows": ["edited", "unsigned", "signed", "alphabetic", "alphanumeric-edited"], "how": "read", "reader": "opus"},
   {"test": "inspect_replacing_keeps_the_sign", "test-digest": "97d68842e0cef830", "shows": ["sign-kept"], "how": "read", "reader": "opus"},
   {"test": "pb5375-inspect-scaled-numeric-characters", "test-digest": "cdab2887921175f1", "shows": ["unsigned", "signed"], "how": "read", "reader": "opus"},
   {"test": "suite14_inspect_converting_signed_operand", "test-digest": "b7ec68038aa0e908", "shows": ["signed", "alphanumeric"], "how": "read", "reader": "opus"}]}

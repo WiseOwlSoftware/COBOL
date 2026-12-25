@@ -48,7 +48,6 @@
   {"test": "pb714_sort_using_sharing_read_only", "test-digest": "30c980fef99cb81f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb742-indexed-format-on-sort-merge-entry", "test-digest": "36bd4547d3fb21d3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb742-indexed-format-on-sort-merge-entry-control", "test-digest": "41488d06c888a4a7", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7695_national_literal_key_sequence", "test-digest": "58115184e46d8ba4", "shows": ["indexed"], "how": "read", "reader": "opus"},
   {"test": "pb771_keyed_file_lock_2002", "test-digest": "0e727ac0383866b6", "shows": ["lock-sharing"], "how": "read", "reader": "opus"},
   {"test": "pb773-record-delimiter-on-indexed-file", "test-digest": "b800f9f52a2f85d3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb773-record-delimiter-on-indexed-file-control", "test-digest": "701306a8be04b165", "shows": [], "how": "read", "reader": "opus"},

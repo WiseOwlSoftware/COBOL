@@ -23,8 +23,8 @@
   {"test": "exact_match_blank_sign_usage_and_any_length", "test-digest": "d68de5050e899662", "shows": ["any-length", "blank-when-zero", "sign", "usage", "neither"], "how": "read", "reader": "opus"},
   {"test": "exact_match_currency_decimal_point_and_locale", "test-digest": "8914afe96bb2c777", "shows": ["currency", "period-both", "period-one", "comma-both", "comma-one", "locale-size", "locale-without-name", "locale-identification"], "how": "read", "reader": "opus"},
   {"test": "exact_match_dynamic_length", "test-digest": "8df8b4d7e905ad2e", "shows": ["dynamic-length"], "how": "read", "reader": "opus"},
-  {"test": "exact_match_returning_item", "test-digest": "2ac2c03054dbb75a", "shows": ["picture", "returning"], "how": "read", "reader": "opus"},
-  {"test": "pb7810_search_levels_and_factory", "test-digest": "3ae9f4d77675ce27", "shows": ["justified", "picture"], "how": "read", "reader": "opus"},
+  {"test": "exact_match_returning_item", "test-digest": "311d4886be47e619", "shows": ["picture", "returning"], "how": "read", "reader": "opus"},
+  {"test": "pb7810_search_levels_and_factory", "test-digest": "a85a1110163fedd8", "shows": ["justified", "picture"], "how": "read", "reader": "opus"},
   {"test": "pb7810_search_through_interface", "test-digest": "4bf5e1b1662125b3", "shows": ["justified", "picture"], "how": "read", "reader": "opus"},
-  {"test": "pb7810_search_two_superclasses", "test-digest": "5a9e8148a627d226", "shows": ["justified", "picture"], "how": "read", "reader": "opus"},
+  {"test": "pb7810_search_two_superclasses", "test-digest": "4451f3c28d3cfaf5", "shows": ["justified", "picture"], "how": "read", "reader": "opus"},
   {"test": "pb7812_interface_method_of_other_kind", "test-digest": "4e79e496c8fdd7d0", "shows": [], "how": "read", "reader": "opus"}]}

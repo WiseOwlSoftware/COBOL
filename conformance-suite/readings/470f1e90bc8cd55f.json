@@ -4,7 +4,5 @@
  "pairs": [
   {"test": "oo_inherit", "test-digest": "30f037e7840735fa", "shows": ["own"], "how": "read", "reader": "opus"},
   {"test": "pb1051_universal_by_value_no_match", "test-digest": "9ae6347394575ea3", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7810_search_levels_and_factory", "test-digest": "3ae9f4d77675ce27", "shows": ["own"], "how": "read", "reader": "opus"},
-  {"test": "pb7810_search_two_superclasses", "test-digest": "5a9e8148a627d226", "shows": ["own"], "how": "read", "reader": "opus"},
   {"test": "pb7811_redefinition_by_signature", "test-digest": "7e6fdf970bfe2bcb", "shows": ["own"], "how": "read", "reader": "opus"},
   {"test": "pb7817_redefinition_by_returning_kind", "test-digest": "1e8c5f4b0438c964", "shows": ["own"], "how": "read", "reader": "opus"}]}

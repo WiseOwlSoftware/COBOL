@@ -6,6 +6,7 @@
   {"id": "move", "text": "any other parameter matches when a MOVE statement could store the argument in it, whatever its description", "observable": "yes", "restricts": "no"},
   {"id": "literal", "text": "a literal that would be truncated does not match in this step", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "literal_by_value_is_not_truncated", "test-digest": "1056805ac332a90b", "shows": ["move", "literal"], "how": "read", "reader": "opus"},
   {"test": "pb1051-by-value-argument-by-reference-formal", "test-digest": "07e66c2053594e87", "shows": ["by-value"], "how": "read", "reader": "opus"},
   {"test": "pb1051-by-value-argument-by-reference-formal-control", "test-digest": "a3d9c6ca81227f91", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1051_method_by_value", "test-digest": "ddde3007fcc1f158", "shows": [], "how": "read", "reader": "opus"},
