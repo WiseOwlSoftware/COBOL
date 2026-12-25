@@ -10,6 +10,8 @@
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from the confirmation pass's redraft (WEAK
       *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The destination count and the text length are integers "without
+      *> an operational sign": each is 3 after a MOVE of -3.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CDTEST.
        DATA DIVISION.
@@ -47,6 +49,11 @@
            DISPLAY REC-STAT.
            DISPLAY REC-ERR.
            DISPLAY REC-DEST.
+           MOVE -3 TO OUT-COUNT OUT-LEN.
+           IF OUT-COUNT = 3 AND OUT-LEN = 3
+               DISPLAY "NO SIGN"
+           ELSE
+               DISPLAY "A SIGN IS KEPT".
            MOVE 3 TO TAB-COUNT.
            MOVE 7 TO TAB-LEN.
            MOVE "CD" TO TAB-STAT.

@@ -28,6 +28,8 @@
       *> status: every I-O statement it runs is successful or an
       *> at end condition, so nothing is left to the implementor
       *> action after a critical status (§1985:VII.1.3.5).
+      *> OFILE stands in no USE FOR DEBUGGING statement: its OPEN and
+      *> CLOSE run no debugging section.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DBGFILEU.
        ENVIRONMENT DIVISION.
@@ -43,12 +45,16 @@
                ACCESS MODE IS DYNAMIC
                RELATIVE KEY IS R-KEY
                FILE STATUS IS T-STAT.
+           SELECT OFILE ASSIGN TO "OFILE"
+               FILE STATUS IS T-STAT.
        DATA DIVISION.
        FILE SECTION.
        FD  TFILE.
        01  TREC PIC X(10).
        FD  RFILE.
        01  RREC PIC X(10).
+       FD  OFILE.
+       01  OREC PIC X(10).
        WORKING-STORAGE SECTION.
        01  T-STAT PIC XX.
        01  R-KEY  PIC 9(4).
@@ -140,6 +146,10 @@
            DISPLAY "CLOSE".
            MOVE "??" TO T-STAT.
            CLOSE RFILE.
+           DISPLAY "A FILE NOT NAMED: OPEN OUTPUT, CLOSE".
+           OPEN OUTPUT OFILE.
+           CLOSE OFILE.
+           DISPLAY "END".
            STOP RUN.
        SHOW-INV.
            IF INV = "Y"

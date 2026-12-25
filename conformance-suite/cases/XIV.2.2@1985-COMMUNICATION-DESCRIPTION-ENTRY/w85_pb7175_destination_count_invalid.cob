@@ -39,6 +39,8 @@
       *> COUT2 has DESTINATION TABLE OCCURS 2 TIMES (count 0 and count
       *> 3, below and above the range 1 through 2, for SEND, and
       *> count 0 for PURGE).
+      *> A SEND statement of format 1, without an indicator, stores the
+      *> status key as well: ZZ would stay if only format 2 did.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W85P7175A.
        DATA DIVISION.
@@ -68,6 +70,10 @@
            MOVE "ZZ" TO STAT1.
            SEND COUT1 FROM MSG WITH EMI.
            DISPLAY "LEVEL 1 COUNT 2 STATUS " STAT1.
+           MOVE 0 TO CNT1.
+           MOVE "ZZ" TO STAT1.
+           SEND COUT1 FROM MSG.
+           DISPLAY "FORMAT 1 COUNT 0 STATUS " STAT1.
            MOVE 10 TO LEN2.
            MOVE 0 TO CNT2.
            SEND COUT2 FROM MSG WITH EMI.

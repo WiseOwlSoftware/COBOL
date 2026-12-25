@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: debugging-85-own-paragraph-and-use-exempt
-      *> rules: [1985-SR-XV.3.2.3-4]
+      *> rules: [1985-SR-XV.3.2.3-4, 1985-SR-XV.3.2.3-5]
       *> accept: [85]
       *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
@@ -18,6 +18,9 @@
       *> that applies the rule to the USE statement, refuses the
       *> program. No error arises, so no section of the declaratives
       *> is executed, whatever the switch for debugging is.
+      *> SR5 keeps "Procedure-names defined within debugging sections"
+      *> out of the USE statement: E1-PARA is a name of the
+      *> declaratives, and of no debugging section.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DBGOWNP.
        ENVIRONMENT DIVISION.

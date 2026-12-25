@@ -11,6 +11,9 @@
       *> on line 3 (FIRST DETAIL). DS is suppressed, and has LINE PLUS
       *> 2 and NEXT GROUP PLUS 5: LINE-COUNTER stays 3, and the next DA
       *> is on line 4. Fails if one of the two clauses is processed.
+      *> DS has a second line, LINE PLUS 1: the rule inhibits "all LINE
+      *> clauses in the report group", so LINE-COUNTER is 4 if the
+      *> first line alone is suppressed.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SE85AR03.
        ENVIRONMENT DIVISION.
@@ -30,8 +33,11 @@
        RD  R1 PAGE LIMIT 20 LINES FIRST DETAIL 3.
        01  DA TYPE DE LINE PLUS 1.
            02  COLUMN 1 PIC X VALUE "A".
-       01  DS TYPE DE LINE PLUS 2 NEXT GROUP PLUS 5.
-           02  COLUMN 1 PIC X VALUE "S".
+       01  DS TYPE DE NEXT GROUP PLUS 5.
+           02  LINE PLUS 2.
+               03  COLUMN 1 PIC X VALUE "S".
+           02  LINE PLUS 1.
+               03  COLUMN 1 PIC X VALUE "T".
        PROCEDURE DIVISION.
        DECLARATIVES.
        D-1 SECTION.
