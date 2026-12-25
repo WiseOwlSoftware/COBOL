@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: propagate_on_for_every_unit_that_follows
       *> rules: [2002-GR-7.2.17.3-1, 2002-GR-7.2.17.3-2,
-      *>    2002-FMT-7.2.17.1, GR-7.3.21.4-1, 2014-GR-7.3.18.3-1]
+      *>    2002-FMT-7.2.17.1, GR-7.3.21.4-1, 2014-GR-7.3.18.3-1,
+      *>    2002-GR-14.8.31.3-2]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
@@ -14,12 +15,15 @@
       *> PROPAGATE ON stands before a function and a class with a
       *> method, OFF before the main program, ON again before a
       *> program, and after OFF, PROPAGATE alone, which implies ON,
-      *> before a last program. Each of the four stores beyond its
+      *> before a last program. Each of the five stores beyond its
       *> table: the exception condition EC-BOUND-SUBSCRIPT, whose
       *> checking is on, is fatal, and none has a declarative. So
       *> it goes to the activating statement as by GOBACK RAISING
       *> LAST (§2002:7.2.17.3 GR2), and the declarative of the main
       *> program shows its name and resumes at the next statement.
+      *> The class has a second method, invoked inline: the statement
+      *> that holds the inline invocation is the activating one, and
+      *> the resumption is after it (§2002:14.8.31.3 GR2 b).
       *> Fails if a unit runs on after its error, or if the run
       *> unit ends in one of them.
        >>TURN EC-BOUND-SUBSCRIPT CHECKING ON
@@ -57,6 +61,21 @@
            DISPLAY "METHOD AFTER THE ERROR"
            GOBACK.
        END METHOD PROPMET.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. PROPVAL.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  T-I PIC 9 VALUE 4.
+       01  T.
+           05  T-E PIC X OCCURS 3 TIMES.
+       LINKAGE SECTION.
+       01  L-R PIC X.
+       PROCEDURE DIVISION RETURNING L-R.
+       MAIN-PARA.
+           MOVE "A" TO T-E(T-I)
+           DISPLAY "INLINE METHOD AFTER THE ERROR"
+           GOBACK.
+       END METHOD PROPVAL.
        END FACTORY.
        END CLASS PROPCLS.
        >>PROPAGATE OFF
@@ -86,6 +105,8 @@
            DISPLAY "AFTER THE FUNCTION"
            INVOKE PROPCLS "PROPMET"
            DISPLAY "AFTER THE METHOD"
+           MOVE PROPCLS :: "PROPVAL" TO R
+           DISPLAY "AFTER THE INLINE INVOCATION"
            CALL "PROPLST"
            DISPLAY "AFTER THE LAST PROGRAM"
            STOP RUN.

@@ -15,4 +15,4 @@
   {"test": "pb346_read_retry_record_conflict_2023", "test-digest": "1beb82461abe1b38", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb5158_io_phrases_reversed", "test-digest": "2f0c532bb81ddc8b", "shows": ["at-end", "invalid"], "how": "read", "reader": "opus"},
   {"test": "read_lock_phrases_run_every_format", "test-digest": "0e8bacfc52914768", "shows": ["direction", "contention", "random-lock"], "how": "read", "reader": "opus"},
-  {"test": "read_next_with_lock_and_no_lock", "test-digest": "9d76899ed371653f", "shows": ["lock"], "how": "read", "reader": "opus"}]}
+  {"test": "read_next_with_lock_and_no_lock", "test-digest": "849e90cfbb7bc4e0", "shows": ["lock"], "how": "read", "reader": "opus"}]}

@@ -7,4 +7,5 @@
   {"test": "pb445-search-all-when-index-plus", "test-digest": "cddf7377e552c536", "shows": ["no-increment"], "how": "read", "reader": "opus"},
   {"test": "pb445-search-all-when-literal-subscript", "test-digest": "22ce6b97041bfcf3", "shows": ["first-index"], "how": "read", "reader": "opus"},
   {"test": "pb445-search-all-when-not-a-key", "test-digest": "ea9fe03a3e6d4778", "shows": ["in-key"], "how": "read", "reader": "opus"},
-  {"test": "search-all-key-second-index", "test-digest": "a77d6df99823cf8f", "shows": ["first-index"], "how": "read", "reader": "opus"}]}
+  {"test": "search-all-key-second-index", "test-digest": "a77d6df99823cf8f", "shows": ["first-index"], "how": "read", "reader": "opus"},
+  {"test": "search-all-when-index-minus", "test-digest": "c6794842df1cedd6", "shows": ["no-increment"], "how": "read", "reader": "opus"}]}

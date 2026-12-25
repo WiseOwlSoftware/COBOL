@@ -1,5 +1,7 @@
 {"rule-digest": "0e5f27a6446f9317",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "item", "text": "execution resumes at the next report item", "observable": "yes", "restricts": "no"},
+  {"id": "line", "text": "execution resumes at the next line", "observable": "yes", "restricts": "no"},
+  {"id": "group", "text": "execution resumes at the next report group", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb8294_nonfatal_condition_in_a_source_clause", "test-digest": "374016eb6cd8434b", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb8294_nonfatal_condition_in_a_source_clause", "test-digest": "ce5e8ec8e7a095f0", "shows": ["item", "line", "group"], "how": "read", "reader": "opus"}]}

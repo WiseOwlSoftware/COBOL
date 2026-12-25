@@ -3,8 +3,9 @@
   {"id": "stop", "text": "a) the operation is terminated", "observable": "yes", "restricts": "no"},
   {"id": "condition", "text": "b) EC-OVERFLOW-UNSTRING is set to exist", "observable": "yes", "restricts": "no"},
   {"id": "phrase", "text": "c) ON OVERFLOW: imperative-statement-1, then the end of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "transfer", "text": "c) a statement of imperative-statement-1 that transfers control: control goes by its rules", "observable": "yes", "restricts": "no"},
   {"id": "no-phrase", "text": "d) no ON OVERFLOW phrase: execution continues", "observable": "yes", "restricts": "no"},
   {"id": "not-phrase", "text": "e) NOT ON OVERFLOW is ignored", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_12_1_5-T14_58-2", "test-digest": "f965be5c9b035df1", "shows": ["stop", "condition", "no-phrase"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-GR-14_8_44_3-16", "test-digest": "1174654d25da5889", "shows": ["stop", "phrase", "not-phrase"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_5_12_1_5-T14_58-2", "test-digest": "f965be5c9b035df1", "shows": ["stop", "condition", "no-phrase"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_44_3-16", "test-digest": "7001fb2896418d01", "shows": ["stop", "phrase", "transfer", "not-phrase"], "how": "read", "reader": "opus"}]}

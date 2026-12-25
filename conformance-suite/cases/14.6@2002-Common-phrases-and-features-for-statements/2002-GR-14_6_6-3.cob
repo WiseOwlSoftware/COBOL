@@ -1,14 +1,15 @@
       *>--- conformance-case
       *> id: 2002-GR-14_6_6-3
-      *> rules: [2002-GR-14.6.6-3]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.6.6-3, 2014-GR-14.7.6-3]
+      *> accept: [2002, 2014]
+      *> requires: [arithmetic-standard-2002]
       *> source-format: fixed
       *>---
-      *> §2002:14.6.6 GR3 (Common phrases and features for statements).
-      *> An output test: the program must translate and run at 2002 and
-      *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the confirmation pass's redraft (WEAK
-      *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:14.6.6 GR3 and §2014:14.7.6 GR3: under standard
+      *> arithmetic the rounding follows the ROUNDED phrase of the
+      *> statement and the rules for standard intermediate data items.
+      *> The sum 0.008 is rounded to 0.01 with ROUNDED and truncated to
+      *> 0.00 without it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ARSTD.
        OPTIONS.

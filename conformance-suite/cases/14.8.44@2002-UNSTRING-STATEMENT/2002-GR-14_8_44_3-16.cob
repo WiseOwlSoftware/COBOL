@@ -25,4 +25,12 @@
            DISPLAY "AFTER"
            DISPLAY F1
            DISPLAY F2
+           UNSTRING SRC DELIMITED BY ","
+               INTO F1 F2
+               ON OVERFLOW GO TO OVERFLOW-P
+               NOT ON OVERFLOW DISPLAY "NO OVERFLOW"
+           END-UNSTRING
+           DISPLAY "NO TRANSFER".
+       OVERFLOW-P.
+           DISPLAY "TRANSFERRED"
            STOP RUN.

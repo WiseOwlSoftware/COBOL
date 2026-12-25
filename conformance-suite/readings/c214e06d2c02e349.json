@@ -6,6 +6,7 @@
  "pairs": [
   {"test": "2002-SR-14_8_2_2-1", "test-digest": "a298c274a3039b47", "shows": ["giving"], "how": "read", "reader": "opus"},
   {"test": "add-composite-of-all-operands", "test-digest": "8dbb3e7c098363f6", "shows": ["simple"], "how": "read", "reader": "sonnet"},
+  {"test": "add-corresponding-pair-over-31-digits", "test-digest": "ff24732a0d79e388", "shows": ["pairs"], "how": "read", "reader": "opus"},
   {"test": "add-giving-composite-before-giving", "test-digest": "815f13e166842fed", "shows": ["giving"], "how": "read", "reader": "sonnet"},
   {"test": "add_composite_of_31_digits", "test-digest": "7aae2b7ae6078b18", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "add_corresponding_composite_for_each_pair", "test-digest": "6b8cb5bc023c47a0", "shows": ["pairs"], "how": "read", "reader": "sonnet"},
