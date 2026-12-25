@@ -165,8 +165,14 @@ ORDER RULER
 ## Proven by
 
 <!-- generated:proven-by -->
-9 conformance-suite test(s) name a rule of this entry in their header:
+15 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.18.46-REPORT/c13d-report-file-read`
+- `conformance-suite/cases/13.18.46-REPORT/c13d-report-file-read-control`
+- `conformance-suite/cases/13.18.46-REPORT/c13d-report-name-in-two-files`
+- `conformance-suite/cases/13.18.46-REPORT/c13d-report-name-in-two-files-control`
+- `conformance-suite/cases/13.18.46-REPORT/c13d-report-name-without-rd`
+- `conformance-suite/cases/13.18.46-REPORT/c13d-report-name-without-rd-control`
 - `conformance-suite/cases/13.18.46-REPORT/pb7867_report_named_twice_in_one_clause`
 - `conformance-suite/cases/13.4.5-File-description/pb1171-sort-merge-report-file`
 - `conformance-suite/cases/13.4.5-File-description/pb1171-sort-merge-report-file-control`
