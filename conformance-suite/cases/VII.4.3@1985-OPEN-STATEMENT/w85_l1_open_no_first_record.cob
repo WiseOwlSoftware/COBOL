@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: w85_l1_open_no_first_record
-      *> rules: [1985-GR-VII.4.3.4-6, 1985-GR-VIII.4.4.4-6]
+      *> rules: [1985-GR-VII.4.3.4-6]
       *> accept: [85, 2002]
       *> requires: [A.3-34]
       *> source-format: fixed
@@ -10,8 +10,6 @@
       *>   whose rows are the later editions' successors of the
       *>   1985 rows named in `rules`.
       *>   §1985:VII.4.3.4 GR6 "Execution of the OPEN statement
-      *>     does not obtain or release the first data record."
-      *>   §1985:VIII.4.4.4 GR6 "Execution of the OPEN statement
       *>     does not obtain or release the first data record."
       *> ISO §2023:14.9.27.4 GR9 — "Execution of the OPEN statement does not
       *> obtain or release the first record."

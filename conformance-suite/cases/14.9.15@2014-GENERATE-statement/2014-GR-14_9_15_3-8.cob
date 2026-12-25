@@ -30,8 +30,8 @@
        01  DET-O TYPE DE.
            02  LINE 5 PRESENT WHEN WS-K > 0.
                03  COLUMN 1 PIC X(2) VALUE "O5".
-           02  LINE 3 PRESENT WHEN WS-K > 1.
-               03  COLUMN 1 PIC X(2) VALUE "O3".
+           02  LINE 5 PRESENT WHEN WS-K > 1.
+               03  COLUMN 1 PIC X(2) VALUE "P5".
            02  LINE 9 PRESENT WHEN WS-K > 0.
                03  COLUMN 1 PIC X(2) VALUE "O9".
        PROCEDURE DIVISION.
