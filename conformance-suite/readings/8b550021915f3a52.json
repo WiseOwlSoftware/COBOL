@@ -6,7 +6,7 @@
   {"id": "alphanumeric-beyond", "text": "b 2) an ordinal above the number of characters of the set", "observable": "yes", "restricts": "yes"},
   {"id": "alphanumeric-literal", "text": "b 3) a national literal", "observable": "yes", "restricts": "yes"},
   {"id": "alphanumeric-length", "text": "b 4) two characters with THROUGH", "observable": "yes", "restricts": "yes"},
-  {"id": "alphanumeric-count", "text": "b 5) more characters than the set has", "observable": "implementor", "restricts": "yes", "clause": "§2002:12.2.6.3 GR7c", "quote": "The implementor defines the correspondence between the characters of the standard character set and the characters of the native character set"},
+  {"id": "alphanumeric-count", "text": "b 5) more characters than the set has", "observable": "yes", "restricts": "yes"},
   {"id": "national-in", "text": "c 1) IN an alphanumeric alphabet", "observable": "yes", "restricts": "yes"},
   {"id": "national-zero", "text": "c 2) an ordinal below one", "observable": "yes", "restricts": "yes"},
   {"id": "national-beyond", "text": "c 2) an ordinal above the number of characters of the set", "observable": "yes", "restricts": "yes"},
