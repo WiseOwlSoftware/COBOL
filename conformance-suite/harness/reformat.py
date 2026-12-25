@@ -282,6 +282,8 @@ def convert_text(text: str, path: str, reserved: dict[str, frozenset[str]], edit
                 out.append(raw)
                 continue
             body = raw.lstrip()
+            if n > end and generate.FREE_MARK.fullmatch(body.rstrip()):
+                raise Refused(MARK, path, n, "a mark on a comment line of its own, for the line after it")
             fixed = raw if raw.startswith(" " * cobol_text.SEQUENCE_AREA + "*>") else " " * cobol_text.SEQUENCE_AREA + body
             moved[n] = [Segment(len(raw) - len(body) + 1, len(raw) + 1, len(out) + 1, len(fixed) - len(body) + 1)]
             out.append(fixed)

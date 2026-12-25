@@ -9,7 +9,7 @@
        >>SOURCE FORMAT IS FREE
 identification division.
 program-id. SR6423SC.
-procedure division. replace ==qq== by ==display
+procedure division. replace ==qq== by ==display *> <<
 ==.
 qq "A".
 stop run.

@@ -27,6 +27,10 @@ internal static partial class SuiteImplementorNames
         "SUITE-CODE-NAME",
     };
 
+    /// <summary>The format of a declared file that is no COBOL text: no comment, literal or area, so every whole word that is a placeholder is
+    /// replaced (<c>implementor_names.DATA</c>).</summary>
+    internal const string Data = "data";
+
     private const int SequenceArea = 6;    // the fixed form's columns 1-6; the indicator is column 7
     private const int FixedTextEnd = 72;   // margin R
     private const int FixedAreaWidth = FixedTextEnd - SequenceArea - 1;
@@ -36,11 +40,13 @@ internal static partial class SuiteImplementorNames
     /// <paramref name="names"/> gives it. Comment lines, floating comments and literals are left alone; the fixed form's
     /// sequence number area, indicator area and the columns past margin R are kept, a continued literal stays open across its
     /// continuation line, and a SOURCE FORMAT directive switches the form of the lines after it. A line whose program text does
-    /// not change is kept as it is.</summary>
+    /// not change is kept as it is. A text of format <see cref="Data"/> has none of these parts.</summary>
     /// <exception cref="ArgumentException">A placeholder without a value, or a fixed-form line whose program text the longer
     /// name would carry past margin R: moving text across it changes the program.</exception>
     internal static string Substitute(string text, string sourceFormat, IReadOnlyDictionary<string, string> names)
     {
+        if (sourceFormat == Data)
+            return Replace(text, null, names, data: true).Code;
         string format = sourceFormat;
         char? quote = null;
         string[] lines = text.Split('\n');
@@ -121,8 +127,9 @@ internal static partial class SuiteImplementorNames
     /// <summary><paramref name="code"/> with every whole word that is a placeholder, outside a literal and before a floating
     /// comment, replaced by its value, and the quote still open at its end (<paramref name="quote"/>: the literal open when it
     /// begins). A word is a maximal run of the basic letters, digits, hyphen and underscore, matched without regard to case; a
-    /// value that is the placeholder keeps the word as the test writes it.</summary>
-    private static (string Code, char? Quote) Replace(string code, char? quote, IReadOnlyDictionary<string, string> names)
+    /// value that is the placeholder keeps the word as the test writes it. In <paramref name="data"/> a quote and a comment's <c>*&gt;</c> are
+    /// ordinary characters.</summary>
+    private static (string Code, char? Quote) Replace(string code, char? quote, IReadOnlyDictionary<string, string> names, bool data = false)
     {
         var output = new StringBuilder(code.Length);
         int i = 0;
@@ -145,14 +152,14 @@ internal static partial class SuiteImplementorNames
                 i++;
                 continue;
             }
-            if (ch is '"' or '\'')
+            if (!data && (ch is '"' or '\''))
             {
                 quote = ch;
                 output.Append(ch);
                 i++;
                 continue;
             }
-            if (string.CompareOrdinal(code, i, "*>", 0, 2) == 0)
+            if (!data && string.CompareOrdinal(code, i, "*>", 0, 2) == 0)
             {
                 output.Append(code, i, code.Length - i);
                 break;

@@ -12,6 +12,10 @@ APPLICABLE to that compiler (`missing`), as a test of an optional element the pr
 What a test may expect of a name is what the edition's text says of EVERY such name, and what `PLACEHOLDERS` says the adapter
 promises of its value; never the content of one locale or one ordering table.
 
+The names are written over the placeholders of the test's program, of the library texts and separate units it declares, each read in the
+reference format it begins in, and of its other declared files, which are data (`DATA`): the manifest names each declared file that
+holds one, with how it is read (`placeholders-in`), and every other file is staged byte for byte.
+
 The substitution exists in two languages by nature: `substitute` here, which every script that compiles a test calls through
 `staged` (run.py's `stage` first), and SuiteImplementorNames in tests/_shared, which SuiteSource, the one reader of a test's program there, calls. Both are held to
 implementor-names-fixture.json.
@@ -127,9 +131,15 @@ _WORD_CHARACTERS = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwx
 _FIXED_AREA_WIDTH = FIXED_TEXT_END - SEQUENCE_AREA - 1
 
 
+#: How a declared file that is no COBOL text is read: it has no comment, literal or reference format, so every whole word that is a
+#: placeholder is one.
+DATA = "data"
+
 #: The placeholders that promise another locale than SUITE-LOCALE's.
 OTHER_LOCALES = (SUITE_LOCALE_2, SUITE_OTHER_LC_TIME, SUITE_OTHER_LC_COLLATE, SUITE_OTHER_LC_CTYPE, SUITE_OTHER_LC_MONETARY,
                  SUITE_LONGER_LC_TIME)
+#: The placeholders a test may ask to have as a default locale of its run (`default-locales`, §3.1): each names a locale that is there.
+DEFAULT_LOCALES = (SUITE_LOCALE, *OTHER_LOCALES, SUITE_PARTIAL_LC_COLLATE)
 
 
 def problems(names: object) -> list[str]:
@@ -163,11 +173,29 @@ def missing(wanted: Iterable[str], names: Mapping[str, str]) -> list[str]:
     return [p for p in wanted if p not in names]
 
 
-def _replace(code: str, quote: str | None, names: Mapping[str, str]) -> tuple[str, str | None]:
+class _Written(dict[str, str]):
+    """An adapter that has every name and keeps every word, and notes the placeholders it was asked for."""
+
+    def __contains__(self, key: object) -> bool:
+        return key in PLACEHOLDERS
+
+    def __missing__(self, key: str) -> str:
+        self[key] = key
+        return key
+
+
+def written(text: str, source_format: str) -> list[str]:
+    """The placeholders `substitute` would write a name over in `text`, in the order of the table."""
+    seen = _Written()
+    substitute(text, source_format, seen)
+    return used(dict.keys(seen))
+
+
+def _replace(code: str, quote: str | None, names: Mapping[str, str], data: bool = False) -> tuple[str, str | None]:
     """`code` with every whole word that is a placeholder, outside a literal and before a floating comment, replaced by its
     value, and the quote still open at its end (`quote`: the literal open when it begins). A word is matched without regard to
     case, in the basic letters alone, so no other character's case folding can make one; a value that is the placeholder keeps
-    the word as the test writes it."""
+    the word as the test writes it. In `data` a quotation symbol and `*>` are characters like any other."""
     out: list[str] = []
     i = 0
     while i < len(code):
@@ -182,12 +210,12 @@ def _replace(code: str, quote: str | None, names: Mapping[str, str]) -> tuple[st
                 quote = None
             i += 1
             continue
-        if ch in "\"'":
+        if not data and ch in "\"'":
             quote = ch
             out.append(ch)
             i += 1
             continue
-        if code.startswith("*>", i):
+        if not data and code.startswith("*>", i):
             out.append(code[i:])
             break
         if ch in _WORD_CHARACTERS:
@@ -216,13 +244,15 @@ def staged(source: bytes, source_format: str, names: Mapping[str, str]) -> bytes
 
 
 def substitute(text: str, source_format: str, names: Mapping[str, str]) -> str:
-    """`text` (a test's source, starting in `source_format`) with every whole word of its program text that is a placeholder
+    """`text` (a test's source, starting in `source_format`, or `DATA`) with every whole word of its program text that is a placeholder
     replaced by the value `names` gives it. Comment lines, floating comments and literals are left alone, and the reference
     format is read as `cobol_text.read_lines` reads it: the fixed form's sequence number area, indicator area and the columns
     past FIXED_TEXT_END are kept, a continued literal stays open across its continuation line, and a SOURCE FORMAT directive
     switches the form of the lines after it. A line whose program text does not change is kept byte for byte. ValueError: a
     placeholder without a value, and a fixed-form line whose program text a longer value would carry past FIXED_TEXT_END, margin
     R, since moving text across it changes the program."""
+    if source_format == DATA:
+        return _replace(text, None, names, data=True)[0]
     out: list[str] = []
     quote: str | None = None
     for number, raw in enumerate(text.split("\n"), start=1):
