@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: reference_modification_of_every_class
-*> rules: [SR-8.4.3.3.3-1, GR-8.4.3.3.4-1]
-*> accept: {from: 2023}
+*> rules: [SR-8.4.3.3.3-1, GR-8.4.3.3.4-1, GR-8.4.3.3.4-5, 2014-GR-8.4.2.3.3-5, 2014-SR-8.4.2.3.2-1, 2002-SR-8.4.2.3.2-1]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
 *> §2023:8.4.3.3.3 SR1 lists the data items that may be reference modified: boolean, national, alphanumeric elementary and group,

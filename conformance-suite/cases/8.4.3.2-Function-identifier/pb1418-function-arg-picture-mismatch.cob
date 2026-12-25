@@ -2,8 +2,9 @@
 *> id: pb1418-function-arg-picture-mismatch
 *> rules: [SR-8.4.3.2.3-13, SR-13.7.3-3, 2014-SR-8.4.2.2.2-13,
 *>    2014-SR-13.7.2-3, 2014-GR-14.8-p1]
+*> flag: {kind: syntax, at: {from: 2014}, why: "the descriptions of the argument and the formal parameter are in the text"}
+*> control: pb1418_function_arg_picture_match
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1418 - ISO 8.4.3.2.3 SR13: "If function-prototype-name-1
       *> or function-pointer-name-1 is specified, the rules for conformance
@@ -38,9 +39,10 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WX PIC X(4) VALUE "0013".
+       01 WN PIC 9(4) VALUE 13.
        01 WR PIC 9(4).
        PROCEDURE DIVISION.
-           COMPUTE WR = FUNCTION N1418PF(WX)
+           COMPUTE WR = FUNCTION N1418PF(WX) *> <<
            DISPLAY "X=" WR
            STOP RUN.
        END PROGRAM N1418PM.

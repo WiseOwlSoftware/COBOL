@@ -4,8 +4,8 @@
 *>    FMT-8.4.3.8.2, 2002-SR-8.4.2.1.2-7, 2002-FMT-8.4.2.8.1, 2002-SR-8.4.2.8.2-3,
 *>    2002-SR-8.4.2.8.2-6, 2014-FMT-8.4.2.1.1, 2014-SR-8.4.2.1.2-7,
 *>    2014-SR-8.4.2.8.2-3, 2014-SR-8.4.2.8.2-6, 2014-SR-8.4.2.8.2-7,
-*>    2014-FMT-8.4.2.8.1]
-*> accept: [2002, 2014]
+*>    2014-FMT-8.4.2.8.1, SR-8.4.3.8.3-7, 2002-SR-8.4.2.8.2-7]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> kb/Work PB1425 - the qualified predefined object reference `object-class-name-1 OF SUPER`.

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: local_name_in_three_nested_programs
-*> rules: [SR-8.4.6.2.1-p1, GR-8.4.6.2.2-p2]
-*> accept: {from: 2023}
+*> rules: [SR-8.4.6.2.1-p1, GR-8.4.6.2.2-p2, 2014-GR-8.4.5.1.1-p1, 2014-GR-8.4.5.1.1-p2, 2002-GR-8.4.5.1.1-p2]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
 *> §2023:8.4.6.2.1: "A local name may be referenced only in the source element in which it is declared." §2023:8.4.6.2.2: "When a

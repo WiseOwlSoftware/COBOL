@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1630_null_argument_crossing
 *> rules: [SR-8.4.3.1.3-9, SR-8.4.3.10.3-1, GR-8.4.3.10.4-1, GR-8.4.3.10.4-3, GR-9.3.6-L3.4,
-*>    2014-GR-9.3.6-L3.4]
+*>    2014-GR-9.3.6-L3.4, 2002-SR-8.4.2.10.2-1, 2014-SR-8.4.2.10.2-1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb1549_set_program_address_fatal_resume
-      *> rules: [GR-8.4.3.13.4-4, 2014-GR-8.4.2.13.3-4]
-      *> accept: [2002, 2014]
+      *> rules: [GR-8.4.3.13.4-4, 2014-GR-8.4.2.13.3-4,
+      *>    2002-GR-8.4.2.12.3-4]
+      *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
