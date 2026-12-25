@@ -219,22 +219,29 @@ new page for it and prints it on line 4, below the new page heading ([§1985:XII
 ## Proven by
 
 <!-- generated:proven-by -->
-46 conformance-suite test(s) name a rule of this entry in their header:
+53 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-clause-paged-legal`
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-clause-unpaged-legal`
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-absolute-after-relative-flagged`
+- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-control-footing-region-flagged`
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-integer-1-beyond-limit-flagged`
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-integer-1-signed-flagged`
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-integer-2-beyond-limit-flagged`
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-integer-2-signed-flagged`
+- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-line-above-upper-limit-flagged`
+- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-line-below-lower-limit-flagged`
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-line-under-line-flagged`
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-lines-not-increasing-flagged`
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-next-page-in-page-footing-flagged`
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-next-page-in-page-heading-flagged`
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-next-page-in-report-heading-flagged`
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-next-page-not-first-flagged`
+- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-page-footing-region-flagged`
+- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-page-heading-region-flagged`
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-relative-line-past-lower-limit-flagged`
+- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-report-footing-region-flagged`
+- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-report-heading-region-flagged`
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-unpaged-absolute-flagged`
 - `conformance-suite/cases/13.18.35-LINE/line-unpaged-second-group-absolute`
 - `conformance-suite/cases/13.18.35-LINE/line-unpaged-second-group-absolute-control`

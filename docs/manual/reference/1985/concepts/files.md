@@ -382,7 +382,7 @@ WRITE, OPEN INPUT     48
 ## Proven by
 
 <!-- generated:proven-by -->
-135 conformance-suite test(s) name a rule of this entry in their header:
+139 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.9@2002-DELETE-STATEMENT/2002-GR-14_8_9_3-2`
 - `conformance-suite/cases/14.9.30-READ/pb810_read_46_takes_no_at_end`
@@ -417,6 +417,7 @@ WRITE, OPEN INPUT     48
 - `conformance-suite/cases/IX.4.2@1985-CLOSE-STATEMENT/pb140_close_status-indexed-use-85`
 - `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/g85_bf30_04-use-85`
 - `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/g85_f25_01-use-85`
+- `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/e85-idx-statement-not-permitted-in-mode`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/pb7032_indexed_sequential_statements_85`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/suite85_length_conflict_indexed`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/1985-GR-IX_4_5_4-11-use-85`
@@ -479,6 +480,7 @@ WRITE, OPEN INPUT     48
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/1985-GR-VII_4_4_4-12-use-85`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/pb336_optional_absent_read_46-use-85`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/pb810_read_46_takes_no_at_end-use-85`
+- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/e85-seq-rewrite-size-not-allowed`
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/g85_bf26_01-use-85`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/g85_f20_03-io-use-85`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb1190_varying_advancing_bounds-max-use-85`
@@ -509,10 +511,12 @@ WRITE, OPEN INPUT     48
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/suite85_length_conflict_relative`
 - `conformance-suite/cases/VIII.4.2@1985-CLOSE-STATEMENT/g85_bf18_05-use-85`
 - `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/g85_bf30_03-use-85`
+- `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/e85-rel-statement-not-permitted-in-mode`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/e85-rel-rewrite-size-not-allowed`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/g85_bf26_03-use-85`
 - `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/g85_bf26_04-use-85`
 - `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/g85_f20_06`
+- `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/1985-GR-VIII_4_8_4-7`
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/1985-GR-VIII_4_9_4-9`
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/pb6888-rel-write-size-large-85`
 - `conformance-suite/cases/XI.1.2@1985-LANGUAGE-CONCEPTS/1985-GR-XI_1_2_1-p1`

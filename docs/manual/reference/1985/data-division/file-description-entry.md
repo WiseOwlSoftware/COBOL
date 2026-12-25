@@ -458,7 +458,7 @@ WRITTEN BY ADDLINE
 ## Proven by
 
 <!-- generated:proven-by -->
-98 conformance-suite test(s) name a rule of this entry in their header:
+100 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.5-File-control/pb773_legal_file_control_entries_85`
 - `conformance-suite/cases/13.18.46-REPORT/c13d-report-file-read`
@@ -482,6 +482,7 @@ WRITTEN BY ADDLINE
 - `conformance-suite/cases/IX.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_bf22_03`
 - `conformance-suite/cases/IX.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_f17_08`
 - `conformance-suite/cases/IX.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7032_indexed_fd_record_forms_85`
+- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/1985-GR-IX_4_5_4-7`
 - `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-FMT-VII_3_2_2`
 - `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-GR-VII_3_2_1-p1`
 - `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-GR-VII_3_2_4-2`
@@ -498,6 +499,7 @@ WRITTEN BY ADDLINE
 - `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-GR-VII_3_6_3-1`
 - `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/obsolete-85-label-records`
 - `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/obsolete-85-label-records-control`
+- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/1985-GR-VII_3_7_4-2`
 - `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/pb7031_linage_data_names_next_page_85`
 - `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/obsolete-85-value-of`
 - `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/obsolete-85-value-of-control`

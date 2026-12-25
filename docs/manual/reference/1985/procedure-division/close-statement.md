@@ -254,7 +254,7 @@ OPEN AGAIN:  38
 ## Proven by
 
 <!-- generated:proven-by -->
-59 conformance-suite test(s) name a rule of this entry in their header:
+61 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.6-CLOSE/suite14_close_by_file_category`
 - `conformance-suite/cases/9.1.13.2-Successful-completion/pb141_close_forms`
@@ -268,6 +268,7 @@ OPEN AGAIN:  38
 - `conformance-suite/cases/IX.4.2@1985-CLOSE-STATEMENT/g85_bf18_07-use-85`
 - `conformance-suite/cases/IX.4.2@1985-CLOSE-STATEMENT/pb140_close_status-indexed-use-85`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/pb7032_indexed_sequential_statements_85`
+- `conformance-suite/cases/VII.2.11@1985-MULTIPLE-FILE-TAPE-CLAUSE/1985-GR-VII_2_11_3-1`
 - `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-GR-VII_3_6_1-p1`
 - `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-GR-VII_3_6_1-p1-use-85`
 - `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/1985-FMT-VII_4_2_2`
@@ -315,4 +316,5 @@ OPEN AGAIN:  38
 - `conformance-suite/cases/XIII.4.2@1985-CLOSE-STATEMENT/g85_bf18_09-use2-85`
 - `conformance-suite/cases/XIII.4.2@1985-CLOSE-STATEMENT/pb6888-report-close-forms-85`
 - `conformance-suite/cases/XIII.4.2@1985-CLOSE-STATEMENT/w85_pb7024_report_no_rewind`
+- `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/1985-GR-XIII_4_5_4-13`
 <!-- /generated:proven-by -->

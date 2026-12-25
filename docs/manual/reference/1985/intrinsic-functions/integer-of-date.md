@@ -103,8 +103,9 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-5 conformance-suite test(s) name a rule of this entry in their header:
+6 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/15.46.4-Returned-value-rule/l1_integer_date_form_returned`
 - `conformance-suite/cases/A.2.16@1985-INTEGER-OF-DATE-FUNCTION/1989-GR-A_2_16_1-p1`
 - `conformance-suite/cases/A.2.16@1985-INTEGER-OF-DATE-FUNCTION/1989-RV-A_2_16_4-1`
 - `conformance-suite/cases/A.2.16@1985-INTEGER-OF-DATE-FUNCTION/pb5130_integer_date_year_10000_85`
