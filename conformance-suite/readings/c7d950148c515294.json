@@ -2,7 +2,8 @@
  "parts": [
   {"id": "alphanumeric", "text": "For a continued alphanumeric literal, the first character of each continuation line shall be the quotation symbol used in the opening delimiter", "observable": "yes", "restricts": "yes"},
   {"id": "boolean", "text": "For a continued boolean literal, the first character of each continuation line shall be the quotation symbol used in the opening delimiter", "observable": "yes", "restricts": "yes"},
-  {"id": "national", "text": "For a continued national literal, the first character of each continuation line shall be the quotation symbol used in the opening delimiter", "observable": "yes", "restricts": "yes"}],
+  {"id": "national", "text": "For a continued national literal, the first character of each continuation line shall be the quotation symbol used in the opening delimiter", "observable": "yes", "restricts": "yes"},
+  {"id": "each-line", "text": "the first non-blank character of each continuation line: of the second and later ones too", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-6_1_2_1-6", "test-digest": "501c84ec42fe240a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "boolean-continuation-without-quotation-symbol", "test-digest": "535c1ca98901e94a", "shows": ["boolean"], "how": "read", "reader": "opus"},

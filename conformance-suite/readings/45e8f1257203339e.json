@@ -4,7 +4,8 @@
   {"id": "subordinate", "text": "In control footing, page heading, page footing, and report footing report groups, SOURCE clauses and associated USE statements must not reference: Data items subordinate to a control data item", "observable": "yes", "restricts": "yes"},
   {"id": "redefinition", "text": "In control footing, page heading, page footing, and report footing report groups, SOURCE clauses and associated USE statements must not reference: A redefinition of any part of a control data item", "observable": "yes", "restricts": "yes"},
   {"id": "renaming", "text": "In control footing, page heading, page footing, and report footing report groups, SOURCE clauses and associated USE statements must not reference: A renaming of any part of a control data item", "observable": "yes", "restricts": "yes"},
-  {"id": "control-name", "text": "In page heading and page footing report groups, SOURCE clauses and USE statements must not reference control data-names", "observable": "yes", "restricts": "yes"}],
+  {"id": "control-name", "text": "In page heading and page footing report groups, SOURCE clauses and USE statements must not reference control data-names", "observable": "yes", "restricts": "yes"},
+  {"id": "elsewhere", "text": "a control heading and a detail may reference such an item", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-XIII_3_20_3-5", "test-digest": "47b47deb88333118", "shows": ["control-name"], "how": "read", "reader": "opus"},
   {"test": "type-85-footing-source-group-holding-control", "test-digest": "473aaef43d674d06", "shows": ["group"], "how": "read", "reader": "opus"},

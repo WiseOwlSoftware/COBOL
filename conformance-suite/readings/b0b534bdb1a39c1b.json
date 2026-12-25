@@ -3,7 +3,9 @@
   {"id": "after-heading", "text": "after a report heading on the page the first line is one after its final LINE-COUNTER", "observable": "yes", "restricts": "no"},
   {"id": "above-after", "text": "a line before that one is not allowed", "observable": "yes", "restricts": "yes"},
   {"id": "otherwise", "text": "otherwise the first line is the HEADING line", "observable": "yes", "restricts": "no"},
-  {"id": "above-otherwise", "text": "with no report heading on the page a line before HEADING is not allowed", "observable": "yes", "restricts": "yes"}],
+  {"id": "above-otherwise", "text": "with no report heading on the page a line before HEADING is not allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "above-final-setting", "text": "a line after the last line of the report heading and before its final LINE-COUNTER setting plus one is not allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "heading-on-another-page", "text": "a report heading on a page of its own does not limit the page heading: the first line is the HEADING line", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XIII_3_10_2-p8", "test-digest": "c4f137a7412c610a", "shows": ["otherwise"], "how": "read", "reader": "opus"},
   {"test": "pb5789_page_heading_relative_after_rh_85", "test-digest": "18aceb153f76e26d", "shows": ["after-heading"], "how": "read", "reader": "opus"},

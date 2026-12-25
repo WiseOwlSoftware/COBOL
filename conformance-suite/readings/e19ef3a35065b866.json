@@ -2,7 +2,8 @@
  "parts": [
   {"id": "area-01", "text": "the level-number 01 begins in area A", "observable": "yes", "restricts": "yes"},
   {"id": "area-77", "text": "the level-number 77 begins in area A", "observable": "yes", "restricts": "yes"},
-  {"id": "space", "text": "followed by at least one space", "observable": "yes", "restricts": "yes"}],
+  {"id": "space", "text": "followed by at least one space", "observable": "yes", "restricts": "yes"},
+  {"id": "no-name", "text": "a level 01 or 77 entry without a name is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "level-01-no-space-85", "test-digest": "5f3d8bab5c1a2a6a", "shows": ["space"], "how": "read", "reader": "opus"},
   {"test": "level-01-no-space-85-control", "test-digest": "a35400e644951a73", "shows": [], "how": "read", "reader": "opus"},

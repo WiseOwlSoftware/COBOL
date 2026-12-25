@@ -1,5 +1,6 @@
 {"rule-digest": "d6085a010bc646f5",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rest", "text": "the rule apart from the parts beside it", "observable": "yes", "restricts": "no"},
+  {"id": "exit-program-of-a-called-program-what-follows-st", "text": "EXIT PROGRAM of a called program: what follows stays in the range", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-X_5_4_4-2", "test-digest": "b1d085e4015b978b", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-X_5_4_4-2", "test-digest": "b1d085e4015b978b", "shows": ["rest"], "how": "read", "reader": "opus"}]}

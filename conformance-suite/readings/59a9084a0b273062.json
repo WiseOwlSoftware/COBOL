@@ -7,10 +7,10 @@
   {"id": "raise", "text": "the RAISE statement", "observable": "yes", "restricts": "no"},
   {"id": "turn", "text": "the TURN directive", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_12_1_5-T14_119-2", "test-digest": "eed5dddb48344ed5", "shows": ["use", "turn"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-GR-14_5_12_1_5-T14_120", "test-digest": "4629152885516edc", "shows": ["use", "turn"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-GR-14_5_12_1_5-T14_121-2", "test-digest": "71df74e3fea3a65e", "shows": ["use", "turn"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-GR-14_5_12_1_5-T14_123-2", "test-digest": "bfd3341e8b7bb2e5", "shows": ["use", "turn"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-GR-14_5_12_1_5-T14_124", "test-digest": "10b087773bd37a97", "shows": ["use", "turn"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_exit_program_raising_a_validate_name", "test-digest": "79b0e334f4b67f7e", "shows": ["exit", "use", "turn"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_validate_level_3_names_raised", "test-digest": "242e00216082a3ec", "shows": ["goback", "use", "raise", "turn"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_5_12_1_5-T14_119-2", "test-digest": "eed5dddb48344ed5", "shows": ["use", "turn"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_5_12_1_5-T14_120", "test-digest": "4629152885516edc", "shows": ["use", "turn"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_5_12_1_5-T14_121-2", "test-digest": "71df74e3fea3a65e", "shows": ["use", "turn"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_5_12_1_5-T14_123-2", "test-digest": "bfd3341e8b7bb2e5", "shows": ["use", "turn"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_5_12_1_5-T14_124", "test-digest": "10b087773bd37a97", "shows": ["use", "turn"], "how": "read", "reader": "opus"},
+  {"test": "suite14_exit_program_raising_a_validate_name", "test-digest": "79b0e334f4b67f7e", "shows": ["exit", "use", "turn"], "how": "read", "reader": "opus"},
+  {"test": "suite14_validate_level_3_names_raised", "test-digest": "242e00216082a3ec", "shows": ["goback", "use", "turn"], "how": "read", "reader": "opus"}]}

@@ -2,7 +2,8 @@
  "parts": [
   {"id": "function", "text": "identifier-1 that is an integer or a numeric function is refused", "observable": "yes", "restricts": "yes"},
   {"id": "function-ok", "text": "an alphanumeric function is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "same-storage", "text": "identifier-1 and record-name-1 that refer to the same storage area are refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "same-storage", "text": "identifier-1 and record-name-1 that refer to the same storage area are refused", "observable": "yes", "restricts": "yes"},
+  {"id": "same-storage-other-name", "text": "identifier-1 that has the storage of record-name-1 under another name (another record of the file, an item of it) is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "e85-seq-write-from-alphanumeric-function", "test-digest": "18ff24c9d54cb2ed", "shows": ["function-ok"], "how": "read", "reader": "opus"},
   {"test": "pb7031_read_into_use_at_end_and_rewrite_from_85", "test-digest": "c3e68cd51ef5950e", "shows": [], "how": "read", "reader": "opus", "places": 2},

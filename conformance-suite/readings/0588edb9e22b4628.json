@@ -7,7 +7,8 @@
   {"id": "type", "text": "a type-name described with a GLOBAL clause", "observable": "yes", "restricts": "no"},
   {"id": "screen", "text": "a screen-name described with a GLOBAL clause", "observable": "yes", "restricts": "no"},
   {"id": "object", "text": "a constant-name, data-name, file-name, or type-name declared in an object definition is a global name", "observable": "yes", "restricts": "no"},
-  {"id": "associated", "text": "data-names subordinate to a global name and condition-names associated with it are global names", "observable": "yes", "restricts": "no"}],
+  {"id": "associated", "text": "data-names subordinate to a global name and condition-names associated with it are global names", "observable": "yes", "restricts": "no"},
+  {"id": "subordinate-screen", "text": "screen-names subordinate to a global name are global names", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_4_5_1_1-p1", "test-digest": "0b3471eb45190bee", "shows": ["record", "associated"], "how": "read", "reader": "opus"},
   {"test": "global_screen_name_in_a_contained_program", "test-digest": "aa4c542528e62ccb", "shows": ["screen"], "how": "read", "reader": "opus"},
@@ -16,4 +17,5 @@
   {"test": "names_of_an_object_definition_are_global", "test-digest": "76e9b5606c9f7714", "shows": ["object"], "how": "read", "reader": "opus"},
   {"test": "pb1047_global_constant_nearer_data_name", "test-digest": "532bef9541c3bc51", "shows": ["constant"], "how": "read", "reader": "opus"},
   {"test": "pb1086_inherited_factory_data_is_distinct", "test-digest": "1a7d8be4a7cbcc1d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1086_inherited_factory_file_is_distinct", "test-digest": "b39119086ec3a96a", "shows": ["object"], "how": "read", "reader": "opus"},
   {"test": "suite14_global_record_and_object_constant", "test-digest": "6b8d1fad8e9b265b", "shows": ["record"], "how": "read", "reader": "opus"}]}

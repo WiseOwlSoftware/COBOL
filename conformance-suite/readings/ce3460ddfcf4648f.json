@@ -1,6 +1,7 @@
 {"rule-digest": "ce3460ddfcf4648f",
  "parts": [
   {"id": "accept", "text": "an alphabetic elementary item or an all-alphabetic literal is an argument", "observable": "yes", "restricts": "no"},
-  {"id": "size", "text": "the size of the argument determines the value", "observable": "yes", "restricts": "no"}],
+  {"id": "size", "text": "the size of the argument determines the value", "observable": "yes", "restricts": "no"},
+  {"id": "must", "text": "an argument of another class is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "w85_pb7024_max_min_alpha", "test-digest": "cdc0d7801b065f61", "shows": ["accept", "size"], "how": "read", "reader": "sonnet"}]}
+  {"test": "w85_pb7024_max_min_alpha", "test-digest": "cdc0d7801b065f61", "shows": ["accept", "size"], "how": "read", "reader": "opus"}]}

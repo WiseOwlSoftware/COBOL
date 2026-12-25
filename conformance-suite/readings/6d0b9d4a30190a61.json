@@ -5,7 +5,8 @@
   {"id": "enough", "text": "All available qualifiers need not be specified so long as uniqueness is established.", "observable": "yes", "restricts": "no"},
   {"id": "registers", "text": "Reserved words naming the special registers require qualification to provide uniqueness of reference whenever a source program would result in more than one occurrence of any of these special registers.", "observable": "yes", "restricts": "yes"},
   {"id": "paragraph-of-other-program", "text": "a paragraph-name of a program may not be referenced from any other program", "observable": "yes", "restricts": "yes"},
-  {"id": "section-of-other-program", "text": "a section-name of a program may not be referenced from any other program", "observable": "yes", "restricts": "yes"}],
+  {"id": "section-of-other-program", "text": "a section-name of a program may not be referenced from any other program", "observable": "yes", "restricts": "yes"},
+  {"id": "insufficient", "text": "qualifiers that do not establish uniqueness are refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-IV_4_3_8_1-3", "test-digest": "33ff78652bf23b18", "shows": ["enough"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IV_4_3_8_1-3-paragraph-of-other-program", "test-digest": "5c78b75a9ba7ee7a", "shows": ["paragraph-of-other-program"], "how": "read", "reader": "opus"},

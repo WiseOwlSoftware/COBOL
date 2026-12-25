@@ -9,7 +9,9 @@
   {"id": "numval", "text": "NUMVAL", "observable": "yes", "restricts": "no"},
   {"id": "set", "text": "SET", "observable": "yes", "restricts": "no"},
   {"id": "standard", "text": "STANDARD-1 and STANDARD-2", "observable": "yes", "restricts": "no"},
-  {"id": "zero-length", "text": "ZERO-LENGTH", "observable": "yes", "restricts": "no"}],
+  {"id": "zero-length", "text": "ZERO-LENGTH", "observable": "yes", "restricts": "no"},
+  {"id": "conditions", "text": "DIVIDE, FUNCTION-ARGUMENT, MOVE and SET: the statement without the condition of the option is not flagged", "observable": "yes", "restricts": "no"},
+  {"id": "all-every-option", "text": "ALL applies SET, FUNCTION-ARGUMENT, STANDARD-1 and STANDARD-2 also", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-7_2_11_3-1-numval", "test-digest": "a9ef64233d1913d8", "shows": ["numval"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-7_2_11_3-4-all", "test-digest": "0f39e483fe1b5cb6", "shows": ["all"], "how": "read", "reader": "opus"},
@@ -46,4 +48,6 @@
   {"test": "flag_85_standard_2_control", "test-digest": "a3f56849a65483a6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "flag_85_zero_length", "test-digest": "ed565d18225360ff", "shows": ["zero-length"], "how": "read", "reader": "opus"},
   {"test": "flag_85_zero_length_control", "test-digest": "e8ab50a7a192e827", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "flag_85_zero_length_read", "test-digest": "cadab3d23803066b", "shows": ["zero-length"], "how": "read", "reader": "opus"},
+  {"test": "flag_85_zero_length_read_control", "test-digest": "db59420dd45f379a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5745-corresponding-constant-subscript", "test-digest": "19ece7ca1e78373f", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,6 @@
 {"rule-digest": "8395f9515f4fa109",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "figuratives", "text": "HIGH-VALUE and LOW-VALUE are those of the native sequence", "observable": "yes", "restricts": "no"},
+  {"id": "comparisons", "text": "relations and sort keys follow the native sequence", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "w85_pb7024_native_sequence_figuratives", "test-digest": "70b9b0141ac0fd88", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "w85_pb7024_native_sequence_figuratives", "test-digest": "70b9b0141ac0fd88", "shows": ["figuratives"], "how": "read", "reader": "opus"}]}

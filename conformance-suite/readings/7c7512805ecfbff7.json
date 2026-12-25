@@ -3,7 +3,8 @@
   {"id": "delimited", "text": "DELIMITED BY with ALL, OR, identifiers and literals, and without the phrase", "observable": "yes", "restricts": "no"},
   {"id": "by-out", "text": "the optional word BY of DELIMITED BY left out", "observable": "yes", "restricts": "no"},
   {"id": "into", "text": "INTO with DELIMITER IN and COUNT IN", "observable": "yes", "restricts": "no"},
-  {"id": "phrases", "text": "POINTER, TALLYING, OVERFLOW, NOT OVERFLOW, END-UNSTRING", "observable": "yes", "restricts": "no"}],
+  {"id": "phrases", "text": "POINTER, TALLYING, OVERFLOW, NOT OVERFLOW, END-UNSTRING", "observable": "yes", "restricts": "no"},
+  {"id": "or-repeated", "text": "the OR phrase written more than once: three delimiters or more", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VI_6_27_2", "test-digest": "3670cbfafd8ae725", "shows": ["into"], "how": "read", "reader": "opus"},
   {"test": "pb5119_odo_object_changed_by_statement", "test-digest": "17eb52f7257fb27b", "shows": ["by-out"], "how": "read", "reader": "opus"},

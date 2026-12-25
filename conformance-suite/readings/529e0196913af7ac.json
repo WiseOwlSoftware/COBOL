@@ -6,7 +6,8 @@
   {"id": "same-group", "text": "without UPON a sum counter of the same report group is accepted", "observable": "yes", "restricts": "no"},
   {"id": "lower", "text": "without UPON a sum counter of a lower level report group is accepted", "observable": "yes", "restricts": "no"},
   {"id": "upon-omitted", "text": "without UPON a sum counter of a higher level report group is not allowed", "observable": "yes", "restricts": "yes"},
-  {"id": "upon-specified", "text": "with UPON a sum counter is not allowed", "observable": "yes", "restricts": "yes"}],
+  {"id": "upon-specified", "text": "with UPON a sum counter is not allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "other-report", "text": "without UPON a sum counter of another report is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13n2-sum-addend-report-item-85", "test-digest": "2cadcd3d1e11877c", "shows": ["sum-counter"], "how": "read", "reader": "opus"},
   {"test": "c13n2-sum-addend-report-item-85-ok", "test-digest": "4d14bcc82d7543c6", "shows": [], "how": "read", "reader": "opus"},

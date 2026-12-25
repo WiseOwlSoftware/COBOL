@@ -1,6 +1,7 @@
 {"rule-digest": "1a1bd3a61927cacf",
  "parts": [
   {"id": "ends", "text": "the first and last character of every range of the row, in words", "observable": "yes", "restricts": "no"},
-  {"id": "inside", "text": "the characters inside the ranges", "observable": "yes", "restricts": "no"}],
+  {"id": "inside", "text": "the characters inside the ranges", "observable": "yes", "restricts": "no"},
+  {"id": "combining", "text": "(combining): the characters are identified as combining, so a word may not begin or end with one", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2014-GR-B_3_1-T1_32", "test-digest": "7d3f843eb1f530d2", "shows": ["ends", "inside"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2014-GR-B_3_1-T1_32", "test-digest": "7d3f843eb1f530d2", "shows": ["ends", "inside"], "how": "read", "reader": "opus"}]}

@@ -4,7 +4,9 @@
   {"id": "report", "text": "a report description gives a report file and stands in the Report Section", "observable": "yes", "restricts": "no"},
   {"id": "reports", "text": "several report descriptions give one report file", "observable": "yes", "restricts": "no"},
   {"id": "none", "text": "a report file may have no record description", "observable": "yes", "restricts": "yes"},
-  {"id": "following", "text": "the record descriptions follow their file description entry at once", "observable": "yes", "restricts": "yes"}],
+  {"id": "following", "text": "the record descriptions follow their file description entry at once", "observable": "yes", "restricts": "yes"},
+  {"id": "no-record", "text": "a file description entry without REPORT has at least one record description entry", "observable": "yes", "restricts": "yes"},
+  {"id": "no-report", "text": "a report file has at least one report description entry", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-FMT-IV_4_3_8_5_2", "test-digest": "b5f04cc1a01ac253", "shows": ["reports"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IV_6_3_2_1-p2", "test-digest": "a488114d9f1985c4", "shows": ["records", "report"], "how": "read", "reader": "opus"},

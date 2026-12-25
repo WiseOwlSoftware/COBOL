@@ -1,6 +1,8 @@
 {"rule-digest": "8517eee582f722e2",
  "parts": [
-  {"id": "omit", "text": "OBJECT-COMPUTER without computer-name-1 and without a clause is accepted with one period", "observable": "yes", "restricts": "no"}],
+  {"id": "omit", "text": "OBJECT-COMPUTER without computer-name-1 and without a clause is accepted with one period", "observable": "yes", "restricts": "no"},
+  {"id": "name-needs-period", "text": "after computer-name-1 the second period is not omitted", "observable": "yes", "restricts": "yes"},
+  {"id": "clause-needs-period", "text": "after a clause the second period is not omitted", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-12_2_5_2-4", "test-digest": "75fbd2510402474a", "shows": ["omit"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb3370_computer_paragraph_second_period", "test-digest": "c9ec9819891f9b5c", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-SR-12_2_5_2-4", "test-digest": "75fbd2510402474a", "shows": ["omit"], "how": "read", "reader": "opus"},
+  {"test": "pb3370_computer_paragraph_second_period", "test-digest": "c9ec9819891f9b5c", "shows": [], "how": "read", "reader": "opus"}]}

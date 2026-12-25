@@ -1,7 +1,10 @@
 {"rule-digest": "625d28669c1fb200",
  "parts": [
   {"id": "unique", "text": "Data-name-1 to data-name-11 must be unique within the CD entry", "observable": "yes", "restricts": "yes"},
-  {"id": "filler", "text": "Within this series any data-name may be replaced by the reserved word FILLER", "observable": "yes", "restricts": "no"}],
+  {"id": "filler", "text": "Within this series any data-name may be replaced by the reserved word FILLER", "observable": "yes", "restricts": "no"},
+  {"id": "other-entry", "text": "the same data-name may stand in another CD entry", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "cd-entry-refusal-control-input-names", "test-digest": "a6b72fa1ebc1553a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "cd-input-duplicate-name", "test-digest": "ce3abd9706671069", "shows": ["unique"], "how": "read", "reader": "opus"},
-  {"test": "w85_pb7035_cd_entry_legal_forms", "test-digest": "2e1b0d07e0bded62", "shows": ["filler"], "how": "read", "reader": "opus"}]}
+  {"test": "w85_pb7035_cd_entry_legal_forms", "test-digest": "2e1b0d07e0bded62", "shows": ["filler"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7196_cd_input_optional_phrases", "test-digest": "1039cd4145c119a9", "shows": [], "how": "read", "reader": "opus"}]}

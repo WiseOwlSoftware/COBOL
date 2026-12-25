@@ -2,8 +2,10 @@
  "parts": [
   {"id": "literal", "text": "DEFAULT IS literal-1", "observable": "yes", "restricts": "no"},
   {"id": "identifier", "text": "DEFAULT IS identifier-1", "observable": "yes", "restricts": "no"},
-  {"id": "none", "text": "DEFAULT IS NONE", "observable": "yes", "restricts": "no"}],
+  {"id": "none", "text": "DEFAULT IS NONE", "observable": "yes", "restricts": "no"},
+  {"id": "is-written", "text": "the word IS written", "observable": "yes", "restricts": "no"},
+  {"id": "is-omitted", "text": "the word IS left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-FMT-13_16_16_1", "test-digest": "d49332ce82fb4b50", "shows": ["literal", "identifier", "none"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-13_16_16_3-2", "test-digest": "18d403fe58559f42", "shows": ["literal", "identifier"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-13_16_16_3-4", "test-digest": "99cfdea239d2d0ad", "shows": ["none"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-FMT-13_16_16_1", "test-digest": "d49332ce82fb4b50", "shows": ["literal", "identifier", "none", "is-written"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_16_16_3-2", "test-digest": "18d403fe58559f42", "shows": ["literal", "identifier", "is-omitted"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_16_16_3-4", "test-digest": "99cfdea239d2d0ad", "shows": ["none", "is-omitted"], "how": "read", "reader": "opus"}]}

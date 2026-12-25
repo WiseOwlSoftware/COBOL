@@ -9,7 +9,8 @@
   {"id": "default-data-pointer", "text": "a data-pointer has NULL", "observable": "yes", "restricts": "no"},
   {"id": "default-function-pointer", "text": "a function-pointer has NULL", "observable": "yes", "restricts": "no"},
   {"id": "default-object-reference", "text": "an object reference has NULL", "observable": "yes", "restricts": "no"},
-  {"id": "default-program-pointer", "text": "a program-pointer has NULL", "observable": "yes", "restricts": "no"}],
+  {"id": "default-program-pointer", "text": "a program-pointer has NULL", "observable": "yes", "restricts": "no"},
+  {"id": "both-phrases", "text": "an item that qualifies because of the VALUE phrase and of the REPLACING phrase has the literal of its VALUE clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_19_3-6", "test-digest": "e4aa3f2f49684efb", "shows": ["value-literal"], "how": "read", "reader": "opus"},
   {"test": "g2ini01_cd_initialize_phrases-ws", "test-digest": "602e8028ac7928b1", "shows": ["value-literal", "table", "replacing", "default"], "how": "read", "reader": "opus"},

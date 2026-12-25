@@ -1,6 +1,7 @@
 {"rule-digest": "e22651be4933e508",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the USE that names the file is executed and no other: the USE of the file stands first", "observable": "yes", "restricts": "no"},
+  {"id": "mode-first", "text": "the USE that names the file is executed though a USE of the open mode stands before it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf28_01", "test-digest": "e84aa11ab0c7ee36", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "g85_bf28_02", "test-digest": "d26627a90eae1b9f", "shows": ["rule"], "how": "read", "reader": "opus"},

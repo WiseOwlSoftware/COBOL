@@ -1,6 +1,11 @@
 {"rule-digest": "25e5c8052700c282",
  "parts": [
-  {"id": "same", "text": "every file control entry of an external report file has the same clauses", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XIII.2.3.4", "quote": "all file control entries in the run unit which reference this file connector must have"},
+  {"id": "optional", "text": "the same specification for the OPTIONAL phrase", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XIII.2.3.4", "quote": "all file control entries in the run unit which reference this file connector must have"},
+  {"id": "assign", "text": "the same literal-1 in the ASSIGN clause", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XIII.2.3.4", "quote": "all file control entries in the run unit which reference this file connector must have"},
+  {"id": "reserve", "text": "the same value of integer-1 in the RESERVE clause", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XIII.2.3.4", "quote": "all file control entries in the run unit which reference this file connector must have"},
+  {"id": "organization", "text": "the same organization", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XIII.2.3.4", "quote": "all file control entries in the run unit which reference this file connector must have"},
+  {"id": "access", "text": "the same access mode", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XIII.2.3.4", "quote": "all file control entries in the run unit which reference this file connector must have"},
+  {"id": "padding", "text": "the same specification for the PADDING CHARACTER clause", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XIII.2.3.4", "quote": "all file control entries in the run unit which reference this file connector must have"},
   {"id": "consistency", "text": "the consistency rules of the names", "observable": "implementor", "restricts": "no", "clause": "§1985:XIII.2.3.4", "quote": "The implementor will specify the consistency rules for implementor-name-1 or literal-1"}],
  "pairs": [
-  {"test": "1985-GR-XIII_2_3_4-1", "test-digest": "ffa1ceca98cb38d7", "shows": ["same"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XIII_2_3_4-1", "test-digest": "ffa1ceca98cb38d7", "shows": ["assign", "reserve", "organization", "access"], "how": "read", "reader": "opus"}]}

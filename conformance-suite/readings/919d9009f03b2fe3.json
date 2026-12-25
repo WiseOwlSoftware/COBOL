@@ -1,7 +1,8 @@
 {"rule-digest": "919d9009f03b2fe3",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "never-executed", "text": "The USE statement is never executed", "observable": "yes", "restricts": "no"},
+  {"id": "defines", "text": "it merely defines the conditions calling for the execution of the USE procedures", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XIII_4_8_4-1", "test-digest": "a3da5a75e9b8819b", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb362_declaratives_reference_boundary", "test-digest": "9369135e7971f01a", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb365_report_group_qualified_85", "test-digest": "cc7c20e673ac81ec", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "1985-GR-XIII_4_8_4-1", "test-digest": "a3da5a75e9b8819b", "shows": ["never-executed", "defines"], "how": "read", "reader": "opus"},
+  {"test": "pb362_declaratives_reference_boundary", "test-digest": "9369135e7971f01a", "shows": ["never-executed"], "how": "read", "reader": "opus"},
+  {"test": "pb365_report_group_qualified_85", "test-digest": "cc7c20e673ac81ec", "shows": ["never-executed", "defines"], "how": "read", "reader": "opus"}]}

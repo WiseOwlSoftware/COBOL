@@ -1,10 +1,11 @@
 {"rule-digest": "0b62f79b00cfca93",
  "parts": [
   {"id": "classes", "text": "names the classes of critical status values", "observable": "no", "restricts": "no", "clause": "§1985:VII.1.3.5 p3", "quote": "Certain classes of I-O status values indicate critical error conditions"},
-  {"id": "use-first", "text": "any applicable USE AFTER STANDARD EXCEPTION procedure runs first; the implementor’s action comes after it", "observable": "yes", "restricts": "no"},
+  {"id": "use-first-3", "text": "a status that begins with 3: any applicable USE AFTER STANDARD EXCEPTION procedure is executed before the action of the implementor", "observable": "yes", "restricts": "no"},
+  {"id": "use-first-4", "text": "a status that begins with 4: the same", "observable": "yes", "restricts": "no"},
   {"id": "action", "text": "what happens after a critical error", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.1.3.5 p3", "quote": "the implementor determines what action is taken after the execution of any applicable USE AFTER STANDARD EXCEPTION procedure"}],
  "pairs": [
-  {"test": "1985-GR-VII_1_3_5-p3-use-85", "test-digest": "757d63ede564cfad", "shows": ["use-first"], "how": "read", "reader": "sonnet"},
-  {"test": "e85-critical-status-runs-use", "test-digest": "485690034385ddc5", "shows": ["use-first"], "how": "read", "reader": "sonnet", "places": 3},
-  {"test": "pb5924-io-critical-use-continues-85-use-85", "test-digest": "5c5457f5250001d3", "shows": ["use-first"], "how": "read", "reader": "sonnet"},
-  {"test": "pb6888-rel-critical-use-85", "test-digest": "6b167883aa4f4975", "shows": ["use-first"], "how": "read", "reader": "sonnet"}]}
+  {"test": "1985-GR-VII_1_3_5-p3-use-85", "test-digest": "757d63ede564cfad", "shows": ["use-first-3"], "how": "read", "reader": "opus"},
+  {"test": "e85-critical-status-runs-use", "test-digest": "485690034385ddc5", "shows": ["use-first-3"], "how": "read", "reader": "opus", "places": 3},
+  {"test": "pb5924-io-critical-use-continues-85-use-85", "test-digest": "5c5457f5250001d3", "shows": ["use-first-3"], "how": "read", "reader": "opus"},
+  {"test": "pb6888-rel-critical-use-85", "test-digest": "6b167883aa4f4975", "shows": ["use-first-3"], "how": "read", "reader": "opus"}]}

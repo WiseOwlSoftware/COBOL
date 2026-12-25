@@ -7,7 +7,8 @@
   {"id": "national", "text": "national literals", "observable": "yes", "restricts": "yes"},
   {"id": "fixed", "text": "fixed indicators", "observable": "yes", "restricts": "yes"},
   {"id": "floating", "text": "floating indicators", "observable": "yes", "restricts": "yes"},
-  {"id": "constants", "text": "constant entries specifying a FROM phrase", "observable": "yes", "restricts": "yes"}],
+  {"id": "constants", "text": "constant entries specifying a FROM phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "library-text", "text": "shall be syntactically correct in the initial ... library text", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-7_1-p2-falsepath-constant-flagged", "test-digest": "2d500f3e87ac2fe7", "shows": ["constants"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-7_1-p2-falsepath-control", "test-digest": "f07db4742726a301", "shows": [], "how": "read", "reader": "opus"},

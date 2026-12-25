@@ -19,7 +19,10 @@
   {"id": "zero-2", "text": "Literal-2 shall not be a zero-length literal", "observable": "yes", "restricts": "yes"},
   {"id": "zero-3", "text": "Literal-3 shall not be a zero-length literal", "observable": "yes", "restricts": "yes"},
   {"id": "zero-4", "text": "Literal-4 shall not be a zero-length literal", "observable": "yes", "restricts": "yes"},
-  {"id": "zero-5", "text": "Literal-5 shall not be a zero-length literal", "observable": "yes", "restricts": "yes"}],
+  {"id": "zero-5", "text": "Literal-5 shall not be a zero-length literal", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-3-class", "text": "Each literal: a numeric literal-3", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-4-class", "text": "Each literal: a numeric literal-4", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-5-class", "text": "Each literal: a numeric literal-5", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "inspect-boolean-with-alnum-literal-control", "test-digest": "fb9a4814f1f37b34", "shows": ["boolean"], "how": "read", "reader": "opus"},
   {"test": "inspect-converting-zero-length-from", "test-digest": "204aa79071351a4b", "shows": ["zero-4"], "how": "read", "reader": "opus"},

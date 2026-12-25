@@ -1,7 +1,8 @@
 {"rule-digest": "0a7a315bc66d25cf",
  "parts": [
   {"id": "may", "text": "a succeeding relation with a common subject, or subject and operator, may be abbreviated", "observable": "yes", "restricts": "no"},
-  {"id": "no-parentheses", "text": "no parentheses are used within the consecutive sequence", "observable": "yes", "restricts": "yes"}],
+  {"id": "no-parentheses", "text": "no parentheses are used within the consecutive sequence", "observable": "yes", "restricts": "yes"},
+  {"id": "not-first", "text": "the first relation condition is not abbreviated", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-VI_6_3_3-p5", "test-digest": "ee048dafbe3a636b", "shows": ["may"], "how": "read", "reader": "opus"},
   {"test": "r85-abbreviated-relation-with-parentheses", "test-digest": "5f8677ca1a727804", "shows": ["no-parentheses"], "how": "read", "reader": "opus"},

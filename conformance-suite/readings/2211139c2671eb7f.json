@@ -2,7 +2,8 @@
  "parts": [
   {"id": "required", "text": "a file not in sequential access mode, with no applicable USE procedure: DELETE has INVALID KEY", "observable": "yes", "restricts": "yes"},
   {"id": "use", "text": "with an applicable USE procedure the phrase may be left out", "observable": "yes", "restricts": "no"},
-  {"id": "sequential", "text": "for a file in sequential access mode the phrase is not required", "observable": "yes", "restricts": "no"}],
+  {"id": "sequential", "text": "for a file in sequential access mode the phrase is not required", "observable": "yes", "restricts": "no"},
+  {"id": "not-applicable", "text": "a USE procedure that does not apply to the file does not excuse the phrase", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-IX_4_3_3-2", "test-digest": "e1e9e144e96791aa", "shows": ["required"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IX_4_3_3-2-control", "test-digest": "d43144a18a467ecb", "shows": [], "how": "read", "reader": "opus"},

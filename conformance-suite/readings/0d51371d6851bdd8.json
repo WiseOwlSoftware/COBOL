@@ -15,7 +15,8 @@
   {"id": "s43-delete", "text": "43, sequential access, DELETE not after a successful READ", "observable": "yes", "restricts": "no"},
   {"id": "s44-rewrite", "text": "44, a REWRITE of a record larger than the largest or smaller than the smallest", "observable": "yes", "restricts": "no"},
   {"id": "s47-start", "text": "47, START of a file not open input or I-O", "observable": "yes", "restricts": "no"},
-  {"id": "s49-rewrite", "text": "49, REWRITE on a file not open I-O", "observable": "yes", "restricts": "no"}],
+  {"id": "s49-rewrite", "text": "49, REWRITE on a file not open I-O", "observable": "yes", "restricts": "no"},
+  {"id": "s47-other-mode", "text": "47 for READ and START of a file that is open in the output or extend mode", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VIII_1_3_4-L2_5", "test-digest": "ad31fe334ec8646a", "shows": ["s41", "s42", "s43", "s44-smaller", "s46-end", "s47", "s48", "s49"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_9_3-2", "test-digest": "b4ef17dd4fe5d3c1", "shows": ["s43-delete"], "how": "read", "reader": "opus"},

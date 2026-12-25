@@ -4,8 +4,11 @@
   {"id": "not-greater", "text": "a) an integer not greater than the last line of the footing is not allowed", "observable": "yes", "restricts": "yes"},
   {"id": "past-page", "text": "a) an integer greater than the page limit is not allowed", "observable": "yes", "restricts": "yes"},
   {"id": "relative-ok", "text": "b) a sum equal to the page limit is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "relative", "text": "b) a sum greater than the page limit is not allowed", "observable": "yes", "restricts": "yes"}],
+  {"id": "relative", "text": "b) a sum greater than the page limit is not allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "not-greater-last-line", "text": "a) the integer is compared with the last line of a page footing of two lines", "observable": "yes", "restricts": "yes"},
+  {"id": "relative-last-line", "text": "b) the integer is added to the last line of a page footing of two lines", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "g85_f01_04", "test-digest": "92f0ffc49fd16e66", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-page-footing-next-group-to-the-page-limit", "test-digest": "846ed9b51b60d58e", "shows": ["relative-ok"], "how": "read", "reader": "opus"},
   {"test": "rw85-body-and-footing-next-group-ok", "test-digest": "dfeba1e51baa1844", "shows": ["absolute-ok"], "how": "read", "reader": "opus"},
   {"test": "rw85-page-footing-next-group-not-greater", "test-digest": "6ddad1a90c8772d9", "shows": ["not-greater"], "how": "read", "reader": "opus"},

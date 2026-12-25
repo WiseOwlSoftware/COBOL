@@ -1,8 +1,10 @@
 {"rule-digest": "929af4327892596f",
  "parts": [
   {"id": "excluded", "text": "the item after REMAINDER is left out of the composite", "observable": "yes", "restricts": "no"},
-  {"id": "all", "text": "every other operand is in the composite", "observable": "yes", "restricts": "yes"}],
+  {"id": "quotient", "text": "the receiver of the quotient is counted", "observable": "yes", "restricts": "yes"},
+  {"id": "divisor", "text": "the divisor is counted", "observable": "yes", "restricts": "yes"},
+  {"id": "native-only", "text": "the composite is determined when native arithmetic is in effect; under other arithmetic the statement is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "divide-composite-with-the-quotient", "test-digest": "781383b40a9e526a", "shows": ["all"], "how": "read", "reader": "sonnet"},
-  {"test": "divide_composite_without_remainder", "test-digest": "9d58b8be92c6d3e8", "shows": ["excluded"], "how": "read", "reader": "sonnet"},
+  {"test": "divide-composite-with-the-quotient", "test-digest": "781383b40a9e526a", "shows": ["quotient"], "how": "read", "reader": "opus"},
+  {"test": "divide_composite_without_remainder", "test-digest": "9d58b8be92c6d3e8", "shows": ["excluded"], "how": "read", "reader": "opus"},
   {"test": "pb155_composite_edges", "test-digest": "03b8b7e68f9b4117", "shows": ["excluded"], "how": "read", "reader": "opus"}]}

@@ -2,7 +2,8 @@
  "parts": [
   {"id": "variable-smaller", "text": "less than the smallest record", "observable": "yes", "restricts": "yes"},
   {"id": "variable-larger", "text": "greater than the largest record described", "observable": "yes", "restricts": "yes"},
-  {"id": "fixed-larger", "text": "fixed length records", "observable": "yes", "restricts": "yes"}],
+  {"id": "fixed-larger", "text": "fixed length records", "observable": "yes", "restricts": "yes"},
+  {"id": "fixed-smaller-ok", "text": "fixed length merge file: shorter records of a USING file are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "merge-using-record-below-smallest", "test-digest": "4863e99b2c758fe2", "shows": ["variable-smaller"], "how": "read", "reader": "opus"},
   {"test": "merge-using-record-larger-fixed", "test-digest": "bf7a19a0a36ec5d6", "shows": ["fixed-larger"], "how": "read", "reader": "opus"},

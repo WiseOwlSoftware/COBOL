@@ -460,7 +460,7 @@ THREE
 ## Proven by
 
 <!-- generated:proven-by -->
-168 conformance-suite test(s) name a rule of this entry in their header:
+170 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.26@2002-OPEN-STATEMENT/open-report-file-input`
 - `conformance-suite/cases/14.8.26@2002-OPEN-STATEMENT/open-report-file-input-control`
@@ -496,6 +496,7 @@ THREE
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/g85_bf24_12`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/g85_bf25_03`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/g85_f19_04`
+- `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/indexed_write_to_a_closed_file_85`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/open-extend-indexed-random`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/open-extend-indexed-random-control`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/pb7032_indexed_sequential_statements_85`
@@ -602,6 +603,7 @@ THREE
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/open-extend-relative-random-control`
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/open_of_a_relative_file_releases_no_record_85`
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/pb7032_relative_sequential_statements_85`
+- `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/relative_write_to_a_closed_file_85`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/g85_bf26_03-use-85`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/1985-GR-XI_4_1_4-11`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/pb7033_merge_forms_85`

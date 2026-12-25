@@ -1,5 +1,10 @@
 {"rule-digest": "570642046d763398",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "several-files", "text": "an OPEN of more than one file in imperative-statement-1 of an exception-checking PERFORM is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "one-file", "text": "an OPEN of one file is permitted there", "observable": "yes", "restricts": "no"},
+  {"id": "when-phrase", "text": "an OPEN of several files outside imperative-statement-1, in the WHEN phrase, is permitted", "observable": "yes", "restricts": "no"},
+  {"id": "other-in-line-perform", "text": "an OPEN of several files in an in-line PERFORM that is not exception-checking is permitted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb330-open-multi-file-imp1", "test-digest": "832e1afde5e23195", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb330-open-multi-file-imp1", "test-digest": "832e1afde5e23195", "shows": ["several-files"], "how": "read", "reader": "opus"},
+  {"test": "pb330-open-multi-file-imp1-control", "test-digest": "7c083b13889b3cf0", "shows": ["one-file"], "how": "read", "reader": "opus"},
+  {"test": "pb330_open_single_file_imp1", "test-digest": "6a8cbd34b6fc0562", "shows": ["one-file", "when-phrase"], "how": "read", "reader": "opus"}]}

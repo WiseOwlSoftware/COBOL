@@ -3,7 +3,8 @@
   {"id": "until", "text": "performed until the condition is true, then control passes to the end", "observable": "yes", "restricts": "no"},
   {"id": "entry", "text": "a condition true at the start prevents the execution, with TEST BEFORE or no TEST phrase", "observable": "yes", "restricts": "no"},
   {"id": "after", "text": "with TEST AFTER the condition is tested after the statements", "observable": "yes", "restricts": "no"},
-  {"id": "identification", "text": "the operands of the condition are identified each time it is tested", "observable": "yes", "restricts": "no"}],
+  {"id": "identification", "text": "the operands of the condition are identified each time it is tested", "observable": "yes", "restricts": "no"},
+  {"id": "written-before", "text": "a condition true at the start prevents the execution where TEST BEFORE is written", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_27_3-8", "test-digest": "77fd2a36d72cf02a", "shows": ["until", "entry", "after", "identification"], "how": "read", "reader": "opus"},
-  {"test": "l1_perform_test_before_default", "test-digest": "522e4bd6293cfea5", "shows": ["entry", "after"], "how": "read", "reader": "opus"}]}
+  {"test": "l1_perform_test_before_default", "test-digest": "522e4bd6293cfea5", "shows": ["entry", "after", "written-before"], "how": "read", "reader": "opus"}]}

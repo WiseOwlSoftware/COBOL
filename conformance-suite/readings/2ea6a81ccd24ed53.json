@@ -1,7 +1,8 @@
 {"rule-digest": "2ea6a81ccd24ed53",
  "parts": [
   {"id": "signed", "text": "integer-1 may be signed", "observable": "yes", "restricts": "no"},
-  {"id": "positive", "text": "a signed integer-1 must be positive", "observable": "yes", "restricts": "yes"}],
+  {"id": "positive", "text": "a signed integer-1 must be positive", "observable": "yes", "restricts": "yes"},
+  {"id": "signed-zero", "text": "a signed integer-1 that is zero is not positive and is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "subscript-literal-that-is-negative", "test-digest": "080886d4da799b95", "shows": ["positive"], "how": "read", "reader": "opus"},
   {"test": "subscript-literal-that-is-negative-control", "test-digest": "6058d70301c02e55", "shows": ["signed"], "how": "read", "reader": "opus"},

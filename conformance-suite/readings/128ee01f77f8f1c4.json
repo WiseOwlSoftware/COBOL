@@ -6,7 +6,10 @@
   {"id": "reset", "text": "then the sum counters are reset", "observable": "yes", "restricts": "no"},
   {"id": "suppressed", "text": "a suppressed group still resets its counters", "observable": "yes", "restricts": "no"},
   {"id": "nonprintable", "text": "a group that is not printable is not presented and still resets its counters", "observable": "yes", "restricts": "no"},
-  {"id": "no-footing", "text": "a control with no footing still resets the counters of its RESET phrase", "observable": "yes", "restricts": "no"}],
+  {"id": "no-footing", "text": "a control with no footing still resets the counters of its RESET phrase", "observable": "yes", "restricts": "no"},
+  {"id": "crossfoot-first", "text": "crossfooting comes before rolling forward", "observable": "yes", "restricts": "no"},
+  {"id": "use-before-format", "text": "the USE procedure runs before the footing is formatted and presented", "observable": "yes", "restricts": "no"},
+  {"id": "suppressed-not-presented", "text": "a suppressed control footing is not presented", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XIII_3_20_4-10", "test-digest": "b1aa9397a2aa4f2e", "shows": ["add", "use", "present", "reset"], "how": "read", "reader": "opus"},
   {"test": "r85-nonprintable-footing-rolls-forward-and-resets", "test-digest": "f56bca1b0a008eda", "shows": ["add", "use", "reset", "nonprintable"], "how": "read", "reader": "opus"},

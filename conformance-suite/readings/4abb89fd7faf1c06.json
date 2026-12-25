@@ -3,9 +3,13 @@
   {"id": "literal-1-category", "text": "Literal-1 must be a nonnumeric literal", "observable": "yes", "restricts": "yes"},
   {"id": "literal-2-category", "text": "literal-2 must be a nonnumeric literal", "observable": "yes", "restricts": "yes"},
   {"id": "literal-1-all", "text": "literal-1 must not be a figurative constant that begins with the word ALL", "observable": "yes", "restricts": "yes"},
-  {"id": "literal-2-all", "text": "literal-2 must not be a figurative constant that begins with the word ALL", "observable": "yes", "restricts": "yes"}],
+  {"id": "literal-2-all", "text": "literal-2 must not be a figurative constant that begins with the word ALL", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-1-other-figurative", "text": "a figurative constant that does not begin with the word ALL is accepted as literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "literal-2-other-figurative", "text": "a figurative constant that does not begin with the word ALL is accepted as literal-2", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb7030_unstring_forms_85", "test-digest": "8f7a6b86a4167739", "shows": [], "how": "read", "reader": "opus"},
   {"test": "unstring-literal1-figurative-all-85", "test-digest": "5900f984c5915bdc", "shows": ["literal-1-all"], "how": "read", "reader": "opus"},
   {"test": "unstring-literal1-numeric-85", "test-digest": "7a7c2b0e3de5a0fa", "shows": ["literal-1-category"], "how": "read", "reader": "opus"},
   {"test": "unstring-literal2-figurative-all-85", "test-digest": "4df8700927d6c415", "shows": ["literal-2-all"], "how": "read", "reader": "opus"},
-  {"test": "unstring-literal2-numeric-85", "test-digest": "097322afff680522", "shows": ["literal-2-category"], "how": "read", "reader": "opus"}]}
+  {"test": "unstring-literal2-numeric-85", "test-digest": "097322afff680522", "shows": ["literal-2-category"], "how": "read", "reader": "opus"},
+  {"test": "unstring-operands-refusal-control-85", "test-digest": "bbfcfa26eee483f1", "shows": [], "how": "read", "reader": "opus"}]}

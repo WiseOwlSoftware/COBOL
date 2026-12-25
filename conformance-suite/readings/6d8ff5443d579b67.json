@@ -6,7 +6,12 @@
   {"id": "sign-kept", "text": "If identifier-1 is a signed numeric item, the original value of the sign is retained upon completion of the INSPECT statement", "observable": "yes", "restricts": "no"},
   {"id": "alphanumeric", "text": "an alphanumeric data item is treated as a character-string", "observable": "yes", "restricts": "no"},
   {"id": "alphabetic", "text": "an alphabetic data item is treated as a character-string", "observable": "yes", "restricts": "no"},
-  {"id": "alphanumeric-edited", "text": "an alphanumeric edited data item is inspected as though it had been redefined as alphanumeric", "observable": "yes", "restricts": "no"}],
+  {"id": "alphanumeric-edited", "text": "an alphanumeric edited data item is inspected as though it had been redefined as alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "identifier-3-numeric-or-edited", "text": "identifier-3 numeric or edited", "observable": "yes", "restricts": "no"},
+  {"id": "identifier-4-numeric-or-edited", "text": "identifier-4 numeric or edited", "observable": "yes", "restricts": "no"},
+  {"id": "identifier-5-numeric-or-edited", "text": "identifier-5 numeric or edited", "observable": "yes", "restricts": "no"},
+  {"id": "identifier-7-numeric-or-edited", "text": "identifier-7 numeric or edited", "observable": "yes", "restricts": "no"},
+  {"id": "format-3", "text": "format 3", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-VI_6_18_3-1", "test-digest": "58e9834c6fb163da", "shows": ["unsigned", "alphabetic"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_21_3-3", "test-digest": "3153a78ef73ab59e", "shows": ["edited", "unsigned", "signed", "alphabetic", "alphanumeric-edited"], "how": "read", "reader": "opus"},

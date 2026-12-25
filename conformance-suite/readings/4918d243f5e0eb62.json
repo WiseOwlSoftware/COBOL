@@ -3,8 +3,9 @@
   {"id": "accept", "text": "zero and a positive integer are accepted", "observable": "yes", "restricts": "no"},
   {"id": "seed", "text": "argument-1 is the seed of the sequence", "observable": "yes", "restricts": "no"},
   {"id": "integer-only", "text": "an argument that is not an integer is not allowed", "observable": "yes", "restricts": "yes"},
-  {"id": "negative", "text": "a negative value makes the result undefined", "observable": "no", "restricts": "no", "clause": "§1989:A.2.2", "quote": "then the result of such a reference is undefined"}],
+  {"id": "negative", "text": "a negative value makes the result undefined", "observable": "no", "restricts": "no", "clause": "§1989:A.2.2", "quote": "then the result of such a reference is undefined"},
+  {"id": "seed-value", "text": "another value of argument-1 generates another sequence", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "fn85-integer-arguments-ok", "test-digest": "7471b767c43452b6", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "fn85-random-argument-with-a-fraction", "test-digest": "7f428f01cea832de", "shows": ["integer-only"], "how": "read", "reader": "sonnet"},
+  {"test": "fn85-integer-arguments-ok", "test-digest": "7471b767c43452b6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "fn85-random-argument-with-a-fraction", "test-digest": "7f428f01cea832de", "shows": ["integer-only"], "how": "read", "reader": "opus"},
   {"test": "g85_bf38_03", "test-digest": "2ab96059ff8659d4", "shows": ["accept", "seed"], "how": "read", "reader": "opus"}]}

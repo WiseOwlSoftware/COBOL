@@ -13,7 +13,10 @@
   {"id": "boolean-literals", "text": "c 4: for boolean literals", "observable": "yes", "restricts": "no"},
   {"id": "national-literals", "text": "c 4: for national literals", "observable": "yes", "restricts": "no"},
   {"id": "directive", "text": "each occurrence of a compiler directive line is treated as a single space", "observable": "yes", "restricts": "no"},
-  {"id": "comments", "text": "comments are treated as a single space", "observable": "yes", "restricts": "no"}],
+  {"id": "comments", "text": "comments are treated as a single space", "observable": "yes", "restricts": "no"},
+  {"id": "concatenation-operand", "text": "c 2: one operand of a concatenation expression in the library text is matched and replaced alone", "observable": "yes", "restricts": "no"},
+  {"id": "restart", "text": "f: after a match the comparison cycle starts again with the first operand of the REPLACING phrase", "observable": "yes", "restricts": "no"},
+  {"id": "separators-in-pseudo-text", "text": "c 1: each separator comma or semicolon in pseudo-text-1 is a single space", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "copy_replacing_matching_items", "test-digest": "eb3a6a8d16fd02ea", "shows": ["partial", "deleted", "separator-comma", "separator-semicolon", "concatenation", "quotation", "doubled", "national-literals", "directive"], "how": "read", "reader": "opus"},
   {"test": "g2-copy-replacing-text-word-literal", "test-digest": "2587a89835790f10", "shows": ["order", "case-equivalent", "case-of-literals"], "how": "read", "reader": "opus"},

@@ -1,7 +1,8 @@
 {"rule-digest": "79576f3252df3f45",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "start", "text": "a START statement for a file without the RELATIVE KEY phrase is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "no-start", "text": "a file that no START statement references needs no RELATIVE KEY phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-SR-VIII_2_4_3-5", "test-digest": "eb87879857918a5c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VIII_2_4_3-5", "test-digest": "eb87879857918a5c", "shows": ["start"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-VIII_2_4_3-5-control", "test-digest": "001872cafcf61549", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": [], "how": "read", "reader": "opus"}]}

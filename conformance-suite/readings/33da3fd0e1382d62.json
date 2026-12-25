@@ -3,7 +3,8 @@
   {"id": "move", "text": "the current record is moved to identifier-1 and is available in both places", "observable": "yes", "restricts": "no"},
   {"id": "group", "text": "with RECORD IS VARYING the move is a group move", "observable": "yes", "restricts": "no"},
   {"id": "unsuccessful", "text": "no move when the RETURN is unsuccessful", "observable": "yes", "restricts": "no"},
-  {"id": "subscript", "text": "a subscript of identifier-1 is evaluated after the record has been read", "observable": "yes", "restricts": "no"}],
+  {"id": "subscript", "text": "a subscript of identifier-1 is evaluated after the record has been read", "observable": "yes", "restricts": "no"},
+  {"id": "elementary-move", "text": "without RECORD IS VARYING an elementary record is moved by the rules of the elementary MOVE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XI_4_3_4-6", "test-digest": "e98d42f3eb2bbf55", "shows": ["move", "subscript"], "how": "read", "reader": "opus"},
-  {"test": "e85-return-into-varying-group-move", "test-digest": "2a0f362288d19d42", "shows": ["group", "unsuccessful"], "how": "read", "reader": "sonnet"}]}
+  {"test": "e85-return-into-varying-group-move", "test-digest": "2a0f362288d19d42", "shows": ["group", "unsuccessful"], "how": "read", "reader": "opus"}]}

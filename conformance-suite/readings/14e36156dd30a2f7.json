@@ -2,10 +2,13 @@
  "parts": [
   {"id": "name", "text": "report-name-1 is global", "observable": "yes", "restricts": "no"},
   {"id": "groups", "text": "its report groups are global", "observable": "yes", "restricts": "no"},
+  {"id": "every-group", "text": "all the report groups: a second one is global too", "observable": "yes", "restricts": "no"},
   {"id": "counters", "text": "its PAGE-COUNTER and LINE-COUNTER are global", "observable": "yes", "restricts": "no"},
   {"id": "sums", "text": "the sum counters defined in it are global", "observable": "yes", "restricts": "no"},
+  {"id": "every-sum", "text": "any sum counters: a second one is global too", "observable": "yes", "restricts": "no"},
   {"id": "without-global", "text": "If GLOBAL is specified, report-name-1 and all its constituent report groups, its PAGE-COUNTER and LINE-COUNTER, and any sum counters defined in report-name-1 are global [without global]", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-13_14_4-1", "test-digest": "6c68c7b10bbf9f23", "shows": ["name", "groups", "counters"], "how": "read", "reader": "opus"},
+  {"test": "global_report_two_groups_and_two_sums", "test-digest": "9f858610add2df8b", "shows": ["name", "groups", "every-group", "sums", "every-sum"], "how": "read", "reader": "opus"},
   {"test": "l1c27_global_report_counters", "test-digest": "56dfa573b1a7b979", "shows": ["name", "groups", "counters", "sums"], "how": "read", "reader": "opus"},
   {"test": "pb1523_global_fd_records_and_redefiners", "test-digest": "c387f5f9d2d97a18", "shows": [], "how": "read", "reader": "opus"}]}

@@ -7,7 +7,8 @@
   {"id": "length-phrase", "text": "the temporary area has the length given in the LENGTH phrase", "observable": "yes", "restricts": "no"},
   {"id": "record-key-length", "text": "without it, the length of record-key-name-1", "observable": "yes", "restricts": "no"},
   {"id": "data-name-length", "text": "without both, the length of data-name-1", "observable": "yes", "restricts": "no"},
-  {"id": "national", "text": "the comparison follows the rules for national operands when data-name-1 is national", "observable": "yes", "restricts": "no"}],
+  {"id": "national", "text": "the comparison follows the rules for national operands when data-name-1 is national", "observable": "yes", "restricts": "no"},
+  {"id": "not-greater-equal", "text": "NOT GREATER finds the record of an equal key", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "file_collating_seq", "test-digest": "7f605f2172460555", "shows": ["forward", "collating"], "how": "read", "reader": "opus"},
   {"test": "g2st01-indexed-key-operand-length", "test-digest": "927eae40e25e5da5", "shows": ["forward", "collating", "length-phrase", "data-name-length", "national"], "how": "read", "reader": "opus"},

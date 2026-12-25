@@ -8,7 +8,8 @@
   {"id": "giving", "text": "the records are written on the GIVING files", "observable": "yes", "restricts": "no"},
   {"id": "returned", "text": "or made available to RETURN in the output procedure", "observable": "yes", "restricts": "no"},
   {"id": "giving-open", "text": "a GIVING file already open: the exception condition", "observable": "yes", "restricts": "no"},
-  {"id": "giving-closed", "text": "a GIVING file that is closed is taken without it", "observable": "yes", "restricts": "no"}],
+  {"id": "giving-closed", "text": "a GIVING file that is closed is taken without it", "observable": "yes", "restricts": "no"},
+  {"id": "using-closed-after-phase", "text": "when phase a) ends the USING file is not in an open mode", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-14_9_36_3-9", "test-digest": "78bd418c62c6701b", "shows": ["using-open"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_40_3-5", "test-digest": "1272bce50ed36ad7", "shows": ["using", "sequenced", "giving", "giving-closed"], "how": "read", "reader": "opus"},

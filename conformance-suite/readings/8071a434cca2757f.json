@@ -1,10 +1,12 @@
 {"rule-digest": "8071a434cca2757f",
  "parts": [
-  {"id": "maximum", "text": "the composite of the receiving data items must not contain more than 18 digits", "observable": "yes", "restricts": "yes"},
   {"id": "remainder", "text": "the REMAINDER data item is not counted", "observable": "yes", "restricts": "no"},
-  {"id": "eighteen", "text": "a composite of 18 digits is allowed", "observable": "yes", "restricts": "no"}],
+  {"id": "eighteen", "text": "a composite of 18 digits is allowed", "observable": "yes", "restricts": "no"},
+  {"id": "nineteen", "text": "a composite of 19 digits, just over the limit, is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "over", "text": "a composite of the receiving data items of more than 18 digits is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "sending", "text": "the sending operands are not counted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-SR-VI_6_11_3-3", "test-digest": "70741a1b4f867804", "shows": ["maximum"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "1985-SR-VI_6_11_3-3-control", "test-digest": "5f68ccf16541e3ad", "shows": ["eighteen"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb7030_divide_operands_and_forms_85", "test-digest": "bb0b3880936e47b4", "shows": ["eighteen"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "r85_divide_composite_without_remainder", "test-digest": "9c2e203905aa9fd4", "shows": ["remainder", "eighteen"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "1985-SR-VI_6_11_3-3", "test-digest": "70741a1b4f867804", "shows": ["over"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VI_6_11_3-3-control", "test-digest": "5f68ccf16541e3ad", "shows": ["eighteen"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_divide_operands_and_forms_85", "test-digest": "bb0b3880936e47b4", "shows": ["eighteen"], "how": "read", "reader": "opus"},
+  {"test": "r85_divide_composite_without_remainder", "test-digest": "9c2e203905aa9fd4", "shows": ["remainder", "eighteen"], "how": "read", "reader": "opus"}]}

@@ -4,7 +4,9 @@
   {"id": "name", "text": "function-prototype-name-1, if literal-3 is not specified", "observable": "yes", "restricts": "yes"},
   {"id": "prototype", "text": "the name of a prototype of the compilation group", "observable": "yes", "restricts": "no"},
   {"id": "definition", "text": "the name of a definition specified previously", "observable": "yes", "restricts": "no"},
-  {"id": "external", "text": "a name for which the external repository has information", "observable": "yes", "restricts": "no"}],
+  {"id": "external", "text": "a name for which the external repository has information", "observable": "yes", "restricts": "no"},
+  {"id": "literal-over-name", "text": "with literal-3 function-prototype-name-1 need not name a function", "observable": "yes", "restricts": "no"},
+  {"id": "previously", "text": "a definition that follows does not count", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-12_2_7_2-10", "test-digest": "347daad04c5971fc", "shows": ["definition"], "how": "read", "reader": "opus"},
   {"test": "g2002-repository-function-names-nothing", "test-digest": "11267205afce109a", "shows": ["name"], "how": "read", "reader": "opus"},

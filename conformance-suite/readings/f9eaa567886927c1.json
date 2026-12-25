@@ -2,8 +2,11 @@
  "parts": [
   {"id": "optional", "text": "the other paragraphs may be written in the order shown", "observable": "yes", "restricts": "no"},
   {"id": "first", "text": "PROGRAM-ID must be the first paragraph", "observable": "yes", "restricts": "yes"},
-  {"id": "order", "text": "another order is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "order", "text": "another order is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "name", "text": "The name of the program must be given", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-IV_6_1_2-p1", "test-digest": "281520a4bffeeb53", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IV_6_1_2-p1-control", "test-digest": "d20d107107bc1e9d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5924-program-id-first-85", "test-digest": "c6349f5688b94ed0", "shows": ["first"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-program-id-first-85-control", "test-digest": "2c47dc6ea145c584", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7028_identification_paragraphs_85", "test-digest": "283cc7a4a4c1d965", "shows": ["optional"], "how": "read", "reader": "opus"}]}

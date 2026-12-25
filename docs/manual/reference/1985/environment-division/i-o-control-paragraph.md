@@ -227,7 +227,7 @@ SECOND FILE
 ## Proven by
 
 <!-- generated:proven-by -->
-48 conformance-suite test(s) name a rule of this entry in their header:
+49 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.6-I-O-CONTROL/pb4919_rerun_optional_words_85`
 - `conformance-suite/cases/12.4.6.4-SAME/l1c28_same_area_mixed_org`
@@ -274,6 +274,7 @@ SECOND FILE
 - `conformance-suite/cases/XIII.2.4@1985-I-O-CONTROL-PARAGRAPH/pb5250_same_sort_area_report_file_85`
 - `conformance-suite/cases/XIII.2.4@1985-I-O-CONTROL-PARAGRAPH/pb5479_extend_report_file_on_multiple_file_reel_85`
 - `conformance-suite/cases/XIII.2.4@1985-I-O-CONTROL-PARAGRAPH/pb7034_io_control_and_select_forms_85`
+- `conformance-suite/cases/XIII.2.4@1985-I-O-CONTROL-PARAGRAPH/rw85-io-control-header-alone`
 - `conformance-suite/cases/XIII.2.4@1985-I-O-CONTROL-PARAGRAPH/rw85-report-file-same-record-area`
 - `conformance-suite/cases/XIII.2.4@1985-I-O-CONTROL-PARAGRAPH/rw85-same-area-of-three-files`
 - `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7034_file_and_io_clause_forms_85`

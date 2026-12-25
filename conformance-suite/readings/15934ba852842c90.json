@@ -1,5 +1,6 @@
 {"rule-digest": "15934ba852842c90",
  "parts": [
-  {"id": "rule", "text": "TOP-LEVEL: the element the operating environment activated", "observable": "yes", "restricts": "no"}],
+  {"id": "from-the-main", "text": "TOP-LEVEL in an element that the main program activated: the main program, not the element itself", "observable": "yes", "restricts": "no"},
+  {"id": "from-deeper", "text": "TOP-LEVEL in an element that another element than the main program activated: the main program, not the activating element", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "RV-15_65_4-10", "test-digest": "425a669c275697db", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "RV-15_65_4-10", "test-digest": "425a669c275697db", "shows": ["from-the-main"], "how": "read", "reader": "opus"}]}

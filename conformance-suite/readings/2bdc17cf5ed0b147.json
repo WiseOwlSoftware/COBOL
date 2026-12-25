@@ -2,7 +2,8 @@
  "parts": [
   {"id": "record", "text": "of a SAME RECORD AREA clause", "observable": "yes", "restricts": "yes"},
   {"id": "sort", "text": "of a SAME SORT AREA clause", "observable": "yes", "restricts": "yes"},
-  {"id": "sort-merge", "text": "of a SAME SORT-MERGE AREA clause", "observable": "yes", "restricts": "yes"}],
+  {"id": "sort-merge", "text": "of a SAME SORT-MERGE AREA clause", "observable": "yes", "restricts": "yes"},
+  {"id": "same-program", "text": "a file specified only in the FILE-CONTROL paragraph of another program is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb7033_sort_sd_forms_85", "test-digest": "79d31706a9881ec9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-same-record-area-names-no-file", "test-digest": "e20db72350509583", "shows": ["record"], "how": "read", "reader": "opus"},

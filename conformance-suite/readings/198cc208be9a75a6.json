@@ -14,7 +14,11 @@
   {"id": "not-overflow", "text": "NOT ON OVERFLOW", "observable": "yes", "restricts": "no"},
   {"id": "end", "text": "END-UNSTRING", "observable": "yes", "restricts": "no"},
   {"id": "short", "text": "the optional words IN, WITH and ON left out", "observable": "yes", "restricts": "no"},
-  {"id": "short-by", "text": "the optional word BY left out", "observable": "yes", "restricts": "no"}],
+  {"id": "short-by", "text": "the optional word BY left out", "observable": "yes", "restricts": "no"},
+  {"id": "or-several", "text": "a second OR phrase", "observable": "yes", "restricts": "no"},
+  {"id": "on-alone", "text": "ON OVERFLOW as the only phrase", "observable": "yes", "restricts": "no"},
+  {"id": "not-alone", "text": "NOT ON OVERFLOW as the only phrase", "observable": "yes", "restricts": "no"},
+  {"id": "reversed", "text": "NOT ON OVERFLOW before ON OVERFLOW", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-14_9_48_2", "test-digest": "adbc053e37f110c1", "shows": ["literal", "into", "pointer", "tallying", "overflow", "not-overflow", "end"], "how": "read", "reader": "opus"},
   {"test": "pb1123_unstring_string_item_identification_once", "test-digest": "aeb87a8d9d83c700", "shows": ["short-by"], "how": "read", "reader": "opus"},

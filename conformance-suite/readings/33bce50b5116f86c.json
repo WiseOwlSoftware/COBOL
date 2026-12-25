@@ -1,7 +1,8 @@
 {"rule-digest": "33bce50b5116f86c",
  "parts": [
   {"id": "prime", "text": "the key does not begin where the prime key begins", "observable": "yes", "restricts": "yes"},
-  {"id": "alternate", "text": "the key does not begin where another alternate key begins", "observable": "yes", "restricts": "yes"}],
+  {"id": "alternate", "text": "the key does not begin where another alternate key begins", "observable": "yes", "restricts": "yes"},
+  {"id": "other-start", "text": "a key that shares positions with another key but begins elsewhere is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-IX_2_5_3-4", "test-digest": "5cf6854d6db287d0", "shows": ["prime"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IX_2_5_3-4-control", "test-digest": "e522afd99dd6f9cc", "shows": [], "how": "read", "reader": "opus"},

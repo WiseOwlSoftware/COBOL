@@ -9,7 +9,8 @@
   {"id": "s44-smaller", "text": "44, an attempt to write a record smaller than the smallest allowed", "observable": "yes", "restricts": "no"},
   {"id": "s47", "text": "47 for a READ of a file not open in the input or I-O mode", "observable": "yes", "restricts": "no"},
   {"id": "s48", "text": "48 for a WRITE of a file not open in the output or extend mode", "observable": "yes", "restricts": "no"},
-  {"id": "s49", "text": "49 for a REWRITE of a file not open in the I-O mode", "observable": "yes", "restricts": "no"}],
+  {"id": "s49", "text": "49 for a REWRITE of a file not open in the I-O mode", "observable": "yes", "restricts": "no"},
+  {"id": "s48-i-o", "text": "48 for a WRITE to a sequential file open in the I-O mode", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VII_1_3_5-L2_4", "test-digest": "ef17a70d21935398", "shows": ["s42"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VII_4_3_4-4-use-47-85", "test-digest": "7d99af64a1cd37da", "shows": ["s47"], "how": "read", "reader": "opus"},

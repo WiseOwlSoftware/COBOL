@@ -1,7 +1,8 @@
 {"rule-digest": "14428adaadb61d52",
  "parts": [
-  {"id": "set", "text": "SET format 11, set-locale", "observable": "yes", "restricts": "no"},
+  {"id": "set", "text": "SET format 11, set-locale, is accepted and executed", "observable": "yes", "restricts": "no"},
+  {"id": "set-effect", "text": "SET format 11 changes the locale in use", "observable": "yes", "restricts": "no"},
   {"id": "save", "text": "SET format 12, save-locale", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_39_4-21", "test-digest": "405e421972bbd420", "shows": ["set", "save"], "how": "read", "reader": "sonnet"},
-  {"test": "GR-14_9_39_4-27", "test-digest": "ac40a00bd02c4f89", "shows": ["save"], "how": "read", "reader": "sonnet"}]}
+  {"test": "GR-14_9_39_4-21", "test-digest": "405e421972bbd420", "shows": ["set", "save"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_39_4-27", "test-digest": "ac40a00bd02c4f89", "shows": ["save"], "how": "read", "reader": "opus"}]}

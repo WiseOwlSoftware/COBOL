@@ -6,7 +6,8 @@
   {"id": "no-match", "text": "beyond the last occurrence: the search is unsuccessful, EC-RANGE-SEARCH-NO-MATCH", "observable": "yes", "restricts": "no"},
   {"id": "negative", "text": "the search index starts at a negative occurrence number: unsuccessful, EC-RANGE-SEARCH-INDEX", "observable": "yes", "restricts": "no"},
   {"id": "zero", "text": "the search index starts at zero: the same", "observable": "yes", "restricts": "no"},
-  {"id": "greater", "text": "the search index starts above the highest permissible occurrence number: the same", "observable": "yes", "restricts": "no"}],
+  {"id": "greater", "text": "the search index starts above the highest permissible occurrence number: the same", "observable": "yes", "restricts": "no"},
+  {"id": "depending", "text": "a table with OCCURS DEPENDING ON: the highest permissible occurrence is the current count", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_34_3-4", "test-digest": "1852cfdb4b4ce13e", "shows": ["start", "order"], "how": "read", "reader": "opus"},
   {"test": "ec_range_search", "test-digest": "8f6eab98362428fb", "shows": ["increment", "no-match", "negative", "zero", "greater"], "how": "read", "reader": "opus"},

@@ -1,5 +1,6 @@
 {"rule-digest": "11ea4a951ce975d5",
  "parts": [
-  {"id": "single-reel", "text": "NO REWIND is used only with files on a single reel", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XIII.4.5.4", "quote": "The NO REWIND phrase must only be used with"}],
+  {"id": "single-reel", "text": "NO REWIND is used only with files on a single reel", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XIII.4.5.4", "quote": "The NO REWIND phrase must only be used with"},
+  {"id": "multiple-file", "text": "NO REWIND is used with a file of a multiple file tape environment", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XIII.4.5.4", "quote": "The NO REWIND phrase must only be used with"}],
  "pairs": [
-  {"test": "1985-GR-XIII_4_5_4-7", "test-digest": "f332a7cf52e92407", "shows": ["single-reel"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XIII_4_5_4-7", "test-digest": "1bb9e7be3bf08eff", "shows": ["single-reel", "multiple-file"], "how": "read", "reader": "opus"}]}

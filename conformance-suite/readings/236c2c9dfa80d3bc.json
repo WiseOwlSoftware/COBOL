@@ -1,5 +1,6 @@
 {"rule-digest": "236c2c9dfa80d3bc",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "insertion", "text": "all editing characters: the currency sign, the comma, the point, the zero suppression and CR", "observable": "yes", "restricts": "no"},
+  {"id": "other-editing-characters", "text": "all editing characters: B, 0, /, *, +, - and DB", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-III_2-p74", "test-digest": "4c34ee6697ef51fc", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-III_2-p74", "test-digest": "4c34ee6697ef51fc", "shows": ["insertion"], "how": "read", "reader": "opus"}]}

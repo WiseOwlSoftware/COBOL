@@ -7,7 +7,8 @@
   {"id": "page-footing", "text": "b4) relative page footing: from the FOOTING integer", "observable": "yes", "restricts": "no"},
   {"id": "report-footing", "text": "b5) relative report footing, with and without a page footing on the page", "observable": "yes", "restricts": "no"},
   {"id": "unpaged", "text": "c) not divided into pages: LINE-COUNTER plus integer-2", "observable": "yes", "restricts": "no"},
-  {"id": "present", "text": "PRESENT WHEN decides which LINE clause is the first", "observable": "yes", "restricts": "no"}],
+  {"id": "present", "text": "PRESENT WHEN decides which LINE clause is the first", "observable": "yes", "restricts": "no"},
+  {"id": "report-footing-same-page", "text": "a) an absolute report footing without the NEXT PAGE phrase stays on the page", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XIII_3_10_8-4", "test-digest": "16eb45abcd0d16af", "shows": ["body"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XIII_3_10_9-3", "test-digest": "25becde716a5f2cb", "shows": [], "how": "read", "reader": "opus"},

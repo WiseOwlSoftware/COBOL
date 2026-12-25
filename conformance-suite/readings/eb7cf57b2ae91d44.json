@@ -1,5 +1,6 @@
 {"rule-digest": "eb7cf57b2ae91d44",
  "parts": [
-  {"id": "record-key", "text": "without KEY the comparison uses the RECORD KEY item", "observable": "yes", "restricts": "no"}],
+  {"id": "record-key", "text": "without KEY the comparison uses the RECORD KEY item", "observable": "yes", "restricts": "no"},
+  {"id": "not-alternate", "text": "the RECORD KEY item, and not an alternate key that was the key of reference before", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb358_start_no_key_phrase", "test-digest": "95e76ccbe7e9ba27", "shows": ["record-key"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb358_start_no_key_phrase", "test-digest": "95e76ccbe7e9ba27", "shows": ["record-key"], "how": "read", "reader": "opus"}]}

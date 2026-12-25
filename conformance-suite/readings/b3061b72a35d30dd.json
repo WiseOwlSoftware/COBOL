@@ -3,7 +3,8 @@
   {"id": "own", "text": "a. If the name is declared in program B, the object in program B is the referenced object", "observable": "yes", "restricts": "no"},
   {"id": "container", "text": "b.1 Otherwise the object in program A if the name is declared in program A", "observable": "yes", "restricts": "no"},
   {"id": "outer", "text": "b.2 the object in the program containing program A if the name is not declared in program A", "observable": "yes", "restricts": "no"},
-  {"id": "further", "text": "b.2 applied to further containing programs", "observable": "yes", "restricts": "no"}],
+  {"id": "further", "text": "b.2 applied to further containing programs", "observable": "yes", "restricts": "no"},
+  {"id": "outer-nearest", "text": "b.2 the object in the program containing program A, not the one of a further container that declares the name too", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "e85-global-names-of-the-outermost-program", "test-digest": "fe7d650061f241e5", "shows": ["own", "further"], "how": "read", "reader": "opus"},
   {"test": "global-record-under-a-redeclared-file-name", "test-digest": "ca11d31fd494f83e", "shows": ["own"], "how": "read", "reader": "opus"},

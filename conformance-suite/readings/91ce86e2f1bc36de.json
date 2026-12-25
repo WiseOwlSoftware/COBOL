@@ -5,7 +5,8 @@
   {"id": "class", "text": "Key data items shall not be of class boolean, object, or pointer", "observable": "yes", "restricts": "yes"},
   {"id": "variable-length", "text": "The data items identified by key data-names shall not be variable-length data items", "observable": "no", "restricts": "yes", "clause": "§2002:13.16.36.2", "quote": "Has a variable-occurrence data item subordinate to it"},
   {"id": "occurs", "text": "it shall not be described with an OCCURS clause", "observable": "yes", "restricts": "yes"},
-  {"id": "under-occurs", "text": "it shall not be subordinate to an entry that is also subordinate to data-name-2 and contains an OCCURS clause", "observable": "yes", "restricts": "yes"}],
+  {"id": "under-occurs", "text": "it shall not be subordinate to an entry that is also subordinate to data-name-2 and contains an OCCURS clause", "observable": "yes", "restricts": "yes"},
+  {"id": "outer-occurs", "text": "e) the table itself lies in an outer table: the key is subordinate to an OCCURS that is not subordinate to data-name-2, and is legal", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_36_2-14", "test-digest": "8b3a86cce8d8dda4", "shows": ["under-occurs"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_36_2-14-control", "test-digest": "b8347f1971850419", "shows": [], "how": "read", "reader": "opus"},

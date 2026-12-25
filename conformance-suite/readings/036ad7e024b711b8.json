@@ -5,8 +5,9 @@
   {"id": "program-pointer", "text": "the PROGRAM-POINTER phrase, only at level 1 or below a STRONG type declaration", "observable": "yes", "restricts": "yes"},
   {"id": "elementary", "text": "may be specified only for an elementary data item", "observable": "yes", "restricts": "yes"},
   {"id": "level-1", "text": "each of the three phrases is accepted at level 1", "observable": "yes", "restricts": "no"},
-  {"id": "strong", "text": "a phrase is accepted below a type declaration with STRONG", "observable": "yes", "restricts": "no"},
-  {"id": "type-not-strong", "text": "a phrase below a type declaration without STRONG is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "strong", "text": "the POINTER phrase is accepted below a type declaration with STRONG", "observable": "yes", "restricts": "no"},
+  {"id": "type-not-strong", "text": "a phrase below a type declaration without STRONG is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "strong-others", "text": "the OBJECT REFERENCE and PROGRAM-POINTER phrases are accepted below a type declaration with STRONG", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2002_cd_record_pointer_level_1", "test-digest": "7b4655640fef7c15", "shows": ["level-1", "strong"], "how": "read", "reader": "opus"},
   {"test": "pb183-usage-objref-in-group", "test-digest": "ad496f86ffee6ad6", "shows": ["object-reference"], "how": "read", "reader": "opus"},

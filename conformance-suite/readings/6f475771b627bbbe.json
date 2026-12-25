@@ -4,7 +4,11 @@
   {"id": "factory", "text": "the FACTORY phrases shall be the same", "observable": "yes", "restricts": "yes"},
   {"id": "only", "text": "the ONLY phrases shall be the same", "observable": "yes", "restricts": "yes"},
   {"id": "argument", "text": "only the argument is described with a class-name", "observable": "yes", "restricts": "yes"},
-  {"id": "formal", "text": "only the formal parameter is described with a class-name", "observable": "yes", "restricts": "yes"}],
+  {"id": "formal", "text": "only the formal parameter is described with a class-name", "observable": "yes", "restricts": "yes"},
+  {"id": "only-both", "text": "the ONLY phrase on the argument and on the formal parameter", "observable": "yes", "restricts": "no"},
+  {"id": "only-formal", "text": "the ONLY phrase on the formal parameter alone", "observable": "yes", "restricts": "yes"},
+  {"id": "factory-both", "text": "the FACTORY phrase on the argument and on the formal parameter", "observable": "yes", "restricts": "no"},
+  {"id": "factory-formal", "text": "the FACTORY phrase on the formal parameter alone", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_7_1_2_1-3", "test-digest": "4340b93769a359ed", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_7_1_2_1-3-2", "test-digest": "3d8615bc0e98f658", "shows": ["same"], "how": "read", "reader": "opus"},

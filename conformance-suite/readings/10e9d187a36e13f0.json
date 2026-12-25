@@ -1,8 +1,9 @@
 {"rule-digest": "10e9d187a36e13f0",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "power", "text": "e raised to the power of argument-1, told from another base or another power", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "under standard arithmetic the value is that of the expression in all its digits, not that of a binary approximation", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "AR-15_34_3-1", "test-digest": "98789621c73deaaa", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "pb5575-std-arith-function-values", "test-digest": "0909750a49742d04", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "pb56_dec_carrier_intrinsics", "test-digest": "db790f70491a93f0", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_exp_standard_decimal", "test-digest": "d1970e5b5b178615", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "AR-15_34_3-1", "test-digest": "98789621c73deaaa", "shows": ["power"], "how": "read", "reader": "opus"},
+  {"test": "pb5575-std-arith-function-values", "test-digest": "0909750a49742d04", "shows": ["power", "value"], "how": "read", "reader": "opus"},
+  {"test": "pb56_dec_carrier_intrinsics", "test-digest": "db790f70491a93f0", "shows": ["power"], "how": "read", "reader": "opus"},
+  {"test": "suite14_exp_standard_decimal", "test-digest": "d1970e5b5b178615", "shows": ["power", "value"], "how": "read", "reader": "opus"}]}

@@ -1,9 +1,11 @@
 {"rule-digest": "076ad9a2692bf8e5",
  "parts": [
   {"id": "format-1", "text": "every alternative of format 1", "observable": "yes", "restricts": "no"},
-  {"id": "format-2", "text": "every alternative of format 2 but <>", "observable": "yes", "restricts": "no"},
+  {"id": "format-2", "text": "every alternative of format 2 but <>, IS NOT < and IS NOT > with IS", "observable": "yes", "restricts": "no"},
   {"id": "not-equal-symbol", "text": "the alternative <> of format 2", "observable": "yes", "restricts": "no"},
-  {"id": "short", "text": "the optional words IS, THAN and TO left out", "observable": "yes", "restricts": "no"}],
+  {"id": "short", "text": "the optional words IS, THAN and TO left out, but in IS NOT LESS THAN and IS NOT GREATER THAN", "observable": "yes", "restricts": "no"},
+  {"id": "is-not-symbol", "text": "IS NOT < and IS NOT > with the word IS", "observable": "yes", "restricts": "no"},
+  {"id": "not-word-short", "text": "NOT LESS and NOT GREATER without IS and THAN", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1c26_relational_operator_not_equal_symbol", "test-digest": "24196cee04022c8f", "shows": ["not-equal-symbol"], "how": "read", "reader": "opus"},
   {"test": "l1c26_relational_operator_spellings", "test-digest": "28c6b72aff4ff5f7", "shows": ["format-1", "short"], "how": "read", "reader": "opus"},

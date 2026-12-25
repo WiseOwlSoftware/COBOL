@@ -1,9 +1,16 @@
 {"rule-digest": "124716ad2aa6e760",
  "parts": [
   {"id": "invalid-key", "text": "The INVALID KEY phrase shall not be specified", "observable": "yes", "restricts": "yes"},
-  {"id": "not-invalid-key", "text": "The NOT INVALID KEY phrase shall not be specified", "observable": "yes", "restricts": "yes"}],
+  {"id": "not-invalid-key", "text": "The NOT INVALID KEY phrase shall not be specified", "observable": "yes", "restricts": "yes"},
+  {"id": "outside", "text": "both phrases are legal for a file that is not in sequential access mode", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-14_9_9_2-2", "test-digest": "3fa6ae3505ae77c0", "shows": ["not-invalid-key"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_9_2-2-ok", "test-digest": "19d78df7e2f10cce", "shows": [], "how": "read", "reader": "opus"},
   {"test": "delete-record-invalid-key-sequential-access", "test-digest": "c8ebbe6dd41a4d58", "shows": ["invalid-key"], "how": "read", "reader": "opus"},
+  {"test": "delete-record-invalid-key-sequential-access-ok", "test-digest": "6b45f362094a5e4b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_sequential_statements_85", "test-digest": "e8be07b10ff103d9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_sequential_statements_85", "test-digest": "b1f507d8601e5d29", "shows": [], "how": "read", "reader": "opus"},
   {"test": "s14-delete-indexed-invalid-key", "test-digest": "cd201e59328ef71c", "shows": ["invalid-key"], "how": "read", "reader": "opus"},
-  {"test": "s14-delete-relative-not-invalid-key", "test-digest": "8de6ccb106b49689", "shows": ["not-invalid-key"], "how": "read", "reader": "opus"}]}
+  {"test": "s14-delete-indexed-invalid-key-ok", "test-digest": "83365df984173555", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "s14-delete-relative-not-invalid-key", "test-digest": "8de6ccb106b49689", "shows": ["not-invalid-key"], "how": "read", "reader": "opus"},
+  {"test": "s14-delete-relative-not-invalid-key-ok", "test-digest": "e978f5644f4a80a7", "shows": [], "how": "read", "reader": "opus"}]}

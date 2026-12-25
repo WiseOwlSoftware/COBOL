@@ -1,6 +1,8 @@
 {"rule-digest": "1d8ffbc7831f9573",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "sum", "text": "the values of the operands preceding the word FROM are added together", "observable": "yes", "restricts": "no"},
+  {"id": "each", "text": "the process is repeated for each identifier-2 in the left-to-right order", "observable": "yes", "restricts": "no"},
+  {"id": "temporary", "text": "the sum is kept in a temporary data item: a store into the first receiver does not change it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-FMT-VI_6_26_2", "test-digest": "078ac78ae50bf747", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-VI_6_26_4-5", "test-digest": "0070b0e77dbe01d6", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-FMT-VI_6_26_2", "test-digest": "078ac78ae50bf747", "shows": ["sum"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_26_4-5", "test-digest": "0070b0e77dbe01d6", "shows": ["sum", "each"], "how": "read", "reader": "opus"}]}

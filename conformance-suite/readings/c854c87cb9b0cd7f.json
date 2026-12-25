@@ -4,7 +4,8 @@
   {"id": "independent", "text": "or procedures of one independent segment", "observable": "yes", "restricts": "no"},
   {"id": "only-one", "text": "and only one of the two", "observable": "yes", "restricts": "yes"},
   {"id": "several", "text": "procedures of more than one non-independent segment are accepted in one range", "observable": "yes", "restricts": "no"},
-  {"id": "mixed", "text": "procedures of a non-independent and of an independent segment in one range are refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "mixed", "text": "procedures of a non-independent and of an independent segment in one range are refused", "observable": "yes", "restricts": "yes"},
+  {"id": "a-declarative-section-executed-within-a-range-in", "text": "a declarative section executed within a range in an independent segment", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_21_4-15", "test-digest": "6b32ababdcec97bf", "shows": ["non-independent", "independent"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XVI_3_3_2-1", "test-digest": "b458ead9cc6501c9", "shows": ["mixed"], "how": "read", "reader": "opus"},

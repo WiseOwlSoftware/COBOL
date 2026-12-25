@@ -1,7 +1,8 @@
 {"rule-digest": "e98340b3dc404654",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "same-name", "text": "identifier-1 is record-name-1 itself: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "other-name", "text": "identifier-1 names the storage area of record-name-1 under another name: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-14_8_33_2-1", "test-digest": "5e7bad01190f68be", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_33_2-1", "test-digest": "5e7bad01190f68be", "shows": ["same-name"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_33_2-1-control", "test-digest": "3ea9123d88c3e834", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_33_2-1-legal", "test-digest": "babc16d1368f90df", "shows": [], "how": "read", "reader": "opus"}]}

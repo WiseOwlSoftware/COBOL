@@ -3,7 +3,8 @@
   {"id": "begin", "text": "An arithmetic expression may begin only with the symbol '(', '+', '–', an identifier, or a literal", "observable": "yes", "restricts": "yes"},
   {"id": "end", "text": "and may end only with a ')', an identifier, or a literal", "observable": "yes", "restricts": "yes"},
   {"id": "parentheses", "text": "There shall be a one-to-one correspondence between left and right parentheses of an arithmetic expression", "observable": "yes", "restricts": "yes"},
-  {"id": "unary", "text": "If the first operator in an arithmetic expression is a unary operator, it shall be immediately preceded by a left parenthesis if that arithmetic expression immediately follows an identifier or another arithmetic expression.", "observable": "yes", "restricts": "yes"}],
+  {"id": "unary", "text": "If the first operator in an arithmetic expression is a unary operator, it shall be immediately preceded by a left parenthesis if that arithmetic expression immediately follows an identifier or another arithmetic expression.", "observable": "yes", "restricts": "yes"},
+  {"id": "parentheses-order", "text": "each left parenthesis is to the left of its corresponding right parenthesis", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-8_8_1_1-5", "test-digest": "868674e4922fe9d7", "shows": ["begin"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_8_1_1-5-control", "test-digest": "d9d48d136e07b84d", "shows": [], "how": "read", "reader": "opus"},

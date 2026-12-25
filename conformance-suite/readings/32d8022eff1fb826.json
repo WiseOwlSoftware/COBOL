@@ -1,7 +1,8 @@
 {"rule-digest": "32d8022eff1fb826",
  "parts": [
   {"id": "one-detail", "text": "When a GENERATE report-name statement is specified in the Procedure Division, the corresponding report description entry must include no more than one detail report group", "observable": "yes", "restricts": "yes"},
-  {"id": "no-detail", "text": "If no GENERATE data-name statements are specified for such a report, a detail report group is not required", "observable": "yes", "restricts": "no"}],
+  {"id": "no-detail", "text": "If no GENERATE data-name statements are specified for such a report, a detail report group is not required", "observable": "yes", "restricts": "no"},
+  {"id": "two-details-ok", "text": "two detail groups are allowed where no GENERATE report-name is written", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "generate-report-name-with-no-detail-group", "test-digest": "7bcd06ab1facd605", "shows": ["no-detail"], "how": "read", "reader": "opus"},
   {"test": "pb5078-generate-report-two-details", "test-digest": "e64754e48375b5f4", "shows": ["one-detail"], "how": "read", "reader": "opus"}]}

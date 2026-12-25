@@ -1,5 +1,7 @@
 {"rule-digest": "2309123a60625711",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "using-giving", "text": "a USING file and a GIVING file on one reel", "observable": "yes", "restricts": "yes"},
+  {"id": "one-file-ok", "text": "a reel with one file of the statement and a file outside it is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "merge-multiple-file-reel", "test-digest": "c8bb8f0e59e1db69", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -7,7 +7,8 @@
   {"id": "page-linage", "text": "PAGE with LINAGE goes to the first line of the next logical page", "observable": "yes", "restricts": "no"},
   {"id": "page-physical", "text": "PAGE without LINAGE goes to the next physical page", "observable": "implementor", "restricts": "no", "clause": "§2002:14.8.47.3 GR21h", "quote": "If physical page has no meaning in conjunction with a specific device, advancing will be provided as if the user had specified BEFORE or AFTER (depending on the phrase used) ADVANCING 1 LINE"},
   {"id": "mnemonic", "text": "the advance for a mnemonic-name is defined by the implementor", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.51.4", "quote": "advanced according to the rules specified by the implementor for that hardware device"},
-  {"id": "negative", "text": "the results of a negative count are not defined", "observable": "no", "restricts": "no", "clause": "§2023:14.9.51.4", "quote": "If the value of the data item referenced by identifier-2 is negative, the results are undefined"}],
+  {"id": "negative", "text": "the results of a negative count are not defined", "observable": "no", "restricts": "no", "clause": "§2023:14.9.51.4", "quote": "If the value of the data item referenced by identifier-2 is negative, the results are undefined"},
+  {"id": "before-page", "text": "g) BEFORE ADVANCING PAGE with LINAGE; and a zero in identifier-2", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_47_3-21", "test-digest": "0a5e1bf646ec5079", "shows": ["default", "count", "zero", "page-linage"], "how": "read", "reader": "opus"},
-  {"test": "write_advancing_bytes_between_the_lines", "test-digest": "3daf4ca1be864fbb", "shows": ["count", "order"], "how": "read", "reader": "sonnet"}]}
+  {"test": "write_advancing_bytes_between_the_lines", "test-digest": "3daf4ca1be864fbb", "shows": ["count", "order"], "how": "read", "reader": "opus"}]}

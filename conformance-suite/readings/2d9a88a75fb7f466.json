@@ -6,7 +6,8 @@
   {"id": "class", "text": "it has the class of the key", "observable": "yes", "restricts": "yes"},
   {"id": "category", "text": "it has the category of the key", "observable": "yes", "restricts": "yes"},
   {"id": "usage", "text": "it has the usage of the key", "observable": "yes", "restricts": "yes"},
-  {"id": "length", "text": "it is not longer than the key", "observable": "yes", "restricts": "yes"}],
+  {"id": "length", "text": "it is not longer than the key", "observable": "yes", "restricts": "yes"},
+  {"id": "equal-length", "text": "another item of the same length as the key is taken", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_41_3-6", "test-digest": "4f71549a63fbafbc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-start-generic-over-source-key", "test-digest": "1b8fdb204d357109", "shows": ["source"], "how": "read", "reader": "opus"},
@@ -18,7 +19,7 @@
   {"test": "pb354-start-operand-outside-record-control", "test-digest": "f61e5f7b347b8467", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb354-start-operand-too-long", "test-digest": "d548562b185e9fe1", "shows": ["length"], "how": "read", "reader": "opus"},
   {"test": "pb354-start-operand-too-long-control", "test-digest": "735ffb5adc8cf5ee", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb354_start_generic_key_ok", "test-digest": "fe6e6aa5e1143a2f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb354_start_generic_key_ok", "test-digest": "fe6e6aa5e1143a2f", "shows": ["equal-length"], "how": "read", "reader": "opus"},
   {"test": "start-operand-alphanumeric-edited", "test-digest": "e1bb0231417d08a3", "shows": ["category"], "how": "read", "reader": "opus"},
   {"test": "start-operand-alphanumeric-edited-control", "test-digest": "ef075a2bc4faaade", "shows": [], "how": "read", "reader": "opus"},
   {"test": "start-operand-not-leftmost", "test-digest": "6c3e9b2bbbe54118", "shows": ["leftmost"], "how": "read", "reader": "opus"},

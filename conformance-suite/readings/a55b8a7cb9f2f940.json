@@ -1,11 +1,13 @@
 {"rule-digest": "a55b8a7cb9f2f940",
  "parts": [
-  {"id": "arithmetic", "text": "the arithmetic operators", "observable": "yes", "restricts": "no"},
+  {"id": "arithmetic", "text": "+ - * / as the operators of addition, subtraction, multiplication and division, and the unary minus", "observable": "yes", "restricts": "no"},
   {"id": "concatenation", "text": "the concatenation operator", "observable": "yes", "restricts": "no"},
   {"id": "relational", "text": "the relational operators", "observable": "yes", "restricts": "no"},
   {"id": "comment", "text": "the comment and debugging indicators", "observable": "yes", "restricts": "no"},
   {"id": "invocation", "text": "the invocation operator", "observable": "yes", "restricts": "no"},
-  {"id": "text", "text": "the pseudo-text delimiter and the compiler directive indicator", "observable": "yes", "restricts": "no"}],
+  {"id": "text", "text": "the pseudo-text delimiter and the compiler directive indicator", "observable": "yes", "restricts": "no"},
+  {"id": "unary-plus", "text": "+ as the unary plus", "observable": "yes", "restricts": "no"},
+  {"id": "exponentiation", "text": "** as the operator of exponentiation, not of multiplication", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_4-3", "test-digest": "4dc213147131da78", "shows": ["invocation"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_3_1_1_3_1-2", "test-digest": "1c3c15ccb645b480", "shows": ["arithmetic", "concatenation", "relational", "comment"], "how": "read", "reader": "opus"},

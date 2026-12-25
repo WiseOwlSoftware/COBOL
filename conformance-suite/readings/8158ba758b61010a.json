@@ -3,6 +3,7 @@
   {"id": "other", "text": "a sequence bounded by separators is one text word", "observable": "yes", "restricts": "no"},
   {"id": "comment", "text": "comment lines are none", "observable": "yes", "restricts": "no"},
   {"id": "delimiter", "text": "a pseudo-text delimiter may bound it", "observable": "yes", "restricts": "no"},
-  {"id": "copy", "text": "the word COPY is none", "observable": "no", "restricts": "no", "clause": "§1985:III.2", "quote": "except comment lines and the word 'COPY'"}],
+  {"id": "copy", "text": "the word COPY is none", "observable": "no", "restricts": "no", "clause": "§1985:III.2", "quote": "except comment lines and the word 'COPY'"},
+  {"id": "both", "text": "pseudo-text delimiters bound the word on both sides", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "w85_pb7024_text_word", "test-digest": "1ab50608de484b33", "shows": ["other", "comment", "delimiter"], "how": "read", "reader": "opus"}]}

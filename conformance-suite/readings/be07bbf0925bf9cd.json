@@ -14,7 +14,8 @@
   {"id": "s47-start", "text": "47 for START of such a file", "observable": "yes", "restricts": "no"},
   {"id": "s48", "text": "48 for WRITE of a file not open in the I-O, output or extend mode", "observable": "yes", "restricts": "no"},
   {"id": "s49-delete", "text": "49 for DELETE of a file not open in the I-O mode", "observable": "yes", "restricts": "no"},
-  {"id": "s49-rewrite", "text": "49 for REWRITE of such a file", "observable": "yes", "restricts": "no"}],
+  {"id": "s49-rewrite", "text": "49 for REWRITE of such a file", "observable": "yes", "restricts": "no"},
+  {"id": "s47-other-mode", "text": "47 for READ and START of a file that is open in the output or extend mode", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-IX_1_3_4-L2_5", "test-digest": "22c81001fcc02776", "shows": ["s41", "s42"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-IX_4_5_4-11-use-85", "test-digest": "8a6a108d12b7e5ec", "shows": ["s47-read"], "how": "read", "reader": "opus"},

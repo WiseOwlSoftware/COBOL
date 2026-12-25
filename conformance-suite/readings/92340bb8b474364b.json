@@ -1,7 +1,8 @@
 {"rule-digest": "92340bb8b474364b",
  "parts": [
-  {"id": "numeric", "text": "represents a numeric elementary item", "observable": "yes", "restricts": "yes"},
-  {"id": "integer", "text": "identifier-1 must be described as a numeric integer", "observable": "yes", "restricts": "yes"}],
+  {"id": "numeric", "text": "the VARYING identifier represents a numeric elementary item", "observable": "yes", "restricts": "yes"},
+  {"id": "integer", "text": "identifier-1 must be described as a numeric integer", "observable": "yes", "restricts": "yes"},
+  {"id": "a-later-identifier-that-is-not-numeric", "text": "a later identifier that is not numeric", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "perform-times-noninteger-identifier", "test-digest": "bc0c09b01b938f6f", "shows": ["integer"], "how": "read", "reader": "opus"},
   {"test": "perform-varying-alphanumeric-identifier", "test-digest": "37429adea9e543d9", "shows": ["numeric"], "how": "read", "reader": "opus"}]}

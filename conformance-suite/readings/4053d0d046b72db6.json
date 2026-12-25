@@ -2,10 +2,17 @@
  "parts": [
   {"id": "two-character", "text": "two-character data item", "observable": "yes", "restricts": "yes"},
   {"id": "category", "text": "category alphanumeric", "observable": "yes", "restricts": "yes"},
-  {"id": "section", "text": "defined in the working-storage, local-storage, or linkage section", "observable": "yes", "restricts": "yes"}],
+  {"id": "section", "text": "defined in the working-storage, local-storage, or linkage section", "observable": "yes", "restricts": "yes"},
+  {"id": "too-short", "text": "an item of one character", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g2fst01_status_item_sections", "test-digest": "50afcfd8b437a3d1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2fst02-status-item-in-cd-record", "test-digest": "1c1861007ff78c29", "shows": ["section"], "how": "read", "reader": "opus"},
+  {"test": "g2fst02-status-item-in-cd-record-control", "test-digest": "f0f7e092a7619377", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85-file-status-in-file-section", "test-digest": "b0be920313fc41c7", "shows": ["section"], "how": "read", "reader": "opus"},
+  {"test": "g85-file-status-in-file-section-control", "test-digest": "21ea4b428eb6bf66", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85-file-status-numeric", "test-digest": "06fd82a3557d3eb9", "shows": ["category"], "how": "read", "reader": "opus"},
-  {"test": "g85-file-status-three-characters", "test-digest": "22d7bbeb21c3f87e", "shows": ["two-character"], "how": "read", "reader": "opus"}]}
+  {"test": "g85-file-status-numeric-control", "test-digest": "9b455c10bcc6b515", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85-file-status-three-characters", "test-digest": "22d7bbeb21c3f87e", "shows": ["two-character"], "how": "read", "reader": "opus"},
+  {"test": "g85-file-status-three-characters-control", "test-digest": "646250037bbd7f4f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5871-keys-status-alphabetic-2002", "test-digest": "fd1fefcf3541d092", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb6123-keys-status-alphabetic-abnormal-2002", "test-digest": "6ec192f1412f5391", "shows": [], "how": "read", "reader": "opus"}]}

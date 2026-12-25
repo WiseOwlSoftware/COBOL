@@ -1,14 +1,15 @@
 {"rule-digest": "e7aad00ab169137d",
  "parts": [
-  {"id": "num", "text": "a numeric argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "num", "text": "an argument that is an integer is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "num-fraction", "text": "an argument that is not an integer is accepted", "observable": "yes", "restricts": "no"},
   {"id": "many", "text": "more than one argument is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function is of type numeric: a value that is no integer keeps its fraction", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "the standard deviation", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1989-RV-A_2_41_1-p1", "test-digest": "5b0d05ebb4b4401f", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "1989-RV-A_2_41_4-3", "test-digest": "c1092994b233eb38", "shows": ["num", "type", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-RV-15_70-p2", "test-digest": "778ace8891fa1767", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "AR-15_86_3-1", "test-digest": "e990a9f92a1753c2", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "g85_f39_04", "test-digest": "86959f9b09d79662", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "pb1565_variadic_exact_argument_list", "test-digest": "0b4c5630ee1a3883", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "pb257_variance_eae_native", "test-digest": "f3c852d606c09cda", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "1989-RV-A_2_41_1-p1", "test-digest": "5b0d05ebb4b4401f", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "opus"},
+  {"test": "1989-RV-A_2_41_4-3", "test-digest": "c1092994b233eb38", "shows": ["num", "value"], "how": "read", "reader": "opus"},
+  {"test": "2002-RV-15_70-p2", "test-digest": "778ace8891fa1767", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "opus"},
+  {"test": "AR-15_86_3-1", "test-digest": "e990a9f92a1753c2", "shows": ["num", "many", "value"], "how": "read", "reader": "opus"},
+  {"test": "g85_f39_04", "test-digest": "86959f9b09d79662", "shows": ["num", "num-fraction", "many", "value"], "how": "read", "reader": "opus"},
+  {"test": "pb1565_variadic_exact_argument_list", "test-digest": "0b4c5630ee1a3883", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "opus"},
+  {"test": "pb257_variance_eae_native", "test-digest": "f3c852d606c09cda", "shows": ["num", "many", "value"], "how": "read", "reader": "opus"}]}

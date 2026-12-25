@@ -1,6 +1,8 @@
 {"rule-digest": "d2b75dd06508a7c0",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "no exception-name is specified more than once in one TURN directive", "observable": "yes", "restricts": "yes"},
+  {"id": "other-file", "text": "the same exception-name with another file-name each time is specified more than once too", "observable": "yes", "restricts": "yes"},
+  {"id": "one-directive", "text": "in one TURN directive: the same exception-name may stand in two directives", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-7_2_19_2-3", "test-digest": "6d0544e955167d72", "shows": [], "how": "read", "reader": "opus"},
   {"test": "turn-one-exception-name-twice", "test-digest": "e6028e41e8942f13", "shows": ["rule"], "how": "read", "reader": "opus"},

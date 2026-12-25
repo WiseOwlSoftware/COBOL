@@ -4,9 +4,13 @@
   {"id": "same-more", "text": "SAME AREA FOR three or more files", "observable": "yes", "restricts": "no"},
   {"id": "multiple", "text": "MULTIPLE FILE TAPE CONTAINS one or more files", "observable": "yes", "restricts": "no"},
   {"id": "position", "text": "POSITION integer-1", "observable": "yes", "restricts": "no"},
-  {"id": "words", "text": "the optional words TAPE and CONTAINS are left out", "observable": "yes", "restricts": "no"}],
+  {"id": "same-words", "text": "the optional words AREA and FOR are left out", "observable": "yes", "restricts": "no"},
+  {"id": "words", "text": "the optional words TAPE and CONTAINS are left out", "observable": "yes", "restricts": "no"},
+  {"id": "repeated", "text": "the SAME clause and the MULTIPLE FILE clause are each written more than once", "observable": "yes", "restricts": "no"},
+  {"id": "header-alone", "text": "the outer bracket is left out: the header of the paragraph alone", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-XIII_2_4_2", "test-digest": "c4907b488e75724a", "shows": ["same", "multiple", "position"], "how": "read", "reader": "opus"},
-  {"test": "pb7034_file_and_io_clause_forms_85", "test-digest": "36299b33cfb5d7a0", "shows": ["same", "multiple", "position"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_file_and_io_clause_forms_85", "test-digest": "36299b33cfb5d7a0", "shows": ["same", "multiple", "position", "same-words", "repeated"], "how": "read", "reader": "opus"},
   {"test": "r85-report-file-entry-without-optional-words", "test-digest": "897f1275dad8f58f", "shows": ["multiple", "words"], "how": "read", "reader": "opus"},
+  {"test": "rw85-io-control-header-alone", "test-digest": "4d3e182853fdba0a", "shows": ["header-alone"], "how": "read", "reader": "opus"},
   {"test": "rw85-same-area-of-three-files", "test-digest": "f50cc32530a12ef5", "shows": ["same", "same-more"], "how": "read", "reader": "opus"}]}

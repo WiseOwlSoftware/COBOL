@@ -1,5 +1,8 @@
 {"rule-digest": "fe302a51510052c4",
  "parts": [
-  {"id": "omit", "text": "SOURCE-COMPUTER without computer-name-1 and DEBUGGING MODE clause is accepted with one period", "observable": "yes", "restricts": "no"}],
+  {"id": "omit", "text": "SOURCE-COMPUTER without computer-name-1 and DEBUGGING MODE clause is accepted with one period", "observable": "yes", "restricts": "no"},
+  {"id": "both-periods", "text": "nothing specified and both periods written", "observable": "yes", "restricts": "no"},
+  {"id": "name-needs-period", "text": "the period left out after a computer-name", "observable": "yes", "restricts": "yes"},
+  {"id": "debugging-needs-period", "text": "the period left out after DEBUGGING MODE", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-12_2_4_2-1", "test-digest": "7698d5b488679bb0", "shows": ["omit"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-SR-12_2_4_2-1", "test-digest": "7698d5b488679bb0", "shows": ["omit"], "how": "read", "reader": "opus"}]}

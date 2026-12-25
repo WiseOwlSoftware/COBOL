@@ -5,7 +5,8 @@
   {"id": "class-name", "text": "a parameter of a class corresponds only to the same class-name", "observable": "yes", "restricts": "yes"},
   {"id": "class-factory", "text": "with the same presence of FACTORY", "observable": "yes", "restricts": "yes"},
   {"id": "class-only", "text": "with the same presence of ONLY", "observable": "yes", "restricts": "yes"},
-  {"id": "active", "text": "an ACTIVE-CLASS parameter only to an ACTIVE-CLASS one with the same FACTORY phrase", "observable": "yes", "restricts": "yes"}],
+  {"id": "active", "text": "an ACTIVE-CLASS parameter only to an ACTIVE-CLASS one with the same FACTORY phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "active-factory-dropped", "text": "FACTORY of an ACTIVE-CLASS parameter of interface-2 may not be left out in interface-1", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "implements-parameter-active-class-factory-added", "test-digest": "e3b1291bf36acdb6", "shows": ["active"], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-active-class-factory-added-control", "test-digest": "78718d718464bc62", "shows": [], "how": "read", "reader": "opus"},

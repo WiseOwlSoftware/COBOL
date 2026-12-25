@@ -1,5 +1,6 @@
 {"rule-digest": "53c08e87c467b318",
  "parts": [
-  {"id": "rule", "text": "a detail group is processed at its GENERATE", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "a detail group is processed at its GENERATE", "observable": "yes", "restricts": "no"},
+  {"id": "named", "text": "of two detail groups the one that GENERATE names is processed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_f29_04", "test-digest": "f5dec3a37dafe88c", "shows": ["rule"], "how": "read", "reader": "opus"}]}

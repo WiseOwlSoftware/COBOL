@@ -4,6 +4,7 @@
   {"id": "nat1", "text": "a national argument-1 is accepted", "observable": "yes", "restricts": "no"},
   {"id": "anum2", "text": "an alphanumeric argument-2 is accepted", "observable": "yes", "restricts": "no"},
   {"id": "nat2", "text": "a national argument-2 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "omitted", "text": "argument-1 alone, with no argument-2 and no LOCALE, is accepted", "observable": "yes", "restricts": "no"},
   {"id": "loc", "text": "LOCALE with a locale-name (Key2 and Loc2) is accepted", "observable": "yes", "restricts": "no"},
   {"id": "any", "text": "the keyword ANYCASE as argument-3 is accepted", "observable": "yes", "restricts": "no"},
   {"id": "t-num", "text": "the function is of type numeric", "observable": "yes", "restricts": "no"},

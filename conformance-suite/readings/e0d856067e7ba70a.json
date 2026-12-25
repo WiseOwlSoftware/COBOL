@@ -1,6 +1,7 @@
 {"rule-digest": "e0d856067e7ba70a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule, outside the table format of the SORT statement", "observable": "yes", "restricts": "yes"},
+  {"id": "table-sort", "text": "the table format of the SORT statement: the alphabet shall define an alphanumeric collating sequence", "observable": "yes", "restricts": "yes", "open-at": ["2002-SR-12.2.5.2-1", "2002-SR-12.3.4.6.2-1", "2002-SR-14.8.23.2-5", "2014-SR-12.3.5.2-1", "2014-SR-12.4.4.6.2-1", "2014-SR-14.9.23.2-5", "SR-12.3.6.3-1", "SR-12.4.5.7.3-1", "SR-14.9.24.3-5"], "clause": "§2023:14.9.40.4 GR18", "quote": "The SORT statement sorts the table referenced by data-name-2", "reason": "Only the SORT statement has a table format; the other statements and clauses whose rule reads alike have none."}],
  "pairs": [
   {"test": "2002-SR-12_2_5_2-1", "test-digest": "75ef706a46fd642d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-12_3_4_6_2-1", "test-digest": "ebe04f2f718c8830", "shows": [], "how": "read", "reader": "opus"},

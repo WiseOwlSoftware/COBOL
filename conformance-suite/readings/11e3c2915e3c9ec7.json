@@ -10,7 +10,12 @@
   {"id": "preceding-keys", "text": "all preceding data-names in the KEY IS phrase in the OCCURS clause referenced by identifier-1 or their associated condition-names must also be referenced", "observable": "yes", "restricts": "yes"},
   {"id": "expression-in-key", "text": "an identifier in arithmetic-expression-1 or -2 is referenced in the KEY IS phrase", "observable": "yes", "restricts": "yes"},
   {"id": "expression-uses-index", "text": "an identifier in arithmetic-expression-1 or -2 is subscripted by the first index-name", "observable": "yes", "restricts": "yes"},
-  {"id": "other-subscripts", "text": "the first index-name stands along with other subscripts as required", "observable": "yes", "restricts": "no"}],
+  {"id": "other-subscripts", "text": "the first index-name stands along with other subscripts as required", "observable": "yes", "restricts": "no"},
+  {"id": "second-first-index", "text": "data-name-2 must be subscripted by the first index-name", "observable": "yes", "restricts": "yes"},
+  {"id": "second-in-key", "text": "data-name-2 must be referenced in the KEY IS phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "second-sender", "text": "identifier-4 must not be referenced in the KEY IS phrase or subscripted by the first index-name", "observable": "yes", "restricts": "yes"},
+  {"id": "second-expression", "text": "an identifier in arithmetic-expression-2 must not be referenced in the KEY IS phrase or subscripted by the first index-name", "observable": "yes", "restricts": "yes"},
+  {"id": "every-preceding-key", "text": "ALL preceding data-names must be referenced, one that is not the first too", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-VI_6_22_3-4-relative-subscript", "test-digest": "af4bc5d553fdaddf", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb443-search-all-condition-name-skips-preceding-key", "test-digest": "e4eaa95f5b9375ba", "shows": ["preceding-keys"], "how": "read", "reader": "opus"},

@@ -7,7 +7,8 @@
   {"id": "other", "text": "format 1: WHEN OTHER written and left out", "observable": "yes", "restricts": "no"},
   {"id": "format-2", "text": "format 2 with WHEN OTHER", "observable": "yes", "restricts": "no"},
   {"id": "format-2-no-other", "text": "format 2 without WHEN OTHER", "observable": "yes", "restricts": "no"},
-  {"id": "no-text", "text": "text-1 or text-2 left out", "observable": "yes", "restricts": "no"}],
+  {"id": "no-text", "text": "format 1: text-1 left out; both formats: text-2 left out", "observable": "yes", "restricts": "no"},
+  {"id": "format-2-no-text", "text": "format 2: text-1 left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-7_2_10_1", "test-digest": "44618f9296938d3d", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "evaluate_directive_without_text", "test-digest": "4d092d264b17f37a", "shows": ["literal", "format-2", "no-text"], "how": "read", "reader": "opus"},

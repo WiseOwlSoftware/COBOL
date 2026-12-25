@@ -8,7 +8,8 @@
   {"id": "linkage", "text": "one of the Linkage Section is allowed", "observable": "yes", "restricts": "no"},
   {"id": "level-01", "text": "a level 01 data item is allowed", "observable": "yes", "restricts": "no"},
   {"id": "level-77", "text": "a level 77 data item is allowed", "observable": "yes", "restricts": "no"},
-  {"id": "elementary", "text": "an elementary data item is allowed", "observable": "yes", "restricts": "no"}],
+  {"id": "elementary", "text": "an elementary data item is allowed", "observable": "yes", "restricts": "no"},
+  {"id": "each", "text": "each of the operands: the first complies and the second does not", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-VI_5_7_1-p1", "test-digest": "51f2ca2bcaeab25b", "shows": ["working-storage", "level-77"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-X_5_2_3-3", "test-digest": "aa2806820d7c71fb", "shows": ["level"], "how": "read", "reader": "opus"},

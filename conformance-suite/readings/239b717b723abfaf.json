@@ -2,7 +2,8 @@
  "parts": [
   {"id": "required", "text": "If neither option for specifying the interface area is used, a level 01 data description entry must follow the CD entry", "observable": "yes", "restricts": "yes"},
   {"id": "after-clauses", "text": "a level 01 data description entry may follow the first option, the clauses", "observable": "yes", "restricts": "no"},
-  {"id": "after-series", "text": "a level 01 data description entry may follow the second option, the series of data-names", "observable": "yes", "restricts": "no"}],
+  {"id": "after-series", "text": "a level 01 data description entry may follow the second option, the series of data-names, in format 1", "observable": "yes", "restricts": "no"},
+  {"id": "after-series-io", "text": "and in format 3", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "cd-entry-refusal-control", "test-digest": "61179076ffc56c79", "shows": ["after-clauses"], "how": "read", "reader": "opus"},
   {"test": "cd-input-record-required-refusal-control", "test-digest": "1ac9e3d6b3eacc13", "shows": [], "how": "read", "reader": "opus"},

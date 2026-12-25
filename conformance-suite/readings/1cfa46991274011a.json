@@ -1,13 +1,24 @@
 {"rule-digest": "1cfa46991274011a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule, outside the table format of the SORT statement", "observable": "yes", "restricts": "yes"},
+  {"id": "table-sort", "text": "the table format of the SORT statement: the alphabet shall define a national collating sequence", "observable": "yes", "restricts": "yes", "open-at": ["2002-SR-12.2.5.2-2", "2002-SR-12.3.4.6.2-2", "2002-SR-14.8.23.2-6", "2014-SR-12.3.5.2-2", "2014-SR-12.4.4.6.2-2", "2014-SR-14.9.23.2-6", "SR-12.3.6.3-2", "SR-12.4.5.7.3-2", "SR-14.9.24.3-6"], "clause": "§2023:14.9.40.4 GR18", "quote": "The SORT statement sorts the table referenced by data-name-2", "reason": "Only the SORT statement has a table format; the other statements and clauses whose rule reads alike have none."}],
  "pairs": [
   {"test": "2002-SR-12_2_5_2-2", "test-digest": "45cf0fba219f53e2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-12_3_4_6_2-2", "test-digest": "6dfab4980f8c616d", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-12_3_4_6_2-2-control", "test-digest": "ec4a2a02ca833eff", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_23_2-6", "test-digest": "bebcc74da30b8da2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_36_2-3", "test-digest": "ab5785025482615d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_3_5_2-2-legal", "test-digest": "0cc36467814ae845", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-12_3_6_3-2", "test-digest": "019a4a84b99f9f60", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_24_3-6", "test-digest": "c69932190ab9930c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2col03_national_alphabet_name_2", "test-digest": "4da898da827d3ccb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "key_level_and_national_sequences", "test-digest": "4620d8ddd4dd7723", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1c18-merge-collating-national-is-alnum", "test-digest": "2fa6ccf5d30aa5f3", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c18-merge-collating-national-is-alnum-control", "test-digest": "eeb8b10a241c2274", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1c29-sort-collating-slot2-alphanumeric", "test-digest": "582fcc341e075a8b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c29-sort-collating-slot2-alphanumeric-control", "test-digest": "61490a5102fc5159", "shows": [], "how": "read", "reader": "opus"},
   {"test": "national_file_key_sequence", "test-digest": "4452c5ccb80d7f37", "shows": [], "how": "read", "reader": "opus"},
   {"test": "object_computer_for_phrases_and_locale_forms", "test-digest": "c805a304885b9694", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite14-utf-16-as-collating-sequence", "test-digest": "e3d499c2323e1f36", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7695_national_literal_key_sequence", "test-digest": "4c062b89a744a407", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "sort_national_alphabet_phrase", "test-digest": "2cd357b5ca61f200", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14-utf-16-as-collating-sequence", "test-digest": "e3d499c2323e1f36", "shows": [], "how": "read", "reader": "opus"}]}

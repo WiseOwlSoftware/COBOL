@@ -4,7 +4,9 @@
   {"id": "identifier-5", "text": "the data item referenced by identifier-5", "observable": "yes", "restricts": "yes"},
   {"id": "literal-1", "text": "the size of literal-1", "observable": "yes", "restricts": "yes"},
   {"id": "identifier-3", "text": "the data item referenced by identifier-3", "observable": "yes", "restricts": "yes"},
-  {"id": "figurative", "text": "When a figurative constant is used as literal-3, its size is equal to the size of literal-1 or of the data item referenced by identifier-3", "observable": "yes", "restricts": "no"}],
+  {"id": "figurative", "text": "When a figurative constant is used as literal-3, its size is equal to the size of literal-1 or of the data item referenced by identifier-3", "observable": "yes", "restricts": "no"},
+  {"id": "format-3-literal-3-of-another-size-than-literal", "text": "format 3: literal-3 of another size than literal-1", "observable": "yes", "restricts": "yes"},
+  {"id": "a-figurative-constant-as-literal-3-with-identifi", "text": "a figurative constant as literal-3 with identifier-3", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "inspect-replacing-by-longer-item", "test-digest": "637fc023b3170c73", "shows": ["identifier-5", "literal-1"], "how": "read", "reader": "opus"},
   {"test": "inspect-replacing-by-longer-item-control", "test-digest": "bf7571bd84243344", "shows": [], "how": "read", "reader": "opus"},

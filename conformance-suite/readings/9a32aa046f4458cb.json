@@ -6,7 +6,8 @@
   {"id": "inside-receiving", "text": "the receiving group has its maximum length", "observable": "yes", "restricts": "no"},
   {"id": "national", "text": "the rule holds for a national group", "observable": "yes", "restricts": "no"},
   {"id": "bit", "text": "the rule holds for a bit group", "observable": "yes", "restricts": "no"},
-  {"id": "strongly-typed", "text": "the rule holds for a strongly-typed group", "observable": "yes", "restricts": "no"}],
+  {"id": "strongly-typed", "text": "the rule holds for a strongly-typed group", "observable": "yes", "restricts": "no"},
+  {"id": "item-before-table", "text": "with an elementary item before the table the group is not a zero-length item at the value zero", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_36_3-8", "test-digest": "49fce53815d1c64a", "shows": ["outside", "inside-sending", "inside-receiving"], "how": "read", "reader": "opus"},
   {"test": "g2002u-occ-cd-odo-group-length", "test-digest": "74f173c09fc22029", "shows": ["outside", "zero", "inside-sending", "inside-receiving", "national", "bit", "strongly-typed"], "how": "read", "reader": "opus"},

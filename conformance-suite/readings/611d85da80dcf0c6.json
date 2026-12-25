@@ -1,7 +1,8 @@
 {"rule-digest": "611d85da80dcf0c6",
  "parts": [
   {"id": "records", "text": "a clause with the RECORDS phrase has an implementor-name", "observable": "yes", "restricts": "yes"},
-  {"id": "clock-units", "text": "a clause with the CLOCK-UNITS phrase has an implementor-name", "observable": "yes", "restricts": "yes"}],
+  {"id": "clock-units", "text": "a clause with the CLOCK-UNITS phrase has an implementor-name", "observable": "yes", "restricts": "yes"},
+  {"id": "file-in-on", "text": "the ON phrase of such a clause names no file in place of the implementor-name", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-VII_2_12_3-3", "test-digest": "2be9738104f5adeb", "shows": ["records"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-VII_2_12_3-3-control", "test-digest": "aaf584f3514935a0", "shows": [], "how": "read", "reader": "opus"},

@@ -1,6 +1,7 @@
 {"rule-digest": "76b431b070df79c1",
  "parts": [
-  {"id": "literal", "text": "a numeric literal which is an integer", "observable": "yes", "restricts": "yes"},
+  {"id": "literal", "text": "a numeric literal which is an integer: a literal with a fraction is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric-literal", "text": "must be a numeric literal: a data-name is refused", "observable": "yes", "restricts": "yes"},
   {"id": "unsigned", "text": "not signed", "observable": "yes", "restricts": "yes"},
   {"id": "zero", "text": "not zero", "observable": "yes", "restricts": "yes"},
   {"id": "allowed-zero", "text": "unless the rules for the format explicitly allow it: a zero integer is accepted there", "observable": "yes", "restricts": "no"},

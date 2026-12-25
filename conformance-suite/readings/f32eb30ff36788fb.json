@@ -3,7 +3,8 @@
   {"id": "alphanumeric", "text": "an alphanumeric function where an identifier may be", "observable": "yes", "restricts": "no"},
   {"id": "refmod", "text": "a reference-modifier", "observable": "yes", "restricts": "no"},
   {"id": "integer", "text": "an integer function in an arithmetic expression", "observable": "yes", "restricts": "no"},
-  {"id": "numeric", "text": "a numeric function in an arithmetic expression", "observable": "yes", "restricts": "no"}],
+  {"id": "numeric", "text": "a numeric function in an arithmetic expression", "observable": "yes", "restricts": "no"},
+  {"id": "no-arguments", "text": "with its arguments, if any: a function without arguments", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-III_2-p124", "test-digest": "00c8781e11e0befc", "shows": ["alphanumeric", "refmod", "integer"], "how": "read", "reader": "opus"},
   {"test": "g85_bf42_05", "test-digest": "269f8295cfa5a289", "shows": ["numeric"], "how": "read", "reader": "opus"}]}

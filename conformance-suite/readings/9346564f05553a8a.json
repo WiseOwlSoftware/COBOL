@@ -1,7 +1,8 @@
 {"rule-digest": "9346564f05553a8a",
  "parts": [
-  {"id": "any", "text": "the clauses are accepted in an order other than that of the format", "observable": "yes", "restricts": "no"}],
+  {"id": "any", "text": "the clauses are accepted in an order other than that of the format", "observable": "yes", "restricts": "no"},
+  {"id": "rerun", "text": "the RERUN clause is accepted after another clause", "observable": "yes", "restricts": "no", "open-at": ["1985-SR-XIII.2.4.3-1"], "clause": "§1985:XIII.2.4.1", "quote": "The I-O-CONTROL paragraph specifies the memory area which is to be shared by different files and the location of files on a multiple file reel.", "reason": "the paragraph of the Report Writer module has no RERUN clause"}],
  "pairs": [
-  {"test": "1985-FMT-VII_2_10_2", "test-digest": "3c9abcb69877fdf6", "shows": ["any"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-FMT-VII_2_10_2", "test-digest": "3c9abcb69877fdf6", "shows": ["any"], "how": "read", "reader": "opus"},
   {"test": "pb7031_same_clause_forms_85", "test-digest": "c51fc86e55b0d0d8", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7034_io_control_and_select_forms_85", "test-digest": "ec9be50751edc172", "shows": ["any"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb7034_io_control_and_select_forms_85", "test-digest": "ec9be50751edc172", "shows": ["any"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,7 @@
 {"rule-digest": "789639553be6ea2d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "file-name-1", "text": "file-name-1 is specified in the FILE-CONTROL paragraph", "observable": "yes", "restricts": "yes"},
+  {"id": "file-name-2", "text": "file-name-2 is specified in the FILE-CONTROL paragraph", "observable": "yes", "restricts": "yes"},
+  {"id": "same-program", "text": "the paragraph is that of the same program", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb1087-same-file-not-in-file-control-85", "test-digest": "521af930a8ff5d71", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1087-same-file-not-in-file-control-85", "test-digest": "521af930a8ff5d71", "shows": ["file-name-2"], "how": "read", "reader": "opus"}]}

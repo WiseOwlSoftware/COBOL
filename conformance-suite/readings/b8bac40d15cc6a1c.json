@@ -4,7 +4,8 @@
   {"id": "iteration", "text": "an iterative PERFORM goes back to the first paragraph", "observable": "yes", "restricts": "no"},
   {"id": "use", "text": "control returns after the last paragraph of a USE procedure", "observable": "yes", "restricts": "no"},
   {"id": "sort", "text": "and after that of a procedure of SORT", "observable": "yes", "restricts": "no"},
-  {"id": "merge", "text": "and after that of a procedure of MERGE", "observable": "yes", "restricts": "no"}],
+  {"id": "merge", "text": "and after that of a procedure of MERGE", "observable": "yes", "restricts": "no"},
+  {"id": "last-executed", "text": "with two controlling statements active, control returns to the one executed last", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-IV_4_4_2-3", "test-digest": "497941aaa7cbc2ee", "shows": ["use"], "how": "read", "reader": "opus"},
   {"test": "l1c09_sort_merge_procedure_transfer", "test-digest": "65a598f469da783b", "shows": ["sort", "merge"], "how": "read", "reader": "opus"},

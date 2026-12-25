@@ -6,6 +6,7 @@
   {"id": "reel", "text": "EVERY END OF REEL and UNIT", "observable": "yes", "restricts": "no"},
   {"id": "records", "text": "integer-1 RECORDS", "observable": "yes", "restricts": "no"},
   {"id": "clock", "text": "integer-2 CLOCK-UNITS", "observable": "yes", "restricts": "no"},
-  {"id": "condition", "text": "condition-name-1", "observable": "yes", "restricts": "no"}],
+  {"id": "condition", "text": "condition-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "optional-words", "text": "EVERY, and the OF of END OF, left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb7031_rerun_every_forms_85", "test-digest": "e5c6d41065e7d15a", "shows": ["on-file", "on-name", "omitted", "reel", "records", "clock", "condition"], "how": "read", "reader": "opus"}]}

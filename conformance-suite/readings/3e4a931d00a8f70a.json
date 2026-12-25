@@ -1,5 +1,6 @@
 {"rule-digest": "3e4a931d00a8f70a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rest", "text": "the rule apart from the parts beside it", "observable": "yes", "restricts": "no"},
+  {"id": "format-3-with-identifiers", "text": "format 3 with identifiers", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf16_01", "test-digest": "f74fa66786932b3b", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf16_01", "test-digest": "f74fa66786932b3b", "shows": ["rest"], "how": "read", "reader": "opus"}]}

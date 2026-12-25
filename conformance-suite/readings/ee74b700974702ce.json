@@ -1,15 +1,16 @@
 {"rule-digest": "ee74b700974702ce",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "updated", "text": "the data item referenced by data-name-1 is updated to contain the value of the I-O status", "observable": "yes", "restricts": "no"},
+  {"id": "contained-program", "text": "data-name-1 is updated by references to file-name in contained programs even though data-name-1 is a local name", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-12_3_4_7_3-1", "test-digest": "e4258e601904518a", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb7510-file-status-subscript-bound-2002", "test-digest": "1b93f1e28a3b11ef", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb7510-file-status-subscript-global-2002", "test-digest": "809de37ac80ad5b8", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb7510-file-status-varying-subscript-2002", "test-digest": "12c00c2e7ab278e4", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb7510-relative-key-varying-subscript-2002", "test-digest": "5bbe12d363cb091c", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb7522-file-status-cell-subscript-2002", "test-digest": "aada8c234ccabb93", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb7522-file-status-division-subscript-2002", "test-digest": "02bf1be96bb1a192", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb7522-file-status-function-subscript-2002", "test-digest": "febbb5386814db46", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb7522-relative-key-division-subscript-2002", "test-digest": "bbd046a1ef39a96e", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb7522-relative-key-function-subscript-2002", "test-digest": "d29b2328a35db97d", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb7670_global_file_status_evaluated_subscript", "test-digest": "f9513ea0a2f4ccd5", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-12_3_4_7_3-1", "test-digest": "e4258e601904518a", "shows": ["updated"], "how": "read", "reader": "opus"},
+  {"test": "pb7510-file-status-subscript-bound-2002", "test-digest": "1b93f1e28a3b11ef", "shows": ["updated"], "how": "read", "reader": "opus"},
+  {"test": "pb7510-file-status-subscript-global-2002", "test-digest": "809de37ac80ad5b8", "shows": ["updated", "contained-program"], "how": "read", "reader": "opus"},
+  {"test": "pb7510-file-status-varying-subscript-2002", "test-digest": "12c00c2e7ab278e4", "shows": ["updated"], "how": "read", "reader": "opus"},
+  {"test": "pb7510-relative-key-varying-subscript-2002", "test-digest": "5bbe12d363cb091c", "shows": ["updated"], "how": "read", "reader": "opus"},
+  {"test": "pb7522-file-status-cell-subscript-2002", "test-digest": "aada8c234ccabb93", "shows": ["updated"], "how": "read", "reader": "opus"},
+  {"test": "pb7522-file-status-division-subscript-2002", "test-digest": "02bf1be96bb1a192", "shows": ["updated"], "how": "read", "reader": "opus"},
+  {"test": "pb7522-file-status-function-subscript-2002", "test-digest": "febbb5386814db46", "shows": ["updated"], "how": "read", "reader": "opus"},
+  {"test": "pb7522-relative-key-division-subscript-2002", "test-digest": "bbd046a1ef39a96e", "shows": ["updated"], "how": "read", "reader": "opus"},
+  {"test": "pb7522-relative-key-function-subscript-2002", "test-digest": "d29b2328a35db97d", "shows": ["updated"], "how": "read", "reader": "opus"},
+  {"test": "pb7670_global_file_status_evaluated_subscript", "test-digest": "f9513ea0a2f4ccd5", "shows": ["updated", "contained-program"], "how": "read", "reader": "opus"}]}

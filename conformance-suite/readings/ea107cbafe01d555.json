@@ -1,7 +1,8 @@
 {"rule-digest": "ea107cbafe01d555",
  "parts": [
   {"id": "period", "text": "the statement completes when the CONTINUE parameters are completed", "observable": "yes", "restricts": "no"},
-  {"id": "spaces", "text": "identifier-1 is then all spaces and the statement successful", "observable": "yes", "restricts": "no"}],
+  {"id": "spaces", "text": "identifier-1 is then all spaces and the statement successful", "observable": "yes", "restricts": "no"},
+  {"id": "successful", "text": "when the CONTINUE parameters are completed the statement is successful, no exception", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "receive_continue_seconds_2023", "test-digest": "32db826fc2ca35f7", "shows": ["period", "spaces"], "how": "read", "reader": "opus"},
   {"test": "receive_ends_after_the_period_2023", "test-digest": "ce354a6001c93157", "shows": ["period", "spaces"], "how": "read", "reader": "opus"}]}

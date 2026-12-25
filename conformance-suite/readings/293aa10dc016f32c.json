@@ -1,6 +1,7 @@
 {"rule-digest": "293aa10dc016f32c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "value", "text": "the value is a date and time, that of the compilation, not later than the run", "observable": "yes", "restricts": "no"},
+  {"id": "not-the-run", "text": "it is not the date and time of the reference", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_80-p1", "test-digest": "7c639f1a4793fb8d", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "RV-15_99_3-2", "test-digest": "600356c42ba78352", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_80-p1", "test-digest": "7c639f1a4793fb8d", "shows": ["not-the-run"], "how": "read", "reader": "opus"},
+  {"test": "RV-15_99_3-2", "test-digest": "600356c42ba78352", "shows": [], "how": "read", "reader": "opus"}]}

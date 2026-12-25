@@ -2,9 +2,16 @@
  "parts": [
   {"id": "literals", "text": "All literals shall be described as alphanumeric, boolean, or national literals", "observable": "yes", "restricts": "yes"},
   {"id": "usage", "text": "all identifiers, except identifier-4, shall be described implicitly or explicitly as usage display or national", "observable": "yes", "restricts": "yes"},
-  {"id": "national", "text": "then all shall be of class national", "observable": "yes", "restricts": "yes"}],
+  {"id": "national", "text": "then all shall be of class national", "observable": "yes", "restricts": "yes"},
+  {"id": "literals-further", "text": "a literal in a position after the first is checked too", "observable": "yes", "restricts": "yes"},
+  {"id": "boolean-literal", "text": "a boolean literal is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "national-literal-2", "text": "then all shall be of class national: literal-2 alone is national", "observable": "yes", "restricts": "yes"},
+  {"id": "national-identifier-1", "text": "then all shall be of class national: identifier-1 is national and identifier-3 is not", "observable": "yes", "restricts": "yes"},
+  {"id": "national-identifier-2", "text": "then all shall be of class national: identifier-2 alone is national", "observable": "yes", "restricts": "yes"},
+  {"id": "national-identifier-3", "text": "then all shall be of class national: identifier-3 is national and identifier-1 is not", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "da7-string-into-binary", "test-digest": "417202f4d2abd62b", "shows": ["usage"], "how": "read", "reader": "opus"},
+  {"test": "g2str01-operand-usage-class", "test-digest": "f3f37ef7042aa693", "shows": ["boolean-literal"], "how": "read", "reader": "opus"},
   {"test": "g2str02-usage-packed", "test-digest": "2169ab74bd27718e", "shows": ["usage"], "how": "read", "reader": "opus"},
   {"test": "g2str04-national-with-alphanumeric", "test-digest": "c4306674461603d5", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "pb664-string-numeric-literal", "test-digest": "60c2ff9528f7b770", "shows": ["literals"], "how": "read", "reader": "opus"},

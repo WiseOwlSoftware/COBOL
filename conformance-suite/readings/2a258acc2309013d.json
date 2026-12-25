@@ -4,8 +4,9 @@
   {"id": "units", "text": "a), d), f) of unit media: previous units, removal, unit swap", "observable": "no", "restricts": "no", "clause": "§2002:14.8.6.3", "quote": "in its proper order of units within the physical file"},
   {"id": "lock", "text": "e) the file connector shall not be opened again during the execution of this run unit", "observable": "yes", "restricts": "no"},
   {"id": "unit-non-unit", "text": "f) CLOSE UNIT for non-unit media: the file remains in the open mode, the position unchanged", "observable": "yes", "restricts": "no"},
-  {"id": "ignored", "text": "h) NO REWIND on a non-unit file: executed as if the phrase were not present", "observable": "yes", "restricts": "no"}],
+  {"id": "ignored", "text": "h) NO REWIND on a non-unit file: executed as if the phrase were not present", "observable": "yes", "restricts": "no"},
+  {"id": "unit-without-removal", "text": "f) CLOSE UNIT without FOR REMOVAL for non-unit media: the file remains in the open mode, the position unchanged", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_6_3-3", "test-digest": "9abc7db8e5d2ff12", "shows": ["ignored"], "how": "read", "reader": "opus"},
   {"test": "g2clo08_lock_status_open_mode", "test-digest": "5d0d64dbfb05b91b", "shows": ["unit-non-unit", "ignored"], "how": "read", "reader": "opus"},
-  {"test": "pb5210_close_lock_locks_file_connector", "test-digest": "91757ae9a86a33b7", "shows": ["lock"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb5210_close_lock_locks_file_connector", "test-digest": "91757ae9a86a33b7", "shows": ["lock"], "how": "read", "reader": "opus"}]}

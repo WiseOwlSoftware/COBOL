@@ -4,7 +4,8 @@
   {"id": "numeric-integer", "text": "an identifier-7 that is no integer is refused", "observable": "yes", "restricts": "yes"},
   {"id": "size-plus-one", "text": "an identifier-7 that holds the size of identifier-1 but not 1 plus it is refused: the first size that is too small", "observable": "yes", "restricts": "yes"},
   {"id": "size-fits", "text": "an identifier-7 that just holds 1 plus the size is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "no-p", "text": "the symbol P in the PICTURE of identifier-7 is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "no-p", "text": "the symbol P in the PICTURE of identifier-7 is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric", "text": "an elementary identifier-7 that is not numeric is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb5607-string-unstring-pointer-fits", "test-digest": "b0f1dad3872ba84d", "shows": ["size-fits"], "how": "read", "reader": "opus"},
   {"test": "pb7030_unstring_forms_85", "test-digest": "8f7a6b86a4167739", "shows": [], "how": "read", "reader": "opus"},

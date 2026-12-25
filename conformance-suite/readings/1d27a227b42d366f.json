@@ -4,7 +4,8 @@
   {"id": "implicit", "text": "ON implicitly specified", "observable": "yes", "restricts": "no"},
   {"id": "group-end", "text": "until the end of the compilation group is reached", "observable": "yes", "restricts": "no"},
   {"id": "all-off", "text": "or a directive turns off all flagging options", "observable": "yes", "restricts": "no"},
-  {"id": "option-off", "text": "or a directive turns off that option", "observable": "yes", "restricts": "no"}],
+  {"id": "option-off", "text": "or a directive turns off that option", "observable": "yes", "restricts": "no"},
+  {"id": "only-what-follows", "text": "for all text that follows until: text before the directive is not flagged, and text before the one that turns the option off is", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-7_2_11_3-2-follows", "test-digest": "31ac3f9f9b97a3c5", "shows": ["implicit", "group-end"], "how": "read", "reader": "opus"},
   {"test": "flag_85_until_all_off_control", "test-digest": "4b264dfc2aeae79b", "shows": ["all-off"], "how": "read", "reader": "opus"},

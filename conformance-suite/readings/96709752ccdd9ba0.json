@@ -1,7 +1,8 @@
 {"rule-digest": "96709752ccdd9ba0",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "equivalent", "text": "the value is the year and the day of the year, over common years and leap years divisible by four", "observable": "yes", "restricts": "no"},
+  {"id": "century-year", "text": "a century year that is not divisible by 400 has 365 days", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "RV-15_24_4-1", "test-digest": "456388ce5193df03", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "g2-day-of-integer-julian-form", "test-digest": "ac2f8ae1eabbaed5", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "g85_f35_03", "test-digest": "bfed665a9ace1c72", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "RV-15_24_4-1", "test-digest": "456388ce5193df03", "shows": ["equivalent"], "how": "read", "reader": "opus"},
+  {"test": "g2-day-of-integer-julian-form", "test-digest": "ac2f8ae1eabbaed5", "shows": ["equivalent", "century-year"], "how": "read", "reader": "opus"},
+  {"test": "g85_f35_03", "test-digest": "bfed665a9ace1c72", "shows": ["equivalent", "century-year"], "how": "read", "reader": "opus"}]}

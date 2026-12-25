@@ -10,7 +10,11 @@
   {"id": "content-88", "text": "c) level 88 entries with VALID and with INVALID: invalid on content", "observable": "yes", "restricts": "no"},
   {"id": "relation", "text": "d) INVALID clauses: invalid on relation, several joined by OR", "observable": "yes", "restricts": "no"},
   {"id": "conditions", "text": "e) EC-VALIDATE-FORMAT, EC-VALIDATE-CONTENT, EC-VALIDATE-RELATION are set to exist", "observable": "yes", "restricts": "no"},
-  {"id": "status", "text": "e) the VALIDATE-STATUS items are updated", "observable": "yes", "restricts": "no"}],
+  {"id": "status", "text": "e) the VALIDATE-STATUS items are updated", "observable": "yes", "restricts": "no"},
+  {"id": "default-without-clause", "text": "a) a default value without a DEFAULT clause", "observable": "yes", "restricts": "no"},
+  {"id": "content-order", "text": "c) content validation of the subordinate item before that of its group", "observable": "yes", "restricts": "no"},
+  {"id": "relation-order", "text": "d) relation validation of the subordinate item before that of its group, and several INVALID clauses joined by OR", "observable": "yes", "restricts": "no"},
+  {"id": "group-invalid", "text": "e) a group is invalid by a subordinate item or by its own indicator; the status items are updated in the order of their entries", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_11_3-1", "test-digest": "34db0b1ac7bb8644", "shows": ["content-class", "status"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_29_3-2-2", "test-digest": "5b5841d06bb21c44", "shows": ["format", "relation", "status"], "how": "read", "reader": "opus"},

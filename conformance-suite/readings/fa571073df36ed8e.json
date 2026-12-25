@@ -1,6 +1,10 @@
 {"rule-digest": "fa571073df36ed8e",
  "parts": [
   {"id": "both", "text": "OUTPUT and EXTEND of one report file in one run unit", "observable": "yes", "restricts": "no"},
-  {"id": "close-first", "text": "a CLOSE statement comes before each later OPEN", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XIII.4.5.4", "quote": "must be preceded by the execution of a CLOSE statement, without the REEL, UNIT, or LOCK phrase, for that file"}],
+  {"id": "close-first", "text": "a CLOSE statement comes before each later OPEN", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XIII.4.5.4", "quote": "must be preceded by the execution of a CLOSE statement, without the REEL, UNIT, or LOCK phrase, for that file"},
+  {"id": "no-close", "text": "an OPEN of a report file that is still open is unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "lock", "text": "an OPEN after a CLOSE with LOCK is unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "reel-unit", "text": "an OPEN after a CLOSE with REEL or UNIT only is unsuccessful", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-XIII_4_5_4-18", "test-digest": "578aa2b9a228163a", "shows": ["both", "close-first"], "how": "read", "reader": "opus"},
   {"test": "g85_f19_05", "test-digest": "608ceacf6b4b26bd", "shows": ["both", "close-first"], "how": "read", "reader": "opus"}]}

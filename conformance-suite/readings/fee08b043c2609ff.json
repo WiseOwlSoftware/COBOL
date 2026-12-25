@@ -1,6 +1,7 @@
 {"rule-digest": "fee08b043c2609ff",
  "parts": [
   {"id": "not-phrase", "text": "successful: the NOT ON EXCEPTION phrase is executed, then the end of the statement", "observable": "yes", "restricts": "no"},
-  {"id": "ignored", "text": "the ON EXCEPTION phrase is ignored", "observable": "yes", "restricts": "no"}],
+  {"id": "ignored", "text": "the ON EXCEPTION phrase is ignored", "observable": "yes", "restricts": "no"},
+  {"id": "only-on-exception", "text": "successful without a NOT ON EXCEPTION phrase: the ON EXCEPTION phrase is ignored and control goes to the end of the statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "receive_one_way_then_its_end_2023", "test-digest": "3d0d5142acfb4e2d", "shows": ["not-phrase", "ignored"], "how": "read", "reader": "opus"}]}

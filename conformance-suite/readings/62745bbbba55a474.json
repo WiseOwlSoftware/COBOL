@@ -6,7 +6,9 @@
   {"id": "condition", "text": "b) a condition object corresponds to a conditional expression, TRUE or FALSE", "observable": "yes", "restricts": "yes"},
   {"id": "true", "text": "b) so does the object TRUE", "observable": "yes", "restricts": "yes"},
   {"id": "false", "text": "b) so does the object FALSE", "observable": "yes", "restricts": "yes"},
-  {"id": "any", "text": "The word ANY may correspond to a selection subject of any type", "observable": "yes", "restricts": "no"}],
+  {"id": "any", "text": "The word ANY may correspond to a selection subject of any type", "observable": "yes", "restricts": "no"},
+  {"id": "second", "text": "the object in a later position corresponds to the subject of the same position (condition-2)", "observable": "yes", "restricts": "yes"},
+  {"id": "subject-false", "text": "b) a condition object is allowed where the subject is the word FALSE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "evaluate-condition-object-against-identifier", "test-digest": "997353d3cbf47c78", "shows": ["condition"], "how": "read", "reader": "opus"},
   {"test": "evaluate-condition-object-against-identifier-ok", "test-digest": "11252ecf185df3d4", "shows": [], "how": "read", "reader": "opus"},

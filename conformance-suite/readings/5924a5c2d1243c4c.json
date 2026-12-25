@@ -1,7 +1,9 @@
 {"rule-digest": "5924a5c2d1243c4c",
  "parts": [
-  {"id": "level-3", "text": "Exception-name-1 shall be a level-3 exception-name", "observable": "yes", "restricts": "yes"},
-  {"id": "ec-user", "text": "If exception-name-1 is a level-3 exception-name for EC-USER, exception-name-1 shall be specified in the RAISING phrase of the procedure division header", "observable": "yes", "restricts": "yes"}],
+  {"id": "level-3", "text": "EXIT PROGRAM: exception-name-1 shall be a level-3 exception-name", "observable": "yes", "restricts": "yes"},
+  {"id": "ec-user", "text": "EXIT PROGRAM: an exception-name-1 for EC-USER shall be specified in the RAISING phrase of the procedure division header", "observable": "yes", "restricts": "yes"},
+  {"id": "function", "text": "EXIT FUNCTION: exception-name-1 is a level-3 name, and one for EC-USER is in the RAISING phrase of the header", "observable": "yes", "restricts": "yes"},
+  {"id": "method", "text": "EXIT METHOD: exception-name-1 is a level-3 name, and one for EC-USER is in the RAISING phrase of the header", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "exit-raising-level1-name", "test-digest": "a8ff6c5805a5661c", "shows": ["level-3"], "how": "read", "reader": "opus"},
   {"test": "exit-raising-level1-name-ok", "test-digest": "25a3fb79c4265d5b", "shows": [], "how": "read", "reader": "opus"},

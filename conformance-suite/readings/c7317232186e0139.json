@@ -12,7 +12,9 @@
   {"id": "period", "text": "period symbols likewise", "observable": "yes", "restricts": "yes"},
   {"id": "locale-size", "text": "LOCALE phrases match only with the same SIZE", "observable": "yes", "restricts": "yes"},
   {"id": "locale-name", "text": "and with the same external identification", "observable": "yes", "restricts": "yes"},
-  {"id": "locale-none", "text": "a LOCALE phrase without a locale-name matches only another without one", "observable": "yes", "restricts": "yes"}],
+  {"id": "locale-none", "text": "a LOCALE phrase without a locale-name matches only another without one", "observable": "yes", "restricts": "yes"},
+  {"id": "currency-other-symbol", "text": "two different currency symbols of one currency string conform", "observable": "yes", "restricts": "no"},
+  {"id": "locale-other-name", "text": "two different locale-names of one external identification conform", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_3_7_1_2-3", "test-digest": "5e2229f0b1087c31", "shows": [], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-any-length-differs", "test-digest": "68cd827d4bf42c43", "shows": ["any-length"], "how": "read", "reader": "opus"},

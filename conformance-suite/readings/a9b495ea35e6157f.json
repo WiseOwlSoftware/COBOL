@@ -3,7 +3,9 @@
   {"id": "kind", "text": "an alphanumeric literal", "observable": "yes", "restricts": "yes"},
   {"id": "single", "text": "of a single character", "observable": "yes", "restricts": "yes"},
   {"id": "figurative", "text": "not a figurative constant", "observable": "yes", "restricts": "yes"},
-  {"id": "value", "text": "no value twice", "observable": "yes", "restricts": "yes"}],
+  {"id": "value", "text": "no value twice", "observable": "yes", "restricts": "yes"},
+  {"id": "national-literal", "text": "a national literal-8, refused at 2002", "observable": "yes", "restricts": "yes"},
+  {"id": "same-value-same-string", "text": "one symbol twice with the same currency string, refused at 2002", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "currency-symbol-figurative-constant", "test-digest": "b59de8de2e31ffbb", "shows": ["figurative"], "how": "read", "reader": "opus"},
   {"test": "currency-symbol-twice", "test-digest": "29d21170486826b1", "shows": ["value"], "how": "read", "reader": "opus"},

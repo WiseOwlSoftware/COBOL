@@ -8,7 +8,8 @@
   {"id": "write", "text": "WRITE is not permitted in the input mode", "observable": "yes", "restricts": "no"},
   {"id": "rewrite-delete", "text": "REWRITE and DELETE are not permitted outside the I-O mode", "observable": "yes", "restricts": "no"},
   {"id": "start", "text": "START is not permitted in the output and extend modes", "observable": "yes", "restricts": "no"},
-  {"id": "write-sequential-i-o", "text": "a sequential access WRITE is not permitted in the I-O mode", "observable": "yes", "restricts": "no"}],
+  {"id": "write-sequential-i-o", "text": "a sequential access WRITE is not permitted in the I-O mode", "observable": "yes", "restricts": "no"},
+  {"id": "start-random", "text": "START has no X in random access", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-VIII_1_3_4-L2_5", "test-digest": "ad31fe334ec8646a", "shows": ["open-first", "write", "rewrite-delete"], "how": "read", "reader": "opus"},
   {"test": "e85-rel-statement-not-permitted-in-mode", "test-digest": "d3ee9bbcda356d6e", "shows": ["read-start", "write", "rewrite-delete", "start", "write-sequential-i-o"], "how": "read", "reader": "opus"},

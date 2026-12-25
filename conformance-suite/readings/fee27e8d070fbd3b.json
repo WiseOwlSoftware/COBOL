@@ -15,7 +15,11 @@
   {"id": "a-size", "text": "each 'A' is a letter position and is counted in the size of the item", "observable": "yes", "restricts": "no"},
   {"id": "insertion", "text": "B, 0, /, comma, period, +, -, CR, DB, the currency symbol, Z and * place their character and are counted in the size", "observable": "yes", "restricts": "no"},
   {"id": "cs-clause", "text": "the currency symbol is the character of the CURRENCY SIGN clause where there is one", "observable": "yes", "restricts": "no"},
-  {"id": "comma", "text": "DECIMAL-POINT IS COMMA exchanges the period and the comma", "observable": "yes", "restricts": "no"}],
+  {"id": "comma", "text": "DECIMAL-POINT IS COMMA exchanges the period and the comma", "observable": "yes", "restricts": "no"},
+  {"id": "p-arithmetic", "text": "an arithmetic operation takes the algebraic value of an item with P", "observable": "yes", "restricts": "no"},
+  {"id": "p-edited-receiver", "text": "a numeric edited sending item with P moved to a numeric edited item", "observable": "yes", "restricts": "no"},
+  {"id": "v-digit", "text": "'V' is redundant to the right of the rightmost digit position", "observable": "yes", "restricts": "no"},
+  {"id": "sign-exclusive-minus-db", "text": "- and DB in one character-string are refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-VI_5_9_4-8", "test-digest": "efe700a622901eb1", "shows": ["p"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-p-in-middle-flagged", "test-digest": "378d314241cc3cf2", "shows": ["p-string"], "how": "read", "reader": "opus"},

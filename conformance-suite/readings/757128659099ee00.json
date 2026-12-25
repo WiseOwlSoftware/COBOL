@@ -1,8 +1,11 @@
 {"rule-digest": "757128659099ee00",
  "parts": [
-  {"id": "standard", "text": "LABEL RECORD and RECORDS, STANDARD", "observable": "yes", "restricts": "no"},
-  {"id": "omitted", "text": "LABEL RECORDS OMITTED", "observable": "yes", "restricts": "no"}],
+  {"id": "standard", "text": "STANDARD", "observable": "yes", "restricts": "no"},
+  {"id": "omitted", "text": "OMITTED", "observable": "yes", "restricts": "no"},
+  {"id": "record-is", "text": "RECORD IS, the word IS written", "observable": "yes", "restricts": "no"},
+  {"id": "records-are", "text": "RECORDS ARE, the word ARE written", "observable": "yes", "restricts": "no"},
+  {"id": "no-word", "text": "RECORD and RECORDS without IS or ARE", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-FMT-VII_3_6_2", "test-digest": "85092a369984d5fb", "shows": ["standard"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-VII_3_6_3-1", "test-digest": "a2689e3c59f7913a", "shows": ["omitted"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7031_fd_optional_words_omitted_85", "test-digest": "0162e7362692aa69", "shows": ["standard"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-FMT-VII_3_6_2", "test-digest": "85092a369984d5fb", "shows": ["standard", "records-are"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VII_3_6_3-1", "test-digest": "a2689e3c59f7913a", "shows": ["omitted", "records-are"], "how": "read", "reader": "opus"},
+  {"test": "pb7031_fd_optional_words_omitted_85", "test-digest": "0162e7362692aa69", "shows": ["standard", "no-word"], "how": "read", "reader": "opus"}]}

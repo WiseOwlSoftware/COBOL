@@ -1,6 +1,7 @@
 {"rule-digest": "bfaa0aa416296ad9",
  "parts": [
-  {"id": "anywhere", "text": "a comma or semicolon stands where the separator space may stand", "observable": "yes", "restricts": "no"},
+  {"id": "anywhere", "text": "a comma or semicolon stands where the separator space may stand, in the statements of the Procedure Division", "observable": "yes", "restricts": "no"},
+  {"id": "data", "text": "and in the entries of the Data Division", "observable": "yes", "restricts": "no"},
   {"id": "interchangeable", "text": "comma and semicolon are interchangeable", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb5793_list_separator_where_space", "test-digest": "c5530e83c1603ae6", "shows": ["anywhere", "interchangeable"], "how": "read", "reader": "opus"},

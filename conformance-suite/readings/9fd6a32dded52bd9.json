@@ -1,5 +1,6 @@
 {"rule-digest": "9fd6a32dded52bd9",
  "parts": [
-  {"id": "rule", "text": "TERMINATE with several report-names is a separate TERMINATE for each", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "TERMINATE with several report-names is a separate TERMINATE for each", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "the reports are terminated in the order in which the statement names them", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb7034_report_group_types_85", "test-digest": "a771daf5be42b094", "shows": ["rule"], "how": "read", "reader": "opus"}]}

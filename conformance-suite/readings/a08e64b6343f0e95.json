@@ -2,7 +2,7 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_72-p1", "test-digest": "b4f4e9959cd27fe9", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "formats_of_functions_of_one_argument", "test-digest": "3ffe228b479aac13", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "l1_tan_format", "test-digest": "ada76beffa3b90c0", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "w85_pb1041_trig_log_arc_exact_argument", "test-digest": "c7adb7c974deaf6d", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_72-p1", "test-digest": "b4f4e9959cd27fe9", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "formats_of_functions_of_one_argument", "test-digest": "3ffe228b479aac13", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1_tan_format", "test-digest": "ada76beffa3b90c0", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb1041_trig_log_arc_exact_argument", "test-digest": "c7adb7c974deaf6d", "shows": [], "how": "read", "reader": "opus"}]}

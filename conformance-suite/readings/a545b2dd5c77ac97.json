@@ -4,7 +4,8 @@
   {"id": "same-section", "text": "A paragraph-name need not be qualified when referred to from within the same section.", "observable": "yes", "restricts": "no"},
   {"id": "word-section", "text": "When a paragraph-name is qualified by a section-name, the word SECTION must not appear.", "observable": "yes", "restricts": "yes"},
   {"id": "other-program-paragraph", "text": "a paragraph-name may not be referenced from any other program", "observable": "yes", "restricts": "yes"},
-  {"id": "other-program-section", "text": "a section-name may not be referenced from any other program", "observable": "yes", "restricts": "yes"}],
+  {"id": "other-program-section", "text": "a section-name may not be referenced from any other program", "observable": "yes", "restricts": "yes"},
+  {"id": "not-referenced", "text": "a duplicated paragraph-name that nothing references is legal", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-IV_4_3_8_1-3-paragraph-of-other-program", "test-digest": "5c78b75a9ba7ee7a", "shows": ["other-program-paragraph"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IV_4_3_8_1-3-paragraph-of-other-program-control", "test-digest": "22bf0e2231fee4e2", "shows": [], "how": "read", "reader": "opus"},

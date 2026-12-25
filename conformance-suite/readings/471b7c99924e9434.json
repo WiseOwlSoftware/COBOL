@@ -1,5 +1,6 @@
 {"rule-digest": "471b7c99924e9434",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rest", "text": "the rule apart from the parts beside it", "observable": "yes", "restricts": "yes"},
+  {"id": "format-3-identifier-2-that-is-no-elementary-nume", "text": "format 3: identifier-2 that is no elementary numeric item", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "inspect-tally-counter-alnum", "test-digest": "829bdbbd787beedc", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "inspect-tally-counter-alnum", "test-digest": "829bdbbd787beedc", "shows": ["rest"], "how": "read", "reader": "opus"}]}

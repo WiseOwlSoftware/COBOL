@@ -1,5 +1,11 @@
 {"rule-digest": "13f3b8ff8e85abe0",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "other-entry", "text": "the same data-name in another CD entry is no violation", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-A_1_2_2-10-2", "test-digest": "a7ba372e4234ec57", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-A_1_2_2-10", "test-digest": "ce37f6a051c5f80b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-A_1_2_2-10-2", "test-digest": "a7ba372e4234ec57", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "cd-entry-refusal-control", "test-digest": "61179076ffc56c79", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "cd-entry-refusal-control-input-names", "test-digest": "a6b72fa1ebc1553a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "cd-entry-refusal-control-io-names", "test-digest": "24c55b4090099086", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "cd-entry-refusal-control-output-names", "test-digest": "ab9afc7f053c2aec", "shows": [], "how": "read", "reader": "opus"}]}

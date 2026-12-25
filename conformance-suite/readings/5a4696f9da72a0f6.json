@@ -10,7 +10,11 @@
   {"id": "empty", "text": "empty COMMUNICATION and REPORT SECTION", "observable": "yes", "restricts": "no"},
   {"id": "empty-storage", "text": "empty WORKING-STORAGE SECTION", "observable": "yes", "restricts": "no"},
   {"id": "empty-linkage", "text": "empty LINKAGE SECTION", "observable": "yes", "restricts": "no"},
-  {"id": "empty-file", "text": "empty FILE SECTION", "observable": "yes", "restricts": "no"}],
+  {"id": "empty-file", "text": "empty FILE SECTION", "observable": "yes", "restricts": "no"},
+  {"id": "linkage-communication", "text": "LINKAGE SECTION before COMMUNICATION SECTION, without WORKING-STORAGE", "observable": "yes", "restricts": "no"},
+  {"id": "linkage-report", "text": "LINKAGE SECTION before REPORT SECTION", "observable": "yes", "restricts": "no"},
+  {"id": "rds", "text": "several report description entries", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "the sections stand in the order of the format", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-FMT-IV_6_3_2_2_1", "test-digest": "ab4e0eb9283524cf", "shows": ["storage"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-IV_6_3_2_1-p4", "test-digest": "c80ebf6c62b868ae", "shows": ["linkage"], "how": "read", "reader": "opus"},

@@ -2,8 +2,15 @@
  "parts": [
   {"id": "smallest", "text": "shall describe neither records smaller than the smallest record", "observable": "yes", "restricts": "yes"},
   {"id": "largest", "text": "nor larger than the largest record described for file-name-3", "observable": "yes", "restricts": "yes"},
-  {"id": "fixed", "text": "the file description entry for file-name-1 shall not describe a record that is larger than the record described for file-name-3", "observable": "yes", "restricts": "yes"}],
+  {"id": "fixed", "text": "the file description entry for file-name-1 shall not describe a record that is larger than the record described for file-name-3", "observable": "yes", "restricts": "yes"},
+  {"id": "fixed-smaller", "text": "a sort record smaller than that of a fixed-length file-name-3 is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-14_9_40_3-11", "test-digest": "f2b6b76cd8590b67", "shows": ["fixed-smaller"], "how": "read", "reader": "opus"},
+  {"test": "pb5731_sort_sd_format3_odo_sized_at_maximum", "test-digest": "f936c3662720ded3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "sort-giving-record-above-fixed", "test-digest": "67597e1ac871e243", "shows": ["fixed"], "how": "read", "reader": "opus"},
+  {"test": "sort-giving-record-above-fixed-control", "test-digest": "911d366289ed14a2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "sort-giving-record-above-largest", "test-digest": "9be1a269786d9d86", "shows": ["largest"], "how": "read", "reader": "opus"},
-  {"test": "sort-giving-record-below-smallest", "test-digest": "a8d0728e78ec8120", "shows": ["smallest"], "how": "read", "reader": "opus"}]}
+  {"test": "sort-giving-record-above-largest-control", "test-digest": "8dc739fc372ce6bf", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "sort-giving-record-below-smallest", "test-digest": "a8d0728e78ec8120", "shows": ["smallest"], "how": "read", "reader": "opus"},
+  {"test": "sort-giving-record-below-smallest-control", "test-digest": "f55300405fd0da62", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "sort_merge_record_ranges_2023", "test-digest": "7f9fc2c5efbd6256", "shows": [], "how": "read", "reader": "opus"}]}

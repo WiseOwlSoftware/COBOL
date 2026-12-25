@@ -1,5 +1,6 @@
 {"rule-digest": "49da1e801ac2f934",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "format-1", "text": "END-SEARCH with NEXT SENTENCE in format 1", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2", "text": "END-SEARCH with NEXT SENTENCE in format 2", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb444-search-end-search-next-sentence", "test-digest": "9e3d52bc588b738e", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb444-search-end-search-next-sentence", "test-digest": "9e3d52bc588b738e", "shows": ["format-1"], "how": "read", "reader": "opus"}]}

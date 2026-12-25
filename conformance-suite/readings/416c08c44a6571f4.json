@@ -6,7 +6,10 @@
   {"id": "a1", "text": "a1, the statement and the procedures in non-independent segments are allowed", "observable": "yes", "restricts": "no"},
   {"id": "a2", "text": "a2, the procedures in one independent segment are allowed", "observable": "yes", "restricts": "no"},
   {"id": "b1", "text": "b1, the statement in an independent segment, the procedures in non-independent ones, is allowed", "observable": "yes", "restricts": "no"},
-  {"id": "b2", "text": "b2, the procedures in the same independent segment are allowed", "observable": "yes", "restricts": "no"}],
+  {"id": "b2", "text": "b2, the procedures in the same independent segment are allowed", "observable": "yes", "restricts": "no"},
+  {"id": "a-output", "text": "a, the same limits hold for the output procedure", "observable": "yes", "restricts": "yes"},
+  {"id": "a-partly", "text": "a1, a procedure lies totally within non-independent segments: one partly in an independent segment is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "b-output", "text": "b, a statement in an independent segment: the output procedure must not lie in another independent segment", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-XI_4_4_4-14", "test-digest": "a151206a874140d4", "shows": ["applies", "b1", "b2"], "how": "read", "reader": "opus"},
   {"test": "e85-sort-proc-other-independent-segment", "test-digest": "bc6cfd1539bce8d5", "shows": ["independent"], "how": "read", "reader": "opus"},

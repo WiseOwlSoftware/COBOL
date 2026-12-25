@@ -1,6 +1,12 @@
 {"rule-digest": "38e32495fb3663d8",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "a numeric literal that is not an integer is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "not-numeric", "text": "a literal that is not numeric is taken", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-14_8_38_2-3", "test-digest": "4465433ecb14f4d8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_18_3-7", "test-digest": "5884a4e04c11da7e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_42_3-3", "test-digest": "81b68788a112d0a5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb169-status-non-integer-numeric-literal", "test-digest": "87a46f4f8acec6af", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb169-status-non-integer-numeric-literal-control", "test-digest": "5891f7569d0e2063", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "strong14-goback-status-legal", "test-digest": "2dd8ac3c32ae9784", "shows": ["not-numeric"], "how": "read", "reader": "opus"},
   {"test": "strong14-goback-status-noninteger-literal", "test-digest": "111dbbac8e087b2a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,6 @@
 {"rule-digest": "11ef137cb70d7187",
  "parts": [
-  {"id": "in-table", "text": "The data item identified by a key data-name shall be the same as, or subordinate to, the data item referenced by data-name-2", "observable": "yes", "restricts": "yes"},
+  {"id": "in-table", "text": "a key outside the table referenced by data-name-2 is refused", "observable": "yes", "restricts": "yes"},
   {"id": "subscripted", "text": "Key data names shall not be subscripted", "observable": "yes", "restricts": "yes"},
   {"id": "class-boolean", "text": "a key is not of class boolean", "observable": "yes", "restricts": "yes"},
   {"id": "class-object", "text": "a key is not of class object", "observable": "yes", "restricts": "yes"},
@@ -8,7 +8,9 @@
   {"id": "variable-length", "text": "A key data item shall not reference a variable-length group", "observable": "yes", "restricts": "yes"},
   {"id": "occurs-depending", "text": "or an occurs-depending group item", "observable": "no", "restricts": "yes", "clause": "§2023:13.18.38.3", "quote": "Has an occurs-depending table subordinate to it"},
   {"id": "occurs", "text": "it shall not be described with an OCCURS clause", "observable": "yes", "restricts": "yes"},
-  {"id": "under-occurs", "text": "it shall not be subordinate to an entry that is also subordinate to data-name-2 and contains an OCCURS clause", "observable": "yes", "restricts": "yes"}],
+  {"id": "under-occurs", "text": "it shall not be subordinate to an entry that is also subordinate to data-name-2 and contains an OCCURS clause", "observable": "yes", "restricts": "yes"},
+  {"id": "same-item", "text": "the key may be the data item referenced by data-name-2 itself", "observable": "yes", "restricts": "no"},
+  {"id": "occurs-above", "text": "an OCCURS clause above data-name-2 does not refuse the key", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_36_2-14", "test-digest": "8b3a86cce8d8dda4", "shows": ["under-occurs"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_36_2-14-control", "test-digest": "b8347f1971850419", "shows": [], "how": "read", "reader": "opus"},

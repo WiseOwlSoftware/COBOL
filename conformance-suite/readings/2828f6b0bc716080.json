@@ -3,7 +3,8 @@
   {"id": "outside-up", "text": "UP BY to a value outside the range of the index: EC-RANGE-INDEX, unchanged", "observable": "yes", "restricts": "no"},
   {"id": "outside-down", "text": "DOWN BY to a value outside the range of the index: EC-RANGE-INDEX, unchanged", "observable": "yes", "restricts": "no"},
   {"id": "moved", "text": "the index is moved by the amount", "observable": "yes", "restricts": "no"},
-  {"id": "moved-not-valid", "text": "also when the new occurrence is not valid in the table", "observable": "yes", "restricts": "no"}],
+  {"id": "moved-not-valid", "text": "also when the new occurrence is not valid in the table", "observable": "yes", "restricts": "no"},
+  {"id": "several", "text": "for each occurrence of index-name-3", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb7865_set_amounts_through_integer_items", "test-digest": "c9b8fc25e99f5d18", "shows": ["moved"], "how": "read", "reader": "opus"},
   {"test": "set_index_beyond_every_range", "test-digest": "9be8469cfff37037", "shows": [], "how": "read", "reader": "opus"},

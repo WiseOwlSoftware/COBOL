@@ -5,7 +5,7 @@
   {"id": "intersect", "text": "one word may be a function-name and a user-defined word", "observable": "yes", "restricts": "no"},
   {"id": "context", "text": "the context decides which it is", "observable": "yes", "restricts": "no"},
   {"id": "excluded", "text": "excluding LENGTH, RANDOM and SUM: they are function-names though reserved", "observable": "yes", "restricts": "no"},
-  {"id": "system", "text": "and a system-name", "observable": "implementor", "restricts": "no", "clause": "§1985:IV.4.2.2.1.2", "quote": "Rules for the formation of a system-name are defined by the implementor"}],
+  {"id": "system", "text": "one word may be a system-name and a user-defined word", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-IV_4_2_2_1-1", "test-digest": "3e7f76e754122dde", "shows": ["intersect", "context"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IV_4_2_2_1_3-p1", "test-digest": "95293a9b8c65f850", "shows": ["system-name"], "how": "read", "reader": "opus"},

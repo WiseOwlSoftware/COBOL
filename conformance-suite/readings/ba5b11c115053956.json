@@ -2,11 +2,18 @@
  "parts": [
   {"id": "boolean", "text": "in boolean literals", "observable": "yes", "restricts": "no"},
   {"id": "alphanumeric", "text": "in alphanumeric literals", "observable": "yes", "restricts": "no"},
-  {"id": "national", "text": "in national literals", "observable": "yes", "restricts": "no"}],
+  {"id": "national", "text": "in national literals", "observable": "yes", "restricts": "no"},
+  {"id": "no-digit-alphanumeric", "text": "the digits are 0 to 9 and A to F: another character is refused in a hexadecimal-alphanumeric literal", "observable": "yes", "restricts": "yes"},
+  {"id": "no-digit-national", "text": "and in a hexadecimal-national literal", "observable": "yes", "restricts": "yes"},
+  {"id": "no-digit-boolean", "text": "and in a hexadecimal-boolean literal", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-8_3_1_2-p3-legal", "test-digest": "608f8633add4a7bb", "shows": ["boolean"], "how": "read", "reader": "opus"},
-  {"test": "hexadecimal-literal-with-the-letter-g", "test-digest": "5e3daa8220608d45", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "hexadecimal_literal_of_digits_control", "test-digest": "ddedd7d3353f2315", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "literals_of_every_opening_delimiter", "test-digest": "c1c164758e4e8bf8", "shows": ["boolean", "alphanumeric", "national"], "how": "read", "reader": "sonnet"},
+  {"test": "hexadecimal-literal-with-the-letter-g", "test-digest": "5e3daa8220608d45", "shows": ["no-digit-alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "hexadecimal_literal_of_digits_control", "test-digest": "ddedd7d3353f2315", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "literals_of_every_opening_delimiter", "test-digest": "c1c164758e4e8bf8", "shows": ["boolean", "alphanumeric", "national"], "how": "read", "reader": "opus"},
   {"test": "national_literal_hexadecimal_format", "test-digest": "3fbc59cc1e1e350d", "shows": ["national"], "how": "read", "reader": "opus"},
-  {"test": "suite14_hex_alphanumeric_literal", "test-digest": "bf30fb2315fcd29a", "shows": ["alphanumeric"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_hex_alphanumeric_literal", "test-digest": "bf30fb2315fcd29a", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "w73a-hex-literal-non-hex-digit", "test-digest": "6825c987e5065120", "shows": ["no-digit-alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "w73a-hex-literal-non-hex-digit-control", "test-digest": "d6c9ca448794e019", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w73a-hex-national-literal-non-hex-digit", "test-digest": "8b541670168570e8", "shows": ["no-digit-national"], "how": "read", "reader": "opus"},
+  {"test": "w73a-hex-national-literal-non-hex-digit-control", "test-digest": "639d9bddf296a607", "shows": [], "how": "read", "reader": "opus"}]}

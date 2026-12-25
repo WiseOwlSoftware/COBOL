@@ -9,7 +9,8 @@
   {"id": "one-description", "text": "a key need be described in only one of the record descriptions; the same byte positions are the key in all records", "observable": "yes", "restricts": "no"},
   {"id": "occurs", "text": "f) a key shall not be described with an OCCURS clause", "observable": "yes", "restricts": "yes"},
   {"id": "subordinate", "text": "f) a key shall not be subordinate to an entry with an OCCURS clause", "observable": "yes", "restricts": "yes"},
-  {"id": "minimum", "text": "in a file of variable-length records a key shall lie within the minimum record size", "observable": "yes", "restricts": "yes"}],
+  {"id": "minimum", "text": "g) a key that lies wholly beyond the minimum record size is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "minimum-span", "text": "g) a key that begins within the minimum record size and ends beyond it is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g2mrg-format-arms", "test-digest": "e44b638b440d7554", "shows": ["qualified", "one-description"], "how": "read", "reader": "opus"},
   {"test": "merge-key-beyond-minimum-of-varying-record", "test-digest": "29e1aa417f9d8020", "shows": ["minimum"], "how": "read", "reader": "opus"},

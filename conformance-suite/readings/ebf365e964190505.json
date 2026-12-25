@@ -1,7 +1,8 @@
 {"rule-digest": "ebf365e964190505",
  "parts": [
   {"id": "range", "text": "only within the range of an input procedure of a SORT statement", "observable": "yes", "restricts": "yes"},
-  {"id": "same-file", "text": "of a SORT for the file whose entry contains record-name-1", "observable": "yes", "restricts": "yes"}],
+  {"id": "same-file", "text": "of a SORT for the file whose entry contains record-name-1", "observable": "yes", "restricts": "yes"},
+  {"id": "output-procedure", "text": "a RELEASE in the output procedure of the SORT statement for the file is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb5104_release_return_in_performed_range_85", "test-digest": "0ae2962d74f8869b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5104_release_return_through_goto_85", "test-digest": "d2bdf3816cab2271", "shows": [], "how": "read", "reader": "opus"},

@@ -7,7 +7,8 @@
   {"id": "set-pointer", "text": "the same for a parameter of class pointer", "observable": "yes", "restricts": "no"},
   {"id": "set-literal", "text": "a literal that the SET statement would truncate does not match", "observable": "no", "restricts": "no", "clause": "§2014:14.9.35.2", "quote": "If identifier-1 references a data item of class index, arithmetic-expression-1 shall not be specified.", "reason": "no format of SET stores a literal in an index data item, an object reference or a pointer"},
   {"id": "move", "text": "any other parameter matches when a MOVE statement could store the argument in it, whatever its description", "observable": "yes", "restricts": "no"},
-  {"id": "literal", "text": "a literal that the MOVE statement would truncate does not match in this step", "observable": "yes", "restricts": "no"}],
+  {"id": "literal", "text": "a literal that the MOVE statement would truncate does not match in this step", "observable": "yes", "restricts": "no"},
+  {"id": "set-object-refused", "text": "no match when a SET statement could not store the object reference in the parameter", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "literal_by_value_is_not_truncated", "test-digest": "1056805ac332a90b", "shows": ["move", "literal"], "how": "read", "reader": "opus"},
   {"test": "pb1051-by-value-argument-by-reference-formal", "test-digest": "07e66c2053594e87", "shows": ["by-value"], "how": "read", "reader": "opus"},

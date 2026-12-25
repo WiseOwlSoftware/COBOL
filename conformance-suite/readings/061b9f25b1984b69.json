@@ -8,7 +8,8 @@
   {"id": "padding-literal", "text": "PADDING CHARACTER IS literal-1", "observable": "yes", "restricts": "no"},
   {"id": "delimiter", "text": "RECORD DELIMITER IS implementor-name-2", "observable": "yes", "restricts": "no"},
   {"id": "standard-1", "text": "RECORD DELIMITER IS STANDARD-1", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.2.8.3 SR2", "quote": "If the STANDARD-1 phrase is specified, the external medium must be a magnetic tape file"},
-  {"id": "others", "text": "RESERVE, ORGANIZATION, ACCESS MODE and FILE STATUS", "observable": "yes", "restricts": "no"}],
+  {"id": "others", "text": "RESERVE, ORGANIZATION, ACCESS MODE and FILE STATUS", "observable": "yes", "restricts": "no"},
+  {"id": "optional-words", "text": "each optional word (TO, IS, AREA, AREAS, CHARACTER, MODE, FILE) left out, and RESERVE with AREA", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VII_2_3_2", "test-digest": "71e811bf64ad8a5b", "shows": ["optional", "assign-literal", "padding-data", "others"], "how": "read", "reader": "opus"},
   {"test": "1985-FMT-VII_2_7_2", "test-digest": "9c2fb34c1ea38017", "shows": ["padding-literal"], "how": "read", "reader": "opus"},

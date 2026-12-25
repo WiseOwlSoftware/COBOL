@@ -1,5 +1,6 @@
 {"rule-digest": "2c8b2cd37cad6cfd",
  "parts": [
-  {"id": "rule", "text": "an explicit transfer from another segment finds the initial state", "observable": "yes", "restricts": "no"}],
+  {"id": "from-another", "text": "an explicit transfer from another segment finds the initial state", "observable": "yes", "restricts": "no"},
+  {"id": "same-segment", "text": "an explicit transfer from inside the segment keeps its state", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XVI_1_4_3-3", "test-digest": "1bb0a127a23abb5b", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XVI_1_4_3-3", "test-digest": "1bb0a127a23abb5b", "shows": ["from-another"], "how": "read", "reader": "opus"}]}

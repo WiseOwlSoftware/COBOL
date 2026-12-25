@@ -2,7 +2,9 @@
  "parts": [
   {"id": "clauses", "text": "every clause and alternative of the entry is written", "observable": "yes", "restricts": "no"},
   {"id": "unnamed", "text": "the entry with neither data-name-1 nor FILLER", "observable": "yes", "restricts": "no"},
-  {"id": "keys", "text": "a KEY phrase with more than one data-name-3", "observable": "yes", "restricts": "no"}],
+  {"id": "keys", "text": "a KEY phrase with more than one data-name-3", "observable": "yes", "restricts": "no"},
+  {"id": "global-without-is", "text": "the word IS left out of the GLOBAL clause", "observable": "yes", "restricts": "no"},
+  {"id": "occurs-bare", "text": "both OCCURS forms without a KEY phrase and without INDEXED", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-X_4_3_2", "test-digest": "608f8bc25a26f70a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "data-description-entry-unnamed-and-two-keys-85", "test-digest": "b9886432b6691589", "shows": ["unnamed", "keys"], "how": "read", "reader": "opus"},

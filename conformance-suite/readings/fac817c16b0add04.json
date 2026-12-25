@@ -1,10 +1,11 @@
 {"rule-digest": "fac817c16b0add04",
  "parts": [
-  {"id": "int", "text": "an integer argument is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
-  {"id": "value", "text": "argument-1 modulo argument-2", "observable": "yes", "restricts": "no"}],
+  {"id": "int", "text": "integer arguments are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function is of type integer", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "argument-1 modulo argument-2 of positive arguments", "observable": "yes", "restricts": "no"},
+  {"id": "negative", "text": "argument-1 modulo argument-2 where one argument is negative, which is not the remainder", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_52-p2", "test-digest": "7a043266c1f8d4b5", "shows": ["int", "type", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "FMT-15_64_2", "test-digest": "498bbbbac0624ac4", "shows": ["int", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "g2-mod-integer-arguments", "test-digest": "7135c8d0660bf4b4", "shows": ["int", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "pb86_perform_times_function_count", "test-digest": "17b6afd9b7dfd088", "shows": ["int", "type", "value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_52-p2", "test-digest": "7a043266c1f8d4b5", "shows": ["int", "type", "value", "negative"], "how": "read", "reader": "opus"},
+  {"test": "FMT-15_64_2", "test-digest": "498bbbbac0624ac4", "shows": ["int", "value"], "how": "read", "reader": "opus"},
+  {"test": "g2-mod-integer-arguments", "test-digest": "7135c8d0660bf4b4", "shows": ["int", "value", "negative"], "how": "read", "reader": "opus"},
+  {"test": "pb86_perform_times_function_count", "test-digest": "17b6afd9b7dfd088", "shows": ["int", "type", "value"], "how": "read", "reader": "opus"}]}

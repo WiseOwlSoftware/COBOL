@@ -5,7 +5,10 @@
   {"id": "in-key", "text": "The data-name associated with each condition-name shall be specified in the KEY phrase in the OCCURS clause associated with identifier-1", "observable": "yes", "restricts": "yes"},
   {"id": "no-increment", "text": "the index-name subscript of a condition-name shall not be followed by a '+'", "observable": "yes", "restricts": "yes"},
   {"id": "no-decrement", "text": "the index-name subscript of a condition-name shall not be followed by a minus sign", "observable": "yes", "restricts": "yes"},
-  {"id": "every", "text": "all referenced condition-names: the second one, after AND, breaks the rule while the first obeys it", "observable": "yes", "restricts": "yes"}],
+  {"id": "every", "text": "the second condition-name, after AND, is not subscripted by the first index-name while the first obeys the rule", "observable": "yes", "restricts": "yes"},
+  {"id": "every-single-value", "text": "the second condition-name, after AND, has more than one value while the first obeys the rule", "observable": "yes", "restricts": "yes"},
+  {"id": "every-in-key", "text": "the second condition-name, after AND, belongs to an item outside the KEY phrase while the first obeys the rule", "observable": "yes", "restricts": "yes"},
+  {"id": "nested", "text": "a condition-name of a nested table has the further subscripts that identify it uniquely", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_34_2-7", "test-digest": "f3db11e5fd33214e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb443_search_identifier_1", "test-digest": "073e579cca63d6ca", "shows": [], "how": "read", "reader": "opus"},

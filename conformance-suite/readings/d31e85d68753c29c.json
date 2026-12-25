@@ -11,7 +11,8 @@
   {"id": "locale-name", "text": "Additionally a) and only if both name no locale, or both have the same external identification", "observable": "yes", "restricts": "yes"},
   {"id": "group", "text": "b) and c) A bit group or national group item matches an elementary item of the same number of positions", "observable": "yes", "restricts": "no"},
   {"id": "any-length-formal", "text": "d) A formal parameter with ANY LENGTH matches the length of the argument", "observable": "yes", "restricts": "no"},
-  {"id": "any-length-argument", "text": "e) If the argument is described with ANY LENGTH, the formal parameter shall be so described", "observable": "yes", "restricts": "yes"}],
+  {"id": "any-length-argument", "text": "e) If the argument is described with ANY LENGTH, the formal parameter shall be so described", "observable": "yes", "restricts": "yes"},
+  {"id": "group-length", "text": "b) and c) a group of another number of positions does not match", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_7_1_2_1-L2_2", "test-digest": "46e706ec496ea455", "shows": [], "how": "read", "reader": "opus"},
   {"test": "GR-14_8_2_3_2-L2_2", "test-digest": "122179db55a52283", "shows": ["any-length-formal"], "how": "read", "reader": "opus"},
