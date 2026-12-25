@@ -323,7 +323,7 @@ The glossary defines terms; it has no behavior of its own to show. The pages of 
 ## Proven by
 
 <!-- generated:proven-by -->
-146 conformance-suite test(s) name a rule of this entry in their header:
+148 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/l1c01_native_ordinal_positions`
 - `conformance-suite/cases/12.4.4-FILE-CONTROL/l1c10-file-control-no-period`
@@ -436,6 +436,8 @@ The glossary defines terms; it has no behavior of its own to show. The pages of 
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p69-subscripted-85`
 - `conformance-suite/cases/III@1985-section-preamble/data-division-section-header-without-period-85`
 - `conformance-suite/cases/III@1985-section-preamble/data-division-section-header-without-period-85-control`
+- `conformance-suite/cases/III@1985-section-preamble/environment-section-header-without-period-85`
+- `conformance-suite/cases/III@1985-section-preamble/environment-section-header-without-period-85-control`
 - `conformance-suite/cases/III@1985-section-preamble/pb6021-occurs-signed-integer-85`
 - `conformance-suite/cases/III@1985-section-preamble/pb7028_glossary_words_85`
 - `conformance-suite/cases/III@1985-section-preamble/pb7028_integer_forms_85`

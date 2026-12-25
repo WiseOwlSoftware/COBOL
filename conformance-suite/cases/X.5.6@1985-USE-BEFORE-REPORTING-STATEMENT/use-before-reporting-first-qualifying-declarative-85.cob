@@ -20,10 +20,11 @@
       *> Every program names itself and generates the detail DTL of the
       *> global report. A holds B and E, B holds C, C holds D, E holds
       *> F. A and B have a GLOBAL declarative for DTL, C one that is not
-      *> GLOBAL, D, E and F none.
+      *> GLOBAL, D, E and F none. E has a declarative for DT2, another
+      *> report group, which no program generates.
       *> B runs its own (a), and it alone. C runs its own. D has none
       *> and that of C is not GLOBAL, so the one of B is next (c). E has
-      *> none, so the one of A (b); F has none, E none, so the one of A
+      *> none for DTL, so the one of A (b); F has none, E none, so the one of A
       *> (c).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. URPA.
@@ -38,6 +39,8 @@
        RD  R GLOBAL.
        01  DTL TYPE IS DETAIL LINE PLUS 1.
            05  COLUMN 1 PIC X(4) VALUE "LINE".
+       01  DT2 TYPE IS DETAIL LINE PLUS 1.
+           05  COLUMN 1 PIC X(4) VALUE "MORE".
        PROCEDURE DIVISION.
        DECLARATIVES.
        UD SECTION.
@@ -97,6 +100,13 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. URPE.
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       UD SECTION.
+           USE BEFORE REPORTING DT2.
+       UD-P.
+           DISPLAY "DECLARATIVE OF E".
+       END DECLARATIVES.
+       M SECTION.
        P-1.
            DISPLAY "E".
            GENERATE DTL.

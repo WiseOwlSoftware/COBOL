@@ -159,7 +159,7 @@ each sentence ([§1985:IV.4.2.1 SR3](../../../../standard/1985/section-iv/#iv-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-60 conformance-suite test(s) name a rule of this entry in their header:
+62 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/7.1@2002-Text-manipulation/pb8146-statement-pseudo-text-literal`
 - `conformance-suite/cases/8.3.3.3.2-Fixed-point-numeric-literals/pb1446_comma_point_literal_value_and_size`
@@ -205,6 +205,8 @@ each sentence ([§1985:IV.4.2.1 SR3](../../../../standard/1985/section-iv/#iv-4-
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/closing-pseudo-text-delimiter-without-a-space-control`
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/comma-without-the-space-that-follows-it-85`
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/comma-without-the-space-that-follows-it-85-control`
+- `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/function-argument-list-not-closed-85`
+- `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/function-argument-list-not-closed-85-control`
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/g85_f03_01`
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/opening-pseudo-text-delimiter-without-a-space-85`
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/opening-pseudo-text-delimiter-without-a-space-85-control`
