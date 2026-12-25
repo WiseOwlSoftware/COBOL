@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb1283-renames-entry-mid-record
-      *> rules: [GR-8.5.1.3.2-1, SR-13.18.45.3-2, 2014-SR-13.18.45.2-2,
-      *>    2002-SR-13.16.43.2-2]
-      *> flag: {kind: syntax, at: {from: 2002}, why: "the record ends where a later entry follows the RENAMES entry, which the source text shows"}
+      *> rules: [SR-13.18.45.3-2, 2014-SR-13.18.45.2-2,
+      *>    2002-SR-13.16.43.2-2, 1985-SR-VI.5.11.3-2]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: pb1283-renames-entry-mid-record-ok
       *> source-format: fixed
       *>---

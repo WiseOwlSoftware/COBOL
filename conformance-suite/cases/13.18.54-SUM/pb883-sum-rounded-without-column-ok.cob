@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb883-sum-rounded-without-column-ok
-*> rules: [SR-13.18.54.3-3, GR-13.18.54.4-3, 2014-SR-13.18.54.2-3]
+*> rules: [SR-13.18.54.3-3, 2014-SR-13.18.54.2-3]
 *> accept: {from: 2014}
 *> requires: [A.4.11]
 *> source-format: free

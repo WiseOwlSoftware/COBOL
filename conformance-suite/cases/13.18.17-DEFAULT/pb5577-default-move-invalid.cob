@@ -2,7 +2,7 @@
       *> id: pb5577-default-move-invalid
       *> rules: [SR-13.18.17.3-2, 2014-SR-13.18.17.2-2,
       *>    2002-SR-13.16.16.2-2]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> flag: {kind: syntax, at: [2002, 2014]}
       *> control: pb5577-default-move-invalid-ok
       *> requires: [A.4.14]
       *> source-format: fixed

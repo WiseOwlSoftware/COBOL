@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: c13n2-column-on-group-entry-ok
       *> rules: [SR-13.18.14.3-3, 2014-SR-13.18.14.2-3,
-      *>    2002-SR-13.16.14.2-3]
-      *> accept: {from: 2002}
+      *>    2002-SR-13.16.14.2-3, 1985-SR-XIII.3.11.3-1]
+      *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---

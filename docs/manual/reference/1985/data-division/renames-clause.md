@@ -134,17 +134,41 @@ characters. POSTAL-CODE renames the one item ZIP-CODE and takes its attributes, 
 ## Proven by
 
 <!-- generated:proven-by -->
-26 conformance-suite test(s) name a rule of this entry in their header:
+50 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16-Data-description/pb917_clause_lists_repeat_where_printed`
+- `conformance-suite/cases/13.16.43@2002-RENAMES-CLAUSE/g2-renames-ws-same-name`
+- `conformance-suite/cases/13.16.43@2002-RENAMES-CLAUSE/g2-renames-ws-same-name-ok`
+- `conformance-suite/cases/13.16.43@2002-RENAMES-CLAUSE/g2-renames-ws-two-records`
+- `conformance-suite/cases/13.16.43@2002-RENAMES-CLAUSE/g2-renames-ws-two-records-ok`
 - `conformance-suite/cases/13.18.45-RENAMES/pb1054_renames_thru_binary_packed_span`
+- `conformance-suite/cases/13.18.45-RENAMES/pb1283-renames-entry-mid-record`
+- `conformance-suite/cases/13.18.45-RENAMES/pb1283-renames-entry-mid-record-ok`
+- `conformance-suite/cases/13.18.45-RENAMES/pb1283-renames-level-01-record`
+- `conformance-suite/cases/13.18.45-RENAMES/pb1283-renames-level-01-record-ok`
+- `conformance-suite/cases/13.18.45-RENAMES/pb1283-renames-level-77-item`
+- `conformance-suite/cases/13.18.45-RENAMES/pb1283-renames-level-77-item-ok`
+- `conformance-suite/cases/13.18.45-RENAMES/pb1283-renames-occurs-ancestor`
+- `conformance-suite/cases/13.18.45-RENAMES/pb1283-renames-occurs-ancestor-ok`
+- `conformance-suite/cases/13.18.45-RENAMES/pb1283-renames-occurs-operand`
+- `conformance-suite/cases/13.18.45-RENAMES/pb1283-renames-occurs-operand-ok`
+- `conformance-suite/cases/13.18.45-RENAMES/pb1283-renames-thru-precedes`
+- `conformance-suite/cases/13.18.45-RENAMES/pb1283-renames-thru-precedes-ok`
+- `conformance-suite/cases/13.18.45-RENAMES/pb1283-renames-thru-subordinate`
+- `conformance-suite/cases/13.18.45-RENAMES/pb1283-renames-thru-subordinate-ok`
 - `conformance-suite/cases/13.18.45-RENAMES/pb1283_renames_legal`
+- `conformance-suite/cases/13.18.45-RENAMES/pb1284-renames-odo-in-range`
+- `conformance-suite/cases/13.18.45-RENAMES/pb1284-renames-odo-in-range-ok`
 - `conformance-suite/cases/13.18.45-RENAMES/pb1284_renames_range_fixed`
 - `conformance-suite/cases/13.18.45-RENAMES/pb3563_renames_thru_numeric_leaf_characters`
 - `conformance-suite/cases/13.18.45-RENAMES/pb7868-renames-level-66-entry`
 - `conformance-suite/cases/13.18.45-RENAMES/pb7868-renames-level-66-entry-ok`
 - `conformance-suite/cases/13.18.45-RENAMES/pb7868-renames-thru-condition-name`
 - `conformance-suite/cases/13.18.45-RENAMES/pb7868-renames-thru-condition-name-ok`
+- `conformance-suite/cases/13.18.45-RENAMES/renames-name-as-qualifier`
+- `conformance-suite/cases/13.18.45-RENAMES/renames-name-as-qualifier-ok`
+- `conformance-suite/cases/13.18.45-RENAMES/renames-qualified-by-level-05-group`
+- `conformance-suite/cases/13.18.45-RENAMES/renames-qualified-by-level-05-group-ok`
 - `conformance-suite/cases/14.9.25-MOVE/pb430_gr4_no_conversion`
 - `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/1985-SR-VI_5_11_3-3`
 - `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/1985-SR-VI_5_11_3-4`

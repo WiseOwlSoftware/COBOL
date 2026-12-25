@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb1245-group-indicate-no-column
       *> rules: [SR-13.18.28.3-1, 2014-SR-13.18.28.2-1,
-      *>    2002-SR-13.16.26.2-1]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2002-SR-13.16.26.2-1, 1985-SR-XIII.3.13.3-1]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: pb1245-group-indicate-no-column-ok
       *> requires: [A.4.11]
       *> source-format: fixed

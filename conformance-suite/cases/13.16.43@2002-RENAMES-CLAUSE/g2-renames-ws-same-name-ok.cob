@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: g2-renames-ws-same-name-ok
       *> rules: [SR-13.18.45.3-4, 2014-SR-13.18.45.2-4,
-      *>    2002-SR-13.16.43.2-4]
-      *> accept: {from: 2002}
+      *>    2002-SR-13.16.43.2-4, 1985-SR-VI.5.11.3-4]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The control of g2-renames-ws-same-name: the same program without

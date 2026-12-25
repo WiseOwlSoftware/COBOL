@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb5079-reset-lower-control
       *> rules: [SR-13.18.54.3-8, 2014-SR-13.18.54.2-8,
-      *>    2002-SR-13.16.52.2-7]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2002-SR-13.16.52.2-7, 1985-SR-XIII.3.19.3-4]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: pb5079-reset-higher-control
       *> requires: [A.4.11]
       *> source-format: fixed

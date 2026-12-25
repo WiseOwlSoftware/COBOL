@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb206-group-value-numeric-literal
       *> rules: [SR-13.18.63.3-4, SR-13.18.63.3-13,
-      *>    2014-SR-13.18.63.2-12, 2002-SR-13.16.61.2-11]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2014-SR-13.18.63.2-12, 2002-SR-13.16.61.2-11,
+      *>    1985-GR-VI.5.15.6-3]
+      *> flag: {kind: syntax, at: {from: 85}, why: "the VALUE clause of the group item and its literal or its subordinate VALUE clause are written in the record"}
       *> control: pb206-group-value-numeric-literal-ok
       *> source-format: fixed
       *>---

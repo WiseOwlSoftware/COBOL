@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb94-value-alphanumeric-on-numeric
       *> rules: [SR-13.18.63.3-2, 2014-SR-13.18.63.2-2,
-      *>    2002-SR-13.16.61.2-2]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2002-SR-13.16.61.2-2, 1985-GR-VI.5.15.4-1]
+      *> flag: {kind: syntax, at: {from: 85}, why: "the literal and the PICTURE clause are both written in the entry"}
       *> control: pb94-value-alphanumeric-on-numeric-ok
       *> source-format: fixed
       *>---

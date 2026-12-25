@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb1283-renames-thru-subordinate-ok
       *> rules: [SR-13.18.45.3-11, 2014-SR-13.18.45.2-11,
-      *>    2002-SR-13.16.43.2-10]
-      *> accept: {from: 2002}
+      *>    2002-SR-13.16.43.2-10, 1985-SR-VI.5.11.3-8]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       * The control of pb1283-renames-thru-subordinate: the same program

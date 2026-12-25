@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb5577-content-entry-under-constant-record
 *> rules: [SR-13.18.63.3-25, 2014-SR-13.18.63.2-9]
-*> flag: {kind: syntax, at: {from: 2014}}
+*> flag: {kind: syntax, at: [2014]}
 *> control: pb5577-content-entry-under-constant-record-ok
 *> requires: [A.4.14]
 *> source-format: free

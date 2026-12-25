@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb1224-report-column-without-line-ok
       *> rules: [SR-13.15.3-9, SR-13.18.14.3-3, 2014-SR-13.15.2-9,
-      *>    2014-SR-13.18.14.2-3, 2002-SR-13.16.14.2-3]
-      *> accept: {from: 2002}
+      *>    2014-SR-13.18.14.2-3, 2002-SR-13.16.14.2-3,
+      *>    1985-SR-XIII.3.11.3-1]
+      *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---

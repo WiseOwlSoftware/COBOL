@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb184-group-value-non-display-ok
-      *> rules: [SR-13.18.63.3-14, GR-13.18.63.4-5,
-      *>    2014-SR-13.18.63.2-13, 2002-SR-13.16.61.2-12]
-      *> accept: {from: 2002}
+      *> rules: [SR-13.18.63.3-14, 2014-SR-13.18.63.2-13,
+      *>    2002-SR-13.16.61.2-12, 1985-GR-VI.5.15.6-4]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       * The control of pb184-group-value-non-display: the same program

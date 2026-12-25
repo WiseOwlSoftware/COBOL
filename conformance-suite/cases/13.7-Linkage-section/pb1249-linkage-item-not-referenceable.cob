@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb1249-linkage-item-not-referenceable
-      *> rules: [SR-13.7.3-4, 2014-SR-13.7.2-4, 2002-SR-13.6.2-4]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> rules: [SR-13.7.3-4, 2014-SR-13.7.2-4, 2002-SR-13.6.2-4,
+      *>    1985-GR-X.5.1-4]
+      *> flag: {kind: syntax, at: {from: 85}, why: "the header, the linkage section and the reference are all written in the source element"}
       *> control: pb1249-linkage-item-not-referenceable-ok
       *> source-format: fixed
       *>---

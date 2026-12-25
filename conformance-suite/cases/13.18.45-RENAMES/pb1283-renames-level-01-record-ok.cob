@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb1283-renames-level-01-record-ok
       *> rules: [SR-13.18.45.3-5, 2014-SR-13.18.45.2-5,
-      *>    2002-SR-13.16.43.2-5]
-      *> accept: {from: 2002}
+      *>    2002-SR-13.16.43.2-5, 1985-SR-VI.5.11.3-4]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       * The control of pb1283-renames-level-01-record: the same program

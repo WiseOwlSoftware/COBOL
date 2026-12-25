@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: c13n2-value-thru-numeric-descending
       *> rules: [SR-13.18.63.3-26, 2014-SR-13.18.63.2-21,
-      *>    2002-SR-13.16.61.2-18]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2002-SR-13.16.61.2-18, 1985-GR-VI.5.15.5-2]
+      *> flag: {kind: syntax, at: {from: 85}, why: "a THRU phrase at a level other than 88, or its two literals, are written in the entry"}
       *> control: c13n2-value-thru-numeric-descending-ok
       *> source-format: fixed
       *>---

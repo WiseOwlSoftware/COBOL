@@ -2,7 +2,7 @@
       *> id: c13n2-content-thru-alnum-descending
       *> rules: [SR-13.18.63.3-38, 2014-SR-13.18.63.2-31,
       *>    2002-SR-13.16.61.2-28]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> flag: {kind: syntax, at: [2002, 2014]}
       *> control: c13n2-content-thru-alnum-descending-ok
       *> requires: [A.4.14]
       *> source-format: fixed

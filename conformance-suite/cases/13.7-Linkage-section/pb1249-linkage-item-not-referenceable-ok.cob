@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb1249-linkage-item-not-referenceable-ok
-      *> rules: [SR-13.7.3-4, 2014-SR-13.7.2-4, 2002-SR-13.6.2-4]
-      *> accept: {from: 2002}
+      *> rules: [SR-13.7.3-4, 2014-SR-13.7.2-4, 2002-SR-13.6.2-4,
+      *>    1985-GR-X.5.1-4]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       * The control of pb1249-linkage-item-not-referenceable: the same

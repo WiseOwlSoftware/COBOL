@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_34_2-2-3-ok
       *> rules: [SR-13.18.34.3-2, 2014-SR-13.18.34.2-2,
-      *>    2002-SR-13.16.32.2-1]
-      *> accept: {from: 2002}
+      *>    2002-SR-13.16.32.2-1, 1985-SR-VII.3.7.3-1]
+      *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---

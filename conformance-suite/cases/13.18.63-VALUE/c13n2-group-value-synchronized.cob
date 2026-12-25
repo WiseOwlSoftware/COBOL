@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: c13n2-group-value-synchronized
       *> rules: [SR-13.18.63.3-14, 2002-SR-13.16.61.2-12,
-      *>    2014-SR-13.18.63.2-13]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2014-SR-13.18.63.2-13, 1985-GR-VI.5.15.6-4]
+      *> flag: {kind: syntax, at: {from: 85}, why: "the VALUE clause of the group item and the clauses of its subordinate items are written in the record"}
       *> control: c13n2-group-value-synchronized-ok
       *> source-format: fixed
       *>---
