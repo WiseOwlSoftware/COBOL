@@ -165,7 +165,7 @@ ORDER RULER
 ## Proven by
 
 <!-- generated:proven-by -->
-18 conformance-suite test(s) name a rule of this entry in their header:
+21 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.14-Report-description/pb1285-report-in-two-clauses`
 - `conformance-suite/cases/13.14-Report-description/pb1285-report-in-two-clauses-ok`
@@ -179,10 +179,13 @@ ORDER RULER
 - `conformance-suite/cases/13.4.5-File-description/pb1171-sort-merge-report-file`
 - `conformance-suite/cases/13.4.5-File-description/pb1171-sort-merge-report-file-control`
 - `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/pb7199_report_fd_varying_85`
+- `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7034_report_files_open_close_use_85`
 - `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/1985-GR-XIII_3_3_4-2`
 - `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/1985-SR-XIII_3_3_3-3`
 - `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/g85_bf22_06`
 - `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/pb5638-external-report-file-both`
 - `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/pb5638-external-report-file-one-describer`
 - `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/pb7034_report_clause_and_rd_forms_85`
+- `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/open-85-report-file-i-o`
+- `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/open-85-report-file-input`
 <!-- /generated:proven-by -->

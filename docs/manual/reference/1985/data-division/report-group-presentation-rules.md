@@ -483,7 +483,7 @@ title alone and the headings start on page 2.
 ## Proven by
 
 <!-- generated:proven-by -->
-78 conformance-suite test(s) name a rule of this entry in their header:
+86 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.35-LINE/pb1270_report_page_region_boundaries`
 - `conformance-suite/cases/13.18.37-NEXT-GROUP/c13d-next-group-in-page-heading`
@@ -529,6 +529,11 @@ title alone and the headings start on page 2.
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/pb7034_page_advance_and_fit_test_85`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/pb9112_saved_next_group_line_counter_85`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/pb9540_saved_next_group_not_set_by_final_group_85`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/r85-lower-footing-ignores-next-group-next-page`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/r85-page-footing-next-group-to-the-page-limit`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/r85-relative-next-group-reaches-the-footing`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/r85-report-footing-own-page-above-the-heading`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/r85-report-footing-own-page-above-the-heading-control`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-body-and-footing-next-group-ok`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-body-next-group-after-footing`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-body-next-group-before-first-detail`
@@ -559,8 +564,11 @@ title alone and the headings start on page 2.
 - `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/g85_bf36_07`
 - `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/g85_f29_02`
 - `conformance-suite/cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/g85_bf36_03`
+- `conformance-suite/cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/next-group-of-a-lower-control-footing-85`
 - `conformance-suite/cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/pb6025_relative_next_group_past_page_limit_85`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/pb5981-report-heading-past-first-detail-85`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/pb5981_report_heading_lower_limit_first_detail_85`
+- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/r85-page-heading-above-the-heading-line`
+- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/r85-page-heading-above-the-heading-line-control`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/w85_l1c20_page_clause_defaults`
 <!-- /generated:proven-by -->

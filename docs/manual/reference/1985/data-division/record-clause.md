@@ -245,7 +245,7 @@ AFTER END: 13
 ## Proven by
 
 <!-- generated:proven-by -->
-60 conformance-suite test(s) name a rule of this entry in their header:
+62 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.32-JUSTIFIED/pb339_into_current_record_85`
 - `conformance-suite/cases/13.18.43-RECORD/c13r-record-above-maximum-flagged`
@@ -275,6 +275,7 @@ AFTER END: 13
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/1985-SR-VII_3_8_3-4`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/e85-record-contains-too-few`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/e85-record-contains-too-few-control`
+- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/e85-record-varying-depending-on-linkage-item`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/e85-varying-size-from-table`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/g85_bf22_07`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/g85_bf23_01`
@@ -307,4 +308,5 @@ AFTER END: 13
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb1190_varying_advancing_bounds-max-use-85`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb1190_varying_advancing_bounds-min-use-85`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb6854-seq-varying-depending-on-85`
+- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/e85-rel-rewrite-size-not-allowed`
 <!-- /generated:proven-by -->

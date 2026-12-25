@@ -45,7 +45,7 @@
   record (§2023:13.18.43.4 GR13c), never the area or another record, so a shorter record-name-1 is followed by the
   area's positions up to the transferred length, and an OCCURS DEPENDING record-name-1 below its maximum transfers
   past its own end too (its current size is the fixed portion and the occurrences at the time of execution), its
-  tail again the area's (witness `conformance:cases/14.9.51-WRITE/pb5217_write_beside_odo_record`). The keyed READ,
+  tail again the area's (witness `conformance:wiseowl/cases/14.9.51-WRITE/pb5217_record_area_beside_odo_record`). The keyed READ,
   DELETE and START read their key out of the same whole-area image, so a key past the ODO record's current extent is
   the key the area holds.
   **Survey (CLAUDE.md rule 1).** GnuCOBOL 3.2 writes from the file's record area, but `cob_write` clamps the

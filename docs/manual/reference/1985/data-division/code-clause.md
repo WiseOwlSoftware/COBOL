@@ -166,7 +166,7 @@ line follows the code ([§1985:XIII.3.6.4 GR1](../../../../standard/1985/section
 ## Proven by
 
 <!-- generated:proven-by -->
-14 conformance-suite test(s) name a rule of this entry in their header:
+16 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.12-CODE/c13d-code-literal-numeric`
 - `conformance-suite/cases/13.18.12-CODE/c13d-code-literal-numeric-control`
@@ -180,6 +180,8 @@ line follows the code ([§1985:XIII.3.6.4 GR1](../../../../standard/1985/section
 - `conformance-suite/cases/XIII.3.6@1985-CODE-CLAUSE/pb5475_code_all_literal`
 - `conformance-suite/cases/XIII.3.6@1985-CODE-CLAUSE/pb5475_code_figurative_one_character`
 - `conformance-suite/cases/XIII.3.6@1985-CODE-CLAUSE/pb5788_85_code_record_is_code_alone`
+- `conformance-suite/cases/XIII.3.6@1985-CODE-CLAUSE/r85-code-of-three-characters`
+- `conformance-suite/cases/XIII.3.6@1985-CODE-CLAUSE/r85-code-of-three-characters-control`
 - `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/pb7034_code_and_control_clauses_85`
 - `conformance-suite/wiseowl/cases/XIII.3.6@1985-CODE-CLAUSE/pb5788_85_code_record_past_its_size`
 <!-- /generated:proven-by -->
