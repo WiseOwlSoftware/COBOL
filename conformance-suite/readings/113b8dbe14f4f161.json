@@ -6,5 +6,4 @@
  "pairs": [
   {"test": "2002-AR-15_61_2-2", "test-digest": "3ced3bdd5471868f", "shows": ["one"], "how": "read", "reader": "sonnet"},
   {"test": "pb4111_variance_family_standard_decimal", "test-digest": "39691da97a13d88c", "shows": ["two"], "how": "read", "reader": "sonnet"},
-  {"test": "pb56_dec_carrier_intrinsics", "test-digest": "db790f70491a93f0", "shows": ["two"], "how": "read", "reader": "sonnet"},
   {"test": "present_value_of_one_two_and_three_amounts", "test-digest": "0d3be5b5912662ea", "shows": ["one", "two", "n"], "how": "read", "reader": "sonnet"}]}

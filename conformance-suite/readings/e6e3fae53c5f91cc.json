@@ -4,6 +4,8 @@
   {"id": "contained", "text": "a contained element may reference the name", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-8_4_5_2-3", "test-digest": "25a8c8670732cca8", "shows": ["other", "contained"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_4_2-3-ok", "test-digest": "2b88210bdaeb7884", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "g2-cancel-program-name-scope", "test-digest": "b9c5082c957bfdb1", "shows": ["other"], "how": "read", "reader": "opus"},
+  {"test": "outermost-program-called-by-a-function", "test-digest": "d01c6c1d7f8c002e", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "pb133_recursive_containee", "test-digest": "afd6c5438d954018", "shows": ["contained"], "how": "read", "reader": "opus"},
   {"test": "pb6608_pointer_call_outermost", "test-digest": "33dc2ed79b82f93b", "shows": ["other"], "how": "read", "reader": "opus"}]}

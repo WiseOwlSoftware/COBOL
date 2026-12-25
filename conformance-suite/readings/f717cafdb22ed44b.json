@@ -2,8 +2,10 @@
  "parts": [
   {"id": "index", "text": "index", "observable": "yes", "restricts": "yes"},
   {"id": "object", "text": "object", "observable": "yes", "restricts": "yes"},
-  {"id": "pointer", "text": "pointer", "observable": "yes", "restricts": "yes"}],
+  {"id": "pointer", "text": "pointer", "observable": "yes", "restricts": "yes"},
+  {"id": "class-by-type", "text": "a data item of a class of the list by its TYPE clause", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "dde-value-on-pointer-item", "test-digest": "8626459467560dcd", "shows": ["pointer"], "how": "read", "reader": "opus"},
   {"test": "pb515-value-on-index-item", "test-digest": "7d7376951dbe9555", "shows": ["index"], "how": "read", "reader": "opus"},
-  {"test": "pb557-value-on-object-reference", "test-digest": "63fa268009c0b1ec", "shows": ["object"], "how": "read", "reader": "opus"}]}
+  {"test": "pb557-value-on-object-reference", "test-digest": "63fa268009c0b1ec", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "value-on-item-of-index-type", "test-digest": "3bc3ac7f94547d2b", "shows": ["class-by-type"], "how": "read", "reader": "opus"}]}

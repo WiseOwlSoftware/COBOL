@@ -8,7 +8,7 @@
       *>---
       *> §2014:13.18.40.3 GR14: "Each symbol '1' represents a boolean
       *> position that will be checked to contain a boolean character."
-      *> The first two contents are what editing stores: an insertion
+      *> The first three contents are what editing stores: an insertion
       *> character within a floating or suppressed string is itself
       *> where a digit stands to its left, and the space, the sign or
       *> the asterisk otherwise. The last two put another character in
@@ -72,6 +72,13 @@
            DISPLAY ST
            MOVE ALL "?" TO ST
            MOVE "+1 234-1/234$1,234*1,234+1023400015"
+               TO REC-X(1:35)
+           VALIDATE REC
+           DISPLAY ST
+      *> 123 edited: the floating character stands in the position of
+      *> the simple insertion symbol.
+           MOVE ALL "?" TO ST
+           MOVE "  +123  -123  $123***123  +123010*5"
                TO REC-X(1:35)
            VALIDATE REC
            DISPLAY ST

@@ -5,5 +5,6 @@
  "pairs": [
   {"test": "GR-13_10_4-2", "test-digest": "a4eb8992f464e51c", "shows": ["of-literal"], "how": "read", "reader": "opus"},
   {"test": "constant_entry", "test-digest": "c9d561758cee1e01", "shows": ["of-literal"], "how": "read", "reader": "opus"},
+  {"test": "g2-concat-operand-forms", "test-digest": "297ed47cfc8a38f6", "shows": ["of-literal"], "how": "read", "reader": "opus"},
   {"test": "g2002_constant_entries_under_cd", "test-digest": "1f6acdfd50fd73c7", "shows": ["of-literal", "of-variable"], "how": "read", "reader": "opus"},
   {"test": "pb1368_constant_from_compilation_variable", "test-digest": "a5d6fff875fb8ea9", "shows": ["of-variable"], "how": "read", "reader": "opus"}]}

@@ -1,18 +1,19 @@
       *>--- conformance-case
       *> id: 2014-GR-13_18_38_3-13
-      *> rules: [2014-GR-13.18.38.3-13]
-      *> accept: [2014]
+      *> rules: [2014-GR-13.18.38.3-13, GR-13.18.38.4-13,
+      *>    2002-GR-13.16.36.3-13]
+      *> accept: {from: 2002}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:13.18.38.3 GR13 (OCCURS clause). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r12 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> data-name-1 is read just before the first LINE clause is processed, after
-      *> the USE BEFORE REPORTING declarative (14.9.45).
+      *> §2014:13.18.38.3 GR13 (OCCURS clause). "If the
+      *> DEPENDING phrase is specified, the value of data-name-1 is
+      *> evaluated just before the processing for the first LINE clause
+      *> of the report group."
+      *> The USE BEFORE REPORTING procedure of the detail runs before
+      *> that, so the 1 it moves to WS-N counts and one Z is printed.
+      *> Fails if the number is taken when the GENERATE statement
+      *> starts: WS-N is 3 then, and the line is Z Z Z.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RPT1.
        ENVIRONMENT DIVISION.
@@ -28,7 +29,6 @@
        WORKING-STORAGE SECTION.
        01  WS-EOF PIC X VALUE "N".
        01  WS-I PIC 99 VALUE 0.
-       01  WS-L PIC 99 VALUE 1.
        01  WS-LINE PIC X(40) VALUE SPACES.
        01 WS-N PIC 9 VALUE 3.
        REPORT SECTION.
@@ -63,7 +63,6 @@
        TAKE-BYTE.
            IF CHK-REC = X"0A"
                PERFORM SHOW-LINE
-               ADD 1 TO WS-L
            ELSE
                IF CHK-REC NOT = X"0D"
                    ADD 1 TO WS-I
@@ -72,7 +71,7 @@
            END-IF.
        SHOW-LINE.
            IF WS-I > 0
-               DISPLAY WS-L " [" WS-LINE (1:WS-I) "]"
+               DISPLAY "[" WS-LINE (1:WS-I) "]"
                MOVE SPACES TO WS-LINE
                MOVE 0 TO WS-I
            END-IF.

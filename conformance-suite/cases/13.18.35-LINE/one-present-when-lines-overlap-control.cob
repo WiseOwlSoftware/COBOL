@@ -6,9 +6,10 @@
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---
-      *> The control of one-present-when-lines-overlap: the lines 9 to
-      *> 11 are subject to a PRESENT WHEN clause of their own. For K = 1
-      *> the last line of GB is 11. For K = 2 it is 10, on a new page.
+      *> The control of one-present-when-lines-overlap: each of
+      *> the two lines is subject to a PRESENT WHEN clause of its own.
+      *> For K = 1 the lines "A" stand on 2 (FIRST DETAIL), 4 and 6; for
+      *> K = 2 the lines "B" stand on 6 + 4 = 10, 12 and 14.
       *> Fails if lines that overlap are always refused, or if a line
       *> whose condition is false is printed.
        IDENTIFICATION DIVISION.
@@ -27,11 +28,11 @@
        RD  R1 PAGE LIMIT 20 LINES HEADING 1 FIRST DETAIL 2
            LAST DETAIL 15 FOOTING 17.
        01  GB TYPE DETAIL.
-           03  LINE 9 OCCURS 3 TIMES STEP 1
-               PRESENT WHEN K = 1.
-               05  COLUMN 1 PIC X VALUE "A".
-           03  LINE 10 PRESENT WHEN K = 2.
-               05  COLUMN 1 PIC X VALUE "B".
+           02  OCCURS 3 TIMES STEP 2.
+               03  LINE PLUS 1 PRESENT WHEN K = 1.
+                   05  COLUMN 1 PIC X VALUE "A".
+               03  LINE PLUS 4 PRESENT WHEN K = 2.
+                   05  COLUMN 1 PIC X VALUE "B".
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT RPT.

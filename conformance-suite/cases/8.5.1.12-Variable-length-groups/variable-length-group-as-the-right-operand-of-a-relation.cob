@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: variable-length-group-as-the-right-operand-of-a-relation
-      *> rules: [SR-8.5.1.12.1-p2]
-      *> flag: {kind: syntax, at: {from: 2014}}
+      *> rules: [SR-8.5.1.12.1-p2, 2014-GR-8.5.1.9-p2]
+      *> flag: {kind: syntax, at: {from: 2014}, why: "The operands of
+      *>    the relation are in the source text"}
       *> control: relation_of_two_compatible_variable_length_groups
       *> requires: [A.4.5]
       *> source-format: fixed

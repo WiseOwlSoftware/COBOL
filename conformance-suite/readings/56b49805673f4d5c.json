@@ -1,5 +1,4 @@
 {"rule-digest": "56b49805673f4d5c",
  "parts": [
   {"id": "rule", "text": "a numeric value that is the arithmetic mean", "observable": "yes", "restricts": "no"}],
- "pairs": [
-  {"test": "1989-GR-A_2_24_1-p1", "test-digest": "414fa6d84ac44bc7", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+ "pairs": []}

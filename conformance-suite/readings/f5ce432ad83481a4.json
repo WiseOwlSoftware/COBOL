@@ -2,6 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "SR-14_9_50_3-6", "test-digest": "295bffd2108350d0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1154-validate-multi-in-f3", "test-digest": "49cff7d6a5f0af07", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "validate-in-exception-perform-refusal-control", "test-digest": "0dd432b0ffffcf34", "shows": [], "how": "read", "reader": "opus"}]}

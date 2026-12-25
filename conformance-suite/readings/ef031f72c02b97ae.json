@@ -3,5 +3,4 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb81_substitute_table_all", "test-digest": "23ebe21b61ae31b7", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "substitute", "test-digest": "7204eb9b6525c737", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "substitute_scans_each_character_once", "test-digest": "407a7923ae35cd46", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

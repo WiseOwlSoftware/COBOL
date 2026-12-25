@@ -10,7 +10,7 @@
   {"test": "g2use01-eo-interface-in-repository", "test-digest": "776589b2167cad3f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2use02-eo-interface-not-in-repository", "test-digest": "0dd3cc78529a4d36", "shows": ["rule", "format-1-refused"], "how": "read", "reader": "opus"},
   {"test": "interface_conforms_to_itself_2023", "test-digest": "f6fc785ec99b94dd", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1121_object_propagation_boundary", "test-digest": "7a6a677b4a8f8555", "shows": ["format-1"], "how": "read", "reader": "opus"},
+  {"test": "pb1121_object_propagation_boundary", "test-digest": "7a6a677b4a8f8555", "shows": ["format-1"], "how": "read", "reader": "opus", "places": 2},
   {"test": "pb365_use_eo_interface_two_pass", "test-digest": "33bd73b3bdebd7a5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb815_raising_factory_interface", "test-digest": "2737000fb77589ea", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pd-raising-interface-not-in-repository-with-sections", "test-digest": "7b64d8a474f02c10", "shows": ["rule", "format-1-refused"], "how": "read", "reader": "opus"},

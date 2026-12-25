@@ -6,5 +6,5 @@
  "pairs": [
   {"test": "pb5703_turn_exception_name_2014_set", "test-digest": "3bb480a5cf94908f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "turn-unknown-exception-name", "test-digest": "cbf01748802df826", "shows": ["listed"], "how": "read", "reader": "opus"},
-  {"test": "turn_directive_with_a_file_name", "test-digest": "2205ae00650e6c37", "shows": ["unverified-exception", "unverified-file"], "how": "read", "reader": "opus"},
+  {"test": "turn_directive_with_a_file_name", "test-digest": "e3b1175610bf9f9f", "shows": ["unverified-exception", "unverified-file"], "how": "read", "reader": "opus"},
   {"test": "turn_directives_well_formed", "test-digest": "1b66190e76d5ab13", "shows": [], "how": "read", "reader": "opus"}]}

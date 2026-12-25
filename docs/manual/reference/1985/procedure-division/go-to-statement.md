@@ -154,13 +154,15 @@ CHOICE 3: NO TRANSFER
 ## Proven by
 
 <!-- generated:proven-by -->
-30 conformance-suite test(s) name a rule of this entry in their header:
+33 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.14-EXIT/pb397_sequence_placement_legal`
 - `conformance-suite/cases/14.9.16@2014-GO-TO-statement/2014-SR-14_9_16_2-1`
 - `conformance-suite/cases/14.9.16@2014-GO-TO-statement/2014-SR-14_9_16_2-1-3`
 - `conformance-suite/cases/14.9.16@2014-GO-TO-statement/2014-SR-14_9_16_2-1-3-ok`
 - `conformance-suite/cases/14.9.16@2014-GO-TO-statement/2014-SR-14_9_16_2-1-ok`
+- `conformance-suite/cases/14.9.17-GO-TO/go-to-not-last-in-an-if`
+- `conformance-suite/cases/14.9.17-GO-TO/go-to-not-last-in-an-if-ok`
 - `conformance-suite/cases/14.9.17-GO-TO/pb2610_go_to_before_conditional`
 - `conformance-suite/cases/14.9.17-GO-TO/pb3491_go_to_depending_out_of_perform_range`
 - `conformance-suite/cases/14.9.17-GO-TO/pb412_go_to_general_formats`
@@ -175,6 +177,7 @@ CHOICE 3: NO TRANSFER
 - `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/1985-SR-VI_6_15_3-2`
 - `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/1985-SR-VI_6_15_3-3`
 - `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/1985-SR-VI_6_15_3-3-control`
+- `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/go-to-without-name-before-a-sentence`
 - `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/obsolete-85-go-to-without-name`
 - `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/obsolete-85-go-to-without-name-control`
 - `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/pb7030_go_to_forms_and_alter_85`

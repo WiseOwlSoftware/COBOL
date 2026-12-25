@@ -5,5 +5,4 @@
   {"id": "release", "text": "resources allocated during the activation are released", "observable": "no", "restricts": "no", "clause": "§2023:14.6.13.3", "quote": "All resources allocated during the call, activation or invocation are released"}],
  "pairs": [
   {"test": "ec_external_format_conflict", "test-digest": "975fda74baa1ccab", "shows": ["fails"], "how": "read", "reader": "sonnet"},
-  {"test": "pb233_call_exception_partition", "test-digest": "f51d3ee802e92de7", "shows": ["fails", "declarative"], "how": "read", "reader": "sonnet"},
-  {"test": "w68r_pb1138_method_external_check", "test-digest": "5f9e65a2cc9fb674", "shows": ["fails", "declarative"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb233_call_exception_partition", "test-digest": "f51d3ee802e92de7", "shows": ["fails", "declarative"], "how": "read", "reader": "sonnet"}]}

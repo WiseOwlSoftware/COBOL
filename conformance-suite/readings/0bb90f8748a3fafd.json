@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2014-SR-13_18_14_2-4-2", "test-digest": "5e139f596c11d4e3", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb1221-column-are-singular", "test-digest": "06cd4b2a4a4dad78", "shows": ["rule"], "how": "read", "reader": "opus"}]}

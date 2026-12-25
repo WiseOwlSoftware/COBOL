@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: suite85_code_set_converts_both_ways
-      *> rules: [1985-GR-VII.3.4.4-1]
+      *> rules: [1985-GR-VII.3.4.4-1, 1985-GR-VI.4.5.4-4]
       *> accept: [85]
       *> requires: [A.3-27]
       *> source-format: fixed

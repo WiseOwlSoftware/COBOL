@@ -3,9 +3,11 @@
   {"id": "pointer", "text": "an item of class pointer is refused", "observable": "yes", "restricts": "yes"},
   {"id": "object", "text": "an item of class object is refused", "observable": "yes", "restricts": "yes"},
   {"id": "message-tag", "text": "an item of class message-tag is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "program-pointer", "text": "a program-pointer, a kind of class pointer, is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "program-pointer", "text": "a program-pointer, a kind of class pointer, is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "later", "text": "a later operand of the list is refused though the first complies", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-14_9_11_3-1", "test-digest": "431430e416098012", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "display-later-operand-pointer", "test-digest": "13db339435496bff", "shows": ["later"], "how": "read", "reader": "opus"},
   {"test": "display-message-tag-operand", "test-digest": "4dce841397301dc0", "shows": ["message-tag"], "how": "read", "reader": "opus"},
   {"test": "display_message_tag_operand_control", "test-digest": "b56c2d6ae86bb9c4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1-display-program-pointer-operand", "test-digest": "08c5bb99c775ab56", "shows": ["program-pointer"], "how": "read", "reader": "opus"},

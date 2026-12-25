@@ -1,11 +1,14 @@
 *>--- conformance-case
 *> id: pb972-raising-override-widens
 *> rules: [GR-9.3.8.2.3-9, SR-11.7.3-9, SR-9.3.9-p3,
-*>    2014-GR-9.3.8.1.2-9, 2014-SR-9.3.9-p3, 2014-SR-11.7.2-9]
+*>    2014-GR-9.3.8.1.2-9, 2014-SR-9.3.9-p3, 2014-SR-11.7.2-9,
+*>    2002-GR-9.3.7.1.2-9, 2002-SR-11.6.2-9]
+*> flag: {kind: syntax, at: {from: 2002}, why: "the conformance rules
+*>    between interfaces are among those the warning mechanism checks
+*>    (§2023:4.2.2)"}
+*> control: pb972-raising-override-widens-control
 *> source-format: free
-*> portable: unverified
 *>---
-      *> kb/Work PB972 - REJECT half of 2002/pb972_raising_conformance.
       *> ISO 9.3.8.2.3 rule 9: "If the RAISING phrase is specified in the
       *> procedure division header of the method in interface-1, the
       *> corresponding method in interface-2 specifies the RAISING phrase
@@ -15,16 +18,19 @@
       *> overridden M lists PB972NDE WITHOUT the FACTORY phrase - rule 9
       *> b) requires "the FACTORY phrase if and only if the RAISING phrase
       *> in interface-1 specifies the FACTORY phrase".
-      *> Expected: COBOL0829 naming rule 9 b)
+      *> M has the signature of the inherited method, so no other rule is
+      *> broken. §2023:9.3.9: "The interface of a subclass shall always
+      *> conform to the interface of the inherited classes".
        IDENTIFICATION DIVISION.
        CLASS-ID. PB972NDE.
        END CLASS PB972NDE.
 
        IDENTIFICATION DIVISION.
-       CLASS-ID. PB972NDB.
+       CLASS-ID. PB972NDB INHERITS BASE.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
+           CLASS BASE
            CLASS PB972NDE.
        IDENTIFICATION DIVISION.
        OBJECT.
@@ -46,7 +52,7 @@
        IDENTIFICATION DIVISION.
        OBJECT.
        PROCEDURE DIVISION.
-       METHOD-ID. M OVERRIDE.
+       METHOD-ID. M OVERRIDE. *> <<
        PROCEDURE DIVISION RAISING FACTORY OF PB972NDE.
            DISPLAY "SUB M".
        END METHOD M.

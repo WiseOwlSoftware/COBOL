@@ -1,27 +1,28 @@
-*>--- conformance-case
-*> id: pb1314-set-false-operand-not-condition-name
-*> rules: [SR-14.9.39.3-6]
-*> source-format: free
-*> portable: unverified
-*>---
-*> kb/Work PB1314 - ISO 14.9.39.3 SR6: "Condition-name-1 shall be associated with a conditional variable."
-*> U is a plain numeric item, so the operand of the SECOND group is refused. The refusal has always been
-*> right; what this case pins is that the message quotes the phrase THAT GROUP WROTE. ISO 14.9.39.2 Format 4
-*> prints `{ condition-name-1 } ... TO { TRUE | FALSE }` as one repeatable unit, so a statement may write TRUE in
-*> one group and FALSE in the next (GR8 reads it as a separate SET per condition-name). The diagnostic used to
-*> hard-code `TO TRUE`, so `U TO FALSE` was reported as "SET 'U' TO TRUE", a statement nobody wrote.
-*> The first group is a conforming TRUE group, so a message that took its phrase from the first group, or from
-*> the statement, would still misquote U.
-*> cite.py: OK  14.9.39.3 6)
-*> Refused COBOL1757 at every edition (U is a data item, a resource of the wrong category, kb/Work PB6355); at 85 the FALSE phrase draws its introduction gate as well.
-IDENTIFICATION DIVISION.
-PROGRAM-ID. PB1314NF.
-DATA DIVISION.
-WORKING-STORAGE SECTION.
-01 V PIC 9.
-   88 V-ON VALUE 1.
-01 U PIC 9.
-PROCEDURE DIVISION.
-MAIN-P.
-    SET V-ON TO TRUE U TO FALSE.
-    STOP RUN.
+      *>--- conformance-case
+      *> id: pb1314-set-false-operand-not-condition-name
+      *> rules: [SR-14.9.39.3-6, 2014-SR-14.9.35.2-6,
+      *>    2002-SR-14.8.35.2-6]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb1314-set-false-operand-not-condition-name-control
+      *> source-format: fixed
+      *>---
+      *> §2023:14.9.39.3 SR6 (§2014:14.9.35.2 SR6, §2002:14.8.35.2
+      *> SR6): "Condition-name-1 shall be associated with a conditional
+      *> variable." The marked statement has two groups. V-ON of the
+      *> first is a condition-name. U of the second is a numeric data
+      *> item and no condition-name. Fails if only the first group is
+      *> checked. (WiseOwl quotes the phrase of the second group, U TO
+      *> FALSE: kb/Work PB1314.)
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB1314NF.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 V PIC 9 VALUE 5.
+          88 V-ON VALUE 1.
+       01 U PIC 9 VALUE 5.
+          88 U-ON VALUE 1 WHEN SET TO FALSE 0.
+       PROCEDURE DIVISION.
+       MAIN-P.
+<<         SET V-ON TO TRUE U TO FALSE
+           IF V = 1 AND U = 0 DISPLAY "SET" END-IF
+           STOP RUN.

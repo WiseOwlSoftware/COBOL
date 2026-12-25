@@ -15,7 +15,6 @@
   {"test": "pb5731_sort_sd_format3_odo_sized_at_maximum", "test-digest": "f936c3662720ded3", "shows": ["one-description", "same-positions"], "how": "read", "reader": "opus"},
   {"test": "pb6682_sort_key_past_record_contains_minimum", "test-digest": "579f237fc233d653", "shows": ["minimum-size"], "how": "read", "reader": "opus"},
   {"test": "pb6682_sort_key_past_record_contains_minimum-control", "test-digest": "da43b7a5de4831cf", "shows": ["one-description", "at-minimum"], "how": "read", "reader": "opus"},
-  {"test": "pb6827_sort_release_odo_record_key_past_minimum", "test-digest": "36e1fec86f4b983b", "shows": ["one-description", "same-positions"], "how": "read", "reader": "opus"},
   {"test": "sort-key-ends-at-the-minimum-record-size", "test-digest": "857b932e5852cd21", "shows": ["one-description", "same-positions", "at-minimum"], "how": "read", "reader": "opus"},
   {"test": "sort-key-outside-record-85", "test-digest": "b3f3abc4f71a1904", "shows": ["in-record"], "how": "read", "reader": "opus"},
   {"test": "sort-key-outside-record-85-control", "test-digest": "59403374afaef7c2", "shows": [], "how": "read", "reader": "opus"},

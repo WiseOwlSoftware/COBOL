@@ -1,5 +1,4 @@
 {"rule-digest": "2d33fe9bfdf5991f",
  "parts": [
   {"id": "rule", "text": "NESTED: the running, most recently nested program", "observable": "yes", "restricts": "no"}],
- "pairs": [
-  {"test": "module_name_nested_two_levels", "test-digest": "9a3d329f1f181b14", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+ "pairs": []}

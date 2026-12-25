@@ -8,7 +8,6 @@
   {"test": "2014-SR-14_9_44_2-1", "test-digest": "07d2b0474c064867", "shows": ["literal-2-category"], "how": "read", "reader": "opus"},
   {"test": "pb1181-unstring-numeric-literal-delimiter", "test-digest": "a01e4e192f67f37f", "shows": ["literal-1-category"], "how": "read", "reader": "opus"},
   {"test": "pb6488-s3-unstring-all-figurative-delimiter-2002", "test-digest": "db409ef6d0af77a9", "shows": ["literal-1-all"], "how": "read", "reader": "opus"},
-  {"test": "pb7030_unstring_forms_85", "test-digest": "8f7a6b86a4167739", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_hex_alphanumeric_literal", "test-digest": "bf30fb2315fcd29a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "unstring-all-figurative-second-delimiter", "test-digest": "b1da3ef068144c97", "shows": ["literal-2-all"], "how": "read", "reader": "opus"},
   {"test": "unstring-operand-refusal-control", "test-digest": "85f771a1a30e9fad", "shows": [], "how": "read", "reader": "opus"}]}

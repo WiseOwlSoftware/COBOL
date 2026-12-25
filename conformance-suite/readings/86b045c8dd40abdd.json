@@ -4,7 +4,6 @@
   {"id": "argument", "text": "The subscript ALL may be used only when the subscripted identifier is used as a function argument", "observable": "yes", "restricts": "yes"},
   {"id": "condition-name", "text": "and may not be used when condition-name-1 is specified.", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb7028_subscript_forms_85", "test-digest": "19d02b4cda4d9214", "shows": ["allowed"], "how": "read", "reader": "opus"},
   {"test": "subscript-all-of-a-condition-name-85", "test-digest": "6f39ee92452e4a99", "shows": ["condition-name"], "how": "read", "reader": "opus"},
   {"test": "subscript-all-of-a-condition-name-85-control", "test-digest": "c5066ef18f6d2296", "shows": [], "how": "read", "reader": "opus"},
   {"test": "subscript-all-outside-a-function-argument", "test-digest": "d9390d2e182ccd67", "shows": ["argument"], "how": "read", "reader": "opus"},

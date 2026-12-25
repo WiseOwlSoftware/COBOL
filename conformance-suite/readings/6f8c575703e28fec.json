@@ -8,5 +8,4 @@
   {"id": "no-key", "text": "the optional word KEY left out after INVALID", "observable": "yes", "restricts": "no"},
   {"id": "end", "text": "END-DELETE written and left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2del01_record_format_phrases", "test-digest": "39a6af34244b6799", "shows": ["record", "retry", "invalid", "not-invalid", "no-phrase", "end"], "how": "read", "reader": "opus"},
-  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["no-key"], "how": "read", "reader": "opus"}]}
+  {"test": "g2del01_record_format_phrases", "test-digest": "39a6af34244b6799", "shows": ["record", "retry", "invalid", "not-invalid", "no-phrase", "end"], "how": "read", "reader": "opus"}]}

@@ -4,5 +4,4 @@
   {"id": "not-executed", "text": "the SET statement is not executed: the capacity stays", "observable": "yes", "restricts": "no"},
   {"id": "other-table", "text": "a SEARCH of another table: the statement is executed and no exception exists", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-14_9_35_3-31", "test-digest": "65f414aafc153e3d", "shows": ["exception", "not-executed", "other-table"], "how": "read", "reader": "opus"},
-  {"test": "ec_flow_search_set_capacity", "test-digest": "2b6a3bb608ddb96a", "shows": ["exception", "not-executed", "other-table"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-GR-14_9_35_3-31", "test-digest": "65f414aafc153e3d", "shows": ["exception", "not-executed", "other-table"], "how": "read", "reader": "opus"}]}

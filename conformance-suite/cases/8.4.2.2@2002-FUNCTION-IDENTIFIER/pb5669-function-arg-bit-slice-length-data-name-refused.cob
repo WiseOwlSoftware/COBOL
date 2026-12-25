@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb5669-function-arg-bit-slice-length-data-name-refused
       *> rules: [2002-SR-8.4.2.2.2-12, 2014-SR-8.4.2.2.2-14]
+      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> control: pb5669-function-arg-bit-slice-length-literal-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5669 - §2002:8.4.2.2.2 SR12 a) and §2014:8.4.2.2.2 SR14 a): "subscripting and reference modification in
       *>   argument-1 consist of only fixed-point numeric literals or arithmetic expressions in which all operands are
@@ -33,7 +34,7 @@
        01 WR PIC 1(8).
        PROCEDURE DIVISION.
        MAIN-P.
-           MOVE FUNCTION N5669GF (B16 (9:L)) TO WR
+<<         MOVE FUNCTION N5669GF (B16 (9:L)) TO WR
            IF WR = B"10100011"
               DISPLAY "R=SECOND BYTE"
            ELSE

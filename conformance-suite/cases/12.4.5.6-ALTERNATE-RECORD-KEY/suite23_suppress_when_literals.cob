@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: suite23_suppress_when_literals
 *> rules: [SR-12.4.5.6.3-7, GR-12.4.5.6.4-6, FMT-12.4.5.1,
-*>    FMT-12.4.5.6.2]
+*>    FMT-12.4.5.6.2, GR-14.9.51.4-41]
 *> accept: {from: 2023}
 *> requires: [A.3-32, A.3-35]
 *> source-format: free
@@ -16,6 +16,8 @@
 *> suppression value in every key, record 2 in none. READ by each key finds the record 2 and does not find the
 *> record 1 (23), which the prime key still finds. Then REWRITE puts "XX" in the first key of the record 2: the old
 *> value and the suppressed one are both not found.
+*> Record 3 has the suppression value in the first key alone: READ by the second key finds it. Fails if a record that
+*> is suppressed for one alternate key is left out of every other one.
 *> The keys are set before every READ: after an unsuccessful READ the content of the record area is undefined
 *> (§2023:14.9.30.4 GR18), and after a REWRITE the record is no longer available in it (§2023:14.9.35.4 GR6).
 *> Fails if a kind of literal is refused, if a record is found by a suppressed value, if the record itself is
@@ -53,11 +55,19 @@ MAIN-P.
     MOVE "2" TO F-KEY
     PERFORM SET-OTHERS
     WRITE F-REC INVALID KEY DISPLAY "REFUSED" END-WRITE
+    MOVE "3" TO F-KEY
+    MOVE "XX" TO A-TXT
+    MOVE N"EE" TO A-NAT
+    MOVE "FF" TO A-SPC
+    MOVE "GG" TO A-ALL
+    WRITE F-REC INVALID KEY DISPLAY "REFUSED" END-WRITE
     CLOSE F
     OPEN I-O F
     MOVE "1" TO F-KEY
     READ F KEY IS F-KEY INVALID KEY CONTINUE END-READ
     DISPLAY "PRIME KEY 1 " ST
+    MOVE N"EE" TO A-NAT
+    READ F KEY IS A-NAT INVALID KEY DISPLAY "SECOND KEY " ST NOT INVALID KEY DISPLAY "SECOND KEY RECORD " F-KEY END-READ
     DISPLAY "SUPPRESSED VALUES"
     MOVE "SET-SUPPRESSED" TO WHICH
     PERFORM READ-ALL

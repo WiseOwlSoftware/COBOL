@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb1059-column-beyond-page-width-ok
-*> rules: [SR-13.18.14.3-6, 2014-SR-13.18.14.2-6]
-*> accept: {from: 2014}
+*> rules: [SR-13.18.14.3-6, 2014-SR-13.18.14.2-6,
+*>    2002-SR-13.16.14.2-6]
+*> accept: {from: 2002}
 *> requires: [A.4.11]
 *> source-format: free
 *>---

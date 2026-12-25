@@ -3,5 +3,4 @@
   {"id": "cap-accept", "text": "native arithmetic: a significand of 31 digits is accepted", "observable": "yes", "restricts": "no"},
   {"id": "cap-reject", "text": "native arithmetic: NUMVAL-F of a significand of more than 31 digits is in error", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1_numval_family_cap_discriminators", "test-digest": "2fe61680c5f4cf3b", "shows": ["cap-accept"], "how": "read", "reader": "opus"},
-  {"test": "numval_f_letter_case_national_and_native_value", "test-digest": "436a7f0abcf040d4", "shows": ["cap-accept", "cap-reject"], "how": "read", "reader": "opus"}]}
+  {"test": "l1_numval_family_cap_discriminators", "test-digest": "2fe61680c5f4cf3b", "shows": ["cap-accept"], "how": "read", "reader": "opus"}]}

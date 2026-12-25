@@ -3,5 +3,4 @@
   {"id": "effect", "text": "the directive specifies whether resultant data items may have zero length or not", "observable": "yes", "restricts": "no"},
   {"id": "stage", "text": "the stage of processing", "observable": "no", "restricts": "no", "clause": "§2023:7.3.23.1", "quote": "This directive is processed during the text manipulation stage of processing"}],
  "pairs": [
-  {"test": "pb1380_renames_ref_mod_zero_length", "test-digest": "0e94a7da18c12b78", "shows": ["effect"], "how": "read", "reader": "opus"},
-  {"test": "ref_mod_zero_length", "test-digest": "e069a3fee9704d72", "shows": ["effect"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1380_renames_ref_mod_zero_length", "test-digest": "0e94a7da18c12b78", "shows": ["effect"], "how": "read", "reader": "opus"}]}

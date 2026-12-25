@@ -6,6 +6,5 @@
  "pairs": [
   {"test": "2002-GR-7_1_2_3-14", "test-digest": "e24d0f17eb0a52fd", "shows": ["nested", "five-levels"], "how": "read", "reader": "opus"},
   {"test": "GR-7_2_3_4-12", "test-digest": "72f4cafb1fe15c46", "shows": ["nested"], "how": "read", "reader": "opus"},
-  {"test": "copy_nested_five_levels", "test-digest": "ef4b8a7dee27bb22", "shows": ["nested"], "how": "read", "reader": "opus"},
   {"test": "g2-copy-debugging-line-library-no-mode", "test-digest": "95c83b33d729592b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-copy-replacing-word-and-nesting-mode", "test-digest": "af0f926076ffca54", "shows": ["nested", "five-levels"], "how": "read", "reader": "opus"}]}

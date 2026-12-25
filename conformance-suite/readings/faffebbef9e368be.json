@@ -8,4 +8,5 @@
   {"test": "c13d-code-identifier-numeric-control", "test-digest": "ce31ffd2dadb232a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-code-identifier-odo-group", "test-digest": "8b46e0dd9933a36d", "shows": ["variable-length"], "how": "read", "reader": "opus"},
   {"test": "c13d-code-identifier-odo-group-control", "test-digest": "ca9ce184e0bf7a49", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "code-identifier-national", "test-digest": "b21f5130cfde9c12", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "code_identifier_alphanumeric", "test-digest": "9f0b52146a31e65a", "shows": [], "how": "read", "reader": "opus"}]}

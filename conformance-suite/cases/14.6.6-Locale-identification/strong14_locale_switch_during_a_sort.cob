@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: strong14_locale_switch_during_a_sort
-      *> rules: [GR-14.6.6-5, 2014-GR-14.6.6-5, 2002-GR-14.5.6-5]
+      *> rules: [GR-14.6.6-5, 2014-GR-14.6.6-5, 2002-GR-14.5.6-5,
+      *>    2002-GR-14.8.36.3-5, 2014-GR-14.9.36.3-5, GR-14.9.40.4-5]
       *> accept: {from: 2002}
       *> requires: [A.4.9]
       *> source-format: fixed

@@ -2,10 +2,12 @@
  "parts": [
   {"id": "name", "text": "the exception-name is an exception-name", "observable": "yes", "restricts": "no"},
   {"id": "category", "text": "its category, as the Cat column gives it", "observable": "yes", "restricts": "no"},
-  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"}],
+  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"},
+  {"id": "other-status", "text": "a status other than 10 whose first character is 1 (14) raises it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_5-T14_25", "test-digest": "d7f3279fe66c7dac", "shows": ["name"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_5_12_1_5-T14_25-2", "test-digest": "6e6bbab0d5d96db7", "shows": ["name", "category", "condition"], "how": "read", "reader": "opus"},
-  {"test": "l1_read_at_end_ec", "test-digest": "93db3408b8c639ae", "shows": ["name", "condition"], "how": "read", "reader": "sonnet"},
-  {"test": "table13-nonfatal", "test-digest": "5dde1127075aebc0", "shows": ["name", "category"], "how": "read", "reader": "sonnet"},
-  {"test": "table14-nonfatal", "test-digest": "273cf720b3041d7b", "shows": ["name", "category"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "at_end_phrase_for_status_14", "test-digest": "5f92707951cbea6e", "shows": ["name", "condition", "other-status"], "how": "read", "reader": "opus"},
+  {"test": "l1_read_at_end_ec", "test-digest": "93db3408b8c639ae", "shows": ["name", "condition"], "how": "read", "reader": "opus"},
+  {"test": "table13-nonfatal", "test-digest": "5dde1127075aebc0", "shows": ["name", "category"], "how": "read", "reader": "opus"},
+  {"test": "table14-nonfatal", "test-digest": "273cf720b3041d7b", "shows": ["name", "category"], "how": "read", "reader": "opus"}]}

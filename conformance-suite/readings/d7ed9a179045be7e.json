@@ -30,7 +30,6 @@
   {"test": "l1c02_block_contains_forms", "test-digest": "91e9bbdefc37e221", "shows": ["block"], "how": "read", "reader": "opus"},
   {"test": "pb489_linage_qualified_operands", "test-digest": "c22ef58b71fceb3b", "shows": ["linage-names", "linage-integers", "linage-short"], "how": "read", "reader": "opus"},
   {"test": "pb5069_external_entries_agree", "test-digest": "27e78a67ff6d1f99", "shows": ["format-2-external"], "how": "read", "reader": "opus"},
-  {"test": "pb511_external_as_name", "test-digest": "aedd362cae0a688b", "shows": ["external-global"], "how": "read", "reader": "opus"},
   {"test": "pb5658_linage_subscripted", "test-digest": "e130ec987032139d", "shows": ["linage-names"], "how": "read", "reader": "opus"},
   {"test": "pb695_code_set_for_omitted", "test-digest": "c2b7256e00e3fef9", "shows": ["code-set-bare", "code-set-no-is"], "how": "read", "reader": "opus"},
   {"test": "pb7199_report_fd_varying_85", "test-digest": "97417a6dc0b3f300", "shows": ["record", "format-3", "report-short"], "how": "read", "reader": "opus"},

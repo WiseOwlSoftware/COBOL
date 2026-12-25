@@ -1,16 +1,19 @@
       *>--- conformance-case
       *> id: 2014-GR-9_3_13-p2
-      *> rules: [2014-GR-9.3.13-p2]
-      *> accept: [2014]
+      *> rules: [2014-GR-9.3.13-p2, GR-9.3.13-p2, 2002-GR-9.3.13-p2]
+      *> accept: {from: 2002}
       *> requires: [A.4.10]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:9.3.13 p2 (Objects). An output test: the program must
-      *> translate and run at 2014 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. Placed from written
-      *> and run by inventory-2014 r31 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:9.3.13 (§2002 and §2023 the same): "An expansion of a
+      *> parameterized interface is treated in all respects as if it
+      *> were an interface that is not parameterized."
+      *> The interface ISUB inherits from IGA, the expansion of IGEN
+      *> with A1, and class K implements ISUB. An object of K is
+      *> reached by ISUB (its own method MORE) and, since ISUB conforms
+      *> to the interface it inherits from, by IGA, whose method GETT
+      *> returns an object of A1. Fails if an interface cannot inherit
+      *> from an expansion or does not have its prototypes.
        INTERFACE-ID. IGEN USING T.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.

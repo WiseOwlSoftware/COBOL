@@ -4,4 +4,4 @@
   {"id": "literal", "text": "the literal of the AS phrase is its externalized name", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-11_3_4-1", "test-digest": "9ff3d1f0cd339bf0", "shows": ["literal"], "how": "read", "reader": "opus"},
-  {"test": "pb303_as_class_id_zero_length_accepted", "test-digest": "38c9b5b3e8b783d0", "shows": ["name"], "how": "read", "reader": "opus"}]}
+  {"test": "implements_two_interfaces_with_every_method", "test-digest": "24a12f513f38ef23", "shows": ["name"], "how": "read", "reader": "opus"}]}

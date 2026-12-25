@@ -1,10 +1,9 @@
       *>--- conformance-case
       *> id: 2014-GR-8_8_1_3_6-1
-      *> rules: [2014-GR-8.8.1.3.6-1]
-      *> accept: [2014]
+      *> rules: [2014-GR-8.8.1.3.6-1, 2002-GR-8.8.1.3.6-1]
+      *> accept: [2002, 2014]
       *> requires: [arithmetic-standard-2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:8.8.1.3.6 GR1 (Standard arithmetic). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
@@ -32,4 +31,8 @@
            DISPLAY "FRAC " R
            IF P ** Z = 1 DISPLAY "EXACT EQ"
            ELSE DISPLAY "EXACT NE" END-IF
+      *> R has no sign and holds 1 before the second COMPUTE statement;
+      *> the relation tells 1 from -1 and from a size error.
+           IF M ** Z = 1 DISPLAY "NEG EQ"
+           ELSE DISPLAY "NEG NE" END-IF
            STOP RUN.

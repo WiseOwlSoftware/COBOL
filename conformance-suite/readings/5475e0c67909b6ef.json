@@ -20,7 +20,6 @@
  "pairs": [
   {"test": "1985-GR-VI_4_4_4-8-merge-85", "test-digest": "a6640432bc6651d0", "shows": ["program", "merge", "order"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_4_5_4-4-standard-85", "test-digest": "463263e6e37e4eec", "shows": ["program", "symbolic", "standard"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-VI_4_5_4-4-successive-85", "test-digest": "17142d06d1d61a33", "shows": ["program", "successive", "order"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_4_5_4-4-through-ascending-85", "test-digest": "dba813ba7d26b411", "shows": ["program", "order", "unlisted", "through-ascending"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-VII_3_4_3-2", "test-digest": "2f554eeeea657171", "shows": ["no-code-set"], "how": "read", "reader": "opus"},
   {"test": "w85_ca3_figurative_display_pcs", "test-digest": "1a577a9961b4e298", "shows": ["program"], "how": "read", "reader": "opus"},

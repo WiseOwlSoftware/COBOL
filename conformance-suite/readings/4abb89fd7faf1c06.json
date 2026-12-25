@@ -9,7 +9,6 @@
  "pairs": [
   {"test": "g85_bf02_05", "test-digest": "41af6ddccc37bc6a", "shows": ["literal-1-other-figurative"], "how": "read", "reader": "opus"},
   {"test": "l1c35_unstring_or_operands_equal", "test-digest": "5d3cb028e49dae58", "shows": ["literal-2-other-figurative"], "how": "read", "reader": "opus"},
-  {"test": "pb7030_unstring_forms_85", "test-digest": "8f7a6b86a4167739", "shows": [], "how": "read", "reader": "opus"},
   {"test": "unstring-literal1-figurative-all-85", "test-digest": "5900f984c5915bdc", "shows": ["literal-1-all"], "how": "read", "reader": "opus"},
   {"test": "unstring-literal1-numeric-85", "test-digest": "7a7c2b0e3de5a0fa", "shows": ["literal-1-category"], "how": "read", "reader": "opus"},
   {"test": "unstring-literal2-figurative-all-85", "test-digest": "4df8700927d6c415", "shows": ["literal-2-all"], "how": "read", "reader": "opus"},

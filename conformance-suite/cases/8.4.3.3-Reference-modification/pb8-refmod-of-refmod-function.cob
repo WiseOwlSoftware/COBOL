@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb8-refmod-of-refmod-function
-*> rules: [SR-8.4.3.3.3-3, 2014-SR-8.4.2.3.2-3]
+*> rules: [SR-8.4.3.3.3-3, 2014-SR-8.4.2.3.2-3,
+*>    2002-SR-8.4.2.3.2-3]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb8-refmod-of-refmod-function-control
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 8.4.3.3.3 SR3: "Identifier-1 shall not be a reference-modification format identifier." A ref-mod
       *> result is a NEW unique data item (8.4.3.3.4 GR5), so a second modifier has no defined base to count
@@ -14,5 +16,6 @@
        WORKING-STORAGE SECTION.
        01 T PIC X(2).
        PROCEDURE DIVISION.
-           MOVE FUNCTION UPPER-CASE("abcdefgh") (1:4)(1:2) TO T
+           MOVE FUNCTION UPPER-CASE("abcdefgh") (1:4)(1:2) TO T  *> <<
+           DISPLAY T
            STOP RUN.

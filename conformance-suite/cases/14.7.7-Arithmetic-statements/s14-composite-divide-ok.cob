@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: s14-composite-divide-ok
-      *> rules: [2014-SR-14.7.6-2, SR-14.7.7-2]
-      *> accept: {from: 2014}
+      *> rules: [2014-SR-14.7.6-2, SR-14.7.7-2,
+      *>    2002-SR-14.8.11.2-4, 2014-SR-14.9.11.2-4, SR-14.9.12.3-4]
+      *> accept: {from: 2002}
       *> requires: [A.3-16]
       *> source-format: fixed
       *>---

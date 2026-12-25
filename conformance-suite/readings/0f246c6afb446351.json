@@ -2,4 +2,4 @@
  "parts": [
   {"id": "rule", "text": "a numeric value that approximates the square root", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1989-RV-A_2_40_1-p1", "test-digest": "4a6e6bab83727309", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1989-RV-A_2_40_1-p1", "test-digest": "573f7d8a7245790d", "shows": ["rule"], "how": "read", "reader": "opus"}]}

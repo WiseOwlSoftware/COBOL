@@ -1,5 +1,7 @@
 {"rule-digest": "8cc00f6a4dc10769",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "another-statement", "text": "as a receiving operand of a statement of another kind too (INITIALIZE besides SET)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "l1m7-null-receiving-operand", "test-digest": "410d38b84b65037f", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "l1m7-null-receiving-operand", "test-digest": "410d38b84b65037f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "null-as-receiving-operand-of-initialize", "test-digest": "2be0f9958632af21", "shows": ["rule", "another-statement"], "how": "read", "reader": "opus"}]}

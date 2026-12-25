@@ -1,5 +1,7 @@
 {"rule-digest": "d788f32fa7b0ccbb",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "spelled-alike", "text": "a given condition-name-1: two condition-names spelled alike and told apart by qualification are two, and accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-SR-13_18_51_2-3", "test-digest": "c77994115462a889", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-13_18_51_2-3", "test-digest": "c77994115462a889", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb8210_select_when_qualified", "test-digest": "75c6853415102a61", "shows": ["spelled-alike"], "how": "read", "reader": "opus"}]}

@@ -2,6 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:12.4.4.1", "quote": "The FILE-CONTROL paragraph specifies file-related information."}],
  "pairs": [
-  {"test": "2002-GR-12_3_3-p1", "test-digest": "2ab5ff4b671cca07", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-GR-12_3_4_9_2-1", "test-digest": "2c4b47d88b423bd5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "GR-12_4_5_5_3-1", "test-digest": "b2e5d236c5183018", "shows": [], "how": "read", "reader": "opus"}]}

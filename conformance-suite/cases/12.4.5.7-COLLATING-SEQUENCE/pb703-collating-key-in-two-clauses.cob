@@ -1,23 +1,19 @@
-*>--- conformance-case
-*> id: pb703-collating-key-in-two-clauses
-*> rules: [SR-12.4.5.7.3-8, 2014-SR-12.4.4.6.2-8]
-*> source-format: free
-*> portable: unverified
-*>---
-      *> ISO §2023:12.4.5.7.3 SR8 - "Neither data-name-1 nor record-key-name-1 shall be
-      *> specified in more than one COLLATING SEQUENCE clause." IX-KEY is named by TWO
-      *> key-level (Format-2) COLLATING SEQUENCE clauses of ONE file control entry, which
-      *> is exactly "more than one COLLATING SEQUENCE clause" - the violation.
-      *>
-      *> This case is the DISCRIMINATOR for kb/Work PB703: the fix relaxed the CLAUSE
-      *> boundary, not the rule. Its sibling positive golden
-      *> conformance-suite/cases/12.4.5.7-COLLATING-SEQUENCE/pb703_collating_key_named_twice.cob names IX-KEY TWICE
-      *> INSIDE ONE clause and must COMPILE, because §2023:12.4.5.7.2's Format-2 figure prints
-      *> the ellipsis immediately right of the closing brace of
-      *> { data-name-1 | record-key-name-1 } and §2023:5.2.7 makes the brace group the repeated
-      *> portion - so one clause may list a name more than once, and one clause is never
-      *> "more than one". Delete the boundary and this program compiles; delete the rule
-      *> and this program compiles. Both directions are pinned.
+      *>--- conformance-case
+      *> id: pb703-collating-key-in-two-clauses
+      *> rules: [SR-12.4.5.7.3-8, 2014-SR-12.4.4.6.2-8,
+      *>    2002-SR-12.3.4.6.2-7]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb703-collating-key-in-two-clauses-control
+      *> requires: [A.3-41]
+      *> source-format: fixed
+      *>---
+      *> §2023:12.4.5.7.3 SR8 (§2014:12.4.4.6.2 SR8, §2002:12.3.4.6.2
+      *> SR7): "Neither data-name-1 nor record-key-name-1 shall be
+      *> specified in more than one COLLATING SEQUENCE clause." The first
+      *> clause names IX-KEY; the marked one names it again, as the
+      *> second name of its list. A name written twice in one clause
+      *> is another matter (pb703_collating_key_named_twice).
+      *> Fails if only the first name of each clause is compared.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB703TWO.
        ENVIRONMENT DIVISION.
@@ -27,23 +23,20 @@
            ALPHABET DREV IS "9876543210".
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT IXF ASSIGN TO "pb703-two-clauses.dat"
+           SELECT IXF ASSIGN TO "PB703TWO.DAT"
                ORGANIZATION IS INDEXED
                ACCESS MODE IS DYNAMIC
                RECORD KEY IS IX-KEY
                ALTERNATE RECORD KEY IS IX-ALT
                COLLATING SEQUENCE OF IX-KEY IS REV
-               COLLATING SEQUENCE OF IX-ALT IX-KEY IS DREV.
+<<             COLLATING SEQUENCE OF IX-ALT IX-KEY IS DREV.
        DATA DIVISION.
        FILE SECTION.
-       FD IXF.
-       01 IX-REC.
-          05 IX-KEY  PIC X(1).
-          05 IX-ALT  PIC X(1).
-          05 IX-DATA PIC X(8).
-       WORKING-STORAGE SECTION.
-       01 WS-N PIC 9 VALUE 0.
+       FD  IXF.
+       01  IX-REC.
+           05  IX-KEY  PIC X.
+           05  IX-ALT  PIC X.
        PROCEDURE DIVISION.
-       MAIN.
-           MOVE 1 TO WS-N.
+       MAIN-P.
+           DISPLAY "DONE"
            STOP RUN.

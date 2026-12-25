@@ -1,10 +1,13 @@
 {"rule-digest": "73b80371da64b93b",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "corresponding", "text": "OMITTED for a parameter without the OPTIONAL phrase is refused although another parameter of the function has the phrase", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "function-omitted-argument-for-a-parameter-not-optional", "test-digest": "75d0c6ae93357177", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "omitted-for-the-first-of-two-parameters", "test-digest": "234790700e4b21b6", "shows": ["corresponding"], "how": "read", "reader": "opus"},
+  {"test": "omitted-for-the-first-of-two-parameters-control", "test-digest": "a99ba5c05f88251e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "omitted_in_function_method_and_program", "test-digest": "6775cd1a719a3ba9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb757_invoke_omitted", "test-digest": "ab3c58f4750bede2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-function-pointer-argument-class", "test-digest": "84298d87d086928f", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite14-function-pointer-omitted", "test-digest": "2ce1a1b0e645f270", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "suite14-function-pointer-omitted", "test-digest": "2ce1a1b0e645f270", "shows": ["rule", "corresponding"], "how": "read", "reader": "opus"},
   {"test": "suite14_function_pointer_argument_control", "test-digest": "1711a1f5ad3a6e5b", "shows": [], "how": "read", "reader": "opus"}]}

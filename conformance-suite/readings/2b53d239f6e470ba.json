@@ -6,5 +6,4 @@
   {"test": "2002-SR-A_1_2_2-10-2", "test-digest": "a7ba372e4234ec57", "shows": ["unique"], "how": "read", "reader": "opus"},
   {"test": "cd-entry-refusal-control-output-names", "test-digest": "ab9afc7f053c2aec", "shows": [], "how": "read", "reader": "opus"},
   {"test": "cd-same-data-names-in-two-entries", "test-digest": "31763003e9f8a4a7", "shows": ["other-entry"], "how": "read", "reader": "opus"},
-  {"test": "w85_pb7035_cd_entry_legal_forms", "test-digest": "59f6f491c293427e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "w85_pb7196_cd_output_optional_phrases", "test-digest": "36d10015abbcdf0f", "shows": [], "how": "read", "reader": "opus"}]}

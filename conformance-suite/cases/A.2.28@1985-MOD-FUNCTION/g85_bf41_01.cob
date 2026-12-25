@@ -17,6 +17,7 @@
       *>   M6 MOD (25 D7)     25 - 7 * 3             =  4
       *>   M8 MOD (123456789 1000)                   = 789
       *>   M9 MOD (0 5)        0 - 5 * 0             =  0
+      *>   M10 MOD (-10 5)   -10 - 5 * (-2)          =  0
       *> §1989:A.2.28.4 RV2 - M1-M4 are the four rows of the RV2 table
       *> (1, 4, -4, -1).
       *> §1989:A.2.28.3 AR2 - "The value of argument-2 must not be
@@ -26,7 +27,8 @@
       *> A zero argument-2 is outside the permitted values and its
       *> result is undefined (§1989:A.2.2 AR4), so no line probes it.
       *> A leg fails on a truncating MOD (M2 would print -1, M3 1,
-      *> M5 -1, M7 1), on a refused negative or computed divisor, or
+      *> M5 -1, M7 1), on one that adds argument-2 to a remainder of
+      *> zero (M10 would print 5), on a refused negative or computed divisor, or
       *> on a wrong table value.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85BF4101.
@@ -59,4 +61,6 @@
            DISPLAY "M8=" BIG.
            COMPUTE M = FUNCTION MOD (0 5).
            DISPLAY "M9=" M.
+           COMPUTE M = FUNCTION MOD (-10 5).
+           DISPLAY "M10=" M.
            STOP RUN.

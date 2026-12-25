@@ -33,4 +33,8 @@
            DISPLAY "FRAC " R-E
            IF P ** Z = 1 DISPLAY "EXACT EQ"
            ELSE DISPLAY "EXACT NE" END-IF
+      *> R has no sign and holds 1 before the second COMPUTE statement;
+      *> the relation tells 1 from -1 and from a size error.
+           IF M ** Z = 1 DISPLAY "NEG EQ"
+           ELSE DISPLAY "NEG NE" END-IF
            STOP RUN.

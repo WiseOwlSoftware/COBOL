@@ -1,6 +1,10 @@
 {"rule-digest": "e944a15ddabfc148",
  "parts": [
   {"id": "own-name", "text": "the table qualifies its index-name", "observable": "yes", "restricts": "no"},
-  {"id": "its-qualifiers", "text": "the qualifiers of the table do too", "observable": "yes", "restricts": "no"}],
+  {"id": "its-qualifiers", "text": "the qualifiers of the table do too", "observable": "yes", "restricts": "no"},
+  {"id": "other-table", "text": "the name of a table with which the index-name is not associated does not qualify it", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "index_name_qualified_by_its_file", "test-digest": "1e8439369ccf83f5", "shows": ["own-name", "its-qualifiers"], "how": "read", "reader": "opus"},
+  {"test": "pb7724-index-name-under-other-table", "test-digest": "5243af4d6efcd1e6", "shows": ["other-table"], "how": "read", "reader": "opus"},
+  {"test": "pb7724-index-name-under-other-table-control", "test-digest": "37a3d292e5004095", "shows": ["own-name"], "how": "read", "reader": "opus"},
   {"test": "pb919_index_name_qualified", "test-digest": "b01268fed76bc77f", "shows": ["own-name", "its-qualifiers"], "how": "read", "reader": "opus"}]}

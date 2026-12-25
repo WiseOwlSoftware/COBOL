@@ -8,7 +8,8 @@
       *>---
       *> ISO 14.9.49.3 SR13: "Exception-name-2 shall be an
       *> exception-name beginning with 'EC-I-O'." The marked line
-      *> breaks it: EC-SIZE does not begin with EC-I-O.
+      *> breaks it: EC-SIZE, a later exception-name of the statement, does
+      *> not begin with EC-I-O. Fails if only the first is checked.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C4USENIO.
        ENVIRONMENT DIVISION.
@@ -47,7 +48,7 @@
        E4 SECTION. USE AFTER EXCEPTION CONDITION EC-I-O-AT-END FILE F4.
        E4P.
            CONTINUE.
-<<     E5 SECTION. USE AFTER EXCEPTION CONDITION EC-SIZE FILE F5.
+<<     E5 SECTION. USE AFTER EC EC-I-O-EOP FILE F5 EC-SIZE FILE F5.
        E5P.
            CONTINUE.
        END DECLARATIVES.

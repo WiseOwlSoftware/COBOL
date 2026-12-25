@@ -1,7 +1,10 @@
       *>--- conformance-case
       *> id: subtract-operand-lists-85-control
-      *> rules: [1985-SR-VI.6.26.3-1, 1985-SR-VI.6.26.3-2]
-      *> accept: [85]
+      *> rules: [1985-SR-VI.6.26.3-1, 1985-SR-VI.6.26.3-2,
+      *>    2002-SR-14.8.40.2-2, 2014-SR-14.9.40.2-2,
+      *>    SR-14.9.44.3-2, 2002-SR-14.8.40.2-4,
+      *>    2014-SR-14.9.40.2-4, SR-14.9.44.3-4]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The control of the tests in which a later operand of a list is of

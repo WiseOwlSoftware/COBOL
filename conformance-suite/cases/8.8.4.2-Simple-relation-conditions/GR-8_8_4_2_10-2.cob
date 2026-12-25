@@ -32,4 +32,16 @@
            ELSE
               DISPLAY "NOT-EQUAL-3"
            END-IF
+      *> The shorter operand on the right of the relation. A compiler
+      *> that extends the left one alone, or cuts it, fails.
+           IF WS-LONG = WS-SHORT
+              DISPLAY "EQUAL-4"
+           ELSE
+              DISPLAY "NOT-EQUAL-4"
+           END-IF
+           IF WS-DIFF = WS-SHORT
+              DISPLAY "EQUAL-5"
+           ELSE
+              DISPLAY "NOT-EQUAL-5"
+           END-IF
            STOP RUN.

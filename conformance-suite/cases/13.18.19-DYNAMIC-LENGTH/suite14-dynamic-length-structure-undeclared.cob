@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite14-dynamic-length-structure-undeclared
-      *> rules: [SR-13.18.19.3-2, 2014-SR-13.18.19.2-2]
-      *> flag: {kind: syntax, at: {from: 2014}}
+      *> rules: [SR-13.18.19.3-2, 2014-SR-13.18.19.2-2, GR-8.3.2.2.8-p1,
+      *>    2014-GR-8.3.1.1.1.8-p1]
+      *> flag: {kind: syntax, at: {from: 2014}, why: "SR2 of the clause makes the missing declaration of the name a syntax violation"}
       *> control: suite14_dynamic_length_structure_declared
       *> requires: [A.4.5]
       *> source-format: fixed

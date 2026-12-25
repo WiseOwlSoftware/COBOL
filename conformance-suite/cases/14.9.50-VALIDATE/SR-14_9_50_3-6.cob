@@ -10,6 +10,11 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> "A VALIDATE statement that specifies more than one identifier
+      *> shall not be specified in an exception-checking PERFORM
+      *> statement": the second VALIDATE stands in an inline PERFORM with
+      *> no WHEN phrase, which is no such statement. Fails if a list is
+      *> refused in every inline PERFORM.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VALMULT.
        DATA DIVISION.
@@ -22,4 +27,8 @@
            MOVE W-A TO W-A-E
            DISPLAY W-A-E
            DISPLAY W-B
+           PERFORM 1 TIMES
+               VALIDATE W-A W-B
+           END-PERFORM
+           DISPLAY "IN PERFORM"
            STOP RUN.

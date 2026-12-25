@@ -11,6 +11,8 @@
       *> the lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by inventory-2014 r24 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> 1900 is divisible by 4 and by 100, not by 400: no leap year in
+      *> the Gregorian calendar, so it has no day 366.
        >>TURN EC-ARGUMENT-FUNCTION CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. IODRANGE.
@@ -47,6 +49,8 @@
            MOVE 2000367 TO A
            PERFORM ONE-P
            MOVE 2001000 TO A
+           PERFORM ONE-P
+           MOVE 1900366 TO A
            PERFORM ONE-P
            STOP RUN.
        ONE-P.

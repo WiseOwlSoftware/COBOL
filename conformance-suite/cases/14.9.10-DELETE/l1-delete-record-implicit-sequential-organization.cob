@@ -1,17 +1,18 @@
       *>--- conformance-case
       *> id: l1-delete-record-implicit-sequential-organization
-      *> rules: [SR-14.9.10.3-1, 2014-SR-14.9.9.2-1]
+      *> rules: [SR-14.9.10.3-1, 2014-SR-14.9.9.2-1,
+      *>    2002-SR-14.8.9.2-1]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: l1-delete-record-sequential-organization-ok
+      *> requires: [A.3-31, A.3-32]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> ISO 14.9.10.3 SR1 with 12.4.5.10.3 GR6 - "When the
-      *> ORGANIZATION clause is not specified, sequential organization
-      *> with the RECORD SEQUENTIAL phrase is implied." F carries NO
-      *> ORGANIZATION clause, so it IS a file with sequential
-      *> organization, and SR1 therefore rejects the
-      *> DELETE RECORD statement (COBOL0865). This is the arm a check
-      *> written against an explicitly-written clause would miss - the
-      *> sibling of l1-delete-record-sequential-organization.
+      *> §2023:14.9.10.3 SR1 (§2014:14.9.9.2 SR1, §2002:14.8.9.2 SR1):
+      *> "The DELETE RECORD statement shall not be specified for a file
+      *> with sequential organization." F has no ORGANIZATION clause,
+      *> so sequential organization is implied. The control is the same
+      *> program with ORGANIZATION IS RELATIVE. Fails if the check
+      *> looks for a written ORGANIZATION clause.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1DELN2.
        ENVIRONMENT DIVISION.
@@ -27,7 +28,13 @@
        01 WS-ST PIC XX.
        PROCEDURE DIVISION.
        MAIN.
-           OPEN I-O F
-           DELETE F RECORD
+           OPEN OUTPUT F
+           MOVE "AAAA" TO F-REC
+           WRITE F-REC
            CLOSE F
+           OPEN I-O F
+           READ F
+<<         DELETE F RECORD
+           CLOSE F
+           IF WS-ST = "00" DISPLAY "DELETED" END-IF
            STOP RUN.

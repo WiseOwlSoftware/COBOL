@@ -2,6 +2,7 @@
  "parts": [
   {"id": "off", "text": "checking is not enabled by default and a condition not enabled is not raised", "observable": "yes", "restricts": "no"},
   {"id": "turn", "text": "TURN enables and disables checking of the condition and of subordinate conditions", "observable": "yes", "restricts": "no"},
-  {"id": "when", "text": "a WHEN phrase of PERFORM enables checking", "observable": "yes", "restricts": "no"}],
+  {"id": "when", "text": "a WHEN phrase of PERFORM enables checking", "observable": "yes", "restricts": "no"},
+  {"id": "specific", "text": "TURN ON and OFF for one level-3 name leave the other names of its level-2 name as they were", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "checking_enabled_by_turn_or_when", "test-digest": "c0a87fe4d90e8118", "shows": ["off", "turn", "when"], "how": "read", "reader": "sonnet"}]}
+  {"test": "checking_enabled_by_turn_or_when", "test-digest": "b37845266721c763", "shows": ["off", "turn", "when", "specific"], "how": "read", "reader": "opus"}]}

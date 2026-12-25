@@ -4,5 +4,4 @@
   {"id": "not-edited", "text": "editing characters of an alphanumeric-edited or national-edited item do not cause editing of the initial value", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "suite23_table_value_literals", "test-digest": "273a951fa60734ea", "shows": ["not-edited"], "how": "read", "reader": "claude-sonnet-5-6"},
-  {"test": "value_is_not_edited_nor_justified", "test-digest": "496097ae841832af", "shows": ["not-edited"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "value_numeric_edited", "test-digest": "b6ca9b1fa87d7d13", "shows": ["edited"], "how": "read", "reader": "opus"}]}

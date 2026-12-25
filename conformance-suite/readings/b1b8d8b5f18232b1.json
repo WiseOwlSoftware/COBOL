@@ -10,7 +10,6 @@
   {"test": "2002-SR-14_8_33_2-3", "test-digest": "3f5565ced891cbf3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_35_3-2", "test-digest": "b160051d820ca26b", "shows": ["relative-other-access-accepted"], "how": "read", "reader": "opus"},
   {"test": "l1m8_rewrite_unsuccessful_no_update", "test-digest": "e547eb8bba6ac817", "shows": ["relative-other-access-accepted", "sequential-access-of-an-indexed-file-accepted"], "how": "read", "reader": "opus"},
-  {"test": "pb5579_indexed_write_rewrite_keys_2002", "test-digest": "79b98cb06eeed84c", "shows": ["sequential-access-of-an-indexed-file-accepted"], "how": "read", "reader": "opus"},
   {"test": "rewrite-invalid-key-relative-seq-access", "test-digest": "9ce08220a2432ad4", "shows": ["invalid-key", "relative"], "how": "read", "reader": "opus"},
   {"test": "rewrite-invalid-key-relative-seq-access-control", "test-digest": "0becca24a9863d62", "shows": [], "how": "read", "reader": "opus"},
   {"test": "rewrite-invalid-key-sequential-file", "test-digest": "b2bf3e15d75533f8", "shows": ["invalid-key", "sequential"], "how": "read", "reader": "opus"},

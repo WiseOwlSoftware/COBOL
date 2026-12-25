@@ -23,6 +23,7 @@
        01 WS-X PIC X(5) VALUE "HELLO".
        01 WS-Y PIC X(5) VALUE "-----".
        01 WS-Z PIC X(2) VALUE "??".
+       01 WS-P PIC 9 VALUE 0.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H SECTION.
@@ -45,4 +46,8 @@
            DISPLAY "S2=" FUNCTION EXCEPTION-STATUS.
            MOVE WS-X (7:2) TO WS-Z.
            DISPLAY "Z=[" WS-Z "]".
+      *> A leftmost position of zero is no zero length: it raises too. Fails if the
+      *> directive lets zero pass for both operands.
+           MOVE WS-X (WS-P:2) TO WS-Z.
+           DISPLAY "P=[" WS-Z "]".
            STOP RUN.

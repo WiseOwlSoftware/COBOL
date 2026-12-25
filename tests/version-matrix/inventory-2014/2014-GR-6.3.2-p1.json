@@ -3,6 +3,6 @@
  "rule-digest": "0cb9ab51f71f",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter.KindOf",
- "test-ref": "conformance:cases/6.2@2002-Fixed-form-reference-format/2002-GR-6_2_2-p1; conformance:cases/6.2@2002-Fixed-form-reference-format/2002-SR-6_2_4-1; conformance:cases/6.3.4-Program-text-area/pb1494-indicator-not-fixed; conformance:cases/_unassigned/pb1494-debugging-line-at-2014",
+ "test-ref": "conformance:cases/6.2@2002-Fixed-form-reference-format/2002-GR-6_2_2-p1; conformance:cases/6.2@2002-Fixed-form-reference-format/2002-SR-6_2_4-1; conformance:cases/6.3.4-Program-text-area/pb1494-indicator-not-fixed; conformance:cases/6.2.2-Fixed-indicators/pb1494-debugging-line-at-2014",
  "notes": "§2014:6.3.2 p1. Arms: the comment indicators (LINE 1 to 3), the continuation indicator (END appended), a space leaves the line source; an unlisted character is refused (pb1494-indicator-not-fixed, COBOL2616); D is no indicator of §2014:6.2.1 and is refused at 2014 (pb1494-debugging-line-at-2014, COBOL0902)."
 }

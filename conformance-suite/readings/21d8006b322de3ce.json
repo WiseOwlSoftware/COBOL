@@ -2,5 +2,4 @@
  "parts": [
   {"id": "nine", "text": "at least nine fraction digits accepted", "observable": "yes", "restricts": "no"},
   {"id": "max", "text": "the maximum", "observable": "implementor", "restricts": "no", "clause": "§2023:15.3.3.2", "quote": "The implementor defines the maximum number of digit positions"}],
- "pairs": [
-  {"test": "time_format_fraction_of_nine_digits", "test-digest": "7ad5939cba394a12", "shows": ["nine"], "how": "read", "reader": "sonnet"}]}
+ "pairs": []}

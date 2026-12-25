@@ -9,6 +9,7 @@
       *> the lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The index-name stands as the subject and as the object.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RELIDX.
        DATA DIVISION.
@@ -35,4 +36,12 @@
                DISPLAY "GREATER 2"
            ELSE
                DISPLAY "NOT GREATER 2".
+           IF 3 = IX
+               DISPLAY "LIT FIRST EQUAL"
+           ELSE
+               DISPLAY "LIT FIRST NOT EQUAL".
+           IF NUM = IX
+               DISPLAY "ITEM FIRST EQUAL"
+           ELSE
+               DISPLAY "ITEM FIRST NOT EQUAL".
            STOP RUN.

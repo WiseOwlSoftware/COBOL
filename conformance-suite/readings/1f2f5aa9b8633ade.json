@@ -3,8 +3,10 @@
   {"id": "native", "text": "If native arithmetic is in effect, the implementor shall define when the operand represents an integer", "observable": "implementor", "restricts": "no", "clause": "§2023:5.5", "quote": "the implementor shall define when the operand represents an integer"},
   {"id": "standard", "text": "any mode of standard arithmetic: standard (ARITHMETIC IS STANDARD)", "observable": "yes", "restricts": "no", "open-at": ["2023"], "clause": "§2023:11.9.5.2 GR3", "quote": "If the STANDARD-DECIMAL phrase is specified, the techniques used", "reason": "The ARITHMETIC clause of 2023 has no STANDARD phrase; 2014 has it (§2014:11.9.4.1)."},
   {"id": "standard-decimal", "text": "any mode of standard arithmetic: standard-decimal", "observable": "yes", "restricts": "no"},
-  {"id": "standard-binary", "text": "any mode of standard arithmetic: standard-binary", "observable": "yes", "restricts": "no"}],
+  {"id": "standard-binary", "text": "any mode of standard arithmetic: standard-binary", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "whose content has the unique value zero: the operand is an integer", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb1890_position_expression_standard_decimal", "test-digest": "401ccd0ee8e20960", "shows": ["standard-decimal"], "how": "read", "reader": "opus"},
   {"test": "position_expression_standard_binary", "test-digest": "a9e7538fb1253318", "shows": ["standard-binary"], "how": "read", "reader": "opus"},
-  {"test": "set-pointer-by-standard-sdidi-amount", "test-digest": "956f012210da8a01", "shows": ["standard"], "how": "read", "reader": "opus"}]}
+  {"test": "set-pointer-by-standard-sdidi-amount", "test-digest": "ebf6c4fdedaff919", "shows": ["standard", "zero"], "how": "read", "reader": "opus"},
+  {"test": "zero_is_an_integer_in_standard_decimal", "test-digest": "2a51d57d328db1d7", "shows": ["zero"], "how": "read", "reader": "opus"}]}

@@ -19,6 +19,13 @@
       *> A compiler that takes the two constants in the clause from
       *> another sequence, or for the two characters of the program's
       *> own LOW-VALUE and HIGH-VALUE, finds them unequal.
+      *> The CLASS clauses hold the same two constants: CLS-LOW holds
+      *> the character passed as LOW-VALUE and not "Z", CLS-HIGH the one
+      *> passed as HIGH-VALUE and not "Y". A compiler that takes the
+      *> constants of a CLASS clause from the program collating sequence
+      *> has "Z", the first character of the first position, in CLS-LOW,
+      *> and in CLS-HIGH the last of the characters the ALPHABET clause
+      *> does not list, which is not the one passed.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P7MAIN.
        DATA DIVISION.
@@ -39,7 +46,9 @@
        OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE IS PAIRS.
        SPECIAL-NAMES.
-           ALPHABET PAIRS IS "Z" ALSO LOW-VALUE "Y" ALSO HIGH-VALUE.
+           ALPHABET PAIRS IS "Z" ALSO LOW-VALUE "Y" ALSO HIGH-VALUE
+           CLASS CLS-LOW IS LOW-VALUE
+           CLASS CLS-HIGH IS HIGH-VALUE.
        DATA DIVISION.
        LINKAGE SECTION.
        01  LL PIC X.
@@ -62,5 +71,23 @@
                DISPLAY "HIGH-VALUE WITH Z"
            ELSE
                DISPLAY "HIGH-VALUE NOT WITH Z".
+           IF LL IS CLS-LOW
+               DISPLAY "LOW-VALUE IN CLS-LOW"
+           ELSE
+               DISPLAY "LOW-VALUE NOT IN CLS-LOW".
+           IF LH IS CLS-HIGH
+               DISPLAY "HIGH-VALUE IN CLS-HIGH"
+           ELSE
+               DISPLAY "HIGH-VALUE NOT IN CLS-HIGH".
+           MOVE "Z" TO LL.
+           IF LL IS CLS-LOW
+               DISPLAY "Z IN CLS-LOW"
+           ELSE
+               DISPLAY "Z NOT IN CLS-LOW".
+           MOVE "Y" TO LH.
+           IF LH IS CLS-HIGH
+               DISPLAY "Y IN CLS-HIGH"
+           ELSE
+               DISPLAY "Y NOT IN CLS-HIGH".
            EXIT PROGRAM.
        END PROGRAM P7SUB.

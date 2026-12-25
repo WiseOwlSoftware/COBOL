@@ -10,5 +10,4 @@
   {"test": "1985-FMT-VI_6_21_2", "test-digest": "54fdbaa86e26bc93", "shows": ["basic", "times", "until", "varying"], "how": "read", "reader": "opus"},
   {"test": "g85_bf17_02", "test-digest": "d3177e2e6656a794", "shows": ["repeated"], "how": "read", "reader": "opus"},
   {"test": "pb432_varying_brace_group", "test-digest": "eb6335baa62a0bca", "shows": ["operands"], "how": "read", "reader": "opus"},
-  {"test": "pb7030_perform_through_test_forms_85", "test-digest": "463177958052d941", "shows": ["times", "until", "varying"], "how": "read", "reader": "opus"},
-  {"test": "r85-perform-after-with-index-names", "test-digest": "e82d53082f72e35f", "shows": ["operands"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7030_perform_through_test_forms_85", "test-digest": "463177958052d941", "shows": ["times", "until", "varying"], "how": "read", "reader": "opus"}]}

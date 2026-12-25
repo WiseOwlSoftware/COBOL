@@ -1,7 +1,8 @@
 {"rule-digest": "02d1b58b9cd57149",
  "parts": [
   {"id": "whole", "text": "text that stands on a debugging line is replaced by text on a debugging line", "observable": "yes", "restricts": "no"},
-  {"id": "begins", "text": "so is text that begins on a debugging line and ends on another line", "observable": "yes", "restricts": "no"}],
+  {"id": "begins", "text": "so is text that begins on a debugging line and ends on another line", "observable": "yes", "restricts": "no"},
+  {"id": "ordinary", "text": "if the text being replaced begins on an ordinary line, the resultant text is not on a debugging line, though the replaced text ends on one", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-7_1_3_3-11", "test-digest": "9c9c1adb3acbfbef", "shows": ["whole"], "how": "read", "reader": "opus"},
-  {"test": "g2-replace-debugging-line-matching-no-mode", "test-digest": "ad9c0caa274a3435", "shows": ["begins"], "how": "read", "reader": "opus"}]}
+  {"test": "g2-replace-debugging-line-matching-no-mode", "test-digest": "82ea847d673d8d47", "shows": ["begins", "ordinary"], "how": "read", "reader": "opus"}]}

@@ -22,6 +22,12 @@
       *> D2 is another table: "referring to the same table" does not hold for SET CAP2 in the same WHEN phrase, so it is
       *> executed and raises nothing. A compiler that refuses every SET of a capacity during a SEARCH prints HANDLED twice
       *> and CAP2-UNCHANGED.
+      *>
+      *> After the SEARCH the rule holds no more: SET CAP TO 4 is executed after a SEARCH that ended in its WHEN phrase,
+      *> TO 2 after one that ended in AT END, TO 5 after one that a GO TO in the WHEN phrase left; each fails if the mark
+      *> "this table is being searched" outlives the SEARCH. SET-P is performed by a WHEN phrase, so its SET is executed
+      *> during the SEARCH although it does not stand in it: HANDLED once more and CAP still 4. That leg fails if
+      *> the rule is applied to the text of the SEARCH statement only.
       >>TURN EC-FLOW-SEARCH CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ECFLOWS.
@@ -62,4 +68,38 @@
            ELSE
                DISPLAY "CAP2-UNCHANGED"
            END-IF.
+           SET CAP TO 4.
+           IF CAP = 4
+               DISPLAY "SET-AFTER-WHEN"
+           END-IF.
+           SET IX TO 1.
+           SEARCH E
+               WHEN E (1) = 7
+                   PERFORM SET-P
+           END-SEARCH.
+           IF CAP = 4
+               DISPLAY "NOT-SET-BY-PERFORM"
+           END-IF.
+           SET IX TO 1.
+           SEARCH E
+               AT END CONTINUE
+               WHEN E (1) = 8 CONTINUE
+           END-SEARCH.
+           SET CAP TO 2.
+           IF CAP = 2
+               DISPLAY "SET-AFTER-AT-END"
+           END-IF.
+           SET IX TO 1.
+           SEARCH E
+               WHEN E (1) = 7
+                   GO TO OUT-P
+           END-SEARCH.
+           DISPLAY "NOT-LEFT".
+       OUT-P.
+           SET CAP TO 5.
+           IF CAP = 5
+               DISPLAY "SET-AFTER-GO-TO"
+           END-IF.
            STOP RUN.
+       SET-P.
+           SET CAP TO 7.

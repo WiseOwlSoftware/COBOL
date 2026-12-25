@@ -1,10 +1,12 @@
 {"rule-digest": "5b52d419d7dd9875",
  "parts": [
   {"id": "same-entry", "text": "in a data description entry that contains a REDEFINES clause", "observable": "yes", "restricts": "yes"},
-  {"id": "subordinate", "text": "in an entry that is subordinate to an entry containing a REDEFINES clause", "observable": "yes", "restricts": "yes"}],
+  {"id": "subordinate", "text": "in an entry that is subordinate to an entry containing a REDEFINES clause", "observable": "yes", "restricts": "yes"},
+  {"id": "condition-name", "text": "the rule is one of the data description formats: the VALUE clause of a condition-name (format 3) below an entry with REDEFINES is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2-value-sr10-sub-ws", "test-digest": "431626c89a01fb68", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "pb550-value-in-redefining-entry", "test-digest": "a5fe0cb0edb4e119", "shows": ["same-entry"], "how": "read", "reader": "opus"},
+  {"test": "pb550_redefines_value_placement", "test-digest": "efb5c4a947156596", "shows": ["condition-name"], "how": "read", "reader": "opus"},
   {"test": "table-value-below-redefines", "test-digest": "d7f7dc7b63dd9bfb", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "table-value-below-redefines-ok", "test-digest": "b5f02b6418ca1c77", "shows": [], "how": "read", "reader": "opus"},
   {"test": "table-value-with-redefines", "test-digest": "085913ab6b11425f", "shows": ["same-entry"], "how": "read", "reader": "opus"},

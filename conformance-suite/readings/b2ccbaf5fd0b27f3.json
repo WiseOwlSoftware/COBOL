@@ -3,6 +3,5 @@
   {"id": "statement", "text": "the items identifier-1 in the order of the statement", "observable": "yes", "restricts": "no"},
   {"id": "group", "text": "the elementary items of a group in the order of their definition", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf13_04", "test-digest": "dc1e2f2aa10d790e", "shows": ["statement"], "how": "read", "reader": "opus"},
   {"test": "pb6230_initialize_receiver_identified_at_store_85", "test-digest": "e436d00c86c1336c", "shows": ["statement"], "how": "read", "reader": "opus"},
   {"test": "r85-initialize-group-in-order-of-definition", "test-digest": "12b2b02f9f0b3520", "shows": ["group"], "how": "read", "reader": "opus"}]}

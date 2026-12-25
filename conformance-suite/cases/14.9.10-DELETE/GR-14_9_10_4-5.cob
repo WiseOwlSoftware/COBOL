@@ -5,11 +5,11 @@
       *> requires: [A.3-31, A.3-32]
       *> source-format: fixed
       *>---
-      *> §2023:14.9.10.4 GR5 (DELETE statement). An output test: the
-      *> program must translate and run at 2023 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.9.10.4 GR5: after a successful DELETE RECORD the
+      *> record "can no longer be accessed". Record 0001 is not found
+      *> by its prime key nor by its alternate key, and a sequential
+      *> READ from the start gives record 0002. Fails if the entry of
+      *> one of the two keys is left.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DELTST.
        ENVIRONMENT DIVISION.
@@ -19,6 +19,7 @@
                ORGANIZATION IS INDEXED
                ACCESS MODE IS DYNAMIC
                RECORD KEY IS IKEY
+               ALTERNATE RECORD KEY IS IDATA
                FILE STATUS IS FS.
        DATA DIVISION.
        FILE SECTION.
@@ -50,6 +51,16 @@
                NOT INVALID KEY DISPLAY "0001 FOUND"
            END-READ
            DISPLAY FS
+           MOVE "FIRST" TO IDATA
+           READ IFILE KEY IS IDATA
+               INVALID KEY DISPLAY "FIRST NOT FOUND"
+               NOT INVALID KEY DISPLAY "FIRST FOUND"
+           END-READ
+           MOVE "SECOND" TO IDATA
+           READ IFILE KEY IS IDATA
+               INVALID KEY DISPLAY "SECOND NOT FOUND"
+               NOT INVALID KEY DISPLAY IKEY " BY ALTERNATE KEY"
+           END-READ
            MOVE LOW-VALUES TO IKEY
            START IFILE KEY IS NOT LESS THAN IKEY
                INVALID KEY DISPLAY "START FAILED"

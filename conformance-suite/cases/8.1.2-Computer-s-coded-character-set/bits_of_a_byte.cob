@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: bits_of_a_byte
-*> rules: [GR-8.1.2-p8]
-*> accept: {from: 2023}
+*> rules: [GR-8.1.2-p8, 2002-RV-15.12.3-4, 2014-RV-15.13.3-4,
+*>    RV-15.14.4-4]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
 *> §2023:8.1.2 p8: "The implementor shall specify the number of bits in a byte for each supported computer." The number is the

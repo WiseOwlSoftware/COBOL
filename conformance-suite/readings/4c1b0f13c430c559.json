@@ -3,7 +3,9 @@
   {"id": "parentheses", "text": "Expressions within parentheses shall be evaluated first", "observable": "yes", "restricts": "no"},
   {"id": "not-and", "text": "B-NOT before B-AND, B-AND before B-XOR and B-OR", "observable": "yes", "restricts": "no"},
   {"id": "xor-before-or", "text": "B-XOR before B-OR", "observable": "yes", "restricts": "no"},
-  {"id": "left-right", "text": "operations with the same precedence proceed from left to right", "observable": "no", "restricts": "no", "clause": "§2002:8.8.2", "quote": "the evaluation of operations with the same precedence shall proceed from left to right"}],
+  {"id": "left-right", "text": "operations with the same precedence proceed from left to right", "observable": "no", "restricts": "no", "clause": "§2002:8.8.2", "quote": "the evaluation of operations with the same precedence shall proceed from left to right"},
+  {"id": "nested", "text": "Within parentheses, evaluation proceeds from the least inclusive set of nested parentheses to the most inclusive set", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_8_2-6", "test-digest": "a27b0de52ea86a4a", "shows": ["parentheses", "not-and", "xor-before-or"], "how": "read", "reader": "opus"},
+  {"test": "boolean_expression_formation_2002", "test-digest": "f966852c84369e9c", "shows": ["parentheses", "nested"], "how": "read", "reader": "opus"},
   {"test": "pb1465_boolean_paren_after_operator", "test-digest": "0697288e0b5e86d1", "shows": ["parentheses"], "how": "read", "reader": "opus"}]}

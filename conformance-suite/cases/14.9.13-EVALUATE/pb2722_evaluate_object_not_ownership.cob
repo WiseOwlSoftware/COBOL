@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb2722_evaluate_object_not_ownership
-      *> rules: [GR-14.9.13.4-4, FMT-14.9.13.2]
+      *> rules: [GR-14.9.13.4-4, FMT-14.9.13.2, 1985-FMT-VI.6.13.2]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---

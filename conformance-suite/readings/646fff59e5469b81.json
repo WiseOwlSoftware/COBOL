@@ -12,4 +12,4 @@
   {"test": "pb7881_redefines_byte_order", "test-digest": "5fa4d80e244468a7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "usage_float_binary_128_with_and_without_endianness", "test-digest": "c94ea846c4261001", "shows": ["left", "right"], "how": "read", "reader": "opus"},
   {"test": "usage_float_binary_64_storage_format", "test-digest": "26328e34f437372d", "shows": ["left", "right", "default", "order-64"], "how": "read", "reader": "opus"},
-  {"test": "usage_float_decimal_byte_order", "test-digest": "01baa6353232ba44", "shows": ["decimal"], "how": "read", "reader": "opus"}]}
+  {"test": "usage_float_decimal_byte_order", "test-digest": "f1ad5e394a2398e2", "shows": ["decimal", "decimal-default"], "how": "read", "reader": "opus"}]}

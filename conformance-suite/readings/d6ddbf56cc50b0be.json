@@ -5,6 +5,7 @@
   {"id": "constant-record-accepted", "text": "may be specified only in data description entries whose level-number is 1 [constant record accepted]", "observable": "yes", "restricts": "no"},
   {"id": "level-77", "text": "only in data description entries whose level-number is 1 [level 77]", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2014-SR-13_16_2-6", "test-digest": "cb9c6904c0c933b0", "shows": ["constant-record", "level-77"], "how": "read", "reader": "opus"},
   {"test": "SR-13_16_3-6", "test-digest": "5f315a1cf08996ad", "shows": [], "how": "read", "reader": "opus"},
   {"test": "constant_record", "test-digest": "4af4340ea203af05", "shows": ["constant-record-accepted"], "how": "read", "reader": "opus"},
   {"test": "global-clause-at-level-77", "test-digest": "9d441354168f4482", "shows": ["level-77"], "how": "read", "reader": "opus"},

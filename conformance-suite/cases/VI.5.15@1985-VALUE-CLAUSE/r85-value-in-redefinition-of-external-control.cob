@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: r85-value-in-redefinition-of-external-control
-      *> rules: [1985-SR-VI.5.15.3-4]
+      *> rules: [1985-SR-VI.5.15.3-4, 1985-SR-VI.5.10.3-6]
       *> accept: [85]
       *> source-format: fixed
       *>---

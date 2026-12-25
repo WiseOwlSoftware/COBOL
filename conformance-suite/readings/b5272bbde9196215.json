@@ -23,7 +23,6 @@
   {"test": "c13r-line-clause-repeated-legal", "test-digest": "2ba81b082b85a8f9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-absolute-after-relative-flagged", "test-digest": "511ffbdc48c71508", "shows": ["e"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-control-footing-region-flagged", "test-digest": "0a2fbb8285fdc666", "shows": ["c-lower"], "how": "read", "reader": "opus"},
-  {"test": "c13r-line-paged-line-below-lower-limit-flagged", "test-digest": "919003ccd8fee97f", "shows": ["c-lower"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-lines-not-increasing-flagged", "test-digest": "974a6811fa64e7e5", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-lines-overlap-flagged", "test-digest": "53797acb2df1e857", "shows": ["b-groups"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-page-footing-region-flagged", "test-digest": "c51f12ae4e0a441b", "shows": ["c-upper"], "how": "read", "reader": "opus"},

@@ -10,7 +10,8 @@
       *> ISO 14.9.48.3 SR7: "The DELIMITER IN phrase and the COUNT IN
       *> phrase may be specified only if the DELIMITED BY phrase is
       *> specified." The marked line breaks it: COUNT IN stands without
-      *> DELIMITED BY.
+      *> DELIMITED BY, on the second receiving item. Fails if only the
+      *> first receiving item is looked at.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C4UNSCWD.
        DATA DIVISION.
@@ -53,7 +54,7 @@
        01 PPS PIC 99P VALUE 10.
        PROCEDURE DIVISION.
        MAIN.
-<<         UNSTRING S INTO A COUNT IN CNT.
+<<         UNSTRING S INTO B A COUNT IN CNT.
            UNSTRING S DELIMITED BY D1 OR D2 INTO A B.
            UNSTRING S DELIMITED BY "," OR ";" INTO A B.
            UNSTRING S DELIMITED BY ","

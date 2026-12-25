@@ -32,5 +32,4 @@
   {"test": "merge_opens_its_using_files_shared_read_only", "test-digest": "2943d9f61be45cf1", "shows": ["sharing-all", "sharing-otherwise", "open-exception-no-use", "open-exception-use"], "how": "read", "reader": "opus"},
   {"test": "merge_opens_the_using_files_first", "test-digest": "af809854c6fd6a6e", "shows": ["before-output"], "how": "read", "reader": "opus"},
   {"test": "merge_record_smaller_than_the_smallest_of_the_merge_file", "test-digest": "c83dffa113f295c8", "shows": ["smaller"], "how": "read", "reader": "opus"},
-  {"test": "pb1141_merge_using_close_after_output_procedure", "test-digest": "fbb5f7a6aa59f64f", "shows": ["transferred", "close-after-output"], "how": "read", "reader": "opus"},
-  {"test": "sort-using-giving-record-with-managed-slots", "test-digest": "d55bb7a4d9fcf593", "shows": ["transferred"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1141_merge_using_close_after_output_procedure", "test-digest": "fbb5f7a6aa59f64f", "shows": ["transferred", "close-after-output"], "how": "read", "reader": "opus"}]}

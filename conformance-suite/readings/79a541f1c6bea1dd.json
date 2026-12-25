@@ -6,4 +6,5 @@
   {"id": "id6", "text": "identifier-6", "observable": "yes", "restricts": "no"},
   {"id": "id7", "text": "identifier-7", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1p5_inspect_general_rules", "test-digest": "30b792981fb1d31c", "shows": ["id3", "id4", "id5", "id6", "id7"], "how": "read", "reader": "opus"}]}
+  {"test": "inspect_formats_with_identifiers", "test-digest": "426882bf84a00c5e", "shows": ["id3", "id4", "id5", "id6", "id7"], "how": "read", "reader": "opus"},
+  {"test": "l1p5_inspect_general_rules", "test-digest": "c09a139fd1187383", "shows": ["id3", "id4", "id5", "id6", "id7"], "how": "read", "reader": "opus"}]}

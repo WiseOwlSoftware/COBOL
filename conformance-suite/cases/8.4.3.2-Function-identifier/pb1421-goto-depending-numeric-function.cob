@@ -1,9 +1,11 @@
 *>--- conformance-case
 *> id: pb1421-goto-depending-numeric-function
-*> rules: [SR-8.4.3.2.3-11, SR-14.9.17.3-1, 2014-SR-8.4.2.2.2-11,
-*>    2014-SR-14.9.16.2-1]
+*> rules: [SR-8.4.3.2.3-11, SR-14.9.17.3-1,
+*>    2014-SR-8.4.2.2.2-11, 2014-SR-14.9.16.2-1,
+*>    2002-SR-8.4.2.2.2-9, 2002-SR-14.8.16.2-1]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1421-goto-depending-numeric-function-control
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1421 — GO TO ... DEPENDING ON identifier-1 admits a function-identifier (ISO/IEC 1989:2023
       *> §2023:8.4.3.1.2 Format 1; positive pb1421_goto_depending_function_identifier), and the function's temporary
@@ -16,9 +18,11 @@
        PROGRAM-ID. PB1421NG.
        PROCEDURE DIVISION.
        MAIN-P.
-           GO TO P1 P2 DEPENDING ON FUNCTION SQRT(4).
+           GO TO P1 P2 DEPENDING ON FUNCTION SQRT(4).  *> <<
            STOP RUN.
        P1.
+           DISPLAY "P1".
            STOP RUN.
        P2.
+           DISPLAY "P2".
            STOP RUN.

@@ -6,10 +6,8 @@
   {"id": "type", "text": "the function is of type numeric: a value that is no integer keeps its fraction", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "the standard deviation", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1989-RV-A_2_41_1-p1", "test-digest": "5b0d05ebb4b4401f", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "opus"},
   {"test": "1989-RV-A_2_41_4-3", "test-digest": "c1092994b233eb38", "shows": ["num", "value"], "how": "read", "reader": "opus"},
   {"test": "2002-RV-15_70-p2", "test-digest": "778ace8891fa1767", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "opus"},
-  {"test": "AR-15_86_3-1", "test-digest": "bf487ba922ca83dc", "shows": ["num", "num-fraction", "many", "value"], "how": "read", "reader": "opus"},
   {"test": "g85_f39_04", "test-digest": "86959f9b09d79662", "shows": ["num", "num-fraction", "many", "value"], "how": "read", "reader": "opus"},
   {"test": "numeric_type_functions_return_fractions_2", "test-digest": "b1cdeeeaf16e724c", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "opus"},
   {"test": "pb1565_variadic_exact_argument_list", "test-digest": "0b4c5630ee1a3883", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "opus"},

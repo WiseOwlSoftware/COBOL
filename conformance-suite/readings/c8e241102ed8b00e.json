@@ -1,5 +1,4 @@
 {"rule-digest": "c8e241102ed8b00e",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
- "pairs": [
-  {"test": "use-file-phrase-exception-not-i-o", "test-digest": "d9bc0f08ba732396", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+ "pairs": []}

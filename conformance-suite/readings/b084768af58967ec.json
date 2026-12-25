@@ -1,5 +1,10 @@
 {"rule-digest": "b084768af58967ec",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "integer", "text": "an integer data item of a usage other than display and national is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "display", "text": "a numeric item of usage display that is no integer is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "an item of usage national is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb8137-status-packed-not-integer", "test-digest": "c5d12247637ea094", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7995_stop_status_function_identifier", "test-digest": "4aa29fc32ba11158", "shows": ["national"], "how": "read", "reader": "opus"},
+  {"test": "pb8137-status-packed-not-integer", "test-digest": "c5d12247637ea094", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb8137-status-packed-not-integer-control", "test-digest": "9062a1cb0a32bff2", "shows": ["integer", "display"], "how": "read", "reader": "opus"}]}

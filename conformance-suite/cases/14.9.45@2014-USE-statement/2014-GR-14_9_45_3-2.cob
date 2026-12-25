@@ -1,18 +1,19 @@
       *>--- conformance-case
       *> id: 2014-GR-14_9_45_3-2
-      *> rules: [2014-GR-14.9.45.3-2]
-      *> accept: [2014]
-      *> requires: [A.4.12]
+      *> rules: [2002-GR-14.8.45.3-2, 2014-GR-14.9.45.3-2,
+      *>     GR-14.9.49.4-2]
+      *> accept: {from: 2002}
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.45.3 GR2 (USE statement). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r21 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> 2014:14.9.45.3 GR2 (ALL FORMATS), a Format 4 declarative: the
-      *> RAISE in D1 would execute D1 again, so EC-FLOW-USE is set.
+      *> ISO 14.9.49.4 GR2, under ALL FORMATS: "During the execution of a
+      *> USE procedure, if a statement raises an exception condition that
+      *> would cause the execution of a USE procedure that had previously
+      *> been activated and had not yet returned control to the activating
+      *> entity, the EC-FLOW-USE exception condition is set to exist."
+      *> Format 4: the RAISE statement in D1 would execute D1 again.
+      *> Fails if the RAISE of an object enters the active procedure
+      *> again, or sets no exception condition.
        >>TURN EC-FLOW-USE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2EO.

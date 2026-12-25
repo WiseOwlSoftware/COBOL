@@ -18,7 +18,8 @@
       *> program, is the highest one of AL too, HIGH-VALUE in ALPHRESC.
       *> Which character it is is not shown.
       *> ALSO gives P and Q one position: in a comparison by the sequence
-      *> they are equal, and neither is equal to C.
+      *> they are equal, and neither is equal to C. S, the character of a
+      *> second ALSO phrase, has the same position.
       *> Fails if a longer literal gives one position, if the range is
       *> not ascending, or if the characters not specified have another
       *> order, the reverse one for example.
@@ -40,13 +41,14 @@
        OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE IS AL.
        SPECIAL-NAMES.
-           ALPHABET AL IS "CBA" "X" THRU "Z" "P" ALSO "Q".
+           ALPHABET AL IS "CBA" "X" THRU "Z" "P" ALSO "Q" ALSO "S".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  T.
            05  E PIC X OCCURS 5.
        01  P-ITEM PIC X VALUE "P".
        01  Q-ITEM PIC X VALUE "Q".
+       01  S-ITEM PIC X VALUE "S".
        01  C-ITEM PIC X VALUE "C".
        LINKAGE SECTION.
        01  NATIVE-HIGH PIC X.
@@ -68,6 +70,11 @@
                DISPLAY "P AND Q ARE EQUAL"
            ELSE
                DISPLAY "P AND Q DIFFER"
+           END-IF
+           IF P-ITEM = S-ITEM AND S-ITEM NOT = C-ITEM
+               DISPLAY "P AND S ARE EQUAL"
+           ELSE
+               DISPLAY "P AND S DIFFER"
            END-IF
            GOBACK.
        END PROGRAM ALPHRESC.

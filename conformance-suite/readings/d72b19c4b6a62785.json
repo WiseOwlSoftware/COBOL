@@ -3,5 +3,4 @@
   {"id": "value", "text": "the ordinal number of the argument with the maximum value", "observable": "yes", "restricts": "no"},
   {"id": "type", "text": "the type is integer", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "fn85-types-of-the-functions", "test-digest": "0617e4f6ef292260", "shows": ["type"], "how": "read", "reader": "sonnet"},
-  {"test": "w85_pb7024_ord_max_min", "test-digest": "b9533cfd2d687418", "shows": ["value"], "how": "read", "reader": "opus"}]}
+  {"test": "fn85-types-of-the-functions", "test-digest": "0617e4f6ef292260", "shows": ["type"], "how": "read", "reader": "sonnet"}]}

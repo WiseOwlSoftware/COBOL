@@ -1,9 +1,10 @@
 {"rule-digest": "58206ac046ab9737",
  "parts": [
   {"id": "unique", "text": "two methods of one name and signature in one definition are not allowed", "observable": "yes", "restricts": "yes"},
-  {"id": "signature", "text": "the signature, not the name, has to be unique", "observable": "implementor", "restricts": "no", "clause": "§2023:9.3.5.3", "quote": "Parametric polymorphism is an optional feature in this Working Draft International Standard."},
+  {"id": "signature", "text": "the signature, not the name, has to be unique", "observable": "yes", "restricts": "no"},
   {"id": "inheriting", "text": "an inheriting interface may repeat a signature, subject to 11.7, which forbids it", "observable": "no", "restricts": "no", "clause": "§2023:11.7.3", "quote": "no inherited method prototype shall have the same method resolution signature as the method prototype declared by this method definition"}],
  "pairs": [
   {"test": "2002-SR-8_4_5_4-p3", "test-digest": "a3b84b43800aba1c", "shows": ["unique"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_5_4-p3-control", "test-digest": "c86a2117574f100d", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "2002-SR-8_4_5_4-p3-legal", "test-digest": "7e831b2adbc3debb", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_4_5_4-p3-legal", "test-digest": "7e831b2adbc3debb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "interface_methods_of_one_name_with_different_parameters", "test-digest": "6f2aaa0ef27d062d", "shows": ["signature"], "how": "read", "reader": "opus"}]}

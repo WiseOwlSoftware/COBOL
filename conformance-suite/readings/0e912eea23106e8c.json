@@ -1,5 +1,7 @@
 {"rule-digest": "0e912eea23106e8c",
  "parts": [
-  {"id": "one-copy", "text": "a class inherited along two ways gives one copy of its data", "observable": "yes", "restricts": "no"}],
+  {"id": "one-copy", "text": "a class inherited along two ways gives one copy of its data", "observable": "yes", "restricts": "no"},
+  {"id": "factory", "text": "one copy of the data of the factory object, where the class is inherited along two ways", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-GR-11_3_3-4", "test-digest": "1a1fa769c3584794", "shows": ["one-copy", "factory"], "how": "read", "reader": "opus"},
   {"test": "oo-inherits-diamond", "test-digest": "43c798f831a19bbd", "shows": ["one-copy"], "how": "read", "reader": "opus"}]}

@@ -5,9 +5,11 @@
   {"id": "varying", "text": "format 2 without FROM, without TO, without DEPENDING", "observable": "yes", "restricts": "no"},
   {"id": "from-alone", "text": "format 2 with FROM and without TO", "observable": "yes", "restricts": "no"},
   {"id": "from-word", "text": "format 2 with the word FROM omitted", "observable": "yes", "restricts": "no"},
-  {"id": "words-left-out", "text": "the three formats without the optional words CONTAINS, IS, IN, SIZE, CHARACTERS and ON", "observable": "yes", "restricts": "no"}],
+  {"id": "words-left-out", "text": "the three formats without the optional words CONTAINS, IS, IN, SIZE, CHARACTERS and ON", "observable": "yes", "restricts": "no"},
+  {"id": "unit-alone", "text": "format 2 with BYTES or CHARACTERS and neither FROM nor TO", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-13_18_43_4-10", "test-digest": "d4b69ab8ff1a1717", "shows": ["from-alone"], "how": "read", "reader": "opus"},
-  {"test": "g2002-record-formats-accepted", "test-digest": "9b807fb09ac456d7", "shows": ["characters", "varying", "words-left-out"], "how": "read", "reader": "opus"},
+  {"test": "g2002-record-formats-accepted", "test-digest": "fd6825aa5d25126d", "shows": ["characters", "varying", "words-left-out", "unit-alone"], "how": "read", "reader": "opus"},
   {"test": "pb7199_report_fd_varying_85", "test-digest": "97417a6dc0b3f300", "shows": ["varying", "from-alone", "from-word", "words-left-out"], "how": "read", "reader": "opus"},
-  {"test": "pb721_record_bytes_synonym", "test-digest": "c3189c07a8271638", "shows": ["bytes"], "how": "read", "reader": "opus"}]}
+  {"test": "pb721_record_bytes_synonym", "test-digest": "c3189c07a8271638", "shows": ["bytes"], "how": "read", "reader": "opus"},
+  {"test": "record_varying_bytes_alone", "test-digest": "51f749ecf35f24f4", "shows": ["unit-alone"], "how": "read", "reader": "opus"}]}

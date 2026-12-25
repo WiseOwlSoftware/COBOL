@@ -4,5 +4,5 @@
   {"id": "hexadecimal", "text": "ALL FORMATS: the separators of a BX literal are not in its value", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_3_1_2_3_3-1", "test-digest": "905d0b29490f6e74", "shows": ["basic"], "how": "read", "reader": "opus"},
-  {"test": "boolean-literals-of-admitted-characters", "test-digest": "543751cc68e7e4f7", "shows": ["basic", "hexadecimal"], "how": "read", "reader": "opus"},
+  {"test": "boolean-literals-of-admitted-characters", "test-digest": "0e5f0313b2e894a0", "shows": ["basic", "hexadecimal"], "how": "read", "reader": "opus"},
   {"test": "boolean_literal_values", "test-digest": "7645e09a5f0f06ee", "shows": ["basic", "hexadecimal"], "how": "read", "reader": "opus"}]}

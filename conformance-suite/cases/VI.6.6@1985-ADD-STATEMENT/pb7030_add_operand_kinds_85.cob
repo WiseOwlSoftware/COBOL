@@ -27,6 +27,8 @@
       *> 38; L6 ADD 1 TO C takes NOT ON SIZE ERROR, C 39. L7: 999999999999999990 + 9 is 999999999999999999;
       *> L8: 10 to the 17th twice is 200000000000000000; L9: 5 * 10 to
       *> the 17th plus 4 * 10 to the 17th is 900000000000000000.
+      *> L10, format 3 with ROUNDED: 1.26 + 1.0 = 2.26, and V OF J2 with
+      *> one decimal place takes 2.3 (2.2 if ROUNDED has no effect).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7030H1.
        DATA DIVISION.
@@ -61,6 +63,11 @@
        01  X-E PIC ZZ9.
        01  Y-E PIC ZZ9.
        01  W-E PIC ZZ9.
+       01  J1.
+           05  V PIC 9V99 VALUE 1.26.
+       01  J2.
+           05  V PIC 9V9 VALUE 1.0.
+       01  V-E PIC 9.9.
        PROCEDURE DIVISION.
        P1.
            ADD A B 3 TO C D.
@@ -98,4 +105,7 @@
            ADD CORR H1 TO H2.
            MOVE K OF H2 TO NA
            DISPLAY "L9 " NA.
+           ADD CORRESPONDING J1 TO J2 ROUNDED.
+           MOVE V OF J2 TO V-E
+           DISPLAY "L10 " V-E.
            STOP RUN.

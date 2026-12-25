@@ -7,4 +7,5 @@
   {"test": "SR-6_3_4-1", "test-digest": "e53ee8785441ca4e", "shows": ["specified"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "SR-6_3_5-2", "test-digest": "76394c5097c45ba4", "shows": ["specified"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "fixed_form_indicators", "test-digest": "98dc5fa76d48e87c", "shows": ["specified"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "letter-in-the-indicator-area", "test-digest": "8244ed539c052aec", "shows": ["no-other"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "letter-in-the-indicator-area", "test-digest": "2121f46f23c8be4a", "shows": ["no-other"], "how": "read", "reader": "opus"},
+  {"test": "pb1494-debugging-line-at-2014", "test-digest": "5f9f641ec242dc83", "shows": ["no-other"], "how": "read", "reader": "opus"}]}

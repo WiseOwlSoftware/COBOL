@@ -1,10 +1,12 @@
 {"rule-digest": "8f21309004553f07",
  "parts": [
   {"id": "not-a-pointer", "text": "an item that is no pointer is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "other-pointer", "text": "a pointer of another category is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "other-pointer", "text": "a pointer of another category is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "later-operand", "text": "FREE { data-name-1 } ...: a later data-name-1 that is no data-pointer is refused, the first being one", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_14_2-1", "test-digest": "702456eeb074531a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_15_3-1", "test-digest": "f67456fe032c95bf", "shows": [], "how": "read", "reader": "opus"},
   {"test": "free-non-pointer", "test-digest": "60be0c0d1267143c", "shows": ["not-a-pointer"], "how": "read", "reader": "opus"},
-  {"test": "free-non-pointer-ok", "test-digest": "73ba5d0c1775fd1c", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "free-program-pointer", "test-digest": "2c1b2f566676a9ee", "shows": ["other-pointer"], "how": "read", "reader": "opus"}]}
+  {"test": "free-non-pointer-ok", "test-digest": "b8a47e5a7cd28752", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "free-program-pointer", "test-digest": "2c1b2f566676a9ee", "shows": ["other-pointer"], "how": "read", "reader": "opus"},
+  {"test": "free-second-operand-not-pointer", "test-digest": "730fa12e005d9386", "shows": ["not-a-pointer", "later-operand"], "how": "read", "reader": "opus"}]}

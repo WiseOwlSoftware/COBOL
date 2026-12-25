@@ -25,4 +25,5 @@
   {"test": "search-all-second-key-literal-subscript", "test-digest": "71b6aca45707c640", "shows": ["next-first-index"], "how": "read", "reader": "opus"},
   {"test": "search-all-second-operand-not-a-key", "test-digest": "6ade7b19cfca33cf", "shows": ["next-in-key"], "how": "read", "reader": "opus"},
   {"test": "search-all-two-conditions-control", "test-digest": "0f9bdc2fda73befb", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "search-all-when-index-minus", "test-digest": "c6794842df1cedd6", "shows": ["no-increment"], "how": "read", "reader": "opus"}]}
+  {"test": "search-all-when-index-minus", "test-digest": "c6794842df1cedd6", "shows": ["no-increment"], "how": "read", "reader": "opus"},
+  {"test": "search_all_nested_table_key_subscripts", "test-digest": "762bc5ee815590ba", "shows": ["nested"], "how": "read", "reader": "opus"}]}

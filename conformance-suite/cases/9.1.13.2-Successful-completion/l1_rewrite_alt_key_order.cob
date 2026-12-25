@@ -32,6 +32,10 @@
       *>
       *> Released: 01/AA/PP, 02/AA/PP, 03/BB/PP.
       *>   R-A1: AA(01,02) BB(03)      R-A2: PP(01,02,03)
+      *> The WRITE of 03 creates a duplicate in the second alternate
+      *>   key alone, and "at least one alternate record key for which
+      *>   duplicates are allowed" is enough: W3=02.  A compiler that
+      *>   looks at the first alternate key only sets 00.
       *> LEG A - the baseline walks and the random read.
       *> LEG B - REWRITE 01 changing R-A1 only (AA -> CC).  GR24 b)
       *>   moves it under R-A1: AA(02) BB(03) CC(01) -> 02,03,01.
@@ -83,6 +87,7 @@
            MOVE "BB" TO R-A1.
            MOVE "PP" TO R-A2.
            WRITE R.
+           DISPLAY "W3=" F-ST.
            CLOSE F.
            OPEN I-O F.
       *> LEG A - baseline.

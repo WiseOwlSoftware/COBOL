@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: g2-external-name-not-unique
-      *> rules: [2002-SR-13.16.20.2-2, 2014-SR-13.18.22.2-2]
+      *> rules: [2002-SR-13.16.20.2-2, 2014-SR-13.18.22.2-2,
+      *>    SR-13.18.22.3-2]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: g2-external-name-not-unique-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.20.2 SR2 - "In the same source element, the
       *> externalized name of the subject of the entry that includes the
@@ -22,7 +24,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  G2-A PIC X(4) IS EXTERNAL AS "G2-B".
-       01  G2-B PIC X(4) IS EXTERNAL.
+<<     01  G2-B PIC X(4) IS EXTERNAL.
        01  G2-C PIC X(4) IS EXTERNAL AS "G2-OTHER".
        PROCEDURE DIVISION.
        P1.

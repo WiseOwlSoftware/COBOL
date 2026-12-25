@@ -5,5 +5,4 @@
   {"id": "value", "text": "the tangent of the argument", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1989-RV-A_2_43_1-p1", "test-digest": "85d7d3a97aff0a01", "shows": ["num", "t-num", "value"], "how": "read", "reader": "opus"},
-  {"test": "w85_l1_tan_format", "test-digest": "5a12038873fe9cf0", "shows": ["num", "t-num", "value"], "how": "read", "reader": "opus"},
-  {"test": "w85_pb1041_trig_log_arc_exact_argument", "test-digest": "c7adb7c974deaf6d", "shows": ["num", "t-num", "value"], "how": "read", "reader": "opus"}]}
+  {"test": "w85_l1_tan_format", "test-digest": "5a12038873fe9cf0", "shows": ["num", "t-num", "value"], "how": "read", "reader": "opus"}]}

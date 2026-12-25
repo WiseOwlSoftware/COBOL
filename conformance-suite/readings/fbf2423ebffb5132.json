@@ -6,8 +6,10 @@
   {"id": "sign", "text": "not in a sign condition", "observable": "yes", "restricts": "no"},
   {"id": "same", "text": "not in a MOVE between items of the same standard floating-point usage", "observable": "yes", "restricts": "no"},
   {"id": "endian", "text": "nor when the two usages differ only in endianness", "observable": "yes", "restricts": "no"},
-  {"id": "validate", "text": "not in a VALIDATE statement", "observable": "yes", "restricts": "no"}],
+  {"id": "validate", "text": "not in a VALIDATE statement", "observable": "yes", "restricts": "no"},
+  {"id": "second-usage", "text": "a sending operand of a second standard floating-point usage (FLOAT-BINARY-32) raises it", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "not_finite_operand_of_every_statement", "test-digest": "ccbe462fc28e2049", "shows": ["infinity", "class", "sign", "same"], "how": "read", "reader": "opus"},
   {"test": "standard_float_not_finite_sending", "test-digest": "ba0ed3ac89ca6a8e", "shows": ["infinity", "nan", "class", "sign", "same"], "how": "read", "reader": "opus"},
-  {"test": "strong14_not_finite_moved_to_the_other_byte_order", "test-digest": "930c7d06966d0ef7", "shows": ["infinity", "endian"], "how": "read", "reader": "opus"},
+  {"test": "strong14_not_finite_moved_to_the_other_byte_order", "test-digest": "2c32386247d86139", "shows": ["infinity", "class", "endian", "second-usage"], "how": "read", "reader": "opus"},
   {"test": "strong14_validate_of_an_item_that_is_not_finite", "test-digest": "090a0acf9e51597e", "shows": ["infinity", "validate"], "how": "read", "reader": "opus"}]}

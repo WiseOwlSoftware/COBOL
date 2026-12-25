@@ -15,6 +15,12 @@
       *> In the first sentence NEXT SENTENCE stands instead of
       *> statement-1 and the condition is true, in the second it stands
       *> after ELSE and the condition is false.
+      *> GR2a and GR2c: "If a procedure branching or conditional
+      *> statement is executed which causes an explicit transfer of
+      *> control, control is explicitly transferred in accordance with
+      *> the rules of that statement." A GO TO statement in statement-1
+      *> leaves the IF statement and its sentence for P2, and one in
+      *> statement-2 leaves for P3: neither W7 nor W9 shows.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P85IFNS.
        DATA DIVISION.
@@ -35,4 +41,13 @@
            END-IF
            DISPLAY "W6".
            DISPLAY "SENTENCE 4".
+           IF A = 1 GO TO P2 END-IF
+           DISPLAY "W7".
+       P2.
+           IF A = 2 DISPLAY "W8"
+           ELSE DISPLAY "E" GO TO P3
+           END-IF
+           DISPLAY "W9".
+       P3.
+           DISPLAY "P3".
            STOP RUN.

@@ -13,7 +13,9 @@
       *> §1985:VII.3.8.4 GR10: "the output statement is unsuccessful"
       *> With no integer-2 the minimum record size is the least
       *> number of positions described for a record, here 7; a record
-      *> of 6 positions is refused 44.
+      *> of 6 positions is refused 44. The least record is neither the
+      *> first nor the last of the three (15, 7 and 12), so it fails if
+      *> one of those two gives the minimum.
       *> Sibling of the withdrawn g85_f18_02 (kb/Work PB6880, PB6883,
       *> PB6888): the critical I-O status is displayed inside a USE
       *> procedure that ends the run unit by STOP RUN, so the
@@ -34,6 +36,7 @@
                DEPENDING ON LB.
        01  RB1 PIC X(15).
        01  RB2 PIC X(7).
+       01  RB3 PIC X(12).
        WORKING-STORAGE SECTION.
        01  FS PIC XX.
        01  LB PIC 99.

@@ -4,8 +4,6 @@
  "pairs": [
   {"test": "pb125_factorial_standard_decimal", "test-digest": "ed386bb2bdad5a66", "shows": ["equal"], "how": "read", "reader": "sonnet"},
   {"test": "pb4622_float_item_function_value_standard_decimal", "test-digest": "da4570040595a680", "shows": ["equal"], "how": "read", "reader": "sonnet"},
-  {"test": "pb56_dec_carrier_intrinsics", "test-digest": "db790f70491a93f0", "shows": ["equal"], "how": "read", "reader": "sonnet"},
   {"test": "pb62_standard_decimal_summing_family", "test-digest": "10a8b4ef4f1bbb79", "shows": ["equal"], "how": "read", "reader": "sonnet"},
   {"test": "pb7955_factorial_standard_decimal_left_to_right", "test-digest": "091c761d5b8709ab", "shows": ["equal"], "how": "read", "reader": "sonnet"},
-  {"test": "pb8140_integer_of_boolean_standard_decimal", "test-digest": "2a905bc5d92645e9", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_exp_standard_decimal", "test-digest": "d1970e5b5b178615", "shows": ["equal"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb8140_integer_of_boolean_standard_decimal", "test-digest": "2a905bc5d92645e9", "shows": [], "how": "read", "reader": "sonnet"}]}

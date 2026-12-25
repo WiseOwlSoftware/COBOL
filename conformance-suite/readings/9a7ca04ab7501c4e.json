@@ -1,5 +1,11 @@
 {"rule-digest": "9a7ca04ab7501c4e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "reporting", "text": "GOBACK in the declarative procedure of a USE GLOBAL BEFORE REPORTING statement is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "not-global", "text": "GOBACK in a declarative procedure whose USE statement has no GLOBAL phrase is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb409-goback-in-global-declarative", "test-digest": "677fd39c3af70f12", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "goback-in-global-reporting-declarative", "test-digest": "a40fc2250f3b3ef1", "shows": ["rule", "reporting"], "how": "read", "reader": "opus"},
+  {"test": "goback-in-global-reporting-declarative-ok", "test-digest": "05d13461662e4ac7", "shows": ["not-global"], "how": "read", "reader": "opus"},
+  {"test": "goback_in_declarative_2023", "test-digest": "c51bc4881c8799ca", "shows": ["not-global"], "how": "read", "reader": "opus"},
+  {"test": "pb409-goback-in-global-declarative", "test-digest": "677fd39c3af70f12", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "strong14-goback-declarative-legal", "test-digest": "37a4dd9557bc0baa", "shows": ["not-global"], "how": "read", "reader": "opus"}]}

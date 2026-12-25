@@ -18,6 +18,8 @@
   {"test": "SR-11_5_3-1", "test-digest": "77bf02e9e5fb9586", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "SR-11_6_3-1", "test-digest": "1ca782bb2f888ad5", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "SR-11_7_3-1", "test-digest": "330b97397db9e33c", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "function-prototype-as-zero-length-literal", "test-digest": "679f584533f5466e", "shows": ["zero-length", "prototype-format"], "how": "read", "reader": "opus"},
+  {"test": "function-prototype-as-zero-length-literal-control", "test-digest": "22b2d08baf1daa27", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "g2mid01_as_alphanumeric_national", "test-digest": "c8a883f691df9ab7", "shows": ["alphanumeric", "national"], "how": "read", "reader": "opus"},
   {"test": "g2mid02-as-figurative-zero", "test-digest": "79e45223c3e22e84", "shows": ["figurative"], "how": "read", "reader": "opus"},
   {"test": "g2mid02-as-figurative-zero-control", "test-digest": "bcb66c064acc4c1c", "shows": ["alphanumeric", "national"], "how": "read", "reader": "opus"},

@@ -11,7 +11,11 @@
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
       *> WS-A has a decimal place: an amount need not be an integer
-      *> (§2023:15.6 Table 21, Num2).
+      *> (§2023:15.6 Table 21, Num2). In the last reference the rate
+      *> and the amounts have a fraction that is not zero:
+      *> 1.5 / 1.5 + 4.5 / 2.25 is 3 (§2023:15.74.4 RV1). A compiler
+      *> that truncates the rate gives 6, and one that truncates the
+      *> amounts 2.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PVTEST.
        DATA DIVISION.
@@ -33,6 +37,10 @@
            DISPLAY WS-R-E
            COMPUTE WS-R ROUNDED =
                FUNCTION PRESENT-VALUE(1 400)
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
+           COMPUTE WS-R ROUNDED =
+               FUNCTION PRESENT-VALUE(0.5 1.5 4.5)
            MOVE WS-R TO WS-R-E
            DISPLAY WS-R-E
            STOP RUN.

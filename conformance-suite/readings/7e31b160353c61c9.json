@@ -3,7 +3,6 @@
   {"id": "numeric", "text": "numeric arguments give a numeric function", "observable": "yes", "restricts": "no"},
   {"id": "some-integer", "text": "so do numeric arguments some of which are integer", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1989-RV-A_2_36_1-T1_2", "test-digest": "4d849e70e7000e4b", "shows": ["numeric", "some-integer"], "how": "read", "reader": "opus"},
   {"test": "1989-RV-A_2_42_4-3", "test-digest": "5f41e90adfa5f454", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "2002-RV-15_46-T1_4", "test-digest": "b1223d182a003950", "shows": ["numeric", "some-integer"], "how": "read", "reader": "opus"},
   {"test": "2002-RV-15_47-T1_6", "test-digest": "e2547a8cb1f83859", "shows": ["numeric", "some-integer"], "how": "read", "reader": "opus"},

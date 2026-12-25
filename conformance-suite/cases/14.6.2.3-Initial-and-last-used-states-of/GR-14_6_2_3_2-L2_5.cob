@@ -4,13 +4,16 @@
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---
-      *> §2023:14.6.2.3.2 GRL2.5 (Initial and last-used states of data).
-      *> An output test: the program must translate and run at 2023 and
-      *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.6.2.3.2: "the following occurs in the order
+      *> specified": item 1 sets the storage to the fill character of
+      *> the INITIALIZE clause, and item 5 is "The address of each based
+      *> item is set to null". So the address is null after both. Fails
+      *> if the address is not set, or if the fill is laid over it
+      *> afterwards.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. BASEDT.
+       OPTIONS.
+           INITIALIZE ALL TO X"5A".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 B-ITEM PIC X(5) BASED.

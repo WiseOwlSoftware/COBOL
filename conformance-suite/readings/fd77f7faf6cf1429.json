@@ -1,5 +1,4 @@
 {"rule-digest": "fd77f7faf6cf1429",
  "parts": [
   {"id": "rule", "text": "the size and form of a physical record", "observable": "no", "restricts": "no", "clause": "§1985:IV.4.3.1.2", "quote": "The size of a physical record is hardware dependent"}],
- "pairs": [
-  {"test": "pb5924-logical-records-in-blocks-85", "test-digest": "cc1fa7fabe634cc0", "shows": [], "how": "read", "reader": "opus"}]}
+ "pairs": []}

@@ -6,5 +6,4 @@
  "pairs": [
   {"test": "2002-RV-15_59_3-2", "test-digest": "b23dc7ff7b2d21a2", "shows": ["numeric", "alnum"], "how": "read", "reader": "sonnet"},
   {"test": "g2-ord-min-class-and-position", "test-digest": "0bb6a5414b0fa99c", "shows": ["numeric", "alnum"], "how": "read", "reader": "sonnet"},
-  {"test": "ord_max_min_by_the_sequence_in_force", "test-digest": "8ddc88e07ce6c74e", "shows": ["numeric", "alnum", "national"], "how": "read", "reader": "sonnet"},
   {"test": "w85_pb7024_program_collating_sequence", "test-digest": "f10307ba3ca5088d", "shows": ["alnum"], "how": "read", "reader": "sonnet"}]}

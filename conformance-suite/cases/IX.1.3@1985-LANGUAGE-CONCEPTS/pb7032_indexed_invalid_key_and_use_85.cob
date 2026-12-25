@@ -8,7 +8,9 @@
       *>     1985-GR-IX.4.8.4-3, 1985-SR-IX.4.9.3-3, 1985-GR-IX.4.9.4-6,
       *>     1985-GR-IX.4.7.4-11, 1985-GR-IX.4.7.4-10,
       *>     1985-GR-IX.4.7.4-4, 1985-GR-IX.1.3.4-L2.5,
-      *>    1985-FMT-IX.4.3.2, 1985-FMT-IX.4.6.2, 1985-FMT-IX.4.7.2, 1985-SR-IX.4.3.3-1, 1985-FMT-IX.4.5.2, 1985-GR-IX.4.5.4-1, 1985-FMT-IX.4.9.2, 1985-GR-IX.4.8.4-7]
+      *>    1985-FMT-IX.4.3.2, 1985-FMT-IX.4.6.2, 1985-FMT-IX.4.7.2, 1985-SR-IX.4.3.3-1, 1985-FMT-IX.4.5.2, 1985-GR-IX.4.5.4-1, 1985-FMT-IX.4.9.2, 1985-GR-IX.4.8.4-7,
+      *>    1985-GR-IX.1.3.5-p1, 1985-GR-IV.4.4.2-L2.2,
+      *>    1985-GR-IX.4.6.4-16]
       *> accept: [85]
       *> requires: [A.3-31, A.3-32, A.3-35]
       *> source-format: fixed
@@ -23,7 +25,9 @@
       *> the procedure applies: §1985:IX.4.5.3 SR7, IX.4.6.3 SR3,
       *> IX.4.9.3 SR3, IX.4.3.3 SR2, IX.4.7.3 SR3) the procedure runs
       *> and control returns to the next statement, the status not being
-      *> critical (§1985:IX.4.8.4 GR6). A statement that does not meet
+      *> critical (§1985:IX.4.8.4 GR6). A DELETE with the NOT INVALID
+      *> KEY phrase alone runs the procedure and not the phrase
+      *> (§1985:IX.4.3.4 GR8). A statement that does not meet
       *> the condition runs its NOT INVALID KEY imperative-statement.
       *> The procedure's paragraph is also performed from the main
       *> sequence, the one way another procedure may name it
@@ -127,6 +131,9 @@
                NOT INVALID KEY DISPLAY "D3 OK"
            END-DELETE.
            DELETE IX-FILE RECORD.
+           DELETE IX-FILE RECORD
+               NOT INVALID KEY DISPLAY "D3 NOT INVALID"
+           END-DELETE.
            MOVE "A2" TO F-KEY.
            DELETE IX-FILE RECORD
                INVALID DISPLAY "D2 INVALID"

@@ -143,9 +143,10 @@ level 05, belongs to EMPLOYEE again ([§1985:VI.5.7.1 p1](../../../../standard/1
 ## Proven by
 
 <!-- generated:proven-by -->
-43 conformance-suite test(s) name a rule of this entry in their header:
+46 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/2002-SR-13_14_2-1`
+- `conformance-suite/cases/13.15-Report-group-description/pb485-level-66-report-group`
 - `conformance-suite/cases/13.15-Report-group-description/report-group-level-00`
 - `conformance-suite/cases/13.16.31@2002-LEVEL-NUMBER/level-77-after-a-cd-record`
 - `conformance-suite/cases/13.16.31@2002-LEVEL-NUMBER/level-77-after-a-cd-record-ok`
@@ -164,6 +165,7 @@ level 05, belongs to EMPLOYEE again ([§1985:VI.5.7.1 p1](../../../../standard/1
 - `conformance-suite/cases/8.5.1.3.2-Level-numbers/pb485_level_number_legal_forms`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/level-number-00-85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/level-number-00-85-control`
+- `conformance-suite/cases/VI.5.2@1985-WORKING-STORAGE-SECTION/1985-SR-VI_5_2_2-p1-no-record-85`
 - `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-SR-VI_5_3_3-1-control-85`
 - `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/g85_bf10_01`
 - `conformance-suite/cases/VI.5.7@1985-LEVEL-NUMBER/1985-GR-VI_5_7_1-p1`
@@ -180,6 +182,7 @@ level 05, belongs to EMPLOYEE again ([§1985:VI.5.7.1 p1](../../../../standard/1
 - `conformance-suite/cases/VI.5.7@1985-LEVEL-NUMBER/pb7029-level-numbers-85`
 - `conformance-suite/cases/VI.5.7@1985-LEVEL-NUMBER/r85-level-number-50-in-linkage`
 - `conformance-suite/cases/VI.5.7@1985-LEVEL-NUMBER/r85-level-number-78-in-working-storage`
+- `conformance-suite/cases/VI.5.7@1985-LEVEL-NUMBER/r85-level-number-78-in-working-storage-control`
 - `conformance-suite/cases/VI.5@1985-DATA-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_5_2-p1`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/pb5853_unpaged_first_line_zero_85`
 - `conformance-suite/cases/XIII.3.12@1985-DATA-NAME-CLAUSE/1985-GR-XIII_3_12_1-p1`

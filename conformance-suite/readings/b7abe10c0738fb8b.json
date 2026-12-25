@@ -2,7 +2,6 @@
  "parts": [
   {"id": "list", "text": "names the arithmetic statements and says they share features", "observable": "no", "restricts": "no", "clause": "§2023:14.7.7", "quote": "The arithmetic statements are the ADD, COMPUTE, DIVIDE, MULTIPLY, and SUBTRACT statements. They have several common features."}],
  "pairs": [
-  {"test": "1985-GR-VI_6_4_2-p2", "test-digest": "06632650e7e375d8", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "GR-14_7_7-1", "test-digest": "7f4a4818edd372a1", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "GR-14_7_7-3", "test-digest": "a3f92ef818ab7047", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "l1c04_arith_mixed_descriptions", "test-digest": "6be338e8a0659d07", "shows": [], "how": "read", "reader": "sonnet"},

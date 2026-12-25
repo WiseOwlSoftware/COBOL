@@ -1,7 +1,8 @@
 {"rule-digest": "4125b3a46682b72f",
  "parts": [
   {"id": "numeric", "text": "a sending item of all spaces has the value zero when the receiving item is numeric", "observable": "yes", "restricts": "no"},
-  {"id": "edited", "text": "and when it is numeric-edited", "observable": "yes", "restricts": "no"}],
+  {"id": "edited", "text": "and when it is numeric-edited", "observable": "yes", "restricts": "no"},
+  {"id": "other-object", "text": "only then: a receiving item that is neither numeric nor numeric-edited gets the spaces", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb509_blank_when_zero_relation", "test-digest": "ce8c2ad9cd9c062d", "shows": ["numeric"], "how": "read", "reader": "opus"},
-  {"test": "suite23_blank_when_zero_moved_to_an_edited_item", "test-digest": "bf62a093dd68b969", "shows": ["edited"], "how": "read", "reader": "sonnet"}]}
+  {"test": "suite23_blank_when_zero_moved_to_an_edited_item", "test-digest": "da4fc6272e6ab76f", "shows": ["edited", "other-object"], "how": "read", "reader": "opus"}]}

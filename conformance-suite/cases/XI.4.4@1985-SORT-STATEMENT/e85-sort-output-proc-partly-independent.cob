@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: e85-sort-output-proc-partly-independent
-      *> rules: [1985-GR-XI.4.4.4-14, 1985-SR-XVI.3.3.4-2]
+      *> rules: [1985-GR-XI.4.4.4-14, 1985-SR-XVI.3.3.4-2,
+      *>    1985-SR-XVI.3.3.4-1]
       *> flag: {kind: syntax, at: [85], why: "the segment-numbers are in the section headers", conflict: "the procedures the SORT statement names and the segment-number of a section they are in"}
       *> control: e85-sort-output-proc-partly-independent-control
       *> requires: [segment-numbers-removed-2002]

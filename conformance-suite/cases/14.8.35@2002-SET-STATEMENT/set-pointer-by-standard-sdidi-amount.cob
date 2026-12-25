@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: set-pointer-by-standard-sdidi-amount
       *> rules: [2002-GR-14.8.35.3-16, 2002-GR-14.8.35.3-17,
-      *>    2014-GR-14.9.35.3-19, 2014-GR-14.9.35.3-20, 2014-GR-5.5-3]
+      *>    2014-GR-14.9.35.3-19, 2014-GR-14.9.35.3-20, 2014-GR-5.5-3,
+      *>    2002-GR-5.4-3]
       *> accept: [2002, 2014]
       *> requires: [A.3-46, A.4.12, arithmetic-standard-2002]
       *> source-format: fixed
@@ -27,6 +28,12 @@
       *>    condition is EC-RANGE-PTR (handled, P stays at B1), not a
       *>    size error that ends the run unit.
       *> T3 control: amount = 1 + 2 / 2 = 2, an integer. P moves to B3.
+      *> T4 amount = 1 - 1, and T5 amount = 1.50 - 1.5: zero, an
+      *>    integer: "the operand shall be equal to a standard
+      *>    intermediate data item that has the unique value zero or
+      *>    ..." (§2002:5.4 GR3 b). P stays at B3 and no condition
+      *>    exists. A run time that takes zero, or the zero of two
+      *>    decimals, for no integer runs a declarative.
       *> ARITHMETIC IS STANDARD is a 2002-2014 clause (2023 removed it,
       *> COBOL0807); the rules are 2002-band, so the golden is accepted at 2002.
       *> Each leg fails if the SET moves P, raises another condition,
@@ -44,6 +51,7 @@
        01 P USAGE POINTER.
        01 Q USAGE POINTER.
        01 ONE PIC 9 VALUE 1.
+       01 DEC PIC 9V99 VALUE 1.50.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H1 SECTION.
@@ -69,5 +77,11 @@
            SET Q TO ADDRESS OF B3.
            SET P UP BY ONE + 2 / 2.
            IF P = Q DISPLAY "T3 AT-B3" ELSE DISPLAY "T3 ELSEWHERE"
+           END-IF.
+           SET P UP BY ONE - 1.
+           IF P = Q DISPLAY "T4 AT-B3" ELSE DISPLAY "T4 ELSEWHERE"
+           END-IF.
+           SET P UP BY DEC - 1.5.
+           IF P = Q DISPLAY "T5 AT-B3" ELSE DISPLAY "T5 ELSEWHERE"
            END-IF.
            STOP RUN.

@@ -22,5 +22,4 @@
   {"test": "subtract-a-group-item-control", "test-digest": "8b1611bc02e916b0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "subtract-corresponding-elementary-receiver-85", "test-digest": "cb71789069d87ad0", "shows": ["group-2"], "how": "read", "reader": "opus"},
   {"test": "subtract-corresponding-elementary-sender-85", "test-digest": "95b863f584933609", "shows": ["group-1"], "how": "read", "reader": "opus"},
-  {"test": "subtract-corresponding-groups-refusal-control-85", "test-digest": "82becf18cc1f3a93", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "subtract-operand-refusal-control", "test-digest": "949e8ad1e3b02766", "shows": ["giving-numeric", "giving-edited"], "how": "read", "reader": "opus"}]}
+  {"test": "subtract-corresponding-groups-refusal-control-85", "test-digest": "82becf18cc1f3a93", "shows": [], "how": "read", "reader": "opus"}]}

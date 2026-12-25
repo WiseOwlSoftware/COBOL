@@ -5,9 +5,12 @@
   {"id": "last", "text": "the element with the highest permissible occurrence number is examined", "observable": "yes", "restricts": "no"},
   {"id": "order", "text": "the conditions are evaluated in the order written", "observable": "yes", "restricts": "no"},
   {"id": "next-sentence", "text": "NEXT SENTENCE goes to the next separator period", "observable": "yes", "restricts": "no"},
-  {"id": "no-at-end", "text": "without the AT END phrase control passes to the end of the SEARCH statement when no condition is satisfied", "observable": "yes", "restricts": "no"}],
+  {"id": "no-at-end", "text": "without the AT END phrase control passes to the end of the SEARCH statement when no condition is satisfied", "observable": "yes", "restricts": "no"},
+  {"id": "depending-on", "text": "the highest permissible occurrence number of a table with DEPENDING ON is the present number of occurrences, not the maximum", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-VI_5_8_4-2", "test-digest": "66778ad2dee4f778", "shows": ["depending-on"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_22_4-1", "test-digest": "dbd5db398f349401", "shows": ["no-at-end"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_22_4-10", "test-digest": "42495e18fed9911d", "shows": ["beyond", "order"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_22_4-2", "test-digest": "c1911ef21b34f4cf", "shows": ["serial"], "how": "read", "reader": "opus"},
-  {"test": "r85-search-next-sentence-inside-a-sentence", "test-digest": "efa0d3b538a9b6f0", "shows": ["next-sentence"], "how": "read", "reader": "opus"}]}
+  {"test": "r85-search-next-sentence-inside-a-sentence", "test-digest": "efa0d3b538a9b6f0", "shows": ["next-sentence"], "how": "read", "reader": "opus"},
+  {"test": "r85-search-with-class-and-condition-name", "test-digest": "b239e5bebf0eca12", "shows": ["last"], "how": "read", "reader": "opus"}]}

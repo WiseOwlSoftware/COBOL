@@ -4,5 +4,5 @@
   {"id": "variables", "text": "directives define compilation variables and control conditional compilation", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-7_2-p1", "test-digest": "b272eee2f945c1f1", "shows": ["variables"], "how": "read", "reader": "opus"},
-  {"test": "g2trn06_off_disables_following", "test-digest": "ce267b3e1ebf6c4d", "shows": ["options"], "how": "read", "reader": "opus"},
+  {"test": "g2trn06_off_disables_following", "test-digest": "d6f547e75f1e0116", "shows": ["options"], "how": "read", "reader": "opus"},
   {"test": "pb941_push_pop_directive_state", "test-digest": "c8d427e33c54a94c", "shows": ["options", "variables"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}

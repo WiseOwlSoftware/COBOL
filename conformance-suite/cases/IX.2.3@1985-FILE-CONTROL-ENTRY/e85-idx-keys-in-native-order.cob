@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: e85-idx-keys-in-native-order
-      *> rules: [1985-GR-IX.2.3.4-3]
+      *> rules: [1985-GR-IX.2.3.4-3, 1985-GR-IX.2.4.4-2]
       *> accept: [85]
       *> source-format: fixed
       *>---

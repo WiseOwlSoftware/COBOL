@@ -7,7 +7,6 @@
   {"id": "invalid-operator-missing", "text": "-: an identifier or literal or ) followed by an identifier or literal, a unary operator or (", "observable": "yes", "restricts": "yes"},
   {"id": "invalid-unary-unary", "text": "-: a unary operator followed by a unary operator", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_2_2-T1_1", "test-digest": "8492d8ee19e07e54", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_8_1_1-4", "test-digest": "cad89a7d8c28e7c9", "shows": ["invalid-operator-missing"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_8_1_1-4-10", "test-digest": "729049b061056800", "shows": ["invalid-operator-missing"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_8_1_1-4-2", "test-digest": "82992879a954f45f", "shows": ["invalid-operator-missing"], "how": "read", "reader": "opus"},
@@ -28,6 +27,5 @@
   {"test": "arithmetic_expression_unary_binop", "test-digest": "85cfc5498f80ca71", "shows": ["invalid-operand-missing"], "how": "read", "reader": "opus"},
   {"test": "arithmetic_symbol_pairs_control", "test-digest": "66dd92498ec3d8f1", "shows": ["permitted-operator-unary", "permitted-close-close"], "how": "read", "reader": "opus"},
   {"test": "pb158-stacked-unary-identifier", "test-digest": "06c9664f8ebdd0c8", "shows": ["invalid-unary-unary"], "how": "read", "reader": "opus"},
-  {"test": "pb158_arith_precedence_spine", "test-digest": "98f7bfc7b382cfe1", "shows": ["permitted-operator-unary"], "how": "read", "reader": "opus"},
   {"test": "pb7030_arith_order_and_pairs_85", "test-digest": "fd58dfb4646bcb1c", "shows": ["permitted"], "how": "read", "reader": "opus"},
   {"test": "pb7804_arithmetic_pairs_permitted", "test-digest": "619bd15898aca202", "shows": [], "how": "read", "reader": "opus"}]}

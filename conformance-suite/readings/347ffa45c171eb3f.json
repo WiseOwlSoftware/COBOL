@@ -10,7 +10,8 @@
   {"id": "validation-clauses", "text": "validation-clauses", "observable": "yes", "restricts": "yes"},
   {"id": "external-type", "text": "CONSTANT RECORD with EXTERNAL and no TYPE clause", "observable": "yes", "restricts": "yes"},
   {"id": "external-weak", "text": "with a TYPE clause whose type is not strongly typed", "observable": "yes", "restricts": "yes"},
-  {"id": "external-strong", "text": "with a strongly typed TYPE it is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "external-strong", "text": "with a strongly typed TYPE it is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "validation-clauses-other", "text": "validation-clauses: a validation clause other than CLASS", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-13_16_3-13", "test-digest": "62b6425b4196bee4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "constant-record-external-of-a-weak-type", "test-digest": "0636625cecb7c12c", "shows": ["external-weak"], "how": "read", "reader": "opus"},
@@ -34,5 +35,9 @@
   {"test": "pb1262-constant-record-subordinate-dynamic-length-ok", "test-digest": "963432f52e6f76f0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7705-constant-record-class", "test-digest": "cf1cdcaeaa9dccac", "shows": ["validation-clauses"], "how": "read", "reader": "opus"},
   {"test": "pb7705-constant-record-class-ok", "test-digest": "4fc4b5c8e9335bde", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7705-constant-record-default", "test-digest": "c726e0d45ddd8678", "shows": ["validation-clauses-other"], "how": "read", "reader": "opus"},
+  {"test": "pb7705-constant-record-destination", "test-digest": "e1d723c9c5f18f23", "shows": ["validation-clauses-other"], "how": "read", "reader": "opus"},
+  {"test": "pb7705-constant-record-invalid", "test-digest": "5e5131a446c2e6dc", "shows": ["validation-clauses-other"], "how": "read", "reader": "opus"},
+  {"test": "pb7705-constant-record-present-when", "test-digest": "60e43dadeab9449f", "shows": ["validation-clauses-other"], "how": "read", "reader": "opus"},
   {"test": "pb7705_validation_clauses_elsewhere", "test-digest": "1e6904d7f04cff2f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7866_constant_record_from_type_or_same_as", "test-digest": "c3c4870b91bf495e", "shows": [], "how": "read", "reader": "opus"}]}

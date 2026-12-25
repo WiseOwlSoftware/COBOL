@@ -10,6 +10,11 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The last leg has a figurative constant for the characters of
+      *> WS-FROM: "the size of the figurative constant is equal to the
+      *> size of literal-4 or the size of the data item referenced by
+      *> identifier-6". SPACE is two spaces, so P and S both change;
+      *> a SPACE of one character leaves the S.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INSPCNV.
        DATA DIVISION.
@@ -27,4 +32,7 @@
            DISPLAY WS-TWO
            INSPECT WS-THR CONVERTING WS-FROM TO WS-TO
            DISPLAY WS-THR
+           MOVE "PEARLS" TO WS-THR
+           INSPECT WS-THR CONVERTING WS-FROM TO SPACE
+           DISPLAY "[" WS-THR "]"
            STOP RUN.

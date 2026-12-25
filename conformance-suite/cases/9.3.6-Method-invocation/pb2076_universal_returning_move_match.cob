@@ -46,6 +46,10 @@
       *>                 data-pointer restricted to the same type
       *>                 (OK 14.9.39.3 19))                  EC-OO-METHOD
       *>   RI (INDEX)    RETURNING IX INDEX  SR2 class index  ix=ok (no EC)
+      *>   RL (BINARY-LONG) RETURNING IX INDEX  SET to an index data item
+      *>                 takes an index-name or a data item of class
+      *>                 index, no integer (14.9.39.3 SR2, SR3)
+      *>                                                     EC-OO-METHOD
       *>   RI (INDEX)    RETURNING N8 9(8)  rule 7, and 14.9.25.3 SR1:
       *>                 no MOVE operand of class index      EC-OO-METHOD
       *> A matched-and-bound method runs; one that fails 14.8.3.3 is
@@ -106,6 +110,7 @@
            INVOKE U "RP" RETURNING DPR
            INVOKE U "RI" RETURNING IX
            DISPLAY "ix=ok"
+           INVOKE U "RL" RETURNING IX
            INVOKE U "RI" RETURNING N8
            DISPLAY "END".
            STOP RUN.

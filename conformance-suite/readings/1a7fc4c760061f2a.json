@@ -1,5 +1,10 @@
 {"rule-digest": "1a7fc4c760061f2a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "unsubscripted", "text": "a reference to the element without its subscript is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "dyn_implicit_grow", "test-digest": "e7aa0b29c415d7d8", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "dyn_implicit_grow", "test-digest": "e7aa0b29c415d7d8", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "dynamic_tables_in_seven_dimensions", "test-digest": "9368ff288a1e1b1a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb6598-initialize-dynamic-table-element-not-subscripted", "test-digest": "11105eeb6d8cfd12", "shows": ["unsubscripted"], "how": "read", "reader": "opus"},
+  {"test": "suite23_dynamic_table_with_keys_and_indexes", "test-digest": "8b3a7c9840b97783", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "w70c_pb1268_dynamic_table_bound_subscript", "test-digest": "75716d77d589ff3d", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -11,7 +11,8 @@
       *> integer." SR8: "Literal-1 shall not be a zero-length literal."
       *> The STATUS phrase names an integer item that is not of usage
       *> display, items of usage display and of usage national, an
-      *> integer and not, an integer literal, and a literal that is not
+      *> integer and not (XDF, of usage display, is numeric and no
+      *> integer), an integer literal, and a literal that is not
       *> zero-length. The program that has the statements is not
       *> called. The control of the flagged tests. Fails if any of them
       *> is refused.
@@ -27,6 +28,7 @@
        WORKING-STORAGE SECTION.
        01 XI PIC 9 PACKED-DECIMAL VALUE 1.
        01 XF PIC 9V9 PACKED-DECIMAL VALUE 1.
+       01 XDF PIC 9V9 VALUE 1.
        01 XD PIC X VALUE "1".
        01 XN PIC N VALUE N"1".
        01 XNI PIC 9 USAGE NATIONAL VALUE 1.
@@ -43,4 +45,6 @@
            GOBACK WITH ERROR STATUS XN.
        P6.
            GOBACK WITH ERROR STATUS XNI.
+       P7.
+           GOBACK WITH ERROR STATUS XDF.
        END PROGRAM S14GSS.

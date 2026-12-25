@@ -3,4 +3,4 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-15_24_1", "test-digest": "4d48d4a047d26662", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "2014-RV-15_28_2-1", "test-digest": "cdb895aa3b7c2c3a", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2014-RV-15_28_2-1", "test-digest": "27db4e33d95f908f", "shows": ["rule"], "how": "read", "reader": "opus"}]}

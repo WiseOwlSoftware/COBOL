@@ -3,11 +3,15 @@
   {"id": "expression", "text": "the standard method of evaluating an arithmetic expression, in effect when the ARITHMETIC IS STANDARD clause is specified", "observable": "yes", "restricts": "no"},
   {"id": "statement-sum", "text": "of evaluating an arithmetic statement and the SUM clause", "observable": "yes", "restricts": "no"},
   {"id": "functions", "text": "of evaluating certain integer and numeric functions", "observable": "yes", "restricts": "no"},
-  {"id": "native", "text": "When a data item of a binary-char ... float-extended usage is an operand, the techniques used shall be those specified for native arithmetic", "observable": "implementor", "restricts": "no", "clause": "§2002:8.8.1.2", "quote": "The implementor shall specify techniques used for native arithmetic."}],
+  {"id": "native", "text": "When a data item of a binary-char ... float-extended usage is an operand, the techniques used shall be those specified for native arithmetic", "observable": "implementor", "restricts": "no", "clause": "§2002:8.8.1.2", "quote": "The implementor shall specify techniques used for native arithmetic."},
+  {"id": "native-as-native", "text": "a data item of such a usage as an operand of an expression, a statement or a function: the result is that of a native source unit", "observable": "yes", "restricts": "no"},
+  {"id": "native-sum", "text": "a data item of such a usage as an operand of the SUM clause: the sum is that of a native source unit", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_8_1_3-p1", "test-digest": "2d5179996fc59640", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_8_1_3_1_3-1", "test-digest": "21c7060fe6b3895a", "shows": ["functions"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_8_1_3_5-p1", "test-digest": "3d9b617a5c061af7", "shows": ["expression"], "how": "read", "reader": "opus"},
   {"test": "pb5575-rt-std-arith-32-digit-truncation", "test-digest": "84fee97a64c39c51", "shows": ["expression", "functions"], "how": "read", "reader": "opus"},
   {"test": "pb7713_standard_report_transfers_2002", "test-digest": "29b9344734854c60", "shows": ["statement-sum"], "how": "read", "reader": "opus"},
-  {"test": "pb7741_returned_value_is_a_native_operand", "test-digest": "479556291bf3a89d", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb7741_returned_value_is_a_native_operand", "test-digest": "479556291bf3a89d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "standard_native_operand_as_native", "test-digest": "f9bf715ec3447a07", "shows": ["native-as-native"], "how": "read", "reader": "opus"},
+  {"test": "standard_sum_of_a_native_operand_as_native", "test-digest": "35d3630411d8c668", "shows": ["native-sum"], "how": "read", "reader": "opus"}]}

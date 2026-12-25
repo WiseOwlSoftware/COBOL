@@ -15,6 +15,7 @@
   {"id": "all-at-end", "text": "format 2, unsuccessful with AT END: imperative-statement-1", "observable": "yes", "restricts": "no"},
   {"id": "all-no-at-end", "text": "format 2, no AT END, no exception: the end of the SEARCH statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_bf15_05", "test-digest": "12b1df4daf9f2c2b", "shows": ["found-branch", "all-found", "all-next", "all-at-end", "all-no-at-end"], "how": "read", "reader": "opus"},
   {"test": "l1_search_no_at_end_no_checking", "test-digest": "5002e7f2dfbe49b3", "shows": ["no-checking"], "how": "read", "reader": "opus"},
   {"test": "pb7030_search_forms_85", "test-digest": "81177519eb152711", "shows": ["found", "at-end", "all-found", "all-at-end"], "how": "read", "reader": "opus"},
   {"test": "search_next_sentence_past_the_statement", "test-digest": "4b87dce4c78965bc", "shows": ["next"], "how": "read", "reader": "opus"},

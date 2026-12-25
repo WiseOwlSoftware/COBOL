@@ -25,7 +25,7 @@
       *> created".)
       *> The rule has SIX arms — three organizations x {EXTEND, I-O} —
       *> and all six are exercised, none inferred from another.
-      *> Per arm, all three lines are stated by the rule:
+      *> Per arm, these lines are stated by the rule:
       *>   -OPEN   '05' (§2023:9.1.13.2 GR4a).
       *>   -REOPEN a plain OPEN INPUT of the same file-name now reports
       *>           '00'. §2023:9.1.13.2 GR4a's '05' is defined by "the
@@ -37,6 +37,12 @@
       *>           and §2023:14.9.27.4 GR18 says that leaves a file which
       *>           "contains no records" — so the first sequential READ
       *>           is the at end condition (§2023:9.1.13.4 GR1a).
+      *>   -IO-READ '10' (the I-O arms): the OPEN "specified in the
+      *>           source element" follows the creation, so the file is
+      *>           open in the I-O mode and a READ finds it at end. In
+      *>           the extend mode, or not open, the status is '47'.
+      *>   -CLOSE  '00': the file is open. A runtime that creates the
+      *>           file and leaves it closed gives '42'.
       *> §2023:14.9.27.3 SR2 confines EXTEND to sequential access mode, so
       *> the keyed connectors below are ACCESS SEQUENTIAL.
        IDENTIFICATION DIVISION.
@@ -99,6 +105,7 @@
            OPEN EXTEND QE
            DISPLAY "QE-OPEN=" ST-QE
            CLOSE QE
+           DISPLAY "QE-CLOSE=" ST-QE
            OPEN INPUT QE
            DISPLAY "QE-REOPEN=" ST-QE
            READ QE AT END CONTINUE END-READ
@@ -107,7 +114,10 @@
       *> ---- sequential organization, I-O ------------------------
            OPEN I-O QI
            DISPLAY "QI-OPEN=" ST-QI
+           READ QI AT END CONTINUE END-READ
+           DISPLAY "QI-IO-READ=" ST-QI
            CLOSE QI
+           DISPLAY "QI-CLOSE=" ST-QI
            OPEN INPUT QI
            DISPLAY "QI-REOPEN=" ST-QI
            READ QI AT END CONTINUE END-READ
@@ -117,6 +127,7 @@
            OPEN EXTEND RE
            DISPLAY "RE-OPEN=" ST-RE
            CLOSE RE
+           DISPLAY "RE-CLOSE=" ST-RE
            OPEN INPUT RE
            DISPLAY "RE-REOPEN=" ST-RE
            READ RE AT END CONTINUE END-READ
@@ -125,7 +136,10 @@
       *> ---- relative organization, I-O --------------------------
            OPEN I-O RI
            DISPLAY "RI-OPEN=" ST-RI
+           READ RI AT END CONTINUE END-READ
+           DISPLAY "RI-IO-READ=" ST-RI
            CLOSE RI
+           DISPLAY "RI-CLOSE=" ST-RI
            OPEN INPUT RI
            DISPLAY "RI-REOPEN=" ST-RI
            READ RI AT END CONTINUE END-READ
@@ -135,6 +149,7 @@
            OPEN EXTEND XE
            DISPLAY "XE-OPEN=" ST-XE
            CLOSE XE
+           DISPLAY "XE-CLOSE=" ST-XE
            OPEN INPUT XE
            DISPLAY "XE-REOPEN=" ST-XE
            READ XE AT END CONTINUE END-READ
@@ -143,7 +158,10 @@
       *> ---- indexed organization, I-O ---------------------------
            OPEN I-O XI
            DISPLAY "XI-OPEN=" ST-XI
+           READ XI AT END CONTINUE END-READ
+           DISPLAY "XI-IO-READ=" ST-XI
            CLOSE XI
+           DISPLAY "XI-CLOSE=" ST-XI
            OPEN INPUT XI
            DISPLAY "XI-REOPEN=" ST-XI
            READ XI AT END CONTINUE END-READ

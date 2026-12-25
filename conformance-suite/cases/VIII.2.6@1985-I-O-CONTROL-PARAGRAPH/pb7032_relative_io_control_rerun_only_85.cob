@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7032_relative_io_control_rerun_only_85
-      *> rules: [1985-FMT-VIII.2.6.2]
+      *> rules: [1985-FMT-VIII.2.6.2, 1985-SR-VII.2.12.3-2]
       *> accept: [85]
       *> source-format: fixed
       *>---

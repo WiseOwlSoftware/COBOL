@@ -7,4 +7,4 @@
  "pairs": [
   {"test": "GR-8_8_4_13-1", "test-digest": "3319400eebf733da", "shows": ["and", "or"], "how": "read", "reader": "opus"},
   {"test": "logical_xor", "test-digest": "cf0a9ce1545783bd", "shows": ["or", "xor"], "how": "read", "reader": "opus"},
-  {"test": "w73a_xor_parenthesized_condition", "test-digest": "ff031d00ee15cf40", "shows": ["or", "exclusive-or", "xor"], "how": "read", "reader": "opus"}]}
+  {"test": "w73a_xor_parenthesized_condition", "test-digest": "a20e69d14142c2e5", "shows": ["or", "exclusive-or", "xor"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: r85-file-in-two-same-record-areas
-      *> rules: [1985-SR-VII.2.13.3-3]
+      *> rules: [1985-SR-VII.2.13.3-3, 1985-SR-XI.2.5.3-5]
       *> flag: {kind: syntax, at: [85]}
       *> control: r85-file-in-two-same-record-areas-control
       *> source-format: fixed

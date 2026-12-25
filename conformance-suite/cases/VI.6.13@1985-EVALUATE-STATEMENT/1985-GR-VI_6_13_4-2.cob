@@ -9,12 +9,17 @@
       *> the lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The second statement: GR2a1 compares "according to the rules
+      *> for comparison", so the literal "AB" is extended with spaces
+      *> to the size of C (§1985:VI.6.3.1.1.2) and is equal to it: W7.
+      *> W8 shows if the two are compared as they stand.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. EVALT.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        77  A PIC 9 VALUE 5.
        77  B PIC X VALUE "Q".
+       77  C PIC X(4) VALUE "AB".
        PROCEDURE DIVISION.
        P1.
            EVALUATE A ALSO B ALSO TRUE
@@ -28,5 +33,13 @@
                DISPLAY "W4"
              WHEN OTHER
                DISPLAY "W5"
+           END-EVALUATE.
+           EVALUATE C
+             WHEN "A"
+               DISPLAY "W6"
+             WHEN "AB"
+               DISPLAY "W7"
+             WHEN OTHER
+               DISPLAY "W8"
            END-EVALUATE.
            STOP RUN.

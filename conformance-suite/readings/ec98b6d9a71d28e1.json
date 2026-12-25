@@ -8,5 +8,4 @@
   {"id": "value", "text": "the formatted time", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "AR-15_41_3-5", "test-digest": "0824fa679ed16b56", "shows": ["anum", "num", "off", "value"], "how": "read", "reader": "opus"},
-  {"test": "suite14_time_format_fraction_shapes", "test-digest": "8bcfd3e612f55810", "shows": ["anum", "num-fraction", "value"], "how": "read", "reader": "opus"},
   {"test": "table_national_functions_from_2014", "test-digest": "c78ff52c15131633", "shows": ["nat", "num", "value"], "how": "read", "reader": "opus"}]}

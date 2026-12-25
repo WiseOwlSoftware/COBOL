@@ -1,6 +1,7 @@
 {"rule-digest": "3c92536222e1ccc8",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "not-found", "text": "a method that only another inherited class defines is not found by the search of class-name-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb5580_multiple_inheritance", "test-digest": "e78106fad21395ac", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb5580_super_reaches_shadowed_method", "test-digest": "d3edd6d48daca49b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

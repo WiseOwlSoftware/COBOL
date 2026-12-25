@@ -3,6 +3,7 @@
   {"id": "first-not-all", "text": "The first operand shall not be the figurative constant ALL literal", "observable": "yes", "restricts": "yes"},
   {"id": "second-integer", "text": "The second operand shall be an integer operand", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "boolean-shift-by-an-item-with-decimals", "test-digest": "bd485a8b9bd3013a", "shows": ["second-integer"], "how": "read", "reader": "opus"},
   {"test": "boolean-shift-of-all-literal", "test-digest": "afa7d83d98e644e6", "shows": ["first-not-all"], "how": "read", "reader": "opus"},
   {"test": "boolean_expression_formation", "test-digest": "aa04fc647e2a457a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "boolean_shift_operands_control", "test-digest": "7ff7dbb655995d4e", "shows": [], "how": "read", "reader": "opus"},

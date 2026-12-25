@@ -1,5 +1,6 @@
 OK LEN= 3 EC[                               ]
 MAX LEN= 5 EC[                               ]
+ZERO LEN= 0 EC[                               ]
 FRAC LEN= 0 EC[EC-STORAGE-NOT-AVAIL           ]
 NEG LEN= 0 EC[EC-STORAGE-NOT-AVAIL           ]
 CLAMP LEN= 5 EC[EC-STORAGE-NOT-AVAIL           ]

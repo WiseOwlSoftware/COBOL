@@ -4,7 +4,6 @@
   {"id": "system", "text": "or a system-name", "observable": "implementor", "restricts": "no", "clause": "§1985:IV.4.2.2.1.2", "quote": "Rules for the formation of a system-name are defined by the implementor"},
   {"id": "except", "text": "not LENGTH, RANDOM and SUM", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-SR-IV_4_2_2_1_4-p1", "test-digest": "16a90913bb7e2bff", "shows": ["user-word"], "how": "read", "reader": "opus"},
   {"test": "length-as-a-data-name-85", "test-digest": "fec59f92c69294d3", "shows": ["except"], "how": "read", "reader": "opus"},
   {"test": "random-as-a-data-name-85", "test-digest": "4ab2b5d8330834a2", "shows": ["except"], "how": "read", "reader": "opus"},
   {"test": "sum-as-a-data-name-85", "test-digest": "d008ee37d1b1d4b9", "shows": ["except"], "how": "read", "reader": "opus"}]}

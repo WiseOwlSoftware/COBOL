@@ -2,9 +2,12 @@
  "parts": [
   {"id": "both", "text": "Period symbols match when DECIMAL-POINT IS COMMA is in effect for both elements", "observable": "yes", "restricts": "no"},
   {"id": "neither", "text": "Period symbols match when it is in effect for neither", "observable": "yes", "restricts": "no"},
-  {"id": "no-match", "text": "and only if it is in effect for both or for neither", "observable": "yes", "restricts": "yes"}],
+  {"id": "no-match", "text": "and only if it is in effect for both or for neither", "observable": "yes", "restricts": "yes"},
+  {"id": "method-alone", "text": "it is in effect for the activated element alone: the symbols do not match", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_7_2_2-L2_2", "test-digest": "77ec4a5d8fdaa4bb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_7_2_2-L2_2-2", "test-digest": "59c6e0d40027d5ea", "shows": ["no-match"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_7_2_2-L2_2-2-ok", "test-digest": "f817cb5dd20e7e3c", "shows": ["neither"], "how": "read", "reader": "opus"},
-  {"test": "strong02_decimal_point_is_comma_in_both_or_in_neither", "test-digest": "bb1f7696260560b8", "shows": ["both", "neither"], "how": "read", "reader": "opus"}]}
+  {"test": "returning-period-symbol-comma-clause-in-the-method-alone", "test-digest": "726183c172867ca8", "shows": ["no-match", "method-alone"], "how": "read", "reader": "opus"},
+  {"test": "strong02_decimal_point_is_comma_in_both_or_in_neither", "test-digest": "bb1f7696260560b8", "shows": ["both", "neither"], "how": "read", "reader": "opus"},
+  {"test": "w61b_pb1166_picture_identity", "test-digest": "0fae72ec2dc1b053", "shows": ["both"], "how": "read", "reader": "opus"}]}

@@ -1,16 +1,22 @@
       *>--- conformance-case
       *> id: 2014-GR-13_18_62_3-3-3
-      *> rules: [2014-GR-13.18.62.3-3]
-      *> accept: [2014]
+      *> rules: [GR-13.18.62.4-3, 2014-GR-13.18.62.3-3,
+      *>    2002-GR-13.16.60.3-3]
+      *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:13.18.62.3 GR3 (VALIDATE-STATUS clause). An output test:
-      *> the program must translate and run at 2014 and DISPLAY exactly
-      *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r14 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:13.18.62.3 GR3 (§2002:13.16.60.3 GR3 and
+      *> §2023:13.18.62.4 GR3 say the same): "The NO ERROR phrase takes
+      *> effect in the following circumstances: a) if ON phrase is not
+      *> specified, when the associated internal indicator of the data
+      *> item referenced by identifier-2 is still set to its initial
+      *> valid value".
+      *> A is invalid on format and B on content, by its level 88
+      *> entry, so neither N1 nor N2 receives "N"; each is set to
+      *> space, for no phrase takes effect. C is valid and N3 receives
+      *> "N". Fails if NO ERROR without ON takes effect for an item
+      *> that is invalid at a stage after format.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. R4206.
        DATA DIVISION.
@@ -31,7 +37,7 @@
                WHEN NO ERROR
                FOR C.
        PROCEDURE DIVISION.
-       MAIN-PARA.
+       MAIN-P.
            MOVE "X51" TO REC
            MOVE "---" TO S
            VALIDATE REC

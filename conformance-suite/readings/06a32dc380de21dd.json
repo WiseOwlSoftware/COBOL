@@ -5,4 +5,4 @@
   {"id": "enable", "text": "of an ENABLE OUTPUT and a DISABLE OUTPUT", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "status-key-of-purge-enable-and-disable-85", "test-digest": "5cf983c0089b9b4b", "shows": ["purge", "enable"], "how": "read", "reader": "opus"},
-  {"test": "w85_pb7175_destination_count_invalid", "test-digest": "2d6eb61a1438e08b", "shows": ["send"], "how": "read", "reader": "opus"}]}
+  {"test": "w85_pb7175_destination_count_invalid", "test-digest": "8ff81f76d5a1b672", "shows": ["send"], "how": "read", "reader": "opus"}]}

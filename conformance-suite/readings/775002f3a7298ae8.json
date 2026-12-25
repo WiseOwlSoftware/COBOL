@@ -8,7 +8,6 @@
   {"id": "local-name", "text": "a level 1 entry without GLOBAL: the record has a local name", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-13_18_27_4-3", "test-digest": "6b425322114040c2", "shows": ["working"], "how": "read", "reader": "opus"},
-  {"test": "pb1523_global_fd_records_and_redefiners", "test-digest": "c387f5f9d2d97a18", "shows": ["working"], "how": "read", "reader": "opus"},
   {"test": "pb163_global_local_storage", "test-digest": "ff993c862a3754ec", "shows": ["local"], "how": "read", "reader": "opus"},
   {"test": "pb4305_global_in_linkage_2002", "test-digest": "ad982a377d00f5f7", "shows": ["linkage"], "how": "read", "reader": "opus"},
   {"test": "pb5629_global_subordinate_names_told_apart_by_qualification", "test-digest": "5a4e653683472d1c", "shows": ["working"], "how": "read", "reader": "opus"},

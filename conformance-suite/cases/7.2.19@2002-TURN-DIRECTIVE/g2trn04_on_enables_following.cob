@@ -35,7 +35,9 @@
       *> DERIVATION. F1 and F2 are empty: every READ is at end; each
       *> READ is preceded by SET LAST EXCEPTION TO OFF and its AT END
       *> phrase shows the last exception status.
-      *>   1 no TURN yet (GR1): unchecked -> spaces.
+      *>   1 the one TURN so far is for EC-SIZE; "the exception condition
+      *>     associated with exception-name-1" is enabled and no other, so
+      *>     EC-I-O-AT-END is unchecked (GR1) -> spaces.
       *>   2 the ON TURN sits inside this READ, so it does not apply to
       *>     that statement (GR4) -> spaces.
       *>   3 the next READ follows the directive -> EC-I-O-AT-END.
@@ -45,7 +47,8 @@
       *>   6 after '>>TURN EC-I-O-AT-END CHECKING OFF' -> spaces.
       *>   7 'EC-I-O-AT-END F1 CHECKING ON': READ of the empty F1 is
       *>     raised -> F1 [EC-I-O-AT-END]; F2 is not named -> spaces.
-      *> An implementation that applied the TURN to its enclosing
+      *> An implementation with one switch for every condition shows the
+      *> name on 1; one that applied the TURN to its enclosing
       *> statement shows the name on 2; one that did not enable the
       *> following statements shows spaces on 3 or 5; one that ignored
       *> file-name-1 shows the name on 7 F2.
@@ -68,6 +71,7 @@
        M1.
            OPEN OUTPUT F1 F2.
            CLOSE F1 F2.
+       >>TURN EC-SIZE CHECKING ON
            OPEN INPUT F1.
            SET LAST EXCEPTION TO OFF.
            READ F1 AT END

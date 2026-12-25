@@ -14,5 +14,4 @@
   {"test": "pb7263_rewrite_file_runtime_length", "test-digest": "8680876a4df2b972", "shows": ["alphanumeric", "national"], "how": "read", "reader": "opus"},
   {"test": "rewrite-file-boolean-function", "test-digest": "1cd47d1851630d6b", "shows": ["other", "boolean-function-with-file-refused"], "how": "read", "reader": "opus"},
   {"test": "rewrite_file_from_function", "test-digest": "704a1fa0107218e7", "shows": ["alphanumeric", "national"], "how": "read", "reader": "opus"},
-  {"test": "write-from-operand-refusal-control", "test-digest": "34cf75b21e5b6f5c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "write_file_from_a_national_function", "test-digest": "2a844789dcc4aaf2", "shows": ["national"], "how": "read", "reader": "opus"}]}

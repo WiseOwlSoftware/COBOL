@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb5627-file-status-edited-85
       *> rules: [1985-SR-VII.2.5.3-2]
+      *> flag: {kind: syntax, at: [85]}
+      *> control: pb5627-file-status-edited-85-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5627. §1985:VII.2.5.3 SR2 (cite.py: OK): "Data-name-1
       *> must be defined in the Data Division as a two-character data
@@ -19,7 +20,7 @@
        FILE-CONTROL.
            SELECT SQF ASSIGN TO "pb850fsae.dat"
                ORGANIZATION IS SEQUENTIAL
-               FILE STATUS IS SQ-STATUS.
+<<             FILE STATUS IS SQ-STATUS.
        DATA DIVISION.
        FILE SECTION.
        FD SQF.

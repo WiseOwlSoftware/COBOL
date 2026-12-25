@@ -1,6 +1,8 @@
 {"rule-digest": "24f33a08548f761e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "each-phrase", "text": "each of NUMERIC, ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER, BOOLEAN, alphabet-name-1 and class-name-1 is false of a zero-length item", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_8_4_1_3_3-1", "test-digest": "84154bfd088e6180", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "GR-8_8_4_4_4-1", "test-digest": "71415b057cc98379", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-8_8_4_4_4-1", "test-digest": "71415b057cc98379", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2_class_zero_length", "test-digest": "9ca85585063a9943", "shows": ["rule", "each-phrase"], "how": "read", "reader": "opus"}]}

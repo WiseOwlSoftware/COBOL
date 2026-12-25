@@ -20,6 +20,7 @@
   {"test": "arrangement_under_different_present_when", "test-digest": "7e32dc837cbe7129", "shows": ["overlap-different"], "how": "read", "reader": "opus"},
   {"test": "column_alignment_by_page_width", "test-digest": "e4552394ab44852a", "shows": ["exempt"], "how": "read", "reader": "opus"},
   {"test": "column_items_under_one_present_when", "test-digest": "51e53bc9b74a7949", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "columns-largest-first-past-the-page-width", "test-digest": "8606ed47b404be04", "shows": ["largest", "largest-not-last"], "how": "read", "reader": "opus"},
   {"test": "columns-largest-first-past-the-page-width-control", "test-digest": "08b1eefa73442f78", "shows": ["exempt"], "how": "read", "reader": "opus"},
   {"test": "columns-largest-present-when-past-the-page-width", "test-digest": "b2891492e9a74855", "shows": ["largest"], "how": "read", "reader": "opus"},
   {"test": "columns-largest-present-when-past-the-page-width-control", "test-digest": "a21728f502eb9f77", "shows": ["exempt"], "how": "read", "reader": "opus"},

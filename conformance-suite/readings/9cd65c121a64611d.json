@@ -4,4 +4,5 @@
   {"id": "control", "text": "except for control characters as specified in clause 6", "observable": "implementor", "restricts": "no", "clause": "§2023:6.1", "quote": "whether such control characters may be specified in comments"}],
  "pairs": [
   {"test": "SR-7_3_19_3-1", "test-digest": "23874d2b1f3a93c1", "shows": ["any-character"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c21_page_directive_comment_text", "test-digest": "6b1ae5383ca24f6a", "shows": ["any-character"], "how": "read", "reader": "opus"},
   {"test": "suite23_page_has_no_effect_on_the_program", "test-digest": "61c319622ca3a960", "shows": ["any-character"], "how": "read", "reader": "claude-opus-5-6"}]}

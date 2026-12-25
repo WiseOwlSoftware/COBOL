@@ -13,6 +13,9 @@
       *> procedure for it ends the run unit. The group has four lines
       *> and the page three. A compiler that does not know the name, or
       *> splits the group between two pages, prints something else.
+      *> DET3 has three lines, so it ends exactly at the page limit and
+      *> raises nothing: THREE LINES FIT comes first. A compiler that
+      *> asks for a line to spare runs the procedure before it.
        >>TURN EC-REPORT-PAGE-LIMIT CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RPGL88.
@@ -34,6 +37,13 @@
                10  COLUMN 1 PIC X(1) VALUE "C".
            05  LINE PLUS 1.
                10  COLUMN 1 PIC X(1) VALUE "D".
+       01  DET3 TYPE IS DETAIL.
+           05  LINE PLUS 1.
+               10  COLUMN 1 PIC X(1) VALUE "E".
+           05  LINE PLUS 1.
+               10  COLUMN 1 PIC X(1) VALUE "F".
+           05  LINE PLUS 1.
+               10  COLUMN 1 PIC X(1) VALUE "G".
        PROCEDURE DIVISION.
        DECLARATIVES.
        D1 SECTION.
@@ -50,6 +60,8 @@
        M1.
            OPEN OUTPUT RPT-FILE
            INITIATE RPT
+           GENERATE DET3
+           DISPLAY "THREE LINES FIT"
            GENERATE DET
            DISPLAY "NOT REACHED"
            TERMINATE RPT

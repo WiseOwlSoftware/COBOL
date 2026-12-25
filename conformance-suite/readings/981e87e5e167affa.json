@@ -14,21 +14,14 @@
  "pairs": [
   {"test": "add-1985-format-1-receiving-edited", "test-digest": "8faf7b752c608845", "shows": ["format-1-receiving"], "how": "read", "reader": "opus"},
   {"test": "add-1985-format-1-receiving-edited-ok", "test-digest": "a5d6969cce3576db", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "add-1985-format-1-second-receiving-edited", "test-digest": "d290a9104946a40d", "shows": ["each-receiving"], "how": "read", "reader": "opus"},
-  {"test": "add-1985-format-1-second-sending-edited", "test-digest": "b2bceb31d179726e", "shows": ["each-sending"], "how": "read", "reader": "opus"},
   {"test": "add-1985-format-1-sending-edited", "test-digest": "d70a52f8b6887154", "shows": ["format-1-sending"], "how": "read", "reader": "opus"},
   {"test": "add-1985-format-1-sending-edited-ok", "test-digest": "b4b142b38bab76be", "shows": [], "how": "read", "reader": "opus"},
   {"test": "add-1985-format-1-sending-group", "test-digest": "31e5e3ca89121e9c", "shows": ["elementary"], "how": "read", "reader": "opus"},
   {"test": "add-1985-format-1-sending-group-ok", "test-digest": "159dd04addfa869d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "add-1985-format-2-giving-alphanumeric", "test-digest": "0902e357043c77ce", "shows": ["giving"], "how": "read", "reader": "opus"},
   {"test": "add-1985-format-2-giving-alphanumeric-ok", "test-digest": "699f72fe24e7779b", "shows": ["giving-edited"], "how": "read", "reader": "opus"},
-  {"test": "add-1985-format-2-operand-after-to-edited", "test-digest": "d8f4cf26a3fa18ab", "shows": ["each-sending"], "how": "read", "reader": "opus"},
-  {"test": "add-1985-format-2-second-giving-alphanumeric", "test-digest": "5bff2f83c9460561", "shows": ["each-giving"], "how": "read", "reader": "opus"},
-  {"test": "add-1985-format-2-sending-edited", "test-digest": "554af19fb64b448d", "shows": ["format-2-sending"], "how": "read", "reader": "opus"},
-  {"test": "add-1985-format-2-sending-edited-ok", "test-digest": "814c444f00fc6b53", "shows": [], "how": "read", "reader": "opus"},
   {"test": "add-1985-format-3-not-a-group", "test-digest": "2a3321955b3fc148", "shows": ["format-3-sending"], "how": "read", "reader": "opus"},
   {"test": "add-1985-format-3-not-a-group-ok", "test-digest": "55700b71e42efe58", "shows": [], "how": "read", "reader": "opus"},
   {"test": "add-1985-format-3-receiver-not-a-group", "test-digest": "5d81fdcbfde8369b", "shows": ["format-3-receiving"], "how": "read", "reader": "opus"},
   {"test": "add-1985-format-3-receiver-not-a-group-ok", "test-digest": "a1b62b92d3d41f1a", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "add-1985-operand-lists-ok", "test-digest": "c5a68b26917ce54a", "shows": ["giving-edited"], "how": "read", "reader": "opus"},
-  {"test": "pb7030_add_operand_kinds_85", "test-digest": "30fd6a89342e1103", "shows": ["giving-edited"], "how": "read", "reader": "opus"}]}
+  {"test": "add-1985-operand-lists-ok", "test-digest": "c5a68b26917ce54a", "shows": ["giving-edited"], "how": "read", "reader": "opus"}]}

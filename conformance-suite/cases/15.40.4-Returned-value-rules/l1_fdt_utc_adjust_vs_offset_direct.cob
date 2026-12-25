@@ -28,15 +28,17 @@
       *> and the UTC and OFFSET lines below are two renderings of ONE instant
       *> whose time portions must DIFFER by exactly the offset.
       *>
-      *> Derivations. §2023:15.5.2: 143951 = 1995-02-15 (no leg rolls the date -
-      *> every adjusted value stays inside [0, 86400), which is why the roll
-      *> and its §2023:15.5.2 range guard are r25_utc_roll_date_range's subject
-      *> and not this file's). §2023:15.5.5: 45296 seconds past midnight is
+      *> Derivations. §2023:15.5.2: 143951 = 1995-02-15. §2023:15.5.5: 45296 seconds past midnight is
       *> 12:34:56.
       *>   +300 min = 18000 s: 45296 - 18000 = 27296 = 07:34:56.
       *>   -300 min: 45296 + 18000 = 63296 = 17:34:56.
       *>   +345 min = 20700 s: 45296 - 20700 = 24596 = 06:49:56.
       *>   -345 min: 45296 + 20700 = 65996 = 18:19:56.
+      *> Over midnight, "the returned value is to be expressed in UTC", its
+      *> date as well as its time:
+      *>   82800 (23:00), -120 min: 90000 = 01:00:00 of the next day.
+      *>   3600 (01:00), +120 min: -3600 = 23:00:00 of the day before.
+      *> Fails if the time wraps and the date stays, or if the hour is 25.
       *> §2023:15.3.3.6.1 splits the offset into an offset-hours and an
       *> offset-minutes subfield, so 345 minutes is 05 and 45 - a case a
       *> whole-hour offset cannot distinguish from a bad division. §2023:15.40.3
@@ -71,6 +73,12 @@
            MOVE FUNCTION FORMATTED-DATETIME("YYYYMMDDThhmmssZ" D S -345)
                TO R
            DISPLAY "UTC-M345=" R
+           MOVE FUNCTION FORMATTED-DATETIME("YYYYMMDDThhmmssZ"
+               D 82800 -120) TO R
+           DISPLAY "UTC-NEXT=" R
+           MOVE FUNCTION FORMATTED-DATETIME("YYYYMMDDThhmmssZ"
+               D 3600 120) TO R
+           DISPLAY "UTC-PREV=" R
       *> r3 - an OFFSET format leaves the time portion ALONE and puts the
       *> offset in the offset portion. Same arguments as the four above.
            MOVE FUNCTION FORMATTED-DATETIME("YYYYMMDDThhmmss+hhmm"

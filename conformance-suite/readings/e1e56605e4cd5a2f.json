@@ -25,5 +25,4 @@
   {"test": "SR-14_9_44_3-2", "test-digest": "2d0b4dc0ebdd6259", "shows": ["f2-identifier", "neither", "no-end-subtract"], "how": "read", "reader": "opus"},
   {"test": "optional_on_size_error", "test-digest": "f7b22ac903614c3b", "shows": ["f1-size", "both", "no-on", "end-subtract"], "how": "read", "reader": "opus"},
   {"test": "phrase_order_arithmetic", "test-digest": "8ee6647f6da91ecd", "shows": ["f1-size", "reversed", "end-subtract"], "how": "read", "reader": "opus"},
-  {"test": "subtract_formats_with_both_phrases", "test-digest": "9b959d21e0ef0ad4", "shows": ["f1-operands", "f1-rounded", "f1-size", "f2-literal", "f2-receivers", "f2-rounded", "f2-size", "f3-corr", "f3-rounded", "f3-size", "both", "reversed", "end-subtract"], "how": "read", "reader": "opus"},
   {"test": "subtract_rounded_with_several_receivers_and_corr", "test-digest": "00987c244c2316a1", "shows": ["f1-operands", "f1-rounded", "f3-corr", "f3-rounded", "neither", "no-end-subtract"], "how": "read", "reader": "opus"}]}

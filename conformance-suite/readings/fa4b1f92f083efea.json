@@ -2,8 +2,10 @@
  "parts": [
   {"id": "prime", "text": "a prime key of class national", "observable": "yes", "restricts": "no"},
   {"id": "alternate", "text": "an alternate key of class national", "observable": "yes", "restricts": "no"},
-  {"id": "key-level", "text": "a national key named in a key-level clause takes the sequence of that clause", "observable": "yes", "restricts": "no"}],
+  {"id": "key-level", "text": "a national key named in a key-level clause takes the sequence of that clause", "observable": "yes", "restricts": "no"},
+  {"id": "not-program", "text": "the native sequence is taken also where the program has another PROGRAM COLLATING SEQUENCE FOR NATIONAL", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "national_key_defaults_to_the_native_sequence", "test-digest": "11fec48cf348b26a", "shows": ["prime"], "how": "read", "reader": "opus"},
+  {"test": "national_keys_without_a_clause_are_native", "test-digest": "9097612ba8e8c351", "shows": ["prime", "alternate", "not-program"], "how": "read", "reader": "opus"},
   {"test": "pb1074_file_collating_key_class", "test-digest": "fcf6d6435080ebb1", "shows": ["prime"], "how": "read", "reader": "opus"},
   {"test": "suite23_key_without_alphabet_is_native", "test-digest": "64284af00c61fa66", "shows": ["prime", "alternate", "key-level"], "how": "read", "reader": "opus"}]}

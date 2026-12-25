@@ -10,5 +10,4 @@
   {"test": "fn85-ord-max-arguments-of-two-classes", "test-digest": "cd88b28f05920a87", "shows": ["classes"], "how": "read", "reader": "sonnet"},
   {"test": "fn85-ord-min-arguments-of-two-classes", "test-digest": "3fc9d168d6a34139", "shows": ["classes"], "how": "read", "reader": "sonnet"},
   {"test": "g85_f33_02", "test-digest": "f3c1139555945937", "shows": ["same-class", "mixed"], "how": "read", "reader": "opus"},
-  {"test": "g85_f33_03", "test-digest": "24ef7b2a215f6eb6", "shows": ["same-class", "mixed"], "how": "read", "reader": "opus"},
-  {"test": "w85_pb7024_ord_max_min", "test-digest": "b9533cfd2d687418", "shows": ["same-class"], "how": "read", "reader": "opus", "places": 2}]}
+  {"test": "g85_f33_03", "test-digest": "24ef7b2a215f6eb6", "shows": ["same-class", "mixed"], "how": "read", "reader": "opus"}]}

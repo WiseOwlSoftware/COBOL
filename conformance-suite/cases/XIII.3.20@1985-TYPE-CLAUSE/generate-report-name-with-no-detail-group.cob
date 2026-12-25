@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: generate-report-name-with-no-detail-group
-      *> rules: [1985-SR-XIII.3.20.3-6]
+      *> rules: [1985-SR-XIII.3.20.3-6, 1985-SR-XIII.4.3.3-2]
       *> accept: [85]
       *> requires: [A.4.11]
       *> source-format: fixed

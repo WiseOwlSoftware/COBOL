@@ -26,6 +26,8 @@
        NEVER-P.
            DISABLE INPUT
 <<             CIN.
+           DISABLE INPUT TERMINAL
+               CIN.
            DISABLE I-O TERMINAL
                CIO.
            DISABLE OUTPUT

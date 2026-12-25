@@ -1,7 +1,10 @@
       *>--- conformance-case
       *> id: add-1985-operand-lists-ok
-      *> rules: [1985-SR-VI.6.6.3-1]
-      *> accept: [85]
+      *> rules: [1985-SR-VI.6.6.3-1,
+      *>    2002-SR-14.8.2.2-2, 2014-SR-14.9.2.2-2,
+      *>    SR-14.9.2.3-2, 2002-SR-14.8.2.2-4,
+      *>    2014-SR-14.9.2.2-4, SR-14.9.2.3-4]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §1985:VI.6.6.3 SR1: "In formats 1 and 2, each identifier must

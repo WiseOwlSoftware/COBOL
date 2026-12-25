@@ -12,6 +12,8 @@
   {"id": "b-output", "text": "b, a statement in an independent segment: the output procedure must not lie in another independent segment", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-XI_4_4_4-14", "test-digest": "a151206a874140d4", "shows": ["applies", "b1", "b2"], "how": "read", "reader": "opus"},
+  {"test": "e85-sort-output-proc-other-independent-segment", "test-digest": "821522a5c3800226", "shows": ["b-output"], "how": "read", "reader": "opus"},
+  {"test": "e85-sort-output-proc-other-independent-segment-control", "test-digest": "3709ef9ce867acd9", "shows": ["applies", "b1", "b2"], "how": "read", "reader": "opus"},
   {"test": "e85-sort-output-proc-partly-independent", "test-digest": "84a6b539be9c952e", "shows": ["a-output", "a-partly"], "how": "read", "reader": "opus"},
   {"test": "e85-sort-output-proc-partly-independent-control", "test-digest": "3692806b762f37a6", "shows": ["applies", "a1"], "how": "read", "reader": "opus"},
   {"test": "e85-sort-proc-other-independent-segment", "test-digest": "bc6cfd1539bce8d5", "shows": ["independent"], "how": "read", "reader": "opus"},

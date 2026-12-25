@@ -222,7 +222,7 @@ TRACE OFF
 ## Proven by
 
 <!-- generated:proven-by -->
-57 conformance-suite test(s) name a rule of this entry in their header:
+61 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.39-SET/pb155-set-to-edited`
 - `conformance-suite/cases/14.9.39-SET/pb155-set-to-edited-control`
@@ -273,9 +273,13 @@ TRACE OFF
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-index-to-negative-85-control`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-index-to-zero-85`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-index-to-zero-85-control`
+- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-later-mnemonic-name-of-a-device-85`
+- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-later-mnemonic-name-of-a-device-85-control`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-second-identifier-1-not-an-integer-85`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-second-index-name-3-a-data-item-85`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-second-receivers-85-control`
+- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-true-later-switch-condition-85`
+- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-true-later-switch-condition-85-control`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-up-by-alphanumeric-85`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-up-by-alphanumeric-85-control`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-up-by-non-integer-85`

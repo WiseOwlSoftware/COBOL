@@ -4,5 +4,4 @@
   {"id": "alphabetic", "text": "an alphabetic area is space filled", "observable": "yes", "restricts": "no"},
   {"id": "numeric", "text": "a numeric area is zero filled", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf02_05", "test-digest": "41af6ddccc37bc6a", "shows": ["alphanumeric", "alphabetic"], "how": "read", "reader": "opus"},
-  {"test": "pb979_unstring_receiver_size", "test-digest": "890c3ecb6d9e35ef", "shows": ["alphanumeric", "numeric"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf02_05", "test-digest": "41af6ddccc37bc6a", "shows": ["alphanumeric", "alphabetic"], "how": "read", "reader": "opus"}]}

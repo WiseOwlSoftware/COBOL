@@ -1,9 +1,12 @@
 *>--- conformance-case
 *> id: pb73-move-alphabetic-view-to-boolean
 *> rules: [GR-8.4.3.3.4-2, GR-8.4.3.3.4-6, SR-14.9.25.3-10,
-*>    2014-SR-14.9.24.2-10, 2014-GR-8.4.2.3.3-6]
+*>    2014-SR-14.9.24.2-10, 2014-GR-8.4.2.3.3-6,
+*>    2002-GR-8.4.2.3.3-6]
+*> flag: {kind: syntax, at: {from: 2002}, why: "the table of the MOVE
+*>    statement refuses the category that this general rule keeps"}
+*> control: pb73-move-alphabetic-view-to-boolean-control
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 8.4.3.3.4 GR6: a reference-modified ALPHABETIC item keeps class and category alphabetic (the exception
       *> list names alphanumeric-edited, national-edited, numeric and numeric-edited - not alphabetic; GR2's
@@ -16,7 +19,9 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-A  PIC A(4)  VALUE "ABCD".
+       01 WS-X  PIC X(4)  VALUE "0110".
        01 WS-B  PIC 1(2).
        PROCEDURE DIVISION.
-           MOVE WS-A(1:2) TO WS-B.
+           MOVE WS-A(1:2) TO WS-B.  *> <<
+           IF WS-B = B"01" DISPLAY "MOVED" END-IF.
            STOP RUN.

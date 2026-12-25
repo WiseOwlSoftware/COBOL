@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: 2002-FMT-14_6_8_1
       *> rules: [2002-FMT-14.6.8.1, 2014-FMT-14.7.8.1,
-      *>    2002-FMT-14.8.47.1]
-      *> accept: [2002, 2014]
+      *>    2002-FMT-14.8.47.1, FMT-14.7.9.2]
+      *> accept: {from: 2002}
       *> requires: [A.4.7]
       *> source-format: fixed
       *>---

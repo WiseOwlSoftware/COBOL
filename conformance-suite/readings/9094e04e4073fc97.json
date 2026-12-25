@@ -1,5 +1,9 @@
 {"rule-digest": "9094e04e4073fc97",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "one-of-several", "text": "the associated characters: one of several is not a boolean character", "observable": "yes", "restricts": "yes"},
+  {"id": "boolean-characters", "text": "a figurative constant whose associated characters are boolean characters may be moved to a boolean item", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-SR-14_9_24_2-7-3", "test-digest": "9fe42cca6b337ee5", "shows": ["rule", "one-of-several"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_24_2-7-legal-2", "test-digest": "cc5720b64744296b", "shows": ["boolean-characters"], "how": "read", "reader": "opus"},
   {"test": "move-space-to-boolean-item", "test-digest": "f233ed771bf67d37", "shows": ["rule"], "how": "read", "reader": "opus"}]}

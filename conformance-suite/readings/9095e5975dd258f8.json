@@ -2,5 +2,4 @@
  "parts": [
   {"id": "composite", "text": "no restriction on the composite of operands or the receiving items", "observable": "yes", "restricts": "no"},
   {"id": "techniques", "text": "the techniques used in handling arithmetic expressions", "observable": "implementor", "restricts": "no", "clause": "§1985:VI.6.8.4", "quote": "each implementor will indicate the techniques used in handling arithmetic expressions"}],
- "pairs": [
-  {"test": "1985-GR-VI_6_8_4-3", "test-digest": "317391772ee26024", "shows": ["composite"], "how": "read", "reader": "opus"}]}
+ "pairs": []}

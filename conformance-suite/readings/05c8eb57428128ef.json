@@ -3,5 +3,4 @@
   {"id": "precision", "text": "every significand of 34 digits is represented exactly", "observable": "yes", "restricts": "no"},
   {"id": "range", "text": "values over the whole exponent range of decimal128 are represented exactly", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb145_pow_range", "test-digest": "290728635910c491", "shows": [], "how": "read", "reader": "opus"},
   {"test": "standard_decimal_holds_every_decimal128_value", "test-digest": "c76acfa36853aacd", "shows": ["precision", "range"], "how": "read", "reader": "opus"}]}

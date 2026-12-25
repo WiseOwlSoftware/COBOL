@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: strong14_function_ends_after_its_last_statement
       *> rules: [2014-GR-14.6.2.1.1-p2, 2002-GR-14.5.2.1.1-p2,
-      *>    GR-14.6.2.2-p2]
+      *>    GR-14.6.2.2-p2, 2002-GR-14.5.3-p9, 2014-GR-14.6.3-p9,
+      *>    GR-14.6.3-p9]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

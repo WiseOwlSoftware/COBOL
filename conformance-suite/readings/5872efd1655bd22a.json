@@ -1,6 +1,9 @@
 {"rule-digest": "5872efd1655bd22a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "later-argument", "text": "the rules for conformance apply to a later argument of the list as to the first", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-8_4_2_2_2-11", "test-digest": "2789df212f20c8d4", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "2002-SR-8_4_2_2_2-11-legal", "test-digest": "e03a5657860a26e1", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_4_2_2_2-11-legal", "test-digest": "e03a5657860a26e1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "user-function-second-argument-of-another-class", "test-digest": "40e7ac722dfe0bc7", "shows": ["rule", "later-argument"], "how": "read", "reader": "opus"},
+  {"test": "user-function-second-argument-of-another-class-control", "test-digest": "95f51a21cdc4cbbe", "shows": [], "how": "read", "reader": "opus"}]}

@@ -4,11 +4,13 @@
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
-      *> §2002:14.5.8 GR5 (Execution). An output test: the program must
-      *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. Placed from written
-      *> and run by inventory-2002 w4 by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> §2002:14.5.8 GR5 (§2014:14.6.8.4 likewise): the data is "aligned
+      *> at the leftmost character position in the data item with space
+      *> fill or truncation to the right". National and national-edited
+      *> receivers take data that is shorter and data that is longer,
+      *> and JUSTIFIED aligns at the right. Fails if a kind of receiver
+      *> is aligned at the right, is not filled with spaces or loses
+      *> its leftmost characters.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ALIGN5.
        DATA DIVISION.
@@ -36,6 +38,12 @@
            MOVE N"ABCD" TO NE
            IF NE = N"AB CD" DISPLAY "NATED OK" ELSE DISPLAY "NATED BAD"
            END-IF
+           MOVE N"AB" TO NE
+           IF NE = N"AB   " DISPLAY "NATED FILL OK"
+           ELSE DISPLAY "NATED BAD" END-IF
+           MOVE N"ABCDEF" TO NE
+           IF NE = N"AB CD" DISPLAY "NATED TRUNC OK"
+           ELSE DISPLAY "NATED BAD" END-IF
            MOVE "ABC" TO XE
            DISPLAY "[" XE "]"
            MOVE "ABCDE" TO XEW

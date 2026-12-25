@@ -12,10 +12,12 @@
   {"id": "for", "text": "FOR identifier-2 once", "observable": "yes", "restricts": "no"},
   {"id": "for-repeated", "text": "FOR { identifier-2 } more than once", "observable": "yes", "restricts": "no"},
   {"id": "is", "text": "the optional word IS left out", "observable": "yes", "restricts": "no"},
-  {"id": "when", "text": "the optional word WHEN left out", "observable": "yes", "restricts": "no"}],
+  {"id": "when", "text": "the optional word WHEN left out", "observable": "yes", "restricts": "no"},
+  {"id": "on-order", "text": "the ON phrase names its stages in another order than the format prints", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-13_16_60_1", "test-digest": "ddbef8ca4d8d035d", "shows": ["validate-status", "literal-1", "error", "no-error", "on", "for"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_60_3-4", "test-digest": "ebf4a2e0a72e70cd", "shows": ["validate-status", "identifier-1", "literal-1", "error", "no-error", "on", "for"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-13_18_62_3-2", "test-digest": "05c69dee953e8dd2", "shows": ["validate-status", "literal-1", "error", "on-several", "for", "is"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["validate-status", "val-status", "identifier-1", "literal-1", "error", "no-error", "on", "on-several", "on-omitted", "for", "is", "when"], "how": "read", "reader": "opus"},
-  {"test": "validate_status_no_error_of_several_items", "test-digest": "44caefe4d8d5f98c", "shows": ["validate-status", "literal-1", "error", "no-error", "on", "for", "for-repeated", "is"], "how": "read", "reader": "opus"}]}
+  {"test": "validate_status_no_error_of_several_items", "test-digest": "44caefe4d8d5f98c", "shows": ["validate-status", "literal-1", "error", "no-error", "on", "for", "for-repeated", "is"], "how": "read", "reader": "opus"},
+  {"test": "validate_status_stage_order", "test-digest": "47b56c9f1cc97319", "shows": ["validate-status", "val-status", "literal-1", "error", "no-error", "on", "on-several", "for", "for-repeated", "is", "when", "on-order"], "how": "read", "reader": "opus"}]}

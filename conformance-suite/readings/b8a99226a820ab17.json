@@ -4,7 +4,6 @@
   {"id": "use-sequence", "text": "a statement or entry uses a collating sequence by its alphabet-name", "observable": "yes", "restricts": "no"},
   {"id": "use-character-set", "text": "an alphabet names and specifies a coded character set, used by its alphabet-name (CODE-SET, SYMBOLIC CHARACTERS IN, a class condition)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-12_3_7_4-9", "test-digest": "5f7de6e5ef21fe17", "shows": ["define-sequence", "use-sequence"], "how": "read", "reader": "opus"},
   {"test": "GR-12_4_5_7_4-1", "test-digest": "39ab079aaef912fe", "shows": ["define-sequence", "use-sequence"], "how": "read", "reader": "opus"},
   {"test": "GR-8_3_3_6_4-10", "test-digest": "d1e92b11b12dec76", "shows": ["use-character-set"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_24_3-5", "test-digest": "88bcb0f5f687efa1", "shows": ["define-sequence", "use-sequence"], "how": "read", "reader": "opus"},

@@ -11,7 +11,8 @@
 *> same rules of 2014 and 2023). The length is taken from data by
 *> reference modification. The right length gives a text, for an
 *> alphanumeric and for a national item; one character less or more sets
-*> EC-ARGUMENT-FUNCTION to exist (§2002:15.2).
+*> EC-ARGUMENT-FUNCTION to exist (§2002:15.2), and so does one national
+*> character less.
 *> Fails if a longer argument is cut, or a shorter one filled.
 >>TURN EC-ARGUMENT-FUNCTION CHECKING ON
 IDENTIFICATION DIVISION.
@@ -60,5 +61,11 @@ MAIN-P.
     DISPLAY "TIME, 7"
     MOVE 7 TO L
     MOVE FUNCTION LOCALE-TIME(T(1:L)) TO R
+    DISPLAY "NATIONAL DATE, 7"
+    MOVE 7 TO L
+    MOVE FUNCTION LOCALE-DATE(ND(1:L)) TO R
+    DISPLAY "NATIONAL TIME, 5"
+    MOVE 5 TO L
+    MOVE FUNCTION LOCALE-TIME(NT(1:L)) TO R
     DISPLAY "END"
     STOP RUN.

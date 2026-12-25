@@ -10,5 +10,4 @@
  "pairs": [
   {"test": "2002-GR-6-1", "test-digest": "c0a11fbe64d14d0b", "shows": ["source-fixed"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-6-1-last-string", "test-digest": "992aceab0b91ac0b", "shows": ["source-free", "first", "last"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-7_1-1", "test-digest": "d1ce63f60cd8f87f", "shows": ["source-fixed", "library-fixed"], "how": "read", "reader": "opus"},
   {"test": "pb1067_library_text_source_format", "test-digest": "c60b7b084ffdb254", "shows": ["source-fixed", "source-free", "library-fixed", "library-free"], "how": "read", "reader": "opus"}]}

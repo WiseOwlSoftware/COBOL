@@ -1,6 +1,8 @@
 {"rule-digest": "8beb6bc881744f20",
  "parts": [
   {"id": "over", "text": "rounding past the largest SBIDI/SDIDI value: EC-SIZE-OVERFLOW, size error, unchanged", "observable": "yes", "restricts": "no"},
-  {"id": "under", "text": "rounding nearer to zero than the SBIDI/SDIDI allows: a multiple of the smallest value never rounds to a nonzero value below it", "observable": "no", "restricts": "no", "clause": "§2014:8.8.1.5.1", "quote": "All values representable in a standard-decimal intermediate data item are the product of an integer and 1.0E"}],
+  {"id": "under", "text": "rounding nearer to zero than the SBIDI/SDIDI allows: a multiple of the smallest value never rounds to a nonzero value below it", "observable": "no", "restricts": "no", "clause": "§2014:8.8.1.5.1", "quote": "All values representable in a standard-decimal intermediate data item are the product of an integer and 1.0E"},
+  {"id": "sbidi", "text": "under standard-binary arithmetic the limit is the largest SBIDI value, not that of an SDIDI", "observable": "yes", "restricts": "no"},
+  {"id": "under-sbidi", "text": "b) under standard-binary arithmetic a rounded value nearer to zero than the smallest nonzero SBIDI value, 2**-16494: EC-SIZE-UNDERFLOW, size error, unchanged", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7712_rounded_past_the_sdidi", "test-digest": "9f2fa2cdfe3fdb2c", "shows": ["over"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb7712_rounded_past_the_sdidi", "test-digest": "9f2fa2cdfe3fdb2c", "shows": ["over"], "how": "read", "reader": "opus"}]}

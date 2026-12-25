@@ -7,7 +7,5 @@
  "pairs": [
   {"test": "2002-RV-15_5-T22_7", "test-digest": "b07606653db458f5", "shows": ["disp"], "how": "read", "reader": "sonnet"},
   {"test": "g2-byte-length-argument-kinds", "test-digest": "05b3e22be73135ab", "shows": ["disp", "other", "handle"], "how": "read", "reader": "sonnet"},
-  {"test": "lengths_of_bits_and_of_a_type", "test-digest": "b11d59d483a9c000", "shows": ["disp", "other"], "how": "read", "reader": "sonnet"},
   {"test": "lengths_of_handles_and_of_a_type", "test-digest": "f1d2c91bb6a1c878", "shows": ["handle"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_integer_functions_as_integer_arguments", "test-digest": "005c64435c300fc0", "shows": ["disp", "type"], "how": "read", "reader": "sonnet"},
-  {"test": "table_length_functions_by_class", "test-digest": "32d157fcfe2b3bc4", "shows": ["disp"], "how": "read", "reader": "sonnet"}]}
+  {"test": "suite14_integer_functions_as_integer_arguments", "test-digest": "005c64435c300fc0", "shows": ["disp", "type"], "how": "read", "reader": "sonnet"}]}

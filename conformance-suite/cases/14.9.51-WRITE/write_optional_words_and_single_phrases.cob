@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: write_optional_words_and_single_phrases
-*> rules: [FMT-14.9.51.2]
-*> accept: {from: 2023}
+*> rules: [FMT-14.9.51.2, 2014-FMT-14.9.47.1]
+*> accept: {from: 2014}
 *> requires: [A.3-37, A.4.7, A.4.11]
 *> source-format: free
 *>---
@@ -12,6 +12,8 @@
 *> P has pages of three lines and no footing area. LINAGE-COUNTER is 1 after
 *> the OPEN statement; AFTER 1 makes it 2, and AFTER N with N = 1 makes it 3:
 *> no end of page. AFTER 2 does not fit the page: the end-of-page condition.
+*> The last WRITE to P has the LOCK phrase and then the two END-OF-PAGE phrases
+*> in one statement; its line is on the new page, which has room for it.
 *> X is indexed. Its first record is written; the second and the third have a
 *> key that is there: the invalid key condition.
 *> Fails if a form is refused or the wrong phrase is executed.
@@ -20,7 +22,8 @@ PROGRAM-ID. WRFORMS.
 ENVIRONMENT DIVISION.
 INPUT-OUTPUT SECTION.
 FILE-CONTROL.
-    SELECT P ASSIGN TO "wrforms-p.dat" ORGANIZATION IS SEQUENTIAL.
+    SELECT P ASSIGN TO "wrforms-p.dat" ORGANIZATION IS SEQUENTIAL
+        SHARING WITH ALL OTHER LOCK MODE IS MANUAL.
     SELECT X ASSIGN TO "wrforms-x.dat" ORGANIZATION IS INDEXED
         ACCESS MODE IS RANDOM RECORD KEY IS X-K
         SHARING WITH ALL OTHER LOCK MODE IS MANUAL.
@@ -50,6 +53,10 @@ MAIN-P.
     WRITE P-REC AFTER ADVANCING 2
         NOT EOP DISPLAY "AFTER 2: NOT END OF PAGE"
         END-OF-PAGE DISPLAY "AFTER 2: END OF PAGE"
+    END-WRITE
+    WRITE P-REC AFTER 1 WITH NO LOCK
+        AT END-OF-PAGE DISPLAY "LOCK PHRASE: END OF PAGE"
+        NOT AT END-OF-PAGE DISPLAY "LOCK PHRASE: NOT END OF PAGE"
     END-WRITE
     CLOSE P
     OPEN OUTPUT X

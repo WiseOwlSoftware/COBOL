@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13d-typedef-strong-elementary", "test-digest": "ca13df3151c29a5c", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-typedef-strong-elementary", "test-digest": "ca13df3151c29a5c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1301-strong-elementary-through-type", "test-digest": "6e58fb4cd7509844", "shows": ["rule"], "how": "read", "reader": "opus"}]}

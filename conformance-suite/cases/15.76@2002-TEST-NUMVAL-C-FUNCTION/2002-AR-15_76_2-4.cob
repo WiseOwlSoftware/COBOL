@@ -9,6 +9,9 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> With ANYCASE the capitals stand in argument-1 in one line and
+      *> in the currency string in the other: a compiler that folds
+      *> one of the two alone fails one of them.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TNVCANY.
        PROCEDURE DIVISION.
@@ -16,6 +19,11 @@
                DISPLAY "ANYCASE MATCH"
            ELSE
                DISPLAY "ANYCASE NO MATCH"
+           END-IF
+           IF FUNCTION TEST-NUMVAL-C ("USD123" "usd" ANYCASE) = 0
+               DISPLAY "CAPITALS MATCH"
+           ELSE
+               DISPLAY "CAPITALS NO MATCH"
            END-IF
            IF FUNCTION TEST-NUMVAL-C ("usd123" "USD") = 0
                DISPLAY "EXACT MATCH"

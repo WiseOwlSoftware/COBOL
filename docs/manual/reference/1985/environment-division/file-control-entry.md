@@ -349,7 +349,7 @@ CLOSE: 00
 ## Proven by
 
 <!-- generated:proven-by -->
-145 conformance-suite test(s) name a rule of this entry in their header:
+149 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4-3`
 - `conformance-suite/cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4-3-control`
@@ -424,8 +424,11 @@ CLOSE: 00
 - `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/suite85_record_delimiter_in_the_entry`
 - `conformance-suite/cases/VII.2.4@1985-ACCESS-MODE-CLAUSE/g85_bf19_05`
 - `conformance-suite/cases/VII.2.4@1985-ACCESS-MODE-CLAUSE/pb7031_external_file_same_clauses_85`
+- `conformance-suite/cases/VII.2.6@1985-ORGANIZATION-IS-SEQUENTIAL-CLAUSE/1985-FMT-VII_2_6_2`
 - `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/1985-FMT-VII_2_7_2`
 - `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/1985-GR-VII_4_2_4-3-use-85`
+- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/1985-GR-VII_4_3_4-26-use-85`
+- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/e85-open-absent-file-i-o-extend`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/g85_bf29_01`
 - `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/1985-FMT-VIII_2_3_2`
 - `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-VIII_2_3_4-1`
@@ -454,6 +457,7 @@ CLOSE: 00
 - `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/w85_pb7175_assign_numeric_relative`
 - `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_relative_access_modes_85`
 - `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7032_relative_fd_record_forms_85`
+- `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/1985-GR-VIII_4_4_4-1`
 - `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/1985-GR-VIII_4_8_4-1`
 - `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/1985-FMT-XI_2_3_2`
 - `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-XI_2_3_1-p1`

@@ -2,4 +2,4 @@
  "parts": [
   {"id": "rule", "text": "a SEND updates the status key item", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "w85_pb7175_destination_count_invalid", "test-digest": "2d6eb61a1438e08b", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "w85_pb7175_destination_count_invalid", "test-digest": "8ff81f76d5a1b672", "shows": ["rule"], "how": "read", "reader": "opus"}]}

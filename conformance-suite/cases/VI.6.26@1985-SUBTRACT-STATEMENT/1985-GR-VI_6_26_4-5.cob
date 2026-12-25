@@ -11,6 +11,9 @@
       *> from written and run by the witness-drafting pass (a rule the
       *> audit never drafted) by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
+      *> Format 3 with ROUNDED: 5.0 - 1.24 = 3.76 and 9.0 - 2.51 = 6.49
+      *> become 3.8 and 6.5 in items of one decimal place. Fails if the
+      *> phrase is dropped for either pair: 3.7, 6.4.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C1SUB.
        ENVIRONMENT DIVISION.
@@ -33,6 +36,13 @@
            05  Q PIC S99 VALUE -50.
            05  P PIC S99 VALUE 30.
            05  R PIC X VALUE "Y".
+       01  G3.
+           05  P2 PIC 9V99 VALUE 1.24.
+           05  Q2 PIC 9V99 VALUE 2.51.
+       01  G4.
+           05  P2 PIC 99V9 VALUE 5.0.
+           05  Q2 PIC 99V9 VALUE 9.0.
+       01  E3 PIC Z9.9.
        01  ED PIC -9.99.
        01  E2 PIC -99.
        01  IX-E PIC X.
@@ -83,4 +93,9 @@
            END-IF.
            MOVE C1 TO E2.
            DISPLAY "C1=" E2.
+           SUBTRACT CORRESPONDING G3 FROM G4 ROUNDED.
+           MOVE P2 OF G4 TO E3.
+           DISPLAY "P2=" E3.
+           MOVE Q2 OF G4 TO E3.
+           DISPLAY "Q2=" E3.
            STOP RUN.

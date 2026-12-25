@@ -1,5 +1,4 @@
 {"rule-digest": "232e102f5561bdd4",
  "parts": [
   {"id": "period", "text": "period is the decimal separator without DECIMAL-POINT IS COMMA", "observable": "yes", "restricts": "no"}],
- "pairs": [
-  {"test": "suite14_time_format_fraction_shapes", "test-digest": "8bcfd3e612f55810", "shows": ["period"], "how": "read", "reader": "sonnet"}]}
+ "pairs": []}

@@ -10,5 +10,4 @@
   {"test": "pb321_table19_open_arbitration", "test-digest": "3dd4686176ca71f9", "shows": ["input"], "how": "read", "reader": "opus"},
   {"test": "pb740_clauseless_share_2023", "test-digest": "144b01fdb952cab2", "shows": ["input", "extend"], "how": "read", "reader": "opus"},
   {"test": "pb771_keyed_file_lock_2002", "test-digest": "0e727ac0383866b6", "shows": ["io", "extend"], "how": "read", "reader": "opus"},
-  {"test": "pb771_keyed_file_lock_2023", "test-digest": "a9fe4c26b2fee240", "shows": ["input", "io", "extend"], "how": "read", "reader": "opus"},
-  {"test": "record_locks_under_each_sharing_mode", "test-digest": "7dea60ffe987b556", "shows": ["input", "io", "locks"], "how": "read", "reader": "opus"}]}
+  {"test": "pb771_keyed_file_lock_2023", "test-digest": "a9fe4c26b2fee240", "shows": ["input", "io", "extend"], "how": "read", "reader": "opus"}]}

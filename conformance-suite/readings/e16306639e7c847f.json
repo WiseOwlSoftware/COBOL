@@ -4,4 +4,4 @@
   {"id": "fill", "text": "each element is space-filled", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-8_5_1_6_3_5_3-p1", "test-digest": "5d9f69c2bad35f0c", "shows": ["cap", "fill"], "how": "read", "reader": "sonnet"},
-  {"test": "pb393_move_varlen_table", "test-digest": "54e1c820237d8ee0", "shows": ["cap", "fill"], "how": "read", "reader": "sonnet"}]}
+  {"test": "created_and_filled_elements_have_spaces_not_their_value", "test-digest": "571f49c5db5c457a", "shows": ["cap", "fill"], "how": "read", "reader": "opus"}]}

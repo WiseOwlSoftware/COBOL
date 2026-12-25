@@ -3,5 +3,4 @@
   {"id": "numbers", "text": "occurrence numbers run from 1 to the maximum of the OCCURS clause", "observable": "yes", "restricts": "no"},
   {"id": "range", "text": "a subscript outside it", "observable": "no", "restricts": "no", "clause": "§1985:IV.4.3.8.2.4", "quote": "The value of the subscript must be a positive integer"}],
  "pairs": [
-  {"test": "1985-GR-IV_4_3_8_2_4-1", "test-digest": "75c5d50e8b83782b", "shows": ["numbers"], "how": "read", "reader": "opus"},
-  {"test": "pb7028_subscript_forms_85", "test-digest": "19d02b4cda4d9214", "shows": ["numbers"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-IV_4_3_8_2_4-1", "test-digest": "75c5d50e8b83782b", "shows": ["numbers"], "how": "read", "reader": "opus"}]}

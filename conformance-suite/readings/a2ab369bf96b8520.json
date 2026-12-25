@@ -4,4 +4,5 @@
   {"id": "after-numbered", "text": "also where the section before it has a segment-number, which is not taken over", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-XVI_3_2_3-2", "test-digest": "d6be4e327cb4f398", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb5084_independent_segment_initial_state_85", "test-digest": "64a8b6a33c386d2b", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb5084_independent_segment_initial_state_85", "test-digest": "64a8b6a33c386d2b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "section_without_a_number_behind_a_numbered_one", "test-digest": "c7111a9de6e04297", "shows": ["rule", "after-numbered"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: code_set_alphanumeric_over_display_items
       *> rules: [SR-13.18.13.3-3, 2014-SR-13.18.13.2-3,
-      *>    2002-SR-13.16.13.2-3]
+      *>    2002-SR-13.16.13.2-3, 2002-SR-13.16.50.2-3,
+      *>    2014-SR-13.18.52.2-3, SR-13.18.52.3-3]
       *> accept: {from: 85}
       *> requires: [A.3-27]
       *> source-format: fixed

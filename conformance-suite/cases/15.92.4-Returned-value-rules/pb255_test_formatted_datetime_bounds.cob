@@ -29,6 +29,10 @@
       *>   OFXM and OFX0: the extended format 'hh:mm:ss+hh:mm'. In "12:15:00+05:60" the digit '6' of the
       *>         offset-minutes stands at position 13; "12:15:00+05:59" is valid: 0.
       *>
+      *>   CMBH and CMBT: a combined format; the position counts from the start of argument-2, not of its time
+      *>         part. "19950215T240000" - hours "24" at positions 10-11, and 24 > 23 shows at the '4': 11.
+      *>         "19950215 123456" - a space at position 9, where the format has the T: 9.
+      *>
       *> NOTE - the 15.92.4 NOTE's own examples are written in LOWERCASE ('yyyymmdd'), which 15.3.1.2 does not
       *> admit ("four uppercase 'Y' characters ...") and this compiler rejects at bind time; the formats here
       *> are spelled in uppercase, and docs/CONFORMANCE.md D-TFD2 records that substitution.
@@ -63,4 +67,12 @@
                ("hh:mm:ss+hh:mm" "12:15:00+05:59")
            MOVE W-R TO W-R-E
            DISPLAY "OFX0=" W-R-E
+           COMPUTE W-R = FUNCTION TEST-FORMATTED-DATETIME
+               ("YYYYMMDDThhmmss" "19950215T240000")
+           MOVE W-R TO W-R-E
+           DISPLAY "CMBH=" W-R-E
+           COMPUTE W-R = FUNCTION TEST-FORMATTED-DATETIME
+               ("YYYYMMDDThhmmss" "19950215 123456")
+           MOVE W-R TO W-R-E
+           DISPLAY "CMBT=" W-R-E
            STOP RUN.

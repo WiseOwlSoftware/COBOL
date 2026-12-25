@@ -1,10 +1,13 @@
       *>--- conformance-case
       *> id: rounding_to_31_digits_raises_overflow
-      *> rules: [2002-GR-8.8.1.3.1.3-3]
-      *> accept: [2002]
+      *> rules: [2002-GR-8.8.1.3.1.3-3, 2014-GR-8.8.1.3.1.3.1-3]
+      *> accept: [2002, 2014]
+      *> requires: [A.3-46, arithmetic-standard-2002]
       *> source-format: fixed
       *>---
-      *> §2002:8.8.1.3.1.3 item 3: a standard intermediate data item
+      *> §2002:8.8.1.3.1.3 item 3 and §2014:8.8.1.3.1.3.1 item 3 (the
+      *> mode a program without the INTERMEDIATE ROUNDING clause has,
+      *> §2014:11.9.9): a standard intermediate data item
       *> moved to a resultant-identifier without the ROUNDED phrase is
       *> rounded to 31 digits, and "Rounding of a standard intermediate
       *> data item may cause the size error condition to be raised or the

@@ -1,5 +1,8 @@
 {"rule-digest": "594d8821cbd356ba",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "another-statement", "text": "as a receiving operand of a statement of another kind too (SET, or the RETURNING phrase of INVOKE, besides INITIALIZE)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "object-view-as-second-receiving-operand-of-set", "test-digest": "205b5a17908b93a7", "shows": ["rule", "another-statement"], "how": "read", "reader": "opus"},
+  {"test": "pb1425-object-view-receiving", "test-digest": "e802f0b4b4bb1a45", "shows": ["rule", "another-statement"], "how": "read", "reader": "opus"},
   {"test": "pb1551-object-view-initialize", "test-digest": "01c5e73daa7a84f8", "shows": ["rule"], "how": "read", "reader": "opus"}]}

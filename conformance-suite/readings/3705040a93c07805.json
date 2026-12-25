@@ -8,5 +8,4 @@
   {"test": "SR-14_9_23_3-7", "test-digest": "b614bf34da3dfa5f", "shows": ["universal"], "how": "read", "reader": "opus"},
   {"test": "pb1136-invoke-class-name-identifier-2", "test-digest": "55f3c4b17503d801", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb1136-invoke-class-name-identifier-2-control", "test-digest": "f7d08667378782c7", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1136_invoke_selector_forms", "test-digest": "2c2d3cec07167442", "shows": ["universal"], "how": "read", "reader": "opus"},
   {"test": "pb8115_invoke_identifier_2_function_identifier", "test-digest": "2f93ad777cae3f40", "shows": ["universal"], "how": "read", "reader": "opus"}]}

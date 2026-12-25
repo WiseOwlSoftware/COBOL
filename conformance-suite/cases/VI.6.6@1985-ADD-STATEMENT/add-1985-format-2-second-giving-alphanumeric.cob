@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: add-1985-format-2-second-giving-alphanumeric
-      *> rules: [1985-SR-VI.6.6.3-1]
-      *> flag: {kind: syntax, at: [85]}
+      *> rules: [1985-SR-VI.6.6.3-1,
+      *>    2002-SR-14.8.2.2-4, 2014-SR-14.9.2.2-4,
+      *>    SR-14.9.2.3-4]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: add-1985-operand-lists-ok
       *> source-format: fixed
       *>---
@@ -12,6 +14,9 @@
       *> item."
       *> The second item after GIVING is alphanumeric, the first is
       *> numeric. Fails if only the first of the list is checked.
+      *> §2023:14.9.2.3 SR4: "Identifier-3 shall reference a numeric data
+      *> item or a numeric-edited data item." (§2014:14.9.2.2 and
+      *> §2002:14.8.2.2 likewise.)
        IDENTIFICATION DIVISION.
        PROGRAM-ID. A11ADF4.
        DATA DIVISION.

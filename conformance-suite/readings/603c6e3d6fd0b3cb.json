@@ -2,8 +2,12 @@
  "parts": [
   {"id": "interface-name-3", "text": "Interface-name-3", "observable": "yes", "restricts": "yes"},
   {"id": "class-name-4", "text": "class-name-4", "observable": "yes", "restricts": "yes"},
-  {"id": "interface-name-4", "text": "interface-name-4", "observable": "yes", "restricts": "yes"}],
+  {"id": "interface-name-4", "text": "interface-name-4", "observable": "yes", "restricts": "yes"},
+  {"id": "defined", "text": "names that are defined in the same paragraph, also after interface-name-2, are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "later-parameter", "text": "a later actual parameter that is not defined in the paragraph is refused, though the first one is defined", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-12_3_7_2-7", "test-digest": "763258a845b549d2", "shows": ["class-name-4"], "how": "read", "reader": "opus"},
+  {"test": "expanded-interface-second-parameter-missing", "test-digest": "79b6ea17a265be9b", "shows": ["class-name-4", "later-parameter"], "how": "read", "reader": "opus"},
+  {"test": "expanded_interface_before_the_names_it_uses", "test-digest": "7362f93d387c7b89", "shows": ["defined"], "how": "read", "reader": "opus"},
   {"test": "g2002-expanded-interface-interface-not-in-repository", "test-digest": "b1107278e17ec042", "shows": ["interface-name-4"], "how": "read", "reader": "opus"},
   {"test": "g2002-expanded-interface-not-in-repository", "test-digest": "a9699069e4c80bf7", "shows": ["interface-name-3"], "how": "read", "reader": "opus"}]}

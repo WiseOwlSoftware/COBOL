@@ -4,7 +4,8 @@
   {"id": "ordering-boolean", "text": "an ordering operator on groups with an element of class boolean is refused", "observable": "yes", "restricts": "yes"},
   {"id": "ordering-message-tag", "text": "an ordering operator on groups with an element of class message-tag is refused", "observable": "yes", "restricts": "yes"},
   {"id": "ordering-object", "text": "an ordering operator on groups with an element of class object is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "ordering-pointer", "text": "an ordering operator on groups with an element of class pointer is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "ordering-pointer", "text": "an ordering operator on groups with an element of class pointer is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "ordering-nested", "text": "an ordering operator is refused where the group contains the elementary item of such a class in a group within it", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-8_8_4_1_1_2-4", "test-digest": "96185de8aa205a1a", "shows": ["ordering-boolean"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_8_4_1_1_2-4-2", "test-digest": "7c7cdd0953ed76c4", "shows": ["ordering-object"], "how": "read", "reader": "opus"},
@@ -14,4 +15,5 @@
   {"test": "message-tag-refused-strong-group-ordering", "test-digest": "0664f4c56d499240", "shows": ["ordering-message-tag"], "how": "read", "reader": "opus"},
   {"test": "message-tag-refused-strong-group-ordering-control", "test-digest": "23b50a76eca7b460", "shows": ["equality"], "how": "read", "reader": "opus"},
   {"test": "pb7806-strong-group-ordering-cites-2002", "test-digest": "32b3defb2d02adc5", "shows": ["ordering-pointer"], "how": "read", "reader": "opus"},
-  {"test": "pb7806-strong-group-ordering-cites-2002-control", "test-digest": "d333812e7827a540", "shows": ["equality"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7806-strong-group-ordering-cites-2002-control", "test-digest": "d333812e7827a540", "shows": ["equality"], "how": "read", "reader": "opus"},
+  {"test": "strong-group-ordering-inner-boolean", "test-digest": "15acc9af7f89bff3", "shows": ["ordering-boolean", "ordering-nested"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb8292_condition_in_an_argument_of_invoke
-*> rules: [GR-14.9.23.4-7, 2014-GR-14.9.22.3-7, 2002-GR-14.8.22.3-7]
+*> rules: [GR-14.9.23.4-7, 2014-GR-14.9.22.3-7, 2002-GR-14.8.22.3-7,
+*>    SR-14.9.23.3-12]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

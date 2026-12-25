@@ -6,8 +6,12 @@
   {"id": "same-sort-area", "text": "the rule in SAME SORT AREA", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-12_4_6_2-3", "test-digest": "d70648c1eeb2f212", "shows": ["file-name-2"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_4_6_2-3-2", "test-digest": "83479b01f57f0ab5", "shows": ["file-name-2", "same-sort-area"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_4_6_2-3-2-control", "test-digest": "4110bcc27b25149a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_4_6_2-3-control", "test-digest": "444c47e01b51f66d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-12_4_6_4_3-3", "test-digest": "9095778438345ed1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1087-same-external-file", "test-digest": "cce889850b7a79fa", "shows": ["file-name-1", "same-area"], "how": "read", "reader": "opus"},
+  {"test": "pb1087-same-external-file-control", "test-digest": "c55f4bee6a298ba9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7031_same_clause_forms_85", "test-digest": "c51fc86e55b0d0d8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "same-file-name-1-external", "test-digest": "f8338ae686cd7d9d", "shows": ["file-name-1"], "how": "read", "reader": "opus"},
   {"test": "same-file-name-1-external-control", "test-digest": "2510fc7265fb34eb", "shows": [], "how": "read", "reader": "opus"}]}

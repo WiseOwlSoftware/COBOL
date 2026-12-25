@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb1142-divide-into-inline-receiver
-*> rules: [SR-8.4.3.4.3-1, FMT-14.9.26.2, 2014-SR-8.4.2.4.2-1]
+*> rules: [2002-SR-8.4.2.4.2-1, 2014-SR-8.4.2.4.2-1, SR-8.4.3.4.3-1]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1142-divide-into-inline-receiver-control
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1142 - ISO 8.4.3.4.3 SR1: "Inline method invocation shall not be specified as a
       *> receiving operand." DIVIDE Format 1 (14.9.12.2) prints INTO {identifier-2 [rounded-phrase]}, a
@@ -23,7 +24,7 @@
        PROCEDURE DIVISION.
        MAIN.
            INVOKE PB1142N1C "NEW" RETURNING OB.
-           DIVIDE A INTO OB :: "GETX".
+           DIVIDE A INTO OB :: "GETX".  *> <<
            STOP RUN.
        END PROGRAM PB1142N1.
 

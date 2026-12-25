@@ -2,8 +2,11 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
   {"id": "format-2", "text": "a key that is a variable-length group is refused, in an occurs-depending table (format 2)", "observable": "yes", "restricts": "yes"},
-  {"id": "format-4", "text": "a key that is a variable-length group is refused, in a dynamic-capacity table (format 4)", "observable": "yes", "restricts": "yes"}],
+  {"id": "format-4", "text": "a key that is a variable-length group is refused, in a dynamic-capacity table (format 4)", "observable": "yes", "restricts": "yes"},
+  {"id": "dynamic-table", "text": "the key group is of variable length by a subordinate dynamic-capacity table: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2014-SR-13_18_38_2-9-dynamic-table", "test-digest": "f46cb8039111cc4c", "shows": ["dynamic-table"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_38_2-9-dynamic-table-control", "test-digest": "2ca5ebd34de0a984", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_38_3-9", "test-digest": "e8af57d99a8321cf", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-key-variable-length-group", "test-digest": "0bf9642a37672247", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-key-variable-length-group-control", "test-digest": "ff50cb3b59d40e4b", "shows": [], "how": "read", "reader": "opus"},

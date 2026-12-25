@@ -1,8 +1,8 @@
 {"rule-digest": "281c43610fd59707",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "operand-1-alone", "text": "both: operand-1 alone equal to zero sets no exception condition to exist, and the result is 0", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_8_1_3_6-4", "test-digest": "b67a823da1571181", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "2014-GR-8_8_1_3_6-4", "test-digest": "5eccc96a32c11eee", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "2014-GR-8_8_1_5_3-4", "test-digest": "eb58b9bfc03d0fed", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "l1_sdidi_pow_zero_exponent", "test-digest": "742b172b55de2a34", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-GR-8_8_1_3_6-4", "test-digest": "aac2aaa93d1a5bd5", "shows": ["rule", "operand-1-alone"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-8_8_1_5_3-4", "test-digest": "a7806f7025d28c11", "shows": ["rule", "operand-1-alone"], "how": "read", "reader": "opus"}]}

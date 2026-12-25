@@ -30,7 +30,6 @@
   {"id": "alternatives", "text": "OUTPUT PROCEDURE and GIVING together are refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_36_2-3", "test-digest": "ab5785025482615d", "shows": ["f-ascending", "f-collating", "input-one", "output-one"], "how": "read", "reader": "opus"},
-  {"test": "2014-FMT-14_9_36_1-legal", "test-digest": "74e4b6adbf461fd7", "shows": ["f-ascending", "f-no-on", "f-duplicates-words", "using-several", "giving-several", "procedure-no-is", "t-ascending", "t-no-on", "t-collating", "collating-words"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_40_4-1", "test-digest": "5e4f998e1746cdf5", "shows": ["f-descending", "f-several-names"], "how": "read", "reader": "opus"},
   {"test": "l1c29_sort_through_thru_equivalent", "test-digest": "c61f2535944c3e9e", "shows": ["f-ascending", "f-descending", "input-through", "output-through"], "how": "read", "reader": "opus"},
   {"test": "pb1175_table_sort_shared_storage", "test-digest": "ffc93c7142380dff", "shows": ["t-ascending", "t-descending", "t-no-on", "t-no-name", "t-duplicates", "t-collating"], "how": "read", "reader": "opus"},

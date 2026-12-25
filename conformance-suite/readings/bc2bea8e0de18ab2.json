@@ -5,4 +5,5 @@
   {"id": "forever", "text": "FOREVER", "observable": "yes", "restricts": "no"},
   {"id": "for-omitted", "text": "SECONDS without the optional word FOR", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-FMT-14_6_8_1", "test-digest": "4ba5b0c19e5b2e3b", "shows": ["times", "seconds", "forever", "for-omitted"], "how": "read", "reader": "opus"},
   {"test": "l1m8_rewrite_format_phrases", "test-digest": "ab737044e96325c5", "shows": ["times", "seconds", "forever", "for-omitted"], "how": "read", "reader": "opus"}]}

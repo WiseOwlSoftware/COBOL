@@ -2,7 +2,8 @@
       *> id: pb7803-accessor-group-entries-differ
       *> rules: [SR-8.4.3.9.3-7, 2002-SR-8.4.2.9.2-7, 2014-SR-8.4.2.9.2-7]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb7803-accessor-group-entries-differ-control
       *>---
       *> ISO SR7 of the object property (2002 and 2014 8.4.2.9.2,
       *> 2023 8.4.3.9.3): "The data description of the item specified
@@ -11,8 +12,8 @@
       *> USING parameter of the set property method."
       *> Two groups of four character positions, whose data descriptions
       *> are the entries subordinate to them: a numeric item before an
-      *> alphanumeric one in LK-R, the reverse in LK-V. The control is
-      *> pb7803_accessor_same_descriptions.
+      *> alphanumeric one in LK-R, the reverse in LK-V. Fails if
+      *> only the entries at level 1, or the lengths, are compared.
        IDENTIFICATION DIVISION.
        CLASS-ID. PB7803C2 INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
@@ -35,7 +36,7 @@
            MOVE W-VAL TO LK-R
            GOBACK.
        END METHOD.
-       METHOD-ID. SET PROPERTY VAL.
+<<     METHOD-ID. SET PROPERTY VAL.
        DATA DIVISION.
        LINKAGE SECTION.
        01 LK-V.

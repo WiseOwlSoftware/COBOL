@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: high-value-low-value-of-the-program-sequence-85
-      *> rules: [1985-GR-IV.4.2.2.2.3-3, 1985-GR-IV.4.2.2.2.3-4]
+      *> rules: [1985-GR-IV.4.2.2.2.3-3, 1985-GR-IV.4.2.2.2.3-4,
+      *>    1985-GR-VI.4.4.4-2, 1985-GR-XVI.2.2.4-1]
       *> accept: [85]
       *> source-format: fixed
       *>---

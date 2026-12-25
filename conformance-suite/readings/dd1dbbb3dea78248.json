@@ -7,4 +7,5 @@
   {"id": "own-lock", "text": "a record locked by the same file connector is rewritten: only another file connector's lock conflicts", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_33_3-10-2", "test-digest": "844bef9f2d338a98", "shows": ["conflict", "retry", "position"], "how": "read", "reader": "opus"},
+  {"test": "l1c25_rewrite_record_lock_release", "test-digest": "593a57cfa9eccf1a", "shows": ["own-lock"], "how": "read", "reader": "opus"},
   {"test": "rewrite_retry_makes_more_attempts", "test-digest": "c36efe5d42c2bd43", "shows": ["conflict"], "how": "read", "reader": "opus"}]}

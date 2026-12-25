@@ -1,7 +1,9 @@
 {"rule-digest": "f686c38074d31356",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "later", "text": "a later file-name with a sort-merge file description entry is refused though the first has a file description entry", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-14_9_10_3-3", "test-digest": "0856cdb7c1ab99b2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "delete-file-later-file-sort-merge", "test-digest": "1c73151f96bde84e", "shows": ["later"], "how": "read", "reader": "opus"},
   {"test": "s14-delete-file-sort-merge", "test-digest": "b1079a2fddbfcae8", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "s14-delete-file-sort-merge-ok", "test-digest": "04d1cf1c4992c42a", "shows": [], "how": "read", "reader": "opus"}]}

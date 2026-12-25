@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb488-typedef-level-77
-*> rules: [SR-13.16.3-15, 2014-SR-13.16.2-15]
+*> rules: [SR-13.16.3-15, 2014-SR-13.16.2-15, 2002-SR-13.14.2-14]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb488-typedef-level-77-ok
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 1989:2023 13.16.3 syntax rule 15 - "The TYPEDEF clause may be specified only in a data description
 *> entry whose level-number is 1 and for which the data-name format of the entry-name clause is specified."
@@ -13,7 +14,7 @@
        PROGRAM-ID. PB488-TYPEDEF-LEVEL-77.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       77 T IS TYPEDEF PIC X(3).
+       77 T IS TYPEDEF PIC X(3).  *> <<
        PROCEDURE DIVISION.
            DISPLAY "X"
            STOP RUN.

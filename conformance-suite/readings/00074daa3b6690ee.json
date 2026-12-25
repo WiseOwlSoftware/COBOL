@@ -1,7 +1,9 @@
 {"rule-digest": "00074daa3b6690ee",
  "parts": [
   {"id": "one-character", "text": "one-character", "observable": "yes", "restricts": "yes"},
-  {"id": "alphanumeric", "text": "alphanumeric literal", "observable": "yes", "restricts": "yes"}],
+  {"id": "alphanumeric", "text": "alphanumeric literal", "observable": "yes", "restricts": "yes"},
+  {"id": "national", "text": "a one-character national literal", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-12_3_4_10_2-1", "test-digest": "ce999d4540bfe68c", "shows": ["one-character"], "how": "read", "reader": "opus"},
-  {"test": "g2002-padding-literal-numeric", "test-digest": "c9fe83bd5d0266fd", "shows": ["alphanumeric"], "how": "read", "reader": "opus"}]}
+  {"test": "g2002-padding-literal-numeric", "test-digest": "c9fe83bd5d0266fd", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "padding-literal-national", "test-digest": "3d0c48c406f6bbc4", "shows": ["national"], "how": "read", "reader": "opus"}]}

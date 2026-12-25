@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb10-inspect-fn-replacing
-*> rules: [SR-8.4.3.2.3-1, 2014-SR-8.4.2.2.2-1]
+*> rules: [SR-8.4.3.2.3-1, 2014-SR-8.4.2.2.2-1,
+*>    2002-SR-8.4.2.2.2-1]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb10-inspect-fn-replacing-control
 *> source-format: free
-*> portable: unverified
 *>---
 *> PB10 - a FUNCTION-IDENTIFIER as INSPECT identifier-1 in Format 2 (REPLACING).
 *> 8.4.3.1.2 Format 1 makes a function-identifier an IDENTIFIER, so INSPECT identifier-1 admits one - but only
@@ -20,5 +22,6 @@ WORKING-STORAGE SECTION.
 01 N PIC 9(3) VALUE 0.
 PROCEDURE DIVISION.
 MAIN.
-    INSPECT FUNCTION UPPER-CASE(WS-X) REPLACING ALL "O" BY "0"
+    INSPECT FUNCTION UPPER-CASE(WS-X) REPLACING ALL "O" BY "0"  *> <<
+    DISPLAY WS-X
     STOP RUN.

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-9_3_7_1-p1-2
       *> rules: [2002-GR-9.3.7.1-p1, 2014-GR-9.3.8.1-p1,
-      *>    GR-9.3.8.2.1-p1]
+      *>    GR-9.3.8.2.1-p1, 2002-SR-14.8.35.2-12,
+      *>    2014-SR-14.9.35.2-12]
       *> flag: {kind: syntax, at: {from: 2002}, why: "the SET statement
       *>    uses the relation in the direction it does not have,
       *>    visible in its operands"}

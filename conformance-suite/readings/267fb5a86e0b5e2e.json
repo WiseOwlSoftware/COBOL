@@ -4,5 +4,4 @@
   {"id": "implementor", "text": "it may refer to an implementor-defined definition, and without one the implementor defines the structure", "observable": "implementor", "restricts": "no", "clause": "§2023:8.5.1.10.2", "quote": "In the absence of a dynamic-length-structure-name the internal structure is defined by the implementor."}],
  "pairs": [
   {"test": "dynamic_length_item", "test-digest": "0332156f84501e05", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb829_dynamic_length_structure", "test-digest": "07fcd3b681aa8ab4", "shows": ["explicit"], "how": "read", "reader": "opus"},
-  {"test": "suite14_dynamic_length_structure_round_trip", "test-digest": "0c042c81ab610bc4", "shows": ["explicit"], "how": "read", "reader": "opus"}]}
+  {"test": "pb829_dynamic_length_structure", "test-digest": "07fcd3b681aa8ab4", "shows": ["explicit"], "how": "read", "reader": "opus"}]}

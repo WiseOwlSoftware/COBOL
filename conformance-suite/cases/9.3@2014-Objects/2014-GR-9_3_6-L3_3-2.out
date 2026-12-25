@@ -11,6 +11,12 @@ NOMATCH EC-OO-METHOD
 NOMATCH EC-OO-METHOD                   
 NOMATCH EC-OO-METHOD                   
 NOMATCH EC-OO-METHOD                   
+D3 ONLY
+ bound TKO
+NOMATCH EC-OO-METHOD                   
+D3 FACTORY
+ bound TKF
+NOMATCH EC-OO-METHOD                   
 E BWZ
  bound TB
 NOMATCH EC-OO-METHOD                   

@@ -1,15 +1,22 @@
       *>--- conformance-case
       *> id: 2014-GR-14_9_29_3-13
-      *> rules: [2014-GR-14.9.29.3-13]
-      *> accept: [2014]
+      *> rules: [2014-GR-14.9.29.3-13, 2014-GR-14.9.29.3-22,
+      *>    2002-GR-14.8.29.3-12, 2002-GR-14.8.29.3-21]
+      *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.29.3 GR13 (READ statement). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r19 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:14.9.29.3 GR13c (§2002:14.8.29.3 GR12c), of
+      *> imperative-statement-2, and GR22b (§2002:14.8.29.3 GR21b), of
+      *> imperative-statement-1: "If a procedure branching or
+      *> conditional statement that causes explicit transfer of control
+      *> is executed, control is transferred in accordance with the
+      *> rules" for that statement.
+      *> GO TO leaves the READ statement from NOT AT END, from AT END
+      *> and from NOT INVALID KEY; EXIT PERFORM leaves it from NOT
+      *> INVALID KEY. No target is the statement or the paragraph that
+      *> comes next.
+      *> Fails if control goes to the end of the READ statement, which
+      *> displays FELL THROUGH.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. GOTO13.
        ENVIRONMENT DIVISION.

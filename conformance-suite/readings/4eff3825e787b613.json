@@ -1,6 +1,8 @@
 {"rule-digest": "4eff3825e787b613",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "alphanumeric", "text": "an alphanumeric entry with a SUM clause is accepted: the category is a valid receiver of a numeric item", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-XIII_3_19_4-1", "test-digest": "c41f226978975ccd", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "pb1295-sum-entry-alphabetic", "test-digest": "566c0f0d5bfee54a", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb1295-sum-entry-boolean", "test-digest": "4a0a236323be8d5e", "shows": ["rule"], "how": "read", "reader": "opus"}]}

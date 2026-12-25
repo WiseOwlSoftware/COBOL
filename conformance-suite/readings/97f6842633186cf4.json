@@ -2,9 +2,11 @@
  "parts": [
   {"id": "unique", "text": "Data-name-1 shall be unique in any given CONTROL clause", "observable": "yes", "restricts": "yes"},
   {"id": "same-item", "text": "two instances may refer to the same physical data item", "observable": "yes", "restricts": "no"},
-  {"id": "overlap", "text": "two instances may refer to overlapping data items", "observable": "yes", "restricts": "no"}],
+  {"id": "overlap", "text": "two instances may refer to overlapping data items", "observable": "yes", "restricts": "no"},
+  {"id": "not-adjacent", "text": "unique in the clause: an operand repeats an earlier one that is not the one before it", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_15_2-6", "test-digest": "cef55dc6fd1ac76c", "shows": ["overlap"], "how": "read", "reader": "opus"},
+  {"test": "controls-third-operand-repeats-the-first", "test-digest": "d5e25f9f6ba01a3f", "shows": ["unique", "not-adjacent"], "how": "read", "reader": "opus"},
   {"test": "pb205-control-operand-not-unique", "test-digest": "4983553a91a51933", "shows": ["unique"], "how": "read", "reader": "opus"},
   {"test": "pb205-control-operand-not-unique-ok", "test-digest": "2f4d0520f021c5d2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb205_control_ref_mod", "test-digest": "e2715f0b3542b7a5", "shows": [], "how": "read", "reader": "opus"},

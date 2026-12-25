@@ -2,5 +2,4 @@
  "parts": [
   {"id": "rule", "text": "functionality, which the item itself requires when the clause or phrase is supported: at least one of the listed phrases takes effect", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "FMT-14_7_4_2", "test-digest": "13a7614577a37728", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "GR-14_7_4_3-1", "test-digest": "953657603edaff48", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "FMT-14_7_4_2", "test-digest": "13a7614577a37728", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

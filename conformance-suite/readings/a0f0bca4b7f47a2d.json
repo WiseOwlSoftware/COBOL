@@ -6,7 +6,6 @@
   {"id": "int", "text": "an argument-1 that is not an integer is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-AR-15_37_2-1", "test-digest": "b8d96dcfefc873e4", "shows": ["form", "year", "day"], "how": "read", "reader": "opus"},
-  {"test": "2014-AR-15_43_2-1", "test-digest": "bee775d83e387261", "shows": ["form", "year", "day"], "how": "read", "reader": "opus"},
   {"test": "AR-15_47_3-1", "test-digest": "929db43feef6f0dd", "shows": ["form"], "how": "read", "reader": "opus"},
   {"test": "fn85-integer-arguments-ok", "test-digest": "7471b767c43452b6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "fn85-integer-of-day-argument-with-a-fraction", "test-digest": "5cfcd9f9346b31d1", "shows": ["int"], "how": "read", "reader": "opus"},

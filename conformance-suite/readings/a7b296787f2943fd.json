@@ -11,7 +11,6 @@
   {"test": "2014-SR-14_9_45_2-1", "test-digest": "4f6736de33d57c5c", "shows": ["own-sentence"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_45_2-1-2", "test-digest": "fd69afdfa99ead6e", "shows": ["after-header"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_49_3-1", "test-digest": "94d1d83cf8c62f8d", "shows": ["more-paragraphs"], "how": "read", "reader": "opus"},
-  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["paragraphs"], "how": "read", "reader": "opus"},
   {"test": "use-declaratives-reference-refusal-control", "test-digest": "44c20de6cd960158", "shows": ["paragraphs"], "how": "read", "reader": "opus"},
   {"test": "use-outside-declaratives-refusal-control", "test-digest": "27ebaacace422552", "shows": ["paragraphs"], "how": "read", "reader": "opus"},
   {"test": "use-statement-outside-declaratives", "test-digest": "35f63dbaaec29aae", "shows": ["declaratives"], "how": "read", "reader": "opus"}]}

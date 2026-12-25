@@ -4,5 +4,4 @@
   {"id": "expression", "text": "concatenation-expression-1 & literal-2", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-8_8_3_1", "test-digest": "e24330ee8ff8d588", "shows": ["literal", "expression"], "how": "read", "reader": "opus"},
-  {"test": "concatenation_operand_classes", "test-digest": "94776943d5ffc482", "shows": ["literal", "expression"], "how": "read", "reader": "opus"},
   {"test": "g2-concat-operand-forms", "test-digest": "297ed47cfc8a38f6", "shows": ["literal", "expression"], "how": "read", "reader": "opus"}]}

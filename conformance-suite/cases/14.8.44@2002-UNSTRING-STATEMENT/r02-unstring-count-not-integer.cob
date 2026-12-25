@@ -10,7 +10,8 @@
       *> ISO 14.9.48.3 SR5: "Identifier-6 and identifier-8 shall
       *> reference integer data items. The symbol 'P' shall not be used
       *> in the picture character-string." The marked line breaks it:
-      *> identifier-6 is not an integer.
+      *> the identifier-6 of the second receiving item is not an
+      *> integer. Fails if only the first COUNT IN phrase is checked.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. R02UCNI.
        DATA DIVISION.
@@ -58,7 +59,8 @@
            UNSTRING S DELIMITED BY "," OR ";" INTO A B.
            UNSTRING S DELIMITED BY ","
                INTO A DELIMITER IN DI COUNT IN CNT.
-<<         UNSTRING S DELIMITED BY "," INTO A COUNT IN CNF.
+           UNSTRING S DELIMITED BY "," INTO B COUNT IN CNT
+<<             A COUNT IN CNF.
            UNSTRING S DELIMITED BY "," INTO A B TALLYING IN TLY.
            UNSTRING S DELIMITED BY "," INTO A B WITH POINTER PTR.
            UNSTRING NS DELIMITED BY N","

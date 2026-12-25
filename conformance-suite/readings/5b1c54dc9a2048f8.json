@@ -2,10 +2,12 @@
  "parts": [
   {"id": "program", "text": "a program with the recursive attribute", "observable": "yes", "restricts": "yes"},
   {"id": "function", "text": "a function, which is always recursive", "observable": "yes", "restricts": "yes"},
-  {"id": "not-recursive", "text": "a program that is not recursive has the clause", "observable": "yes", "restricts": "no"}],
+  {"id": "not-recursive", "text": "a program that is not recursive has the clause", "observable": "yes", "restricts": "no"},
+  {"id": "contained", "text": "a program that is recursive because a program that contains it has the RECURSIVE clause", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-12_4_6_3_3-5", "test-digest": "8da9307afb0a4d70", "shows": ["not-recursive"], "how": "read", "reader": "opus"},
   {"test": "apply-commit-in-a-function", "test-digest": "4db8c0e31c5bb844", "shows": ["function"], "how": "read", "reader": "opus"},
   {"test": "apply-commit-in-a-function-control", "test-digest": "11a514d066d06fc2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "apply-commit-in-a-program-of-a-recursive-one", "test-digest": "32ca28ff7a1d9247", "shows": ["contained"], "how": "read", "reader": "opus"},
   {"test": "pb3338_apply_commit_sr5_recursive_program", "test-digest": "e685b183da954c08", "shows": ["program"], "how": "read", "reader": "opus"},
   {"test": "pb3338_apply_commit_sr5_recursive_program-control", "test-digest": "82a28f4e00f95154", "shows": ["not-recursive"], "how": "read", "reader": "opus"}]}

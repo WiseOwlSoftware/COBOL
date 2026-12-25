@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: relative_write_to_a_closed_file_85
-      *> rules: [1985-GR-VIII.4.4.4-3]
+      *> rules: [1985-GR-VIII.4.4.4-3, 1985-GR-VIII.4.9.4-1]
       *> accept: [85]
       *> source-format: fixed
       *>---

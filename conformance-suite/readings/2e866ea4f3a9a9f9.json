@@ -1,5 +1,4 @@
 {"rule-digest": "2e866ea4f3a9a9f9",
  "parts": [
   {"id": "rule", "text": "an introduction", "observable": "no", "restricts": "no", "clause": "§1985:IV.4.3.1", "quote": "The following paragraphs discuss the characteristics of files"}],
- "pairs": [
-  {"test": "pb5924-logical-records-in-blocks-85", "test-digest": "cc1fa7fabe634cc0", "shows": [], "how": "read", "reader": "opus"}]}
+ "pairs": []}

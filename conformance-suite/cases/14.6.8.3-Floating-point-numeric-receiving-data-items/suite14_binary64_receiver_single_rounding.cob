@@ -20,6 +20,10 @@
       *> numeric-edited receiver takes that value truncated at its 28
       *> decimal places, not 8.2. 1234.5625 is exact and is truncated to
       *> 1,234.56.
+      *> The value halfway between 1 and the next binary32 value, 1 + 2
+      *> ** -23, is 1.000000059604644775390625. The value moved to B32
+      *> is above it and gives 1.00000011920928955078125; a conversion
+      *> by way of binary64 has the halfway value and gives 1.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W1OSMQHQ.
        DATA DIVISION.
@@ -29,6 +33,7 @@
           VALUE 1.000000000000000111022302462516.
        01 LO PIC 9V9(30)
           VALUE 1.000000000000000111022302462515.
+       01 B32 USAGE FLOAT-BINARY-32.
        01 E PIC 9.9(28).
        01 E2 PIC Z,ZZ9.99.
        PROCEDURE DIVISION.
@@ -45,4 +50,7 @@
            MOVE 1234.5625 TO B
            MOVE B TO E2
            DISPLAY E2
+           MOVE 1.0000000596046448 TO B32
+           MOVE B32 TO E
+           DISPLAY E
            STOP RUN.

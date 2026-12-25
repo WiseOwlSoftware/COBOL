@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "pb7803-accessor-group-entries-differ", "test-digest": "45d523282de4e38d", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb7803-accessor-synchronized-differs", "test-digest": "77030677fc360a7e", "shows": ["rule"], "how": "read", "reader": "opus"}]}

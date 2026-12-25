@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5108_numeric_function_as_identifier
-      *> rules: [GR-15.2-4, GR-15.2-5]
+      *> rules: [GR-15.2-4, GR-15.2-5, 2002-GR-15.1-4, 2014-GR-15.2-4,
+      *>    2002-GR-15.1-5, 2014-GR-15.2-5]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

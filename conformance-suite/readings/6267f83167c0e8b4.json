@@ -8,5 +8,4 @@
   {"id": "without-on", "text": "the optional word ON left out of both SIZE ERROR phrases", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VI_6_26_2", "test-digest": "078ac78ae50bf747", "shows": ["simple", "giving", "corresponding"], "how": "read", "reader": "opus"},
-  {"test": "optional_on_size_error", "test-digest": "f7b22ac903614c3b", "shows": ["without-on"], "how": "read", "reader": "opus"},
-  {"test": "subtract_formats_with_both_phrases", "test-digest": "9b959d21e0ef0ad4", "shows": ["simple", "simple-rounded", "giving", "giving-size", "corresponding"], "how": "read", "reader": "opus"}]}
+  {"test": "optional_on_size_error", "test-digest": "f7b22ac903614c3b", "shows": ["without-on"], "how": "read", "reader": "opus"}]}

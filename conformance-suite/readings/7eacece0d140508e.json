@@ -2,5 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g2exi02_exit_program_called", "test-digest": "c43529a0e6b71499", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "leave_the_element_from_a_when_phrase", "test-digest": "247b598f2ee9bee7", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb5847_initial_exit_implicit_close_status", "test-digest": "2246d0229b221df2", "shows": [], "how": "read", "reader": "opus"}]}

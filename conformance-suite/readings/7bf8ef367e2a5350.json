@@ -11,6 +11,4 @@
   {"test": "pb5579-write-file-numeric-function", "test-digest": "8054afa2ae49b366", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb5579_write_file_sequential_2002", "test-digest": "0ffb48cbd416d5e7", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "rewrite_file_from_function", "test-digest": "704a1fa0107218e7", "shows": ["alphanumeric", "national"], "how": "read", "reader": "opus"},
-  {"test": "strong02_from_a_national_or_a_boolean_function", "test-digest": "29c26782d3a039f1", "shows": ["national"], "how": "read", "reader": "opus"},
-  {"test": "write-from-operand-refusal-control", "test-digest": "34cf75b21e5b6f5c", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "write_file_from_a_national_function", "test-digest": "634eb7ef817c4531", "shows": ["national"], "how": "read", "reader": "opus"}]}
+  {"test": "strong02_from_a_national_or_a_boolean_function", "test-digest": "29c26782d3a039f1", "shows": ["national"], "how": "read", "reader": "opus"}]}

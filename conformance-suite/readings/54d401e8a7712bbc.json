@@ -1,7 +1,8 @@
 {"rule-digest": "54d401e8a7712bbc",
  "parts": [
   {"id": "formal-parameters", "text": "The description of the formal parameters", "observable": "yes", "restricts": "yes"},
-  {"id": "returning-item", "text": "the returning item", "observable": "yes", "restricts": "yes"}],
+  {"id": "returning-item", "text": "the returning item", "observable": "yes", "restricts": "yes"},
+  {"id": "later-formal", "text": "the formal parameters: only the second one differs", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-13_7_3-2", "test-digest": "d802791170695000", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13n2-prototype-returning-differs", "test-digest": "110f3d48922d5d8b", "shows": ["returning-item"], "how": "read", "reader": "opus"},
@@ -12,4 +13,5 @@
   {"test": "pb7803-prototype-synchronized-differs", "test-digest": "49827bcc2c1e899f", "shows": ["formal-parameters"], "how": "read", "reader": "opus"},
   {"test": "pb7803_prototype_synchronized_same", "test-digest": "9fd8dcda2b77de98", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb894-program-prototype-signature", "test-digest": "f417d531ee7ec838", "shows": ["formal-parameters"], "how": "read", "reader": "opus"},
-  {"test": "pb894-program-prototype-signature-control", "test-digest": "7a0442155556d8a1", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb894-program-prototype-signature-control", "test-digest": "7a0442155556d8a1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "prototype-second-formal-differs", "test-digest": "8f4211c5d9ab8fca", "shows": ["formal-parameters", "later-formal"], "how": "read", "reader": "opus"}]}

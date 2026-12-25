@@ -1,15 +1,17 @@
       *>--- conformance-case
       *> id: 2002-GR-8_5_2_6-1-2
-      *> rules: [2002-GR-8.5.2.6-1, 2014-GR-8.5.2.7-1]
+      *> rules: [2002-GR-8.5.2.6-1, 2014-GR-8.5.2.7-1,
+      *>    GR-8.5.2.8-1]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "The usage of the
+      *>    operand is in the source text"}
+      *> control: 2002-GR-8_5_2_6-1-2-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:8.5.2.6 GR1 (Class and category of data items and
-      *> literals). A refusal: the rule forbids line 11 of the program
-      *> below, and WiseOwl refuses it at 2002 with COBOL0844 there; a
-      *> compiler that accepts it fails. Placed from written and run by
-      *> inventory-2002 w3 by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
+      *> §2002:8.5.2.6 1) (§2014:8.5.2.7 1), §2023:8.5.2.8 1)): an item
+      *> "explicitly or implicitly described as usage index" is of
+      *> category index, so it is not numeric and is no operand of an
+      *> arithmetic expression (§2002:8.8.1, §2014:8.8.1, §2023:8.8.1).
+      *> Fails if an index data item is taken for an integer item.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. IDXNUM.
        DATA DIVISION.
@@ -20,6 +22,6 @@
        01 N PIC 9(4) VALUE 0.
        PROCEDURE DIVISION.
            SET IX TO 3
-           COMPUTE N = EXPL-IDX + 1
+<<         COMPUTE N = EXPL-IDX + 1
            DISPLAY N
            STOP RUN.

@@ -35,5 +35,4 @@
   {"test": "suite14-currency-symbol-semicolon", "test-digest": "a4104e0eea8a6312", "shows": ["characters"], "how": "read", "reader": "opus"},
   {"test": "suite14-currency-symbol-slash", "test-digest": "5a1743d9b9f4bb13", "shows": ["characters"], "how": "read", "reader": "opus"},
   {"test": "suite14-currency-symbol-space", "test-digest": "4432c08c294fccd5", "shows": ["lowercase"], "how": "read", "reader": "opus"},
-  {"test": "suite14_currency_string_with_symbol", "test-digest": "06ec2263d25078f8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_currency_strings_and_symbols", "test-digest": "e58662ba815f9e7e", "shows": [], "how": "read", "reader": "opus"}]}

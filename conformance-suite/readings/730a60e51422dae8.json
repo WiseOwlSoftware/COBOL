@@ -6,13 +6,15 @@
   {"id": "inherits-several", "text": "INHERITS FROM more than one interface", "observable": "yes", "restricts": "no"},
   {"id": "using-one", "text": "USING one parameter-name", "observable": "yes", "restricts": "no"},
   {"id": "using-several", "text": "USING more than one parameter-name", "observable": "yes", "restricts": "no"},
-  {"id": "no-from", "text": "INHERITS without the optional word FROM", "observable": "yes", "restricts": "no"}],
+  {"id": "no-from", "text": "INHERITS without the optional word FROM", "observable": "yes", "restricts": "no"},
+  {"id": "both", "text": "INHERITS and USING in one paragraph", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-11_6_2", "test-digest": "fa825e86f5c784cc", "shows": ["name"], "how": "read", "reader": "opus"},
   {"test": "GR-11_6_4-1", "test-digest": "f61c6d2bdcbb48ba", "shows": ["as"], "how": "read", "reader": "opus"},
   {"test": "GR-11_6_4-3", "test-digest": "f945348f2ade5137", "shows": ["name", "using-one"], "how": "read", "reader": "opus"},
   {"test": "SR-11_6_3-6", "test-digest": "9d9bdb721207a27e", "shows": ["no-from"], "how": "read", "reader": "opus"},
   {"test": "expands_two_parameters_in_order", "test-digest": "74e2f78142c67d44", "shows": ["name", "using-several"], "how": "read", "reader": "opus"},
+  {"test": "interface_inherits_and_using", "test-digest": "943817bb87c32113", "shows": ["name", "inherits-one", "using-one", "both"], "how": "read", "reader": "opus"},
   {"test": "interface_inherits_several_through_levels", "test-digest": "182559db7c01cd67", "shows": ["name", "inherits-one", "inherits-several"], "how": "read", "reader": "opus"},
   {"test": "pb303_as_interface_id_literal", "test-digest": "0e7ffd83d8f051f8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb303_as_interface_id_literal-control", "test-digest": "c743315a2cf7c665", "shows": ["as"], "how": "read", "reader": "opus"}]}

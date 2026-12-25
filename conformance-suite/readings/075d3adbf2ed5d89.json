@@ -5,5 +5,7 @@
   {"id": "section", "text": "or in a section without paragraphs", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_13_2-1", "test-digest": "bc9c2368399e05de", "shows": ["sentence"], "how": "read", "reader": "opus"},
+  {"test": "exit-first-of-two-sentences", "test-digest": "e3d41f3a8c2a6d67", "shows": ["paragraph"], "how": "read", "reader": "opus"},
   {"test": "exit-not-alone-in-section-without-paragraphs", "test-digest": "fe68e1083823b613", "shows": ["section"], "how": "read", "reader": "opus"},
-  {"test": "pb397-exit-not-alone", "test-digest": "9ab0c047269fa336", "shows": ["paragraph"], "how": "read", "reader": "opus"}]}
+  {"test": "pb397-exit-not-alone", "test-digest": "9ab0c047269fa336", "shows": ["paragraph"], "how": "read", "reader": "opus"},
+  {"test": "pb397-exit-not-alone-ok", "test-digest": "4610cf5e912fd85a", "shows": [], "how": "read", "reader": "opus"}]}

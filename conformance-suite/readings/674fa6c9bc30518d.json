@@ -9,4 +9,5 @@
  "pairs": [
   {"test": "2014-GR-14_9_32_3-1", "test-digest": "eb9df698c23d74fb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb722_return_into_flow_ec", "test-digest": "a2aaa452cd9dc048", "shows": ["at-end", "after", "again"], "how": "read", "reader": "opus"},
-  {"test": "sort-sd-record-with-managed-slots", "test-digest": "2f01f0c44a26b59a", "shows": ["next-sort"], "how": "read", "reader": "opus"}]}
+  {"test": "sort-sd-record-with-managed-slots", "test-digest": "2f01f0c44a26b59a", "shows": ["next-sort"], "how": "read", "reader": "opus"},
+  {"test": "sort_merge_collating_precedence", "test-digest": "c591b27eec132c57", "shows": ["next-sort", "next-merge"], "how": "read", "reader": "opus"}]}

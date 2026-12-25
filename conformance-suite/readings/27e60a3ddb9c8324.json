@@ -5,5 +5,4 @@
   {"id": "transfer", "text": "an explicit transfer of control in that phrase is obeyed", "observable": "yes", "restricts": "no"},
   {"id": "end", "text": "after that phrase control goes to the end of the statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_4_2-p2", "test-digest": "06632650e7e375d8", "shows": ["ignored", "notse", "transfer", "end"], "how": "read", "reader": "sonnet"},
   {"test": "2002-GR-14_6_4-p6", "test-digest": "8964519751dddb79", "shows": ["ignored", "notse", "transfer", "end"], "how": "read", "reader": "sonnet"}]}

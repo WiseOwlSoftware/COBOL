@@ -1,12 +1,12 @@
 *>--- conformance-case
 *> id: pb8210_select_when_qualified
 *> rules: [FMT-13.18.51.2, 2002-FMT-13.16.49.1, 2014-FMT-13.18.51.1, SR-8.4.2.2.3-1, 2002-SR-8.4.1.1.2-1, 2014-SR-8.4.1.1.2-1,
-*>    SR-8.4.2.2.3-4, 2002-SR-8.4.1.1.2-4, 2014-SR-8.4.1.1.2-4]
+*>    SR-8.4.2.2.3-4, 2002-SR-8.4.1.1.2-4, 2014-SR-8.4.1.1.2-4,
+*>    2002-SR-13.16.49.2-3, 2014-SR-13.18.51.2-3, SR-13.18.51.3-3]
 *> accept: {from: 2002}
 *> constructs: [format-clause-2002, select-when-clause-2002]
 *> requires: [A.3-23, A.4.8]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB8210. The operand of the clause is condition-name-1 (§2002:13.16.49.1, §2014:13.18.51.1, §2023:13.18.51.2), and an
 *> operand is "User-defined word, including qualification and subscripting if needed" (§2023:5.2.4; §2002:5.1.3 and §2014:5.2.3
@@ -15,7 +15,8 @@
 *> hierarchy is that of the associated conditional variable."
 *> Both records of the file and an item of working-storage name a level-88 IS-TAG, so each clause qualifies it: by the variable
 *> and the record, IN and OF, and by the file. Each record is read back by the entry its clause selects: the first holds a packed
-*> number, the second a binary one. Why it can fail: the qualifier is refused as a word that begins no clause, the name is looked
+*> number, the second a binary one. §2023:13.18.51.3 SR3: "A given condition-name-1 shall be specified in the SELECT WHEN clause
+*> of only one record description entry": the two are different condition-names, though spelled alike. Why it can fail: the qualifier is refused as a word that begins no clause, the name is looked
 *> up without its qualifiers, or each clause gets the first IS-TAG declared.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. P8210Q.

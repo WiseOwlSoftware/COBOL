@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g85_x37
-      *> rules: [1985-GR-IV.6.4.2.1.1-2, 1985-GR-IV.6.4.2.1.1.1-1]
+      *> rules: [1985-GR-IV.6.4.2.1.1-2, 1985-GR-IV.6.4.2.1.1.1-1,
+      *>    1985-FMT-VII.4.4.2]
       *> accept: [85]
       *> source-format: fixed
       *>---

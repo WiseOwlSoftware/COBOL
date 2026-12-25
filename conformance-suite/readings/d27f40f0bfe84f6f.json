@@ -4,6 +4,4 @@
   {"id": "not-invalid", "text": "then to the end of the statement, NOT INVALID KEY being ignored", "observable": "yes", "restricts": "no"},
   {"id": "branch", "text": "a statement in the INVALID KEY phrase that transfers control (GO TO) is followed; control does not come back to the end of the input-output statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "e85-invalid-key-phrase-branches-away", "test-digest": "e1abc6efb26904a8", "shows": ["branch"], "how": "read", "reader": "opus", "places": 2},
-  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "3235a8be9e422f0e", "shows": ["invalid-key", "not-invalid"], "how": "read", "reader": "opus"},
-  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["invalid-key", "not-invalid"], "how": "read", "reader": "opus"}]}
+  {"test": "e85-invalid-key-phrase-branches-away", "test-digest": "e1abc6efb26904a8", "shows": ["branch"], "how": "read", "reader": "opus", "places": 2}]}

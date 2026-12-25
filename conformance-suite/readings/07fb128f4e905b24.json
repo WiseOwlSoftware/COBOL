@@ -1,6 +1,8 @@
 {"rule-digest": "07fb128f4e905b24",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric-set", "text": "each character of the alphanumeric set is one character position", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-8_5_1_4-1", "test-digest": "44bdf447f5dbfd75", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "every_alphanumeric_character_is_one_position", "test-digest": "2d797cac71824e52", "shows": ["rule", "alphanumeric-set"], "how": "read", "reader": "opus"},
   {"test": "every_national_character_is_one_position", "test-digest": "b1e55f15341c605d", "shows": ["rule"], "how": "read", "reader": "opus"}]}

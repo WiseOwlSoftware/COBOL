@@ -1,14 +1,16 @@
       *>--- conformance-case
       *> id: 2014-SR-7_2_2_2-9-two-items
-      *> rules: [2014-SR-7.2.2.2-9]
+      *> rules: [2014-SR-7.2.2.2-9, 2002-SR-7.1.2.2-9]
+      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> control: 2014-SR-7_2_2_2-9-two-items-control
       *> files: [S7229T.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:7.2.2.2 SR9. A refusal: the subscript of text-1 is
-      *> an identifier plus an identifier; only "an identifier plus
-      *> or minus an integer" is excepted. Conforming control:
-      *> pb5700-copy-replacing-subscript-offset-accepted (I + 1).
+      *> §2014:7.2.2.2 SR9 (§2002:7.1.2.2 SR9): a subscript of text-1 may
+      *> be "a single literal or identifier, or an identifier plus or
+      *> minus an integer". Here it is an identifier plus an identifier.
+      *> Text-1 is archaic, so the control marks its own COPY statement.
+      *> Fails if a plus sign between any two operands is accepted.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S7229T.
        DATA DIVISION.
@@ -21,6 +23,6 @@
        PROCEDURE DIVISION.
        MAIN-P.
            COPY S7229T REPLACING
-               T (I + J)
+<<             T (I + J)
                BY T (3).
            STOP RUN.

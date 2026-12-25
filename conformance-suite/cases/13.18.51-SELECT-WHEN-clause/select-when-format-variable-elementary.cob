@@ -1,0 +1,31 @@
+      *>--- conformance-case
+      *> id: select-when-format-variable-elementary
+      *> rules: [2002-SR-13.16.49.2-5, 2014-SR-13.18.51.2-5,
+      *>    SR-13.18.51.3-5]
+      *> accept: {from: 2002}
+      *> requires: [A.4.8]
+      *> source-format: fixed
+      *>---
+      *> The control of
+      *> select-when-format-variable-a-group:
+      *> F-A-KEY is an elementary item of the same size.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SWGROUPC.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT F ASSIGN TO "SWGROUPC.DAT"
+               ORGANIZATION IS SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  F FORMAT CHARACTER DATA
+           RECORD IS VARYING FROM 1 TO 5 CHARACTERS.
+       01  F-A SELECT WHEN F-IS-A.
+           05  F-A-KEY PIC XX.
+               88  F-IS-A VALUE "AA".
+       01  F-B SELECT WHEN OTHER.
+           05  F-B-TXT PIC X(5).
+       PROCEDURE DIVISION.
+       MAIN-P.
+           DISPLAY "OK"
+           STOP RUN.

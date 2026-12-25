@@ -9,7 +9,6 @@
   {"test": "AR-15_52_3-1", "test-digest": "9af4896c5740525a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "AR-15_54_3-1", "test-digest": "94942967830616b4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "FMT-15_51_2", "test-digest": "a273f13a498bcfb6", "shows": ["alnum"], "how": "read", "reader": "opus"},
-  {"test": "FMT-15_53_2", "test-digest": "bdc3b25442ebaaa1", "shows": ["alnum"], "how": "read", "reader": "opus"},
   {"test": "RV-15_51_4-1", "test-digest": "f00a1c57b49ff7e0", "shows": ["alnum"], "how": "read", "reader": "opus"},
   {"test": "RV-15_54_4-1", "test-digest": "741df4fc2f46d1c7", "shows": ["alnum"], "how": "read", "reader": "opus"},
   {"test": "RV-15_85_4-1", "test-digest": "79d2b10d307de524", "shows": ["alnum"], "how": "read", "reader": "opus"},

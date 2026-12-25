@@ -7,5 +7,4 @@
  "pairs": [
   {"test": "l1m8_rewrite_unsuccessful_no_update", "test-digest": "e547eb8bba6ac817", "shows": ["no-update", "area", "status"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb1168_ls_rewrite_gr17", "test-digest": "853dc11a24e6fa3b", "shows": ["no-update", "status"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1168_rs_rewrite_size_gr16_2023", "test-digest": "e37f478d7a9fa8d0", "shows": ["no-update", "status"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb7263_rewrite_file_runtime_length", "test-digest": "958a0bf0121850ec", "shows": ["no-update", "status"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb1168_rs_rewrite_size_gr16_2023", "test-digest": "e37f478d7a9fa8d0", "shows": ["no-update", "status"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -13,7 +13,8 @@
       *> and NREV put Z at the lowest position. The comparisons are for
       *> equality, which no collating sequence changes.
       *> Fails if the object data is initialized with the native
-      *> sequences: the NOT Z lines print.
+      *> sequences: the NOT Z lines print, for an instance object or for
+      *> the factory object.
        IDENTIFICATION DIVISION.
        CLASS-ID. CCOL INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
@@ -26,6 +27,21 @@
            ALPHABET NREV FOR NATIONAL IS N"Z" N"Y" N"X".
        REPOSITORY.
            CLASS BASE.
+       FACTORY.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 FL PIC X(3) VALUE LOW-VALUE.
+       01 FNL PIC N(3) VALUE LOW-VALUE.
+       PROCEDURE DIVISION.
+       METHOD-ID. SHOWF.
+       PROCEDURE DIVISION.
+       S.
+           IF FL = "ZZZ" DISPLAY "FACTORY Z"
+           ELSE DISPLAY "FACTORY NOT Z" END-IF.
+           IF FNL = N"ZZZ" DISPLAY "FACTORY NATIONAL Z"
+           ELSE DISPLAY "FACTORY NATIONAL NOT Z" END-IF.
+       END METHOD SHOWF.
+       END FACTORY.
        OBJECT.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
@@ -55,5 +71,6 @@
        M.
            INVOKE CCOL "NEW" RETURNING O.
            INVOKE O "SHOW".
+           INVOKE CCOL "SHOWF".
            STOP RUN.
        END PROGRAM OBJCOL.

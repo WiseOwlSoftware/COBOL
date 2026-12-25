@@ -63,7 +63,13 @@
   {"id": "factory-no-procedure", "text": "a factory definition without a procedure division", "observable": "yes", "restricts": "no"},
   {"id": "instance-no-procedure", "text": "an instance definition without a procedure division", "observable": "yes", "restricts": "no"},
   {"id": "method-no-procedure", "text": "a method definition without a procedure division", "observable": "yes", "restricts": "no"},
-  {"id": "function-no-procedure", "text": "a function definition or a function prototype without a data division or a procedure division", "observable": "no", "restricts": "no", "clause": "§2023:14.2.2", "quote": "The RETURNING phrase shall be specified in a function definition and in a function prototype definition.", "reason": "the phrase stands in the procedure division header and names an item of the linkage section, so neither division can be left out"}],
+  {"id": "function-no-procedure", "text": "a function definition or a function prototype without a data division or a procedure division", "observable": "no", "restricts": "no", "clause": "§2023:14.2.2", "quote": "The RETURNING phrase shall be specified in a function definition and in a function prototype definition.", "reason": "the phrase stands in the procedure division header and names an item of the linkage section, so neither division can be left out"},
+  {"id": "property-override-final", "text": "GET PROPERTY and SET PROPERTY with the OVERRIDE phrase and the FINAL phrase", "observable": "yes", "restricts": "no"},
+  {"id": "function-end-required", "text": "a function definition without its END FUNCTION marker is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "instance-implements-several", "text": "IMPLEMENTS of an instance definition with more than one interface-name", "observable": "yes", "restricts": "no"},
+  {"id": "interface-from", "text": "INHERITS of an interface with the optional word FROM", "observable": "yes", "restricts": "no"},
+  {"id": "class-final-no-is", "text": "FINAL of a class without the optional word IS", "observable": "yes", "restricts": "no"},
+  {"id": "common-recursive", "text": "COMMON with RECURSIVE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-10_6_1", "test-digest": "826d928a3c62925b", "shows": ["header", "no-header", "program", "contained", "end-program", "common", "initial"], "how": "read", "reader": "opus"},
   {"test": "GR-11_5_4-2", "test-digest": "46c8501465c11a09", "shows": ["function-prototype-as", "function-as"], "how": "read", "reader": "opus"},
@@ -77,8 +83,11 @@
   {"test": "SR-12_3_8_3-11", "test-digest": "bf817ba8138b9bc3", "shows": ["function-environment"], "how": "read", "reader": "opus"},
   {"test": "expands_two_parameters_in_order", "test-digest": "74e2f78142c67d44", "shows": ["class-using", "class-using-several", "interface-using", "interface-using-several"], "how": "read", "reader": "opus"},
   {"test": "factory_implements_two_interfaces", "test-digest": "27c8ff3684543d0e", "shows": ["class-no-inherits", "factory-implements"], "how": "read", "reader": "opus"},
+  {"test": "g2002-gr-11-2-3-3-final-class-not-superclass", "test-digest": "1cf54327dd955a10", "shows": ["class-final", "class-final-no-is"], "how": "read", "reader": "opus"},
   {"test": "g2ios01_io_section_permitted_placements", "test-digest": "68463aa6a789c798", "shows": ["function-environment", "factory-environment", "factory-data", "instance-environment"], "how": "read", "reader": "opus"},
   {"test": "group_of_no_compilation_unit", "test-digest": "00768cba08f36b7e", "shows": ["zero-units"], "how": "read", "reader": "opus"},
+  {"test": "interface_inherits_several_through_levels", "test-digest": "182559db7c01cd67", "shows": ["interface-inherits", "interface-inherits-several", "interface-from"], "how": "read", "reader": "opus"},
+  {"test": "interface_prototypes_of_one_word_and_two_names", "test-digest": "4b9cb146dd69365e", "shows": ["instance-implements", "interface-inherits", "interface-inherits-several", "method-as", "instance-implements-several", "interface-from"], "how": "read", "reader": "opus"},
   {"test": "oo-inherits-diamond", "test-digest": "43c798f831a19bbd", "shows": ["class-inherits", "class-inherits-several", "final-no-is"], "how": "read", "reader": "opus"},
   {"test": "oo_override_final", "test-digest": "e9c0c9051a2d03aa", "shows": ["class-final", "method-override", "method-final"], "how": "read", "reader": "opus"},
   {"test": "pb1133_recursive_container_static_ws", "test-digest": "172c186ed1e0540a", "shows": ["header", "program", "contained", "end-program", "recursive"], "how": "read", "reader": "opus"},
@@ -92,4 +101,5 @@
   {"test": "units_without_identification_division_header", "test-digest": "592d8ed97c5938ba", "shows": ["no-header", "program", "end-program", "function", "class", "class-inherits", "instance-implements", "interface", "method", "environment"], "how": "read", "reader": "opus"},
   {"test": "units_without_optional_divisions", "test-digest": "458ad201461f4778", "shows": ["no-header", "program", "end-program", "program-prototype", "function-prototype", "function", "program-prototype-no-data", "program-prototype-no-procedure", "function-prototype-environment", "program-no-procedure"], "how": "read", "reader": "opus"},
   {"test": "unrelated_units_in_one_group", "test-digest": "fb344b545d5d8dda", "shows": ["class-no-environment"], "how": "read", "reader": "opus"},
-  {"test": "usage_function_pointer_at_level_1", "test-digest": "58a4a68674e4b9cf", "shows": ["function-prototype-no-is"], "how": "read", "reader": "opus"}]}
+  {"test": "usage_function_pointer_at_level_1", "test-digest": "58a4a68674e4b9cf", "shows": ["function-prototype-no-is"], "how": "read", "reader": "opus"},
+  {"test": "w73d2_pb1460_common_recursive_nested", "test-digest": "92713f22ec4c5978", "shows": ["common", "recursive", "common-recursive"], "how": "read", "reader": "opus"}]}

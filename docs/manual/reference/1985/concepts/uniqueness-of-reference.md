@@ -278,7 +278,7 @@ SECOND
 ## Proven by
 
 <!-- generated:proven-by -->
-107 conformance-suite test(s) name a rule of this entry in their header:
+114 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.27-GLOBAL/pb5073-global-data-name-duplicated`
 - `conformance-suite/cases/13.18.27-GLOBAL/pb5073-global-data-name-duplicated-control`
@@ -290,7 +290,10 @@ SECOND
 - `conformance-suite/cases/8.4.1.1@2002-Qualification/2002-SR-8_4_1_1_2-4-control`
 - `conformance-suite/cases/8.4.1.1@2002-Qualification/qualifier-of-another-group`
 - `conformance-suite/cases/8.4.1.1@2002-Qualification/qualifier-of-another-group-control`
+- `conformance-suite/cases/8.4.2.2-Qualification/duplicate-paragraph-from-another-section`
+- `conformance-suite/cases/8.4.2.2-Qualification/duplicate-paragraph-from-another-section-control`
 - `conformance-suite/cases/8.4.2.2-Qualification/pb1456_other_report_counters_85`
+- `conformance-suite/cases/8.4.2.2-Qualification/pb466-ambiguous-procedure-name`
 - `conformance-suite/cases/8.4.2.2-Qualification/pb466-paragraph-name-duplicated-in-section`
 - `conformance-suite/cases/8.4.2.2-Qualification/pb466-paragraph-name-duplicated-in-section-control`
 - `conformance-suite/cases/8.4.2.2-Qualification/pb466_procedure_name_uniqueness`
@@ -301,6 +304,8 @@ SECOND
 - `conformance-suite/cases/IV.4.2.2.1.3.3@1985-Special-Purpose-Words/1985-GR-IV_4_2_2_1_3_3_1-3`
 - `conformance-suite/cases/IV.4.3.8.1@1985-Uniqueness-of-Reference/external-record-name-in-an-outer-program-85`
 - `conformance-suite/cases/IV.4.3.8.1@1985-Uniqueness-of-Reference/external-record-name-in-an-outer-program-85-control`
+- `conformance-suite/cases/IV.4.3.8.1@1985-Uniqueness-of-Reference/external-record-name-two-programs-down-85`
+- `conformance-suite/cases/IV.4.3.8.1@1985-Uniqueness-of-Reference/external-record-name-two-programs-down-85-control`
 - `conformance-suite/cases/IV.4.3.8.1@1985-Uniqueness-of-Reference/r85-line-counter-of-two-reports-not-qualified`
 - `conformance-suite/cases/IV.4.3.8.1@1985-Uniqueness-of-Reference/r85-line-counter-of-two-reports-not-qualified-control`
 - `conformance-suite/cases/IV.4.3.8.1@1985-Uniqueness-of-Reference/r85-page-counter-of-two-reports-not-qualified`
@@ -330,6 +335,8 @@ SECOND
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/condition-name-qualified-by-its-cd-name-85`
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/condition-name-with-fewer-subscripts-than-its-variable-85`
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/condition-name-with-fewer-subscripts-than-its-variable-85-control`
+- `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/condition-name-with-too-many-subscripts-85`
+- `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/condition-name-with-too-many-subscripts-85-control`
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/g85_f04_06`
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb5165-key-duplicate-name-1985`
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb5165-odo-duplicate-name-1985`

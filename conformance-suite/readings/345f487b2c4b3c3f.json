@@ -1,5 +1,4 @@
 {"rule-digest": "345f487b2c4b3c3f",
  "parts": [
   {"id": "rule", "text": "the greatest is found by the rules for simple conditions", "observable": "yes", "restricts": "no"}],
- "pairs": [
-  {"test": "w85_pb7024_ord_max_min", "test-digest": "b9533cfd2d687418", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+ "pairs": []}

@@ -13,5 +13,4 @@
   {"test": "min-arguments-of-two-classes", "test-digest": "b084b4ed1d8a25aa", "shows": ["refused"], "how": "read", "reader": "sonnet"},
   {"test": "ord-max-arguments-of-two-classes", "test-digest": "9a7a41e0c9e868ec", "shows": ["refused"], "how": "read", "reader": "sonnet"},
   {"test": "ord-min-arguments-of-two-classes", "test-digest": "c1b8539ed23b0557", "shows": ["refused"], "how": "read", "reader": "sonnet"},
-  {"test": "pb5833-all-refmod-alphanumeric-max-min", "test-digest": "6f253e9bb4fcea5d", "shows": [], "how": "read", "reader": "sonnet", "places": 2},
-  {"test": "w85_pb7024_ord_max_min", "test-digest": "b9533cfd2d687418", "shows": [], "how": "read", "reader": "sonnet", "places": 2}]}
+  {"test": "pb5833-all-refmod-alphanumeric-max-min", "test-digest": "6f253e9bb4fcea5d", "shows": [], "how": "read", "reader": "sonnet", "places": 2}]}

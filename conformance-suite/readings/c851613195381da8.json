@@ -1,7 +1,8 @@
 {"rule-digest": "c851613195381da8",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "small-letter", "text": "a hexadecimal digit written as a small letter is a hexadecimal digit too, of the same value", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "boolean-literals-of-admitted-characters", "test-digest": "543751cc68e7e4f7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "boolean-literals-of-admitted-characters", "test-digest": "0e5f0313b2e894a0", "shows": ["small-letter"], "how": "read", "reader": "opus"},
   {"test": "hexadecimal-boolean-literal-with-the-letter-g", "test-digest": "6d475859e75a66bd", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "w73a_prefix_literal_beside_named_item", "test-digest": "ee2c55efb051db93", "shows": [], "how": "read", "reader": "opus"}]}

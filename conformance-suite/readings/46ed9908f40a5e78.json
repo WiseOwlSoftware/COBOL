@@ -6,7 +6,7 @@
   {"id": "optional", "text": "no 35 for a file described as optional", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_1_12_5-4", "test-digest": "e0d865b41eb13bd1", "shows": ["input", "io", "extend"], "how": "read", "reader": "opus"},
-  {"test": "l1_open_optional_create", "test-digest": "a45c6d62e26dd5d7", "shows": ["optional"], "how": "read", "reader": "opus"},
+  {"test": "l1_open_optional_create", "test-digest": "8cadcc0612b35dda", "shows": ["optional"], "how": "read", "reader": "opus"},
   {"test": "pb1515_io_status_07_open_close_only_2023", "test-digest": "da4745433eda66f4", "shows": ["input"], "how": "read", "reader": "opus"},
   {"test": "pb323_open_presence_arms", "test-digest": "6148d237cd4b0371", "shows": ["input", "io", "extend", "optional"], "how": "read", "reader": "opus"},
   {"test": "pb4546_resume_next_statement", "test-digest": "19d368bc2124bba0", "shows": ["input"], "how": "read", "reader": "opus"}]}

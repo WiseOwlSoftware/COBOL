@@ -1,16 +1,18 @@
       *>--- conformance-case
       *> id: 2014-GR-14_9_31_3-3
-      *> rules: [2014-GR-14.9.31.3-3]
-      *> accept: [2014]
-      *> requires: [A.4.12]
+      *> rules: [2014-GR-14.9.31.3-3, 2002-GR-14.8.31.3-3,
+      *>    GR-14.9.33.4-3, 2014-SR-14.9.31.2-3, 2002-SR-14.8.31.2-3,
+      *>    SR-14.9.33.3-3]
+      *> accept: {from: 2002}
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.31.3 GR3 (RESUME statement). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r20 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:14.9.31.3 GR3 (§2002:14.8.31.3 GR3, §2023:14.9.33.4 GR3):
+      *> "If procedure-name-1 is specified, control is transferred to
+      *> procedure-name-1 as if a GO TO procedure-name-1 were executed."
+      *> Procedure-name-1 is TAIL-S, a section of the nondeclarative
+      *> portion: both of its paragraphs are executed. Fails if a
+      *> section-name is refused, or if only T1 is executed.
        >>TURN EC-BOUND-SUBSCRIPT CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. GR3SEC.

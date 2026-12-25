@@ -6,5 +6,4 @@
   {"test": "AR-15_9_3-1", "test-digest": "dab14110c9879d8e", "shows": ["zero", "nonzero"], "how": "read", "reader": "sonnet"},
   {"test": "arc_functions_and_annuity_values", "test-digest": "11c9c2faf38a7644", "shows": ["zero", "nonzero"], "how": "read", "reader": "sonnet"},
   {"test": "pb5575-std-arith-function-values", "test-digest": "0909750a49742d04", "shows": ["nonzero"], "how": "read", "reader": "sonnet"},
-  {"test": "pb56_dec_carrier_intrinsics", "test-digest": "db790f70491a93f0", "shows": ["zero"], "how": "read", "reader": "sonnet"},
   {"test": "pb6266_unsigned_wide_scaled_float_arguments", "test-digest": "fc943d1e034bccf0", "shows": ["zero"], "how": "read", "reader": "sonnet"}]}

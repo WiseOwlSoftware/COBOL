@@ -4,4 +4,4 @@
   {"id": "no-with-data", "text": "without the WITH DATA phrase control goes to the end of the statement and NO DATA is ignored", "observable": "yes", "restricts": "no"},
   {"id": "which", "text": "whether data is made available, so that the NO DATA phrase is the one ignored", "observable": "implementor", "restricts": "no", "clause": "§2002:A.2.5.3 GR5", "quote": "The conditions under which data is not made available are defined by the implementor"}],
  "pairs": [
-  {"test": "2002-GR-A_2_5_3-4", "test-digest": "922fcbb3f0559325", "shows": ["one-branch", "no-with-data"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-A_2_5_3-4", "test-digest": "e6de87801fd90703", "shows": ["one-branch", "no-with-data"], "how": "read", "reader": "opus"}]}

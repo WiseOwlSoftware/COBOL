@@ -2,10 +2,12 @@
  "parts": [
   {"id": "both", "text": "comma picture symbols match if DECIMAL-POINT IS COMMA is in effect for both runtime elements", "observable": "yes", "restricts": "no"},
   {"id": "neither", "text": "comma picture symbols match if DECIMAL-POINT IS COMMA is in effect for neither of them", "observable": "yes", "restricts": "no"},
-  {"id": "no-match", "text": "and only if it is in effect for both or for neither", "observable": "yes", "restricts": "yes"}],
+  {"id": "no-match", "text": "and only if it is in effect for both or for neither", "observable": "yes", "restricts": "yes"},
+  {"id": "program-alone", "text": "the clause is in effect for the activating element alone: the symbols do not match", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_7_2_2-L2_3-2", "test-digest": "096450ec66790396", "shows": ["no-match"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_7_2_2-L2_3-2-ok", "test-digest": "ac0f1c87ae33967c", "shows": ["both"], "how": "read", "reader": "opus"},
   {"test": "GR-14_8_3_3-L2_3", "test-digest": "a9020d4c9e46f759", "shows": ["neither"], "how": "read", "reader": "opus"},
-  {"test": "strong02_decimal_point_is_comma_in_both_or_in_neither", "test-digest": "bb1f7696260560b8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "returning-comma-symbol-comma-clause-in-the-program-alone", "test-digest": "09b75b3132ac206a", "shows": ["no-match", "program-alone"], "how": "read", "reader": "opus"},
+  {"test": "strong02_decimal_point_is_comma_in_both_or_in_neither", "test-digest": "bb1f7696260560b8", "shows": ["both", "neither"], "how": "read", "reader": "opus"},
   {"test": "w61b_pb1166_picture_identity", "test-digest": "0fae72ec2dc1b053", "shows": ["both"], "how": "read", "reader": "opus"}]}

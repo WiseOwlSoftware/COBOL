@@ -1,6 +1,9 @@
 {"rule-digest": "b556b35f2c3dbd85",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "prime", "text": "a prime key of class alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "alternate", "text": "an alternate key of class alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "key-level", "text": "an alphanumeric key named in a key-level clause takes the sequence of that clause", "observable": "yes", "restricts": "no"},
+  {"id": "not-program", "text": "the native sequence is taken also where the program has another PROGRAM COLLATING SEQUENCE", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1c03_file_collating_native_default", "test-digest": "b958b254c76f02ab", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "suite23_key_without_alphabet_is_native", "test-digest": "64284af00c61fa66", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c03_file_collating_native_default", "test-digest": "b958b254c76f02ab", "shows": ["prime", "alternate", "key-level", "not-program"], "how": "read", "reader": "opus"},
+  {"test": "suite23_key_without_alphabet_is_native", "test-digest": "64284af00c61fa66", "shows": ["prime", "alternate", "key-level"], "how": "read", "reader": "opus"}]}

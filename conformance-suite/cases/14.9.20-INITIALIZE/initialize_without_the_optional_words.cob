@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: initialize_without_the_optional_words
-      *> rules: [FMT-14.9.20.2]
-      *> accept: {from: 2023}
+      *> rules: [FMT-14.9.20.2, 2014-FMT-14.9.19.1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:14.9.20.2: INITIALIZE {identifier-1} ... [WITH FILLER]

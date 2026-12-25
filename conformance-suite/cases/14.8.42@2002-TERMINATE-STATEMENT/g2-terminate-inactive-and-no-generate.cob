@@ -46,8 +46,11 @@
       *>                           -> "INACTIVE EC-REPORT-INACTIVE" "T3"
       *>  INITIATE R-A: R-A is inactive (GR2's sole effect), so no
       *>   EC-REPORT-ACTIVE (no "ACTIVE" line); GENERATE DA: "RH-A";
-      *>   TERMINATE R-A after a GENERATE: "RF-A"; then "END".
-      *> The last three lines are the control: the same declaratives DO
+      *>   TERMINATE R-A after a GENERATE: "RF-A".
+      *>  INITIATE R-A, TERMINATE R-A once more: the GENERATE lies before
+      *>   this INITIATE, so no group is processed (GR2; no second
+      *>   "RF-A")                 -> "T5"; then "END".
+      *> The lines RH-A and RF-A are the control: the same declaratives DO
       *> run when the groups are processed, so their absence above is
       *> the rule's effect. Fails if a no-GENERATE TERMINATE produces the
       *> RH or RF or moves a counter, if a TERMINATE of an inactive
@@ -126,6 +129,9 @@
            INITIATE R-A.
            GENERATE DA.
            TERMINATE R-A.
+           INITIATE R-A.
+           TERMINATE R-A.
+           DISPLAY "T5".
            DISPLAY "END".
            CLOSE RFA RFB.
            STOP RUN.

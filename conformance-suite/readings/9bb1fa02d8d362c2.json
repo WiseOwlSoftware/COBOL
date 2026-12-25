@@ -2,10 +2,20 @@
  "parts": [
   {"id": "purpose", "text": "the words of 8.9 are reserved for use as keywords, optional words or special-character words", "observable": "no", "restricts": "no", "clause": "§2023:8.3.2.4.1", "quote": "The COBOL words shown in 8.9, Reserved words, are reserved for use as keywords, optional words, or special-character words in language constructs."},
   {"id": "system-name", "text": "reserved words shall not be used as system-names", "observable": "yes", "restricts": "yes"},
-  {"id": "user-word", "text": "reserved words shall not be used as user-defined words", "observable": "yes", "restricts": "yes"}],
+  {"id": "user-word", "text": "reserved words shall not be used as user-defined words", "observable": "yes", "restricts": "yes"},
+  {"id": "figurative-constant", "text": "a figurative constant is not used as a user-defined word", "observable": "yes", "restricts": "yes"},
+  {"id": "special-register", "text": "the name of a special register is not used as a user-defined word", "observable": "yes", "restricts": "yes"},
+  {"id": "new-word", "text": "a word that is new in the list of the edition is not used as a user-defined word", "observable": "yes", "restricts": "yes"},
+  {"id": "optional-word", "text": "an optional word is not used as a user-defined word", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-8_3_1_1_3-p1", "test-digest": "dc4361e510f1cb5a", "shows": ["user-word"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_3_1_1_3-p1-control", "test-digest": "93e6577370bb9779", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_3_1_1_3-p1-legal", "test-digest": "e35ff0d1ee31b1e9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "computer_name_that_is_no_reserved_word", "test-digest": "ba6495a27853ec24", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "reserved-word-as-a-computer-name", "test-digest": "43c8e421b53b2f7a", "shows": ["system-name"], "how": "read", "reader": "opus"}]}
+  {"test": "pb301-column-reserved-at-every-edition", "test-digest": "1141f9035f5504cf", "shows": ["user-word"], "how": "read", "reader": "opus"},
+  {"test": "pb301-column-reserved-at-every-edition-control", "test-digest": "5f06a6c70fd1d6cc", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "reserved-word-as-a-computer-name", "test-digest": "43c8e421b53b2f7a", "shows": ["system-name"], "how": "read", "reader": "opus"},
+  {"test": "reserved-word-commit-as-data-name", "test-digest": "17e55fe56ec7aa08", "shows": ["new-word"], "how": "read", "reader": "opus"},
+  {"test": "reserved-word-high-value-as-data-name", "test-digest": "6356e173cf466c2f", "shows": ["figurative-constant"], "how": "read", "reader": "opus"},
+  {"test": "reserved-word-linage-counter-as-data-name", "test-digest": "189a9913b9a982f1", "shows": ["special-register"], "how": "read", "reader": "opus"},
+  {"test": "reserved-word-than-as-data-name", "test-digest": "fff6509af0bf8ed0", "shows": ["optional-word"], "how": "read", "reader": "opus"}]}

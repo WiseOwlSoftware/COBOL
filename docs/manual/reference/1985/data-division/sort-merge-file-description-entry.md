@@ -166,7 +166,7 @@ APPLE015
 ## Proven by
 
 <!-- generated:proven-by -->
-26 conformance-suite test(s) name a rule of this entry in their header:
+27 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.3.5@2002-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g2-sd-open`
 - `conformance-suite/cases/13.3.5@2002-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g2-sd-open-ok`
@@ -177,6 +177,7 @@ APPLE015
 - `conformance-suite/cases/14.9.24-MERGE/l1c18_merge_key_order_ties`
 - `conformance-suite/cases/9.1@2002-Files/2002-SR-9_1_16-p2`
 - `conformance-suite/cases/9.1@2002-Files/2002-SR-9_1_16-p2-control`
+- `conformance-suite/cases/XI.1@1985-INTRODUCTION-OF-THE-SORT-MERGE-MODULE/1985-GR-XI_1_1-p1`
 - `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/1985-FMT-XI_3_2_2`
 - `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/1985-GR-XI_3_2_1-p1`
 - `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/1985-GR-XI_3_2_4-1`

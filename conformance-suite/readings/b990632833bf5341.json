@@ -3,5 +3,4 @@
   {"id": "eight", "text": "YYYY-DDD, eight characters", "observable": "yes", "restricts": "no"},
   {"id": "appear", "text": "the hyphen appears in the data", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "AR-15_48_3-1", "test-digest": "4a4f905ab6e81943", "shows": ["eight", "appear"], "how": "read", "reader": "sonnet"},
   {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["eight", "appear"], "how": "read", "reader": "sonnet"}]}

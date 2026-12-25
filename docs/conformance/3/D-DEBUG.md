@@ -66,7 +66,7 @@
   `conformance:cases/_unassigned/pb1705_debugging_lines_compiled`, `conformance:cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb1705_debugging_lines_per_unit`,
   `conformance:cases/_unassigned/pb1705_debugging_lines_copy_replacing`, `conformance:cases/_unassigned/pb1494_debugging_line_85` (no clause: a
   comment), `conformance:cases/_unassigned/pb1705_debugging_mode_obsolete_2002`, `conformance:cases/_unassigned/debugging-mode`,
-  `conformance:cases/_unassigned/pb1494-debugging-line-at-2014`, `unit:DebuggingLineRewriterTests`.
+  `conformance:cases/6.2.2-Fixed-indicators/pb1494-debugging-line-at-2014`, `unit:DebuggingLineRewriterTests`.
 
   **What a COPY statement on a debugging line introduces, and the two rules of the debugging-line presentation (--std 85).** §1985:XII.2.4 GR9: "each text word introduced appears on a debugging line if the COPY statement begins on a
   debugging line" (`cite.py --check "§1985:XII.2.4 GR9"` → OK), so the library text of a COPY that begins on a debugging line is
@@ -132,5 +132,5 @@
   accepts all three of the review's probes, `-std=cobol2014` refuses "debugging indicator does not conform"). Witnesses:
   `conformance:cases/_unassigned/pb4298_floating_debugging_free` (under the clause: runs),
   `conformance:cases/_unassigned/pb4298_floating_debugging_fixed` (no clause: a comment),
-  `conformance:cases/_unassigned/pb4298-floating-debugging-below-2002`, `conformance:cases/_unassigned/pb4298-floating-debugging-at-2014`,
+  `conformance:cases/_unassigned/pb4298-floating-debugging-below-2002`, `conformance:cases/6.2.3-Floating-indicators/pb4298-floating-debugging-at-2014`,
   `conformance:cases/_unassigned/pb4298-floating-debugging-on-fixed-indicator`, `unit:LogicalLineBuilderTests.FloatingDebuggingIndicator_*`.

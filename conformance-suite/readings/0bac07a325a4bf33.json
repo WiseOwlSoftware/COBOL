@@ -2,9 +2,11 @@
  "parts": [
   {"id": "object-reference", "text": "EXCEPTION-OBJECT is implicitly described as class object and category object reference", "observable": "yes", "restricts": "no"},
   {"id": "external", "text": "as an external data item", "observable": "yes", "restricts": "no"},
-  {"id": "universal", "text": "as a universal object reference", "observable": "yes", "restricts": "no"}],
+  {"id": "universal", "text": "as a universal object reference", "observable": "yes", "restricts": "no"},
+  {"id": "universal-refused", "text": "as a universal object reference it is refused where a reference described with a class is required", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-14_8_45_3-14", "test-digest": "11d697997d5bf442", "shows": ["object-reference", "universal"], "how": "read", "reader": "opus"},
   {"test": "gl2m2_exception_object_identity", "test-digest": "0c0e019a0e0744bc", "shows": ["object-reference", "external"], "how": "read", "reader": "opus"},
   {"test": "pb4572_cobol_words_synonym_of_exception_object_is_the_register", "test-digest": "a84ed9661549c594", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb9102-set-class-typed-to-exception-object", "test-digest": "b6dd7e988d7f35ee", "shows": ["universal-refused"], "how": "read", "reader": "opus"},
   {"test": "pb922_exception_object_reference", "test-digest": "6dc5d5d0b46a7d7c", "shows": ["object-reference"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: linkage-items-of-the-operands-control
-*> rules: [SR-13.7.3-4, 2014-SR-13.7.2-4]
-*> accept: {from: 2014}
+*> rules: [SR-13.7.3-4, 2014-SR-13.7.2-4, 2002-SR-13.6.2-4]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
 *> The control of pb1249-linkage-redefines-of-non-formal, pb1249-linkage-condition-name-not-referenceable and

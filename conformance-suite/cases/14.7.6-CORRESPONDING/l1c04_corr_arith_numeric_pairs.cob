@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c04_corr_arith_numeric_pairs
-      *> rules: [GR-14.7.6-3, 1985-GR-VI.6.4.3-2, 2014-GR-14.7.5-3]
-      *> accept: [85, 2002, 2014]
+      *> rules: [GR-14.7.6-3, 1985-GR-VI.6.4.3-2, 2014-GR-14.7.5-3,
+      *>    2002-GR-14.6.5-3]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO §2023:14.7.6 GR3 — ADD/SUBTRACT CORRESPONDING pairs a

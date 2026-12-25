@@ -5,12 +5,14 @@
   {"id": "keys", "text": "ASCENDING and DESCENDING KEY IS", "observable": "yes", "restricts": "no"},
   {"id": "repeated", "text": "more than one data-name-2, more than one KEY phrase, more than one index-name-1", "observable": "yes", "restricts": "no"},
   {"id": "report", "text": "the report-writer format with [integer-1 TO], DEPENDING ON and STEP", "observable": "yes", "restricts": "no"},
-  {"id": "on-left-out", "text": "DEPENDING without the optional word ON", "observable": "yes", "restricts": "no"}],
+  {"id": "on-left-out", "text": "DEPENDING without the optional word ON", "observable": "yes", "restricts": "no"},
+  {"id": "words-left-out", "text": "format 1 without the optional words TIMES, KEY and BY", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-13_16_36_1", "test-digest": "0fe1b681cc9391aa", "shows": ["fixed", "variable"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_36_3-20", "test-digest": "c8da33e5f2b35943", "shows": ["keys"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-over-depending-table-control", "test-digest": "5e29c865bc62725e", "shows": ["on-left-out"], "how": "read", "reader": "opus"},
   {"test": "g2-fmt-cd-record-data-clauses", "test-digest": "774d2bfa2e82af1f", "shows": ["fixed", "variable", "keys"], "how": "read", "reader": "opus"},
   {"test": "g2-search-all-cd-keys", "test-digest": "15c77d5ef183435b", "shows": ["keys"], "how": "read", "reader": "opus"},
+  {"test": "pb7029-occurs-clause-forms-85", "test-digest": "8ddc28f944367c5c", "shows": ["fixed", "variable", "keys", "repeated", "on-left-out", "words-left-out"], "how": "read", "reader": "opus"},
   {"test": "report_occurs_intervals", "test-digest": "193fe1b97649e1ab", "shows": ["report", "on-left-out"], "how": "read", "reader": "opus"},
   {"test": "suite02_occurs_keys_and_indexes_repeated", "test-digest": "7ca4b8d6b418a19a", "shows": ["repeated"], "how": "read", "reader": "opus"}]}

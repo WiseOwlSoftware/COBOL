@@ -9,7 +9,8 @@
       *>---
       *> ISO 14.9.50.3 SR2: "Identifier-1 shall not reference a data
       *> item of class index, message-tag, object, or pointer." The
-      *> marked line breaks it: WP is of class pointer.
+      *> marked line breaks it: WP, the second operand, is of class
+      *> pointer. Fails if only the first operand is checked.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB3568D.
        DATA DIVISION.
@@ -20,7 +21,7 @@
        01 WP USAGE POINTER.
        PROCEDURE DIVISION.
        MAIN-P.
-           VALIDATE
+           VALIDATE WA
 <<             WP.
            DISPLAY "OK".
            STOP RUN.

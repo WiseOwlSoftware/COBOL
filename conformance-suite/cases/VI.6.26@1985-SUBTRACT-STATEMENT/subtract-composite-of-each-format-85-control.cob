@@ -22,12 +22,15 @@
        01  V PIC V9(9) VALUE 0.
        01  C PIC 9(9)V9(9) VALUE 0.
        01  G1.
+           05  W PIC 9 VALUE 0.
            05  X PIC 9(10) VALUE 7.
            05  Y PIC V9(9) VALUE .25.
        01  G2.
+           05  W PIC 9 VALUE 0.
            05  X PIC 9(10) VALUE 12.
            05  Y PIC V9(9) VALUE .75.
        01  G3.
+           05  W PIC 9 VALUE 0.
            05  X PIC V9(9) VALUE 0.
        01  C-E PIC Z9.9.
        01  X-E PIC Z9.

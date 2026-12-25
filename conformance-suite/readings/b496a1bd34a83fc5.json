@@ -3,4 +3,4 @@
   {"id": "only-receive", "text": "no other statement updates the item", "observable": "yes", "restricts": "no"},
   {"id": "time", "text": "the time as HHMMSSTT of a completed message", "observable": "implementor", "restricts": "no", "clause": "§2002:A.2.5.3 GR5", "quote": "The conditions under which data is not made available are defined by the implementor"}],
  "pairs": [
-  {"test": "2002-GR-A_1_2_3-8-only-receive", "test-digest": "08705ae2c84ad992", "shows": ["only-receive"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-A_1_2_3-8-only-receive", "test-digest": "b3fc937957b53bab", "shows": ["only-receive"], "how": "read", "reader": "opus"}]}

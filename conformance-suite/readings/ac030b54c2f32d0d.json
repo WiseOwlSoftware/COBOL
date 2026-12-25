@@ -13,7 +13,7 @@
   {"test": "c13r-picture-two-suppression-strings-flagged", "test-digest": "ac5eb22c09d2e874", "shows": ["exclusive"], "how": "read", "reader": "opus"},
   {"test": "edited_zero_with_each_suppression_and_floating_symbol", "test-digest": "39516d0ce74d302e", "shows": ["partial", "zero-z", "zero-star"], "how": "read", "reader": "opus"},
   {"test": "g85_f08_04", "test-digest": "441d7c9a7684289e", "shows": ["string", "right", "partial", "nonzero", "zero-z", "zero-star"], "how": "read", "reader": "opus"},
-  {"test": "pb490_simple_insertion_strings_85", "test-digest": "afdcfb018f2f744d", "shows": ["string", "zero-z"], "how": "read", "reader": "opus"},
+  {"test": "pb490_simple_insertion_strings_85", "test-digest": "de621607db52da83", "shows": ["string", "nonzero", "zero-z", "string-0-b"], "how": "read", "reader": "opus"},
   {"test": "pb8165_decimal_point_ends_editing_strings", "test-digest": "4c9eaf4f63f852d7", "shows": ["string", "nonzero", "zero-z"], "how": "read", "reader": "opus"},
   {"test": "pb8165_decimal_point_ends_editing_strings_comma", "test-digest": "8b6bf22917ed582d", "shows": ["string", "nonzero", "zero-z"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-counts-and-places-control", "test-digest": "17f957907ec70115", "shows": [], "how": "read", "reader": "opus"},

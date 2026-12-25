@@ -1,22 +1,30 @@
 *>--- conformance-case
 *> id: pb124-sqrt-index-function
-*> rules: [GR-15.2-6, AR-15.3-10, 2014-GR-15.2-6]
+*> rules: [GR-15.2-6, 2014-GR-15.2-6, 2002-GR-15.1-6, AR-15.3-10]
+*> flag: {kind: syntax, at: {from: 2002},
+*>    why: "The argument rule states the number, class, category or
+*>    type of an argument, and SR8 of the function-identifier sends
+*>    to it"}
+*> control: sqrt_index_function_control
 *> source-format: free
-*> portable: unverified
 *>---
-      *> ISO 15.84.3 r1 requires class NUMERIC; 15.2 item 6 makes MAX over index arguments an INDEX
-      *> function, class index - which 8.5.2.1 Table 2 keeps apart from Numeric. The nested result's
-      *> storage category folded to numeric and the screen admitted it (kb/Work PB124 wave 5b,
-      *> AR-15.3-10's argument-side twin of the same fold).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB124NG.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 IX1 USAGE INDEX.
-       01 IX2 USAGE INDEX.
-       01 R PIC 9(9).
-       01 RS PIC X(8).
-       PROCEDURE DIVISION.
-       MAIN.
-           COMPUTE R = FUNCTION SQRT(FUNCTION MAX(IX1 IX2))
-           STOP RUN.
+*> §2023:15.84.3 AR1 (§2014:15.78.2 AR1, §2002:15.68.2 AR1):
+*> "Argument-1 shall be of class numeric." MAX of index data items is an
+*> index function, and §2023:15.2 item 6 (§2014:15.2, §2002:15.1) says of
+*> those: "These are of the class and category index." SQRT cannot take it.
+*> Fails in a compiler that gives MAX of index data items the class numeric
+*> (kb/Work PB124).
+IDENTIFICATION DIVISION.
+PROGRAM-ID. SQRTIXF.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 IX1 USAGE INDEX.
+01 IX2 USAGE INDEX.
+01 N1 PIC 9 VALUE 9.
+01 N2 PIC 9 VALUE 4.
+01 R PIC Z9.
+PROCEDURE DIVISION.
+MAIN-P.
+    COMPUTE R ROUNDED = FUNCTION SQRT(FUNCTION MAX(IX1 IX2)) *> <<
+    DISPLAY "R=" R
+    STOP RUN.

@@ -2,9 +2,8 @@
       *> id: g2clo01_not_open_every_form
       *> rules: [2002-GR-14.8.6.3-1, 2014-GR-14.9.6.3-1]
       *> accept: [2002, 2014]
-      *> requires: [A.3-28, A.3-29, A.3-30]
+      *> requires: [A.3-28, A.3-29, A.3-30, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.6.3 GR1 -- "The file connector referenced by
       *> file-name-1 shall be open. If the file connector is not open,
@@ -12,12 +11,11 @@
       *> indicator for the file connector is set to '42'." (§2002:9.1.12.6
       *> 42: "A CLOSE or UNLOCK statement is attempted for a file
       *> connector that is not in an open mode.") The rule holds for
-      *> every alternative of the 2002 general format, including WITH
-      *> LOCK, which later editions removed. §2002:14.8.6.2 SR2: REEL
-      *> and UNIT are equivalent. §2002:9.1.12: a 42 status is fatal
-      *> and the implementor decides whether execution continues;
-      *> DOC-A.1-103: it continues, because the file has a FILE STATUS
-      *> clause and EC-I-O checking is not enabled.
+      *> every alternative of the general format; §2014:14.9.6.3 GR1 is
+      *> the same. §2002:14.8.6.2 SR2: REEL and UNIT are equivalent. A
+      *> declarative that ends in RESUME AT NEXT STATEMENT takes every
+      *> refused statement, so going on past a fatal status is not left
+      *> to the implementor (§2002:9.1.12).
       *>   S never opened: CLOSE, WITH NO REWIND, REEL, UNIT FOR REMOVAL,
       *>   WITH LOCK                                 C1..C5 = 42
       *>   T opened, CLOSE T WITH LOCK succeeds        C6=00
@@ -46,6 +44,13 @@
        WORKING-STORAGE SECTION.
        01 ST PIC XX.
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       IO-ERR SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON S T.
+       IO-ERR-P.
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       MAIN-S SECTION.
        MAIN.
            MOVE "XX" TO ST
            CLOSE S

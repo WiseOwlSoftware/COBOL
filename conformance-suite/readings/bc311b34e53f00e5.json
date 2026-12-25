@@ -2,7 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_3_1_1_2-1", "test-digest": "85c4c5db4c8ea683", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_3_1_1_2-1-scaled", "test-digest": "a55b562f072f5d3f", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_3_1_1_2-1-sign-separate", "test-digest": "72374bd2af8e03ab", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb5771_blank_when_zero_relation_compares_characters_85", "test-digest": "799ff873270f67f3", "shows": ["rule"], "how": "read", "reader": "opus"}]}

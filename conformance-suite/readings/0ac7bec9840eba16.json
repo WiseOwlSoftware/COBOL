@@ -4,4 +4,4 @@
   {"id": "format-3", "text": "FORMATS 2 AND 3; When the CHARACTERS phrase is used, the data item referenced by identifier-5 shall be one character in length (format 3)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_22_4-15", "test-digest": "7c937d4fb139d54f", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1126_inspect_size_ec", "test-digest": "3378710724f582bb", "shows": ["rule", "format-3"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1126_inspect_size_ec", "test-digest": "3d89b21a8a27f311", "shows": ["rule", "format-3"], "how": "read", "reader": "opus"}]}

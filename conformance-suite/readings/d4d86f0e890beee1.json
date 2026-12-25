@@ -1,5 +1,7 @@
 {"rule-digest": "d4d86f0e890beee1",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "no-through", "text": "the rule is on the area of a THROUGH phrase: without it, one item of a part of a byte is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1284-renames-bit-area-fractional", "test-digest": "d2457dc2f3847a96", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1284-renames-bit-area-fractional", "test-digest": "d2457dc2f3847a96", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "renames_one_bit_item_of_a_part_byte", "test-digest": "24b7c4c3b7c9689f", "shows": ["no-through"], "how": "read", "reader": "opus"}]}

@@ -6,4 +6,5 @@
   {"id": "ident", "text": "invalid data met during item identification does set it, also there", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "strong14_incompatible_content_in_validate_and_class_condition", "test-digest": "de7cb28d698cde9e", "shows": ["validx", "ident"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_boolean_content_sent", "test-digest": "ff3549b7f63e1823", "shows": ["send", "classx"], "how": "read", "reader": "sonnet"}]}
+  {"test": "suite14_boolean_content_sent", "test-digest": "1501979ca7d0c1d6", "shows": ["send", "classx"], "how": "read", "reader": "opus"},
+  {"test": "validate_operand_content_is_not_incompatible", "test-digest": "4454cf744ea9b39d", "shows": ["validx", "ident"], "how": "read", "reader": "opus"}]}

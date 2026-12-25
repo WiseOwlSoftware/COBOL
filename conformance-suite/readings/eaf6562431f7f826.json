@@ -1,5 +1,7 @@
 {"rule-digest": "eaf6562431f7f826",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "single-state", "text": "the saved state of a directive that has one state (PROPAGATE) is restored for what follows", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pop_define_restores_every_variable", "test-digest": "811ab5dee655189d", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}
+  {"test": "pop_define_restores_every_variable", "test-digest": "811ab5dee655189d", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pop_propagate_restores_on", "test-digest": "4a7c035dcce1d9e3", "shows": ["single-state"], "how": "read", "reader": "opus"}]}

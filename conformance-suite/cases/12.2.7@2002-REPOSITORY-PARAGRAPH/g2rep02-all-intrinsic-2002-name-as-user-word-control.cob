@@ -16,7 +16,7 @@
            FUNCTION ALL INTRINSIC.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  SQROOT PIC X VALUE "7".
+       01  ABSV PIC X VALUE "7".
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "RAN".

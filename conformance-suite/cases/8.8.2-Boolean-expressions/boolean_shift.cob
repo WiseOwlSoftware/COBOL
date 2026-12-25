@@ -10,12 +10,14 @@
       *> B-SHIFT-LC/RC rotate. The result length = the first operand's length (rule 9). Annex A Table A.2 oracle
       *> (A = 1100): B-SHIFT-L 3 = 0000, B-SHIFT-R 3 = 0001, B-SHIFT-LC 3 = 0110, B-SHIFT-RC 3 = 1001.
 *> Fails if a shift goes the other way, is circular where it is not (or the reverse), or is done another number of
-*> times.
+*> times. V is of usage national: "without regard for the usage of the first operand" its boolean positions are shifted, 1100
+*> right by 1 is 0110; a compiler that shifts its bytes shows another value.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. BSHIFT.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 A   PIC 1(4) VALUE B"1100".
+       01 V   PIC 1(4) USAGE NATIONAL VALUE B"1100".
        01 R   PIC 1(4).
        01 RX  PIC X(4).
        PROCEDURE DIVISION.
@@ -35,4 +37,7 @@
            COMPUTE R = A B-SHIFT-L 1.
            MOVE R TO RX.
            DISPLAY "SL1=" RX.
+           COMPUTE R = V B-SHIFT-R 1.
+           MOVE R TO RX.
+           DISPLAY "NAT=" RX.
            STOP RUN.

@@ -4,5 +4,4 @@
   {"id": "value", "text": "the value returned is the one the synopsis states", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-RV-15_22-p2", "test-digest": "56919f03b45b9638", "shows": ["type", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-RV-15_5-T22_17", "test-digest": "2c23a3b94ef14a6d", "shows": ["type", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "2014-RV-15_24_2-2", "test-digest": "b7a2e7aa6b5c4ad3", "shows": ["type", "value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_5-T22_17", "test-digest": "2c23a3b94ef14a6d", "shows": ["type", "value"], "how": "read", "reader": "sonnet"}]}

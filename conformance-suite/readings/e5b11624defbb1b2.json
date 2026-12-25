@@ -9,7 +9,6 @@
   {"test": "pb5577-validate-condition-reads-default", "test-digest": "d4c852fd80c83628", "shows": ["true", "false", "when"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-condition-reads-many-defaults", "test-digest": "68f9fd5de1eb862e", "shows": ["false"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-relation-after-content-function", "test-digest": "f3541f4ffaf89c77", "shows": ["true", "false", "when"], "how": "read", "reader": "opus"},
-  {"test": "pb5577-validate-relation-stage", "test-digest": "ee8dff9b96520507", "shows": ["true", "false", "when"], "how": "read", "reader": "opus"},
   {"test": "pb7235-default-read-in-table-all", "test-digest": "60b047487d4c733b", "shows": ["true", "false", "when"], "how": "read", "reader": "opus"},
   {"test": "pb7235-invalid-contained-function", "test-digest": "d4ec8cdc7e1a77e6", "shows": ["true", "false"], "how": "read", "reader": "opus"},
   {"test": "pb7235-validate-contained-conditions", "test-digest": "392df75e0c25846b", "shows": ["true", "false", "when"], "how": "read", "reader": "opus"}]}

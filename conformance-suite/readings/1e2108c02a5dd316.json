@@ -7,6 +7,6 @@
   {"test": "g85_bf18_01", "test-digest": "d03b313ea979b956", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_bf18_04", "test-digest": "0e97ee6a5bdf14b7", "shows": ["i-o"], "how": "read", "reader": "opus"},
   {"test": "g85_bf18_06", "test-digest": "e9108187a3801b6b", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "l1_open_optional_create", "test-digest": "a45c6d62e26dd5d7", "shows": ["i-o", "extend"], "how": "read", "reader": "opus"},
+  {"test": "l1_open_optional_create", "test-digest": "8cadcc0612b35dda", "shows": ["i-o", "extend"], "how": "read", "reader": "opus"},
   {"test": "l1_open_optional_input_absent", "test-digest": "05427a6797b05df1", "shows": ["input"], "how": "read", "reader": "opus"},
   {"test": "w85_l1_open_optional_input_absent", "test-digest": "a8dd6b4cdf0fab79", "shows": ["input"], "how": "read", "reader": "opus"}]}

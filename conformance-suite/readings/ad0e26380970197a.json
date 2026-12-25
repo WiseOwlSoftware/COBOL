@@ -12,5 +12,4 @@
   {"test": "2002-SR-A_1_2_2-11-3", "test-digest": "235b6d659c7c8200", "shows": ["error-key"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-A_1_2_2-11-3-control", "test-digest": "ec505708b7398445", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-cd-error-key-subscripted", "test-digest": "cc9f82f261c0c5ca", "shows": ["error-key"], "how": "read", "reader": "opus"},
-  {"test": "r85-cd-error-key-subscripted-control", "test-digest": "9b626dbf412aab94", "shows": ["one"], "how": "read", "reader": "opus"},
-  {"test": "w85_pb7035_cd_entry_legal_forms", "test-digest": "2e1b0d07e0bded62", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "r85-cd-error-key-subscripted-control", "test-digest": "9b626dbf412aab94", "shows": ["one"], "how": "read", "reader": "opus"}]}

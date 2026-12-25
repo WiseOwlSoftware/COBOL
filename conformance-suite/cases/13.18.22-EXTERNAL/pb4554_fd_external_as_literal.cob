@@ -3,7 +3,6 @@
 *> rules: [FMT-13.4.5.2, FMT-13.18.22.2, SR-13.18.22.3-1, GR-13.18.22.4-5, 2014-SR-13.18.22.2-1, 2014-GR-13.18.22.3-3]
 *> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB4554, PB4613. Fails on the fault that record is of: EXTERNAL AS literal in a file description entry is refused
 *> ("unexpected AS, expecting EXTERNAL or GLOBAL").

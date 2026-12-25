@@ -13,6 +13,8 @@
       *> AN2: an alphabetic item and a national literal of the same
       *> characters are equal; a compiler that does not convert the
       *> alphabetic operand finds them unequal.
+      *> NX, NX2, NA: the national operand is the first one. A compiler
+      *> that converts the first operand only shows another line.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RELCLS.
        DATA DIVISION.
@@ -54,5 +56,20 @@
                DISPLAY "AN2 EQUAL"
            ELSE
                DISPLAY "AN2 NOT EQUAL"
+           END-IF
+           IF WS-N = WS-X
+               DISPLAY "NX EQUAL"
+           ELSE
+               DISPLAY "NX NOT EQUAL"
+           END-IF
+           IF WS-N2 = WS-X
+               DISPLAY "NX2 EQUAL"
+           ELSE
+               DISPLAY "NX2 NOT EQUAL"
+           END-IF
+           IF N"ABCD" = WS-A
+               DISPLAY "NA EQUAL"
+           ELSE
+               DISPLAY "NA NOT EQUAL"
            END-IF
            STOP RUN.

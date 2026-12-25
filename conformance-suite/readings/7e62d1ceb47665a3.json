@@ -2,12 +2,14 @@
  "parts": [
   {"id": "invalid-key", "text": "The INVALID KEY phrase shall not be specified", "observable": "yes", "restricts": "yes"},
   {"id": "not-invalid-key", "text": "The NOT INVALID KEY phrase shall not be specified", "observable": "yes", "restricts": "yes"},
-  {"id": "other-access", "text": "both phrases are accepted when the access mode is not sequential", "observable": "yes", "restricts": "no"}],
+  {"id": "other-access", "text": "both phrases are accepted when the access mode is not sequential", "observable": "yes", "restricts": "no"},
+  {"id": "access-omitted", "text": "sequential access mode that is implied, the ACCESS MODE clause being omitted", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-14_9_9_2-2", "test-digest": "3fa6ae3505ae77c0", "shows": ["not-invalid-key"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_9_2-2-ok", "test-digest": "19d78df7e2f10cce", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_10_3-1", "test-digest": "29db4afc97a98ca7", "shows": ["other-access"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_10_3-2", "test-digest": "d481235d60c597b7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "delete-invalid-key-access-mode-omitted", "test-digest": "94560544516c5613", "shows": ["invalid-key", "access-omitted"], "how": "read", "reader": "opus"},
   {"test": "delete-record-invalid-key-sequential-access", "test-digest": "c8ebbe6dd41a4d58", "shows": ["invalid-key"], "how": "read", "reader": "opus"},
   {"test": "delete-record-invalid-key-sequential-access-ok", "test-digest": "6b45f362094a5e4b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "s14-delete-indexed-invalid-key", "test-digest": "cd201e59328ef71c", "shows": ["invalid-key"], "how": "read", "reader": "opus"},

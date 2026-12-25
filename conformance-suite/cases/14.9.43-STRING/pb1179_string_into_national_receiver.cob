@@ -24,6 +24,9 @@
       *>   G a GROUP-USAGE NATIONAL receiver "......": "XY" written at the
       *>     start: NG1 "XY." NG2 "...".
       *>   F SPACE (one national space) into "....": " ...".
+*>   H SPACE as literal-2 (GR2: "literal-1 or literal-2"): one national
+*>     space, which stands at 2 of N"A BC": "A...". Fails if the
+*>     delimiter stays an alphanumeric space and is never found.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1179.
        DATA DIVISION.
@@ -68,5 +71,12 @@
                DISPLAY "F  ..."
            ELSE
                DISPLAY "F WRONG"
+           END-IF
+           MOVE N"...." TO NF
+           STRING N"A BC" DELIMITED BY SPACE INTO NF
+           IF NF = N"A..."
+               DISPLAY "H A..."
+           ELSE
+               DISPLAY "H WRONG"
            END-IF
            STOP RUN.

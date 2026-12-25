@@ -7,7 +7,6 @@
   {"id": "length-left-out", "text": "DYNAMIC without the optional word LENGTH", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-14_9_4_3-3", "test-digest": "1b08c00547e43b02", "shows": ["is-left-out"], "how": "read", "reader": "opus"},
-  {"test": "GR-12_3_7_4-18", "test-digest": "11650b20d07375b4", "shows": ["structure", "limit"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_19_3-1", "test-digest": "63942ca58e695ec8", "shows": ["alone"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_19_3-4", "test-digest": "14638e32081441d5", "shows": ["structure", "limit"], "how": "read", "reader": "opus"},
   {"test": "pb695_dynamic_length_omitted", "test-digest": "bb71adbd5d219c38", "shows": ["is-left-out", "length-left-out"], "how": "read", "reader": "opus"}]}

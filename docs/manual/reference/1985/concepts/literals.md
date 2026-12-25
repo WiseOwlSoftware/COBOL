@@ -122,8 +122,9 @@ so it moves to the alphanumeric item as characters, aligned at the left and padd
 ## Proven by
 
 <!-- generated:proven-by -->
-18 conformance-suite test(s) name a rule of this entry in their header:
+19 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.9.2-ADD/pb8105-add-operand-literal`
 - `conformance-suite/cases/8.3.1.2.2@2002-Numeric-literals/2002-SR-8_3_1_2_2_1-3`
 - `conformance-suite/cases/8.3.1.2.2@2002-Numeric-literals/2002-SR-8_3_1_2_2_1-3-control`
 - `conformance-suite/cases/8.3.1.2.2@2014-Numeric-literals/2014-SR-8_3_1_2_2_1-2`

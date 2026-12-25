@@ -4,7 +4,6 @@
   {"id": "invalid", "text": "contents that are not a time in the format are an incorrect value: EC-ARGUMENT-FUNCTION", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-AR-15_74_2-5", "test-digest": "c3dc944d20def3a4", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb1378_leap_second_between_units", "test-digest": "e3aafff69ad4107f", "shows": ["valid"], "how": "read", "reader": "sonnet"},
   {"test": "pb65_leap_second_off", "test-digest": "dffe7953f954c686", "shows": ["valid"], "how": "read", "reader": "sonnet"},
   {"test": "pb65_leap_second_on", "test-digest": "969f8c15ed23adc1", "shows": ["valid"], "how": "read", "reader": "sonnet"},
   {"test": "seconds_from_formatted_time_of_no_time", "test-digest": "d5d7db146df3bfd1", "shows": ["valid", "invalid"], "how": "read", "reader": "sonnet"}]}

@@ -11,7 +11,6 @@
   {"id": "prototype", "text": "Format 2: program-prototype-name-1 [AS literal-1] IS PROTOTYPE", "observable": "yes", "restricts": "no"},
   {"id": "prototype-short", "text": "Format 2 without AS literal-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1c21_initial_program_state", "test-digest": "ab133495350e0098", "shows": ["initial", "none"], "how": "read", "reader": "opus"},
   {"test": "pb1507_source_unit_shapes_legal", "test-digest": "76a40a7ca58b64e6", "shows": ["common", "initial", "none"], "how": "read", "reader": "opus"},
   {"test": "pb7029-program-name-user-defined-word-85", "test-digest": "bcf2162b13afeed2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7726-initial-and-recursive", "test-digest": "19d9db10ef331b4b", "shows": ["one"], "how": "read", "reader": "opus"},

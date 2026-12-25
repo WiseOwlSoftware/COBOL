@@ -124,7 +124,8 @@ PLACEHOLDERS: dict[str, Placeholder] = {
                                                "to z and the space"),
     SUITE_DISTINCT_LC_NUMERIC: Placeholder(LITERAL, "a literal of a locale whose LC_NUMERIC has another decimal_point than the period and "
                                                     "another thousands_sep than the comma"),
-    SUITE_LOCALE_NAME: Placeholder(SYSTEM_NAME, "an external-locale-name, a word, of the locale SUITE-LOCALE gives"),
+    SUITE_LOCALE_NAME: Placeholder(SYSTEM_NAME, "an external-locale-name, a word, of the locale SUITE-LOCALE gives, whose characters "
+                                                 "are those of the value of SUITE-LOCALE"),
     SUITE_LOCALE_MISSING: Placeholder(LITERAL, "a literal the LOCALE clause accepts though no locale of it is available when the "
                                                "program runs"),
     SUITE_ORDER_TABLE: Placeholder(LITERAL, "a literal of an ORDER TABLE clause that names an ordering table the compiler has"),

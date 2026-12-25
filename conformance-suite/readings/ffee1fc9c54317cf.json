@@ -24,12 +24,10 @@
   {"test": "SR-13_18_46_3-2", "test-digest": "66e2b1ebd97bf6f8", "shows": ["page", "line"], "how": "read", "reader": "opus"},
   {"test": "address_of_qualified", "test-digest": "d026ed5cce24361d", "shows": ["address"], "how": "read", "reader": "opus"},
   {"test": "pb1407_address_of_reference_modified", "test-digest": "27fc80876ce82eee", "shows": ["address"], "how": "read", "reader": "opus"},
-  {"test": "pb1425_object_property_identifier", "test-digest": "6061a10dfd44f6bc", "shows": ["function", "refmod", "inline", "view", "self", "super", "super-of", "property"], "how": "read", "reader": "opus"},
   {"test": "pb1425_object_view", "test-digest": "65dfac07e1ae9680", "shows": ["inline", "view"], "how": "read", "reader": "opus"},
   {"test": "pb1425_predefined_object_operands", "test-digest": "52c78cde7053fc6b", "shows": ["inline", "exception", "self"], "how": "read", "reader": "opus"},
   {"test": "pb1425_qualified_super", "test-digest": "6858652c1f23da6c", "shows": ["inline", "super", "super-of"], "how": "read", "reader": "opus"},
   {"test": "pb1427_null_operand_model", "test-digest": "6ea938f5194da4db", "shows": ["null-object", "null-address", "address", "program-address"], "how": "read", "reader": "opus"},
   {"test": "pb1455_qualified_subscripted_subscript", "test-digest": "59794158731cc70c", "shows": ["data", "refmod"], "how": "read", "reader": "opus"},
-  {"test": "pb1456_other_report_counters_85", "test-digest": "e0599788ac95d02e", "shows": ["page", "line"], "how": "read", "reader": "opus"},
   {"test": "pb922_exception_object_reference", "test-digest": "6dc5d5d0b46a7d7c", "shows": ["exception", "null-object"], "how": "read", "reader": "opus"},
   {"test": "property_of_a_class_and_of_an_object", "test-digest": "423d86b86c05ea5b", "shows": ["property"], "how": "read", "reader": "opus"}]}

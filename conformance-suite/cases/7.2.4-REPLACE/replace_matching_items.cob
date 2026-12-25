@@ -35,6 +35,14 @@
       *> 12, c) 3: "Except when used in the non-hexadecimal formats of
       *> alphanumeric and national literals": N"AB" is not N"ab"
       *> (folded: changed).
+      *> 13, c) 3: the equivalence holds for a partial word too: px-
+      *> matches the leftmost characters of PX-LX (unmatched: 0).
+      *> 14, c) 3: a hexadecimal format is not excepted, so NX"004a"
+      *> matches NX"004A" (unmatched: the content is the character of that
+      *> code and not z).
+      *> 15, b): a partial word matches the leftmost (LEADING) or the
+      *> rightmost (TRAILING) characters alone; LX stands last in LA-LX
+      *> and TX first in TX-TB, so neither is replaced (else: ac).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RPLMATCH.
        DATA DIVISION.
@@ -56,6 +64,8 @@
        01 BT PIC 1(2) VALUE B"01".
        01 OLD-V PIC X(4) VALUE "none".
        01 NAB PIC N(2) VALUE N"AB".
+       01 PX-LX PIC X VALUE "0".
+       01 NJ PIC N.
        PROCEDURE DIVISION.
        MAIN-P.
            REPLACE
@@ -70,7 +80,9 @@
                ==B'10'== BY ==B"01"==
                =="C"== BY =="c"==
                ==old-v== BY =="word"==
-               ==N"ab"== BY ==N"zz"==.
+               ==N"ab"== BY ==N"zz"==
+               LEADING ==px-== BY ==LA-==
+               ==NX"004a"== BY ==N"z"==.
            DISPLAY "1 " X1, Y1.
            DISPLAY "2 " "A"   &   "B".
            DISPLAY "3 " "Q""R".
@@ -88,4 +100,9 @@
            DISPLAY "11 " OLD-V.
            IF NAB = N"AB" DISPLAY "12 kept"
            ELSE DISPLAY "12 changed".
+           DISPLAY "13 " PX-LX.
+           MOVE NX"004A" TO NJ.
+           IF NJ = N"z" DISPLAY "14 matched"
+           ELSE DISPLAY "14 not matched".
+           DISPLAY "15 " LA-LX TX-TB.
            STOP RUN.

@@ -177,7 +177,7 @@ RECORDS WRITTEN: 004
 ## Proven by
 
 <!-- generated:proven-by -->
-34 conformance-suite test(s) name a rule of this entry in their header:
+35 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.6-I-O-CONTROL/pb4919_rerun_optional_words_85`
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/1985-FMT-VII_2_12_2`
@@ -212,5 +212,6 @@ RECORDS WRITTEN: 004
 - `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/pb7031_select_optional_words_omitted_85`
 - `conformance-suite/cases/VII.2@1985-ENVIRONMENT-DIVISION-IN-THE-SEQUENTIAL-I/1985-GR-VII_2_12-p1`
 - `conformance-suite/cases/VII.2@1985-ENVIRONMENT-DIVISION-IN-THE-SEQUENTIAL-I/1985-GR-VII_2_12-p1-use-85`
+- `conformance-suite/cases/VIII.2.6@1985-I-O-CONTROL-PARAGRAPH/pb7032_relative_io_control_rerun_only_85`
 - `conformance-suite/wiseowl/cases/VII.2.12@1985-RERUN-CLAUSE/pb5198_rerun_records_device_85`
 <!-- /generated:proven-by -->

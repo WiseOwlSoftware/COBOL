@@ -10,7 +10,9 @@
       *> indicated by the PICTURE clause, and must not have a value
       *> which would require truncation of nonzero digits." The program
       *> without the violation; the control of
-      *> r85-report-value-truncated.
+      *> r85-report-value-truncated. The item of column 5 has a
+      *> literal that loses only the digit zero, which the rule allows:
+      *> fails if the decimal places of the literal are counted.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. R85R2C.
        ENVIRONMENT DIVISION.
@@ -27,6 +29,7 @@
        RD  RPT.
        01  DET TYPE DETAIL LINE PLUS 1.
            05  COLUMN 1 PIC 9V9 VALUE 1.2.
+           05  COLUMN 5 PIC 9V9 VALUE 1.20.
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT PRT.

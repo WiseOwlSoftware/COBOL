@@ -2,7 +2,5 @@
  "parts": [
   {"id": "rule", "text": "defines the term 'next executable statement'", "observable": "no", "restricts": "no", "clause": "§2023:14.6.3", "quote": "the term 'next executable statement' is used to refer to the next COBOL statement to which control is transferred"}],
  "pairs": [
-  {"test": "2002-GR-14_5_3-p6", "test-digest": "491d293302b55e03", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "l1_transfer_of_control_implicit", "test-digest": "ee633291738e7ad0", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb3511_sort_merge_procedure_ends_at_last_paragraph", "test-digest": "e27cd386a22940b6", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb7028_next_executable_statement_85", "test-digest": "1842ddeb1dfc8c30", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb3511_sort_merge_procedure_ends_at_last_paragraph", "test-digest": "e27cd386a22940b6", "shows": [], "how": "read", "reader": "sonnet"}]}

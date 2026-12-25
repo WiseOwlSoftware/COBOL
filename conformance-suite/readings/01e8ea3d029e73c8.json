@@ -19,6 +19,5 @@
   {"test": "r85-picture-9-before-z-control", "test-digest": "50bbbaf81f5950d5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-picture-edited-with-each-symbol", "test-digest": "af3a6f7b46936308", "shows": ["may-precede", "may-precede-rest"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-repetition-of-each-symbol", "test-digest": "eb7f0653e4fc5928", "shows": ["may-precede", "may-precede-rest"], "how": "read", "reader": "opus"},
-  {"test": "r85-picture-x-with-comma", "test-digest": "aad083f689e5e667", "shows": ["may-not"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-x-with-comma-control", "test-digest": "f68b602ccf5efc81", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-picture-z-with-asterisk", "test-digest": "7daca532c45ac111", "shows": ["braces"], "how": "read", "reader": "opus"}]}

@@ -1,13 +1,16 @@
       *>--- conformance-case
       *> id: 2014-GR-15_3_1_2_1_3-p1
       *> rules: [2014-GR-15.3.1.2.1.3-p1, 2014-GR-15.3.1.2.1.3-p2, 2014-GR-15.3.1.2.5-p1,
-      *>    2014-RV-15.85.3-1, 2014-RV-15.6-T22.79]
-      *> accept: [2014]
+      *>    2014-RV-15.85.3-1, 2014-RV-15.6-T22.79,
+      *>    2014-GR-15.3.1.2.1.2-p2, 2014-GR-15.3.1.2.1.2-p1,
+      *>    2014-GR-15.3.1.3-p4, 2014-GR-15.3.1.2.3-p1,
+      *>    GR-15.3.3.2-p1, GR-15.3.3.2-p2, GR-15.3.3.5-p1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2014:15.3.1.2.1.3 p1; §2014:15.3.1.2.1.3 p2; §2014:15.3.1.2.5
       *> p1 (Common time formats). An output test: the program must
-      *> translate and run at 2014 and DISPLAY exactly the lines its
+      *> translate and run and DISPLAY exactly the lines its
       *> .out holds, the outcome the rule requires. Placed from written
       *> and run by inventory-2014 repair-r2 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).

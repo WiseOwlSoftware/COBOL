@@ -34,4 +34,5 @@
   {"test": "move_all_digits_to_integer_item", "test-digest": "47587a0b0e9adf72", "shows": ["all-digits-integer", "all-symbolic-digit-integer"], "how": "read", "reader": "opus"},
   {"test": "move_digits_to_noninteger_and_edited_items", "test-digest": "cb80577a2d243746", "shows": [], "how": "read", "reader": "opus"},
   {"test": "obsolete-2023-move-all-digits-integer", "test-digest": "777d684facc8a08c", "shows": ["obsolete"], "how": "read", "reader": "opus"},
-  {"test": "obsolete-2023-move-all-digits-integer-control", "test-digest": "fe5965fd454ca55f", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "obsolete-2023-move-all-digits-integer-control", "test-digest": "fe5965fd454ca55f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "obsolete-2023-move-all-symbolic-digit-integer", "test-digest": "bc01aa4565aed22d", "shows": ["obsolete"], "how": "read", "reader": "opus"}]}

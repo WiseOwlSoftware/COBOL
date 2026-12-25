@@ -8,7 +8,6 @@
   {"id": "same-key", "text": "the relative key data items shall refer to the same corresponding storage in each runtime element", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_8_4_2-p1", "test-digest": "671e92bb8082e3e2", "shows": ["same-linage"], "how": "read", "reader": "opus"},
-  {"test": "ec_external_data_mismatch", "test-digest": "cdccfc4ca410dd99", "shows": ["same-linage"], "how": "read", "reader": "opus"},
   {"test": "external-linage-externality-at-2023", "test-digest": "e67ee66d36e562ef", "shows": ["external-linage"], "how": "read", "reader": "opus"},
   {"test": "external_file_control_entries_that_differ", "test-digest": "cd107e51cfb27cb1", "shows": ["same-status", "same-key"], "how": "read", "reader": "opus"},
   {"test": "external_file_linage_item_is_external", "test-digest": "ad0de71b16841ed5", "shows": [], "how": "read", "reader": "opus"},

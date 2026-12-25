@@ -13,6 +13,8 @@
 *> the rule of standard-decimal arithmetic is seen: both conditions are checked, and the declarative names the one that
 *> exists. Its arithmetic is "evaluated according to the rules of arithmetic in effect" (§2014:8.8.4.1.6.3 GR1).
 *> RESUME goes past the IF statement, so neither branch is executed. A finite operand executes a branch.
+*> A quiet NaN is an operand too, and no operation on it signals: the product is a quiet NaN (60559, 6.2), which is not zero, and
+*> no condition exists. The multiplication alone is shown: an order comparison of a NaN may signal by itself.
 >>TURN EC-DATA-INCOMPATIBLE EC-DATA-NOT-FINITE CHECKING ON
 IDENTIFICATION DIVISION.
 PROGRAM-ID. SNANSIGN.
@@ -35,6 +37,9 @@ M1.
     SET CONTENT OF F TO FLOAT-NOT-A-NUMBER-SIGNALING
     DISPLAY "SIGNALING NAN"
     PERFORM THREE-CONDITIONS
+    SET CONTENT OF F TO FLOAT-NOT-A-NUMBER
+    DISPLAY "QUIET NAN"
+    PERFORM MULTIPLY-CONDITION
     MOVE 1.5 TO F
     DISPLAY "FINITE"
     PERFORM THREE-CONDITIONS
@@ -52,6 +57,8 @@ THREE-CONDITIONS.
     ELSE
         DISPLAY "  NOT NEGATIVE"
     END-IF
+    PERFORM MULTIPLY-CONDITION.
+MULTIPLY-CONDITION.
     DISPLAY " MULTIPLY"
     IF F * ONE IS ZERO
         DISPLAY "  ZERO"

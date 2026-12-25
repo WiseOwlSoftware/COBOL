@@ -11,4 +11,6 @@ OK   ORD-MIN tie is the leftmost
 OK   ORD-MIN program sequence
 OK   ORD-MIN alphanumeric tie
 OK   ORD-MIN space-extended operand
+OK   MAX program sequence
+OK   MIN program sequence
 PASS

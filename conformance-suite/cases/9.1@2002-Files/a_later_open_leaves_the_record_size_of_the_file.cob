@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: a_later_open_leaves_the_record_size_of_the_file
-      *> rules: [2002-GR-9.1.6-p1]
-      *> accept: [2002]
+      *> rules: [2002-GR-9.1.6-p1, 2014-GR-9.1.6-p1, GR-9.1.6-p1]
+      *> accept: {from: 2002}
       *> requires: [A.3-34]
       *> source-format: fixed
       *>---
@@ -24,6 +24,9 @@
       *> lines.
       *> Fails if the OPEN or the CLOSE of G gives the file another
       *> record size: F then finds a conflict, or other records.
+      *> The later texts have the same rules: §2014:9.1.6 p1 and
+      *> §2023:9.1.6 p1; for the OPEN of G, §2014:14.9.26.3 GR8 and
+      *> §2023:14.9.27.4 GR10.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FXSIZE.
        ENVIRONMENT DIVISION.

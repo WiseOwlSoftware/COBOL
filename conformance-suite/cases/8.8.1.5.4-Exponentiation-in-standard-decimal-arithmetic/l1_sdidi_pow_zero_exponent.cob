@@ -86,6 +86,12 @@
            ELSE
                DISPLAY "EXACT1 =NE"
            END-IF.
+      *> L1P-R has no sign and holds 1 before the NEGBASE leg, so a result of -1 shows here only.
+           IF L1P-NEG ** 0 = 1
+               DISPLAY "NEGREL =EQ"
+           ELSE
+               DISPLAY "NEGREL =NE"
+           END-IF.
            MOVE 7 TO L1P-K.
            COMPUTE L1P-K = 0 ** 0
                ON SIZE ERROR DISPLAY "R4PHRSE=[" FUNCTION EXCEPTION-STATUS "]"

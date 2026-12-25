@@ -1,5 +1,8 @@
 {"rule-digest": "f3e04dd52a379bc3",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "combining", "text": "(combining): the characters are identified as combining, so a word may not begin or end with one", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "user_words_of_the_hebrew_combining_row", "test-digest": "4c83bf6c85cf756a", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}
+  {"test": "2014-GR-B_3_1-T1_6-2", "test-digest": "dc3a9757f57bd4e9", "shows": ["combining"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-B_3_1-T1_6-3", "test-digest": "01932025d4b4f1b1", "shows": ["combining"], "how": "read", "reader": "opus"},
+  {"test": "user_words_of_the_hebrew_combining_row", "test-digest": "4c83bf6c85cf756a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

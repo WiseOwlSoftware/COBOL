@@ -1,10 +1,12 @@
 {"rule-digest": "bc4b6d4082e7fa3c",
  "parts": [
   {"id": "literal", "text": "literal-1 is the sending operand of an implicit MOVE to the subject of the entry", "observable": "yes", "restricts": "no"},
-  {"id": "current", "text": "the current content of identifier-1 is the sending operand", "observable": "yes", "restricts": "no"}],
+  {"id": "current", "text": "the current content of identifier-1 is the sending operand", "observable": "yes", "restricts": "no"},
+  {"id": "as-move", "text": "the implicit MOVE converts, edits and justifies as a MOVE statement does", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_60_3-4", "test-digest": "ebf4a2e0a72e70cd", "shows": ["literal", "current"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_60_2-1", "test-digest": "3ed48fcb5860d3f3", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "pb7235-validate-contained-activations", "test-digest": "bfbad4b0fbc1d2f5", "shows": ["current"], "how": "read", "reader": "opus"},
-  {"test": "pb7235-validate-view-occurrence", "test-digest": "8a296015d2d917f9", "shows": ["literal"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7235-validate-view-occurrence", "test-digest": "8a296015d2d917f9", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "validate_status_moves_with_conversion", "test-digest": "e6e32701471ed950", "shows": ["literal", "current", "as-move"], "how": "read", "reader": "opus"}]}

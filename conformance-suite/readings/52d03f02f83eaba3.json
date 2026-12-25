@@ -10,7 +10,6 @@
   {"id": "order", "text": "NOT ON SIZE ERROR before ON SIZE ERROR", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VI_6_26_2", "test-digest": "078ac78ae50bf747", "shows": ["simple", "giving", "corresponding", "one-phrase"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-VI_6_26_4-5", "test-digest": "0070b0e77dbe01d6", "shows": ["simple-rounded", "one-phrase"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_44_3-2", "test-digest": "2d0b4dc0ebdd6259", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_44_3-6", "test-digest": "c31434ffb9c4d83d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1_subtract_corr_word_equivalence", "test-digest": "81dc61fdb49e3fa4", "shows": [], "how": "read", "reader": "opus"},
@@ -19,5 +18,4 @@
   {"test": "optional_on_size_error", "test-digest": "f7b22ac903614c3b", "shows": ["on-omitted"], "how": "read", "reader": "opus"},
   {"test": "pb395_subtract_incompatible_sender", "test-digest": "7b0157ba8f47a9a4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7030_subtract_size_error_forms_85", "test-digest": "aa1f523551c27e59", "shows": ["giving-size", "on-omitted"], "how": "read", "reader": "opus"},
-  {"test": "phrase_order_arithmetic", "test-digest": "8ee6647f6da91ecd", "shows": ["order"], "how": "read", "reader": "opus"},
-  {"test": "subtract_formats_with_both_phrases", "test-digest": "9b959d21e0ef0ad4", "shows": ["simple", "simple-rounded", "giving", "giving-size", "corresponding", "order"], "how": "read", "reader": "opus"}]}
+  {"test": "phrase_order_arithmetic", "test-digest": "8ee6647f6da91ecd", "shows": ["order"], "how": "read", "reader": "opus"}]}

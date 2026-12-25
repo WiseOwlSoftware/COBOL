@@ -2,4 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb8-refmod-of-refmod-data", "test-digest": "25b8cf98e936ee7a", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb8-refmod-of-refmod-data", "test-digest": "25b8cf98e936ee7a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb8-refmod-of-refmod-function", "test-digest": "4285db55becd0ac9", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb8-refmod-of-refmod-function-control", "test-digest": "c314c40b40b32240", "shows": [], "how": "read", "reader": "opus"}]}

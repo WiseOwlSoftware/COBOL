@@ -4,7 +4,6 @@
   {"id": "condition", "text": "not in the omitted-argument condition", "observable": "yes", "restricts": "no"},
   {"id": "argument", "text": "not when the parameter is an argument", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "call_omitted_parameter_as_an_argument", "test-digest": "20f4ec916792b805", "shows": ["set", "condition", "argument"], "how": "read", "reader": "sonnet"},
   {"test": "pb133_omitted_args", "test-digest": "7893b34b4df5002b", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "pb133_omitted_transitive", "test-digest": "aeb2ef2b718bf443", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb165_gr12_forward", "test-digest": "570fe5f94e58368c", "shows": [], "how": "read", "reader": "opus"},

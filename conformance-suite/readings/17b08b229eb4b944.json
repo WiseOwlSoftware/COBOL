@@ -11,6 +11,7 @@
   {"id": "format-3", "text": "in formats 1, 2, and 4: a numeric literal in a condition-name entry of a numeric-edited item is refused", "observable": "yes", "restricts": "yes"},
   {"id": "format-5", "text": "in formats 1, 2, and 4: a numeric literal in a content-validation entry of a numeric-edited item is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "content-entry-numeric-literal-numeric-edited", "test-digest": "2fb17e35b2ca95d3", "shows": ["format-5"], "how": "read", "reader": "opus"},
   {"test": "fixed-edited-value-of-a-floating-literal", "test-digest": "550ed053e5c34fc0", "shows": ["fixed"], "how": "read", "reader": "opus"},
   {"test": "floating-edited-value-literal-control", "test-digest": "875d65ab089b50fd", "shows": ["format-1"], "how": "read", "reader": "opus"},
   {"test": "floating-edited-value-of-a-fixed-literal", "test-digest": "ddb19564d4f5cf6b", "shows": ["floating"], "how": "read", "reader": "opus"},
@@ -24,6 +25,7 @@
   {"test": "pb560_condition_value_numeric_edited_2023", "test-digest": "9aa60fec3698bf43", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb6261_redefines_numeric_edited_value_seed", "test-digest": "c3c9f9602ad9a4cf", "shows": ["format-1", "zero"], "how": "read", "reader": "opus"},
   {"test": "pb66_float_edited_picture", "test-digest": "7481f4163b9b2cad", "shows": ["format-1", "zero"], "how": "read", "reader": "opus"},
+  {"test": "pb7278-condition-name-numeric-literal-numeric-edited", "test-digest": "af02818ad6b54b9b", "shows": ["format-3"], "how": "read", "reader": "opus"},
   {"test": "pb8024_flag14_value_editing_in_the_report_section", "test-digest": "152fabaedc6196eb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8024_flag14_value_in_the_report_section", "test-digest": "b84e3b350c57d786", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb921_numeric_edited_value_formats", "test-digest": "01294d2d6fbf5164", "shows": ["format-4"], "how": "read", "reader": "opus"},

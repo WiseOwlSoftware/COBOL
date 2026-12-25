@@ -2,8 +2,10 @@
  "parts": [
   {"id": "description", "text": "the description of an object property used as a sending item is that of the returning item of the get property method", "observable": "yes", "restricts": "no"},
   {"id": "anywhere", "text": "it may be specified where a data item with that description is valid as a sending item", "observable": "yes", "restricts": "no"},
-  {"id": "numeric", "text": "a property of a numeric description is a valid operand of arithmetic", "observable": "yes", "restricts": "no"}],
+  {"id": "numeric", "text": "a property of a numeric description is a valid operand of arithmetic", "observable": "yes", "restricts": "no"},
+  {"id": "not-valid", "text": "where a data item with that description would not be valid as a sending item, the property is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-8_4_3_9_3-5", "test-digest": "e23f80cfa32ad46a", "shows": ["description", "anywhere", "numeric"], "how": "read", "reader": "opus"},
+  {"test": "alphanumeric-property-in-arithmetic", "test-digest": "016f82232033c91b", "shows": ["not-valid"], "how": "read", "reader": "opus"},
   {"test": "pb1448_group_valued_property", "test-digest": "6c2b0d2ec279fa40", "shows": ["description"], "how": "read", "reader": "opus"},
   {"test": "pb5598-active-class-property-2002", "test-digest": "0ac83bfd8ddf6156", "shows": ["description", "anywhere"], "how": "read", "reader": "opus"}]}

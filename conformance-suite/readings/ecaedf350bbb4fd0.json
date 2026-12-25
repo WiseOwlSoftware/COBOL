@@ -19,7 +19,6 @@
   {"test": "pb1027_plain_write_is_after_advancing_85", "test-digest": "9f45c4825d779693", "shows": ["default"], "how": "read", "reader": "opus"},
   {"test": "pb5570_external_advancing_in_class_object", "test-digest": "a4d01cb1166f31b7", "shows": ["default", "count"], "how": "read", "reader": "opus"},
   {"test": "pb7903_rollback_reopens_print_file", "test-digest": "f55ed43ddd6e9076", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "write_advancing_bytes_between_the_lines", "test-digest": "3daf4ca1be864fbb", "shows": ["count", "order"], "how": "read", "reader": "opus"},
   {"test": "write_before_after_line_counter", "test-digest": "f8cc8585fe1d228c", "shows": ["default", "count", "zero", "page-linage"], "how": "read", "reader": "opus"},
   {"test": "write_before_after_presents_the_line_first", "test-digest": "ba0c80702a85c381", "shows": ["count", "both-once", "both-order"], "how": "read", "reader": "opus"},
   {"test": "write_before_and_after", "test-digest": "e0d7aa3a96947a68", "shows": ["both-once"], "how": "read", "reader": "opus"}]}

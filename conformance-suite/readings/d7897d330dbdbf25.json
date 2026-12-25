@@ -6,7 +6,6 @@
  "pairs": [
   {"test": "2002-GR-14_5_12_1_5-T14_102", "test-digest": "20096a4431c25473", "shows": ["name", "fatality"], "how": "mutation", "reader": "sonnet"},
   {"test": "2014-GR-14_6_12_1_5-T14_113", "test-digest": "8edc2b600f7cd04b", "shows": ["fatality", "meaning"], "how": "read", "reader": "sonnet"},
-  {"test": "pb145_pow_range", "test-digest": "290728635910c491", "shows": ["name", "meaning"], "how": "read", "reader": "sonnet"},
   {"test": "suite02_size_error_condition_names", "test-digest": "9e170ded1dddb495", "shows": ["meaning"], "how": "read", "reader": "sonnet"},
   {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"},
   {"test": "table14-fatal", "test-digest": "ce3d89e60ae3667b", "shows": ["name", "fatality"], "how": "read", "reader": "claude-opus-5-6"}]}

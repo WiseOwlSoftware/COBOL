@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: e85-seq-rewrite-output-extend-mode
-      *> rules: [1985-GR-VII.4.3.4-4]
+      *> rules: [1985-GR-VII.4.3.4-4, 1985-GR-VII.4.5.4-1]
       *> accept: [85]
       *> requires: [A.3-34, A.3-35]
       *> source-format: fixed

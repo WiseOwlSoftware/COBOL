@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: set_index_beyond_every_range
-      *> rules: [GR-14.9.39.4-2, GR-14.9.39.4-4, 2014-GR-14.9.35.3-4]
+      *> rules: [GR-14.9.39.4-2, GR-14.9.39.4-4, 2014-GR-14.9.35.3-4,
+      *>    2014-GR-14.6.12.1.5-T14.84, GR-14.6.13.1.6-T13.109]
       *> accept: {from: 2014}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed

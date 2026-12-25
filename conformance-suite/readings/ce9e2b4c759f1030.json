@@ -1,5 +1,4 @@
 {"rule-digest": "ce9e2b4c759f1030",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2014:A.1", "quote": "does not have to be documented in the implementor's user documentation"}],
- "pairs": [
-  {"test": "pb447_search_all_index_stays_in_table", "test-digest": "32b5a65f66e58c66", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+ "pairs": []}

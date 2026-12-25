@@ -9,7 +9,6 @@
   {"test": "2002-SR-A_2_6_2-1-legal", "test-digest": "aa0be465385b45d5", "shows": ["output"], "how": "read", "reader": "opus"},
   {"test": "comm-purge-input-cd", "test-digest": "00b8096709bf094e", "shows": ["input-refused"], "how": "read", "reader": "opus"},
   {"test": "comm-purge-refusal-control", "test-digest": "83ce6bcf2f0e849d", "shows": ["output"], "how": "read", "reader": "opus"},
-  {"test": "comm-send-refusal-control", "test-digest": "7ed76dbc055cf138", "shows": ["output"], "how": "read", "reader": "opus"},
   {"test": "comm-send-refusal-control-advancing", "test-digest": "a214497b31f73163", "shows": ["output"], "how": "read", "reader": "opus"},
   {"test": "comm-send-refusal-control-cd", "test-digest": "1a825671859ce8b4", "shows": ["output"], "how": "read", "reader": "opus"},
   {"test": "comm-send-refusal-control-from", "test-digest": "9c0def1724b7d03e", "shows": ["output"], "how": "read", "reader": "opus"},

@@ -4,7 +4,9 @@
   {"id": "defined", "text": "may be used in a defined condition", "observable": "yes", "restricts": "no"},
   {"id": "redefined", "text": "unless it is redefined in a subsequent DEFINE directive", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-GR-7_3_9_3-2", "test-digest": "beb15335be601edf", "shows": ["not-used"], "how": "read", "reader": "opus"},
   {"test": "GR-7_3_11_4-2", "test-digest": "b6a455de3a7eb01d", "shows": ["defined", "redefined"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "constant_from_a_variable_redefined_after_off", "test-digest": "64b0316a30840cbf", "shows": ["redefined"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "g2df02_off_defined_condition_redefine", "test-digest": "87c440ad46d2c3aa", "shows": ["defined", "redefined"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1368-constant-from-after-define-off", "test-digest": "7260d5293fde67ad", "shows": ["not-used"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb1368-constant-from-after-define-off", "test-digest": "7260d5293fde67ad", "shows": ["not-used"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "variable_in_a_relation_directive_not_off", "test-digest": "2cbcf8e46440a40a", "shows": ["redefined"], "how": "read", "reader": "opus"}]}

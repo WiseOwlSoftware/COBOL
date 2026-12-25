@@ -1,10 +1,12 @@
 {"rule-digest": "dd1a1355556f47e4",
  "parts": [
   {"id": "data-name-1", "text": "data-name-1", "observable": "yes", "restricts": "yes"},
-  {"id": "data-name-2", "text": "data-name-2", "observable": "yes", "restricts": "yes"}],
+  {"id": "data-name-2", "text": "data-name-2", "observable": "yes", "restricts": "yes"},
+  {"id": "second-clause", "text": "the key of a second ALTERNATE RECORD KEY clause, where that of the first complies", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-12_3_4_5_2-5", "test-digest": "314fc37e68ff683f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_4_4_5_2-5", "test-digest": "a2d1faba893c2c4e", "shows": ["data-name-2"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_4_4_5_2-5-control", "test-digest": "650f7c8327aa11e2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1025-alternate-key-beyond-minimum", "test-digest": "52625e1562bf02d9", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
-  {"test": "pb1025-alternate-key-beyond-minimum-control", "test-digest": "d0781c7bd2990ac0", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb1025-alternate-key-beyond-minimum-control", "test-digest": "d0781c7bd2990ac0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "second-alternate-key-beyond-minimum", "test-digest": "c46d6e3c4274c190", "shows": ["second-clause"], "how": "read", "reader": "opus"}]}

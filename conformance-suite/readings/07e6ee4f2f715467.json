@@ -21,5 +21,4 @@
   {"test": "suite14-currency-string-of-spaces", "test-digest": "b4b659444ec77949", "shows": ["nonspace"], "how": "read", "reader": "opus"},
   {"test": "suite14-currency-string-period", "test-digest": "d4a45be1ccbfafea", "shows": ["characters"], "how": "read", "reader": "opus"},
   {"test": "suite14-currency-string-plus", "test-digest": "73bd966fb089abf1", "shows": ["characters"], "how": "read", "reader": "opus"},
-  {"test": "suite14_currency_string_with_symbol", "test-digest": "06ec2263d25078f8", "shows": ["string"], "how": "read", "reader": "opus"},
   {"test": "suite14_currency_strings_and_symbols", "test-digest": "e58662ba815f9e7e", "shows": ["string"], "how": "read", "reader": "opus"}]}

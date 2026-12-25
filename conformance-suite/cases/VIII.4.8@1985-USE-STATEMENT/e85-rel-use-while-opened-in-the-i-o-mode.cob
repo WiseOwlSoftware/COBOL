@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: e85-rel-use-while-opened-in-the-i-o-mode
-      *> rules: [1985-GR-VIII.4.8.4-5, 1985-GR-IX.4.8.4-5]
+      *> rules: [1985-GR-VIII.4.8.4-5, 1985-GR-IX.4.8.4-5,
+      *>    1985-GR-VII.4.6.4-5]
       *> accept: [85]
       *> requires: [A.3-32, A.3-36]
       *> source-format: fixed

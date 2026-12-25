@@ -8,7 +8,8 @@
   {"id": "twice", "text": "two or more instances of identifier-1 of the same data item: added as many times", "observable": "yes", "restricts": "no"},
   {"id": "twice-data-name-1", "text": "two or more instances of data-name-1 of the same data item: added as many times", "observable": "yes", "restricts": "no"},
   {"id": "upon-twice", "text": "two or more instances of the same detail in the UPON phrase: added as many times", "observable": "yes", "restricts": "no"},
-  {"id": "expression", "text": "an arithmetic expression as the addend", "observable": "yes", "restricts": "no"}],
+  {"id": "expression", "text": "an arithmetic expression as the addend", "observable": "yes", "restricts": "no"},
+  {"id": "upon-two-details", "text": "a detail referenced by the UPON phrase: the phrase names two different details, and a GENERATE of each adds", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_52_3-7", "test-digest": "88168abed1184c46", "shows": ["twice"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_54_3-6", "test-digest": "f565663d5cedb8d0", "shows": ["c1-detail", "expression"], "how": "read", "reader": "opus"},
@@ -21,4 +22,5 @@
   {"test": "pb5337_generate_report_name_sums_detail_entry", "test-digest": "fccc020ba46f4bfb", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "pb8481_sum_varying_counter_conditions", "test-digest": "ec598d569a995c91", "shows": [], "how": "read", "reader": "opus"},
   {"test": "sum-size-indicator-of-one-group-and-a-name-twice", "test-digest": "335bf531544bd4a1", "shows": ["twice-data-name-1"], "how": "read", "reader": "opus"},
-  {"test": "sum_addition_times", "test-digest": "2dd9cf2119288f62", "shows": ["a", "b", "c1-detail", "c2", "twice-data-name-1", "upon-twice"], "how": "read", "reader": "opus"}]}
+  {"test": "sum_addition_times", "test-digest": "2dd9cf2119288f62", "shows": ["a", "b", "c1-detail", "c2", "twice-data-name-1", "upon-twice"], "how": "read", "reader": "opus"},
+  {"test": "sum_upon_two_different_details", "test-digest": "10c2a4e7d8766c16", "shows": ["c2", "upon-two-details"], "how": "read", "reader": "opus"}]}

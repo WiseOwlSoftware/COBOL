@@ -1,12 +1,12 @@
       *>--- conformance-case
       *> id: 2014-GR-15_3_1_2_1_2-p4
       *> rules: [2014-GR-15.3.1.2.1.2-p4, 2014-FMT-15.37.1,
-      *>    2014-RV-15.74.3-1]
-      *> accept: [2014]
+      *>    2014-RV-15.74.3-1, GR-15.3.3.2-p4]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2014:15.3.1.2.1.2 p4 (Common time formats). An output test:
-      *> the program must translate and run at 2014 and DISPLAY exactly
+      *> the program must translate and run and DISPLAY exactly
       *> the lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by inventory-2014 repair-r2 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).

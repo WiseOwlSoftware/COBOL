@@ -191,7 +191,7 @@ times, giving 6. REPLACE OFF ends the replacement ([§1985:XII.3.4 GR2](../../..
 ## Proven by
 
 <!-- generated:proven-by -->
-62 conformance-suite test(s) name a rule of this entry in their header:
+66 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/7.2.2.5-Text-words/pb1350_text_words_85`
 - `conformance-suite/cases/7.2.3-COPY/pb1353_replacing_operands_legal`
@@ -245,6 +245,8 @@ times, giving 6. REPLACE OFF ends the replacement ([§1985:XII.3.4 GR2](../../..
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/r85-replace-pseudo-text-1-comma-control`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/r85-replace-pseudo-text-1-semicolon`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/r85-replace-pseudo-text-1-semicolon-control`
+- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/r85-replace-second-pseudo-text-1-comma`
+- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/r85-replace-second-pseudo-text-1-comma-control`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/r85-replace-without-period`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/r85-replace-without-period-control`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-comment-and-blank-line-in-pseudo-text-2-85`
@@ -253,6 +255,8 @@ times, giving 6. REPLACE OFF ends the replacement ([§1985:XII.3.4 GR2](../../..
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-on-a-continuation-line-85`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-order-and-case-of-the-comparison-85`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-places-no-space-of-its-own-85`
+- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-second-pseudo-text-1-without-a-text-word`
+- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-second-pseudo-text-1-without-a-text-word-control`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-that-joins-a-copy-statement-85`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-that-joins-a-copy-statement-85-control`
 <!-- /generated:proven-by -->

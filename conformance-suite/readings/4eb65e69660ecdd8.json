@@ -3,5 +3,4 @@
   {"id": "rule", "text": "the square of the standard deviation", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "fn85-spread-of-one-occurrence", "test-digest": "790bdac614accbb6", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb1565_variadic_exact_argument_list", "test-digest": "0b4c5630ee1a3883", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb257_variance_eae_native", "test-digest": "f3c852d606c09cda", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1565_variadic_exact_argument_list", "test-digest": "0b4c5630ee1a3883", "shows": ["rule"], "how": "read", "reader": "opus"}]}

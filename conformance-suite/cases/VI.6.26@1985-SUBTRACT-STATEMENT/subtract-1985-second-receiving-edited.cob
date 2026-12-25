@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: subtract-1985-second-receiving-edited
-      *> rules: [1985-SR-VI.6.26.3-1]
-      *> flag: {kind: syntax, at: [85]}
+      *> rules: [1985-SR-VI.6.26.3-1,
+      *>    2002-SR-14.8.40.2-2, 2014-SR-14.9.40.2-2,
+      *>    SR-14.9.44.3-2]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: subtract-operand-lists-85-control
       *> source-format: fixed
       *>---
@@ -9,6 +11,8 @@
       *> elementary item". NE, the second receiver of
       *> format 1, is numeric edited. Fails if only the first receiver is
       *> checked.
+      *> §2023:14.9.44.3 SR2: "Identifier-1 and identifier-2 shall reference
+      *> numeric data items." (§2014:14.9.40.2, §2002:14.8.40.2 likewise.)
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBLST2.
        DATA DIVISION.

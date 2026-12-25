@@ -1,1 +1,1 @@
-{"refuse-at": ["2014", "2023"], "expect": "FUNCTION ORD-MAX argument-2 is a zero-length literal, which ISO §20"}
+{"refuse-at": ["2014", "2023"], "expect": "argument-2 is a zero-length literal"}

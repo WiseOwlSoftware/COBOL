@@ -4,7 +4,6 @@
   {"id": "just", "text": "JUSTIFIED changes the alignment", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_8-5", "test-digest": "9be527733ce8b5a8", "shows": ["align"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-14_5_8-5-2", "test-digest": "f11bb2b84ec8f222", "shows": ["align", "just"], "how": "read", "reader": "opus"},
   {"test": "GR-14_6_8_5-p1", "test-digest": "8d15d04ed742c3f9", "shows": ["align"], "how": "read", "reader": "sonnet"},
   {"test": "GR-14_6_8_5-p1-national", "test-digest": "580be1fc325ff59d", "shows": ["align", "just"], "how": "read", "reader": "sonnet"},
   {"test": "pb4537_numeric_to_justified_keeps_low_digits", "test-digest": "a427948210e0abc1", "shows": ["just"], "how": "read", "reader": "sonnet"}]}

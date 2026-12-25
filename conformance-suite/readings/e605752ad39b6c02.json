@@ -5,5 +5,4 @@
  "pairs": [
   {"test": "g2-report-clause-one-each", "test-digest": "1057dae74dedf995", "shows": ["close"], "how": "read", "reader": "opus"},
   {"test": "pb1050_close_with_active_report_of_two", "test-digest": "e0383084752438f9", "shows": ["close"], "how": "read", "reader": "opus"},
-  {"test": "pb893_close_report_completes", "test-digest": "6a52cc3c7ed516dc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "report_file_open_while_the_report_is_active", "test-digest": "80d85ef5d072d0b2", "shows": ["open"], "how": "read", "reader": "opus"}]}

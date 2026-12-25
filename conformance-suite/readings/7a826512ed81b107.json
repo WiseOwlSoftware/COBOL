@@ -4,5 +4,4 @@
  "pairs": [
   {"test": "AR-15_35_3-1", "test-digest": "2151ae2c9ea3cbb3", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "pb5575-std-arith-function-values", "test-digest": "0909750a49742d04", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "standard_decimal_values_of_e_exp10_and_numval_f", "test-digest": "8c86ea4e3cb49f4f", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_exp_standard_decimal", "test-digest": "d1970e5b5b178615", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "standard_decimal_values_of_e_exp10_and_numval_f", "test-digest": "8c86ea4e3cb49f4f", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

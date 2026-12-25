@@ -1,7 +1,19 @@
 {"rule-digest": "52bc861461ddb2e6",
  "parts": [
   {"id": "external", "text": "shall not be used as the name of an external record and as the name of any other external data item", "observable": "yes", "restricts": "yes"},
-  {"id": "global", "text": "shall not be used as the name of an item possessing the global attribute and as the name of any other data item described in the source element that describes that global data item", "observable": "yes", "restricts": "yes"}],
+  {"id": "global", "text": "shall not be used as the name of an item possessing the global attribute and as the name of any other data item described in the source element that describes that global data item", "observable": "yes", "restricts": "yes"},
+  {"id": "internal", "text": "only another external data item is restricted: an internal item of the run unit may have the name of an external record", "observable": "yes", "restricts": "no"},
+  {"id": "global-subordinate", "text": "an item subordinate to a GLOBAL record does not itself possess the global attribute: its name may be the name of another item of the source element", "observable": "yes", "restricts": "no"},
+  {"id": "other-element", "text": "only the source element that describes the global data item is restricted: a contained program may describe an item of the same name", "observable": "yes", "restricts": "no"},
+  {"id": "run-unit", "text": "the other external data item may be described in another program of the run unit: the name is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "external_record_name_of_an_internal_item_of_another_program", "test-digest": "a3a27058b5122026", "shows": ["internal"], "how": "read", "reader": "opus"},
+  {"test": "pb1047_nearest_declaring_element", "test-digest": "fa841e845bcd63d7", "shows": ["other-element"], "how": "read", "reader": "opus"},
   {"test": "pb5073-global-data-name-duplicated", "test-digest": "7252524373235d58", "shows": ["global"], "how": "read", "reader": "opus"},
+  {"test": "pb5427-external-record-name-shared-legal", "test-digest": "7cedcf699aa81c39", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5629_global_subordinate_names_told_apart_by_qualification", "test-digest": "5a4e653683472d1c", "shows": ["global-subordinate"], "how": "read", "reader": "opus"},
+  {"test": "pb7730-external-record-name-in-two-programs", "test-digest": "bbfe5c8fc5c0a9a1", "shows": ["external", "run-unit"], "how": "read", "reader": "opus"},
+  {"test": "pb7730-external-record-name-in-two-programs-control", "test-digest": "a6a2efa2a2b94824", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7730_external_record_name_legal", "test-digest": "7856ad8e86761260", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7730_external_record_two_data_names", "test-digest": "ae21e47b7edaf1bc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "same-data-name-for-two-external-items", "test-digest": "e451c7a22edee4c0", "shows": ["external"], "how": "read", "reader": "opus"}]}

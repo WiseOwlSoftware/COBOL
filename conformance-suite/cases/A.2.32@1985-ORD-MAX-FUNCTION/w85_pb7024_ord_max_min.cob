@@ -4,6 +4,7 @@
       *>    1989-RV-A.2.32.4-1, 1989-RV-A.2.32.4-2, 1989-RV-A.2.32.4-3,
       *>    1989-GR-A.2.33.1-p1, 1989-AR-A.2.33.3-1,
       *>    1989-RV-A.2.33.4-1, 1989-RV-A.2.33.4-2, 1989-RV-A.2.33.4-3,
+      *>    1989-RV-A.2.23.4-1, 1989-RV-A.2.27.4-1,
       *>    2014-RV-15.6-T22.60, 2014-RV-15.6-T22.61, 2014-RV-15.66.3-1,
       *>    2014-RV-15.66.3-3, 2014-RV-15.66.3-2]
       *> accept: [85, 2014]
@@ -25,6 +26,9 @@
       *> list, the space among them, follows every listed one
       *> (GR4d.3); the shorter operand is extended with spaces
       *> (§1985:VI.6.3.1.1.2 GRL2.2), so "Z" is greater than "ZY".
+      *> §1989:A.2.23.4 RV1, §1989:A.2.27.4 RV1: MAX and MIN compare by
+      *> the same rules, so MAX of the three letters is X and MIN is Z;
+      *> a comparison of native character codes gives Z and X.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W85ORDMM.
        ENVIRONMENT DIVISION.
@@ -38,6 +42,7 @@
        WORKING-STORAGE SECTION.
        01 N   PIC S9(9).
        01 OK  PIC 9 VALUE 1.
+       01 X1  PIC X.
        PROCEDURE DIVISION.
        P0.
            COMPUTE N = FUNCTION ORD-MAX (1, 9, 3).
@@ -85,5 +90,11 @@
            IF N = 2 DISPLAY "OK   ORD-MIN space-extended operand"
            ELSE MOVE 0 TO OK
                DISPLAY "FAIL ORD-MIN space-extended operand".
+           MOVE FUNCTION MAX ("Z" "X" "Y") TO X1.
+           IF X1 = "X" DISPLAY "OK   MAX program sequence"
+           ELSE MOVE 0 TO OK DISPLAY "FAIL MAX program sequence".
+           MOVE FUNCTION MIN ("X" "Z" "Y") TO X1.
+           IF X1 = "Z" DISPLAY "OK   MIN program sequence"
+           ELSE MOVE 0 TO OK DISPLAY "FAIL MIN program sequence".
            IF OK = 1 DISPLAY "PASS" ELSE DISPLAY "FAIL".
            STOP RUN.

@@ -1,8 +1,11 @@
 {"rule-digest": "10a9fcc8528c3124",
  "parts": [
   {"id": "not-referenced", "text": "a name under a TYPEDEF whose type-name no TYPE clause references does not count", "observable": "yes", "restricts": "no"},
-  {"id": "referenced", "text": "the name counts when a TYPE clause references the type-name", "observable": "yes", "restricts": "yes"}],
+  {"id": "referenced", "text": "the name counts when a TYPE clause references the type-name", "observable": "yes", "restricts": "yes"},
+  {"id": "condition-name", "text": "the definition that does not count may be that of a condition-name", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-8_4_1_1-4-legal", "test-digest": "7c2ba187b13146d5", "shows": ["not-referenced"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_1_1-4-legal", "test-digest": "e96d01b656743c80", "shows": ["not-referenced", "condition-name"], "how": "read", "reader": "opus"},
   {"test": "pb1476-type-member-lapse", "test-digest": "eaee499825b69f11", "shows": ["referenced"], "how": "read", "reader": "opus"},
-  {"test": "pb1476-type-member-lapse-control", "test-digest": "0bdfeafecd8ae851", "shows": ["not-referenced"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1476-type-member-lapse-control", "test-digest": "0bdfeafecd8ae851", "shows": ["not-referenced"], "how": "read", "reader": "opus"},
+  {"test": "pb7704-type-referenced-in-contained-program", "test-digest": "23d0504fe887e1ac", "shows": ["referenced"], "how": "read", "reader": "opus"},
+  {"test": "pb7704-type-referenced-in-contained-program-control", "test-digest": "87d1ed5f8e4b7775", "shows": [], "how": "read", "reader": "opus"}]}

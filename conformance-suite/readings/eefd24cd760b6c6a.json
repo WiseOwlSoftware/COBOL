@@ -1,8 +1,10 @@
 {"rule-digest": "eefd24cd760b6c6a",
  "parts": [
   {"id": "described", "text": "identifier-1 is treated as though it were described as USAGE OBJECT REFERENCE without any of the optional phrases", "observable": "yes", "restricts": "no"},
-  {"id": "no-exception", "text": "The EC-OO-CONFORMANCE exception condition is not set to exist", "observable": "yes", "restricts": "no"}],
+  {"id": "no-exception", "text": "The EC-OO-CONFORMANCE exception condition is not set to exist", "observable": "yes", "restricts": "no"},
+  {"id": "no-class", "text": "without any of the optional phrases to indicate the class: a reference of a class viewed AS UNIVERSAL is refused where a reference of that class is required", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "GR-8_4_3_5_4-7", "test-digest": "9f6fdfc3b0b1695a", "shows": ["described", "no-exception"], "how": "read", "reader": "opus"},
+  {"test": "object-view-universal-to-a-class-typed-reference", "test-digest": "4e5aa6e159241e4a", "shows": ["no-class"], "how": "read", "reader": "opus"},
   {"test": "pb1425_object_view", "test-digest": "65dfac07e1ae9680", "shows": ["described"], "how": "read", "reader": "opus"},
   {"test": "pb5603-identifier-formats-move", "test-digest": "201401f96be50841", "shows": [], "how": "read", "reader": "opus"}]}

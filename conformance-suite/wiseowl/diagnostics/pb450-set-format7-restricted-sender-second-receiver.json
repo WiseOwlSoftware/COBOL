@@ -1,1 +1,1 @@
-{"refuse-at": ["2002", "2014", "2023"], "expect": "'P-RESTRICTED' is a RESTRICTED data-pointer of type 'TT'"}
+{"refuse-at": ["2002", "2014", "2023"], "expect": "'P-R' is a RESTRICTED data-pointer of type 'TT'"}

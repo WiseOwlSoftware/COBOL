@@ -3,7 +3,8 @@
   {"id": "group", "text": "identifier-1 shall be a group item: an elementary item is refused", "observable": "yes", "restricts": "yes"},
   {"id": "same-type", "text": "a group item of another type, or of none, is refused", "observable": "yes", "restricts": "yes"},
   {"id": "identifier", "text": "identifier-1 shall be specified: a literal is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "allowed", "text": "a group item of the same type may be moved", "observable": "yes", "restricts": "no"}],
+  {"id": "allowed", "text": "a group item of the same type may be moved", "observable": "yes", "restricts": "no"},
+  {"id": "not-strong", "text": "identifier-2 is a group item of a type that is not STRONG: the rule does not hold, a literal and a group item of no type may be moved to it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_24_2-2-legal", "test-digest": "eff490278b00372d", "shows": ["allowed"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_25_3-2", "test-digest": "94d08354a02f10c1", "shows": ["allowed"], "how": "read", "reader": "opus"},
@@ -20,5 +21,5 @@
   {"test": "suite14-move-national-to-typed-group", "test-digest": "6442dd47261c9627", "shows": ["group"], "how": "read", "reader": "opus"},
   {"test": "suite14-move-noninteger-to-typed-group", "test-digest": "481c9991da43c4a4", "shows": ["group"], "how": "read", "reader": "opus"},
   {"test": "suite14-move-numeric-edited-to-typed-group", "test-digest": "6de0624d25c09778", "shows": ["group"], "how": "read", "reader": "opus"},
-  {"test": "suite14_move_table_type_control", "test-digest": "c79957a2e6d53bd4", "shows": ["allowed"], "how": "read", "reader": "opus"},
+  {"test": "suite14_move_table_type_control", "test-digest": "e80206253a1af8cb", "shows": ["allowed", "not-strong"], "how": "read", "reader": "opus"},
   {"test": "typedef_strong_ok", "test-digest": "26d78b8837cbc856", "shows": ["allowed"], "how": "read", "reader": "opus"}]}

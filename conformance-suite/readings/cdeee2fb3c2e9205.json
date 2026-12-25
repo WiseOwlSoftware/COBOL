@@ -12,5 +12,4 @@
   {"test": "2002-AR-15_55_2-2", "test-digest": "2ebccfce358bbae8", "shows": ["currency-argument-2", "spaces"], "how": "read", "reader": "opus"},
   {"test": "2002-AR-15_55_2-5", "test-digest": "47f0236f4b03e10e", "shows": ["formats", "currency-default", "crdb-alnum", "separators", "spaces"], "how": "read", "reader": "opus"},
   {"test": "numval_c_letters_and_decimal_comma", "test-digest": "9b2d880b6390ba36", "shows": ["currency-default", "crdb-alnum", "crdb-national", "separators", "dp-comma", "spaces"], "how": "read", "reader": "opus"},
-  {"test": "numval_c_separators_of_the_two_formats", "test-digest": "4a6ca9682dd43ce2", "shows": ["formats", "currency-default", "crdb-alnum", "crdb-national", "separators", "dp-comma", "spaces"], "how": "read", "reader": "opus"},
   {"test": "pb33_numval_c_format_validation", "test-digest": "42852b89b33ec517", "shows": ["formats", "currency-default", "separators"], "how": "read", "reader": "opus"}]}

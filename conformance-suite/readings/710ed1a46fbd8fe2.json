@@ -6,6 +6,7 @@
   {"id": "format-2-accepted", "text": "format 2: the contexts that the rule lists are accepted", "observable": "yes", "restricts": "no"},
   {"id": "format-4-accepted", "text": "format 4: the contexts that the rule lists are accepted", "observable": "yes", "restricts": "no", "open-at": ["2002"], "clause": "§2002:13.16.36.3 GR7", "quote": "The value of the data item referenced by data-name-1 represents the current number of occurrences of the subject of the entry.", "reason": "The dynamic-capacity table (format 4) is of 2014. At 2002 a table whose number of occurrences varies is of format 2, and rules 3 to 8 stand under FORMATS 1 AND 2."}],
  "pairs": [
+  {"test": "2014-FMT-13_18_38_1-2", "test-digest": "e7a87c87d480063f", "shows": ["format-4-accepted"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_38_3-7", "test-digest": "b553db3a1750cb83", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-index-name-in-move", "test-digest": "2d5a5ffd82b63c69", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-index-name-in-move-control", "test-digest": "061e2103262c98e6", "shows": [], "how": "read", "reader": "opus"},

@@ -1,22 +1,26 @@
       *>--- conformance-case
       *> id: 2014-SR-7_3_10_2-5
-      *> rules: [2014-SR-7.3.10.2-5]
+      *> rules: [SR-7.3.13.3-5, 2014-SR-7.3.10.2-5, 2002-SR-7.2.10.2-5]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: evaluate_directive_each_phrase_on_its_line
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:7.3.10.2 SR5 (EVALUATE directive). A refusal: the rule
-      *> forbids line 7 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL1619 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r5 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:7.3.13.3 SR5 (§2014:7.3.10.2, §2002:7.2.10.2): ">>WHEN
+      *> OTHER shall begin on a new line and shall be specified
+      *> entirely on that line." In format 1, the word OTHER stands on
+      *> the next line.
+      *> Fails if the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. WHSPLIT.
+       PROGRAM-ID. EVLINES.
        PROCEDURE DIVISION.
-       >>EVALUATE 1
+       MAIN-P.
+       >>EVALUATE 1 + 1
+       >>WHEN 3 THROUGH 4
+           DISPLAY "MORE"
        >>WHEN 2
-           DISPLAY "A"
-       >>WHEN
-             OTHER
-           DISPLAY "C"
+           DISPLAY "TWO"
+<<     >>WHEN
+           OTHER
+           DISPLAY "OTHER"
        >>END-EVALUATE
            STOP RUN.

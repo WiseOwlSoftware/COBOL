@@ -25,15 +25,19 @@
       *> C is 2. C, the literal 5 as OCCURS count and as a PICTURE
       *> repetition factor (X(5)) holds five characters: the group T is
       *> five characters long, so the five-character literal moved to it
-      *> comes back whole.
+      *> comes back whole. D, PERFORM PN TIMES with PN PIC 9P, whose
+      *> digit positions all lie to the left of the point, holding 10,
+      *> adds ten times: C is 10.
       *> How it can fail: a compiler that refuses an integer item as the
       *> TIMES operand, or performs the set a number of times other than
-      *> the integer's value.
+      *> the integer's value, or that takes every item with the symbol
+      *> P in its PICTURE for no integer.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7028INT.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  N      PIC 99 VALUE 2.
+       01  PN     PIC 9P VALUE 10.
        01  C      PIC 99 VALUE 0.
        01  C-E    PIC Z9.
        01  T.
@@ -54,4 +58,10 @@
            DISPLAY "B " C-E.
            MOVE "ABCDE" TO T2.
            DISPLAY "C " TE (1) TE (5) " " T.
+           MOVE 0 TO C.
+           PERFORM PN TIMES
+               ADD 1 TO C
+           END-PERFORM.
+           MOVE C TO C-E.
+           DISPLAY "D " C-E.
            STOP RUN.

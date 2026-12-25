@@ -15,4 +15,5 @@
   {"test": "level-50-in-a-report-group-control", "test-digest": "3d5aefeef26ae0f2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "level-77-in-a-report-group", "test-digest": "91887a1862a32236", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "level-77-in-a-report-group-ok", "test-digest": "4fed420d5457cfc2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb485-level-66-report-group", "test-digest": "6a4c36238279deca", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "r85-level-50-in-a-report-group", "test-digest": "91985eeb0f7cb226", "shows": ["rule", "fifty"], "how": "read", "reader": "opus"}]}

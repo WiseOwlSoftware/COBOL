@@ -1,16 +1,17 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_39_2-6-legal
-      *> rules: [2014-SR-13.18.39.2-6]
-      *> accept: [2014]
+      *> rules: [2014-SR-13.18.39.2-6, SR-13.18.39.3-6,
+      *>    2002-SR-13.16.37.2-6]
+      *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:13.18.39.2 SR6 (PAGE clause). An output test: the program
-      *> must translate and run at 2014 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from
-      *> written and run by inventory-2014 r12 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:13.18.39.2 SR6 (PAGE clause). "Wherever
+      *> specified, they shall be in ascending order, with equality
+      *> allowed." HEADING, FIRST DETAIL, LAST CONTROL HEADING, LAST
+      *> DETAIL, FOOTING and the page limit are all 4: the detail is
+      *> printed on line 4 of page 1, and the page has no other line.
+      *> Fails if one of the integers has to be less than the next.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RF3540.
        ENVIRONMENT DIVISION.

@@ -1,25 +1,33 @@
 *>--- conformance-case
 *> id: pb124-vlg-function-argument
-*> rules: [AR-15.3-14, AR-15.3-p3, 2014-AR-15.3-p3]
+*> rules: [AR-15.3-p3, 2014-AR-15.3-p3]
+*> flag: {kind: syntax, at: {from: 2014},
+*>    why: "The argument rule states the number, class, category or
+*>    type of an argument, and SR8 of the function-identifier sends
+*>    to it"}
+*> control: pb124_vlg_function_argument_control
+*> requires: [A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
-      *> ISO 15.3 (the trailing block): "A variable-length group shall be referenced as an argument to a
-      *> function only when explicitly permitted in the function definition." A variable-length group per the
-      *> 8.5.1.12.1 DEFINITION is one with a dynamic-length elementary item or dynamic-capacity table
-      *> subordinate (an OCCURS DEPENDING group is a FIXED-length group and stays a legal argument - the
-      *> first cut of this screen used the broader runtime-length predicate and the gate's pb61 leg caught
-      *> it). Only LENGTH (15.50.4 r7) and BYTE-LENGTH (15.14.4 r6) define a variable-length-group value;
-      *> UPPER-CASE does not (kb/Work PB124 wave 4, AR-15.3-14).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB124NG.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 VLG.
-          05 FIXED-PART PIC X(2).
-          05 VD PIC X DYNAMIC LENGTH.
-       01 RS PIC X(8).
-       PROCEDURE DIVISION.
-       MAIN.
-           MOVE FUNCTION UPPER-CASE(VLG) TO RS
-           STOP RUN.
+*> §2023:15.3 p3 (§2014:15.3 p3): "A variable-length group shall be
+*> referenced as an argument to a function only when explicitly permitted
+*> in the function definition." VG is one because a dynamic-length
+*> elementary item is subordinate to it (§2023:8.5.1.12), and the rules of
+*> UPPER-CASE (§2023:15.97.3) permit none. Fails in a compiler that looks
+*> for a dynamic-capacity table only (kb/Work PB124).
+IDENTIFICATION DIVISION.
+PROGRAM-ID. VLGARGF.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 VG.
+    05 VF PIC X(2) VALUE "ab".
+    05 VD PIC X DYNAMIC LENGTH.
+01 FG.
+    05 FF PIC X(2) VALUE "ab".
+    05 FL PIC X VALUE "c".
+01 R PIC X(3).
+PROCEDURE DIVISION.
+MAIN-P.
+    MOVE FUNCTION UPPER-CASE(VG) TO R *> <<
+    DISPLAY R
+    STOP RUN.

@@ -1,6 +1,8 @@
       *>--- conformance-case
       *> id: at_end_phrase_for_status_14
-      *> rules: [GR-14.7.2-p1, 2014-GR-14.7.1-p1, 2002-GR-14.6.1-p1]
+      *> rules: [GR-14.7.2-p1, 2014-GR-14.7.1-p1, 2002-GR-14.6.1-p1,
+      *>    2002-GR-14.5.12.1.5-T14.25, 2014-GR-14.6.12.1.5-T14.35,
+      *>    GR-14.6.13.1.6-T13.49]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
@@ -11,6 +13,12 @@
       *> so the tenth READ gives status 14, not 10. The AT END phrase
       *> is executed and the NOT AT END phrase is not. Fails if the
       *> phrase belongs to status 10 only.
+      *> The table of exception-names gives EC-I-O-AT-END for "I-O
+      *> status "1x"", so 14 raises it as 10 does: the last exception
+      *> status is blank after nine successful READs and
+      *> EC-I-O-AT-END after the tenth. Fails if the name is chosen on
+      *> the whole status 10.
+       >>TURN EC-I-O-AT-END CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ATEND14.
        ENVIRONMENT DIVISION.
@@ -47,9 +55,11 @@
                    AT END DISPLAY "TOO EARLY"
                END-READ
            END-PERFORM
+           DISPLAY "NINE [" FUNCTION EXCEPTION-STATUS "]"
            READ IN-F
                AT END DISPLAY "AT END " WS-ST
                NOT AT END DISPLAY "NOT AT END " WS-ST
            END-READ
+           DISPLAY "TEN [" FUNCTION EXCEPTION-STATUS "]"
            CLOSE IN-F
            STOP RUN.
