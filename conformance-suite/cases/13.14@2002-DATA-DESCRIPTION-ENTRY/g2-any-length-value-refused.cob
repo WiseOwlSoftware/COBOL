@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: g2-any-length-value-refused
       *> rules: [2002-SR-13.14.2-16]
+      *> flag: {kind: syntax, at: [2002]}
+      *> control: g2-any-length-value-refused-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.14.2 SR16: "If the ANY LENGTH clause is specified, the
       *> only other clauses permitted are level-number, entry-name,
@@ -23,7 +24,7 @@
        PROGRAM-ID. G2ALVR2.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 L1 PIC X ANY LENGTH VALUE "A".
+<<     01 L1 PIC X ANY LENGTH VALUE "A".
        PROCEDURE DIVISION USING L1.
            DISPLAY "L1=" L1
            GOBACK.

@@ -3,8 +3,11 @@
 *> rules: [FMT-13.2.1, FMT-13.8.2, GR-13.8.1-p1, SR-13.8.4-p2,
 *>    2014-FMT-13.2.1, 2014-SR-13.8.3-p2, 2014-GR-13.8-p1,
 *>    2014-FMT-13.8.1]
+*> flag: {kind: syntax, at: {from: 2002},
+*>    why: "the RD entry is followed by no 01 entry, which the source text alone shows"}
+*> control: pb1226-rd-without-report-group-ok
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1226/PB1287 - ISO 13.8.4: "An RD entry shall be followed by one
       *> or more report group description entries."
@@ -26,7 +29,7 @@
        FILE SECTION.
        FD  RPF REPORT IS RP.
        REPORT SECTION.
-       RD  RP.
+       RD  RP.  *> <<
        PROCEDURE DIVISION.
            DISPLAY "OK".
            STOP RUN.

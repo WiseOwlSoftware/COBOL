@@ -1,0 +1,5 @@
+{"rule-digest": "5a1d453cc577e6bf",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13d-occurs-index-name-in-move", "test-digest": "2d5a5ffd82b63c69", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "dc9bfeb3e629df55",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13d-occurs-key-has-occurs", "test-digest": "119ce547ac595f18", "shows": ["rule"], "how": "read", "reader": "opus"}]}

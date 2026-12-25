@@ -1,0 +1,11 @@
+{"rule-digest": "6e3b7680d18ad2ba",
+ "parts": [
+  {"id": "boolean", "text": "The KEY phrase shall not be specified for a data item of class boolean.", "observable": "yes", "restricts": "yes"},
+  {"id": "message-tag", "text": "The KEY phrase shall not be specified for a data item of class message-tag.", "observable": "yes", "restricts": "yes"},
+  {"id": "object", "text": "The KEY phrase shall not be specified for a data item of class object.", "observable": "yes", "restricts": "yes"},
+  {"id": "pointer", "text": "The KEY phrase shall not be specified for a data item of class pointer.", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13d-occurs-key-class-boolean", "test-digest": "984d4ff9e47ad2b5", "shows": ["boolean"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-key-class-message-tag", "test-digest": "38bf01e737f80e12", "shows": ["message-tag"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-key-class-object", "test-digest": "a75dab9d79ccf394", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-key-class-pointer", "test-digest": "53a1e7e89e3ca96f", "shows": ["pointer"], "how": "read", "reader": "opus"}]}

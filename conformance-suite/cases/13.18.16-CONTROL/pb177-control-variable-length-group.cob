@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb177-control-variable-length-group
-*> rules: [SR-13.18.16.3-7, 2014-SR-13.18.16.2-7]
+*> rules: [2014-SR-13.18.16.2-7, SR-13.18.16.3-7]
+*> flag: {kind: syntax, at: {from: 2014}}
+*> control: pb177-control-variable-length-group-ok
+*> requires: [A.4.5, A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 13.18.16.3 SR7: "Data-name-1 shall not reference a variable-length group." Until kb/Work PB177
       *> arm C this compiled and then staged a RUNTIME Tier-C loud - but SR7 is a SYNTAX rule, so the verdict
@@ -23,7 +25,7 @@
           05 CT PIC X DYNAMIC LENGTH.
        01 WS-SRC PIC 99 VALUE 7.
        REPORT SECTION.
-       RD R-1
+       RD R-1  *> <<
            CONTROL IS CG
            PAGE LIMIT IS 10 LINES HEADING 1 FIRST DETAIL 2.
        01 DET-A TYPE DE LINE PLUS 1.

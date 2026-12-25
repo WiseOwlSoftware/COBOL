@@ -1,0 +1,5 @@
+{"rule-digest": "765ad8aaafe87dd6",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-record-varying-equal-bounds-flagged", "test-digest": "087e4522050fb2e6", "shows": ["rule"], "how": "read", "reader": "opus"}]}

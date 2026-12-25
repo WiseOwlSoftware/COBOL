@@ -1,0 +1,9 @@
+{"rule-digest": "a1487c7f176c766e",
+ "parts": [
+  {"id": "group-usage", "text": "shall not contain a GROUP-USAGE clause", "observable": "yes", "restricts": "yes"},
+  {"id": "sign", "text": "shall not contain a SIGN clause", "observable": "yes", "restricts": "yes"},
+  {"id": "usage", "text": "shall not contain a USAGE clause", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_47_2-9-2", "test-digest": "58d4831562d6b828", "shows": ["usage"], "how": "read", "reader": "opus"},
+  {"test": "pb889-group-usage-over-same-as", "test-digest": "f14740f67ea4075b", "shows": ["group-usage"], "how": "read", "reader": "opus"},
+  {"test": "same-as-below-a-group-with-sign", "test-digest": "3258a8f94160c3e3", "shows": ["sign"], "how": "read", "reader": "opus"}]}

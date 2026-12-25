@@ -1,0 +1,9 @@
+{"rule-digest": "269c5dcab60e8bc8",
+ "parts": [
+  {"id": "page-heading", "text": "PAGE HEADING", "observable": "yes", "restricts": "yes"},
+  {"id": "page-footing", "text": "PAGE FOOTING", "observable": "yes", "restricts": "yes"},
+  {"id": "or-page", "text": "the OR PAGE phrase", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-type-report-or-page-without-page-flagged", "test-digest": "b7276a47930c6dd2", "shows": ["or-page"], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-report-page-footing-without-page-flagged", "test-digest": "c71e9a63cd997b05", "shows": ["page-footing"], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-report-page-heading-without-page-flagged", "test-digest": "2e2388b7aa473fba", "shows": ["page-heading"], "how": "read", "reader": "opus"}]}

@@ -1,9 +1,10 @@
 *>--- conformance-case
 *> id: pb345-fd-no-record-clause
-*> rules: [SR-13.4.5.3-3, SR-13.18.43.3-1, 2014-SR-13.4.4.2-3,
-*>    2014-SR-13.18.43.2-1]
+*> rules: [2002-SR-13.3.4.2-3, 2014-SR-13.4.4.2-3, SR-13.4.5.3-3,
+*>    SR-13.18.43.3-1, 2014-SR-13.18.43.2-1]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb345-fd-no-record-clause-ok
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO/IEC 1989:2023 §2023:13.4.5.3 syntax rule 3 a): "When no record description entries
 *> are specified: a) a RECORD clause shall be specified in the file description entry"
@@ -22,11 +23,9 @@
                ORGANIZATION IS SEQUENTIAL.
        DATA DIVISION.
        FILE SECTION.
-       FD  F1.
+       FD  F1.  *> <<
        WORKING-STORAGE SECTION.
        01  W PIC X(10).
        PROCEDURE DIVISION.
-           OPEN INPUT F1.
-           READ F1 INTO W AT END CONTINUE END-READ.
-           CLOSE F1.
+           DISPLAY "OK".
            STOP RUN.

@@ -1,0 +1,7 @@
+{"rule-digest": "5eed588b2c505a12",
+ "parts": [
+  {"id": "beginning", "text": "The beginning of the storage area described by data-name-3 shall not precede the beginning of the storage area described by data-name-2", "observable": "yes", "restricts": "yes"},
+  {"id": "end", "text": "The end of the storage area described by data-name-3 shall follow the end of the storage area described by data-name-2", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1283-renames-thru-precedes", "test-digest": "9e981cc739fed8bf", "shows": ["beginning"], "how": "read", "reader": "opus"},
+  {"test": "pb1283-renames-thru-subordinate", "test-digest": "67b88d0b5182bb7a", "shows": ["end"], "how": "read", "reader": "opus"}]}
