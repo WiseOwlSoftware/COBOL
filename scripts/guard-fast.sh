@@ -75,7 +75,9 @@ done
 [ "$SELF_RC" -eq 0 ] && echo "  all three GREEN"
 
 el "=== Building ($GUARD_COMPILER CLI) ==="
-dotnet build "$GUARD_CLI_PROJECT" -v quiet
+dotnet build "$GUARD_CLI_PROJECT" -v quiet || exit 1
+guard_select_compiler
+CLI="$GUARD_CLI_DLL"
 
 # ⛔ THE IDENTITY WATCHDOG, AFTER THE BUILD AND BEFORE ANY MEASUREMENT. A gate that cannot say
 # which compiler it drove is not a gate; a gate that drives the wrong one is worse, because it is green.
