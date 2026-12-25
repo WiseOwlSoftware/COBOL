@@ -28,13 +28,12 @@ public enum OoSymbolOrigin
 }
 
 /// <summary>One override of a SUPER entry (<see cref="OoClassSymbol.SuperEntryOverrides"/>): the entry of
-/// <paramref name="Containing"/> for <paramref name="Key"/> in one half, which in an object of the overriding class resolves the
-/// invocation among <paramref name="Answers"/> (§2023:8.4.3.8.4 GR3).</summary>
-public sealed record SuperEntryOverride(OoClassSymbol Containing, ExternalizedMethodName Key, bool Factory, IReadOnlyList<OoMethodSymbol> Answers)
+/// <paramref name="Containing"/> whose first method is <paramref name="Declared"/>, the one that gives the entry its signature, which in an
+/// object of the overriding class resolves the invocation among <paramref name="Answers"/>, the methods of that CLR member (§2023:8.4.3.8.4 GR3).</summary>
+public sealed record SuperEntryOverride(OoClassSymbol Containing, OoMethodSymbol Declared, IReadOnlyList<OoMethodSymbol> Answers)
 {
-    /// <summary>The method the entry reaches as its containing class declares it, whose signature the entry has.</summary>
-    public OoMethodSymbol Declared => Containing.SuperEntryDefaults(Key, Factory).FirstOrDefault()
-        ?? throw new InvalidOperationException($"class '{Containing.Name}' has a SUPER entry for '{Key}' that reaches no method");
+    /// <summary>The half the entry is of (§2023:11.4).</summary>
+    public bool Factory => Declared.IsFactory;
 }
 
 /// <summary>The assembly an imported class or interface was taken from (DESIGN-external-repository §10.1): its file, its
@@ -194,7 +193,7 @@ public sealed class OoClassSymbol
     /// <summary>Whether the copy at <paramref name="position"/> (1-based, <see cref="CopiedSuperclasses"/>) renders its class's
     /// method <paramref name="m"/>. A copy stands above the emitted base, so a method it renders wins over the base's by C#
     /// dispatch: it renders <paramref name="m"/> unless a class of the emitted base's lineage that <see cref="Lineage"/>
-    /// inspects BEFORE the copied class defines the same name (§2002:9.3.5 GRL2.2 binds that one first). With the first
+    /// inspects BEFORE the copied class defines a method of the same CLR member (<see cref="MethodSlotKey"/>; §2002:9.3.5 GRL2.2 binds that one first). With the first
     /// superclass as the base, a copy renders exactly the methods the first lineage lacks.</summary>
     public bool CopyRenders(int position, OoMethodSymbol m)
     {
@@ -203,33 +202,33 @@ public sealed class OoClassSymbol
         foreach (var c in Lineage())
         {
             if (ReferenceEquals(c, copied)) return true;
-            if (derived.Contains(c) && c.OwnMethod(m.RosterKey, m.IsFactory) is not null) return false;
+            if (derived.Contains(c) && c.OwnMethod(m.Slot) is not null) return false;
         }
         throw new InvalidOperationException($"class '{Name}' carries '{copied.Name}', which is not on its lineage");
     }
 
     /// <summary>The method a C# base call made in the definition at <paramref name="position"/> of this class's emitted derivation
-    /// (0: the class's own type; k: its k-th copy) runs for the name <paramref name="key"/> in one half: the nearest copy below
+    /// (0: the class's own type; k: its k-th copy) runs for the CLR member <paramref name="slot"/>: the nearest copy below
     /// that renders it, else the emitted base's (C# dispatch below the copies follows <see cref="Lineage"/>), or null.</summary>
-    public OoMethodSymbol? BaseCallReach(int position, ExternalizedMethodName key, bool factory)
+    public OoMethodSymbol? BaseCallReach(int position, MethodSlotKey slot)
     {
         var copies = CopiedSuperclasses();
         for (int k = position + 1; k <= copies.Count; k++)
-            if (copies[k - 1].OwnMethod(key, factory) is { } m && CopyRenders(k, m)) return m;
-        return EmittedBase is { } b ? MethodRoster.Of(b, factory).Find(key) : null;
+            if (copies[k - 1].OwnMethod(slot) is { } m && CopyRenders(k, m)) return m;
+        return EmittedBase?.Lineage().Select(c => c.OwnMethod(slot)).FirstOrDefault(static m => m is not null);
     }
 
     /// <summary>The method a C# call on <c>this</c> made in the definition at <paramref name="position"/> of this class's emitted derivation (0: the class's own type; k: its k-th
-    /// copy) names for the name <paramref name="key"/> in one half: the definition's own when it renders one (a copy renders what <see cref="CopyRenders"/> says), else what a
+    /// copy) names for the CLR member <paramref name="slot"/>: the definition's own when it renders one (a copy renders what <see cref="CopyRenders"/> says), else what a
     /// base call made there reaches (<see cref="BaseCallReach"/>), or null. C# dispatch then runs the object's override (§2023:8.4.3.8.4 GR1: SELF is the object).</summary>
-    public OoMethodSymbol? SelfCallReach(int position, ExternalizedMethodName key, bool factory)
+    public OoMethodSymbol? SelfCallReach(int position, MethodSlotKey slot)
     {
         if (position == 0)
         {
-            if (OwnMethod(key, factory) is { } own) return own;
+            if (OwnMethod(slot) is { } own) return own;
         }
-        else if (CopiedSuperclasses()[position - 1].OwnMethod(key, factory) is { } copied && CopyRenders(position, copied)) return copied;
-        return BaseCallReach(position, key, factory);
+        else if (CopiedSuperclasses()[position - 1].OwnMethod(slot) is { } copied && CopyRenders(position, copied)) return copied;
+        return BaseCallReach(position, slot);
     }
 
     /// <summary>Whether a SUPER call that selected <paramref name="selected"/> (§2023:8.4.3.8.4 GR3/GR4), made in the definition at
@@ -237,7 +236,7 @@ public sealed class OoClassSymbol
     /// method below the caller. Where it does not, the call reaches the selected method's SUPER TARGET (<see cref="SuperTargets"/>)
     /// in the type <see cref="DefinitionSite"/> names.</summary>
     public bool SuperCallReaches(int position, OoMethodSymbol selected) =>
-        ReferenceEquals(BaseCallReach(position, selected.RosterKey, selected.IsFactory), selected);
+        ReferenceEquals(BaseCallReach(position, selected.Slot), selected);
 
     /// <summary>The emitted type, in this class's emitted derivation, that holds the definitions of <paramref name="owner"/> (this
     /// class or a class of its lineage): a class and a position of that class's own derivation (see <see cref="BaseCallReach"/>),
@@ -498,6 +497,17 @@ public sealed class OoClassSymbol
         if (unqualified) RecordUnqualifiedSuperSearch(selected.RosterKey, selected.IsFactory);
     }
 
+    /// <summary>The methods an unqualified SUPER in this class's method bodies resolves to in an object of a class of the compilation, the runtime class, that inherits several methods
+    /// of the name in several CLR members (<c>BoundInvoke.OfSubclasses</c>): the call names the method's SUPER target in that class's derivation.</summary>
+    public IReadOnlyList<(OoClassSymbol RuntimeClass, OoMethodSymbol Method)> SuperSelectionsOfSubclasses => _superSelectionsOfSubclasses;
+    private readonly List<(OoClassSymbol RuntimeClass, OoMethodSymbol Method)> _superSelectionsOfSubclasses = [];
+
+    /// <summary>Record one selection of <see cref="SuperSelectionsOfSubclasses"/>.</summary>
+    internal void RecordSuperSelectionOf(OoClassSymbol runtimeClass, OoMethodSymbol selected)
+    {
+        if (!_superSelectionsOfSubclasses.Contains((runtimeClass, selected))) _superSelectionsOfSubclasses.Add((runtimeClass, selected));
+    }
+
     /// <summary>The method names an UNQUALIFIED SUPER in this class's method bodies searches for, each with its half (§2023:8.4.3.8.4
     /// GR3): the searches whose answer depends on the runtime class, where <c>object-class-name-1 OF SUPER</c>'s does not (GR4). A
     /// source class records them as its bodies bind; an imported class's come from its repository entry
@@ -543,6 +553,10 @@ public sealed class OoClassSymbol
     /// (<c>FindOwn</c>, <c>FindInherited</c>), never by a reader of its own.</summary>
     internal OoMethodSymbol? OwnMethod(ExternalizedMethodName name, bool factory) =>
         (factory ? _factoryMethods : _methods).TryGetValue(name, out var m) ? m : null;
+
+    /// <summary>The method this class's own definition declares whose CLR member is <paramref name="slot"/>, its superclasses not searched, or null.</summary>
+    internal OoMethodSymbol? OwnMethod(MethodSlotKey slot) =>
+        OwnMethod(slot.Name, slot.Factory) is { } m && m.Slot == slot ? m : null;
 
     /// <summary>Resolve a FACTORY method by name over THIS class and its base chain (§2023:9.3.6 — factory
     /// resolution walks INHERITS exactly like instance resolution, over the factory interface).</summary>

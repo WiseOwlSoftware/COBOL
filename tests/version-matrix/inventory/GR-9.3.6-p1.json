@@ -3,7 +3,7 @@
  "rule-digest": "cea062d9da89",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#CobolObject.__CobolInvoke; src/WiseOwl.Cobol.Compiler/Binding/Model/MethodRoster.cs#MethodRoster.Find",
- "test-ref": "conformance:cases/11.7-METHOD-ID/SR-11_7_3-9; conformance:cases/9.3.6-Method-invocation/oo_inherit; conformance:cases/9.3.6-Method-invocation/invocation_forms_bind_runtime_class; conformance:cases/8.4.3.4-Inline-method-invocation/GR-8_4_3_4_4-1; conformance:cases/13.18.42-PROPERTY/SR-13_18_42_3-4",
+ "test-ref": "conformance:cases/11.7-METHOD-ID/SR-11_7_3-9; conformance:cases/9.3.6-Method-invocation/oo_inherit; conformance:cases/9.3.6-Method-invocation/invocation_forms_bind_runtime_class; conformance:cases/8.4.3.4-Inline-method-invocation/GR-8_4_3_4_4-1; conformance:cases/13.18.42-PROPERTY/SR-13_18_42_3-4; conformance:cases/9.3.6-Method-invocation/class_of_the_object_binds_another_signature",
  "editions": "2002,2014,2023",
  "notes": "§2023:9.3.6. INVOKE resolves by the runtime class (SR-11_7_3-9 prints WOOF2 through an Animal-typed reference). The inline form and the object property bind by the runtime class (invocation_forms_bind_runtime_class)."
 }

@@ -129,7 +129,8 @@ internal static class OverrideResolver
 
     /// <summary>Whether the edition resolves a method by its signature (§2014:9.3.6, §2023:9.3.6) and so relates an OVERRIDE to a method of
     /// the same signature (§2014:11.7.2 SR3, §2023:11.7.3 SR3), or by the method-name alone (§2002:9.3.5, §2002:11.6.2 SR3).</summary>
-    private static bool ResolvesBySignature(EditionContext edition) =>
+    [EditionDerived]
+    internal static bool ResolvesBySignature(EditionContext edition) =>
         DialectBehaviors.IsActive(DialectBehavior.MethodResolutionBySignatureMatch, edition.DialectLevel);
 
     /// <summary>Write the resolution signature of every method of the table's classes (<see cref="OoMethodSymbol.ResolutionSignature"/>): run by
@@ -193,6 +194,15 @@ internal static class OverrideResolver
 
     private static bool Refused(DataItem item) =>
         DataItem.HasRefusedDescription(item) || item.LengthClauseRefused || item.Pic?.ObjectRef is { NameRefused: true };
+
+    /// <summary>The method of <paramref name="roster"/>'s class whose CLR member the prototype <paramref name="proto"/> is implemented by, or null when the class has none of the name: of the
+    /// several members a class can have of one name (<see cref="OoMethodSymbol.Slot"/>), the one described as the prototype is, since methods that conform have one description.</summary>
+    internal static OoMethodSymbol? Implementing(MethodRoster roster, OoMethodSymbol proto)
+    {
+        var first = roster.Find(proto.RosterKey);
+        return first is null || first.Slot.Digest == proto.Slot.Digest ? first
+            : roster.Class!.Lineage().Select(c => c.OwnMethod(proto.RosterKey, roster.Factory)).FirstOrDefault(m => m?.Slot.Digest == proto.Slot.Digest) ?? first;
+    }
 
     /// <summary>⛔ ONE C# MEMBER NAME PER METHOD SLOT, NEVER THE NAME OF A TYPE THAT DECLARES IT.
     /// Every method that C# requires to share one member name is one SLOT: an override and the method it overrides
@@ -262,7 +272,7 @@ internal static class OverrideResolver
         foreach (var cls in table.Classes)
             foreach (bool factory in new[] { false, true })
                 foreach (var proto in ObjectReferenceFacts.ImplementsClosure(cls, factory).SelectMany(table.Names.AllPrototypes))
-                    if (MethodRoster.Of(cls, factory).Find(proto.RosterKey) is { } impl)
+                    if (Implementing(MethodRoster.Of(cls, factory), proto) is { } impl)
                     {
                         // A standard or imported interface's prototype is in no roster above; it joins the slot of the method that
                         // implements it, under the name the runtime or the built assembly gave it. A prototype of the group that a
