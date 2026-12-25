@@ -34,6 +34,10 @@
       *> operands go to the items horizontally, then vertically, and
       *> those of suppressed items are used up: P and R, S and U. Fails
       *> if one of these differs.
+      *> §2023:13.18.64.4 GR1: each entry establishes "an independent
+      *> temporary integer data item". ROW keeps its value beside COL-NO
+      *> and V, which vary below it. Fails if the entries of a report
+      *> share one counter.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VARPER.
        ENVIRONMENT DIVISION.

@@ -4,11 +4,14 @@
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---
-      *> §2023:14.6.10 GR2 (Execution). An output test: the program must
-      *> translate and run at 2023 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. Placed from the
-      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> §2023:14.6.10 GR2 (§2014:14.6.9 GR2): when the sending and the
+      *> receiving item "are described by the same data description
+      *> entry, the result of the statement is the same as if the data
+      *> items shared no part of their respective storage areas."
+      *> The last line is STRING WS-A INTO WS-A from position 3: HEL of
+      *> HELLO go to positions 3 to 5, HEHEL. A compiler that moves the
+      *> characters in place, one at a time, takes the third from the
+      *> position it has just written: HEHEH.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SAMEDESC.
        DATA DIVISION.
@@ -18,6 +21,7 @@
        01 WS-TAB.
           05 WS-T PIC 9(2) OCCURS 2 TIMES.
        01  WS-N-E PIC ZZ9.
+       01  WS-P PIC 9 VALUE 3.
        01  WS-T-E1 PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
@@ -36,4 +40,7 @@
            ADD WS-T (1) TO WS-T (1)
            MOVE WS-T (1) TO WS-T-E1
            DISPLAY WS-T-E1
+           STRING WS-A DELIMITED BY SIZE INTO WS-A
+               WITH POINTER WS-P
+           DISPLAY WS-A
            STOP RUN.

@@ -14,6 +14,11 @@
       *> record. The contained program reads the second record with the
       *> same file connector, and the record area is the area of both
       *> programs (§2023:13.18.22.4 GR4).
+      *> §2023:14.6.2.3.2: only the "internal file connectors" of a
+      *> program are set to not be in any open mode when it is placed in
+      *> its initial state. XF is external, so it is still open when
+      *> XFINNER is activated the first time. Fails if that activation
+      *> takes XF out of its open mode.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. XFOUTER.
        ENVIRONMENT DIVISION.
