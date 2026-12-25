@@ -221,7 +221,7 @@ AT END: 10
 ## Proven by
 
 <!-- generated:proven-by -->
-62 conformance-suite test(s) name a rule of this entry in their header:
+65 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.5-File-control/pb4236_assign_clause_forms`
 - `conformance-suite/cases/12.4.5-File-control/pb829_assign_device_class`
@@ -241,6 +241,7 @@ AT END: 10
 - `conformance-suite/cases/12.4.5.5-General/g85-merge-using-random-access-control`
 - `conformance-suite/cases/12.4.5.5-General/g85-sort-giving-random-access`
 - `conformance-suite/cases/12.4.5.5-General/g85-sort-giving-random-access-control`
+- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/g85_bf21_07`
 - `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/e85-idx-merge-giving-random`
 - `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/e85-idx-merge-giving-random-control`
 - `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/e85-idx-merge-using-random`
@@ -258,6 +259,7 @@ AT END: 10
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_1-p1`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_1-p1-use-85`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/pb7032_relative_invalid_key_and_use_85`
+- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/e85-rel-select-optional-words-omitted`
 - `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/1985-FMT-VIII_2_4_2`
 - `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/1985-SR-VIII_2_4_3-1`
 - `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/1985-SR-VIII_2_4_3-5`
@@ -285,4 +287,5 @@ AT END: 10
 - `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_relative_access_modes_85`
 - `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_relative_sort_using_85`
 - `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_relative_sort_using_random_flagged_85`
+- `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/1985-GR-VIII_4_8_4-1`
 <!-- /generated:proven-by -->

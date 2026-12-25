@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: communication_series_of_names_lays_out_the_record
-*> rules: [2002-GR-A.1.2.3-24, 2002-GR-A.1.2.3-2, 2002-FMT-A.1.2.1]
+*> rules: [2002-GR-A.1.2.3-24, 2002-GR-A.1.2.3-2, 2002-FMT-A.1.2.1, 2002-SR-A.1.2.2-4]
 *> accept: [2002]
 *> requires: [communication-facility-removed-2014]
 *> source-format: free

@@ -176,7 +176,7 @@ COUNTER CALL 1
 ## Proven by
 
 <!-- generated:proven-by -->
-31 conformance-suite test(s) name a rule of this entry in their header:
+33 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/10.7-End-markers/pb988-end-program-missing-container`
 - `conformance-suite/cases/10.7-End-markers/pb988-end-program-missing-container-control`
@@ -184,6 +184,7 @@ COUNTER CALL 1
 - `conformance-suite/cases/10.7-End-markers/suite14_contained_program_with_end_marker`
 - `conformance-suite/cases/11.10-PROGRAM-ID/l1c21_initial_program_state`
 - `conformance-suite/cases/14.6.2.3.2-Initial-state/l1c15_initial_container_resets_nested`
+- `conformance-suite/cases/8.6.7-Sharing-data-items/l1c31_global_indirect_container`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-level-number-indentation-85`
 - `conformance-suite/cases/VI.2@1985-A-COBOL-SOURCE-PROGRAM/1985-GR-VI_2_2-p2`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb7033_scope_of_names_85`
@@ -198,6 +199,7 @@ COUNTER CALL 1
 - `conformance-suite/cases/X.2.4@1985-INITIAL-STATE-OF-A-PROGRAM/1985-GR-X_2_4_1-4`
 - `conformance-suite/cases/X.2.4@1985-INITIAL-STATE-OF-A-PROGRAM/1985-GR-X_2_4_2-1`
 - `conformance-suite/cases/X.2.4@1985-INITIAL-STATE-OF-A-PROGRAM/1985-GR-X_2_4_2-3`
+- `conformance-suite/cases/X.2.4@1985-INITIAL-STATE-OF-A-PROGRAM/e85-cancel-of-indirect-container`
 - `conformance-suite/cases/X.2.4@1985-INITIAL-STATE-OF-A-PROGRAM/g85_bf06_02`
 - `conformance-suite/cases/X.2.4@1985-INITIAL-STATE-OF-A-PROGRAM/g85_f02_02`
 - `conformance-suite/cases/X.2.5@1985-END-PROGRAM-HEADER/1985-GR-X_2_5_4-3`

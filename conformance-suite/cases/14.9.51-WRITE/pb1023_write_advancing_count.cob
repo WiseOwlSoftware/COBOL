@@ -2,7 +2,7 @@
       *> id: pb1023_write_advancing_count
       *> rules: [SR-14.9.51.3-14, SR-14.9.51.3-15, 1985-SR-VII.4.7.3-4,
       *>    2014-GR-14.9.47.3-22, 2014-GR-13.18.34.3-7,
-      *>     1985-GR-VII.3.7.4-9]
+      *>     1985-GR-VII.3.7.4-9, 1985-GR-VII.4.7.4-16]
       *> accept: [85, 2002, 2014]
       *> requires: [A.3-23, A.3-37, A.4.11]
       *> source-format: fixed

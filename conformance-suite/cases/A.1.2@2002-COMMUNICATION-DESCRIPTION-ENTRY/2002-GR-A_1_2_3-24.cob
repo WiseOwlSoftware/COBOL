@@ -42,4 +42,13 @@
            DISPLAY E-TIME
            MOVE M-LEN TO E-LEN
            DISPLAY E-LEN
+      *> A MOVE of -7 to an integer without a sign stores 7.
+           MOVE -7 TO M-DATE
+           MOVE -7 TO M-TIME
+           MOVE -7 TO M-LEN
+           DISPLAY IO-REC (1:14)
+           DISPLAY IO-REC (27:4)
+           IF M-DATE = 7 AND M-TIME = 7 AND M-LEN = 7
+               DISPLAY "NO SIGN"
+           END-IF
            STOP RUN.

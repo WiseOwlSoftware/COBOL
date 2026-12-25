@@ -2,8 +2,9 @@
       *> id: w85_pb7196_cd_io_optional_phrases
       *> rules: [1985-FMT-XIV.2.2.2, 1985-SR-XIV.2.2.3-2,
       *>    1985-SR-XIV.2.2.3-3, 1985-SR-XIV.2.2.3-14,
-      *>    1985-SR-XIV.2.2.3-15, 1985-GR-XIV.2.2.4-24]
-      *> accept: [85]
+      *>    1985-SR-XIV.2.2.3-15, 1985-GR-XIV.2.2.4-24,
+      *>    2002-FMT-A.1.2.1]
+      *> accept: [85, 2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---

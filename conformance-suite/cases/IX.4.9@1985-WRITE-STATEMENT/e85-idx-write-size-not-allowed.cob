@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: e85-idx-write-size-not-allowed
-      *> rules: [1985-GR-IX.4.9.4-8]
+      *> rules: [1985-GR-IX.4.9.4-8, 1985-GR-IX.1.3.4-L2.5]
       *> accept: [85]
       *> requires: [A.3-32]
       *> source-format: fixed
