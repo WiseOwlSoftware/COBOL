@@ -4,7 +4,11 @@
   {"id": "national", "text": "national", "observable": "yes", "restricts": "yes"},
   {"id": "operand", "text": "any of: the item or literal of class national or boolean is another operand than identifier-1, and identifier-1 is alphanumeric", "observable": "yes", "restricts": "yes"},
   {"id": "all-national", "text": "all operands of class national are accepted", "observable": "yes", "restricts": "no"},
-  {"id": "all-boolean", "text": "all operands of class boolean are accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "all-boolean", "text": "all operands of class boolean are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "delimiter", "text": "If any of ... identifier-4 ... literal-2 ... references an elementary data item or literal of class boolean or national, then all shall (delimiter)", "observable": "yes", "restricts": "yes"},
+  {"id": "converting-operands", "text": "If any of ... identifier-6, identifier-7 ... literal-4, or literal-5 ... then all shall (converting operands)", "observable": "yes", "restricts": "yes"},
+  {"id": "identifiers", "text": "If any of ... identifier-3, identifier-4, identifier-5, identifier-6, identifier-7 (identifiers)", "observable": "yes", "restricts": "yes"},
+  {"id": "boolean-operand-over-other", "text": "class boolean or national (boolean operand over other)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_21_2-4", "test-digest": "5e9a406fb5a49996", "shows": ["all-national", "all-boolean"], "how": "read", "reader": "opus"},
   {"test": "inspect-boolean-with-alnum-literal", "test-digest": "c1045fcfd661f23f", "shows": ["boolean"], "how": "read", "reader": "opus"},

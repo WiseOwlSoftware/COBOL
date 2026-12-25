@@ -4,7 +4,9 @@
   {"id": "usage", "text": "described implicitly or explicitly as usage display or national", "observable": "yes", "restricts": "yes"},
   {"id": "last", "text": "the rule reaches identifier-n: identifier-7, or another operand after identifier-3", "observable": "yes", "restricts": "yes"},
   {"id": "display", "text": "an elementary item of usage display is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "national", "text": "an elementary item of usage national is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "national", "text": "an elementary item of usage national is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "identifier-4", "text": "Identifier-3, … , identifier-n (identifier 4)", "observable": "yes", "restricts": "yes"},
+  {"id": "formats-2-and-3", "text": "ALL FORMATS; Identifier-3, … , identifier-n (identifier-3 and identifier-5 of a REPLACING phrase) (formats 2 and 3)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_21_2-2", "test-digest": "109805828c3586a3", "shows": ["display", "national"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_21_2-2", "test-digest": "fa2e33e07176ca2a", "shows": ["elementary"], "how": "read", "reader": "opus"},

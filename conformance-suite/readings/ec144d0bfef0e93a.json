@@ -1,6 +1,11 @@
 {"rule-digest": "ec144d0bfef0e93a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "format-1", "text": "ALL FORMATS: an identifier inside the arguments of a function-identifier", "observable": "yes", "restricts": "no"},
+  {"id": "format-4", "text": "ALL FORMATS: an identifier of another format before the invocation operator", "observable": "yes", "restricts": "no"},
+  {"id": "format-5", "text": "ALL FORMATS: an identifier of another format before an object-view", "observable": "yes", "restricts": "no"},
+  {"id": "format-7", "text": "ALL FORMATS: an identifier of another format as the object of an object-property", "observable": "yes", "restricts": "no"},
+  {"id": "format-9", "text": "ALL FORMATS: an identifier of another format in an address-identifier", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-8_4_2_1_2-1", "test-digest": "0fb2e46a62f5c3b0", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "SR-8_4_3_1_3-1", "test-digest": "1c3e5edd24ad9393", "shows": ["rule"], "how": "read", "reader": "opus"},

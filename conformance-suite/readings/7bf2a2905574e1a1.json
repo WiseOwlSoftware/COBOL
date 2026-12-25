@@ -3,7 +3,11 @@
   {"id": "national", "text": "an item of category national: literals shall be national literals", "observable": "yes", "restricts": "yes"},
   {"id": "national-edited", "text": "an item of category national-edited: literals shall be national literals", "observable": "yes", "restricts": "yes"},
   {"id": "elementary", "text": "National literals in the VALUE clause of an elementary item shall not exceed the size indicated by an explicit PICTURE clause", "observable": "yes", "restricts": "yes"},
-  {"id": "group", "text": "nor the size of a national group item", "observable": "yes", "restricts": "yes"}],
+  {"id": "group", "text": "nor the size of a national group item", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2", "text": "ALL FORMATS: an alphanumeric literal in the table format of a national item is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "format-3", "text": "ALL FORMATS: an alphanumeric literal in a condition-name entry of a national item is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "format-4", "text": "ALL FORMATS: an alphanumeric literal in a report section entry of a national item is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "format-5", "text": "ALL FORMATS: an alphanumeric literal in a content-validation entry of a national item is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_61_2-5", "test-digest": "10fce4988fa75a0a", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_61_2-5-legal", "test-digest": "08b28b32391bc4ad", "shows": [], "how": "read", "reader": "opus"},

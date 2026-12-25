@@ -3,7 +3,12 @@
   {"id": "literal", "text": "A figurative constant may be used whenever 'literal' appears in a format or when a rule allows it", "observable": "yes", "restricts": "no"},
   {"id": "numeric-zero", "text": "If the literal is restricted to a numeric literal, the only figurative constant permitted is ZERO (ZEROS, ZEROES)", "observable": "yes", "restricts": "yes"},
   {"id": "numeric-no-all", "text": "without the ALL phrase", "observable": "yes", "restricts": "yes"},
-  {"id": "prohibited", "text": "A figurative constant shall not be specified where a syntax rule prohibits it.", "observable": "yes", "restricts": "yes"}],
+  {"id": "prohibited", "text": "A figurative constant shall not be specified where a syntax rule prohibits it.", "observable": "yes", "restricts": "yes"},
+  {"id": "format-3", "text": "ALL FORMATS: HIGH-VALUE where the literal is restricted to a numeric literal is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "format-4", "text": "ALL FORMATS: LOW-VALUE where the literal is restricted to a numeric literal is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "format-5", "text": "ALL FORMATS: QUOTE where the literal is restricted to a numeric literal is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "format-6", "text": "ALL FORMATS: ALL \"1\" where the literal is restricted to a numeric literal is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "format-7", "text": "ALL FORMATS: a symbolic-character where the literal is restricted to a numeric literal is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "all-literal-as-a-string-sending-operand", "test-digest": "1dabe9f343332ccc", "shows": ["prohibited"], "how": "read", "reader": "opus"},
   {"test": "all-literal-as-a-string-sending-operand-control", "test-digest": "638d65c8e743fa6e", "shows": [], "how": "read", "reader": "opus"},

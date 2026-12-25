@@ -5,7 +5,8 @@
   {"id": "test-after", "text": "TEST AFTER phrase", "observable": "yes", "restricts": "yes"},
   {"id": "under-varying", "text": "under a PERFORM statement with the VARYING phrase", "observable": "yes", "restricts": "yes"},
   {"id": "under-test-before", "text": "under a PERFORM statement with the TEST BEFORE phrase", "observable": "yes", "restricts": "yes"},
-  {"id": "under-test-after", "text": "under a PERFORM statement with the TEST AFTER phrase", "observable": "yes", "restricts": "yes"}],
+  {"id": "under-test-after", "text": "under a PERFORM statement with the TEST AFTER phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "format-1", "text": "FORMATS 1 AND 2: out-of-line: PERFORM procedure-name-1 UNTIL EXIT with TEST BEFORE, TEST AFTER or VARYING is refused, and without them is accepted", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb434_until_exit_unbarred", "test-digest": "85a5d0ba8d57e1e5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "perform-until-exit-under-test-after", "test-digest": "0fbcf946332f980a", "shows": ["under-test-after"], "how": "read", "reader": "opus"},

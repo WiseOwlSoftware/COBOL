@@ -2,10 +2,11 @@
  "parts": [
   {"id": "aligned", "text": "the literal is aligned in the associated data item", "observable": "yes", "restricts": "no"},
   {"id": "justified", "text": "not affected by a JUSTIFIED clause", "observable": "yes", "restricts": "no"},
-  {"id": "no-editing", "text": "no editing takes place", "observable": "yes", "restricts": "no"}],
+  {"id": "no-editing", "text": "no editing takes place", "observable": "yes", "restricts": "no"},
+  {"id": "format-4", "text": "FORMATS 1, 2, AND 4: the literal of a printable item: aligned left under JUSTIFIED, not edited", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_61_3-7", "test-digest": "28dea8f1a96fc4e8", "shows": ["aligned", "justified"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_61_2-4-legal", "test-digest": "2968cdf496a55d87", "shows": ["aligned"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_61_2-5-legal", "test-digest": "08b28b32391bc4ad", "shows": ["aligned"], "how": "read", "reader": "opus"},
-  {"test": "suite23_table_value_literals", "test-digest": "273a951fa60734ea", "shows": ["no-editing"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "suite23_table_value_literals", "test-digest": "273a951fa60734ea", "shows": ["no-editing"], "how": "read", "reader": "opus"},
   {"test": "value_is_not_edited_nor_justified", "test-digest": "496097ae841832af", "shows": ["no-editing"], "how": "read", "reader": "claude-sonnet-5-6"}]}

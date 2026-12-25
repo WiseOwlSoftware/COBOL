@@ -5,7 +5,8 @@
   {"id": "from-positive", "text": "FROM phrase shall be a positive", "observable": "yes", "restricts": "yes"},
   {"id": "from-integer", "text": "positive integer", "observable": "yes", "restricts": "yes"},
   {"id": "by-nonzero", "text": "BY phrase shall be a nonzero", "observable": "yes", "restricts": "yes"},
-  {"id": "by-integer", "text": "nonzero integer", "observable": "yes", "restricts": "yes"}],
+  {"id": "by-integer", "text": "nonzero integer", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2", "text": "FORMATS 1 AND 2: inline: with an index-name in VARYING or AFTER, a FROM or BY identifier that is no integer, FROM 0, FROM 1.5, BY 0 and BY 1.5 are refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb432_varying_brace_group", "test-digest": "eb6335baa62a0bca", "shows": [], "how": "read", "reader": "opus"},
   {"test": "perform-after-index-noninteger-by", "test-digest": "427cc6bfebda2f43", "shows": ["by-item"], "how": "read", "reader": "opus"},

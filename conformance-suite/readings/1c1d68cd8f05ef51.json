@@ -1,6 +1,8 @@
 {"rule-digest": "1c1d68cd8f05ef51",
  "parts": [
   {"id": "literal", "text": "an alphanumeric or national literal: BLANK WHEN ZERO has no effect on initialization", "observable": "yes", "restricts": "no"},
-  {"id": "zero", "text": "a numeric literal zero or ZERO: BLANK WHEN ZERO does affect initialization", "observable": "yes", "restricts": "no"}],
+  {"id": "zero", "text": "a numeric literal zero or ZERO: BLANK WHEN ZERO does affect initialization", "observable": "yes", "restricts": "no"},
+  {"id": "format-2", "text": "ALL FORMATS: VALUES \"000\" FROM (1) for a table of items with BLANK WHEN ZERO", "observable": "yes", "restricts": "no"},
+  {"id": "format-4", "text": "ALL FORMATS: VALUE \"00.0\" of a printable item with BLANK WHEN ZERO", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "suite23_value_and_blank_when_zero", "test-digest": "6ceace305e1b1a53", "shows": ["literal", "zero"], "how": "read", "reader": "opus"}]}

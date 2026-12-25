@@ -1,7 +1,8 @@
 {"rule-digest": "0d6c65f2d28be021",
  "parts": [
   {"id": "identifier", "text": "an argument that is a single identifier is regarded as an identifier: it is passed by reference and the activated element changes it", "observable": "yes", "restricts": "no"},
-  {"id": "literal", "text": "an argument that is a single literal is regarded as a literal, numeric or alphanumeric", "observable": "yes", "restricts": "no"}],
+  {"id": "literal", "text": "an argument that is a single literal is regarded as a literal, alphanumeric, or numeric opposite a numeric formal parameter", "observable": "yes", "restricts": "no"},
+  {"id": "numeric-literal", "text": "An argument that consists merely of a single identifier or literal is regarded as an identifier or literal rather than an arithmetic or boolean expression (numeric literal)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_22_3-4", "test-digest": "9127d40c5cd510a7", "shows": ["identifier"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_4_3-8", "test-digest": "1644166fd78d9b53", "shows": [], "how": "read", "reader": "opus"},

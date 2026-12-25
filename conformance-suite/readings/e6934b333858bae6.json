@@ -2,7 +2,8 @@
  "parts": [
   {"id": "identifier-3", "text": "If Identifier-3", "observable": "yes", "restricts": "yes"},
   {"id": "identifier-4", "text": "identifier-4", "observable": "yes", "restricts": "yes"},
-  {"id": "identifier-5", "text": "identifier-5", "observable": "yes", "restricts": "yes"}],
+  {"id": "identifier-5", "text": "identifier-5", "observable": "yes", "restricts": "yes"},
+  {"id": "group-with-another-object-reference", "text": "an object reference described with the ACTIVE-CLASS phrase (group with another object reference)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_22_2-13", "test-digest": "d09bcd837fd806ea", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_22_2-13", "test-digest": "4b37c72a264ae136", "shows": ["identifier-4"], "how": "read", "reader": "opus"},

@@ -2,7 +2,8 @@
  "parts": [
   {"id": "sizes", "text": "literal-4 and literal-5 shall be the same size", "observable": "yes", "restricts": "yes"},
   {"id": "same-size", "text": "literals of one size are accepted", "observable": "yes", "restricts": "no"},
-  {"id": "figurative", "text": "except when literal-5 is a figurative constant", "observable": "yes", "restricts": "no"}],
+  {"id": "figurative", "text": "except when literal-5 is a figurative constant", "observable": "yes", "restricts": "no"},
+  {"id": "longer-literal-5", "text": "they shall be the same size (longer literal 5)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_21_2-9", "test-digest": "21aa28a18d04b33e", "shows": ["same-size", "figurative"], "how": "read", "reader": "opus"},
   {"test": "pb1127_inspect_constant_name_operands", "test-digest": "144cfaa2b1f2d5ee", "shows": [], "how": "read", "reader": "opus"},

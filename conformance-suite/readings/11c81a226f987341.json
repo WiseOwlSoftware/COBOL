@@ -2,8 +2,9 @@
  "parts": [
   {"id": "program", "text": "data-name-1 is a formal parameter of a program", "observable": "yes", "restricts": "no"},
   {"id": "function", "text": "of a function", "observable": "yes", "restricts": "no"},
-  {"id": "method", "text": "of a method", "observable": "yes", "restricts": "no"}],
+  {"id": "method", "text": "of a method", "observable": "yes", "restricts": "no"},
+  {"id": "format-1", "text": "FORMATS 1 AND 2: in a division with sections: data-name-1 receives the argument", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_2_3-5", "test-digest": "0b367641594a8461", "shows": ["program"], "how": "read", "reader": "sonnet"},
-  {"test": "l1c22_call_positional_formals", "test-digest": "0a0fe7402d76cf20", "shows": ["program"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-14_2_3-5", "test-digest": "0b367641594a8461", "shows": ["program"], "how": "read", "reader": "opus"},
+  {"test": "l1c22_call_positional_formals", "test-digest": "0a0fe7402d76cf20", "shows": ["program"], "how": "read", "reader": "opus"},
   {"test": "l1c22_positional_formals_oo_func", "test-digest": "cbed4c8281a3fc4f", "shows": ["function", "method"], "how": "read", "reader": "sonnet"}]}

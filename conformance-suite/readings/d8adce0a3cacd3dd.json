@@ -6,7 +6,8 @@
   {"id": "goback", "text": "raised by a GOBACK statement", "observable": "yes", "restricts": "no"},
   {"id": "class", "text": "an object of the named class may be raised", "observable": "yes", "restricts": "no"},
   {"id": "subclass", "text": "an object of a subclass of it may be raised", "observable": "yes", "restricts": "no"},
-  {"id": "interface", "text": "an object that implements the named interface may be raised", "observable": "yes", "restricts": "no"}],
+  {"id": "interface", "text": "an object that implements the named interface may be raised", "observable": "yes", "restricts": "no"},
+  {"id": "format-1", "text": "FORMATS 1 AND 2: in a division with sections: RAISING object-class-name-1, FACTORY OF and an interface", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_2_3-12", "test-digest": "789f94b8d920f752", "shows": ["ec", "goback"], "how": "read", "reader": "opus"},
   {"test": "interface_conforms_to_itself_2023", "test-digest": "f6fc785ec99b94dd", "shows": ["goback", "class", "interface"], "how": "read", "reader": "opus"},

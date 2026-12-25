@@ -1,7 +1,10 @@
 {"rule-digest": "e572aae7e2c5bfe0",
  "parts": [
   {"id": "no-reference", "text": "Within a declarative procedure, there shall be no reference to any nondeclarative procedures", "observable": "yes", "restricts": "yes"},
-  {"id": "resume", "text": "except in a RESUME statement", "observable": "yes", "restricts": "no"}],
+  {"id": "resume", "text": "except in a RESUME statement", "observable": "yes", "restricts": "no"},
+  {"id": "format-2", "text": "ALL FORMATS: in a declarative procedure of USE BEFORE REPORTING: PERFORM and GO TO of a nondeclarative procedure are refused", "observable": "yes", "restricts": "yes"},
+  {"id": "format-3", "text": "ALL FORMATS: in a declarative procedure of USE AFTER EXCEPTION CONDITION: PERFORM and GO TO of a nondeclarative procedure are refused", "observable": "yes", "restricts": "yes"},
+  {"id": "format-4", "text": "ALL FORMATS: in a declarative procedure of USE AFTER EXCEPTION OBJECT: PERFORM and GO TO of a nondeclarative procedure are refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-14_9_49_3-3", "test-digest": "75d9c475aa05e0ec", "shows": ["resume"], "how": "read", "reader": "opus"},
   {"test": "g2_use_declarative_references", "test-digest": "03d808dff1c9967a", "shows": ["resume"], "how": "read", "reader": "opus"},

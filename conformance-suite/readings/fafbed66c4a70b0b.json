@@ -1,8 +1,9 @@
 {"rule-digest": "fafbed66c4a70b0b",
  "parts": [
   {"id": "all", "text": "The ALL phrase is transitive across the operands that follow it until another ALL or LEADING phrase is encountered", "observable": "yes", "restricts": "no"},
-  {"id": "leading", "text": "The LEADING phrase is transitive across the operands that follow it until another ALL or LEADING phrase is encountered", "observable": "yes", "restricts": "no"}],
+  {"id": "leading", "text": "The LEADING phrase is transitive across the operands that follow it until another ALL or LEADING phrase is encountered", "observable": "yes", "restricts": "no"},
+  {"id": "until-another-phrase", "text": "until another ALL or LEADING phrase is encountered (until another phrase)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf16_01", "test-digest": "f74fa66786932b3b", "shows": ["all", "leading"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1125_inspect_printed_format_shapes", "test-digest": "c205087933651fb6", "shows": ["all"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1125_inspect_tallying_next_counter_extent", "test-digest": "b227f3d5ee06d746", "shows": ["leading"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb1125_inspect_printed_format_shapes", "test-digest": "c205087933651fb6", "shows": ["all"], "how": "read", "reader": "opus"},
+  {"test": "pb1125_inspect_tallying_next_counter_extent", "test-digest": "b227f3d5ee06d746", "shows": ["leading"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,8 @@
 {"rule-digest": "b4c10c353342fc5b",
  "parts": [
   {"id": "condition-1", "text": "condition-1 may be a complex, abbreviated, sign, class, condition-name or relation condition", "observable": "yes", "restricts": "no"},
-  {"id": "condition-2", "text": "so may condition-2", "observable": "yes", "restricts": "no"}],
+  {"id": "condition-2", "text": "so may condition-2", "observable": "yes", "restricts": "no"},
+  {"id": "format-1", "text": "FORMATS 1 AND 2: out-of-line: a combined abbreviated condition as condition-2 of PERFORM procedure-name-1 VARYING", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf17_01", "test-digest": "4ed8e9fb54240138", "shows": ["condition-1", "condition-2"], "how": "read", "reader": "opus"},
   {"test": "l1_perform_until_condition_forms", "test-digest": "8a1f77eb7f252e54", "shows": ["condition-1", "condition-2"], "how": "read", "reader": "opus"}]}

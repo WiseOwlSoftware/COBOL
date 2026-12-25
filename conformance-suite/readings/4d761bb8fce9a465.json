@@ -1,5 +1,6 @@
 {"rule-digest": "4d761bb8fce9a465",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "format-1", "text": "FORMATS 1 AND 2: in a division with sections: data-name-2 the same as data-name-1 is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb1145-function-returning-is-a-formal", "test-digest": "c486e871c3941544", "shows": ["rule"], "how": "read", "reader": "opus"}]}
