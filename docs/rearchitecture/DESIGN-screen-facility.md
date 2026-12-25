@@ -582,7 +582,9 @@ run unit's first screen statement joins the session of its terminal (section 4.2
 U10); and `RunUnit.Terminate` leaves the session before it closes the files, after a normal or an abnormal ending. An `IOException` from
 `EnterScreenMode` is row I7's 9002: the statement draws on the screen and presents nothing, EC-SCREEN-IMP is among its conditions, and the
 next statement asks the terminal again. An `IOException` from `Present` or `Bell` is the device failing during the statement: the same
-row, and the terminal is taken out of screen mode until the next statement asks it to enter. Each identifier operand is read at most
+row, and the terminal is taken out of screen mode until the next statement asks it to enter. A terminal that enters screen mode shows
+nothing of the screen yet, so the session marks every cell of the screen changed before each `EnterScreenMode`: after a failure the
+screen is the one the session has, and the whole of it is shown again. Each identifier operand is read at most
 once in a statement.
 
 `Display(item, line, column)`:
