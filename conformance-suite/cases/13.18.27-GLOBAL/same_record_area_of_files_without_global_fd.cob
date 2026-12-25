@@ -2,7 +2,7 @@
       *> id: same_record_area_of_files_without_global_fd
       *> rules: [SR-13.18.27.3-2, 2014-SR-13.18.27.2-2,
       *>    2002-SR-13.16.25.2-2]
-      *> accept: {from: 2002}
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §2023:13.18.27.3 SR2: "If the SAME RECORD AREA clause is
