@@ -6,17 +6,19 @@
       *> requires: [A.4.4]
       *> source-format: fixed
       *>---
-      *> §2023:13.18.63.3 SR22 (VALUE clause). An output test: the
-      *> program must translate and run at 2023 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the 2023 hand audit of the WEAK drafts
-      *> (checked against the 2023 text, §2023:13.18.63.4 GR14) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> Corrected by hand: SR22 is a Format 2 (table) VALUE rule; the
-      *> draft used a Format 1 VALUE and so did not exercise it. Use a
-      *> Format 2 VALUE without TO under an OCCURS DYNAMIC that has TO
-      *> 5: literals repeat X Y X Y X up to the expected capacity (GR16b
-      *> sets initial capacity 5). (§2023:13.18.63.4 GR14)
+      *> §2023:13.18.63.3 SR22 lets a VALUE clause without the TO
+      *> phrase stand under OCCURS DYNAMIC when that has a TO phrase,
+      *> as here. §2023:13.18.63.4 GR14 (§2014:13.18.63.3 GR14): it is
+      *> "as if the TO phrase were specified with", for a
+      *> dynamic-capacity table, "the expected number of occurrences",
+      *> which is the 5 of the OCCURS clause.
+      *> §2023:13.18.63.4 GR16b (§2014:13.18.63.3 GR16b): "If no TO
+      *> phrase is specified in the VALUE clause, the initial capacity
+      *> is set equal to the expected capacity specified in the OCCURS
+      *> clause." So the capacity is 5, not the 2 of the FROM phrase,
+      *> and the elements are X, Y, X, Y, X.
+      *> Fails if the capacity is another one or the literals are not
+      *> repeated.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DYNVAL.
        DATA DIVISION.
@@ -25,6 +27,9 @@
            05  WS-EL OCCURS DYNAMIC CAPACITY IN WS-CAP
                      FROM 2 TO 5 INITIALIZED.
                10  WS-CH PIC X VALUES ARE "X" "Y" FROM (1).
+       01  N PIC Z.
        PROCEDURE DIVISION.
+           MOVE WS-CAP TO N
+           DISPLAY N
            DISPLAY WS-CH (1) WS-CH (2) WS-CH (3)
            STOP RUN.
