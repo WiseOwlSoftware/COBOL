@@ -1,0 +1,5 @@
+{"rule-digest": "1d6f1dd0c1ccf99c",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2-floating-debugging-indicator-after-text-refused", "test-digest": "9c42ad27f49d0956", "shows": ["rule"], "how": "read", "reader": "opus"}]}

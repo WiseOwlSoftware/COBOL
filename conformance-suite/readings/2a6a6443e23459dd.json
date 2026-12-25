@@ -1,0 +1,7 @@
+{"rule-digest": "2a6a6443e23459dd",
+ "parts": [
+  {"id": "class", "text": "of a class definition that contains a USING", "observable": "yes", "restricts": "yes"},
+  {"id": "interface", "text": "of an interface definition that contains a USING", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-12_2_7_2-3-2", "test-digest": "5d9159c22eff8e9f", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_3_7_2-3", "test-digest": "2cda92c22d3db4f4", "shows": ["interface"], "how": "read", "reader": "opus"}]}

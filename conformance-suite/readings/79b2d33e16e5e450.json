@@ -1,0 +1,5 @@
+{"rule-digest": "79b2d33e16e5e450",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "l1c15-interface-inherits-not-in-repository", "test-digest": "b8c77ebd98ec7e00", "shows": ["rule"], "how": "read", "reader": "opus"}]}

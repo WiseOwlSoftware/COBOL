@@ -1,0 +1,7 @@
+{"rule-digest": "253203b22c34e2a6",
+ "parts": [
+  {"id": "organization", "text": "sequential organization", "observable": "yes", "restricts": "yes"},
+  {"id": "access", "text": "sequential access mode", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "l1c17-lock-multiple-access-sequential", "test-digest": "47b74ae3105de5f0", "shows": ["access"], "how": "read", "reader": "opus"},
+  {"test": "lock-mode-multiple-sequential", "test-digest": "04931fe6d8b88dcb", "shows": ["organization"], "how": "read", "reader": "opus"}]}

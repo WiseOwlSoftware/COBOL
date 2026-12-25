@@ -1,0 +1,5 @@
+{"rule-digest": "358b5dc65429a1eb",
+ "parts": [
+  {"id": "contiguous", "text": "consist of the two contiguous COBOL characters '=='", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pseudo-text-delimiter-on-two-lines", "test-digest": "f9a5e87048197ae0", "shows": ["contiguous"], "how": "read", "reader": "opus"}]}

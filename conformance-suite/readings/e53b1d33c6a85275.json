@@ -1,0 +1,13 @@
+{"rule-digest": "e53b1d33c6a85275",
+ "parts": [
+  {"id": "one-character", "text": "one-character data item", "observable": "yes", "restricts": "yes"},
+  {"id": "category", "text": "category alphanumeric", "observable": "yes", "restricts": "yes"},
+  {"id": "communication-section", "text": "Communication Section", "observable": "yes", "restricts": "yes"},
+  {"id": "file-section", "text": "File Section", "observable": "yes", "restricts": "yes"},
+  {"id": "report-section", "text": "Report Section", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-12_3_4_10_2-3", "test-digest": "b988a49ee5b2f345", "shows": ["one-character"], "how": "read", "reader": "opus"},
+  {"test": "g2002-padding-item-in-cd-record", "test-digest": "65cf54d1884717f4", "shows": ["communication-section"], "how": "read", "reader": "opus"},
+  {"test": "g2002-padding-item-in-file-section", "test-digest": "9c83a94e39ed2dcb", "shows": ["file-section"], "how": "read", "reader": "opus"},
+  {"test": "g2002-padding-item-numeric", "test-digest": "a7e73a4c124f3c8a", "shows": ["category"], "how": "read", "reader": "opus"},
+  {"test": "g85-padding-item-in-report-section", "test-digest": "69b0a5dc53a313ea", "shows": ["report-section"], "how": "read", "reader": "opus"}]}

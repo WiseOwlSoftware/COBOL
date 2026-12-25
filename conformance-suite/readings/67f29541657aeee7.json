@@ -1,0 +1,5 @@
+{"rule-digest": "67f29541657aeee7",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "floating-comment-indicator-on-two-lines", "test-digest": "e51c81b942aa5022", "shows": ["rule"], "how": "read", "reader": "opus"}]}

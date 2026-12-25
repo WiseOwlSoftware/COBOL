@@ -1,0 +1,5 @@
+{"rule-digest": "df22aca34c64f1af",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1025-alternate-key-beyond-minimum-85", "test-digest": "2ba5d77128b0a3f0", "shows": ["rule"], "how": "read", "reader": "opus"}]}

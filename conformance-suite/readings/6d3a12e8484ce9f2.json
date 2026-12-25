@@ -1,0 +1,7 @@
+{"rule-digest": "6d3a12e8484ce9f2",
+ "parts": [
+  {"id": "data-name-1", "text": "data-name-1", "observable": "yes", "restricts": "yes"},
+  {"id": "data-name-2", "text": "data-name-2", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-12_4_4_5_2-5", "test-digest": "649c7281604e6052", "shows": ["data-name-2"], "how": "read", "reader": "opus"},
+  {"test": "pb1025-alternate-key-beyond-minimum", "test-digest": "faaa8e8fb909b781", "shows": ["data-name-1"], "how": "read", "reader": "opus"}]}

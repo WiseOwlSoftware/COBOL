@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-12_3_4_6_2-2", "test-digest": "6dfab4980f8c616d", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "l1c29-sort-collating-slot2-alphanumeric", "test-digest": "582fcc341e075a8b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

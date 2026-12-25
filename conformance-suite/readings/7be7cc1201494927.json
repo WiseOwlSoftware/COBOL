@@ -1,0 +1,7 @@
+{"rule-digest": "7be7cc1201494927",
+ "parts": [
+  {"id": "method", "text": "may be specified only in a class definition, a function definition, a function-prototype definition, an interface definition, a program prototype definition, or a program definition", "observable": "yes", "restricts": "yes"},
+  {"id": "contained-program", "text": "that is not contained within another program", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-11_9_6_2-1-2", "test-digest": "1844b7427d83268c", "shows": ["method"], "how": "read", "reader": "opus"},
+  {"test": "g2002-entry-convention-in-contained-program", "test-digest": "e5500a6d5deff184", "shows": ["contained-program"], "how": "read", "reader": "opus"}]}

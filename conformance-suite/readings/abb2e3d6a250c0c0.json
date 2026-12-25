@@ -1,0 +1,5 @@
+{"rule-digest": "abb2e3d6a250c0c0",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2002-ordering-name-as-collating-sequence", "test-digest": "4b02e6def3ca1e75", "shows": ["rule"], "how": "read", "reader": "opus"}]}

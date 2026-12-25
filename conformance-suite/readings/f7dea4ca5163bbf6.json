@@ -1,0 +1,8 @@
+{"rule-digest": "f7dea4ca5163bbf6",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb692-access-random-organization-sequential", "test-digest": "a2326b8cfb9ad89a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb699-relative-key-required-entry-only", "test-digest": "51088ad6d6650b19", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb742-indexed-format-on-sort-merge-entry", "test-digest": "36bd4547d3fb21d3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb773-record-delimiter-on-indexed-file", "test-digest": "b800f9f52a2f85d3", "shows": [], "how": "read", "reader": "opus"}]}

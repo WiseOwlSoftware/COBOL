@@ -1,0 +1,5 @@
+{"rule-digest": "df23246533778ff0",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1087-same-file-area-partly-in-sort-area", "test-digest": "87c3864d0b161d9f", "shows": ["rule"], "how": "read", "reader": "opus"}]}

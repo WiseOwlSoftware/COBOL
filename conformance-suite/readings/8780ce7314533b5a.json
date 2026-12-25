@@ -1,0 +1,5 @@
+{"rule-digest": "8780ce7314533b5a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "l1c21-common-outermost-program", "test-digest": "436e0b6f2ad3ce02", "shows": ["rule"], "how": "read", "reader": "opus"}]}

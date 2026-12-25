@@ -1,0 +1,7 @@
+{"rule-digest": "92201b75bdf23714",
+ "parts": [
+  {"id": "data-name-1", "text": "Data-name-1", "observable": "yes", "restricts": "yes"},
+  {"id": "record-key-name-1", "text": "record-key-name-1", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-12_4_4_6_2-6", "test-digest": "f4df7bb1084b17ac", "shows": ["record-key-name-1"], "how": "read", "reader": "opus"},
+  {"test": "l1-file-collating-key-subscripted", "test-digest": "bdfa8432c99210e1", "shows": ["data-name-1"], "how": "read", "reader": "opus"}]}

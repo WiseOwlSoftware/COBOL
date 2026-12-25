@@ -1,0 +1,8 @@
+{"rule-digest": "458febacde3aa68c",
+ "parts": [
+  {"id": "fixed", "text": "In the case of continuation with either a fixed", "observable": "yes", "restricts": "yes"},
+  {"id": "floating", "text": "or floating literal continuation indicator", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "fixed-continuation-with-the-other-quotation-symbol", "test-digest": "ab8aed4018187d17", "shows": ["fixed"], "how": "read", "reader": "opus"},
+  {"test": "fixed-continuation-without-a-quotation-symbol", "test-digest": "5f018507bc0fe32d", "shows": ["fixed"], "how": "read", "reader": "opus"},
+  {"test": "suite14-floating-continuation-other-symbol", "test-digest": "8ab891d646cf4abf", "shows": ["floating"], "how": "read", "reader": "opus"}]}

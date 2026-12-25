@@ -1,0 +1,7 @@
+{"rule-digest": "be91ad1f28b26b2f",
+ "parts": [
+  {"id": "literal-1", "text": "If literal-1 is specified", "observable": "yes", "restricts": "yes"},
+  {"id": "class-name-1", "text": "If literal-1 is not specified", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb7833-class-literal-names-nothing", "test-digest": "3c1045ea452513c8", "shows": ["literal-1"], "how": "read", "reader": "opus"},
+  {"test": "pb7833-class-name-names-nothing", "test-digest": "06f3d508e12479ba", "shows": ["class-name-1"], "how": "read", "reader": "opus"}]}

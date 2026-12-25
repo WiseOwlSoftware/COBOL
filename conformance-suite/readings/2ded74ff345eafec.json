@@ -1,0 +1,5 @@
+{"rule-digest": "2ded74ff345eafec",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb3338_apply_commit_no_operand", "test-digest": "ca143d13c11df896", "shows": [], "how": "read", "reader": "opus"}]}

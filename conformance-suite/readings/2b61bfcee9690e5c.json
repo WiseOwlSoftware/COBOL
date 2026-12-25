@@ -1,0 +1,9 @@
+{"rule-digest": "2b61bfcee9690e5c",
+ "parts": [
+  {"id": "method", "text": "but not in a method definition", "observable": "yes", "restricts": "yes"},
+  {"id": "class-outer", "text": "Within a class definition, the input-output section may be specified only in a factory definition or instance definition", "observable": "yes", "restricts": "yes"},
+  {"id": "interface", "text": "The input-output section shall not be specified within an interface definition", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2002-input-output-section-in-interface", "test-digest": "4e865402619a326a", "shows": ["interface"], "how": "read", "reader": "opus"},
+  {"test": "g2ios02-io-section-in-method", "test-digest": "007e79cafed1742d", "shows": ["method"], "how": "read", "reader": "opus"},
+  {"test": "g2ios03-io-section-in-class-outer", "test-digest": "68fba094a0fad699", "shows": ["class-outer"], "how": "read", "reader": "opus"}]}

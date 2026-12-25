@@ -1,0 +1,7 @@
+{"rule-digest": "d123280a6f0e36e1",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "fixed-continuation-with-the-other-quotation-symbol", "test-digest": "ab8aed4018187d17", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "fixed-continuation-without-a-quotation-symbol", "test-digest": "5f018507bc0fe32d", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1359-floating-continuation-no-quotation-symbol", "test-digest": "54284b1444a81f00", "shows": [], "how": "read", "reader": "opus"}]}

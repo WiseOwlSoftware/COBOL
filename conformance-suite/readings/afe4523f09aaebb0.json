@@ -1,0 +1,5 @@
+{"rule-digest": "afe4523f09aaebb0",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb988-end-program-name-mismatch", "test-digest": "10bc4b7fe937e577", "shows": ["rule"], "how": "read", "reader": "opus"}]}
