@@ -2,7 +2,9 @@
  "parts": [
   {"id": "comparison", "text": "the relative record numbers are compared with the data item by the relational operator, numerically", "observable": "yes", "restricts": "no"},
   {"id": "first", "text": "a, the file position indicator is set to the first record that satisfies the comparison", "observable": "yes", "restricts": "no"},
-  {"id": "invalid-key", "text": "b, no record satisfies it: the invalid key condition", "observable": "yes", "restricts": "no"}],
+  {"id": "invalid-key", "text": "b, no record satisfies it: the invalid key condition", "observable": "yes", "restricts": "no"},
+  {"id": "not-less", "text": "NOT LESS THAN is satisfied by a record with exactly that key", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VIII_4_7_4-4", "test-digest": "64f2b190c665773f", "shows": ["comparison", "invalid-key"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf10_09", "test-digest": "4a5fba7414715aed", "shows": ["first", "invalid-key", "not-less"], "how": "read", "reader": "opus"},
   {"test": "g85_bf31_03", "test-digest": "3aad534613c7130b", "shows": ["first"], "how": "read", "reader": "sonnet"}]}

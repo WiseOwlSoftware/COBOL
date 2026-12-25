@@ -1,7 +1,9 @@
 {"rule-digest": "438ca297fd07dfc7",
  "parts": [
   {"id": "file-name-1", "text": "file-name-1 that references an external file connector is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "file-name-2", "text": "file-name-2 that references an external file connector is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "file-name-2", "text": "file-name-2 that references an external file connector is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "same-area", "text": "the rule in SAME AREA", "observable": "yes", "restricts": "yes"},
+  {"id": "same-sort-area", "text": "the rule in SAME SORT AREA", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-12_4_6_2-3", "test-digest": "d70648c1eeb2f212", "shows": ["file-name-2"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_4_6_2-3-control", "test-digest": "444c47e01b51f66d", "shows": [], "how": "read", "reader": "opus"},

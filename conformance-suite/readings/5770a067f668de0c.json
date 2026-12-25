@@ -5,7 +5,8 @@
   {"id": "alphanumeric", "text": "an alphanumeric identifier-4 is accepted", "observable": "yes", "restricts": "no"},
   {"id": "numeric", "text": "a numeric identifier-4 is accepted", "observable": "yes", "restricts": "no"},
   {"id": "category", "text": "an identifier-4 of another category is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "no-p", "text": "the symbol P in the PICTURE of identifier-4 is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "no-p", "text": "the symbol P in the PICTURE of identifier-4 is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "explicit-usage", "text": "identifier-4 described explicitly as USAGE DISPLAY is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb7030_unstring_forms_85", "test-digest": "42cb3f9c52eaffdc", "shows": ["alphabetic", "alphanumeric", "numeric"], "how": "read", "reader": "opus"},
   {"test": "unstring-operands-refusal-control-85", "test-digest": "bbfcfa26eee483f1", "shows": [], "how": "read", "reader": "opus"},

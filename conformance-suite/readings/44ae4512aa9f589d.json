@@ -20,7 +20,10 @@
   {"id": "ec-content", "text": "EC-VALIDATE-CONTENT for one invalid on content", "observable": "yes", "restricts": "no"},
   {"id": "ec-relation", "text": "EC-VALIDATE-RELATION for one invalid on relation", "observable": "yes", "restricts": "no"},
   {"id": "group", "text": "a group is invalid for the reason of a subordinate item", "observable": "yes", "restricts": "no"},
-  {"id": "status", "text": "the VALIDATE-STATUS items are updated", "observable": "yes", "restricts": "no"}],
+  {"id": "status", "text": "the VALIDATE-STATUS items are updated", "observable": "yes", "restricts": "no"},
+  {"id": "group-format", "text": "a group is invalid on format by a subordinate item", "observable": "yes", "restricts": "no"},
+  {"id": "group-content", "text": "a group is invalid on content by a subordinate item", "observable": "yes", "restricts": "no"},
+  {"id": "group-relation", "text": "a group is invalid on relation by a subordinate item", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_46_3-6", "test-digest": "a0108d9e82be3b4e", "shows": ["distribution"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-13_18_17_3-3", "test-digest": "3ac968c2b52c572c", "shows": ["picture", "default", "default-none", "distribution", "relation", "status"], "how": "read", "reader": "opus"},
@@ -37,4 +40,4 @@
   {"test": "strong02_condition_raised_within_a_validate", "test-digest": "567bb02e24e81317", "shows": ["relation"], "how": "read", "reader": "opus"},
   {"test": "validate_checks_sign_and_usage", "test-digest": "75f261dc54baa6e9", "shows": ["sign", "usage", "status"], "how": "read", "reader": "opus"},
   {"test": "validate_condition_of_each_invalidity", "test-digest": "baa1c9184f25c971", "shows": ["picture", "class", "relation", "ec-format", "ec-content", "ec-relation"], "how": "read", "reader": "opus"},
-  {"test": "validate_status_of_groups_and_in_order", "test-digest": "138483d13efd1d1c", "shows": ["relation", "group", "status"], "how": "read", "reader": "opus"}]}
+  {"test": "validate_status_of_groups_and_in_order", "test-digest": "138483d13efd1d1c", "shows": ["relation", "group", "status", "group-relation"], "how": "read", "reader": "opus"}]}
