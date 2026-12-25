@@ -142,7 +142,7 @@ TOTAL= 11.25
 ## Proven by
 
 <!-- generated:proven-by -->
-26 conformance-suite test(s) name a rule of this entry in their header:
+27 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.7.7-Arithmetic-statements/l1c04_arith_mixed_descriptions`
 - `conformance-suite/cases/14.8.25@2002-MULTIPLY-STATEMENT/multiply-alphanumeric-literal-operand`
@@ -155,6 +155,7 @@ TOTAL= 11.25
 - `conformance-suite/cases/14.8.25@2002-MULTIPLY-STATEMENT/multiply-by-alphanumeric-literal-giving-control`
 - `conformance-suite/cases/14.8.25@2002-MULTIPLY-STATEMENT/multiply-giving-alphanumeric`
 - `conformance-suite/cases/14.8.25@2002-MULTIPLY-STATEMENT/multiply-giving-alphanumeric-control`
+- `conformance-suite/cases/14.9.26-MULTIPLY/multiply-alphanumeric-literal-by-giving`
 - `conformance-suite/cases/IV.6.4.2.1@1985-Conditional-Statements-and-Sentences/g85_x40`
 - `conformance-suite/cases/VI.6.20@1985-MULTIPLY-STATEMENT/1985-FMT-VI_6_20_2`
 - `conformance-suite/cases/VI.6.20@1985-MULTIPLY-STATEMENT/1985-FMT-VI_6_20_2-function-operand-m3`
