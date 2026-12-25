@@ -7,5 +7,4 @@
   {"test": "g2opr04-factory-property-sender-no-get", "test-digest": "0746f05b608f26a6", "shows": ["factory"], "how": "read", "reader": "opus"},
   {"test": "g2opr04-factory-property-sender-no-get-control", "test-digest": "ce55d6846fce67eb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2opr06-instance-property-sender-no-get", "test-digest": "4e47f3607b9ba8f5", "shows": ["object"], "how": "read", "reader": "opus"},
-  {"test": "g2opr06-instance-property-sender-no-get-control", "test-digest": "78d723ac00be6d9b", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1275_property_set_formats", "test-digest": "1201a5a989adb91d", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "g2opr06-instance-property-sender-no-get-control", "test-digest": "78d723ac00be6d9b", "shows": [], "how": "read", "reader": "opus"}]}

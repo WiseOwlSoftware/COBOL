@@ -8,6 +8,6 @@
  "pairs": [
   {"test": "2002-GR-14_8_11_3-6", "test-digest": "0b7faee4ef7e63b7", "shows": ["order", "late"], "how": "read", "reader": "opus"},
   {"test": "divide_remainder_size_error", "test-digest": "32524ace0354de72", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g85_f04_04", "test-digest": "702957184d80e4b2", "shows": ["qerror", "rerror"], "how": "read", "reader": "opus"},
+  {"test": "g85_f04_04", "test-digest": "fdd4a503599960cd", "shows": ["qerror", "rerror"], "how": "read", "reader": "opus"},
   {"test": "pb5182-unsigned-quotient-remainder-signed-subsidiary", "test-digest": "5e41cf32b3ce37d9", "shows": ["subsidiary"], "how": "read", "reader": "opus"},
   {"test": "pb5386_arith_receiver_identified_at_store", "test-digest": "ec32a0d9b600d6df", "shows": ["late"], "how": "read", "reader": "opus"}]}

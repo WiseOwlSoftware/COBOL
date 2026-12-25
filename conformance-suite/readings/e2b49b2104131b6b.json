@@ -10,5 +10,4 @@
   {"test": "GR-12_3_6_4-13", "test-digest": "7a5fad4c56817fcc", "shows": ["comparing", "sorting-merging"], "how": "read", "reader": "opus"},
   {"test": "alphanumeric_and_national_order", "test-digest": "5f8857fb96a99ea2", "shows": ["comparing", "sorting-merging", "two-sequences"], "how": "read", "reader": "opus"},
   {"test": "g2col03_national_alphabet_name_2", "test-digest": "4da898da827d3ccb", "shows": ["indexed", "two-sequences"], "how": "read", "reader": "opus"},
-  {"test": "order_of_indexed_file_keys", "test-digest": "36f0bf27b690dafe", "shows": ["indexed", "two-sequences"], "how": "read", "reader": "opus"},
-  {"test": "pb7695_national_literal_key_sequence", "test-digest": "58115184e46d8ba4", "shows": ["indexed"], "how": "read", "reader": "opus"}]}
+  {"test": "order_of_indexed_file_keys", "test-digest": "36f0bf27b690dafe", "shows": ["indexed", "two-sequences"], "how": "read", "reader": "opus"}]}

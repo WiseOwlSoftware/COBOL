@@ -8,4 +8,4 @@
   {"test": "figurative_constants_in_a_national_context", "test-digest": "38f72be9828b5d1d", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "figurative_in_national_context", "test-digest": "eef99ee196e3bec3", "shows": ["national", "alphanumeric"], "how": "read", "reader": "refute-tests-a1-c8a"},
   {"test": "g85_bf02_03", "test-digest": "148abe6b846f58f4", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf02_05", "test-digest": "bdd2984081a00b87", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf02_05", "test-digest": "41af6ddccc37bc6a", "shows": [], "how": "read", "reader": "opus"}]}

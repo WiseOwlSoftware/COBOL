@@ -7,7 +7,7 @@
 *> kb/Work PB8030. The storage a longer level-01 redefinition adds holds the fill
 *> (§2023:14.6.2.3.2 GRL2.1, "the storage allocated for the implied or associated sections
 *> is set to the specified-fill-character") in factory data, in object data and in a
-*> method's local-storage. The class's OPTIONS paragraph fills with z (X"7A").
+*> method's local-storage. The class's OPTIONS paragraph fills with X"7A".
 IDENTIFICATION DIVISION.
 CLASS-ID. PB8030C INHERITS FROM BASE.
 OPTIONS.
@@ -29,7 +29,10 @@ LOCAL-STORAGE SECTION.
 01 L PIC X(2).
 01 M REDEFINES L PIC X(5).
 PROCEDURE DIVISION.
-    DISPLAY "FACTORY [" B "] LS [" M "]".
+    IF B = ALL X"7A" DISPLAY "FACTORY FILLED"
+    ELSE DISPLAY "FACTORY NOT FILLED" END-IF.
+    IF M = ALL X"7A" DISPLAY "LOCAL-STORAGE FILLED"
+    ELSE DISPLAY "LOCAL-STORAGE NOT FILLED" END-IF.
     MOVE "12345" TO M.
 END METHOD F.
 END FACTORY.
@@ -43,7 +46,8 @@ PROCEDURE DIVISION.
 IDENTIFICATION DIVISION.
 METHOD-ID. O.
 PROCEDURE DIVISION.
-    DISPLAY "OBJECT [" B "]".
+    IF A = "v " AND B (3:3) = ALL X"7A" DISPLAY "OBJECT FILLED"
+    ELSE DISPLAY "OBJECT NOT FILLED" END-IF.
     MOVE "12345" TO B.
 END METHOD O.
 END OBJECT.

@@ -7,7 +7,6 @@
   {"id": "numeric", "text": "numeric and numeric-edited are national with usage national and alphanumeric otherwise", "observable": "yes", "restricts": "no"},
   {"id": "group", "text": "a group item is an elementary item of usage display", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_4_3-4", "test-digest": "f03264f0ac5e4c48", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_4_2_3_3-1", "test-digest": "bff33b4f6c766277", "shows": ["same-class"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-8_4_2_3_3-6", "test-digest": "f10addc72eed5b20", "shows": ["not-justified", "alphanumeric-edited", "national-edited", "numeric", "group"], "how": "read", "reader": "opus"},
   {"test": "g85_bf04_05", "test-digest": "7f31b96cb37b5815", "shows": [], "how": "read", "reader": "opus"},

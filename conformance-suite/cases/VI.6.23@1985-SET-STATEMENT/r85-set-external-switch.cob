@@ -12,7 +12,8 @@
       *> status if the ON phrase is specified, or an off status if the
       *> OFF phrase is specified."
       *> The third and the fourth statement name the switch twice: the
-      *> last pair decides.
+      *> last pair decides. In the fifth and the sixth, mnemonic-name-1 is
+      *> repeated before one TO.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P85STSW.
        ENVIRONMENT DIVISION.
@@ -29,6 +30,10 @@
            SET SW TO OFF SW TO ON.
            PERFORM SHOW-SW.
            SET SW TO ON SW TO OFF.
+           PERFORM SHOW-SW.
+           SET SW SW TO ON.
+           PERFORM SHOW-SW.
+           SET SW SW TO OFF.
            PERFORM SHOW-SW.
            STOP RUN.
        SHOW-SW.

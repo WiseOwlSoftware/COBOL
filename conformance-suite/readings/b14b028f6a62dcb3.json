@@ -14,4 +14,4 @@
   {"test": "GR-14_9_19_4-6", "test-digest": "e226370b8737412c", "shows": ["then-statement", "else-next", "no-then"], "how": "read", "reader": "opus"},
   {"test": "archaic-2002-next-sentence-if", "test-digest": "f1dccc3804fdcaf4", "shows": ["then-next", "else-statement", "archaic"], "how": "read", "reader": "opus"},
   {"test": "l1_if_format2_arms", "test-digest": "bdf1390d35d00f51", "shows": ["then-statement", "else-statement", "format-2-no-else", "no-then"], "how": "read", "reader": "opus"},
-  {"test": "l1_if_nested_else_endif_match", "test-digest": "ddb33503f063d87d", "shows": ["format-1", "format-1-no-else", "then-statement", "else-statement", "format-2-no-else", "no-then"], "how": "read", "reader": "opus"}]}
+  {"test": "l1_if_nested_else_endif_match", "test-digest": "64dc79f5bd6ef623", "shows": ["format-1", "format-1-no-else", "then-statement", "else-statement", "format-2-no-else", "no-then"], "how": "read", "reader": "opus"}]}

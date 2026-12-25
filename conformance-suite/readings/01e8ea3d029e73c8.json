@@ -1,12 +1,24 @@
 {"rule-digest": "01e8ea3d029e73c8",
  "parts": [
   {"id": "may-precede", "text": "a symbol at the top of the column may precede the symbol at the left of the row where the chart has an X", "observable": "yes", "restricts": "no"},
-  {"id": "may-not", "text": "a symbol may not precede another where the chart has no X, and those in braces are mutually exclusive", "observable": "yes", "restricts": "yes"}],
+  {"id": "may-precede-rest", "text": "the same for the rows and columns of B, 0, /, CR, DB, A, X and S", "observable": "yes", "restricts": "no"},
+  {"id": "may-not", "text": "a symbol may not precede another where the chart has no X, and those in braces are mutually exclusive", "observable": "yes", "restricts": "yes"},
+  {"id": "may-not-rest", "text": "no X in the rows and columns of CR, the sign, the currency symbol, S and P", "observable": "yes", "restricts": "yes"},
+  {"id": "braces", "text": "the symbols in braces are mutually exclusive", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-VI_5_9_1-p1", "test-digest": "b481f84723cede4a", "shows": ["may-precede"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-cr-not-rightmost-flagged", "test-digest": "e01d9f37b5a766c6", "shows": ["may-not", "may-not-rest"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-currency-in-middle-flagged", "test-digest": "6bceb3c5ce230d37", "shows": ["may-not", "may-not-rest"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-p-in-middle-flagged", "test-digest": "378d314241cc3cf2", "shows": ["may-not", "may-not-rest"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-s-not-first-flagged", "test-digest": "31e947cdfbf8b3ed", "shows": ["may-not", "may-not-rest"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-sign-in-middle-flagged", "test-digest": "059c0e36cefac87b", "shows": ["may-not", "may-not-rest"], "how": "read", "reader": "opus"},
+  {"test": "pb528_picture_composition_legal_85", "test-digest": "121f37dadde6f63a", "shows": ["may-precede", "may-precede-rest"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-9-before-asterisk", "test-digest": "e178396c2041a2cb", "shows": ["may-not"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-9-before-asterisk-control", "test-digest": "3eac7b09da435cfd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-picture-9-before-z", "test-digest": "66485fb6ee83d556", "shows": ["may-not"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-9-before-z-control", "test-digest": "50bbbaf81f5950d5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-edited-with-each-symbol", "test-digest": "af3a6f7b46936308", "shows": ["may-precede", "may-precede-rest"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-repetition-of-each-symbol", "test-digest": "eb7f0653e4fc5928", "shows": ["may-precede", "may-precede-rest"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-x-with-comma", "test-digest": "aad083f689e5e667", "shows": ["may-not"], "how": "read", "reader": "opus"},
-  {"test": "r85-picture-x-with-comma-control", "test-digest": "f68b602ccf5efc81", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "r85-picture-x-with-comma-control", "test-digest": "f68b602ccf5efc81", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-z-with-asterisk", "test-digest": "7daca532c45ac111", "shows": ["braces"], "how": "read", "reader": "opus"}]}

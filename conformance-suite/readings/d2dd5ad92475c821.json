@@ -2,7 +2,7 @@
  "parts": [
   {"id": "created", "text": "the file is created", "observable": "yes", "restricts": "no"},
   {"id": "no-records", "text": "it holds no records", "observable": "yes", "restricts": "no"},
-  {"id": "page-position", "text": "the position on the physical page", "observable": "implementor", "restricts": "no", "clause": "§2014:14.9.26.3 GR16", "quote": "implementor-defined"}],
+  {"id": "page-position", "text": "the position on the physical page", "observable": "implementor", "restricts": "no", "clause": "§2014:14.9.26.3 GR16", "quote": "the positioning of the output medium with respect to physical page boundaries is implementor-defined"}],
  "pairs": [
   {"test": "2002-GR-14_8_26_3-16", "test-digest": "ed80c73eb6643c5d", "shows": ["created", "no-records"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "suite14_open_without_sharing", "test-digest": "b580a754df619531", "shows": ["created", "no-records"], "how": "read", "reader": "claude-opus-5-6"}]}

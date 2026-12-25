@@ -8,5 +8,4 @@
   {"test": "2002-GR-13_16_38_4-5", "test-digest": "448b4fe8b74c041f", "shows": ["plus-minus", "cr-db", "currency"], "how": "read", "reader": "opus"},
   {"test": "g2002_currency_string_and_symbol", "test-digest": "6928c7c96ff154d7", "shows": ["currency"], "how": "read", "reader": "opus"},
   {"test": "g2002u-pic-cd-symbols-categories", "test-digest": "ee1c6257545dcb27", "shows": ["plus-minus", "cr-db", "currency", "zero"], "how": "read", "reader": "opus"},
-  {"test": "pb3664_edited_sign_stored_value", "test-digest": "b24cbb1b363a7741", "shows": ["zero"], "how": "read", "reader": "opus"},
-  {"test": "pb5175-trailing-currency", "test-digest": "08a2287a639f1004", "shows": ["currency"], "how": "read", "reader": "opus"}]}
+  {"test": "pb3664_edited_sign_stored_value", "test-digest": "b24cbb1b363a7741", "shows": ["zero"], "how": "read", "reader": "opus"}]}

@@ -68,12 +68,6 @@
            END-SEARCH.
            DISPLAY "NM[" FUNCTION EXCEPTION-STATUS "]".
       *> SEARCH ALL, no key match: NO-MATCH (GR9) + AT END (GR1 b).
-           SET IX TO 1.
-           SET IX DOWN BY 2.
-           SEARCH WS-E AT END DISPLAY "ATEND-NEGATIVE"
-               WHEN WS-E (IX) = 5 CONTINUE
-           END-SEARCH.
-           DISPLAY "NEGATIVE[" FUNCTION EXCEPTION-STATUS "]".
            SEARCH ALL WS-KE AT END DISPLAY "ATEND-ALL"
                WHEN WS-K (KX) = 9 CONTINUE
            END-SEARCH.

@@ -10,5 +10,4 @@
   {"test": "l1_delete_invalid_key_transfer_2023", "test-digest": "bfefba1e3eb14818", "shows": ["invalid-key", "otherwise"], "how": "read", "reader": "opus"},
   {"test": "pb1515_io_status_07_open_close_only_2023", "test-digest": "da4745433eda66f4", "shows": ["at-end"], "how": "read", "reader": "opus"},
   {"test": "pb3237_delete_file_handled_warning_by_use_declarative_skips_not_on_exception", "test-digest": "1ff519e98ae2624a", "shows": ["set", "on-exception", "otherwise"], "how": "read", "reader": "opus"},
-  {"test": "pb3237_delete_file_handled_warning_by_when_phrase_skips_not_on_exception", "test-digest": "52b3d83bb298592c", "shows": ["set", "on-exception", "otherwise"], "how": "read", "reader": "opus"},
-  {"test": "pb7903_rollback_reopen_refused", "test-digest": "29cc087e5ba491b6", "shows": ["set", "otherwise"], "how": "read", "reader": "opus"}]}
+  {"test": "pb3237_delete_file_handled_warning_by_when_phrase_skips_not_on_exception", "test-digest": "52b3d83bb298592c", "shows": ["set", "on-exception", "otherwise"], "how": "read", "reader": "opus"}]}

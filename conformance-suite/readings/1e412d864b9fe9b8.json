@@ -10,5 +10,4 @@
   {"test": "length-of-a-numeric-literal", "test-digest": "988b0194849eeda3", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
   {"test": "lengths_of_bits_and_of_a_type", "test-digest": "b11d59d483a9c000", "shows": ["item", "type"], "how": "read", "reader": "sonnet"},
   {"test": "pb4764_length_of_variable_length_group_extreme", "test-digest": "e35ff50e429eb6a9", "shows": ["item"], "how": "read", "reader": "sonnet"},
-  {"test": "pb80_based_odo_group", "test-digest": "2144e9c9b21f3aa0", "shows": ["item", "based"], "how": "read", "reader": "sonnet"},
   {"test": "suite14_address_identifier_as_operand", "test-digest": "ad81dd42436f7985", "shows": ["item"], "how": "read", "reader": "sonnet"}]}

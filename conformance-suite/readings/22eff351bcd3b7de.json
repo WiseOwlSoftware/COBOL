@@ -20,9 +20,6 @@
   {"test": "pb681-table-element-not-subscripted", "test-digest": "86e573a34a334448", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb681-table-element-not-subscripted-control", "test-digest": "6278d60c1674f007", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb6993_record_depending_subscripted", "test-digest": "1213dc5dbd4113e2", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7522-record-depending-division-subscript", "test-digest": "1e96c5f545125427", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7522-record-depending-function-subscript", "test-digest": "5561831283b3768a", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7522-record-depending-varying-subscript", "test-digest": "a42c91c3fdb8f913", "shows": [], "how": "read", "reader": "opus"},
   {"test": "redefines_names_a_table_element", "test-digest": "9187d789d015251e", "shows": ["b"], "how": "read", "reader": "opus"},
   {"test": "screen_to_and_using_name_table_elements", "test-digest": "d6f5ddc824852912", "shows": ["f-from", "f-to", "f-using"], "how": "read", "reader": "opus"},
   {"test": "sum_of_an_addend_with_more_levels_of_repetition", "test-digest": "b14c14a88bba60bb", "shows": ["g"], "how": "read", "reader": "opus"}]}

@@ -91,5 +91,25 @@
            ELSE
                DISPLAY "S4-L1-E"
            END-IF.
+      *> S5 - the ELSE that follows the inner ELSE is the outer IF's: it
+      *> terminates the inner IF implicitly, so the END-IF is the outer
+      *> IF's and S5-TAIL is shown in both runs. An END-IF bound to the
+      *> inner IF would leave S5-TAIL in the outer else-arm, and the
+      *> first run would not show it.
+           MOVE 1 TO W-A.
+           MOVE 0 TO W-B.
+           PERFORM S5-P.
+           MOVE 0 TO W-A.
+           PERFORM S5-P.
            DISPLAY "DONE".
            STOP RUN.
+       S5-P.
+           IF W-A = 1
+               IF W-B = 1
+                   DISPLAY "S5-INNER-THEN"
+               ELSE
+                   DISPLAY "S5-INNER-ELSE"
+           ELSE
+               DISPLAY "S5-OUTER-ELSE"
+           END-IF
+           DISPLAY "S5-TAIL".

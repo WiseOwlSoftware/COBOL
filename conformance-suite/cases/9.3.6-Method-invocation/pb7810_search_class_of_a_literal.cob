@@ -23,10 +23,12 @@
       *> could be moved to each), and step 4 takes the first in the
       *> order of the INHERITS clause: E-M, then G-M. The numeric
       *> literal 1234 is of class numeric with the implied picture
-      *> 9999, and binds the same two. A search that compared the
-      *> clauses and not the class would bind G-M for the boolean
-      *> literal in both orders, and one that takes an item with no
-      *> PICTURE clause for a group binds G-M for "ABCD".
+      *> 9999, and binds the same two. Both differ from the formal of
+      *> Q41E in the class and in the PICTURE, and from the group in
+      *> the class and in having a PICTURE. A search that takes a
+      *> literal for an item with no PICTURE clause, as a group is,
+      *> binds G-M for "ABCD", and one that does not compare the class
+      *> either binds G-M for all three in both orders.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. Q41MN.
        ENVIRONMENT DIVISION.

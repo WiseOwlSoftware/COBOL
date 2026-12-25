@@ -12,5 +12,5 @@
   {"test": "2014-GR-15_3_1_1_2-p3", "test-digest": "0b03b5c283d22996", "shows": ["anum", "zero-date", "pos", "form"], "how": "read", "reader": "opus"},
   {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": ["anum", "zero-combined", "pos"], "how": "read", "reader": "opus"},
   {"test": "l1_test_formatted_datetime_national_format", "test-digest": "92997e277d80bcf3", "shows": ["anum", "nat", "zero-date", "pos"], "how": "read", "reader": "opus"},
-  {"test": "pb255_test_formatted_datetime_bounds", "test-digest": "9ddd876b190fef4c", "shows": ["anum", "zero-time", "pos"], "how": "read", "reader": "opus"},
+  {"test": "pb255_test_formatted_datetime_bounds", "test-digest": "b0fe58210900a1f2", "shows": ["anum", "zero-time", "pos"], "how": "read", "reader": "opus"},
   {"test": "table_integer_functions_from_2014", "test-digest": "7058d7f270d8c499", "shows": ["anum", "type", "pos"], "how": "read", "reader": "opus"}]}

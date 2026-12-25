@@ -17,7 +17,7 @@
  "pairs": [
   {"test": "2002-SR-14_8_36_2-6-legal", "test-digest": "bed62f635f5bc663", "shows": ["qualified", "several-records"], "how": "read", "reader": "opus"},
   {"test": "message-tag-refused-sort-file-key", "test-digest": "36d2476e76a23fe5", "shows": ["class-message-tag"], "how": "read", "reader": "opus"},
-  {"test": "pb1173-sort-file-key-pointer", "test-digest": "b82105124574dd47", "shows": ["class-pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb1173-sort-file-key-pointer", "test-digest": "a0998790aee05dd5", "shows": ["class-pointer"], "how": "read", "reader": "opus"},
   {"test": "pb1173-sort-file-key-variable-group", "test-digest": "b20181a4df1b5311", "shows": ["variable-length-group"], "how": "read", "reader": "opus"},
   {"test": "sort-file-key-pointer-control", "test-digest": "13177662ad7f21ee", "shows": [], "how": "read", "reader": "opus"},
   {"test": "sort-key-beyond-the-smallest-record", "test-digest": "a4f89d7225952fe3", "shows": ["minimum"], "how": "read", "reader": "opus"},

@@ -1,5 +1,10 @@
 {"rule-digest": "070fbd32b860e0a6",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "unchanged", "text": "the resultant identifiers with a size error keep their values", "observable": "yes", "restricts": "no"},
+  {"id": "others", "text": "those without one have the result they would have had", "observable": "yes", "restricts": "no"},
+  {"id": "exec", "text": "after the operations control goes to the imperative statement of ON SIZE ERROR", "observable": "yes", "restricts": "no"},
+  {"id": "transfer", "text": "an explicit transfer of control in it is obeyed", "observable": "yes", "restricts": "no"},
+  {"id": "end", "text": "otherwise control goes to the end of the arithmetic statement", "observable": "yes", "restricts": "no"},
+  {"id": "notse", "text": "the NOT ON SIZE ERROR phrase is ignored", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_4_2-p2", "test-digest": "06632650e7e375d8", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_6_4_2-p2", "test-digest": "1ecf58ee477725d8", "shows": ["unchanged", "others", "exec", "transfer", "end", "notse"], "how": "read", "reader": "opus"}]}

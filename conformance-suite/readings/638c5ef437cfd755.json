@@ -17,7 +17,6 @@
   {"test": "pb1192_relative_write_boundary_85", "test-digest": "c985ff41d7f101bb", "shows": ["numbering", "key-moved", "max-24", "released"], "how": "read", "reader": "opus"},
   {"test": "pb4454_global_file_operand_beside_intermediate_same_name", "test-digest": "d4d8363dcd7b1637", "shows": ["key-moved"], "how": "read", "reader": "opus"},
   {"test": "pb4454_global_file_operand_under_unnamed_root", "test-digest": "c388ddeac9b427fc", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5076_keyed_statements_without_phrases_covered_by_use_io", "test-digest": "cb594d032d6b28fd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5076_keyed_statements_without_phrases_covered_by_use_io", "test-digest": "13dc5ba85f7c39c9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5125_relative_write_key_range", "test-digest": "b431e5ed0261ce07", "shows": ["released", "below-34"], "how": "read", "reader": "opus"},
-  {"test": "pb7903_rollback_write_position", "test-digest": "61c50a124751ca4b", "shows": ["numbering", "key-moved"], "how": "read", "reader": "opus"},
   {"test": "write_relative_key_exists_2023", "test-digest": "4085040fd0e643d3", "shows": ["max-24", "released", "exists-22"], "how": "read", "reader": "opus"}]}

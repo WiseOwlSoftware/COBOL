@@ -1,5 +1,6 @@
 {"rule-digest": "d4ad49eea616c044",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "exception", "text": "EC-FLOW-SEARCH is set to exist when the statement is executed during a SEARCH of the same table", "observable": "yes", "restricts": "no"},
+  {"id": "not-executed", "text": "the SET statement is not executed: the capacity stays", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "ec_flow_search_set_capacity", "test-digest": "eb2f231a7f25610e", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "ec_flow_search_set_capacity", "test-digest": "74e91d82cc07a19a", "shows": ["exception", "not-executed"], "how": "read", "reader": "opus"}]}

@@ -2,6 +2,5 @@
  "parts": [
   {"id": "conflict", "text": "a conflict between the fixed file attributes and those of the file description gives 39", "observable": "implementor", "restricts": "no", "clause": "§2014:14.9.26.3 GR8", "quote": "The implementor defines which of the fixed-file attributes are validated during the execution of the OPEN statement"}],
  "pairs": [
-  {"test": "1985-GR-XIII_4_5_4-18", "test-digest": "df5cfe5aa6a37f83", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_bf25_01", "test-digest": "b359fdfa05f30912", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7034_open_attribute_conflict_85", "test-digest": "6ec4c870cc971ee7", "shows": [], "how": "read", "reader": "opus"}]}

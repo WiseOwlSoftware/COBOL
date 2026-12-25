@@ -4,6 +4,8 @@
 *> accept: {from: 2023}
 *> source-format: free
 *>---
+*> Each item is compared with the hexadecimal literal of the fill, since the character
+*> X"41" stands for is the coded character set's.
 *> M2 has no OPTIONS paragraph, so the content of an item without a VALUE clause would
 *> be undefined there (§2023:13.18.63.4 GR4): its item has a VALUE clause.
       *> PB1215 - ISO 13.6.4 GR2 sends LOCAL-STORAGE to 11.9.10, whose
@@ -15,12 +17,12 @@
       *>   are initialized as indicated in 11.9.10" -> OK  13.6.4 2)
       *> Derivation (VALUE-less PIC X(3) LOCAL-STORAGE items):
       *>   LSICLS.M1 has its own INITIALIZE LOCAL-STORAGE TO X"41": every
-      *>     activation starts AAA (invoked twice: AAA, AAA).
+      *>     activation starts with three X"41" (invoked twice).
       *>   LSICLS.M2 has none and the class has none: no background, so the
       *>     alphanumeric item is spaces (no fill leaks between methods).
       *>   LSJCLS carries INITIALIZE LOCAL-STORAGE TO X"42" at class level:
-      *>     its method M1 inherits it: BBB. Its method M3 has its own
-      *>     clause TO X"43", which overrides: CCC.
+      *>     its method M1 inherits it. Its method M3 has its own
+      *>     clause TO X"43", which overrides.
        IDENTIFICATION DIVISION.
        CLASS-ID. LSICLS INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
@@ -37,7 +39,8 @@
        LOCAL-STORAGE SECTION.
        01 F PIC X(3).
        PROCEDURE DIVISION.
-           DISPLAY "F=[" F "]".
+           IF F = ALL X"41" DISPLAY "M1 FILLED"
+           ELSE DISPLAY "M1 NOT FILLED" END-IF.
        END METHOD M1.
        METHOD-ID. M2.
        DATA DIVISION.
@@ -64,7 +67,8 @@
        LOCAL-STORAGE SECTION.
        01 F PIC X(3).
        PROCEDURE DIVISION.
-           DISPLAY "J=[" F "]".
+           IF F = ALL X"42" DISPLAY "INHERITED FILLED"
+           ELSE DISPLAY "INHERITED NOT FILLED" END-IF.
        END METHOD M1.
        METHOD-ID. M3.
        OPTIONS.
@@ -73,7 +77,8 @@
        LOCAL-STORAGE SECTION.
        01 F PIC X(3).
        PROCEDURE DIVISION.
-           DISPLAY "K=[" F "]".
+           IF F = ALL X"43" DISPLAY "OVERRIDDEN FILLED"
+           ELSE DISPLAY "OVERRIDDEN NOT FILLED" END-IF.
        END METHOD M3.
        END OBJECT.
        END CLASS LSJCLS.

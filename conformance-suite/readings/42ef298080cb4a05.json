@@ -1,10 +1,12 @@
 {"rule-digest": "42ef298080cb4a05",
  "parts": [
-  {"id": "independent", "text": "a GO TO in a section with a segment-number of 50 or more is not altered from a section with another segment-number", "observable": "yes", "restricts": "yes"},
-  {"id": "same", "text": "an ALTER within the same independent segment is valid", "observable": "yes", "restricts": "no"},
+  {"id": "above-50", "text": "a GO TO in a section above 50 must not be altered from a section with a different segment-number", "observable": "yes", "restricts": "yes"},
+  {"id": "at-50", "text": "nor a GO TO in a section with segment-number 50", "observable": "yes", "restricts": "yes"},
+  {"id": "same", "text": "an ALTER in a section with the same segment-number of 50 or more is valid and performed", "observable": "yes", "restricts": "no"},
   {"id": "fixed", "text": "an ALTER of a paragraph in an overlayable fixed segment is valid and performed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_7_4-2", "test-digest": "818961ddb1894733", "shows": ["same"], "how": "read", "reader": "opus"},
-  {"test": "1985-SR-XVI_3_3_1-p1", "test-digest": "221112c63f93a411", "shows": ["independent"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XVI_3_3_1-p1", "test-digest": "221112c63f93a411", "shows": ["above-50"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XVI_3_3_1-p1-at-50", "test-digest": "13bc1515dfe18955", "shows": ["at-50"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XVI_3_3_1-p1-control", "test-digest": "85ab8da93317bdf2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-alter-into-an-overlayable-segment", "test-digest": "e90c7e3b2c4c646a", "shows": ["fixed"], "how": "read", "reader": "opus"}]}

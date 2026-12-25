@@ -1,6 +1,11 @@
 {"rule-digest": "556f5b635b95e00f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "format-1", "text": "GO TO procedure-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "no-name", "text": "GO TO with procedure-name-1 left out", "observable": "yes", "restricts": "no"},
+  {"id": "format-2", "text": "GO TO with a series of procedure-names, DEPENDING ON", "observable": "yes", "restricts": "no"},
+  {"id": "no-to", "text": "the optional word TO left out", "observable": "yes", "restricts": "no"},
+  {"id": "no-on", "text": "DEPENDING with the optional word ON left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-FMT-VI_6_15_2", "test-digest": "6a79cf32f26dd3b8", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb7030_go_to_forms_and_alter_85", "test-digest": "27e7573d5ef27703", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-FMT-VI_6_15_2", "test-digest": "6a79cf32f26dd3b8", "shows": ["format-1", "no-name", "format-2"], "how": "read", "reader": "opus"},
+  {"test": "pb412_go_to_general_formats", "test-digest": "35e9efb4316d7373", "shows": ["format-1", "format-2", "no-to", "no-on"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_go_to_forms_and_alter_85", "test-digest": "27e7573d5ef27703", "shows": ["format-1", "no-name", "format-2", "no-to"], "how": "read", "reader": "opus"}]}

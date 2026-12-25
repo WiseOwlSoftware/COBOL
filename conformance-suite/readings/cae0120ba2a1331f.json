@@ -2,5 +2,5 @@
  "parts": [
   {"id": "level", "text": "names what level 1 provides", "observable": "no", "restricts": "no", "clause": "§1985:XV.1.2", "quote": "Debug level 1 provides a basic debugging capability"}],
  "pairs": [
-  {"test": "w85_pb7024_debugging_all_procedures_switch_free", "test-digest": "b6f8cd4a27d18a14", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_debugging_all_procedures_switch_free", "test-digest": "c0ace230a7f5ce2a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_debugging_forms_switch_free", "test-digest": "07d480a33e644c1d", "shows": [], "how": "read", "reader": "opus"}]}

@@ -3,10 +3,8 @@
   {"id": "by-reference", "text": "parameters passed by reference match exactly: any that matches at all has the same description", "observable": "no", "restricts": "no", "clause": "§2023:9.3.6", "quote": "All parameters passed by reference are exact matches"},
   {"id": "all", "text": "the match is exact when all parameters match exactly, whatever the returning item", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7810_search_levels_and_factory", "test-digest": "3ae9f4d77675ce27", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7810_search_object_argument", "test-digest": "90648463052bbb3c", "shows": ["all"], "how": "read", "reader": "opus"},
   {"test": "pb7810_search_returning_item", "test-digest": "4f61fcd58bf6abb5", "shows": ["all"], "how": "read", "reader": "opus"},
-  {"test": "pb7810_search_two_superclasses", "test-digest": "5a9e8148a627d226", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7817_returning_kind_two_superclasses", "test-digest": "7c3a5dd27a195f90", "shows": [], "how": "read", "reader": "opus"},
   {"test": "rv_method_resolution_exact_match_first", "test-digest": "a9f734057e567d78", "shows": ["all"], "how": "read", "reader": "opus"},
   {"test": "rv_method_resolution_returning_between", "test-digest": "3bd60a6d68bc6bbb", "shows": ["all"], "how": "read", "reader": "opus"}]}

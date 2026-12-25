@@ -28,6 +28,7 @@ PROCEDURE DIVISION.
     DISPLAY "D=[" D(1) "][" D(2) "]".
     IF K(1) IS NUMERIC AND K(1) = 0 DISPLAY "K=0"
     ELSE DISPLAY "K NOT ZERO".
-    DISPLAY "M=[" M(1) "]".
+    IF M(1) = ALL X"5A" DISPLAY "M FILLED"
+    ELSE DISPLAY "M NOT FILLED" END-IF.
     DISPLAY "L=[" L(1) "]".
     STOP RUN.

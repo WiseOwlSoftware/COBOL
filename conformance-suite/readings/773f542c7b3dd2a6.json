@@ -2,5 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:14.9.9.3 SR2", "quote": "If the AFTER phrase is not specified, then the statement is processed as if"}],
  "pairs": [
-  {"test": "continue_after", "test-digest": "d59ad300f6f8d74b", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "ec_range_search", "test-digest": "912d3660e2958584", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "continue_after", "test-digest": "d59ad300f6f8d74b", "shows": [], "how": "read", "reader": "opus"}]}

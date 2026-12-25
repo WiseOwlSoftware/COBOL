@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5481_literal_subject_literal_object_85
-      *> rules: [1985-SR-VI.6.13.3-6]
+      *> rules: [1985-SR-VI.6.13.3-6, 1985-GR-VI.6.13.4-1]
       *> accept: [85]
       *> source-format: fixed
       *>---

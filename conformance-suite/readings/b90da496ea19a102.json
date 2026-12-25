@@ -5,7 +5,6 @@
  "pairs": [
   {"test": "1985-GR-VI_6_3_1_3-p1", "test-digest": "e33716c696d7597c", "shows": ["nonnumeric"], "how": "read", "reader": "opus"},
   {"test": "g2_condition_name_values", "test-digest": "a1de20d9b41f0f3d", "shows": ["numeric", "nonnumeric"], "how": "read", "reader": "opus"},
-  {"test": "pb1477_cond88_odo_figurative", "test-digest": "03dc756f51d4ceca", "shows": ["nonnumeric"], "how": "read", "reader": "opus"},
   {"test": "pb6265_level88_unsigned_wide_comp5", "test-digest": "3c5b130ecbddc7ac", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "pb7030_condition_name_and_switch_85", "test-digest": "c707f51b8741d548", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "pb728_condition_name_group_subject_class", "test-digest": "173664d266770359", "shows": ["nonnumeric"], "how": "read", "reader": "opus"}]}

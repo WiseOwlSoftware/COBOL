@@ -2,5 +2,4 @@
  "parts": [
   {"id": "status", "text": "the statement updates the I-O status of the file", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "5ea3910b1c2b36b9", "shows": ["status"], "how": "read", "reader": "sonnet"},
   {"test": "pb7032_indexed_sequential_statements_85", "test-digest": "e8be07b10ff103d9", "shows": ["status"], "how": "read", "reader": "sonnet"}]}

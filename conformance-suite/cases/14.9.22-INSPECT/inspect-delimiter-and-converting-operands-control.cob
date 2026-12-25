@@ -2,8 +2,8 @@
       *> id: inspect-delimiter-and-converting-operands-control
       *> rules: [2002-SR-14.8.21.2-3, 2014-SR-14.9.21.2-3,
       *>    SR-14.9.22.3-3, 2002-SR-14.8.21.2-2, 2014-SR-14.9.21.2-2,
-      *>    SR-14.9.22.3-2]
-      *> accept: {from: 2002}
+      *>    SR-14.9.22.3-2, 1985-SR-VI.6.18.3-2]
+      *> accept: {from: 85}
       *> requires: [A.3-15]
       *> source-format: fixed
       *>---

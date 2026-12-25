@@ -319,8 +319,8 @@ public sealed class ReportControlModel
     public Place? Place { get; set; }
 
     /// <summary>The occurrence the operand's subscripts name: COBOL-2002 admits a subscript of any form on data-name-1 ("Data-name-1 may be
-    /// qualified", §2002:13.16.15.2 SR3; a data-name-n is a user-defined word "including qualification and subscription if needed",
-    /// §2002:5.1.3), resolved with the item (<c>ReportResolver</c>); <see cref="ClauseOccurrence.None"/> when none is written.</summary>
+    /// qualified", §2002:13.16.15.2 SR3; a data-name-n is a user-defined word
+    /// "including qualification and subscription if needed", §2002:5.1.3), resolved with the item (<c>ReportResolver</c>); <see cref="ClauseOccurrence.None"/> when none is written.</summary>
     public ClauseOccurrence Occurrence { get; set; } = ClauseOccurrence.None;
 
     /// <summary>The subscripts of <see cref="Occurrence"/> that are read at run time, each with the variable <see cref="Place"/> reads it from

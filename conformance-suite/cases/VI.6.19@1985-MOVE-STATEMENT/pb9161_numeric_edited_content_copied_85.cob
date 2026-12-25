@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb9161_numeric_edited_content_copied_85
-      *> rules: [1985-GR-VI.6.19.4-4, 1985-GR-VI.6.13.4-1]
+      *> rules: [1985-GR-VI.6.19.4-4, 1985-GR-VI.6.13.4-1,
+      *>    1985-GR-VI.6.13.4-2]
       *> accept: [85]
       *> source-format: fixed
       *>---

@@ -3,6 +3,4 @@
   {"id": "current", "text": "the range ends at the current capacity, not the minimum", "observable": "yes", "restricts": "no"},
   {"id": "notmax", "text": "elements beyond the current capacity are not included", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb4827_median_of_a_dynamic_capacity_table_all", "test-digest": "9a4d6ab9207c7336", "shows": ["current", "notmax"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7934_all_subscript_run_time_count", "test-digest": "1dce17e57f7277f5", "shows": ["current"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7934_present_value_dynamic_table", "test-digest": "be87bc3543b07cc3", "shows": ["current"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb4827_median_of_a_dynamic_capacity_table_all", "test-digest": "9a4d6ab9207c7336", "shows": ["current", "notmax"], "how": "read", "reader": "sonnet"}]}

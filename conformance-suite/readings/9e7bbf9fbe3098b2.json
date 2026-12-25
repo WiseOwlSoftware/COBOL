@@ -14,7 +14,6 @@
   {"test": "all-subscript-left-of-the-rightmost-in-sort", "test-digest": "68533590efc49f1f", "shows": ["not-rightmost"], "how": "read", "reader": "opus"},
   {"test": "all_subscript_of_a_sorted_table_left_out", "test-digest": "74d0e2446b634e14", "shows": ["sort-only", "equivalent"], "how": "read", "reader": "opus"},
   {"test": "all_subscript_rightmost_in_sort", "test-digest": "35ee5804f6e8ac35", "shows": ["sort-rightmost"], "how": "read", "reader": "opus"},
-  {"test": "g2-subscript-all-function-and-sort", "test-digest": "7598cfc7af8bc749", "shows": ["function", "sort-rightmost"], "how": "read", "reader": "opus"},
   {"test": "pb1030-all-subscript-outside-function", "test-digest": "6513c139014e8f09", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
   {"test": "pb1055-table-sort-subject-subscripts", "test-digest": "62a16b9986437ff8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1055-table-sort-subject-subscripts-control", "test-digest": "9f2683c68fccb4d5", "shows": [], "how": "read", "reader": "opus"}]}

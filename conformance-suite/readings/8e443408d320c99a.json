@@ -11,7 +11,6 @@
   {"test": "leave_the_element_from_a_when_phrase", "test-digest": "247b598f2ee9bee7", "shows": ["own"], "how": "read", "reader": "opus"},
   {"test": "pb141_resume_io", "test-digest": "028e04bac94bf668", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb6070_rewrite_line_sequential_past_description", "test-digest": "538c52cbd9bb4b24", "shows": ["own"], "how": "read", "reader": "opus"},
-  {"test": "pb6070_rewrite_record_relative_past_description", "test-digest": "b58492aee5b74236", "shows": ["own"], "how": "read", "reader": "opus"},
   {"test": "pb7243-validate-resume-next-statement", "test-digest": "affba41d2aa81709", "shows": ["own"], "how": "read", "reader": "opus"},
   {"test": "pb892_operand_activation_resume", "test-digest": "83b6dc72cff1577e", "shows": ["function", "lowest"], "how": "read", "reader": "opus"},
   {"test": "pb892_performed_declarative_resume", "test-digest": "562ad47334c93c50", "shows": ["performed"], "how": "read", "reader": "opus"},

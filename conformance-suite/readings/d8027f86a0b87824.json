@@ -6,5 +6,5 @@
   {"id": "end-if", "text": "an END-IF is matched with the nearest preceding IF not terminated", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_19_3-1", "test-digest": "7bd6add725a6de55", "shows": ["else-nearest", "else-matched"], "how": "read", "reader": "sonnet"},
-  {"test": "l1_if_nested_else_endif_match", "test-digest": "ddb33503f063d87d", "shows": ["else-nearest", "else-terminated", "end-if"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_if_nested_else_endif_match", "test-digest": "64dc79f5bd6ef623", "shows": ["else-nearest", "else-terminated", "end-if"], "how": "read", "reader": "sonnet"},
   {"test": "suite14_if_statement_2_forms", "test-digest": "eb999ee0e0b9d7fc", "shows": ["else-nearest", "end-if"], "how": "read", "reader": "claude-opus-5-6"}]}

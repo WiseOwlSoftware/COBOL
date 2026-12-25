@@ -20,7 +20,6 @@
   {"test": "pb4432_own_condition_name_beside_container_global_index_name", "test-digest": "9f3e722848ad8e27", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "pb5577-default-contained-subscripted", "test-digest": "ffb0b6ca9b9a3663", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "pb5577-destination-contained-hidden", "test-digest": "5d12f1d2d1e45cca", "shows": ["a"], "how": "read", "reader": "opus"},
-  {"test": "pb5786_own_data_item_beside_container_global_file_record", "test-digest": "f378875e905359a2", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "pb5786_own_file_name_beside_container_global_data_item", "test-digest": "3e01bb613e5ba8f4", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "pb6277-own-report-name-beside-container-global-report-sum-counter", "test-digest": "af95d2745d3ebbf2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7907_own_data_item_hides_container_global_record_key_name", "test-digest": "a0ffe58427913571", "shows": ["a"], "how": "read", "reader": "opus"},

@@ -8,7 +8,6 @@
   {"id": "indicator-group", "text": "the size error indicator is unset at the end of the group in which the counter is printed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf09_09", "test-digest": "9aae915ea31ebd07", "shows": ["initiate", "group", "reset"], "how": "read", "reader": "opus"},
-  {"test": "g85_f29_08", "test-digest": "e530a5f7804f009a", "shows": ["initiate"], "how": "read", "reader": "opus"},
   {"test": "initiate-unsets-the-size-indicator-of-a-sum", "test-digest": "880eb64118c6ca80", "shows": ["initiate", "group", "indicator"], "how": "read", "reader": "opus"},
   {"test": "pb1130_report_sum_size_line_overlap", "test-digest": "abbea95bb6387c0f", "shows": ["initiate", "group"], "how": "read", "reader": "opus"},
   {"test": "pb4552_report_sum_upon_reset_rounded", "test-digest": "36ff605742532761", "shows": [], "how": "read", "reader": "opus"},

@@ -1,10 +1,12 @@
 {"rule-digest": "fc056e21dc0d99d7",
  "parts": [
-  {"id": "rule", "text": "the range may lie in a single independent segment", "observable": "yes", "restricts": "no"}],
+  {"id": "sections", "text": "the range is of sections in a single independent segment", "observable": "yes", "restricts": "no"},
+  {"id": "paragraphs", "text": "the range is of paragraphs in a single independent segment", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-XVI_3_3_2-2", "test-digest": "d77cc9652fc3f1ef", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "1985-SR-XVI_3_3_2-2-control", "test-digest": "8ea5bb59a17c4950", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XVI_3_3_2-2-control", "test-digest": "8ea5bb59a17c4950", "shows": ["sections"], "how": "read", "reader": "opus"},
   {"test": "pb5442-reached-section-refused-85", "test-digest": "b3fb6f9b21294bb9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5442-reached-section-refused-85-control", "test-digest": "84c16e19fbe11e41", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5442-unreached-section-s1", "test-digest": "4ca1fda03faa47f4", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb5442-unreached-section-s5", "test-digest": "42f4e293a9ab3f0d", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5442-unreached-section-s1", "test-digest": "4ca1fda03faa47f4", "shows": ["sections"], "how": "read", "reader": "opus"},
+  {"test": "pb5442-unreached-section-s5", "test-digest": "42f4e293a9ab3f0d", "shows": ["sections"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-seg-controls-operate-85", "test-digest": "b5e2c8e6429d35d8", "shows": ["paragraphs"], "how": "read", "reader": "opus"}]}

@@ -3,7 +3,6 @@
   {"id": "convert", "text": "operands of different descriptions are converted and aligned", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_7_7-1", "test-digest": "7f4a4818edd372a1", "shows": ["convert"], "how": "read", "reader": "sonnet"},
-  {"test": "g85_f04_04", "test-digest": "702957184d80e4b2", "shows": ["convert"], "how": "read", "reader": "sonnet"},
   {"test": "l1c04_arith_mixed_descriptions", "test-digest": "6be338e8a0659d07", "shows": ["convert"], "how": "read", "reader": "sonnet"},
   {"test": "l1c04_arith_multiple_receivers", "test-digest": "6c878fc13389e410", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "l1c09_overlap_same_entry", "test-digest": "a286c0fac1f001dd", "shows": [], "how": "read", "reader": "sonnet"}]}

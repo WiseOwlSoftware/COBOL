@@ -8,7 +8,7 @@
   {"id": "declaratives", "text": "the declarative procedures executed as a result of the statements in the range are included", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-X_5_4_4-2", "test-digest": "b1d085e4015b978b", "shows": ["exit-program"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-14_5_2_1_1-p5", "test-digest": "6a89cf287a8cc487", "shows": ["goback"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_5_2_1_1-p5", "test-digest": "77d96a4bdac71e06", "shows": ["exit-program", "goback"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_27_3-10", "test-digest": "9f35f099734297d4", "shows": ["exit-function", "exit-method"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_27_3-10-2", "test-digest": "22a1bf6741d498c3", "shows": ["transfer"], "how": "read", "reader": "opus"},
   {"test": "ec_range_perform_varying", "test-digest": "9ed6af1428bcdbfd", "shows": [], "how": "read", "reader": "opus"},

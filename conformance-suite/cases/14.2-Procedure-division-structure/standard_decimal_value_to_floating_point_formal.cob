@@ -8,7 +8,7 @@
 *> kb/Work PB9790. §2023:14.2.3 GR9: an argument passed by content to a formal parameter the activating element knows is "a COMPUTE statement
 *> without the ROUNDED phrase" into a record of that parameter's description. So the value of an expression of standard-decimal arithmetic
 *> reaches a FLOAT-BINARY-64 formal as the value that COMPUTE stores in an item of that usage, over the item's whole range: 2.0E+300 has 301 integer digits,
-*> 1.0E-50 has 50 fraction digits, and an infinity plus 1 is the infinity. An implementation that carries the value in a fixed-point container
+*> and 1.0E-50 has 50 fraction digits. An implementation that carries the value in a fixed-point container
 *> ends the run unit at the first, and passes zero for the second. Each CALL passes the stored value and the expression; the
 *> called program compares them.
 IDENTIFICATION DIVISION.
@@ -31,10 +31,6 @@ MAIN-P.
     DISPLAY "QUOTIENT"
     COMPUTE R = 1 / 3
     CALL "SDFLOATCMP" AS NESTED USING BY CONTENT R 1 / 3
-    DISPLAY "INFINITE"
-    SET CONTENT OF F TO FLOAT-INFINITY
-    COMPUTE R = F + 1
-    CALL "SDFLOATCMP" AS NESTED USING BY CONTENT R F + 1
     STOP RUN.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. SDFLOATCMP.

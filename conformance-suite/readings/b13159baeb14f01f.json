@@ -1,12 +1,16 @@
 {"rule-digest": "b13159baeb14f01f",
  "parts": [
-  {"id": "clauses", "text": "items with REDEFINES or OCCURS are ignored", "observable": "yes", "restricts": "no"},
+  {"id": "clauses-d1", "text": "items of D1 with REDEFINES or OCCURS are ignored", "observable": "yes", "restricts": "no"},
+  {"id": "clauses-d2", "text": "items of D2 with REDEFINES or OCCURS are ignored", "observable": "yes", "restricts": "no"},
   {"id": "renames", "text": "items with RENAMES are ignored", "observable": "yes", "restricts": "no"},
   {"id": "subordinates", "text": "items subordinate to a REDEFINES or OCCURS item are ignored too", "observable": "yes", "restricts": "no"},
   {"id": "index", "text": "USAGE IS INDEX items are ignored: the move and numeric conditions exclude them already", "observable": "no", "restricts": "no", "clause": "§2023:14.7.6", "quote": "the resulting move is valid according to the rules for the MOVE statement"},
-  {"id": "refmod", "text": "neither D1 nor D2 may be reference modified", "observable": "yes", "restricts": "yes"}],
+  {"id": "refmod-d1", "text": "D1 may not be reference modified", "observable": "yes", "restricts": "yes"},
+  {"id": "refmod-d2", "text": "D2 may not be reference modified", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_4_3-4", "test-digest": "f03264f0ac5e4c48", "shows": ["clauses", "subordinates"], "how": "read", "reader": "sonnet"},
-  {"test": "g85_bf04_05", "test-digest": "7f31b96cb37b5815", "shows": ["clauses", "renames", "subordinates"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_corresponding_ignores_renames", "test-digest": "ffb415f74af894a0", "shows": ["renames"], "how": "read", "reader": "sonnet"},
-  {"test": "suite85-corresponding-reference-modified", "test-digest": "a97808fd05c567bc", "shows": ["refmod"], "how": "read", "reader": "sonnet"}]}
+  {"test": "1985-GR-VI_6_4_3-4", "test-digest": "d0dffc67536c05c7", "shows": ["clauses-d1", "clauses-d2", "subordinates"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf04_05", "test-digest": "7f31b96cb37b5815", "shows": ["clauses-d1", "renames", "subordinates"], "how": "read", "reader": "opus"},
+  {"test": "r85-corresponding-into-a-reference-modified-group", "test-digest": "d8f64f74a5f69308", "shows": ["refmod-d2"], "how": "read", "reader": "opus"},
+  {"test": "r85-corresponding-operands-control", "test-digest": "88236b5f5e70816d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_corresponding_ignores_renames", "test-digest": "ffb415f74af894a0", "shows": ["renames"], "how": "read", "reader": "opus"},
+  {"test": "suite85-corresponding-reference-modified", "test-digest": "a97808fd05c567bc", "shows": ["refmod-d1"], "how": "read", "reader": "opus"}]}

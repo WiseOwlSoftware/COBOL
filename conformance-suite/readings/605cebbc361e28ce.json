@@ -15,5 +15,4 @@
   {"test": "sort_giving_file_not_opened", "test-digest": "2c0e26ada91afd90", "shows": ["use", "open-nonfatal"], "how": "read", "reader": "opus"},
   {"test": "sort_giving_open_fatal", "test-digest": "ae963c949261d8d6", "shows": ["use", "open-fatal"], "how": "read", "reader": "opus"},
   {"test": "sort_giving_without_the_effect_of_select_when", "test-digest": "5343da5940fd735a", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite14_sort_giving_keeps_record_size", "test-digest": "0bdc6cf9bef2efc4", "shows": ["write", "close"], "how": "read", "reader": "opus"},
   {"test": "suite14_sort_giving_opened_after_input", "test-digest": "7e73597d750097c0", "shows": ["open"], "how": "read", "reader": "opus"}]}

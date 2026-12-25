@@ -15,6 +15,9 @@
       *> - unchecked, the result is the zero value of the function's type (A.1 item 90), and 1 for the two TEST functions,
       *>   whose 0 says that the argument is a valid date;
       *> - checked, EC-ARGUMENT-FUNCTION is raised; the declarative resumes at the next statement and R keeps 5.
+      *> At COBOL-2023 FUNCTION INTEGER itself has no value for an infinity (15.44.4 r1) and is the reference in error (15.3, "an
+      *> incorrect value for that argument or for the returned value"; kb/Work PB9757): checked, the condition is its own; unchecked,
+      *> its result is 0, and each function below has the value it has for 0, factorial 1 and the year 00 in the window of 50 years.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB8313INF.
        DATA DIVISION.

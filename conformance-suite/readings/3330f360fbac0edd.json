@@ -19,7 +19,6 @@
   {"test": "1985-GR-XIII_4_8_4-1", "test-digest": "a3da5a75e9b8819b", "shows": ["file"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_45_3-3", "test-digest": "c449d28d2147d8ee", "shows": ["i-o"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-9_1_12-p5-2", "test-digest": "bc721927f6390883", "shows": ["at-end", "invalid-key", "file"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf26_08-use-85", "test-digest": "71e0591ce3c0b2ed", "shows": ["file", "input", "output", "i-o", "extend", "except-input"], "how": "read", "reader": "opus"},
   {"test": "g85_bf26_09-use-85", "test-digest": "071810293e673a63", "shows": ["extend-opening"], "how": "read", "reader": "opus"},
   {"test": "g85_bf26_09-use2-85", "test-digest": "d5c45bb16f9ad975", "shows": ["output"], "how": "read", "reader": "opus"},
   {"test": "g85_bf26_09-use3-85", "test-digest": "9181575f17eef1d6", "shows": ["file", "except-output"], "how": "read", "reader": "opus"},

@@ -8,6 +8,6 @@
   {"id": "record", "text": "a record operation conflict is handled as a file sharing conflict is", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_6_8_2-4", "test-digest": "087540100d201972", "shows": ["zero"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-14_8_26_3-23-2", "test-digest": "4f66f2ae827d1b68", "shows": ["no-phrase", "succeed"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_26_3-23-2", "test-digest": "d1171555971e292b", "shows": ["no-phrase", "succeed", "exhausted"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_29_3-8-2", "test-digest": "105d3b266d0657c5", "shows": ["no-phrase", "zero", "negative", "exhausted", "record"], "how": "read", "reader": "opus"},
   {"test": "strong14_retry_a_negative_number_of_times", "test-digest": "50395bb369e5e87a", "shows": ["negative"], "how": "read", "reader": "opus"}]}

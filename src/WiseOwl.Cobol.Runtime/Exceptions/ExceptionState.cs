@@ -757,6 +757,17 @@ public sealed class ExceptionEngine
         return 0;
     }
 
+    /// <summary>A returned-value rule that gives no value for an argument no argument rule refuses (SIN of an infinity). §2023:15.3 AR14 sets
+    /// EC-ARGUMENT-FUNCTION for "an incorrect value for that argument or for the returned value"; the earlier texts for the argument alone
+    /// (<see cref="DialectBehavior.IncorrectReturnedValueIsArgumentError"/>), so there no condition exists and the function keeps what its
+    /// operations give. Returns whether the reference is in error: its result is then <see cref="ArgumentError(string)"/>'s.</summary>
+    internal bool ReturnedValueError(string detail)
+    {
+        if (!DialectBehaviors.IsActive(DialectBehavior.IncorrectReturnedValueIsArgumentError, Edition)) return false;
+        ArgumentError(detail);
+        return true;
+    }
+
     /// <summary>An argument breach that has NO result to return (an ALL subscript over no occurrence, an empty argument list for a
     /// variadic function — §2023:15.3 AR14) — never completes: the condition is raised when checking is enabled
     /// (<see cref="ArgumentError(string)"/>; at COBOL-85 that already terminates), else the run unit terminates with no condition
@@ -2800,6 +2811,9 @@ public static class ExceptionState
     /// <summary><see cref="ExceptionEngine.CitingInForce"/> of the run unit in progress; the message itself where there is none (a
     /// host's own use of a runtime type), which this does not establish.</summary>
     internal static string CitingInForce(string message) => RunUnit.TryCurrent?.Exceptions.CitingInForce(message) ?? message;
+
+    /// <inheritdoc cref="ExceptionEngine.ReturnedValueError"/>
+    internal static bool ReturnedValueError(string detail) => E.ReturnedValueError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.ArgumentError"/>
     public static long ArgumentError(string detail) => E.ArgumentError(detail);
