@@ -9,6 +9,8 @@
       *> §2023:14.9.39.2 format 6 (§2014:14.9.35.1 format 6): SET
       *> screen-name-1 ATTRIBUTE and, once or more, BELL, BLINK,
       *> HIGHLIGHT, LOWLIGHT, REVERSE-VIDEO or UNDERLINE with OFF or ON.
+      *> The six words stand in choice indicators, so several may stand
+      *> before one ON (§2023:5.2.6.4).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SETATTRB.
        DATA DIVISION.
@@ -23,5 +25,6 @@
            SET SI ATTRIBUTE LOWLIGHT OFF BELL ON
                REVERSE-VIDEO ON UNDERLINE OFF
            SET SG ATTRIBUTE UNDERLINE ON
+           SET SI ATTRIBUTE BELL BLINK ON
            DISPLAY "ATTRIBUTES SET"
            STOP RUN.

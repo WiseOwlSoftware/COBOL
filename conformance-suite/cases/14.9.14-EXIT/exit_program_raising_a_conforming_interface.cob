@@ -1,0 +1,47 @@
+*>--- conformance-case
+*> id: exit_program_raising_a_conforming_interface
+*> rules: [2002-SR-14.8.13.2-5, 2014-SR-14.9.13.2-5, SR-14.9.14.3-5]
+*> accept: {from: 2002}
+*> source-format: free
+*>---
+*> §2002:14.8.13.2 SR5 (§2014:14.9.13.2 SR5, §2023:14.9.14.3 SR5): the
+*> interface of identifier-1 "shall conform to an interface specified in the
+*> RAISING phrase of the procedure division header". EXRCIB inherits from
+*> EXRCIA, which the header lists, so it conforms to it and is not it.
+*> The program that has the statement is not called: the rule is one of syntax.
+*> Fails if the header must list the interface of the item itself.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. EXRCM.
+PROCEDURE DIVISION.
+MAIN-P.
+    DISPLAY "EXIT PROGRAM RAISING AN INTERFACE"
+    STOP RUN.
+END PROGRAM EXRCM.
+IDENTIFICATION DIVISION.
+INTERFACE-ID. EXRCIA.
+PROCEDURE DIVISION.
+METHOD-ID. PING.
+PROCEDURE DIVISION.
+END METHOD PING.
+END INTERFACE EXRCIA.
+IDENTIFICATION DIVISION.
+INTERFACE-ID. EXRCIB INHERITS FROM EXRCIA.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    INTERFACE EXRCIA.
+END INTERFACE EXRCIB.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. EXRCS.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    INTERFACE EXRCIA
+    INTERFACE EXRCIB.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 XB USAGE OBJECT REFERENCE EXRCIB.
+PROCEDURE DIVISION RAISING EXRCIA.
+SUB-P.
+    EXIT PROGRAM RAISING XB.
+END PROGRAM EXRCS.

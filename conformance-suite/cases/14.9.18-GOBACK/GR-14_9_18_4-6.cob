@@ -1,15 +1,16 @@
       *>--- conformance-case
       *> id: GR-14_9_18_4-6
-      *> rules: [GR-14.9.18.4-6, 2014-GR-14.9.17.3-5]
-      *> accept: {from: 2014}
+      *> rules: [GR-14.9.18.4-6, 2014-GR-14.9.17.3-5,
+      *>    2002-GR-14.8.17.3-5]
+      *> accept: {from: 2002}
       *> requires: [A.3-46]
       *> source-format: fixed
       *>---
-      *> §2023:14.9.18.4 GR6 (GOBACK statement). An output test: the
-      *> program must translate and run at 2023 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.9.18.4 GR6 (§2014:14.9.17.3 GR5, §2002:14.8.17.3 GR5):
+      *> the condition EC-FLOW-GLOBAL-GOBACK is that of a declarative
+      *> "whose USE statement contains the GLOBAL phrase". This one has
+      *> no GLOBAL phrase, so its GOBACK returns to the caller with
+      *> checking on. Fails if a GOBACK in any declarative raises it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.
        PROCEDURE DIVISION.
