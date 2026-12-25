@@ -239,7 +239,7 @@ receiving item is aligned by its decimal point and truncated on the left
 ## Proven by
 
 <!-- generated:proven-by -->
-70 conformance-suite test(s) name a rule of this entry in their header:
+73 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/7.2.2.5-Text-words/pb1350_text_words_85`
 - `conformance-suite/cases/7.2.2@2014-COPY-statement/suite14-copy-replacing-copy-by-word`
@@ -272,13 +272,16 @@ receiving item is aligned by its decimal point and truncated on the left
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-SR-XII_2_3-7-control`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-SR-XII_2_3-8`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-SR-XII_2_3-9`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-comment-lines-of-pseudo-text-2-and-library-85`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-replacing-areas-of-the-words-placed-85`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-replacing-ignores-the-case-of-words-85`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-replacing-on-a-continuation-line-85`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-replacing-order-of-the-comparison-85`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/g85_bf34_01`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/g85_f28_01`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5313-copy-pseudo-text-area-a`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5313-copy-pseudo-text-area-b`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5313-copy-pseudo-text-area-b-control`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5382-copy-debugging-introduced-lines`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5382-copy-literal-on-debugging-line`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5418-replacing-reserved-words`

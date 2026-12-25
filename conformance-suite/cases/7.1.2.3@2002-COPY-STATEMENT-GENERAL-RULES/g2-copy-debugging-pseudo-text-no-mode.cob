@@ -3,7 +3,8 @@
       *> rules: [2002-SR-7.1.2.2-12, 2002-GR-7.1.2.3-10,
       *>     2002-GR-7.1.2.3-13]
       *> accept: [2002]
-      *> files: [G2CRD1.cpy, G2CRD2.cpy, G2CRD3.cpy, G2CRD4.cpy]
+      *> files: [G2CRD1.cpy, G2CRD2.cpy, G2CRD3.cpy, G2CRD4.cpy,
+      *>     G2CRD5.cpy]
       *> source-format: fixed
       *>---
       *> Compiled WITHOUT DEBUGGING MODE; its twin is the same program
@@ -43,6 +44,11 @@
       *>   debugging line if the first library text-word being replaced
       *>   is specified on a debugging line" -> S4 T4 on a debugging
       *>   line: A4S4T4Z4 with the mode, A4Z4 without.
+      *> COPY 5 - pseudo-text-1 matches "P5" on an ordinary line and "Q5"
+      *>   on a D line. GR13: the FIRST library text-word being replaced
+      *>   decides, so "S5" "T5" are on no debugging line and
+      *>   A5S5T5Z5 stands in both modes; a compiler that asks for any
+      *>   word on a debugging line loses S5T5 without the mode.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2CPY19.
        ENVIRONMENT DIVISION.
@@ -58,4 +64,5 @@
       D    "T2"==.
            COPY G2CRD3.
            COPY G2CRD4 REPLACING =="P4"== BY =="S4" "T4"==.
+           COPY G2CRD5 REPLACING =="P5" "Q5"== BY =="S5" "T5"==.
            STOP RUN.

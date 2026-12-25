@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb7908-copy-replacing-constant-entry-refused
-      *> rules: [SR-7.2.1-p2]
+      *> rules: [SR-7.2.1-p2, 2014-SR-7.2-p2, 2002-SR-7.1-p2]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb7908-copy-replacing-constant-entry-refused-control
       *> files: [PB7908V.cpy]
-      *> portable: unverified
       *> source-format: fixed
       *>---
       *> kb/Work PB7908 - an element that shall be correct as written
@@ -15,8 +16,10 @@
       *> The library text PB7908V holds a constant entry with :V: where
       *> the format prints compilation-variable-name-1 (13.10.2). The
       *> REPLACING phrase would write VV there, but the entry shall be
-      *> correct in the library text, so WiseOwl refuses it. The control
-      *> is pb7908_replace_correct_elements.
+      *> correct in the library text as it stands, before the phrase
+      *> acts.
+      *> Fails if the library text is looked at after the replacement
+      *> alone.
        >>DEFINE VV AS 5
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7908CPY.
