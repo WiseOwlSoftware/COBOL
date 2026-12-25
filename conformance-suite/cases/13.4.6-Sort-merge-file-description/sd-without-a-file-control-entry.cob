@@ -1,6 +1,8 @@
       *>--- conformance-case
       *> id: sd-without-a-file-control-entry
-      *> rules: [2002-SR-13.3.5.2-1, 2014-SR-13.4.5.2-1, SR-13.4.6.3-1]
+      *> rules: [2002-SR-13.3.5.2-1, 2014-SR-13.4.5.2-1, SR-13.4.6.3-1,
+      *>    SR-9.1.19-p2, 2014-SR-9.1.16-p2, 2002-SR-9.1.16-p2,
+      *>    SR-9.1.20-p2, 2014-SR-9.1.17-p2, 2002-SR-9.1.17-p2]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: sd-without-a-file-control-entry-ok
       *> source-format: fixed

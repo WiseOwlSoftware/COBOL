@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite02_next_group_saved_then_line_next_page
       *> rules: [GR-13.18.37.4-4, 2014-GR-13.18.37.3-4,
-      *>    2002-GR-13.16.35.3-4]
+      *>    2002-GR-13.16.35.3-4, FMT-13.18.35.2]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed

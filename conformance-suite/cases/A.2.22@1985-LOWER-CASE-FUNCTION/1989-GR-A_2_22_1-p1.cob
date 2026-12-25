@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1989-GR-A_2_22_1-p1
-      *> rules: [1989-GR-A.2.22.1-p1]
+      *> rules: [1989-GR-A.2.22.1-p1, 1989-RV-A.2.22.4-1]
       *> accept: [85]
       *> requires: [intrinsic-function-module]
       *> source-format: fixed

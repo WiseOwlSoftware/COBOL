@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: universal_reference_and_the_rules_of_conformance
 *> rules: [GR-14.9.23.4-7, 2014-GR-14.9.22.3-7, 2002-GR-14.8.22.3-7, 2002-GR-14.7-p2, 2014-GR-14.8-p2,
-*>    GR-14.8.1-p2]
+*>    GR-14.8.1-p2, GR-14.6.13.1.6-T13.87, 2014-GR-14.6.12.1.5-T14.62,
+*>    2002-GR-14.5.12.1.5-T14.51]
 *> accept: {from: 2002}
 *> requires: [A.3-46, A.4.12]
 *> source-format: free

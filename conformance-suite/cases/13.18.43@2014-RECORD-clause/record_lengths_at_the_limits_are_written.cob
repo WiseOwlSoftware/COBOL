@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: record_lengths_at_the_limits_are_written
       *> rules: [2014-GR-13.18.43.3-19, 2002-GR-13.16.41.3-19,
-      *>    GR-13.18.43.4-19]
+      *>    GR-13.18.43.4-19, GR-14.6.13.1.6-T13.146,
+      *>    2014-GR-14.6.12.1.5-T14.121, 2002-GR-14.5.12.1.5-T14.110]
       *> accept: {from: 2002}
       *> requires: [A.3-32, A.3-35, A.3-46, A.4.12]
       *> source-format: fixed

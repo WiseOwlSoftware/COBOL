@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb6888-rel-exception-not-invalid-key-85
-      *> rules: [1985-GR-VIII.1.3.5-L2.1]
+      *> rules: [1985-GR-VIII.1.3.5-L2.1, 1985-GR-VIII.1.3.5-p3]
       *> accept: [85]
       *> source-format: fixed
       *>---
