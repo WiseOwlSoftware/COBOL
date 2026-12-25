@@ -1,16 +1,18 @@
       *>--- conformance-case
       *> id: 2014-GR-11_3_3-4
-      *> rules: [2014-GR-11.3.3-4]
-      *> accept: [2014]
+      *> rules: [2002-GR-11.2.3-4, 2014-GR-11.3.3-4, GR-11.3.4-4]
+      *> accept: {from: 2002}
       *> requires: [A.4.10]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:11.3.3 GR4 (CLASS-ID paragraph). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r8 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:11.3.3 GR4 (§2002:11.2.3 GR4, §2023:11.3.4 GR4): "If the
+      *> same class is inherited more than once, then only one copy of
+      *> the data for that class is added to class-name-1."
+      *> G24D inherits G24A through G24B and through G24C, and the data
+      *> is that of the factory object. SHOWB reads V by the method that
+      *> G24B inherits (SUPER), SHOWC by the one that G24C inherits.
+      *> What SETV stored is seen by both. A factory object with a copy
+      *> of V for each path shows its initial value, --, on one of them.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.
        ENVIRONMENT DIVISION.
@@ -60,7 +62,7 @@
        LOCAL-STORAGE SECTION.
        01 T PIC X(2).
        PROCEDURE DIVISION.
-           INVOKE SELF "GETV" RETURNING T.
+           INVOKE SUPER "GETV" RETURNING T.
            DISPLAY "SHOWB " T.
        END METHOD SHOWB.
        END FACTORY.
@@ -78,7 +80,7 @@
        LOCAL-STORAGE SECTION.
        01 T PIC X(2).
        PROCEDURE DIVISION.
-           INVOKE SELF "GETV" RETURNING T.
+           INVOKE SUPER "GETV" RETURNING T.
            DISPLAY "SHOWC " T.
        END METHOD SHOWC.
        END FACTORY.

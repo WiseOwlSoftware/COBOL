@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: pb451-classname-sender-factory-not-implements
       *> rules: [SR-14.9.39.3-11, 2014-SR-14.9.35.2-11,
-      *>    2002-SR-14.8.35.2-11]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2002-SR-14.8.35.2-11, 2002-GR-11.3.3-2, 2014-GR-11.4.3-2,
+      *>    GR-11.4.4-2]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "SR11 of the SET
+      *>    statement asks whether the factory object implements the
+      *>    interface, and the source text shows that it does not"}
       *> control: pb451-classname-sender-factory-not-implements-control
       *> source-format: fixed
       *>---
