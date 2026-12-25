@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: commit_and_rollback_leave_other_files_alone
-*> rules: [GR-9.1.16-p7, GR-9.1.16-p8, GR-9.1.18.3-p1, GR-9.1.18.4-p1]
+*> rules: [GR-9.1.16-p7, GR-9.1.16-p8, GR-9.1.18.3-p1, GR-9.1.18.4-p1, GR-12.4.6.3.4-1]
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.3-32, A.3-35, A.4.3, A.4.7]
 *> source-format: free
