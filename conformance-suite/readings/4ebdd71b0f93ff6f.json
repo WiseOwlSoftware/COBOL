@@ -11,8 +11,6 @@
   {"test": "GR-14_9_39_4-26", "test-digest": "c4506c95df1a7dbe", "shows": ["locale-exception"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_39_4-28", "test-digest": "f2724419a8f17265", "shows": ["locale-exception"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_39_4-30", "test-digest": "389fb6ccde875011", "shows": ["capacity-size"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "GR-14_9_39_4-33", "test-digest": "3eedc6fbd99f0f4f", "shows": ["capacity-size"], "how": "read", "reader": "opus"},
-  {"test": "GR-14_9_39_4-5", "test-digest": "61ead9ba6757226e", "shows": ["condition"], "how": "read", "reader": "opus"},
   {"test": "SR-12_3_7_3-5", "test-digest": "65e8baf9475eb785", "shows": ["condition"], "how": "read", "reader": "opus"},
   {"test": "locale_defaults_and_switches", "test-digest": "30a5a28bd452938b", "shows": ["locale-exception"], "how": "read", "reader": "opus"},
   {"test": "pb450_set_condition_mixed_groups", "test-digest": "0925ebe73e27ceef", "shows": ["condition"], "how": "read", "reader": "claude-opus-5-6"},

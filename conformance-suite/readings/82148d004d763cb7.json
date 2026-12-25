@@ -23,5 +23,4 @@
   {"test": "l1_trim_leading_trailing_multi_arg2", "test-digest": "767615d78c29bd44", "shows": ["arg", "type"], "how": "read", "reader": "sonnet"},
   {"test": "lower_max_min_type_by_argument_class", "test-digest": "381aeaca4055d91c", "shows": ["arg", "type"], "how": "read", "reader": "sonnet", "places": 2},
   {"test": "pb5108_function_placement_85_legal", "test-digest": "2cb501924d2ec80f", "shows": ["arg", "type"], "how": "read", "reader": "sonnet"},
-  {"test": "pb5833-all-refmod-alphanumeric-max-min", "test-digest": "6f253e9bb4fcea5d", "shows": ["arg", "type"], "how": "read", "reader": "sonnet"},
-  {"test": "substitute", "test-digest": "ac5bfac4ad714be6", "shows": ["arg", "type"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5833-all-refmod-alphanumeric-max-min", "test-digest": "6f253e9bb4fcea5d", "shows": ["arg", "type"], "how": "read", "reader": "sonnet"}]}

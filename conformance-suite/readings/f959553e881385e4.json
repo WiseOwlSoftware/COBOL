@@ -2,7 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "find_string", "test-digest": "005c19057ac52292", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "find_string_skip_domain", "test-digest": "7968a73b91fd1042", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "pb4507_find_string_function_argument_3", "test-digest": "12dab4d76117d969", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "pb4635_parenthesized_numeric_arguments", "test-digest": "0a2c1fb9a93027e2", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

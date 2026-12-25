@@ -7,5 +7,4 @@
   {"id": "in-national-literal", "text": "within national literals the colon and the parentheses are no separators", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-7_1_1_4-1", "test-digest": "691379533b3138a2", "shows": ["colon-parentheses"], "how": "read", "reader": "opus"},
-  {"test": "GR-7_2_2_5-1", "test-digest": "d8bcfdb54f896d93", "shows": ["colon-parentheses", "in-alphanumeric-literal", "in-national-literal"], "how": "read", "reader": "opus"},
-  {"test": "pb1350_text_words_85", "test-digest": "d7786ed2b48f5bec", "shows": ["separator", "colon-parentheses"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-7_2_2_5-1", "test-digest": "d8bcfdb54f896d93", "shows": ["colon-parentheses", "in-alphanumeric-literal", "in-national-literal"], "how": "read", "reader": "opus"}]}

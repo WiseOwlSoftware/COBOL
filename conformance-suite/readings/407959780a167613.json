@@ -3,5 +3,4 @@
   {"id": "statements", "text": "DELETE, READ, REWRITE, START and WRITE meet the invalid key condition and are unsuccessful", "observable": "yes", "restricts": "no"},
   {"id": "file", "text": "the file is not affected", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1_delete_invalid_key_transfer_2023", "test-digest": "bfefba1e3eb14818", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "l1c11_invalid_key_no_phrase_no_use", "test-digest": "b5e62339ed407bcc", "shows": ["statements", "file"], "how": "read", "reader": "opus"}]}
+  {"test": "l1_delete_invalid_key_transfer_2023", "test-digest": "bfefba1e3eb14818", "shows": [], "how": "read", "reader": "opus"}]}

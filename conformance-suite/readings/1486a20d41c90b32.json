@@ -14,7 +14,6 @@
   {"id": "f4-no-keys", "text": "no KEY and no INDEXED phrase in format 4", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-13_13_1", "test-digest": "a060d6f1db3d4833", "shows": ["f1"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-8_5_4-1", "test-digest": "fffea1eb9369dbe6", "shows": ["f2"], "how": "read", "reader": "opus"},
   {"test": "2014-FMT-13_18_38_1-3", "test-digest": "0a7e8c1dd9869eae", "shows": ["f3"], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_38_4-17", "test-digest": "3332a1878e7925b9", "shows": ["f4", "f4-in", "f4-no-keys"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_40_4-23", "test-digest": "248ef6199daadc08", "shows": ["keys"], "how": "read", "reader": "opus"},

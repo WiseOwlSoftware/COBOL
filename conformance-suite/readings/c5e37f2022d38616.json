@@ -25,5 +25,4 @@
   {"test": "reference-modification-numeric-edited-under-strong", "test-digest": "27e0a7896c2d678f", "shows": ["edited-under-strong"], "how": "read", "reader": "opus"},
   {"test": "reference-modification-of-a-fixed-length-group", "test-digest": "2d26cdd402d51e0d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "reference-modification-of-listed-items", "test-digest": "c834ac23a7c61284", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "reference_modification_of_edited_items_control", "test-digest": "9ae177c2089c4359", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "reference_modification_of_every_class", "test-digest": "f0a70abfdcf7bf62", "shows": ["listed-alphanumeric", "listed-other", "bit-national-group"], "how": "read", "reader": "opus"}]}
+  {"test": "reference_modification_of_edited_items_control", "test-digest": "9ae177c2089c4359", "shows": [], "how": "read", "reader": "opus"}]}

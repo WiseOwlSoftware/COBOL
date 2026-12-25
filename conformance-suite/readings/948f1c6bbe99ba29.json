@@ -13,5 +13,4 @@
   {"test": "pb134_giving_sending_operands", "test-digest": "770bc83a7b3df33a", "shows": ["giving"], "how": "read", "reader": "opus"},
   {"test": "pb45_function_in_sending_operands", "test-digest": "84ee5a1bf7c666dc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5203_add_giving_two_addends", "test-digest": "30f45d24adeb67e4", "shows": ["giving"], "how": "read", "reader": "opus"},
-  {"test": "pb7030_add_size_error_forms_85", "test-digest": "b2a1eed0cd30f2bd", "shows": ["giving-on-omitted", "corresponding-on-omitted"], "how": "read", "reader": "opus"},
-  {"test": "phrase_order_arithmetic", "test-digest": "8ee6647f6da91ecd", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb7030_add_size_error_forms_85", "test-digest": "b2a1eed0cd30f2bd", "shows": ["giving-on-omitted", "corresponding-on-omitted"], "how": "read", "reader": "opus"}]}

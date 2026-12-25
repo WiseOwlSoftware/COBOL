@@ -14,5 +14,4 @@
   {"test": "argument-count-optional-formal-not-trailing-ok", "test-digest": "7e34b7aee322ba25", "shows": [], "how": "read", "reader": "opus"},
   {"test": "argument-left-out-optional-not-trailing", "test-digest": "ed0f906d7afe7ea6", "shows": ["fewer", "optional-not-trailing"], "how": "read", "reader": "opus"},
   {"test": "argument_for_each_formal_optional_not_trailing", "test-digest": "0da1ca7b433206ef", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb133_arg_mismatch_checked", "test-digest": "9318fd934de807d2", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb133_omitted_args", "test-digest": "7893b34b4df5002b", "shows": ["optional"], "how": "read", "reader": "opus"}]}
+  {"test": "pb133_arg_mismatch_checked", "test-digest": "9318fd934de807d2", "shows": [], "how": "read", "reader": "opus"}]}

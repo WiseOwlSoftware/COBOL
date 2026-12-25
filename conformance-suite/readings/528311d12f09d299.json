@@ -24,5 +24,4 @@
   {"test": "perform-index-varying-zero-by", "test-digest": "3db7bd46a5ee1dd1", "shows": ["by-nonzero"], "how": "read", "reader": "opus"},
   {"test": "perform-index-varying-zero-by-control", "test-digest": "858996d62122d69a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "perform-index-varying-zero-from", "test-digest": "5eb1bbc89ea5ef5f", "shows": ["from-positive"], "how": "read", "reader": "opus"},
-  {"test": "perform-index-varying-zero-from-control", "test-digest": "244073d43370bcfc", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "perform_operands_numeric_elementary", "test-digest": "0e9d662732edb106", "shows": ["without-an-index-name-noninteger-from-and-by-ite"], "how": "read", "reader": "opus"}]}
+  {"test": "perform-index-varying-zero-from-control", "test-digest": "244073d43370bcfc", "shows": [], "how": "read", "reader": "opus"}]}

@@ -15,7 +15,6 @@
  "pairs": [
   {"test": "2002-GR-14_8_29_3-10", "test-digest": "5aa268a25b4d00e0", "shows": ["lock-mode", "locking-mode"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-9_1_3-p2", "test-digest": "af6980650ee7325a", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "l1_open_extend_position", "test-digest": "f61f55b9461b2b01", "shows": ["open-extend"], "how": "read", "reader": "opus"},
   {"test": "pb338_random_read_conflict_position", "test-digest": "82b6d8abbf5be260", "shows": ["access", "position", "key-of-reference", "status", "locks"], "how": "read", "reader": "opus"},
   {"test": "sharing_clause_sets_the_mode", "test-digest": "95197d08bcf91ba6", "shows": ["sharing-mode"], "how": "read", "reader": "opus"},
   {"test": "suite23_attributes_of_each_file_connector", "test-digest": "52785464b3259a75", "shows": ["organization", "access", "open", "position", "key-of-reference", "status"], "how": "read", "reader": "opus"}]}

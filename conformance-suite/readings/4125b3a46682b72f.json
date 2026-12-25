@@ -4,5 +4,4 @@
   {"id": "edited", "text": "and when it is numeric-edited", "observable": "yes", "restricts": "no"},
   {"id": "other-object", "text": "only then: a receiving item that is neither numeric nor numeric-edited gets the spaces", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb509_blank_when_zero_relation", "test-digest": "ce8c2ad9cd9c062d", "shows": ["numeric"], "how": "read", "reader": "opus"},
-  {"test": "suite23_blank_when_zero_moved_to_an_edited_item", "test-digest": "da4fc6272e6ab76f", "shows": ["edited", "other-object"], "how": "read", "reader": "opus"}]}
+  {"test": "pb509_blank_when_zero_relation", "test-digest": "ce8c2ad9cd9c062d", "shows": ["numeric"], "how": "read", "reader": "opus"}]}

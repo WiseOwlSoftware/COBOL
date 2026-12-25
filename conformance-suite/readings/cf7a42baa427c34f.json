@@ -9,7 +9,6 @@
   {"id": "signed-later-item", "text": "the signed elementary item is a later one and lies in a subordinate group: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-VI_6_3_1_2-5", "test-digest": "8f8b801d5018f7c7", "shows": ["unsigned", "separate", "signed-content"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-VI_6_3_1_2-p1", "test-digest": "e0b0bf362d78a469", "shows": ["separate"], "how": "read", "reader": "opus"},
   {"test": "numeric-test-group-with-signed-last-item-85", "test-digest": "eaeeaa8b6148b305", "shows": ["signed-group", "signed-later-item"], "how": "read", "reader": "opus"},
   {"test": "numeric-test-group-with-signed-last-item-85-control", "test-digest": "b1e0b648f689cfc5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5122-numeric-alphabetic-item-at-85", "test-digest": "bcf61216f6b56b76", "shows": ["alphabetic"], "how": "read", "reader": "opus"},

@@ -6,7 +6,6 @@
   {"id": "other", "text": "Condition-1 shall not reference any other report section data item", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-13_15_3-16", "test-digest": "12a36133b3b47edb", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "arrangement_under_different_present_when", "test-digest": "7e32dc837cbe7129", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-condition-line-counter", "test-digest": "7ae7a1fd06f50e78", "shows": ["line-counter"], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-condition-line-counter-control", "test-digest": "85edb2ba0df2d61a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-condition-page-counter", "test-digest": "089f41ef1025db2c", "shows": ["page-counter"], "how": "read", "reader": "opus"},

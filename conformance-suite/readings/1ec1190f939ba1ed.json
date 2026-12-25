@@ -4,5 +4,4 @@
   {"id": "basic-beyond", "text": "a basic offset time format: 60 is rejected", "observable": "yes", "restricts": "no"},
   {"id": "extended", "text": "an extended offset time format: 59 accepted, 60 rejected", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb255_test_formatted_datetime_bounds", "test-digest": "f536c344938d1905", "shows": ["basic-beyond", "extended"], "how": "read", "reader": "opus"},
   {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["basic-last"], "how": "read", "reader": "opus"}]}

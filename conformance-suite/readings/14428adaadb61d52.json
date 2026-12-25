@@ -5,5 +5,4 @@
   {"id": "save", "text": "SET format 12, save-locale", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_39_4-21", "test-digest": "405e421972bbd420", "shows": ["set", "save"], "how": "read", "reader": "opus"},
-  {"test": "GR-14_9_39_4-27", "test-digest": "ac40a00bd02c4f89", "shows": ["save"], "how": "read", "reader": "opus"},
-  {"test": "set_locale_from_saved_locale", "test-digest": "aba85904e65df85f", "shows": ["set", "set-effect", "save"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-14_9_39_4-27", "test-digest": "ac40a00bd02c4f89", "shows": ["save"], "how": "read", "reader": "opus"}]}

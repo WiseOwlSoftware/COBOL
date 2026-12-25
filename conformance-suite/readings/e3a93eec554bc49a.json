@@ -17,5 +17,4 @@
   {"test": "2002-RV-15_23_2-1-2", "test-digest": "76b08dddbf4a74db", "shows": ["exception-file"], "how": "read", "reader": "opus"},
   {"test": "2002-RV-15_24-p1", "test-digest": "4c8de6dd9242b710", "shows": ["before-use", "exception-file-n"], "how": "read", "reader": "opus"},
   {"test": "g85_bf18_06", "test-digest": "e9108187a3801b6b", "shows": ["before-use"], "how": "read", "reader": "opus"},
-  {"test": "start_leaves_the_record_area", "test-digest": "806bc88806b3dee0", "shows": ["start"], "how": "read", "reader": "opus"},
   {"test": "suite14_delete_after_rewrite_and_start", "test-digest": "6e32c0e2922d8f3d", "shows": ["delete", "before-use"], "how": "read", "reader": "opus"}]}

@@ -4,7 +4,6 @@
   {"id": "instance", "text": "a property of identifier-1 whose object has no set property method is refused as a receiving item", "observable": "yes", "restricts": "yes"},
   {"id": "exists", "text": "with the method the property is a receiving item", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2opr03_property_accessor_present", "test-digest": "add9d9e22e7a50db", "shows": ["exists"], "how": "read", "reader": "opus"},
   {"test": "g2opr05-factory-property-receiver-no-set", "test-digest": "731339a24cd480f4", "shows": ["factory"], "how": "read", "reader": "opus"},
   {"test": "g2opr05-factory-property-receiver-no-set-control", "test-digest": "c6e7bb675bfb9449", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2opr07-instance-property-receiver-no-set", "test-digest": "5390090104754244", "shows": ["instance"], "how": "read", "reader": "opus"},

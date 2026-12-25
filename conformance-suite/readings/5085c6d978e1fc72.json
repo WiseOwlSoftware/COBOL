@@ -37,7 +37,6 @@
   {"test": "pb9110_or_page_heading_next_group", "test-digest": "2f7608eb8e4e3fa2", "shows": ["d1"], "how": "read", "reader": "opus"},
   {"test": "pb9110_saved_next_group_after_repeated_heading", "test-digest": "f7708e9fdd9865f1", "shows": ["d3"], "how": "read", "reader": "opus"},
   {"test": "report_upper_limits", "test-digest": "ea04c2a5e18c8519", "shows": ["d1", "d3", "e", "f", "g-pf"], "how": "read", "reader": "opus"},
-  {"test": "suite02_line_of_each_report_group", "test-digest": "3f4f0c6955a0c5c3", "shows": ["a-rh", "a-ph", "b", "c", "e", "g-pf", "g-none", "b-relative", "g-shared"], "how": "read", "reader": "opus"},
   {"test": "suite23_report_heading_and_footing_region", "test-digest": "dbc12aa870a01499", "shows": ["a-rh", "f", "g-none"], "how": "read", "reader": "opus"},
   {"test": "type-detail-above-its-limit-below-two-or-page-headings", "test-digest": "654252b00c43da7b", "shows": ["d3", "d3-two"], "how": "read", "reader": "opus"},
   {"test": "type-detail-at-its-limit-below-two-or-page-headings", "test-digest": "575563cb9b574723", "shows": [], "how": "read", "reader": "opus"},

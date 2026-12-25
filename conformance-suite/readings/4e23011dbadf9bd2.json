@@ -3,6 +3,5 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
   {"id": "dynamic-length-item", "text": "the subordinate zero-length item is a dynamic-length elementary item", "observable": "yes", "restricts": "no", "open-at": ["2002"], "clause": "§2002:8.5.4", "quote": "A zero-length item is one of the following", "reason": "the list of 2002 has no item of the DYNAMIC LENGTH clause, which came with 2014"}],
  "pairs": [
-  {"test": "2002-GR-8_5_4-2", "test-digest": "b0d34fffb19f2c1f", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "GR-8_5_4-2", "test-digest": "cd0c79cff471dcc2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "group_of_one_dynamic_length_item", "test-digest": "4ed2b44f5c410ee1", "shows": ["rule", "dynamic-length-item"], "how": "read", "reader": "opus"}]}

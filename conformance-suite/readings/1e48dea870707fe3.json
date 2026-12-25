@@ -28,7 +28,6 @@
   {"test": "SR-8_4_6_1-p4-structure", "test-digest": "4d0f0a65bb751817", "shows": ["structure"], "how": "read", "reader": "opus"},
   {"test": "SR-8_4_6_1-p4-structure-control", "test-digest": "ece8c62773058f55", "shows": [], "how": "read", "reader": "opus"},
   {"test": "container_locale_name_in_a_contained_program", "test-digest": "3244222e97f50c88", "shows": ["contained-locale"], "how": "read", "reader": "opus"},
-  {"test": "container_names_in_a_contained_program", "test-digest": "ec978dceaebe513d", "shows": ["contained", "contained-condition", "contained-mnemonic"], "how": "read", "reader": "opus"},
   {"test": "pb829_dynamic_length_structure", "test-digest": "07fcd3b681aa8ab4", "shows": ["contained"], "how": "read", "reader": "opus"},
   {"test": "suite14-alphabet-out-of-scope", "test-digest": "ba654c947cf3fc84", "shows": ["alphabet"], "how": "read", "reader": "opus"},
   {"test": "suite14-symbolic-character-out-of-scope", "test-digest": "11e9b8fa99dc242b", "shows": ["symbolic"], "how": "read", "reader": "opus"},

@@ -10,7 +10,6 @@
   {"test": "locale-date-by-an-undeclared-locale", "test-digest": "ea9ed6401dd1572a", "shows": ["refuse"], "how": "read", "reader": "opus"},
   {"test": "locale-time-by-an-undeclared-locale", "test-digest": "cbe6e0af0fdd585f", "shows": ["refuse"], "how": "read", "reader": "opus"},
   {"test": "locale-time-from-seconds-by-an-undeclared-locale", "test-digest": "437fb7478f695eec", "shows": ["refuse"], "how": "read", "reader": "opus"},
-  {"test": "locale_compare_in_every_locale", "test-digest": "a81ae5d28101b06c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "locale_date_in_every_locale", "test-digest": "8e4c9c7525557212", "shows": [], "how": "read", "reader": "opus"},
   {"test": "locale_function_arguments_control", "test-digest": "a5f79681d471f730", "shows": [], "how": "read", "reader": "opus", "places": 3},
   {"test": "locale_time_from_seconds_control", "test-digest": "935c37333b995e20", "shows": [], "how": "read", "reader": "opus"},

@@ -8,5 +8,4 @@
   {"id": "exact", "text": "a line of exactly the maximum size is no longer than it: status 00, and the next READ gives the next line", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb6070_line_sequential_varying_max_above_descriptions", "test-digest": "1f20eb1a645b7dee", "shows": ["long", "status", "rest"], "how": "read", "reader": "opus"},
-  {"test": "read_line_sequential_national_fill", "test-digest": "3ac968e4e3ea2839", "shows": ["national-padding"], "how": "read", "reader": "opus"},
-  {"test": "read_line_sequential_pads_a_short_line", "test-digest": "fa7ed1b11d56c947", "shows": ["pad", "exact"], "how": "read", "reader": "opus"}]}
+  {"test": "read_line_sequential_national_fill", "test-digest": "3ac968e4e3ea2839", "shows": ["national-padding"], "how": "read", "reader": "opus"}]}

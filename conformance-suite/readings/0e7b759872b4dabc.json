@@ -3,5 +3,4 @@
   {"id": "rewrite", "text": "21 when the prime key was changed between READ and REWRITE", "observable": "yes", "restricts": "no"},
   {"id": "write", "text": "21 when a WRITE breaks the ascending order", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_35_4-22", "test-digest": "6ad1a7837f485f43", "shows": ["rewrite"], "how": "read", "reader": "opus"},
-  {"test": "l1_open_extend_position", "test-digest": "f61f55b9461b2b01", "shows": ["write"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-14_9_35_4-22", "test-digest": "6ad1a7837f485f43", "shows": ["rewrite"], "how": "read", "reader": "opus"}]}

@@ -11,7 +11,6 @@
  "pairs": [
   {"test": "2014-SR-14_9_44_2-3", "test-digest": "ace56aa1f4168604", "shows": ["identifier-4-not-national"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_44_2-3-2", "test-digest": "03a671ac05b2dc4c", "shows": ["literal-1"], "how": "read", "reader": "opus"},
-  {"test": "SR-14_9_48_3-3", "test-digest": "e8051a8232f77253", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb979_unstring_any_length_national", "test-digest": "cbf27d72100f4d47", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb980-unstring-national-mix", "test-digest": "38623adfcaa78a89", "shows": ["literal-2"], "how": "read", "reader": "opus"},
   {"test": "unstring-alnum-delimiter-in-of-national", "test-digest": "7e009ac167513c6b", "shows": ["identifier-5"], "how": "read", "reader": "opus"},

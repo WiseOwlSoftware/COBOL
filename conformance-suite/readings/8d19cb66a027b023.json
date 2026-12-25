@@ -7,5 +7,4 @@
   {"test": "ca4_giving_composite", "test-digest": "1540bd805dde1b78", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb395_subtract_incompatible_sender", "test-digest": "7b0157ba8f47a9a4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8090_standard_float_subtract_keeps_every_digit", "test-digest": "4e00d7967f47807f", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "phrase_order_arithmetic", "test-digest": "8ee6647f6da91ecd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_corresponding_incompatible_after_all", "test-digest": "c7b915d7d4cb0022", "shows": [], "how": "read", "reader": "opus"}]}

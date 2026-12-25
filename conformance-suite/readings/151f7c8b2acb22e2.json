@@ -5,7 +5,5 @@
   {"id": "single", "text": "an all-space operand keeps one space: it does not compare equal to an empty operand", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "RV-15_85_4-4", "test-digest": "aabda5a7faa7ca39", "shows": ["trailing", "all-equal"], "how": "read", "reader": "sonnet"},
-  {"test": "locale_compare_in_every_locale", "test-digest": "a81ae5d28101b06c", "shows": ["trailing", "all-equal", "single"], "how": "read", "reader": "sonnet"},
   {"test": "pb101_standard_compare", "test-digest": "c98cfb2c270004a2", "shows": ["trailing", "all-equal"], "how": "read", "reader": "sonnet"},
-  {"test": "standard_compare_by_the_level_of_the_table", "test-digest": "5f040a3360c9825a", "shows": ["trailing", "all-equal", "single"], "how": "read", "reader": "opus"},
   {"test": "suite14_standard_compare_order_table", "test-digest": "fe3c573f5e8df693", "shows": ["trailing", "all-equal"], "how": "read", "reader": "sonnet"}]}

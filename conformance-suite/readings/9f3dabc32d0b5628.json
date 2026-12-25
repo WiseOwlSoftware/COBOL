@@ -5,6 +5,5 @@
   {"id": "file", "text": "with file-name-1 for each of them", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1c33_turn_io_warning_explicit_only", "test-digest": "c9dfbaaff285ba39", "shows": ["warning"], "how": "read", "reader": "opus"},
-  {"test": "l1c33_turn_level2_file_name", "test-digest": "d406e0ac92d6ff1e", "shows": ["level-2", "file"], "how": "read", "reader": "opus"},
   {"test": "pb7675_turn_level2_ec_data_overflow", "test-digest": "cf5367f52b696968", "shows": ["level-2"], "how": "read", "reader": "opus"},
   {"test": "pb963_turn_file_name_arms", "test-digest": "9bccd9303093d1cc", "shows": ["level-2", "file"], "how": "read", "reader": "opus"}]}

@@ -2,5 +2,4 @@
  "parts": [
   {"id": "omitted", "text": "the OMITTED phrase", "observable": "yes", "restricts": "no"},
   {"id": "trailing", "text": "a trailing argument that is not written", "observable": "yes", "restricts": "no"}],
- "pairs": [
-  {"test": "pb133_omitted_args", "test-digest": "7893b34b4df5002b", "shows": ["omitted", "trailing"], "how": "read", "reader": "opus"}]}
+ "pairs": []}

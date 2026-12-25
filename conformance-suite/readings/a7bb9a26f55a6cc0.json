@@ -8,7 +8,6 @@
   {"test": "copy-by-pseudo-text-word-323", "test-digest": "117a7c31f85dd7b2", "shows": ["pseudo-text-2"], "how": "read", "reader": "opus"},
   {"test": "copy-by-pseudo-text-word-323-control", "test-digest": "6bc8290a82d330af", "shows": ["longest"], "how": "read", "reader": "opus"},
   {"test": "g2002-copy-library-text-word-323", "test-digest": "0fc6d3a435246bc0", "shows": ["library-text"], "how": "read", "reader": "opus"},
-  {"test": "g2002-copy-library-text-word-323-control", "test-digest": "bc0885dd3bf206b8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5700-copy-pseudo-text-word-322-accepted", "test-digest": "bcdf6a0aba709321", "shows": ["longest"], "how": "read", "reader": "opus"},
   {"test": "pb5700-copy-pseudo-text-word-323-refused", "test-digest": "411b1307c337a1eb", "shows": ["pseudo-text"], "how": "read", "reader": "opus"},
   {"test": "pb5700-copy-pseudo-text-word-323-refused-control", "test-digest": "2fbe9fe94bfa19e7", "shows": ["longest"], "how": "read", "reader": "opus"}]}

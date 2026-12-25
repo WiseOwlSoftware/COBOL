@@ -10,6 +10,4 @@
  "pairs": [
   {"test": "GR-14_6_13_1_6-T13_70", "test-digest": "682d3537254274aa", "shows": ["declarative"], "how": "read", "reader": "opus"},
   {"test": "send-no-server", "test-digest": "ee4801cee24ed859", "shows": ["on-exception"], "how": "read", "reader": "opus"},
-  {"test": "send-response-to-a-null-tag", "test-digest": "4d106c280a2f3b03", "shows": ["on-exception"], "how": "read", "reader": "opus"},
-  {"test": "send_response_unsuccessful_without_phrase", "test-digest": "e769b1c1036242d4", "shows": ["on-exception", "when", "declarative", "format-2", "on-exception-first", "when-first"], "how": "read", "reader": "opus"},
-  {"test": "send_unsuccessful_without_phrase", "test-digest": "088c100b94462956", "shows": ["when", "end"], "how": "read", "reader": "opus"}]}
+  {"test": "send-response-to-a-null-tag", "test-digest": "4d106c280a2f3b03", "shows": ["on-exception"], "how": "read", "reader": "opus"}]}

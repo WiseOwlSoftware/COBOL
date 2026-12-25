@@ -5,7 +5,6 @@
   {"id": "not-equal-symbol", "text": "or 'IS NOT='", "observable": "yes", "restricts": "yes"},
   {"id": "reverse-operators", "text": "LESS, NOT GREATER and LESS OR EQUAL are admitted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-14_8_37_2-3", "test-digest": "c6d05abe4da390d8", "shows": ["not-equal-words"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_37_2-3-control", "test-digest": "a497c23e5eaf8fc3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_37_2-3-legal", "test-digest": "787e76338d842646", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_37_2-3", "test-digest": "49466461fa9d6432", "shows": ["not-equal-symbol"], "how": "read", "reader": "opus"},

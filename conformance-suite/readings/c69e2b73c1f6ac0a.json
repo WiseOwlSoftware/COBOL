@@ -8,5 +8,4 @@
   {"test": "locale_time_from_seconds_length_and_missing_locale", "test-digest": "70fcf8dcd7ea35ed", "shows": ["named", "current", "missing"], "how": "read", "reader": "sonnet"},
   {"test": "locale_time_in_every_locale", "test-digest": "ea6148dc75fdd535", "shows": ["named", "current", "missing"], "how": "read", "reader": "sonnet"},
   {"test": "suite14_locale_time_by_locale_name", "test-digest": "04fd0df51ce8beba", "shows": ["named", "current"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_locale_time_from_seconds_by_locale_name", "test-digest": "0da43bce49005b92", "shows": ["named", "current"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_set_to_a_missing_locale", "test-digest": "b907844a485764aa", "shows": ["missing"], "how": "read", "reader": "sonnet"}]}
+  {"test": "suite14_locale_time_from_seconds_by_locale_name", "test-digest": "0da43bce49005b92", "shows": ["named", "current"], "how": "read", "reader": "sonnet"}]}

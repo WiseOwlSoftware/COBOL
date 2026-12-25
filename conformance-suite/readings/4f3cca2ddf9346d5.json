@@ -6,5 +6,4 @@
   {"id": "apply-commit", "text": "a file subject to an active APPLY COMMIT clause keeps its record locks at DELETE until the COMMIT", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_10_4-7", "test-digest": "5e3aef40bcbbbcd3", "shows": ["single-other"], "how": "read", "reader": "opus"},
-  {"test": "delete_keeps_locks_under_apply_commit", "test-digest": "1645da7b437d3e16", "shows": ["apply-commit"], "how": "read", "reader": "opus"},
-  {"test": "pb242_delete_record_lock_release", "test-digest": "f50a234120fcace1", "shows": ["single-deleted", "single-other", "multiple"], "how": "read", "reader": "opus"}]}
+  {"test": "delete_keeps_locks_under_apply_commit", "test-digest": "1645da7b437d3e16", "shows": ["apply-commit"], "how": "read", "reader": "opus"}]}

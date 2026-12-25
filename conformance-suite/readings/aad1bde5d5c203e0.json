@@ -4,5 +4,4 @@
   {"id": "all", "text": "for the files of all active APPLY COMMIT clauses, those of every program of the run unit", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb3340_sequential_file_under_apply_commit", "test-digest": "3862f526ad8f6bda", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite23_implicit_commit_at_the_end", "test-digest": "310db8fefdd3bc46", "shows": ["commit"], "how": "read", "reader": "opus"},
   {"test": "suite23_implicit_commit_of_two_programs", "test-digest": "0093052c5a35f241", "shows": ["commit", "all"], "how": "read", "reader": "opus"}]}

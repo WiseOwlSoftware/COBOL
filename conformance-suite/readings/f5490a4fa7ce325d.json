@@ -7,6 +7,5 @@
   {"id": "negative-zero", "text": "regardless of whether the sign of the content of data-name-1 is positive or negative", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-8_8_4_7_4-2", "test-digest": "124be72faf30eb27", "shows": ["positive", "negative", "zero"], "how": "read", "reader": "opus"},
-  {"test": "l1c32_sign_condition_format2", "test-digest": "d0a28e522b309fab", "shows": ["positive", "negative"], "how": "read", "reader": "opus"},
   {"test": "negative_zero_of_a_standard_float", "test-digest": "d26b676ab250b460", "shows": ["positive", "negative", "zero", "negative-zero"], "how": "read", "reader": "opus"},
   {"test": "pb1471_sign_condition_float_partition", "test-digest": "2a40f0d51924c323", "shows": ["not-numeric"], "how": "read", "reader": "opus"}]}

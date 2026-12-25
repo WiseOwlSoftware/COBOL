@@ -18,7 +18,6 @@
   {"test": "l1_renames_through_thru", "test-digest": "e24d88e3a33aff47", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6", "places": 2},
   {"test": "l1_value_thru_through_equivalent", "test-digest": "1159655c4e27153b", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "l1_value_thru_through_equivalent_85", "test-digest": "8e4bdbc9a309ecfb", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "l1c07_evaldir_thru_through", "test-digest": "7ed778b6fb95f7e4", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "l1c18_merge_key_order_ties", "test-digest": "40387ecf77baa63b", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "l1c29_sort_through_thru_equivalent", "test-digest": "c61f2535944c3e9e", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "l1c30_thru_through_equivalent", "test-digest": "a3200cb9f8b6cfbb", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},

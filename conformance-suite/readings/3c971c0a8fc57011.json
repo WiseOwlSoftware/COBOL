@@ -13,7 +13,6 @@
   {"id": "repeat-by-ordinal", "text": "a) a character specified once by a literal and once by its ordinal position", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "alphabet-character-and-its-ordinal", "test-digest": "bdff26f98d1523ef", "shows": ["repeat", "repeat-by-ordinal"], "how": "read", "reader": "opus"},
-  {"test": "alphabet-literals-control", "test-digest": "f32af14279afba4e", "shows": ["ordinal-accepted"], "how": "read", "reader": "opus"},
   {"test": "alphabet-national-literal", "test-digest": "4cfa3663884745a0", "shows": ["alphanumeric-literal"], "how": "read", "reader": "opus"},
   {"test": "alphabet-national-ordinal-above-the-native-set", "test-digest": "36b9998e84bdf6e4", "shows": ["national-numeric"], "how": "read", "reader": "opus"},
   {"test": "alphabet-national-ordinal-above-the-set", "test-digest": "01ca8db2990729e8", "shows": ["national-numeric"], "how": "read", "reader": "opus"},

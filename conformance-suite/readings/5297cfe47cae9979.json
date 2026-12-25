@@ -1,5 +1,4 @@
 {"rule-digest": "5297cfe47cae9979",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2014:A.4", "quote": "only when support for that language element is claimed by the implementor"}],
- "pairs": [
-  {"test": "w70c_pb1268_dynamic_table_bound_subscript", "test-digest": "75716d77d589ff3d", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+ "pairs": []}

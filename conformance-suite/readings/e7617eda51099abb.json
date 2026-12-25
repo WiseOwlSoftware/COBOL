@@ -9,5 +9,4 @@
   {"id": "after-when", "text": "If control is returned from that WHEN phrase, control is then transferred to the end of the WRITE statement: the statement after the WRITE is executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb578_advancing_page_eop_overflow", "test-digest": "5d883301bebd9946", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb854_eop_perform_when", "test-digest": "3bf6644b00fd2cb9", "shows": ["ec-eop", "phrase", "when", "none", "after-when"], "how": "read", "reader": "opus"},
-  {"test": "pb854_write_eop_exception_conditions", "test-digest": "20649e3150518d2a", "shows": ["ec-overflow", "ec-eop", "phrase", "declarative"], "how": "read", "reader": "opus"}]}
+  {"test": "pb854_eop_perform_when", "test-digest": "3bf6644b00fd2cb9", "shows": ["ec-eop", "phrase", "when", "none", "after-when"], "how": "read", "reader": "opus"}]}

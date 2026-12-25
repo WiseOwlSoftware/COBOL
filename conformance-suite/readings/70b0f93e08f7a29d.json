@@ -11,5 +11,4 @@
   {"test": "2014-GR-14_9_23_3-6-3", "test-digest": "133cbb8de58ec1dd", "shows": ["descending"], "how": "read", "reader": "opus"},
   {"test": "g2mrgs6-merge-sequence-closes", "test-digest": "3a18e7a75836a822", "shows": ["ascending", "closed"], "how": "read", "reader": "opus"},
   {"test": "g2mrgs6-merge-sequence-closes-2023", "test-digest": "c693836169da0c88", "shows": ["ascending", "closed"], "how": "read", "reader": "opus"},
-  {"test": "merge_sequence_is_checked_in_the_named_alphabet", "test-digest": "8211277681f7f2c4", "shows": ["collating"], "how": "read", "reader": "opus"},
   {"test": "pb5612_merge_sequence_normal_completion_2002", "test-digest": "b6f48613e5f183f5", "shows": ["ascending"], "how": "read", "reader": "opus"}]}

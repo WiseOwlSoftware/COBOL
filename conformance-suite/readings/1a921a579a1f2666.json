@@ -6,5 +6,4 @@
   {"id": "fewer", "text": "a format of fewer than ten characters, without an s, is refused", "observable": "implementor", "restricts": "yes", "clause": "§2014:3.2.1", "quote": "it is left to the implementor's discretion to determine what is syntactically distinguishable", "reason": "The content of a format literal: no syntax rule takes it up, so a refusal and the exception are both open."}],
  "pairs": [
   {"test": "2014-GR-15_3_1_2_1_3-p1", "test-digest": "c972ce5182344d6f", "shows": ["appear"], "how": "read", "reader": "opus"},
-  {"test": "suite14_time_format_fraction_shapes", "test-digest": "6fe61526f6b6fd91", "shows": ["shape", "appear"], "how": "read", "reader": "opus"},
   {"test": "time_format_fraction_of_nine_digits", "test-digest": "2b0409185f3b2a3e", "shows": ["shape", "appear", "more-digits"], "how": "read", "reader": "opus"}]}

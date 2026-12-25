@@ -16,7 +16,6 @@
   {"id": "repeat", "text": "with the next receiving items, until the characters are exhausted or there are no more of them (g)", "observable": "yes", "restricts": "no"},
   {"id": "sign-not-separate", "text": "a signed receiving item whose sign takes no separate position: as many characters as its size, not one less (b)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-14_9_48_3-3", "test-digest": "e8051a8232f77253", "shows": ["leftmost", "delimited", "end", "move-national", "delimiter-national", "count", "next", "repeat"], "how": "read", "reader": "opus"},
   {"test": "l1c35_unstring_or_operands_equal", "test-digest": "5d3cb028e49dae58", "shows": ["leftmost", "delimited", "end", "move", "delimiter", "delimiter-end", "count", "next", "repeat"], "how": "read", "reader": "opus"},
   {"test": "l1c35_unstring_receiving_operands", "test-digest": "a962656aebd65ffc", "shows": ["leftmost", "delimited", "end", "move", "delimiter", "delimiter-end", "next", "repeat"], "how": "read", "reader": "opus"},
   {"test": "pb7030_unstring_forms_85", "test-digest": "42cb3f9c52eaffdc", "shows": ["pointer", "leftmost", "delimited", "size", "end", "move", "delimiter", "count", "next", "repeat", "sign-not-separate"], "how": "read", "reader": "opus"},

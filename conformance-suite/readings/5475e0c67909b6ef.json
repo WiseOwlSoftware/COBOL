@@ -28,6 +28,5 @@
   {"test": "r85-alphabet-ordinal-beyond-native", "test-digest": "1c1932b42f6db2fa", "shows": ["ordinal-beyond"], "how": "read", "reader": "opus"},
   {"test": "suite85_code_set_converts_both_ways", "test-digest": "87445fb261a35feb", "shows": ["medium"], "how": "read", "reader": "opus"},
   {"test": "w85_ca3_figurative_display_pcs", "test-digest": "1a577a9961b4e298", "shows": ["program"], "how": "read", "reader": "opus"},
-  {"test": "w85_pb7024_collating_relations_sort", "test-digest": "eb06e326aecb9486", "shows": ["program", "sort", "order", "through-descending", "also"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_native_sequence_figuratives", "test-digest": "70b9b0141ac0fd88", "shows": ["symbolic", "native", "ordinal", "also-first"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_program_collating_sequence", "test-digest": "f10307ba3ca5088d", "shows": ["program", "order", "also"], "how": "read", "reader": "opus"}]}

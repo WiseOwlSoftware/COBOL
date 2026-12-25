@@ -6,5 +6,4 @@
  "pairs": [
   {"test": "set_content_in_arithmetic_range", "test-digest": "1b6626516e29d81d", "shows": ["nearest", "sign"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "set_content_limited_by_the_arithmetic", "test-digest": "3faa340a690e84c0", "shows": ["range"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "set_content_limits_of_float_binary_64", "test-digest": "cf82efcefa3019f4", "shows": ["nearest"], "how": "read", "reader": "opus"},
   {"test": "set_nearest_to_zero_fixed_point", "test-digest": "65e0422b9c5004ce", "shows": ["nearest", "sign"], "how": "read", "reader": "claude-opus-5-6"}]}

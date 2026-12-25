@@ -65,7 +65,6 @@
   {"test": "2002-SR-10_2-2-2-control", "test-digest": "3ea2e1efc3564e7e", "shows": ["environment-element"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-10_5_2-5", "test-digest": "98f1da37040a58ef", "shows": ["environment-prototype"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-11_5_2-3", "test-digest": "1df7453380436e95", "shows": ["interface-inherits", "interface-no-from"], "how": "read", "reader": "opus"},
-  {"test": "2014-FMT-10_6_1", "test-digest": "15d0fcf4792ab9aa", "shows": ["header", "no-header", "program", "contained", "end-program", "common", "initial", "class", "class-inherits", "factory", "instance", "method", "options-element", "environment"], "how": "read", "reader": "opus"},
   {"test": "FMT-10_6_1", "test-digest": "826d928a3c62925b", "shows": ["header", "no-header", "program", "contained", "end-program", "common", "initial"], "how": "read", "reader": "opus"},
   {"test": "FMT-11_7_2-property-override-final", "test-digest": "ae5d8d9e4e487e41", "shows": ["header", "no-header", "program", "end-program", "class", "class-inherits", "instance", "method-override", "method-final", "method-get", "method-set", "final-no-is", "environment", "property-override-final"], "how": "read", "reader": "opus"},
   {"test": "GR-11_7_4-7", "test-digest": "2c0009790f58126e", "shows": ["method-get", "method-set"], "how": "read", "reader": "opus"},

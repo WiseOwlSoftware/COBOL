@@ -3,5 +3,4 @@
   {"id": "condition", "text": "a condition-name identifies the on or off status of a switch; referencing it posits that the switch has that status", "observable": "yes", "restricts": "no"},
   {"id": "set", "text": "the condition-name may also be used in a SET statement to set the associated switch", "observable": "no", "restricts": "no", "clause": "§2023:14.9.39.4", "quote": "the truth value resultant from evaluation of a condition-name associated with that switch will reflect an on status if the ON phrase is specified"}],
  "pairs": [
-  {"test": "GR-12_3_7_4-2", "test-digest": "e51c7adcc9dab828", "shows": [], "how": "read", "reader": "opus"},
   {"test": "switch_status_condition_in_each_place", "test-digest": "2a19853faf9fc38b", "shows": ["condition"], "how": "read", "reader": "opus"}]}

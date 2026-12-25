@@ -1,5 +1,4 @@
 {"rule-digest": "036a644a11b2c9ed",
  "parts": [
   {"id": "rule", "text": "functionality, which the item itself requires when the clause or phrase is supported: at least one of the listed phrases takes effect", "observable": "yes", "restricts": "no"}],
- "pairs": [
-  {"test": "GR-11_9_6_3-1", "test-digest": "6769c6ff870ba038", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+ "pairs": []}

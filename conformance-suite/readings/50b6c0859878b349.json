@@ -17,7 +17,6 @@
   {"id": "delimited-identifier", "text": "it stops at a delimiter given by identifier-2 (b)", "observable": "yes", "restricts": "no"},
   {"id": "sign-not-separate", "text": "a signed receiving item whose sign takes no position of its own: as many characters as its size (b)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-14_9_48_3-3", "test-digest": "e8051a8232f77253", "shows": ["leftmost", "delimited", "end", "move-national", "delimiter-national", "count", "next", "repeat"], "how": "read", "reader": "opus"},
   {"test": "g85_bf02_05", "test-digest": "41af6ddccc37bc6a", "shows": ["leftmost", "delimited", "move", "delimiter", "count", "next", "repeat", "delimited-identifier"], "how": "read", "reader": "opus"},
   {"test": "g85_f14_04", "test-digest": "5e942b0c0541f5d0", "shows": ["leftmost", "delimited", "end", "move", "delimiter", "delimiter-end", "count", "next", "repeat"], "how": "read", "reader": "opus"},
   {"test": "pb5119_odo_object_changed_by_statement", "test-digest": "17eb52f7257fb27b", "shows": ["leftmost", "delimited", "move", "next", "repeat"], "how": "read", "reader": "opus"},

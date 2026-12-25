@@ -4,6 +4,5 @@
   {"id": "variable", "text": "FILLER names a conditional variable", "observable": "yes", "restricts": "no"},
   {"id": "refer", "text": "a FILLER item cannot be referred to", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-GR-VI_5_5_4-2", "test-digest": "a22b2b96f32c0c37", "shows": ["name", "variable"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_5_5_4-2-filler-85", "test-digest": "96efff979306a4c0", "shows": ["refer"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-VI_5_3_3-1-control-85", "test-digest": "224e6ced09791105", "shows": [], "how": "read", "reader": "opus"}]}

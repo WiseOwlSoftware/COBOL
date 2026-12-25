@@ -25,8 +25,6 @@
  "pairs": [
   {"test": "GR-12_4_5_7_4-1", "test-digest": "39ab079aaef912fe", "shows": ["collating", "none"], "how": "read", "reader": "opus"},
   {"test": "g2_read_selection_fpi", "test-digest": "59edc3d92a462764", "shows": ["invalid", "optional", "next-open", "next-start", "next-sequential", "duplicate-next", "duplicate-previous", "duplicate-previous-out", "key-size", "none"], "how": "read", "reader": "opus"},
-  {"test": "pb5579_indexed_write_rewrite_keys_2002", "test-digest": "2a2d1dab5270e157", "shows": ["next-start", "next-indexed", "duplicate-next", "duplicate-next-out", "duplicate-previous", "duplicate-previous-out"], "how": "read", "reader": "opus"},
-  {"test": "pb6527_read_previous_after_start_seq", "test-digest": "8dd16ab9cc7fa2df", "shows": ["invalid", "next-start", "next-sequential", "previous-sequential", "none", "previous-start-sequential"], "how": "read", "reader": "opus"},
   {"test": "read-previous-after-open-indexed", "test-digest": "ff03c6910644836b", "shows": ["next-open", "previous-open"], "how": "read", "reader": "opus"},
   {"test": "read_next_after_failure_46", "test-digest": "c0500b078eb545f8", "shows": ["invalid", "next-relative", "none"], "how": "read", "reader": "opus"},
   {"test": "read_previous_after_start", "test-digest": "78c2af4240a11712", "shows": ["next-open", "previous-open", "previous-start", "previous-relative", "none", "previous-open-sequential", "previous-open-relative"], "how": "read", "reader": "opus"},

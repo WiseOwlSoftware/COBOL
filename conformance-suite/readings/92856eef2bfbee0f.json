@@ -3,5 +3,4 @@
   {"id": "written", "text": "FILE STATUS IS data-name-1, with every word", "observable": "yes", "restricts": "no"},
   {"id": "words-omitted", "text": "the optional words FILE and IS left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "FMT-12_4_5_8_2", "test-digest": "3fbd879a77c3de64", "shows": ["written"], "how": "read", "reader": "opus"},
-  {"test": "suite14_file_control_optional_words", "test-digest": "80957424bc6039a1", "shows": ["words-omitted"], "how": "read", "reader": "opus"}]}
+  {"test": "FMT-12_4_5_8_2", "test-digest": "3fbd879a77c3de64", "shows": ["written"], "how": "read", "reader": "opus"}]}

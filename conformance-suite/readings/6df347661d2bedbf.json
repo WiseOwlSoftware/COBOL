@@ -7,5 +7,4 @@
  "pairs": [
   {"test": "GR-7_3_21_4-2", "test-digest": "a060f08bc093e776", "shows": ["propagated"], "how": "read", "reader": "opus"},
   {"test": "g2_propagate_handled_not_propagated", "test-digest": "14d14bdf91c0affa", "shows": ["propagated", "phrase", "procedures"], "how": "read", "reader": "opus"},
-  {"test": "propagate_not_when_a_when_phrase_handles", "test-digest": "1cc6287776b49b8b", "shows": ["propagated", "when"], "how": "read", "reader": "opus"},
   {"test": "propagate_on_nonfatal_raise", "test-digest": "280d8ae7f95a7d69", "shows": ["propagated"], "how": "read", "reader": "opus"}]}

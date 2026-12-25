@@ -6,5 +6,4 @@
   {"id": "without-on", "text": "the optional word ON left out of both SIZE ERROR phrases", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_25_3-3", "test-digest": "1b2d757aa5579b96", "shows": ["identifiers"], "how": "read", "reader": "opus"},
-  {"test": "g2mul03_rounded_each_format", "test-digest": "6083a5fd7b598cd0", "shows": ["phrases", "literals"], "how": "read", "reader": "opus"},
   {"test": "optional_on_size_error", "test-digest": "f7b22ac903614c3b", "shows": ["without-on"], "how": "read", "reader": "opus"}]}

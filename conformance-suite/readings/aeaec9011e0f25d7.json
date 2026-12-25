@@ -12,5 +12,4 @@
   {"test": "suite14-value-zero-length-literal-without-picture", "test-digest": "ff43c149c3d36e2e", "shows": ["zero"], "how": "read", "reader": "opus"},
   {"test": "suite14_value_literal_without_picture", "test-digest": "f4f71d2b3320f223", "shows": ["alnum"], "how": "read", "reader": "opus"},
   {"test": "value-numeric-literal-without-picture", "test-digest": "ed5daf5809cdec5c", "shows": ["numeric-literal-refused"], "how": "read", "reader": "opus"},
-  {"test": "value-numeric-literal-without-picture-ok", "test-digest": "7d5534f7f9bcbbe8", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "value_literal_implies_picture", "test-digest": "387973cd22e89afd", "shows": ["alnum", "boolean", "national"], "how": "read", "reader": "opus"}]}
+  {"test": "value-numeric-literal-without-picture-ok", "test-digest": "7d5534f7f9bcbbe8", "shows": [], "how": "read", "reader": "opus"}]}

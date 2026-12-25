@@ -2,5 +2,4 @@
  "parts": [
   {"id": "creates", "text": "EXTEND and I-O create an absent optional file", "observable": "yes", "restricts": "no"},
   {"id": "output", "text": "OUTPUT creates a file with no records", "observable": "yes", "restricts": "no"}],
- "pairs": [
-  {"test": "g85_f19_04", "test-digest": "1d497dc7851ad034", "shows": ["creates", "output"], "how": "read", "reader": "sonnet"}]}
+ "pairs": []}

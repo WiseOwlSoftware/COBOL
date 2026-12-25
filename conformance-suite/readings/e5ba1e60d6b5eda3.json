@@ -26,5 +26,4 @@
   {"test": "exact_match_returning_item", "test-digest": "311d4886be47e619", "shows": ["picture", "returning"], "how": "read", "reader": "opus"},
   {"test": "pb7810_search_levels_and_factory", "test-digest": "a85a1110163fedd8", "shows": ["justified", "picture"], "how": "read", "reader": "opus"},
   {"test": "pb7810_search_through_interface", "test-digest": "4bf5e1b1662125b3", "shows": ["justified", "picture"], "how": "read", "reader": "opus"},
-  {"test": "pb7810_search_two_superclasses", "test-digest": "4451f3c28d3cfaf5", "shows": ["justified", "picture"], "how": "read", "reader": "opus"},
   {"test": "pb7812_interface_method_of_other_kind", "test-digest": "4e79e496c8fdd7d0", "shows": [], "how": "read", "reader": "opus"}]}

@@ -7,5 +7,4 @@
  "pairs": [
   {"test": "GR-14_9_6_4-9", "test-digest": "3cbc0c06af112581", "shows": ["file-lock"], "how": "read", "reader": "opus"},
   {"test": "GR-9_1_15-p8", "test-digest": "d5ee4127d5e619f5", "shows": ["apply-commit"], "how": "read", "reader": "opus"},
-  {"test": "close_keeps_the_record_locks_under_apply_commit", "test-digest": "623f7ca317ab1566", "shows": ["apply-commit-records"], "how": "read", "reader": "opus"},
-  {"test": "pb242_delete_record_lock_release", "test-digest": "f50a234120fcace1", "shows": ["record-locks"], "how": "read", "reader": "opus"}]}
+  {"test": "close_keeps_the_record_locks_under_apply_commit", "test-digest": "623f7ca317ab1566", "shows": ["apply-commit-records"], "how": "read", "reader": "opus"}]}

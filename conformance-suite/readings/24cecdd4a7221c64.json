@@ -3,5 +3,4 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
   {"id": "later-success", "text": "statements that succeed on another file after the exception leave the value as it was", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "exception_file_after_a_later_success_on_another_file", "test-digest": "a64390237fc48e84", "shows": ["rule", "later-success"], "how": "read", "reader": "opus"},
   {"test": "exception_file_of_last_exception_and_of_named_file", "test-digest": "2b98622979856359", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -2,5 +2,4 @@
  "parts": [
   {"id": "range", "text": "1 to 365, or 366 in a leap year", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-15_3_1_1_2-p3", "test-digest": "36351d56eb18fc6f", "shows": ["range"], "how": "read", "reader": "opus"},
   {"test": "GR-15_3_1_5-p2", "test-digest": "2d0b33347261f17b", "shows": ["range"], "how": "read", "reader": "sonnet"}]}

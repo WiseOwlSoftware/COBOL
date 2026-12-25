@@ -10,5 +10,4 @@
   {"test": "delete_file_on_exception_instead_of_use", "test-digest": "381489a037f88b71", "shows": ["default", "on-exception"], "how": "read", "reader": "opus"},
   {"test": "l1_delete_invalid_key_transfer_2023", "test-digest": "bfefba1e3eb14818", "shows": ["default", "invalid-key"], "how": "read", "reader": "opus"},
   {"test": "pb1515_io_status_07_open_close_only_2023", "test-digest": "da4745433eda66f4", "shows": ["at-end"], "how": "read", "reader": "opus"},
-  {"test": "pb344_use_f3_perform_preempt", "test-digest": "34af174d2af530cc", "shows": ["default"], "how": "read", "reader": "opus"},
-  {"test": "pb854_write_eop_exception_conditions", "test-digest": "20649e3150518d2a", "shows": ["default", "eop", "eop-short"], "how": "read", "reader": "opus"}]}
+  {"test": "pb344_use_f3_perform_preempt", "test-digest": "34af174d2af530cc", "shows": ["default"], "how": "read", "reader": "opus"}]}

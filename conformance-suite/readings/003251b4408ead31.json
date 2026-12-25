@@ -30,5 +30,4 @@
   {"test": "numvalf_decimal_comma_and_spaces", "test-digest": "b803f94df89d30f2", "shows": ["alnum-literal", "no-sign", "lead-plus", "e-alnum-upper", "exp-sign"], "how": "read", "reader": "opus"},
   {"test": "pb3952_numval_f_exponent_sign_required", "test-digest": "a6e8ef481f54ef47", "shows": ["alnum-item", "no-sign", "e-alnum-upper", "e-alnum-lower", "exp-sign"], "how": "read", "reader": "opus"},
   {"test": "pb4096_test_numval_f_exponent_char_in_error", "test-digest": "15f1f58a02027ab6", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb60_numval_one_scan", "test-digest": "5d893a875e95830c", "shows": ["alnum-literal", "lead-minus", "e-alnum-upper", "exp-sign"], "how": "read", "reader": "opus"},
-  {"test": "suite14_numval_f_national_and_exponent_digits", "test-digest": "0fba83e6f913abd1", "shows": ["alnum-item", "national-item", "no-sign", "exp-digits", "e-alnum-upper", "e-national-lower"], "how": "read", "reader": "opus"}]}
+  {"test": "pb60_numval_one_scan", "test-digest": "5d893a875e95830c", "shows": ["alnum-literal", "lead-minus", "e-alnum-upper", "exp-sign"], "how": "read", "reader": "opus"}]}

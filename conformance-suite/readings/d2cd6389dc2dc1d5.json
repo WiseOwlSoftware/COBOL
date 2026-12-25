@@ -3,5 +3,4 @@
   {"id": "divisor", "text": "a) the divisor is determined first and used with each dividend", "observable": "yes", "restricts": "no"},
   {"id": "each", "text": "b) each identifier-2 from left to right, identified as its dividend is determined, its quotient stored in it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_11_3-4", "test-digest": "22acc1f63db023f2", "shows": ["each"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf14_04", "test-digest": "c45028346fb9de59", "shows": ["divisor", "each"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_8_11_3-4", "test-digest": "22acc1f63db023f2", "shows": ["each"], "how": "read", "reader": "opus"}]}

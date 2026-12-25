@@ -8,5 +8,4 @@
   {"test": "SR-14_9_18_3-5", "test-digest": "a5570c174fb1e5f5", "shows": ["declarative"], "how": "read", "reader": "opus"},
   {"test": "goback-raising-last-before-when-phrases", "test-digest": "6f7d09bf451cb190", "shows": ["rule", "before-when"], "how": "read", "reader": "opus"},
   {"test": "pb410-goback-raising-last-out-of-place", "test-digest": "b3cb3a9f56161e4c", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "strong14-goback-last-in-when", "test-digest": "6cc3d609ad885b29", "shows": ["when-phrase"], "how": "read", "reader": "opus"},
   {"test": "strong14-goback-last-legal", "test-digest": "879ae018acff5ccd", "shows": ["declarative"], "how": "read", "reader": "opus"}]}

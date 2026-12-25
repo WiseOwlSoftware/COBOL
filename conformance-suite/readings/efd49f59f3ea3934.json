@@ -5,5 +5,4 @@
  "pairs": [
   {"test": "g85_bf34_01", "test-digest": "45cdf8752f3d9e27", "shows": ["source"], "how": "read", "reader": "opus"},
   {"test": "g85_f28_02", "test-digest": "51245f81b48a0440", "shows": ["source"], "how": "read", "reader": "opus"},
-  {"test": "pb1350_text_words_85", "test-digest": "d7786ed2b48f5bec", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5732-copy-replacing-produces-comment-entry", "test-digest": "5e813e9ac759de2a", "shows": ["library"], "how": "read", "reader": "opus"}]}

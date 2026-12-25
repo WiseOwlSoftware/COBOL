@@ -30,7 +30,6 @@
   {"test": "perform-varying-operand-by-alphanumeric", "test-digest": "5269ab574240d1f3", "shows": ["by"], "how": "read", "reader": "opus"},
   {"test": "perform-varying-operand-from-alphanumeric", "test-digest": "b833c8aaa06d06f2", "shows": ["from"], "how": "read", "reader": "opus"},
   {"test": "perform-varying-operand-group", "test-digest": "4cbeae36701e87e6", "shows": ["from", "elementary"], "how": "read", "reader": "opus"},
-  {"test": "perform_operands_numeric_elementary", "test-digest": "0e9d662732edb106", "shows": ["legal"], "how": "read", "reader": "opus"},
   {"test": "perform_times_integer_function_and_item", "test-digest": "10ce4f814e69e340", "shows": [], "how": "read", "reader": "opus"},
   {"test": "perform_varying_every_operand_numeric", "test-digest": "b6bc233091ebad46", "shows": ["legal"], "how": "read", "reader": "opus"},
   {"test": "perform_varying_item_numeric", "test-digest": "44a4a98bf5a121d4", "shows": [], "how": "read", "reader": "opus"}]}

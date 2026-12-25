@@ -14,7 +14,6 @@
  "pairs": [
   {"test": "2002-GR-14_8_3_3-1", "test-digest": "1276dfb49ebd400b", "shows": ["set", "relation", "returning", "free"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_60_3-9", "test-digest": "27cd2e9863ffda04", "shows": ["initialize", "set", "relation"], "how": "read", "reader": "opus"},
-  {"test": "pb1051_method_by_value", "test-digest": "ddde3007fcc1f158", "shows": ["invoke", "set", "relation", "header"], "how": "read", "reader": "opus"},
   {"test": "pb1630_null_argument_crossing", "test-digest": "956e0c803212a8ec", "shows": ["call", "set", "relation", "header", "function"], "how": "read", "reader": "opus"},
   {"test": "pb5604-output-cd-pointer-records", "test-digest": "5fafef2c6cd07a91", "shows": ["set", "relation", "returning"], "how": "read", "reader": "opus"},
   {"test": "pb8154_address_of_where_a_pointer_may_be", "test-digest": "6d5ed1c83697da2e", "shows": ["set", "relation"], "how": "read", "reader": "opus"},

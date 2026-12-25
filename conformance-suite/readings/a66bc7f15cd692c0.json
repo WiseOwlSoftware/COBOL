@@ -23,7 +23,6 @@
   {"test": "2002-GR-14_8_34_3-6", "test-digest": "6722b3021e125b05", "shows": ["search-all-declarative"], "how": "read", "reader": "opus"},
   {"test": "ca36_search_range_dispatch", "test-digest": "c6bed7e1dbd4ffe6", "shows": ["declarative-no-match"], "how": "read", "reader": "opus"},
   {"test": "g85_bf15_05", "test-digest": "12b1df4daf9f2c2b", "shows": ["only-index", "index-remains", "when-statement", "at-end", "not-checked", "search-all", "search-all-next-sentence", "explicit-transfer"], "how": "read", "reader": "opus"},
-  {"test": "pb7030_search_forms_85", "test-digest": "81177519eb152711", "shows": ["only-index", "index-remains", "when-statement", "at-end", "search-all"], "how": "read", "reader": "opus"},
   {"test": "search_index_condition_runs_the_declarative", "test-digest": "2dd1169071d93501", "shows": ["declarative-index"], "how": "read", "reader": "opus"},
   {"test": "search_next_sentence_and_no_at_end", "test-digest": "5338a884684f05fd", "shows": ["next-sentence", "not-checked"], "how": "read", "reader": "opus"},
   {"test": "search_varies_first_index_and_each_other", "test-digest": "590389f89b07677d", "shows": ["first-index", "subscripts", "additional-item", "additional-index", "index-remains", "when-statement"], "how": "read", "reader": "opus"}]}

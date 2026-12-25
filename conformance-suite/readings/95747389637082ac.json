@@ -7,6 +7,5 @@
   {"test": "SR-13_18_40_3-33", "test-digest": "8aa94974ca82eeb8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002-pic-cd-record-legal-forms", "test-digest": "7e320baf1ec17cbc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "locale-picture-without-z-or-9", "test-digest": "8063b4c1a796672b", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "locale_picture_symbols_and_their_order", "test-digest": "48dc9b20fb9dc85a", "shows": ["z-alone", "nine-alone"], "how": "read", "reader": "opus"},
   {"test": "locale_picture_with_a_9", "test-digest": "643fa0047a12def4", "shows": ["nine-alone"], "how": "read", "reader": "opus"},
   {"test": "suite23_locale_picture_every_pair", "test-digest": "957f701a546c9f91", "shows": ["z-alone", "nine-alone"], "how": "read", "reader": "opus"}]}

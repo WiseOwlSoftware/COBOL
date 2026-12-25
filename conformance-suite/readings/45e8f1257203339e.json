@@ -12,7 +12,6 @@
   {"test": "1985-SR-XIII_3_20_3-5-ok", "test-digest": "52fcefacea5e6ee4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7034_report_group_types_85", "test-digest": "a771daf5be42b094", "shows": ["control-name-elsewhere"], "how": "read", "reader": "opus"},
   {"test": "type-85-footing-source-group-holding-control", "test-digest": "473aaef43d674d06", "shows": ["group"], "how": "read", "reader": "opus"},
-  {"test": "type-85-footing-source-group-holding-control-ok", "test-digest": "14016fee6c4bf644", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
   {"test": "type-85-footing-use-group-holding-control", "test-digest": "36a33fade8a73824", "shows": ["group"], "how": "read", "reader": "opus"},
   {"test": "type-85-footing-use-group-holding-control-ok", "test-digest": "a71f50489288aefb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "type-85-heading-source-redefines-control", "test-digest": "e0c17d47bdb1aeb4", "shows": ["redefinition"], "how": "read", "reader": "opus"},

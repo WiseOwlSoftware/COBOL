@@ -21,5 +21,4 @@
   {"test": "pb7235-validate-view-occurrence", "test-digest": "8a296015d2d917f9", "shows": ["from-absent", "by-absent", "stage-format", "stage-distribution"], "how": "read", "reader": "opus"},
   {"test": "pb7249-validate-default-is-counter", "test-digest": "e51da64d43801dda", "shows": ["from", "from-absent", "by", "by-absent", "stage-format", "stage-distribution"], "how": "read", "reader": "opus"},
   {"test": "validate-varying-noninteger-no-element-check", "test-digest": "32f10ec74935223b", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "validate_varying_compares_in_content_validation", "test-digest": "b395f81bd57fca61", "shows": ["from", "from-absent", "by", "by-absent", "stage-content"], "how": "read", "reader": "opus"},
-  {"test": "varying_value_persists_in_its_occurrence", "test-digest": "91fd8577a855216c", "shows": ["from", "from-absent", "by", "by-absent", "report"], "how": "read", "reader": "opus"}]}
+  {"test": "validate_varying_compares_in_content_validation", "test-digest": "b395f81bd57fca61", "shows": ["from", "from-absent", "by", "by-absent", "stage-content"], "how": "read", "reader": "opus"}]}

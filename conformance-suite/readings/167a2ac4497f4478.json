@@ -5,7 +5,6 @@
   {"id": "implied", "text": "ON implied has the same effect", "observable": "yes", "restricts": "no"},
   {"id": "until-off", "text": "until a directive with OFF", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-7_3_18_3-1-2", "test-digest": "b6bbb5b7a5a028a0", "shows": ["programs", "implied", "until-off"], "how": "read", "reader": "opus"},
   {"test": "GR-7_3_21_4-1", "test-digest": "bf4178b15b6db3c9", "shows": ["programs"], "how": "read", "reader": "opus"},
   {"test": "propagate_on_for_every_unit_that_follows", "test-digest": "88a5820bc8c315dd", "shows": ["programs", "others", "implied"], "how": "read", "reader": "opus"},
   {"test": "w73d2_pb1119_propagate_on", "test-digest": "c7d2f83f9e40100c", "shows": ["programs"], "how": "read", "reader": "opus"}]}

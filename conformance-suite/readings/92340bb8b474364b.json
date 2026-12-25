@@ -11,5 +11,4 @@
   {"test": "perform-varying-alphanumeric-identifier", "test-digest": "37429adea9e543d9", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "perform-varying-alphanumeric-identifier-control", "test-digest": "861c791f443b86ed", "shows": [], "how": "read", "reader": "opus"},
   {"test": "perform-varying-by-alphanumeric-85", "test-digest": "25032193f2c64fa4", "shows": ["a-later-identifier-that-is-not-numeric"], "how": "read", "reader": "opus"},
-  {"test": "perform_operands_numeric_elementary", "test-digest": "0e9d662732edb106", "shows": [], "how": "read", "reader": "opus"},
   {"test": "w85_1985-SR-VI_6_21_3-legal", "test-digest": "04292a037073a31e", "shows": [], "how": "read", "reader": "opus"}]}

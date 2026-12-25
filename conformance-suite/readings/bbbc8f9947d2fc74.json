@@ -2,5 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf11_05", "test-digest": "df6b12a37d8e9029", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb7029-renames-ranges-and-attributes-85", "test-digest": "a9ffad626c51ee48", "shows": ["rule"], "how": "read", "reader": "opus"}]}

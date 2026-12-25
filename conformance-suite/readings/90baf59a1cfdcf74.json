@@ -21,5 +21,4 @@
   {"test": "g85_bf14_05", "test-digest": "5417e16d82e52929", "shows": ["identifier-by", "literal-by", "receivers", "rounded", "size-error", "not-size-error", "end-multiply", "giving-literals", "giving-receivers", "giving-size-error"], "how": "read", "reader": "opus"},
   {"test": "l1c04_arith_multiple_receivers", "test-digest": "6c878fc13389e410", "shows": ["identifier-by", "receivers"], "how": "read", "reader": "opus"},
   {"test": "optional_on_size_error", "test-digest": "f7b22ac903614c3b", "shows": ["no-on"], "how": "read", "reader": "opus"},
-  {"test": "pb7030_multiply_operands_and_forms_85", "test-digest": "72286416751fa9c9", "shows": ["no-on"], "how": "read", "reader": "opus"},
-  {"test": "phrase_order_arithmetic", "test-digest": "8ee6647f6da91ecd", "shows": ["literal-by", "size-error", "not-size-error", "order", "end-multiply"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7030_multiply_operands_and_forms_85", "test-digest": "72286416751fa9c9", "shows": ["no-on"], "how": "read", "reader": "opus"}]}

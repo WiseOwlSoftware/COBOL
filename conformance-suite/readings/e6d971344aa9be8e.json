@@ -11,7 +11,6 @@
  "pairs": [
   {"test": "merge-file-and-using-file-in-one-same-record-area-85", "test-digest": "475167ed1b411618", "shows": ["record-area-merge-file"], "how": "read", "reader": "opus"},
   {"test": "merge-files-in-same-sort-area", "test-digest": "3f612c0a5bda848d", "shows": ["sort-area"], "how": "read", "reader": "opus"},
-  {"test": "merge-files-in-same-sort-area-control", "test-digest": "8e52b1ac266037c5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "merge-files-in-same-sort-merge-area", "test-digest": "168a227991dda267", "shows": ["sort-merge-area"], "how": "read", "reader": "opus"},
   {"test": "merge-files-in-same-sort-merge-area-control", "test-digest": "538a13bb7f4b1fad", "shows": [], "how": "read", "reader": "opus"},
   {"test": "merge-giving-files-in-same-area", "test-digest": "4f7a93817fca4efe", "shows": ["area-giving"], "how": "read", "reader": "opus"},

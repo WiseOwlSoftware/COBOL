@@ -37,7 +37,6 @@
   {"test": "SR-12_4_5_9_3-2", "test-digest": "648b0f73ead843b6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "assign_using_in_sort_and_merge", "test-digest": "ce8e330698bc9687", "shows": ["assign-to", "assign-using", "sequential", "sort"], "how": "read", "reader": "opus"},
   {"test": "assign_using_in_the_other_formats", "test-digest": "a3eb2d06daa15e42", "shows": ["assign-using"], "how": "read", "reader": "opus"},
-  {"test": "entries_with_the_organization_word_alone", "test-digest": "ac3ea7514267f60b", "shows": ["to-omitted", "f1-bare", "f2-bare", "f4-bare", "lock-records", "reserve-bare", "f2-sharing", "sharing-bare"], "how": "read", "reader": "opus"},
   {"test": "external_file_control_entries_that_differ", "test-digest": "cd107e51cfb27cb1", "shows": ["assign-to", "indexed", "indexed-other", "relative", "lock-sharing", "f1-random"], "how": "read", "reader": "opus"},
   {"test": "fixed_records_without_record_delimiter", "test-digest": "391f87b449554000", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1_open_optional_create", "test-digest": "8cadcc0612b35dda", "shows": ["assign-to", "optional", "f1-optional", "f2-optional"], "how": "read", "reader": "opus"},
@@ -52,6 +51,5 @@
   {"test": "record_delimiter_of_a_feature_name", "test-digest": "37ff1b3710962d4c", "shows": ["assign-to", "delimiter-feature"], "how": "read", "reader": "opus"},
   {"test": "record_delimiter_standard_1_varying", "test-digest": "7b5ddf1a7d925bbd", "shows": ["sequential"], "how": "read", "reader": "opus"},
   {"test": "sharing_clause_each_mode", "test-digest": "12e4b977a6c6ab9c", "shows": ["lock-sharing", "sharing-bare"], "how": "read", "reader": "opus"},
-  {"test": "suite14_file_control_optional_words", "test-digest": "80957424bc6039a1", "shows": ["relative"], "how": "read", "reader": "opus"},
   {"test": "suite23_assign_using_data_item", "test-digest": "4cb3409bcfc6a153", "shows": ["assign-using"], "how": "read", "reader": "opus"},
   {"test": "write_indexed_key_collating_uniqueness", "test-digest": "8877a62e5405f1b7", "shows": ["to-omitted", "indexed"], "how": "read", "reader": "opus"}]}

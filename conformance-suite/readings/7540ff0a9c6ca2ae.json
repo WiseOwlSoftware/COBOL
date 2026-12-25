@@ -12,5 +12,4 @@
   {"test": "SR-14_9_12_3-1", "test-digest": "867e6be25c14da0c", "shows": ["into", "by-remainder"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_12_3-3", "test-digest": "1873b8982b5ff584", "shows": ["into-giving", "by-giving", "by-remainder"], "how": "read", "reader": "opus"},
   {"test": "divide_formats_with_identifiers", "test-digest": "db1886af6960cc2d", "shows": ["into", "into-giving", "by-giving", "into-remainder", "by-remainder", "receivers"], "how": "read", "reader": "opus"},
-  {"test": "g2div02_rounded_each_format", "test-digest": "636c59e6d4d5a239", "shows": ["into", "into-giving", "by-giving", "into-remainder", "by-remainder", "receivers"], "how": "read", "reader": "opus"},
-  {"test": "phrase_order_arithmetic", "test-digest": "8ee6647f6da91ecd", "shows": ["into"], "how": "read", "reader": "opus"}]}
+  {"test": "g2div02_rounded_each_format", "test-digest": "636c59e6d4d5a239", "shows": ["into", "into-giving", "by-giving", "into-remainder", "by-remainder", "receivers"], "how": "read", "reader": "opus"}]}

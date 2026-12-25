@@ -8,7 +8,6 @@
   {"id": "nearest-symmetric", "text": "NEAREST-TO-ZERO: the two absolute values are equal, SIGN is not required", "observable": "yes", "restricts": "no"},
   {"id": "later-item", "text": "each item of the list shall be numeric: only a later identifier-14 is not", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "GR-14_9_39_4-32", "test-digest": "5f38d189b158e596", "shows": ["farthest-symmetric"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_39_3-31", "test-digest": "26779774fe20bf24", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb452-set-content-numeric-edited", "test-digest": "7bde00b24b696e6d", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "pb452-set-content-numeric-edited-control", "test-digest": "825d45b8028b4431", "shows": [], "how": "read", "reader": "opus"},

@@ -24,7 +24,6 @@
   {"test": "2002-FMT-12_3_4_9_1", "test-digest": "ab2e17ab32e35903", "shows": ["organization-left-out"], "how": "read", "reader": "opus"},
   {"test": "assign_using_in_the_other_formats", "test-digest": "a3eb2d06daa15e42", "shows": ["assign-using"], "how": "read", "reader": "opus"},
   {"test": "close_unit_absent_optional_file", "test-digest": "6fa492f2a3a4af01", "shows": ["optional-sequential"], "how": "read", "reader": "opus"},
-  {"test": "entries_with_the_organization_word_alone", "test-digest": "ac3ea7514267f60b", "shows": ["organization-left-out", "lock-on-records", "sharing-short"], "how": "read", "reader": "opus"},
   {"test": "every_clause_of_the_four_formats", "test-digest": "bbf0eb6ab73fcae2", "shows": ["indexed", "relative", "sequential", "sort-merge", "optional-words", "lock-on-records"], "how": "read", "reader": "opus"},
   {"test": "file_sharing", "test-digest": "0eb3870565c9407a", "shows": ["lock-on-left-out"], "how": "read", "reader": "opus"},
   {"test": "g2asg01_assign_using_content", "test-digest": "3d8a44e3d9fac3a6", "shows": ["assign-using"], "how": "read", "reader": "opus"},
@@ -35,5 +34,4 @@
   {"test": "pb5071_sort_merge_entry_organization", "test-digest": "dd94233a9f6e7267", "shows": ["sort-merge", "optional-sort"], "how": "read", "reader": "opus"},
   {"test": "record_delimiter_of_a_feature_name", "test-digest": "37ff1b3710962d4c", "shows": ["record-delimiter"], "how": "read", "reader": "opus"},
   {"test": "record_delimiter_standard_1_varying", "test-digest": "7b5ddf1a7d925bbd", "shows": ["record-delimiter"], "how": "read", "reader": "opus"},
-  {"test": "suite14_file_control_optional_words", "test-digest": "80957424bc6039a1", "shows": ["prime-key-source", "optional-words"], "how": "read", "reader": "opus"},
   {"test": "suite23_organization_of_a_file", "test-digest": "1f0e7056e0a4d4b0", "shows": ["access-indexed-sequential"], "how": "read", "reader": "opus"}]}

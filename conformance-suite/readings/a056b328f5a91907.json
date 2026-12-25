@@ -5,5 +5,4 @@
   {"id": "only", "text": "it is used for nothing else", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-XIII_3_9_3-7", "test-digest": "b61f7c3bce194adc", "shows": ["only"], "how": "read", "reader": "opus"},
-  {"test": "1985-SR-XIII_3_9_3-7-control", "test-digest": "0bf04c3b3b0fdcb8", "shows": ["qualifier"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf09_04", "test-digest": "006454e6a6da68e7", "shows": ["optional", "qualifier"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-XIII_3_9_3-7-control", "test-digest": "0bf04c3b3b0fdcb8", "shows": ["qualifier"], "how": "read", "reader": "opus"}]}

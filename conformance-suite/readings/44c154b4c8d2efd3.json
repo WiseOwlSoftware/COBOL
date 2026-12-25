@@ -6,5 +6,4 @@
   {"id": "outside", "text": "b) otherwise EC-BOUND-SUBSCRIPT, the index unchanged", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "set-index-by-standard-sdidi-amount", "test-digest": "b5587acede22f7fe", "shows": ["noninteger", "valid"], "how": "read", "reader": "opus"},
-  {"test": "set-index-outside-table-checked", "test-digest": "8bbf8238f5bfbda8", "shows": ["valid", "outside"], "how": "read", "reader": "opus"},
   {"test": "set_index_up_by_one_value_for_all", "test-digest": "df48419e904a4519", "shows": ["each", "valid"], "how": "read", "reader": "sonnet"}]}

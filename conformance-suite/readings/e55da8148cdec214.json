@@ -1,5 +1,4 @@
 {"rule-digest": "e55da8148cdec214",
  "parts": [
   {"id": "rule", "text": "of the characters with one position the first literal of the ALPHABET clause is returned", "observable": "yes", "restricts": "no"}],
- "pairs": [
-  {"test": "1989-RV-A_2_9_4-1", "test-digest": "1e61f59061618a85", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+ "pairs": []}

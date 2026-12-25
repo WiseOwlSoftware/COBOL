@@ -18,7 +18,6 @@
   {"test": "object-lacks-an-inherited-prototype-control", "test-digest": "50931dbf97cbc262", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1051-implements-by-reference-vs-prototype-by-value", "test-digest": "5d57bc9c3a876caf", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1051-implements-by-reference-vs-prototype-by-value-control", "test-digest": "bf9cb66dc78d6c19", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1051_method_by_value", "test-digest": "ddde3007fcc1f158", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1449-implements-without-property-accessor", "test-digest": "57420e598ef92d51", "shows": ["missing", "property"], "how": "read", "reader": "opus"},
   {"test": "pb1449-implements-without-property-accessor-control", "test-digest": "dfd76fc75be169af", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7760_variable_length_group_lengths", "test-digest": "27ec87fd01308446", "shows": [], "how": "read", "reader": "opus"}]}

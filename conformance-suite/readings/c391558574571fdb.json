@@ -4,5 +4,4 @@
   {"id": "multiple-set", "text": "automatic multiple-record locking: the runtime system sets the locks", "observable": "yes", "restricts": "no"},
   {"id": "multiple-release", "text": "an UNLOCK statement releases them", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-9_1_15-p2-2", "test-digest": "da578f7407bcb8ec", "shows": ["single", "multiple-set", "multiple-release"], "how": "read", "reader": "opus"},
   {"test": "l1_read_lock_mode_governs", "test-digest": "6a70688dc2a8bb8a", "shows": [], "how": "read", "reader": "opus"}]}

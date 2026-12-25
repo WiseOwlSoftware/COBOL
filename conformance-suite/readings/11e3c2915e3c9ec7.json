@@ -48,7 +48,4 @@
   {"test": "search-all-second-sending-operand-is-key", "test-digest": "770ea5fb9c72439c", "shows": ["second-sender"], "how": "read", "reader": "opus"},
   {"test": "search-all-three-keys-control", "test-digest": "b02b4dc565f86ed4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "search-all-two-condition-names-control", "test-digest": "f659c583aed243f5", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "search-all-two-conditions-control", "test-digest": "0f9bdc2fda73befb", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "search-all-with-a-key-in-the-expression", "test-digest": "e5a4494736a84770", "shows": ["expression-in-key"], "how": "read", "reader": "opus"},
-  {"test": "search-all-with-an-expression-control", "test-digest": "31d387b462f9f5da", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "search-all-with-the-index-in-the-expression", "test-digest": "7e3659b08694e5f2", "shows": ["expression-uses-index"], "how": "read", "reader": "opus"}]}
+  {"test": "search-all-two-conditions-control", "test-digest": "0f9bdc2fda73befb", "shows": [], "how": "read", "reader": "opus"}]}

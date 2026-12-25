@@ -3,5 +3,4 @@
   {"id": "time", "text": "the initializing takes place immediately after the space is allocated", "observable": "yes", "restricts": "no"},
   {"id": "without", "text": "without the clause the content is undefined or specified by the implementor", "observable": "implementor", "restricts": "no", "clause": "§2023:11.9.10.4 GR6", "quote": "is undefined or specified by the implementor"}],
  "pairs": [
-  {"test": "GR-11_9_10_4-6", "test-digest": "27d9d27fd9d27b44", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb152_options_initialize_local_storage", "test-digest": "22ff42db16d6a477", "shows": ["time"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-11_9_10_4-6", "test-digest": "27d9d27fd9d27b44", "shows": [], "how": "read", "reader": "opus"}]}

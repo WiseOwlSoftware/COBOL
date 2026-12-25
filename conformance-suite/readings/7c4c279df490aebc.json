@@ -2,5 +2,4 @@
  "parts": [
   {"id": "default", "text": "without MODE the rounding is that of the DEFAULT ROUNDED clause", "observable": "yes", "restricts": "no"},
   {"id": "mode", "text": "with MODE it is that of the phrase, whatever the clause", "observable": "yes", "restricts": "no"}],
- "pairs": [
-  {"test": "GR-11_9_6_3-1", "test-digest": "6769c6ff870ba038", "shows": ["default", "mode"], "how": "read", "reader": "opus"}]}
+ "pairs": []}

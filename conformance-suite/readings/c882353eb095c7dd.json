@@ -5,5 +5,4 @@
   {"id": "type", "text": "the type is numeric", "observable": "yes", "restricts": "no"},
   {"id": "absent", "text": "the currency sign and the commas are optional: a string without them has its value too", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1989-GR-A_2_30_1-p1", "test-digest": "3ed90c74047cc01c", "shows": ["value", "ignored", "type"], "how": "read", "reader": "opus"},
-  {"test": "fn85-numval-c-signs-and-digits", "test-digest": "79976c1d2d27fa7c", "shows": ["value", "ignored", "type", "absent"], "how": "read", "reader": "opus"}]}
+  {"test": "1989-GR-A_2_30_1-p1", "test-digest": "3ed90c74047cc01c", "shows": ["value", "ignored", "type"], "how": "read", "reader": "opus"}]}

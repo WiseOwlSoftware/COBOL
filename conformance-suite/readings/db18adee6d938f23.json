@@ -4,5 +4,4 @@
   {"id": "size-error", "text": "[NOT] [ON] SIZE ERROR", "observable": "yes", "restricts": "no"},
   {"id": "end", "text": "END-COMPUTE", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-FMT-VI_6_8_2", "test-digest": "16600f40474b63c8", "shows": ["receivers", "size-error", "end"], "how": "read", "reader": "opus"},
-  {"test": "pb7030_compute_receivers_85", "test-digest": "10f73a5c96e69491", "shows": ["receivers", "size-error", "end"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-FMT-VI_6_8_2", "test-digest": "16600f40474b63c8", "shows": ["receivers", "size-error", "end"], "how": "read", "reader": "opus"}]}

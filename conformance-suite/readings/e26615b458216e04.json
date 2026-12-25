@@ -37,5 +37,4 @@
   {"test": "pb664_string_operand_screen", "test-digest": "32c324513192bdd7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "string-delimited-by-a-computational-item", "test-digest": "46cd5eb2009cf125", "shows": ["usage", "usage-identifier-2"], "how": "read", "reader": "opus"},
   {"test": "string-delimited-by-a-computational-item-control", "test-digest": "98582fa817d3fd17", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "string_operands_all_national", "test-digest": "1954c08062bf6865", "shows": ["all-national"], "how": "read", "reader": "opus"},
-  {"test": "string_operands_display_usage", "test-digest": "ad6ba97c835033e2", "shows": ["boolean-literal", "identifier-4-exempt"], "how": "read", "reader": "opus"}]}
+  {"test": "string_operands_all_national", "test-digest": "1954c08062bf6865", "shows": ["all-national"], "how": "read", "reader": "opus"}]}

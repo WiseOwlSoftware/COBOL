@@ -9,5 +9,4 @@
   {"test": "GR-7_2_3_4-6", "test-digest": "d726ee83dad99089", "shows": ["text-name-1"], "how": "read", "reader": "opus"},
   {"test": "SR-7_2_3_3-1", "test-digest": "67a6839512a2d2d5", "shows": ["text-name-1", "rest-of-the-line"], "how": "read", "reader": "opus"},
   {"test": "g2-copy-replacing-word-and-nesting-mode", "test-digest": "af0f926076ffca54", "shows": ["text-name-1"], "how": "read", "reader": "opus"},
-  {"test": "pb1350_text_words_85", "test-digest": "d7786ed2b48f5bec", "shows": ["text-name-1"], "how": "read", "reader": "opus"},
   {"test": "pb1354_copy_header_2002", "test-digest": "17bc5e26895c7750", "shows": ["text-name-1", "literal-1"], "how": "read", "reader": "opus"}]}

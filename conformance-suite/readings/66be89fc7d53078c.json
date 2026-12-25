@@ -8,7 +8,6 @@
   {"id": "off", "text": "what follows when checking is not turned on", "observable": "implementor", "restricts": "no", "clause": "§2023:7.3.25.4", "quote": "the results of continuing execution are undefined or defined by the implementor"},
   {"id": "later-units", "text": "it remains enabled in the source units that follow in the compilation group", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1c33_turn_level2_file_name", "test-digest": "d406e0ac92d6ff1e", "shows": ["enabled", "file"], "how": "read", "reader": "opus"},
   {"test": "pb1365_turn_checking_implied_on", "test-digest": "a300f2dd603ef1b6", "shows": ["enabled", "implied"], "how": "read", "reader": "opus"},
   {"test": "pb1365_turn_checking_location_optional_with", "test-digest": "272d67111e0da70f", "shows": ["enabled"], "how": "read", "reader": "opus"},
   {"test": "pb1365_turn_checking_with_location_implied_on", "test-digest": "8a4df08bb0cc0afa", "shows": ["enabled", "implied"], "how": "read", "reader": "opus"},

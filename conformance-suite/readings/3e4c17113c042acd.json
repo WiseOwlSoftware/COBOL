@@ -23,10 +23,8 @@
   {"id": "restart", "text": "f: after a match the comparison cycle starts again with the first operand", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-7_2_4_4-7", "test-digest": "392490cd2a0c51b0", "shows": ["first-operand-wins", "restart"], "how": "read", "reader": "opus"},
-  {"test": "pb1350_text_words_85", "test-digest": "d7786ed2b48f5bec", "shows": ["order", "case-of-literals"], "how": "read", "reader": "opus"},
   {"test": "pb1354_copy_header_2002", "test-digest": "17bc5e26895c7750", "shows": ["concatenation"], "how": "read", "reader": "opus"},
   {"test": "pb1357_replace_also_last", "test-digest": "c033f69ef2a66874", "shows": ["first-operand-wins", "restart"], "how": "read", "reader": "opus"},
   {"test": "pb6963-partial-word-2-spaced", "test-digest": "232f1bf23223e2f7", "shows": ["order", "partial"], "how": "read", "reader": "opus"},
   {"test": "pb7902_define_within_replaced_text", "test-digest": "9fe60e169ea7c915", "shows": ["order", "directive"], "how": "read", "reader": "opus"},
-  {"test": "replace_matching_items", "test-digest": "4aca7ae65021c834", "shows": ["partial", "deleted", "separator-comma", "concatenation", "case-of-words", "case-of-national-literals", "quotation", "doubled", "boolean-literals", "national-literals", "directive", "partial-elsewhere", "case-of-partial-words", "case-of-hexadecimal-national"], "how": "read", "reader": "opus"},
   {"test": "suite14_replace_matching", "test-digest": "592fd111c4085fec", "shows": ["order", "separator-comma", "separator-semicolon", "case-of-hexadecimal-literals", "quotation", "comments"], "how": "read", "reader": "opus"}]}

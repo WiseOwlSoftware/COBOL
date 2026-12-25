@@ -14,5 +14,4 @@
   {"test": "implements-with-fewer-parameters-control", "test-digest": "cb25b1cdd7062db0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "implements-with-more-parameters", "test-digest": "ea615f2e8e9a3a8b", "shows": ["more-parameters"], "how": "read", "reader": "opus"},
   {"test": "pb1051-implements-by-reference-vs-prototype-by-value", "test-digest": "5d57bc9c3a876caf", "shows": ["passing"], "how": "read", "reader": "opus"},
-  {"test": "pb1051-implements-by-reference-vs-prototype-by-value-control", "test-digest": "bf9cb66dc78d6c19", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1051_method_by_value", "test-digest": "ddde3007fcc1f158", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb1051-implements-by-reference-vs-prototype-by-value-control", "test-digest": "bf9cb66dc78d6c19", "shows": [], "how": "read", "reader": "opus"}]}

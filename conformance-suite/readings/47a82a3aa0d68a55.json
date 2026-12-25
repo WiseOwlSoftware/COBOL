@@ -3,5 +3,4 @@
   {"id": "alphabetic", "text": "an alphabetic with an alphanumeric argument", "observable": "yes", "restricts": "no"},
   {"id": "national", "text": "a national argument with an alphanumeric or alphabetic one", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "AR-15_51_3-3", "test-digest": "848883fc271a60d1", "shows": ["alphabetic"], "how": "read", "reader": "opus"},
-  {"test": "locale_compare_in_every_locale", "test-digest": "a81ae5d28101b06c", "shows": ["national"], "how": "read", "reader": "opus"}]}
+  {"test": "AR-15_51_3-3", "test-digest": "848883fc271a60d1", "shows": ["alphabetic"], "how": "read", "reader": "opus"}]}

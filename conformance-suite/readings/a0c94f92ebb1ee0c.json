@@ -7,7 +7,6 @@
   {"id": "same-usage-object", "text": "the operand of another usage is the object: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-VI_6_3_1_1_1-p1", "test-digest": "d37d2bc5bc8c4249", "shows": ["operands", "numeric-usage"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-VI_6_3_1_1_2-2", "test-digest": "4690b0ea3db7248c", "shows": ["group"], "how": "read", "reader": "opus"},
   {"test": "pb5924-rel-usage-comp-alnum-85", "test-digest": "b901456b347306ff", "shows": ["same-usage"], "how": "read", "reader": "opus"},
   {"test": "pb5924-rel-usage-comp-alnum-85-control", "test-digest": "73c646fe6a26a658", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5924-rel-usage-same-85", "test-digest": "97c324f308ae0de7", "shows": ["numeric-usage"], "how": "read", "reader": "opus"},

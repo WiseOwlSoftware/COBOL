@@ -11,6 +11,5 @@
   {"test": "GR-11_6_4-2", "test-digest": "e08d95dfa7768cc1", "shows": ["repository"], "how": "read", "reader": "opus"},
   {"test": "SR-8_4_6_4-p3", "test-digest": "92b1220ea7c7deaa", "shows": ["containing-definition"], "how": "read", "reader": "opus"},
   {"test": "SR-8_4_6_4-p5", "test-digest": "77cb7d50cb02741d", "shows": ["containing-repository"], "how": "read", "reader": "opus"},
-  {"test": "l1c15-interface-inherits-not-in-repository", "test-digest": "b8c77ebd98ec7e00", "shows": ["undeclared"], "how": "read", "reader": "opus"},
   {"test": "l1c15-interface-inherits-not-in-repository-control", "test-digest": "32971ad39c9f1b0e", "shows": ["repository"], "how": "read", "reader": "opus"},
   {"test": "pb1498_self_referencing_returning", "test-digest": "7f5d96fbe4cac65f", "shows": ["containing-definition", "repository"], "how": "read", "reader": "opus"}]}

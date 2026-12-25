@@ -2,5 +2,4 @@
  "parts": [
   {"id": "repertoire", "text": "the equivalence of 8.1.3: the two cases of a letter are one currency symbol", "observable": "yes", "restricts": "no"},
   {"id": "other", "text": "a symbol outside the repertoire", "observable": "implementor", "restricts": "no", "clause": "§2023:12.3.7.3 SR20", "quote": "is defined by the implementor"}],
- "pairs": [
-  {"test": "l1_picture_currency_equivalent", "test-digest": "2335f8f520c3ab07", "shows": ["repertoire"], "how": "read", "reader": "opus"}]}
+ "pairs": []}

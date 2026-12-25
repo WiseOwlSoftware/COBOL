@@ -10,5 +10,4 @@
   {"test": "AR-15_85_3-1", "test-digest": "311f4fe4341b1a2f", "shows": ["alph", "alnum"], "how": "read", "reader": "sonnet"},
   {"test": "g2-stdcmp-argument-classes", "test-digest": "4238ea09bf0037d2", "shows": ["alph", "alnum", "nat"], "how": "read", "reader": "sonnet"},
   {"test": "locale-compare-numeric-argument-1", "test-digest": "1aa6435cd2b1f46f", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
-  {"test": "locale_compare_in_every_locale", "test-digest": "a81ae5d28101b06c", "shows": ["alnum", "nat"], "how": "read", "reader": "sonnet"},
   {"test": "standard-compare-numeric-argument-1", "test-digest": "4f15c2afa85b895a", "shows": ["refuse"], "how": "read", "reader": "sonnet"}]}

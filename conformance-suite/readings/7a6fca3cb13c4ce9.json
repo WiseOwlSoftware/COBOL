@@ -3,5 +3,4 @@
   {"id": "letters", "text": "capital and small letters of the two ranges are basic letters", "observable": "yes", "restricts": "no"},
   {"id": "ends", "text": "the ends of the two ranges, Z and z", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_1_2-T2_1", "test-digest": "762cb3f8302e8d80", "shows": ["letters"], "how": "read", "reader": "opus"},
-  {"test": "pb1402_basic_letters_case_2002", "test-digest": "980c9c253c3978e5", "shows": ["letters", "ends"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-8_1_2-T2_1", "test-digest": "762cb3f8302e8d80", "shows": ["letters"], "how": "read", "reader": "opus"}]}

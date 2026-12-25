@@ -7,5 +7,4 @@
   {"id": "index", "text": "and an index named in them", "observable": "yes", "restricts": "no"},
   {"id": "terms", "text": "the terms explicit and implicit", "observable": "no", "restricts": "no", "clause": "§1985:IV.4.4.1", "quote": "can reference data items either explicitly or implicitly in Procedure Division statements"}],
  "pairs": [
-  {"test": "1985-GR-IV_4_4_1-p1", "test-digest": "c0cc2828c5828af2", "shows": ["copied", "group", "varying"], "how": "read", "reader": "opus"},
-  {"test": "r85-perform-after-with-index-names", "test-digest": "095c5eda133a0501", "shows": ["varying", "after", "index"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-IV_4_4_1-p1", "test-digest": "c0cc2828c5828af2", "shows": ["copied", "group", "varying"], "how": "read", "reader": "opus"}]}

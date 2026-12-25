@@ -1,5 +1,4 @@
 {"rule-digest": "fa1a1edd90ae52aa",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2014:14.9.1.3", "quote": "The implementor shall specify the device that is used if the FROM phrase is not specified"}],
- "pairs": [
-  {"test": "g85_z06", "test-digest": "dbd03121550de873", "shows": [], "how": "read", "reader": "opus"}]}
+ "pairs": []}

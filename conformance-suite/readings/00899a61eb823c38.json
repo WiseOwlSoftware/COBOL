@@ -11,7 +11,6 @@
   {"test": "2014-SR-13_15_2-3-control", "test-digest": "503fc8d22802e81d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_33_3-4", "test-digest": "8560d838412bc3cf", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_35_3-3", "test-digest": "5bac39f58ebfde59", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "level-50-in-a-report-group", "test-digest": "a7f7f9016eb2a9bd", "shows": ["fifty"], "how": "read", "reader": "opus"},
   {"test": "level-50-in-a-report-group-control", "test-digest": "3d5aefeef26ae0f2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "level-77-in-a-report-group", "test-digest": "91887a1862a32236", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "level-77-in-a-report-group-ok", "test-digest": "4fed420d5457cfc2", "shows": [], "how": "read", "reader": "opus"},

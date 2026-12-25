@@ -13,5 +13,4 @@
   {"test": "copy-second-pseudo-text-1-without-a-text-word", "test-digest": "f4ea0d90ebad2e5b", "shows": ["rule", "later-pair"], "how": "read", "reader": "opus"},
   {"test": "pb5803-copy-pseudo-text-1-line-initial-gt-at-85", "test-digest": "5e1c30104436c620", "shows": ["one"], "how": "read", "reader": "opus"},
   {"test": "pb5803-replace-pseudo-text-1-line-initial-gt-at-85", "test-digest": "26f54d107ea380d3", "shows": ["one"], "how": "read", "reader": "opus"},
-  {"test": "pb5803-replace-pseudo-text-1-line-initial-gt-source-at-85", "test-digest": "40dd6ada1e31d420", "shows": ["more"], "how": "read", "reader": "opus"},
-  {"test": "replace-second-pseudo-text-1-without-a-text-word", "test-digest": "56c34680b78a13a0", "shows": ["rule", "later-pair"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5803-replace-pseudo-text-1-line-initial-gt-source-at-85", "test-digest": "40dd6ada1e31d420", "shows": ["more"], "how": "read", "reader": "opus"}]}

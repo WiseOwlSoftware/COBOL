@@ -11,5 +11,4 @@
   {"test": "r85-alphabet-character-within-range-again-control", "test-digest": "49fa395e91c1f205", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-alphabet-duplicate-character", "test-digest": "1caddea701a9d4f1", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "r85-alphabet-duplicate-character-control", "test-digest": "d23d351e78a9b1c6", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "w85_pb7024_collating_relations_sort", "test-digest": "eb06e326aecb9486", "shows": ["other-clause"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_program_collating_sequence", "test-digest": "f10307ba3ca5088d", "shows": [], "how": "read", "reader": "opus"}]}

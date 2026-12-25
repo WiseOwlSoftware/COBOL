@@ -2,5 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "GR-12_3_7_4-2", "test-digest": "e51c7adcc9dab828", "shows": [], "how": "read", "reader": "opus"},
   {"test": "switch-mnemonic-as-condition", "test-digest": "0f90a481303e7ea4", "shows": ["rule"], "how": "read", "reader": "opus"}]}

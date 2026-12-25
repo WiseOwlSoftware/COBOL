@@ -1,5 +1,4 @@
 {"rule-digest": "438d68e67fe9c142",
  "parts": [
   {"id": "rule", "text": "the general format is written: FUNCTION BYTE-LENGTH with and without PHYSICAL with its argument(s)", "observable": "yes", "restricts": "no"}],
- "pairs": [
-  {"test": "suite14_byte_length_arguments_and_groups", "test-digest": "273031ec80d633c5", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+ "pairs": []}

@@ -5,5 +5,4 @@
   {"id": "not-interface", "text": "the name is in the REPOSITORY paragraph as a class", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-11_6_2-2", "test-digest": "05a897e60f189b81", "shows": ["not-interface"], "how": "read", "reader": "opus"},
-  {"test": "interface-inherits-second-not-in-repository", "test-digest": "084f31e1fad53d8b", "shows": ["rule", "second"], "how": "read", "reader": "opus"},
-  {"test": "l1c15-interface-inherits-not-in-repository", "test-digest": "b8c77ebd98ec7e00", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "interface-inherits-second-not-in-repository", "test-digest": "084f31e1fad53d8b", "shows": ["rule", "second"], "how": "read", "reader": "opus"}]}

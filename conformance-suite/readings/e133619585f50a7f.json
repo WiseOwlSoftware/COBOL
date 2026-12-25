@@ -6,6 +6,5 @@
  "pairs": [
   {"test": "1985-SR-X_4_5_3-3", "test-digest": "7c46be475e3925c6", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-X_4_5_3-3-control", "test-digest": "42bf75a2be87ccb5", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7033_external_record_rules_85", "test-digest": "80cc70abb0ad4623", "shows": ["condition-name"], "how": "read", "reader": "opus"},
   {"test": "r85-value-in-external-entry", "test-digest": "8569506ebbfbbfcd", "shows": ["entry"], "how": "read", "reader": "opus"},
   {"test": "r85-value-in-external-entry-control", "test-digest": "a2f65f0833150036", "shows": [], "how": "read", "reader": "opus"}]}

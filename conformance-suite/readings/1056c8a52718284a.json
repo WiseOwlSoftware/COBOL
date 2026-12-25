@@ -4,5 +4,4 @@
   {"id": "unsuccessful", "text": "the operation that does not find it is unsuccessful", "observable": "yes", "restricts": "no"},
   {"id": "invalid", "text": "invalid or incomplete content of a locale sets EC-LOCALE-INVALID and the operation is unsuccessful: what a locale holds and how it is made is no part of the source", "observable": "implementor", "restricts": "no", "clause": "§2023:8.2.1", "quote": "The format and implementation of locales may differ from those specifications provided that logically-equivalent functionality is supported."}],
  "pairs": [
-  {"test": "default_locales_are_found", "test-digest": "4d2db81d49e2d362", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite14_set_to_a_missing_locale", "test-digest": "b907844a485764aa", "shows": ["missing", "unsuccessful"], "how": "read", "reader": "opus"}]}
+  {"test": "default_locales_are_found", "test-digest": "4d2db81d49e2d362", "shows": [], "how": "read", "reader": "opus"}]}

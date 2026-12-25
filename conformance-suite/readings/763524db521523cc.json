@@ -5,5 +5,4 @@
   {"id": "types", "text": "two strongly-typed groups of different types are not", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "GR-8_5_1_12_1-p4-types", "test-digest": "a618cd68af4da9b1", "shows": ["types"], "how": "read", "reader": "opus"},
-  {"test": "GR-8_5_1_12_1-p4-types-control", "test-digest": "8f1b97a643aabbe4", "shows": ["typed"], "how": "read", "reader": "opus"},
-  {"test": "suite14_fixed_length_groups_compatible", "test-digest": "e58a3e1898f4b730", "shows": ["fixed", "typed"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-8_5_1_12_1-p4-types-control", "test-digest": "8f1b97a643aabbe4", "shows": ["typed"], "how": "read", "reader": "opus"}]}

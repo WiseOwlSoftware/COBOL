@@ -3,5 +3,4 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-8_8_4_1_2_1", "test-digest": "137db68c212eb832", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb8050_bnot_before_a_function_identifier", "test-digest": "17a8bd156400b8bb", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb8050_operand_a_word_or_an_invocation_begins", "test-digest": "30ff62f4b4689d6e", "shows": [], "how": "read", "reader": "opus"}]}

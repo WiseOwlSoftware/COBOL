@@ -3,5 +3,4 @@
   {"id": "omitted", "text": "the OMITTED phrase", "observable": "yes", "restricts": "no"},
   {"id": "trailing", "text": "a trailing argument that is not written", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_4_3-11", "test-digest": "ef1ef35d85b409d0", "shows": ["omitted"], "how": "read", "reader": "opus"},
-  {"test": "pb133_omitted_args", "test-digest": "7893b34b4df5002b", "shows": ["omitted", "trailing"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_4_3-11", "test-digest": "ef1ef35d85b409d0", "shows": ["omitted"], "how": "read", "reader": "opus"}]}

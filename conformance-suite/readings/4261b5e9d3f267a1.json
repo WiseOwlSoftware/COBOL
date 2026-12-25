@@ -5,5 +5,4 @@
   {"id": "control", "text": "the CONTROL clause", "observable": "yes", "restricts": "no"},
   {"id": "nonnumeric", "text": "any nonnumeric comparisons: a numeric comparison does not follow the sequence", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "r85_collating_sequence_applies_to_contained_programs", "test-digest": "b8ea308151ec9909", "shows": ["relation", "condition", "nonnumeric"], "how": "read", "reader": "opus"},
-  {"test": "w85_pb7024_collating_relations_sort", "test-digest": "eb06e326aecb9486", "shows": ["relation", "condition", "control"], "how": "read", "reader": "opus"}]}
+  {"test": "r85_collating_sequence_applies_to_contained_programs", "test-digest": "b8ea308151ec9909", "shows": ["relation", "condition", "nonnumeric"], "how": "read", "reader": "opus"}]}

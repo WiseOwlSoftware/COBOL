@@ -7,6 +7,5 @@
   {"id": "omitted", "text": "OMITTED as an argument", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-8_4_3_2_2", "test-digest": "5c0a042b6eaa1215", "shows": ["intrinsic"], "how": "read", "reader": "opus"},
-  {"test": "pb7802_omitted_formal_forwarded_to_function", "test-digest": "a33d49654c5c1e7c", "shows": ["prototype", "omitted"], "how": "read", "reader": "opus"},
   {"test": "pb7994_function_word_omitted_everywhere", "test-digest": "1c655ec9106ea4ed", "shows": ["word", "prototype"], "how": "read", "reader": "opus"},
   {"test": "pb847_function_pointer_call", "test-digest": "b81582129e4ddb72", "shows": ["word", "pointer"], "how": "read", "reader": "opus"}]}

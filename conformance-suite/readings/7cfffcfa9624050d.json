@@ -33,7 +33,6 @@
   {"test": "perform-inline-index-from-noninteger-item", "test-digest": "3da2e269248070e6", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "perform-inline-index-from-noninteger-literal", "test-digest": "c133af994bf86b7e", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "perform-inline-index-from-zero", "test-digest": "acca3348808d5584", "shows": ["format-2"], "how": "read", "reader": "opus"},
-  {"test": "perform-inline-index-varying-negative-from", "test-digest": "b2fe203db46c699b", "shows": ["from-positive", "format-2"], "how": "read", "reader": "opus"},
   {"test": "perform-inline-index-varying-negative-from-control", "test-digest": "c34b73306d74f4fb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "perform-varying-index-by-floating-literal", "test-digest": "e959eda12834a8ff", "shows": ["by-integer"], "how": "read", "reader": "opus"},
   {"test": "perform-varying-index-by-fraction", "test-digest": "4fae104aceb99f66", "shows": ["by-integer"], "how": "read", "reader": "opus"},

@@ -13,7 +13,6 @@
  "pairs": [
   {"test": "content_argument_that_cannot_be_moved", "test-digest": "c1ef17f1f44488c7", "shows": ["move", "move-refused"], "how": "read", "reader": "opus"},
   {"test": "content_argument_that_no_move_could_store", "test-digest": "9324fd740b669a30", "shows": ["move", "move-refused"], "how": "read", "reader": "opus"},
-  {"test": "literal_by_content_is_not_truncated", "test-digest": "fdb6ac9d5bb27fad", "shows": ["move", "literal"], "how": "read", "reader": "opus"},
   {"test": "literal_that_every_method_truncates", "test-digest": "9e3fd770dd5333c9", "shows": ["move", "literal"], "how": "read", "reader": "opus"},
   {"test": "numeric_content_argument_and_index_parameter", "test-digest": "60d4cee11d131838", "shows": ["set-index", "move", "set-index-refused"], "how": "read", "reader": "opus"},
   {"test": "pb1063_restricted_pointer_by_content", "test-digest": "d02ff16791938018", "shows": ["set-pointer"], "how": "read", "reader": "opus"},

@@ -15,5 +15,4 @@
   {"test": "order-table-symbolic-character", "test-digest": "787ae588bdec8995", "shows": ["literal-9"], "how": "read", "reader": "opus"},
   {"test": "suite14-alphabet-also-symbolic-character", "test-digest": "d3cd27fe91ae7f5f", "shows": ["literal-3"], "how": "read", "reader": "opus"},
   {"test": "suite14-alphabet-symbolic-character", "test-digest": "a4a89b96af603b1e", "shows": ["literal-1"], "how": "read", "reader": "opus"},
-  {"test": "suite14-alphabet-through-symbolic-character", "test-digest": "61d415ec9d78427c", "shows": ["literal-2"], "how": "read", "reader": "opus"},
-  {"test": "suite14_special_names_literals", "test-digest": "3c8480aaaccd2c46", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "suite14-alphabet-through-symbolic-character", "test-digest": "61d415ec9d78427c", "shows": ["literal-2"], "how": "read", "reader": "opus"}]}

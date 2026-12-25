@@ -15,7 +15,6 @@
   {"id": "one-currency", "text": "the currency symbol once and none of the set is refused", "observable": "yes", "restricts": "yes"},
   {"id": "two-currency", "text": "the currency symbol twice is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-13_16_38_2-9", "test-digest": "4763fc5d2d418f56", "shows": ["one-plus"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_38_2-9-control", "test-digest": "ccb5b15253bcd16d", "shows": ["two-plus"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_40_2-8-2", "test-digest": "da4044471e2b4c54", "shows": ["one-minus"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_40_2-8-2-control", "test-digest": "182ea53c377131e9", "shows": ["two-minus"], "how": "read", "reader": "opus"},
@@ -28,5 +27,4 @@
   {"test": "g2002u-pic-cd-sign-currency-forms-ws", "test-digest": "e5f20a99d22f8b7f", "shows": ["has-nine", "two-plus", "two-minus", "two-currency"], "how": "read", "reader": "opus"},
   {"test": "l1_picture_alphabetic_only_a", "test-digest": "40ef17d0a0e8f2db", "shows": ["has-a", "has-x"], "how": "read", "reader": "opus"},
   {"test": "pb528_picture_composition_legal_85", "test-digest": "121f37dadde6f63a", "shows": ["has-x", "has-nine", "two-plus"], "how": "read", "reader": "opus"},
-  {"test": "picture-one-currency-symbol-alone", "test-digest": "73fc96ed063f848a", "shows": ["one-currency"], "how": "read", "reader": "opus"},
   {"test": "picture-one-currency-symbol-alone-control", "test-digest": "e49a6840782907c4", "shows": ["two-currency"], "how": "read", "reader": "opus"}]}

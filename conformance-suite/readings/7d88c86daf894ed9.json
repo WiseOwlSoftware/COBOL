@@ -4,5 +4,4 @@
   {"id": "length", "text": "1 through 18 digits are allowed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb1445_signed_literal_forms", "test-digest": "86b7cf86a3ebe42c", "shows": ["characters"], "how": "read", "reader": "opus"},
-  {"test": "pb5924-numeric-literal-18-digits-85", "test-digest": "0ab281e7fc0d8697", "shows": ["length"], "how": "read", "reader": "opus"},
-  {"test": "pb7028_literal_types_85", "test-digest": "a4b8927e1b539feb", "shows": ["characters"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5924-numeric-literal-18-digits-85", "test-digest": "0ab281e7fc0d8697", "shows": ["length"], "how": "read", "reader": "opus"}]}

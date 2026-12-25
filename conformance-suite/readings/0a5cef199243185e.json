@@ -27,7 +27,6 @@
   {"test": "declaratives_without_a_later_section", "test-digest": "44b1ed2a7039ff4b", "shows": ["declaratives", "no-later-section"], "how": "read", "reader": "opus"},
   {"test": "l1_transfer_of_control_implicit", "test-digest": "ee633291738e7ad0", "shows": ["sections", "no-sentence"], "how": "read", "reader": "opus"},
   {"test": "pb1146_procedure_division_formats", "test-digest": "fd3946056b3d6fb9", "shows": ["declaratives", "sections"], "how": "read", "reader": "opus"},
-  {"test": "pb133_omitted_args", "test-digest": "7893b34b4df5002b", "shows": ["optional"], "how": "read", "reader": "opus"},
   {"test": "pb4305_declarative_sentence_before_first_paragraph_2002", "test-digest": "04e3d1dd88f367fc", "shows": ["declaratives", "sections", "declarative-sentence"], "how": "read", "reader": "opus"},
   {"test": "pb4305_sentences_before_first_paragraph_2002", "test-digest": "f4b7dea12d52340d", "shows": ["sections", "section-sentences"], "how": "read", "reader": "opus"},
   {"test": "pb815_raising_factory_interface", "test-digest": "2737000fb77589ea", "shows": ["format3", "raising-object"], "how": "read", "reader": "opus"},

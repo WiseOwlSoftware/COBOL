@@ -25,7 +25,6 @@
   {"test": "free-middle-continuation-line-without-content", "test-digest": "f33589ca4898150f", "shows": ["content-each-continuation-line"], "how": "read", "reader": "opus"},
   {"test": "free-middle-continuation-line-without-content-control", "test-digest": "99ac0dca0d7d5b86", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "free-national-continuation-line-without-content", "test-digest": "88fe86a790941fcf", "shows": ["content-continuation-line", "content-national"], "how": "read", "reader": "opus"},
-  {"test": "free_form_floating_continuation", "test-digest": "432e42cc4c3ff70a", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "free_national_and_hexadecimal_continuation", "test-digest": "9252c28d35bb2446", "shows": ["alphanumeric", "national"], "how": "read", "reader": "opus"},
   {"test": "g2002-free-continuation-line-without-content", "test-digest": "7ff189c20e7746c0", "shows": ["content-continuation-line"], "how": "read", "reader": "opus"},
   {"test": "g2002-free-continuation-line-without-content-control", "test-digest": "884de16ddc3cbf19", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},

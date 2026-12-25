@@ -4,5 +4,4 @@
   {"id": "truncate", "text": "or truncated on the right", "observable": "yes", "restricts": "no"},
   {"id": "convert", "text": "after any necessary conversion", "observable": "yes", "restricts": "no"},
   {"id": "justified", "text": "JUSTIFIED changes the alignment", "observable": "yes", "restricts": "no"}],
- "pairs": [
-  {"test": "suite14_boolean_alignment", "test-digest": "8b8821194def6a32", "shows": ["fill", "truncate", "convert", "justified"], "how": "read", "reader": "opus"}]}
+ "pairs": []}

@@ -9,5 +9,4 @@
   {"test": "ca4_giving_composite", "test-digest": "1540bd805dde1b78", "shows": ["sum"], "how": "read", "reader": "opus"},
   {"test": "g2-add-three-formats", "test-digest": "ef741ce65883eb8d", "shows": ["sum", "each"], "how": "read", "reader": "opus"},
   {"test": "pb228_add_standard_decimal", "test-digest": "9ccec662f999baf5", "shows": ["sum", "standard"], "how": "read", "reader": "opus"},
-  {"test": "pb45_function_in_sending_operands", "test-digest": "84ee5a1bf7c666dc", "shows": ["sum"], "how": "read", "reader": "opus"},
-  {"test": "pb66_float_edited_picture", "test-digest": "7481f4163b9b2cad", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb45_function_in_sending_operands", "test-digest": "84ee5a1bf7c666dc", "shows": ["sum"], "how": "read", "reader": "opus"}]}

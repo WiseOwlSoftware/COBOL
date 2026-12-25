@@ -9,7 +9,6 @@
   {"test": "argument-picture-differs", "test-digest": "e6a1350b6912ee02", "shows": ["elementary"], "how": "read", "reader": "opus"},
   {"test": "argument_clauses_are_the_same", "test-digest": "299fe1ec17e1f213", "shows": ["elementary"], "how": "read", "reader": "opus"},
   {"test": "elementary-argument-longer-than-its-formal", "test-digest": "d392b884b75f5b5a", "shows": ["elementary-refused"], "how": "read", "reader": "opus"},
-  {"test": "pb165_dynamic_call_description_check", "test-digest": "e55705e3e4b2c1a8", "shows": ["elementary"], "how": "read", "reader": "opus"},
   {"test": "pb8202_group_and_index_by_content", "test-digest": "bab2e5bf31da6861", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_group_formal_shorter_than_argument", "test-digest": "54a5cee4f14cfb11", "shows": ["group-formal", "group-argument"], "how": "read", "reader": "opus"},
   {"test": "w61b_pb1166_picture_identity", "test-digest": "0fae72ec2dc1b053", "shows": [], "how": "read", "reader": "opus"}]}

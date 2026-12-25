@@ -8,7 +8,6 @@
   {"id": "at-largest", "text": "a record exactly as large as the largest record is accepted", "observable": "yes", "restricts": "no"},
   {"id": "at-fixed", "text": "fixed length records: a record exactly as large as that of file-name-1 is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf33_01", "test-digest": "89699dc9975a8b1c", "shows": ["fixed-shorter"], "how": "read", "reader": "opus"},
   {"test": "sort-using-record-above-fixed", "test-digest": "066917889df7958e", "shows": ["fixed"], "how": "read", "reader": "opus"},
   {"test": "sort-using-record-above-fixed-control", "test-digest": "7c884eae0f021c25", "shows": ["at-fixed"], "how": "read", "reader": "opus"},
   {"test": "sort-using-record-above-largest", "test-digest": "3af186a595a01c86", "shows": ["largest"], "how": "read", "reader": "opus"},

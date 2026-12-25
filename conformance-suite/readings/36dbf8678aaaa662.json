@@ -16,7 +16,6 @@
   {"id": "lower-digit", "text": "ALPHABETIC-LOWER is false of an item whose only fault is a character that is no letter (a digit)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "alphabetic_lower_of_lowercase_letters_and_a_digit", "test-digest": "e4a4373812632278", "shows": ["lower-digit"], "how": "read", "reader": "opus"},
-  {"test": "class_condition_of_national_items_and_functions", "test-digest": "0cc9c622e133adbc", "shows": ["numeric-national"], "how": "read", "reader": "opus"},
   {"test": "classification_from_locale_ctype", "test-digest": "90a221ed189bbbf4", "shows": ["alphabetic", "locale", "lower-digit"], "how": "read", "reader": "opus"},
   {"test": "g2_class_truth_values", "test-digest": "2ed68ab291d4b372", "shows": ["alphabetic", "boolean-class-name", "numeric", "numeric-usage"], "how": "read", "reader": "opus"},
   {"test": "numeric_extreme_class_conditions", "test-digest": "d9632a1a35be1a72", "shows": ["extremes", "arithmetic-range"], "how": "read", "reader": "opus"},

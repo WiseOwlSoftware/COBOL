@@ -17,7 +17,6 @@
   {"test": "2014-SR-13_18_14_2-8-4", "test-digest": "279e65c38d1e2cc2", "shows": ["relative-only", "relative-shared"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_14_2-8-5", "test-digest": "06ead90f3189bbe4", "shows": ["relative-only", "relative-shared"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_14_3-8", "test-digest": "5f5ec7cceaf6955f", "shows": ["overlap-different"], "how": "read", "reader": "opus"},
-  {"test": "arrangement_under_different_present_when", "test-digest": "7e32dc837cbe7129", "shows": ["overlap-different"], "how": "read", "reader": "opus"},
   {"test": "column_alignment_by_page_width", "test-digest": "e4552394ab44852a", "shows": ["exempt"], "how": "read", "reader": "opus"},
   {"test": "column_items_under_one_present_when", "test-digest": "51e53bc9b74a7949", "shows": [], "how": "read", "reader": "opus"},
   {"test": "columns-largest-first-past-the-page-width", "test-digest": "8606ed47b404be04", "shows": ["largest", "largest-not-last"], "how": "read", "reader": "opus"},

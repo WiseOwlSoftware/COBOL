@@ -2,5 +2,4 @@
  "parts": [
   {"id": "rule", "text": "Comparisons involving indexes or index data items", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-8_8_4_1_1-8", "test-digest": "e1338089c4b0919a", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "GR-8_8_4_2_1-8", "test-digest": "7a60d516bc09d6c5", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_8_4_1_1-8", "test-digest": "e1338089c4b0919a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -3,5 +3,4 @@
   {"id": "digit", "text": "a literal without a digit is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "l1c19-numeric-literal-without-digit", "test-digest": "d1eaeefd4d317faa", "shows": ["digit"], "how": "read", "reader": "opus"},
-  {"test": "l1c19-numeric-literal-without-digit-control", "test-digest": "cd9818e13fc40b17", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7028_literal_types_85", "test-digest": "a4b8927e1b539feb", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "l1c19-numeric-literal-without-digit-control", "test-digest": "cd9818e13fc40b17", "shows": [], "how": "read", "reader": "opus"}]}

@@ -4,7 +4,6 @@
   {"id": "order", "text": "the reverse order of the contained programs", "observable": "no", "restricts": "no", "clause": "§2023:14.9.5.4 GR4", "quote": "The result is the same as if an explicit CANCEL statement were executed for each contained program in the reverse order"},
   {"id": "indirect", "text": "a program contained in a contained program is canceled", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-14_6_2_1_2_1-3", "test-digest": "b56689496dae3c9d", "shows": ["indirect"], "how": "read", "reader": "opus"},
   {"test": "g85_f02_03", "test-digest": "bafffec3b55c54e3", "shows": ["contained"], "how": "read", "reader": "opus"},
   {"test": "g85_f02_07", "test-digest": "2b4e08b0bdc32386", "shows": ["contained"], "how": "read", "reader": "opus"},
   {"test": "g85_f02_08", "test-digest": "9f14aeae7ea18357", "shows": [], "how": "read", "reader": "opus"},

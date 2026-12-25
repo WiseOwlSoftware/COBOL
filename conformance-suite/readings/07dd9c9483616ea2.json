@@ -4,7 +4,6 @@
   {"id": "page", "text": "it is zero again at each page advance", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-8_4_3_15_4-3", "test-digest": "b3f8d5c444d1ed2d", "shows": ["initiate"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf36_01", "test-digest": "22c93448ac8c3e1e", "shows": ["page"], "how": "read", "reader": "opus"},
   {"test": "g85_bf36_06", "test-digest": "79526d49e972d999", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_f29_06", "test-digest": "831fcfb2791b373d", "shows": ["initiate", "page"], "how": "read", "reader": "opus"},
   {"test": "g85_f29_07", "test-digest": "69278c8390dd2de4", "shows": ["initiate", "page"], "how": "read", "reader": "opus"},

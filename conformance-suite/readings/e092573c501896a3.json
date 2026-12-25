@@ -11,7 +11,6 @@
   {"test": "2002-SR-14_8_23_2-11", "test-digest": "d11467df3d03c66c", "shows": ["giving"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_24_3-11", "test-digest": "864086a9819e19a3", "shows": ["giving"], "how": "read", "reader": "opus"},
   {"test": "merge-files-in-same-sort-area", "test-digest": "3f612c0a5bda848d", "shows": ["sort-area"], "how": "read", "reader": "opus"},
-  {"test": "merge-files-in-same-sort-area-control", "test-digest": "8e52b1ac266037c5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "merge-files-in-same-sort-merge-area", "test-digest": "168a227991dda267", "shows": ["sort-merge-area"], "how": "read", "reader": "opus"},
   {"test": "merge-files-in-same-sort-merge-area-control", "test-digest": "538a13bb7f4b1fad", "shows": [], "how": "read", "reader": "opus"},
   {"test": "merge-giving-files-in-one-same-area", "test-digest": "bd3f520b8b52b2be", "shows": ["area", "giving-area"], "how": "read", "reader": "opus"},

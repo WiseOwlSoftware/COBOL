@@ -5,5 +5,4 @@
   {"id": "mnemonic", "text": "implementor-names and mnemonic-names", "observable": "implementor", "restricts": "no", "clause": "§1985:III.2", "quote": "a particular feature available on that implementor's computing system"},
   {"id": "collating", "text": "an alphabet-name is related to a collating sequence", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-FMT-VI_4_5_2", "test-digest": "188bc3308e3ffc8c", "shows": ["others", "point"], "how": "read", "reader": "opus"},
-  {"test": "w85_pb7024_collating_relations_sort", "test-digest": "eb06e326aecb9486", "shows": ["collating"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-FMT-VI_4_5_2", "test-digest": "188bc3308e3ffc8c", "shows": ["others", "point"], "how": "read", "reader": "opus"}]}

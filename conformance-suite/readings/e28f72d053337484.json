@@ -6,5 +6,4 @@
   {"id": "locked", "text": "a) the record that exists is locked by another file connector", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-14_9_47_3-30", "test-digest": "207c3e3a30d8b249", "shows": ["exists", "locked"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf26_02", "test-digest": "ff6ffa23f8b9bbb2", "shows": ["exists"], "how": "read", "reader": "opus"},
-  {"test": "write_relative_record_number_too_large", "test-digest": "b737ed55f7e8fa3e", "shows": ["digits"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf26_02", "test-digest": "ff6ffa23f8b9bbb2", "shows": ["exists"], "how": "read", "reader": "opus"}]}

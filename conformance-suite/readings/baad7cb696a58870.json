@@ -1,5 +1,4 @@
 {"rule-digest": "baad7cb696a58870",
  "parts": [
   {"id": "locale", "text": "the LOCALE clause takes part in the match by the external identification, not by the locale-name", "observable": "yes", "restricts": "no"}],
- "pairs": [
-  {"test": "suite14_method_signature_locale_clause", "test-digest": "a08c10baef6f4a0d", "shows": ["locale"], "how": "read", "reader": "opus"}]}
+ "pairs": []}

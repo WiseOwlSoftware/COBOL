@@ -5,5 +5,4 @@
   {"id": "no-heading", "text": "b) relative without a report heading on the page", "observable": "yes", "restricts": "no"},
   {"id": "nonprintable", "text": "c) not presented", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf36_01", "test-digest": "22c93448ac8c3e1e", "shows": ["absolute", "after-heading", "no-heading"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb5789_page_heading_nonprintable_85", "test-digest": "5b2d67071d9f66dd", "shows": ["nonprintable"], "how": "read", "reader": "claude-opus-5-6"}]}

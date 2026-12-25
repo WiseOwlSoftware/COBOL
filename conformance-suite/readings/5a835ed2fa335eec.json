@@ -5,5 +5,4 @@
   {"id": "disabled", "text": "it is not set to exist when it is not enabled", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "invalid_key_condition_not_enabled", "test-digest": "fb663fa16e9341e3", "shows": ["status", "condition", "disabled"], "how": "read", "reader": "opus"},
-  {"test": "l1c11_invalid_key_ec_set", "test-digest": "9ef6bd769c3910fb", "shows": ["status", "condition"], "how": "read", "reader": "opus"},
-  {"test": "l1c11_invalid_key_no_phrase_no_use", "test-digest": "b5e62339ed407bcc", "shows": ["status"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c11_invalid_key_ec_set", "test-digest": "9ef6bd769c3910fb", "shows": ["status", "condition"], "how": "read", "reader": "opus"}]}

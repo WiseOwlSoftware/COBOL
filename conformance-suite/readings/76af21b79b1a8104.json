@@ -3,7 +3,6 @@
   {"id": "compatible", "text": "a move of a variable-length group and an item that is no compatible group is refused", "observable": "yes", "restricts": "yes"},
   {"id": "allowed", "text": "a move of compatible groups is valid", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb393_move_varlen_group", "test-digest": "645bb570e6c61692", "shows": ["allowed"], "how": "read", "reader": "opus"},
   {"test": "suite14-variable-length-group-elementary", "test-digest": "b26adae5458bbff7", "shows": ["compatible"], "how": "read", "reader": "opus"},
   {"test": "suite14-variable-length-group-literal", "test-digest": "05521f9723893de2", "shows": ["compatible"], "how": "read", "reader": "opus"},
   {"test": "suite14-variable-length-group-read-into", "test-digest": "913235ed5d915051", "shows": ["compatible"], "how": "read", "reader": "opus"},

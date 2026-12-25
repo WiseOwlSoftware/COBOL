@@ -6,5 +6,4 @@
  "pairs": [
   {"test": "2002-GR-14_8_22_3-6", "test-digest": "b69f4863499c701f", "shows": ["reference"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "g2inv42-cd-operand-reach", "test-digest": "5a81ced286b4f774", "shows": ["reference", "content", "value"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1051_method_by_value", "test-digest": "ddde3007fcc1f158", "shows": ["reference", "value"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb5610_factory_ws_invoke_arg", "test-digest": "e0aea224f7adebb6", "shows": ["content"], "how": "read", "reader": "claude-opus-5-6"}]}

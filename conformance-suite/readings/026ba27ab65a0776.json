@@ -16,5 +16,4 @@
   {"test": "pb695_lock_mode_optional_words", "test-digest": "bcf34fc06d9c10e6", "shows": ["with"], "how": "read", "reader": "opus"},
   {"test": "pb755_lock_on_multiple_records", "test-digest": "2986867fc7a1eb09", "shows": ["manual", "multiple"], "how": "read", "reader": "opus"},
   {"test": "suite14-lock-mode-third-word", "test-digest": "a6e92dfaee1ec68e", "shows": ["refused"], "how": "read", "reader": "opus"},
-  {"test": "suite14-lock-mode-without-a-mode", "test-digest": "29612de29cc5817a", "shows": ["refused"], "how": "read", "reader": "opus"},
-  {"test": "suite14_file_control_optional_words", "test-digest": "80957424bc6039a1", "shows": ["manual", "mode-is", "with"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14-lock-mode-without-a-mode", "test-digest": "29612de29cc5817a", "shows": ["refused"], "how": "read", "reader": "opus"}]}

@@ -7,7 +7,6 @@
   {"test": "1985-GR-VI_6_11_4-3", "test-digest": "5f5d7b9d6ca2878a", "shows": ["identifier", "literal"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_11_4-5", "test-digest": "ca6b9d6448ec4080", "shows": ["identifier"], "how": "read", "reader": "opus"},
   {"test": "divide_formats_with_identifiers", "test-digest": "db1886af6960cc2d", "shows": ["identifier", "format-1"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf14_04", "test-digest": "c45028346fb9de59", "shows": ["identifier", "literal", "format-1"], "how": "read", "reader": "opus"},
   {"test": "pb2144_divide_phrase_sending_operands", "test-digest": "f7ea72eb5cf1a5d4", "shows": ["identifier", "literal"], "how": "read", "reader": "opus"},
   {"test": "pb2923_divide_remainder_float_edited", "test-digest": "a5a536ab024e4e28", "shows": ["identifier", "literal"], "how": "read", "reader": "opus"},
   {"test": "pb45_function_in_sending_operands", "test-digest": "84ee5a1bf7c666dc", "shows": ["identifier"], "how": "read", "reader": "opus"},

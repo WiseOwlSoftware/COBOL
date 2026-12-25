@@ -8,7 +8,6 @@
   {"id": "unpaged", "text": "c) not divided into pages: LINE-COUNTER plus integer-2", "observable": "yes", "restricts": "no"},
   {"id": "present", "text": "PRESENT WHEN decides which LINE clause is the first", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf36_01", "test-digest": "22c93448ac8c3e1e", "shows": ["heading"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "g85_bf36_02", "test-digest": "b6fd2f58b9ad9689", "shows": ["absolute", "body", "unpaged"], "how": "read", "reader": "opus"},
   {"test": "g85_bf36_04", "test-digest": "c1ac817e422fe548", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "g85_f29_04", "test-digest": "f5dec3a37dafe88c", "shows": ["unpaged"], "how": "read", "reader": "claude-opus-5-6"},
@@ -17,5 +16,4 @@
   {"test": "pb484_report_line_placement", "test-digest": "d2cb2700fdc16ac1", "shows": ["unpaged"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb5853_unpaged_first_line_zero", "test-digest": "c12a6c9ff718638d", "shows": ["unpaged"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb6778_report_footing_next_page_empty_page", "test-digest": "671528ec19effeff", "shows": ["next-page"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite02_line_of_each_report_group", "test-digest": "3f4f0c6955a0c5c3", "shows": ["absolute", "next-page", "heading", "body", "footing", "unpaged"], "how": "read", "reader": "opus"},
   {"test": "suite23_page_fit_test_every_form", "test-digest": "10d67414ea9d55e0", "shows": ["body", "present"], "how": "read", "reader": "sonnet"}]}

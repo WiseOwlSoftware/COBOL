@@ -15,5 +15,4 @@
   {"test": "send-response-to-a-null-tag", "test-digest": "4d106c280a2f3b03", "shows": ["exception", "response"], "how": "read", "reader": "opus"},
   {"test": "send_one_phrase_and_optional_words", "test-digest": "67771801870250af", "shows": ["literal", "response", "to-omitted", "one-phrase", "on-omitted", "last-bare"], "how": "read", "reader": "opus"},
   {"test": "send_response_raising", "test-digest": "bc42b6ebbe1c46dd", "shows": ["exception", "response", "raising", "to-omitted"], "how": "read", "reader": "opus"},
-  {"test": "send_to_server_name_2023", "test-digest": "cbb719c0df997fcd", "shows": ["name"], "how": "read", "reader": "opus"},
-  {"test": "send_unsuccessful_without_phrase", "test-digest": "088c100b94462956", "shows": ["literal", "to-omitted", "no-phrase"], "how": "read", "reader": "opus"}]}
+  {"test": "send_to_server_name_2023", "test-digest": "cbb719c0df997fcd", "shows": ["name"], "how": "read", "reader": "opus"}]}

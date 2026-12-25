@@ -9,5 +9,4 @@
   {"test": "2002-SR-8_4_2_11_2-2-of-2002", "test-digest": "222195842a4e82d7", "shows": ["object-reference"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_4_2_11_2-2", "test-digest": "9bf1bd322b46ffc3", "shows": ["object-reference"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_4_2_11_2-2-2", "test-digest": "6440dba431c7eca4", "shows": ["strong-elementary"], "how": "read", "reader": "opus"},
-  {"test": "address-of-a-strong-group-inside-a-strong-group", "test-digest": "2ba3a6e0795b08e0", "shows": ["strong-inner-group"], "how": "read", "reader": "opus"},
-  {"test": "pb665_restricted_pointer_conforming", "test-digest": "cc1735f9d26baaef", "shows": ["elementary-under-weak"], "how": "read", "reader": "opus"}]}
+  {"test": "address-of-a-strong-group-inside-a-strong-group", "test-digest": "2ba3a6e0795b08e0", "shows": ["strong-inner-group"], "how": "read", "reader": "opus"}]}

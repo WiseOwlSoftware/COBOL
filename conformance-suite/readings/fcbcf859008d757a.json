@@ -2,5 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
   {"id": "index-name-object", "text": "the index-name is the object, the numeric literal or data item the subject", "observable": "yes", "restricts": "no"}],
- "pairs": [
-  {"test": "1985-GR-VI_6_3_1_1_3-2", "test-digest": "862e96b79d8e4ecb", "shows": ["rule", "index-name-object"], "how": "read", "reader": "opus"}]}
+ "pairs": []}

@@ -11,7 +11,6 @@
   {"test": "by-value-second-formal-class", "test-digest": "a901990ae8f11778", "shows": ["each"], "how": "read", "reader": "opus"},
   {"test": "message-tag-call-by-reference", "test-digest": "218d3cc5e9a454d9", "shows": ["message-tag"], "how": "read", "reader": "opus"},
   {"test": "message-tag-invoke-by-value", "test-digest": "2c8a2aabc233fd7a", "shows": ["message-tag"], "how": "read", "reader": "opus"},
-  {"test": "pb1051_method_by_value", "test-digest": "ddde3007fcc1f158", "shows": ["numeric", "object", "pointer"], "how": "read", "reader": "opus"},
   {"test": "pb3222-by-value-formal-index", "test-digest": "494a9049625e9fb3", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "pb3222-by-value-formal-type-numeric", "test-digest": "3f7e5bd805b110b5", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "strong14-pd-by-value-legal", "test-digest": "f6e9eea7714b4eda", "shows": ["numeric"], "how": "read", "reader": "opus"}]}

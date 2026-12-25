@@ -2,7 +2,6 @@
  "parts": [
   {"id": "term", "text": "A zero-length item is a data item or a literal whose minimum length is zero and whose length at runtime is zero.", "observable": "no", "restricts": "no", "clause": "§2023:8.5.4", "quote": "A zero-length item is a data item or a literal whose minimum length is zero and whose length at runtime is zero."}],
  "pairs": [
-  {"test": "2002-GR-8_5_4-1", "test-digest": "fffea1eb9369dbe6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_5_4-3", "test-digest": "8d83dadd1b502cd6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_5_4-4", "test-digest": "9c1440f7fc93f922", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_5_4-5", "test-digest": "d5360b32da4142c6", "shows": [], "how": "read", "reader": "opus"},

@@ -6,7 +6,6 @@
   {"id": "below", "text": "a level-number below 01 is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_14_2-1", "test-digest": "7a9ee6f62cf6e2eb", "shows": ["working-storage"], "how": "read", "reader": "opus"},
-  {"test": "level-50-in-working-storage", "test-digest": "8a849f9db0c6359b", "shows": ["working-storage"], "how": "read", "reader": "opus"},
   {"test": "level-50-in-working-storage-ok", "test-digest": "7d92ec06aecf5bfb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "level-number-00-85", "test-digest": "4afca3efc9e5f58f", "shows": ["below"], "how": "read", "reader": "opus"},
   {"test": "level-number-00-85-control", "test-digest": "168025ea00cdd376", "shows": [], "how": "read", "reader": "opus"},

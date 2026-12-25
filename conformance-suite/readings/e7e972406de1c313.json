@@ -9,5 +9,4 @@
   {"test": "pb4236_assign_clause_forms", "test-digest": "30755d3b0fc74ac7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb773_legal_file_control_entries_85", "test-digest": "8739cbb7688a5216", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-reserve-area-areas", "test-digest": "e8cf8e89e8dbdb2d", "shows": ["refused"], "how": "read", "reader": "opus"},
-  {"test": "suite14_file_control_optional_words", "test-digest": "80957424bc6039a1", "shows": ["area"], "how": "read", "reader": "opus"},
   {"test": "suite14_reserve_areas", "test-digest": "93a6025dea7a8827", "shows": [], "how": "read", "reader": "opus"}]}

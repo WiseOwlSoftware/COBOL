@@ -4,7 +4,6 @@
   {"id": "direct", "text": "so does CANCEL of a program that directly contains it", "observable": "yes", "restricts": "no"},
   {"id": "indirect", "text": "and of one that indirectly contains it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-14_6_2_1_2_1-3", "test-digest": "b56689496dae3c9d", "shows": ["indirect"], "how": "read", "reader": "opus"},
   {"test": "g85_bf06_02", "test-digest": "8d7ca5ac8d2d5242", "shows": ["self", "direct"], "how": "read", "reader": "opus"},
   {"test": "g85_bf06_03", "test-digest": "77883ab474e97957", "shows": ["self"], "how": "read", "reader": "opus"},
   {"test": "g85_f02_03", "test-digest": "bafffec3b55c54e3", "shows": ["self", "direct"], "how": "read", "reader": "opus"},

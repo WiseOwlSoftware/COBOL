@@ -5,5 +5,4 @@
   {"id": "c", "text": "22 for a duplicate alternate key without DUPLICATES, on WRITE and REWRITE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_1_12_4-2", "test-digest": "b3a7805b0ce43c12", "shows": ["a"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-9_1_12_4-2-2", "test-digest": "64fad173d97562e3", "shows": ["b", "c"], "how": "read", "reader": "opus"},
   {"test": "pb344_use_mode_invalid_key_2023", "test-digest": "dd8fa4aa1a627692", "shows": ["b"], "how": "read", "reader": "opus"}]}

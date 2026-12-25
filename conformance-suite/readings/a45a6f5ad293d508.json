@@ -21,7 +21,6 @@
   {"id": "utf-8-sequence", "text": "g) and the table: UTF-8 defines no collating sequence", "observable": "yes", "restricts": "yes"},
   {"id": "utf-16-sequence", "text": "h) and the table: UTF-16 defines no collating sequence", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1989-RV-A_2_9_4-1", "test-digest": "1e61f59061618a85", "shows": ["also"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_8_4_1_1_8_1-1", "test-digest": "ea75d9e5cfdf2f61", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-12_2_6_2-15", "test-digest": "d90298a107f890f7", "shows": ["literals", "rest", "literal-many", "through-up"], "how": "read", "reader": "opus"},
   {"test": "alphabet-utf8-collating", "test-digest": "92ef44e2de2ec154", "shows": ["utf-8-sequence"], "how": "read", "reader": "opus"},

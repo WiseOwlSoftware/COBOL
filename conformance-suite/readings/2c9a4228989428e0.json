@@ -39,7 +39,6 @@
   {"test": "pb846_sort_table_occurs_keys", "test-digest": "e4466161483c0a2b", "shows": ["keys", "table"], "how": "read", "reader": "opus"},
   {"test": "pb994_sort_merge_keyed_using_giving", "test-digest": "5d347731379b441e", "shows": ["using-giving", "on-omitted"], "how": "read", "reader": "opus"},
   {"test": "sort_merge_collating_precedence", "test-digest": "c591b27eec132c57", "shows": ["collating-one", "collating-for", "file-both-for"], "how": "read", "reader": "opus"},
-  {"test": "sort_optional_words_left_out", "test-digest": "379a7c966755314d", "shows": ["keys", "on-omitted", "key-omitted", "duplicates-bare", "collating-bare", "table-collating"], "how": "read", "reader": "opus"},
   {"test": "sort_table_key_collating_by_class", "test-digest": "46c1031e7f1c6836", "shows": ["keys", "collating-for", "table-collating", "table-collating-forms"], "how": "read", "reader": "opus"},
   {"test": "suite14-sort-output-procedure-and-giving", "test-digest": "2267218e027df213", "shows": ["alternatives"], "how": "read", "reader": "opus"},
   {"test": "suite14_sort_key_and_format_control", "test-digest": "30d92bfa8262d749", "shows": ["using-giving"], "how": "read", "reader": "opus"}]}

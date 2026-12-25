@@ -4,5 +4,4 @@
   {"id": "prohibited", "text": "The implementor may prohibit the use of one or more characters from outside the COBOL character repertoire in, or as, text-words", "observable": "implementor", "restricts": "no", "clause": "§2023:7.2.2.5", "quote": "The implementor may prohibit the use of one or more characters from outside the COBOL character repertoire"}],
  "pairs": [
   {"test": "2002-GR-7_1_1_4-3", "test-digest": "3fd39d74bca6d3dc", "shows": ["sequence"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1350_text_words_85", "test-digest": "d7786ed2b48f5bec", "shows": ["sequence"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb5608-copy-pseudo-text-coded-set-character-accepted", "test-digest": "8b7ced79dbc91ae4", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

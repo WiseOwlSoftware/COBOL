@@ -6,7 +6,6 @@
   {"id": "type", "text": "the result is alphanumeric", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "the time of argument-1 in the locale format", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "AR-15_54_3-1", "test-digest": "94942967830616b4", "shows": ["num", "value"], "how": "read", "reader": "opus"},
   {"test": "RV-15_54_4-2", "test-digest": "932c4745defcaa8e", "shows": ["num", "type", "value"], "how": "read", "reader": "opus"},
   {"test": "pb1379_time_form_floor_float_carriers_off", "test-digest": "cd6ca07a6ca4da6d", "shows": ["num-fraction"], "how": "read", "reader": "opus"},
   {"test": "suite14_locale_time_from_seconds_by_locale_name", "test-digest": "0da43bce49005b92", "shows": ["num", "loc", "type", "value"], "how": "read", "reader": "opus"}]}

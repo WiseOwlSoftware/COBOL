@@ -5,5 +5,4 @@
   {"id": "a-group-sender-to-an-elementary-edited-receiver", "text": "a group sender to an elementary edited receiver", "observable": "yes", "restricts": "no"},
   {"id": "a-group-sender-to-an-elementary-numeric-receiver", "text": "a group sender to an elementary numeric receiver: the characters arrive as they are, without decimal alignment", "observable": "yes", "restricts": "no"},
   {"id": "no-conversion-of-representation", "text": "there is no conversion from one form of internal representation to another: a computational item moved to a group", "observable": "yes", "restricts": "no"}],
- "pairs": [
-  {"test": "1985-GR-VI_6_19_4-5", "test-digest": "386f4d27077abd07", "shows": ["rest", "an-elementary-numeric-sender-to-a-group", "a-group-sender-to-an-elementary-edited-receiver", "a-group-sender-to-an-elementary-numeric-receiver", "no-conversion-of-representation"], "how": "read", "reader": "opus"}]}
+ "pairs": []}

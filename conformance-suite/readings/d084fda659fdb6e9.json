@@ -9,6 +9,5 @@
   {"id": "is-omitted", "text": "ORGANIZATION without the optional word IS", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb706_organization_record_sequential", "test-digest": "cc4803beae9a8ded", "shows": ["record", "sequential", "organization-omitted"], "how": "read", "reader": "opus"},
-  {"test": "suite14_file_control_optional_words", "test-digest": "80957424bc6039a1", "shows": ["is-omitted"], "how": "read", "reader": "opus"},
   {"test": "suite23_line_sequential_permanent_order", "test-digest": "61efaab149c7c21c", "shows": ["line"], "how": "read", "reader": "opus"},
   {"test": "suite23_organization_of_a_file", "test-digest": "1f0e7056e0a4d4b0", "shows": ["sequential", "relative", "indexed"], "how": "read", "reader": "opus"}]}

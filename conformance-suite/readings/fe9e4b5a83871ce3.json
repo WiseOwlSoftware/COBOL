@@ -9,7 +9,6 @@
  "pairs": [
   {"test": "1985-GR-IV_7_1-p1", "test-digest": "fcaf1babf6afb763", "shows": ["joined"], "how": "read", "reader": "opus"},
   {"test": "continued-literal-and-word-at-any-margin-r-85", "test-digest": "c8516ae4f2592f62", "shows": ["joined", "between", "literal", "trailing"], "how": "read", "reader": "opus"},
-  {"test": "g2002-continued-literal-without-quotation-symbol", "test-digest": "e4376c5864438125", "shows": ["quotation-mark"], "how": "read", "reader": "opus"},
   {"test": "g2002-continued-literal-without-quotation-symbol-control", "test-digest": "1b9f57a18c3c9f81", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85-continuation-line-text-in-area-a", "test-digest": "0a0733520e50820e", "shows": ["area-a"], "how": "read", "reader": "opus"},
   {"test": "g85-continuation-line-text-in-area-a-control", "test-digest": "e90d9caa2a6c46ff", "shows": ["joined"], "how": "read", "reader": "opus"},

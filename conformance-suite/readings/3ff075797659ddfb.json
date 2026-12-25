@@ -21,6 +21,5 @@
   {"test": "invoke-second-argument-by-value-control", "test-digest": "7d25f81826fb7101", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1051-by-value-argument-by-reference-formal", "test-digest": "07e66c2053594e87", "shows": ["value"], "how": "read", "reader": "opus"},
   {"test": "pb1051-by-value-argument-by-reference-formal-control", "test-digest": "a3d9c6ca81227f91", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1051_method_by_value", "test-digest": "ddde3007fcc1f158", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7491_typed_group_argument_no_match", "test-digest": "9446f0d80328c1a4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8110_returning_into_slice", "test-digest": "2d1a2683fbe784cc", "shows": [], "how": "read", "reader": "opus"}]}

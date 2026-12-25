@@ -35,8 +35,6 @@
   {"test": "pb60_currency_sign_set", "test-digest": "f3a09e3f99576ed9", "shows": ["currency"], "how": "read", "reader": "opus"},
   {"test": "pb7482-special-names-sequence-2014", "test-digest": "15e981046937ed35", "shows": ["decimal"], "how": "read", "reader": "opus"},
   {"test": "pb829_dynamic_length_structure", "test-digest": "07fcd3b681aa8ab4", "shows": ["structure"], "how": "read", "reader": "opus"},
-  {"test": "special_names_optional_words_and_switch_forms", "test-digest": "4317b2eb440d91c7", "shows": ["switch-forms", "optional-words"], "how": "read", "reader": "opus"},
-  {"test": "special_names_words_left_out_in_the_other_clauses", "test-digest": "aa63776f583158d7", "shows": ["decimal", "symbolic", "order", "words-locale", "words-device", "optional-words-of-four-clauses"], "how": "read", "reader": "opus"},
   {"test": "suite02_locale_clause_without_is", "test-digest": "4273ae675d2a3abb", "shows": ["words-locale"], "how": "read", "reader": "opus"},
   {"test": "suite14_class_clause_for_phrase", "test-digest": "8f1ae7e36c7f50b6", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "suite14_locale_clause_external_locale_name", "test-digest": "1ba48d540b92e53f", "shows": ["locale"], "how": "read", "reader": "opus"},

@@ -6,5 +6,4 @@
  "pairs": [
   {"test": "pb1029-string-all-literal", "test-digest": "b10a3aa49097ceed", "shows": ["literal-1"], "how": "read", "reader": "opus"},
   {"test": "pb1180-string-all-figurative-sender", "test-digest": "51ca742cf8710aea", "shows": ["literal-1", "all-figurative"], "how": "read", "reader": "opus"},
-  {"test": "pb1180-string-all-figurative-sender-control", "test-digest": "c6f61d3c09773103", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "string-delimiter-all-literal", "test-digest": "06af81c7314575b0", "shows": ["literal-2"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1180-string-all-figurative-sender-control", "test-digest": "c6f61d3c09773103", "shows": [], "how": "read", "reader": "opus"}]}

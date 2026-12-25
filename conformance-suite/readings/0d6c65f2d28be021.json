@@ -9,7 +9,6 @@
   {"test": "2002-GR-14_8_4_3-8", "test-digest": "1644166fd78d9b53", "shows": [], "how": "read", "reader": "opus"},
   {"test": "class_of_the_object_binds_another_signature", "test-digest": "f5030810d04bf3c9", "shows": ["numeric-literal"], "how": "read", "reader": "opus"},
   {"test": "numeric_literal_argument_of_a_group_formal", "test-digest": "12bdc790af657355", "shows": ["numeric-literal"], "how": "read", "reader": "opus", "places": 2},
-  {"test": "pb1051_method_by_value", "test-digest": "ddde3007fcc1f158", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb238_call_format2_operands", "test-digest": "88b4d08d71d5669a", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "pb3227_format2_keywordless_shares_storage", "test-digest": "dd15d87655820c30", "shows": ["identifier"], "how": "read", "reader": "opus"},
   {"test": "pb3760_grouped_argument_before_boolean_argument", "test-digest": "815aaf149ca6d0d6", "shows": ["identifier"], "how": "read", "reader": "opus", "places": 2},

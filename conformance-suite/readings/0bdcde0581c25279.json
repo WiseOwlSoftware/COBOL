@@ -7,7 +7,6 @@
   {"id": "occurs-bare", "text": "both OCCURS forms without a KEY phrase and without INDEXED", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-X_4_3_2", "test-digest": "608f8bc25a26f70a", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "data-description-entry-unnamed-and-two-keys-85", "test-digest": "b9886432b6691589", "shows": ["unnamed", "keys"], "how": "read", "reader": "opus"},
   {"test": "l1c20_occurs_clauses_per_occurrence", "test-digest": "9fe5c3c211f7191d", "shows": ["occurs-bare"], "how": "read", "reader": "opus"},
   {"test": "pb7033_dd_forms_85", "test-digest": "1f50f7ff6086ba94", "shows": ["clauses"], "how": "read", "reader": "opus"},
   {"test": "pb7033_global_data_rules_85", "test-digest": "e537982f6b61710f", "shows": ["global-without-is"], "how": "read", "reader": "opus"}]}

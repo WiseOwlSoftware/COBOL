@@ -9,7 +9,6 @@
   {"id": "status", "text": "only level-3 names are in the exception status", "observable": "yes", "restricts": "no"},
   {"id": "noreq", "text": "an implementor need not raise names of elements it has not implemented", "observable": "implementor", "restricts": "no", "clause": "§2023:14.6.13.1.1", "quote": "The implementor is not required to raise any exception conditions for level-3 exception-names"}],
  "pairs": [
-  {"test": "checking_enabled_by_turn_or_when", "test-digest": "b37845266721c763", "shows": ["level-1", "when", "status"], "how": "read", "reader": "opus"},
   {"test": "pb7243-validate-first-condition-when", "test-digest": "dcfdedcef1773637", "shows": ["when"], "how": "read", "reader": "opus"},
   {"test": "scr-show-level-2-name-ec-screen", "test-digest": "87da8d9da9916fb1", "shows": ["level-2", "screen", "status"], "how": "read", "reader": "opus-screen-7"},
   {"test": "suite14_level_2_names_select_declaratives", "test-digest": "f555533f4b07eb5e", "shows": ["level-2", "status"], "how": "read", "reader": "opus"},

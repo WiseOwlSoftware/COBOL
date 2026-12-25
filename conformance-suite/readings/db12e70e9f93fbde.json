@@ -2,5 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1989-FMT-A_2_19_2", "test-digest": "84a03eefdf591b9a", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-FMT-15_39_1-legal", "test-digest": "de47784d427ac979", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "1989-FMT-A_2_19_2", "test-digest": "84a03eefdf591b9a", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

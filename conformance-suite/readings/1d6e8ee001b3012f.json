@@ -28,5 +28,4 @@
   {"test": "pb5577-validate-relation-stage", "test-digest": "58991ad2d9f218d8", "shows": ["invalid"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["picture", "status", "occurs", "error-indication-affected-by-occurs"], "how": "read", "reader": "opus"},
   {"test": "pb9111-validate-mixed-alphanumeric-positions", "test-digest": "9a1ac7a5ca248db8", "shows": ["all-failed", "picture", "destination", "class-value", "invalid", "status"], "how": "read", "reader": "opus"},
-  {"test": "validate_checks_sign_and_usage", "test-digest": "75f261dc54baa6e9", "shows": ["sign-usage", "status"], "how": "read", "reader": "opus"},
-  {"test": "validate_stage_for_all_elements_first", "test-digest": "1dbb0ffaf520974a", "shows": ["order", "destination", "invalid", "status"], "how": "read", "reader": "opus"}]}
+  {"test": "validate_checks_sign_and_usage", "test-digest": "75f261dc54baa6e9", "shows": ["sign-usage", "status"], "how": "read", "reader": "opus"}]}

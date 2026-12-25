@@ -10,5 +10,4 @@
   {"test": "pb444-search-end-search-next-sentence", "test-digest": "9e3d52bc588b738e", "shows": ["format-1"], "how": "read", "reader": "opus"},
   {"test": "pb444-search-end-search-next-sentence-control", "test-digest": "3880bf19a5efa27c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb444_search_next_sentence", "test-digest": "76d85ecf46dece33", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "search-second-when-next-sentence-end-search", "test-digest": "3251005844bfb656", "shows": ["format-1", "later-when"], "how": "read", "reader": "opus"},
   {"test": "search-second-when-next-sentence-end-search-control", "test-digest": "dfd4f8f306766ec4", "shows": [], "how": "read", "reader": "opus"}]}

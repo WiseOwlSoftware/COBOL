@@ -92,7 +92,6 @@
   {"test": "pb1502_interface_inherits_legal", "test-digest": "eb3c2dbf30421975", "shows": ["interface-as", "interface-inherits", "interface-inherits-several"], "how": "read", "reader": "opus"},
   {"test": "pb1507-function-without-end-marker", "test-digest": "6879895e93850d6b", "shows": ["function-end-required"], "how": "read", "reader": "opus"},
   {"test": "pb1507-function-without-end-marker-control", "test-digest": "0993d1707513892a", "shows": ["header", "program", "end-program", "function"], "how": "read", "reader": "opus"},
-  {"test": "pb1507_source_unit_shapes_legal", "test-digest": "76a40a7ca58b64e6", "shows": ["header", "program", "contained", "end-program", "common", "initial", "function", "environment"], "how": "read", "reader": "opus"},
   {"test": "pb3342_slot_named_like_its_class", "test-digest": "afcedaa60d18f8ce", "shows": ["class-as", "method-as", "no-from"], "how": "read", "reader": "opus"},
   {"test": "pb5580_multiple_inheritance", "test-digest": "e78106fad21395ac", "shows": ["class-inherits", "class-inherits-several", "factory-implements", "final-no-is"], "how": "read", "reader": "opus"},
   {"test": "pb759_parameterized_class", "test-digest": "6dfadb2c7392b158", "shows": ["header", "no-header", "program", "end-program", "class", "class-inherits", "class-using", "factory", "instance", "instance-implements", "interface", "interface-using", "method", "method-override", "no-from", "environment"], "how": "read", "reader": "opus"},

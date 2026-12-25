@@ -3,5 +3,4 @@
   {"id": "rule", "text": "a FROM item that is not positive sets EC-RANGE-PERFORM-VARYING for an index-name", "observable": "yes", "restricts": "no"},
   {"id": "format-1", "text": "FORMATS 1 AND 2: out-of-line: a FROM item that is zero or negative sets EC-RANGE-PERFORM-VARYING, for VARYING and for AFTER", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_27_3-1", "test-digest": "7167dc53891f7dc0", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "ec_range_perform_varying", "test-digest": "5f355e3e51918305", "shows": ["rule", "format-1"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_27_3-1", "test-digest": "7167dc53891f7dc0", "shows": [], "how": "read", "reader": "opus"}]}

@@ -6,7 +6,6 @@
   {"id": "table-format", "text": "may be omitted when the literal is specified in the data-item format of the VALUE clause [a literal in the table format does not permit the omission]", "observable": "yes", "restricts": "yes"},
   {"id": "numeric-literal-refused", "text": "may be omitted for an elementary item when an alphanumeric, boolean, or national literal is specified [numeric literal refused]", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-13_14_2-9", "test-digest": "b6ca1cb35c312fb0", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_16_2-9-3", "test-digest": "9581487c4b6987ff", "shows": ["table-format"], "how": "read", "reader": "opus"},
   {"test": "g2-dde-cd-implied-picture", "test-digest": "c1227b8496fa0f73", "shows": ["alphanumeric", "boolean", "national"], "how": "read", "reader": "opus"},
   {"test": "value-numeric-literal-without-picture", "test-digest": "ed5daf5809cdec5c", "shows": ["numeric-literal-refused"], "how": "read", "reader": "opus"}]}

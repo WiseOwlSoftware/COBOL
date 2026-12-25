@@ -6,7 +6,6 @@
   {"id": "radix-alignment", "text": "the result is compared after radix point alignment", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VI_6_8_2", "test-digest": "16600f40474b63c8", "shows": ["exceeds"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-VI_6_4_2-3", "test-digest": "2f94b3f12e4734d5", "shows": ["exceeds", "binary", "round"], "how": "read", "reader": "opus"},
   {"test": "g85_f04_05", "test-digest": "e7ec0c77650bdc5d", "shows": ["exceeds", "radix-alignment"], "how": "read", "reader": "opus"},
   {"test": "pb5484_no_phrase_size_error_continues", "test-digest": "3800eda498645d68", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_size_error_negative_result", "test-digest": "c691691e58421643", "shows": ["exceeds"], "how": "read", "reader": "opus"}]}

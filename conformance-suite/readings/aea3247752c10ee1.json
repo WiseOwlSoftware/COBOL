@@ -2,5 +2,4 @@
  "parts": [
   {"id": "status2", "text": "the invalid key condition exists when the first character of the I-O status is 2 (not a sort-merge file)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1c11_invalid_key_ec_set", "test-digest": "9ef6bd769c3910fb", "shows": ["status2"], "how": "read", "reader": "sonnet"},
-  {"test": "l1c11_invalid_key_no_phrase_no_use", "test-digest": "b5e62339ed407bcc", "shows": ["status2"], "how": "read", "reader": "sonnet"}]}
+  {"test": "l1c11_invalid_key_ec_set", "test-digest": "9ef6bd769c3910fb", "shows": ["status2"], "how": "read", "reader": "sonnet"}]}

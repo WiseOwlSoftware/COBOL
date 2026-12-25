@@ -12,5 +12,4 @@
   {"test": "pb7522-file-status-division-subscript-2002", "test-digest": "02bf1be96bb1a192", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7522-file-status-function-subscript-2002", "test-digest": "febbb5386814db46", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7522-relative-key-division-subscript-2002", "test-digest": "bbd046a1ef39a96e", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7522-relative-key-function-subscript-2002", "test-digest": "d29b2328a35db97d", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite14_file_control_optional_words", "test-digest": "80957424bc6039a1", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7522-relative-key-function-subscript-2002", "test-digest": "d29b2328a35db97d", "shows": [], "how": "read", "reader": "opus"}]}

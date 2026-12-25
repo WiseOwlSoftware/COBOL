@@ -2,5 +2,4 @@
  "parts": [
   {"id": "period", "text": "period is the decimal separator without DECIMAL-POINT IS COMMA", "observable": "yes", "restricts": "no"},
   {"id": "comma-rejected", "text": "data with a comma as separator do not match the format where DECIMAL-POINT IS COMMA is not specified", "observable": "yes", "restricts": "no"}],
- "pairs": [
-  {"test": "suite14_time_format_fraction_shapes", "test-digest": "6fe61526f6b6fd91", "shows": ["period", "comma-rejected"], "how": "read", "reader": "opus"}]}
+ "pairs": []}

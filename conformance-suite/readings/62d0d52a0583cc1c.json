@@ -3,5 +3,4 @@
   {"id": "position", "text": "the ordinal position in the program collating sequence", "observable": "yes", "restricts": "no"},
   {"id": "lowest", "text": "the lowest position is 1", "observable": "yes", "restricts": "no"},
   {"id": "type", "text": "the type is integer", "observable": "yes", "restricts": "no"}],
- "pairs": [
-  {"test": "w85_pb7024_char_ord", "test-digest": "36fd650854257093", "shows": ["position", "lowest", "type"], "how": "read", "reader": "opus"}]}
+ "pairs": []}

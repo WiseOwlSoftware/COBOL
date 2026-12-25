@@ -8,7 +8,6 @@
  "pairs": [
   {"test": "2002-GR-14_5_2_1_1-p2", "test-digest": "0f5c3fd4775f58ad", "shows": ["goback"], "how": "read", "reader": "sonnet"},
   {"test": "2002-GR-14_5_2_1_1-p3", "test-digest": "78e15f385820d5fc", "shows": ["exit-method", "goback"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-GR-14_5_2_1_1-p5", "test-digest": "77d96a4bdac71e06", "shows": ["goback", "stop"], "how": "read", "reader": "sonnet"},
   {"test": "2002-GR-14_5_3-p7", "test-digest": "92c6da44d0eefbbc", "shows": ["stop"], "how": "read", "reader": "sonnet"},
   {"test": "g2_exit_function_ends_function", "test-digest": "e1dbfa00fa7a34f9", "shows": ["exit-function"], "how": "read", "reader": "sonnet"},
   {"test": "g2_exit_method_ends_method", "test-digest": "9d3e77328f06dd47", "shows": ["exit-method"], "how": "read", "reader": "sonnet"},

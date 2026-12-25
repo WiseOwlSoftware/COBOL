@@ -19,7 +19,6 @@
   {"test": "2014-FMT-8_8_4_1_1_1-2", "test-digest": "72827dd70c3651f4", "shows": ["boolean-no-ordering"], "how": "read", "reader": "opus"},
   {"test": "g2_relation_formats", "test-digest": "0440704efba5e975", "shows": ["operators", "operands", "boolean", "format-3", "without-is", "without-to", "without-than", "without-to-other-formats"], "how": "read", "reader": "opus"},
   {"test": "message-tag-relation", "test-digest": "392c60318ce161b6", "shows": ["format-3-unequal"], "how": "read", "reader": "opus"},
-  {"test": "pb8050_bnot_before_a_function_identifier", "test-digest": "17a8bd156400b8bb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8050_boolean_argument_in_numeric_operand", "test-digest": "476c59af416dca09", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8050_operand_a_word_or_an_invocation_begins", "test-digest": "30ff62f4b4689d6e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8051_zero_enclosed_in_parentheses", "test-digest": "420d026aa669330e", "shows": [], "how": "read", "reader": "opus"},

@@ -26,8 +26,6 @@
   {"test": "2002-GR-7_1_3_3-8", "test-digest": "93f70961d113ac70", "shows": ["order", "case-equivalent"], "how": "read", "reader": "opus"},
   {"test": "g2-replace-debugging-line-matching-mode", "test-digest": "62e9d6800cac960a", "shows": ["order", "debugging"], "how": "read", "reader": "opus"},
   {"test": "g2-replace-debugging-line-matching-no-mode", "test-digest": "82ea847d673d8d47", "shows": ["order", "debugging"], "how": "read", "reader": "opus"},
-  {"test": "pb1350_text_words_85", "test-digest": "d7786ed2b48f5bec", "shows": ["order", "case-of-literals"], "how": "read", "reader": "opus"},
   {"test": "pb1357_replace_also_last", "test-digest": "c033f69ef2a66874", "shows": ["order", "first-operand", "restart"], "how": "read", "reader": "opus"},
   {"test": "pb7902_define_within_replaced_text", "test-digest": "9fe60e169ea7c915", "shows": ["order", "directive"], "how": "read", "reader": "opus"},
-  {"test": "replace_matching_items", "test-digest": "4aca7ae65021c834", "shows": ["partial", "deleted", "separator-comma", "concatenation", "case-equivalent", "quotation", "doubled", "boolean-literals", "national-literals", "directive", "case-of-national-literals", "concatenation-operand-alone", "partial-elsewhere", "case-of-partial-words", "case-of-hexadecimal-national"], "how": "read", "reader": "opus"},
   {"test": "suite14_replace_matching", "test-digest": "592fd111c4085fec", "shows": ["order", "separator-comma", "separator-semicolon", "case-equivalent", "quotation", "comments"], "how": "read", "reader": "opus"}]}

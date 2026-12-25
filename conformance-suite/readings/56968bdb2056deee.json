@@ -15,5 +15,4 @@
   {"test": "pb965-fixed-table-off-position", "test-digest": "fa22a4e4d4a1490d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb965_odo_group_argument_length", "test-digest": "b60e95abe0ebe422", "shows": ["as-move"], "how": "read", "reader": "opus"},
   {"test": "pb965_vlg_into_fixed_boundary", "test-digest": "e4641264a9a66e14", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite14-group-formal-pointer-by-content", "test-digest": "e6da552b1c4913e0", "shows": ["not-a-move"], "how": "read", "reader": "opus"},
-  {"test": "suite14_group_formal_by_content", "test-digest": "12c86cc158abff63", "shows": ["as-move"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14-group-formal-pointer-by-content", "test-digest": "e6da552b1c4913e0", "shows": ["not-a-move"], "how": "read", "reader": "opus"}]}

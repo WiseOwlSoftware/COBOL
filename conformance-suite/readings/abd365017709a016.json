@@ -7,7 +7,6 @@
  "pairs": [
   {"test": "GR-14_2_3-4", "test-digest": "9449ae6a85169825", "shows": ["default"], "how": "read", "reader": "opus"},
   {"test": "formal_parameters_of_a_division_with_sections", "test-digest": "32fd16a9b955f57c", "shows": ["default", "ref", "value", "format-1"], "how": "read", "reader": "opus"},
-  {"test": "pb1051_method_by_value", "test-digest": "ddde3007fcc1f158", "shows": ["ref"], "how": "mutation", "reader": "opus"},
   {"test": "pb131_gr9_formal_mode", "test-digest": "f7d4a51c3f4a309b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "strong14_reference_and_value_transitive", "test-digest": "87bd489af5b3c219", "shows": ["default", "ref", "value"], "how": "read", "reader": "opus"},
   {"test": "udf_arg_order", "test-digest": "20382d90dfe80d90", "shows": [], "how": "read", "reader": "opus"}]}

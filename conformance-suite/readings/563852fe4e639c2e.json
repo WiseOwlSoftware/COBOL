@@ -4,5 +4,4 @@
   {"id": "not-only", "text": "a NOT phrase alone does not", "observable": "yes", "restricts": "no"},
   {"id": "other", "text": "a condition that the rules of the statement do not give to the phrase is not taken by it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1_read_into_unsuccessful", "test-digest": "3e90b66ab1e740b2", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "pb233_call_exception_partition", "test-digest": "f51d3ee802e92de7", "shows": ["phrase", "not-only"], "how": "read", "reader": "opus"}]}

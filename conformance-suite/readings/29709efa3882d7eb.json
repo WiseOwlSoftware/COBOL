@@ -36,5 +36,4 @@
   {"test": "validate-status-more-subscripts-than-occurs-clauses", "test-digest": "e0ac6eef88eebec5", "shows": ["a-count-more"], "how": "read", "reader": "opus"},
   {"test": "validate-status-outer-occurrences-differ", "test-digest": "1012c9eb2cca8ed1", "shows": ["b-occurrences", "b-two-occurs-clauses-the-outer-pair-unequal"], "how": "read", "reader": "opus"},
   {"test": "validate-status-second-subscript-variable", "test-digest": "aa9f235b932a9e28", "shows": ["a-literal", "a-literal-later"], "how": "read", "reader": "opus"},
-  {"test": "validate-status-under-more-occurs-than-its-operand", "test-digest": "c51cf88ff6ad2b89", "shows": ["b-nesting", "b-the-subject-is-subject-to-more-occurs-clauses"], "how": "read", "reader": "opus"},
-  {"test": "validate_status_table_of_the_maximum", "test-digest": "2ecf88c0045087bd", "shows": ["depending-maximum"], "how": "read", "reader": "opus"}]}
+  {"test": "validate-status-under-more-occurs-than-its-operand", "test-digest": "c51cf88ff6ad2b89", "shows": ["b-nesting", "b-the-subject-is-subject-to-more-occurs-clauses"], "how": "read", "reader": "opus"}]}

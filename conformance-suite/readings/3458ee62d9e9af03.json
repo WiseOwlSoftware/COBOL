@@ -50,6 +50,5 @@
   {"test": "pb488-cond-var-variable-length-group-dynamic-capacity", "test-digest": "17519ab3af43243d", "shows": ["variable-length-group"], "how": "read", "reader": "opus"},
   {"test": "pb488-cond-var-variable-length-group-dynamic-capacity-ok", "test-digest": "c4bd52fa647357fb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb488-cond-var-variable-length-group-dynamic-length", "test-digest": "d9f76e86d8573be9", "shows": ["variable-length-group", "variable-length-group-dynamic-length"], "how": "read", "reader": "opus"},
-  {"test": "pb488_condition_name_associations_ok", "test-digest": "d9010df8d9be1c94", "shows": ["any-entry", "national-group-accepted"], "how": "read", "reader": "opus"},
   {"test": "validation-condition-name-of-a-group-justified", "test-digest": "b61e9ac00be15fec", "shows": ["group-justified", "format-4"], "how": "read", "reader": "opus"},
   {"test": "validation-condition-name-of-a-group-justified-ok", "test-digest": "20aeba1e248b1faf", "shows": ["format-4-accepted"], "how": "read", "reader": "opus"}]}

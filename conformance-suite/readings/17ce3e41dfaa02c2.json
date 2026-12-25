@@ -7,7 +7,6 @@
  "pairs": [
   {"test": "SR-13_18_27_3-3", "test-digest": "d4b8f9fe2ef0c87e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "external-file-described-by-the-outer-program-only", "test-digest": "38a0214fbc770821", "shows": ["external-each"], "how": "read", "reader": "opus"},
-  {"test": "external_file_of_two_programs_without_global", "test-digest": "6b62650b80a5e64e", "shows": ["external"], "how": "read", "reader": "opus"},
   {"test": "global-absent-file-closed-by-a-contained-program", "test-digest": "667c6cdccc441062", "shows": ["directly"], "how": "read", "reader": "opus"},
   {"test": "global_file_closed_by_a_contained_program", "test-digest": "9361222322e25f0c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1193-rewrite-global-record-local-fd", "test-digest": "ee88c2c443ad0347", "shows": ["indirectly"], "how": "read", "reader": "opus"},

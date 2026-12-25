@@ -16,5 +16,4 @@
   {"test": "pb249-trim-arg2-class", "test-digest": "759e47f9da713aab", "shows": ["later-argument-2"], "how": "read", "reader": "opus"},
   {"test": "pb249-trim-arg2-class-control", "test-digest": "2336142449aa6938", "shows": ["alnum"], "how": "read", "reader": "opus"},
   {"test": "trim-alphanumeric-character-of-national-item", "test-digest": "3e7a47267c88aed7", "shows": ["refuse-alnum"], "how": "read", "reader": "opus"},
-  {"test": "trim-national-character-of-alphanumeric-item", "test-digest": "4671695444df1de2", "shows": ["refuse-nat"], "how": "read", "reader": "opus"},
-  {"test": "trim_of_one_character_at_run_time", "test-digest": "b8f7141eafdfe216", "shows": ["alnum", "nat", "one", "one-nat"], "how": "read", "reader": "opus"}]}
+  {"test": "trim-national-character-of-alphanumeric-item", "test-digest": "4671695444df1de2", "shows": ["refuse-nat"], "how": "read", "reader": "opus"}]}

@@ -7,5 +7,4 @@
   {"test": "pb7235-default-dynamic-capacity-occurrence", "test-digest": "58ecd86fd079669e", "shows": ["default"], "how": "read", "reader": "opus"},
   {"test": "pb7235-default-variable-length-group", "test-digest": "fe1191c44a2d379d", "shows": ["default"], "how": "read", "reader": "opus"},
   {"test": "pb7235-validate-contained-activations", "test-digest": "bfbad4b0fbc1d2f5", "shows": ["default"], "how": "read", "reader": "opus"},
-  {"test": "pb7235-validate-view-occurrence", "test-digest": "8a296015d2d917f9", "shows": ["default"], "how": "read", "reader": "opus"},
-  {"test": "pb7606-default-all-spaces-edited-and-mixed-group", "test-digest": "775d55a27d1486bb", "shows": ["default"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7235-validate-view-occurrence", "test-digest": "8a296015d2d917f9", "shows": ["default"], "how": "read", "reader": "opus"}]}

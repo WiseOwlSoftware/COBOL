@@ -5,5 +5,4 @@
  "pairs": [
   {"test": "AR-15_85_3-6", "test-digest": "9d03a0dea8e21df0", "shows": ["table", "level"], "how": "read", "reader": "sonnet"},
   {"test": "RV-15_85_4-5", "test-digest": "26d9f72921d04530", "shows": ["table"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7768_standard_compare_table_of_2023", "test-digest": "cdabca4c9f7d6689", "shows": ["table", "level"], "how": "read", "reader": "opus"},
-  {"test": "standard_compare_by_the_level_of_the_table", "test-digest": "5f040a3360c9825a", "shows": ["table", "level"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7768_standard_compare_table_of_2023", "test-digest": "cdabca4c9f7d6689", "shows": ["table", "level"], "how": "read", "reader": "opus"}]}

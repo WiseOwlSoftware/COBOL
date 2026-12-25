@@ -18,6 +18,5 @@
   {"test": "pb236-add-giving-alphanumeric-ok", "test-digest": "58324fbfa3cdcd2b", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "pb236-add-giving-reference-modified", "test-digest": "ccad555f19e7632d", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "pb236-add-giving-reference-modified-ok", "test-digest": "f031736b2d72db8a", "shows": ["numeric"], "how": "read", "reader": "opus"},
-  {"test": "pb66_float_edited_picture", "test-digest": "7481f4163b9b2cad", "shows": ["numeric-edited"], "how": "read", "reader": "opus"},
   {"test": "subtract-1985-second-giving-alphanumeric", "test-digest": "37b2b4abb6bc28fc", "shows": ["other", "later-giving"], "how": "read", "reader": "opus"},
   {"test": "subtract-operand-lists-85-control", "test-digest": "68b13f5a452512b7", "shows": ["numeric", "numeric-edited"], "how": "read", "reader": "opus"}]}

@@ -10,5 +10,4 @@
   {"id": "type", "text": "the function is alphanumeric", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "the character that indicates the result of the comparison", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "AR-15_51_3-1", "test-digest": "d02616e075b9cf04", "shows": ["alph1"], "how": "read", "reader": "opus"},
-  {"test": "locale_compare_in_every_locale", "test-digest": "a81ae5d28101b06c", "shows": ["anum1", "nat1", "alph2", "anum2", "nat2", "loc3", "type", "value"], "how": "read", "reader": "opus"}]}
+  {"test": "AR-15_51_3-1", "test-digest": "d02616e075b9cf04", "shows": ["alph1"], "how": "read", "reader": "opus"}]}

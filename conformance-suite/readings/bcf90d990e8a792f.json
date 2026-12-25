@@ -30,5 +30,4 @@
   {"test": "suite14-locale-zero-length-literal", "test-digest": "987f965574be69ea", "shows": ["zero-locale"], "how": "read", "reader": "opus"},
   {"test": "suite14-order-table-zero-length-literal", "test-digest": "d1a0639588c47728", "shows": ["zero-order"], "how": "read", "reader": "opus"},
   {"test": "suite14_alphabet_national_literal_phrases", "test-digest": "548ac7ec0aacc804", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite14_ordering_name_in_standard_compare", "test-digest": "a1b53116c7ad645c", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite14_special_names_literals", "test-digest": "3c8480aaaccd2c46", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_ordering_name_in_standard_compare", "test-digest": "a1b53116c7ad645c", "shows": [], "how": "read", "reader": "opus"}]}

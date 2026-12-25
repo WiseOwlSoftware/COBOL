@@ -4,6 +4,5 @@
   {"id": "file", "text": "with file-name-1 for each of them", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-7_2_19_3-3", "test-digest": "15ad3f443c1916ae", "shows": ["level-2"], "how": "read", "reader": "opus"},
-  {"test": "l1c33_turn_level2_file_name", "test-digest": "d406e0ac92d6ff1e", "shows": ["level-2", "file"], "how": "read", "reader": "opus"},
   {"test": "pb7675_turn_level2_ec_data_overflow", "test-digest": "cf5367f52b696968", "shows": ["level-2"], "how": "read", "reader": "opus"},
   {"test": "pb7675_turn_level2_edition_names", "test-digest": "6024fb984bee47c3", "shows": ["level-2"], "how": "read", "reader": "opus"}]}

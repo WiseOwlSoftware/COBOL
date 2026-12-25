@@ -3,5 +3,4 @@
   {"id": "creates", "text": "EXTEND and I-O create an absent optional file", "observable": "yes", "restricts": "no"},
   {"id": "output", "text": "OUTPUT creates a file with no records", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_f19_02", "test-digest": "dd7bc87cafd59e22", "shows": ["creates", "output"], "how": "read", "reader": "sonnet"},
   {"test": "g85_f19_03", "test-digest": "f90c1d4658bcca59", "shows": ["creates", "output"], "how": "read", "reader": "sonnet"}]}

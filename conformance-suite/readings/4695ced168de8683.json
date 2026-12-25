@@ -4,7 +4,6 @@
   {"id": "picture", "text": "an integer constant-name repeats a symbol in a picture character-string", "observable": "yes", "restricts": "no"},
   {"id": "picture-not-integer", "text": "if constant-name-1 is an integer: one that is not is refused as the repetition in a picture character-string", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-13_9_2-2", "test-digest": "72c2eb564e32edd9", "shows": ["literal", "picture"], "how": "read", "reader": "opus"},
   {"test": "g2002_constant_entries_under_cd", "test-digest": "1f6acdfd50fd73c7", "shows": ["literal", "picture"], "how": "read", "reader": "opus"},
   {"test": "pb8021_index_subscript_constant_integer", "test-digest": "867d28f05ffff851", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "pb8211_index_offset_constant", "test-digest": "07a9952e22d42dfb", "shows": ["literal"], "how": "read", "reader": "opus"},

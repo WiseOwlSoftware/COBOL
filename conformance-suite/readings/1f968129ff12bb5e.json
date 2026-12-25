@@ -1,5 +1,4 @@
 {"rule-digest": "1f968129ff12bb5e",
  "parts": [
   {"id": "rule", "text": "'=', '<', '>' by the outcome of the comparison", "observable": "yes", "restricts": "no"}],
- "pairs": [
-  {"test": "locale_compare_in_every_locale", "test-digest": "a81ae5d28101b06c", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+ "pairs": []}

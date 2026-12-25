@@ -9,5 +9,4 @@
   {"test": "pb165_content_conformance", "test-digest": "b2031a077b05f4d1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb165_dynamic_length_boundary", "test-digest": "d7d1ca5c0dcea4fa", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb46_call_format2_as_nested", "test-digest": "65c0ab50034ddbf7", "shows": ["contained"], "how": "read", "reader": "opus"},
-  {"test": "s14-call-nested-sibling-ok", "test-digest": "4e7ae41560746272", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite14_group_formal_by_content", "test-digest": "12c86cc158abff63", "shows": ["contained"], "how": "read", "reader": "opus"}]}
+  {"test": "s14-call-nested-sibling-ok", "test-digest": "4e7ae41560746272", "shows": [], "how": "read", "reader": "opus"}]}
