@@ -7,4 +7,4 @@
  "pairs": [
   {"test": "1985-FMT-XI_2_3_2", "test-digest": "5e6b52802b8f86c3", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "1985-FMT-XI_3_2_2", "test-digest": "67e38129e6af0235", "shows": ["name"], "how": "read", "reader": "opus"},
-  {"test": "suite85_sort_file_with_several_assign_operands", "test-digest": "3a1d7c303d55784e", "shows": ["series"], "how": "read", "reader": "opus"}]}
+  {"test": "suite85_sort_file_with_several_assign_operands", "test-digest": "b639e903a9e6527b", "shows": ["literal", "series", "to-omitted"], "how": "read", "reader": "opus"}]}

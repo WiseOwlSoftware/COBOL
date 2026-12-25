@@ -175,7 +175,7 @@ LAST RELEASED: BRAVO
 ## Proven by
 
 <!-- generated:proven-by -->
-40 conformance-suite test(s) name a rule of this entry in their header:
+42 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.32-RELEASE/release-record-of-an-fd-file`
 - `conformance-suite/cases/14.9.32-RELEASE/release-record-of-an-fd-file-control`
@@ -209,6 +209,8 @@ LAST RELEASED: BRAVO
 - `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/release-from-integer-function-control`
 - `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/release-from-own-record-area`
 - `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/release-from-own-record-area-control`
+- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/release-in-output-procedure-85`
+- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/release-in-output-procedure-85-control`
 - `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/release-outside-input-procedure`
 - `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/release-outside-input-procedure-control`
 - `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/release-subordinate-item-of-sort-record`

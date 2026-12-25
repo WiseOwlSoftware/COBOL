@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: usage_float_binary_128_with_and_without_endianness
-*> rules: [FMT-13.18.60.2, 2014-FMT-13.18.60.1, GR-13.18.60.4-16,
-*>    2014-GR-13.18.60.3-15, GR-13.18.60.4-19, 2014-GR-13.18.60.3-18]
+*> rules: [FMT-13.18.60.2, 2014-FMT-13.18.60.1, GR-13.18.60.4-16, 2014-GR-13.18.60.3-15, GR-13.18.60.4-19,
+*>    2014-GR-13.18.60.3-18, DOC-A.3-17]
 *> accept: {from: 2014}
 *> requires: [A.3-17-quad, A.3-18]
 *> source-format: free

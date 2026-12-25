@@ -3,4 +3,6 @@
   {"id": "rule", "text": "a condition-name is qualified and subscripted as an identifier is", "observable": "yes", "restricts": "no"},
   {"id": "restrictions", "text": "a condition-name that breaks a restriction of the identifier is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-SR-IV_4_3_8_6-p1", "test-digest": "cbda81e443954745", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-IV_4_3_8_6-p1", "test-digest": "cbda81e443954745", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "condition-name-with-fewer-subscripts-than-its-variable-85", "test-digest": "6190eee77f26b19f", "shows": ["restrictions"], "how": "read", "reader": "opus"},
+  {"test": "condition-name-with-fewer-subscripts-than-its-variable-85-control", "test-digest": "0091acf7b7ea2f3d", "shows": ["rule"], "how": "read", "reader": "opus"}]}

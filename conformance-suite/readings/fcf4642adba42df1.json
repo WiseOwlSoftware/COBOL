@@ -8,5 +8,6 @@
  "pairs": [
   {"test": "SR-14_9_19_3-1", "test-digest": "7bd6add725a6de55", "shows": ["one-imperative", "one-conditional", "two-imperative"], "how": "read", "reader": "opus"},
   {"test": "l1_if_format1_arms", "test-digest": "9cf7a5709a77375e", "shows": ["one-imperative", "two-imperative"], "how": "read", "reader": "opus"},
+  {"test": "l1_if_nested_else_endif_match", "test-digest": "64dc79f5bd6ef623", "shows": ["one-imperative", "two-imperative", "conditional-delimited"], "how": "read", "reader": "opus"},
   {"test": "pb5570_external_advancing_in_class_object", "test-digest": "a4d01cb1166f31b7", "shows": ["two-conditional"], "how": "read", "reader": "opus"},
   {"test": "suite14_if_statement_2_forms", "test-digest": "eb999ee0e0b9d7fc", "shows": ["one-imperative", "two-imperative", "two-conditional"], "how": "read", "reader": "opus"}]}

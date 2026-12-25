@@ -5,5 +5,6 @@
   {"id": "named", "text": "the associated locale is the one the ALPHABET clause names, not the current one", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_6-4", "test-digest": "52b8c2d46fce05a2", "shows": ["compare"], "how": "read", "reader": "opus"},
+  {"test": "order_selected_by_a_locale", "test-digest": "2a5f3317a3f1e06d", "shows": ["compare", "named"], "how": "read", "reader": "opus"},
   {"test": "program_sequence_follows_the_locale", "test-digest": "eb391fc25572189f", "shows": ["compare", "order"], "how": "read", "reader": "opus"},
   {"test": "strong14_sort_by_the_program_sequence_of_a_locale", "test-digest": "7c74c073fddc870c", "shows": ["order"], "how": "read", "reader": "opus"}]}

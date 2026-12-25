@@ -7,4 +7,5 @@
  "pairs": [
   {"test": "oo_hello", "test-digest": "248f62439741ed0e", "shows": ["none"], "how": "read", "reader": "opus"},
   {"test": "oo_implements_repeated", "test-digest": "b7be995619e9cee1", "shows": ["several"], "how": "read", "reader": "opus"},
-  {"test": "oo_interface", "test-digest": "196ba7312927a056", "shows": ["one"], "how": "read", "reader": "opus"}]}
+  {"test": "oo_interface", "test-digest": "196ba7312927a056", "shows": ["one"], "how": "read", "reader": "opus"},
+  {"test": "two_signatures_implement_two_interfaces", "test-digest": "11eb0cc5f9583fcc", "shows": ["several", "different"], "how": "read", "reader": "opus"}]}

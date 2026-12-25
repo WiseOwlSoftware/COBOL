@@ -12,4 +12,5 @@
   {"test": "invoke-active-class-group-by-content", "test-digest": "d184203ea58f6d8a", "shows": ["identifier-5"], "how": "read", "reader": "opus"},
   {"test": "invoke-active-class-group-by-content-control", "test-digest": "7ef4cfa69b5f5eec", "shows": [], "how": "read", "reader": "opus"},
   {"test": "invoke-active-class-group-by-reference", "test-digest": "e98987300ced1671", "shows": ["identifier-3"], "how": "read", "reader": "opus"},
-  {"test": "invoke-active-class-group-by-reference-control", "test-digest": "41e739c20cb91a79", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "invoke-active-class-group-by-reference-control", "test-digest": "41e739c20cb91a79", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1116_strong_group_object_leaf", "test-digest": "12d950f6ea6fc376", "shows": ["group-with-another-object-reference"], "how": "read", "reader": "opus"}]}

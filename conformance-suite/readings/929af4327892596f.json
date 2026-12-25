@@ -5,6 +5,9 @@
   {"id": "divisor", "text": "the divisor is counted", "observable": "yes", "restricts": "yes"},
   {"id": "native-only", "text": "the composite is determined when native arithmetic is in effect; under other arithmetic the statement is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-GR-14_9_11_3-7", "test-digest": "097922117427311c", "shows": ["native-only"], "how": "read", "reader": "opus"},
+  {"test": "divide-composite-with-the-divisor", "test-digest": "c2bca0b870152324", "shows": ["divisor"], "how": "read", "reader": "opus"},
   {"test": "divide-composite-with-the-quotient", "test-digest": "781383b40a9e526a", "shows": ["quotient"], "how": "read", "reader": "opus"},
+  {"test": "divide_composite_with_the_divisor_control", "test-digest": "55c61856afd870b3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "divide_composite_without_remainder", "test-digest": "9d58b8be92c6d3e8", "shows": ["excluded"], "how": "read", "reader": "opus"},
   {"test": "pb155_composite_edges", "test-digest": "03b8b7e68f9b4117", "shows": ["excluded"], "how": "read", "reader": "opus"}]}

@@ -7,6 +7,7 @@
   {"id": "alternate-key", "text": "an item at the leftmost position of an alternate key is accepted", "observable": "yes", "restricts": "no"},
   {"id": "length-equal", "text": "an item exactly as long as the record key is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "e85-start-on-part-of-alternate-key", "test-digest": "4f362fcb9e50079c", "shows": ["alternate-key"], "how": "read", "reader": "opus"},
   {"test": "pb354-start-operand-class-mismatch", "test-digest": "3da1f825c2ab333c", "shows": ["category"], "how": "read", "reader": "opus"},
   {"test": "pb354-start-operand-class-mismatch-control", "test-digest": "780da8f2bd45f40d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb354-start-operand-outside-record", "test-digest": "9b105f16b58da9cf", "shows": ["in-record"], "how": "read", "reader": "opus"},
@@ -19,4 +20,4 @@
   {"test": "start-operand-not-leftmost", "test-digest": "6c3e9b2bbbe54118", "shows": ["leftmost"], "how": "read", "reader": "opus"},
   {"test": "start-operand-not-leftmost-control", "test-digest": "a81f1e87d4fb12c2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "start-operand-numeric-display", "test-digest": "1854bc801a454bf1", "shows": ["category"], "how": "read", "reader": "opus"},
-  {"test": "start-operand-numeric-display-control", "test-digest": "03c48bfc07f7cc33", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "start-operand-numeric-display-control", "test-digest": "b0d97339b2efbc2f", "shows": ["length-equal"], "how": "read", "reader": "opus"}]}

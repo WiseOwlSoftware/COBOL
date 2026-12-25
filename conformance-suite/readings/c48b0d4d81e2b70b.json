@@ -3,6 +3,6 @@
   {"id": "rule", "text": "uppercase letters are replaced by lowercase ones", "observable": "yes", "restricts": "no"},
   {"id": "kept", "text": "lowercase letters and digits stay as they are", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-AR-15_45_2-1", "test-digest": "ff93fdb45dde64a3", "shows": ["rule", "kept"], "how": "read", "reader": "opus"},
+  {"test": "2002-AR-15_45_2-1", "test-digest": "1066dbcfcdb2ea9f", "shows": ["rule", "kept"], "how": "read", "reader": "opus"},
   {"test": "g85_bf38_06", "test-digest": "bb9260818c50c182", "shows": ["rule", "kept"], "how": "read", "reader": "opus"},
   {"test": "pb25_figurative_intrinsic_argument", "test-digest": "a039702914af2b06", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -14,11 +14,14 @@
   {"id": "declarative-index", "text": "without AT END: the declarative of EC-RANGE-SEARCH-INDEX, then the end of the statement", "observable": "yes", "restricts": "no"},
   {"id": "not-checked", "text": "without AT END and without checking: the end of the statement", "observable": "yes", "restricts": "no"},
   {"id": "search-all", "text": "format 2: SEARCH ALL varies the index, and AT END, NEXT SENTENCE and the end of the statement follow as in format 1", "observable": "yes", "restricts": "no"},
-  {"id": "search-all-declarative", "text": "format 2: without AT END the declarative of EC-RANGE-SEARCH-NO-MATCH, then the end of the statement", "observable": "yes", "restricts": "no"}],
+  {"id": "search-all-declarative", "text": "format 2: without AT END the declarative of EC-RANGE-SEARCH-NO-MATCH, then the end of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "search-all-next-sentence", "text": "format 2: a WHEN phrase with NEXT SENTENCE transfers control to the next separator period, past the rest of the sentence", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_5-T14_79", "test-digest": "d3017dece4483c4d", "shows": ["declarative-no-match"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_34_3-1", "test-digest": "74751dbd20eebb02", "shows": ["only-index", "superordinate", "index-remains", "when-statement", "at-end"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_34_3-6", "test-digest": "6722b3021e125b05", "shows": ["search-all-declarative"], "how": "read", "reader": "opus"},
   {"test": "ca36_search_range_dispatch", "test-digest": "c6bed7e1dbd4ffe6", "shows": ["declarative-no-match"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_search_forms_85", "test-digest": "81177519eb152711", "shows": ["only-index", "index-remains", "when-statement", "at-end", "search-all"], "how": "read", "reader": "opus"},
   {"test": "search_index_condition_runs_the_declarative", "test-digest": "2dd1169071d93501", "shows": ["declarative-index"], "how": "read", "reader": "opus"},
   {"test": "search_next_sentence_and_no_at_end", "test-digest": "5338a884684f05fd", "shows": ["next-sentence", "not-checked"], "how": "read", "reader": "opus"},
   {"test": "search_varies_first_index_and_each_other", "test-digest": "590389f89b07677d", "shows": ["first-index", "subscripts", "additional-item", "additional-index", "index-remains", "when-statement"], "how": "read", "reader": "opus"}]}

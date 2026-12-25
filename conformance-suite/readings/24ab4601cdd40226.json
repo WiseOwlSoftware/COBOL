@@ -16,7 +16,7 @@
   {"test": "pb5577-validate-format-stage", "test-digest": "60929269deaa6c15", "shows": ["named-item"], "how": "read", "reader": "opus"},
   {"test": "pb9111-validate-mixed-alphanumeric-positions", "test-digest": "9a1ac7a5ca248db8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "picture_validated_zero_minus_and_fraction", "test-digest": "b77cbd8b1894162d", "shows": ["zero", "fixed-minus"], "how": "read", "reader": "opus"},
-  {"test": "suite02_validate_edited_symbols", "test-digest": "d9d71b272c1bcbda", "shows": ["right", "e-n-db"], "how": "read", "reader": "opus"},
+  {"test": "suite02_validate_edited_symbols", "test-digest": "9f2d70387739fa6d", "shows": ["right", "e-n-db"], "how": "read", "reader": "opus"},
   {"test": "suite14_validate_floating_insertion_formats", "test-digest": "fe3aac3c8ab6239e", "shows": ["boolean-1", "floating"], "how": "read", "reader": "opus"},
   {"test": "validate-checks-zero-and-minus-of-a-named-item", "test-digest": "a001c9130dca7100", "shows": ["zero", "fixed-minus", "named-item"], "how": "read", "reader": "opus"},
   {"test": "validate_comma_and_period_each_alone", "test-digest": "ab9a31c0a6cbd2f1", "shows": [], "how": "read", "reader": "opus"},

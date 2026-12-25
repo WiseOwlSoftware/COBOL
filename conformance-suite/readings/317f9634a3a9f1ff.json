@@ -8,4 +8,5 @@
   {"test": "c13r-picture-z-after-digit-flagged", "test-digest": "b68989fc329915fb", "shows": ["order"], "how": "read", "reader": "opus"},
   {"test": "pb6177_picture_floating_extended_after_insertion_2023", "test-digest": "af6d81e1966f3cd5", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "pb8167-semicolon-in-picture", "test-digest": "c83e9294b2ca020a", "shows": ["other"], "how": "read", "reader": "opus"},
-  {"test": "pb8167_semicolon_separator_after_picture", "test-digest": "767bcdbe4149ebc7", "shows": ["accepted"], "how": "read", "reader": "opus"}]}
+  {"test": "pb8167_semicolon_separator_after_picture", "test-digest": "767bcdbe4149ebc7", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "table11_cs_9_refused", "test-digest": "c0d9e269244b48dc", "shows": ["format-2"], "how": "read", "reader": "opus"}]}

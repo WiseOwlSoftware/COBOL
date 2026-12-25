@@ -6,4 +6,4 @@
   {"id": "start-less-or-equal", "text": "START with LESS OR EQUAL is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_29_3-17", "test-digest": "0e64661889e82ded", "shows": ["previous"], "how": "read", "reader": "opus"},
-  {"test": "pb370_start_relative_reverse", "test-digest": "9d0daf66ea345000", "shows": ["start-less", "start-not-greater", "start-less-or-equal"], "how": "read", "reader": "opus"}]}
+  {"test": "pb370_start_relative_reverse", "test-digest": "504420132aeed4b0", "shows": ["start-less", "start-not-greater", "start-less-or-equal"], "how": "read", "reader": "opus"}]}

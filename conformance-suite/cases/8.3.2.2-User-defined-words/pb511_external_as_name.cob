@@ -33,7 +33,8 @@
       *> EXPECTED, derived from those rules and never measured:
       *>   1[HELLO]        the CALLed element reads the caller's value out of the shared WS cell
       *>   2[MAINWROTE1]   and out of the shared FD RECORD AREA (GR4b), though the two FDs are named
-      *>                   differently and no OPEN has happened -- the record area is storage, not I/O
+      *>                   differently. MAIN has opened the one file connector, so its record area is available
+      *>                   (9.1.2)
       *>   3[WORLD]        the store the CALLed element made is visible back in the caller
       *>   4[SUBWROTE12]   likewise through the record area
        ENVIRONMENT DIVISION.
@@ -49,10 +50,12 @@
        PROCEDURE DIVISION.
        MAIN.
            MOVE "HELLO" TO MAIN-SHARED
+           OPEN OUTPUT MAIN-FILE
            MOVE "MAINWROTE1" TO MAIN-REC
            CALL "PB511SB"
            DISPLAY "3[" MAIN-SHARED "]"
            DISPLAY "4[" MAIN-REC "]"
+           CLOSE MAIN-FILE
            STOP RUN.
        END PROGRAM PB511AS.
 

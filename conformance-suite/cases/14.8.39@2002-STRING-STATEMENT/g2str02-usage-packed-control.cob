@@ -6,12 +6,13 @@
       *> source-format: fixed
       *>---
       *> Control of g2str02-usage-packed: the sending identifier is of
-      *> usage display.
+      *> usage display, and its description says so with a USAGE
+      *> clause.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2STR02.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  P               PIC 9(3) VALUE 42.
+       01  P               PIC 9(3) USAGE IS DISPLAY VALUE 42.
        01  R               PIC X(6).
        PROCEDURE DIVISION.
        MAIN-P.

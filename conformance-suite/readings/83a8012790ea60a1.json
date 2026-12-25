@@ -3,5 +3,5 @@
   {"id": "many", "text": "argument-1 may be repeated", "observable": "yes", "restricts": "no"},
   {"id": "one", "text": "a single argument-1 is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "AR-15_86_3-1", "test-digest": "e990a9f92a1753c2", "shows": ["many", "one"], "how": "read", "reader": "sonnet"},
-  {"test": "pb56_dec_carrier_intrinsics", "test-digest": "db790f70491a93f0", "shows": ["many"], "how": "read", "reader": "sonnet"}]}
+  {"test": "AR-15_86_3-1", "test-digest": "bf487ba922ca83dc", "shows": ["many", "one"], "how": "read", "reader": "opus"},
+  {"test": "pb56_dec_carrier_intrinsics", "test-digest": "d71068f6da9172c3", "shows": ["many"], "how": "read", "reader": "opus"}]}

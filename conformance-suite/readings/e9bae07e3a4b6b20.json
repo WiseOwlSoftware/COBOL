@@ -4,5 +4,5 @@
   {"id": "position", "text": "the file position indicator is set to that number: a sequential READ goes on from there", "observable": "yes", "restricts": "no"},
   {"id": "none", "text": "without such a record the invalid key condition exists", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb3212-external-fd-key-invalid-key", "test-digest": "989875037dd61b15", "shows": ["found", "none"], "how": "read", "reader": "opus"},
+  {"test": "pb3212-external-fd-key-invalid-key", "test-digest": "85e7004f7a504f41", "shows": ["found", "none"], "how": "read", "reader": "opus"},
   {"test": "pb370_read_relative_invalid_key", "test-digest": "157c288167abbebe", "shows": ["position"], "how": "read", "reader": "opus"}]}

@@ -5,6 +5,7 @@
   {"id": "on", "text": "enabled: the statement is interrupted and the listed actions apply", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_6_13_1_4-1", "test-digest": "640c3191a8deed77", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1_read_at_end_transfer", "test-digest": "6429be5524c0caee", "shows": ["off-special"], "how": "read", "reader": "opus"},
   {"test": "pb1120_handled_warning_by_when_phrase_skips_not_invalid_key", "test-digest": "9f6216cc5cfcdca9", "shows": ["on"], "how": "read", "reader": "opus"},
   {"test": "pb3237_delete_file_handled_warning_by_use_declarative_skips_not_on_exception", "test-digest": "1ff519e98ae2624a", "shows": ["on"], "how": "read", "reader": "opus"},
   {"test": "pb3237_delete_file_unhandled_warning_runs_not_on_exception", "test-digest": "dd1497597cabd2f1", "shows": ["on"], "how": "read", "reader": "opus"},

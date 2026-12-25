@@ -13,6 +13,10 @@
       *> REPORTING procedure runs before the detail is printed) and TERMINATE
       *> breaks it again for the last detail. A compiler that compares the
       *> items as empty images sees no break and runs the procedure never.
+      *> The third GENERATE finds the index data item unchanged, so no
+      *> control break precedes it: no CF between G2 and G3. A compiler
+      *> without a comparison for index data items that takes each for
+      *> changed prints one.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5774A.
        ENVIRONMENT DIVISION.
@@ -54,6 +58,8 @@
            SET WS-IX TO TX.
            GENERATE DET-A.
            DISPLAY "G2".
+           GENERATE DET-A.
+           DISPLAY "G3".
            TERMINATE R-1.
            CLOSE RPT.
            DISPLAY "DONE".

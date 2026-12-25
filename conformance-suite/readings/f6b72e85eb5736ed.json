@@ -18,7 +18,8 @@
   {"id": "spaces", "text": "leading and trailing spaces are allowed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-AR-15_55_2-6", "test-digest": "37d9e4b66c5a414d", "shows": ["alphanumeric", "spaces"], "how": "read", "reader": "opus"},
-  {"test": "anycase_finds_the_currency_code_of_a_locale", "test-digest": "18e8035e5696df97", "shows": ["anycase", "sensitive", "alphanumeric", "int-symbol"], "how": "read", "reader": "opus"},
+  {"test": "anycase_finds_the_currency_code_of_a_locale", "test-digest": "c6a8785e26a0b2c6", "shows": ["anycase", "sensitive", "alphanumeric", "int-symbol"], "how": "read", "reader": "opus"},
+  {"test": "international_currency_of_two_locales", "test-digest": "0be746a91b569f0a", "shows": ["named", "alphanumeric", "int-symbol"], "how": "read", "reader": "opus"},
   {"test": "numval-c-by-an-undeclared-locale", "test-digest": "ca72f3273ca80bcc", "shows": ["declared"], "how": "read", "reader": "opus"},
   {"test": "numval_c_by_a_declared_locale_control", "test-digest": "c1aca914bdd8b148", "shows": ["named"], "how": "read", "reader": "opus"},
   {"test": "numval_c_reads_the_amount_of_a_locale", "test-digest": "62af179120e1c47c", "shows": ["named", "current", "missing", "alphanumeric", "decimal", "grouping", "digit", "spaces"], "how": "read", "reader": "opus"},

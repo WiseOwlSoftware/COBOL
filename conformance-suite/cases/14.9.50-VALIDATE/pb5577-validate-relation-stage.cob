@@ -28,9 +28,12 @@
       *>     checked;
       *>   - G's own indicator stays valid when C is invalid, so G is
       *>     still checked (§2023:13.18.31.4 GR2).
-      *> Run 1: all valid, no exception. Run 2: C invalid on relation,
-      *> EC-VALIDATE-RELATION. Run 3: B invalid on format, B not
-      *> checked, EC-VALIDATE-FORMAT.
+      *> Run 1: all valid, no exception. Run 2: C invalid on relation
+      *> by its second INVALID clause, EC-VALIDATE-RELATION. Run 3: B
+      *> invalid on format, B not checked, EC-VALIDATE-FORMAT. Run 4: C
+      *> invalid on relation by its first INVALID clause alone: the
+      *> same as run 2, where a compiler that keeps only the last
+      *> clause of an entry finds C valid.
        IDENTIFICATION DIVISION.
        FUNCTION-ID. TRACE4.
        DATA DIVISION.
@@ -82,6 +85,10 @@
            DISPLAY "3 format"
            MOVE "N" TO LIMIT-FLAG
            MOVE "AXC" TO G-X
+           VALIDATE G
+           DISPLAY "4 first clause"
+           MOVE "X" TO LIMIT-FLAG
+           MOVE "A1C" TO G-X
            VALIDATE G
            STOP RUN.
        END PROGRAM PB5577R.

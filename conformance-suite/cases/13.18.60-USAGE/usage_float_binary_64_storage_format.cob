@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: usage_float_binary_64_storage_format
 *> rules: [GR-13.18.60.4-15, 2014-GR-13.18.60.3-14, GR-13.18.60.4-19,
-*>    2014-GR-13.18.60.3-18]
+*>    2014-GR-13.18.60.3-18, 2014-FMT-13.18.60.1]
 *> accept: {from: 2014}
 *> requires: [A.3-12, A.3-17, A.3-18]
 *> source-format: free

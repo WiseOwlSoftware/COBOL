@@ -10,10 +10,11 @@
   {"id": "closed", "text": "the area when no file is open", "observable": "no", "restricts": "no", "clause": "§2023:12.4.6.4.4 GR2", "quote": "When none of the file connectors is open, the record area is not available to the runtime element."}],
  "pairs": [
   {"test": "SR-12_4_6_4_3-2", "test-digest": "73a242ecce73e517", "shows": ["written", "two-output"], "how": "read", "reader": "opus"},
+  {"test": "SR-12_4_6_4_3-9", "test-digest": "083690de2c2dbf4e", "shows": ["written", "two-output", "area-file-open"], "how": "read", "reader": "opus"},
   {"test": "g85_bf07_05", "test-digest": "6f38404d463bbf4b", "shows": ["written", "two-output", "read", "area-file-open"], "how": "read", "reader": "opus"},
   {"test": "g85_bf07_06", "test-digest": "3e7eae1211ea3897", "shows": ["written"], "how": "read", "reader": "opus"},
   {"test": "g85_bf07_09", "test-digest": "3141c08cd468eb19", "shows": ["written"], "how": "read", "reader": "opus"},
   {"test": "l1c28_same_area_mixed_org", "test-digest": "aa4f8d34bb830aed", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb6074_same_record_area_redefines_in_second_record", "test-digest": "4447c561525849b8", "shows": ["written", "one-open"], "how": "read", "reader": "opus"},
   {"test": "pb7031_same_clause_forms_85", "test-digest": "c51fc86e55b0d0d8", "shows": ["written", "two-output"], "how": "read", "reader": "opus"},
-  {"test": "same_record_area_holds_the_record_read_last", "test-digest": "fcb97c8f8b3e56ff", "shows": ["read", "read-last"], "how": "read", "reader": "opus"}]}
+  {"test": "same_record_area_holds_the_record_read_last", "test-digest": "517d9434b0a3d8e6", "shows": ["read", "read-last"], "how": "read", "reader": "opus"}]}

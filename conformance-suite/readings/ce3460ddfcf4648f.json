@@ -4,4 +4,5 @@
   {"id": "size", "text": "the size of the argument determines the value", "observable": "yes", "restricts": "no"},
   {"id": "must", "text": "an argument of another class is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "lower-case-numeric-argument", "test-digest": "0b87206b9cace72f", "shows": ["must"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_max_min_alpha", "test-digest": "cdc0d7801b065f61", "shows": ["accept", "size"], "how": "read", "reader": "opus"}]}

@@ -6,6 +6,8 @@
   {"id": "zero-length", "text": "not for a zero-length literal", "observable": "yes", "restricts": "yes"},
   {"id": "numeric-literal-refused", "text": "may be omitted for an elementary item when an alphanumeric, boolean or national literal that is not a zero-length literal is specified in the VALUE clause [numeric literal refused]", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-13_13_2-14", "test-digest": "f359ab2f03cc08e5", "shows": ["numeric-literal-refused"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_13_2-14-control", "test-digest": "897a4d6d11f5a411", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_15_3-14", "test-digest": "5d0111ba1c1e841e", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "g2-rg-implied-picture", "test-digest": "30916b6d34d09e34", "shows": ["alphanumeric", "boolean", "national"], "how": "read", "reader": "opus"},
   {"test": "suite02_report_national_literal_implies_picture_n", "test-digest": "c688f6ad77e0f190", "shows": ["national"], "how": "read", "reader": "opus"},

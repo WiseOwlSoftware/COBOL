@@ -12,4 +12,4 @@
   {"test": "2002-GR-13_16_36_3-8", "test-digest": "49fce53815d1c64a", "shows": ["outside", "inside-sending", "inside-receiving"], "how": "read", "reader": "opus"},
   {"test": "g2002u-occ-cd-odo-group-length", "test-digest": "74f173c09fc22029", "shows": ["outside", "zero", "inside-sending", "inside-receiving", "national", "bit", "strongly-typed"], "how": "read", "reader": "opus"},
   {"test": "pb5658_odo_subscripted", "test-digest": "9e44cd4680382db9", "shows": ["outside", "inside-sending"], "how": "read", "reader": "opus"},
-  {"test": "suite02_occurs_depending_length_every_group_kind", "test-digest": "f6d9f4028d7ed7c1", "shows": ["outside", "zero", "inside-sending", "inside-receiving", "national", "bit", "strongly-typed"], "how": "read", "reader": "opus"}]}
+  {"test": "suite02_occurs_depending_length_every_group_kind", "test-digest": "21bb51c456cd25a5", "shows": ["outside", "zero", "inside-sending", "inside-receiving", "national", "bit", "strongly-typed", "item-before-table"], "how": "read", "reader": "opus"}]}

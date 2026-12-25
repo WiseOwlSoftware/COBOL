@@ -5,4 +5,5 @@
   {"id": "physical", "text": "the address of the item itself may change", "observable": "implementor", "restricts": "no", "clause": "§2023:8.5.1.11.2", "quote": "The physical address of a variable-length data item may change during execution of the program."}],
  "pairs": [
   {"test": "2014-GR-8_5_1_8_1-p2", "test-digest": "1484884533b93492", "shows": ["table"], "how": "read", "reader": "opus"},
+  {"test": "neighbors_of_a_dynamic_length_item", "test-digest": "4c843d2410145b63", "shows": ["length"], "how": "read", "reader": "opus"},
   {"test": "pb204_vlg_boundary", "test-digest": "c2e2a56d0f5cc85b", "shows": [], "how": "read", "reader": "opus"}]}

@@ -7,7 +7,7 @@
   {"test": "2002-RV-15_47-T1_1", "test-digest": "cb45eca8e2217297", "shows": ["arg"], "how": "read", "reader": "sonnet"},
   {"test": "2002-RV-15_51-T1_1", "test-digest": "1af26c2f3b0f7c12", "shows": ["arg"], "how": "read", "reader": "sonnet"},
   {"test": "2002-RV-15_65-T1_1", "test-digest": "4ec93ef4cba828b8", "shows": ["arg"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-RV-15_65-T1_1-2", "test-digest": "47054341f81aec4f", "shows": ["arg", "type"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_65-T1_1-2", "test-digest": "f4c9828e89afc990", "shows": ["arg", "type"], "how": "read", "reader": "opus"},
   {"test": "2002-RV-15_78-T1_1", "test-digest": "f23b4ff45e6f4d5a", "shows": ["arg"], "how": "read", "reader": "sonnet"},
   {"test": "2002-RV-15_78-T1_1-2", "test-digest": "ea16bad8fae67a0a", "shows": ["arg"], "how": "read", "reader": "sonnet"},
   {"test": "2014-AR-15_89_2-1-legal", "test-digest": "7beb6e3610870b94", "shows": ["arg"], "how": "read", "reader": "sonnet"},

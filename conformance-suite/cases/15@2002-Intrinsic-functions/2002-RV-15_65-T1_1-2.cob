@@ -13,7 +13,8 @@
       *> §2002:15.65 Table 1 row 1: alphabetic argument, alphanumeric function type.
       *> Table 17 (§2002:14.8.24.2): an alphanumeric sender may move to a numeric
       *> receiver, an alphabetic or national one may not, so the MOVE is legal only
-      *> if the REVERSE reference is alphanumeric. (The moved value is not shown.)
+      *> if the REVERSE reference is alphanumeric. That MOVE is not executed: CBA is
+      *> no content of a numeric item.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. REVALPHA.
        DATA DIVISION.
@@ -22,7 +23,9 @@
        01 WS-N   PIC 9(3).
        01 WS-X   PIC X(5) VALUE SPACES.
        PROCEDURE DIVISION.
-           MOVE FUNCTION REVERSE (WS-A) TO WS-N
+           IF WS-X NOT = SPACES
+               MOVE FUNCTION REVERSE (WS-A) TO WS-N
+           END-IF
            MOVE FUNCTION REVERSE (WS-A) TO WS-X
            DISPLAY "[" WS-X "]"
            STOP RUN.

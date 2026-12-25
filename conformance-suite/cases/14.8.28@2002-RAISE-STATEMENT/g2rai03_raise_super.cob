@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: g2rai03_raise_super
-      *> rules: [2002-SR-14.8.28.2-2, 2014-SR-14.9.28.2-2]
+      *> rules: [2002-SR-14.8.28.2-2, 2014-SR-14.9.28.2-2,
+      *>    SR-14.9.29.3-2]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: g2rai03_raise_super_control
       *>---
       *> §2002:14.8.28.2 SR2 - "Identifier-1 shall be an object
       *>   reference; the predefined object references NULL and SUPER
@@ -38,7 +40,10 @@
        PROCEDURE DIVISION.
        METHOD-ID. M1.
        PROCEDURE DIVISION.
-           RAISE SUPER
+           IF SELF = NULL
+<<             RAISE SUPER
+           END-IF
+           DISPLAY "M1"
            GOBACK.
        END METHOD M1.
        END OBJECT.

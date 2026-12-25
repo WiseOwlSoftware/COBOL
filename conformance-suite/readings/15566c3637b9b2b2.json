@@ -8,6 +8,8 @@
   {"test": "1989-AR-A_2_2-p4", "test-digest": "d13efa201d36cced", "shows": ["all", "qual", "multi"], "how": "read", "reader": "opus"},
   {"test": "2002-AR-15_58_2-1-legal", "test-digest": "5f67b7c0a7aa35c9", "shows": ["all"], "how": "read", "reader": "opus"},
   {"test": "g2-subscript-all-function-and-sort", "test-digest": "4c64cadf94612d1e", "shows": ["all", "multi"], "how": "read", "reader": "opus"},
+  {"test": "pb62-all-subscript-mod", "test-digest": "b7fbbde2432177af", "shows": ["argument-not-repeated"], "how": "read", "reader": "opus"},
+  {"test": "pb62-subscript-mod-control", "test-digest": "2e4a83b71e8a3526", "shows": [], "how": "read", "reader": "opus"},
   {"test": "repeated_arguments_of_statistic_functions", "test-digest": "ac76bf89ebf66302", "shows": ["all", "qual", "multi"], "how": "read", "reader": "opus"},
   {"test": "table-all-as-the-repeated-argument", "test-digest": "f15c22ecf20f68d1", "shows": ["all"], "how": "read", "reader": "opus"},
   {"test": "table-all-in-the-middle-of-the-arguments", "test-digest": "9ade8a3bc942ec5a", "shows": ["all", "multi"], "how": "read", "reader": "opus"}]}

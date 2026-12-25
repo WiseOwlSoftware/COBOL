@@ -13,4 +13,5 @@
   {"test": "2014-SR-14_9_37_2-3-2-control", "test-digest": "1a0a5fe4507ff745", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_37_2-3-control", "test-digest": "441281406439f418", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb333-start-not-or-equal-operator", "test-digest": "49f999126ad6dce8", "shows": ["general-relation"], "how": "read", "reader": "opus"},
-  {"test": "pb333-start-not-or-equal-operator-control", "test-digest": "99bd51738a8c49a6", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb333-start-not-or-equal-operator-control", "test-digest": "99bd51738a8c49a6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb370_start_relative_reverse", "test-digest": "504420132aeed4b0", "shows": ["reverse-operators"], "how": "read", "reader": "opus"}]}

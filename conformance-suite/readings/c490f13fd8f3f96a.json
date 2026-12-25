@@ -9,4 +9,5 @@
   {"test": "1985-FMT-IV_5_3_1", "test-digest": "a68ba15e46de9cb9", "shows": ["left-out"], "how": "read", "reader": "opus"},
   {"test": "1985-FMT-IV_6_1_3_1", "test-digest": "c557479ecab946b8", "shows": ["entry"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-III_2-p212", "test-digest": "df43eb30ecef8e06", "shows": ["header-alone"], "how": "read", "reader": "opus"},
+  {"test": "pb7197-comment-entries-on-two-lines-85", "test-digest": "50a76bbf9fae4f34", "shows": ["repeated-author"], "how": "read", "reader": "opus"},
   {"test": "pb7198_comment_entry_repeated_85", "test-digest": "b8ff77f83a1f04b7", "shows": ["entry", "repeated"], "how": "read", "reader": "opus"}]}

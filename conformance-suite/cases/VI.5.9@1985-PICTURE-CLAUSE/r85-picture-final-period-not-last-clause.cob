@@ -10,13 +10,16 @@
       *> symbol in the PICTURE character-string, the PICTURE clause
       *> must be the last clause of that data description entry and
       *> must be immediately followed by the separator period."
-      *> A USAGE clause follows the PICTURE clause that ends with the
-      *> period.
+      *> In the marked line a comma and not a space follows the period,
+      *> so the period is the last symbol of the character-string; the
+      *> comma and its space are a separator, and a USAGE clause
+      *> follows. (A period and a space would end the entry, and any
+      *> compiler refuses what follows it.)
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P85FPER.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-<<     01  W PIC 99. USAGE DISPLAY.
+<<     01  W PIC 99., USAGE DISPLAY.
        PROCEDURE DIVISION.
        P1.
            MOVE 12 TO W.

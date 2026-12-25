@@ -6,4 +6,5 @@
   {"id": "format-2", "text": "a random READ INTO of a file without record descriptions moves such a record too", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_29_3-5", "test-digest": "94f206b0da6cd6d9", "shows": ["size"], "how": "read", "reader": "opus"},
-  {"test": "pb345_record_less_fd_area_2023", "test-digest": "b6dd3679cf5ad709", "shows": ["size", "group"], "how": "read", "reader": "opus"}]}
+  {"test": "pb345_record_less_fd_area_2023", "test-digest": "b6dd3679cf5ad709", "shows": ["size", "group"], "how": "read", "reader": "opus"},
+  {"test": "read_into_record_less_varying_size", "test-digest": "20956ed198e5e815", "shows": ["size", "maximum", "format-2"], "how": "read", "reader": "opus"}]}

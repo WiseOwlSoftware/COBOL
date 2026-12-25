@@ -248,9 +248,10 @@ FINAL 002
 ## Proven by
 
 <!-- generated:proven-by -->
-105 conformance-suite test(s) name a rule of this entry in their header:
+107 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/XV.1@1985-INTRODUCTION-TO-THE-DEBUG-MODULE/w85_pb7024_debug_level2_forms`
+- `conformance-suite/cases/XV.2.1@1985-WITH-DEBUGGING-MODE-CLAUSE/pb4919_use_debugging_without_for_85`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-FMT-XV_3_2_2`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-GR-XV_3_2_4-1`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-GR-XV_3_2_4-1-nondeclarative-reference`
@@ -316,6 +317,7 @@ FINAL 002
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-identifier-twice-in-statement-ok`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-on-debugging-section-name`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-on-debugging-section-name-ok`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-own-paragraph-and-use-exempt`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-performed-from-exception-procedure`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-performed-from-exception-procedure-ok`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-refers-to-nondeclarative`

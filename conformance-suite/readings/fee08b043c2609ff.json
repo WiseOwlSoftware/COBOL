@@ -4,4 +4,4 @@
   {"id": "ignored", "text": "the ON EXCEPTION phrase is ignored", "observable": "yes", "restricts": "no"},
   {"id": "only-on-exception", "text": "successful without a NOT ON EXCEPTION phrase: the ON EXCEPTION phrase is ignored and control goes to the end of the statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "receive_one_way_then_its_end_2023", "test-digest": "3d0d5142acfb4e2d", "shows": ["not-phrase", "ignored"], "how": "read", "reader": "opus"}]}
+  {"test": "receive_one_way_then_its_end_2023", "test-digest": "ec92c332b96154ef", "shows": ["not-phrase", "ignored", "only-on-exception"], "how": "read", "reader": "opus"}]}

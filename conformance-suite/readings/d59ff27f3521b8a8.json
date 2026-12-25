@@ -7,7 +7,7 @@
   {"id": "references-outside", "text": "a VALIDATE-STATUS clause inside the operand that references an item outside the operand is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_46_2-3", "test-digest": "6f37be8f5fe5f126", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "2014-SR-14_9_46_2-3-legal", "test-digest": "1df3092887529c90", "shows": ["references-outside"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_46_2-3-legal", "test-digest": "a71aa220596f79b1", "shows": ["references-outside"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-format-stage", "test-digest": "60929269deaa6c15", "shows": [], "how": "read", "reader": "opus"},
   {"test": "validate-operand-refusal-control", "test-digest": "735741253b07814a", "shows": [], "how": "read", "reader": "opus"},

@@ -19,13 +19,11 @@
       *> MAIN enables EC-BOUND-REF-MOD (its CALL statement activates SUB,
       *> with a USE declarative that would RESUME AT NEXT STATEMENT); SUB
       *> does not, and RAISEs EC-BOUND-REF-MOD (fatal, Table 13). Nothing is
-      *> raised in SUB, so nothing reaches MAIN's guard; the
-      *> implementor-defined outcome here is to END the run unit
-      *> (docs/CONDITIONS_EXCEPTIONS_DESIGN.md, the RAISE runtime row).
-      *> Expected: "BEFORE CALL", then the run unit ends. "HANDLED" (the
-      *> declarative), "SUB CONTINUED" and "AFTER CALL" are NEVER displayed:
-      *> the defect ran MAIN's declarative for the unraised condition and
-      *> resumed after the CALL.
+      *> raised in SUB, so nothing reaches MAIN's guard. Whether the run
+      *> unit goes on after the RAISE is the implementor's (GR8), so the
+      *> program displays nothing after it.
+      *> Expected: "BEFORE CALL". Fails if MAIN's declarative runs for the
+      *> unraised condition: it displays "HANDLED".
        >>TURN EC-BOUND-REF-MOD CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P6298RMAIN.
@@ -41,7 +39,6 @@
        MAIN-P.
            DISPLAY "BEFORE CALL"
            CALL "P6298RSUB"
-           DISPLAY "AFTER CALL"
            STOP RUN.
        END PROGRAM P6298RMAIN.
 
@@ -51,6 +48,5 @@
        PROCEDURE DIVISION.
        SUB-P.
            RAISE EXCEPTION EC-BOUND-REF-MOD
-           DISPLAY "SUB CONTINUED"
            GOBACK.
        END PROGRAM P6298RSUB.

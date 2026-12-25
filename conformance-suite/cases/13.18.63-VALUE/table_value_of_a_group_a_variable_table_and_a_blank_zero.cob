@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: table_value_of_a_group_a_variable_table_and_a_blank_zero
-*> rules: [GR-13.18.63.4-11, SR-13.18.63.3-8, GR-13.18.63.4-6]
-*> accept: {from: 2023}
+*> rules: [GR-13.18.63.4-11, SR-13.18.63.3-8, GR-13.18.63.4-6,
+*>    2002-GR-13.16.61.3-6, 2002-GR-13.16.61.3-8, 2014-GR-13.18.63.3-8]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
 *> §2023:13.18.63.4 GR11: "General rules 1, 2, 3, 4, 5, 6, 7, 8, and 10
@@ -23,6 +24,8 @@
 *> literal, the BLANK WHEN ZERO clause has no effect on initialization." Z
 *> (1) is 000: a compiler that blanks it shows spaces, as the MOVE of zero
 *> to Z (2) does.
+*> §2002:13.16.61.3 GR5, GR6 and GR8 and §2014:13.18.63.3 GR5, GR6 and GR8
+*> say the same of format 2.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. TBVGROUP.
 DATA DIVISION.

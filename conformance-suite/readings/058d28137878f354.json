@@ -11,4 +11,5 @@
   {"test": "2014-GR-14_9_36_3-10-2", "test-digest": "3f19d180ed20b428", "shows": ["declarative", "return"], "how": "read", "reader": "opus"},
   {"test": "pb5612_nested_sort_in_input_procedure_fatal_2002", "test-digest": "cd92745d4ea6bca7", "shows": ["sort"], "how": "read", "reader": "opus"},
   {"test": "sort_input_procedure_executes_merge", "test-digest": "d4c65806feb252b9", "shows": ["merge"], "how": "read", "reader": "opus"},
-  {"test": "sort_input_procedure_executes_return", "test-digest": "45f96a702da29a01", "shows": ["return"], "how": "read", "reader": "opus"}]}
+  {"test": "sort_input_procedure_executes_return", "test-digest": "45f96a702da29a01", "shows": ["return"], "how": "read", "reader": "opus"},
+  {"test": "table_sort_in_both_procedures_checked", "test-digest": "427429d8967bb34b", "shows": ["table-sort"], "how": "read", "reader": "opus"}]}

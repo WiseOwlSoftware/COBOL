@@ -13,4 +13,5 @@
   {"test": "pb1139-sort-same-sort-area-control", "test-digest": "5c5410afa112716d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1139-sort-same-sort-merge-area", "test-digest": "a3d1dd6cabab30ed", "shows": ["sort-merge-area"], "how": "read", "reader": "opus"},
   {"test": "pb1139-sort-same-sort-merge-area-control", "test-digest": "da81fa7bc3fbd1ab", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5276_sort_giving_same_record_area_2023", "test-digest": "85c206b9ccd3dca4", "shows": ["record-area"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5276_sort_giving_same_record_area_2023", "test-digest": "4f5c43352ff4df33", "shows": ["record-area"], "how": "read", "reader": "opus"},
+  {"test": "sort-using-and-giving-same-sort-area", "test-digest": "f626f67e4b51a424", "shows": ["sort-area", "other-pair"], "how": "read", "reader": "opus"}]}

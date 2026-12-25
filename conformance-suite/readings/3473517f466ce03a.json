@@ -6,4 +6,5 @@
   {"id": "every-method", "text": "every method of interface-2 is looked for: one that is missing beside one that is there makes the interface not conform", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "GR-9_3_8_2_3-p2", "test-digest": "9285f77f2e6b0909", "shows": ["conforms"], "how": "read", "reader": "opus"},
-  {"test": "exit-raising-interface-not-conforming", "test-digest": "17c240da083d294e", "shows": ["missing"], "how": "read", "reader": "opus"}]}
+  {"test": "exit-raising-interface-not-conforming", "test-digest": "17c240da083d294e", "shows": ["missing"], "how": "read", "reader": "opus"},
+  {"test": "implements-second-prototype-missing", "test-digest": "675ca36140508557", "shows": ["every-method"], "how": "read", "reader": "opus"}]}

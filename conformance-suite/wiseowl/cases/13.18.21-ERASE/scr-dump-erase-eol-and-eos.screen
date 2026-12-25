@@ -1,0 +1,28 @@
+=== screen 1: 6 lines, 30 columns, cursor 4,11 shown ===
+1111111111
+2222222222
+3333333333
+4444444444
+
+
+=== screen 2: 6 lines, 30 columns, cursor 1,5 shown ===
+111A
+2222222222
+3333333333
+4444444444
+
+
+=== screen 3: 6 lines, 30 columns, cursor 3,7 shown ===
+111A
+2222222222
+33333B
+
+
+
+=== screen 4: 6 lines, 30 columns, cursor 2,4 shown ===
+111A
+22E 222222
+33333B
+
+
+

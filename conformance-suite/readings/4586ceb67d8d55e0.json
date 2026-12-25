@@ -10,7 +10,7 @@
   {"test": "2014-GR-14_9_36_3-5", "test-digest": "0599cc23da9095eb", "shows": ["phrase", "program", "alphabetic"], "how": "read", "reader": "opus"},
   {"test": "GR-12_3_6_4-13", "test-digest": "7a5fad4c56817fcc", "shows": ["phrase", "program"], "how": "read", "reader": "opus"},
   {"test": "g85_bf07_03", "test-digest": "9731a51725f1bd52", "shows": ["phrase", "program"], "how": "read", "reader": "opus"},
-  {"test": "sort_merge_collating_precedence", "test-digest": "e60d204c2d5f3d5d", "shows": ["phrase", "program", "national", "national-file"], "how": "read", "reader": "opus"},
-  {"test": "sort_table_key_collating_by_class", "test-digest": "7c5995b6748aa1dc", "shows": ["phrase", "program", "national"], "how": "read", "reader": "opus"},
+  {"test": "sort_merge_collating_precedence", "test-digest": "c591b27eec132c57", "shows": ["phrase", "program", "national", "national-file"], "how": "read", "reader": "opus"},
+  {"test": "sort_table_key_collating_by_class", "test-digest": "46c1031e7f1c6836", "shows": ["phrase", "program", "national"], "how": "read", "reader": "opus"},
   {"test": "w85_1985-GR-XI_4_4_4-5a", "test-digest": "6888cb7570915d76", "shows": [], "how": "read", "reader": "opus"},
   {"test": "w85_1985-GR-XI_4_4_4-5b", "test-digest": "cc56872748459c40", "shows": ["phrase"], "how": "read", "reader": "opus"}]}

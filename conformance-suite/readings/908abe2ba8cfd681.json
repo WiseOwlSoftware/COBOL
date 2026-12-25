@@ -7,5 +7,8 @@
  "pairs": [
   {"test": "g2002-object-lacks-interface-method", "test-digest": "fcfe7d26f07509c2", "shows": ["methods"], "how": "read", "reader": "opus"},
   {"test": "g2002-object-lacks-interface-method-control", "test-digest": "05fbc6f92ed642f5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2fac04-factory-method-missing", "test-digest": "a5df2a0e8341978a", "shows": ["second-method"], "how": "read", "reader": "opus"},
+  {"test": "g2fac04-factory-method-missing-control", "test-digest": "07ac3a9c96b9b895", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "implements-second-prototype-missing", "test-digest": "675ca36140508557", "shows": ["second-method"], "how": "read", "reader": "opus"},
   {"test": "pb7686_inherited_method_implements", "test-digest": "dd086fbbed741241", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_object_parameters_same_description", "test-digest": "c330f1d3eb40965d", "shows": ["same"], "how": "read", "reader": "opus"}]}

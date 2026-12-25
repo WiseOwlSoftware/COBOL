@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: c13r-picture-locale-32-digits-flagged
-      *> rules: [2014-SR-13.18.40.2-32, SR-13.18.40.3-35]
-      *> flag: {kind: syntax, at: {from: 2014}}
+      *> rules: [2014-SR-13.18.40.2-32, SR-13.18.40.3-35,
+      *>    2002-SR-13.16.38.2-6]
+      *> flag: {kind: syntax, at: {from: 2002}}
       *> control: c13r-picture-locale-legal
       *> requires: [A.4.9]
       *> source-format: fixed

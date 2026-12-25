@@ -20,6 +20,7 @@
        FILE SECTION.
        FD  F.
        01  R PIC X(4).
+       01  R2 PIC X(4).
        WORKING-STORAGE SECTION.
        01 RK PIC 9(4) VALUE 1.
        01 W PIC X(4) VALUE "ABCD".

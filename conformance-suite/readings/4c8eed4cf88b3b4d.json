@@ -4,5 +4,11 @@
   {"id": "ec-user", "text": "for EC-USER", "observable": "yes", "restricts": "yes"},
   {"id": "format-1", "text": "FORMATS 1 AND 2: in a division with sections: RAISING EC-USER or a name of another class is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "SR-14_2_2-7", "test-digest": "e365db62ba43bd50", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-pd-raising-ec-user", "test-digest": "bde104b249809ed8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-pd-raising-ec-user-level2", "test-digest": "6daffb217ee26675", "shows": ["level-3"], "how": "read", "reader": "opus"},
-  {"test": "g2-pd-raising-other-class", "test-digest": "ad34cc1bf81c032b", "shows": ["ec-user"], "how": "read", "reader": "opus"}]}
+  {"test": "g2-pd-raising-other-class", "test-digest": "ad34cc1bf81c032b", "shows": ["ec-user"], "how": "read", "reader": "opus"},
+  {"test": "procedure-header-with-sections-raising-level-2", "test-digest": "6f6fdef0667601ab", "shows": ["level-3", "format-1"], "how": "read", "reader": "opus"},
+  {"test": "procedure-header-with-sections-raising-other-class", "test-digest": "a91fc1b709d2d410", "shows": ["ec-user", "format-1"], "how": "read", "reader": "opus"},
+  {"test": "procedure_header_with_sections_control", "test-digest": "cbdb46f482482661", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "strong14-pd-raising-name-legal", "test-digest": "7734e251445476ab", "shows": [], "how": "read", "reader": "opus"}]}

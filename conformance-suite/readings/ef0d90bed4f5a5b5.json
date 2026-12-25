@@ -6,7 +6,7 @@
   {"id": "class", "text": "an argument of another class is refused", "observable": "yes", "restricts": "yes"},
   {"id": "length", "text": "an argument of at least one character position is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-AR-15_45_2-1", "test-digest": "ff93fdb45dde64a3", "shows": ["alphabetic", "alphanumeric", "national"], "how": "read", "reader": "opus"},
+  {"test": "2002-AR-15_45_2-1", "test-digest": "1066dbcfcdb2ea9f", "shows": ["alphabetic", "alphanumeric", "national", "length"], "how": "read", "reader": "opus"},
   {"test": "RV-15_78_4-1", "test-digest": "6f5b51b7d23347a1", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "character_arguments_of_the_character_functions", "test-digest": "360b6d756b4f047d", "shows": ["alphanumeric"], "how": "read", "reader": "opus", "places": 3},
   {"test": "character_functions_by_the_class_of_the_argument", "test-digest": "913a09993de475ad", "shows": ["alphabetic", "national", "length"], "how": "read", "reader": "opus", "places": 3},

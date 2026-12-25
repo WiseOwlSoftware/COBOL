@@ -13,6 +13,8 @@
   {"test": "r85-arithmetic-ends-with-operator-control", "test-digest": "e775275e86d565ba", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-arithmetic-left-parenthesis-unmatched", "test-digest": "cc96d255b8c1787c", "shows": ["parentheses"], "how": "read", "reader": "opus"},
   {"test": "r85-arithmetic-left-parenthesis-unmatched-control", "test-digest": "41953d5981348065", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-arithmetic-parentheses-in-the-wrong-order", "test-digest": "9162723ffd95dd8c", "shows": ["parentheses-order"], "how": "read", "reader": "opus"},
+  {"test": "r85-arithmetic-parentheses-in-the-wrong-order-control", "test-digest": "35572893d20ba928", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-arithmetic-right-parenthesis-unmatched", "test-digest": "bc2f7b6d1ad5194d", "shows": ["parentheses"], "how": "read", "reader": "opus"},
   {"test": "r85-arithmetic-right-parenthesis-unmatched-control", "test-digest": "233a4aacaa74d196", "shows": [], "how": "read", "reader": "opus"},
   {"test": "unary-operator-after-an-argument-without-parenthesis", "test-digest": "d0cb913e1519300d", "shows": ["unary"], "how": "read", "reader": "opus"},

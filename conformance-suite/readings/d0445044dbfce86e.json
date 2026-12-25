@@ -8,8 +8,10 @@
   {"id": "an-entry-that-does-not-repeat-subordinate-to-a-r", "text": "an entry that does not repeat, subordinate to a repeating entry", "observable": "yes", "restricts": "no"},
   {"id": "the-product-over-two-higher-levels", "text": "the product over two higher levels", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-13_18_63_3-20", "test-digest": "bdce4ba3251a57f6", "shows": ["equal", "multiplied"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-13_18_63_3-20", "test-digest": "71ebd8648b97360e", "shows": ["equal", "multiplied", "an-entry-that-does-not-repeat-subordinate-to-a-r", "the-product-over-two-higher-levels"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_63_2-29", "test-digest": "3407ed2737749324", "shows": ["multiplied"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_63_2-29-2", "test-digest": "71bd189c7f2ce65b", "shows": ["number", "more-operands-than-repetitions-in-a-repeating-en"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_63_2-29-2-ok", "test-digest": "be5eb56977127658", "shows": ["equal"], "how": "read", "reader": "opus"},
   {"test": "column_placement_every_operand", "test-digest": "2fdabca0dadf67a5", "shows": ["equal"], "how": "read", "reader": "opus"},
   {"test": "pb506-report-value-not-repeating", "test-digest": "33c2dc0221ce49de", "shows": ["repeating"], "how": "read", "reader": "opus"},
   {"test": "pb506-report-value-not-repeating-ok", "test-digest": "fc846cfae6753250", "shows": [], "how": "read", "reader": "opus"},

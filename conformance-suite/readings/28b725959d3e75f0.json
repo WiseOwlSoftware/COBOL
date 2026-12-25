@@ -12,8 +12,14 @@
   {"id": "index-not-valid", "text": "b) an argument that is no valid sending operand of SET for an index formal parameter", "observable": "yes", "restricts": "yes"},
   {"id": "move-not-valid", "text": "d) an argument that is no valid sending operand of MOVE for the formal parameter", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "numeric-formal-by-content-of-an-alphanumeric-item", "test-digest": "6f847041b0d93cc4", "shows": ["numeric-not-valid"], "how": "read", "reader": "opus"},
+  {"test": "numeric_formal_by_content_of_a_numeric_item", "test-digest": "ca68a05a672004d0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1113-content-literal-into-index", "test-digest": "b2741b0c64330fc4", "shows": ["index-not-valid"], "how": "read", "reader": "opus"},
+  {"test": "pb1113-content-numeric-into-index", "test-digest": "e630a3f36a281a02", "shows": ["index-not-valid"], "how": "read", "reader": "opus"},
   {"test": "pb1114_call_content_float_formal", "test-digest": "ddc2257bee7e204e", "shows": ["nested", "numeric"], "how": "read", "reader": "opus"},
   {"test": "pb165_content_conformance", "test-digest": "b2031a077b05f4d1", "shows": ["nested", "numeric", "any-length", "move"], "how": "read", "reader": "opus"},
+  {"test": "pb3101-content-zero-into-alphabetic", "test-digest": "2e02e0f323135132", "shows": ["move-not-valid"], "how": "read", "reader": "opus"},
+  {"test": "pb3101_content_letters_into_alphabetic", "test-digest": "d3acce97b879226e", "shows": ["nested", "move"], "how": "read", "reader": "opus"},
   {"test": "pb7962_function_argument_zero", "test-digest": "3d1418d63569b8d0", "shows": ["function", "numeric", "move"], "how": "read", "reader": "opus"},
   {"test": "pb8202_group_and_index_by_content", "test-digest": "bab2e5bf31da6861", "shows": ["nested", "index", "move"], "how": "read", "reader": "opus"},
   {"test": "strong02_by_content_converts_for_a_specifier_and_a_method", "test-digest": "09548bd37226ff60", "shows": ["specifier", "method", "numeric", "move"], "how": "read", "reader": "opus"}]}

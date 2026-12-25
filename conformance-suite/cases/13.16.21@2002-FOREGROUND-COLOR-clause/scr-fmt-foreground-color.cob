@@ -9,7 +9,7 @@
 *>---
 *> §2002:13.16.21.1, the general format of the FOREGROUND-COLOR clause: the word IS may be written or left out, and
 *> the operand is integer-1 or identifier-1. The first item writes IS and an identifier, the second neither IS nor
-*> an identifier. Both items are input items of one ACCEPT: the keys AB fill the first, whose AUTO clause moves the
+*> an identifier. Both items hold spaces and are accepted: the keys AB fill the first, whose AUTO clause moves the
 *> cursor to the second (§2002:13.16.3.2 GR4), which takes C before the enter key. A compiler that lacks a form
 *> does not translate the program, and one that drops an entry with the clause leaves its data item as it was.
 *> The later texts have the same format: §2014:13.18.23.1, §2023:13.18.23.2.
@@ -19,14 +19,14 @@ PROGRAM-ID. SFMFGC.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01  WS-COLOR PIC 9 VALUE 6.
-01  WS-A PIC X(2) VALUE "??".
-01  WS-B PIC X(2) VALUE "??".
+01  WS-A PIC X(2) VALUE SPACES.
+01  WS-B PIC X(2) VALUE SPACES.
 01  RESULT-LINE PIC X(60).
 01  RESULT-GAP PIC X(60) VALUE ALL "*".
 SCREEN SECTION.
 01  S1 AUTO.
-    05  LINE 1 COLUMN 1 PIC X(2) TO WS-A FOREGROUND-COLOR IS WS-COLOR.
-    05  LINE 2 COLUMN 1 PIC X(2) TO WS-B FOREGROUND-COLOR 2.
+    05  LINE 1 COLUMN 1 PIC X(2) USING WS-A FOREGROUND-COLOR IS WS-COLOR.
+    05  LINE 2 COLUMN 1 PIC X(2) USING WS-B FOREGROUND-COLOR 2.
 PROCEDURE DIVISION.
 MAIN-PARA.
     ACCEPT S1 END-ACCEPT

@@ -4,4 +4,5 @@
   {"id": "extend", "text": "records added at the end follow, and the established order stays", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_1_7_1-p1", "test-digest": "a3e317a2bd3588f4", "shows": ["order", "extend"], "how": "read", "reader": "opus"},
-  {"test": "l1_open_extend_position", "test-digest": "f61f55b9461b2b01", "shows": ["extend"], "how": "read", "reader": "opus"}]}
+  {"test": "l1_open_extend_position", "test-digest": "f61f55b9461b2b01", "shows": ["extend"], "how": "read", "reader": "opus"},
+  {"test": "suite23_organization_of_a_file", "test-digest": "1f0e7056e0a4d4b0", "shows": ["order"], "how": "read", "reader": "opus"}]}

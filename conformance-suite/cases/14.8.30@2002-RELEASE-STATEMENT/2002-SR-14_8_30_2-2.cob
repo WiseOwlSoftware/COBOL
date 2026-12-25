@@ -1,14 +1,15 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_30_2-2
       *> rules: [2002-SR-14.8.30.2-2]
+      *> flag: {kind: syntax, at: [2002]}
+      *> control: release-from-own-record-area-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:14.8.30.2 SR2 (RELEASE statement). A refusal: the rule
-      *> forbids line 21 of the program below, and WiseOwl refuses it at
-      *> 2002 with COBOL6827 there; a compiler that accepts it fails.
-      *> Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:14.8.30.2 SR2: "Record-name-1 and identifier-1 shall not
+      *> reference the same storage area." FROM names the record itself.
+      *> The control names an item of the working-storage section.
+      *> Fails if the rule is applied to another record of the file
+      *> only.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RELTST.
        ENVIRONMENT DIVISION.
@@ -29,6 +30,6 @@
                OUTPUT PROCEDURE IS OUT-PROC.
            STOP RUN.
        IN-PROC.
-           RELEASE SORT-REC FROM SORT-REC.
+<<         RELEASE SORT-REC FROM SORT-REC.
        OUT-PROC.
            RETURN SORT-FILE AT END CONTINUE END-RETURN.

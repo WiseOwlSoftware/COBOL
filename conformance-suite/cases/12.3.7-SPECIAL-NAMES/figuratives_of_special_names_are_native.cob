@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: figuratives_of_special_names_are_native
       *> rules: [2002-GR-12.2.6.3-10, 2014-GR-12.3.6.3-10,
-      *>    GR-12.3.7.4-10, 2014-FMT-12.3.5.1]
+      *>    GR-12.3.7.4-10, 2014-FMT-12.3.5.1,
+      *>    2014-GR-8.3.1.2.5.3-1, 2002-GR-8.3.1.2.5.3-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

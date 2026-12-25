@@ -5,5 +5,5 @@
  "pairs": [
   {"test": "g2-value-cd-record-table", "test-digest": "75ce440cc119bfde", "shows": ["last"], "how": "read", "reader": "opus"},
   {"test": "g2-value-cd-record-table-ws", "test-digest": "bf3009eadfd92621", "shows": ["last"], "how": "read", "reader": "opus"},
-  {"test": "g2-value-file-table-initialize", "test-digest": "8a8c30b7a8c56795", "shows": ["last"], "how": "read", "reader": "opus"},
+  {"test": "g2-value-file-table-initialize", "test-digest": "20978f2417434f95", "shows": ["last", "last-starts-lower"], "how": "read", "reader": "opus"},
   {"test": "pb208_table_value_image_seed", "test-digest": "a56f9e147b7bcf35", "shows": ["last"], "how": "read", "reader": "opus"}]}

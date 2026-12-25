@@ -7,4 +7,5 @@
   {"id": "least-one", "text": "associated with an item of no character positions the string is one character", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-IV_4_2_2_2_3-L2_1", "test-digest": "a816bd10e7926b42", "shows": ["value", "moved", "compared", "justified"], "how": "read", "reader": "opus"},
+  {"test": "figurative_constant_beside_a_group_of_no_positions", "test-digest": "840e16d016a00abf", "shows": ["least-one"], "how": "read", "reader": "opus"},
   {"test": "pb7790_value_all_multichar_edited_85", "test-digest": "e1b689ed7022b40f", "shows": ["value", "compared"], "how": "read", "reader": "opus"}]}

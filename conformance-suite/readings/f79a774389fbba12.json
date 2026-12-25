@@ -12,5 +12,5 @@
  "pairs": [
   {"test": "2014-GR-8_4_2_2_3-5", "test-digest": "aadc806e7dbbb885", "shows": ["object-data-item"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-8_4_2_2_3-5-3", "test-digest": "7afac2bf4eaa6957", "shows": ["property"], "how": "read", "reader": "opus"},
-  {"test": "g2fni02_argument_forms_and_passing_manner", "test-digest": "603ea0e8a2e24719", "shows": ["by-reference", "literal", "arithmetic", "boolean", "not-receiving", "by-value"], "how": "read", "reader": "opus"},
+  {"test": "g2fni02_argument_forms_and_passing_manner", "test-digest": "f29169df8beb7724", "shows": ["by-reference", "literal", "arithmetic", "boolean", "not-receiving", "by-value", "by-reference-specified"], "how": "read", "reader": "opus"},
   {"test": "pb7962_function_argument_zero", "test-digest": "3d1418d63569b8d0", "shows": ["literal"], "how": "read", "reader": "opus"}]}

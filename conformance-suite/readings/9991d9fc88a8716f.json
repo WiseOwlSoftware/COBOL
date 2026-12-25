@@ -4,4 +4,5 @@
   {"id": "value", "text": "its value", "observable": "implementor", "restricts": "no", "clause": "§1985:IV.4.3.8.2.4", "quote": "This correspondence is defined by the implementor"},
   {"id": "element", "text": "an index of value n as a subscript references the n-th element", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "index_name_r7_windows", "test-digest": "947f0ed4aa5a80ae", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "index_name_r7_windows", "test-digest": "947f0ed4aa5a80ae", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_subscript_forms_85", "test-digest": "19d02b4cda4d9214", "shows": ["element"], "how": "read", "reader": "opus"}]}

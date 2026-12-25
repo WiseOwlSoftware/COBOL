@@ -4,5 +4,6 @@
   {"id": "below-level-1", "text": "the clause below level 1 in the communication section is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_42_2-4-legal", "test-digest": "f2b26f0fd94e572f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-fmt-cd-record-data-clauses", "test-digest": "774d2bfa2e82af1f", "shows": ["below-level-1"], "how": "read", "reader": "opus"},
   {"test": "g2-redefines-cd-level-01", "test-digest": "37a1582b7c43cde6", "shows": ["level-1"], "how": "read", "reader": "opus"},
   {"test": "redefines_below_level_1_in_communication", "test-digest": "669292c2c52ca52f", "shows": [], "how": "read", "reader": "opus"}]}

@@ -13,13 +13,19 @@
       *> Expected: SYM1 equals SYM2
       *> ("SYM1 = SYM2") and SYM3 differs from SYM2 ("SYM3 <> SYM2"); "A" lies in the class CL1 of "A"
       *> THROUGH "C" ("A IN CL1").
+      *> The third SYMBOLIC CHARACTERS clause has neither IS nor ARE: the
+      *> format underlines neither, so either may be left out. SYM4 is
+      *> the second character of AL2, Y, and SYM5 the first, X.
+      *> Fails if a compiler requires one of the two words.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SNFORMC.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
            ALPHABET AL1 STANDARD-1
+           ALPHABET AL2 "X" "Y"
            SYMBOLIC CHARACTERS SYM1 ARE 5 SYM2 SYM3 ARE 5 6
+           SYMBOLIC CHARACTERS SYM4 SYM5 2 1 IN AL2
            CLASS CL1 "A" THROUGH "C".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
@@ -35,4 +41,8 @@
            IF W1 = W2 DISPLAY "SYM1 = SYM2".
            IF W3 NOT = W2 DISPLAY "SYM3 <> SYM2".
            IF CHR IS CL1 DISPLAY "A IN CL1".
+           MOVE SYM4 TO W1.
+           MOVE SYM5 TO W2.
+           IF W1 = "Y" DISPLAY "SYM4 IS Y" ELSE DISPLAY "SYM4 NOT Y".
+           IF W2 = "X" DISPLAY "SYM5 IS X" ELSE DISPLAY "SYM5 NOT X".
            STOP RUN.

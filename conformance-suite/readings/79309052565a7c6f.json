@@ -3,4 +3,4 @@
   {"id": "default", "text": "without the clause ROUNDED rounds a half away from zero", "observable": "yes", "restricts": "no"},
   {"id": "nearest", "text": "a value that is no tie goes to the nearest value, not away from zero", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-11_9_6_3-2", "test-digest": "9d7823ea53d983f0", "shows": ["default"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-11_9_6_3-2", "test-digest": "c75d183af15d9814", "shows": ["default", "nearest"], "how": "read", "reader": "opus"}]}

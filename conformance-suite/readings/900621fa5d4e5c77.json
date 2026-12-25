@@ -6,4 +6,5 @@
   {"id": "physical", "text": "a physical unit of one or more logical records", "observable": "implementor", "restricts": "no", "clause": "§1985:III.2", "quote": "A physical unit of data that is normally composed of one or more logical records."}],
  "pairs": [
   {"test": "1985-GR-III_2-p17", "test-digest": "67908eca018a32c3", "shows": ["file"], "how": "read", "reader": "opus"},
-  {"test": "g85_f18_01", "test-digest": "0a6d4a00b758f906", "shows": ["file", "record"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f18_01", "test-digest": "0a6d4a00b758f906", "shows": ["file", "record"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_fd_forms_85", "test-digest": "c8a814fb37e07efd", "shows": ["record", "portion"], "how": "read", "reader": "opus"}]}

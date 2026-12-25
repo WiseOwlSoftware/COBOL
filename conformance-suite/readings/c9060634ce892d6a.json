@@ -6,6 +6,11 @@
   {"id": "a-section-of-another-program", "text": "a section of another program", "observable": "yes", "restricts": "yes"},
   {"id": "a-program-that-neither-contains-nor-is-contained", "text": "a program that neither contains nor is contained", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "1985-SR-X_1_3_8-3", "test-digest": "ea5d1a8f2ee3b42a", "shows": ["a-section-of-another-program"], "how": "read", "reader": "opus"},
+  {"test": "perform-paragraph-of-separate-program", "test-digest": "d7342637e1561773", "shows": ["a-program-that-neither-contains-nor-is-contained"], "how": "read", "reader": "opus"},
+  {"test": "perform-paragraph-of-separate-program-control", "test-digest": "d38ec253dde6450b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "perform-thru-paragraph-of-contained-program", "test-digest": "1d79957c3833116f", "shows": ["procedure-name-2-of-another-program"], "how": "read", "reader": "opus"},
+  {"test": "perform-thru-paragraph-of-contained-program-control", "test-digest": "90e34c829edea482", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-perform-paragraph-of-contained-program", "test-digest": "7ac730388eb633ca", "shows": ["own"], "how": "read", "reader": "opus"},
   {"test": "r85-perform-paragraph-of-contained-program-control", "test-digest": "c630fd176feaa93f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-perform-paragraph-of-containing-program", "test-digest": "6efb2842cc8eb0a3", "shows": ["own"], "how": "read", "reader": "opus"},

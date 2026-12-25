@@ -5,4 +5,4 @@
  "pairs": [
   {"test": "pb1154-initialize-multi-in-f3", "test-digest": "fe3cc74fd3385d37", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb1154-initialize-multi-in-f3-control", "test-digest": "31b14aefa580a6b8", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb330_open_single_file_imp1", "test-digest": "6a8cbd34b6fc0562", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb330_open_single_file_imp1", "test-digest": "f36432eebac2806b", "shows": ["outside"], "how": "read", "reader": "opus"}]}

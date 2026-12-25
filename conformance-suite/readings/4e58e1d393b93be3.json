@@ -4,4 +4,5 @@
   {"id": "rewrite", "text": "43 for REWRITE", "observable": "yes", "restricts": "no"},
   {"id": "other-access-mode", "text": "no 43 without the READ in another access mode", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "delete_rewrite_without_read_43", "test-digest": "a3d472808ce662a6", "shows": ["delete", "rewrite"], "how": "read", "reader": "opus"}]}
+  {"test": "delete_rewrite_without_read_43", "test-digest": "a3d472808ce662a6", "shows": ["delete", "rewrite"], "how": "read", "reader": "opus"},
+  {"test": "rewrite_open_mode_49", "test-digest": "58ae0846f9017408", "shows": ["other-access-mode"], "how": "read", "reader": "opus"}]}

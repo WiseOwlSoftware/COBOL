@@ -5,4 +5,5 @@
  "pairs": [
   {"test": "1985-SR-XVI_3_3_3-L2_2", "test-digest": "bd2c20b91721791c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XVI_3_3_3-L2_2-control", "test-digest": "60ad063200e5f291", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "e85-merge-proc-other-independent-segment", "test-digest": "ef63a1629899eea1", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7035_merge_output_procedure_segments", "test-digest": "bb77c15e2cc5b216", "shows": ["rule"], "how": "read", "reader": "opus"}]}

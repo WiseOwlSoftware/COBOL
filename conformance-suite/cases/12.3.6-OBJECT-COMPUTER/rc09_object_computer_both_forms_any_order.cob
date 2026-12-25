@@ -4,12 +4,12 @@
 *> accept: {from: 2002}
 *> requires: [A.4.9]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.3.6.2 (§2002:12.2.5.1; §2014:12.3.5.1): the computer-name may be omitted, the
 *> two clauses come in either order, and each takes both classes at once: FOR NATIONAL
-*> first, FOR omitted before ALPHANUMERIC, or two names without FOR. Each alphabet puts
-*> B before A, so "A" is greater than "B" where the sequence is in effect; a contained
+*> first, the optional word FOR omitted before ALPHANUMERIC and, in the other clause, before
+*> NATIONAL too, or two names without FOR. Each alphabet puts
+*> B before A, so B is LOW-VALUE and "A" is greater than "B" where the sequence is in effect; a contained
 *> program has its container's.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. RC09OCA.
@@ -17,30 +17,30 @@ ENVIRONMENT DIVISION.
 CONFIGURATION SECTION.
 OBJECT-COMPUTER.
     PROGRAM COLLATING SEQUENCE FOR NATIONAL IS NA ALPHANUMERIC AL
-    CHARACTER CLASSIFICATION FOR NATIONAL SYSTEM-DEFAULT FOR ALPHANUMERIC IS USER-DEFAULT.
+    CHARACTER CLASSIFICATION NATIONAL IS SYSTEM-DEFAULT ALPHANUMERIC USER-DEFAULT.
 SPECIAL-NAMES.
     ALPHABET AL IS "B" "A"
     ALPHABET NA FOR NATIONAL IS N"B" N"A".
 DATA DIVISION.
 WORKING-STORAGE SECTION.
-01 A PIC X VALUE "A".
+01 L PIC X.
 01 B PIC X VALUE "B".
 01 P PIC N VALUE N"A".
 01 Q PIC N VALUE N"B".
 PROCEDURE DIVISION.
-    IF A > B DISPLAY "REVERSED" ELSE DISPLAY "NATIVE".
+    MOVE LOW-VALUE TO L. IF L = B DISPLAY "REVERSED" ELSE DISPLAY "NATIVE".
     IF P > Q DISPLAY "REVERSED" ELSE DISPLAY "NATIVE".
     CALL "RC09OCAN". CALL "RC09OCB".
     STOP RUN.
 PROGRAM-ID. RC09OCAN.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
-01 A PIC X VALUE "A".
+01 L PIC X.
 01 B PIC X VALUE "B".
 01 P PIC N VALUE N"A".
 01 Q PIC N VALUE N"B".
 PROCEDURE DIVISION.
-    IF A > B DISPLAY "REVERSED" ELSE DISPLAY "NATIVE".
+    MOVE LOW-VALUE TO L. IF L = B DISPLAY "REVERSED" ELSE DISPLAY "NATIVE".
 END PROGRAM RC09OCAN.
 END PROGRAM RC09OCA.
 IDENTIFICATION DIVISION.

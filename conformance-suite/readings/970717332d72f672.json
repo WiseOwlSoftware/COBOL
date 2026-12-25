@@ -11,4 +11,6 @@
   {"test": "pb184-group-value-subordinate-value-ok", "test-digest": "73cb915d2e5cec7e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb206-group-value-numeric-literal", "test-digest": "e521b9e788dbf382", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "pb206-group-value-numeric-literal-ok", "test-digest": "78d4c4b622d101ec", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb8180_group_value_numeric_items", "test-digest": "cb6cd756bd7a4a8a", "shows": ["area"], "how": "read", "reader": "opus"}]}
+  {"test": "pb8180_group_value_numeric_items", "test-digest": "cb6cd756bd7a4a8a", "shows": ["area"], "how": "read", "reader": "opus"},
+  {"test": "value-later-literals-comply-ok", "test-digest": "6cfa21e6d3e9eb81", "shows": ["area"], "how": "read", "reader": "opus"},
+  {"test": "value-two-levels-below-a-group-value", "test-digest": "3f9f0dcbe2c7e2f6", "shows": ["deeper-level"], "how": "read", "reader": "opus"}]}

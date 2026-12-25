@@ -5,6 +5,6 @@
   {"id": "contained-in-more", "text": "Identifier-1 may be contained within more than one other table", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb443_search_identifier_1", "test-digest": "073e579cca63d6ca", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb4577_search_enclosing_subscript_2023", "test-digest": "bb923d3636508fff", "shows": ["contained"], "how": "read", "reader": "opus"},
+  {"test": "pb4577_search_enclosing_subscript_2023", "test-digest": "c2666aed50f94e08", "shows": ["contained", "contained-in-more"], "how": "read", "reader": "opus"},
   {"test": "search-enclosing-table-not-subscripted", "test-digest": "8efbff113dc092f0", "shows": ["subscripting"], "how": "read", "reader": "opus"},
   {"test": "search-enclosing-table-not-subscripted-control", "test-digest": "d0094e0d5be6eb5b", "shows": ["contained"], "how": "read", "reader": "opus"}]}

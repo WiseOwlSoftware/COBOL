@@ -4,4 +4,4 @@
   {"id": "same-area", "text": "a record of another file in the same SAME RECORD AREA clause is written from that area", "observable": "yes", "restricts": "no"},
   {"id": "keyed", "text": "WRITE FILE of an indexed or relative file from its own record", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite14_write_file_same_record_area", "test-digest": "1811bd2643882c4e", "shows": ["own", "same-area"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_write_file_same_record_area", "test-digest": "ed9a892b6dc58996", "shows": ["own", "same-area", "keyed"], "how": "read", "reader": "opus"}]}

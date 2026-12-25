@@ -1,21 +1,22 @@
-      *>--- conformance-case
-      *> id: 2014-SR-12_3_5_2-4
-      *> rules: [2014-SR-12.3.5.2-4]
-      *> source-format: fixed
-      *> portable: unverified
-      *>---
-      *> §2014:12.3.5.2 SR4 (OBJECT-COMPUTER paragraph). A refusal: the
-      *> rule forbids line 5 of the program below, and WiseOwl refuses
-      *> it at 2014 with COBOL3408 there; a compiler that accepts it
-      *> fails. Placed from written and run by inventory-2014 r8 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. S19NOPER.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       OBJECT-COMPUTER. SUITE-COMPUTER
-       SPECIAL-NAMES.
-           ALPHABET A IS "B" "A".
-       PROCEDURE DIVISION.
-           DISPLAY "RUN"
-           STOP RUN.
+*>--- conformance-case
+*> id: 2014-SR-12_3_5_2-4
+*> rules: [2014-SR-12.3.5.2-4, 2002-SR-12.2.5.2-4, SR-12.3.6.3-4]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: 2002-SR-12_2_5_2-4
+*> source-format: free
+*>---
+*> §2014:12.3.5.2 SR4 (§2002:12.2.5.2 SR4, §2023:12.3.6.3 SR4): "If neither computer-name-1 nor any of the optional clauses is
+*> specified, the second period in the general format may be omitted."
+*> A computer-name alone is written. The period after it is missing, so the paragraph runs into the
+*> header that follows it; the header stands on the same line, so that line is the place whatever a compiler finds there.
+*> A compiler that lets the period go after a name accepts the program.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. S19NOPER.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+OBJECT-COMPUTER. SUITE-COMPUTER SPECIAL-NAMES. *> <<
+    ALPHABET A IS "B" "A".
+PROCEDURE DIVISION.
+MAIN-PARA.
+    DISPLAY "RUN"
+    STOP RUN.

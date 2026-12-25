@@ -36,6 +36,7 @@
   {"test": "l1c37_write_eop_spelling", "test-digest": "a9c15a9a9fe3e4a9", "shows": ["eop", "not-eop", "eop-spelling", "end-write", "short-at"], "how": "read", "reader": "opus"},
   {"test": "pb5158_io_phrases_reversed", "test-digest": "1ed4ba2eef736688", "shows": ["end-write", "f2-invalid"], "how": "read", "reader": "opus"},
   {"test": "pb5412_from_part_of_the_record_area", "test-digest": "303b4403bd5fd3fb", "shows": ["from-identifier"], "how": "read", "reader": "opus"},
+  {"test": "pb5579_write_file_indexed_relative", "test-digest": "55210023f9e665e1", "shows": ["file", "from-identifier", "from-literal", "end-write", "f2-invalid", "f2-file-from"], "how": "read", "reader": "opus"},
   {"test": "pb5579_write_file_same_record_area", "test-digest": "7cb8bd51d75a828a", "shows": ["file", "from-identifier"], "how": "read", "reader": "opus"},
   {"test": "pb578_advancing_page_eop_overflow", "test-digest": "5d883301bebd9946", "shows": ["page"], "how": "read", "reader": "opus"},
   {"test": "pb7031_statement_optional_words_omitted_85", "test-digest": "57550973ac1626c4", "shows": ["eop", "short-advancing", "short-at"], "how": "read", "reader": "opus"},

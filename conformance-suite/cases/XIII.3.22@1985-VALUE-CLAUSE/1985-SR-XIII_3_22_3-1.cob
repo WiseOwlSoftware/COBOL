@@ -8,8 +8,9 @@
       *>---
       *> §1985:XIII.3.22.3 SR1: "A signed numeric literal must have
       *> associated with it a signed numeric PICTURE character-string."
-      *> The literal is signed, and the PICTURE character-string is
-      *> not.
+      *> The literal +5 is signed, and the PICTURE character-string is
+      *> not. The value 5 is within its range, so only the sign is
+      *> wrong: a compiler that refuses negative values only accepts it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. R85RYF.
        ENVIRONMENT DIVISION.
@@ -25,7 +26,7 @@
        REPORT SECTION.
        RD  RPT.
        01  DET TYPE DETAIL LINE PLUS 1.
-<<         05  COLUMN 1 PIC 9 VALUE -5.
+<<         05  COLUMN 1 PIC 9 VALUE +5.
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT PRT.

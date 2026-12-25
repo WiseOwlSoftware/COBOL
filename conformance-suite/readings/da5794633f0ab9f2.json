@@ -8,4 +8,6 @@
   {"test": "SR-13_18_12_3-3", "test-digest": "d86f2f5e819d6a59", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-code-not-on-every-report", "test-digest": "14e19f167bd1d6e2", "shows": ["later-report"], "how": "read", "reader": "opus"},
   {"test": "c13d-code-not-on-every-report-control", "test-digest": "8d6bcb743a7c65c2", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1050_reports_share_file", "test-digest": "68a96e0f22e6f53b", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "code-not-on-the-first-report", "test-digest": "53c6afe2ca77318d", "shows": ["earlier-report"], "how": "read", "reader": "opus"},
+  {"test": "pb1050_reports_share_file", "test-digest": "68a96e0f22e6f53b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb6349_ec_argument_function_report_operands", "test-digest": "73a9bdab2cf39c68", "shows": ["another-file"], "how": "read", "reader": "opus"}]}

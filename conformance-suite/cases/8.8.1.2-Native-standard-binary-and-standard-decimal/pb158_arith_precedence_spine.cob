@@ -29,6 +29,9 @@
       *> R6  2 + 3 * 4     = 14   ITS DISCRIMINATOR, SAME OPERANDS.
       *> R7  8 / 4 / 2     = 1    GR3 LEFT FOLD ON / : (8/4)/2.
       *>                          A RIGHT FOLD WOULD GIVE 4.
+      *> R13 9 - 4 - 2     = 3    GR3 LEFT FOLD ON + AND -: (9-4)-2.
+      *>                          A RIGHT FOLD WOULD GIVE 7.
+      *> R14 9 - 4 + 2     = 7    (9-4)+2. A RIGHT FOLD GIVES 3.
       *>
       *> R8/R9 ARE GR7's CONTRAST: "ARITHMETIC EXPRESSIONS ALLOW THE
       *> USER TO COMBINE ARITHMETIC OPERATIONS WITHOUT THE
@@ -94,4 +97,10 @@
            COMPUTE R = - -2
            MOVE R TO R-E
            DISPLAY "R12=" R-E
+           COMPUTE R = 9 - 4 - 2
+           MOVE R TO R-E
+           DISPLAY "R13=" R-E
+           COMPUTE R = 9 - 4 + 2
+           MOVE R TO R-E
+           DISPLAY "R14=" R-E
            STOP RUN.

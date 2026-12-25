@@ -9,6 +9,8 @@
   {"test": "1985-SR-IX_4_3_3-2-control", "test-digest": "d43144a18a467ecb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "1985-SR-VIII_4_3_3-2", "test-digest": "ee6c2e8c5fd08376", "shows": ["required"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-VIII_4_3_3-2-control", "test-digest": "da1447d7700b1753", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "delete-relative-use-of-another-file-85", "test-digest": "da34277cd8ea56ef", "shows": ["required", "not-applicable"], "how": "read", "reader": "opus"},
+  {"test": "delete-relative-use-of-another-file-85-control", "test-digest": "85d1671e5b06c498", "shows": ["use"], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "3235a8be9e422f0e", "shows": ["use"], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_sequential_statements_85", "test-digest": "e8be07b10ff103d9", "shows": ["sequential"], "how": "read", "reader": "opus"},
   {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["use"], "how": "read", "reader": "opus"},

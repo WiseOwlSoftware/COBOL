@@ -18,6 +18,8 @@
       *>   ANYDEF - NUMVAL-C("$1,234.56" ANYCASE): neither argument-2 nor LOCALE, so 15.68.3 r3 supplies the
       *>            one currency string of the unit, the default sign '$'; a sign has no case, so the fold changes
       *>            nothing: 1234.56.
+      *>   ANYCAP - NUMVAL-C("USD 1,234.56" "usd" ANYCASE): the capitals stand in argument-1 here, so a compiler that
+      *>            folds the currency string alone does not match them: 1234.56.
       *>   TANY   - TEST-NUMVAL-C("usd 1,234.56" "USD" ANYCASE): the argument conforms, so 15.94.4 r1 a is 0.
       *>   TPLAIN - the same call WITHOUT ANYCASE: the match is character for character (15.68.3 r4 a), the 'u' at
       *>            position 1 matches no currency string, and 15.94.4 r1 b returns the position of the first
@@ -40,6 +42,10 @@
            IF R = 1234.56 DISPLAY "ANYDEF OK" ELSE
            MOVE R TO R-E
            DISPLAY "ANYDEF BAD " R-E END-IF
+           COMPUTE R = FUNCTION NUMVAL-C("USD 1,234.56" "usd" ANYCASE)
+           IF R = 1234.56 DISPLAY "ANYCAP OK" ELSE
+           MOVE R TO R-E
+           DISPLAY "ANYCAP BAD " R-E END-IF
            MOVE FUNCTION TEST-NUMVAL-C("usd 1,234.56" "USD" ANYCASE) TO T
            IF T = 0 DISPLAY "TANY OK" ELSE
            MOVE T TO T-E

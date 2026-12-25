@@ -16,4 +16,5 @@
   {"test": "file-record-pointer-keyed-round-trip", "test-digest": "c0878af61d0cd1c1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "file_collating_seq", "test-digest": "7f605f2172460555", "shows": ["ignored-at-end", "area", "not-at-end"], "how": "read", "reader": "opus"},
   {"test": "g2_read_record_available", "test-digest": "1ac50deb3e1a29a1", "shows": ["area", "into", "not-at-end", "not-invalid"], "how": "read", "reader": "opus"},
-  {"test": "pb338_read_conflict_position", "test-digest": "da01cae45a9d8128", "shows": ["status", "no-use", "position", "area"], "how": "read", "reader": "opus"}]}
+  {"test": "pb338_read_conflict_position", "test-digest": "da01cae45a9d8128", "shows": ["status", "no-use", "position", "area"], "how": "read", "reader": "opus"},
+  {"test": "read_next_after_failure_46", "test-digest": "c0500b078eb545f8", "shows": ["ignored-at-end", "status", "use", "format-1-other-exception"], "how": "read", "reader": "opus"}]}

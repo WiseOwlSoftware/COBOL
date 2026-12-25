@@ -1,10 +1,12 @@
 {"rule-digest": "2768787801076455",
  "parts": [
   {"id": "object", "text": "no set property method in the object referenced by identifier-1: refused", "observable": "yes", "restricts": "yes"},
-  {"id": "factory", "text": "no set property method in the factory object of the class: refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "factory", "text": "no set property method in the factory object of the class: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "exists", "text": "with the method the property is a receiving item", "observable": "yes", "restricts": "no"},
+  {"id": "sending-only", "text": "a property without a set property method is accepted where it is a sending item only", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-8_4_3_9_3-4", "test-digest": "ec7a658186ec82ca", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-8_4_3_9_3-4", "test-digest": "ec7a658186ec82ca", "shows": ["exists"], "how": "read", "reader": "opus"},
   {"test": "g2opr05-factory-property-receiver-no-set", "test-digest": "731339a24cd480f4", "shows": ["factory"], "how": "read", "reader": "opus"},
-  {"test": "g2opr05-factory-property-receiver-no-set-control", "test-digest": "c6e7bb675bfb9449", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g2opr07-instance-property-receiver-no-set", "test-digest": "f7ff97e7f42339bf", "shows": ["object"], "how": "read", "reader": "opus"},
-  {"test": "g2opr07-instance-property-receiver-no-set-control", "test-digest": "a722a17f76d6b960", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "g2opr05-factory-property-receiver-no-set-control", "test-digest": "c6e7bb675bfb9449", "shows": ["sending-only"], "how": "read", "reader": "opus"},
+  {"test": "g2opr07-instance-property-receiver-no-set", "test-digest": "5390090104754244", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "g2opr07-instance-property-receiver-no-set-control", "test-digest": "a722a17f76d6b960", "shows": ["sending-only"], "how": "read", "reader": "opus"}]}

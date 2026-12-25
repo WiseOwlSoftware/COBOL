@@ -5,11 +5,13 @@
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
-      *> §2002:14.8.13.3 GR10 (EXIT statement). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:14.8.13.3 GR10: control passes before the END-PERFORM
+      *> "that matches the most closely preceding, and as yet
+      *> unterminated, inline PERFORM statement". In the last loop the
+      *> inner PERFORM is terminated when EXIT PERFORM CYCLE is executed,
+      *> with WS-I = 2, so the outer one goes on with 3: the lines for 1
+      *> and 3. A compiler that takes the terminated one shows a line
+      *> for 2 also.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CYCTEST.
        DATA DIVISION.
@@ -49,4 +51,14 @@
            DISPLAY WS-CNT-E
            MOVE WS-OCNT TO WS-OCNT-E
            DISPLAY WS-OCNT-E
+           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 3
+               PERFORM 2 TIMES
+                   CONTINUE
+               END-PERFORM
+               IF WS-I = 2
+                   EXIT PERFORM CYCLE
+               END-IF
+               MOVE WS-I TO WS-I-E
+               DISPLAY "AFTER THE INNER ONE " WS-I-E
+           END-PERFORM
            STOP RUN.

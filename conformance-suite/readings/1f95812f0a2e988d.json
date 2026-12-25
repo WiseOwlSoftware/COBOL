@@ -36,5 +36,5 @@
   {"test": "suite02_locale_clause_without_is", "test-digest": "4273ae675d2a3abb", "shows": ["locale", "alphabet-locale"], "how": "read", "reader": "opus"},
   {"test": "suite02_special_names_short_forms", "test-digest": "3419fcb5422a1045", "shows": ["switch", "switch-bare", "switch-no-name", "status-short", "currency-short", "entry-no-is", "for-left-out", "symbolic-short", "currency-bare"], "how": "read", "reader": "opus"},
   {"test": "suite14_alphabet_of_a_named_locale", "test-digest": "9f5b59f8b20bd4ed", "shows": ["alphabet", "locale"], "how": "read", "reader": "opus"},
-  {"test": "suite14_symbolic_characters_in_alphabets", "test-digest": "7e72cf553dde1e7c", "shows": ["alphabet", "symbolic"], "how": "read", "reader": "opus"},
+  {"test": "suite14_symbolic_characters_in_alphabets", "test-digest": "41c094d7189e5eec", "shows": ["alphabet", "symbolic"], "how": "read", "reader": "opus"},
   {"test": "system_names_of_three_types", "test-digest": "c80c6dd51df76d97", "shows": ["switch", "names"], "how": "read", "reader": "opus"}]}

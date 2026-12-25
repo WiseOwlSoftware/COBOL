@@ -9,6 +9,9 @@
   {"id": "user", "text": "a name of the family EC-USER-suffix is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "compilation_variable_like_an_exception_name_control", "test-digest": "6b9f1850582d0770", "shows": ["near"], "how": "read", "reader": "opus"},
+  {"test": "define-name-is-exception-name-ec-all", "test-digest": "c5f1eb06aa43421a", "shows": ["reserved", "level-1"], "how": "read", "reader": "opus"},
+  {"test": "define-name-is-exception-name-ec-bound-subscript", "test-digest": "317e5b022e52f81e", "shows": ["reserved", "level-3"], "how": "read", "reader": "opus"},
+  {"test": "define-name-is-exception-name-ec-user-suffix", "test-digest": "94e37833b9b46d59", "shows": ["reserved", "user"], "how": "read", "reader": "opus"},
   {"test": "define-of-an-exception-name-of-2023", "test-digest": "25722de27524ce7a", "shows": ["added"], "how": "read", "reader": "opus"},
   {"test": "exception_names_in_directives_and_outside", "test-digest": "24786cba9c99bd6c", "shows": ["near", "directives-only"], "how": "read", "reader": "opus"},
   {"test": "pb1366-define-name-is-directive-word-exception-name", "test-digest": "d6ef5d1176f8f02b", "shows": ["reserved"], "how": "read", "reader": "opus"}]}

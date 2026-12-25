@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: r85-search-with-class-and-condition-name
-      *> rules: [1985-SR-VI.6.22.3-3]
+      *> rules: [1985-SR-VI.6.22.3-3, 1985-GR-VI.6.22.4-2]
       *> accept: [85]
       *> source-format: fixed
       *>---

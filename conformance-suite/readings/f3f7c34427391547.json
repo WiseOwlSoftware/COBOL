@@ -5,5 +5,5 @@
   {"id": "end", "text": "otherwise control goes to the end of the statement", "observable": "yes", "restricts": "no"},
   {"id": "notse", "text": "the NOT SIZE ERROR phrase is ignored", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_4_2-p2", "test-digest": "1ecf58ee477725d8", "shows": ["exec", "transfer", "end", "notse"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_4_2-p2", "test-digest": "400dc1eac01513de", "shows": ["exec", "transfer", "end", "notse"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_6_4-L2_3", "test-digest": "b7791912f345a98c", "shows": ["exec", "end", "notse"], "how": "read", "reader": "sonnet"}]}

@@ -2,6 +2,6 @@
  "parts": [
   {"id": "rule", "text": "a section-name may be referenced only in the program that declares it", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-SR-X_1_3_8-3", "test-digest": "6022d076727a2fe3", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_1_3_8-3", "test-digest": "ea5d1a8f2ee3b42a", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-X_1_3_8-3-control", "test-digest": "8c4f726b06d90741", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7033_scope_of_names_85", "test-digest": "5a06eba21aaa499b", "shows": [], "how": "read", "reader": "opus"}]}

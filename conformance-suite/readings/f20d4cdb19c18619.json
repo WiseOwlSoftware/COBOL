@@ -5,4 +5,4 @@
   {"id": "unchanged", "text": "the other categories keep theirs", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_6-3", "test-digest": "26350523eacaae0f", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "locale_date_time_and_category_switch", "test-digest": "e5887593d5ff4de8", "shows": ["switched", "unchanged"], "how": "read", "reader": "opus"}]}
+  {"test": "locale_date_time_and_category_switch", "test-digest": "427027dabb227b73", "shows": ["switched", "several", "unchanged"], "how": "read", "reader": "opus"}]}

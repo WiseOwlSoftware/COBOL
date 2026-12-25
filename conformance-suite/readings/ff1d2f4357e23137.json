@@ -4,6 +4,6 @@
   {"id": "zero", "text": "a value of zero is not", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb1606_float_sender_exact_value", "test-digest": "ded5c86b6a65c288", "shows": ["not-zero"], "how": "read", "reader": "opus"},
-  {"test": "pb2638_float_edited_rounded_store", "test-digest": "9280cf14989808d2", "shows": ["not-zero"], "how": "read", "reader": "opus"},
+  {"test": "pb2638_float_edited_rounded_store", "test-digest": "a1c874f11765a1f4", "shows": ["not-zero", "zero"], "how": "read", "reader": "opus"},
   {"test": "pb66_float_edited_comma_mode", "test-digest": "22a6d506cadd613d", "shows": ["not-zero"], "how": "read", "reader": "opus"},
   {"test": "pb66_float_edited_picture", "test-digest": "7481f4163b9b2cad", "shows": ["not-zero", "zero"], "how": "read", "reader": "opus"}]}

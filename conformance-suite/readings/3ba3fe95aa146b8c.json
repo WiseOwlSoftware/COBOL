@@ -4,7 +4,7 @@
   {"id": "within", "text": "one that ends at or before the minimum record size is accepted", "observable": "yes", "restricts": "no"},
   {"id": "straddles", "text": "a key that begins within the first x positions and ends beyond them is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb1025-indexed-key-beyond-minimum-85", "test-digest": "2e34a3345dc99f2c", "shows": ["beyond"], "how": "read", "reader": "opus"},
+  {"test": "pb1025-indexed-key-beyond-minimum-85", "test-digest": "ff0bb209642dddea", "shows": ["beyond", "straddles"], "how": "read", "reader": "opus"},
   {"test": "pb1025-indexed-key-beyond-minimum-85-control", "test-digest": "dd2570f83dbfbc19", "shows": ["within"], "how": "read", "reader": "opus"},
   {"test": "pb5731_indexed_key_format3_odo_minimum_at_maximum", "test-digest": "d36b8ef416420af9", "shows": ["within"], "how": "read", "reader": "opus"},
   {"test": "pb6682_prime_key_within_record_contains_minimum", "test-digest": "12a330dae4dfa655", "shows": ["within"], "how": "read", "reader": "opus"},

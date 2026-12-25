@@ -12,5 +12,7 @@
   {"test": "2002-GR-6_2_4-p5", "test-digest": "214ec681232db179", "shows": ["fixed", "skip-comment", "starts-after"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-6_2_4-p8", "test-digest": "921dccc6edf4bf3b", "shows": ["fixed", "skip-comment", "skip-blank", "starts-after"], "how": "read", "reader": "opus"},
   {"test": "fixed-continuation-with-the-other-quotation-symbol", "test-digest": "0e9054420acf8888", "shows": ["symbol"], "how": "read", "reader": "opus"},
+  {"test": "national-continuation-with-the-other-symbol", "test-digest": "6d0fe7e3f89db4f4", "shows": ["symbol-floating"], "how": "read", "reader": "opus"},
+  {"test": "pb1359_floating_continuation_fixed", "test-digest": "183e11f4db077418", "shows": ["floating", "skip-floating", "starts-after"], "how": "read", "reader": "opus"},
   {"test": "pb1359_floating_continuation_free", "test-digest": "9aa48d2532d6c6bd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_floating_continuation_same_symbol", "test-digest": "b107713be0cb512d", "shows": ["floating", "starts-after"], "how": "read", "reader": "opus"}]}

@@ -5,6 +5,7 @@
   {"id": "standard-not-flagged", "text": "the use of native arithmetic is flagged, not an operation of standard arithmetic", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "flag_native_arithmetic_comparison", "test-digest": "4ac28cbe1c2f6551", "shows": ["specified"], "how": "read", "reader": "opus"},
+  {"test": "flag_native_arithmetic_comparison_control", "test-digest": "1dad9f3ae55dd9c5", "shows": ["standard-not-flagged"], "how": "read", "reader": "opus"},
   {"test": "flag_native_arithmetic_contained_program_control", "test-digest": "36b7b439e00e447f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "flag_native_arithmetic_on", "test-digest": "82b156a5e4546ba9", "shows": ["specified"], "how": "read", "reader": "opus"},
   {"test": "pb5600-flag-native-arithmetic-onoff", "test-digest": "7b647d5c0cdd4705", "shows": ["specified"], "how": "read", "reader": "opus"},
