@@ -1,0 +1,33 @@
+      *>--- conformance-case
+      *> id: c13r-picture-editing-s-no-sign-flagged
+      *> rules: [SR-13.18.40.3-31]
+      *> flag: {kind: syntax, at: {from: 2023}}
+      *> control: c13r-picture-editing-legal
+      *> requires: [A.3-23]
+      *> source-format: fixed
+      *>---
+      *> §2023:13.18.40.3 SR31 "The symbol 'S' shall not be specified in
+      *> character-string-1 when the NO SIGN phrase of the USAGE Clause
+      *> is specified for the subject of the entry."
+      *> The entry has S and NO SIGN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. C13REDNS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  E1 PIC 99T99 EDITING T IS ":".
+       01  E2 PIC NNTNN EDITING T IS N":".
+       01  E3 PIC XXTXX EDITING T IS ":".
+       01  E4 PIC 99T99 EDITING T IS
+           "::::::::::::::::::::::::::::::::::::::::::::::::::".
+       01  E5 PIC 99T99 EDITING T IS ":".
+       01  E6 PIC 99T9G99 EDITING T IS ":" EDITING G IS "/".
+       01  E7 PIC L999F EDITING L FOR NEGATIVE IS "("
+           EDITING F FOR NEGATIVE IS ")".
+       01  E8 PIC F999L EDITING F FOR NEGATIVE IS "("
+           EDITING L FOR NEGATIVE IS ")".
+       01  E9 PIC L$99 EDITING L FOR NEGATIVE IS "(".
+<<     01  E10 PIC S9999 USAGE PACKED-DECIMAL WITH NO SIGN.
+       PROCEDURE DIVISION.
+       MAIN-P.
+           DISPLAY "OK"
+           STOP RUN.
