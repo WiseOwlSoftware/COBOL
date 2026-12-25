@@ -3,6 +3,6 @@
  "rule-digest": "c426a30692b8",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.Activate",
- "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_5-p5",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_5-p5; conformance:cases/14.6.2.3.2-Initial-state/automatic_data_initial_in_function_and_method",
  "notes": "§2002:8.6.5 p5: functions are always recursive. Case (MATCH at 2002, the redraft of the audit's WEAK draft): FUNCTION-ID FACT with no RECURSIVE clause calls itself and returns 5! = 120, which needs the nested activations. Method half: my draft E:/Temp/claude/s/863822338700/scratchpad/inv2002r4/waves/w3/drafts/w3s08/2002-GR-8.6.5-p5-method.cob (a factory method FACT invoking itself through SELF) prints 120 at 2002 and matches its .out; it is not yet a suite case. Code: the module frame records n.Recursive || n.IsFunction."
 }
