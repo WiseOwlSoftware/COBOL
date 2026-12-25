@@ -73,8 +73,8 @@ the hierarchy is the one that takes effect").
 |---|---|---|---|
 | LINE (§2023:13.18.35 format 2) | `[PLUS\|+\|MINUS\|-] {identifier\|integer}`; identifier an "elementary unsigned integer data item" (§2023:13.18.35.3 SR12) of the file, working-storage, local-storage or linkage section; no PLUS or MINUS "for the first elementary item in a screen record" (SR13) | D A: section 2.4 | section 2.4 |
 | COLUMN, COL (§2023:13.18.14 format 2) | same shape (SR12, SR13) | D A: section 2.4 | section 2.4 |
-| BLANK LINE, BLANK SCREEN (§2023:13.18.7) | group: SCREEN only | D: before the item's data, clear the item's whole line (GR1), or "the screen is cleared and the cursor is placed at line 1, column 1" (GR2); with a color clause in the hierarchy BLANK SCREEN sets the screen's default colors "until the same combination is encountered" (GR3, GR4). A: "ignored during all phases" (GR5) | lowest level |
-| ERASE (§2023:13.18.21) | `EOL` = `END OF LINE`, `EOS` = `END OF SCREEN` (SR1, SR2) | D: clear from the item's coordinates to the end of the line or screen before its data (GR1). A: ignored (GR2) | lowest level |
+| BLANK LINE, BLANK SCREEN (§2023:13.18.7) | group: SCREEN only | D: before the item's data, clear the item's whole line (GR1), or "the screen is cleared and the cursor is placed at line 1, column 1" (GR2); with a color clause in the hierarchy BLANK SCREEN sets the screen's default colors "until the same combination is encountered" (GR3, GR4). A: "ignored during all phases" (GR5) | the entry that writes it: a group's clause acts once in a statement, before the first participating field of the group is drawn |
+| ERASE (§2023:13.18.21) | `EOL` = `END OF LINE`, `EOS` = `END OF SCREEN` (SR1, SR2) | D: clear from the item's coordinates to the end of the line or screen before its data (GR1). A: ignored (GR2) | the entry that writes it: a group's clause acts once, from the coordinates of the group's first participating field |
 | BELL (§2023:13.18.6) | none | D: "The audio tone sounds once at the start of the execution of the DISPLAY screen statement regardless of how many entries specify the clause" (GR1) | each elementary item (GR2) |
 | BLINK, UNDERLINE, REVERSE-VIDEO (§2023:13.18.9, 13.18.59, 13.18.48) | none | D A: the attribute of every character of the item | each elementary item |
 | HIGHLIGHT, LOWLIGHT (§2023:13.18.30, 13.18.36) | one of the two | D A: highest or lowest intensity of the foreground color | each elementary item; when both stand in the hierarchy the lowest level wins (§2023:13.17.4 GR2) |
@@ -414,7 +414,7 @@ calls back. The screen lowering has the same shape, in `Lowering/Verbs/ScreenSec
   the item ordinal whose arms are the MOVE emitter's and the arithmetic emitter's own nodes;
 - per screen record one method `long __SCR_n_Operand(int index)` for the identifier operands of LINE, COLUMN and the color clauses, read
   when the engine asks;
-- per statement: evaluate the AT operands; `__SCR_n.Display(first, count, line, column)` or `.Accept(first, count, line, column, cursor)`;
+- per statement: evaluate the AT operands; `__SCR_n.Display(item, line, column)` or `.Accept(item, line, column, cursor)`, where `item` is the entry the statement names;
   store the CRT status and the cursor locator through `PlaceTree`; then raise each condition of the returned `ScreenOutcome` that checking
   enables (`EcEmitter`), and select the phrase with the code every conditional statement uses. `SET … ATTRIBUTE` is one call,
   `__SCR_n.SetAttribute(item, attribute, on)`.
@@ -470,7 +470,7 @@ public interface ITerminal
 {
     TerminalSize Size { get; }                 // lines and columns available now
     bool HasKeyboard { get; }                  // false: ACCEPT screen completes with CRT status 9001
-    void EnterScreenMode();                    // first screen statement of the run unit; idempotent
+    void EnterScreenMode(VirtualScreen screen);// first screen statement of the run unit; idempotent
     void Present(VirtualScreen screen);        // make the device show the screen (differences only)
     TerminalKey? ReadKey();                    // blocks; null when the input has ended
     void Bell();
@@ -484,30 +484,44 @@ surrogate pair delivered as two), or one of the named keys of section 4.4.
 
 ### 4.3 `CobolScreen`: the engine
 
-State: the layout (immutable), the attribute settings SET ATTRIBUTE changed (a small table of overrides per item), the three callbacks.
+State: the layout (immutable), the attribute settings SET ATTRIBUTE changed (one setting for each entry, absent until the first SET), the
+four callbacks (load, store, consistent, operand). `item` is the index in the layout of the entry the statement names; its fields are those
+of the entry and of its subordinates.
 
-`Display(first, count, line, column)`:
-1. `ScreenPlacement.Place(layout, recordStart, operands, terminalSize)`: a pure function that walks the record by section 2.4 and returns,
-   for every field, its line, column, visible length, participation, and the placement conditions. It places the whole record and marks
-   the fields of the range.
-2. Bell once if a participating field of the range has BELL.
-3. For each participating field of the range in order: BLANK, ERASE, then for an output field `Load`, and put the characters on the
-   virtual screen with the field's attributes.
-4. Overlap test over the participating output fields of the range.
-5. `terminal.Present`. Return `ScreenOutcome(conditions)`.
+Every statement begins alike. The engine asks the current run unit for its screen (`RunUnit.Screen`, a `RunUnitScreen`): the first screen
+statement of the run unit creates the one `VirtualScreen` and calls `terminal.EnterScreenMode(screen)`, every statement gives the screen the
+terminal's size now (rows I12 and U10), and `RunUnit.Terminate` calls `LeaveScreenMode` before it closes the files, after a normal or an
+abnormal ending. An `IOException` from `EnterScreenMode` is row I7's 9002: the statement draws on the screen and presents nothing, and
+EC-SCREEN-IMP is among its conditions. Each identifier operand is read at most once in a statement.
 
-`Accept(first, count, line, column, cursorLocator)`:
-1. Placement as above. No participating input field in the range: return CRT status 8000, with the placement conditions.
-2. For each participating field of the range: `Load` for an output field, else the category's fill (§2023:14.9.1.4 GR13); keep the whole
-   device form, fit it to the field's positions (row I4: drop leading integer zeros, else asterisks) and draw it, except that a SECURE
-   field draws nothing new. DISPLAY fits and draws the same way.
+`Display(item, line, column)`:
+1. `ScreenPlacement.Place(layout, line, column, operand, terminalSize, ref log)`: a pure function that walks the record by section 2.4 and
+   returns, for every field, its line, column, visible length, participation, and the placement conditions. It places the whole record;
+   the engine takes the fields of `item`.
+2. Bell once if a participating field of the statement has BELL.
+3. For each participating field of the statement in order: BLANK, ERASE, then for an output field `Load`, fit the device form to the
+   field's positions (row I4: drop leading integer zeros, else asterisks) and put the characters on the virtual screen with the field's
+   attributes and colors. A clearing clause that a group writes acts once, before the first participating field of the group. The cursor
+   is left after the last character drawn (row U4).
+4. Overlap test over the participating output fields of the statement.
+5. `terminal.Present`, then the dump of section 5.2. Return the `ScreenOutcome`: CRT status `0000`, the conditions, the first of them.
+
+`Accept(item, line, column, cursorLocator)`:
+1. Placement as above. The terminal is not in screen mode: return 9002. No participating input field in the statement: return CRT status
+   8000, with the placement conditions.
+2. For each participating field of the statement that has character positions: `Load`, which for a field with no source answers the
+   category's fill (§2023:14.9.1.4 GR13); keep the whole device form, fit it to the field's positions and draw it, except that a SECURE
+   input field draws nothing. DISPLAY fits and draws the same way.
 3. Overlap test over the participating input fields.
-4. No keyboard: return 9001. Otherwise run the `FieldEditor` loop: `key = terminal.ReadKey()`; apply; present; until the editor answers
-   with a termination. A null key is the end of the input: section 2.14 rows I3 and I7.
-5. For each participating input field in order, `Store(text)`: the field's characters when the operator changed the field, else the whole
-   device form kept in step 2, so an untouched field returns its value even when the field showed asterisks. A false answer marks the field
-   inconsistent (possible only when the input ended, row I3).
-6. Return `ScreenOutcome(crtStatus, conditions, cursorLine, cursorColumn)`.
+4. No keyboard: present and return 9001; nothing is transferred. Otherwise run the `FieldEditor` loop: place the cursor, present,
+   `key = terminal.ReadKey()`, apply, sound the bell for a refused key, draw the input fields again in order (the later over the earlier,
+   row I1); until the editor answers with a termination. A null key is the end of the input: section 2.14 rows I3 and I7.
+5. For each participating input field in order, `Store(text)`: the field's characters when the operator changed the field (with the
+   positions beyond the end of the line as they were, row U8), else the whole device form kept in step 2, so an untouched field returns
+   its value even when the field showed asterisks. A false answer makes the status 8001 with EC-DATA-INCOMPATIBLE (possible only when
+   the input ended, row I3). The fields are transferred after every termination of the editor, the end of the input included.
+6. Present, then the dump. Return `ScreenOutcome(crtStatus, conditions, first, cursorLine, cursorColumn)`; the cursor numbers are 0 when
+   the cursor locator is not to be stored (rows U5 and U6).
 
 `ScreenOutcome.Conditions` is the set of the five EC-SCREEN conditions and EC-DATA-INCOMPATIBLE that the events of the statement would
 raise; the generated code raises those checking enables (section 2.10). The engine never asks whether checking is on.
@@ -515,7 +529,8 @@ raise; the generated code raises those checking enables (section 2.10). The engi
 ### 4.4 `FieldEditor`: the ACCEPT state machine
 
 A pure class: constructed over the participating input fields (position, visible length, category, PICTURE facts, flags, initial content),
-it takes one `TerminalKey` at a time and changes field contents and the cursor, or answers `Terminated(crtStatus)` or `Refused` (bell).
+it takes one `TerminalKey` at a time and answers `Applied` (it changed field contents or the cursor), `Refused` (the bell) or
+`Terminated` (its `CrtStatus` holds the status).
 It performs no I/O, so every rule below has a unit test that is a list of keys and an expected state.
 
 State: the current field and offset; per field its content, whether the cursor has entered it (for FULL and REQUIRED), and whether it was
@@ -523,15 +538,15 @@ changed. Insert or overtype mode, initially overtype.
 
 | Key | Action (row I8, I9 of section 2.14) |
 |---|---|
-| A graphic character | Checked against the field's category first: a numeric item takes the characters NUMVAL admits, a numeric-edited one those NUMVAL-C admits with the program's currency sign and decimal point, alphabetic takes letters and space, boolean `0` and `1`; anything else is refused. Stored at the cursor (overtype) or inserted (the last position falls off). The cursor moves right; at the last position it stays (row U9) unless AUTO, which moves to the next input field or, with none, terminates with 0000 (§2023:13.18.3.3 GR4, GR5). SECURE: stored, not drawn, the cursor moves (row I10). |
-| Left, Right | One position within the field; at the field's edge, the previous or next input field's last or first position. |
+| A graphic character | Checked against the field's category first: a numeric item takes the characters NUMVAL admits, a numeric-edited one those NUMVAL-C admits with the program's currency sign and decimal point, alphabetic takes letters and space, boolean `0` and `1`; anything else is refused. Stored at the cursor (overtype) or inserted (the last position falls off). The cursor moves right; at the last position it stays (row U9) unless AUTO, which moves to the next input field or, with none, terminates with 0000 (§2023:13.18.3.3 GR4, GR5); when the tests of leaving the field or of the terminator fail, the character stays, the cursor stays and the answer is `Refused`. SECURE: stored, not drawn, the cursor moves (row I10). |
+| Left, Right | One position within the field; at the field's edge, the previous or next input field's last or first position. Refused at the first position of the first field and the last position of the last. |
 | Home, End | First position of the field; after its last non-space character. |
-| Tab, Down | First position of the next input field in declaration order, wrapping to the first. |
+| Tab, Down | First position of the next input field in declaration order, wrapping to the first. With one input field the cursor goes to its first position and no test is made, because the cursor moves to no other item. |
 | Shift+Tab, Up | The previous input field, wrapping. |
-| Backspace, Delete | Remove the character before or at the cursor; the rest of the field shifts left and the category's fill enters at the right. |
+| Backspace, Delete | Remove the character before or at the cursor; the rest of the field shifts left and a space enters at the right, in a boolean field a `0`. A numeric field takes the space too: its characters are an argument of NUMVAL, which admits spaces after the number, and a zero there would multiply the value by ten. Backspace at the first position is refused. |
 | Insert | Toggle insert and overtype. |
 | Enter | The terminator. Refused unless every entered FULL field and every entered REQUIRED field is satisfied (§2023:13.18.26.3 GR3, §2023:13.18.47.3 GR3) and every changed field is consistent (row I2). Then `Terminated(0000)`. |
-| F1 to F24 | `Terminated(1001 … 1024)`; FULL and REQUIRED are not tested (GR5 of each). The current field's consistency is tested (row I2). |
+| F1 to F24 | `Terminated(1001 … 1024)`; FULL and REQUIRED are not tested (GR5 of each). The consistency of every changed field is tested (row I2). |
 | Page Up, Page Down, Escape | `Terminated(2001)`, `(2002)`, `(2005)`; as a function key. |
 | Any other key | Refused. |
 
@@ -547,6 +562,13 @@ operator leaves. The editor never re-edits what the operator typed; the next DIS
 
 The changed flag is what "entered" means in rule GR20: consistency is asked of changed fields only, and an unchanged field is transferred
 from its whole device form (section 2.8).
+
+FULL and REQUIRED are tested on the field's characters, because the editor knows no PICTURE. A numeric or numeric-edited field is zero
+when no position holds a digit from 1 to 9, and zero suppression has taken effect in a digit position (§2023:13.18.26.3 GR3) where a space or an asterisk
+stands; an alphabetic field is tested as an alphanumeric one. So a numeric-edited PICTURE with a `B` insertion that is not zero is never
+FULL: the editor cannot tell the inserted space from a suppressed zero.
+
+When the input ends before a terminator the editor answers 8001 if a changed field is inconsistent, else 9001 (rows I3 and I7).
 
 JUSTIFIED shapes the MOVE into the item and nothing in the editor.
 
@@ -602,12 +624,16 @@ select graphic rendition (SGR 0, 1 HIGHLIGHT, 2 LOWLIGHT, 4 UNDERLINE, 5 BLINK, 
 and 49 for the defaults), cursor visibility (DECTCEM), and BEL. COBOL's color numbers are not ECMA-48's: 1 blue, 3 cyan, 4 red and 6
 brown/yellow map to 34, 36, 31 and 33.
 
-- Every field is positioned absolutely before it is drawn. Nothing depends on where the device left its cursor, and the layer never asks
+- Every stretch it draws is positioned absolutely first. Nothing depends on where the device left its cursor, and the layer never asks
   the device for the cursor position.
+- It keeps a copy of what the device shows and writes the cells that differ, on the lines the virtual screen records as changed. It erases
+  the display when it begins (after a line feed for every line, so that what the device showed moves into the scrollback), when the size
+  changes, and when every line is changed (`VirtualScreen.Invalidate`).
+- A control character of the data is drawn as a space: a data item never sends the device a control function.
 - The main screen buffer is used, never the alternate one: a program's device DISPLAYs before, between and after its screens stay in the
   scrollback, and a program that ends leaves its last screen visible.
-- On Windows the writer enables virtual terminal processing on the output handle (`GetConsoleMode`, `SetConsoleMode`, two source-generated
-  P/Invokes) and restores the mode on leaving. Under the Windows 11 pseudoconsole of the probe the sequences were interpreted without the
+- On Windows the console terminal enables virtual terminal processing on the output handle (`GetStdHandle`, `GetConsoleMode`,
+  `SetConsoleMode`, three source-generated P/Invokes in `Interop/Kernel32.cs`) and restores the mode on leaving. Under the Windows 11 pseudoconsole of the probe the sequences were interpreted without the
   call (M2); a classic console host needs it (not measured). The characters go through `Console.Out`, which on a Windows console is the
   wide-character interface `StandardStreams` installed, so no code page is touched.
 - `LeaveScreenMode` resets the rendition, shows the cursor, puts it below the lowest line drawn and restores the console mode. It runs at
