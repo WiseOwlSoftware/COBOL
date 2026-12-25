@@ -171,13 +171,14 @@ Z COLLATES BEFORE 1
 ## Proven by
 
 <!-- generated:proven-by -->
-44 conformance-suite test(s) name a rule of this entry in their header:
+45 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.6-OBJECT-COMPUTER/pb3428_memory_size_modules_85`
 - `conformance-suite/cases/12.3.6-OBJECT-COMPUTER/pb4919_memory_without_size_85`
 - `conformance-suite/cases/12.3.6-OBJECT-COMPUTER/pb5920-object-computer-literal-name`
 - `conformance-suite/cases/12.3.6-OBJECT-COMPUTER/pb5985-object-computer-reserved-word-name`
 - `conformance-suite/cases/14.9.11-DISPLAY/ca3_figurative_display_pcs`
+- `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/high-value-low-value-of-the-program-sequence-85`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/1985-GR-VI_4_3_1-p1`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5795-computer-name-is-implementor-name-85`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5884-computer-name-is-assign-or-delimiter-name-85`

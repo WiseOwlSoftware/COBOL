@@ -125,8 +125,9 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-2 conformance-suite test(s) name a rule of this entry in their header:
+3 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.9.30-READ/pb370_read_relative_invalid_key`
 - `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_relative_access_modes_85`
 - `conformance-suite/cases/VIII.2.5@1985-ORGANIZATION-IS-RELATIVE-CLAUSE/1985-FMT-VIII_2_5_2`
 <!-- /generated:proven-by -->

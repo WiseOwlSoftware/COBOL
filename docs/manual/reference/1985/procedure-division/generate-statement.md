@@ -206,7 +206,7 @@ GRAND  750
 ## Proven by
 
 <!-- generated:proven-by -->
-19 conformance-suite test(s) name a rule of this entry in their header:
+20 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.15@2002-GENERATE-STATEMENT/g2-generate-non-detail-group`
 - `conformance-suite/cases/14.8.15@2002-GENERATE-STATEMENT/g2-generate-non-detail-group-ok`
@@ -216,6 +216,7 @@ GRAND  750
 - `conformance-suite/cases/14.9.16-GENERATE/pb5078-generate-report-two-details`
 - `conformance-suite/cases/14.9.16-GENERATE/pb5078-generate-report-two-details-ok`
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/pb5910_reset_plain_qualified_control_85`
+- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/generate-report-name-with-no-detail-group`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/pb7034_report_group_types_85`
 - `conformance-suite/cases/XIII.4.3@1985-GENERATE-STATEMENT/1985-GR-XIII_4_3_4-6`
 - `conformance-suite/cases/XIII.4.3@1985-GENERATE-STATEMENT/1985-GR-XIII_4_3_4-7`

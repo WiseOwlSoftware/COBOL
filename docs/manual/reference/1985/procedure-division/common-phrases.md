@@ -256,11 +256,12 @@ SIZE ERROR
 ## Proven by
 
 <!-- generated:proven-by -->
-42 conformance-suite test(s) name a rule of this entry in their header:
+43 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.7.5-SIZE-ERROR-phrase-and-size-error/suite14_size_error_negative_result`
 - `conformance-suite/cases/14.7.6-CORRESPONDING/corresponding_occurs_and_redefines_in_the_receiver_alone`
 - `conformance-suite/cases/14.7.6-CORRESPONDING/l1c04_corr_arith_numeric_pairs`
+- `conformance-suite/cases/14.7.6-CORRESPONDING/l1c04_corr_occurs_redefines_subordinate`
 - `conformance-suite/cases/14.7.6-CORRESPONDING/pb229_corresponding_filler_group_rule4`
 - `conformance-suite/cases/14.7.6-CORRESPONDING/pb391_corresponding_rule2_table16_85`
 - `conformance-suite/cases/14.7.6-CORRESPONDING/suite14_corresponding_elementary_to_group`

@@ -244,7 +244,7 @@ its page footing and starts a new page with its page heading. TERMINATE prints t
 ## Proven by
 
 <!-- generated:proven-by -->
-66 conformance-suite test(s) name a rule of this entry in their header:
+67 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-clause-heading-region-legal`
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-clause-paged-legal`
@@ -254,6 +254,7 @@ its page footing and starts a new page with its page heading. TERMINATE prints t
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-line-below-lower-limit-flagged`
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-page-footing-region-flagged`
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-page-heading-region-flagged`
+- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-relative-line-past-lower-limit-flagged`
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-report-footing-region-flagged`
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-report-heading-region-flagged`
 - `conformance-suite/cases/13.18.35-LINE/pb1270_report_page_region_boundaries`
