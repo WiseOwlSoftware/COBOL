@@ -267,8 +267,13 @@ the file back shows the order and the count of the advances, and the margins of 
 
 | Name | The claim | Who states it |
 |---|---|---|
-| `A.3-37-line` | the file is its records as text with n line ends for an advance of n lines, the margins of a logical page included, and a program reads it as a sequential file | `requires.py` finds it in the program as it finds a report file's (one function, `_reads_back`): the file has a LINAGE clause, or a record of it is written with the ADVANCING phrase, and it is read under another file description entry or is the test's `output-file`. `generate.py` refuses a test that omits it |
-| `A.3-37-page` | ADVANCING PAGE leaves a form feed in the file, where it has no LINAGE clause (with one, the next logical page is a number of lines away) | `requires.py`, for a WRITE statement with ADVANCING PAGE of such a file |
+| `A.3-37-line` | the file is its records as text with n line ends for an advance of n lines, the margins of a logical page included; CLOSE writes one line end where the line of the last record is not ended (after AFTER ADVANCING), none where it is (after BEFORE ADVANCING), and nothing for the rest of the page: no unused line, no bottom margin; and a program reads it as a sequential file | `requires.py` finds it in the program as it finds a report file's (one function, `_reads_back`): the file has a LINAGE clause, or a record of it is written with the ADVANCING phrase, and it is read under another file description entry or is the test's `output-file`. `generate.py` refuses a test that omits it |
+| `A.3-37-page` | ADVANCING PAGE leaves one form feed in the file, where it has no LINAGE clause (with one, the next logical page is a number of lines away): directly before the record for AFTER, directly after it for BEFORE. There is no other form feed: CLOSE writes none | `requires.py`, for a WRITE statement with ADVANCING PAGE of such a file |
+
+A line end is LF or CR LF, and a form feed is FF. The tests name these characters by their ordinal positions in the native alphanumeric
+coded character set (SYMBOLIC CHARACTERS without the IN phrase), where the promise puts them as ISO/IEC 646 (ASCII) does: LF 11, FF 13,
+CR 14. A compiler whose native set is another one (EBCDIC) promises neither name. A test counts the LF and passes over a CR. What the
+file holds between two records that no advance separates (AFTER ADVANCING and then BEFORE ADVANCING) is not promised.
 
 A report file's name does not cover these files: GnuCOBOL 4.0 writes a report file as lines (`A.1-159`) and a record sequential file of
 WRITE ADVANCING with nothing between the records. LINAGE-COUNTER and the END-OF-PAGE phrase are not read from the file, so a test
