@@ -30,12 +30,21 @@
       *> paragraph of the range) shows "B" and control returns after the
       *> PERFORM (GR1): "AFTER". PERFORM C 2 TIMES executes the one
       *> paragraph twice, each time returning to the control mechanism:
-      *> "C" "C". CALL of PB7028SUB runs its last statement, a DISPLAY of
+      *> "C" "C". PERFORM A THRU B 2 TIMES transfers from the end of B to
+      *> the first paragraph of the range for the second iteration: "A"
+      *> "B" "A" "B", then "AFTER TWO". A, B and C now have had more than
+      *> one controlling statement, and the return is to "the last
+      *> executed controlling statement" (GR1): the second PERFORM of C
+      *> goes on with "AFTER C", and the PERFORM of C in E, itself
+      *> performed, goes on in E: "C" "E", then "AFTER E".
+      *> CALL of PB7028SUB runs its last statement, a DISPLAY of
       *> "SUB", which is the last statement of a called program under no
       *> controlling statement, so the implicit EXIT PROGRAM returns to
       *> the caller (p7): "BACK". STOP RUN ends the run unit (GRL2.4).
       *> How it can fail: a compiler that falls through into the next
-      *> paragraph after the range, performs C once, or does not return
+      *> paragraph after the range, performs C once, iterates only the
+      *> last paragraph of a range, keeps the return of the first
+      *> statement that controlled a paragraph, or does not return
       *> from the called program.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7028MAIN.
@@ -44,6 +53,12 @@
            PERFORM A THRU B.
            DISPLAY "AFTER".
            PERFORM C 2 TIMES.
+           PERFORM A THRU B 2 TIMES.
+           DISPLAY "AFTER TWO".
+           PERFORM C.
+           DISPLAY "AFTER C".
+           PERFORM E.
+           DISPLAY "AFTER E".
            CALL "PB7028SUB".
            DISPLAY "BACK".
            STOP RUN.
@@ -53,6 +68,9 @@
            DISPLAY "B".
        C.
            DISPLAY "C".
+       E.
+           PERFORM C.
+           DISPLAY "E".
        END PROGRAM PB7028MAIN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7028SUB.
