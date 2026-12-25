@@ -24,7 +24,7 @@
                10  NKK PIC 99.
        PROCEDURE DIVISION.
        MAIN-P.
-           SET IX TO 1.
+           SET NX TO 1.
            SEARCH NE
                AT END CONTINUE
                WHEN NKK (1) = 03 CONTINUE

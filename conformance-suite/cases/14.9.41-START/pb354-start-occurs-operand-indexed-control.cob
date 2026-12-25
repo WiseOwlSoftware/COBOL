@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb354-start-occurs-operand-indexed-control
       *> rules: [SR-14.9.41.3-4, 2014-SR-14.9.37.2-4]
-      *> accept: {from: 2023}
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> Control of pb354-start-occurs-operand-indexed: data-name-1 is

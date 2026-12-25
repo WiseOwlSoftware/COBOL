@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb354-start-occurs-operand-indexed
       *> rules: [SR-14.9.41.3-4, 2014-SR-14.9.37.2-4]
-      *> flag: {kind: syntax, at: {from: 2023}}
+      *> flag: {kind: syntax, at: {from: 2014}}
       *> control: pb354-start-occurs-operand-indexed-control
       *> source-format: fixed
       *>---

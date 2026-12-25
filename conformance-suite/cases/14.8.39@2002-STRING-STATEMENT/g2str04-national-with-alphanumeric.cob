@@ -25,5 +25,5 @@
        MAIN-P.
            MOVE SPACES TO NR
 <<         STRING N"AB" "CD" DELIMITED BY SIZE INTO NR
-           DISPLAY FUNCTION DISPLAY-OF(NR)
+           DISPLAY "DONE"
            STOP RUN.
