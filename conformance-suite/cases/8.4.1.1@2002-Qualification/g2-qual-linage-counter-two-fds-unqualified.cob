@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: g2-qual-linage-counter-two-fds-unqualified
       *> rules: [2002-SR-8.4.1.1.2-6, 2002-SR-8.4.1.1-6,
-      *>    2014-SR-8.4.1.1.2-8, SR-8.4.2.2.3-8]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2014-SR-8.4.1.1.2-8, SR-8.4.2.2.3-8, 2002-GR-13.16.32.3-7,
+      *>    2014-GR-13.18.34.3-7, GR-13.18.34.4-7]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "the reference and
+      *>    the two LINAGE clauses show it"}
       *> control: g2-qual-linage-counter-two-fds-unqualified-control
       *> requires: [A.4.11]
       *> source-format: fixed

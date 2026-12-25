@@ -1,19 +1,19 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_40_2-23-2
-      *> rules: [2014-SR-13.18.40.2-23]
+      *> rules: [2014-SR-13.18.40.2-23, 2002-SR-13.16.38.2-22]
+      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> control: 2014-SR-13_18_40_2-23-2-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:13.18.40.2 SR23 (PICTURE clause). A refusal: the rule
-      *> forbids line 5 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL1935 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r12 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:13.18.40.2 SR23 (§2002:13.16.38.2 SR22): the symbols CR
+      *> and DB, when used, shall be the rightmost symbol in
+      *> character-string-1. A 9 follows DB.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. R117.
+       PROGRAM-ID. PICDBMID.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  A PIC 99DB9.
+<<     01  A PIC 99DB9.
        PROCEDURE DIVISION.
-       MAIN-PARA.
+       MAIN-P.
+           DISPLAY "OK"
            STOP RUN.

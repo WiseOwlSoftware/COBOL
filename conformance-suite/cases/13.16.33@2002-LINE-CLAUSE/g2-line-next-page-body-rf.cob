@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-line-next-page-body-rf
-      *> rules: [2002-SR-13.16.33.2-8]
+      *> rules: [2002-SR-13.16.33.2-8, 2002-GR-13.16.33.3-4]
       *> accept: [2002]
       *> source-format: fixed
       *>---

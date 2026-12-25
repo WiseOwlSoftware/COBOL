@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: column_alignment_by_page_width
       *> rules: [GR-13.18.14.4-6, 2002-GR-13.16.14.3-6,
-      *>    2014-GR-13.18.14.3-6]
+      *>    2014-GR-13.18.14.3-6, 2002-SR-13.16.14.2-8,
+      *>    2014-SR-13.18.14.2-8, SR-13.18.14.3-8]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.11]
       *> source-format: fixed

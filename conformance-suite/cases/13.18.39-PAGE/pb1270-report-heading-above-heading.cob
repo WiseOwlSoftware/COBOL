@@ -2,7 +2,7 @@
 *> id: pb1270-report-heading-above-heading
 *> rules: [GR-13.18.39.4-2, GR-13.18.39.4-4, GR-13.18.57.4-7,
 *>    2014-GR-13.18.39.3-2, 2014-GR-13.18.39.3-4, 2014-GR-13.18.57.3-7,
-*>    SR-13.18.35.3-6, 2014-SR-13.18.35.2-6]
+*>    SR-13.18.35.3-6, 2014-SR-13.18.35.2-6, 2002-GR-13.16.37.3-2]
 *> flag: {kind: syntax, at: {from: 2002}, why: "the LINE clause of the
 *>    report heading and the PAGE clause show it"}
 *> control: pb1270_report_page_region_boundaries

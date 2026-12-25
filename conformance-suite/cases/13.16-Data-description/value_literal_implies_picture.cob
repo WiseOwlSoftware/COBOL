@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: value_literal_implies_picture
-      *> rules: [SR-13.16.3-9, 2014-SR-13.16.2-9]
+      *> rules: [SR-13.16.3-9, 2014-SR-13.16.2-9, 2002-SR-13.16.58.2-12]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

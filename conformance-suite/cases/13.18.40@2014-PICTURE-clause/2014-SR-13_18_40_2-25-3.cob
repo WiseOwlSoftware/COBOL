@@ -1,19 +1,22 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_40_2-25-3
-      *> rules: [2014-SR-13.18.40.2-25]
+      *> rules: [2014-SR-13.18.40.2-25, 2002-SR-13.16.38.2-24]
+      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> control: 2014-SR-13_18_40_2-25-3-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:13.18.40.2 SR25 (PICTURE clause). A refusal: the rule
-      *> forbids line 5 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL1935 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r12 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:13.18.40.2 SR25 (§2002:13.16.38.2 SR24): no more than one
+      *> of a string of two or more +, a string of two or more -, a
+      *> string of two or more currency symbols, a string of * and a
+      *> string of Z may be specified. The character-string has two -
+      *> and two currency symbols.
+      *> The control has one -, which is no such string.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. R118.
+       PROGRAM-ID. PICTWOFL.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  A PIC --$$9.
+<<     01  A PIC --$$9.
        PROCEDURE DIVISION.
-       MAIN-PARA.
+       MAIN-P.
+           DISPLAY "OK"
            STOP RUN.
