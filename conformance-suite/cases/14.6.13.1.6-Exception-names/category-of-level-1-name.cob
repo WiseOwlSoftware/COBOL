@@ -1,12 +1,8 @@
       *>--- conformance-case
       *> id: category-of-level-1-name
-<<<<<<< HEAD
-      *> rules: [GR-14.6.13.1.6-p3, 2002-GR-14.5.12.1.5-p3]
+      *> rules: [GR-14.6.13.1.6-p3, 2014-GR-14.6.12.1.5-p3,
+      *>    2002-GR-14.5.12.1.5-p3]
       *> accept: {from: 2002}
-=======
-      *> rules: [GR-14.6.13.1.6-p3, 2014-GR-14.6.12.1.5-p3]
-      *> accept: {from: 2014}
->>>>>>> fix-r6i
       *> source-format: fixed
       *>---
       *> §2023:14.6.13.1.6, the same at §2014:14.6.12.1.5: "The
