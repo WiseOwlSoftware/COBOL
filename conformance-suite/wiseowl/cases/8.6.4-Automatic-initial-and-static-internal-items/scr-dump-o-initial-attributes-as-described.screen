@@ -1,0 +1,24 @@
+=== screen 1: 3 lines, 10 columns, cursor 1,9 shown ===
+AA BB CC
+
+
+1,1-2: HIGHLIGHT
+1,7-8: BLINK UNDERLINE
+=== screen 2: 3 lines, 10 columns, cursor 1,9 shown ===
+AA BB CC
+
+
+1,4-5: REVERSE-VIDEO
+1,7-8: UNDERLINE
+=== screen 3: 3 lines, 10 columns, cursor 1,9 shown ===
+AA BB CC
+
+
+1,1-2: HIGHLIGHT
+1,7-8: BLINK UNDERLINE
+=== screen 4: 3 lines, 10 columns, cursor 1,9 shown ===
+AA BB CC
+
+
+1,4-5: REVERSE-VIDEO
+1,7-8: UNDERLINE

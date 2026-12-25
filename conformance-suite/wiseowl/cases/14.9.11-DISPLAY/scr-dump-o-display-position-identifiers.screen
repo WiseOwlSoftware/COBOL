@@ -1,0 +1,28 @@
+=== screen 1: 6 lines, 30 columns, cursor 2,5 shown ===
+AB
+  CD
+
+
+
+
+=== screen 2: 6 lines, 30 columns, cursor 4,14 shown ===
+AB
+  CD
+         AB
+           CD
+
+
+=== screen 3: 6 lines, 30 columns, cursor 6,5 shown ===
+AB
+  CD
+         AB
+           CD
+AB
+  CD
+=== screen 4: 6 lines, 30 columns, cursor 2,24 shown ===
+AB                 AB
+  CD                 CD
+         AB
+           CD
+AB
+  CD

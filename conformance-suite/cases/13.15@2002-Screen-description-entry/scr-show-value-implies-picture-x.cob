@@ -16,10 +16,14 @@
 *> column 3 does not. A compiler that implies a PICTURE of one character, or of three, prints OK twice or EXC twice.
 *> The same is shown for a literal of five characters with the second item in columns 6 and 5, so a length that is the
 *> same for every literal fails too.
+*> Case c) of the rule: "if the literal is national, 'PICTURE N(length)'". The entry of S5 writes USAGE NATIONAL, the
+*> national literal N"AB" and no PICTURE clause. The columns a national character takes are the implementor's, so the
+*> test shows of this entry that it is translated and that its DISPLAY, the one item of its record, sets no condition.
+*> A compiler that asks for a PICTURE clause beside a national literal does not translate the program.
 *> The later texts have the rule as a syntax rule and for a literal that is not of length zero: §2014:13.17.2 SR10,
 *> §2023:13.17.3 SR10. A boolean literal is not written: "In the screen section, literal-1 shall be an alphanumeric
 *> literal if usage display is specified or a national literal if usage national is specified." (§2002:13.16.61.2
-*> SR13). The columns a national character takes are the implementor's, so the national literal is not shown here.
+*> SR13).
 >>TURN EC-SCREEN CHECKING ON
 IDENTIFICATION DIVISION.
 PROGRAM-ID. SHWVALPX.
@@ -31,6 +35,7 @@ WORKING-STORAGE SECTION.
     05  R2 PIC X(4) VALUE "NONE".
     05  R3 PIC X(4) VALUE "NONE".
     05  R4 PIC X(4) VALUE "NONE".
+    05  R5 PIC X(4) VALUE "NONE".
 01  RESULT-LINE PIC X(60).
 01  RESULT-GAP PIC X(60) VALUE ALL "*".
 SCREEN SECTION.
@@ -46,6 +51,8 @@ SCREEN SECTION.
 01  S4.
     05  LINE 1 COLUMN 1 VALUE "ABCDE".
     05  LINE 1 COLUMN 5 PIC X FROM WS-F.
+01  S5.
+    05  LINE 1 COLUMN 1 USAGE NATIONAL VALUE N"AB".
 PROCEDURE DIVISION.
 MAIN-PARA.
     DISPLAY S1
@@ -64,6 +71,10 @@ MAIN-PARA.
         ON EXCEPTION MOVE "EXC" TO R4
         NOT ON EXCEPTION MOVE "OK" TO R4
     END-DISPLAY
+    DISPLAY S5
+        ON EXCEPTION MOVE "EXC" TO R5
+        NOT ON EXCEPTION MOVE "OK" TO R5
+    END-DISPLAY
     MOVE SPACES TO RESULT-LINE
     STRING "TWO CHARACTERS, NEXT IN COLUMN 3 " R1 DELIMITED BY SIZE
         INTO RESULT-LINE
@@ -81,6 +92,11 @@ MAIN-PARA.
     DISPLAY RESULT-LINE
     MOVE SPACES TO RESULT-LINE
     STRING "FIVE CHARACTERS, NEXT IN COLUMN 5 " R4 DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "NATIONAL LITERAL, NO PICTURE " R5 DELIMITED BY SIZE
         INTO RESULT-LINE
     DISPLAY RESULT-GAP
     DISPLAY RESULT-LINE

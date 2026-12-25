@@ -52,7 +52,7 @@ claim ("that subset shall be identified as a standard extension", §2002:3.1.5),
 |---|---|---|
 | `SCREEN SECTION.` holds constant entries and screen description entries, in a program or function definition and in a factory or instance definition; never in a method or interface ("The screen section shall not be specified within an interface definition") | §2023:13.9.2, §2023:13.9.3 SR1 | grammar; binder (placement) |
 | The entry-name is a screen-name or FILLER, directly after the level-number; "The remaining clauses may be specified in any order" | §2023:13.17.3 SR1, §2023:13.18.20 | grammar; binder |
-| Level 1 to 48 for a group, 1 to 49 for an elementary item; no 66, 77 or 88 | §2023:13.17.3 SR3, SR5 | binder |
+| Level 1 to 49 ("Screen description entries shall have level-numbers 1 through 49"); no 66, 77 or 88. A group's 1 to 48 (SR3) follows, since its subordinate has a higher level-number. A record begins at level 1 and the members of a group have equal level-numbers | §2023:13.18.33.3 SR6, §2023:13.17.3 SR3 and SR5; §2023:8.5.1.3.2 | `LevelNumberPass` (COBOL1746) and the rule of every level-number hierarchy (COBOL2771): the screen entry has no code of its own for either. An entry at a refused level-number is not bound and leaves the entry before it as it was written |
 | A group entry may write only: GLOBAL, LINE, COLUMN, BLANK SCREEN, the attribute clauses, SIGN, FULL, AUTO, SECURE, REQUIRED, OCCURS, USAGE | §2023:13.17.2 format 1 | binder (clause placement table) |
 | An elementary entry adds BLANK LINE, ERASE, PICTURE, FROM, TO, USING, VALUE, BLANK WHEN ZERO, JUSTIFIED | §2023:13.17.2 format 2 | binder |
 | Source and destination: one of `{FROM and/or TO}`, `USING`, `VALUE` | §2023:13.17.2 | binder |
@@ -61,7 +61,8 @@ claim ("that subset shall be identified as a standard extension", §2002:3.1.5),
 | "If the LOCALE phrase of the PICTURE clause is specified, the SIGN clause shall not be specified" | §2023:13.17.3 SR9 | binder |
 | PICTURE implied by a VALUE literal: X(n), 1(n) or N(n) of the literal's length | §2023:13.17.3 SR10 | binder (`DataBinder.ImpliedPicture`, the existing rule) |
 | USAGE: "In a screen description entry, only DISPLAY or NATIONAL may be specified" | §2023:13.18.60.3 SR17 | binder |
-| VALUE: an alphanumeric literal under usage display, a national one under usage national; "Literal-1 shall not be a figurative constant" | §2023:13.18.63.3 SR15 | binder |
+| VALUE: an alphanumeric literal under usage display, a national one under usage national; "Literal-1 shall not be a figurative constant". SR7 of the entry names two more literals, "a PICTURE clause with a VALUE clause specifying a numeric literal" and a VALUE "specifying an alphanumeric, boolean, or national literal", so SR15 is read as the rule between an alphanumeric and a national literal: a numeric literal with a PICTURE and a boolean literal are accepted | §2023:13.18.63.3 SR15, §2023:13.17.3 SR7 | binder |
+| A constant-name stands wherever a clause has an integer or a literal: LINE, COLUMN, the colors, OCCURS, the PICTURE's repetition, VALUE, FROM, and the AT phrase of the statements ("constant-name-1 may be used anywhere that a format specifies a literal of the class and category of constant-name-1"). It meets the literal's rules: an integer of LINE, COLUMN or AT is "unsigned and nonzero" (a zero line or column number of §2023:13.18.35.4 GR14 and §2023:13.18.14.4 GR18 is the value of identifier-1), a color integer is 0 to 7 | §2023:13.10.3 SR2, §2023:13.10.4 GR1, §2023:5.5 rule 1 | the one reader of an integer constant-name (`IntegerOperandConstants`) and `IntegerOperandPass` (COBOL2386, COBOL7737), as for LINAGE and PERFORM TIMES |
 | GLOBAL only on a level-1 entry with a screen-name ("the screen-name format of the entry-name clause shall be specified and level-number shall be 1"); "All data-names and screen-names subordinate to a global name are global names" | §2023:13.17.3 SR2, §2023:13.18.27.3 SR1, §2023:8.4.6.2.2 | binder; name table |
 | A screen-name is referenced qualified by `IN`/`OF` screen-names, never subscripted | §2023:8.4.2.2.2 format 5 (qualified-screen-name) | name resolution |
 
@@ -82,9 +83,9 @@ the hierarchy is the one that takes effect").
 | HIGHLIGHT, LOWLIGHT (§2023:13.18.30, 13.18.36) | one of the two | D A: highest or lowest intensity of the foreground color | each elementary item; when both stand in the hierarchy the lowest level wins (§2023:13.17.4 GR2) |
 | FOREGROUND-COLOR, BACKGROUND-COLOR (§2023:13.18.23, 13.18.4) | `{identifier\|integer}`; identifier "an unsigned integer data item" (SR1); "Integer-1 shall have a value in the range of 0 to 7" (SR2) | D A: color numbers of §2023:9.2.7; unspecified or out of range at run time, "the background color is implementor-defined" (§2023:13.18.4.4 GR4) | each elementary item (GR3) |
 | PICTURE (§2023:13.18.40) | any category a DISPLAY or NATIONAL item may have | D: "subject to any editing implied in the character-string" (§2023:14.9.11.4 GR13). A: the keyed data "shall be consistent with the PICTURE clause" (§2023:14.9.1.4 GR20) | not on a group |
-| FROM (§2023:13.18.25) | identifier or literal, a legal MOVE sender for the item's PICTURE (SR2); no variable-length group (SR4); no zero-length literal (SR5) | makes the item an output item (GR1) | not on a group |
-| TO (§2023:13.18.56) | identifier, a legal MOVE receiver for the item's PICTURE (SR1) | makes the item an input item; acts only in ACCEPT (GR2) | not on a group |
-| USING (§2023:13.18.61) | identifier, legal both ways (SR1, SR2) | "equivalent to specifying both the TO and FROM clauses, each specifying the same identifier" (§2023:13.18.61.4 GR1) | not on a group |
+| FROM (§2023:13.18.25) | identifier or literal; the identifier "defined in the file, working-storage, local-storage, or linkage section" (§2023:13.18.25.3 SR1), so no screen item, no item of the report section and none of the communication section; a legal MOVE sender for the item's PICTURE (SR2); no variable-length group (SR4); no zero-length literal (SR5) | makes the item an output item (GR1) | not on a group |
+| TO (§2023:13.18.56) | identifier of the same four sections (SR2), a legal MOVE receiver for the item's PICTURE (SR1) | makes the item an input item; acts only in ACCEPT (GR2) | not on a group |
+| USING (§2023:13.18.61) | identifier of the same four sections (SR3), legal both ways (SR1, SR2) | "equivalent to specifying both the TO and FROM clauses, each specifying the same identifier" (§2023:13.18.61.4 GR1) | not on a group |
 | VALUE (§2023:13.18.63) | literal (section 2.2) | "the value of the screen item that is displayed on the screen" (§2023:13.18.63.4 GR10) in both statements | not on a group |
 | BLANK WHEN ZERO, JUSTIFIED, SIGN (§2023:13.18.8, 13.18.32, 13.18.52) | as for a data item of the same PICTURE | the item's own description: they shape the MOVE into the item | SIGN: lowest level |
 | AUTO (§2023:13.18.3) | none | A: after data enters the last character of the field the cursor moves to the next input field (GR4); with no next field, "successful completion with normal termination" (GR5) | each input item (GR1) |
@@ -306,8 +307,12 @@ Found by comparing the sections of the three transcriptions rule by rule; every 
 
 These are new diagnostics of the facility, each a warning because the program is legal and its run-time result is the standard's:
 
-- **Overlap known at compile time.** When every LINE and COLUMN operand of a screen record is an integer, the record's layout is constant
-  and two items that overlap will raise EC-SCREEN-FIELD-OVERLAP at every execution.
+- **Overlap known at compile time.** The condition belongs to a statement: "If two or more of these elementary screen items overlap, the
+  EC-SCREEN-FIELD-OVERLAP exception condition is set to exist" speaks of the items the DISPLAY or ACCEPT references, those subordinate to
+  its screen-name-1 (§2023:14.9.11.4 GR13, §2023:14.9.1.4 GR22). Two messages at one position, each shown by a statement that names it, are
+  legal and common, so the record alone draws no warning. When every LINE and COLUMN operand of a screen record is an integer the layout
+  is constant, and a DISPLAY that names an entry holding two overlapping output items, or an ACCEPT that names one holding two
+  overlapping input items, sets the condition each time it runs: the warning (COBOL9795) is given at that statement.
 - **A numeric item whose field cannot show all its values.** The device form of a numeric item (row I4) writes the decimal separator and a
   minus sign, and the field has only the character positions of the PICTURE. An item whose PICTURE has decimal places after an assumed
   point, a `P`, or a sign without `SIGN … SEPARATE` therefore has values the field shows as asterisks. No value is lost (section 2.8); the
@@ -375,6 +380,21 @@ MOVE. Editing, justification, the written point and sign, de-editing by NUMVAL, 
 table (`MoveTable16.Validity`, which is §2023:13.18.25.3 SR2 and §2023:13.18.56.3 SR1) and every edition difference of MOVE arrive with no
 screen-specific copy. That is the one rule for all paths: a screen adds no conversion code to the compiler, the lowering or the runtime.
 
+**A numeric screen item whose TO or USING operand COMPUTE does not take.** GR22 writes the transfer as a COMPUTE into the receiving field,
+and the receiving field of a COMPUTE is numeric or numeric-edited (§2023:14.9.8.3 SR1), while the clause admits every operand the screen
+item can be moved to (§2023:13.18.56.3 SR1: `PIC 9(3) TO` an alphanumeric item is legal). The two rules meet in this choice of ours: the
+value NUMVAL or NUMVAL-C returns is stored in the screen item, and the screen item is moved to the operand, the MOVE the syntax rule
+measures. For an operand COMPUTE takes, the store is the COMPUTE of GR22 itself.
+
+**An item without FROM, USING and VALUE.** In an ACCEPT its initial value is that of §2023:14.9.1.4 GR13, "as if a MOVE statement were
+executed with the screen item as the receiving field": the load is the MOVE of ZEROS for a boolean, numeric or numeric-edited item and of
+SPACES for every other category. A DISPLAY does not show the item, which is no output item.
+
+**Two binders.** `ScreenSectionBinder` runs with the data division: the entry tree, the clause hierarchy, the PICTURE and every rule that
+reads the entry alone. `ScreenTransferBinder` runs when the procedure division's binders exist, because an identifier of LINE, COLUMN, a
+color, FROM, TO or USING is a data reference like any other (subscripts, reference modification, qualification), and the transfers are
+statements those binders make.
+
 ### 3.2 What is resolved at compile time
 
 | Resolved by the binder | Left to run time |
@@ -384,7 +404,7 @@ screen-specific copy. That is the one rule for all paths: a screen adds no conve
 | The clause hierarchy: for each elementary item, the attribute set, the behavior flags, the color operands, input or output | Color identifiers' values; SET ATTRIBUTE settings |
 | The field list: elementary items in declaration order, OCCURS expanded to a count per dimension | |
 | The position recipe of each item (absolute, relative, defaulted; integer or identifier operand) | Identifier operands; the record's start; the terminal's size; hence validity, truncation, overlap |
-| A constant layout, when every operand is an integer: positions relative to the record's start, and the overlap warning of section 2.13 | |
+| A constant layout, when every operand is an integer: positions relative to the record's start, and for a DISPLAY or ACCEPT the overlap warning of section 2.13 | |
 | The conceptual item of each elementary item and its two bound transfers | The transfers' execution |
 | For each screen-name a statement may reference: the range of field ordinals it covers | |
 | Whether a screen-name is legal for ACCEPT (§2023:14.9.1.3 SR4) | Whether any input field participates (CRT status 8000) |
@@ -517,9 +537,11 @@ column, visible), and the screen's default colors (§2023:13.18.7.3 GR3). Operat
 of line, clear to end of screen, clear all, BLANK SCREEN (set the default colors a color clause gives, then clear all), scroll one line,
 resize, and the screen as text (`ToText`: the lines without trailing spaces, for the dump setting and the tests). A color of -1 in a put
 is the screen's default color (row I5). Every operation keeps to the grid, so a placement made for a larger terminal is clipped (row
-U10). It records which cells changed since it was last presented, one column range for each line; a new screen, a resized one and one
-that scrolled are changed in every cell. It also records where a run begins (`BeginsRun`): what one put or one clearing wrote is a run,
-the unit a device lays out when a character is wider or narrower than a cell (section 5.6). The runs are no part of the record of changes.
+U10). It records what happened since it was last presented: the lines it scrolled, and one range of changed columns for each line,
+counted from the scrolled lines. A device DISPLAY at the last line (row I13) therefore costs the device one line feed and one line,
+not a redraw. A new screen and a resized one are changed in every cell. It also records where a run begins (`BeginsRun`): what one put
+or one clearing wrote is a run, the unit a device lays out when a character is wider or narrower than a cell (section 5.6). The runs
+move with their cells and are no part of the record of changes.
 
 It exists for four reasons: rules are applied to it with no device present (a service, a test); the device layer writes only differences;
 a resize or a return from another program's output is repaired by presenting it again; and a test reads it directly. One `VirtualScreen`
@@ -743,7 +765,14 @@ brown/yellow map to 34, 36, 31 and 33.
   the device for the cursor position.
 - It keeps a copy of what the device shows and writes the cells that differ, on the lines the virtual screen records as changed. It erases
   the display when it begins (after a line feed for every line, so that what the device showed moves into the scrollback), when the size
-  changes, and when every line is changed (`VirtualScreen.Invalidate`).
+  changes, and when every line is changed (`VirtualScreen.Invalidate`). Up to five positions the device already shows, between two that
+  differ, are written again when they have the selected rendition: that is shorter than a cursor position over them.
+- A screen that scrolled (`VirtualScreen.ScrolledLines`: a device DISPLAY in the last line, row I13) is scrolled on the device. The writer
+  selects the plain rendition, puts the cursor in the last line and writes one line feed for each line, so the lines that come in are
+  empty in the device's own colors and the lines that leave go into its scrollback; it moves its copy of what the device shows the same
+  way and then writes the changed columns, which the screen counts from the scrolled lines. A line of a log therefore costs its own
+  characters, one line feed and three cursor positions (34 characters for a line of nine in the last line of 24), and nothing is
+  erased. When the screen scrolled by all its lines nothing the device shows is left, and it is drawn whole.
 - A control character of the data is drawn as a space: a data item never sends the device a control function.
 - The main screen buffer is used, never the alternate one: a program's device DISPLAYs before, between and after its screens stay in the
   scrollback, and a program that ends leaves its last screen visible.
@@ -773,6 +802,14 @@ moves to column 1 of the next line; at the last line the screen scrolls) and pre
 
 On a `StreamTerminal` nothing is replaced. Device DISPLAY writes its line to the stream as today, so a test's result lines are exactly its
 `.out` lines, and device ACCEPT and screen ACCEPT read the one `Console.In`, in order.
+
+**The console's keyboard.** When standard input is the terminal, the keys are those of `Console.ReadKey`. A Unix terminal shows what is
+typed at its cursor and holds it until a line is complete for as long as the process has not asked `System.Console` for a key (M10), so
+`EnterScreenMode` asks once whether a key is available. From then on what the operator types while the program computes is not shown
+over the screen, and it is the keys of the next ACCEPT. What was typed before the first screen statement stands above the screen, which
+begins on an empty display, and the terminal has made a line feed of its Enter; the console terminal reads a line feed from the
+keyboard as Enter, as the key stream does, so those keys too are the keys of the first ACCEPT. Control with J, which sends a line feed,
+is therefore Enter as well.
 
 **The key stream.** When standard input is not a terminal, `KeyStreamDecoder` reads characters from `Console.In`: a line feed, a carriage
 return, and a carriage return with its line feed are each one Enter, a horizontal tab is Tab, backspace and U+007F are Backspace, the xterm
@@ -873,13 +910,15 @@ obligation table gains the second and third kinds; a row is never counted as sho
 
 ### 6.4 Real-terminal tests, a small set per platform
 
-The scripted tests prove the rules; these prove the device layer. Each runs a compiled program in a pseudo-terminal, types into it, feeds
-everything it wrote to the ECMA-48 interpreter, and compares the interpreter's grid with the expected screen. Windows: a pseudoconsole
-(`CreatePseudoConsole`), whose output is the console host's own re-rendering and not the bytes the program wrote (M2), which is why the
-comparison is on the interpreted grid. Linux and macOS: a pty. The harness asserts that the program never sent a cursor-position request
-(M4).
+The scripted tests prove the rules; these prove the device layer. Each runs a program in a pseudo-terminal, types into it, feeds
+everything the terminal was sent to the ECMA-48 interpreter, and compares the interpreter's grid with the expected screen. Windows: a
+pseudoconsole (`CreatePseudoConsole`), whose output is the console host's own re-rendering and not the bytes the program wrote (M2), which
+is why the comparison is on the interpreted grid. Linux: a pty that the `script` command of util-linux makes; the shell inside it gives
+the pty its size (`stty rows cols`), and a resize is `stty -F` on the pty from outside. The harness asserts that the program never sent a
+cursor-position request (M4).
 
-1. A screen with every attribute and two colors is drawn where it should be, and the program's later device DISPLAY lands below it.
+1. A screen with every attribute and two colors is drawn where it should be; a device DISPLAY after it writes at the screen's cursor (rows
+   U4 and I13); what is written after the run unit ended stands below the screen.
 2. Two fields, text, Tab, text, Enter: the data items, CRT status 0000, the cursor locator.
 3. F3 and Page Down: CRT status 1003 and 2002.
 4. A CJK character and a combining character in a field: the following field starts at its own column.
@@ -889,10 +928,21 @@ comparison is on the interpreted grid. Linux and macOS: a pty. The harness asser
 
 They run on the Windows and Linux legs of CI. macOS is section 9, question 3.
 
-The Windows harness is `PseudoConsole` of the Unit tests, and the program it runs is `tests/WiseOwl.Cobol.Tests.TerminalDriver`, which
-drives the console terminal with no compiler between (`PseudoTerminalTests`: tests 1, 4 for the CJK character, 5, 6 and 7, and a device
-ACCEPT and DISPLAY in screen mode). Tests 2 and 3 are the engine's over the scripted terminal until a compiled program runs in the harness.
-The combining character of test 4 is not judged on Windows (M8). The Linux pty harness is not built.
+The harness is `PseudoTerminal` of the Unit tests: `PseudoConsole` on Windows, over `PseudoConsoleChild` of the shared test code (which
+the console runs of the conformance tests use as well), and `PseudoTty` on Linux. A shell runs the program in it and writes
+`PROGRAM ENDED` with the exit code after it, at the terminal's cursor, which shows where a terminal that left screen mode stands. Every
+wait is bounded by the harness unit.
+
+- `ScreenProgramTerminalTests` compiles COBOL programs and runs each as a process of its own in the pseudo-terminal: tests 1, 2, 3 and 7,
+  and one program on pipes with no terminal at all (a carriage return ends its screen ACCEPT the moment it arrives, and the device ACCEPT
+  after it reads the next line).
+- `PseudoTerminalTests` runs `tests/WiseOwl.Cobol.Tests.TerminalDriver`, which drives the console terminal with no compiler between:
+  tests 1, 4, 5, 6 and 7, a device ACCEPT and DISPLAY in screen mode with standard error, a log of device DISPLAY lines that scrolls the
+  screen, and keys typed before the program reads them, while its screen shows and before its first screen.
+
+Test 6 runs with the driver, because a test host's process tree ignores the keyboard's interrupt and the driver takes it back (M7); it
+shows the cursor and the rendition, and does not read the console mode back. On Windows the blink of test 1 and the combining character
+of test 4 are not judged (M8); on Linux both are.
 
 ## 7. What claiming the module obliges
 
@@ -1036,10 +1086,21 @@ Items 1, 4 and 5 are decided. Items 2 and 3 are open, one bare question each, wi
   the virtual screen's cursor, `Console.In.ReadLine` returned the line keyed there (with Backspace), and the next write started on the
   line below. This is L3's point, on Windows.
 
+- **M10.** In a Linux pty, for as long as the process has asked `System.Console` for no key, the terminal is in its line mode: `AB` and
+  Enter typed while the driver showed a screen appeared at the terminal's cursor, and the three keys read afterwards were `A`, `B` and a
+  line feed that `Console.ReadKey` does not call Enter. After one `Console.KeyAvailable` nothing typed was shown, and Enter was read as
+  Enter.
+- **M11.** In a Linux pty: `stty -F` on the pty from outside changed `Console.WindowHeight` and `Console.WindowWidth` between two keys;
+  the character U+0003 written to the pty ran `Console.CancelKeyPress`; `ESC O R` and `ESC [ 6 ~` were read as F3 and Page Down, as in
+  the Windows pseudoconsole; and with `Console.Out`, `Console.Error` and `Console.In` replaced in screen mode a line was written, read
+  with Backspace and written again as in M9. This is L3's point, on Linux.
+- **M12.** Sixty device DISPLAY lines from line 2 of a pty of 24 by 80, which scroll the screen 38 times: the terminal was sent 2,446
+  bytes in all, with two erases of the display, both before the first line.
+
 **Not measured, and marked as such where used:** macOS; a Native AOT publish; a classic Windows console host without virtual terminal
 processing; `tmux`, `screen` and serial consoles; GnuCOBOL's and Micro Focus's behavior for the rows of section 2.14 other than those a
 kb/Work note names (the numbers 2001, 2002 and 2005 and the handling of a numeric field are recalled, not measured); the licences of the
-libraries of section 5.1; how `Console.ReadKey` and a replaced `Console.In` interleave on a Linux terminal.
+libraries of section 5.1; whether the Linux leg of CI has the `script` command (it is in the essential package `bsdutils` of Ubuntu).
 
 **Least sure.**
 
@@ -1053,6 +1114,7 @@ libraries of section 5.1; how `Console.ReadKey` and a replaced `Console.In` inte
   against the text: that a numeric-edited PICTURE can hold characters NUMVAL-C refuses (which is why its unchanged field is transferred
   from the de-edited value), and that NUMVAL-C reads every form the device item writes, in each of the three editions.
 - **L3. Replacing the console's writer and reader in screen mode (section 5.4).** It keeps one rule for device output, but it is the part
-  with the most interaction with code we do not own, and it is not probed.
-- **L4. The cost of phase 3.** The device layer is small, but its tests need a pseudo-terminal harness on two or three systems, and that
-  harness is new test infrastructure justified only by this module.
+  with the most interaction with code we do not own. The pseudo-terminal tests exercise it on Windows and on Linux (M9, M11); macOS is
+  not measured.
+- **L4. The cost of phase 3.** The device layer is small, but its tests need a pseudo-terminal harness for each system, new test
+  infrastructure that this module and the console runs of the conformance tests use. It exists for Windows and Linux (section 6.4).

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: scr-show-word-auto
-*> rules: [2002-SR-8.10-T1.3, 2014-SR-8.10-T1.3, SR-8.10-T1.6, 2002-FMT-13.16.3.1, 2014-FMT-13.18.3.1,
-*>    FMT-13.18.3.2]
+*> rules: [2002-SR-8.10-T1.3, 2014-SR-8.10-T1.3, SR-8.10-T1.6, 2002-FMT-13.16.3.1, 2014-FMT-13.18.3.1, FMT-13.18.3.2,
+*>     DOC-A.4.2-2, 2014-DOC-A.4.1-2]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> stdin: scr-show-word-auto.in

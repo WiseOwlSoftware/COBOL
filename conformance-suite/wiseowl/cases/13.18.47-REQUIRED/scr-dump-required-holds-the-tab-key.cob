@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: scr-dump-required-holds-the-tab-key
-*> rules: [GR-13.18.47.3-2, GR-13.18.47.3-3, 2014-GR-13.18.47.2-2, 2002-GR-13.16.45.2-2]
+*> rules: [GR-13.18.47.3-3]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> stdin: scr-dump-required-holds-the-tab-key.in
@@ -15,6 +15,12 @@
 *> key that goes to the next input field, row I8 of docs/rearchitecture/DESIGN-screen-facility.md section 2.14) is
 *> refused; A is keyed there; the tab key then moves to the second field, where B is keyed.
 *> A runtime that lets the first tab key through keys A into the second field and B into the first.
+*> The file WISEOWL_COBOL_SCREEN_DUMP names holds the virtual screen after each screen statement
+*> (docs/rearchitecture/DESIGN-screen-facility.md section 5.2): a heading with the size and the cursor, the lines,
+*> then one line for each run of cells that have attributes or colors. The heading of a dump ends with the count of
+*> the audio tones the terminal was asked for since the dump before (bell N), when there were any. A refused key
+*> sounds one audio tone (WiseOwl COBOL's determination: row I3 of docs/rearchitecture/DESIGN-screen-facility.md
+*> section 2.14 and the key table of its section 4.4). One tab key is refused, so the heading counts one audio tone.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. SDREQTAB.
 DATA DIVISION.

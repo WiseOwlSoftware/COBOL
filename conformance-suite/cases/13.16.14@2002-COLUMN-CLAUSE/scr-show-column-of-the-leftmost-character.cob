@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: scr-show-column-of-the-leftmost-character
-*> rules: [2002-GR-13.16.14.3-13, 2014-GR-13.18.14.3-13, GR-13.18.14.4-13]
+*> rules: [2002-GR-13.16.14.3-13, 2014-GR-13.18.14.3-13, GR-13.18.14.4-13, DOC-A.4.2-7, 2014-DOC-A.4.1-7]
 *> accept: {from: 2002}
 *> requires: [A.4.2, A.3-46]
 *> source-format: free

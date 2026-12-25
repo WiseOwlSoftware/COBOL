@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: scr-fmt-screen-description-entry
-*> rules: [2002-FMT-13.15.1, 2014-FMT-13.17.1, FMT-13.17.2, 2002-FMT-13.16.14.1,
-*>    2014-FMT-13.18.14.1, FMT-13.18.14.2, 2002-FMT-13.16.33.1, 2014-FMT-13.18.35.1, FMT-13.18.35.2]
+*> rules: [2002-FMT-13.15.1, 2014-FMT-13.17.1, FMT-13.17.2, 2002-FMT-13.16.14.1, 2014-FMT-13.18.14.1, FMT-13.18.14.2,
+*>     2002-FMT-13.16.33.1, 2014-FMT-13.18.35.1, FMT-13.18.35.2, DOC-A.4.2-20, 2014-DOC-A.4.1-20]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> stdin: scr-fmt-screen-description-entry.in
@@ -16,10 +16,13 @@
 *> S-ITEMS write the same clauses, GLOBAL without IS, TRAILING SEPARATE without SIGN IS, and BLANK LINE, BLANK
 *> SCREEN, the four ERASE alternatives, PICTURE and PIC, FROM, VALUE IS and VALUE, BLANK WHEN ZERO, JUST RIGHT
 *> and JUSTIFIED. The three records are displayed. The result lines come from ACCEPT S-INPUT, whose items write
-*> FULL, AUTO, REQUIRED, SECURE and USING and hold spaces: the keys AB fill the first item (its AUTO clause moves
-*> the cursor on, §2002:13.16.3.2 GR4), C goes to the second, and the enter key ends the statement; the third
-*> keeps the content of its USING item. A compiler that lacks a form does not translate the program, and one that
-*> drops an entry leaves a data item as it was. The test scr-fmt-screen-description-entry-occurs holds OCCURS.
+*> the source-destination-clauses, TO alone, USING, FROM before TO and TO before FROM (the choice indicators allow
+*> both orders), and FULL, AUTO, REQUIRED and SECURE. The keyed items hold spaces: the keys XYZ fill the item with
+*> TO alone and AB the next (an AUTO clause moves the cursor on, §2002:13.16.3.2 GR4), C goes to the third, and
+*> the enter key ends the statement. The fourth keeps the content of its USING item, and the items with FROM and
+*> TO give the content of the FROM item and the FROM literal to their TO items (§2002:14.8.1.3 GR13, GR22). A
+*> compiler that lacks a form does not translate the program, and one that drops an entry leaves a data item as
+*> it was. The test scr-fmt-screen-description-entry-occurs holds OCCURS.
 *> The later texts have the same formats: §2014:13.17.1, §2023:13.17.2.
 *> The standard input holds the keys of the operator; a line end is the enter key.
 IDENTIFICATION DIVISION.
@@ -36,6 +39,10 @@ WORKING-STORAGE SECTION.
 01  WS-A PIC X(2) VALUE SPACES.
 01  WS-B PIC X(2) VALUE SPACES.
 01  WS-U PIC X(3) VALUE "USE".
+01  WS-SRC PIC X(3) VALUE "SRC".
+01  WS-T1 PIC X(3) VALUE "???".
+01  WS-T2 PIC X(3) VALUE "???".
+01  WS-T3 PIC X(3) VALUE "???".
 01  RESULT-LINE PIC X(60).
 01  RESULT-GAP PIC X(60) VALUE ALL "*".
 SCREEN SECTION.
@@ -76,15 +83,23 @@ SCREEN SECTION.
     05  LINE 11 COLUMN 1 PIC X(6) FROM WS-TEXT JUST RIGHT.
     05  LINE 12 COLUMN 1 PIC X(6) FROM WS-TEXT JUSTIFIED.
 01  S-INPUT.
-    05  LINE 1 COLUMN 1 PIC X(2) USING WS-A FULL AUTO REQUIRED.
-    05  LINE 2 COLUMN 1 PIC X(2) USING WS-B SECURE.
-    05  LINE 3 COLUMN 1 PIC X(3) USING WS-U.
+    05  LINE 1 COLUMN 1 PIC X(3) TO WS-T1 AUTO.
+    05  LINE 2 COLUMN 1 PIC X(2) USING WS-A FULL AUTO REQUIRED.
+    05  LINE 3 COLUMN 1 PIC X(2) USING WS-B SECURE.
+    05  LINE 4 COLUMN 1 PIC X(3) USING WS-U.
+    05  LINE 5 COLUMN 1 PIC X(3) FROM WS-SRC TO WS-T2.
+    05  LINE 6 COLUMN 1 PIC X(3) TO WS-T3 FROM "LIT".
 PROCEDURE DIVISION.
 MAIN-PARA.
     DISPLAY S-GROUPS END-DISPLAY
     DISPLAY S-ONE END-DISPLAY
     DISPLAY S-ITEMS END-DISPLAY
     ACCEPT S-INPUT END-ACCEPT
+    MOVE SPACES TO RESULT-LINE
+    STRING "TO ALONE=" WS-T1 "." DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
     MOVE SPACES TO RESULT-LINE
     STRING "FULL AUTO REQUIRED=" WS-A "." DELIMITED BY SIZE
         INTO RESULT-LINE
@@ -97,6 +112,16 @@ MAIN-PARA.
     DISPLAY RESULT-LINE
     MOVE SPACES TO RESULT-LINE
     STRING "USING=" WS-U "." DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "FROM THEN TO=" WS-T2 "." DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "TO THEN FROM=" WS-T3 "." DELIMITED BY SIZE
         INTO RESULT-LINE
     DISPLAY RESULT-GAP
     DISPLAY RESULT-LINE

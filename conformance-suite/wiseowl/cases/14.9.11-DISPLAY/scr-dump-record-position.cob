@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: scr-dump-record-position
-*> rules: [GR-14.9.11.4-14, GR-14.9.11.4-15, GR-14.9.11.4-16, GR-14.9.1.4-15, GR-14.9.1.4-16, GR-14.9.1.4-17,
-*>     2014-GR-14.9.10.3-14, 2014-GR-14.9.1.3-15, 2002-GR-14.8.10.3-13, 2002-GR-14.8.1.3-15]
+*> rules: [GR-14.9.11.4-14, GR-14.9.11.4-15, GR-14.9.11.4-16, GR-14.9.1.4-15, 2014-GR-14.9.10.3-14,
+*>     2014-GR-14.9.1.3-15, 2002-GR-14.8.10.3-13, 2002-GR-14.8.1.3-15]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> stdin: scr-dump-record-position.in
@@ -12,9 +12,10 @@
 *>---
 *> §2023:14.9.11.4 GR14: "Each subordinate elementary screen item is located relative to the start of the containing
 *> screen record"; GR15 and GR16: without the LINE phrase the record starts on line 1, without the COLUMN phrase in
-*> column 1. §2023:14.9.1.4 GR15 to GR17 say the same of ACCEPT. The record R1 is drawn at 1,1, then at line 3
-*> column 10 (AB at 3,10 and CD one line down, two columns right), then at line 5 with no COLUMN phrase (AB at 5,1).
-*> The ACCEPT of R2 at line 2 column 20 puts its literal at 2,20 and its field at 2,22, where the operator keys QR.
+*> column 1. §2023:14.9.1.4 GR15 says of ACCEPT what GR14 says of DISPLAY. The record R1 is drawn at 1,1, then at
+*> line 3 column 10 (AB at 3,10 and CD one line down, two columns right), then at line 5 with no COLUMN phrase (AB
+*> at 5,1). The ACCEPT of R2 at line 2 column 20 puts its literal at 2,20 and its field at 2,22, where the operator
+*> keys QR.
 *> A compiler that ignores a phrase, or adds the phrase's number without counting line 1 and column 1 as the start,
 *> draws another screen.
 *> The file WISEOWL_COBOL_SCREEN_DUMP names holds the virtual screen after each screen statement

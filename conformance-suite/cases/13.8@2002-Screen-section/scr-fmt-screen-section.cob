@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: scr-fmt-screen-section
-*> rules: [2002-FMT-13.8.1, 2014-FMT-13.9.1, FMT-13.9.2, 2002-FMT-13.1.1, 2014-FMT-13.2.1,
-*>    FMT-13.2.1]
+*> rules: [2002-FMT-13.8.1, 2014-FMT-13.9.1, FMT-13.9.2, 2002-FMT-13.1.1, 2014-FMT-13.2.1, FMT-13.2.1, DOC-A.4.2-8,
+*>     2014-DOC-A.4.1-8, DOC-A.4.2-22, 2014-DOC-A.4.1-22, 2002-DOC-B.3-1]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> stdin: scr-fmt-screen-section.in

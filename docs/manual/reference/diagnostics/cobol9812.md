@@ -1,6 +1,6 @@
 ---
 title: "COBOL9812"
-description: "The LINE or COLUMN phrase of an ACCEPT screen statement names an operand that is not an unsigned integer."
+description: "The LINE or COLUMN phrase of an ACCEPT screen statement names an identifier that is not an unsigned integer data item."
 sidebar:
   order: 866
 ---
@@ -15,10 +15,10 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `accept-screen-position-operand`
-- **Rule:** ISO [§2023:14.9.1.3 SR5](../../../standard/2023/clause-14-9-1/#14-9-1-3-sr5); [§2023:5.5 SR1](../../../standard/2023/clause-5/#5-5-sr1)
+- **Rule:** ISO [§2023:14.9.1.3 SR5](../../../standard/2023/clause-14-9-1/#14-9-1-3-sr5)
 - **At `--std 85`:** The screen facility (SCREEN SECTION, screen description entries, ACCEPT and DISPLAY of a screen, SET ... ATTRIBUTE, EC-SCREEN) is not in ANSI X3.23-1985, so the 1985 text has no rule of it.
 
-The LINE or COLUMN phrase of an ACCEPT screen statement names an operand that is not an unsigned integer. ISO [§2023:14.9.1.3 SR5](../../../standard/2023/clause-14-9-1/#14-9-1-3-sr5): "Identifier-3 and identifier-4 shall be unsigned integer data items." An integer written in the phrase is unsigned and not zero (ISO [§2023:5.5 SR1](../../../standard/2023/clause-5/#5-5-sr1)).
+The LINE or COLUMN phrase of an ACCEPT screen statement names an identifier that is not an unsigned integer data item. ISO [§2023:14.9.1.3 SR5](../../../standard/2023/clause-14-9-1/#14-9-1-3-sr5): "Identifier-3 and identifier-4 shall be unsigned integer data items."
 <!-- /generated:summary -->
 
 ## Cause and fix
