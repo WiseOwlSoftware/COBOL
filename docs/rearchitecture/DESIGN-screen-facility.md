@@ -372,19 +372,26 @@ screen-specific copy. That is the one rule for all paths: a screen adds no conve
   position recipe, attribute set, behavior flags (AUTO, FULL, REQUIRED, SECURE), color operands, OCCURS chain (at most two counts),
   category and size, the conceptual item, the device item of a numeric item, the bound load (`BoundMove`s or a literal recipe) and the
   bound store (`BoundMove`, or `BoundCompute` over the field's characters).
-- `ScreenFieldRange(First, Count)` for every named item: the fields a statement on that name acts on.
+- A statement on a screen-name acts on that entry and every entry subordinate to it: `ScreenItems.Covered(item)` reads them from the
+  record's entries in declaration order, so no range is stored.
 - An OCCURS item's transfers are bound once, against two occurrence-number temporaries that subscript the FROM, TO or USING operand
   (the shape `ValidateLoop` and `InitializeLoop` use), never once per occurrence.
 
 Bound statements (`Binding/Bound/BoundScreen.cs`), each one node with operands as ordinary `BoundOperand`s:
 
-- `BoundAcceptScreen(ScreenModel Record, ScreenFieldRange Fields, BoundOperand? Line, BoundOperand? Column)`
+- `BoundAcceptScreen(ScreenModel Record, ScreenItemModel Item, BoundOperand? Line, BoundOperand? Column, OnException, NotOnException)`
 - `BoundDisplayScreen(…same…)`
-- `BoundSetScreenAttribute(ScreenModel Record, ScreenItemModel Item, ScreenAttributeChange[] Changes)`
+- `BoundSetScreenAttribute(ScreenModel Record, ScreenItemModel Item, ScreenAttributeChange[] Changes)`, one change per attribute in the
+  order written, each with its ON or OFF setting.
 
 The exception phrases, the EC-SCREEN raise sites and the CRT status and cursor stores are not fields of these nodes' own invention: the
 phrases are the statement's `conditionalPhrases` bound by the mechanism CALL's ON EXCEPTION uses, the raise sites are `EcRaiseSite`s, and the
-SPECIAL-NAMES items are `Place`s held once in the program's configuration slice.
+SPECIAL-NAMES items are `Place`s held once in the unit's configuration slice (`ConfigurationSlice.Screen`), which each
+`BoundAcceptScreen.SpecialNames` references. `ScreenSpecialNameClauses` keeps the two clauses when the SPECIAL-NAMES paragraph is walked and
+the pass `ResolveScreenSpecialNames` names their data items once the unit's data division is bound; a contained program shares its
+container's instance, and the outer level of a class keeps none (§2023:12.3.7.3 SR1). A statement holds its record by reference, so the
+generated walks of the bound tree do not enter it: `UsageCollectionPass` reads each declared record's operands and transfers once, and
+`BoundStores` answers for a statement from the transfers of the entries it covers.
 
 `AcceptDisplayBinder.ScreenFormatOf` already tells the screen format from the device format (the operand is a screen-name, or the
 positioning phrase proves it). It stops reporting and starts returning the bound node. `SetBinder` does the same for format 6.
