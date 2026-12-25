@@ -11,6 +11,8 @@
       *> .out holds, the outcome the rule requires. Placed from written
       *> and run by inventory-2014 repair-r2 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> IFR2 is a reference of MUI2, and the parameter of TI is
+      *> described with another interface-name, MUI.
       *> KD is a reference of MUD, a subclass of MUC, so its class-name is
       *> not the same; KF has the FACTORY phrase and the parameter of TK
       *> has not. N3 and N4 are numeric display items that differ in the
@@ -24,7 +26,8 @@
            CLASS BASE
            CLASS MUC
            CLASS MUD
-           INTERFACE MUI.
+           INTERFACE MUI
+           INTERFACE MUI2.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 U  USAGE OBJECT REFERENCE.
@@ -34,6 +37,7 @@
        01 KD USAGE OBJECT REFERENCE MUD.
        01 KF USAGE OBJECT REFERENCE FACTORY OF MUC.
        01 IFR USAGE OBJECT REFERENCE MUI.
+       01 IFR2 USAGE OBJECT REFERENCE MUI2.
        01 A  PIC ZZ9.
        01 B  PIC ZZ9 BLANK WHEN ZERO.
        01 J  PIC X(4) JUSTIFIED.
@@ -60,6 +64,7 @@
            DISPLAY "D2 interface"
            INVOKE U "TI" USING IFR
            INVOKE U "TI" USING K
+           INVOKE U "TI" USING IFR2
            DISPLAY "D3 class"
            INVOKE U "TK" USING K
            INVOKE U "TK" USING KO
@@ -88,6 +93,10 @@
        INTERFACE-ID. MUI.
        PROCEDURE DIVISION.
        END INTERFACE MUI.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. MUI2.
+       PROCEDURE DIVISION.
+       END INTERFACE MUI2.
        IDENTIFICATION DIVISION.
        CLASS-ID. MUC INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
