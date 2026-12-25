@@ -348,8 +348,14 @@ CLOSE: 00
 ## Proven by
 
 <!-- generated:proven-by -->
-69 conformance-suite test(s) name a rule of this entry in their header:
+75 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4-3`
+- `conformance-suite/cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4-3-control`
+- `conformance-suite/cases/12.4.4@2014-File-control-entry/g85-assign-to-numeric-literal`
+- `conformance-suite/cases/12.4.4@2014-File-control-entry/g85-assign-to-numeric-literal-control`
+- `conformance-suite/cases/12.4.5-File-control/l1c11-select-not-first`
+- `conformance-suite/cases/12.4.5-File-control/l1c11-select-not-first-control`
 - `conformance-suite/cases/12.4.5-File-control/l1c11_select_clause_any_order`
 - `conformance-suite/cases/12.4.5-File-control/pb4236_assign_clause_forms`
 - `conformance-suite/cases/12.4.5-File-control/pb773_legal_file_control_entries_85`

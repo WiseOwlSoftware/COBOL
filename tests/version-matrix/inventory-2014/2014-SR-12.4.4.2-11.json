@@ -3,6 +3,6 @@
  "rule-digest": "cb117217f6dd",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules; src/WiseOwl.Cobol.Compiler/Binding/FileEntryFormats.cs#SpecifiesSequentialFormat",
- "test-ref": "conformance:cases/12.4.5-File-control/pb773-record-delimiter-on-indexed-file; conformance:cases/12.4.5-File-control/pb773-sd-record-delimiter-clause; conformance:cases/12.4.5-File-control/SR-12_4_5_2-11; conformance-test:FileControlKeyRuleSpecTests.Format3Clause_OnAKeyedFile_IsRefusedAtEveryEdition; conformance:cases/13.13@2002-REPORT-GROUP-DESCRIPTION-ENTRY/2002-FMT-13_13_1",
+ "test-ref": "conformance:cases/12.4.5-File-control/pb773-record-delimiter-on-indexed-file; conformance:cases/12.4.5-File-control/pb773-sd-record-delimiter-clause; conformance:cases/12.4.5-File-control/SR-12_4_5_2-11; conformance-test:FileControlKeyRuleSpecTests.Format3Clause_OnAKeyedFile_IsRefusedAtEveryEdition; conformance:cases/13.13@2002-REPORT-GROUP-DESCRIPTION-ENTRY/2002-FMT-13_13_1; conformance:cases/12.4.5-File-control/pb773-sd-file-status-clause",
  "notes": "§2014:12.4.4.2 SR11. Arms: Format 3 clause on indexed (pb773-record-delimiter-on-indexed-file) and relative (theory row 2) refused; SD entry refused (pb773-sd-record-delimiter-clause); sequential accepted (SR-12_4_5_2-11); report file accepted (2002-FMT-13_13_1 prints RG FORMS OK)."
 }
