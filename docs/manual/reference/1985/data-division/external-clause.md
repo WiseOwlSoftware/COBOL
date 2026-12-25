@@ -159,13 +159,15 @@ BACK 026
 ## Proven by
 
 <!-- generated:proven-by -->
-10 conformance-suite test(s) name a rule of this entry in their header:
+12 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/g85_bf31_04`
 - `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/1985-FMT-X_4_5_2`
 - `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/1985-GR-X_4_5_4-2`
 - `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/1985-SR-X_4_5_3-1`
 - `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/1985-SR-X_4_5_3-2`
 - `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/1985-SR-X_4_5_3-3`
+- `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/external-names-are-not-global-85`
 - `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/g85_bf24_05`
 - `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/g85_bf31_05`
 - `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/g85_bf31_07`

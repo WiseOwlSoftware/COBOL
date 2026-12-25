@@ -156,8 +156,9 @@ PURGE 70 4
 ## Proven by
 
 <!-- generated:proven-by -->
-8 conformance-suite test(s) name a rule of this entry in their header:
+10 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/status-key-of-purge-enable-and-disable-85`
 - `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7175_destination_count_invalid`
 - `conformance-suite/cases/XIV.3.4@1985-PURGE-STATEMENT/1985-FMT-XIV_3_4_2`
 - `conformance-suite/cases/XIV.3.4@1985-PURGE-STATEMENT/1985-GR-XIV_3_4_4-1`
@@ -165,5 +166,6 @@ PURGE 70 4
 - `conformance-suite/cases/XIV.3.4@1985-PURGE-STATEMENT/1985-GR-XIV_3_4_4-2`
 - `conformance-suite/cases/XIV.3.4@1985-PURGE-STATEMENT/1985-GR-XIV_3_4_4-3`
 - `conformance-suite/cases/XIV.3.4@1985-PURGE-STATEMENT/1985-SR-XIV_3_4_3-1`
+- `conformance-suite/cases/XIV.3.4@1985-PURGE-STATEMENT/purge-updates-the-error-key-85`
 - `conformance-suite/cases/XIV.3.4@1985-PURGE-STATEMENT/w85_pb7175_purge_forms`
 <!-- /generated:proven-by -->

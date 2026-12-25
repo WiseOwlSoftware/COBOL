@@ -173,7 +173,7 @@ change SHOWN-DATE in the calling program.
 ## Proven by
 
 <!-- generated:proven-by -->
-20 conformance-suite test(s) name a rule of this entry in their header:
+21 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.7-Linkage-section/pb7006-file-status-linkage-not-referenceable`
 - `conformance-suite/cases/14.2-Procedure-division-structure/pb873_signed_argument_image_carried_formal`
@@ -181,6 +181,7 @@ change SHOWN-DATE in the calling program.
 - `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/1985-GR-X_5_1-1`
 - `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/1985-GR-X_5_1-2`
 - `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/1985-GR-X_5_1-4`
+- `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/1985-GR-X_5_1-4-control`
 - `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/1985-SR-X_5_1-p6`
 - `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/g85_f21_06`
 - `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/pb5846-linkage-refmod-not-referenceable`

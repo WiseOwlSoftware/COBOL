@@ -191,9 +191,10 @@ times, giving 6. REPLACE OFF ends the replacement ([§1985:XII.3.4 GR2](../../..
 ## Proven by
 
 <!-- generated:proven-by -->
-36 conformance-suite test(s) name a rule of this entry in their header:
+43 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/7.2.2.5-Text-words/pb1350_text_words_85`
+- `conformance-suite/cases/7.2.3-COPY/pb1353_replacing_operands_legal`
 - `conformance-suite/cases/8.3.5-Separators/w73a_separator_context_conforming`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/1985-FMT-XII_3_2`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/1985-GR-XII_3_4-10`
@@ -201,6 +202,7 @@ times, giving 6. REPLACE OFF ends the replacement ([§1985:XII.3.4 GR2](../../..
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/1985-GR-XII_3_4-2`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/1985-GR-XII_3_4-3`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/1985-GR-XII_3_4-5`
+- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/1985-GR-XII_3_4-5-control`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/1985-GR-XII_3_4-6`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/1985-GR-XII_3_4-7`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/1985-GR-XII_3_4-8`
@@ -217,6 +219,7 @@ times, giving 6. REPLACE OFF ends the replacement ([§1985:XII.3.4 GR2](../../..
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5313-replace-introduced-line-in-area-a`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5382-replace-debugging-introduced-lines`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5382-replace-literal-on-debugging-line`
+- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5382-replace-literal-on-debugging-line-control`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5382-replace-match-crossing-debugging-lines`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5422-replace-library-text-after-period`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5422-replace-library-text-not-after-period`
@@ -229,4 +232,8 @@ times, giving 6. REPLACE OFF ends the replacement ([§1985:XII.3.4 GR2](../../..
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5887-replace-pseudo-text-debugging-line`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5993-replace-literal-operand-cites-1985-85`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb7033_replace_result_85`
+- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-comment-lines-in-pseudo-text-1-85`
+- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-on-a-continuation-line-85`
+- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-order-and-case-of-the-comparison-85`
+- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-places-no-space-of-its-own-85`
 <!-- /generated:proven-by -->

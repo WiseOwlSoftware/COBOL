@@ -182,7 +182,7 @@ FIRSTSECOND
 ## Proven by
 
 <!-- generated:proven-by -->
-61 conformance-suite test(s) name a rule of this entry in their header:
+68 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/6.3.5-Continuation-of-lines/pb7946_hyphen_between_character_strings`
 - `conformance-suite/cases/6.3.5-Continuation-of-lines/pb7946_numeric_literal_broken`
@@ -218,6 +218,10 @@ FIRSTSECOND
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/1985-SR-IV_7_4-p1`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/1985-SR-IV_7_4-p4`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/1985-SR-IV_7_4-p6`
+- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/level-01-no-space-85`
+- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/level-01-no-space-85-control`
+- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/level-number-50-85`
+- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/level-number-50-85-control`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-declaratives-after-header-85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-declaratives-area-b-85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-declaratives-no-period-85`
@@ -228,9 +232,12 @@ FIRSTSECOND
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-end-declaratives-no-period-85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-end-declaratives-section-follows-85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-level-01-area-b-85`
+- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-level-01-area-b-85-control`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-level-77-area-b-85`
+- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-level-77-area-b-85-control`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-level-number-indentation-85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-level-number-no-space-85`
+- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-level-number-no-space-85-control`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-reference-format-85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb6011-missing-period-before-level-01-85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb6011-missing-period-condition-range-85`
