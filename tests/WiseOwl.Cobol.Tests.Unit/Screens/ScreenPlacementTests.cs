@@ -118,17 +118,12 @@ public sealed class ScreenPlacementTests
     }
 
     /// <summary>§2023:13.18.35.3 SR12 and §2023:13.18.14.3 SR12 admit an identifier: its value at the statement is the clause's
-    /// number. Each operand is read once in one placement, though the entry that writes it has three occurrences.</summary>
+    /// number, for each occurrence of an entry that writes it (§2023:13.18.38.4 GR6 a).</summary>
     [Fact]
-    public void IdentifierOperands_AreReadOnceAndUsed()
+    public void IdentifierOperands_GiveTheClausesNumber()
     {
         // 01 S.  05 A PIC X(4) LINE WS-L COLUMN WS-C.  05 B PIC X(2) COLUMN PLUS WS-GAP OCCURS 3.
-        var reads = new List<int>();
-        long Operand(int index)
-        {
-            reads.Add(index);
-            return index switch { 0 => 7, 1 => 11, _ => 4 };
-        }
+        static long Operand(int index) => index switch { 0 => 7, 1 => 11, 2 => 4, _ => throw new InvalidOperationException() };
         ScreenFieldSpec[] layout =
         [
             Group(-1),
@@ -141,7 +136,6 @@ public sealed class ScreenPlacementTests
 
         // A: line 7, columns 11 to 14. B(1): 14 + 4 = 18 to 19. B(2): 23 to 24. B(3): 28.
         Assert.Equal([(7, 11), (7, 18), (7, 23), (7, 28)], Positions(fields));
-        Assert.Equal([0, 1, 2], reads);
         Assert.False(ScreenPlacement.HasConstantPositions(layout));
         Assert.True(ScreenPlacement.HasConstantPositions([Group(-1), Item(0, 4, At(2), Plus(3))]));
     }
