@@ -1,9 +1,8 @@
 *>--- conformance-case
 *> id: pb4512_initialize_to_value_edited_receivers
-*> rules: [GR-14.9.20.4-6, 2014-GR-14.9.19.3-2]
-*> accept: [2002, 2014]
+*> rules: [GR-14.9.20.4-6, 2014-GR-14.9.19.3-2, 2014-GR-14.9.19.3-6]
+*> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB4512EV.
@@ -39,19 +38,28 @@
           05 E3 PIC X/XX VALUE "Q/RS".
           05 J1 PIC X(5) JUSTIFIED RIGHT VALUE "AB".
           05 B1 PIC ZZZ9 BLANK WHEN ZERO VALUE "0000".
-          05 E5 PIC NNBNN VALUE N"AB CD".
           05 T PIC XXBXX OCCURS 3
                 VALUES ARE "AB CD" "EF GH" "IJ KL" FROM (1) TO (3).
+       01 E5 PIC NNBNN VALUE N"AB CD".
        01 WS-I PIC 9 VALUE 2.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           DISPLAY "START [" E1 "][" E2 "][" E3 "][" J1 "][" B1 "][" E5 "]"
+           DISPLAY "START [" E1 "][" E2 "][" E3 "][" J1 "][" B1 "]"
+           PERFORM SHOW-NATIONAL
            DISPLAY "START [" T(1) "][" T(2) "][" T(3) "]"
            MOVE ALL "Z" TO WS-GRP
-           INITIALIZE WS-GRP ALL TO VALUE
-           DISPLAY "INIT  [" E1 "][" E2 "][" E3 "][" J1 "][" B1 "][" E5 "]"
+           MOVE ALL N"Z" TO E5
+           INITIALIZE WS-GRP E5 ALL TO VALUE
+           DISPLAY "INIT  [" E1 "][" E2 "][" E3 "][" J1 "][" B1 "]"
+           PERFORM SHOW-NATIONAL
            DISPLAY "INIT  [" T(1) "][" T(2) "][" T(3) "]"
            MOVE ALL "Z" TO WS-GRP
            INITIALIZE T(WS-I) ALL TO VALUE
            DISPLAY "SUBSET [" T(1) "][" T(2) "][" T(3) "]"
            STOP RUN.
+       SHOW-NATIONAL.
+           IF E5 = N"AB CD"
+               DISPLAY "NATIONAL-EDITED AS WRITTEN"
+           ELSE
+               DISPLAY "NATIONAL-EDITED CHANGED"
+           END-IF.

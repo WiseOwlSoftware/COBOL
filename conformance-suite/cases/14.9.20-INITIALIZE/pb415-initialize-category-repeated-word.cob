@@ -1,17 +1,19 @@
       *>--- conformance-case
       *> id: pb415-initialize-category-repeated-word
       *> rules: [SR-14.9.20.3-6, FMT-14.9.20.2, 2014-FMT-14.9.19.1,
-      *>    2014-SR-14.9.19.2-5]
+      *>    2014-SR-14.9.19.2-5, 2002-SR-14.8.19.2-5]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: initialize-category-list-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> kb/Work PB415 — ISO 5.2.6.4 (choice indicators): "one or more of the alternatives contained within the
-      *> choice indicators shall be specified, but any single alternative shall be specified only once", and
-      *> 14.9.20.3 SR6: "The same category shall not be repeated in a REPLACING phrase." The two rules are the
-      *> same ban at two scopes — within ONE category-name, and across the phrase's items — and this program
-      *> breaks the first, which only became expressible when category-name became a SET.
-      *> The compiler evaluates both against ONE accumulator, so `NUMERIC NUMERIC` here and `NUMERIC … NUMERIC`
-      *> in two separate REPLACING items are diagnosed identically (COBOL0834).
+      *> §2023:14.9.20.3 SR6 (§2014:14.9.19.2 SR5, §2002:14.8.19.2
+      *> SR5): "The same category shall not be repeated in a REPLACING
+      *> phrase." NUMERIC is written twice in the list of category
+      *> names before one BY. (The choice indicators of the general
+      *> format say the same of one list, §2023:5.2.6.4.) Fails if the
+      *> marked line is accepted in silence, as by a compiler that
+      *> compares the lists with each other and not the names within a
+      *> list. The 1985 format has one category name before BY.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB415NREP.
        DATA DIVISION.
@@ -20,5 +22,5 @@
           05 N1 PIC 9(3) VALUE 123.
        PROCEDURE DIVISION.
        MAIN.
-           INITIALIZE G REPLACING NUMERIC NUMERIC DATA BY 7.
+<<         INITIALIZE G REPLACING NUMERIC NUMERIC DATA BY 7.
            STOP RUN.
