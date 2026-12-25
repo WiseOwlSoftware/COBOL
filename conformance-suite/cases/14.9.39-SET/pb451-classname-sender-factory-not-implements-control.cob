@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb451-classname-sender-factory-not-implements-control
       *> rules: [SR-14.9.39.3-11, 2014-SR-14.9.35.2-11,
-      *>    2002-SR-14.8.35.2-11]
+      *>    2002-SR-14.8.35.2-11, 2002-GR-11.3.3-2, 2014-GR-11.4.3-2,
+      *>    GR-11.4.4-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
