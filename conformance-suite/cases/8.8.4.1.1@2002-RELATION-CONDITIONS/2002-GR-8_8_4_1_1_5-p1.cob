@@ -37,4 +37,12 @@
            ELSE
                DISPLAY "MIXED A>B"
            END-IF
+      *> The national operand first: the alphanumeric one is converted
+      *> in the second place too, and N"B" is after N"A". By the
+      *> alphanumeric sequence B is before A.
+           IF NB > XA
+               DISPLAY "MIXED B>A"
+           ELSE
+               DISPLAY "MIXED B<A"
+           END-IF
            STOP RUN.

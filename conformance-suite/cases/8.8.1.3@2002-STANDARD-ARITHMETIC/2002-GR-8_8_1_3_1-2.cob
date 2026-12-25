@@ -67,5 +67,14 @@
            MOVE RE TO RE-E
            DISPLAY "HIGH R=" RE-E
            COMPUTE R = ((((U ** 4) ** 4) ** 2) * (U ** 4)) * U * 10
+      *> -(10**1000): the range is one of magnitudes
+      *> (§2002:8.8.1.3.1.1), so this is an overflow too. A compiler
+      *> that compares the signed value with the upper limit holds it
+      *> and finds it only too large for R: EC-SIZE-TRUNCATION.
+           COMPUTE R = ((((U ** 4) ** 4) ** 2) * (U ** 4)) * U * -10
+               ON SIZE ERROR
+                   DISPLAY "NEG SIZE ERROR " FUNCTION EXCEPTION-STATUS
+               NOT ON SIZE ERROR DISPLAY "NEG NO SIZE ERROR"
+           END-COMPUTE
            DISPLAY "END"
            STOP RUN.

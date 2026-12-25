@@ -1,10 +1,9 @@
       *>--- conformance-case
       *> id: 2014-GR-8_8_1_3_6-3
-      *> rules: [2014-GR-8.8.1.3.6-3]
-      *> accept: [2014]
+      *> rules: [2014-GR-8.8.1.3.6-3, 2002-GR-8.8.1.3.6-3]
+      *> accept: [2002, 2014]
       *> requires: [arithmetic-standard-2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:8.8.1.3.6 GR3 (Standard arithmetic). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
