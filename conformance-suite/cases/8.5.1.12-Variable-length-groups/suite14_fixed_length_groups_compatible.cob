@@ -10,7 +10,10 @@
       *> The two groups have unlike items and unlike lengths, and may
       *> be moved and compared; the move is one of characters, the
       *> shorter sender extended with spaces. Two groups strongly
-      *> typed with one type definition are compatible too.
+      *> typed with one type definition are compatible too. So are GA
+      *> and GB, which have different type definitions and are not
+      *> strongly typed. Fails if the exception is applied to every
+      *> group with a TYPE clause.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S14FXGRP.
        DATA DIVISION.
@@ -26,6 +29,13 @@
           05 D PIC X OCCURS 3.
        01 S1 TYPE STR.
        01 S2 TYPE STR.
+       01 WA TYPEDEF.
+          05 WA1 PIC X(2).
+          05 WA2 PIC X(2).
+       01 WB TYPEDEF.
+          05 WB1 PIC X(4).
+       01 GA TYPE WA.
+       01 GB TYPE WB.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE G1 TO G2
@@ -35,4 +45,7 @@
            MOVE "RS" TO S-B OF S1
            MOVE S1 TO S2
            DISPLAY S-A OF S2 " " S-B OF S2
+           MOVE "PQRS" TO GA
+           MOVE GA TO GB
+           DISPLAY WB1 OF GB
            STOP RUN.
