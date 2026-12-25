@@ -25,6 +25,6 @@
   {"test": "pb5313-copy-pseudo-text-area-a", "test-digest": "c7239a03fe23346d", "shows": ["pseudo"], "how": "read", "reader": "opus"},
   {"test": "pb5382-copy-debugging-introduced-lines", "test-digest": "84174f57d0a5d2cc", "shows": ["debug-by", "debug-otherwise"], "how": "read", "reader": "opus"},
   {"test": "pb5471-identifier-2-over-debugging-line", "test-digest": "c2d0ed8af9620b2c", "shows": ["operand-identifier", "debug-otherwise"], "how": "read", "reader": "opus"},
-  {"test": "r85-copy-long-literals-continued", "test-digest": "c553483422896d33", "shows": ["long-literal-2"], "how": "read", "reader": "opus"},
+  {"test": "r85-copy-long-literals-continued", "test-digest": "44c150ad06968afc", "shows": ["long-literal-2", "long-library"], "how": "read", "reader": "opus"},
   {"test": "r85-library-text-not-in-reference-format", "test-digest": "ebd2652c5a701aae", "shows": ["format"], "how": "read", "reader": "opus"},
   {"test": "r85-library-text-not-in-reference-format-control", "test-digest": "012e23e7f61c7842", "shows": [], "how": "read", "reader": "opus"}]}

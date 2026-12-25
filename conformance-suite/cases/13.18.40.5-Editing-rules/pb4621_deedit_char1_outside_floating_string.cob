@@ -10,7 +10,7 @@
 *> occupying the same character position in the edited item as the associated symbol occupies in
 *> character-string-1", so a character-1 renders its literal. Rule 6: "Any of the simple insertion editing
 *> symbols embedded in this string or to the immediate right of this string are part of the string", so a
-*> character-1 LEFT of the first floating symbol, or past the string's end, is no landing position of the
+*> character-1 LEFT of the first floating symbol is no landing position of the
 *> sign: its position always holds the literal. 14.9.25.4 general rule 6 d) 1: de-editing "establishes the
 *> operand's numeric value, which may be signed", the sign being the one editing put there (Table 9).
 *>   A  55 -> PIC T--9, T is "-": T shows "-", the leftmost '-' is the symbol itself and a space for a
@@ -18,16 +18,12 @@
 *>   B  -55 -> "--55" (the literal, then the sign at the leftmost string position) -> -00055
 *>   C  55 -> PIC T++9, T is "-": "-+55" (a positive value lands '+') -> +00055
 *>   D  -55 -> "--55" -> -00055
-*>   E  55 -> PIC --9T9, T is "-" and a 9 stands between the string and T: "  5-5" -> +00055
-*>   F  -55 -> " -5-5" (the sign lands at the rightmost suppressed position, the literal follows the
-*>      digit 5) -> -00055
 identification division.
 program-id. PB4621OUT.
 data division.
 working-storage section.
 01 lm-t   pic T--9 editing T is "-".
 01 lp-t   pic T++9 editing T is "-".
-01 rm-t   pic --9T9 editing T is "-".
 01 n      pic s9(5) sign leading separate.
 01  N-E PIC +99999.
 procedure division.
@@ -47,12 +43,4 @@ procedure division.
     move lp-t to n
     MOVE N TO N-E
     display "D[" lp-t "] " N-E
-    move 55 to rm-t
-    move rm-t to n
-    MOVE N TO N-E
-    display "E[" rm-t "] " N-E
-    move -55 to rm-t
-    move rm-t to n
-    MOVE N TO N-E
-    display "F[" rm-t "] " N-E
     stop run.

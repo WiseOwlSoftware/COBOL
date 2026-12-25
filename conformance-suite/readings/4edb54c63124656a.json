@@ -9,4 +9,5 @@
  "pairs": [
   {"test": "1985-GR-XII_1_1-p1", "test-digest": "993dab028b940e47", "shows": ["unchanged", "pseudo", "word"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XII_2_4-3", "test-digest": "4ca50ba0c334d9d8", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-XII_2_4-7", "test-digest": "a25c8a2f5e738cfe", "shows": ["pseudo", "each"], "how": "read", "reader": "opus"},
   {"test": "pb5469-replacing-identifier-operands", "test-digest": "bdd3fd5357cd5322", "shows": ["identifier"], "how": "read", "reader": "opus"}]}

@@ -2,8 +2,12 @@
 *> id: pb7935_all_subscript_argument_1
 *> rules: [AR-15.3-p6, AR-15.3-p8, FMT-15.87.2, FMT-15.96.2]
 *> accept: {from: 2023}
+*> portable: unverified
 *> source-format: free
 *>---
+*> NOT PORTABLE: the text may be read to let a table (ALL) stand only for the argument
+*> that a function repeats; that it may stand at argument-1 is the reading of WiseOwl
+*> COBOL (D-ALL-SUBSCRIPT-ARGUMENTS).
 *> kb/Work PB7935 - the ALL subscript in the place of argument-1. 15.3:
 *> "When the definition of a function permits an argument to be repeated a
 *> variable number of times, a table may be referenced by" the subscript

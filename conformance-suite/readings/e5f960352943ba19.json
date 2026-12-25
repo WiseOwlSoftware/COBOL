@@ -22,4 +22,5 @@
   {"test": "pb7834-program-literal-figurative", "test-digest": "89dd6878f277e595", "shows": ["literal-4", "figurative"], "how": "read", "reader": "opus"},
   {"test": "pb7834-program-literal-figurative-control", "test-digest": "012c377a09548572", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "pb7834-program-literal-numeric", "test-digest": "bfa9367b0864ba9e", "shows": ["literal-4", "kind"], "how": "read", "reader": "opus"},
-  {"test": "pb7834-program-literal-numeric-control", "test-digest": "79f6ef03da392ce0", "shows": ["alphanumeric"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7834-program-literal-numeric-control", "test-digest": "79f6ef03da392ce0", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "suite02_repository_national_literals", "test-digest": "759cf1d547bfc1a2", "shows": ["national"], "how": "read", "reader": "opus"}]}

@@ -9,5 +9,6 @@
  "pairs": [
   {"test": "2002-GR-13_16_33_3-4", "test-digest": "009a3e8b1cda8362", "shows": ["absolute"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_33_3-4-2", "test-digest": "5510428d94d59322", "shows": ["trial", "occurs", "present"], "how": "read", "reader": "opus"},
+  {"test": "g2-line-next-page-body-rf", "test-digest": "b4f19aa02dc2ae43", "shows": ["next-page", "first-body-group"], "how": "read", "reader": "opus"},
   {"test": "page_fit_at_the_limit_and_over_occurs", "test-digest": "548db6b3c787002a", "shows": ["absolute", "trial", "occurs"], "how": "read", "reader": "opus"},
   {"test": "suite23_page_fit_test_every_form", "test-digest": "10d67414ea9d55e0", "shows": ["next-page", "absolute", "trial", "present"], "how": "read", "reader": "opus"}]}

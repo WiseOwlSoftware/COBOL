@@ -20,6 +20,7 @@
       *>   1  N = 7 (> integer-2 5): DISPLAY TX(1), TX SUBORDINATE to the subject T  -> RAISED EC-BOUND-ODO
       *>   2  N = 7: MOVE G TO IMG, G SUPERORDINATE to T                            -> RAISED EC-BOUND-ODO
       *>   3  N = 1 (< integer-1 2): MOVE "Z" TO T(1), the SUBJECT itself              -> RAISED EC-BOUND-ODO
+      *>      (N is 3 and G is stored again first: what was above the count is undefined.)
       *>   4  N = 3 (in bounds): DISPLAY TX(2) -> B, no condition — the check is a bound test, not a raise on
       *>      every reference.
       *>   5  CNT = 03.
@@ -55,6 +56,7 @@
            MOVE 1 TO N
            MOVE "Z" TO T(1)
            MOVE 3 TO N
+           MOVE "HA1B2C3" TO G
            DISPLAY "4 " TX(2)
            MOVE CNT TO CNT-E
            DISPLAY "5 CNT=" CNT-E

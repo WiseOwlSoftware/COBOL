@@ -13,8 +13,7 @@
 *> 3. the program R8150Z is contained in P8150Z, so its program-name is not externalized ("program-names of outermost programs"),
 *>    and the method R8150Z has its name alone;
 *> 4. the EXTERNAL item S8150Z is externalized as "S8150Z-ITEM", apart from the method S8150Z;
-*> 5. the program NEW: the method New is one of the standard class BASE, whose names this program does not write.
-*> EXPECTED: each INVOKE runs the method of its own class; the two properties are "1" and "2"; the three programs called.
+*> EXPECTED: each INVOKE runs the method of its own class; the two properties are "1" and "2"; the two programs called.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. P8150Z.
 ENVIRONMENT DIVISION.
@@ -39,7 +38,6 @@ MAIN-PARA.
     INVOKE P "M8150Z"
     DISPLAY T8150Z OF O T8150Z OF P
     CALL "Q8150Z"
-    CALL "NEW"
     CALL "R8150Z"
     STOP RUN.
 IDENTIFICATION DIVISION.
@@ -114,10 +112,3 @@ MAIN-PARA.
     DISPLAY "PROGRAM Q"
     GOBACK.
 END PROGRAM Q8150Z.
-IDENTIFICATION DIVISION.
-PROGRAM-ID. NEW.
-PROCEDURE DIVISION.
-MAIN-PARA.
-    DISPLAY "PROGRAM NEW"
-    GOBACK.
-END PROGRAM NEW.

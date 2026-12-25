@@ -2,8 +2,12 @@
       *> id: pb5217_release_beside_odo_record
       *> rules: [GR-14.9.32.4-2]
       *> accept: [85]
+      *> portable: unverified
       *> source-format: fixed
       *>---
+      *> NOT PORTABLE: the content of the record past record-name-1 is
+      *> undefined (§2023:14.9.32.4 GR6), and the sort key stands there;
+      *> the expected order is that of WiseOwl COBOL (D-WRT1).
       *> kb/Work PB5217 - a RELEASE into a sort file one of whose record
       *> descriptions holds an OCCURS DEPENDING ON table (the RELEASE arm
       *> of pb5217_write_beside_odo_record). Every record of SW shares

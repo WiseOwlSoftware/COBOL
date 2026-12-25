@@ -10,7 +10,8 @@
       *> §2014:13.18.34.3 GR6: "The footing start shall be greater than
       *> zero and not greater than the page size."
       *> The footing start 6 is greater than the page size 5 when the
-      *> OPEN statement completes, so EC-I-O-LINAGE exists and
+      *> OPEN statement completes, so EC-I-O-LINAGE exists. Execution
+      *> continues with the statement that follows, where
       *> LINAGE-COUNTER is zero. A footing start equal to the page size
       *> is permitted, and LINAGE-COUNTER is one.
        >>TURN EC-I-O-LINAGE CHECKING ON
@@ -37,14 +38,14 @@
            EC-I-O-LINAGE FILE F.
        D-P.
            MOVE FUNCTION EXCEPTION-STATUS TO ST
-           MOVE LINAGE-COUNTER TO E
-           DISPLAY ST E
+           DISPLAY ST
            RESUME AT NEXT STATEMENT.
        END DECLARATIVES.
        MAIN-S SECTION.
        MAIN-P.
            OPEN OUTPUT F
-           DISPLAY "OPENED"
+           MOVE LINAGE-COUNTER TO E
+           DISPLAY "OPENED" E
            CLOSE F
            MOVE 5 TO FT
            OPEN OUTPUT F

@@ -9,4 +9,5 @@
  "pairs": [
   {"test": "1985-GR-XI_4_4_4-7", "test-digest": "dd9c46c0f55d483e", "shows": ["procedure", "range"], "how": "read", "reader": "opus"},
   {"test": "e85-sort-merge-range-has-declaratives", "test-digest": "75e1c0eb40f03236", "shows": ["declarative"], "how": "read", "reader": "opus"},
-  {"test": "pb5274_sort_written_in_sort_merge_procedures", "test-digest": "75e5a991d2efa72b", "shows": ["procedure", "not-executed"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5274_sort_written_in_sort_merge_procedures", "test-digest": "75e5a991d2efa72b", "shows": ["procedure", "not-executed"], "how": "read", "reader": "opus"},
+  {"test": "r85-sort-merge-range-by-call-and-exit", "test-digest": "e568c6e318556af4", "shows": ["range", "range-call", "range-exit"], "how": "read", "reader": "opus"}]}

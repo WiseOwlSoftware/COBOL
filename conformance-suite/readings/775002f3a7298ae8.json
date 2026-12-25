@@ -12,4 +12,5 @@
   {"test": "pb163_global_local_storage", "test-digest": "ff993c862a3754ec", "shows": ["local"], "how": "read", "reader": "opus"},
   {"test": "pb4305_global_in_linkage_2002", "test-digest": "ad982a377d00f5f7", "shows": ["linkage"], "how": "read", "reader": "opus"},
   {"test": "pb5629_global_subordinate_names_told_apart_by_qualification", "test-digest": "5a4e653683472d1c", "shows": ["working"], "how": "read", "reader": "opus"},
+  {"test": "suite02_global_redefines_subject_only", "test-digest": "63d2d395ff4db1be", "shows": ["working", "local-name"], "how": "read", "reader": "opus"},
   {"test": "suite23_global_record_of_a_local_file", "test-digest": "6a83581f9353efdf", "shows": ["file"], "how": "read", "reader": "opus"}]}

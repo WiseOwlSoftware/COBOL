@@ -7,4 +7,5 @@
  "pairs": [
   {"test": "2002-SR-13_16_38_5-p5", "test-digest": "f78ca050f4270b4f", "shows": ["plus-first", "minus-first", "plus-last", "minus-last"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_40_3-34", "test-digest": "e49c4a62a5e84eb8", "shows": ["plus-last"], "how": "read", "reader": "opus"},
-  {"test": "pb5175-trailing-currency", "test-digest": "08a2287a639f1004", "shows": ["plus-first"], "how": "read", "reader": "opus"}]}
+  {"test": "g2002u-pic-cd-sign-currency-forms-ws", "test-digest": "e5f20a99d22f8b7f", "shows": ["plus-first", "minus-first", "plus-last", "minus-last"], "how": "read", "reader": "opus"},
+  {"test": "pb5175-trailing-currency", "test-digest": "3d23163bbbae7b49", "shows": ["plus-first", "minus-first", "plus-last", "minus-last"], "how": "read", "reader": "opus"}]}

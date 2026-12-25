@@ -10,6 +10,7 @@
   {"id": "level-77", "text": "a level 77 data item is allowed", "observable": "yes", "restricts": "no"},
   {"id": "elementary", "text": "an elementary data item is allowed", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-VI_5_7_1-p1", "test-digest": "51f2ca2bcaeab25b", "shows": ["working-storage", "level-77"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-X_5_2_3-3", "test-digest": "aa2806820d7c71fb", "shows": ["level"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-X_5_2_3-3-ok", "test-digest": "11c2ea1f78aacec4", "shows": ["working-storage", "level-01"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-X_5_2_3-3-refmod", "test-digest": "8b09f889ff1f0192", "shows": ["working-storage", "elementary"], "how": "read", "reader": "opus"},
@@ -17,4 +18,6 @@
   {"test": "1985-SR-X_5_2_3-3-renames-ok", "test-digest": "7ad0390664539c44", "shows": ["working-storage", "elementary"], "how": "read", "reader": "opus"},
   {"test": "call-85-using-report-section-item", "test-digest": "af627083ed69c594", "shows": ["section"], "how": "read", "reader": "opus"},
   {"test": "call-85-using-report-section-item-ok", "test-digest": "1c6960e8d11f2add", "shows": ["working-storage", "level-01"], "how": "read", "reader": "opus"},
-  {"test": "pb7952_content_slice_of_numeric", "test-digest": "191346fbdab4ebb6", "shows": ["working-storage", "elementary"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7952_content_slice_of_numeric", "test-digest": "191346fbdab4ebb6", "shows": ["working-storage", "elementary"], "how": "read", "reader": "opus"},
+  {"test": "r85-call-using-a-communication-record", "test-digest": "4bf74f08d6a67517", "shows": ["communication", "level-01"], "how": "read", "reader": "opus"},
+  {"test": "r85-call-using-file-and-linkage-records", "test-digest": "93e237a4e22cdb27", "shows": ["working-storage", "file", "linkage", "level-01", "level-77"], "how": "read", "reader": "opus"}]}

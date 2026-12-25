@@ -15,7 +15,7 @@
       *> associated data item" - here the group as referenced, i.e. N character positions.
       *> Before the fix the 88's figurative VALUE was repeated to the group's MAXIMUM size (5)
       *> while the group was read at its current size, so every leg marked (*) printed F.
-      *> Expected values, derived (GV holds "XXYYY"; N selects the part compared):
+      *> Expected values, derived (N selects the part compared; GV is stored again after N has grown):
       *>  N=2 "XX": GV = ALL "X" T; 88 ALL "X" T (*); 88 ALL "XX" T (*);
       *>            88 "Q" ALL "X" "Z" T (*) (its second value); EVALUATE WHEN GV-ALLX T (*)
       *>  N=3 "XXY": 88 ALL "X" F; GV = ALL "X" F (the control: the extent is really read)
@@ -60,6 +60,7 @@
                WHEN OTHER DISPLAY "N2-EVAL-ALLX F"
            END-EVALUATE.
            MOVE 3 TO N.
+           MOVE "XXY" TO GV.
            IF GV-ALLX DISPLAY "N3-88-ALLX T"
                 ELSE DISPLAY "N3-88-ALLX F" END-IF.
            IF GV = ALL "X" DISPLAY "N3-REL-ALLX T"

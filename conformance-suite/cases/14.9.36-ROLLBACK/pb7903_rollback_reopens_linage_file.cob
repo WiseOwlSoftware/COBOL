@@ -8,7 +8,7 @@
 *> kb/Work PB7903 - a file with a LINAGE clause, open OUTPUT at the COMMIT and closed after it. ISO 14.9.36.4 GR3 restores the
 *> file "to the state they were in at the execution of the last COMMIT statement", so it is open again on the logical page it
 *> had: LINAGE-COUNTER is the COMMIT's, not the 1 of a new page that an OPEN OUTPUT sets (ISO 13.18.34.4 GR7 d).
-*> The page is 4 lines: one top margin line (13.18.34.4 GR4) and a body of 3. W1 AFTER 1 puts AAAA on body line 2, physical
+*> The page is 5 lines: one top margin line (13.18.34.4 GR4) and a body of 4, whose last line no WRITE reaches. W1 AFTER 1 puts AAAA on body line 2, physical
 *> line 3, and the counter at 2. After the COMMIT, W2 and the CLOSE; the ROLLBACK; W3 AFTER 1 puts CCCC on body line 3,
 *> physical line 4, the counter at 3.
        IDENTIFICATION DIVISION.
@@ -24,7 +24,7 @@
            APPLY COMMIT ON P.
        DATA DIVISION.
        FILE SECTION.
-       FD P LINAGE IS 3 LINES LINES AT TOP 1.
+       FD P LINAGE IS 4 LINES LINES AT TOP 1.
        01 PREC PIC X(4).
        FD R.
        01 RREC PIC X(4).

@@ -6,4 +6,5 @@
  "pairs": [
   {"test": "c13r-page-clause-legal", "test-digest": "87bcc377e66aa699", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-page-limit-over-999-flagged", "test-digest": "45be245d46b4d0d4", "shows": ["four-digits"], "how": "read", "reader": "opus"},
-  {"test": "pb7034_page_clause_forms_and_single_page_85", "test-digest": "5cca00cb56a6998a", "shows": ["three-digits"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7034_page_clause_forms_and_single_page_85", "test-digest": "5cca00cb56a6998a", "shows": ["three-digits"], "how": "read", "reader": "opus"},
+  {"test": "r85-page-clause-integers-equal", "test-digest": "1832baa0ed2b3bf2", "shows": ["leading-zeros"], "how": "read", "reader": "opus"}]}

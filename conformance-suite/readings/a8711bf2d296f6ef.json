@@ -6,4 +6,5 @@
   {"id": "is-left-out", "text": "CLASS without the optional word IS", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-13_16_11_1", "test-digest": "95ba23ee7f0a9f45", "shows": ["words", "alphabet-name", "class-name"], "how": "read", "reader": "opus"},
-  {"test": "2002-FMT-13_16_11_1-2", "test-digest": "c780c48debcb97f0", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "2002-FMT-13_16_11_1-2", "test-digest": "c780c48debcb97f0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": ["is-left-out"], "how": "read", "reader": "opus"}]}

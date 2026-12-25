@@ -19,4 +19,7 @@
   {"test": "c13d-next-group-signed", "test-digest": "df279c1d6fb6de2e", "shows": ["unsigned-integer-2"], "how": "read", "reader": "opus"},
   {"test": "c13d-next-group-signed-control", "test-digest": "469aed521d2632b5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_f01_04", "test-digest": "92f0ffc49fd16e66", "shows": ["forms"], "how": "read", "reader": "opus"},
+  {"test": "next-group-integer-1-signed", "test-digest": "0bf722c8953c8c4d", "shows": ["unsigned-integer-1"], "how": "read", "reader": "opus"},
+  {"test": "next-group-integer-1-signed-control", "test-digest": "4fcf9698e0e2a4a3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "next_group_integers_at_their_limits", "test-digest": "46b71e4bcfca7601", "shows": ["forms", "at-limit-integer-1", "at-limit-integer-2", "at-limit-unpaged"], "how": "read", "reader": "opus"},
   {"test": "pb5079-next-group-without-line-legal", "test-digest": "923c45fb175663fa", "shows": [], "how": "read", "reader": "opus"}]}

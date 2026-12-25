@@ -10,7 +10,7 @@
        PROGRAM-ID. PICEXCAC.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  A PIC 99T99 EDITING T IS ":".
+       01  A PIC 99T EDITING T IS ":".
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "OK"

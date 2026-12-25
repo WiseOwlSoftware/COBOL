@@ -6,4 +6,5 @@
  "pairs": [
   {"test": "SR-13_16_3-17", "test-digest": "869e9f08c7cb2648", "shows": ["picture-usage"], "how": "read", "reader": "opus"},
   {"test": "dde-any-length-with-global", "test-digest": "a69a93933a2599f0", "shows": ["refused"], "how": "read", "reader": "opus"},
-  {"test": "dde-any-length-with-global-ok", "test-digest": "f3f0b12c39fe8dd2", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "dde-any-length-with-global-ok", "test-digest": "f3f0b12c39fe8dd2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5708-any-length-value-2014", "test-digest": "90e98c9b63d82f4b", "shows": ["value"], "how": "read", "reader": "opus"}]}

@@ -28,5 +28,6 @@
            MOVE GRP-A TO GRP-B
            DISPLAY GRP-B
            MOVE 5 TO CNT-B
-           DISPLAY GRP-B
+           MOVE GRP-A TO GRP-B
+           DISPLAY "[" GRP-B "]"
            STOP RUN.

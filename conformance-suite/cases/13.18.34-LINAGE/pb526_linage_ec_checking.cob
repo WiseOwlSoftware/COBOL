@@ -70,9 +70,11 @@
       *> OPEN OUTPUT (GR6 b) 1 reads the operand there) and again at the
       *> WRITE, which the GR6 b) 2 latch re-raises for. Each raise runs
       *> the declarative once — EC-USE prints the '90' status
-      *> (docs/CONFORMANCE.md §7 DOC-A.1-110), the raised name, and the
-      *> counter GR6 b) 2 sets to 0 — and each RESUME returns to the
-      *> DISPLAY following the interrupted statement. FUNCTION
+      *> (docs/CONFORMANCE.md §7 DOC-A.1-110) and the raised name — and
+      *> each RESUME returns to the DISPLAY following the interrupted
+      *> statement. GR6 b) 2 sets the counter to 0 "If execution
+      *> continues", so the counter is shown there, not in the
+      *> declarative. FUNCTION
       *> EXCEPTION-STATUS returns a 31-character alphanumeric value
       *> (§2023:15.33.3 RV1), so the name is space-padded; the trailing spaces are
       *> part of the expected line.
@@ -98,9 +100,7 @@
        EC-SECT SECTION.
            USE AFTER EXCEPTION CONDITION EC-I-O-LINAGE FILE LPC.
        EC-PARA.
-           MOVE LINAGE-COUNTER OF LPC TO LC-C.
-           MOVE LC-C TO LC-C-E
-           DISPLAY "EC-USE FS=" FS-C " LC=" LC-C-E
+           DISPLAY "EC-USE FS=" FS-C
                " ST=" FUNCTION EXCEPTION-STATUS.
            RESUME AT NEXT STATEMENT.
        END DECLARATIVES.
@@ -108,9 +108,15 @@
        MAIN-P.
            OPEN OUTPUT LPC.
            DISPLAY "C-OPEN FS=" FS-C.
+           PERFORM SHOW-LC.
            MOVE "AAAA" TO C-REC.
            WRITE C-REC.
            DISPLAY "C-W1 FS=" FS-C.
+           PERFORM SHOW-LC.
            CLOSE LPC.
            DISPLAY "C-CLOSE FS=" FS-C.
            STOP RUN.
+       SHOW-LC.
+           MOVE LINAGE-COUNTER OF LPC TO LC-C.
+           MOVE LC-C TO LC-C-E.
+           DISPLAY "LC=" LC-C-E.

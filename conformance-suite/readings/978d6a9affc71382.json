@@ -9,7 +9,8 @@
  "pairs": [
   {"test": "2002-GR-13_16_38_3-14", "test-digest": "3ac44ce201b21bbe", "shows": ["suppression"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_38_3-14-2", "test-digest": "ee67369209c39469", "shows": ["letters-digits", "sign-currency", "insertion", "suppression"], "how": "read", "reader": "opus"},
-  {"test": "pb5577-validate-format-stage", "test-digest": "2582ed780f3fa051", "shows": ["letters-digits"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-format-stage", "test-digest": "60929269deaa6c15", "shows": ["letters-digits"], "how": "read", "reader": "opus"},
   {"test": "pb9111-validate-mixed-alphanumeric-positions", "test-digest": "9a1ac7a5ca248db8", "shows": ["letters-digits"], "how": "read", "reader": "opus"},
+  {"test": "picture_validated_zero_minus_and_fraction", "test-digest": "22c318780da598e6", "shows": ["sign-currency", "insertion", "suppression"], "how": "read", "reader": "opus"},
   {"test": "suite14_validate_floating_insertion_formats", "test-digest": "fe3aac3c8ab6239e", "shows": ["letters-digits", "sign-currency", "insertion", "suppression"], "how": "read", "reader": "opus"},
   {"test": "validate_checks_n_and_e_positions", "test-digest": "dfbe367ebdb4f932", "shows": ["n-e"], "how": "read", "reader": "sonnet"}]}

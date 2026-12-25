@@ -10,4 +10,5 @@
   {"id": "no-on", "text": "the optional word ON left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-XIII_4_8_2", "test-digest": "05dea402d0fc758a", "shows": ["exception", "error", "file-name", "output", "extend", "standard"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf26_09-use-85", "test-digest": "071810293e673a63", "shows": ["exception", "several", "output", "extend"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf26_09-use-85", "test-digest": "071810293e673a63", "shows": ["exception", "several", "output", "extend"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_report_files_open_close_use_85", "test-digest": "1bf0914b138e93e8", "shows": ["exception", "error", "file-name", "output", "extend", "no-on"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-SR-XIII_3_8_3-9-control
-      *> rules: [1985-SR-XIII.3.8.3-9, 1985-SR-XIII.3.15.3-8]
+      *> rules: [1985-SR-XIII.3.15.3-8, 1985-SR-XIII.3.8.3-9]
       *> accept: [85]
       *> requires: [A.4.11]
       *> source-format: fixed
@@ -22,6 +22,8 @@
        01  W-K PIC X VALUE "K".
        REPORT SECTION.
        RD  RPT PAGE LIMIT IS 3 LINES.
+       01  DE1 TYPE DETAIL LINE PLUS 1.
+           05  COLUMN 1 PIC X VALUE "Q".
        01  DET TYPE DETAIL.
            05  LINE PLUS 1 COLUMN 1 PIC XX VALUE "L1".
            05  LINE PLUS 2 COLUMN 1 PIC XX VALUE "L2".

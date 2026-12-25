@@ -18,8 +18,11 @@
       *>          their content undefined, so this fixture does not read them.
       *>   GR8b - data-name-1 INSIDE the group and the group receiving: "the maximum length of the group will
       *>          be used". G-IN depends on GI-N, which is subordinate to it, so ALL FIVE occurrences are
-      *>          initialized even though GI-N held 2 - which is what B= proves by reading 4 and 5. GI-N itself
-      *>          is an affected elementary item of category numeric and takes GR6c's ZEROES, shown by N=.
+      *>          initialized even though GI-N held 2.  INITIALIZE ... ALL TO VALUE THEN TO DEFAULT gives GI-N its
+      *>          VALUE, 4, in the same statement, so four occurrences are within the count when B= reads
+      *>          3 and 4: spaces.  A compiler that takes the current extent leaves 3 and 4 with YY.
+      *>          INITIALIZE G-IN alone gives GI-N, an affected elementary item of category numeric, GR6c's
+      *>          ZEROES, shown by N=.
       *> Before this fixture an occurs-depending group resolved to an OdoGroupPlace - a decorator over the
       *> member place - which INITIALIZE's storage-form switch met in its `_ => null` arm: this whole program
       *> compiled clean and ABORTED the run unit.
@@ -31,7 +34,7 @@
        01 G-OUT.
           05 GO-T PIC X(2) OCCURS 1 TO 5 TIMES DEPENDING ON CNT.
        01 G-IN.
-          05 GI-N PIC 9(3) VALUE 2.
+          05 GI-N PIC 9(3) VALUE 4.
           05 GI-T PIC X(2) OCCURS 1 TO 5 TIMES DEPENDING ON GI-N.
        01  GI-N-E PIC ZZ9.
        PROCEDURE DIVISION.
@@ -48,9 +51,11 @@
            MOVE 2 TO GI-N.
            INITIALIZE G-OUT.
            DISPLAY "A=[" GO-T (1) "][" GO-T (2) "][" GO-T (3) "]".
+           INITIALIZE G-IN ALL TO VALUE THEN TO DEFAULT.
+           MOVE GI-N TO GI-N-E
+           DISPLAY "V=[" GI-N-E "]".
+           DISPLAY "B=[" GI-T (1) "][" GI-T (3) "][" GI-T (4) "]".
            INITIALIZE G-IN.
            MOVE GI-N TO GI-N-E
            DISPLAY "N=[" GI-N-E "]".
-           MOVE 5 TO GI-N.
-           DISPLAY "B=[" GI-T (1) "][" GI-T (4) "][" GI-T (5) "]".
            STOP RUN.

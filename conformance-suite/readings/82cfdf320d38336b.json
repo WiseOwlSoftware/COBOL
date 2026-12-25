@@ -11,4 +11,17 @@
   {"test": "c13r-picture-editing-excluded-letter-flagged", "test-digest": "757075ae4f9e7404", "shows": ["not-listed"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-editing-extended-letter-flagged", "test-digest": "aab6b4d1cdb46474", "shows": ["basic"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-editing-legal", "test-digest": "c0de8d0aae429711", "shows": ["accepted"], "how": "read", "reader": "opus"},
-  {"test": "pb533_editing_char1_basic_letters", "test-digest": "50f3b08ac647ace1", "shows": ["accepted"], "how": "read", "reader": "opus"}]}
+  {"test": "pb533_editing_char1_basic_letters", "test-digest": "50f3b08ac647ace1", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "picture-editing-letter-a-excluded", "test-digest": "994418cce41ea2dd", "shows": ["other-letters"], "how": "read", "reader": "opus"},
+  {"test": "picture-editing-letter-a-excluded-control", "test-digest": "041a3b82466bb2b7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "picture-editing-letter-b-excluded", "test-digest": "d3e6cac354487fea", "shows": ["other-letters"], "how": "read", "reader": "opus"},
+  {"test": "picture-editing-letter-c-excluded", "test-digest": "885ad239a97a4580", "shows": ["other-letters"], "how": "read", "reader": "opus"},
+  {"test": "picture-editing-letter-d-excluded", "test-digest": "26840adfd58471ed", "shows": ["other-letters"], "how": "read", "reader": "opus"},
+  {"test": "picture-editing-letter-e-excluded", "test-digest": "bd68dba6f64a7443", "shows": ["other-letters"], "how": "read", "reader": "opus"},
+  {"test": "picture-editing-letter-lowercase-r-excluded", "test-digest": "a2adf1e9373d94f8", "shows": ["other-letters"], "how": "read", "reader": "opus"},
+  {"test": "picture-editing-letter-n-excluded", "test-digest": "a0ad0b1854bf8b60", "shows": ["other-letters"], "how": "read", "reader": "opus"},
+  {"test": "picture-editing-letter-p-excluded", "test-digest": "7b5a28fe3e5912cb", "shows": ["other-letters"], "how": "read", "reader": "opus"},
+  {"test": "picture-editing-letter-s-excluded", "test-digest": "510a1a4e3c569cd1", "shows": ["other-letters"], "how": "read", "reader": "opus"},
+  {"test": "picture-editing-letter-v-excluded", "test-digest": "886ffc5e39a27d3e", "shows": ["other-letters"], "how": "read", "reader": "opus"},
+  {"test": "picture-editing-letter-x-excluded", "test-digest": "052b8503287d6a36", "shows": ["other-letters"], "how": "read", "reader": "opus"},
+  {"test": "picture-editing-letter-z-excluded", "test-digest": "90c94064b87ee75b", "shows": ["other-letters"], "how": "read", "reader": "opus"}]}

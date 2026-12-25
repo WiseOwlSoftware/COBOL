@@ -3,8 +3,13 @@
 *> rules: [AR-15.3-p6, AR-15.3-p8, AR-15.3-p7]
 *> accept: {from: 2023}
 *> requires: [A.4.4]
+*> portable: unverified
 *> source-format: free
 *>---
+*> NOT PORTABLE: the text may be read to let a table (ALL) stand only for the argument
+*> that a function repeats; that it may stand at argument-1 is the reading of WiseOwl
+*> COBOL (D-ALL-SUBSCRIPT-ARGUMENTS). table-all-in-the-middle-of-the-arguments shows
+*> the rules.
 *> kb/Work PB7934 - a table (ALL) argument whose range is a run-time value,
 *> as the whole argument list of a function that takes two arguments or
 *> more. 15.3: "When ALL is specified as a subscript, the effect is as if

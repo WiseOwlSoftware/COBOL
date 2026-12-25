@@ -6,4 +6,5 @@
   {"id": "trailing", "text": "TRAILING", "observable": "yes", "restricts": "no"},
   {"id": "character", "text": "SEPARATE with and without CHARACTER", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": ["sign", "leading", "trailing", "character"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": ["sign", "leading", "trailing", "character"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_report_group_line_sum_forms_85", "test-digest": "d754b9c25ab9ef74", "shows": ["no-sign", "leading"], "how": "read", "reader": "opus"}]}

@@ -3,5 +3,6 @@
   {"id": "replace", "text": "the program is judged only after REPLACE is processed", "observable": "yes", "restricts": "no"},
   {"id": "copy", "text": "and after COPY is processed", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_bf34_01", "test-digest": "45cdf8752f3d9e27", "shows": ["copy"], "how": "read", "reader": "opus"},
   {"test": "g85_f28_02", "test-digest": "51245f81b48a0440", "shows": ["replace"], "how": "read", "reader": "opus"},
   {"test": "pb1350_text_words_85", "test-digest": "d7786ed2b48f5bec", "shows": [], "how": "read", "reader": "opus"}]}

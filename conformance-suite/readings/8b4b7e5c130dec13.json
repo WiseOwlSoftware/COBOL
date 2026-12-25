@@ -11,11 +11,15 @@
   {"id": "own-page-heading", "text": "a report heading with NEXT GROUP NEXT PAGE may lie on or beyond integer-3", "observable": "yes", "restricts": "no"},
   {"id": "own-page-footing", "text": "a report footing with NEXT PAGE need not follow integer-5", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-XIII_3_10_2-p8", "test-digest": "c4f137a7412c610a", "shows": ["heading-page"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XIII_3_10_8-3", "test-digest": "7e958cdeb68603ee", "shows": ["size"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XIII_3_8_4-1", "test-digest": "6ffc5386df02672a", "shows": ["heading", "first-detail", "last-detail", "footing"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf35_07", "test-digest": "76e712e61b69a423", "shows": ["own-page-footing"], "how": "read", "reader": "opus"},
   {"test": "rw85-page-footing-on-the-footing-line", "test-digest": "c7afe8bfb7b52d40", "shows": ["regions"], "how": "read", "reader": "opus"},
   {"test": "rw85-page-heading-on-first-detail", "test-digest": "3598712785664bde", "shows": ["regions"], "how": "read", "reader": "opus"},
   {"test": "rw85-report-footing-after-the-footing-line-ok", "test-digest": "f99f59623ad4a4ac", "shows": [], "how": "read", "reader": "opus"},
   {"test": "rw85-report-footing-on-the-footing-line", "test-digest": "67607ccac8471697", "shows": ["regions"], "how": "read", "reader": "opus"},
   {"test": "rw85-report-heading-before-first-detail-ok", "test-digest": "9a24544b02984a43", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "rw85-report-heading-on-first-detail", "test-digest": "0913e808b6328d60", "shows": ["regions"], "how": "read", "reader": "opus"}]}
+  {"test": "rw85-report-heading-on-first-detail", "test-digest": "0913e808b6328d60", "shows": ["regions"], "how": "read", "reader": "opus"},
+  {"test": "rw85-report-heading-on-its-own-page-ok", "test-digest": "88142df8ebe44277", "shows": ["own-page-heading"], "how": "read", "reader": "opus"},
+  {"test": "w85_l1c20_page_clause_defaults", "test-digest": "fffe9448afff0867", "shows": ["last-detail", "footing", "last-heading"], "how": "read", "reader": "opus"}]}

@@ -4,4 +4,5 @@
  "pairs": [
   {"test": "global-record-qualified-by-a-redeclared-file-name", "test-digest": "c7ebbe5b803f824b", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "global-record-under-a-redeclared-file-name", "test-digest": "ca11d31fd494f83e", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb163_global_local_storage", "test-digest": "ff993c862a3754ec", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb4454_global_file_operand_beside_intermediate_same_name", "test-digest": "d4d8363dcd7b1637", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

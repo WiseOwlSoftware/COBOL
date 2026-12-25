@@ -25,8 +25,8 @@
       *>   N = 2 -> the conditional variable is 2 characters; GR7 places literal-4 "BBBB" by those same
       *>            rules, so the group receives it left-justified with the excess truncated on the
       *>            right (14.9.25.4 GR4) -> G = "BB".
-      *>   N = 0 -> the length IS zero, so GR6's last sentence leaves the conditional variable
-      *>            unchanged; restoring N = 2 must therefore still show the "BB" the FALSE store left.
+      *>   N = 0 -> the length IS zero: the SET stores nothing and G keeps the length zero.  (That the elements are
+      *>            unchanged cannot be shown: 13.18.38.4 GR7 makes their content undefined while N is 0.)
       *>
       *> The FALSE phrase and SET condition-name TO FALSE are a COBOL-2002 introduction (constructs.json
       *> rows value-false-phrase-2002 / set-condition-false-2002), which is why this program lives in
@@ -51,11 +51,9 @@
            IF G-ON DISPLAY "ON2=yes" ELSE DISPLAY "ON2=no" END-IF
            MOVE 0 TO N
            SET G-ON TO TRUE
-           MOVE 2 TO N
            DISPLAY "Z2=[" G "]"
            MOVE 0 TO N
            SET G-ON TO FALSE
-           MOVE 2 TO N
            DISPLAY "Z3=[" G "]"
            DISPLAY "DONE"
            STOP RUN.

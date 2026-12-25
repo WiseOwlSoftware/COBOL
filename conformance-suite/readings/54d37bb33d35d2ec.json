@@ -5,6 +5,9 @@
   {"id": "only-nondeclarative", "text": "a statement other than PERFORM in a nondeclarative procedure may not", "observable": "yes", "restricts": "yes"},
   {"id": "only-declarative", "text": "a statement other than PERFORM in a different declarative section may not", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "pb1186_suppress_named_group_85", "test-digest": "48e6acd284052119", "shows": ["perform-nondeclarative", "perform-declarative"], "how": "read", "reader": "opus"},
   {"test": "pb7034_use_before_reporting_and_suppress_85", "test-digest": "02c327040f861e51", "shows": ["perform-nondeclarative"], "how": "read", "reader": "opus"},
+  {"test": "r85-go-to-another-reporting-declarative", "test-digest": "ff6ec2584e50a9bd", "shows": ["only-declarative"], "how": "read", "reader": "opus"},
+  {"test": "r85-go-to-another-reporting-declarative-control", "test-digest": "3692cbcd322f2353", "shows": ["perform-declarative"], "how": "read", "reader": "opus"},
   {"test": "rw85-go-to-a-reporting-procedure", "test-digest": "e925dda88759cac8", "shows": ["only-nondeclarative"], "how": "read", "reader": "opus"},
   {"test": "rw85-reporting-procedure-performed-ok", "test-digest": "1f5f280366aa6711", "shows": ["perform-nondeclarative"], "how": "read", "reader": "opus"}]}

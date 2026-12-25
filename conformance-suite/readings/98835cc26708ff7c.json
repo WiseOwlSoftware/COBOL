@@ -10,4 +10,5 @@
  "pairs": [
   {"test": "FMT-13_18_34_2", "test-digest": "ec168deb43dab369", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_34_3-1", "test-digest": "afa1b13166ff406b", "shows": ["page", "footing", "top", "bottom"], "how": "read", "reader": "opus"},
+  {"test": "l1_linage_zero_margins", "test-digest": "6b1ad1751c62dea7", "shows": ["page", "no-footing", "no-top", "no-bottom"], "how": "read", "reader": "opus"},
   {"test": "pb489_linage_qualified_operands", "test-digest": "c22ef58b71fceb3b", "shows": ["page", "footing", "top", "bottom"], "how": "read", "reader": "sonnet"}]}

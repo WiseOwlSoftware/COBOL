@@ -9,6 +9,7 @@
  "pairs": [
   {"test": "2002-FMT-13_16_36_1", "test-digest": "0fe1b681cc9391aa", "shows": ["fixed", "variable"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_36_3-20", "test-digest": "c8da33e5f2b35943", "shows": ["keys"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-over-depending-table-control", "test-digest": "5e29c865bc62725e", "shows": ["on-left-out"], "how": "read", "reader": "opus"},
   {"test": "g2-fmt-cd-record-data-clauses", "test-digest": "774d2bfa2e82af1f", "shows": ["fixed", "variable", "keys"], "how": "read", "reader": "opus"},
   {"test": "g2-search-all-cd-keys", "test-digest": "15c77d5ef183435b", "shows": ["keys"], "how": "read", "reader": "opus"},
   {"test": "report_occurs_intervals", "test-digest": "a53dd7e1e6975494", "shows": ["report"], "how": "read", "reader": "opus"},

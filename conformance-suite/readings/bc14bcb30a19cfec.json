@@ -9,4 +9,5 @@
  "pairs": [
   {"test": "1985-GR-XI_2_5_4-1", "test-digest": "57df46e02d40117d", "shows": ["shared", "output", "leftmost"], "how": "read", "reader": "opus"},
   {"test": "e85-same-record-area-sort-and-input", "test-digest": "0a6dd38a7324aba1", "shows": ["input"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf07_05", "test-digest": "6f38404d463bbf4b", "shows": ["shared", "output", "input", "leftmost"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g85_bf07_05", "test-digest": "6f38404d463bbf4b", "shows": ["shared", "output", "input", "leftmost"], "how": "read", "reader": "sonnet"},
+  {"test": "r85-same-record-area-of-two-inputs-two-outputs", "test-digest": "9eb9e2f25cfc698b", "shows": ["shared", "output", "input", "each-output", "most-recent"], "how": "read", "reader": "opus", "places": 2}]}

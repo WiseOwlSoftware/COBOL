@@ -7,4 +7,5 @@
   {"id": "reset", "text": "NEXT PAGE WITH RESET", "observable": "yes", "restricts": "no"},
   {"id": "no-with", "text": "NEXT PAGE RESET, WITH left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-FMT-13_18_37_1-legal", "test-digest": "b33acf95215b3df1", "shows": ["no-with"], "how": "read", "reader": "opus"},
   {"test": "suite23_next_group_every_form", "test-digest": "343a4822efc9c5ae", "shows": ["absolute", "plus", "sign", "next-page", "reset"], "how": "read", "reader": "opus"}]}

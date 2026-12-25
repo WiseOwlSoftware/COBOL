@@ -3,8 +3,12 @@
 *> rules: [GR-14.9.39.4-37]
 *> accept: {from: 2023}
 *> requires: [A.3-46, A.4.5]
+*> portable: unverified
 *> source-format: free
 *>---
+*> NOT PORTABLE: "truncated to the nearest integer" may be read as rounded, which gives
+*> 3 for 2.7; that 2.7 gives 2 is the reading of WiseOwl COBOL.
+*> set-size-to-a-fraction-below-one-half shows the rule.
       *> kb/Work PB464 - SET [SIZE OF] data-name-3 TO arithmetic-expression-5 (ISO 14.9.39 Format 16, COBOL-2023)
       *> with a nonnegative amount that is NOT an integer.
       *> ISO 14.9.39.4 GR37 second sentence: "If arithmetic-expression-5 evaluates to a number that is not an

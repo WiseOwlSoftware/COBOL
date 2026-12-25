@@ -7,6 +7,7 @@
   {"id": "numeric", "text": "a numeric picture", "observable": "yes", "restricts": "no"},
   {"id": "numeric-edited", "text": "a numeric-edited picture", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_23_3-2-3", "test-digest": "9e58ab062ef47236", "shows": ["boolean", "numeric", "numeric-edited"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_58_2-11", "test-digest": "62e0c16eefad238d", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "g2002-usage-national-inherited-pic-xbx", "test-digest": "5ed07a1ac01de9ae", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "pb492_national_edited_2023", "test-digest": "3f2c2b6ffd7810ee", "shows": ["national-edited"], "how": "read", "reader": "opus"},

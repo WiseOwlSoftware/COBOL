@@ -15,4 +15,5 @@
   {"test": "pb490_editing_simple_insertion", "test-digest": "1c1385e94aed9671", "shows": ["editing", "for"], "how": "read", "reader": "opus"},
   {"test": "pb491_editing_variable_width", "test-digest": "509ce09e8d5026bc", "shows": ["basic", "editing", "for-negative"], "how": "read", "reader": "opus"},
   {"test": "pb528_picture_editing_transparency_2023", "test-digest": "db14050433847e1b", "shows": ["editing", "for-negative", "for-positive"], "how": "read", "reader": "opus"},
+  {"test": "picture-editing-without-is-and-positive-first", "test-digest": "07f2579195e570ca", "shows": ["for", "for-negative", "positive-first", "no-is"], "how": "read", "reader": "opus"},
   {"test": "suite14_picture_locale_declared", "test-digest": "2754859a3882bc44", "shows": ["locale"], "how": "read", "reader": "opus"}]}

@@ -14,7 +14,7 @@
        PROGRAM-ID. PICEXCV.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-<<     01  A PIC 99V99 EDITING V IS ":".
+<<     01  A PIC 99V EDITING V IS ":".
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "OK"

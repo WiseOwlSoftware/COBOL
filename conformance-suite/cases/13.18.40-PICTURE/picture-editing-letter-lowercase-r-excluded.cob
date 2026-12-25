@@ -14,7 +14,7 @@
        PROGRAM-ID. PICEXCLR.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-<<     01  A PIC 99r99 EDITING r IS ":".
+<<     01  A PIC 99r EDITING r IS ":".
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "OK"

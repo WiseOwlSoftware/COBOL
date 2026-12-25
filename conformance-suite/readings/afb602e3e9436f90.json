@@ -5,5 +5,7 @@
   {"id": "qualified", "text": "it may be qualified", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb7033_release_return_paths_85", "test-digest": "f5dd9b63b187913e", "shows": ["qualified"], "how": "read", "reader": "opus"},
+  {"test": "r85-release-record-of-a-file-description-entry", "test-digest": "9605834fdc88d035", "shows": ["sort-merge"], "how": "read", "reader": "opus"},
+  {"test": "r85-release-record-of-a-file-description-entry-control", "test-digest": "1f9cbb92bede61ba", "shows": ["qualified"], "how": "read", "reader": "opus"},
   {"test": "release-subordinate-item-of-sort-record", "test-digest": "d695fad96495c9a5", "shows": ["logical-record"], "how": "read", "reader": "opus"},
   {"test": "release-subordinate-item-of-sort-record-control", "test-digest": "b17a929c1ea23b4f", "shows": [], "how": "read", "reader": "opus"}]}

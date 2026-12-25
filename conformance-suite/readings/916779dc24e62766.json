@@ -16,6 +16,8 @@
  "pairs": [
   {"test": "pb1294-sum-data-name-chain-cycle", "test-digest": "6704420c939fa34e", "shows": ["chain"], "how": "read", "reader": "opus"},
   {"test": "pb1294-sum-data-name-fewer-levels", "test-digest": "f9d7442311a88253", "shows": ["other-group-levels"], "how": "read", "reader": "opus"},
+  {"test": "pb1294-sum-data-name-group-types", "test-digest": "656074f9978310a0", "shows": ["types-detail"], "how": "read", "reader": "opus"},
+  {"test": "pb1294-sum-data-name-group-types-ok", "test-digest": "222901d35b46d050", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1294-sum-data-name-not-numeric", "test-digest": "0edc2c5d603f1cd5", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "pb1294-sum-data-name-repetition-maximum", "test-digest": "318e7e59c0d4ff49", "shows": ["other-group-numbers"], "how": "read", "reader": "opus"},
   {"test": "pb1294-sum-data-name-same-group-not-repeating", "test-digest": "f59e596c1e13a427", "shows": ["same-group"], "how": "read", "reader": "opus"},
@@ -27,4 +29,10 @@
   {"test": "suite14-sum-page-footing-of-page-heading", "test-digest": "925e5422ee1d3bf6", "shows": ["types-of-heading"], "how": "read", "reader": "opus"},
   {"test": "suite14-sum-report-footing-of-report-heading", "test-digest": "d5be7b0733affd71", "shows": ["types-of-heading"], "how": "read", "reader": "opus"},
   {"test": "suite14_sum_of_other_group_types", "test-digest": "800bd5d3f1dbefd9", "shows": ["types-accepted"], "how": "read", "reader": "opus"},
-  {"test": "sum_addition_times", "test-digest": "678d343d40006db7", "shows": ["repeating-accepted"], "how": "read", "reader": "opus"}]}
+  {"test": "sum-in-a-detail-of-a-control-footing-entry", "test-digest": "20f92491c0c48770", "shows": ["types-detail"], "how": "read", "reader": "opus"},
+  {"test": "sum-in-a-detail-of-a-control-footing-entry-control", "test-digest": "0dde155b81ae073f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "sum-in-a-footing-of-a-higher-footing-entry", "test-digest": "aee6f529aafdab6a", "shows": ["types-control-footing"], "how": "read", "reader": "opus"},
+  {"test": "sum-in-a-footing-of-a-higher-footing-entry-control", "test-digest": "f36db7028b6c0141", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "sum-of-an-item-of-a-higher-footing-flagged", "test-digest": "61bb8b22899d48b1", "shows": ["types-control-footing"], "how": "read", "reader": "opus"},
+  {"test": "sum_addition_times", "test-digest": "678d343d40006db7", "shows": ["repeating-accepted"], "how": "read", "reader": "opus"},
+  {"test": "sum_in_a_footing_below_another", "test-digest": "0227be9560d0aa80", "shows": [], "how": "read", "reader": "opus"}]}

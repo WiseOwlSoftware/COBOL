@@ -22,4 +22,5 @@
   {"test": "c13d-rgd-value-without-column-control", "test-digest": "87c12d09058488fd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5310_nested_global_sum_counter_odo_object", "test-digest": "50b722e5b1faca4f", "shows": ["b-footing", "d-sum"], "how": "read", "reader": "opus"},
   {"test": "pb5310_nested_sum_counter_hides_global", "test-digest": "c72a1cd1e9d08faf", "shows": ["b-footing", "d-sum"], "how": "read", "reader": "opus"},
-  {"test": "pb5310_sum_counter_occurs_depending_object", "test-digest": "4616c5fa40395931", "shows": ["b-footing", "d-sum"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5310_sum_counter_occurs_depending_object", "test-digest": "4616c5fa40395931", "shows": ["b-footing", "d-sum"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": ["a-detail", "d-optional"], "how": "read", "reader": "opus"}]}

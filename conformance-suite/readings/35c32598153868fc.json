@@ -13,4 +13,6 @@
   {"test": "pb531-picture-repetition-factor-negative", "test-digest": "c67e185f4a8036c9", "shows": ["nonzero"], "how": "read", "reader": "opus"},
   {"test": "pb531-picture-repetition-factor-signed", "test-digest": "64574b2d47f9f3f8", "shows": ["nonzero"], "how": "read", "reader": "opus"},
   {"test": "pb531-picture-repetition-factor-zero", "test-digest": "d7d53be88146ce51", "shows": ["nonzero"], "how": "read", "reader": "opus"},
-  {"test": "pb9186-signed-constant-as-picture", "test-digest": "c3d737e2a6866c7c", "shows": ["constant"], "how": "read", "reader": "opus"}]}
+  {"test": "pb9186-signed-constant-as-picture", "test-digest": "c3d737e2a6866c7c", "shows": ["constant"], "how": "read", "reader": "opus"},
+  {"test": "picture-repetition-factor-not-an-integer", "test-digest": "d14efaba42a766ad", "shows": ["non-integer"], "how": "read", "reader": "opus"},
+  {"test": "picture-repetition-factor-not-an-integer-control", "test-digest": "b09e91e45f511a37", "shows": [], "how": "read", "reader": "opus"}]}

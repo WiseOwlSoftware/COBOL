@@ -2,8 +2,13 @@
       *> id: pb5870_file_status_group_item_85
       *> rules: [1985-SR-VII.2.5.3-2]
       *> accept: [85, 2002]
+      *> portable: unverified
       *> source-format: fixed
       *>---
+      *> NOT PORTABLE: the text gives a group item the class alphanumeric
+      *> and names no category for it, so a compiler may refuse the
+      *> program; that it is accepted is the choice of WiseOwl COBOL
+      *> (D-85-GROUP-CATEGORY).
       *> kb/Work PB5870, item 1. §1985:VII.2.5.3 SR2: the FILE STATUS
       *> item must be "a two-character data item of the category
       *> alphanumeric"; the 1985 text gives a group item the class

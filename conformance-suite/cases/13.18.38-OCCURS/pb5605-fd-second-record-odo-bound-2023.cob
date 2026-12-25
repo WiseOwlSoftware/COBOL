@@ -17,6 +17,7 @@
       *> WHY EACH LEG CAN FAIL (before PB5605 the window carried no bound test, so legs 1 and 2 raised nothing):
       *>   1  N = 7 (> integer-2 5): DISPLAY UX(1), UX SUBORDINATE to the subject U      -> RAISED EC-BOUND-ODO
       *>   2  N = 1 (< integer-1 2): MOVE "Z" TO U(1), the SUBJECT itself, a store       -> RAISED EC-BOUND-ODO
+      *>      (N is 3 and R2 is stored again first: what was above the count is undefined.)
       *>   3  N = 3 (in bounds): DISPLAY UX(2) -> B, no condition: a bound test, not a raise on every reference.
       *>   4  CNT = 02.
        >>TURN EC-BOUND-ODO CHECKING ON
@@ -56,6 +57,7 @@
            MOVE 1 TO N
            MOVE "Z" TO U(1)
            MOVE 3 TO N
+           MOVE "HA1B2C3" TO R2
            DISPLAY "3 " UX(2)
            MOVE CNT TO CNT-E
            DISPLAY "4 CNT=" CNT-E

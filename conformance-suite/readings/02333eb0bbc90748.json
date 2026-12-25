@@ -3,4 +3,5 @@
   {"id": "direct", "text": "the entries apply to a directly contained source unit", "observable": "yes", "restricts": "no"},
   {"id": "indirect", "text": "the entries apply to an indirectly contained source unit", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-12_2_3-1", "test-digest": "5cb9315e8d24105e", "shows": ["direct"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-12_2_3-1", "test-digest": "5cb9315e8d24105e", "shows": ["direct"], "how": "read", "reader": "opus"},
+  {"test": "g2src01_debugging_mode_contained", "test-digest": "03d42819361e6743", "shows": ["direct", "indirect"], "how": "read", "reader": "opus"}]}

@@ -1,13 +1,13 @@
 {"rule-digest": "913de6f357ab1cb5",
  "parts": [
   {"id": "associate", "text": "the file is the one on the medium that literal-1 names", "observable": "yes", "restricts": "no"},
-  {"id": "implementor-name", "text": "and the one on the medium that implementor-name-1 names", "observable": "yes", "restricts": "no"}],
+  {"id": "implementor-name", "text": "and the one on the medium that implementor-name-1 names", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.2.3.3 SR3", "quote": "The meaning and rules for the allowable content of implementor-name-1 and the value of literal-1 are defined by the implementor"}],
  "pairs": [
   {"test": "1985-GR-IX_2_3_4-5", "test-digest": "84e5be4ce1e688ff", "shows": ["associate"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VIII_2_3_4-4", "test-digest": "66779915ebb89270", "shows": [], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VII_2_3_4-3", "test-digest": "0966cf7299cb9f73", "shows": [], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XI_2_3_4-1", "test-digest": "77a74b84e6bf3853", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "e85-rel-assign-to-implementor-name", "test-digest": "8804df97f4d8b125", "shows": ["implementor-name"], "how": "read", "reader": "opus"},
-  {"test": "e85-seq-assign-to-implementor-name", "test-digest": "d7e8d0c776c383a4", "shows": ["implementor-name"], "how": "read", "reader": "opus"},
+  {"test": "e85-rel-assign-to-implementor-name", "test-digest": "8804df97f4d8b125", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "e85-seq-assign-to-implementor-name", "test-digest": "d7e8d0c776c383a4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_bf19_05", "test-digest": "4ca8f4703977cd59", "shows": ["associate"], "how": "read", "reader": "opus"},
   {"test": "g85_bf29_01", "test-digest": "a1753a0773ce74b6", "shows": ["associate"], "how": "read", "reader": "opus"}]}

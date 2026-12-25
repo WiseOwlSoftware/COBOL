@@ -8,7 +8,9 @@
   {"test": "c13n2-value-false-in-numeric-range", "test-digest": "86aa2f1cc40e47c9", "shows": ["range-other-class"], "how": "read", "reader": "opus"},
   {"test": "c13n2-value-false-in-numeric-range-ok", "test-digest": "ae88abdda231a51b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-value-sr18-sr19-cd-legal-ws", "test-digest": "dbcb2f441acbd0c1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-value-sr19-false-nat", "test-digest": "8422aab9c65f2f3a", "shows": ["range-national"], "how": "read", "reader": "opus"},
   {"test": "pb555-false-equals-value", "test-digest": "6f85323a8c34aa17", "shows": ["equal"], "how": "read", "reader": "opus"},
   {"test": "pb555-false-equals-value-ok", "test-digest": "ba06d57c829583ce", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb555-false-in-collated-range", "test-digest": "515b1be35df89891", "shows": ["range-alphanumeric"], "how": "read", "reader": "opus"},
-  {"test": "pb555-false-in-collated-range-ok", "test-digest": "58d817ffc5ac4f91", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb555-false-in-collated-range-ok", "test-digest": "58d817ffc5ac4f91", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "value_national_range_in_a_known_sequence", "test-digest": "5d6f0309d23e8e84", "shows": [], "how": "read", "reader": "opus"}]}

@@ -5,4 +5,6 @@
   {"id": "all", "text": "all of several contained programs are cancelled", "observable": "yes", "restricts": "no"},
   {"id": "implicit", "text": "the same on an implicit CANCEL", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_f02_07", "test-digest": "2b4e08b0bdc32386", "shows": ["contained", "all"], "how": "read", "reader": "opus"},
+  {"test": "g85_f02_09", "test-digest": "3ded7a6d78858c63", "shows": ["contained", "implicit"], "how": "read", "reader": "opus"},
   {"test": "g85_f02_10", "test-digest": "68c5ac88519f0826", "shows": ["contained"], "how": "read", "reader": "opus"}]}

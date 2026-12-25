@@ -1,11 +1,11 @@
       *>--- conformance-case
       *> id: r85-no-qualifying-declarative-none-executed
-      *> rules: [1985-GR-X.5.6.4-1, 1985-GR-X.5.5.4-1]
+      *> rules: [1985-GR-X.5.6.4-1]
       *> accept: [85]
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---
-      *> §1985:X.5.6.4 GR1 c (§1985:X.5.5.4 GR1 c has the same words):
+      *> §1985:X.5.6.4 GR1 c:
       *> "Any declarative selected by applying rule 1b to each more
       *> inclusive containing program until rule 1b is applied to the
       *> outermost program. If no qualifying declarative is found, none
@@ -17,10 +17,6 @@
       *> program executes its own (a). The detail is presented each time:
       *> LINE-COUNTER is 1, then 2. Fails if the procedure without GLOBAL
       *> is executed for the contained program's statement.
-      *> The rule is shown with USE BEFORE REPORTING: where no USE AFTER
-      *> EXCEPTION procedure applies to an unsuccessful input-output
-      *> statement, what the program does after it is left to the
-      *> implementor (§1985:VII.1.3.5).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. R7ENQA.
        ENVIRONMENT DIVISION.

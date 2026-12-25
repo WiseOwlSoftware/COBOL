@@ -70,6 +70,7 @@
            MOVE R TO R-E
            DISPLAY "BAD " R-E.
            MOVE 5 TO N.
+           MOVE "12399" TO V.
            COMPUTE R = FUNCTION SUM (E (ALL)).
            IF R = 24 DISPLAY "OK  ODO RANGE 5" ELSE
            MOVE R TO R-E

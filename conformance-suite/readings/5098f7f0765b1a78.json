@@ -14,5 +14,8 @@
   {"id": "in-omitted", "text": "alphabet-name-1 without the optional word IN", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-13_16_61_1", "test-digest": "cd41783d76a95800", "shows": ["data-item"], "how": "read", "reader": "opus"},
+  {"test": "g2-value-sr17-back-ws-ok", "test-digest": "eda64f573ca50893", "shows": ["table-words", "table-subscripts"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": ["content", "content-in"], "how": "read", "reader": "opus"},
-  {"test": "suite23_value_every_format", "test-digest": "cb873eb480912b8d", "shows": ["data-item", "table", "condition", "report"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5713-condition-name-table-value-ok", "test-digest": "1bf5d3aa85bd60b5", "shows": ["condition-words"], "how": "read", "reader": "opus"},
+  {"test": "pb8180_group_value_sections", "test-digest": "f8db7b949247a2f2", "shows": ["data-item", "table-words"], "how": "read", "reader": "opus"},
+  {"test": "suite23_value_every_format", "test-digest": "521562705af969d0", "shows": ["data-item", "table", "condition", "report", "content-through"], "how": "read", "reader": "opus"}]}

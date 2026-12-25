@@ -904,6 +904,12 @@ def case_a_range_of_characters_follows_the_sequence_of_its_class_and_of_its_in_p
                  [[], []])
     expect.equal("the IN phrase's own alphabet settles its range", lines(
         "", '       88 IN-RANGE VALUE N"C" THRU N"A" IN NREV.', evaluate='N"C" THRU N"A" IN NREV'), [])
+    # IN is an optional word of each format that has the phrase (§2023:13.18.63.2 formats 3 and 5; §2023:14.9.13.2)
+    expect.equal("the phrase's alphabet settles its range without the word IN too, with the FALSE phrase and in a content-validation entry", lines(
+        "", '       88 IN-RANGE VALUE N"C" THRU N"A" NREV WHEN SET TO FALSE N"Q".',
+        '       88 VALUES N"C" THRU N"A" NREV ARE VALID WHEN N = N"B".', evaluate='N"C" THRU N"A" NREV', editions=["2002"]), [])
+    expect.equal("a word that is no alphabet-name settles nothing", lines(
+        "", '       88 VALUES N"A" THRU N"C" VALID WHEN N IN N-REC = N"B".', evaluate='N"A" THRU N"C" MOVE N"A" TO N', editions=["2002"]), [thru] * 2)
     expect.equal("a bound the IN phrase's alphabet lists nowhere has no settled place, whatever the program's sequence",
                  lines(both, '       01 M PIC N.', '       88 IN-RANGE VALUE N"C" THRU N"Q" IN NREV.'), [thru])
     # §2002:14.6.7 GR2: "When there is no IN alphabet-name phrase specified for the range, the collating sequence is defined
@@ -2170,6 +2176,36 @@ def case_a_reserved_word_after_an_empty_computer_paragraph(expect):
     toks = _toks("       CLASS-ID. C.", "       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.", "       SOURCE-COMPUTER.", "       FACTORY.",
                  "       OBJECT-COMPUTER.", "       OBJECT.")
     expect.equal("no computer-name at 2023, two at 85", [len(T.system_name_issues(toks, (e,))) for e in ("2023", "85")], [0, 2])
+
+
+def case_an_occurrence_above_a_lowered_count_is_not_displayed(expect):
+    """§2023:13.18.38.4 GR7 (§1985:VI.5.8.4 GR2): the content of an occurrence above the count is undefined, and stays so when
+    the count grows, until a statement stores it."""
+    def found(*statements):
+        toks = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       DATA DIVISION.", "       WORKING-STORAGE SECTION.",
+                     "       01 N PIC 9.", "       01 M PIC 9.", "       01 X PIC X(6).", "       01 G.",
+                     "          05 E PIC X OCCURS 0 TO 5 DEPENDING ON N.", "       01 H.", "          05 C PIC 9.",
+                     "          05 F PIC X OCCURS 1 TO 5 DEPENDING ON C.", "       01 K.", "          88 K-ON VALUE 'ABCDE'.",
+                     "          05 L PIC X OCCURS 1 TO 5 DEPENDING ON N.", "       PROCEDURE DIVISION.", "       A-P.",
+                     *("           " + x for x in statements), "           STOP RUN.")
+        return [i.operand for i in T.occurrence_issues(toks)]
+
+    full, low, high = ("MOVE 5 TO N", "MOVE 'ABCDE' TO G"), "MOVE 2 TO N", "MOVE 5 TO N"
+    expect.equal("the group, an element above the lower count, the count among other receivers", [
+        found(*full, low, high, "DISPLAY G"), found(*full, low, high, "DISPLAY E (4)"), found(*full, low, "MOVE 5 TO M N", "DISPLAY G"),
+        found(*full, low, "MOVE 'XY' TO G", high, "DISPLAY G"), found("MOVE 5 TO C.", "MOVE '5ABCDE' TO H.", "MOVE 1 TO C.",
+                                                                    "MOVE 5 TO C.", "DISPLAY H.")],
+        [["G"], ["E"], ["G"], ["G"], ["H"]])
+    expect.equal("a store after the count grew, an element below the lower count, a length, a count that only falls", [
+        found(*full, low, high, "MOVE 'VWXYZ' TO G", "DISPLAY G"), found(*full, low, high, "MOVE 'Z' TO E (3)", "DISPLAY G"),
+        found(*full, low, high, "DISPLAY E (2)"), found(*full, low, high, "DISPLAY FUNCTION LENGTH (G)"), found(*full, low, "DISPLAY G"),
+        found(*full, low, high, "DISPLAY E (M)"), found(low, high, "SET K-ON TO TRUE", "DISPLAY K")], [[]] * 7)
+    expect.equal("a statement that may store or change the order ends the reading", [
+        found(*full, low, high, "CALL 'Q' USING G", "DISPLAY G"), found(*full, low, "IF M = 1", "MOVE 5 TO N", "END-IF", "DISPLAY G"),
+        found(*full, low, ".", "       B-P.", high, "DISPLAY G"), found("MOVE 1 TO C", "MOVE '5ABCDE' TO H", "MOVE 5 TO C", "DISPLAY H"),
+        found(*full, low, "ADD 1 TO N", high, "DISPLAY G"),
+        found(*full, "IF M = 1", low, "END-IF", high, "DISPLAY G"), found(*full, "IF M = 1", low, "ELSE", high, "DISPLAY G", "END-IF")],
+        [[]] * 7)
 
 
 def case_the_executed_statements_of_a_program(expect):

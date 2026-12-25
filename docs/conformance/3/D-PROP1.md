@@ -15,5 +15,6 @@
   the positions a partial store does not reach are those, not an error and not a stale value. GnuCOBOL has no object
   properties, so no vendor behavior informs the reading. Witnesses:
   `conformance:cases/_unassigned/pb2618_string_into_property_keeps_unreferenced`,
-  `conformance:cases/_unassigned/pb2618-string-into-property-no-set`, `conformance:cases/8.4.3.9-Object-property/pb1275_property_set_formats` (the
+  `conformance:cases/_unassigned/pb2618-string-into-property-no-set`,
+  `conformance:wiseowl/cases/8.4.3.9-Object-property/pb1275_string_into_a_property_with_no_get` (the
   WITH NO GET case, filled whole).

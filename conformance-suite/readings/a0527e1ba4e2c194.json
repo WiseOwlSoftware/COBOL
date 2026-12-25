@@ -8,6 +8,8 @@
   {"id": "ls", "text": "an item of the local-storage section is accepted", "observable": "yes", "restricts": "no"},
   {"id": "linkage", "text": "an item of the linkage section is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-SR-13_18_43_2-5-legal", "test-digest": "ae7f3dc0e9d1ebd5", "shows": ["linkage"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_43_2-5-legal-2", "test-digest": "2249343ee1f2bd01", "shows": ["ls"], "how": "read", "reader": "opus"},
   {"test": "c13r-record-clause-legal", "test-digest": "899076d10f05185b", "shows": ["ws"], "how": "read", "reader": "opus"},
   {"test": "c13r-record-depending-alphanumeric-flagged", "test-digest": "71bb8007b2a889b2", "shows": ["integer"], "how": "read", "reader": "opus"},
   {"test": "c13r-record-depending-file-section-flagged", "test-digest": "0e8247f5870e774d", "shows": ["section"], "how": "read", "reader": "opus"},

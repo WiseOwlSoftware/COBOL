@@ -5,4 +5,6 @@
  "pairs": [
   {"test": "2002-SR-13_16_47_2-4", "test-digest": "74495b2bebb1eb70", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1c27-same-as-type-of-enclosing-record", "test-digest": "d78230156dd071a9", "shows": ["itself"], "how": "read", "reader": "opus"},
+  {"test": "same-as-item-with-a-subordinate-of-the-record-type-flagged", "test-digest": "85a4d84db5153576", "shows": ["subordinate"], "how": "read", "reader": "opus"},
+  {"test": "same_as_item_without_a_subordinate_of_the_record_type", "test-digest": "4af5aba0fedf1225", "shows": [], "how": "read", "reader": "opus"},
   {"test": "same_as_item_without_the_record_type", "test-digest": "a7e2610cf89696aa", "shows": [], "how": "read", "reader": "opus"}]}

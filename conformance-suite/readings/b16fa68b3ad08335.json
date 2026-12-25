@@ -2,12 +2,17 @@
  "parts": [
   {"id": "program-not-referenced", "text": "a contained program: an item the header does not reference is refused", "observable": "yes", "restricts": "yes"},
   {"id": "method-not-referenced", "text": "a method: an item the header does not reference is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "by-value", "text": "a formal parameter with BY VALUE is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "by-value", "text": "a formal parameter with BY VALUE is refused", "observable": "no", "restricts": "yes", "clause": "§2023:14.2.2", "quote": "Each data-name-1 specified in a BY VALUE phrase shall be defined as a data item of class numeric, message-tag, object, or pointer."},
   {"id": "by-reference", "text": "a formal parameter with BY REFERENCE is accepted", "observable": "yes", "restricts": "no"},
   {"id": "returning", "text": "the returning item is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-14_7_2_2-L3_5", "test-digest": "8a38bc0e63e30712", "shows": ["returning"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_2_2-3", "test-digest": "fe86fec95e5bd3bb", "shows": ["program-not-referenced"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_2_2-3-ok", "test-digest": "d8638d7b00c75cc7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-14_8_3_3-L3_5", "test-digest": "f1d52db3f1928f2b", "shows": ["returning"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_2_3-3", "test-digest": "faddd5ccb72c5515", "shows": ["by-reference"], "how": "read", "reader": "opus"},
+  {"test": "any-length-method-item-not-in-the-header", "test-digest": "2e8425bc28ffa9d8", "shows": ["method-not-referenced"], "how": "read", "reader": "opus"},
+  {"test": "any-length-method-item-not-in-the-header-control", "test-digest": "6d4fcd7e92a86ace", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "any-length-not-in-the-header-of-a-method", "test-digest": "5959e0143a4ecc76", "shows": ["method-not-referenced"], "how": "read", "reader": "opus"},
   {"test": "any_length_contained", "test-digest": "eab9a068c8327f07", "shows": ["by-reference"], "how": "read", "reader": "opus"},
   {"test": "oo_any_length", "test-digest": "51b8c403be71caf1", "shows": ["by-reference"], "how": "read", "reader": "opus"}]}

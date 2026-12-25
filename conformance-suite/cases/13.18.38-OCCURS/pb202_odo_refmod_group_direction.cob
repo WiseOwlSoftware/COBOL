@@ -16,10 +16,10 @@
       *>   R2 = cddd     G(4:) stops at the current extent (the unused area holds eee fff ggg).
       *>   R3 = cddd     H(3:), the depending-OUTSIDE control (GR8a): extent 2 x 3 = 6.
       *>   R4 = 2cccddd  the whole-group MOVE, which always took the current extent.
-      *> RECEIVING: MOVE "XYZXYZXYZ" TO G(2:9) at count 2 - GR8b gives the receiver the MAXIMUM length 16, so
-      *> positions 2-10 take the value and positions 11-16 (fff ggg) are outside the unique data item and
-      *> unmodified; raising the count to 5 shows the whole group:
-      *>   R5 = 5XYZXYZXYZfffggg
+      *> RECEIVING: MOVE "3XYZXYZXYZ" TO G(1:10) at count 2 - GR8b gives the receiver the MAXIMUM length 16, so
+      *> the 10 positions are within it (the current extent has 7).  The MOVE puts 3 in the count and nine characters
+      *> in the three occurrences it then has; no occurrence above the count is read:
+      *>   R5 = 3XYZXYZXYZ
       *> Before the fix R2 read cdddeee (the maximum image, into the unused table area).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB202ODORMDIR.
@@ -45,7 +45,6 @@
            DISPLAY "R3=" H (3:)
            MOVE G TO OUT7
            DISPLAY "R4=" OUT7
-           MOVE "XYZXYZXYZ" TO G (2:9)
-           MOVE 5 TO NN
+           MOVE "3XYZXYZXYZ" TO G (1:10)
            DISPLAY "R5=" G
            STOP RUN.

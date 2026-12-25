@@ -5,4 +5,6 @@
  "pairs": [
   {"test": "2002-GR-13_16_40_3-3", "test-digest": "9af7ab8a09c30a47", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1274-property-final-accessor-override", "test-digest": "44b63fa48c189dee", "shows": ["get"], "how": "read", "reader": "opus"},
-  {"test": "property_accessor_overridden_without_final", "test-digest": "d67a2585dfc78e9d", "shows": ["get"], "how": "read", "reader": "opus"}]}
+  {"test": "property-final-set-accessor-override-flagged", "test-digest": "1c24adfc186052eb", "shows": ["set"], "how": "read", "reader": "opus"},
+  {"test": "property_accessor_overridden_without_final", "test-digest": "d67a2585dfc78e9d", "shows": ["get"], "how": "read", "reader": "opus"},
+  {"test": "property_set_accessor_overridden_without_final", "test-digest": "17b7bea3b3d1a997", "shows": [], "how": "read", "reader": "opus"}]}

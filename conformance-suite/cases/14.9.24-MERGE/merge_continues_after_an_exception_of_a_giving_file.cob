@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: merge_continues_after_an_exception_of_a_giving_file
-      *> rules: [2014-GR-14.9.23.3-12, GR-14.9.24.4-12]
+      *> rules: [2002-GR-14.8.23.3-12, 2014-GR-14.9.23.3-12,
+      *>    GR-14.9.24.4-12]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
@@ -14,6 +15,9 @@
       *> file is not open: status 48. The USE procedure displays each
       *> status and stops the run unit at 48. A MERGE that bypasses the
       *> file, or that ends after the OPEN, shows no 48.
+      *> The checking of EC-I-O is on, so that each of these I-O
+      *> status values is an exception condition (§2023:14.6.13.1.1).
+       >>TURN EC-I-O CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MRGCONT.
        ENVIRONMENT DIVISION.

@@ -17,10 +17,10 @@
       *> (At --std 85 the length is read at the start of each successive statement: pb5119_format3_odo_length_1985.)
       *>
       *> L1: N = 3, G = "ABABAB" (stored at N = 6).  TALLYING counts the A of the 3 characters "ABA": 2, so N = 3 + 2 = 5.
-      *>     REPLACING CHARACTERS BY "Z" covers the 3 identified characters: "ZZZ" and positions 4 and 5 keep "BA".
-      *>     LENGTH 5 ZZZBA.  Read at its maximum (N = 6) the group is "ZZZBAB".
+      *>     REPLACING CHARACTERS BY "Z" covers the 3 identified characters.  The two above them are undefined once N
+      *>     was 3 (§2023:13.18.38.4 GR7), so the group is read at N = 3: LENGTH 5 ZZZ.
       *> L2 (control, the counter is no DEPENDING ON object): "ABABAB" at N = 3, TALLYING C FOR ALL "A" REPLACING ALL
-      *>     "B" BY "Y": C = 2, "AYA" and the rest unchanged: CONTROL 02 AYABAB.
+      *>     "B" BY "Y": C = 2, "AYA": CONTROL  2 AYA.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5119ODO.
        DATA DIVISION.
@@ -29,6 +29,8 @@
        01  C   PIC 99 VALUE 0.
        01  G.
            05  E  PIC X OCCURS 1 TO 6 TIMES DEPENDING ON N.
+       01  N-E PIC X.
+       01  C-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 6 TO N.
@@ -36,13 +38,14 @@
            MOVE 3 TO N.
            INSPECT G TALLYING N FOR ALL "A"
                REPLACING CHARACTERS BY "Z".
-           DISPLAY "LENGTH " N " " G.
+           MOVE N TO N-E.
+           MOVE 3 TO N.
+           DISPLAY "LENGTH " N-E " " G.
            MOVE 6 TO N.
-           DISPLAY "FULL " G.
            MOVE "ABABAB" TO G.
            MOVE 3 TO N.
            INSPECT G TALLYING C FOR ALL "A"
                REPLACING ALL "B" BY "Y".
-           MOVE 6 TO N.
-           DISPLAY "CONTROL " C " " G.
+           MOVE C TO C-E.
+           DISPLAY "CONTROL " C-E " " G.
            STOP RUN.

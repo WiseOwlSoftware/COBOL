@@ -4,5 +4,6 @@
   {"id": "identifier", "text": "CODE IS identifier-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb1050_reports_share_file", "test-digest": "68a96e0f22e6f53b", "shows": ["literal"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1129_rd_code_literal", "test-digest": "80016dd0ebab28de", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "pb7726-code-names-no-item", "test-digest": "bc9987c8d910959d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7726_conforming_twins", "test-digest": "2826b21dfc6d4bbd", "shows": ["identifier"], "how": "read", "reader": "opus"}]}
