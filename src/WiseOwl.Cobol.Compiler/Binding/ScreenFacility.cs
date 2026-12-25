@@ -103,6 +103,11 @@ internal static class ScreenFacility
     private static string Listed(EditionContext edition, string y2023, string y2002, string y2014) =>
         edition.Edition.Cite(y2023, y2023, y2002, y2014);
 
+    /// <summary>The construction switch (docs/rearchitecture/DESIGN-screen-facility.md section 8): whether this compilation builds
+    /// the screen module instead of refusing it. This is the one reader of <see cref="EditionContext.ScreenUnderConstruction"/>:
+    /// every report of this funnel says nothing when it is on, and a binder that goes on to bind a screen construct asks here.</summary>
+    internal static bool Constructing(EditionContext edition) => edition.ScreenUnderConstruction;
+
     // ── The data / environment division surface — COBOL1560 ────────────────────────────────────────────────
 
     /// <summary>Refuse a SCREEN SECTION (ISO §2023:13.9) and everything in it: the section header, each screen
@@ -118,6 +123,7 @@ internal static class ScreenFacility
     /// </summary>
     public static void ReportSection(EditionContext edition, Core.ScreenSectionContext scr, ICollection<string> screenNames)
     {
+        if (Constructing(edition)) return;
         using (edition.At(scr))
             edition.Declined(DiagnosticCatalog.ScreenFacilityUnsupported, "the SCREEN SECTION " + Listed(edition,
                 "(ISO §2023:13.9; Annex A.4.2 items 8 and 22)", "(ISO §2002:13.8; §2002:B.3 item 1)", "(ISO §2014:13.9; Annex A.4.1 items 8 and 22)"));
@@ -153,6 +159,7 @@ internal static class ScreenFacility
     /// it can never be written, so a program reading it would silently see its VALUE clause content forever.</summary>
     public static void ReportCursorClause(EditionContext edition, Core.CursorClauseContext cur)
     {
+        if (Constructing(edition)) return;
         using var _ = edition.At(cur);
         edition.Declined(DiagnosticCatalog.ScreenFacilityUnsupported,
             "the SPECIAL-NAMES CURSOR clause " + Listed(edition, "(ISO §2023:12.3.7; Annex A.4.2 item 25)", "(ISO §2002:12.2.6; §2002:B.3 item 1)",
@@ -168,6 +175,7 @@ internal static class ScreenFacility
     /// nothing anywhere reads the flag.</para></summary>
     public static void ReportOptionsInitializeScreen(EditionContext edition, Core.OptionsInitializeSectionContext s)
     {
+        if (Constructing(edition)) return;
         using var _ = edition.At(s);
         edition.Declined(DiagnosticCatalog.ScreenFacilityUnsupported,
             // The INITIALIZE clause of OPTIONS is COBOL-2023's: below it the edition gate beside this refusal names it, and
@@ -182,6 +190,7 @@ internal static class ScreenFacility
     /// <summary>The CRT STATUS twin of <see cref="ReportCursorClause"/> — same clause, same item 25.</summary>
     public static void ReportCrtStatusClause(EditionContext edition, Core.CrtStatusClauseContext crt)
     {
+        if (Constructing(edition)) return;
         using var _ = edition.At(crt);
         edition.Declined(DiagnosticCatalog.ScreenFacilityUnsupported,
             "the SPECIAL-NAMES CRT STATUS clause " + Listed(edition, "(ISO §2023:12.3.7; Annex A.4.2 item 25) — the CRT status (§2023:9.2.3)",
@@ -195,31 +204,40 @@ internal static class ScreenFacility
     /// screen format was recognized, because the two recognitions are not equally obvious: a positioning or
     /// exception phrase is unmistakable, while a bare <c>ACCEPT screen-name-1</c> is token-identical to the
     /// format-1 device ACCEPT and is told apart ONLY by the operand being a screen-name.</summary>
-    public static void ReportAcceptScreen(EditionContext edition, string why) =>
+    public static void ReportAcceptScreen(EditionContext edition, string why)
+    {
+        if (Constructing(edition)) return;
         edition.Declined(DiagnosticCatalog.ScreenStatementUnsupported,
             "the ACCEPT statement's screen format 3 " + Listed(edition, "(ISO §2023:14.9.1; Annex A.4.2 item 1)", "(ISO §2002:14.8.1; §2002:B.3 item 1)",
                 "(ISO §2014:14.9.1; Annex A.4.1 item 1)") + $" — {why}; it is refused "
             + "rather than re-read as the format-1 device ACCEPT, which would transfer device input into a "
             + "screen record");
+    }
 
     /// <summary>Refuse DISPLAY format 2 (ISO §2023:14.9.11; Annex A.4.2 item 9 — whose printed cross-reference reads
     /// "(14.9.10)", the DELETE statement, a defect in the standard, re-derived
     /// independently by the A.4.2 selector; the element is named unambiguously by its text, so the licence
     /// holds and only the number is wrong).</summary>
-    public static void ReportDisplayScreen(EditionContext edition, string why) =>
+    public static void ReportDisplayScreen(EditionContext edition, string why)
+    {
+        if (Constructing(edition)) return;
         edition.Declined(DiagnosticCatalog.ScreenStatementUnsupported,
             "the DISPLAY statement's screen format 2 " + Listed(edition, "(ISO §2023:14.9.11; Annex A.4.2 item 9)", "(ISO §2002:14.8.10; §2002:B.3 item 1)",
                 "(ISO §2014:14.9.10; Annex A.4.1 item 9)") + $" — {why}; it is refused "
             + "rather than re-read as the format-1 device DISPLAY, which would print the screen record's "
             + "characters instead of painting a screen");
+    }
 
     /// <summary>Refuse SET format 6 (ISO §2023:14.9.39; Annex A.4.2 item 24) — <c>SET screen-name-1 ATTRIBUTE
     /// {BELL|BLINK|HIGHLIGHT|LOWLIGHT|REVERSE-VIDEO|UNDERLINE} {ON|OFF}</c>. Note the printed format has no
     /// <c>TO</c>; the attribute words are followed directly by ON or OFF.</summary>
-    public static void ReportSetAttribute(EditionContext edition, string screenName) =>
+    public static void ReportSetAttribute(EditionContext edition, string screenName)
+    {
+        if (Constructing(edition)) return;
         edition.Declined(DiagnosticCatalog.ScreenStatementUnsupported,
             "the SET statement's screen attribute format 6 " + Listed(edition, "(ISO §2023:14.9.39; Annex A.4.2 item 24)",
                 "(ISO §2002:14.8.35)", "(ISO §2014:14.9.35; Annex A.4.1 item 23)") + $" applied to '{screenName}'");
+    }
 
     // ⛔ THE EC-SCREEN EXCEPTION-NAMES ARE NOT REFUSED HERE. Annex A.4.2 item 10's six written-name sites
     // — the RAISING phrases of EXIT (§2023:14.9.14), GOBACK (§2023:14.9.18) and the procedure division header
