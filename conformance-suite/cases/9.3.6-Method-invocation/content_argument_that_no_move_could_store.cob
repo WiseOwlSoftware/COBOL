@@ -1,0 +1,78 @@
+*>--- conformance-case
+*> id: content_argument_that_no_move_could_store
+*> rules: [2014-GR-9.3.6-L3.4, GR-9.3.6-L3.4]
+*> accept: {from: 2014}
+*> requires: [A.4.10]
+*> source-format: free
+*>---
+*> §2014:9.3.6 and §2023:9.3.6, matching rule 4 d): the parameter of the method "may be a receiving data item in a MOVE
+*> statement with the parameter of the invocation as a sending data item". MVNOD inherits M(PIC 9(3)) from MVNOA and
+*> M(PIC X(3)) from MVNOB, in that order.
+*> A3 is alphabetic: no MOVE statement stores an alphabetic item in a numeric one (§2014:14.9.24 and §2023:14.9.25,
+*> the table of the valid moves), so M of MVNOA does not match and M of MVNOB, a valid receiving item, is bound.
+*> N3 is an exact match of M of MVNOA. X3, three alphanumeric characters, is an exact match of M of MVNOB.
+*> Fails if every elementary argument matches a numeric parameter: A3 would then be bound to M of MVNOA.
+IDENTIFICATION DIVISION.
+CLASS-ID. MVNOA INHERITS FROM BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS BASE.
+IDENTIFICATION DIVISION.
+OBJECT.
+PROCEDURE DIVISION.
+METHOD-ID. M.
+DATA DIVISION.
+LINKAGE SECTION.
+01 P PIC 9(3).
+PROCEDURE DIVISION USING P.
+    DISPLAY "A NUMERIC".
+END METHOD M.
+END OBJECT.
+END CLASS MVNOA.
+IDENTIFICATION DIVISION.
+CLASS-ID. MVNOB INHERITS FROM BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS BASE.
+IDENTIFICATION DIVISION.
+OBJECT.
+PROCEDURE DIVISION.
+METHOD-ID. M.
+DATA DIVISION.
+LINKAGE SECTION.
+01 P PIC X(3).
+PROCEDURE DIVISION USING P.
+    DISPLAY "B ALPHANUMERIC".
+END METHOD M.
+END OBJECT.
+END CLASS MVNOB.
+IDENTIFICATION DIVISION.
+CLASS-ID. MVNOD INHERITS FROM MVNOA MVNOB.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS MVNOA
+    CLASS MVNOB.
+END CLASS MVNOD.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. MVNOP.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS MVNOD.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 O USAGE OBJECT REFERENCE MVNOD.
+01 A3 PIC A(3) VALUE "ABC".
+01 N3 PIC 9(3) VALUE 123.
+01 X3 PIC X(3) VALUE "XYZ".
+PROCEDURE DIVISION.
+MAIN-PARA.
+    INVOKE MVNOD "NEW" RETURNING O
+    INVOKE O "M" USING BY CONTENT A3
+    INVOKE O "M" USING BY CONTENT N3
+    INVOKE O "M" USING BY CONTENT X3
+    STOP RUN.
+END PROGRAM MVNOP.

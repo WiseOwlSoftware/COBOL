@@ -73,6 +73,9 @@
       *>      other than the one to be replaced, released "at the
       *>      beginning" (a) 2.; also §2023:12.4.5.9.4 GR6: ANY I-O statement
       *>      releases it) -> Q3=00 although the REWRITE failed.
+      *>  S4W: P READ 3 WITH LOCK -> Q3=51. P WRITE 5, a record that is
+      *>      not there yet -> 00; a WRITE is an I-O statement other
+      *>      than START, so by GR6 the lock on 3 is released -> Q3=00.
       *>  S5: M READ 1 WITH LOCK, READ 2 WITH LOCK (both kept, GR7).
       *>      M REWRITE 1 (no phrase) -> b): released only with WITH NO
       *>      LOCK -> Q1=51; nothing releases the lock on 2 -> Q2=51.
@@ -179,6 +182,16 @@
            DISPLAY "S4 REW=" P-ST.
            MOVE 3 TO Q-KEY. READ Q-FILE.
            DISPLAY "S4 Q3=" Q-ST " " Q-REC.
+      *> S4W: a WRITE of another record releases the single lock.
+           MOVE 3 TO P-KEY.
+           READ P-FILE WITH LOCK.
+           MOVE 3 TO Q-KEY. READ Q-FILE.
+           DISPLAY "S4W Q3=" Q-ST.
+           MOVE 5 TO P-KEY.
+           WRITE P-REC FROM "P5-WRITTEN".
+           DISPLAY "S4W WRI=" P-ST.
+           MOVE 3 TO Q-KEY. READ Q-FILE.
+           DISPLAY "S4W Q3=" Q-ST " " Q-REC.
            CLOSE P-FILE.
       *> S5: multiple locking, no phrase: kept.
            OPEN I-O M-FILE.
