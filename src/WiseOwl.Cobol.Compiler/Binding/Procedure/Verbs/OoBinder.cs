@@ -471,12 +471,20 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (searchRoot is null) return OoBindDeferredInvoke(site, $"INVOKE {predefined} \"{methodName}\"");
             // Roster selection by CONTEXT (§2023:14.9.23.3 SR4f/g/h/i): a factory method's SELF/SUPER resolve
             // over the FACTORY interface; an instance method's over the instance interface.
+            var search = new MethodSearch(searchRoot, null, host.OoInFactory, cur);
             var sm = MethodRoster.Of(searchRoot, host.OoInFactory).Find(new ExternalizedMethodName(methodName));
             // Not in the definition bound as itself, nor in a written superclass: the method may be the formal
             // superclass's, which each expansion's actual decides (§2023:9.3.9, §2023:9.3.8.2.4).
             if (sm is null && cur.FormalBaseName is not null)
                 return OoBindDeferredInvoke(site, $"INVOKE {predefined} \"{methodName}\"");
             if (sm is null && ctx.Edition.NoteCauseReportedAtEntry(searchRoot)) return BoundRejected.Reported(ctx.Edition);
+            // SR4 h) and i) name every inherited class, and object-class-name-1 only limits the search (§2023:8.4.3.8.4 GR4).
+            if (sm is null && isSuper && MethodRoster.InSuperclassOf(cur, host.OoInFactory, new ExternalizedMethodName(methodName)) is { } other)
+            {
+                sm = other.Method;
+                search = search with { Class = other.Class, NotLocated = WarnMethodOfAnotherSuperclass($"INVOKE {predefined} \"{methodName}\"", searchRoot, other.Class) };
+            }
+            if (sm is null && isSuper && ctx.Edition.NoteCauseReportedAtEntry(cur.Superclasses)) return BoundRejected.Reported(ctx.Edition);
             if (sm is null)
             {
                 // §2023:14.9.23.3 SR4 f)–i): SELF or SUPER × a factory or an instance method — the same two facts the
@@ -490,10 +498,10 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 };
                 string selfRule = $"{InvokeSyntaxRule(letter)} — literal-1 shall be the name of a method contained in the {whose}";
                 if (host.OoInFactory && IsStandardNew(methodName))
-                    return NewWithoutBase($"INVOKE {(isSuper ? "SUPER" : "SELF")} \"{methodName}\"", searchRoot,
+                    return NewWithoutBase($"INVOKE {predefined} \"{methodName}\"", searchRoot,
                         selfRule);
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeMethodNotDefined,
-                    $"INVOKE {(isSuper ? "SUPER" : "SELF")} \"{methodName}\": class '{searchRoot.DisplayName}' (and "
+                    $"INVOKE {predefined} \"{methodName}\": class '{searchRoot.DisplayName}' (and "
                     + $"its inheritance chain) does not define a{(host.OoInFactory ? " factory" : "n instance")} "
                     + "method named '" + methodName + $"' ({EditionInfo.Designated(selfRule)})");
             }
@@ -506,7 +514,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // or a subclass of it: exactly the §2023:13.18.60.2 ACTIVE-CLASS description, and exactly what §2023:16.2's `active-class`
             // returning items mean. So New in a factory method creates the ACTIVE class (§2023:16.2.1.2 GR1 through the polymorphic factory,
             // SR4 f); SUPER restricts the SEARCH (§2023:8.4.3.8.4 GR3), and the method found is still BASE's, running on the same object.
-            return OoBindSearchedInvoke(site, sm, new MethodSearch(searchRoot, null, host.OoInFactory, cur), selfForm, null, selfView);
+            return OoBindSearchedInvoke(site, sm, search, selfForm, null, selfView);
         }
         // The predefined NULL, the one term left (a function-identifier was bound as a computed receiver): the INVOKE
         // statement's alone, because the inline form refuses it before it gets here (§2023:8.4.3.4.3 SR2).

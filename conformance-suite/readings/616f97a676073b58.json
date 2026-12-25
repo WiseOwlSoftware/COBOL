@@ -56,7 +56,6 @@
   {"test": "argument-sign-differs", "test-digest": "16f7620e8d4a67b0", "shows": ["sign", "nested"], "how": "read", "reader": "opus"},
   {"test": "argument-usage-differs", "test-digest": "0c881631265c20bb", "shows": ["usage", "nested"], "how": "read", "reader": "opus"},
   {"test": "argument_any_length_for_any_length", "test-digest": "f6f81ed70477782c", "shows": ["any-length-formal"], "how": "read", "reader": "opus"},
-  {"test": "argument_clauses_are_the_same", "test-digest": "daf90a43084b49eb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "argument_locale_same", "test-digest": "7d20585182634bef", "shows": ["locale-none"], "how": "read", "reader": "opus"},
   {"test": "function-argument-picture-differs", "test-digest": "04aae2b35bce8e2c", "shows": ["picture", "function"], "how": "read", "reader": "opus"},
   {"test": "function-argument-picture-differs-control", "test-digest": "b3f6c07466a5f936", "shows": [], "how": "read", "reader": "opus"},

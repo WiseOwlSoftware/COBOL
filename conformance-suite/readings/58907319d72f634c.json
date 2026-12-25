@@ -4,5 +4,4 @@
   {"id": "other", "text": "nor one in imperative-statement-3", "observable": "yes", "restricts": "no"},
   {"id": "common", "text": "nor one in imperative-statement-4", "observable": "yes", "restricts": "no"},
   {"id": "finally", "text": "nor one in imperative-statement-5", "observable": "yes", "restricts": "no"}],
- "pairs": [
-  {"test": "perform_exception_in_handlers_2023", "test-digest": "23580350db7ab0d7", "shows": ["when", "other", "common", "finally"], "how": "read", "reader": "opus"}]}
+ "pairs": []}

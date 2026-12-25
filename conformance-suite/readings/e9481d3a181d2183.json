@@ -6,5 +6,4 @@
  "pairs": [
   {"test": "pb5575-rt-std-arith-32-digit-truncation", "test-digest": "84fee97a64c39c51", "shows": ["rounds"], "how": "read", "reader": "opus"},
   {"test": "pb7713_standard_report_transfers_2002", "test-digest": "29b9344734854c60", "shows": ["rounds"], "how": "read", "reader": "opus"},
-  {"test": "rounded_intermediate_raises_size_error", "test-digest": "62e3216a4116d931", "shows": ["size"], "how": "read", "reader": "opus"},
-  {"test": "rounding_to_31_digits_raises_overflow", "test-digest": "d93c76f564217e0e", "shows": ["rounds", "overflow"], "how": "read", "reader": "opus"}]}
+  {"test": "rounded_intermediate_raises_size_error", "test-digest": "62e3216a4116d931", "shows": ["size"], "how": "read", "reader": "opus"}]}

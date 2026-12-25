@@ -74,11 +74,12 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBinder
     /// <summary>⛔ THE ONE DRAIN OF THE OBJECT-PROPERTY SUFFIX (<see cref="ProcedureBindState.PropertyOps"/>): the
     /// references registered past <paramref name="propertyMark"/>, removed, for <see cref="OoBinder"/> to translate into their
     /// accessor steps — the statement's own GET-before / SET-after wrap (<c>OoBinder.OoWrapPropertyOps</c>) or a
-    /// per-evaluation window's GETs (<c>OoBinder.OoDrainPropertyGets</c>). Null when nothing was registered.</summary>
+    /// per-evaluation window's GETs (<c>OoBinder.OoDrainPropertyGets</c>). A reference withdrawn because the binder refused it
+    /// (<see cref="ProcedureBindState.WithdrawReceiver"/>) is removed and not answered. Null when nothing was registered.</summary>
     internal List<OoPendingPropertyOp>? TakePropertyOps(int propertyMark)
     {
         var ops = ctx.Data.Procedure.PropertyOps;
-        return ops.AnyAfter(propertyMark) ? ops.DrainFrom(propertyMark) : null;
+        return ops.AnyAfter(propertyMark) ? ops.DrainFrom(propertyMark).FindAll(static op => !op.Withdrawn) : null;
     }
 
     /// <summary>Take the pre-op suffix registered past <paramref name="mark"/> as OPERAND-EVALUATION steps the caller keeps
