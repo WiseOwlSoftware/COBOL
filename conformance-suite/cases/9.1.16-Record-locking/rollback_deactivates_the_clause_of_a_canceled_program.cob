@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: rollback_deactivates_the_clause_of_a_canceled_program
-*> rules: [GR-9.1.16-p8, GR-9.1.18.2-p1, GR-14.9.36.4-4, GR-12.4.6.3.4-5, GR-9.1.18.4-p1]
+*> rules: [GR-9.1.16-p8, GR-9.1.18.2-p1, GR-14.9.36.4-4, GR-12.4.6.3.4-5, GR-9.1.18.4-p1,
+*>    GR-9.1.18.1-p1]
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.4.3]
 *> source-format: free

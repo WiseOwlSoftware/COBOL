@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: perform_retains_a_turn_directive_within
-      *> rules: [GR-14.9.28.4-22, GR-14.9.28.4-14]
+      *> rules: [GR-14.9.28.4-22, GR-14.9.28.4-14,
+      *>    GR-14.6.13.1.6-T13.154]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

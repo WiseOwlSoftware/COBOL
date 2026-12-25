@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb695_lock_mode_optional_words
 *> rules: [FMT-12.4.5.9.2, 2002-FMT-12.3.4.8.1, 2014-FMT-12.4.4.1,
-*>    2014-FMT-12.4.4.8.1]
+*>    2014-FMT-12.4.4.8.1, FMT-12.4.5.1]
 *> accept: {from: 2002}
 *> requires: [A.3-32, A.4.7]
 *> source-format: free

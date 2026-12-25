@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: unlock-apply-commit-refusal-control
-      *> rules: [SR-14.9.47.3-2]
+      *> rules: [SR-14.9.47.3-2, SR-9.1.16-p6]
       *> accept: {from: 2023}
       *> requires: [A.3-6, A.4.3, A.4.7]
       *> source-format: fixed

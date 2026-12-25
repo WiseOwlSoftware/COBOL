@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2inv43-cd-null-receiver
-      *> rules: [2002-GR-14.8.22.3-5]
+      *> rules: [2002-GR-14.8.22.3-5, 2002-GR-14.5.12.1.5-T14.49]
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed

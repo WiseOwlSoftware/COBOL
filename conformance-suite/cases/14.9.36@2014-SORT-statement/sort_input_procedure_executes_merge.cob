@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: sort_input_procedure_executes_merge
-*> rules: [2002-GR-14.8.36.3-9, 2014-GR-14.9.36.3-10]
+*> rules: [2002-GR-14.8.36.3-9, 2014-GR-14.9.36.3-10,
+*>    2014-GR-14.6.12.1.5-T14.118, 2002-GR-14.5.12.1.5-T14.107]
 *> accept: [2002, 2014]
 *> requires: [A.3-46]
 *> source-format: free

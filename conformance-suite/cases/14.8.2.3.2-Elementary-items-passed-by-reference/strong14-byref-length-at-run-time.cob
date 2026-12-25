@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: strong14-byref-length-at-run-time
       *> rules: [2002-SR-14.7.1.2.1-L2.1, 2014-SR-14.8.1.2.1-L2.1,
-      *>    GR-14.8.2.3.2-L2.1]
+      *>    GR-14.8.2.3.2-L2.1, 2014-GR-14.6.12.1.5-T14.71,
+      *>    2002-GR-14.5.12.1.5-T14.60]
       *> accept: {from: 2002}
       *> requires: [A.3-46]
       *> source-format: fixed
