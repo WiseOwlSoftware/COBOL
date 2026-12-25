@@ -16650,6 +16650,40 @@
     "reached": false,
     "why": "Every figurative constant moved is SPACES, to a group item (T, U1, V); no digit fill is moved to a numeric receiver."
    }
+  },
+  "evaluate-condition-object-against-identifier-ok": {
+   "F.1-25": {
+    "reached": false,
+    "why": "The selection objects are literals, data items or conditions with no side effect or failure, so the time of their evaluation changes nothing."
+   }
+  },
+  "evaluate-true-object-against-identifier-ok": {
+   "F.1-25": {
+    "reached": false,
+    "why": "The selection objects are literals, data items or conditions with no side effect or failure, so the time of their evaluation changes nothing."
+   },
+   "VCR-7.75": {
+    "reached": false,
+    "why": "The program has no literal selection subject; the subject is a condition over a data item."
+   }
+  },
+  "pb399-evaluate-fewer-objects-than-subjects-ok": {
+   "F.1-25": {
+    "reached": false,
+    "why": "The selection objects are literals, data items or conditions with no side effect or failure, so the time of their evaluation changes nothing."
+   }
+  },
+  "pb399-evaluate-more-objects-than-subjects-ok": {
+   "F.1-25": {
+    "reached": false,
+    "why": "The selection objects are literals, data items or conditions with no side effect or failure, so the time of their evaluation changes nothing."
+   }
+  },
+  "evaluate-range-of-two-classes-ok": {
+   "F.1-25": {
+    "reached": false,
+    "why": "The selection objects are literals, data items or conditions with no side effect or failure, so the time of their evaluation changes nothing."
+   }
   }
  }
 }
