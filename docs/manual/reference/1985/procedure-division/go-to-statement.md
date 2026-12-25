@@ -154,7 +154,7 @@ CHOICE 3: NO TRANSFER
 ## Proven by
 
 <!-- generated:proven-by -->
-34 conformance-suite test(s) name a rule of this entry in their header:
+35 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.14-EXIT/pb397_sequence_placement_legal`
 - `conformance-suite/cases/14.9.16@2014-GO-TO-statement/2014-SR-14_9_16_2-1`

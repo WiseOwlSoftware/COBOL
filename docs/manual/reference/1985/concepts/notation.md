@@ -167,7 +167,7 @@ SHORT FORM
 ## Proven by
 
 <!-- generated:proven-by -->
-50 conformance-suite test(s) name a rule of this entry in their header:
+52 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.5-File-control/l1c11-select-not-first`
 - `conformance-suite/cases/13.18.63-VALUE/c13n2-value-thru-at-non-88`

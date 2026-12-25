@@ -323,7 +323,7 @@ The glossary defines terms; it has no behavior of its own to show. The pages of 
 ## Proven by
 
 <!-- generated:proven-by -->
-156 conformance-suite test(s) name a rule of this entry in their header:
+160 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/l1c01_native_ordinal_positions`
 - `conformance-suite/cases/12.4.4-FILE-CONTROL/l1c10-file-control-no-period`
@@ -334,6 +334,8 @@ The glossary defines terms; it has no behavior of its own to show. The pages of 
 - `conformance-suite/cases/14.7.7-Arithmetic-statements/l1c04_arith_multiple_receivers`
 - `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-times-noninteger-identifier`
 - `conformance-suite/cases/5.5-Integer-operands/occurs-signed-integer`
+- `conformance-suite/cases/5.5-Integer-operands/occurs-signed-second-integer`
+- `conformance-suite/cases/5.5-Integer-operands/occurs-signed-second-integer-control`
 - `conformance-suite/cases/5.5-Integer-operands/pb859-occurs-zero-times`
 - `conformance-suite/cases/5.5-Integer-operands/pb859_integer_n_zero_permitted`
 - `conformance-suite/cases/7.2.2.5-Text-words/pb1350_text_words_85`
@@ -441,6 +443,8 @@ The glossary defines terms; it has no behavior of its own to show. The pages of 
 - `conformance-suite/cases/III@1985-section-preamble/data-division-section-header-without-period-85-control`
 - `conformance-suite/cases/III@1985-section-preamble/environment-section-header-without-period-85`
 - `conformance-suite/cases/III@1985-section-preamble/environment-section-header-without-period-85-control`
+- `conformance-suite/cases/III@1985-section-preamble/item-with-a-leading-p-is-no-integer-85`
+- `conformance-suite/cases/III@1985-section-preamble/item-with-a-leading-p-is-no-integer-85-control`
 - `conformance-suite/cases/III@1985-section-preamble/pb6021-occurs-signed-integer-85`
 - `conformance-suite/cases/III@1985-section-preamble/pb7028_glossary_words_85`
 - `conformance-suite/cases/III@1985-section-preamble/pb7028_integer_forms_85`

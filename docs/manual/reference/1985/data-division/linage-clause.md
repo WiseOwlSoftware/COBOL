@@ -270,7 +270,7 @@ WRITE STATUS 48
 ## Proven by
 
 <!-- generated:proven-by -->
-52 conformance-suite test(s) name a rule of this entry in their header:
+53 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16.32@2002-LINAGE-CLAUSE/2002-SR-13_16_32_2-1`
 - `conformance-suite/cases/13.16.32@2002-LINAGE-CLAUSE/2002-SR-13_16_32_2-1-ok`
