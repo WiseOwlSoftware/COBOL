@@ -6,11 +6,11 @@
       *> source-format: fixed
       *>---
       *> §1985:XIII.2.3.2, the file control entry of a report file: the
-      *> words TO, IS, CHARACTER, MODE and FILE are not underlined, so
-      *> they may be left out. §1985:XIII.2.4.2: the words TAPE and
-      *> CONTAINS of the MULTIPLE FILE clause are not underlined either.
-      *> The entry of PRT and the clause leave out each of them. The FILE
-      *> STATUS item is 00 after the OPEN and after the CLOSE. The record
+      *> words TO, IS, MODE and FILE are not underlined, so they may be
+      *> left out. §1985:XIII.2.4.2: the words TAPE and CONTAINS of the
+      *> MULTIPLE FILE clause are not underlined either.
+      *> The entry of PRT and the clause leave them out. The FILE STATUS
+      *> item is 00 after the OPEN and after the CLOSE. The record
       *> delimiter SUITE-RECORD-DELIMITER is an implementor-name
       *> (§1985:VII.2.8.2). Fails if one of the words is asked for.
        IDENTIFICATION DIVISION.
