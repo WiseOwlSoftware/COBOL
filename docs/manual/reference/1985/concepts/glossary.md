@@ -323,9 +323,11 @@ The glossary defines terms; it has no behavior of its own to show. The pages of 
 ## Proven by
 
 <!-- generated:proven-by -->
-141 conformance-suite test(s) name a rule of this entry in their header:
+146 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/l1c01_native_ordinal_positions`
+- `conformance-suite/cases/12.4.4-FILE-CONTROL/l1c10-file-control-no-period`
+- `conformance-suite/cases/12.4.4-FILE-CONTROL/l1c10-file-control-no-period-control`
 - `conformance-suite/cases/13.18.54-SUM/pb5022_report_sum_crossfoot_same_group`
 - `conformance-suite/cases/13.18.57-TYPE/pb1299_report_summary_control_footing_only`
 - `conformance-suite/cases/14.7.7-Arithmetic-statements/l1c04_arith_multiple_receivers`
@@ -432,6 +434,8 @@ The glossary defines terms; it has no behavior of its own to show. The pages of 
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p69-qualified-85`
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p69-reference-modified-85`
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p69-subscripted-85`
+- `conformance-suite/cases/III@1985-section-preamble/data-division-section-header-without-period-85`
+- `conformance-suite/cases/III@1985-section-preamble/data-division-section-header-without-period-85-control`
 - `conformance-suite/cases/III@1985-section-preamble/pb6021-occurs-signed-integer-85`
 - `conformance-suite/cases/III@1985-section-preamble/pb7028_glossary_words_85`
 - `conformance-suite/cases/III@1985-section-preamble/pb7028_integer_forms_85`
@@ -445,6 +449,7 @@ The glossary defines terms; it has no behavior of its own to show. The pages of 
 - `conformance-suite/cases/III@1985-section-preamble/w85_pb7024_character_set`
 - `conformance-suite/cases/III@1985-section-preamble/w85_pb7024_text_word`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-literal-that-is-negative-control`
+- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/function-as-a-receiving-operand`
 - `conformance-suite/cases/IV.6.3.2.2@1985-Data-Division-Structure/data-division-sections-without-entries-85`
 - `conformance-suite/cases/IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O/1985-GR-IX_1_1-p1`
 - `conformance-suite/cases/VI.2.3@1985-STRUCTURE/g85_f05_01`
