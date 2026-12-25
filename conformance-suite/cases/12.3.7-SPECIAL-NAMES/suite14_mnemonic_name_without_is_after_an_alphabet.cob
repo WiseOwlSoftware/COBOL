@@ -10,6 +10,8 @@
       *> optional word of them. The name that opens such an entry is no
       *> further operand of the alphabet's literal-phrase, nor the
       *> locale-name of its LOCALE phrase, which may be left out.
+      *> The status R7BMN3 finds is not shown: the scope of a switch is
+      *> the implementor's (§2023:12.3.7.4 GR4).
       *> Fails if an entry is taken into the ALPHABET clause, so that
       *> its mnemonic-name or condition-name is unknown.
        IDENTIFICATION DIVISION.
@@ -50,7 +52,7 @@
            SUITE-SWITCH ON S3-ON.
        PROCEDURE DIVISION.
        MAIN-P.
-           IF S3-ON DISPLAY "SWITCH STILL ON"
-           ELSE DISPLAY "SWITCH STILL OFF" END-IF
+           IF S3-ON OR NOT S3-ON
+               DISPLAY "CONDITION-NAME KNOWN" END-IF
            GOBACK.
        END PROGRAM R7BMN3.
