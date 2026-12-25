@@ -1,0 +1,37 @@
+      *>--- conformance-case
+      *> id: c13r-type-report-page-heading-without-page-flagged
+      *> rules: [2002-SR-13.16.55.2-12, 2014-SR-13.18.57.2-12,
+      *>     SR-13.18.57.3-12, 1985-SR-XIII.3.20.3-3]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: c13r-type-report-no-page-legal
+      *> requires: [A.4.11]
+      *> source-format: fixed
+      *>---
+      *> §2023:13.18.57.3 SR12 "PAGE HEADING and PAGE FOOTING and the OR
+      *> PAGE phrase are allowed only if a PAGE clause that defines the
+      *> page limit is specified in the report description entry."
+      *> A PAGE HEADING group stands in a report without a PAGE clause.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. C13RRPPH.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT RPT ASSIGN TO "c13rrpg.txt".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  RPT REPORT IS R1.
+       WORKING-STORAGE SECTION.
+       01  CX PIC X VALUE "A".
+       REPORT SECTION.
+       RD  R1 CONTROL IS CX.
+<<     01  TYPE PH LINE PLUS 1.
+           03 COLUMN 1 PIC X VALUE "R".
+       01  TYPE CH CX LINE PLUS 1.
+           03 COLUMN 1 PIC X VALUE "H".
+       01  TYPE DE LINE PLUS 1.
+           03 COLUMN 1 PIC X VALUE "D".
+       01  TYPE RF.
+       PROCEDURE DIVISION.
+       MAIN-P.
+           DISPLAY "OK"
+           STOP RUN.

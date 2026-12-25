@@ -1,0 +1,7 @@
+{"rule-digest": "dcd69e844e203be6",
+ "parts": [
+  {"id": "format-2", "text": "In format 2 the level-number may be any integer from 02 to 48 inclusive.", "observable": "yes", "restricts": "yes"},
+  {"id": "format-3", "text": "In format 3 the level-number may be any integer from 02 to 49 inclusive.", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13d-rgd-format2-level-49", "test-digest": "d2427fd1116a313f", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-level-50", "test-digest": "def0e9ed3e54e6ef", "shows": ["format-3"], "how": "read", "reader": "opus"}]}

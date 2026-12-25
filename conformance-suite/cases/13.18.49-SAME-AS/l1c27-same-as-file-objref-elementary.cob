@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: l1c27-same-as-file-objref-elementary
-      *> rules: [SR-13.18.49.3-6, 2014-SR-13.18.49.2-6]
+      *> rules: [SR-13.18.49.3-6, 2014-SR-13.18.49.2-6,
+      *>    2002-SR-13.16.47.2-6]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: same_as_no_object_in_the_file_section
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.49.3 SR6 — file-section SAME AS an OBJECT REFERENCE
       *> item
@@ -30,7 +32,7 @@
        DATA DIVISION.
        FILE SECTION.
        FD F.
-       01 FR SAME AS OREF.
+<<     01 FR SAME AS OREF.
        WORKING-STORAGE SECTION.
        01 OREF USAGE OBJECT REFERENCE.
        PROCEDURE DIVISION.

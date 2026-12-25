@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 13.7-Linkage-section", "cause": "gnucobol-nonconformance", "citation": "§2023:13.7.3 SR4", "defects": ["PB9279"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 13.7-Linkage-section"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 13.7-Linkage-section"}}}

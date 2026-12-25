@@ -233,13 +233,23 @@ last digit, and `LEADING-S` carries it on the first.
 ## Proven by
 
 <!-- generated:proven-by -->
-24 conformance-suite test(s) name a rule of this entry in their header:
+34 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.18.52-SIGN/c13r-sign-alphanumeric-item-flagged`
+- `conformance-suite/cases/13.18.52-SIGN/c13r-sign-binary-item-flagged`
+- `conformance-suite/cases/13.18.52-SIGN/c13r-sign-clause-legal`
+- `conformance-suite/cases/13.18.52-SIGN/c13r-sign-code-set-no-sign-clause-flagged`
+- `conformance-suite/cases/13.18.52-SIGN/c13r-sign-code-set-not-separate-flagged`
+- `conformance-suite/cases/13.18.52-SIGN/c13r-sign-numeric-edited-flagged`
+- `conformance-suite/cases/13.18.52-SIGN/c13r-sign-packed-item-flagged`
+- `conformance-suite/cases/13.18.52-SIGN/c13r-sign-report-unsigned-flagged`
+- `conformance-suite/cases/13.18.52-SIGN/c13r-sign-unsigned-numeric-flagged`
 - `conformance-suite/cases/13.18.52-SIGN/pb536_code_set_group_sign`
 - `conformance-suite/cases/13.18.52-SIGN/pb803_sign_default_representation_85`
 - `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/1985-FMT-VI_5_12_2`
 - `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/1985-SR-VI_5_12_3-1`
 - `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/1985-SR-VI_5_12_3-2`
+- `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/c13r-sign-group-without-signed-item-flagged`
 - `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/g85_bf11_06`
 - `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/g85_f08_05`
 - `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/g85_f08_06`

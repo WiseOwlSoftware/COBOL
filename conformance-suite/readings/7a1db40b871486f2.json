@@ -1,0 +1,5 @@
+{"rule-digest": "7a1db40b871486f2",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "l1c24-renames-subscripted-operand", "test-digest": "45b861091eadba2f", "shows": ["rule"], "how": "read", "reader": "opus"}]}
