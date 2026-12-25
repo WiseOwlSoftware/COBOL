@@ -241,6 +241,46 @@ public sealed class ScreenProgramTests
         Assert.Equal("112233", terminal.Last.Text(10, 1, 6));
     }
 
+    /// <summary>Each written OCCURS clause of a screen table is a dimension, OCCURS 1 TIMES too: "The value of integer-2 represents the fixed number of occurrences
+    /// of the subject of the entry", and "the data values for corresponding table elements are moved from the data table element to the screen table element or
+    /// from the screen table element to the data table element" (§2023:13.18.38.4 GR4, GR5). A table of one by three occurrences and one of three by one are USING
+    /// data tables of the same shapes. With neither LINE nor COLUMN an item follows the one before it on its line (§2023:13.18.14.4 GR17), so the first table is
+    /// A, B, C on line 1; each occurrence of the second is one line down (§2023:13.18.38.4 GR6) in column 1 (§2023:13.18.14.4 GR16). Each of the six fields
+    /// receives one key, and each key reaches the element that corresponds to its field.</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task AScreenTableWithADimensionOfOneOccurrence_TransfersEachOccurrenceToItsTableElement(string backend)
+    {
+        ScriptedTerminal terminal = await Run(backend, "SOC1", Head + """
+            01 T-AREA VALUE "ABC".
+               03 T1 OCCURS 1.
+                  05 T PIC X OCCURS 3.
+            01 U-AREA VALUE "XYZ".
+               03 U1 OCCURS 3.
+                  05 U PIC X OCCURS 1.
+            SCREEN SECTION.
+            01 S1.
+               03 G1 OCCURS 1.
+                  05 G2 OCCURS 3.
+                     07 F PIC X USING T.
+               03 H1 LINE PLUS 1 OCCURS 3.
+                  05 H2 OCCURS 1.
+                     07 K PIC X USING U.
+            01 R1.
+               05 LINE 10 COLUMN 1 PIC X(3) FROM T-AREA.
+               05 LINE 10 COLUMN 5 PIC X(3) FROM U-AREA.
+            PROCEDURE DIVISION.
+            P1.
+                DISPLAY S1.
+                ACCEPT S1.
+                DISPLAY R1.
+                GOBACK.
+            """, keys: "a{Tab}b{Tab}c{Tab}x{Tab}y{Tab}z{Enter}");
+        PresentedScreen shown = terminal.Presented[0];
+        Assert.Equal(["ABC", "X", "Y", "Z"], [shown.Line(1), shown.Line(2), shown.Line(3), shown.Line(4)]);
+        Assert.Equal("abc xyz", terminal.Last.Line(10));
+    }
+
     /// <summary>AUTO "causes the cursor to be automatically moved to the next input field" when the last character of its field is keyed, and on a field with no
     /// next field "successful completion with normal termination of the ACCEPT statement results" (§2023:13.18.3.3 GR4, GR5): four characters and no terminator
     /// fill both fields and end the statement with CRT status 0000.</summary>
