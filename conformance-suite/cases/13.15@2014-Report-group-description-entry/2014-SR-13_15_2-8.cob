@@ -1,14 +1,17 @@
       *>--- conformance-case
       *> id: 2014-SR-13_15_2-8
-      *> rules: [2014-SR-13.15.2-8]
+      *> rules: [2014-SR-13.15.2-8, SR-13.15.3-8, 2002-SR-13.13.2-8]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-13_15_2-8-control
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:13.15.2 SR8 (Report group description entry). A refusal:
-      *> the rule forbids line 16 of the program below, and WiseOwl
-      *> refuses it at 2014 with COBOL2199 there; a compiler that
-      *> accepts it fails. Placed from written and run by inventory-2014
-      *> r10 by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:13.15.2 SR8 (§2002:13.13.2 SR8, §2023:13.15.3 SR8): "No
+      *> report group description entry with a LINE clause shall be
+      *> subordinate to another entry with a LINE clause."
+      *> GRP, which has no LINE clause, stands between the two entries
+      *> that have one. Fails if only the entry immediately above is
+      *> examined.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. R08DEEP.
        ENVIRONMENT DIVISION.
@@ -18,19 +21,13 @@
        DATA DIVISION.
        FILE SECTION.
        FD  RPT REPORT IS R1.
-       WORKING-STORAGE SECTION.
-       01  WS-A PIC 9 VALUE 1.
        REPORT SECTION.
-       RD  R1.
-       01  DL TYPE DE LINE PLUS 1.
-           05  GRP.
-               10  LINE PLUS 1.
-                   15  COLUMN 1 PIC X VALUE "A".
+       RD  R1 PAGE LIMIT 30 LINES.
+       01  DL TYPE DE.
+           05  LINE PLUS 1.
+               10  GRP.
+<<                 15  LINE PLUS 1 COLUMN 1 PIC X VALUE "A".
        PROCEDURE DIVISION.
-       MAIN.
-           OPEN OUTPUT RPT.
-           INITIATE R1.
-           GENERATE DL.
-           TERMINATE R1.
-           CLOSE RPT.
+       MAIN-P.
+           DISPLAY "OK"
            STOP RUN.
