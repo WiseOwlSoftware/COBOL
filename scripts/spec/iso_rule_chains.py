@@ -3,7 +3,7 @@
 (docs/VERSION_TEST_MATRIX_DESIGN.md P2.3a, "an edition with no such rule"; kb/Work PB7540).
 
     python scripts/spec/iso_rule_chains.py --write     # regenerate the compiler's map and the run time's
-    python scripts/spec/iso_rule_chains.py --check     # both are what the transcriptions derive (build-local runs it)
+    python scripts/spec/iso_rule_chains.py --check     # both are what the transcriptions derive (doc_audits.py runs it)
 
 A diagnostic cites the rule of the edition in force. The lineage links only 1985 to 2023 (`rule_chains.py`), so the
 three ISO editions are joined here by the one fact that makes two rules the same rule: the SAME WORDS under the same
