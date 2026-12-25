@@ -1,11 +1,12 @@
 *>--- conformance-case
 *> id: FMT-11_7_2-property-override-final
-*> rules: [2002-FMT-11.6.1, 2014-FMT-11.7.1, FMT-11.7.2]
+*> rules: [FMT-11.7.2, 2014-FMT-11.7.1, 2002-FMT-11.6.1, 2002-FMT-10.5.1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---
-*> §2023:11.7.2 (§2014:11.7.1, §2002:11.6.1): GET PROPERTY and SET PROPERTY property-name-1, each with OVERRIDE and IS
-*> FINAL. O holds an object of the subclass, so its two methods run. Fails if the phrases follow a method-name only.
+*> The general format of the METHOD-ID paragraph (§2002:11.6.1 and §2002:10.5.1, §2014:11.7.1, §2023:11.7.2) allows
+*> OVERRIDE and IS FINAL after GET PROPERTY and SET PROPERTY as after a method-name. G5B overrides both property methods
+*> of G5A. The object is one of G5B, so the overriding methods get and set the property: B, then SET B Z.
 CLASS-ID. G5A INHERITS BASE.
 ENVIRONMENT DIVISION. CONFIGURATION SECTION. REPOSITORY. CLASS BASE.
 OBJECT.
@@ -42,5 +43,5 @@ PROGRAM-ID. FXC30.
 ENVIRONMENT DIVISION. CONFIGURATION SECTION. REPOSITORY. CLASS G5A CLASS G5B PROPERTY PV.
 DATA DIVISION. WORKING-STORAGE SECTION. 01 O USAGE OBJECT REFERENCE G5A. 01 X PIC X.
 PROCEDURE DIVISION.
-  INVOKE G5B "NEW" RETURNING O. MOVE PV OF O TO X. DISPLAY X. MOVE "Q" TO PV OF O. STOP RUN.
+  INVOKE G5B "NEW" RETURNING O. MOVE PV OF O TO X. DISPLAY X. MOVE "Z" TO PV OF O. STOP RUN.
 END PROGRAM FXC30.
