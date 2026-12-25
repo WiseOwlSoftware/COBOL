@@ -270,10 +270,12 @@ WRITE STATUS 48
 ## Proven by
 
 <!-- generated:proven-by -->
-46 conformance-suite test(s) name a rule of this entry in their header:
+50 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16.32@2002-LINAGE-CLAUSE/2002-SR-13_16_32_2-1`
 - `conformance-suite/cases/13.16.32@2002-LINAGE-CLAUSE/2002-SR-13_16_32_2-1-ok`
+- `conformance-suite/cases/13.18.34-LINAGE/linage-footing-operand-not-unsigned-integer`
+- `conformance-suite/cases/13.18.34-LINAGE/linage-footing-operand-not-unsigned-integer-control`
 - `conformance-suite/cases/13.18.34-LINAGE/pb524-linage-footing-beyond-page`
 - `conformance-suite/cases/13.18.34-LINAGE/pb524-linage-footing-beyond-page-ok`
 - `conformance-suite/cases/13.18.34-LINAGE/pb524-linage-operand-not-unsigned-integer`
@@ -284,6 +286,8 @@ WRITE STATUS 48
 - `conformance-suite/cases/13.18.34@2014-LINAGE-clause/2014-SR-13_18_34_2-2-3`
 - `conformance-suite/cases/13.18.34@2014-LINAGE-clause/2014-SR-13_18_34_2-2-3-ok`
 - `conformance-suite/cases/14.9.51-WRITE/pb1023_write_advancing_count`
+- `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/1985-SR-IV_4_3_8_1-L2_8`
+- `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/1985-SR-IV_4_3_8_1-L2_8-control`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect_linage_counter_85`
 - `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VII_1_3_7-p1`
 - `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VII_1_3_7-p1-control`
