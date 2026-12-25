@@ -517,7 +517,7 @@ LENGTH 0005 END KEY 2 STATUS 00
 ## Proven by
 
 <!-- generated:proven-by -->
-109 conformance-suite test(s) name a rule of this entry in their header:
+110 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-SR-A_1_2_2-1-2`
 - `conformance-suite/cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-SR-A_1_2_2-10-2`
@@ -616,6 +616,7 @@ LENGTH 0005 END KEY 2 STATUS 00
 - `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/r85-cd-error-key-subscripted-control`
 - `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/r85-cd-initial-after-other-clauses`
 - `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/r85-cd-initial-after-other-clauses-control`
+- `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/r85-status-key-of-unknown-names`
 - `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/status-key-of-purge-enable-and-disable-85`
 - `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_destination_count_outside_the_table`
 - `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7035_cd_entry_legal_forms`

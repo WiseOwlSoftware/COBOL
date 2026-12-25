@@ -328,10 +328,12 @@ places: 12345 stores as 12, and its value is 12000 when it is moved to a numeric
 ## Proven by
 
 <!-- generated:proven-by -->
-108 conformance-suite test(s) name a rule of this entry in their header:
+110 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-currency-in-middle-flagged`
 - `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-float-right-of-point-flagged`
+- `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-minus-and-currency-strings-flagged`
+- `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-minus-in-middle-flagged`
 - `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-on-group-flagged`
 - `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-p-in-middle-flagged`
 - `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-s-not-first-flagged`

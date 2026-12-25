@@ -489,7 +489,7 @@ BRAVO IS RECORD 0002
 ## Proven by
 
 <!-- generated:proven-by -->
-134 conformance-suite test(s) name a rule of this entry in their header:
+147 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.5.3.2-Explicit-scope-termination/l1c31_scope_termination`
 - `conformance-suite/cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-13`
@@ -523,6 +523,9 @@ BRAVO IS RECORD 0002
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/1985-SR-IX_4_9_3-1`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/1985-SR-IX_4_9_3-3`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/1985-SR-IX_4_9_3-3-control`
+- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/e85-idx-write-from-same-record-area`
+- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/e85-idx-write-of-subordinate-item`
+- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/e85-idx-write-of-subordinate-item-control`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/e85-idx-write-record-not-of-file`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/e85-idx-write-record-not-of-file-control`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/e85-idx-write-same-record-area`
@@ -541,6 +544,7 @@ BRAVO IS RECORD 0002
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-indexed-from-same-storage-85`
 - `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-GR-VII_3_6_1-p1`
 - `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-GR-VII_3_6_1-p1-use-85`
+- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/e85-linage-counter-advancing-page`
 - `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/pb7031_linage_data_names_next_page_85`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb5815_print_file_not_read_back_85`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb5815_print_file_open_no_use_no_status_85`
@@ -564,9 +568,14 @@ BRAVO IS RECORD 0002
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/1985-GR-VII_4_7_4-9`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/1985-SR-VII_4_7_3-1`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/e85-record-name-qualified`
+- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/e85-seq-write-advancing-zero-item`
+- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/e85-seq-write-from-alphanumeric-function`
+- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/e85-seq-write-of-subordinate-item`
+- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/e85-seq-write-of-subordinate-item-control`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/e85-seq-write-record-not-of-file`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/e85-seq-write-record-not-of-file-control`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/e85-seq-write-size-not-allowed`
+- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/e85-seq-write-smallest-and-largest-record`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/g85_bf21_02`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/g85_f20_03`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/g85_f20_03-input-use-85`
@@ -594,6 +603,7 @@ BRAVO IS RECORD 0002
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/write-sequential-from-numeric-function-85`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/write-sequential-from-same-storage-85`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/pb7032_relative_invalid_key_and_use_85`
+- `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_f17_05`
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/pb7032_relative_sequential_statements_85`
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/1985-FMT-VIII_4_9_2`
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/1985-GR-VIII_4_9_4-1`
@@ -607,6 +617,9 @@ BRAVO IS RECORD 0002
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/1985-SR-VIII_4_9_3-1`
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/1985-SR-VIII_4_9_3-3`
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/1985-SR-VIII_4_9_3-3-control`
+- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/e85-rel-write-from-same-record-area`
+- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/e85-rel-write-of-subordinate-item`
+- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/e85-rel-write-of-subordinate-item-control`
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/e85-rel-write-record-not-of-file`
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/e85-rel-write-record-not-of-file-control`
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/e85-rel-write-size-not-allowed`

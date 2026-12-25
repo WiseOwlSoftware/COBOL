@@ -359,7 +359,7 @@ total adds the two SALE-LINE amounts and the returns column adds the one RETURN-
 ## Proven by
 
 <!-- generated:proven-by -->
-53 conformance-suite test(s) name a rule of this entry in their header:
+54 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.54-SUM/c13n2-sum-reset-final-not-a-control`
 - `conformance-suite/cases/13.18.54-SUM/c13n2-sum-reset-final-not-a-control-ok`
@@ -371,6 +371,7 @@ total adds the two SALE-LINE amounts and the returns column adds the one RETURN-
 - `conformance-suite/cases/13.18.54-SUM/pb482-sum-addend-not-numeric-ok`
 - `conformance-suite/cases/13.18.54-SUM/pb482-sum-upon-not-detail`
 - `conformance-suite/cases/13.18.54-SUM/pb482-sum-upon-not-detail-ok`
+- `conformance-suite/cases/13.18.54-SUM/pb5022_report_sum_crossfoot_same_group`
 - `conformance-suite/cases/13.18.54-SUM/pb5079-reset-higher-control`
 - `conformance-suite/cases/13.18.54-SUM/pb5079-reset-lower-control`
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/1985-FMT-XIII_3_19_2`

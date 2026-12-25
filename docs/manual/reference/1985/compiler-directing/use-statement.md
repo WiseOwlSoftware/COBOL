@@ -311,7 +311,7 @@ DONE
 ## Proven by
 
 <!-- generated:proven-by -->
-119 conformance-suite test(s) name a rule of this entry in their header:
+126 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.45@2002-USE-STATEMENT/2002-SR-14_8_45_2-1`
 - `conformance-suite/cases/14.9.30-READ/pb344_use_mode_invalid_key_85`
@@ -329,6 +329,7 @@ DONE
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-IX_1_3_5-3`
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb7032_indexed_invalid_key_and_use_85`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/e85-idx-open-after-close-with-lock`
+- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/1985-GR-IX_4_5_4-10`
 - `conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/1985-FMT-IX_4_8_2`
 - `conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/1985-GR-IX_4_8_4-2`
 - `conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/1985-GR-IX_4_8_4-2-nondeclarative-reference`
@@ -364,6 +365,8 @@ DONE
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/g85_bf27_04`
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/g85_bf28_01`
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/pb344_use_mode_read_exception-use-85`
+- `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/r85-go-to-another-declarative-section`
+- `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/r85-go-to-another-declarative-section-control`
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/use-sequential-file-named-twice-85`
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/use-sequential-not-after-header-85`
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/use-sequential-not-alone-in-sentence-85`
@@ -397,6 +400,7 @@ DONE
 - `conformance-suite/cases/X.5.5@1985-USE-STATEMENT/1985-SR-X_5_5_3-1-use-85`
 - `conformance-suite/cases/X.5.5@1985-USE-STATEMENT/g85_bf10_13`
 - `conformance-suite/cases/X.5.5@1985-USE-STATEMENT/use-statement-modes-with-and-without-global-85`
+- `conformance-suite/cases/X.5.6@1985-USE-BEFORE-REPORTING-STATEMENT/r85-no-qualifying-declarative-none-executed`
 - `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7034_report_files_open_close_use_85`
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/1985-FMT-XIII_4_8_2`
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/1985-GR-XIII_4_8_4-1`
@@ -414,6 +418,9 @@ DONE
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/g85_bf27_07`
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/g85_bf28_04`
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/pb5878-report-file-both-modes-85`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/r85-use-extend-of-a-report-file-open-extend`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/r85-use-file-name-not-extend-for-a-report-file`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/r85-use-output-while-a-report-file-is-opened`
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-85-extend-phrase-twice`
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-85-extend-phrase-twice-ok`
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-85-file-name-in-two-procedures`

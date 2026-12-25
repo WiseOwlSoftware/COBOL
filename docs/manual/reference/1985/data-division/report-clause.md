@@ -165,7 +165,7 @@ ORDER RULER
 ## Proven by
 
 <!-- generated:proven-by -->
-18 conformance-suite test(s) name a rule of this entry in their header:
+20 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.14-Report-description/pb1285-report-in-two-clauses`
 - `conformance-suite/cases/13.14-Report-description/pb1285-report-in-two-clauses-ok`
@@ -185,4 +185,6 @@ ORDER RULER
 - `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/pb5638-external-report-file-both`
 - `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/pb5638-external-report-file-one-describer`
 - `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/pb7034_report_clause_and_rd_forms_85`
+- `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/open-85-report-file-i-o`
+- `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/open-85-report-file-input`
 <!-- /generated:proven-by -->
