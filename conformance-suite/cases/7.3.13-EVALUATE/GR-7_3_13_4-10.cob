@@ -4,21 +4,23 @@
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---
-      *> §2023:7.3.13.4 GR10 (EVALUATE directive). An output test: the
-      *> program must translate and run at 2023 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the 2023 hand audit of the API drafts
-      *> (checked against the 2023 text, §2023:7.3.13.4 GR10) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-       >>DEFINE VAL AS 1
+      *> §2023:7.3.13.4 GR10 (§2014:7.3.10.3 GR10), a rule of format 2:
+      *> "If the END-EVALUATE phrase is reached without any WHEN phrase
+      *> evaluating to TRUE, or without encountering a WHEN OTHER
+      *> phrase, all lines of text-1 associated with all WHEN phrases
+      *> are omitted from the resultant text."
+      *> The condition of each WHEN is false and there is no WHEN OTHER:
+      *> only the two DISPLAY statements around the directive are
+      *> compiled.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. EVDIR.
+       PROGRAM-ID. EVALDIR.
+       >>DEFINE MYVAR AS 1
        PROCEDURE DIVISION.
            DISPLAY "START"
-       >>EVALUATE VAL
-       >>WHEN 2
+       >>EVALUATE TRUE
+       >>WHEN MYVAR = 2
            DISPLAY "TWO"
-       >>WHEN 3
+       >>WHEN MYVAR = 3
            DISPLAY "THREE"
        >>END-EVALUATE
            DISPLAY "END"

@@ -2,19 +2,21 @@
       *> id: g2cta06_below_range_refused
       *> rules: [2002-SR-7.2.5.1-1, 2014-SR-7.3.5.1-1,
       *>    2014-SR-13.10.2-7]
+      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> control: g2cta01_formation_in_range
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.2.5.1 SR1c -
       *>   10**-999 / 10 = 10**-1000 is neither zero nor inside
       *>   the lower bound 10**-999 of §2002:8.8.1.3.1.1.
       *>   The constant entry's expression violates the rule and the
       *>   program is refused at 2002 and 2014 (accepted forms: g2cta01).
+      *> Fails if the marked entry is accepted in silence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2CTA06.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 K CONSTANT AS
+<<     01 K CONSTANT AS
            1
            / 1000000000000000000000000000000
            / 1000000000000000000000000000000

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pseudo_text_delimiter_on_one_line
-      *> rules: [SR-6.3.5-p6, 2014-SR-7.2.1.3-p2, 2014-SR-6.3.4-p7]
+      *> rules: [SR-6.3.5-p6, 2014-SR-7.2.1.3-p2, 2014-SR-6.3.4-p7,
+      *>    SR-7.2.2.4-p2, 2002-SR-7.1.1.3-p2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
