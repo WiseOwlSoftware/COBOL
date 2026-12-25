@@ -31,7 +31,7 @@ public sealed class IntrinsicPointerArgumentPermissiveTests
     [InlineData("pb2074-upper-case-address-of")]
     public void PointerArgument_IsRefusedUnderPermissive_WithoutOfferingTheCoercion(string fixture)
     {
-        var (ok, errors, warnings) = EditionHarness.CompileFull(Fixture(fixture), 2023, permissive: true);
+        var (ok, errors, warnings) = EditionHarness.CompileFull(Fixture(fixture), 2023, permissive: true, format: SuiteSource.FormatOf(fixture));
         Assert.False(ok, $"{fixture}: a class-pointer argument has no characters for the --permissive coercion");
         EditionHarness.AssertHasDiagnostic(errors, "COBOL1627");
         Assert.DoesNotContain(errors.Concat(warnings), d => d.Contains("COBOL1627", StringComparison.Ordinal)
@@ -44,7 +44,8 @@ public sealed class IntrinsicPointerArgumentPermissiveTests
     [Fact]
     public void AlphanumericArgument_IsCoercedUnderPermissive()
     {
-        var (_, _, warnings) = EditionHarness.CompileFull(Fixture("pb2079-baseconvert-alphanumeric-base"), 2023, permissive: true);
+        var (_, _, warnings) = EditionHarness.CompileFull(Fixture("pb2079-baseconvert-alphanumeric-base"), 2023, permissive: true,
+            format: SuiteSource.FormatOf("pb2079-baseconvert-alphanumeric-base"));
         Assert.Contains(warnings, w => w.Contains("COBOL1627", StringComparison.Ordinal)
                                        && w.Contains("accepted under --permissive", StringComparison.Ordinal));
     }

@@ -722,10 +722,10 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
             });
 
         var conditionSubject = ValueSubject.ForConditionName(pic, Edition.Edition);
-        foreach (var cond in item.Own88s)
+        foreach (var cond in item.Level88Entries)
         {
             using var _ = Edition.At(cond.DeclaredAt);
-            string condWhere = $"condition-name '{cond.DisplayName}'";
+            string condWhere = cond.Subject;
             Report(cond.ClonedFrom is null, () =>
             {
                 for (int i = 0; i < cond.Values.Count; i++)

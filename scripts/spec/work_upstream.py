@@ -87,8 +87,9 @@ def has_defect(it: dict, version: str) -> bool | None:
 def measured_failures(suite: pathlib.Path = SUITE) -> tuple[dict[str, dict[str, Any]], list[str]]:
     """`{compiler: {"version": the version its record is of, "versions": {version: what it measured}}}` for every compiler that
     records every verdict (measurements.py), the record's own version first; what a version measured is `{"failures": [(edition,
-    test, its failure)], "passed": the (edition, test) pairs that did not fail, "unclassified", "unlinked", "requests unlinked":
-    {edition: how many}, "complete": the editions whose measurement is complete}`, `unlinked` being the nonconformances alone.
+    test, its failure)], "passed": the (edition, test) pairs that did not fail, "unlocated": the pairs
+    diagnosed away from the mark, which did neither, "unclassified", "unlinked", "requests unlinked": {edition: how many},
+    "complete": the editions whose measurement is complete}`, `unlinked` being the nonconformances alone.
     And its problems: a record that does not load is `generate.py --check`'s to explain, and nothing here can be counted from it."""
     sys.path.append(str(SUITE / "harness"))
     import measurements  # noqa: PLC0415  (the suite's reader of its own records)
@@ -106,10 +107,11 @@ def measured_failures(suite: pathlib.Path = SUITE) -> tuple[dict[str, dict[str, 
         own = named.group() if named else raw["version"]
         versions: dict[str, dict[str, Any]] = {}
         for version, edition, body in measurements.bodies(raw):
-            at = versions.setdefault(version or own, {"failures": [], "passed": set(), "unclassified": {}, "unlinked": {},
+            at = versions.setdefault(version or own, {"failures": [], "passed": set(), "unlocated": set(), "unclassified": {}, "unlinked": {},
                                                       "requests unlinked": {}, "complete": []})
             at["failures"] += [(edition, t, f) for t, f in body["failures"].items()]
-            at["passed"] |= {(edition, t) for t in body["verdicts"] if t not in body["failures"]}
+            at["unlocated"] |= {(edition, t) for t in body.get("unlocated", ())}
+            at["passed"] |= {(edition, t) for t in body["verdicts"] if t not in body["failures"]} - at["unlocated"]
             unclassified, unlinked = measurements.owed(body)
             requests = sum(body["failures"][t]["cause"] == measurements.EDITION_UNCLAIMED for t in unlinked)
             at["unclassified"][edition], at["unlinked"][edition] = len(unclassified), len(unlinked) - requests
@@ -247,7 +249,7 @@ def summary(items: list[dict], measured: dict[str, dict[str, Any]]) -> list[dict
                 "there": sum(s is True for s, _ in states),
                 "there and unreported": sum(s is True and it.get("upstream_status") == "unreported" for s, it in states),
                 "gone": sum(s is False for s, _ in states), "not known": sum(s is None for s, _ in states),
-                "tests": len(at["passed"]) + len(at["failures"]) if at else 0,
+                "tests": len(at["passed"]) + len(at["unlocated"]) + len(at["failures"]) if at else 0,
                 "linked": sum(1 for _, _, f in at["failures"] if f.get("defects") and f["cause"] == measurements.NONCONFORMANCE) if at else 0,
                 "requests linked": sum(1 for _, _, f in at["failures"] if f.get("defects") and f["cause"] == measurements.EDITION_UNCLAIMED) if at else 0,
                 **{k: at[k] if at else {} for k in ("unclassified", "unlinked", "requests unlinked")},

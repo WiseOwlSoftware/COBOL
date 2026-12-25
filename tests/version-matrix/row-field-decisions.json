@@ -6,6 +6,10 @@
   "Syntax rules heading, which has no seed. `row_fields.py --check` holds the store to the seed with these over it."
  ],
  "decisions": {
+  "2014-SR-14.7.6-2": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Arithmetic statements', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
   "AR-15.12.3-3": {
    "sets-exception": "yes",
    "sets-exception-by": "would exceed that defined by the implementor",
