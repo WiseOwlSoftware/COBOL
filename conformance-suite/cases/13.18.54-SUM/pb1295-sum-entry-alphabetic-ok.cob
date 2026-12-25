@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb1295-sum-entry-alphabetic-ok
       *> rules: [SR-13.18.54.3-2, 2014-SR-13.18.54.2-2,
-      *>    2002-SR-13.16.52.2-2]
-      *> accept: {from: 2002}
+      *>    2002-SR-13.16.52.2-2, 1985-SR-XIII.3.19.3-1]
+      *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---

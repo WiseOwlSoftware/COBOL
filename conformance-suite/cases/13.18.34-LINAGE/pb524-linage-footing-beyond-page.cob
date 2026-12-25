@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb524-linage-footing-beyond-page
       *> rules: [SR-13.18.34.3-3, 2014-SR-13.18.34.2-3,
-      *>    2002-SR-13.16.32.2-2]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2002-SR-13.16.32.2-2, 1985-SR-VII.3.7.3-3]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: pb524-linage-footing-beyond-page-ok
       *> requires: [A.4.11]
       *> source-format: fixed

@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb1222-column-out-of-order
       *> rules: [SR-13.18.14.3-7, 2014-SR-13.18.14.2-7,
-      *>    2002-SR-13.16.14.2-7]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2002-SR-13.16.14.2-7, 1985-SR-XIII.3.11.3-2]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: pb1222-column-out-of-order-ok
       *> requires: [A.4.11]
       *> source-format: fixed

@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb5577-value-is-invalid-at-non-88
-      *> rules: [SR-13.18.63.3-33, FMT-13.18.31.2,
-      *>    2014-SR-13.18.63.2-28, 2002-SR-13.16.61.2-25]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> rules: [SR-13.18.63.3-33, 2014-SR-13.18.63.2-28,
+      *>    2002-SR-13.16.61.2-25]
+      *> flag: {kind: syntax, at: [2002, 2014]}
       *> control: pb5577-value-is-invalid-at-non-88-ok
       *> requires: [A.4.14]
       *> source-format: fixed

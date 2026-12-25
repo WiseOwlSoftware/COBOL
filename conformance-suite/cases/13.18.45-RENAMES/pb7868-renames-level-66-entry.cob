@@ -3,7 +3,7 @@
       *> rules: [SR-13.18.45.3-5, 2014-SR-13.18.45.2-5,
       *>    2002-SR-13.16.43.2-5,
       *>    1985-SR-VI.5.11.3-4]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: pb7868-renames-level-66-entry-ok
       *> source-format: fixed
       *>---

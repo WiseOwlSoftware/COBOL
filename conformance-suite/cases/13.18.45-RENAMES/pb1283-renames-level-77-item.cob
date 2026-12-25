@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb1283-renames-level-77-item
       *> rules: [SR-13.18.45.3-5, 2014-SR-13.18.45.2-5,
-      *>    2002-SR-13.16.43.2-5]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2002-SR-13.16.43.2-5, 1985-SR-VI.5.11.3-4]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: pb1283-renames-level-77-item-ok
       *> source-format: fixed
       *>---

@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: c13n2-sum-reset-not-a-control-ok
       *> rules: [SR-13.18.54.3-8, 2014-SR-13.18.54.2-8,
-      *>    2002-SR-13.16.52.2-7]
-      *> accept: {from: 2002}
+      *>    2002-SR-13.16.52.2-7, 1985-SR-XIII.3.19.3-4]
+      *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---

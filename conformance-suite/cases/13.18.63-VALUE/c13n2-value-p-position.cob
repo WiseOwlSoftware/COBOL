@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: c13n2-value-p-position
       *> rules: [SR-13.18.63.3-2, 2014-SR-13.18.63.2-2,
-      *>    2002-SR-13.16.61.2-2]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2002-SR-13.16.61.2-2, 1985-SR-VI.5.15.3-3]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: c13n2-value-p-position-ok
       *> source-format: fixed
       *>---

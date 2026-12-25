@@ -2,7 +2,7 @@
       *> id: pb5577-valid-and-invalid
       *> rules: [SR-13.18.63.3-37, 2014-SR-13.18.63.2-30,
       *>    2002-SR-13.16.61.2-27]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> flag: {kind: syntax, at: [2002, 2014]}
       *> control: pb5577-valid-and-invalid-ok
       *> requires: [A.4.14]
       *> source-format: fixed

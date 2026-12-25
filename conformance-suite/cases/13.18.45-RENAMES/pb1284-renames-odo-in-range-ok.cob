@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb1284-renames-odo-in-range-ok
       *> rules: [SR-13.18.45.3-8, 2014-SR-13.18.45.2-8,
-      *>    2002-SR-13.16.43.2-7]
-      *> accept: {from: 2002}
+      *>    2002-SR-13.16.43.2-7, 1985-SR-VI.5.11.3-6]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       * The control of pb1284-renames-odo-in-range: the same program

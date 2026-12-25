@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb883-sum-rounded-without-column
-*> rules: [SR-13.18.54.3-3, GR-13.18.54.4-3, 2014-SR-13.18.54.2-3]
-*> flag: {kind: syntax, at: {from: 2014}, why: "the SUM clause writes ROUNDED in an entry that writes no COLUMN clause, which the source text shows"}
+*> rules: [SR-13.18.54.3-3, 2014-SR-13.18.54.2-3]
+*> flag: {kind: syntax, at: {from: 2014}}
 *> control: pb883-sum-rounded-without-column-ok
 *> requires: [A.4.11]
 *> source-format: free

@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb1283-renames-entry-mid-record-ok
-      *> rules: [GR-8.5.1.3.2-1, SR-13.18.45.3-2, 2014-SR-13.18.45.2-2,
-      *>    2002-SR-13.16.43.2-2]
-      *> accept: {from: 2002}
+      *> rules: [SR-13.18.45.3-2, 2014-SR-13.18.45.2-2,
+      *>    2002-SR-13.16.43.2-2, 1985-SR-VI.5.11.3-2]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       * The control of pb1283-renames-entry-mid-record: the same program

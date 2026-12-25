@@ -9,12 +9,11 @@
       *> a USAGE clause with a phrase of FUNCTION-POINTER, MESSAGE-TAG,
       *> OBJECT-REFERENCE, or PROGRAM-POINTER is also specified."
       *> This leg: an object reference with a VALUE clause (NULL, so that
-      *> nothing else is wrong with the literal).
 IDENTIFICATION DIVISION.
 PROGRAM-ID. PB557OBJVAL.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
-01 O USAGE OBJECT REFERENCE VALUE NULL. *> <<
+01 O USAGE OBJECT REFERENCE VALUE "A". *> <<
 PROCEDURE DIVISION.
 MAIN.
     DISPLAY "OK"

@@ -2,7 +2,7 @@
       *> id: 2014-SR-13_18_17_2-1
       *> rules: [SR-13.18.17.3-1, 2014-SR-13.18.17.2-1,
       *>    2002-SR-13.16.16.2-1]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> flag: {kind: syntax, at: [2002, 2014]}
       *> control: 2014-SR-13_18_17_2-1-ok
       *> requires: [A.4.14]
       *> source-format: fixed

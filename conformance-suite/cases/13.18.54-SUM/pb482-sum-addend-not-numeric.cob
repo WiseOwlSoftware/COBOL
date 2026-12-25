@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb482-sum-addend-not-numeric
       *> rules: [SR-13.18.54.3-5, 2014-SR-13.18.54.2-5,
-      *>    2002-SR-13.16.52.2-4]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2002-SR-13.16.52.2-4, 1985-SR-XIII.3.19.3-1]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: pb482-sum-addend-not-numeric-ok
       *> requires: [A.4.11]
       *> source-format: fixed
@@ -21,7 +21,7 @@
        FILE SECTION.
        FD RPT REPORT IS R-1.
        WORKING-STORAGE SECTION.
-       01 WS-TXT PIC X(6) VALUE "123456".
+       01 WS-TXT PIC X(4) VALUE "1234".
        REPORT SECTION.
        RD R-1 CONTROL IS FINAL PAGE LIMIT IS 20 LINES.
        01 DET-A TYPE DE LINE PLUS 1.
