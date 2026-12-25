@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: occurs-signed-integer
-      *> rules: [SR-5.5-1, 2014-SR-5.5-1]
+      *> rules: [SR-5.5-1, 2014-SR-5.5-1, 2002-SR-5.4-1]
       *> flag: {kind: syntax, at: {from: 85}}
       *> control: integers_in_occurs_and_perform
       *> source-format: fixed

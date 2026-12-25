@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: literal-not-closed-and-not-continued
-      *> rules: [SR-6.3.5-1]
+      *> rules: [SR-6.3.5-1, 2014-SR-6.3.4-1, 2002-SR-6.2.4-1]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: floating_continuation_in_fixed_form
       *> source-format: fixed
