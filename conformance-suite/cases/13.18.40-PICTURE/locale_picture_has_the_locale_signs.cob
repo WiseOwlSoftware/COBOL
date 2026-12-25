@@ -24,7 +24,11 @@
       *> locale that has none of the five signs is not asked anything.
       *> §2014:13.18.40.3 GR17 and 13.18.40.4 GR9 and GR12,
       *> §2002:13.16.38.3 GR17 and 13.16.38.4 GR9 and GR12 are the same.
-      *> Fails if the currency string or the separator of a locale that
+      *> N is edited by 9, without the currency symbol, so none of the
+      *> five signs that the locale has may stand in it: the symbol
+      *> "indicates that the item is to include a currency string".
+      *> Fails if N has a currency string,
+      *> if the currency string or the separator of a locale that
       *> has one is left out, or is another than the locale's, or if
       *> the digits are grouped otherwise.
        IDENTIFICATION DIVISION.
@@ -32,11 +36,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  B PIC $9 LOCALE SIZE 20 USAGE NATIONAL.
+       01  N PIC 9 LOCALE SIZE 20 USAGE NATIONAL.
        01  G PIC 9(7).99 LOCALE SIZE 20 USAGE NATIONAL.
        01  X PIC N(20).
        01  K PIC 99.
        01  CURRENCY-FAULTS  PIC 9 VALUE 0.
        01  SEPARATOR-FAULTS PIC 9 VALUE 0.
+       01  UNASKED-FAULTS   PIC 9 VALUE 0.
        01  T-C.
            05  C PIC N(1) OCCURS 5.
        01  T-S.
@@ -54,7 +60,7 @@
            MOVE N" " TO S (3).
            MOVE N"'" TO S (4).
            MOVE N"’" TO S (5).
-           MOVE 5 TO B.
+           MOVE 5 TO B N.
            MOVE 1234567.89 TO G.
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 5
                PERFORM CURRENCY-P
@@ -70,6 +76,11 @@
            ELSE
                DISPLAY "GROUPING SEPARATOR LEFT OUT"
            END-IF.
+           IF UNASKED-FAULTS = 0
+               DISPLAY "NO CURRENCY STRING WITHOUT THE SYMBOL"
+           ELSE
+               DISPLAY "CURRENCY STRING WITHOUT THE SYMBOL"
+           END-IF.
            STOP RUN.
        CURRENCY-P.
            MOVE SPACES TO X.
@@ -79,6 +90,11 @@
                INSPECT B TALLYING K FOR ALL C (I)
                IF K NOT = 1
                    ADD 1 TO CURRENCY-FAULTS
+               END-IF
+               MOVE 0 TO K
+               INSPECT N TALLYING K FOR ALL C (I)
+               IF K NOT = 0
+                   ADD 1 TO UNASKED-FAULTS
                END-IF
            END-IF.
        SEPARATOR-P.

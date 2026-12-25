@@ -1,9 +1,11 @@
       *>--- conformance-case
       *> id: strong-groups-of-two-types-compared
       *> rules: [2002-SR-8.8.4.1.1.2-1, 2014-SR-8.8.4.1.1.2-1,
-      *>    SR-8.8.4.2.3-1, 2002-SR-8.8.4.1.1-11, 2014-SR-8.8.4.1.1-11]
+      *>    SR-8.8.4.2.3-1, 2002-SR-8.8.4.1.1-11, 2014-SR-8.8.4.1.1-11,
+      *>    GR-8.8.4.2.1-12]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> flag: {kind: syntax, at: {from: 2002}, why: "the types of the
+      *>    two operands are named in their data description entries"}
       *> control: strong-groups-of-two-types-compared-control
       *>---
       *> §2002:8.8.4.1.1.2 SR1: "If either identifier-1 or identifier-2

@@ -10,12 +10,16 @@
 *> an identifier (§2023:8.4.3.1.2; §2014:8.4.2.1.1; §2002:8.4.2.1.1), so B-NOT FUNCTION ... is boolean-expression-1 of a boolean
 *> condition (§2023:8.8.4.3.2; §2014:8.8.4.1.2.1; §2002:8.8.4.1.2.1) and an operand of a boolean relation.
 *> BOOLEAN-OF-INTEGER(0 1) is B"0"; B-NOT makes it B"1". ALL B"0" is an ALL literal, B"1" after B-NOT.
+*> The last two lines: NOT boolean-expression-1 "evaluates to the reverse truth-value of boolean-expression-1"
+*> (§2023:8.8.4.3.4 GR2; §2014:8.8.4.1.2.3 GR2; §2002:8.8.4.1.2.3 GR2), of the whole expression: Z B-OR L is 1, so NOT is
+*> false, and L B-AND Z is 0, so NOT is true. NOT bound to the first operand gives the opposite of both.
 *> Each leg fails when B-NOT is taken for a user-defined word before an operand that no data-name begins.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. PB8050PB.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 L PIC 1 VALUE B"1".
+01 Z PIC 1 VALUE B"0".
 01 N PIC 9.
 PROCEDURE DIVISION.
     IF B-NOT FUNCTION BOOLEAN-OF-INTEGER(0 1)
@@ -42,5 +46,7 @@ PROCEDURE DIVISION.
     COMPUTE N = FUNCTION INTEGER-OF-BOOLEAN(
         B-NOT FUNCTION BOOLEAN-OF-INTEGER(0 1))
     IF N = 1 DISPLAY "ARGUMENT TRUE" ELSE DISPLAY "ARGUMENT FALSE" END-IF
+    IF NOT Z B-OR L DISPLAY "WHOLE OR TRUE" ELSE DISPLAY "WHOLE OR FALSE" END-IF
+    IF NOT L B-AND Z DISPLAY "WHOLE AND TRUE" ELSE DISPLAY "WHOLE AND FALSE" END-IF
     STOP RUN.
 END PROGRAM PB8050PB.

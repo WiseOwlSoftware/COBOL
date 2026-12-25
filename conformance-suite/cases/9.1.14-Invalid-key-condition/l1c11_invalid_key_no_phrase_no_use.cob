@@ -65,6 +65,10 @@
       *>   R-NOTINV    READ of K1 succeeds: the NOT INVALID KEY
       *>   R-OK=00     imperative runs, the INVALID KEY one does not.
       *>   R-VAL=K1ONE the record read.
+      *>   R2-MISS=23  READ of absent K9 with only a NOT INVALID KEY
+      *>               phrase: control goes to the end of the statement,
+      *>               so "R2-NOTINV" never appears. Fails if that
+      *>               phrase runs when nothing took the condition.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C11J.
        ENVIRONMENT DIVISION.
@@ -118,5 +122,10 @@
            END-READ.
            DISPLAY "R-OK=" IX-ST.
            DISPLAY "R-VAL=" IX-REC.
+           MOVE "K9" TO IX-KEY.
+           READ F-IX
+               NOT INVALID KEY DISPLAY "R2-NOTINV"
+           END-READ.
+           DISPLAY "R2-MISS=" IX-ST.
            CLOSE F-IX.
            STOP RUN.
