@@ -1,1 +1,1 @@
-{"refuse-at": ["2014"], "expect": "shall not have a subordinate entry that also contains a LINE clause"}
+{"refuse-at": ["2002", "2014", "2023"], "expect": "shall not have a subordinate entry that also contains a LINE clause"}
