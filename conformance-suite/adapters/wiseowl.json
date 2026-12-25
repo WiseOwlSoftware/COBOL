@@ -58,6 +58,7 @@
                         "SUITE-LOCALE-NAME": "tr-TR",
                         "SUITE-LOCALE-MISSING": "\"xx-NOWHERE\"",
                         "SUITE-ORDER-TABLE": "\"ISO14651_2010_TABLE1\"",
+                        "SUITE-ORDER-TABLE-MISSING": "\"NO SUCH TABLE\"",
                         "SUITE-RECORD-DELIMITER": "LINE-SEQUENTIAL",
                         "SUITE-ENTRY-CONVENTION": "COBOL",
                         "SUITE-SEND-FEATURE": "C01",

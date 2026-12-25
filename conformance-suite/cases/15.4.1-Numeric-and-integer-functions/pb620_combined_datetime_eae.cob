@@ -33,7 +33,7 @@
       *> ARMED, NOT ASSUMED. G1/G2 are the §2023:15.17.3 AR2 screen, asked of both carriers: 86400 seconds is
       *> outside standard numeric time form under the implied >>LEAP-SECOND OFF (§2023:7.3.17.4 GR5, "greater than
       *> or equal to zero and less than 86,400"), so §2023:15.3 sets EC-ARGUMENT-FUNCTION, the declarative reports
-      *> it, and the abandoned COMPUTE leaves the receiver at its preset. Both carriers ask ONE screen, so a
+      *> it; what the abandoned COMPUTE leaves in its receiver is partly the implementor's (§2014:14.6.12.1) and is not shown. Both carriers ask ONE screen, so a
       *> guard that drifted between them would show here as one ARMED line instead of two.
        >>TURN EC-ARGUMENT-FUNCTION CHECKING ON
        IDENTIFICATION DIVISION.
@@ -90,13 +90,7 @@
                DISPLAY "AGREE=BAD"
            END-IF
       *> G1/G2 — the §2023:15.17.3 AR2 screen from each carrier in turn.
-           MOVE 9 TO WS-A
            COMPUTE WS-A = FUNCTION COMBINED-DATETIME(1, WS-BAD)
-           MOVE WS-A TO WS-A-E
-           DISPLAY "G1=" WS-A-E
-           MOVE 9 TO WS-B
            COMPUTE WS-B = FUNCTION COMBINED-DATETIME(1, WS-BAD + 0)
-           MOVE WS-B TO WS-B-E
-           DISPLAY "G2=" WS-B-E
            STOP RUN.
        END PROGRAM PB620CDT.

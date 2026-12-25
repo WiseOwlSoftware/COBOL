@@ -9,11 +9,13 @@
 *> group is the sum of its fixed items, the current lengths of its
 *> dynamic-length items and the lengths of its dynamic-capacity tables "based
 *> on their current capacity": 4 + 3 * 2 + 3 = 13, then 4 + 1 * 2 + 5 = 11.
+*> A group of a fixed item and two tables, of 2 * 2 and 3 * 3 positions, has
+*> 4 + 4 + 9 = 17: every table counts.
 *> RV8: with PHYSICAL the value is that without it if the group is where it
 *> is defined, else "only the length of the implementor-defined pointer",
 *> which does not change with the contents. So the two values are those
 *> without PHYSICAL, or both are the same.
-*> Fails if the table counts with its largest or least capacity, if a
+*> Fails if one table alone counts (8 or 13), if a table counts with its largest or least capacity, if a
 *> dynamic-length item counts as nothing, or if PHYSICAL gives a third
 *> value.
 IDENTIFICATION DIVISION.
@@ -24,6 +26,10 @@ WORKING-STORAGE SECTION.
    05 GF PIC X(4).
    05 GT PIC X(2) OCCURS DYNAMIC CAPACITY IN GC.
    05 GD PIC X DYNAMIC LENGTH.
+01 H.
+   05 HF PIC X(4).
+   05 HT PIC X(2) OCCURS DYNAMIC CAPACITY IN HC.
+   05 HU PIC X(3) OCCURS DYNAMIC CAPACITY IN HD.
 01 L1 PIC 99.
 01 L2 PIC 99.
 01 P1 PIC 99.
@@ -47,4 +53,10 @@ MAIN-P.
     IF (P1 = L1 AND P2 = L2) OR (P1 = P2 AND P1 > 0)
         DISPLAY "PHYSICAL"
     ELSE DISPLAY "PHYSICAL WRONG" END-IF
+    MOVE "F" TO HF
+    SET HC TO 2
+    SET HD TO 3
+    MOVE FUNCTION LENGTH(H) TO L1
+    MOVE L1 TO E
+    DISPLAY "TWO TABLES 2 AND 3   " E
     STOP RUN.

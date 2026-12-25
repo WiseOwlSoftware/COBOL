@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: functions_of_alphabetic_argument_are_alphanumeric
-      *> rules: [RV-15.96.1-T1.1, RV-15.97.1-T1.1, RV-15.78.1-T1.1, RV-15.6-T21.90]
-      *> accept: {from: 2023}
+      *> rules: [RV-15.96.1-T1.1, RV-15.97.1-T1.1, RV-15.78.1-T1.1, RV-15.6-T21.90,
+      *>    2014-RV-15.6-T22.88]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2023 §2023:15.96.1 (RV-15.96.1-T1.1): "Alphabetic

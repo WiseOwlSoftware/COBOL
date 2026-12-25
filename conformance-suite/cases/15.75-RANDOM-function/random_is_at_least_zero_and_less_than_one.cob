@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: random_is_at_least_zero_and_less_than_one
-*> rules: [RV-15.75.4-1, AR-15.75.3-2]
-*> accept: {from: 2023}
+*> rules: [RV-15.75.4-1, AR-15.75.3-2, 2014-RV-15.70.3-1]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
 *> §2023:15.75.4 RV1: "The returned value is greater than or equal to

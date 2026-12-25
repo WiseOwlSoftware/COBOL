@@ -9,6 +9,7 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> T9 and T10 leave out the optional word IS.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CLSCOND.
        ENVIRONMENT DIVISION.
@@ -39,4 +40,8 @@
               DISPLAY "T7" ELSE DISPLAY "F7" END-IF
            IF WS-LOWER IS HEX-DIGIT
               DISPLAY "T8" ELSE DISPLAY "F8" END-IF
+           IF WS-NUM NUMERIC
+              DISPLAY "T9" ELSE DISPLAY "F9" END-IF
+           IF WS-MIXED NOT NUMERIC
+              DISPLAY "T10" ELSE DISPLAY "F10" END-IF
            STOP RUN.

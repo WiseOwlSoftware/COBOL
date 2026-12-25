@@ -11,6 +11,7 @@
       *>  3  (A B-XOR B) shifted.    4  (B-NOT A) shifted.    5, 6  the shift first, with the precedence of B-AND.
       *>  8  A B-AND B, then B-XOR C, then the shift.    9  two shifts after B-OR.    11, 12  with B-NOT.    13  parentheses.
       *>  14, 15  the same expression in a condition and in EVALUATE.
+      *>  16, 17  the circular shifts after B-OR: 1011 shifted is 0111 and 1101; the shift first gives 1111 and 1001.
 *> Fails if a shift has the precedence of B-AND after another operation, or always the highest or the lowest one.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. GR8827SP.
@@ -35,4 +36,6 @@ PROCEDURE DIVISION.
  COMPUTE R = A B-OR (B B-SHIFT-L 1) MOVE R TO RX DISPLAY "13 " RX
  IF A B-OR B B-SHIFT-L 1 = B"0110" DISPLAY "14 OK" ELSE DISPLAY "14 BAD" END-IF
  EVALUATE A B-XOR B B-SHIFT-L 1 WHEN B"0100" DISPLAY "15 OK" WHEN OTHER DISPLAY "15 BAD" END-EVALUATE
+ COMPUTE R = A B-OR B B-SHIFT-LC 1 MOVE R TO RX DISPLAY "16 " RX
+ COMPUTE R = A B-OR B B-SHIFT-RC 1 MOVE R TO RX DISPLAY "17 " RX
  STOP RUN.
