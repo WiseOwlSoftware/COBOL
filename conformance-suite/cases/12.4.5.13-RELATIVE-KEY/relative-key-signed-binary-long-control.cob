@@ -1,0 +1,24 @@
+*>--- conformance-case
+*> id: relative-key-signed-binary-long-control
+*> rules: [SR-12.4.5.13.3-2, 2014-SR-12.4.4.12.2-2, 2002-SR-12.3.4.13.2-2]
+*> accept: {from: 2002}
+*> requires: [A.3-16]
+*> source-format: free
+*>---
+*> The control of relative-key-signed-binary-long: the item is UNSIGNED.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. M12RKSK.
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT F ASSIGN TO "M12RKSK.DAT" ORGANIZATION IS RELATIVE ACCESS MODE IS DYNAMIC
+        RELATIVE KEY IS RK.
+DATA DIVISION.
+FILE SECTION.
+FD F.
+01 R PIC X(8).
+WORKING-STORAGE SECTION.
+01 RK USAGE BINARY-LONG UNSIGNED.
+PROCEDURE DIVISION.
+MAIN-P.
+    STOP RUN.

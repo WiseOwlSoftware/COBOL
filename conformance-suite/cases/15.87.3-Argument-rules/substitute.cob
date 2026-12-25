@@ -18,6 +18,7 @@
        01 WS-S2   PIC X(7)  VALUE "CAT DOG".
        01 WS-CASE PIC X(4)  VALUE "aAaA".
        01 WS-R    PIC X(12).
+       01 WS-N    PIC N(4).
        PROCEDURE DIVISION.
        MAIN.
            MOVE FUNCTION SUBSTITUTE(WS-S1 "A" "X") TO WS-R.
@@ -42,5 +43,8 @@
            DISPLAY "PAIR-2 LAST=" WS-R.
            MOVE FUNCTION SUBSTITUTE("aAbB" "a" "x" ANYCASE "b" "y") TO WS-R.
            DISPLAY "PAIR-2 ANY=" WS-R.
+      *> NATIONAL: ANYCASE (rule 5) with arguments of class national.
+           MOVE FUNCTION SUBSTITUTE(N"aAbA" ANYCASE N"a" N"-") TO WS-N.
+           IF WS-N = N"--b-" DISPLAY "NATIONAL=OK" ELSE DISPLAY "NATIONAL=WRONG".
            STOP RUN.
        END PROGRAM INTRSUBS.

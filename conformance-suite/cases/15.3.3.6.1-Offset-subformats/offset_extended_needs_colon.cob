@@ -9,7 +9,8 @@
       *> colon character in the offset subformat of an extended offset
       *> time format appears in the data associated with the format."
       *> Data without the offset colon is rejected for an extended
-      *> offset format.
+      *> offset format, and so is data without the first or the second
+      *> colon of the common time portion (§2023:15.3.3.6.2).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DRAFT1.
        DATA DIVISION.
@@ -26,4 +27,12 @@
                "hh:mm:ss+hh:mm"
                "23:59:59+2359x") TO R
            DISPLAY "NOCOL=" R
+           MOVE FUNCTION TEST-FORMATTED-DATETIME(
+               "hh:mm:ss+hh:mm"
+               "23-59:59+23:59") TO R
+           DISPLAY "FIRST=" R
+           MOVE FUNCTION TEST-FORMATTED-DATETIME(
+               "hh:mm:ss+hh:mm"
+               "23:59-59+23:59") TO R
+           DISPLAY "SECOND=" R
            STOP RUN.

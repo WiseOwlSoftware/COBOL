@@ -14,6 +14,7 @@
        WORKING-STORAGE SECTION.
        01 WS-S PIC X(10) VALUE "  HELLO   ".
        01 WS-Z PIC X(8)  VALUE "0042".
+       01 WS-N PIC N(5)  VALUE N"xx-xx".
        01 WS-R PIC X(12).
        PROCEDURE DIVISION.
        MAIN.
@@ -25,5 +26,10 @@
            DISPLAY "TRAIL=" WS-R.
            MOVE FUNCTION TRIM(WS-Z LEADING "0") TO WS-R.
            DISPLAY "ZERO=" WS-R.
+      *> LEADING and TRAILING with an argument-1 of class national: the other end keeps its two letters.
+           MOVE FUNCTION DISPLAY-OF(FUNCTION TRIM(WS-N LEADING N"x")) TO WS-R.
+           DISPLAY "NATIONAL LEAD=" WS-R.
+           MOVE FUNCTION DISPLAY-OF(FUNCTION TRIM(WS-N TRAILING N"x")) TO WS-R.
+           DISPLAY "NATIONAL TRAIL=" WS-R.
            STOP RUN.
        END PROGRAM INTRTRIM.
