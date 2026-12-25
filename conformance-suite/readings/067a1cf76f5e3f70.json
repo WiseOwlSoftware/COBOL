@@ -6,5 +6,6 @@
   {"id": "all-literal", "text": "the length is that of literal-1 for ALL literal where nothing else gives one", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_3_1_2_5_3-2", "test-digest": "c4f57b597e99d996", "shows": ["associated", "single", "all-literal"], "how": "read", "reader": "opus"},
+  {"test": "all_literal_beside_a_boolean_literal_and_a_result", "test-digest": "6e005a427357f6f7", "shows": ["associated"], "how": "read", "reader": "opus"},
   {"test": "g2002_figurative_all_literal_length", "test-digest": "df8722027170a869", "shows": ["concat", "associated", "single", "all-literal"], "how": "read", "reader": "opus"},
   {"test": "pb7710_all_literal_value_of_dynamic_length_item", "test-digest": "14bc09efeb7aea4a", "shows": ["associated", "all-literal"], "how": "read", "reader": "opus"}]}

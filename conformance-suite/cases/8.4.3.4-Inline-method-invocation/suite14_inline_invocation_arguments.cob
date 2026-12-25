@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite14_inline_invocation_arguments
       *> rules: [2002-FMT-8.4.2.4.1, 2014-FMT-8.4.2.4.1,
-      *>    FMT-8.4.3.4.2]
+      *>    FMT-8.4.3.4.2, 2014-SR-8.3.2-4, SR-8.3.5-4]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

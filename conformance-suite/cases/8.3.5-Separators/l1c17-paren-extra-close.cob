@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: l1c17-paren-extra-close
-      *> rules: [SR-8.3.5-4, 2014-SR-8.3.2-4, 2014-SR-8.8.1.1-5]
+      *> rules: [SR-8.3.5-4, 2014-SR-8.3.2-4, 2014-SR-8.8.1.1-5,
+      *>    2002-SR-8.8.1.1-5, GR-8.8.1.2-5]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: {from: 2014}}
+      *> flag: {kind: syntax, at: {from: 2002}, why: "the
+      *>    parentheses of an expression are read in the text"}
       *> control: l1c17-paren-extra-close-control
       *>---
       *> ISO §2023:8.3.5 SR4 — an unmatched right parenthesis

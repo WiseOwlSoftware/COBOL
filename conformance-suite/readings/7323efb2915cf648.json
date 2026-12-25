@@ -1,5 +1,9 @@
 {"rule-digest": "7323efb2915cf648",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "over", "text": "a national literal of more than 8191 character positions, one more than the limit, is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "at-limit", "text": "a national literal of 8191 character positions, the limit itself, is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "national-literal-of-8192-positions", "test-digest": "6a688f8b8a488ca3", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-8_3_3_5_3-1", "test-digest": "adfc518573780a3f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "national-literal-of-8192-positions", "test-digest": "6a688f8b8a488ca3", "shows": ["over"], "how": "read", "reader": "opus"},
+  {"test": "national-literal-of-8192-positions-control", "test-digest": "76bc5c5ca1f8bee7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_national_literal_of_8191_characters", "test-digest": "0168a09600fc7b89", "shows": ["at-limit"], "how": "read", "reader": "opus"}]}

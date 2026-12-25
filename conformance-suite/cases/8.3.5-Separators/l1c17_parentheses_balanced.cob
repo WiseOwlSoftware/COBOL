@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c17_parentheses_balanced
       *> rules: [SR-8.3.5-4, 2014-SR-8.3.2-4]
-      *> accept: [85, 2002, 2014]
+      *> accept: {from: 85}
       *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
