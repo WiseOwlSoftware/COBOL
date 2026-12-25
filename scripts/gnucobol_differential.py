@@ -322,7 +322,7 @@ def diff_baseline(base: dict[str, tuple[str, str]], results: list[dict], path: s
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument('--exe', default=f'src/WiseOwl.Cobol.Cli/bin/Debug/{toolchain.target_framework()}/cobol.exe')
+    ap.add_argument('--exe', help="the compiler (default: the one this tree's last Debug build released)")
     ap.add_argument('--src', default='tests/external/gnucobol/tests/testsuite.src')
     ap.add_argument('--only', default='',
                     help="run only the .at wrapper files whose NAME starts with this prefix (`syn_file`, not a case id "
@@ -358,6 +358,7 @@ def main() -> int:
         print(refusal, file=sys.stderr)
         return 2
 
+    a.exe = a.exe or str(toolchain.compiler())
     if not os.path.exists(a.exe):
         print(f'!! compiler not found: {a.exe}', file=sys.stderr); return 2
     # MUST be absolute: on Windows, CreateProcess does not resolve a relative forward-slash path, so

@@ -108,6 +108,7 @@ import inventory_view  # noqa: E402  (THE view of an edition's rules)
 import run as harness  # noqa: E402
 import rule_chains  # noqa: E402  (THE citation of a catalog rule by its numbered designator)
 import run_drafts  # noqa: E402  (THE judge of a draft: its tests, its harness run, its verdict)
+import toolchain  # noqa: E402  (scripts/: where a build releases the compiler)
 from audit_batch import answers_by_id  # noqa: E402
 from message_batches import write_atomic  # noqa: E402
 sys.path.append(str(REPO / "scripts"))
@@ -973,7 +974,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--state", type=pathlib.Path, help="the audit run's directory (its drafts pass)")
     ap.add_argument("--batch", type=pathlib.Path, help="the record_verdicts batch to write (witness-only records)")
     ap.add_argument("--summary", type=pathlib.Path, help="where to write what was placed, skipped and left undecided")
-    ap.add_argument("--cobol", type=pathlib.Path, default=run_drafts.DEFAULT_COBOL)
+    ap.add_argument("--cobol", type=pathlib.Path, help="the compiler (default: the one this tree's last Debug build released)")
     ap.add_argument("--edition", type=int, default=1985, help="the held edition whose rules the drafts witness")
     ap.add_argument("--jobs", type=int, default=8)
     ap.add_argument("--defer-current", action="store_true",
@@ -991,6 +992,7 @@ def main(argv: list[str] | None = None) -> int:
         return self_test()
     if a.confirm is None or a.state is None or a.batch is None:
         ap.error("--confirm, --state and --batch are required")
+    a.cobol = a.cobol or toolchain.compiler()
     if not a.cobol.is_file():
         raise SystemExit(f"{TOOL}: no compiler at {a.cobol} (dotnet build WiseOwl.Cobol.sln)")
     for out in (a.batch, a.summary):   # before the run: a placement is never written without its batch

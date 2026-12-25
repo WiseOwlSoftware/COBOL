@@ -11,8 +11,8 @@ nothing.
                 caller (a scratch directory of the caller's own). The run happens in
                 <root>/<program stem>-<nnn>/, the next free number; an earlier run's directory is never reused or removed.
 --std           the edition, passed to the compiler as `--std`. Required: no edition is assumed.
---exe / --tree  the compiler: its path, or the checkout whose `src/WiseOwl.Cobol.Cli/bin/<configuration>/<tfm>/`
-                holds it (the configuration Debug unless named). Exactly one is required; a compiler that does not
+--exe / --tree  the compiler: its path, or the checkout whose last successful build
+                released it (the configuration Debug unless named; toolchain.py compiler). Exactly one is required; a compiler that does not
                 exist is refused, never replaced by another.
 --with          a file the program needs (a library text it copies, a data file it reads): copied in beside the
                 program by its own name, or, written `<place>=<file>`, at `<place>`, a relative path under the run
@@ -71,7 +71,7 @@ sys.path.insert(0, str(SUITE / "harness"))  # the suite runner's adapter reader 
 import config as suite_config  # noqa: E402
 import implementor_names  # noqa: E402  (the placeholders a portable case writes)
 import run as suite_run  # noqa: E402
-import toolchain  # noqa: E402  (THE target framework, read from Directory.Build.props: kb/Work PB5971)
+import toolchain  # noqa: E402  (where a build releases the compiler)
 from host_os import open_shared_log  # noqa: E402  (the one opener of a log this tool shares with the tree it runs)
 from process_job import ProcessJob  # noqa: E402  (the one way to hold, and kill, a whole process tree)
 from standard_streams import ensure_utf8  # noqa: E402
@@ -83,10 +83,6 @@ ADAPTER = SUITE / "adapters" / "wiseowl.json"
 EXIT_REFUSED = 2
 EXIT_DIFFERS = 1
 EXIT_TIMEOUT = 124
-#: The compiler's place in a built checkout (the CLI project's output; the apphost has no `.exe` off Windows).
-CLI_BIN = ("src", "WiseOwl.Cobol.Cli", "bin")
-CLI_TFM = toolchain.target_framework()
-CLI_NAME = "cobol.exe" if os.name == "nt" else "cobol"
 
 
 def git_tree_of(path: pathlib.Path) -> pathlib.Path | None:
@@ -96,11 +92,6 @@ def git_tree_of(path: pathlib.Path) -> pathlib.Path | None:
         if (p / ".git").exists():
             return p
     return None
-
-
-def compiler_of(tree: pathlib.Path, configuration: str) -> pathlib.Path:
-    """The compiler a built checkout `tree` holds for `configuration`."""
-    return tree.joinpath(*CLI_BIN, configuration, CLI_TFM, CLI_NAME)
 
 
 def fresh_directory(root: pathlib.Path, stem: str) -> pathlib.Path:
@@ -193,9 +184,16 @@ def refusals(a: argparse.Namespace) -> tuple[list[str], dict]:
                         "the source, so --root must be a directory outside every git working tree")
     if a.configuration != "Debug" and a.tree is None:
         problems.append("--configuration names a checkout's build, so it needs --tree")
-    exe = pathlib.Path(a.exe) if a.exe is not None else compiler_of(pathlib.Path(a.tree), a.configuration)
-    if not exe.is_file():
-        problems.append(f"no compiler at {exe}" + (" (build the checkout first)" if a.tree is not None else ""))
+    exe = pathlib.Path(a.exe or "")
+    if a.exe is None:
+        try:
+            exe = toolchain.compiler(pathlib.Path(a.tree), a.configuration)
+        except FileNotFoundError as e:
+            problems.append(str(e))
+    elif not exe.is_file():
+        problems.append(f"no compiler at {exe}")
+    elif problem := toolchain.build_output_problem(a.exe):
+        problems.append(problem)
     if a.timeout <= 0:
         problems.append(f"--timeout must be a positive number of seconds, not {a.timeout}")
     program = pathlib.Path(a.program).resolve()
