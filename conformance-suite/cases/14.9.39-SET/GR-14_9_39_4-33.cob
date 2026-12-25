@@ -16,6 +16,9 @@
       *> Format 15); without CONTENT OF the word is a reserved word
       *> where an identifier is required. Its SIGN phrase is SIGN
       *> NEGATIVE, with no IS.
+      *> The infinity with SIGN POSITIVE follows the negative one, so a
+      *> statement that takes every SIGN phrase for SIGN NEGATIVE, or
+      *> that leaves the sign, fails.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SETINF.
        DATA DIVISION.
@@ -46,5 +49,11 @@
               DISPLAY "SIGNED LESS"
            ELSE
               DISPLAY "SIGNED NOT LESS"
+           END-IF
+           SET CONTENT OF F TO FLOAT-INFINITY SIGN POSITIVE
+           IF F IS POSITIVE AND F > G
+              DISPLAY "SIGNED POSITIVE"
+           ELSE
+              DISPLAY "SIGNED NOT POSITIVE"
            END-IF
            STOP RUN.
