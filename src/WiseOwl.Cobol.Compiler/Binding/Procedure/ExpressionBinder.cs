@@ -1260,6 +1260,22 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             + $"of a structured constant cannot be modified ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:13.18.15.2 SR2", "§2023:13.18.15.3 SR2")})";
     }
 
+    /// <summary>Whether <paramref name="p"/> is what an arithmetic statement stores a result into: an elementary numeric data item,
+    /// or with <paramref name="editedOk"/> a numeric-edited one (COMPUTE's §2023:14.9.8.3 SR1, GIVING's rules); an item whose PICTURE
+    /// was refused where it is declared has no category to ask. <see cref="ScreenResultant"/> reports the refusal of a written
+    /// resultant; the transfer out of a numeric screen item asks this of the operand of its TO or USING clause.</summary>
+    internal static bool IsResultant(Place p, bool editedOk)
+    {
+        if (p.DenotedItem is null || p.Item.IsGroup) return false;
+        return p.Item.Pic switch
+        {
+            { AnalyzedCategory: null } => true,
+            { AnalyzedCategory: PicCategory.Numeric, Usage: not Usage.Index } => true,
+            { AnalyzedCategory: PicCategory.NumericEdited } => editedOk,
+            _ => false,
+        };
+    }
+
     /// <summary>The arithmetic RESULTANT category screen: every arithmetic statement's syntax
     /// rules fix its resultants' categories — the in-place receivers (ADD TO §2023:14.9.2.3 SR2, SUBTRACT FROM
     /// §2023:14.9.44.3 SR2, MULTIPLY BY §2023:14.9.26.3 SR1, DIVIDE INTO §2023:14.9.12.3 SR1) shall be elementary NUMERIC;
@@ -1292,13 +1308,8 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // ⛔ THE ANALYZED CATEGORY. A recovery profile — an entry whose PICTURE was already
         // rejected at its declaration — has no category to screen, so the resultant is admitted rather than
         // re-diagnosed as "of category Alphanumeric": the declaration's own diagnostic is the true one.
-        bool elementary = p.DenotedItem is not null && !p.Item.IsGroup;
-        if (elementary && pic is { AnalyzedCategory: null }) return p;
-        bool numeric = elementary
-            && pic is { AnalyzedCategory: PicCategory.Numeric, Usage: not Usage.Index };
-        bool edited = elementary
-            && pic is { AnalyzedCategory: PicCategory.NumericEdited };
-        if (numeric || (edited && editedOk)) return p;
+        if (IsResultant(p, editedOk)) return p;
+        bool edited = p.DenotedItem is not null && !p.Item.IsGroup && pic is { AnalyzedCategory: PicCategory.NumericEdited };
         // The category words are the place's own (ItemCategory.CategoryName): a slice has the category §2023:8.4.3.3.4 GR6 gives it,
         // alphanumeric or national for a numeric or edited item and alphabetic for an alphabetic one.
         string actual = p is RefModPlace ? $"a reference-modified slice (category {ItemCategory.CategoryName(p)}, "
@@ -1318,7 +1329,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// object property has its accessors placed around ITS store (ISO §2023:14.7.7 GR4b): "Item identification for the
     /// receiving data items is done as each data item is accessed") — the CLAIM that says so is made here, where the
     /// receiver list is built, and nowhere else.</summary>
-    private Receiver ReceiverOf(Place resolved, Core.RoundedPhraseContext? rounded)
+    internal Receiver ReceiverOf(Place resolved, Core.RoundedPhraseContext? rounded)
     {
         ctx.Data.Procedure.ClaimInterleavedReceiver(resolved);
         return new Receiver(resolved, RoundingOf(rounded), Rounded: rounded is not null);
