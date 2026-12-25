@@ -10,10 +10,12 @@
   {"id": "para-alone", "text": "a paragraph in no section", "observable": "yes", "restricts": "no"},
   {"id": "section-alone", "text": "a section without a paragraph", "observable": "yes", "restricts": "no"},
   {"id": "line", "text": "implementor line identifier appended", "observable": "yes", "restricts": "no"},
-  {"id": "case", "text": "names exactly as written in the source (letter case preserved)", "observable": "yes", "restricts": "no"}],
+  {"id": "case", "text": "names exactly as written in the source (letter case preserved)", "observable": "yes", "restricts": "no"},
+  {"id": "prop-through", "text": "a condition propagated through an element between: the name is that of the element where it occurred, not of the one that passed it on", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-RV-15_25_2-2", "test-digest": "85d7673d51da68a9", "shows": ["none", "program", "para-section"], "how": "read", "reader": "opus"},
   {"test": "exception_location_in_a_function_and_a_method", "test-digest": "f0a9f2244841db88", "shows": ["function", "method", "para-section", "para-alone", "line", "case"], "how": "read", "reader": "opus"},
   {"test": "exception_location_names_as_written", "test-digest": "8fad6692fed2463b", "shows": ["none", "program", "prop", "pa", "para-section", "para-alone", "section-alone", "line", "case"], "how": "read", "reader": "opus"},
+  {"test": "exception_location_through_a_middle_program", "test-digest": "3ccbb1f873f1c475", "shows": ["program", "prop", "para-section", "prop-through"], "how": "read", "reader": "opus"},
   {"test": "g2tn05_with_location", "test-digest": "e1900417adfccb70", "shows": ["program", "para-alone", "line"], "how": "read", "reader": "opus"},
   {"test": "suite14_exception_location_section_only", "test-digest": "42137c7a5fb60366", "shows": ["section-alone", "line"], "how": "read", "reader": "opus"}]}

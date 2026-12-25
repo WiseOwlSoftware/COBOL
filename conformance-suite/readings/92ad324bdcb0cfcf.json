@@ -5,7 +5,8 @@
   {"id": "file", "text": "an item of the file section is accepted", "observable": "yes", "restricts": "no"},
   {"id": "linkage", "text": "an item of the linkage section is accepted", "observable": "yes", "restricts": "no"},
   {"id": "local-storage", "text": "an item of the local-storage section is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "working-storage", "text": "an item of the working-storage section is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "working-storage", "text": "an item of the working-storage section is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "later-identifier", "text": "a later identifier-1 of the statement breaks the rule, the first one complies: it is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-14_9_50_3-1", "test-digest": "97df7ea8f6c57038", "shows": ["working-storage"], "how": "read", "reader": "opus"},
   {"test": "pb5577-destination-method-scope", "test-digest": "c1faf60a652a5cf6", "shows": ["local-storage", "working-storage"], "how": "read", "reader": "opus"},
@@ -17,4 +18,5 @@
   {"test": "validate-operand-refusal-control-status-entry", "test-digest": "d3e64d1785e9a8a5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "validate-operand-refusal-control-status-inside", "test-digest": "c6c28bf073194a57", "shows": [], "how": "read", "reader": "opus"},
   {"test": "validate-operand-refusal-control-status-operand", "test-digest": "39d6d123ba7f190e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "validate-ref-modified-item", "test-digest": "1bc2b44fc566774c", "shows": ["no-reference-modification", "later-identifier"], "how": "read", "reader": "opus"},
   {"test": "validate-report-section-item", "test-digest": "502e18c9aafdf6fd", "shows": ["other-section"], "how": "read", "reader": "opus"}]}

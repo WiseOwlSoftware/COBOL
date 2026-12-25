@@ -14,11 +14,15 @@
   {"id": "count", "text": "COUNT IN receives the number of characters examined (e)", "observable": "yes", "restricts": "no"},
   {"id": "next", "text": "the examination goes on to the right of the delimiter, or of the last character transferred (f)", "observable": "yes", "restricts": "no"},
   {"id": "repeat", "text": "with the next receiving items, until the characters are exhausted or there are no more of them (g)", "observable": "yes", "restricts": "no"},
-  {"id": "delimited-identifier", "text": "it stops at a delimiter given by identifier-2 (b)", "observable": "yes", "restricts": "no"}],
+  {"id": "delimited-identifier", "text": "it stops at a delimiter given by identifier-2 (b)", "observable": "yes", "restricts": "no"},
+  {"id": "sign-not-separate", "text": "a signed receiving item whose sign takes no position of its own: as many characters as its size (b)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_48_3-3", "test-digest": "e8051a8232f77253", "shows": ["leftmost", "delimited", "end", "move-national", "delimiter-national", "count", "next", "repeat"], "how": "read", "reader": "opus"},
   {"test": "g85_bf02_05", "test-digest": "41af6ddccc37bc6a", "shows": ["leftmost", "delimited", "move", "delimiter", "count", "next", "repeat", "delimited-identifier"], "how": "read", "reader": "opus"},
   {"test": "g85_f14_04", "test-digest": "5e942b0c0541f5d0", "shows": ["leftmost", "delimited", "end", "move", "delimiter", "delimiter-end", "count", "next", "repeat"], "how": "read", "reader": "opus"},
   {"test": "pb5119_odo_object_changed_by_statement", "test-digest": "17eb52f7257fb27b", "shows": ["leftmost", "delimited", "move", "next", "repeat"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_unstring_forms_85", "test-digest": "42cb3f9c52eaffdc", "shows": ["pointer", "leftmost", "delimited", "size", "end", "move", "delimiter", "count", "next", "repeat", "delimited-identifier", "sign-not-separate"], "how": "read", "reader": "opus"},
   {"test": "pb979_unstring_any_length_national", "test-digest": "cbf27d72100f4d47", "shows": ["delimited", "size", "end", "move-national", "delimiter-end", "next", "repeat"], "how": "read", "reader": "opus"},
-  {"test": "suite14_dynamic_length_receivers", "test-digest": "0e274c5f1c9aa90e", "shows": ["leftmost", "delimited", "move", "delimiter"], "how": "read", "reader": "opus"}]}
+  {"test": "pb979_unstring_receiver_size", "test-digest": "45223e196b2d1727", "shows": ["pointer", "leftmost", "delimited", "size", "sign", "end", "move", "delimiter", "delimiter-end", "count", "next", "repeat"], "how": "read", "reader": "opus"},
+  {"test": "suite14_dynamic_length_receivers", "test-digest": "0e274c5f1c9aa90e", "shows": ["leftmost", "delimited", "move", "delimiter"], "how": "read", "reader": "opus"},
+  {"test": "unstring_figurative_delimiter_of_a_national_item", "test-digest": "61a8013c4c651515", "shows": ["leftmost", "delimited", "end", "move-national", "delimiter-national", "next", "repeat"], "how": "read", "reader": "opus"}]}

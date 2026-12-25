@@ -4,7 +4,12 @@
   {"id": "sequential", "text": "sequential access and a prime record key not equal to that of the last record read: '21'", "observable": "yes", "restricts": "no"},
   {"id": "random", "text": "dynamic or random access and no record with the prime record key: '23'", "observable": "yes", "restricts": "no"},
   {"id": "duplicate", "text": "an alternate record key without duplicates equal to that of another record: '22'", "observable": "yes", "restricts": "no"},
-  {"id": "unsuccessful", "text": "the updating operation does not take place and the content of the record area is unaffected", "observable": "yes", "restricts": "no"}],
+  {"id": "unsuccessful", "text": "the updating operation does not take place and the content of the record area is unaffected", "observable": "yes", "restricts": "no"},
+  {"id": "duplicates-allowed", "text": "an alternate record key that allows duplicates is equal to that of another record: no invalid key condition", "observable": "yes", "restricts": "no"},
+  {"id": "own-value", "text": "an alternate record key without duplicates that keeps the value of the record being replaced: no invalid key condition", "observable": "yes", "restricts": "no"},
+  {"id": "random-access", "text": "b) in the random access mode, as in the dynamic one", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "ca17_indexed_rewrite_collating", "test-digest": "aa136235c104052d", "shows": ["collating"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "write_indexed_collating_and_suppress_2023", "test-digest": "3af8ec19c8d80ce7", "shows": ["collating", "random", "duplicate"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "ca17_indexed_rewrite_collating", "test-digest": "aa136235c104052d", "shows": ["collating"], "how": "read", "reader": "opus"},
+  {"test": "l1m8_rewrite_unsuccessful_no_update", "test-digest": "e547eb8bba6ac817", "shows": ["sequential", "random", "duplicate", "unsuccessful", "random-access"], "how": "read", "reader": "opus"},
+  {"test": "pb5579_indexed_write_rewrite_keys_2002", "test-digest": "2a2d1dab5270e157", "shows": ["sequential", "random", "duplicate", "unsuccessful", "duplicates-allowed", "own-value"], "how": "read", "reader": "opus"},
+  {"test": "write_indexed_collating_and_suppress_2023", "test-digest": "3af8ec19c8d80ce7", "shows": ["collating", "random", "duplicate"], "how": "read", "reader": "opus"}]}

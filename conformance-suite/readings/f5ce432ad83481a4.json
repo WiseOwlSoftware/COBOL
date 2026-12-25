@@ -1,6 +1,12 @@
 {"rule-digest": "f5ce432ad83481a4",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "when-phrase", "text": "the statement in a WHEN phrase of the exception-checking PERFORM is refused as well", "observable": "yes", "restricts": "yes"},
+  {"id": "outside", "text": "outside an exception-checking PERFORM, an inline PERFORM without a WHEN phrase included, more than one identifier is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "one-identifier", "text": "in an exception-checking PERFORM a VALIDATE statement with one identifier is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-14_9_50_3-6", "test-digest": "c5d98b4027a4f32c", "shows": ["outside"], "how": "read", "reader": "opus"},
   {"test": "pb1154-validate-multi-in-f3", "test-digest": "49cff7d6a5f0af07", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "validate-in-exception-perform-refusal-control", "test-digest": "0dd432b0ffffcf34", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "validate-in-exception-perform-refusal-control", "test-digest": "0dd432b0ffffcf34", "shows": ["one-identifier"], "how": "read", "reader": "opus"},
+  {"test": "validate-multi-in-when-phrase", "test-digest": "296e1660c1cb80b3", "shows": ["rule", "when-phrase"], "how": "read", "reader": "opus"},
+  {"test": "validate-multi-in-when-phrase-control", "test-digest": "7b9c0cd90a06799e", "shows": ["one-identifier"], "how": "read", "reader": "opus"}]}

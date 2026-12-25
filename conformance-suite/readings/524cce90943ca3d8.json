@@ -5,6 +5,7 @@
   {"id": "record-larger", "text": "the record of record-name-1 is larger than the one being replaced: '44'", "observable": "yes", "restricts": "no"},
   {"id": "record-smaller", "text": "the record of record-name-1 is smaller than the one being replaced: '44'", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_33_3-16-2", "test-digest": "f7d850c2f5069243", "shows": ["identifier-1", "literal-1", "record-larger", "record-smaller"], "how": "read", "reader": "opus"},
   {"test": "pb1168_rs_rewrite_size_gr16_2023", "test-digest": "e37f478d7a9fa8d0", "shows": ["identifier-1", "record-smaller"], "how": "read", "reader": "opus"},
   {"test": "pb6070_rewrite_record_relative_past_description", "test-digest": "f650e6feb9822842", "shows": ["record-smaller"], "how": "read", "reader": "opus"},
   {"test": "pb7263_rewrite_file_runtime_length", "test-digest": "8680876a4df2b972", "shows": ["identifier-1", "literal-1"], "how": "read", "reader": "opus"},

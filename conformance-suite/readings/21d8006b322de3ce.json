@@ -1,5 +1,7 @@
 {"rule-digest": "21d8006b322de3ce",
  "parts": [
   {"id": "nine", "text": "at least nine fraction digits accepted", "observable": "yes", "restricts": "no"},
-  {"id": "max", "text": "the maximum", "observable": "implementor", "restricts": "no", "clause": "§2023:15.3.3.2", "quote": "The implementor defines the maximum number of digit positions"}],
- "pairs": []}
+  {"id": "max", "text": "the maximum", "observable": "implementor", "restricts": "no", "clause": "§2023:15.3.3.2", "quote": "The implementor defines the maximum number of digit positions"},
+  {"id": "nine-significant", "text": "nine digit positions of the fraction are all kept: nine digits that count are returned", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "time_format_fraction_of_nine_digits", "test-digest": "2b0409185f3b2a3e", "shows": ["nine", "nine-significant"], "how": "read", "reader": "opus"}]}

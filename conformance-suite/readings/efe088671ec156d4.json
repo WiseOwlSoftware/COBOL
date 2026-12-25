@@ -4,10 +4,12 @@
   {"id": "receiver", "text": "a receiver of another category is refused", "observable": "yes", "restricts": "yes"},
   {"id": "sender", "text": "a sender of another category is refused", "observable": "yes", "restricts": "yes"},
   {"id": "signature", "text": "another signature is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "other-prototype", "text": "another function-prototype of the same signature is admitted", "observable": "yes", "restricts": "no"}],
+  {"id": "other-prototype", "text": "another function-prototype of the same signature is admitted", "observable": "yes", "restricts": "no"},
+  {"id": "later-receiver", "text": "only a later identifier-12 of the list has another signature: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb452-set-function-pointer-signature", "test-digest": "daa7e90c0ce06e2a", "shows": ["signature"], "how": "read", "reader": "opus"},
   {"test": "pb452_set_function_pointer", "test-digest": "4418f0528a3ba651", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "set-function-pointer-later-receiver-of-another-signature", "test-digest": "7a70d0b5633ee7a4", "shows": ["later-receiver"], "how": "read", "reader": "opus"},
   {"test": "set-function-pointer-of-another-signature", "test-digest": "a701fa6da9db6424", "shows": ["signature"], "how": "read", "reader": "opus"},
   {"test": "set_function_pointer_of_the_same_signature", "test-digest": "60a0abd089394902", "shows": ["accepted", "other-prototype"], "how": "read", "reader": "opus"},
   {"test": "suite14-set-function-pointer-from-alphanumeric", "test-digest": "3b8d63af0e477ca1", "shows": ["sender"], "how": "read", "reader": "opus"},

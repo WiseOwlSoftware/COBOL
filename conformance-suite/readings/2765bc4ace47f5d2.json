@@ -6,9 +6,11 @@
   {"id": "later-literal", "text": "a later literal-1 of the list is nonnumeric and the first is numeric (ADD and SUBTRACT, format 1)", "observable": "yes", "restricts": "yes", "open-at": ["2002-SR-14.8.11.2-3", "2002-SR-14.8.25.2-3", "2014-SR-14.9.11.2-3", "2014-SR-14.9.25.2-3", "SR-14.9.12.3-3", "SR-14.9.26.3-3"], "clause": "§2023:14.9.12.3 SR3", "quote": "Literal-1 and literal-2 shall be numeric literals.", "reason": "The formats of DIVIDE and MULTIPLY write literal-1 once: only ADD and SUBTRACT repeat it."},
   {"id": "later-literal-format-2", "text": "a later literal-1 of the list is nonnumeric and the first is numeric (ADD and SUBTRACT, format 2, GIVING)", "observable": "yes", "restricts": "yes", "open-at": ["2002-SR-14.8.11.2-3", "2002-SR-14.8.25.2-3", "2014-SR-14.9.11.2-3", "2014-SR-14.9.25.2-3", "SR-14.9.12.3-3", "SR-14.9.26.3-3"], "clause": "§2023:14.9.12.3 SR3", "quote": "Literal-1 and literal-2 shall be numeric literals.", "reason": "The formats of DIVIDE and MULTIPLY write literal-1 once: only ADD and SUBTRACT repeat it."}],
  "pairs": [
+  {"test": "2002-SR-14_8_2_2-3-legal", "test-digest": "32007d6aa28c4e3d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_40_2-3", "test-digest": "3874a37edd47bb06", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_11_2-3", "test-digest": "706240fc89793551", "shows": ["literal-2"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_2_2-3", "test-digest": "c4fc52d57648d5bb", "shows": ["literal-2"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_2_3-3", "test-digest": "5dea9d0a92ba94e5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_44_3-3", "test-digest": "3f43307498794bca", "shows": [], "how": "read", "reader": "opus"},
   {"test": "add-later-literal-nonnumeric", "test-digest": "419e920ddc6e3cc4", "shows": ["literal-1", "later-literal"], "how": "read", "reader": "opus"},
   {"test": "l1-subtract-sr3-literal1-nonnumeric", "test-digest": "9ab1ea52a88471a7", "shows": ["literal-1"], "how": "read", "reader": "opus"},
@@ -16,6 +18,9 @@
   {"test": "multiply-alphanumeric-literal-operand", "test-digest": "f9225e9f0f6ceaa1", "shows": ["literal-1"], "how": "read", "reader": "opus"},
   {"test": "multiply-by-alphanumeric-literal-giving", "test-digest": "24a57b53449a29ec", "shows": ["literal-2"], "how": "read", "reader": "opus"},
   {"test": "pb3962_figurative_zero_before_a_signed_literal", "test-digest": "f5e1c2abbab3f996", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb8105-add-operand-literal", "test-digest": "ff1218b46ca2f6f0", "shows": ["literal-1"], "how": "read", "reader": "opus"},
+  {"test": "pb8105-add-operand-literal-ok", "test-digest": "26cf27476882a6a1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8105-divide-operand-literal", "test-digest": "93a2468af136a875", "shows": ["literal-1"], "how": "read", "reader": "opus"},
   {"test": "subtract-giving-literal1-nonnumeric", "test-digest": "c33337efa1605867", "shows": ["literal-1-format-2"], "how": "read", "reader": "opus"},
-  {"test": "subtract-later-literal-nonnumeric", "test-digest": "9b085af7a462c4bf", "shows": ["literal-1", "later-literal"], "how": "read", "reader": "opus"}]}
+  {"test": "subtract-later-literal-nonnumeric", "test-digest": "9b085af7a462c4bf", "shows": ["literal-1", "later-literal"], "how": "read", "reader": "opus"},
+  {"test": "subtract-operand-lists-85-control", "test-digest": "68b13f5a452512b7", "shows": [], "how": "read", "reader": "opus"}]}

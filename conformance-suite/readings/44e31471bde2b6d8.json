@@ -4,5 +4,6 @@
   {"id": "other", "text": "any other class is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "boolean_and_national_functions", "test-digest": "59c9c5c9646aad63", "shows": ["nat"], "how": "read", "reader": "sonnet"},
+  {"test": "display-of-a-numeric-national-item", "test-digest": "2340a071ced194b5", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "display-of-an-alphanumeric-item", "test-digest": "32ab9f76158536da", "shows": ["other"], "how": "read", "reader": "sonnet"},
   {"test": "g2dof01-argument-class-national", "test-digest": "af99662d58509d97", "shows": ["nat"], "how": "read", "reader": "sonnet"}]}

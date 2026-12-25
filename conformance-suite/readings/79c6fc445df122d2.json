@@ -9,6 +9,7 @@
   {"id": "last-bare", "text": "RAISING LAST without the optional word EXCEPTION, in formats 2, 3 and 4", "observable": "yes", "restricts": "no"},
   {"id": "method-last-exception", "text": "EXIT METHOD RAISING LAST with the optional word EXCEPTION", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "exit_method_and_function_raising_a_name_not_in_the_header", "test-digest": "d98bd2f430f9e113", "shows": ["method", "function", "method-last-exception"], "how": "read", "reader": "opus"},
   {"test": "g2exi01_exit_simple_perform_procedure", "test-digest": "697b096041162cc0", "shows": ["simple", "perform"], "how": "read", "reader": "opus"},
   {"test": "g2exi02_exit_program_called", "test-digest": "c43529a0e6b71499", "shows": ["program"], "how": "read", "reader": "opus"},
   {"test": "g2exi03_exit_method_returning", "test-digest": "f563b8495cf61cf4", "shows": ["method"], "how": "read", "reader": "opus"},

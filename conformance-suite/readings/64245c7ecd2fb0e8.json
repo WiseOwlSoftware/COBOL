@@ -14,8 +14,10 @@
   {"id": "replacing", "text": "c) 2 REPLACING phrase: an item of a category named qualifies", "observable": "yes", "restricts": "no"},
   {"id": "default", "text": "c) 3 the DEFAULT phrase is specified", "observable": "yes", "restricts": "no"},
   {"id": "neither", "text": "c) 4 neither the REPLACING nor the VALUE phrase is specified", "observable": "yes", "restricts": "no"},
-  {"id": "implicit-filler", "text": "a) 2 an elementary item without a name (implicit FILLER) is excluded", "observable": "yes", "restricts": "no"}],
+  {"id": "implicit-filler", "text": "a) 2 an elementary item without a name (implicit FILLER) is excluded", "observable": "yes", "restricts": "no"},
+  {"id": "filler-group", "text": "a) 2 only elementary items are excluded: a named item in a FILLER group is a receiving operand", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-VI_6_17_4-3", "test-digest": "08b93f49019b688c", "shows": ["invalid", "filler", "neither", "filler-group"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_19_3-5", "test-digest": "2420154ced7d80b1", "shows": ["renames"], "how": "read", "reader": "opus"},
   {"test": "g2ini01_cd_initialize_phrases", "test-digest": "4f2eef2f81a16ecc", "shows": ["filler", "filler-phrase", "redefines", "each", "value", "value-no-clause", "value-other", "replacing", "default", "neither"], "how": "read", "reader": "opus"},
   {"test": "g2ini01_cd_initialize_phrases-ws", "test-digest": "602e8028ac7928b1", "shows": ["filler", "filler-phrase", "redefines", "each", "value", "value-no-clause", "value-other", "replacing", "default", "neither"], "how": "read", "reader": "opus"},

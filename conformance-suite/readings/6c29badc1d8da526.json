@@ -3,8 +3,13 @@
   {"id": "sort-1", "text": "File-name-1 shall not be a sort file", "observable": "yes", "restricts": "yes"},
   {"id": "merge-1", "text": "File-name-1 shall not be a merge file", "observable": "yes", "restricts": "yes"},
   {"id": "sort-2", "text": "file-name-2 shall not be a sort file", "observable": "yes", "restricts": "yes"},
-  {"id": "merge-2", "text": "file-name-2 shall not be a merge file", "observable": "yes", "restricts": "yes"}],
+  {"id": "merge-2", "text": "file-name-2 shall not be a merge file", "observable": "yes", "restricts": "yes"},
+  {"id": "later-1", "text": "USE format 1 { file-name-1 } ...: a later file-name-1 that is a sort file is refused, the first complying", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-14_8_45_2-2", "test-digest": "cba1a761af55c2c4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_49_3-2", "test-digest": "a8f1cad4f75f1081", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1-use-format1-names-sort-file", "test-digest": "a5a72bf6acf35d84", "shows": ["sort-1", "later-1"], "how": "read", "reader": "opus"},
   {"test": "l1-use-format3-names-sort-file", "test-digest": "aad1d51f713c2e2d", "shows": ["sort-2"], "how": "read", "reader": "opus"},
   {"test": "use-exception-condition-names-merge-file", "test-digest": "165c90dc84a0fbf5", "shows": ["merge-2"], "how": "read", "reader": "opus"},
-  {"test": "use-names-merge-file", "test-digest": "b8c9313d8109de0b", "shows": ["merge-1"], "how": "read", "reader": "opus"}]}
+  {"test": "use-names-merge-file", "test-digest": "b8c9313d8109de0b", "shows": ["merge-1"], "how": "read", "reader": "opus"},
+  {"test": "use-sort-merge-file-refusal-control", "test-digest": "8007e20672cc8e0a", "shows": [], "how": "read", "reader": "opus"}]}

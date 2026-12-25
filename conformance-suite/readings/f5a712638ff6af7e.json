@@ -2,7 +2,9 @@
  "parts": [
   {"id": "pointer-low", "text": "a pointer below 1 at the start is an overflow", "observable": "yes", "restricts": "no"},
   {"id": "pointer-high", "text": "a pointer beyond the size of identifier-1 at the start is an overflow", "observable": "yes", "restricts": "no"},
-  {"id": "characters-left", "text": "characters not examined when every receiver was acted upon are an overflow", "observable": "yes", "restricts": "no"}],
+  {"id": "characters-left", "text": "characters not examined when every receiver was acted upon are an overflow", "observable": "yes", "restricts": "no"},
+  {"id": "positions", "text": "the bound is the number of character positions, not of bytes: with a national identifier-1 a pointer one beyond the last position is an overflow and the last position is not", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2_unstring_overflow_conditions", "test-digest": "21773853abbccdcf", "shows": ["pointer-low", "pointer-high", "characters-left"], "how": "read", "reader": "sonnet"},
-  {"test": "pb1184_unstring_zero_length_sender_terminates", "test-digest": "5ce901752aeded03", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "g2_unstring_overflow_conditions", "test-digest": "21773853abbccdcf", "shows": ["pointer-low", "pointer-high", "characters-left"], "how": "read", "reader": "opus"},
+  {"test": "pb1184_unstring_zero_length_sender_terminates", "test-digest": "5ce901752aeded03", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "unstring_pointer_beyond_a_national_item", "test-digest": "1d280988332d0dad", "shows": ["pointer-high", "positions"], "how": "read", "reader": "opus"}]}

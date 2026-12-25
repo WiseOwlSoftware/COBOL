@@ -4,7 +4,9 @@
   {"id": "figurative-national", "text": "with a national sending item it is one national character", "observable": "yes", "restricts": "no"},
   {"id": "all-literal", "text": "with ALL, contiguous occurrences of literal-1, figurative constant or not, count as one", "observable": "yes", "restricts": "no"},
   {"id": "all-identifier", "text": "with ALL, contiguous occurrences of the content of identifier-2 count as one", "observable": "yes", "restricts": "no"},
-  {"id": "one-moved", "text": "and only one occurrence is moved to the DELIMITER IN item", "observable": "yes", "restricts": "no"}],
+  {"id": "one-moved", "text": "and only one occurrence is moved to the DELIMITER IN item", "observable": "yes", "restricts": "no"},
+  {"id": "all-several-characters", "text": "with ALL, contiguous occurrences of a whole delimiter of several characters count as one", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf02_05", "test-digest": "41af6ddccc37bc6a", "shows": ["figurative", "all-literal", "all-identifier", "one-moved"], "how": "read", "reader": "opus"},
-  {"test": "pb3226_unstring_symbolic_delimiter", "test-digest": "108d4899f8ef1416", "shows": ["figurative", "all-literal"], "how": "read", "reader": "opus"}]}
+  {"test": "pb3226_unstring_symbolic_delimiter", "test-digest": "108d4899f8ef1416", "shows": ["figurative", "all-literal"], "how": "read", "reader": "opus"},
+  {"test": "unstring_figurative_delimiter_of_a_national_item", "test-digest": "61a8013c4c651515", "shows": ["figurative-national", "all-literal", "all-several-characters"], "how": "read", "reader": "opus"}]}

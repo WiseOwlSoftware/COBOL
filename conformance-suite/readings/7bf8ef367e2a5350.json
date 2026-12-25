@@ -2,7 +2,9 @@
  "parts": [
   {"id": "rule", "text": "with FILE an intrinsic function of another class than alphanumeric and national is refused", "observable": "yes", "restricts": "yes"},
   {"id": "alphanumeric", "text": "an alphanumeric intrinsic function is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "national", "text": "a national intrinsic function is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "national", "text": "a national intrinsic function is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "without-file", "text": "without the FILE phrase the rule does not hold: a boolean intrinsic function is accepted", "observable": "yes", "restricts": "no", "open-at": ["2002-SR-14.8.47.2-10"], "clause": "§2002:14.8.47.2 SR4", "quote": "If identifier-1 is a function-identifier, it shall reference an alphanumeric, or national function.", "reason": "SR4 refuses a boolean function in every WRITE statement; REWRITE has no such rule"},
+  {"id": "user-function", "text": "the rule names an intrinsic function: with the FILE phrase a user-defined numeric function is accepted", "observable": "yes", "restricts": "no", "open-at": ["2002-SR-14.8.47.2-10"], "clause": "§2002:14.8.47.2 SR4", "quote": "If identifier-1 is a function-identifier, it shall reference an alphanumeric, or national function.", "reason": "SR4 refuses every numeric function in a WRITE statement, a user-defined one too; REWRITE has no such rule"}],
  "pairs": [
   {"test": "2002-SR-14_8_33_2-8", "test-digest": "5e91f0b9ee1eeb28", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_47_2-10-2", "test-digest": "60d7844a7b96bb25", "shows": ["rule"], "how": "read", "reader": "opus"},
@@ -10,5 +12,9 @@
   {"test": "pb5579-rewrite-file-numeric-function-control", "test-digest": "ce7d56bd177f16cd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5579-write-file-numeric-function", "test-digest": "8054afa2ae49b366", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb5579_write_file_sequential_2002", "test-digest": "0ffb48cbd416d5e7", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "rewrite-file-boolean-function", "test-digest": "1cd47d1851630d6b", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "rewrite_file_from_function", "test-digest": "704a1fa0107218e7", "shows": ["alphanumeric", "national"], "how": "read", "reader": "opus"},
-  {"test": "strong02_from_a_national_or_a_boolean_function", "test-digest": "29c26782d3a039f1", "shows": ["national"], "how": "read", "reader": "opus"}]}
+  {"test": "rewrite_file_from_user_numeric_function", "test-digest": "548360e856e4a586", "shows": ["user-function"], "how": "read", "reader": "opus"},
+  {"test": "rewrite_from_boolean_and_national", "test-digest": "79e04760ddf2f53b", "shows": ["without-file"], "how": "read", "reader": "opus"},
+  {"test": "strong02_from_a_national_or_a_boolean_function", "test-digest": "29c26782d3a039f1", "shows": ["national"], "how": "read", "reader": "opus"},
+  {"test": "write_file_from_a_national_function", "test-digest": "2a844789dcc4aaf2", "shows": ["national"], "how": "read", "reader": "opus"}]}

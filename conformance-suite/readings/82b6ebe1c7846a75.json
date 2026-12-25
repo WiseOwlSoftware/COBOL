@@ -2,10 +2,12 @@
  "parts": [
   {"id": "set", "text": "a reference to an omitted parameter: EC-PROGRAM-ARG-OMITTED", "observable": "yes", "restricts": "no"},
   {"id": "condition", "text": "not in the omitted-argument condition", "observable": "yes", "restricts": "no"},
-  {"id": "argument", "text": "not when the parameter is an argument", "observable": "yes", "restricts": "no"}],
+  {"id": "argument", "text": "not when the parameter is an argument", "observable": "yes", "restricts": "no"},
+  {"id": "receiving", "text": "the parameter is referenced as a receiving item, its value not being read: EC-PROGRAM-ARG-OMITTED", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb133_omitted_args", "test-digest": "7893b34b4df5002b", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "call_omitted_parameter_as_an_argument", "test-digest": "37b7d3fa10e851f7", "shows": ["set", "condition", "argument", "receiving"], "how": "read", "reader": "opus"},
+  {"test": "pb133_omitted_args", "test-digest": "7893b34b4df5002b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb133_omitted_transitive", "test-digest": "aeb2ef2b718bf443", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb165_gr12_forward", "test-digest": "570fe5f94e58368c", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5623-returning-omitted-formal-2002", "test-digest": "e52609b84e03bdc0", "shows": ["set", "condition", "argument"], "how": "read", "reader": "opus"},
-  {"test": "pb8182_address_of_omitted_parameter", "test-digest": "a3d63f590311d89a", "shows": ["set", "condition"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb5623-returning-omitted-formal-2002", "test-digest": "e52609b84e03bdc0", "shows": ["set", "condition", "argument", "receiving"], "how": "read", "reader": "opus"},
+  {"test": "pb8182_address_of_omitted_parameter", "test-digest": "a3d63f590311d89a", "shows": ["set", "condition"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,8 @@
 {"rule-digest": "3586916ef3c8fcb2",
  "parts": [
   {"id": "edited", "text": "identifier-3 is no edited data item", "observable": "yes", "restricts": "yes"},
-  {"id": "justified", "text": "identifier-3 is not described with JUSTIFIED", "observable": "yes", "restricts": "yes"}],
+  {"id": "justified", "text": "identifier-3 is not described with JUSTIFIED", "observable": "yes", "restricts": "yes"},
+  {"id": "alphanumeric-edited", "text": "identifier-3 is no alphanumeric-edited data item, not only no numeric-edited one", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_39_2-4", "test-digest": "ca90faef706e942c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_39_2-5-2", "test-digest": "929569aebf7112b9", "shows": ["justified"], "how": "read", "reader": "opus"},
@@ -9,4 +10,6 @@
   {"test": "SR-14_9_43_3-5", "test-digest": "f80f42aa9dfc2ec0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7030_string_forms_85", "test-digest": "80ca649ff1fd863d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb88-string-into-edited", "test-digest": "abf085d14c67891d", "shows": ["edited"], "how": "read", "reader": "opus"},
-  {"test": "pb88-string-into-edited-control", "test-digest": "f93e69ba238297e8", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb88-string-into-edited-control", "test-digest": "f93e69ba238297e8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "string-into-an-alphanumeric-edited-item", "test-digest": "aceeb3c1ebc7405d", "shows": ["edited", "alphanumeric-edited"], "how": "read", "reader": "opus"},
+  {"test": "string-into-an-alphanumeric-edited-item-control", "test-digest": "1e60ef28723dca04", "shows": [], "how": "read", "reader": "opus"}]}

@@ -6,7 +6,8 @@
   {"id": "aligned", "text": "it is aligned on a byte boundary", "observable": "yes", "restricts": "yes"},
   {"id": "all-operands-a-later-one-wrong", "text": "arithmetic expressions in which all operands are fixed-point numeric literals (all operands a later one wrong)", "observable": "yes", "restricts": "yes"},
   {"id": "bit-item-without-the-file-phrase", "text": "and the FILE phrase is specified (bit item without the file phrase)", "observable": "yes", "restricts": "no"},
-  {"id": "not-a-bit-item-with-the-file-phrase", "text": "references a bit data item (not a bit item with the file phrase)", "observable": "yes", "restricts": "no"}],
+  {"id": "not-a-bit-item-with-the-file-phrase", "text": "references a bit data item (not a bit item with the file phrase)", "observable": "yes", "restricts": "no"},
+  {"id": "leftmost-position", "text": "reference modification: the leftmost position, not only the length, is a literal or an expression of literals", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-14_9_47_2-9", "test-digest": "6edddd67ba4f0245", "shows": ["subscript"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_47_2-9-2", "test-digest": "b4ef3b8e3ecb3764", "shows": ["exponentiation"], "how": "read", "reader": "opus"},
@@ -20,9 +21,11 @@
   {"test": "pb5640-write-file-bit-refmod-data-length", "test-digest": "59806450d9b2f207", "shows": ["reference-modification"], "how": "read", "reader": "opus"},
   {"test": "pb7263_rewrite_file_runtime_length", "test-digest": "8680876a4df2b972", "shows": ["not-a-bit-item-with-the-file-phrase"], "how": "read", "reader": "opus"},
   {"test": "pb8135_write_file_operand_size_depending", "test-digest": "bc1b033a6794bf26", "shows": ["not-a-bit-item-with-the-file-phrase"], "how": "read", "reader": "opus"},
+  {"test": "rewrite-file-bit-refmod-data-position", "test-digest": "e50c58da90dfd87b", "shows": ["reference-modification", "leftmost-position"], "how": "read", "reader": "opus"},
   {"test": "rewrite-file-bit-subscript-exponentiation", "test-digest": "2a57094cbd6cdca1", "shows": ["exponentiation"], "how": "read", "reader": "opus"},
   {"test": "rewrite-file-bit-subscript-exponentiation-control", "test-digest": "5decaa6496f96d2c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "rewrite-file-bit-subscript-identifier", "test-digest": "a8425688092db453", "shows": ["subscript"], "how": "read", "reader": "opus"},
   {"test": "rewrite-file-bit-subscript-identifier-control", "test-digest": "1b9335ab7cb1dd71", "shows": [], "how": "read", "reader": "opus"},
   {"test": "rewrite-file-bit-subscript-later-operand", "test-digest": "bb02385ca311b220", "shows": ["subscript", "all-operands-a-later-one-wrong"], "how": "read", "reader": "opus"},
+  {"test": "write-file-bit-refmod-data-position", "test-digest": "dc5646804a67c5bd", "shows": ["reference-modification", "leftmost-position"], "how": "read", "reader": "opus"},
   {"test": "write-file-bit-subscript-later-operand", "test-digest": "9f4dfad4669abaa3", "shows": ["subscript", "all-operands-a-later-one-wrong"], "how": "read", "reader": "opus"}]}

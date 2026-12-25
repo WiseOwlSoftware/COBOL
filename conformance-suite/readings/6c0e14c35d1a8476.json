@@ -19,7 +19,10 @@
   {"id": "short-advancing", "text": "the optional words ADVANCING, LINE and LINES left out", "observable": "yes", "restricts": "no"},
   {"id": "short-at", "text": "the optional word AT left out", "observable": "yes", "restricts": "no"},
   {"id": "short-with", "text": "the optional word WITH left out", "observable": "yes", "restricts": "no"},
-  {"id": "short-key", "text": "the optional word KEY left out", "observable": "yes", "restricts": "no"}],
+  {"id": "short-key", "text": "the optional word KEY left out", "observable": "yes", "restricts": "no"},
+  {"id": "eop-reversed", "text": "NOT END-OF-PAGE, then END-OF-PAGE", "observable": "yes", "restricts": "no"},
+  {"id": "f2-invalid-reversed", "text": "format 2: NOT INVALID KEY, then INVALID KEY", "observable": "yes", "restricts": "no"},
+  {"id": "f2-short-with", "text": "format 2: the optional word WITH of the LOCK phrase left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-14_8_47_1", "test-digest": "439c600ce24c1dde", "shows": ["file", "from-literal", "end-write"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_6_8_2-1", "test-digest": "f2a3aad4d007ce7b", "shows": ["f1-retry"], "how": "read", "reader": "opus"},
@@ -34,12 +37,14 @@
   {"test": "SR-14_9_51_3-6", "test-digest": "a33c4cd20a9839ef", "shows": ["from-identifier", "from-literal"], "how": "read", "reader": "opus"},
   {"test": "g2_write_random_lock_phrase_manual", "test-digest": "74e717808f7b0e52", "shows": ["end-write", "f2-retry", "f2-lock", "f2-invalid"], "how": "read", "reader": "opus"},
   {"test": "l1c37_write_eop_spelling", "test-digest": "a9c15a9a9fe3e4a9", "shows": ["eop", "not-eop", "eop-spelling", "end-write", "short-at"], "how": "read", "reader": "opus"},
-  {"test": "pb5158_io_phrases_reversed", "test-digest": "1ed4ba2eef736688", "shows": ["end-write", "f2-invalid"], "how": "read", "reader": "opus"},
+  {"test": "pb5158_io_phrases_reversed", "test-digest": "1ed4ba2eef736688", "shows": ["end-write", "f2-invalid", "f2-invalid-reversed"], "how": "read", "reader": "opus"},
   {"test": "pb5412_from_part_of_the_record_area", "test-digest": "303b4403bd5fd3fb", "shows": ["from-identifier"], "how": "read", "reader": "opus"},
   {"test": "pb5579_write_file_indexed_relative", "test-digest": "55210023f9e665e1", "shows": ["file", "from-identifier", "from-literal", "end-write", "f2-invalid", "f2-file-from"], "how": "read", "reader": "opus"},
   {"test": "pb5579_write_file_same_record_area", "test-digest": "7cb8bd51d75a828a", "shows": ["file", "from-identifier"], "how": "read", "reader": "opus"},
   {"test": "pb578_advancing_page_eop_overflow", "test-digest": "5d883301bebd9946", "shows": ["page"], "how": "read", "reader": "opus"},
   {"test": "pb7031_statement_optional_words_omitted_85", "test-digest": "57550973ac1626c4", "shows": ["eop", "short-advancing", "short-at"], "how": "read", "reader": "opus"},
   {"test": "pb7031_write_advancing_forms_85", "test-digest": "3ed9897f7d5488c8", "shows": ["eop", "not-eop", "end-write"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "7b05db32e7a44fce", "shows": ["end-write", "f2-invalid", "short-key"], "how": "read", "reader": "opus"},
   {"test": "suite14_feature_mnemonic_in_write", "test-digest": "9a87a04f1e825acf", "shows": ["mnemonic"], "how": "read", "reader": "opus"},
-  {"test": "write_before_after_line_counter", "test-digest": "f8cc8585fe1d228c", "shows": ["advancing", "page"], "how": "read", "reader": "opus"}]}
+  {"test": "write_before_after_line_counter", "test-digest": "f8cc8585fe1d228c", "shows": ["advancing", "page"], "how": "read", "reader": "opus"},
+  {"test": "write_optional_words_and_single_phrases", "test-digest": "64fd3ba26b417174", "shows": ["eop", "not-eop", "end-write", "f2-retry", "f2-lock", "f2-invalid", "short-advancing", "short-at", "short-key", "eop-reversed", "f2-invalid-reversed", "f2-short-with"], "how": "read", "reader": "opus"}]}

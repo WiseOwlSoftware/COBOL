@@ -25,6 +25,7 @@
   {"id": "case-of-hexadecimal-national", "text": "c 3: letter case does not matter in the hexadecimal format of a national literal", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-7_1_2_3-10", "test-digest": "8b20b861e3cb1e71", "shows": ["order", "case-equivalent"], "how": "read", "reader": "opus"},
+  {"test": "copy_replacing_matching_items", "test-digest": "42552c91e4b42164", "shows": ["partial", "deleted", "separator-comma", "separator-semicolon", "concatenation", "case-equivalent", "case-of-literals", "quotation", "doubled", "national-literals", "directive", "case-of-national-literals", "separators-in-pseudo-text-1", "concatenation-operand-alone", "no-rescan", "restart", "partial-elsewhere", "case-of-partial-words", "case-of-hexadecimal-national"], "how": "read", "reader": "opus"},
   {"test": "g2-copy-debugging-pseudo-text-mode", "test-digest": "1a96c82c2fcd8e95", "shows": ["order", "debugging"], "how": "read", "reader": "opus"},
   {"test": "g2-copy-debugging-pseudo-text-no-mode", "test-digest": "c368a44f832a96b7", "shows": ["order", "debugging"], "how": "read", "reader": "opus"},
   {"test": "g2-copy-replacing-match-items", "test-digest": "846662f6594ad284", "shows": ["order", "partial", "separator-comma", "concatenation", "quotation", "doubled", "directive", "concatenation-operand-alone"], "how": "read", "reader": "opus"},

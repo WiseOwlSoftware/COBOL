@@ -5,9 +5,11 @@
   {"id": "raise", "text": "two national spaces for an EC-I-O condition of a RAISE statement", "observable": "yes", "restricts": "no"},
   {"id": "exit", "text": "two national spaces for an EC-I-O condition of an EXIT statement with a RAISING phrase", "observable": "yes", "restricts": "no"},
   {"id": "goback", "text": "two national spaces for an EC-I-O condition of a GOBACK statement with a RAISING phrase", "observable": "yes", "restricts": "no"},
-  {"id": "io", "text": "otherwise the status and the file-name", "observable": "yes", "restricts": "no"}],
+  {"id": "io", "text": "otherwise the status and the file-name", "observable": "yes", "restricts": "no"},
+  {"id": "last-exception", "text": "a RAISING phrase with LAST EXCEPTION, which specifies no exception-name, gives the I-O status and the file-name, not two spaces", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-RV-15_23_2-1-2", "test-digest": "76b08dddbf4a74db", "shows": ["zeros-other"], "how": "read", "reader": "opus"},
   {"test": "2002-RV-15_24-p1", "test-digest": "4c8de6dd9242b710", "shows": ["io"], "how": "read", "reader": "opus"},
   {"test": "2002-RV-15_24_2-1", "test-digest": "99e5ea5bb23f7a9e", "shows": ["zeros-none"], "how": "read", "reader": "opus"},
+  {"test": "exception_file_after_raising_last_exception", "test-digest": "2504489f55096441", "shows": ["io", "last-exception"], "how": "read", "reader": "opus"},
   {"test": "exception_file_of_a_raised_io_condition", "test-digest": "727bd6e08c5b9496", "shows": ["zeros-none", "raise", "exit", "goback", "io"], "how": "read", "reader": "opus"}]}

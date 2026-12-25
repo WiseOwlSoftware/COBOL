@@ -38,4 +38,6 @@
   {"test": "l1c04-bwz-not-numeric-operand", "test-digest": "585a02e09f48d20c", "shows": ["not-numeric-item"], "how": "read", "reader": "opus"},
   {"test": "l1c04-bwz-not-numeric-operand-control", "test-digest": "9f0ca6116244b70b", "shows": ["combined"], "how": "read", "reader": "opus"},
   {"test": "l1c04_bwz_numeric_operand_control", "test-digest": "18af1a7f50acbfd5", "shows": ["combined"], "how": "read", "reader": "opus"},
-  {"test": "pb158-stacked-unary-identifier", "test-digest": "06c9664f8ebdd0c8", "shows": ["pairs"], "how": "read", "reader": "opus"}]}
+  {"test": "pb158-stacked-unary-identifier", "test-digest": "06c9664f8ebdd0c8", "shows": ["pairs"], "how": "read", "reader": "opus"},
+  {"test": "r85-arithmetic-nonnumeric-literal", "test-digest": "3af10faee0f9e842", "shows": ["nonnumeric-literal"], "how": "read", "reader": "opus"},
+  {"test": "r85-arithmetic-nonnumeric-literal-control", "test-digest": "b45440e5e8869fe3", "shows": ["combined"], "how": "read", "reader": "opus"}]}

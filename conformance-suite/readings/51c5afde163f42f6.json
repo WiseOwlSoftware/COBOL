@@ -3,4 +3,6 @@
   {"id": "with-phrases", "text": "control goes by the INVALID KEY phrases", "observable": "yes", "restricts": "no"},
   {"id": "without", "text": "or by the USE procedure when they are absent", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_9_3-11", "test-digest": "d0d42ddc6b8e9ac8", "shows": ["with-phrases"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_9_3-11", "test-digest": "d0d42ddc6b8e9ac8", "shows": ["with-phrases"], "how": "read", "reader": "opus"},
+  {"test": "g2del01_record_format_phrases", "test-digest": "39a6af34244b6799", "shows": ["with-phrases"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "7b05db32e7a44fce", "shows": ["with-phrases", "without"], "how": "read", "reader": "opus"}]}
