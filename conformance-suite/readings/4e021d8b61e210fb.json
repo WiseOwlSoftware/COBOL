@@ -1,12 +1,15 @@
 {"rule-digest": "4e021d8b61e210fb",
  "parts": [
   {"id": "sender", "text": "an identifier-1 that is not numeric is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "later-sender", "text": "a later identifier before FROM that is not numeric is refused", "observable": "yes", "restricts": "yes"},
   {"id": "receiver", "text": "a format 1 receiving identifier that is not numeric is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "later-receiver", "text": "a later format 1 receiving identifier that is not numeric is refused", "observable": "yes", "restricts": "yes"},
   {"id": "minuend", "text": "a format 2 minuend that is not numeric is refused", "observable": "yes", "restricts": "yes"},
   {"id": "elementary", "text": "a group item as operand of format 1 or 2 is refused", "observable": "yes", "restricts": "yes"},
   {"id": "giving-numeric", "text": "an elementary numeric item after GIVING is accepted", "observable": "yes", "restricts": "no"},
   {"id": "giving-edited", "text": "an elementary numeric edited item after GIVING is accepted", "observable": "yes", "restricts": "no"},
   {"id": "giving-other", "text": "another item after GIVING is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "later-giving-other", "text": "another item after GIVING is refused as a later one of the list", "observable": "yes", "restricts": "yes"},
   {"id": "group-1", "text": "identifier-1 of format 3 must be a group item", "observable": "yes", "restricts": "yes"},
   {"id": "group-2", "text": "identifier-2 of format 3 must be a group item", "observable": "yes", "restricts": "yes"}],
  "pairs": [

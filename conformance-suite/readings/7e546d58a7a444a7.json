@@ -1,7 +1,13 @@
 {"rule-digest": "7e546d58a7a444a7",
  "parts": [
-  {"id": "receiver", "text": "Identifier-1", "observable": "yes", "restricts": "yes"},
-  {"id": "sender", "text": "identifier-2 must each reference an index data item or an elementary item described as an integer", "observable": "yes", "restricts": "yes"}],
+  {"id": "receiver", "text": "an identifier-1 that is no index data item and no integer is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "sender", "text": "an identifier-2 that is not numeric is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "sender-integer", "text": "a numeric identifier-2 that is not an integer is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "index-data-item", "text": "an index data item is accepted as identifier-1 and as identifier-2", "observable": "yes", "restricts": "no"},
+  {"id": "integer", "text": "an elementary integer is accepted as identifier-1 and as identifier-2", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb155-set-to-edited", "test-digest": "e19d7938f5da5713", "shows": ["sender"], "how": "read", "reader": "opus"},
-  {"test": "pb212-set-receiver-noninteger", "test-digest": "93d0d68bf6919484", "shows": ["receiver"], "how": "read", "reader": "opus"}]}
+  {"test": "pb155-set-to-edited-control", "test-digest": "4443126f7e7712bf", "shows": ["index-data-item"], "how": "read", "reader": "opus"},
+  {"test": "pb212-set-receiver-noninteger", "test-digest": "93d0d68bf6919484", "shows": ["receiver"], "how": "read", "reader": "opus"},
+  {"test": "pb212-set-receiver-noninteger-control", "test-digest": "d9bbecb63ee3cffa", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7030_set_operand_kinds_85", "test-digest": "6373258e9138b73c", "shows": ["index-data-item", "integer"], "how": "read", "reader": "opus"}]}

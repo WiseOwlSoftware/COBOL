@@ -1,6 +1,6 @@
 {"rule-digest": "60df995b30517fa1",
  "parts": [
-  {"id": "pseudo-text", "text": "within pseudo-text", "observable": "yes", "restricts": "yes"},
+  {"id": "pseudo-text", "text": "within pseudo-text", "observable": "yes", "restricts": "yes", "open-at": ["2023"], "clause": "§2023:8.3.3.2.3", "quote": "shall be less than or equal to 8,191 alphanumeric character positions", "reason": "at 2023 a COBOL word is not continued over lines, so only a literal can be so long, and the limit of a literal refuses it first"},
   {"id": "library-text", "text": "within library text", "observable": "yes", "restricts": "yes", "open-at": ["2023"], "clause": "§2023:8.3.3.2.3", "quote": "shall be less than or equal to 8,191 alphanumeric character positions", "reason": "at 2023 a COBOL word is not continued over lines, so only a literal can be so long, and the limit of a literal refuses it first"}],
  "pairs": [
   {"test": "2014-SR-7_2_2_2-11", "test-digest": "de2785dbd67f4bae", "shows": [], "how": "read", "reader": "opus"},

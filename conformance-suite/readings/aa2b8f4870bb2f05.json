@@ -2,6 +2,7 @@
  "parts": [
   {"id": "serial", "text": "a serial search from the current index setting; the index stays at the occurrence found", "observable": "yes", "restricts": "no"},
   {"id": "beyond", "text": "an index beyond the last occurrence ends the search at once", "observable": "yes", "restricts": "no"},
+  {"id": "last", "text": "the element with the highest permissible occurrence number is examined", "observable": "yes", "restricts": "no"},
   {"id": "order", "text": "the conditions are evaluated in the order written", "observable": "yes", "restricts": "no"},
   {"id": "next-sentence", "text": "NEXT SENTENCE goes to the next separator period", "observable": "yes", "restricts": "no"},
   {"id": "no-at-end", "text": "without the AT END phrase control passes to the end of the SEARCH statement when no condition is satisfied", "observable": "yes", "restricts": "no"}],
