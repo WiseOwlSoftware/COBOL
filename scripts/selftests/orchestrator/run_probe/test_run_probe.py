@@ -144,6 +144,9 @@ def case_031_the_source_format_is_the_case_header_s_unless_named(expect):
     _, printed, _ = _run("--root", str(d / "runs"), "--std", "2002", "--exe", EXE, "--compile-only",
                          "--source-format", "fixed", str(free))
     expect.equal("--source-format overrides the header", args(printed), "args --std 2002 --source-format fixed")
+    unstated = _plant(d, "unstated.cob", "# *> source-format: default\n" + COUNTER)
+    _, printed, _ = _run("--root", str(d / "runs"), "--std", "2002", "--exe", EXE, "--compile-only", str(unstated))
+    expect.equal("a case header's `source-format: default` passes no option", args(printed), "args --std 2002")
     status, _, _ = _run("--root", str(d / "runs"), "--std", "2002", "--exe", EXE, "--source-format", "loose", str(plain))
     expect.equal("a format the compiler does not take is refused", status, 2)
 

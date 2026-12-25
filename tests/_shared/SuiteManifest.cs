@@ -4,6 +4,26 @@ using System.Text.Json;
 
 namespace WiseOwl.Cobol.Tests.Shared;
 
+/// <summary>The files of a program of the suite, accepted or refused, as a runner stages them (<see cref="SuiteSource"/>).</summary>
+internal interface ISuiteProgram
+{
+    /// <summary>The test's id: the base name its source is staged under.</summary>
+    string Id { get; }
+
+    /// <summary>Its program, relative to the suite root.</summary>
+    string Source { get; }
+
+    /// <summary>The reference format its text begins in, <c>fixed</c> or <c>free</c>.</summary>
+    string SourceFormat { get; }
+
+    /// <summary>The files it declares, relative to the suite root.</summary>
+    IReadOnlyList<string> Files { get; }
+
+    /// <summary>Each declared file that holds a placeholder (design §3.3), and how it is read: <c>fixed</c>, <c>free</c> or <c>data</c>;
+    /// null when none does.</summary>
+    IReadOnlyDictionary<string, string>? PlaceholdersIn { get; }
+}
+
 /// <summary>One test of the conformance suite at one edition, as the generator's manifest states it
 /// (<c>conformance-suite/harness/generate.py#entry_for</c>; DESIGN-conformance-suite.md §4, §5).</summary>
 /// <param name="Id">The test's id: its file's base name.</param>
@@ -44,6 +64,13 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// <param name="Termination">How the run unit of an accepted test is to tell the operating system it ended (the header's
 /// <c>termination</c>, design §3.2): <c>normal</c> or <c>error</c>; null for a test that says nothing of it, whose exit status is not
 /// judged.</param>
+/// <param name="PlaceholdersIn">See <see cref="ISuiteProgram.PlaceholdersIn"/>.</param>
+/// <param name="LibraryLines">The lines of the site a test marks that stand in a library text, by the text's place beside the test (design §3.2):
+/// the marked lines, and those of a COPY statement that brings a marked text in; null when the site is in the program alone.</param>
+/// <param name="Unclosed">Whether a flagged test's violation is a construct that is never closed, which a compiler may report at any later line
+/// of its text (design §3.2).</param>
+/// <param name="DefaultLocales">The placeholders of the locales that are to be the <c>user</c> default and the <c>system</c> default of the
+/// test's run (the header's <c>default-locales</c>, design §3.1); null for a test that does not ask.</param>
 internal sealed record SuiteTest(
     string Id, string Clause, string Source, string SourceFormat, IReadOnlyList<string> Files,
     IReadOnlyList<string> Requires, IReadOnlyList<string> Words, string Expect, IReadOnlyList<int> ImplementorDefined,
@@ -51,8 +78,14 @@ internal sealed record SuiteTest(
     IReadOnlyDictionary<string, string> Options, IReadOnlyList<SuiteBuildStep>? Build, IReadOnlyList<SuiteServer>? Servers,
     string? Stdin = null, SuiteOutputFile? OutputFile = null, string? Warns = null,
     IReadOnlyDictionary<string, string>? Environment = null, RecordedFailure? Failure = null,
-    OutputComparison Comparison = OutputComparison.Exact, string? Termination = null)
+    OutputComparison Comparison = OutputComparison.Exact, string? Termination = null,
+    IReadOnlyDictionary<string, string>? PlaceholdersIn = null, IReadOnlyDictionary<string, IReadOnlyList<int>>? LibraryLines = null,
+    bool Unclosed = false, IReadOnlyDictionary<string, string>? DefaultLocales = null) : ISuiteProgram
 {
+    /// <summary>The site the test marks (design §3.2), as <c>run.py</c>'s <c>site_of</c>: each line with its file, <c>""</c> for the test's source.</summary>
+    internal IEnumerable<(string File, int Line)> Site =>
+        Lines.Select(l => ("", l)).Concat((LibraryLines ?? new Dictionary<string, IReadOnlyList<int>>()).SelectMany(f => f.Value.Select(l => (f.Key, l))));
+
     /// <summary>Whether WiseOwl translates this test's source: false only for a recorded failure in the translation. The population of every
     /// test that binds the accepted programs is the tests for which this holds.</summary>
     internal bool Translates => Failure?.Translates ?? true;
@@ -102,7 +135,8 @@ internal sealed record SuiteServer(string Name, string File, string Output, IRea
 /// before it are compiled.</summary>
 internal sealed record SuiteRefusal(
     string Id, string Source, string SourceFormat, IReadOnlyList<string> Files, IReadOnlyList<string> RefuseAt,
-    string Expect, IReadOnlyDictionary<string, string> Options, IReadOnlyList<SuiteBuildStep>? Build = null);
+    string Expect, IReadOnlyDictionary<string, string> Options, IReadOnlyList<SuiteBuildStep>? Build = null,
+    IReadOnlyDictionary<string, string>? PlaceholdersIn = null) : ISuiteProgram;
 
 /// <summary>
 /// ⛔ THE CONFORMANCE SUITE'S <c>wiseowl</c> MANIFEST, AS EVERY TEST PROJECT READS IT (DESIGN-conformance-suite.md §4,
@@ -198,7 +232,7 @@ internal sealed record WiseOwlManifest(
             refusals[r.Name] = new SuiteRefusal(r.Name, r.Value.GetProperty("source").GetString()!,
                 r.Value.GetProperty("source-format").GetString()!, Strings(r.Value.GetProperty("files")),
                 Strings(r.Value.GetProperty("refuse-at")), r.Value.GetProperty("expect").GetString()!,
-                compilations?[^1].Options ?? Map(r.Value.GetProperty("options")), compilations);
+                compilations?[^1].Options ?? Map(r.Value.GetProperty("options")), compilations, PlaceholdersIn(r.Value));
         }
         return new WiseOwlManifest(editions, refusals);
     }
@@ -234,8 +268,17 @@ internal sealed record WiseOwlManifest(
             t.TryGetProperty("environment", out JsonElement environment) ? Map(environment) : null,
             t.TryGetProperty("recorded-failure", out JsonElement failure) ? RecordedFailure.Parse(failure) : null,
             accepted ? Comparison(t.GetProperty("comparison").GetString()!) : OutputComparison.Exact,
-            t.TryGetProperty("termination", out JsonElement termination) ? termination.GetString()! : null);
+            t.TryGetProperty("termination", out JsonElement termination) ? termination.GetString()! : null,
+            PlaceholdersIn(t),
+            t.TryGetProperty("library-lines", out JsonElement library)
+                ? library.EnumerateObject().ToDictionary(f => f.Name, f => (IReadOnlyList<int>)[.. f.Value.EnumerateArray().Select(l => l.GetInt32())], StringComparer.Ordinal)
+                : null,
+            t.TryGetProperty("unclosed", out JsonElement unclosed) && unclosed.GetBoolean(),
+            t.TryGetProperty("default-locales", out JsonElement locales) ? Map(locales) : null);
     }
+
+    private static IReadOnlyDictionary<string, string>? PlaceholdersIn(JsonElement test) =>
+        test.TryGetProperty("placeholders-in", out JsonElement held) ? Map(held) : null;
 
     private static OutputComparison Comparison(string value) => value switch
     {
