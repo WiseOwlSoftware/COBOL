@@ -641,8 +641,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             else
             {
                 List<string> screenNames = [];
-                ScreenSection.BindSection(scr, screenNames);
+                List<Core.ScreenDescriptionEntryContext> refusedEntries = [];
+                ScreenSection.BindSection(scr, screenNames, refusedEntries);
                 foreach (var sn in Symbols.DataNames.DeclareScreenNames(null, screenNames)) Words.DeclareUserWord(sn, UserWordKind.ScreenName);
+                foreach (var refused in refusedEntries)
+                    if (refused.dataName()?.cobolWord()?.GetText() is { } refusedName) DeclareRefusedScreenNames(refused, [refusedName]);
             }
             // A constant entry among the screen entries (§2023:13.9.2) is a constant of this source element
             // like any other (§2023:13.10), bound as the report section binds its own (BindReportSectionEntries).

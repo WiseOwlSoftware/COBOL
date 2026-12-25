@@ -152,6 +152,25 @@ public sealed class ScreenSectionBinderTests
         }
     }
 
+    /// <summary>A statement and a condition that name the refused entry are that report's consequence: the level-number rule
+    /// (§2023:13.18.33.3 SR6) is still the one diagnostic.</summary>
+    [Theory]
+    [InlineData("  88 SC-A VALUE \"AB\".", "IF SC-A DISPLAY \"COND\" END-IF")]
+    [InlineData("77 SC-A LINE 2 COLUMN 1 VALUE \"AB\".", "DISPLAY SC-A AT LINE 3\n    ACCEPT SC-A\n    SET SC-A ATTRIBUTE BELL ON")]
+    public void AReferenceToAnEntryRefusedByItsLevelNumberReportsNothingMore(string refused, string statements)
+    {
+        foreach (var edition in new[] { 2002, 2014, 2023 })
+        {
+            string source = string.Join("\n",
+                "IDENTIFICATION DIVISION.", "PROGRAM-ID. SCRL.", "DATA DIVISION.", "WORKING-STORAGE SECTION.", "01 WS-P PIC X(2).",
+                "SCREEN SECTION.", "01 S1.", "  05 F1 LINE 1 COLUMN 1 PIC X(2) USING WS-P.", refused,
+                "PROCEDURE DIVISION.", "    DISPLAY F1", "    " + statements, "    STOP RUN.") + "\n";
+            var result = CheckSource(edition, source);
+            Assert.True(result.Errors.Count == 1 && result.Errors[0].Contains("COBOL1746", StringComparison.Ordinal),
+                $"{edition}:\n" + string.Join("\n", result.Errors));
+        }
+    }
+
     /// <summary>§2023:13.9.3 SR1: "Within a class definition, the screen section may be specified only in a factory definition or an
     /// instance definition, but not in a method definition." The section is the one report (COBOL1519); the statements of the
     /// method that name its entries are that report's consequence.</summary>
