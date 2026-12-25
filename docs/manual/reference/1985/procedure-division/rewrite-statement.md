@@ -333,7 +333,7 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-115 conformance-suite test(s) name a rule of this entry in their header:
+123 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.32-RELEASE/pb347_record_name_identity`
 - `conformance-suite/cases/14.9.35-REWRITE/l1c25_rewrite_length_differs`
@@ -359,6 +359,7 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/1985-SR-IX_4_6_3-1`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/1985-SR-IX_4_6_3-3`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/e85-idx-position-kept-by-update`
+- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/e85-idx-rewrite-order-of-each-alternate-key`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/e85-idx-rewrite-record-not-of-file`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/e85-idx-rewrite-record-not-of-file-control`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/e85-idx-rewrite-size-not-allowed`
@@ -381,6 +382,8 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-record-of-no-file-indexed-control`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-subordinate-item-indexed`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-subordinate-item-indexed-control`
+- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-with-use-of-another-file-indexed-85`
+- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-with-use-of-another-file-indexed-85-control`
 - `conformance-suite/cases/VII.2@1985-ENVIRONMENT-DIVISION-IN-THE-SEQUENTIAL-I/1985-GR-VII_2_12-p1`
 - `conformance-suite/cases/VII.2@1985-ENVIRONMENT-DIVISION-IN-THE-SEQUENTIAL-I/1985-GR-VII_2_12-p1-use-85`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/g85_f18_03-use-85`
@@ -392,6 +395,7 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/1985-GR-VII_4_5_4-5`
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/1985-SR-VII_4_5_3-1`
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/e85-end-rewrite-within-if`
+- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/e85-seq-rewrite-after-at-end`
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/e85-seq-rewrite-record-not-of-file`
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/e85-seq-rewrite-record-not-of-file-control`
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/e85-seq-rewrite-size-not-allowed`
@@ -421,6 +425,8 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/1985-GR-VIII_4_6_4-6`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/1985-SR-VIII_4_6_3-1`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/1985-SR-VIII_4_6_3-4`
+- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/e85-rel-rewrite-after-at-end`
+- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/e85-rel-rewrite-after-rewrite`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/e85-rel-rewrite-record-not-of-file`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/e85-rel-rewrite-record-not-of-file-control`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/e85-rel-rewrite-size-not-allowed`
@@ -447,6 +453,8 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-record-of-no-file-relative-control`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-subordinate-item-relative`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-subordinate-item-relative-control`
+- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-with-use-of-another-file-relative-85`
+- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-with-use-of-another-file-relative-85-control`
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/pb6752-rel-write-rewrite-status`
 - `conformance-suite/wiseowl/cases/IX.4.5@1985-READ-STATEMENT/pb5591_indexed_output_use_excuses_phrases_85`
 - `conformance-suite/wiseowl/cases/VIII.4.5@1985-READ-STATEMENT/pb5591_relative_output_use_excuses_phrases_85`
