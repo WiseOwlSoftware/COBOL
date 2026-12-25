@@ -5,4 +5,4 @@
  "pairs": [
   {"test": "ec_storage_not_avail", "test-digest": "d8cd6b94ffcb468a", "shows": ["negative"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb464_set_size_fraction_truncates", "test-digest": "1e2bcc8ce53b8fd3", "shows": ["truncated"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "set-size-to-a-fraction-below-one-half", "test-digest": "4da713f1d8734091", "shows": ["truncated"], "how": "read", "reader": "opus"}]}
+  {"test": "set-size-to-a-fraction-below-one-half", "test-digest": "08a6c305ed6f2bfa", "shows": ["truncated"], "how": "read", "reader": "opus"}]}

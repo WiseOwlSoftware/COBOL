@@ -51,6 +51,7 @@
   {"test": "pb8120_set_program_pointer_order", "test-digest": "1534995dbd8d79e6", "shows": ["program-pointer"], "how": "read", "reader": "opus"},
   {"test": "pointer_arith", "test-digest": "2465b7adff187d67", "shows": ["data-pointer"], "how": "read", "reader": "opus"},
   {"test": "set-message-tag", "test-digest": "7b30cc8970ecfb9c", "shows": ["message-tag"], "how": "read", "reader": "opus"},
+  {"test": "set-size-to-a-fraction-below-one-half", "test-digest": "08a6c305ed6f2bfa", "shows": ["size-expression"], "how": "read", "reader": "opus"},
   {"test": "set_attribute_each_other_word", "test-digest": "1812fb6ebb31785e", "shows": ["attribute"], "how": "read", "reader": "opus"},
   {"test": "set_content_in_arithmetic_range", "test-digest": "1b6626516e29d81d", "shows": ["content"], "how": "read", "reader": "opus"},
   {"test": "set_index_amount_once", "test-digest": "38420b3f89812446", "shows": ["repeated-index"], "how": "read", "reader": "opus"},

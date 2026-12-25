@@ -22,4 +22,4 @@
   {"test": "2002-SR-14_8_37_2-7", "test-digest": "ef878bbb1369e40b", "shows": ["record-key-name", "no-length", "invalid", "end"], "how": "read", "reader": "opus"},
   {"test": "g2-start-relative-no-key", "test-digest": "84827e7228d6902a", "shows": ["no-position", "not-invalid", "both", "no-key-word", "no-invalid", "end", "no-end"], "how": "read", "reader": "opus"},
   {"test": "pb332_start_length_optional_with", "test-digest": "1000500010af71f5", "shows": ["key-data-name", "length", "no-length", "no-with", "invalid", "end"], "how": "read", "reader": "opus"},
-  {"test": "pb5158_io_phrases_reversed", "test-digest": "f095b0ebec3ba042", "shows": ["reversed"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5158_io_phrases_reversed", "test-digest": "1ed4ba2eef736688", "shows": ["reversed"], "how": "read", "reader": "opus"}]}

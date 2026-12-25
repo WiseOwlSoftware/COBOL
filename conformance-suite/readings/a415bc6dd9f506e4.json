@@ -6,7 +6,7 @@
   {"id": "footing-out", "text": "the FOOTING phrase, where it is specified, is not counted in the size of the logical page", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_32_3-1", "test-digest": "5cc691ec500407d5", "shows": ["no-footing"], "how": "read", "reader": "opus"},
-  {"test": "pb489_linage_qualified_operands", "test-digest": "c22ef58b71fceb3b", "shows": ["sum"], "how": "read", "reader": "sonnet"},
+  {"test": "pb489_linage_qualified_operands", "test-digest": "c22ef58b71fceb3b", "shows": ["sum", "footing-out"], "how": "read", "reader": "opus"},
   {"test": "pb523_linage_margins_on_the_medium_85", "test-digest": "8c651de2f6b5db26", "shows": ["sum"], "how": "read", "reader": "sonnet"},
   {"test": "suite14_linage_end_of_page", "test-digest": "e26e3eda03a45f53", "shows": ["no-footing"], "how": "read", "reader": "opus"},
   {"test": "suite23_linage_logical_page_sizes", "test-digest": "f22c057fbd37f8af", "shows": ["sum", "zero", "no-footing"], "how": "read", "reader": "sonnet"},

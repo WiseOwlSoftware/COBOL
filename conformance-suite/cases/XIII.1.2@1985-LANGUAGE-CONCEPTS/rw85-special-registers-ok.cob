@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: rw85-special-registers-ok
       *> rules: [1985-GR-XIII.1.2.2-p1, 1985-GR-XIII.1.2.3-p1,
-      *>    1985-SR-XIII.1.2.4-p1, 1985-SR-XIII.3.5.6-2]
+      *>    1985-SR-XIII.1.2.4-p1, 1985-SR-XIII.3.5.6-2,
+      *>    1985-SR-IV.4.3.8.1-L2.9]
       *> accept: [85]
       *> requires: [A.4.11]
       *> source-format: fixed
@@ -13,6 +14,8 @@
       *> of Working-Storage. The first detail is on line 3 (FIRST
       *> DETAIL), and the sum counter has the 3 of WS-AMT. The flagged
       *> tests change one clause or statement each.
+      *> R1 is the only report of the program, so LINE-COUNTER needs no
+      *> qualifier in the Procedure Division (§1985:IV.4.3.8.1 SRL2.9).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SE85RR00.
        ENVIRONMENT DIVISION.

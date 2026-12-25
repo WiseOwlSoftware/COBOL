@@ -31,7 +31,7 @@
   {"test": "g2rd-format-arms", "test-digest": "1459678166644d45", "shows": ["next", "previous", "no-direction", "record", "into", "advancing", "ignoring", "retry", "lock", "random-lock", "random-no-lock", "key-data-name", "key-record-key-name", "at-end", "invalid", "end-read"], "how": "read", "reader": "opus"},
   {"test": "pb331_read_lock_brackets", "test-digest": "498a65b2a8866808", "shows": ["next", "on-omitted", "ignoring", "no-lock", "random-ignoring", "random-retry", "random-no-lock", "key-data-name"], "how": "read", "reader": "opus"},
   {"test": "pb346_read_retry_record_conflict_2023", "test-digest": "1beb82461abe1b38", "shows": ["next", "retry", "random-retry", "no-key"], "how": "read", "reader": "opus"},
-  {"test": "pb5158_io_phrases_reversed", "test-digest": "f095b0ebec3ba042", "shows": ["no-direction", "key-data-name", "either-order"], "how": "read", "reader": "opus"},
+  {"test": "pb5158_io_phrases_reversed", "test-digest": "1ed4ba2eef736688", "shows": ["no-direction", "key-data-name", "either-order"], "how": "read", "reader": "opus"},
   {"test": "read_lock_phrases_run_every_format", "test-digest": "0e8bacfc52914768", "shows": ["next", "previous", "advancing", "ignoring", "retry", "random-lock", "random-no-lock", "no-key"], "how": "read", "reader": "opus"},
   {"test": "read_next_with_lock_and_no_lock", "test-digest": "9d76899ed371653f", "shows": ["next", "lock", "no-lock", "random-lock", "no-key"], "how": "read", "reader": "opus"},
   {"test": "read_with_the_optional_words_left_out", "test-digest": "1571b48344c05ba1", "shows": ["next", "lock", "no-lock", "random-lock", "random-no-lock", "with-omitted", "key-data-name", "is-omitted", "at-omitted", "key-omitted"], "how": "read", "reader": "opus"}]}
