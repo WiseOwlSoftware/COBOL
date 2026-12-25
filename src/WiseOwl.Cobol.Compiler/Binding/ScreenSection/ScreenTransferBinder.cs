@@ -150,7 +150,9 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBinder ho
             return;
         }
         // COMPUTE receiving-field = FUNCTION NUMVAL (text), or NUMVAL-C for a numeric-edited item, over the field's characters.
-        var textPicture = new PicInfo(PicCategory.Alphanumeric, Usage.Display, Length: picture.Length, Digits: 0, Scale: 0, Signed: false);
+        // The text holds the field's characters, or the whole device form for a field the operator did not change, whichever is longer.
+        int textLength = Math.Max(picture.Length, device?.DescribedItem?.Pic?.Length ?? 0);
+        var textPicture = new PicInfo(PicCategory.Alphanumeric, Usage.Display, Length: textLength, Digits: 0, Scale: 0, Signed: false);
         if (Temporary(textPicture, "__SCR-TEXT-", "__scrText", tag, justified: false, blankWhenZero: false) is not { } text) return;
         var function = entry.Model.Spec.Category is ScreenFieldCategory.Numeric ? IntrinsicFunction.Numval : IntrinsicFunction.NumvalC;
         var call = new BoundIntrinsicCall(IntrinsicCatalog.Of(function), [new BoundFieldOperand(text)], PicCategory.Numeric) { Arithmetic = ctx.Options.Arithmetic };

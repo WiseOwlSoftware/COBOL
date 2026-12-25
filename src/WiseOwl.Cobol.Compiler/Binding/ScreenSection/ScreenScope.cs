@@ -25,6 +25,15 @@ public sealed class ScreenScope
 
     internal void Add(ScreenModel record) => _declared.Add(record);
 
+    /// <summary>How many containment levels out <paramref name="record"/> is declared: 0 for a record of this element, n for a GLOBAL
+    /// record of its n-th containing program (§2023:13.18.27.4 GR1, GR2). A GLOBAL record is one engine, a member of the program that
+    /// declares it, so the lowering reaches it that many programs out.</summary>
+    public int Depth(ScreenModel record) => _inherited.TryGetValue(record, out int depth) ? depth : 0;
+    private readonly Dictionary<ScreenModel, int> _inherited = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>A GLOBAL record of the containing program <paramref name="depth"/> levels out, which this element can name.</summary>
+    internal void Inherit(ScreenModel record, int depth) => _inherited[record] = depth;
+
     /// <summary>The entry an item was built from.</summary>
     internal ScreenEntry EntryOf(ScreenItemModel item) => _byItem[item];
     private readonly Dictionary<ScreenItemModel, ScreenEntry> _byItem = new(ReferenceEqualityComparer.Instance);
@@ -37,25 +46,37 @@ public sealed class ScreenScope
 
     /// <summary>The items a qualified-screen-name names (§2023:8.4.2.2.2 format 5): those named <paramref name="name"/> whose
     /// containing entries bear <paramref name="qualifiers"/> in the order written, innermost first, each at a higher level than the
-    /// one before (§2023:8.4.2.2.4). One item is the reference; none is an undefined name; several is an ambiguous one.</summary>
+    /// one before. One item is the reference; none is an undefined name; several is an ambiguous one. The records of this element
+    /// are asked first, then the GLOBAL records of each containing program, nearest first: "the item in source element B is the
+    /// referenced item" (§2023:8.4.6.2.1 GR3).</summary>
     public IReadOnlyList<ScreenItemModel> Resolve(string name, IReadOnlyList<string> qualifiers)
     {
         List<ScreenItemModel> found = [];
-        foreach (var entry in Entries)
+        foreach (var record in _declared) Matching(record, name, qualifiers, found);
+        foreach (var tier in _inherited.GroupBy(pair => pair.Value).OrderBy(tier => tier.Key))
         {
-            if (entry.Model.Name is not { } own || !NameKeys.Key(own).Equals(NameKeys.Key(name))) continue;
-            int parent = entry.Model.Spec.Parent;
+            if (found.Count > 0) break;
+            foreach (var (record, _) in tier) Matching(record, name, qualifiers, found);
+        }
+        return found;
+    }
+
+    private static void Matching(ScreenModel record, string name, IReadOnlyList<string> qualifiers, List<ScreenItemModel> found)
+    {
+        static bool Same(string? own, string written) => own is not null && NameKeys.Key(own).Equals(NameKeys.Key(written));
+        foreach (var item in record.Items)
+        {
+            if (!Same(item.Name, name)) continue;
+            int parent = item.Spec.Parent;
             bool matches = true;
             foreach (var qualifier in qualifiers)
             {
-                while (parent >= 0 && !(entry.Model.Record.Items[parent].Name is { } word && NameKeys.Key(word).Equals(NameKeys.Key(qualifier))))
-                    parent = entry.Model.Record.Items[parent].Spec.Parent;
+                while (parent >= 0 && !Same(record.Items[parent].Name, qualifier)) parent = record.Items[parent].Spec.Parent;
                 if (parent < 0) { matches = false; break; }
-                parent = entry.Model.Record.Items[parent].Spec.Parent;
+                parent = record.Items[parent].Spec.Parent;
             }
-            if (matches) found.Add(entry.Model);
+            if (matches) found.Add(item);
         }
-        return found;
     }
 }
 
