@@ -195,7 +195,7 @@ RETURNED 3 RECORDS
 ## Proven by
 
 <!-- generated:proven-by -->
-19 conformance-suite test(s) name a rule of this entry in their header:
+25 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.5.3.2-Explicit-scope-termination/l1c31_scope_termination`
 - `conformance-suite/cases/14.9.34-RETURN/pb350_return_at_end_required_85`
@@ -216,4 +216,10 @@ RETURNED 3 RECORDS
 - `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/pb6008-return-in-unreached-section-after-85`
 - `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/pb6008_return_through_fall_through_85`
 - `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/pb7033_release_return_paths_85`
+- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/return-file-not-sort-merge`
+- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/return-file-not-sort-merge-control`
+- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/return-into-own-record-area`
+- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/return-into-own-record-area-control`
+- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/return-outside-output-procedure`
+- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/return-outside-output-procedure-control`
 <!-- /generated:proven-by -->

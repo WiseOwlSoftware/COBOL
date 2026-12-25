@@ -370,8 +370,16 @@ AC"XEYXFYZX#AB"D
 ## Proven by
 
 <!-- generated:proven-by -->
-49 conformance-suite test(s) name a rule of this entry in their header:
+69 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.8.21@2002-INSPECT-STATEMENT/r02-inspect-characters-by-two-characters`
+- `conformance-suite/cases/14.8.21@2002-INSPECT-STATEMENT/r02-inspect-characters-by-two-characters-control`
+- `conformance-suite/cases/14.8.21@2002-INSPECT-STATEMENT/r02-inspect-converting-literal-sizes`
+- `conformance-suite/cases/14.8.21@2002-INSPECT-STATEMENT/r02-inspect-converting-literal-sizes-control`
+- `conformance-suite/cases/14.8.21@2002-INSPECT-STATEMENT/r02-inspect-replacing-literal-sizes`
+- `conformance-suite/cases/14.8.21@2002-INSPECT-STATEMENT/r02-inspect-replacing-literal-sizes-control`
+- `conformance-suite/cases/14.9.21@2014-INSPECT-statement/2014-SR-14_9_21_2-2`
+- `conformance-suite/cases/14.9.21@2014-INSPECT-statement/2014-SR-14_9_21_2-2-control`
 - `conformance-suite/cases/14.9.22-INSPECT/pb1907_inspect_converting_overlap`
 - `conformance-suite/cases/14.9.22-INSPECT/pb1907_inspect_replacing_overlap`
 - `conformance-suite/cases/14.9.22-INSPECT/pb8183_inspect_unsigned_as_alphanumeric`
@@ -401,6 +409,18 @@ AC"XEYXFYZX#AB"D
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/1985-SR-VI_6_18_3-9`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/g85_bf16_01`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/g85_f13_03`
+- `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-all-figurative-operand`
+- `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-all-figurative-operand-control`
+- `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-converting-repeated-character`
+- `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-converting-repeated-character-control`
+- `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-identifier-1-computational`
+- `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-identifier-1-computational-control`
+- `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-numeric-literal-operand`
+- `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-numeric-literal-operand-control`
+- `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-tally-counter-alnum`
+- `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-tally-counter-alnum-control`
+- `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-two-before-phrases`
+- `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-two-before-phrases-control`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect_linage_counter_85`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/pb5375-inspect-scaled-numeric-characters`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/pb5425-characters-function-85`
